@@ -39,28 +39,35 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 		'password' => $db_pass,
 		'database' => $db_name,
 	);
-	// CDRDBHOST may be "host", "host:port" or "unix(/path/to/socket)", as in
-	// the string DSN form PEAR DB parsed before
-	if (preg_match('/^unix\((.+)\)$/', $db_host, $cdr_host)) {
-		$datasource['protocol'] = 'unix';
-		$datasource['socket']   = $cdr_host[1];
-	} elseif (preg_match('/^([^:]+):(\d+)$/', $db_host, $cdr_host)) {
-		$datasource['hostspec'] = $cdr_host[1];
-		$datasource['port']     = (int) $cdr_host[2];
-	} else {
-		$datasource['hostspec'] = $db_host;
-	}
+	// CDRDBHOST may be "host", "host:port", "[ipv6]", "[ipv6]:port" or
+	// "unix(/path/to/socket)", as in the string DSN form PEAR DB parsed before
+	// (issabelpbx_db_host_dsn() is defined by bootstrap.php)
+	$datasource = array_merge($datasource, issabelpbx_db_host_dsn($db_host));
 	// a non-numeric CDRDBPORT is ignored (it used to become port 0)
 	if (isset($amp_conf["CDRDBPORT"]) && ctype_digit(trim((string)$amp_conf["CDRDBPORT"]))) {
 		$datasource['port'] = (int) trim((string)$amp_conf["CDRDBPORT"]);
 	}
-	unset($cdr_host, $cdr_db_type);
+	unset($cdr_db_type);
 	$dbcdr = DB::connect($datasource); // attempt connection
 	if(DB::isError($dbcdr)) {
 		die_issabelpbx($dbcdr->getDebugInfo());
 	}
 } else {
 	$dbcdr = $db;
+}
+
+if (!function_exists('cdr_db_error')) {
+	/**
+	 * Report a failed CDR query: show $text on the page and log the PEAR DB
+	 * message (the query and the server error, never the DSN or credentials)
+	 * so an empty result is not mistaken for "no calls".
+	 */
+	function cdr_db_error($error, $text) {
+		echo "<p class=\"center title\">" . htmlspecialchars($text) . "</p>";
+		if (function_exists('issabelpbx_log')) {
+			issabelpbx_log(IPBX_LOG_ERROR, 'cdr: ' . $text . ': ' . $error->getMessage() . ' ' . $error->getDebugInfo());
+		}
+	}
 }
 
 // For use in encrypt-decrypt of path and filename for the recordings
@@ -630,9 +637,11 @@ if ( isset($_POST['need_csv']) && $_POST['need_csv'] == 'true' ) {
 	$query = "(SELECT calldate, clid, did, src, dst, dcontext, channel, dstchannel, lastapp, lastdata, duration, billsec, disposition, amaflags, accountcode, uniqueid, userfield, cnum, cnam, outbound_cnum, outbound_cnam, dst_cnam FROM $db_name.$db_table_name $where $order $sort LIMIT $result_limit)";
 	$resultcsv = $dbcdr->getAll($query, $where_params, DB_FETCHMODE_ASSOC);
 	if (DB::isError($resultcsv)) {
-		$resultcsv = array();
+		// no CSV file at all: an empty export would look like "no calls"
+		cdr_db_error($resultcsv, __("Database error, the CSV export could not be completed"));
+	} else {
+		cdr_export_csv($resultcsv);
 	}
-	cdr_export_csv($resultcsv);
 }
 
 if ( empty($resultcdr) && isset($_POST['need_html']) && $_POST['need_html'] == 'true' ) {
@@ -641,7 +650,7 @@ if ( empty($resultcdr) && isset($_POST['need_html']) && $_POST['need_html'] == '
 	$resultscdr = $dbcdr->getAll($query, $where_params, DB_FETCHMODE_ASSOC);
 }
 if (isset($resultscdr) && DB::isError($resultscdr)) {
-	echo "<p class=\"center title\">" . __("Database error, the search could not be completed") . "</p>";
+	cdr_db_error($resultscdr, __("Database error, the search could not be completed"));
 	unset($resultscdr);
 }
 if ( isset($resultscdr) ) {
@@ -846,6 +855,7 @@ if ( isset($_POST['need_chart']) && $_POST['need_chart'] == 'true' ) {
 	$query2 = "SELECT $group_by_field AS group_by_field, count(*) AS total_calls, sum(duration) AS total_duration FROM $db_name.$db_table_name $where GROUP BY group_by_field ORDER BY group_by_field ASC LIMIT $result_limit";
 	$result2 = $dbcdr->getAll($query2, $where_params, DB_FETCHMODE_ASSOC);
 	if (DB::isError($result2)) {
+		cdr_db_error($result2, __("Database error, the call graph could not be completed"));
 		$result2 = array();
 	}
 
@@ -907,6 +917,7 @@ if ( isset($_POST['need_chart_cc']) && $_POST['need_chart_cc'] == 'true' ) {
 		$query3 = "SELECT $group_by_field AS group_by_field, count(*) AS total_calls, unix_timestamp(calldate) AS ts, duration FROM $db_name.$db_table_name $where GROUP BY group_by_field, unix_timestamp(calldate) ORDER BY group_by_field ASC LIMIT $result_limit";
 		$result3 = $dbcdr->getAll($query3, $where_params, DB_FETCHMODE_ASSOC);
 		if (DB::isError($result3)) {
+			cdr_db_error($result3, __("Database error, the concurrent calls graph could not be completed"));
 			$result3 = array();
 		}
 		$group_by_str = '';
@@ -936,6 +947,7 @@ if ( isset($_POST['need_chart_cc']) && $_POST['need_chart_cc'] == 'true' ) {
 		$query3 = "SELECT unix_timestamp(calldate) AS ts, duration FROM $db_name.$db_table_name $where ORDER BY unix_timestamp(calldate) ASC LIMIT $result_limit";
 		$result3 = $dbcdr->getAll($query3, $where_params, DB_FETCHMODE_ASSOC);
 		if (DB::isError($result3)) {
+			cdr_db_error($result3, __("Database error, the concurrent calls graph could not be completed"));
 			$result3 = array();
 		}
 		$group_by_str = '';

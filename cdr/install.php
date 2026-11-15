@@ -35,22 +35,15 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 		'password' => $db_pass,
 		'database' => $db_name,
 	);
-	// CDRDBHOST may be "host", "host:port" or "unix(/path/to/socket)", as in
-	// the string DSN form PEAR DB parsed before
-	if (preg_match('/^unix\((.+)\)$/', $db_host, $cdr_host)) {
-		$datasource['protocol'] = 'unix';
-		$datasource['socket']   = $cdr_host[1];
-	} elseif (preg_match('/^([^:]+):(\d+)$/', $db_host, $cdr_host)) {
-		$datasource['hostspec'] = $cdr_host[1];
-		$datasource['port']     = (int) $cdr_host[2];
-	} else {
-		$datasource['hostspec'] = $db_host;
-	}
+	// CDRDBHOST may be "host", "host:port", "[ipv6]", "[ipv6]:port" or
+	// "unix(/path/to/socket)", as in the string DSN form PEAR DB parsed before
+	// (issabelpbx_db_host_dsn() is defined by bootstrap.php)
+	$datasource = array_merge($datasource, issabelpbx_db_host_dsn($db_host));
 	// a non-numeric CDRDBPORT is ignored (it used to become port 0)
 	if (isset($amp_conf["CDRDBPORT"]) && ctype_digit(trim((string)$amp_conf["CDRDBPORT"]))) {
 		$datasource['port'] = (int) trim((string)$amp_conf["CDRDBPORT"]);
 	}
-	unset($cdr_host, $cdr_db_type);
+	unset($cdr_db_type);
 	$dbcdr = DB::connect($datasource); // attempt connection
 	if(DB::isError($dbcdr)) {
 		die_issabelpbx($dbcdr->getDebugInfo()); 

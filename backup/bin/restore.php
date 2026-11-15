@@ -89,35 +89,10 @@ if (isset($vars['restore'], $vars['items'])) {
 		$notifed_for = array();//precentages we sent status updates for
 
 		 //create cdrdb handler
-		$dsn = array(
-				'phptype'  => $amp_conf['CDRDBTYPE'] 
-							? $amp_conf['CDRDBTYPE'] 
-							: $amp_conf['AMPDBENGINE'],
-				'hostspec' => $amp_conf['CDRDBHOST'] 
-							? $amp_conf['CDRDBHOST'] 
-							: $amp_conf['AMPDBHOST'],
-				'username' => $amp_conf['CDRDBUSER'] 
-							? $amp_conf['CDRDBUSER'] 
-							: $amp_conf['AMPDBUSER'],
-				'password' => $amp_conf['CDRDBPASS'] 
-							? $amp_conf['CDRDBPASS'] 
-							: $amp_conf['AMPDBPASS'],
-				'port'     => $amp_conf['CDRDBPORT'] 
-							? $amp_conf['CDRDBPORT'] 
-							: '3306',
-				'database' => $amp_conf['CDRDBNAME'] 
-							? $amp_conf['CDRDBNAME'] 
-							: 'asteriskcdrdb',
-		);
-		// Only the mysqli PEAR DB driver is shipped; "mysql" names a missing driver.
-		if ($dsn['phptype'] == 'mysql') {
-			$dsn['phptype'] = 'mysqli';
-		}
-		if (empty($amp_conf['CDRDBPORT']) && preg_match('/^([^:]+):(\d+)$/', $dsn['hostspec'], $m)) {
-			$dsn['hostspec'] = $m[1];
-			$dsn['port'] = $m[2];
-		}  
-		$cdrdb = DB::connect($dsn);	
+		// same DSN as bootstrap's $cdrdb (CDRDB* settings, AMPDB* fallback,
+		// mysql -> mysqli, unix(socket) / [ipv6]:port / host:port hosts)
+		$dsn = issabelpbx_cdrdb_dsn($amp_conf);
+		$cdrdb = DB::connect($dsn);
 		$path = $amp_conf['ASTSPOOLDIR'] . '/tmp/' . time() . '.sql';
 		
 		//get db
