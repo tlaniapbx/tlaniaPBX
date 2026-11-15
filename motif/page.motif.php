@@ -6,11 +6,20 @@ isset($_REQUEST['action']) ? $action = $_REQUEST['action'] : $action = 'add';
 
 global $astman;
 
+// chan_motif/res_xmpp are not available (removed in Asterisk 21+): no Motif
+// trunk or dialplan can be emitted. Stored accounts are kept.
+if (function_exists('motif_chan_motif_available') && !motif_chan_motif_available()) {
+	echo "<div class='content'><article class='message is-warning'><div class='message-header'><p>".__("Google Voice (Motif)")."</p></div><div class='message-body'>"
+		.__("This feature requires chan_motif and res_xmpp, which were removed in Asterisk 21+. No Motif trunk or dialplan is generated.")
+		."</div></article></div>";
+	return;
+}
+
 if($action == 'delete') {
 	//Get settings from DB and see if we created a trunk
 	$sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($_REQUEST['id']);
 	$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
-	$s = unserialize($a['settings']);
+	$s = unserialize($a['settings'], array('allowed_classes' => false));
 
 	//If we created a trunk then delete it
 	if(isset($s['trunk_number'])) {
@@ -63,7 +72,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 			} elseif($settings['trunk'] && $action == 'edit') {
 				$sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($_REQUEST['id']);
 				$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
-				$s = unserialize($a['settings']);
+				$s = unserialize($a['settings'], array('allowed_classes' => false));
 				if(isset($s['trunk_number']) && core_trunks_getTrunkTrunkName($s['trunk_number'])) {
 					core_trunks_edit($s['trunk_number'], $dialstring, '', '', $pn, '', 'notneeded', '', '', 'off', '', 'off', 'GVM_' . $pn, '', 'off', 'r');
 					$settings['trunk_number'] = $s['trunk_number'];
@@ -74,7 +83,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 			} elseif(!$settings['trunk'] && $action == 'edit') {
 				$sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($_REQUEST['id']);
 				$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
-				$s = unserialize($a['settings']);
+				$s = unserialize($a['settings'], array('allowed_classes' => false));
 				if(isset($s['trunk_number'])) {
 					core_trunks_del($s['trunk_number']);
 				}
@@ -112,7 +121,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 			    if($settings['obroute']) {    			    
 			        $sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($_REQUEST['id']);
     				$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
-    				$s = unserialize($a['settings']);
+    				$s = unserialize($a['settings'], array('allowed_classes' => false));
     				if(isset($s['trunk_number']) && isset($s['obroute_number'])) {
     					core_routing_editbyid($s['obroute_number'], $routename, '', '', '', '', '', 'default', '', $dialpattern, array($s['trunk_number']));
     					$settings['obroute_number'] = $s['obroute_number'];
@@ -124,7 +133,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 			    } elseif(!$settings['obroute']) {
 			        $sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($_REQUEST['id']);
     				$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
-    				$s = unserialize($a['settings']);
+    				$s = unserialize($a['settings'], array('allowed_classes' => false));
     				if(isset($s['obroute_number'])) {
     					core_routing_delbyid($s['obroute_number']);
     				}
@@ -168,7 +177,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 		$form_username = $account['username'];
 		$form_number = $account['phonenum'];
 
-		$settings = unserialize($account['settings']);
+		$settings = unserialize($account['settings'], array('allowed_classes' => false));
 		$form_trunk = isset($settings['trunk']) ? true : false;
 		$form_obroute = isset($settings['obroute']) ? true : false;
 		$form_ibroute = isset($settings['ibroute']) ? true : false;

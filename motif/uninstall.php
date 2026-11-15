@@ -21,7 +21,7 @@ foreach($accounts as $list) {
 	//Get settings from DB and see if we created a trunk
 	$sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($list['id']);
 	$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
-	$s = unserialize($a['settings']);
+	$s = unserialize($a['settings'], array('allowed_classes' => false));
 
 	//If we created a trunk then delete it
 	if(isset($s['trunk_number'])) {

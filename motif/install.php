@@ -43,7 +43,7 @@ $sql = 'SELECT `id`, `settings` FROM `motif`';
 $accounts = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
 
 foreach($accounts as $list) {
-    $data = unserialize($list['settings']);
+    $data = unserialize($list['settings'], array('allowed_classes' => false));
     $tmp = array();
     $new = array();
     if(isset($data['route'])) {

@@ -5,6 +5,35 @@
 //
 global $amp_conf;
 
+/**
+ * Whether chan_motif (with res_xmpp) can be used for Motif trunks/dialplan.
+ *
+ * chan_motif and res_xmpp were removed in Asterisk 21+. Below 21 the modules
+ * must also be loaded; this is checked through the manager when it is
+ * connected. $loaded_modules lets callers and tests inject a module list
+ * (as in "module show") instead of the live check. With no engine answer
+ * available the legacy behaviour (available) is kept.
+ *
+ * @param array|null $loaded_modules loaded module names, null for the live check
+ * @return bool
+ */
+function motif_chan_motif_available($loaded_modules = null) {
+	global $astman;
+
+	if (is_array($loaded_modules)) {
+		return in_array('motif', $loaded_modules, true) && in_array('xmpp', $loaded_modules, true);
+	}
+	$engineinfo = function_exists('engine_getinfo') ? engine_getinfo() : array();
+	$astver = isset($engineinfo['version']) ? $engineinfo['version'] : '';
+	if ($astver !== '' && version_compare($astver, '21', 'ge')) {
+		return false; // chan_motif/res_xmpp were removed in Asterisk 21
+	}
+	if (is_object($astman) && $astman->connected()) {
+		return $astman->mod_loaded('motif') && $astman->mod_loaded('xmpp');
+	}
+	return true;
+}
+
 function motif_get_config($engine) {
 	global $db;
 	global $amp_conf;
@@ -153,8 +182,14 @@ class motif_conf {
 		$sql = 'SELECT * FROM `motif`';
 		$accounts = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
 
+		// chan_motif is not available (removed in Asterisk 21+): emit no Motif
+		// dialplan; the module page shows the admin notice instead
+		if (!motif_chan_motif_available()) {
+			return $ext->generateConf();
+		}
+
 		foreach($accounts as $list) {
-		    $settings = unserialize($list['settings']);
+		    $settings = unserialize($list['settings'], array('allowed_classes' => false));
 			$context = str_replace('@','',str_replace('.','',$list['username'])); //Remove special characters for use in contexts. There still might be a char limit though
 
 			$incontext = "im-".$context;

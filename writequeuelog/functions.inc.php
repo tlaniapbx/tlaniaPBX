@@ -4,13 +4,45 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //    License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //    Copyright 2018 Issabel Foundation
 
+/**
+ * Make a value stored in the writequeuelog table safe as a dialplan
+ * application argument (NoOp()/QueueLog()).
+ *
+ * A comma would shift QueueLog() arguments, quotes change how Asterisk
+ * parses the argument list, ';'/pipe are comment and legacy separator
+ * characters and ${...} would inject channel variables, so they are
+ * replaced with a space. Normal queue-log text (letters, digits, spaces,
+ * dashes, slashes as in Agent/1001) is preserved.
+ */
+function writequeuelog_sanitize_dialplan_arg($value) {
+    $value = (string) $value;
+    // drop whole variable and expression references first
+    $value = preg_replace('/\$\{[^}]*\}/', '', $value);
+    $value = preg_replace('/\$\[[^\]]*\]/', '', $value);
+    // replace the characters the dialplan parser treats specially
+    $value = strtr($value, array(
+        ','  => ' ', '"'  => ' ', "'"  => ' ', '|'  => ' ',
+        ';'  => ' ', '\\' => ' ', '$'  => ' ', '{'  => ' ',
+        '}'  => ' ', '['  => ' ', ']'  => ' ',
+    ));
+    return trim(preg_replace('/\s+/', ' ', $value));
+}
+
 function writequeuelog_get_config($engine) {
     global $ext;
     switch ($engine) {
         case 'asterisk':
             foreach (writequeuelog_list() as $row) {
-                $ext->add('app-writequeuelog',$row['qlog_id'], '', new ext_noop('('.$row['description'].') Writing queue_log '.$row['qlog_uniqueid'].', '. $row['qlog_queue'].', '.$row['qlog_agent'].', '.$row['qlog_event']));
-                $ext->add('app-writequeuelog',$row['qlog_id'], '', new ext_queuelog($row['qlog_queue'],$row['qlog_uniqueid'],$row['qlog_agent'],$row['qlog_event'],$row['qlog_extra']));
+                // DB values are sanitized: stored commas/quotes must not
+                // reach the dialplan as argument separators or injections
+                $description = writequeuelog_sanitize_dialplan_arg($row['description']);
+                $qlog_uniqueid = writequeuelog_sanitize_dialplan_arg($row['qlog_uniqueid']);
+                $qlog_queue = writequeuelog_sanitize_dialplan_arg($row['qlog_queue']);
+                $qlog_agent = writequeuelog_sanitize_dialplan_arg($row['qlog_agent']);
+                $qlog_event = writequeuelog_sanitize_dialplan_arg($row['qlog_event']);
+                $qlog_extra = writequeuelog_sanitize_dialplan_arg($row['qlog_extra']);
+                $ext->add('app-writequeuelog',$row['qlog_id'], '', new ext_noop('('.$description.') Writing queue_log '.$qlog_uniqueid.', '. $qlog_queue.', '.$qlog_agent.', '.$qlog_event));
+                $ext->add('app-writequeuelog',$row['qlog_id'], '', new ext_queuelog($qlog_queue,$qlog_uniqueid,$qlog_agent,$qlog_event,$qlog_extra));
                 $ext->add('app-writequeuelog',$row['qlog_id'], '', new ext_goto($row['dest']));
             }
         break;

@@ -199,6 +199,46 @@ function conferences_recordings_usage($recording_id) {
 	}
 }
 
+/**
+ * The conference application the dialplan should use for this run.
+ *
+ * retrieve_conf flips ASTCONFAPP when the configured application is not
+ * loaded, but that auto-flip only runs while the manager is up. Mirror the
+ * same detection here (manager connected + app_exists('meetme'); MeetMe was
+ * removed in Asterisk 21+) so a stale app_meetme setting takes the
+ * ConfBridge branch instead of emitting MeetMe(). $confapp and
+ * $meetme_available can be injected by callers and tests.
+ *
+ * @param string $confapp configured application (default: ASTCONFAPP)
+ * @param bool $meetme_available whether app_meetme is available
+ * @return string the effective application ('app_meetme'/'app_confbridge')
+ */
+function conferences_effective_confapp($confapp = null, $meetme_available = null) {
+	global $amp_conf, $astman, $version;
+	static $meetme_missing = false;
+
+	if (is_null($confapp)) {
+		$confapp = isset($amp_conf['ASTCONFAPP']) ? $amp_conf['ASTCONFAPP'] : '';
+	}
+	if (is_null($meetme_available)) {
+		if (isset($version) && $version !== '' && version_compare($version, '21', 'ge')) {
+			$meetme_available = false; // MeetMe was removed in Asterisk 21
+		} elseif (is_object($astman) && $astman->connected()) {
+			$meetme_available = $astman->app_exists('meetme');
+		} else {
+			$meetme_available = true; // nothing to check, keep the configured app
+		}
+	}
+	if ($confapp == 'app_meetme' && !$meetme_available) {
+		if (!$meetme_missing) {
+			$meetme_missing = true;
+			error_log('conferences: ASTCONFAPP is app_meetme but MeetMe is not available, generating ConfBridge instead');
+		}
+		return 'app_confbridge';
+	}
+	return $confapp;
+}
+
 /* 	Generates dialplan for conferences
 	We call this with retrieve_conf
 */
@@ -210,6 +250,15 @@ function conferences_get_config($engine) {
 	
 	switch($engine) {
 		case "asterisk":
+			// app_meetme configured but not available: take the ConfBridge
+			// branch instead of emitting MeetMe(). ext_meetme() picks its
+			// application from $amp_conf['ASTCONFAPP'], so flip the run-time
+			// value (retrieve_conf persists the same flip when the manager is
+			// up); options, menus, hints and the conf files then agree on it.
+			$effective_confapp = conferences_effective_confapp();
+			if ($effective_confapp != $amp_conf['ASTCONFAPP']) {
+				$amp_conf['ASTCONFAPP'] = $effective_confapp;
+			}
 			$ext->addInclude('from-internal-additional','ext-meetme',_dgettext('conferences','Conferences'));
 			$contextname = 'ext-meetme';
 			if(is_array($conflist = conferences_list())) {
