@@ -347,7 +347,7 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
 
         if (is_dir($amp_conf["AMPWEBROOT"])) {
             break;
-        } else if (amp_mkdir($amp_conf["AMPWEBROOT"],"0755",true)){
+        } else if (amp_mkdir_root($amp_conf["AMPWEBROOT"],"0755")){
             out("Created ".$amp_conf["AMPWEBROOT"]);
             break;
         } else {
@@ -377,7 +377,7 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
 
         if (is_dir($amp_conf["AMPBIN"])) {
             break;
-        } else if (amp_mkdir($amp_conf["AMPBIN"],"0755",true)){
+        } else if (amp_mkdir_root($amp_conf["AMPBIN"],"0755")){
             out("Created ".$amp_conf["AMPBIN"]);
             break;
         } else {
@@ -395,7 +395,7 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
 
         if (is_dir($amp_conf["AMPSBIN"])) {
             break;
-        } else if (amp_mkdir($amp_conf["AMPSBIN"],"0755",true)){
+        } else if (amp_mkdir_root($amp_conf["AMPSBIN"],"0755",false)){
             out("Created ".$amp_conf["AMPSBIN"]);
             break;
         } else {
@@ -472,9 +472,15 @@ function install_root_libexec($dir) {
 }
 
 function compile_gettext() {
+    global $amp_conf;
     outn("Compiling gettext language files");
-    system('find /var/www/html/admin -name "*.po" -exec sh -c \'POFILE="$1"; MOFILE="${POFILE%.po}.mo"; sudo -u asterisk msgfmt "$POFILE" -o "$MOFILE" || :\' sh {} \;');
-    out("..OK");
+    $webroot = !empty($amp_conf['AMPWEBROOT']) ? $amp_conf['AMPWEBROOT'] : '/var/www/html';
+    // the .po/.mo files are in the asterisk-owned web root: find (which does
+    // not follow symlinks) and msgfmt run as that user, the path as an argument
+    $rc = install_step(array('find', $webroot.'/admin', '-name', '*.po', '-exec', 'sh', '-c',
+        'POFILE="$1"; MOFILE="${POFILE%.po}.mo"; msgfmt "$POFILE" -o "$MOFILE" || :', 'sh', '{}', ';'),
+        'compiling the gettext language files', 'system');
+    out($rc ? "..FAILED" : "..OK");
 }
 
 /** Install all modules packaged with the install. We use the force flag because the
@@ -516,24 +522,22 @@ function install_modules() {
 
     $SOURCEDIR = dirname(__FILE__)."/../";
 
-    // root copies the packaged modules into the web root ...
+    // the packaged modules are copied into the web root as the asterisk
+    // user (recursive_copy, amp_mkdir: install_file_ops) ...
     $copied = array();
     foreach($base_modules as $module) {
         if(is_dir($SOURCEDIR.$module)) {
             out("copying $module module...");
             if(!is_dir($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module)) {
-                mkdir($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module);
+                amp_mkdir($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, "0755");
             }
             $md5sum = array();
-            recursive_copy($SOURCEDIR.$module, $amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, $md5sum); 
-            // lchown/lchgrp: a symlink planted there changes, never its target
-            lchown($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, $runas_uid);
-            lchgrp($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, $runas_gid);
+            recursive_copy($SOURCEDIR.$module, $amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, $md5sum);
             $copied[] = $module;
         }
     }
-    // ... hands the copied files to the asterisk user (the root-owned engine),
-    // so their install.php scripts can update them ...
+    // ... the root-owned engine fixes the ownership of what older installs
+    // left there, so their install.php scripts can update them ...
     if (!$dryrun && count($copied)) {
         install_engine_chown();
     }
@@ -587,16 +591,19 @@ function install_modules() {
                 }
                 // Framework modules cannot be enabled, only installed.
                 //
+                // a failure is recorded (install_step): install_amp exits 1
                 switch ($up_module) {
                 case 'framework':
                 case 'fw_ari':
-                    install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'install', $up_module), 'system');
-                    out("installed");
+                    $retval = install_step(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'install', $up_module), "module_admin install $up_module", 'system');
+                    out($retval ? "FAILED" : "installed");
                     break;
                 default:
-                    install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'install', $up_module), 'system');
-                    install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'enable', $up_module), 'system');
-                    out("installed");
+                    $retval = install_step(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'install', $up_module), "module_admin install $up_module", 'system');
+                    if ($retval == 0) {
+                        $retval = install_step(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'enable', $up_module), "module_admin enable $up_module", 'system');
+                    }
+                    out($retval ? "FAILED" : "installed");
                 }
                 unset($included_modules[$id]);
             } else {
@@ -724,14 +731,21 @@ function installampimport_mysql_dump($file,$db=NULL) {
     }
 }
 
-function change_ami_password($sNewPassword) {
+function change_ami_password($sNewPassword, $file = "/etc/asterisk/manager.conf") {
 
     // ';' starts a comment in manager.conf (Asterisk would truncate the secret
     // there) and a line break would end the secret line: refuse both.
     if (strpbrk((string)$sNewPassword, ";\r\n") !== false) {
         fatal("The AMI password (AMPMGRPASS) must not contain ';' or line breaks: Asterisk reads ';' as the start of a comment in manager.conf. Choose another password; manager.conf was not changed");
     }
-    $content = file("/etc/asterisk/manager.conf");
+    // manager.conf is in the asterisk-owned ASTETCDIR: read and written as
+    // that user, so a symlink planted there is neither read nor written by root
+    $raw = install_read_file_as_user($file);
+    if ($raw === false) {
+        install_error("$file not read: the admin AMI password was not set");
+        return;
+    }
+    $content = preg_split('/(?<=\n)/', $raw, -1, PREG_SPLIT_NO_EMPTY);
     $bAdmin = FALSE;
     for ($i = 0; $i < count($content); $i++) {
         $regs = NULL;
@@ -741,8 +755,9 @@ function change_ami_password($sNewPassword) {
             $content[$i] = "secret = $sNewPassword\n";
         }
     }
-    file_put_contents("/etc/asterisk/manager.conf",implode("",$content));
-    outn("manager.conf admin password set");
+    if (install_write_file_as_user($file, implode("",$content))) {
+        outn("manager.conf admin password set");
+    }
 }
 
 function insert_admin_user($user,$pass) {
@@ -1094,6 +1109,7 @@ foreach ($args[0] as $arg) {
 
 if($compile_gettext) {
     compile_gettext();
+    install_finish();
     exit;
 }
 if($new_username=='') $new_username='root';
@@ -1194,8 +1210,8 @@ if($installamp_clean || $uninstallamp) {
         foreach($files as $file) {
             if(file_exists($oldampconf['AMPBIN'].'/'.$file)) {
                 outn("Removing ".$oldampconf['AMPBIN']."/".$file.".....");
-                unlink($oldampconf['AMPBIN'].'/'.$file);
-                out("Done!");
+                // AMPBIN is asterisk's (and its path comes from amportal.conf)
+                out(install_step(array('rm', '-f', '--', $oldampconf['AMPBIN'].'/'.$file), "removing ".$oldampconf['AMPBIN']."/".$file) ? "FAILED" : "Done!");
             }
         }
         break;
@@ -1212,8 +1228,8 @@ if($installamp_clean || $uninstallamp) {
         case "yes":
         default:
         outn("Removing ".$oldampconf['AMPWEBROOT']."/admin......");
-        exec('rm -Rf -- '.escapeshellarg($oldampconf['AMPWEBROOT'].'/admin'));
-        out("Done!");
+        // as the asterisk user: AMPWEBROOT comes from amportal.conf
+        out(install_step(array('rm', '-Rf', '--', $oldampconf['AMPWEBROOT'].'/admin'), "removing ".$oldampconf['AMPWEBROOT']."/admin") ? "FAILED" : "Done!");
         break;
         }
     }
@@ -1410,7 +1426,12 @@ write_amportal_conf(AMP_CONF, $amp_conf);
 outn("Checking for ".ASTERISK_CONF."..");
 if (!file_exists(ASTERISK_CONF)) {
     out(ASTERISK_CONF." does not exist, copying default");
-    copy("asterisk.conf", ASTERISK_CONF);
+    // /etc/asterisk is the asterisk user's: copied as that user, so a
+    // dangling symlink planted there is replaced, not followed by root
+    $r = install_file_ops(array(array('op' => 'copy', 'src' => __DIR__.'/asterisk.conf', 'dst' => ASTERISK_CONF, 'mode' => null)));
+    foreach ($r['errors'] as $err) {
+        install_error($err);
+    }
 }
 out("OK");
 
@@ -1455,13 +1476,11 @@ $tmpout = exec("asterisk -V", $tmpoutput, $exitcode);
 if ($exitcode != 0) {
     fatal("Error executing asterisk: be sure Asterisk is installed and in the path");
 }
-if (!$fd = fopen($amp_conf['ASTETCDIR'].'/version','w')) {
-    fatal('Cannot open '.$amp_conf['ASTETCDIR'].'/version for writing');
+// ASTETCDIR is the asterisk user's (and comes from asterisk.conf): written,
+// read-only, as that user, never through a symlink planted there
+if (!install_write_file_as_user($amp_conf['ASTETCDIR'].'/version', $tmpout, 0444)) {
+    fatal('Cannot write '.$amp_conf['ASTETCDIR'].'/version');
 }
-fwrite($fd, $tmpout);
-fclose($fd);
-// change to read-only
-chmod($amp_conf['ASTETCDIR'].'/version',0444);
 
 
 // normally this would be the contents of ASTETCDIR/version, but this is for simplicity, as we just read it above
@@ -1755,42 +1774,49 @@ $force_amportal_conf = DB::IsError($num_settings) || $num_settings < 5;
 
 if ($install_files)
 {
-    $asteriskuser = isset($amp_conf['AMPASTERISKUSER']) && $amp_conf['AMPASTERISKUSER'] ? $amp_conf['AMPASTERISKUSER'] : 'asterisk';
     outn("Installing new IssabelPBX files..");
     $check_md5s=true;
     $md5sums = read_md5_file(UPGRADE_DIR."/".$version.".md5");
-    list($num_files, $num_copied) = recursive_copy("amp_conf", "", $md5sums);
-    if(!file_exists(dirname(__FILE__).'/amp_conf/htdocs/admin/modules/_cache')) {
-        mkdir(dirname(__FILE__).'/amp_conf/htdocs/admin/modules/_cache',0777,true);
-        chown(dirname(__FILE__).'/amp_conf/htdocs/admin/modules',$asteriskuser);
-        if(!file_exists(dirname(__FILE__).'/amp_conf/htdocs/admin/modules')) {
+    list($num_files, $num_copied, $num_failed) = recursive_copy("amp_conf", "", $md5sums);
+    // the source tree stays root's: no asterisk-owned or world-writable
+    // directory in it (root reads module.xml files from MODULE_DIR). Older
+    // installs gave this directory (and a 0777 _cache) to asterisk: back to
+    // root, the parent first so the child cannot be swapped meanwhile.
+    foreach (array('', '/_cache') as $sub) {
+        $d = dirname(__FILE__).'/amp_conf/htdocs/admin/modules'.$sub;
+        if (is_dir($d) && !is_link($d) && fileowner($d) !== 0) {
+            lchown($d, 0);
+            lchgrp($d, 0);
+            chmod($d, 0755);
+        }
+    }
+    if(!is_dir(dirname(__FILE__).'/amp_conf/htdocs/admin/modules')) {
+        @mkdir(dirname(__FILE__).'/amp_conf/htdocs/admin/modules',0755,true);
+        if(!is_dir(dirname(__FILE__).'/amp_conf/htdocs/admin/modules')) {
             die("We were not able to create the local modules directory, which is important\n");
         }
     }
-    if(!file_exists($amp_conf['AMPWEBROOT'].'/admin/modules/_cache')) {
-        mkdir($amp_conf['AMPWEBROOT'].'/admin/modules/_cache',0777,true);
-        // lchown: a symlinked modules dir must not hand its target to asterisk
-        if (!is_link($amp_conf['AMPWEBROOT'].'/admin/modules')) {
-            lchown($amp_conf['AMPWEBROOT'].'/admin/modules',$asteriskuser);
-        }
-        if(!file_exists($amp_conf['AMPWEBROOT'].'/admin/modules')) {
+    // the web modules directory is created by (and owned by) the asterisk user
+    if(!is_dir($amp_conf['AMPWEBROOT'].'/admin/modules/_cache')) {
+        amp_mkdir($amp_conf['AMPWEBROOT'].'/admin/modules/_cache',"0777",true);
+        if(!is_dir($amp_conf['AMPWEBROOT'].'/admin/modules')) {
             die("We were not able to create the web modules directory, which is important\n");
         }
     }
     // both files live in the asterisk-owned /etc/asterisk: copy them as
     // asterisk, so a planted symlink cannot make root write anywhere
     if (!is_file("/etc/asterisk/voicemail.conf")) {
-        install_run_as_user(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template', '/etc/asterisk/voicemail.conf'));
+        install_step(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template', '/etc/asterisk/voicemail.conf'), "copy of voicemail.conf.template to voicemail.conf");
     } else {
         exec("grep vm_email /etc/asterisk/voicemail.conf", $output, $return);
         if($return==1) {
             if(is_file("/etc/asterisk/voicemail.conf.template")) {
-                install_run_as_user(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template', '/etc/asterisk/voicemail.conf'));
+                install_step(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template', '/etc/asterisk/voicemail.conf'), "copy of voicemail.conf.template to voicemail.conf");
             }
         }
     }
     if (!is_dir("/var/spool/asterisk/voicemail/device")) amp_mkdir("/var/spool/asterisk/voicemail/device", "0755", true);
-    out("OK (".$num_copied." files copied, ".($num_files-$num_copied)." skipped)");
+    out(($num_failed ? "FAILED ($num_failed file operation(s), see the errors above)" : "OK")." (".$num_copied." files copied, ".($num_files-$num_copied)." skipped)");
 
 }
 
@@ -1806,10 +1832,12 @@ if (!$dryrun) {
 
     // AMPSBIN and AMPBIN come from the asterisk-writable amportal.conf: no
     // shell, and chmod (which follows symlinks) never runs as root on a file
-    // the asterisk user can replace: root-owned AMPSBIN only, AMPBIN as that user
+    // the asterisk user can replace: root chmods only in a root-only system
+    // sbin directory (install_root_sbin_dir), AMPBIN as the asterisk user
+    $sbin_dir = install_root_sbin_dir($amp_conf["AMPSBIN"]);
     foreach (array('amportal', 'fpbx') as $name) {
-        $path = $amp_conf["AMPSBIN"]."/".$name;
-        if (file_exists($path) && !is_link($path) && fileowner(dirname($path)) === 0) {
+        $path = $sbin_dir.'/'.$name;
+        if ($sbin_dir !== false && is_file($path) && !is_link($path)) {
             chmod($path, 0755);
             outn("$name..");
         } else {
@@ -1819,9 +1847,10 @@ if (!$dryrun) {
     foreach (array('issabelpbx_engine', 'issabelpbx_setting', 'gen_amp_conf.php', 'retrieve_conf', 'module_admin') as $name) {
         $path = $amp_conf["AMPBIN"]."/".$name;
         if (file_exists($path)) {
-            // recursive_copy already made fresh (root-owned) copies 0755
+            // recursive_copy made them 0755 as the asterisk user; a
+            // root-owned file is left alone (root never chmods there)
             if (fileowner($path) !== 0) {
-                install_run_as_user(array('chmod', '755', $path));
+                install_step(array('chmod', '755', $path), "chmod 755 $path");
             }
             outn("$name..");
         } else {
@@ -1833,16 +1862,33 @@ if (!$dryrun) {
 
     // Ensure UIDs are set correctly before any chowns happen
     // Note - issabelpbx_engine must be used the first time to ensure that issabelpbx.conf exists.
-    exec(escapeshellarg($ipbx_libexec."/issabelpbx_engine")." admin issabelpbx_setting AMPASTERISKWEBGROUP ".escapeshellarg($runas_gid));
-    // issabelpbx_setting loads the asterisk-writable bootstrap: as that user
-    $ipbx_setting = $amp_conf["AMPBIN"]."/issabelpbx_setting";
-    foreach (array('AMPASTERISKWEBUSER' => $runas_uid, 'AMPASTERISKGROUP' => $runas_gid,
-        'AMPASTERISKUSER' => $runas_uid, 'AMPDEVGROUP' => $runas_gid,
-        'AMPDEVUSER' => $runas_uid, 'ASTMANAGERHOST' => $asteriskip) as $setting => $value) {
-        install_run_as_user(array($ipbx_setting, $setting, $value));
+    // Before issabelpbx_settings_init() (new install: empty issabelpbx_settings)
+    // the settings do not exist yet and issabelpbx_setting exits 10: their
+    // values come from amportal.conf and the defaults then, so only the
+    // engine call (for issabelpbx.conf) runs and no failure is expected.
+    $engine_out = array();
+    exec(escapeshellarg($ipbx_libexec."/issabelpbx_engine")." admin issabelpbx_setting AMPASTERISKWEBGROUP ".escapeshellarg($runas_gid)." 2>&1", $engine_out, $retval);
+    if ($force_amportal_conf) {
+        out("issabelpbx_settings not initialized yet: user/group settings are set from ".AMP_CONF." and the defaults later");
+    } else {
+        if ($retval != 0) {
+            install_error("issabelpbx_engine admin issabelpbx_setting AMPASTERISKWEBGROUP failed (exit $retval)");
+            foreach ($engine_out as $line) {
+                out("  ".$line);
+            }
+        }
+        // issabelpbx_setting loads the asterisk-writable bootstrap: as that user
+        $ipbx_setting = $amp_conf["AMPBIN"]."/issabelpbx_setting";
+        foreach (array('AMPASTERISKWEBUSER' => $runas_uid, 'AMPASTERISKGROUP' => $runas_gid,
+            'AMPASTERISKUSER' => $runas_uid, 'AMPDEVGROUP' => $runas_gid,
+            'AMPDEVUSER' => $runas_uid, 'ASTMANAGERHOST' => $asteriskip) as $setting => $value) {
+            install_step(array($ipbx_setting, $setting, $value), "issabelpbx_setting $setting");
+        }
     }
     // edit conf file passwords and then
     // reload manager in asterisk if it is running:
+    // apply_conf.sh rewrites ASTETCDIR/manager.conf and loads the PHP
+    // bootstrap from AMPWEBROOT (both the asterisk user's): it runs as that user
     //
     if (file_exists(dirname(__FILE__)."/apply_conf.sh")) {
         out("apply username/password changes to conf files:");
@@ -1850,17 +1896,18 @@ if (!$dryrun) {
         $apply_conf_out = array();
         if ($force_amportal_conf) {
             out("running apply_conf.sh from " . AMP_CONF);
-            putenv('FORCE_AMPORTAL_CONF=1');
-            exec(dirname(__FILE__)."/apply_conf.sh ".AMP_CONF, $apply_conf_out);
-            putenv('FORCE_AMPORTAL_CONF=');
+            $retval = install_run_as_user(array('env', 'FORCE_AMPORTAL_CONF=1', dirname(__FILE__)."/apply_conf.sh", AMP_CONF), 'exec', $apply_conf_out);
         } else {
             out("running apply_conf.sh from issabelpbx_settings");
-            exec(dirname(__FILE__)."/apply_conf.sh", $apply_conf_out);
+            $retval = install_run_as_user(array(dirname(__FILE__)."/apply_conf.sh"), 'exec', $apply_conf_out);
         }
         foreach ($apply_conf_out as $line) {
             out($line);
         }
         unset($apply_conf_out);
+        if ($retval != 0 && $retval != 126) {
+            out("[WARNING] apply_conf.sh exited with $retval");
+        }
         out("done with apply_conf.sh");
     }
 
@@ -1872,13 +1919,22 @@ if (!$dryrun) {
 
     outn("creating missing #include files..");
     $include_err = false;
-    exec("grep '#include' ".escapeshellarg(rtrim($amp_conf['ASTETCDIR'], '/'))."/*.conf | sed 's/;.*//; s/#include//'",$output,$retcode);
-    if ($retcode != 0) {
+    // grep runs as the asterisk user: a *.conf there may be a planted symlink
+    $include_out = array();
+    $include_confs = glob(rtrim($amp_conf['ASTETCDIR'], '/')."/*.conf");
+    $retcode = 0;
+    if ($include_confs) {
+        $retcode = install_run_as_user(array_merge(array('grep', '-H', '-e', '#include', '--'), $include_confs), 'exec', $include_out);
+    }
+    // 1: no #include anywhere
+    if ($retcode > 1) {
         out("Error code $retcode: trying to search for missing #include files");
         $include_err = true;
     }
 
-    foreach($output as $file) {
+    foreach($include_out as $file) {
+        // what sed 's/;.*//; s/#include//' did
+        $file = preg_replace('/#include/', '', preg_replace('/;.*/', '', $file), 1);
         if (trim($file) == '') {
             continue;
         }
@@ -1985,8 +2041,7 @@ issabelpbx_settings_init(true);
 out("..OK");
 
 outn("Setting manager password..");
-install_run_as_user(array($amp_conf["AMPBIN"]."/issabelpbx_setting", 'AMPMGRPASS', $manager_pass));
-out("..OK");
+out(install_step(array($amp_conf["AMPBIN"]."/issabelpbx_setting", 'AMPMGRPASS', $manager_pass), "issabelpbx_setting AMPMGRPASS") ? "..FAILED" : "..OK");
 
 
 $valid_langs = array("es_ES", "pt_BR", "bg_BG", "zh_CN", "de_DE", "fr_FR", "he_IL", "hu_HU", "it_IT", "pt_PT", "ru_RU", "sv_SE", "ja_JP");
@@ -2057,10 +2112,14 @@ if ($module_install && !$update_links) {
 
 if($update_links) {
     //copy framework into installed folder if it doesnt already exist
-    if(!file_exists($amp_conf['AMPWEBROOT'].'/admin/modules/framework')) {
-        mkdir($amp_conf['AMPWEBROOT'].'/admin/modules/framework');
+    // as the asterisk user: the web root is its directory
+    $r = install_file_ops(array(
+        array('op' => 'mkdir', 'path' => $amp_conf['AMPWEBROOT'].'/admin/modules/framework', 'mode' => 0755, 'recursive' => false),
+        array('op' => 'copy', 'src' => __DIR__.'/module.xml', 'dst' => $amp_conf['AMPWEBROOT'].'/admin/modules/framework/module.xml', 'mode' => null),
+    ));
+    foreach ($r['errors'] as $err) {
+        install_error($err);
     }
-    copy(__DIR__.'/module.xml',$amp_conf['AMPWEBROOT'].'/admin/modules/framework/module.xml');
 }
 
 if($install_moh) {
@@ -2097,6 +2156,9 @@ if($final_restart) {
     out("* upgrade is in progress.                                               *",false);
     out("*************************************************************************",false);
 }
+
+// exit 1 when a step failed (install_error), after everything else ran
+install_finish();
 
 // vim: set ts=4 sw=4 : //
 // Ensure you 'set modeline' in your ~/.vimrc to activate this //

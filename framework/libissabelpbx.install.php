@@ -211,12 +211,8 @@ function install_as_user_command($user, array $argv) {
  * @return int the exit status of the command
  */
 function install_run_as_user(array $argv, $mode = 'exec', &$output = null) {
-    global $runas_uid;
-    $user = isset($runas_uid) ? (string) $runas_uid : 'asterisk';
-    $pw = function_exists('posix_getpwnam') ? posix_getpwnam($user) : false;
-    $cmd = install_as_user_command($user, $argv);
-    if ($cmd === false || !is_array($pw) || $pw['uid'] === 0 || $pw['gid'] === 0) {
-        out("ERROR: will not run ".$argv[0]." as '$user' (unknown user, uid/gid 0 or not a user name)");
+    $cmd = install_user_command_checked($argv);
+    if ($cmd === false) {
         return 126;
     }
     $retval = 0;
@@ -234,38 +230,409 @@ function install_run_as_user(array $argv, $mode = 'exec', &$output = null) {
 }
 
 /**
- * chown -R a directory amp_mkdir() created to the IssabelPBX user.
- * The path can come from settings asterisk controls (asterisk.conf,
- * amportal.conf): never through a shell, and never following symlinks.
+ * The install_as_user_command() line for $argv as the install user ($runas_uid,
+ * default asterisk), or false (recorded as an install error) when that user
+ * does not exist or has uid/gid 0.
+ *
+ * @return string|false
+ */
+function install_user_command_checked(array $argv) {
+    global $runas_uid;
+    $user = isset($runas_uid) ? (string) $runas_uid : 'asterisk';
+    $pw = function_exists('posix_getpwnam') ? posix_getpwnam($user) : false;
+    $cmd = install_as_user_command($user, $argv);
+    if ($cmd === false || !is_array($pw) || $pw['uid'] === 0 || $pw['gid'] === 0) {
+        install_error("will not run ".(count($argv) ? $argv[0] : '(nothing)')." as '$user' (unknown user, uid/gid 0 or not a user name)");
+        return false;
+    }
+    return $cmd;
+}
+
+/**
+ * install_run_as_user() with $input on the command's standard input; its
+ * standard output and error are returned in $output (one string).
+ *
+ * @return int the exit status of the command (126: refused, nothing ran)
+ */
+function install_run_as_user_stdin(array $argv, $input, &$output = null) {
+    $output = '';
+    $cmd = install_user_command_checked($argv);
+    if ($cmd === false) {
+        return 126;
+    }
+    $proc = proc_open($cmd.' 2>&1', array(0 => array('pipe', 'r'), 1 => array('pipe', 'w')), $pipes);
+    if (!is_resource($proc)) {
+        return 127;
+    }
+    // the command reads all of its input before it writes anything
+    $len = strlen($input);
+    for ($off = 0; $off < $len; $off += $n) {
+        $n = @fwrite($pipes[0], substr($input, $off, 65536));
+        if (!$n) {
+            break;
+        }
+    }
+    fclose($pipes[0]);
+    $output = (string) stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    return proc_close($proc);
+}
+
+/** Print a line through install_amp's out() when there is one. */
+function install_say($msg) {
+    if (function_exists('out')) {
+        out($msg);
+    } else {
+        fwrite(STDERR, $msg."\n");
+    }
+}
+
+/**
+ * Report an install error: printed now as "ERROR: ...", and kept so that
+ * install_finish() reports it again and makes install_amp exit 1.
+ */
+function install_error($msg) {
+    global $install_errors;
+    if (!isset($install_errors) || !is_array($install_errors)) {
+        $install_errors = array();
+    }
+    $install_errors[] = $msg;
+    install_say("ERROR: ".$msg);
+}
+
+/** End of install_amp: list the recorded errors and exit 1 when there is any. */
+function install_finish() {
+    global $install_errors;
+    if (!empty($install_errors)) {
+        install_say(count($install_errors)." error(s) during the install:");
+        foreach ($install_errors as $msg) {
+            install_say(" - ".$msg);
+        }
+        exit(1);
+    }
+}
+
+/**
+ * Run an install step as the install user (install_run_as_user) and record a
+ * non-zero exit status as an install error naming $what. Returns the status.
+ */
+function install_step(array $argv, $what, $mode = 'exec', &$output = null) {
+    $output = array();
+    $retval = install_run_as_user($argv, $mode, $output);
+    // 126 (refused drop) is already recorded by install_user_command_checked()
+    if ($retval != 0 && $retval != 126) {
+        install_error("$what failed (exit $retval)");
+        foreach ((array) $output as $line) {
+            install_say("  ".$line);
+        }
+    } elseif ($retval == 126) {
+        install_say("  ($what not done)");
+    }
+    return $retval;
+}
+
+/** True when this process runs as root. */
+function install_is_root() {
+    return function_exists('posix_geteuid') && posix_geteuid() === 0;
+}
+
+/*
+ * File operations in directories the asterisk user controls.
+ *
+ * AMPWEBROOT, AMPBIN, ASTETCDIR, ASTVARLIBDIR ... are owned by the asterisk
+ * user and their paths come from asterisk-writable settings (amportal.conf,
+ * asterisk.conf). A write by root there follows whatever symlink that user
+ * planted (onto /etc/shadow, /etc/profile.d, ...). install_file_ops() runs a
+ * list of operations as the install user when the caller is root (in one
+ * PHP process started through install_run_as_user_stdin(), from this
+ * root-owned file), and in-process otherwise (the framework module installer
+ * already runs as asterisk). The operations never write through a symlink at
+ * the destination: files are written to a new temporary file (O_EXCL) and
+ * renamed over it, which replaces a link instead of following it.
+ *
+ * Operations (arrays):
+ *   mkdir   path, mode (int), recursive (bool)
+ *   copy    src, dst, mode (int|null: keep the existing file's mode),
+ *           backup (string|null: rename an existing dst to dst.backup first)
+ *   symlink target, dst (replaces dst)
+ *   write   dst, data (base64), mode (int|null)
+ *   read    path; the result (base64) is in results[index]
+ * Returns array('errors' => list of messages, 'results' => array).
+ */
+function install_file_ops(array $ops) {
+    if (!count($ops)) {
+        return array('errors' => array(), 'results' => array());
+    }
+    $ops = array_values($ops);
+    if (!install_is_root()) {
+        return install_apply_file_ops($ops);
+    }
+    $input = json_encode($ops, JSON_UNESCAPED_SLASHES);
+    if ($input === false) {
+        return array('errors' => array('file operations not run: a path is not valid UTF-8'), 'results' => array());
+    }
+    $php = PHP_BINARY != '' ? PHP_BINARY : 'php';
+    $rc = install_run_as_user_stdin(array($php, '-n', '-d', 'display_errors=stderr', '-r',
+        'require $argv[1]; exit(install_file_ops_worker());', __FILE__), $input, $output);
+    // the worker's output is untrusted (it runs as the asterisk user): JSON only
+    $result = null;
+    $other = array();
+    foreach (explode("\n", $output) as $line) {
+        if (strpos($line, install_file_ops_mark()) === 0) {
+            $result = json_decode(substr($line, strlen(install_file_ops_mark())), true);
+        } elseif (trim($line) !== '') {
+            $other[] = $line;
+        }
+    }
+    if (!is_array($result) || !isset($result['errors']) || !is_array($result['errors'])) {
+        $why = $rc == 126 ? 'privilege drop refused' : "exit $rc".(count($other) ? ': '.implode(' | ', array_slice($other, 0, 5)) : '');
+        return array('errors' => array(count($ops)." file operation(s) not done ($why)"), 'results' => array());
+    }
+    foreach ($other as $line) {
+        install_say($line);
+    }
+    $result['errors'] = array_map('strval', $result['errors']);
+    if (!isset($result['results']) || !is_array($result['results'])) {
+        $result['results'] = array();
+    }
+    return $result;
+}
+
+function install_file_ops_mark() {
+    return 'IPBX-FILE-OPS-RESULT ';
+}
+
+/** Entry point of the file operation worker: JSON operations on stdin. */
+function install_file_ops_worker() {
+    $ops = json_decode((string) stream_get_contents(STDIN), true);
+    if (is_array($ops)) {
+        $result = install_apply_file_ops($ops);
+    } else {
+        $result = array('errors' => array('invalid file operation list'), 'results' => array());
+    }
+    echo install_file_ops_mark(), json_encode($result, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), "\n";
+    return count($result['errors']) ? 1 : 0;
+}
+
+/** Run file operations in this process (see install_file_ops()). */
+function install_apply_file_ops(array $ops) {
+    $errors = array();
+    $results = array();
+    foreach ($ops as $i => $op) {
+        $result = null;
+        $err = is_array($op) ? install_apply_file_op($op, $result) : 'invalid file operation';
+        if ($err !== null) {
+            $errors[] = $err;
+        } elseif ($result !== null) {
+            $results[$i] = $result;
+        }
+    }
+    return array('errors' => $errors, 'results' => $results);
+}
+
+/** One file operation; returns null or an error message. */
+function install_apply_file_op(array $op, &$result) {
+    $kind = isset($op['op']) ? $op['op'] : '';
+    $mode = isset($op['mode']) ? (int) $op['mode'] : null;
+    switch ($kind) {
+    case 'mkdir':
+        $path = (string) $op['path'];
+        clearstatcache(true, $path);
+        if (is_dir($path)) {
+            return null;
+        }
+        return @mkdir($path, $mode === null ? 0755 : $mode, !empty($op['recursive'])) ? null : "cannot create directory $path";
+    case 'copy':
+        $dst = (string) $op['dst'];
+        if (isset($op['backup']) && (string) $op['backup'] !== '' && (is_link($dst) || file_exists($dst))) {
+            if (!@rename($dst, $dst.$op['backup'])) {
+                return "cannot rename $dst to $dst".$op['backup'];
+            }
+        }
+        $in = @fopen((string) $op['src'], 'rb');
+        if ($in === false) {
+            return "cannot read ".$op['src'];
+        }
+        $err = install_replace_file($dst, function ($fh) use ($in) {
+            return stream_copy_to_stream($in, $fh) !== false;
+        }, $mode);
+        fclose($in);
+        return $err;
+    case 'symlink':
+        $dst = (string) $op['dst'];
+        if (is_link($dst) || file_exists($dst)) {
+            if (!is_link($dst) && is_dir($dst)) {
+                return "cannot link $dst: it is a directory";
+            }
+            if (!@unlink($dst)) {
+                return "cannot remove $dst";
+            }
+        }
+        return @symlink((string) $op['target'], $dst) ? null : "cannot link $dst";
+    case 'write':
+        $data = base64_decode((string) $op['data'], true);
+        if ($data === false) {
+            return "invalid data for ".$op['dst'];
+        }
+        return install_replace_file((string) $op['dst'], function ($fh) use ($data) {
+            return fwrite($fh, $data) === strlen($data);
+        }, $mode);
+    case 'read':
+        $path = (string) $op['path'];
+        $data = is_dir($path) ? false : @file_get_contents($path);
+        if ($data === false) {
+            return "cannot read $path";
+        }
+        $result = base64_encode($data);
+        return null;
+    }
+    return "unknown file operation '$kind'";
+}
+
+/**
+ * Write a new $dst: $fill($handle) writes the content into a new temporary
+ * file next to it (created with O_EXCL, never an existing file or link),
+ * which is then renamed over $dst. A symlink at $dst is replaced, not
+ * followed. $mode null keeps the mode of an existing regular file (0666 minus
+ * the umask for a new one). Returns null or an error message.
+ */
+function install_replace_file($dst, $fill, $mode = null) {
+    clearstatcache(true, $dst);
+    if (!is_link($dst) && is_dir($dst)) {
+        return "cannot write $dst: it is a directory";
+    }
+    if ($mode === null) {
+        $st = @lstat($dst);
+        $mode = ($st !== false && ($st['mode'] & 0170000) === 0100000) ? $st['mode'] & 0777 : 0666 & ~umask();
+    }
+    $tmp = dirname($dst).'/.'.basename($dst).'.ipbx-'.bin2hex(random_bytes(6));
+    $fh = @fopen($tmp, 'x');
+    if ($fh === false) {
+        return "cannot write $dst (cannot create a file in ".dirname($dst).")";
+    }
+    $ok = @chmod($tmp, 0600) && $fill($fh) && fflush($fh);
+    $ok = fclose($fh) && $ok;
+    $ok = $ok && @chmod($tmp, $mode) && @rename($tmp, $dst);
+    if (!$ok) {
+        @unlink($tmp);
+        return "cannot write $dst";
+    }
+    return null;
+}
+
+/** Write $data to $path as the install user (see install_file_ops()). */
+function install_write_file_as_user($path, $data, $mode = null) {
+    $r = install_file_ops(array(array('op' => 'write', 'dst' => $path, 'data' => base64_encode($data), 'mode' => $mode)));
+    foreach ($r['errors'] as $err) {
+        install_error($err);
+    }
+    return !count($r['errors']);
+}
+
+/** Read $path as the install user; false (error recorded) when it cannot. */
+function install_read_file_as_user($path) {
+    $r = install_file_ops(array(array('op' => 'read', 'path' => $path)));
+    foreach ($r['errors'] as $err) {
+        install_error($err);
+    }
+    if (count($r['errors']) || !isset($r['results'][0])) {
+        return false;
+    }
+    return base64_decode((string) $r['results'][0], true);
+}
+
+/**
+ * Run the operations recursive_copy() queued. Those whose destination is a
+ * root-only system sbin directory (amportal into AMPSBIN) run here as root;
+ * all others go through install_file_ops(). Errors are recorded (at most 20
+ * printed one by one). Returns the number of failed operations.
+ */
+function install_run_file_queue(array $queue) {
+    $user_ops = array();
+    $root_ops = array();
+    foreach ($queue as $op) {
+        if (!empty($op['as_root'])) {
+            unset($op['as_root']);
+            $root_ops[] = $op;
+        } else {
+            $user_ops[] = $op;
+        }
+    }
+    $r = install_file_ops($user_ops);
+    $errors = $r['errors'];
+    if (count($root_ops)) {
+        $r = install_apply_file_ops($root_ops);
+        $errors = array_merge($errors, $r['errors']);
+    }
+    foreach (array_slice($errors, 0, 20) as $err) {
+        install_error($err);
+    }
+    if (count($errors) > 20) {
+        install_error((count($errors) - 20)." more file operation error(s)");
+    }
+    return count($errors);
+}
+
+/**
+ * The real path of $dir when it is a system sbin directory that only root can
+ * change (every component root-owned, not group/world writable), else false.
+ * Only there does root itself write (amportal); AMPSBIN comes from the
+ * asterisk-writable amportal.conf, hence the fixed list.
+ */
+function install_root_sbin_dir($dir) {
+    $real = realpath($dir);
+    if ($real === false || !in_array($real, array('/usr/sbin', '/usr/local/sbin', '/sbin'), true)) {
+        return false;
+    }
+    for ($p = $real; ; $p = dirname($p)) {
+        $st = @lstat($p);
+        if ($st === false || $st['uid'] !== 0 || ($st['mode'] & 0022)) {
+            return false;
+        }
+        if ($p === '/') {
+            return $real;
+        }
+    }
+}
+
+/**
+ * chown -R a directory amp_mkdir_root() created to the IssabelPBX user:
+ * never through a shell, and never following symlinks.
  */
 function amp_mkdir_chown($directory) {
     global $runas_uid, $runas_gid;
     exec('chown -R -P -- '.escapeshellarg($runas_uid.':'.$runas_gid).' '.escapeshellarg($directory));
 }
 
+/**
+ * Create a directory whose path comes from settings the asterisk user
+ * controls (asterisk.conf, amportal.conf): as that user when running as root
+ * (install_file_ops), so it is created only where that user could create it
+ * and is owned by it. Returns false (error recorded) when it fails.
+ */
 function amp_mkdir($directory, $mode = "0755", $recursive = false) {
-    global $runas_uid;
-    global $runas_gid;
     debug("mkdir ".$directory.", ".$mode);
-    $ntmp = sscanf($mode,"%o",$modenum); //assumes all inputs are octal
-    if (version_compare(phpversion(), '5.0') < 0) {
-        // php <5 can't recursively create directories
-        if ($recursive) {
-            $output = false;
-            $return_value = false;
-            exec("mkdir -m ".escapeshellarg($mode)." -p -- ".escapeshellarg($directory),  $output, $return_value);
-            amp_mkdir_chown($directory);
-            return ($return_value == 0);
-        } else {
-            $ret=mkdir($directory, $modenum);
-            amp_mkdir_chown($directory);
-            return $ret;
-        }
-    } else {
-        $ret=mkdir($directory, $modenum, $recursive);
-        amp_mkdir_chown($directory);
-        return $ret;
+    sscanf($mode, "%o", $modenum); //assumes all inputs are octal
+    $r = install_file_ops(array(array('op' => 'mkdir', 'path' => $directory, 'mode' => $modenum, 'recursive' => (bool) $recursive)));
+    foreach ($r['errors'] as $err) {
+        install_error($err);
     }
+    return !count($r['errors']);
+}
+
+/**
+ * Create a directory root typed in the interactive install_amp questions
+ * (AMPWEBROOT, AMPBIN, AMPSBIN): as root, then chown -R to the IssabelPBX
+ * user unless $chown is false (AMPSBIN stays root's).
+ */
+function amp_mkdir_root($directory, $mode = "0755", $chown = true) {
+    debug("mkdir ".$directory.", ".$mode);
+    sscanf($mode, "%o", $modenum);
+    $ret = @mkdir($directory, $modenum, true);
+    if ($ret && $chown) {
+        amp_mkdir_chown($directory);
+    }
+    return $ret;
 }
 
 /**
@@ -329,6 +696,13 @@ function substitute_readlinks($source,$links) {
 }
 
 /** Recursively copy a directory
+ *
+ * The destinations are in directories the asterisk user controls (and come
+ * from its settings): the copies, links and directories are queued and run
+ * by install_run_file_queue() through install_file_ops() once the top-level
+ * call has walked the whole tree, so as root they are made as that user and
+ * a symlink planted at a destination is replaced, never written through.
+ * Returns array(number of files, number copied, number of failed operations).
  */
 function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") {
     global $dryrun;
@@ -337,8 +711,16 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
     global $asterisk_conf;
     global $install_moh;
     global $make_links;
+    global $install_copy_queue;
+    static $depth = 0;
+
+    if ($depth == 0) {
+        $install_copy_queue = array();
+    }
+    $depth++;
 
     $moh_subdir = isset($amp_conf['MOHDIR']) ? trim(trim($amp_conf['MOHDIR']),'/') : 'mohmp3';
+    $as_root = install_is_root();
 
     // total # files, # actually copied
     $num_files = $num_copied = 0;
@@ -347,16 +729,13 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
 
     if (is_dir($dirsourceparent.$dirsource)) $dir_handle = opendir($dirsourceparent.$dirsource);
 
-    /*
-    echo "dirsourceparent: "; var_dump($dirsourceparent);
-    echo "dirsource: "; var_dump($dirsource);
-    echo "dirdest: "; var_dump($dirdest);
-     */
-
     while (isset($dir_handle) && ($file = readdir($dir_handle))) {
         if (($file!=".") && ($file!="..") && ($file != "CVS") && ($file != ".svn") && (!preg_match("/\.git/",$file))) {
             $source = $dirsourceparent.$dirsource."/".$file;
-            $destination =  $dirdest.$dirsource."/".$file;
+            $is_dir = is_dir($source);
+            // a directory is mapped with a trailing '/', so a top-level
+            // "htdocs" maps to AMPWEBROOT like the files below it do
+            $destination =  $dirdest.$dirsource."/".$file.($is_dir ? "/" : "");
 
             if ($dirsource == "" && $file == "moh" && !$install_moh) {
                 // skip to the next dir
@@ -366,17 +745,18 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
             if(basename($dirsourceparent)=='framework' || basename($dirsourceparent)=='amp_conf' || basename($dirsourceparent)=='core') {
                 $destination=str_replace("/htdocs/",trim($amp_conf["AMPWEBROOT"])."/",$destination);
                 $pos = strpos($destination,"/sbin");
-                $destination=substr(str_replace("/sbin",trim($amp_conf["AMPSBIN"]),$destination),$pos);
+                $destination=substr(str_replace("/sbin",trim($amp_conf["AMPSBIN"]),$destination),(int)$pos);
                 $pos = 0;
                 $pos = strpos($destination,"/bin");
-                $destination=substr(str_replace("/bin",trim($amp_conf["AMPBIN"]),$destination),$pos);
+                $destination=substr(str_replace("/bin",trim($amp_conf["AMPBIN"]),$destination),(int)$pos);
                 $pos = 0;
                 $pos = strpos($destination,"/agi-bin");
-                $destination=substr(str_replace("/agi-bin",trim($asterisk_conf["astagidir"]),$destination),$pos);
+                $destination=substr(str_replace("/agi-bin",trim($asterisk_conf["astagidir"]),$destination),(int)$pos);
                 $pos = 0;
-                if(basename($dirsourceparent)=='framework') {
+                // amp_conf/sounds too: unmapped it went to /sounds
+                if(basename($dirsourceparent)=='framework' || basename($dirsourceparent)=='amp_conf') {
                     $pos = strpos($destination,"/sounds");
-                    $destination=substr(str_replace("/sounds",trim($asterisk_conf["astdatadir"])."/sounds",$destination),$pos);
+                    $destination=substr(str_replace("/sounds",trim($asterisk_conf["astdatadir"])."/sounds",$destination),(int)$pos);
                     $pos = 0;
                 }
             }
@@ -384,21 +764,25 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
             $destination=str_replace("/astetc",trim($asterisk_conf["astetcdir"]),$destination);
             $destination=str_replace("/astvarlib",trim($asterisk_conf["astvarlibdir"]),$destination);
             $destination=str_replace("/moh",trim($asterisk_conf["astdatadir"])."/$moh_subdir",$destination);
+            if ($is_dir && strlen($destination) > 1) {
+                $destination = rtrim($destination, "/");
+            }
 
             // if this is a directory, ensure destination exists
-            if (is_dir($source)) {
-                if (!file_exists($destination)) {
+            if ($is_dir) {
+                if (!is_dir($destination)) {
                     if ((!$dryrun) && ($destination != "")) {
-                        amp_mkdir($destination, "0750", true);
+                        $install_copy_queue[] = array('op' => 'mkdir', 'path' => $destination, 'mode' => 0750, 'recursive' => true);
                     }
                 }
             }
 
             //var_dump($md5sums);
-            if (!is_dir($source)) {
+            if (!$is_dir) {
                 $md5_source = preg_replace("|^/?amp_conf/|", "/", $source);
 
-                if ($check_md5s && file_exists($destination) && isset($md5sums[$md5_source]) && (md5_file($destination) != $md5sums[$md5_source])) {
+                // a link at the destination is replaced without reading it
+                if ($check_md5s && !is_link($destination) && file_exists($destination) && isset($md5sums[$md5_source]) && (md5_file($destination) != $md5sums[$md5_source])) {
                     // double check using diff utility (and ignoring whitespace)
                     // This is a somewhat edge case (eg, the file doesn't match
                     // it's md5 sum from the previous version, but no substantial
@@ -423,27 +807,29 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                 if ($overwrite) {
                     debug(($make_links ? "link" : "copy")." ".$source." -> ".$destination);
                     if (!$dryrun) {
+                        $op = array('dst' => $destination);
+                        // root itself writes only into a root-only system
+                        // sbin directory (amportal), everything else as the
+                        // asterisk user
+                        $root_dir = $as_root ? install_root_sbin_dir(dirname($destination)) : false;
+                        if ($root_dir !== false) {
+                            $op = array('dst' => $root_dir.'/'.basename($destination), 'as_root' => true);
+                        }
                         if ($make_links && !in_array(basename($source),$never_symlink)) {
-                            // symlink, unlike copy, doesn't overwrite - have to delete first
-                            if (is_link($destination) || file_exists($destination)) {
-                                unlink($destination);
-                            }
-
                             $links = recursive_readlink($source);
                             if (!empty($links)) {
-                                symlink(substitute_readlinks($source,$links), $destination);
+                                $op['target'] = substitute_readlinks($source,$links);
                             } else {
-                                symlink(dirname(__FILE__)."/".$source, $destination);
+                                $op['target'] = dirname(__FILE__)."/".$source;
                             }
+                            $op['op'] = 'symlink';
                         } else {
-                            if(file_exists($destination) && preg_match("/\.conf$/",$destination)) {
-                                rename($destination,$destination.".old_".date('YMd_His'));
-                            }
-                            copy($source, $destination);
-                            if(preg_match("/\/bin/",$source) || preg_match("/\/sbin/",$source)) {
-                                chmod($destination,0755);
-                            }
+                            $op['op'] = 'copy';
+                            $op['src'] = $source;
+                            $op['mode'] = (preg_match("/\/bin/",$source) || preg_match("/\/sbin/",$source)) ? 0755 : null;
+                            $op['backup'] = preg_match("/\.conf$/",$destination) ? ".old_".date('YMd_His') : null;
                         }
+                        $install_copy_queue[] = $op;
                         $num_copied++;
                     }
                 } else {
@@ -460,7 +846,14 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
 
     if (isset($dir_handle)) closedir($dir_handle);
 
-    return array($num_files, $num_copied);
+    $depth--;
+    $num_failed = 0;
+    if ($depth == 0) {
+        $num_failed = install_run_file_queue($install_copy_queue);
+        $install_copy_queue = array();
+    }
+
+    return array($num_files, $num_copied, $num_failed);
 }
 
 function read_md5_file($filename) {

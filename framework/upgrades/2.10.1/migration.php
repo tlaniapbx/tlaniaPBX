@@ -1,7 +1,12 @@
 <?php
 //add setting for buffer compression callback
 global $amp_conf;
-include_once ($amp_conf['AMPWEBROOT'].'/admin/libraries/issabelpbx_conf.class.php');
+// install_amp runs this as root: the class from this (root-owned) source
+// tree, never from AMPWEBROOT (asterisk-writable, path from amportal.conf);
+// the framework module installer (asterisk) has it loaded already
+if (!class_exists('issabelpbx_conf')) {
+	include_once (__DIR__.'/../../amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
+}
 $issabelpbx_conf =& issabelpbx_conf::create();
 
 outn(_("removing deprecated Advanced settings if needed.."));
@@ -27,7 +32,10 @@ out(_("ok"));
 
 // Read in manager.conf and strip out any #includes to avoid warnings
 //
-$orig_manager = file($amp_conf['ASTETCDIR'] . '/manager.conf');
+// ASTETCDIR is the asterisk user's: read and written as that user when
+// install_amp (root) runs this, never through a symlink planted there
+$orig_manager = install_read_file_as_user($amp_conf['ASTETCDIR'] . '/manager.conf');
+$orig_manager = $orig_manager === false ? false : preg_split('/(?<=\n)/', $orig_manager, -1, PREG_SPLIT_NO_EMPTY);
 if (is_array($orig_manager) && !empty($orig_manager)) {
 	$manager = array();
 	foreach ($orig_manager as $l) {
@@ -53,7 +61,7 @@ if (is_array($orig_manager) && !empty($orig_manager)) {
 				$new_manager[] = 'writetimeout = ' . $amp_conf['ASTMGRWRITETIMEOUT'] . "\n";
 			}
 		}
-		if (file_put_contents($amp_conf['ASTETCDIR'] . '/manager.conf', $new_manager)) {
+		if (install_write_file_as_user($amp_conf['ASTETCDIR'] . '/manager.conf', implode('', $new_manager))) {
 			out(_("writetimeout added to manager.conf"));
 		} else {
 			out(_("an error occurred trying to write out manager.conf changes"));

@@ -49,10 +49,11 @@ bad=$(printf '%s\n' "$bad" | grep -v 'ipbx_libexec."/issabelpbx_engine")." admin
 [ -z "$bad" ]
 check "install_amp: no exec/system/passthru of module_admin, issabelpbx_setting or retrieve_conf as root" $? "$bad"
 for tool in module_admin issabelpbx_setting retrieve_conf; do
-	printf '%s\n' "$code" | grep -qE "install_run_as_user\(.*AMPBIN.*/$tool"
-	check "install_amp: $tool runs through install_run_as_user" $?
+	# install_step = install_run_as_user plus the exit status check
+	printf '%s\n' "$code" | grep -qE "install_(run_as_user|step)\(.*AMPBIN.*/$tool"
+	check "install_amp: $tool runs through install_run_as_user/install_step" $?
 done
-n=$(printf '%s\n' "$code" | grep -cE "install_run_as_user\(array\(\\\$amp_conf\['AMPBIN'\]\.\"/module_admin\"")
+n=$(printf '%s\n' "$code" | grep -cE "install_(run_as_user|step)\(array\(\\\$amp_conf\['AMPBIN'\]\.\"/module_admin\"")
 [ "$n" -eq 5 ]
 check "install_amp: all 5 module_admin calls (install, checkdepends, -f install x2, -f enable) drop" $? "found $n"
 ! printf '%s\n' "$code" | grep -qE 'sudo -u \$(runas_uid|asteriskuser)'
@@ -76,9 +77,9 @@ c=$(printf '%s\n' "$im" | grep -n 'recursive_copy(' | head -1 | cut -d: -f1)
 o=$(printf '%s\n' "$im" | grep -n 'install_engine_chown();' | head -1 | cut -d: -f1)
 i=$(printf '%s\n' "$im" | grep -n '"/module_admin", .install.' | head -1 | cut -d: -f1)
 [ -n "$c" ] && [ -n "$o" ] && [ -n "$i" ] && [ "$c" -lt "$o" ] && [ "$o" -lt "$i" ]
-check "install_modules: copy as root, engine chown, then module_admin install as asterisk" $? "copy=$c chown=$o install=$i"
+check "install_modules: copy (as asterisk), engine chown, then module_admin install as asterisk" $? "copy=$c chown=$o install=$i"
 ! printf '%s\n' "$im" | grep -qE '(^|[^a-z_])(chown|chgrp)\('
-check "install_modules: lchown/lchgrp on the module directory (no symlink follow)" $?
+check "install_modules: root does not chown the module directory (created as asterisk)" $?
 
 # --- libissabelpbx.install.php: classes from the source tree -----------------
 libcode=$(grep -vE '^[[:space:]]*(//|\*|/\*)' "$lib")
@@ -244,12 +245,12 @@ check "amp_mkdir: a directory name with ;touch is never run by a shell" $?
 rm -rf "$inj_dir"
 ! grep -qE 'exec\("chown -R \$runas_uid' "$lib"
 check "amp_mkdir: no unescaped chown -R shell string left" $?
-grep -q "install_run_as_user(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template'" "$here/../install_amp" &&
+grep -qE "install_(run_as_user|step)\(array\('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template'" "$here/../install_amp" &&
 	! grep -qE '^[[:space:]]*copy\("/etc/asterisk/voicemail.conf.template"' "$here/../install_amp"
 check "install_amp: voicemail.conf is copied as asterisk, not by root copy()" $?
-grep -q "if (!is_link(\$amp_conf\['AMPWEBROOT'\].'/admin/modules')) {" "$here/../install_amp" &&
-	! grep -qE "^[[:space:]]*chown\(\$amp_conf\['AMPWEBROOT'\]\.'/admin/modules'" "$here/../install_amp"
-check "install_amp: the modules dir is lchown'ed only when it is not a symlink" $?
+grep -qF "amp_mkdir(\$amp_conf['AMPWEBROOT'].'/admin/modules/_cache',\"0777\",true);" "$here/../install_amp" &&
+	! grep -qE "^[[:space:]]*l?chown\(\\\$amp_conf\['AMPWEBROOT'\]\.'/admin/modules'" "$here/../install_amp"
+check "install_amp: the web modules dir is created as asterisk, never chown'ed by root" $?
 
 # --- framework PHP session dir allowed; %post keeps the DB password off argv -
 # (the path does not exist on a build host, so check the allowlist itself)

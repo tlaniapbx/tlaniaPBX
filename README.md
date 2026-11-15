@@ -90,12 +90,40 @@ Cambios respecto del original
   `module_admin` (`install`, `enable`, `checkdepends`), `issabelpbx_setting`, `retrieve_conf`
   y la creación de los `#include` que faltan corren como el usuario de `--uid` (por defecto
   `asterisk`) con `setsid -w runuser`, con cada argumento sin pasar por el shell: cargan
-  `bootstrap.php` y los `install.php` de los módulos desde `AMPWEBROOT`. Root solo copia los
-  archivos de los módulos, entrega la propiedad con `/usr/libexec/issabelpbx/issabelpbx_engine
-  chown` (antes y después de instalarlos; ya no con `AMPSBIN/amportal`, cuya ruta sale de
+  `bootstrap.php` y los `install.php` de los módulos desde `AMPWEBROOT`. También corren como
+  ese usuario `apply_conf.sh` (reescribe `manager.conf` y carga `bootstrap.php`), la búsqueda
+  de `#include` en `ASTETCDIR/*.conf`, `msgfmt` (los `.mo` de `AMPWEBROOT`), la copia de
+  `voicemail.conf` y, en `--uninstall`, el borrado de las herramientas de `AMPBIN` y de
+  `AMPWEBROOT/admin`.
+  Las escrituras en directorios de `asterisk` (`AMPWEBROOT`, `AMPBIN`, `ASTETCDIR`,
+  `ASTVARLIBDIR`, `ASTAGIDIR`, sonidos, música en espera, `ASTSPOOLDIR`) ya no las hace root:
+  la copia de archivos (`recursive_copy`, también con `--make-links`), los directorios
+  (`amp_mkdir`), `ASTETCDIR/version` (0444), `asterisk.conf` si falta, la contraseña de
+  `manager.conf` (lectura y escritura) y el `manager.conf` de la migración desde 2.10 se
+  hacen en un proceso PHP que corre como `asterisk` (lee el árbol de fuentes, que debe ser
+  legible por ese usuario, como el de `/usr/src/issabelPBX` del RPM). Cada archivo se escribe
+  en un temporal nuevo (`O_EXCL`) y se renombra sobre el destino: un enlace simbólico puesto
+  ahí se reemplaza, no se sigue, y los archivos nuevos ya son de `asterisk`. Root solo escribe
+  `amportal` en `AMPSBIN` si su ruta real es `/usr/sbin`, `/usr/local/sbin` o `/sbin` y
+  ningún componente es de otro usuario ni tiene escritura de grupo u otros; los directorios
+  que se escriben en las preguntas interactivas los crea root. Root entrega la propiedad de lo
+  que dejaron instalaciones anteriores con `/usr/libexec/issabelpbx/issabelpbx_engine chown`
+  (antes y después de instalar los módulos; ya no con `AMPSBIN/amportal`, cuya ruta sale de
   `amportal.conf`) y carga `issabelpbx_conf.class.php` y `cronmanager.class.php` del árbol de
-  fuentes (`/usr/src/issabelPBX`), no de `AMPWEBROOT`. `module_admin` ejecutado como root
-  llama a `/usr/libexec/issabelpbx/issabelpbx_engine chown`, no a la copia de `AMPBIN`.
+  fuentes (`/usr/src/issabelPBX`), no de `AMPWEBROOT`; las migraciones desde versiones
+  anteriores a 2.12.0.0 también. Ya no da el directorio de módulos del árbol de fuentes a
+  `asterisk` ni crea ahí un `_cache` 0777. `module_admin` ejecutado como root llama a
+  `/usr/libexec/issabelpbx/issabelpbx_engine chown`, no a la copia de `AMPBIN`.
+  Si falla un paso (`issabelpbx_setting`, `module_admin install/enable` de la segunda
+  vuelta, la copia de `voicemail.conf`, una operación de archivo o un cambio de usuario
+  rechazado, código 126), se imprime `ERROR: ...`, la instalación sigue y al final se listan
+  los errores y `install_amp` termina con código 1. En una instalación nueva,
+  `issabelpbx_setting` no se ejecuta antes de crear la tabla de ajustes (fallaba siempre con
+  "Unknown Setting"); esos valores salen de `amportal.conf` y de los valores por defecto. La
+  copia de `amp_conf` ya no crea `/htdocs` ni copia sonidos a `/sounds` (van a
+  `ASTDATADIR/sounds`). `apply_conf.sh`, al correr como `asterisk`, no puede ejecutar
+  `amportal chown` (avisa "you must be root"); la propiedad la arregla el paso
+  "Setting permissions on files".
 - **Permisos (`amportal chown`, `start`, `restart`):** las rutas de `chown_asterisk` salen de
   la configuración (`ASTETCDIR`, `AMPWEBROOT`, `AMPBIN`...), que puede cambiar `asterisk`.
   Root solo cambia dueño o permisos si la ruta real (enlaces resueltos) es uno de estos
