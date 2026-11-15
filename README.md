@@ -229,6 +229,17 @@ Prueba en vivo sobre imágenes reconstruidas desde cero (AlmaLinux 10.2, PHP 8.5
 | Recorrido de la interfaz con `E_ALL` (109 URL: menús y formularios de alta/edición) | 109/109 HTTP 200; el único aviso que quedaba (`pjsipsettings`) se corrigió después |
 | "Added to globals" de `retrieve_conf` | `AMPDBPASS` y `AMPMGRPASS` enmascarados |
 
+Revisión nativa de Gentle AI, commit por commit: los candidatos de riesgo alto y los de
+seguridad quedaron aprobados. Encontró 3 problemas críticos, ya corregidos:
+- paging perdía la búsqueda del *user-agent* de los teléfonos chan_sip;
+- un `Return()` vacío borraba `GOSUB_RETVAL` y rompía la detección del bloqueo de buzón en
+  grupos de timbrado y sígueme;
+- el `noload` de chan_sip.
+
+Los dos commits que solo agregan código de terceros (PEAR DB y la eliminación de librerías sin
+uso) superan el tamaño máximo que admite la revisión y se verificaron byte a byte contra los
+paquetes oficiales.
+
 Además, un verificador independiente revisó el rango completo (instalador, credenciales, SQL,
 dialplan). Encontró un único problema introducido (el `noload => chan_sip.so` descrito arriba),
 ya corregido. En PHPCompatibility solo quedan el controlador `rqlite` (no empaquetado), un
