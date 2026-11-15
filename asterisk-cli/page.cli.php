@@ -17,7 +17,7 @@ $tabindex = 0;
 <div class="field has-addons">
   <!--label class="label"><?php echo __("Command:")?></label-->
   <div class="control is-expanded">
-    <input class="input" type="text" autofocus name="txtCommand" placeholder="core show channels" value="<?php htmlspecialchars($txtCommand);?>" tabindex="<?php echo ++$tabindex;?>">
+    <input class="input" type="text" autofocus name="txtCommand" placeholder="core show channels" value="" tabindex="<?php echo ++$tabindex;?>">
   </div>
   <div class="control">
     <button class="button is-info">
@@ -28,7 +28,7 @@ $tabindex = 0;
 	<!--table class='table is-borderless is-narrow'>
 		<tr>
 			<td class="label" align="right"><?php echo __("Command:")?></td>
-			<td class="type"><input name="txtCommand" type="text" class="input w100" value="<?php htmlspecialchars($txtCommand);?>" tabindex="<?php echo ++$tabindex;?>"></td>
+			<td class="type"><input name="txtCommand" type="text" class="input w100" value="" tabindex="<?php echo ++$tabindex;?>"></td>
 		</tr>
 		
 		<tr>

@@ -63,6 +63,11 @@ function manager_get_config($engine) {
 	}
 }
 
+// Escape a manager field (name, secret) for HTML output
+function manager_html_escape($p_value) {
+	return htmlspecialchars($p_value, ENT_QUOTES);
+}
+
 // Get the manager list
 function manager_list() {
 	global $db;
@@ -77,8 +82,8 @@ function manager_list() {
 // Get manager infos
 function manager_get($p_name) {
 	global $db;
-	$sql = "SELECT name,secret,deny,permit,`read`,`write` FROM manager WHERE name = '$p_name'";
-	$res = $db->getRow($sql, DB_FETCHMODE_ASSOC);
+	$sql = "SELECT name,secret,deny,permit,`read`,`write` FROM manager WHERE name = ?";
+	$res = $db->getRow($sql, array($p_name), DB_FETCHMODE_ASSOC);
 	return $res;
 }
 
@@ -104,7 +109,8 @@ function manager_format_out($p_tab) {
 
 // Delete a manager
 function manager_del($p_name) {
-	$results = sql("DELETE FROM manager WHERE name = \"$p_name\"","query");
+	global $db;
+	$results = $db->query('DELETE FROM manager WHERE name = ?', array($p_name));
 }
 
 function manager_format_in($p_tab) {
@@ -232,7 +238,7 @@ function manager_hook_phpagiconf($viewing_itemid, $target_menuid) {
 	$managers = manager_list();
 	foreach ($managers as $manager) {
 		($manager['name'] === $selectedmanager) ? $selected="selected=\"selected\"" : $selected="";
-		$output .= "<option value=\"".$manager['name']."/".$manager['secret']."\" $selected>".$manager['name'];
+		$output .= "<option value=\"".manager_html_escape($manager['name']."/".$manager['secret'])."\" $selected>".manager_html_escape($manager['name']);
 	}
 	$output .="</select></td></tr>";
 	return $output;

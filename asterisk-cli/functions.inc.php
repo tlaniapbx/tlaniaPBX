@@ -3,8 +3,15 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright (C) 2005, Xorcom
 //	Copyright 2013 Schmooze Com Inc.
+// An Asterisk CLI command is single-line: strip CR/LF so extra AMI actions
+// cannot be chained through the Command action.
+function cli_sanitize_command($txtCommand) {
+	return str_replace(array("\r","\n"), '', $txtCommand);
+}
 function cli_runcommand($txtCommand) {
 	global $astman;
+
+	$txtCommand = cli_sanitize_command($txtCommand);
 
 	if ($astman) {
 

@@ -75,7 +75,7 @@ if ($extdisplay){
     //get details for this manager
     $thisManager = manager_get($extdisplay);
     extract(manager_format_out($thisManager));
-    echo "<h2>".__("Edit Manager").": ".$extdisplay."</h2>\n";
+    echo "<h2>".__("Edit Manager").": ".manager_html_escape($extdisplay)."</h2>\n";
 } else {
     echo "<h2>".__("Add Manager")."</h2>\n";
 }
@@ -88,11 +88,11 @@ if ($extdisplay){
     <tr><td colspan="2"><h5><?php echo _dgettext('amp','General Settings');?></h5></td></tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Manager name")?><span><?php echo __("Name of the manager without space.")?></span></a></td>
-        <td><input class="input w100" autofocus type="text" name="name" value="<?php echo (isset($name) ? $name : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+        <td><input class="input w100" autofocus type="text" name="name" value="<?php echo (isset($name) ? manager_html_escape($name) : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Manager secret")?><span><?php echo __("Password for the manager.")?></span></a></td>
-        <td><input class="input w100" type="text" name="secret" value="<?php echo (isset($secret) ? $secret : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+        <td><input class="input w100" type="text" name="secret" value="<?php echo (isset($secret) ? manager_html_escape($secret) : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Deny")?><span><?php echo __("If you want to deny many hosts or networks, use & char as separator.<br/><br/>Example: 192.168.1.0/255.255.255.0&10.0.0.0/255.0.0.0")?></span></a></td>
