@@ -2083,7 +2083,7 @@ function core_do_get_config($engine) {
                         $core_conf->addSipGeneral('limitonpeers','yes');
                     }
                 } else {
-                    $core_conf->addSipGeneral('tos','0x68'); // This really doesn't do anything with astersk not running as root
+                    $core_conf->addSipGeneral('tos','104'); // 0x68 = 104; tos probado en decimal (.branch sólo para Asterisk < 1.4)
                 }
                 $useragent = $amp_conf['SIPUSERAGENT'] . '-' . getversion() . "($version)";
                 $core_conf->addSipGeneral('useragent',$useragent);
