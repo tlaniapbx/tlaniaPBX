@@ -18,7 +18,7 @@ Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota 
 | TD-8 | LOW | 8 nombres `__*` reservados (directory.lib.php ×4, page.agi ×2, core/install.php ×2) | estilo; funcionan | phpcs W4 | backlog — al tocar archivo |
 | TD-9 | LOW | build/5.0/files/rqlite.php | curl_close() deprecado 8.5 (árbol legacy fuera del pipeline) | phpcs W5 | no aplica |
 | TD-10 | — | ext_macro 318 / chan_sip 98 / Macro( 50 hits | Clasificado: emisión Gosub-only verificada; chan_sip 100% tras gate `core_chan_sip_available()` | explorador | **resuelto** — detalles en ASTERISK24_COMPATIBILITY.md |
-| TD-11 | LOW | extensions.class.php:1402-1404, :1614-1696, :1273; phpagi :810-818 | Código muerto confirmado con cero llamadores (ext_deadagi, ext_mysql_*, MeetMeAdmin, helpers SIPAddHeader) | explorador | pendiente borrado quirúrgico (Fase 5) con tests de regresión |
+| TD-11 | LOW | extensions.class.php:1402-1404, :1614-1696, :1273, :877-879; phpagi :810-818 | Código muerto confirmado con cero llamadores | explorador | **corregido parcial** (Wave SEC-2): 8 clases muertas eliminadas (111 líneas, cero llamadores probados por grep, engine tests byte-idénticos); phpagi `exec_sipaddheader` RETENIDO — llamadores vivos → TD-30 |
 | TD-12 | MEDIUM | `framework/amp_conf/astetc/cbmysql.conf:11-12` | `ConfApp=MeetMe` — si el callback conf carga en Ast 24, confbridge pediría MeetMe | explorador | pendiente verificación runtime (Fase 6) |
 | TD-13 | HIGH | dahdiconfig (+ sangoma.module:134-136) | DAHDI kernel/userspace en AlmaLinux 10 sin probar; probes exec() | explorador | pendiente — irrelevante sin HW DAHDI; decidir soporte (Fase 6) |
 | TD-14 | MEDIUM | dashboard/phpsysinfo/class.Linux.inc.php | parsing /proc de kernels EL10 sin verificar | explorador | pendiente runtime (Fase 6) |
@@ -34,9 +34,10 @@ Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota 
 | TD-24 | HIGH | timeconditions/functions.inc.php:200 | SEC-8: ${CALLERID(number)} en System(schedtc.php…) | auditoría profunda | **corregido** `89b33670` — whitelist + FILTER |
 | TD-25 | MEDIUM | conferences/functions.inc.php:237 | SEC-9: MeetMe( emitible con ASTCONFAPP=app_meetme sin app cargada | auditoría profunda | **corregido** `b812542a` — conferences_effective_confapp() hace flip a ConfBridge con warning one-shot; convergencia con paging a verificar en lab |
 | TD-26 | MEDIUM | writequeuelog/functions.inc.php:15-17 | SEC-10: filas de BD sin sanitizar en args de QueueLog | auditoría profunda | **corregido** `b812542a` — writequeuelog_sanitize_dialplan_arg() |
-| TD-27 | LOW | manager/page.manager.php | SEC-11: deny/permit reflejados sin escapar (admin-only) | writers SEC | pendiente — siguiente wave |
-| TD-28 | MEDIUM | dictate (${DICTFILE}/${DICTFMT}) + recordings (${RECFILE}) | SEC-12: candidatos shell no cubiertos por la auditoría nombrada | writers SEC | pendiente audit + fix |
+| TD-27 | LOW | manager/page.manager.php | SEC-11: deny/permit reflejados sin escapar (admin-only) | writers SEC | **corregido** (Wave SEC-2) — test renderiza la página real con fila hostil; pendiente validación runtime |
+| TD-28 | MEDIUM | dictate (${DICTFILE}/${DICTFMT}) + recordings (${RECFILE}) | SEC-12: candidatos shell no cubiertos por la auditoría nombrada | writers SEC | **corregido** (Wave SEC-2) — helpers + FILTER + storage whitelist; guard muerto reemplazado; test 32 PASS; pendiente validación runtime |
 | TD-29 | LOW (doc) | fax/ | SEC-13: whitelist FILTER ASCII — acentos caen en el email de fax | writers SEC | aceptado/documentado |
+| TD-30 | MEDIUM | dialparties.agi:118,111 + directory.agi:135 + ambas copias phpagi | SEC-14: `exec_sipaddheader`/`set_alertinfo` (API chan_sip) con llamadores vivos en el AGI de routing — no-op en Ast 24 sin chan_sip; migrar a HASH(__SIPHEADERS)/func-apply-sipheaders | worker SEC-2 W3 | **corregido** (Wave SEC-2) — `set_sipheader()` en twins + b(func-apply-sipheaders) en dialopts de macro-dial; test nuevo 33 asserts; pendiente validación runtime (INVITE real, herencia FMPR/FMGL) |
 
 ## Deuda arquitectónica pendiente de clasificar (Fase 5)
 

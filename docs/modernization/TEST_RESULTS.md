@@ -47,6 +47,17 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 - Estado: **Corregido, pendiente de validación runtime** (FILTER() en vivo, flip ASTCONFAPP, llamada de fax real → Fase 6 lab).
 - Follow-ups registrados: SEC-11/TD-27, SEC-12/TD-28, SEC-13/TD-29 (SECURITY_AUDIT.md).
 
+## Wave SEC-2 — follow-ups y deuda muerta (2026-11-15)
+
+| Unidad | Commits | Tests | Resultado |
+|---|---|---|---|
+| SEC-11 (manager deny/permit) | `e4e4af34` | manager_cli 32 asserts RED→GREEN | corregido |
+| TD-11 (código muerto del generador) | `ba9b830f` | dead_api_removal 25 asserts | 8 clases muertas eliminadas (111 líneas, −0/+0 en emisión); phpagi `exec_sipaddheader` RETENIDO por llamadores vivos → TD-30/SEC-14 |
+| SEC-12 (dictate/recordings) | `4bce9bbb` | syscall_args 32 asserts RED→GREEN | corregido; guard muerto `str_replace('..')` reemplazado; auditoría de flujo documentada |
+| TD-30 (migración SIPAddHeader en AGI) | en curso | investigation completa; b() hook faltante en macro-dial resuelto AGI-side | ver TEST_RESULTS tras su commit |
+
+- Arnés completo post-Wave SEC-2: **22/22 PASS** (`/tmp/issabelpbx-baseline/harness3/`, `harness4/`); phpcs global estable **1E+22W**.
+
 ## Pruebas de integración / funcionales
 
 **No probado** — plan en TEST_PLAN.md (Fase 6). El entorno docker documentado (`issabel/base:alma10` → `issabel/pbx` → `issabel/framework` → `issabel/issabelpbx`) debe inspeccionarse antes de usarse (misión §12: no presuponer disponibilidad; requiere sudo: `make -C docker … DOCKER="sudo docker"`).

@@ -2,6 +2,14 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.3.1] — 2026-11-15 — Wave SEC-2
+
+- `e4e4af34` SEC-11: manager deny/permit escapados (test renderiza la página real con fila hostil; 32 asserts).
+- `ba9b830f` TD-11: 8 clases muertas del generador eliminadas (111 líneas, cero llamadores probados, emisión byte-idéntica); `exec_sipaddheader` RETENIDO por llamadores vivos → TD-30/SEC-14.
+- `4bce9bbb` SEC-12: DICTFILE/DICTFMT/RECFILE sanitizados (patrón doble capa), guard muerto de recordings reemplazado, auditoría de flujo por variable.
+- TD-30: migración `SIPAddHeader`→`HASH(__SIPHEADERS)` en dialparties.agi + directory.agi (hook b() agregado al dialopts de macro-dial; twins phpagi con `set_sipheader()`; 33 asserts RED→GREEN; test nuevo en el arnés → 23/23).
+- Arnés 23/23 PASS; phpcs estable 1E+22W.
+
 ## [0.3.0] — 2026-11-15 — Wave SEC: los 10 hallazgos de seguridad corregidos
 
 - 5 writers paralelos (superficies disjuntas): `69a7dd01` fax SEC-1 (CRITICAL) · `5d351d25` music SEC-2 · `ab85dbe0` manager SEC-4 + asterisk-cli SEC-5 · `89b33670` callback/dictate/timeconditions SEC-6/7/8 · `b812542a` writequeuelog SEC-10 + conferences SEC-9 + motif SEC-3.

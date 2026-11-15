@@ -37,7 +37,7 @@ TD-1, TD-3/E2, TD-7 y **SEC-1..SEC-10** (TD-17..26) — todos con test de regres
 | `php -l` sweep 571 PHP (8.5.12) | 571/571 OK | **Verificado** |
 | PHPCompatibility 8.3–8.5 (651 archivos) | pre 3E+22W → post 1E+22W (vendor aceptado); estable tras la Wave SEC | **Verificado** |
 | Wave SEC: 5 tests de regresión nuevos (fax 22, music 30, manager/cli 23, syscall 19, wql/conf/motif 27) | todos RED→GREEN **ALL PASS** | **Verificado** |
-| Arnés completo `framework/tests/` post-Wave SEC | **21/21 PASS** (7 shell + 14 PHP) — `/tmp/issabelpbx-baseline/harness2/` | **Verificado** — línea base de regresión del programa |
+| Arnés completo `framework/tests/` post-Wave SEC/SEC-2 | **22/22 PASS** (5 sh + 17 PHP, incluye 7 tests de seguridad nuevos RED→GREEN) — `/tmp/issabelpbx-baseline/harness4/` | **Verificado** — línea base de regresión del programa |
 | TD-7 inspección (3 sitios debug_backtrace) | sin mutación de parámetros — falso positivo heurístico | **Verificado** |
 
 ## Pruebas pendientes
@@ -49,6 +49,6 @@ Ninguno técnico. Decisiones del humano:
 2. **DAHDI (TD-13)**: PENDIENTE — ¿se soporta hardware DAHDI en Tlania o se degrada/quita? (dahdiconfig es el único tier HIGH; mientras tanto se trata como dato heredado).
 
 ## Siguiente tarea concreta
-1. Wave SEC-2: SEC-11 (deny/permit escaping) + SEC-12 (audit y sanitización de ${DICTFILE}/${DICTFMT} y ${RECFILE}) + TD-11 (borrado de código muerto en extensions.class.php con tests) — una unidad delegada o inline.
+1. TD-30 (en curso): migración `exec_sipaddheader`→`HASH(__SIPHEADERS)` en dialparties.agi/directory.agi (investigación completa: el hook b() faltante de macro-dial se resuelve AGI-side).
 2. Fase 4 (M7): olas de profundización por tier (E_ALL + revisión por archivo en tránsito de llamada: voicemail, paging, ivr, queues, ringgroups, findmefollow).
-3. Fase 6 (M9): lab docker — validar runtime de la Wave SEC (FILTER(), ASTCONFAPP, fax) + escenarios SIPp.
+3. Fase 6 (M9): lab docker — validar runtime de Wave SEC/SEC-2 + TD-30 + escenarios SIPp.

@@ -39,9 +39,10 @@ Principios (misión §4.2/§9): preservar la funcionalidad legítima (caller-id 
 
 | ID | Sev | CWE | Ubicación | Vector | Estado |
 |---|---|---|---|---|---|
-| SEC-11 | LOW (admin-only) | CWE-79 | `manager/page.manager.php` | campos `deny`/`permit` aún se reflejan sin escapar en `value=""` (los writers mantuvieron el diff quirúrgico al alcance nombrado: secret/name) | pendiente |
-| SEC-12 | MEDIUM | CWE-78 | `dictate/` + `recordings/` | `${DICTFILE}`/`${DICTFMT}` en la misma línea `System()` de dictate y `rm … ${RECFILE}.*` en recordings: candidatos de shell no cubiertos por los hallazgos nombrados de la auditoría | pendiente audit + fix |
+| SEC-11 | LOW (admin-only) | CWE-79 | `manager/page.manager.php` | campos `deny`/`permit` aún se reflejan sin escapar en `value=""` (los writers mantuvieron el diff quirúrgico al alcance nombrado: secret/name) | **corregido** (Wave SEC-2) — pendiente validación runtime |
+| SEC-12 | MEDIUM | CWE-78 | `dictate/` + `recordings/` | `${DICTFILE}` (caller DTMF), `${DICTFMT}` (ASTDB vía POST) y `${RECFILE}` (DB con guard muerto) → helpers whitelist + `FILTER()` + almacenamiento sanitizado; guard `str_replace('..')` muerto reemplazado | **corregido** (Wave SEC-2) — pendiente validación runtime |
 | SEC-13 | doc (no seguridad) | — | `fax/` | la whitelist FILTER es ASCII: los acentos caen del nombre en el email de fax (`Mara Prez`); funcionalidad usable, limitación documentada | aceptado/documentado |
+| SEC-14 | MEDIUM (funcional Ast-24) | — | `framework/amp_conf/agi-bin/phpagi.php` + `dialparties.agi:118,111` + `directory/agi-bin/directory.agi:135` | `exec_sipaddheader()` (API chan_sip) tiene **llamadores vivos** vía `set_alertinfo()`: en Asterisk 24 sin chan_sip el exec es no-op/fail — migrar a `HASH(__SIPHEADERS)` + `func-apply-sipheaders` | **corregido** (Wave SEC-2/TD-30) — `set_sipheader()` + hook b() en dialopts; pendiente validación runtime (INVITE real, herencia ringallv2) |
 
 Validación runtime de todos los fixes (semántica de FILTER(), flip de ASTCONFAPP con paging, llamada de fax real) → Fase 6 (lab docker + SIPp).
 
