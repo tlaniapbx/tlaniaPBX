@@ -165,7 +165,8 @@ PJSIP es la única tecnología SIP en Asterisk 21 o superior.
   AMI `PJSIPNotify`.
 - **trunkbalance:** helper `AGIDB` portado a mysqli; el filtro de CDR reconoce `PJSIP/<troncal>-`.
 - **fax:** `fax2mail.php` sin `each()`; `continue 2` dentro de `switch`.
-- **cidlookup, dynroute:** las búsquedas `MYSQL()` solo se generan si existe `app_mysql`.
+- **cidlookup, dynroute:** las fuentes MySQL usan el AGI `issabelpbx-mysql-lookup.php` en lugar de
+  `MYSQL()` (ver *Limitaciones conocidas*).
 - **paging, parking, bosssecretary, accountcodepreserve, conferences:** variables y cabeceras
   adaptadas a Gosub y PJSIP (ver la tabla anterior).
 
@@ -276,10 +277,18 @@ falso positivo y 2 avisos inofensivos en el `PEAR.php` oficial incluido sin camb
 Limitaciones conocidas y pendientes
 ----
 
-**Decisiones de producto pendientes:**
-
-- Las fuentes `MYSQL()` (cidlookup, dynroute y los `ext_mysql_*`) no funcionan en Asterisk 24,
-  porque `app_mysql` ya no existe: reemplazarlas por `func_odbc` o eliminarlas.
+**Fuentes MySQL de cidlookup y dynroute:** `MYSQL()` (`app_mysql`) ya no existe desde
+Asterisk 21. El dialplan llama ahora a `AGI(issabelpbx-mysql-lookup.php,<módulo>,<id>,<variable>)`:
+el script PHP lee la fuente por su id en la base `asterisk` (credenciales de `/etc/amportal.conf`),
+se conecta con mysqli al host, usuario, contraseña y base que ya guarda la fuente, sustituye
+`[NUMBER]` (y en dynroute `[INPUT]`, `[DID]`, `[NOMBRE]`) y cualquier `${...}` por el valor del canal
+escapado para SQL, y guarda la primera columna en `CALLERID(name)`, `CDR(userfield)` o `dynroute`
+(`fetchid` = 1 si hubo fila). La configuración no cambia, no hace falta `odbc.ini` y la
+contraseña ya no aparece en el dialplan ni en el log. Ante cualquier error deja `fetchid` = 0,
+escribe una línea en el log y la llamada sigue. El escape protege valores entre comillas
+(`'[NUMBER]'`); un marcador sin comillas en la consulta sigue siendo responsabilidad del
+administrador. Las clases `ext_mysql_*` de `extensions.class.php` se conservan, pero no
+funcionan sin `app_mysql`.
 
 **PJSIP en el puerto estándar:** sin `chan_sip` (Asterisk 21 o posterior, o el módulo no
 cargado) el transporte PJSIP UDP usa por defecto el puerto 5060; con `chan_sip` sigue en 5066,

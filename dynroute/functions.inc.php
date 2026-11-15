@@ -105,18 +105,6 @@ function dynroute_recordings_usage($recording_id) {
         }
 }
 
-/**
- * Whether the MYSQL() dialplan application (app_mysql) is loaded.
- */
-function dynroute_app_mysql_available() {
-	global $astman;
-	static $available = null;
-	if ($available === null) {
-		$available = $astman ? (bool)$astman->app_exists('MYSQL') : false;
-	}
-	return $available;
-}
-
 function dynroute_get_config($engine) {
         global $ext;
         global $conferences_conf;
@@ -178,20 +166,12 @@ function dynroute_get_config($engine) {
 						if ($item['chan_var_name'] != '')
 							$ext->add($id, 's', '', new ext_setvar('__DYNROUTE_'.$item['chan_var_name'], '${dtmfinput}'));
                                         }
-					// MYSQL() came from app_mysql (asterisk-addons), removed in Asterisk 21
-					if ($item['sourcetype']=='mysql' && $item['mysql_host']!='' && $item['mysql_query']!='' && !dynroute_app_mysql_available())
+					// MYSQL() (app_mysql) is gone since Asterisk 21: the AGI reads this
+					// source by id, so its credentials stay out of the dialplan
+					if ($item['sourcetype']=='mysql' && $item['mysql_host']!='' && $item['mysql_query']!='')
 					{
-						$ext->add($id, 's', '', new ext_noop('Dynamic route MySQL lookup skipped: app_mysql is not available'));
-					}
-					elseif ($item['sourcetype']=='mysql' && $item['mysql_host']!='' && $item['mysql_query']!='')
-					{
-						$ext->add($id, 's', '', new ext_setvar('connid', '""'));
-                                        	$ext->add($id, 's', '', new ext_mysql_connect('connid', $item['mysql_host'],  $item['mysql_username'],  $item['mysql_password'],  $item['mysql_dbname']));
-						$ext->add($id, 's', '', new ext_gotoif('$["${connid}" = ""]',$id.',1,1'));
-                                        	$ext->add($id, 's', '', new ext_mysql_query('resultid', 'connid', $query));
-                                        	$ext->add($id, 's', '', new ext_mysql_fetch('fetchid', 'resultid', 'dynroute')); 
-                                        	$ext->add($id, 's', '', new ext_mysql_clear('resultid'));                            
-                                        	$ext->add($id, 's', '', new ext_mysql_disconnect('connid'));
+						$ext->add($id, 's', '', new ext_setvar('fetchid', '0'));
+						$ext->add($id, 's', '', new ext_agi('issabelpbx-mysql-lookup.php,dynroute,'.$item['dynroute_id'].',dynroute'));
 						if ($item['chan_var_name_res'] != '')
 							$ext->add($id, 's', '', new ext_setvar('__DYNROUTE_'.$item['chan_var_name_res'], '${dynroute}'));
 						$ext->add($id, 's', '', new ext_gotoif('$[${fetchid} = 0]',$id.',1,1'));

@@ -65,6 +65,7 @@ $readers = array(
 	'queues/agi-bin/queue_devstate.agi',
 	'trunkbalance/agi-bin/sqltrunkbal.php',
 	'pbdirectory/agi-bin/pbdirectory',
+	'framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php',
 );
 $block_re = '/^if \(!function_exists\(\'issabelpbx_amportal_setting\'\)\) \{\n.*?^\}\n/ms';
 $blocks = array();
