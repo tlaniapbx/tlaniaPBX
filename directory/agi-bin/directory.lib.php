@@ -2,6 +2,27 @@
 //will be enabled when I (or someone) gose through this to ensure that we dont break anything
 //require_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.php');
 
+if (!function_exists('issabelpbx_amportal_setting')) {
+	/* Read one setting from amportal.conf (KEY=value lines, spaces escaped as
+	 * "\ ", rewritten by retrieve_conf on every reload). AMPDBPASS and
+	 * AMPMGRPASS are not dialplan globals: Asterisk would print them in the
+	 * full log. Returns '' when the file or the key is missing. */
+	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
+		if ($lines === false) {
+			return '';
+		}
+		$value = '';
+		foreach ($lines as $line) {
+			$line = ltrim($line);
+			if (strncmp($line, $key.'=', strlen($key) + 1) === 0) {
+				$value = str_replace('\\ ', ' ', rtrim(substr($line, strlen($key) + 1), "\r"));
+			}
+		}
+		return $value;
+	}
+}
+
 class Dir{
 	//agi class handler
 	var $agi;
@@ -92,7 +113,7 @@ class Dir{
 			'hostspec' => $this->agi_get_var('AMPDBHOST'),
 			'database' => $this->agi_get_var('AMPDBNAME'),
 			'username' => $this->agi_get_var('AMPDBUSER'),
-			'password' => $this->agi_get_var('AMPDBPASS'),
+			'password' => issabelpbx_amportal_setting('AMPDBPASS'),
 		);
 		$db=DB::connect($dsn);
 		return $db;

@@ -1943,6 +1943,44 @@ function core_getdestinfo($dest) {
         return false;
     }
 }
+/* amp_conf settings exported as dialplan [globals] for AGI scripts and the
+ * dialplan, unless the globals table defines them. Passwords are never
+ * exported: Asterisk prints every global with its value in the full log on
+ * each reload. AGI scripts that need AMPDBPASS/AMPMGRPASS read them from
+ * /etc/amportal.conf (see issabelpbx_amportal_setting() in core/agi-bin/dialparties.agi).
+ */
+function core_amp_conf_globals() {
+    $names = array(
+        "ASTETCDIR",
+        "ASTMODDIR",
+        "ASTVARLIBDIR",
+        "ASTDATADIR",
+        "ASTAGIDIR",
+        "ASTSPOOLDIR",
+        "ASTRUNDIR",
+        "ASTLOGDIR",
+        "CWINUSEBUSY",
+        "AMPMGRUSER",
+        "AMPDBENGINE",
+        "AMPDBHOST",
+        "AMPDBNAME",
+        "AMPDBUSER",
+        "AMPDBFILE",
+
+        // Used to be globals migrated to issabelpbx_conf
+        "VMX_CONTEXT",
+        "VMX_PRI",
+        "VMX_TIMEDEST_CONTEXT",
+        "VMX_TIMEDEST_EXT",
+        "VMX_TIMEDEST_PRI",
+        "VMX_LOOPDEST_CONTEXT",
+        "VMX_LOOPDEST_EXT",
+        "VMX_LOOPDEST_PRI",
+    );
+    // a secret added to the list above by mistake is still never exported
+    return array_values(preg_grep('/PASS|SECRET/i', $names, PREG_GREP_INVERT));
+}
+
 /*     
     Generates dialplan for "core" components (extensions & inbound routing)
     We call this with retrieve_conf
@@ -2906,39 +2944,7 @@ function core_do_get_config($engine) {
 
             // Auto add these globals to give access to agi scripts and other needs, unless defined in the global table.
             //
-            $amp_conf_globals = array(
-                "ASTETCDIR",
-                "ASTMODDIR",
-                "ASTVARLIBDIR",
-                "ASTDATADIR",
-                "ASTAGIDIR",
-                "ASTSPOOLDIR",
-                "ASTRUNDIR",
-                "ASTLOGDIR",
-                "CWINUSEBUSY",
-                "AMPMGRUSER",
-                "AMPMGRPASS",
-                // Before you get upset about these being exposed to the dialplan,
-                // they are ALREADY readable from /etc/amportal.conf - adding them
-                // here means that AGI's and Dialplan can connect to the database
-                // without resorting to re-parsing amportal.conf.
-                "AMPDBENGINE",
-                "AMPDBHOST",
-                "AMPDBNAME",
-                "AMPDBUSER",
-                "AMPDBPASS",
-                "AMPDBFILE",
-
-        // Used to be globals migrated to issabelpbx_conf
-        "VMX_CONTEXT",
-        "VMX_PRI",
-        "VMX_TIMEDEST_CONTEXT",
-        "VMX_TIMEDEST_EXT",
-        "VMX_TIMEDEST_PRI",
-        "VMX_LOOPDEST_CONTEXT",
-        "VMX_LOOPDEST_EXT",
-        "VMX_LOOPDEST_PRI",
-            );
+            $amp_conf_globals = core_amp_conf_globals();
 
             $sql = "SELECT * FROM globals";
             $globals = sql($sql,"getAll",DB_FETCHMODE_ASSOC);

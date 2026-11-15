@@ -241,7 +241,7 @@ Prueba en vivo sobre imágenes reconstruidas desde cero (AlmaLinux 10.2, PHP 8.5
 | Llamada SIPp a un DID (ruta de entrada creada desde la interfaz) | `from-pstn` → `from-did-direct` → `PJSIP/1001` atendida |
 | CDR/CEL | se registran en `asteriskcdrdb` por ODBC |
 | Recorrido de la interfaz con `E_ALL` (109 URL: menús y formularios de alta/edición) | 109/109 HTTP 200; el único aviso que quedaba (`pjsipsettings`) se corrigió después |
-| "Added to globals" de `retrieve_conf` | `AMPDBPASS` y `AMPMGRPASS` enmascarados |
+| "Added to globals" de `retrieve_conf` | `AMPDBPASS` y `AMPMGRPASS` ya no se exportan como variables globales del dialplan; los AGI que los necesitan los leen de `/etc/amportal.conf` |
 
 Revisión nativa de Gentle AI, commit por commit: los candidatos de riesgo alto y los de
 seguridad quedaron aprobados. Encontró 3 problemas críticos, ya corregidos:

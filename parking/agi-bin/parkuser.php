@@ -6,10 +6,32 @@
 
 require_once "phpagi.php";
 require_once "phpagi-asmanager.php";
+
+if (!function_exists('issabelpbx_amportal_setting')) {
+	/* Read one setting from amportal.conf (KEY=value lines, spaces escaped as
+	 * "\ ", rewritten by retrieve_conf on every reload). AMPDBPASS and
+	 * AMPMGRPASS are not dialplan globals: Asterisk would print them in the
+	 * full log. Returns '' when the file or the key is missing. */
+	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
+		if ($lines === false) {
+			return '';
+		}
+		$value = '';
+		foreach ($lines as $line) {
+			$line = ltrim($line);
+			if (strncmp($line, $key.'=', strlen($key) + 1) === 0) {
+				$value = str_replace('\\ ', ' ', rtrim(substr($line, strlen($key) + 1), "\r"));
+			}
+		}
+		return $value;
+	}
+}
+
 $AGI = new AGI();
 
 $ampmgruser  = get_var( $AGI, "AMPMGRUSER" );
-$ampmgrpass  = get_var( $AGI, "AMPMGRPASS" );
+$ampmgrpass  = issabelpbx_amportal_setting("AMPMGRPASS");
 $astman = $AGI->new_AsteriskManager();
 if (!$astman->connect("127.0.0.1", $ampmgruser , $ampmgrpass,'off')) {
 	exit (1);

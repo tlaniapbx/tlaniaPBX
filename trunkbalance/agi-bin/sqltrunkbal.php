@@ -86,6 +86,27 @@
 //	if using SQLite
 //
 
+if (!function_exists('issabelpbx_amportal_setting')) {
+	/* Read one setting from amportal.conf (KEY=value lines, spaces escaped as
+	 * "\ ", rewritten by retrieve_conf on every reload). AMPDBPASS and
+	 * AMPMGRPASS are not dialplan globals: Asterisk would print them in the
+	 * full log. Returns '' when the file or the key is missing. */
+	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
+		if ($lines === false) {
+			return '';
+		}
+		$value = '';
+		foreach ($lines as $line) {
+			$line = ltrim($line);
+			if (strncmp($line, $key.'=', strlen($key) + 1) === 0) {
+				$value = str_replace('\\ ', ' ', rtrim(substr($line, strlen($key) + 1), "\r"));
+			}
+		}
+		return $value;
+	}
+}
+
 class AGIDB {
   // Database Variables from [globals]. Self explanatory.
   private $dbhost;
@@ -127,7 +148,7 @@ class AGIDB {
 		$this->dbtype = $this->get_var("AMPDBENGINE");
 		$this->dbhost = $this->get_var("AMPDBHOST");
 		$this->dbuser = $this->get_var("AMPDBUSER");
-		$this->dbpass = $this->get_var("AMPDBPASS");
+		$this->dbpass = issabelpbx_amportal_setting("AMPDBPASS");
 		$this->dbfile = $this->get_var("AMPDBFILE");
 		$this->dbname = $this->get_var("AMPDBNAME");
 	}
