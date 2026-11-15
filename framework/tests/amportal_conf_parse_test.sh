@@ -178,6 +178,14 @@ else
 	echo "SKIP: unshare -r (user namespaces) is not available"
 fi
 
+# --- long values parse in linear time (root amportal must not hang) ---------
+printf 'LONGWS=x%*s\nLONGBS=%s\n' 20000 '' "$(printf '\\\\%.0s' $(seq 5000))" >"$tmp/long.conf"
+start=$SECONDS
+( eval "$p_amportal"; load_amportal_conf "$tmp/long.conf" && [ "$LONGWS" = x ] && [ ${#LONGBS} -eq 5000 ] )
+rc=$?
+[ $rc -eq 0 ] && [ $((SECONDS - start)) -le 3 ]
+check "20000 trailing blanks and 5000 escaped backslashes parse in <= 3 s" $? "rc=$rc took $((SECONDS - start)) s"
+
 echo
 if [ $failures -gt 0 ]; then
 	echo "$failures assertion(s) failed"
