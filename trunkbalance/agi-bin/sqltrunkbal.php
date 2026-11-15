@@ -86,15 +86,6 @@
 //	if using SQLite
 //
 
-if (!class_exists('AGI')) {
-	print "WARNING: AGI Class does not exist. You've probably done something wrong.\n";
-	print "Running in debug mode..\n";
-	if (class_exists('SQLite3')) { print "SQLite3 Class exists\n"; }
-	$db = new AGIDB(null);
-	// Using sqlite_master crashes php-sqlite3
-	$db->alter_col('trunks', 'failscript', 'VARCHAR (20)');
-} 
-
 class AGIDB {
   // Database Variables from [globals]. Self explanatory.
   private $dbhost;
@@ -103,15 +94,8 @@ class AGIDB {
   private $dbfile;
   public $dbname;
 
-  // sqlite3 needs some global variables to handle returns. They aren't needed
-  // to be defined here, but be aware that they are used by this module.
-
-  /* global $sql3holderAssoc;	*/
-  /* global $sql3holderNum; 	*/
-  /* global $sql3holderRowNbr;	*/
-
   private $agi; // A copy of the AGI class already running
-  private $db;  // 'mysql', 'sqlite' or 'sqlite3'. Set in sql_database_connect, so we
+  private $db;  // 'mysql' (mysqli) or 'sqlite' (SQLite3 class). Set in sql_database_connect, so we
 		// know which commands to use. 
 
   // Public things that you might need to access
@@ -158,16 +142,18 @@ class AGIDB {
 
   	// Determine DB type
 	if ($this->dbtype == 'mysql') {
-		$dbhandle = mysql_connect($this->dbhost, $this->dbuser, $this->dbpass);
+		// mysqli throws by default since PHP 8.1; keep the legacy return-code flow
+		mysqli_report(MYSQLI_REPORT_OFF);
+		$dbhandle = @mysqli_connect($this->dbhost, $this->dbuser, $this->dbpass);
 		if (!$dbhandle) {
-			$this->errstr = 'SEVERE: AGI could not connect to MySQL Database. '.mysql_error();
-			debug ($this->errstr, 1);
+			$this->errstr = 'SEVERE: AGI could not connect to MySQL Database. '.mysqli_connect_error();
+			$this->debug($this->errstr, 1);
 			return null;
 		}
 		$this->debug("Connected to MySQL database OK.", 4);
-		$selected = mysql_select_db($this->dbname, $dbhandle);
+		$selected = mysqli_select_db($dbhandle, $this->dbname);
 		if (!$selected) {
-			$this->errstr = 'SEVERE: AGI could not select MySQL Database "'.$this->dbname.'" - '.mysql_error();
+			$this->errstr = 'SEVERE: AGI could not select MySQL Database "'.$this->dbname.'" - '.mysqli_error($dbhandle);
 			$this->debug($this->errstr, 1);
 			return null;
 		}
@@ -182,7 +168,7 @@ class AGIDB {
 			$dbhandle = new SQLite3($this->dbfile, SQLITE3_OPEN_READWRITE);
 			if (!$dbhandle) {
 				$this->errstr = 'SEVERE: AGI could not connect to (native) SQLite Database "'.
-					$this->dbfile.'" - '.$dbhandle->lastErrorMsg;
+					$this->dbfile.'"';
 				$this->debug($this->errstr, 1);
 				return null;
 			}
@@ -190,28 +176,10 @@ class AGIDB {
 			$this->errstr = null;
 			$this->db = "sqlite";
 			return $dbhandle;
-		// Bugger. OK, We'll have to use php-sqlite3 then. If the module is already loaded, or is
-		// compiled in, we'll already have sqlite3_ commands. 
-		} elseif (!function_exists('sqlite3_open')) {
-			$this->debug('Loading sqlite3.so', 4);
-			// It's not loaded. Load it.
-			dl('sqlite3.so');
-			// That would have crashed PHP if it couldn't load it, so we know it's loaded if
-			// it got to here.
-			$this->debug('Loaded', 4);
-		} 
-		// We now have sqlite3_ functions. Use them!
-		$dbhandle = sqlite3_open($this->dbfile);
-		if (!$dbhandle) {
-			$this->errstr='SEVERE: AGI could not connect to (module) SQLite3 Database "'.
-				$this->dbfile.'" - '.sqlite3_error($dbhandle);
-			$this->debug($this->errstr, 1);
-			return null;
 		}
-		$this->debug("Connected to SQLite3 database OK (module sqlite3).", 4);
-		$this->errstr = null;
-		$this->db = "sqlite3";
-		return $dbhandle;
+		$this->errstr = 'SEVERE: the SQLite3 PHP class is not available';
+		$this->debug($this->errstr, 1);
+		return null;
 	} else {
 		$this->errstr = 'SEVERE: Unknown database type: "'.$this->dbtype.'"';
 		$this->debug($this->errstr, 1);
@@ -264,33 +232,44 @@ class AGIDB {
 
 	switch ($this->db) {
 		case "mysql":
-			$res = mysql_query($result, $this->dbhandle);
+			$res = mysqli_query($this->dbhandle, $result);
 			if (!$res) {
-				$this->errstr = "MySQL Error: ".mysql_error()." with query $result";
+				$this->errstr = "MySQL Error: ".mysqli_error($this->dbhandle)." with query $result";
 				$this->debug($this->errstr, 1);
 				return false;
 			}
-			// Loop through the returned result set, loading it into the array to return
-			// to the caller.
-			$this->numrows = mysql_num_rows($res);
-			// Return the correct type.
-			if ($type == "NONE") {
+			// Statements without a result set (INSERT, UPDATE, ...)
+			if ($res === true) {
+				$this->numrows = 0;
 				return true;
 			}
-			for ($i = 0; $i <= $this->numrows; $i++) {
-				if ($type == "NUM") {
-					$sqlresult[$i] = mysql_fetch_array($res, MYSQL_NUM);
-				} elseif ($type = "ASSOC") {
-					$sqlresult[$i] = mysql_fetch_array($res, MYSQL_ASSOC);
-				} else {
-					$sqlresult[$i] = mysql_fetch_array($res, MYSQL_BOTH);
-				}
+			// Loop through the returned result set, loading it into the array to return
+			// to the caller.
+			$this->numrows = mysqli_num_rows($res);
+			// Return the correct type.
+			if ($type == "NONE") {
+				mysqli_free_result($res);
+				return true;
 			}
+			if ($type == "NUM") {
+				$mode = MYSQLI_NUM;
+			} elseif ($type == "ASSOC") {
+				$mode = MYSQLI_ASSOC;
+			} else {
+				$mode = MYSQLI_BOTH;
+			}
+			// Like the former mysql_* loop, the result ends with one false entry
+			// (callers count rows as count($result) - 1).
+			for ($i = 0; $i <= $this->numrows; $i++) {
+				$row = mysqli_fetch_array($res, $mode);
+				$sqlresult[$i] = ($row === null) ? false : $row;
+			}
+			mysqli_free_result($res);
 			return $sqlresult;
 		case "sqlite":
 			$res = $this->dbhandle->query($result);
 			if (!$res) {
-				$this->errstr = "SQLite3 Error: '".$this->dbhandle->lastErrorMsg."' with query '$result'";
+				$this->errstr = "SQLite3 Error: '".$this->dbhandle->lastErrorMsg()."' with query '$result'";
 				$this->debug($this->errstr, 1);
 				return false;
 			}
@@ -303,7 +282,7 @@ class AGIDB {
 			$i = 0;
 			if ($type == "NUM") {
 				while ($sqlresult[$i++] = $res->fetchArray(SQLITE3_NUM));
-			} elseif ($type = "ASSOC") {
+			} elseif ($type == "ASSOC") {
 				while ($sqlresult[$i++] = $res->fetchArray(SQLITE3_ASSOC));
 			} else {
 				while ($sqlresult[$i++] = $res->fetchArray(SQLITE3_BOTH));
@@ -311,42 +290,6 @@ class AGIDB {
 			$res->finalize();
 			$this->numrows = $i;
 			return $sqlresult;
-		case "sqlite3":
-			// Init the sqlite3 hack variables. 
-			global $sql3holderAssoc;
-			global $sql3holderNum;
-			global $sql3holderRowNbr;
-
-			$sql3holderAssoc = null;
-			$sql3holderNum = null;
-			$sql3holderRowNbr = 0;
-
-			// If no result is required, just run the query and return the status.
-			if ($type == "NONE") {
-				$res = sqlite3_exec($this->dbhandle, $result);
-				if (!$res) {
-					$this->errstr = sqlite3_error($this->dbhandle);
-					return false;
-				} else {
-					$this->errstr = null;
-					return $res;
-				}
-			}
-			// This next line uses the sqlite3_hack function, below, to load
-			// up the $sql3holder variables.
-			$res = sqlite3_exec($this->dbhandle, $result, "sqlite3_hack");
-			$this->numrows = $sql3holderRowNbr;
-			$this->debug("SQL returned $sql3holderRowNbr Rows", 4);
-			if ($sql3holderRowNbr == 0) {
-				return true;
-			}
-			if ($type == "NUM") {
-				return $sql3holderNum;
-			} elseif ($type == "ASSOC")  {
-				return $sql3holderAssoc;
-			} else {
-				return $sql3holderNum + $sql3holderAssoc;
-			}
 		default:
 			$this->debug("SEVERE: Database type '".$this->db."' NOT SUPPORTED (sql)", 0);
 			return false;
@@ -407,17 +350,10 @@ class AGIDB {
 		// sqlite_master table. I don't know enough about sqlite to be able to fix it. This 
 		// works though.
 
-			if ($this->db == "sqlite3") {
-				$res = sqlite3_query($this->dbhandle, 
-					"select `tbl_name`,`sql` from `sqlite_master` where `tbl_name`='$tablename'");
-				$sqlarr = sqlite3_fetch_array($res);
-				sqlite3_query_close($res);
-			} else {
-				// We're using the SQLite3 class, which works normally.
-				$res = $this->sql("select `tbl_name`,`sql` from `sqlite_master` where `tbl_name`='$tablename'"
-					, "ASSOC", true);
-				$sqlarr = $res[0];
-			}
+			// We're using the SQLite3 class, which works normally.
+			$res = $this->sql("select `tbl_name`,`sql` from `sqlite_master` where `tbl_name`='$tablename'"
+				, "ASSOC", true);
+			$sqlarr = $res[0];
 
 			$sqlCreate = $sqlarr['sql'];
 			// This deletes any line that starts with any number of space characters
@@ -432,7 +368,7 @@ class AGIDB {
 			}
 
 			// Rename table
-			$this->rename_table($tablename, "${tablename}_temp");
+			$this->rename_table($tablename, "{$tablename}_temp");
 
 			// Create new table without $colname
 			if (!$this->sql($sqlStripped, "NONE", true)) {
@@ -447,13 +383,13 @@ class AGIDB {
 			$strAllCols = implode(",", $arrNewTableInfo[1]);
 
 			// Copy everything from the old table to the new
-			$sql = "INSERT INTO `$tablename` SELECT $strAllCols FROM ${tablename}_temp";
+			$sql = "INSERT INTO `$tablename` SELECT $strAllCols FROM {$tablename}_temp";
 			if (!$this->sql($sql, "NONE", true)) {
 				$this->debug("SQL Command Failed: $sqlStripped\n".$this->errstr."\n");
 			}
 
 			// Delete the old table
-			$sql = "DROP TABLE ${tablename}_temp";
+			$sql = "DROP TABLE {$tablename}_temp";
 			if (!$this->sql($sql, "NONE", true)) {
 				$this->debug("SQL Command Failed: $sql\n".$this->errstr."\n");
 			}
@@ -482,17 +418,10 @@ class AGIDB {
 		case "sqlite3":
 		// As per remove_col - SQLite doesn't support ALTER TABLE properly. We have to work 
 		// around it's limitations.
-			if ($this->db == "sqlite3") {
-				$res = sqlite3_query($this->dbhandle, 
-					"select `tbl_name`,`sql` from `sqlite_master` where `tbl_name`='$tablename'");
-				$sqlarr = sqlite3_fetch_array($res);
-				sqlite3_query_close($res);
-			} else {
-				// We're using the SQLite3 class, which works normally.
-				$res = $this->sql("select `tbl_name`,`sql` from `sqlite_master` where `tbl_name`='$tablename'"
-					, "ASSOC", true);
-				$sqlarr = $res[0];
-			}
+			// We're using the SQLite3 class, which works normally.
+			$res = $this->sql("select `tbl_name`,`sql` from `sqlite_master` where `tbl_name`='$tablename'"
+				, "ASSOC", true);
+			$sqlarr = $res[0];
 
 			$sqlCreate = $sqlarr['sql'];
 
@@ -506,10 +435,9 @@ class AGIDB {
 				$arrAssocTypes[$name] = $arrNewTableInfo[2][$i++];
 			}
 
-				print_r($arrAssocTypes);
 			// and NOW we know what the types are for each name.  Lets make sure
 			// that the col you want to change actually exists.
-			if (defined($arrAssocTypes[$colname])) {
+			if (!isset($arrAssocTypes[$colname])) {
 				$this->debug("SQL Error - Tried to change col $colname, but it doesn't exist", 2);
 				print_r($arrAssocTypes);
 				return false;
@@ -523,14 +451,14 @@ class AGIDB {
 			// Right. So we've got the new table definition in $sqlNewCreate, now all we need
 			// to do is move the old table out of the way, create the new table, and copy 
 			// everything across.
-			$this->rename_table($tablename, "${tablename}_temp");
+			$this->rename_table($tablename, "{$tablename}_temp");
 			$this->sql($sqlNewCreate, "NONE", true);
 
 			// Create the list of cols to use on the import.
 			$strAllCols = implode(",", $arrNewTableInfo[1]);
 
 			// Copy everything from the old table to the new
-			$sql = "INSERT INTO `$tablename` SELECT $strAllCols FROM ${tablename}_temp";
+			$sql = "INSERT INTO `$tablename` SELECT $strAllCols FROM {$tablename}_temp";
 			if (!$this->sql($sql, "NONE", true)) {
 				$this->debug("SQL Command Failed: $sql\n".$this->errstr."\n");
 			}
@@ -585,7 +513,7 @@ class AGIDB {
 
 	switch ($this->db) {
 		case "mysql":
-			return mysql_real_escape_string($str, $this->dbhandle);
+			return mysqli_real_escape_string($this->dbhandle, $str);
 		case "sqlite":
 		case "sqlite3":
 			// SQLite only needs to care about single ticks - "'". Escape
@@ -607,31 +535,6 @@ class AGIDB {
 
 		
 
-}
-
-// sqlite3_hack to let us return both an assocative and numeric array.  This
-// function gets called by sqlite3_exec, above, and is run once for each row
-// returned. There's no 'rewind' of a pointer in the sqlite3_ routines, so
-// I had to figure out another way of doing it. This is nasty, but there
-// doesn't seem to be another way. 
-
-function sqlite3_hack($data, $column) {
-	global $sql3holderRowNbr;
-	global $sql3holderNum;
-	global $sql3holderAssoc;
-
-	// Don't uncomment this unless you don't care about anything that
-	// happens after this - phpagi WILL get confused.
-	// print "VERBOSE sqlite3_hack called 4\n";
-
-	$i = 0;
-	foreach ($data as $x) {
-		$sql3holderNum[$sql3holderRowNbr][] = $column[$i];
-		$sql3holderAssoc[$sql3holderRowNbr][$data[$i]] = $column[$i];
-		$i++;
-	}
-	$sql3holderRowNbr++;
-	return 0;
 }
 
 ?>

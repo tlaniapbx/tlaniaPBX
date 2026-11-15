@@ -129,6 +129,18 @@ function cidlookup_hookGet_config($engine) {
 
 */
 
+/**
+ * Whether the MYSQL() dialplan application (app_mysql) is loaded.
+ */
+function cidlookup_app_mysql_available() {
+    global $astman;
+    static $available = null;
+    if ($available === null) {
+        $available = $astman ? (bool)$astman->app_exists('MYSQL') : false;
+    }
+    return $available;
+}
+
 function cidlookup_get_config($engine) {
     // TODO: discuss if mysql and http lookup should be implemented in dialplan or in an external AGI
     global $ext;  // is this the best way to pass this?
@@ -241,6 +253,11 @@ function cidlookup_get_config($engine) {
                         break;
 
                         case "mysql":
+                          // MYSQL() came from app_mysql (asterisk-addons), removed in Asterisk 21
+                          if (!cidlookup_app_mysql_available()) {
+                            $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_noop('CID lookup '.$item['cidlookup_id'].' skipped: app_mysql is not available'));
+                            break;
+                          }
                           if (version_compare($version, "1.6", "lt")) {
                                           //Escaping MySQL query - thanks to http://www.asteriskgui.com/index.php?get=utilities-mysqlscape
                                           $replacements = array (

@@ -948,7 +948,7 @@ if ( isset($_POST['need_chart_cc']) && $_POST['need_chart_cc'] == 'true' ) {
 		$result3 = $dbcdr->getAll($query3, DB_FETCHMODE_ASSOC);
 		$group_by_str = '';
 		foreach($result3 as $row) {
-			$group_by_str_cur = substr(strftime($group_by_field_php[0],$row['ts']),0,$group_by_field_php[1]) . $group_by_field_php[2];
+			$group_by_str_cur = substr(cdr_strftime($group_by_field_php[0],$row['ts']),0,$group_by_field_php[1]) . $group_by_field_php[2];
 			if ( $group_by_str_cur != $group_by_str ) {
 				if ( $group_by_str ) {
 					for ( $i=$start_timestamp; $i<$row['ts']; ++$i ) {
@@ -975,7 +975,7 @@ if ( isset($_POST['need_chart_cc']) && $_POST['need_chart_cc'] == 'true' ) {
 			$tot_calls++;
 		}
 		for ( $i=$start_timestamp; $i<=$end_timestamp; ++$i ) {
-			$group_by_str = substr(strftime($group_by_field_php[0],$i),0,$group_by_field_php[1]) . $group_by_field_php[2];
+			$group_by_str = substr(cdr_strftime($group_by_field_php[0],$i),0,$group_by_field_php[1]) . $group_by_field_php[2];
 			if ( ! isset($result_array_cc[ "$group_by_str" ]) || ( isset($result_array["$i"]) && $result_array_cc[ "$group_by_str" ][1] < $result_array["$i"] ) ) {
 				$result_array_cc[ "$group_by_str" ][0] = $i;
 				$result_array_cc[ "$group_by_str" ][1] = isset($result_array["$i"]) ? $result_array["$i"] : 0;
@@ -993,7 +993,7 @@ if ( isset($_POST['need_chart_cc']) && $_POST['need_chart_cc'] == 'true' ) {
 		ksort($result_array_cc);
 
 		foreach ( array_keys($result_array_cc) as $group_by_key ) {
-			$full_time = strftime( '%Y-%m-%d %H:%M:%S', $result_array_cc[ "$group_by_key" ][0] );
+			$full_time = cdr_strftime( '%Y-%m-%d %H:%M:%S', $result_array_cc[ "$group_by_key" ][0] );
 			$group_by_cur = $result_array_cc[ "$group_by_key" ][1];
 			$bar_calls = $group_by_cur/$max_calls*100;
 			echo "  <tr>\n";
@@ -1128,6 +1128,25 @@ function cdr_formatRecordingFile($recordingfile, $basename, $id, $uid) {
 	} else {
 		echo "<td></td>";
 	}
+}
+
+/**
+ * strftime() replacement (deprecated since PHP 8.1) for the formats this page
+ * shares with MySQL DATE_FORMAT(): %Y %m %d %H %M %S %V %w %A.
+ */
+function cdr_strftime($format, $timestamp) {
+	static $map = array('Y' => 'Y', 'm' => 'm', 'd' => 'd', 'H' => 'H', 'M' => 'i', 'S' => 's', 'V' => 'W', 'w' => 'w', 'A' => 'l', '%' => '%');
+	$out = '';
+	$len = strlen($format);
+	for ($i = 0; $i < $len; $i++) {
+		$c = $format[$i];
+		if ($c == '%' && $i + 1 < $len && isset($map[$format[$i + 1]])) {
+			$out .= date($map[$format[++$i]], (int)$timestamp);
+		} else {
+			$out .= $c;
+		}
+	}
+	return $out;
 }
 
 function cdr_formatCNAM($cnam) {

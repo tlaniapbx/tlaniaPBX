@@ -289,7 +289,6 @@ function trunkbalance_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 	xml_parser_set_option($parser, XML_OPTION_CASE_FOLDING, 0);
 	xml_parser_set_option($parser, XML_OPTION_SKIP_WHITE, 1);
 	xml_parse_into_struct($parser, trim($contents), $xml_values);
-	xml_parser_free($parser);
 	if(!$xml_values)
 	{
 		return; //Hmm...
@@ -443,7 +442,7 @@ function tb_get_url_contents($url, $post_data=false, $referrer=false, $cookie_fi
 	}
 	if ($post_data) {
 		curl_setopt($crl, CURLOPT_POST, 1); // set POST method
-		curl_setopt($crl, CURLOPT_POSTFIELDS, $this->cisf_url_encode_array($post_data)); // add POST fields
+		curl_setopt($crl, CURLOPT_POSTFIELDS, (is_array($post_data) ? http_build_query($post_data) : $post_data)); // add POST fields
 	}
 	$ret = trim(curl_exec($crl));
 	if (curl_error($crl)) {
@@ -458,7 +457,6 @@ function tb_get_url_contents($url, $post_data=false, $referrer=false, $cookie_fi
 	if ($ret == '1') {
 		$ret = '';
 	}
-	curl_close($crl);
 	// $this->DebugPrint("Orignal Raw Returned Data: </br><textarea>".$ret."</textarea></br>",DEBUG_ALL);
 	return $ret;
 }

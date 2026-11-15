@@ -93,41 +93,47 @@ class astinfo {
             return $return;
         }
 
-        $response = $this->astman->send_request('Command',array('Command'=>"sip show peers"));
-        $astout = explode("\n",$response['data']);    
-        foreach ($astout as $line) {
-            $line = trim(str_replace('//','/',$line),'/');
-            if (preg_match('/^(([a-z0-9\-_]+)(\/([a-z0-9\-_]+))?)\s+(\([a-z]+\)|\d{1,3}(\.\d{1,3}){3})/i', $line, $matches)) {
-                //matches: [2] = name, [4] = username, [5] = host, [6] = part of ip (if IP)
+        // PJSIP is the only SIP stack on Asterisk 21+; its counts go in the sip_* keys
+        $this->count_pjsip_connections($devices, $return);
 
-                // have an IP address listed, so its online
-                $online = !empty($matches[6]); 
+        // chan_sip only exists on Asterisk < 21
+        if ($this->astman->mod_loaded('chan_sip')) {
+            $response = $this->astman->send_request('Command',array('Command'=>"sip show peers"));
+            $astout = explode("\n",$response['data']);    
+            foreach ($astout as $line) {
+                $line = trim(str_replace('//','/',$line),'/');
+                if (preg_match('/^(([a-z0-9\-_]+)(\/([a-z0-9\-_]+))?)\s+(\([a-z]+\)|\d{1,3}(\.\d{1,3}){3})/i', $line, $matches)) {
+                    //matches: [2] = name, [4] = username, [5] = host, [6] = part of ip (if IP)
 
-                if (!isset($devices[$matches[2]])) {
-                    // this is a trunk
-                    //TODO match trunk tech as well? 
-                    $return['sip_trunks_'.($online?'online':'offline')]++;
-                } else {
-                    $return['sip_users_'.($online?'online':'offline')]++;
+                    // have an IP address listed, so its online
+                    $online = !empty($matches[6]); 
+
+                    if (!isset($devices[$matches[2]])) {
+                        // this is a trunk
+                        //TODO match trunk tech as well? 
+                        $return['sip_trunks_'.($online?'online':'offline')]++;
+                    } else {
+                        $return['sip_users_'.($online?'online':'offline')]++;
+                    }
                 }
             }
-        }
         
         
-        $response = $this->astman->send_request('Command',array('Command'=>"sip show registry"));
-        $astout = explode("\n",$response['data']);
-        $pos = false;
-        foreach ($astout as $line) {
-            if (trim($line) != '') {
-                if ($pos===false) {
-                    // find the position of "State" in the first line
-                    $pos = strpos($line,"State");
-                } else {
-                    // subsequent lines, check if it says "Registered" at that position
-                    if (substr($line,$pos,10) == "Registered") {
-                        $return['sip_registrations_online']++;
-                    } elseif (strlen($line) > $pos) {
-                        $return['sip_registrations_offline']++;
+            $response = $this->astman->send_request('Command',array('Command'=>"sip show registry"));
+            $astout = explode("\n",$response['data']);
+            $pos = false;
+            foreach ($astout as $line) {
+                if (trim($line) != '') {
+                    if ($pos===false) {
+                        // find the position of "State" in the first line
+                        $pos = strpos($line,"State");
+                    } else {
+                        // subsequent lines, check if it says "Registered" at that position
+                        if (substr($line,$pos,10) == "Registered") {
+                            $return['sip_registrations_online']++;
+                        } elseif (strlen($line) > $pos) {
+                            $return['sip_registrations_offline']++;
+                        }
                     }
                 }
             }
@@ -195,6 +201,44 @@ class astinfo {
         return $return;
     }
     
+    /**
+     * Count PJSIP endpoints (users/trunks, online/offline) and outbound
+     * registrations from the "pjsip show endpoints/registrations" CLI output.
+     */
+    function count_pjsip_connections($devices, &$return) {
+        $response = $this->astman->send_request('Command',array('Command'=>"pjsip show endpoints"));
+        $astout = explode("\n", isset($response['data']) ? $response['data'] : '');
+        foreach ($astout as $line) {
+            // " Endpoint:  101/101            Not in use    0 of inf"
+            if (!preg_match('/^\s*Endpoint:\s+([^\s\/<]+)\S*\s+(.+?)\s{2,}\d+\s+of\s+\S+\s*$/', $line, $matches)) {
+                continue;
+            }
+            $state = trim($matches[2]);
+            $online = ($state != 'Unavailable' && $state != 'Invalid' && $state != 'Unknown');
+            if (!isset($devices[$matches[1]])) {
+                $return['sip_trunks_'.($online?'online':'offline')]++;
+            } else {
+                $return['sip_users_'.($online?'online':'offline')]++;
+            }
+        }
+
+        $response = $this->astman->send_request('Command',array('Command'=>"pjsip show registrations"));
+        $astout = explode("\n", isset($response['data']) ? $response['data'] : '');
+        foreach ($astout as $line) {
+            // " trunk/sip:provider:5060      trunk-auth      Registered     (exp. 3591s)"
+            $line = trim($line);
+            if ($line == '' || $line[0] == '<' || $line[0] == '=' || stripos($line, 'objects found') !== false
+                || !preg_match('/^\S+\/sip/i', $line)) {
+                continue;
+            }
+            if (preg_match('/\sRegistered(\s|$)/', $line)) {
+                $return['sip_registrations_online']++;
+            } else {
+                $return['sip_registrations_offline']++;
+            }
+        }
+    }
+
     function get_uptime() {
         /*
         System uptime: 1 week, 4 days, 22 hours, 29 minutes, 21 seconds

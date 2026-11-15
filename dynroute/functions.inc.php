@@ -105,6 +105,18 @@ function dynroute_recordings_usage($recording_id) {
         }
 }
 
+/**
+ * Whether the MYSQL() dialplan application (app_mysql) is loaded.
+ */
+function dynroute_app_mysql_available() {
+	global $astman;
+	static $available = null;
+	if ($available === null) {
+		$available = $astman ? (bool)$astman->app_exists('MYSQL') : false;
+	}
+	return $available;
+}
+
 function dynroute_get_config($engine) {
         global $ext;
         global $conferences_conf;
@@ -166,7 +178,12 @@ function dynroute_get_config($engine) {
 						if ($item['chan_var_name'] != '')
 							$ext->add($id, 's', '', new ext_setvar('__DYNROUTE_'.$item['chan_var_name'], '${dtmfinput}'));
                                         }
-					if ($item['sourcetype']=='mysql' && $item['mysql_host']!='' && $item['mysql_query']!='')
+					// MYSQL() came from app_mysql (asterisk-addons), removed in Asterisk 21
+					if ($item['sourcetype']=='mysql' && $item['mysql_host']!='' && $item['mysql_query']!='' && !dynroute_app_mysql_available())
+					{
+						$ext->add($id, 's', '', new ext_noop('Dynamic route MySQL lookup skipped: app_mysql is not available'));
+					}
+					elseif ($item['sourcetype']=='mysql' && $item['mysql_host']!='' && $item['mysql_query']!='')
 					{
 						$ext->add($id, 's', '', new ext_setvar('connid', '""'));
                                         	$ext->add($id, 's', '', new ext_mysql_connect('connid', $item['mysql_host'],  $item['mysql_username'],  $item['mysql_password'],  $item['mysql_dbname']));

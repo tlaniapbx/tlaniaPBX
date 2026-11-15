@@ -43,7 +43,7 @@ If ($argc == 1) {
 
 
 $id = $argv[1];  //trunkbalance ID passed as argument
-$action = $argv[2];  //optional action passed as argument
+$action = isset($argv[2]) ? $argv[2] : '';  //optional action passed as argument
 
 
 $tb = trunkbalance_get($id);

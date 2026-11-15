@@ -233,6 +233,15 @@ if (version_compare($astver, '12', 'ge')) {
 
 if ($chan_dahdi){
     $arr_all[$zapteldriverinfo]="dahdi show channels";
+} else {
+    // Zaptel is long gone; "zap show channels" is not a command any more
+    unset($arr_all[$zapteldriverinfo]);
+}
+
+// only modes still listed (chan_sip/PJSIP sections are dropped above when the
+// module is not loaded) can be displayed
+if (!isset($modes[$extdisplay])) {
+    $extdisplay = 'summary';
 }
 ?>
 <div class="rnav"><ul>
@@ -516,7 +525,7 @@ function buildAsteriskInfo($astver){
         $arr[$uptime] = 'core show uptime';
     }
 
-    $htmlOutput  .= '<div class="box" style="box-shadow: rgba(0, 0, 0, 0.05) 0px 6px 24px 0px, rgba(0, 0, 0, 0.08) 0px 0px 0px 1px;">';
+    $htmlOutput  = '<div class="box" style="box-shadow: rgba(0, 0, 0, 0.05) 0px 6px 24px 0px, rgba(0, 0, 0, 0.08) 0px 0px 0px 1px;">';
 
     foreach ($arr as $key => $value) {
 

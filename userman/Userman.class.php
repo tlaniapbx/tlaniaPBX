@@ -10,6 +10,8 @@ class Userman implements BMO {
 	private $userTable = 'issabelpbx_users';
 	private $userSettingsTable = 'issabelpbx_users_settings';
 	private $brand = 'IssabelPBX';
+	private $db;
+	private $IssabelPBX;
 
 	public function __construct($issabelpbx = null) {
 		if ($issabelpbx == null) {

@@ -27,6 +27,15 @@ class Backup {
 	 */
 	public $t;
 
+	/**
+	 * IssabelPBX settings, database handles and the backup lock
+	 */
+	public $amp_conf;
+	public $db;
+	public $cdrdb;
+	public $lock;
+	public $lock_file;
+
 	function __construct($b, $s, $t = '') {
 		global $amp_conf, $db, $cdrdb;
 		$this->b						= $b;
@@ -59,7 +68,7 @@ class Backup {
 
 	function __destruct() {
 		//remove temp files and directories
-		if (file_exists($this->b['_tmpfile'])) {
+		if (!empty($this->b['_tmpfile']) && file_exists($this->b['_tmpfile'])) {
 			unlink($this->b['_tmpfile']);
 		}
 

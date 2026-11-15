@@ -7,6 +7,8 @@ $display = isset($_REQUEST['display'])?$_REQUEST['display']:'restart';
 
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 $restartlist = isset($_REQUEST['restartlist'])?$_REQUEST['restartlist']:'';
+$restarted = false;
+$selected = array();
 
 switch ($action) {
 	case "restart":
@@ -27,7 +29,7 @@ switch ($action) {
     echo "<h2>".__("Restart Phones")."</h2>";
 	echo "<form name='restart' action='".$_SERVER['PHP_SELF']."' method='post'>\n";
 	echo "<input type='hidden' name='action' value='restart'>\n";
-	echo "<input type='hidden' name='display' value='${display}'>\n";
+	echo "<input type='hidden' name='display' value='".htmlspecialchars($display, ENT_QUOTES)."'>\n";
 
     echo "<table class='table is-borderless'>";
 	if($restarted)  {

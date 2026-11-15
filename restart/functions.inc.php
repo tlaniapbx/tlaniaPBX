@@ -39,22 +39,75 @@ function restart_get_devices($grp) {
 
 	$sql = "SELECT * FROM devices";
 	$results = $db->getAll($sql);
+	$tmparray = array();
 	if(DB::IsError($results)) 
-		$results = null;
+		return $tmparray;
 	foreach ($results as $val)
 		$tmparray[] = $val[0];
 	return $tmparray;
 }
 
+/**
+ * Technology (pjsip, sip, iax2, ...) of a device, lower case, '' if unknown.
+ */
+function restart_device_tech($device) {
+	global $db;
+	$tech = $db->getOne("SELECT tech FROM devices WHERE id = '".$db->escapeSimple($device)."'");
+	if (DB::IsError($tech) || !$tech) {
+		return '';
+	}
+	return strtolower($tech);
+}
+
+/**
+ * Whether chan_sip is loaded (it does not exist on Asterisk 21+).
+ */
+function restart_chan_sip_loaded() {
+	global $astman;
+	static $loaded = null;
+	if ($loaded === null) {
+		$loaded = $astman ? (bool)$astman->mod_loaded('chan_sip') : false;
+	}
+	return $loaded;
+}
+
+/**
+ * User agent of the registered contacts of a PJSIP endpoint. res_pjsip keeps
+ * them in AstDB as /registrar/contact/<aor>;@<hash> => JSON with user_agent.
+ */
+function restart_pjsip_useragent($device) {
+	global $astman;
+	static $contacts = null;
+	if ($contacts === null) {
+		$contacts = $astman ? (array)$astman->database_show('registrar/contact') : array();
+	}
+	$prefix = '/registrar/contact/'.$device.';@';
+	foreach ($contacts as $key => $value) {
+		if (strpos($key, $prefix) !== 0) {
+			continue;
+		}
+		$contact = json_decode($value, true);
+		if (is_array($contact) && !empty($contact['user_agent'])) {
+			return $contact['user_agent'];
+		}
+	}
+	return '';
+}
+
 function get_device_useragent($device)  {
 	global $astman;
-	$response = $astman->send_request('Command',array('Command'=>"sip show peer $device"));
-	$astout = explode("\n",$response['data']);
 	$ua = "";
-	foreach($astout as $entry)  {
-		if(strstr(strtolower($entry), "useragent") !== false) {
-			list(,$value) = preg_split("/:/",$entry);
-			$ua = trim($value);
+	$tech = restart_device_tech($device);
+	if ($tech == 'pjsip') {
+		$ua = restart_pjsip_useragent($device);
+	} elseif ($tech == 'sip' && restart_chan_sip_loaded()) {
+		$response = $astman->send_request('Command',array('Command'=>"sip show peer $device"));
+		$astout = explode("\n",$response['data']);
+		foreach($astout as $entry)  {
+			if(strstr(strtolower($entry), "useragent") !== false) {
+				$parts = explode(":", $entry, 2);
+				$ua = isset($parts[1]) ? trim($parts[1]) : '';
+			}
 		}
 	}
 	if($ua)  {
@@ -110,10 +163,31 @@ function restart_device($device)  {
 function sip_notify($event,$device)  {
 	global $astman;
 
+	if (restart_device_tech($device) == 'pjsip') {
+		// PJSIPNotify sends the NOTIFY without a pjsip_notify.conf entry
+		$events = array(
+			'aastra-check-cfg'     => 'check-sync',
+			'grandstream-check-cfg' => 'check-sync',
+			'reboot-snom'          => 'reboot',
+			'cisco-check-cfg'      => 'check-sync',
+			'polycom-check-cfg'    => 'check-sync',
+			'reboot-yealink'       => 'check-sync;reboot=true',
+		);
+		if (isset($events[$event])) {
+			$astman->send_request('PJSIPNotify', array(
+				'Endpoint' => $device,
+				'Variable' => array('Event' => $events[$event]),
+			));
+		}
+		return;
+	}
+	if (!restart_chan_sip_loaded()) {
+		return;
+	}
+
 	$command = 'sip notify '.$event;
 	$command .= ' '.$device;
 
 	// Send command
 	$res = $astman->Command($command);
 }
-

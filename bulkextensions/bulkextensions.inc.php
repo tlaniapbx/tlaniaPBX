@@ -413,7 +413,7 @@ function bulkextensions_generate_table_rows() {
                 return NULL;
 	}
 	$k = 0;
-	while (($csv_data = fgetcsv($fh, 1000, ",", "\"")) !== FALSE) {
+	while (($csv_data = fgetcsv($fh, 1000, ",", "\"", "\\")) !== FALSE) {
 		$k++;
 		/* Name,Default,Allowed,On Extensions page,Details */
 		for ($i = 0; $i < 5; $i++) {

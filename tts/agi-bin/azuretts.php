@@ -84,9 +84,8 @@ function azure_tts($text) {
     curl_setopt($ch, CURLOPT_POST, 1);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
     $content = curl_exec($ch);
-    curl_close($ch);
     
-    $fp = fopen("${filename}.alaw", 'w');
+    $fp = fopen("{$filename}.alaw", 'w');
     fwrite($fp, $content);
     fclose($fp);
 

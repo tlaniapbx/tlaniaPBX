@@ -186,11 +186,7 @@ function callrecording_add($description, $callrecording_mode, $dest) {
 	if(DB::IsError($result)) {
 		die_issabelpbx($result->getMessage().$sql);
 	}
-	if(method_exists($db,'insert_id')) {
-		$id = $db->insert_id();
-	} else {
-		$id = $amp_conf["AMPDBENGINE"] == "sqlite3" ? sqlite_last_insert_rowid($db->connection) : mysql_insert_id($db->connection);
-	}
+	$id = $db->insert_id();
 	return($id);
 }
 
@@ -309,17 +305,17 @@ function callrecording_adjustroute($route_id,$action,$callrecording='') {
   case 'delroute':
 		callrecording_display_delete($dispname,$route_id);
     break;
-  case 'addroute';
+  case 'addroute':
     if ($callrecording != '') {
       // we don't have the route_id yet, it hasn't been inserted yet :(, put it in the session 
       // and when returned it will be available on the redirect_standard
       $_SESSION['callrecordingAddRoute'] = $callrecording;
     }
     break;
-  case 'delayed_insert_route';
+  case 'delayed_insert_route':
 		callrecording_display_update($dispname, $callrecording, $route_id);
     break;
-  case 'editroute';
+  case 'editroute':
 		//dbug("in editroute ready to insert dispnam: $dispname, route: $route_id, mode $callrecording");
     if ($callrecording != '') {
 			callrecording_display_update($dispname, $callrecording, $route_id);

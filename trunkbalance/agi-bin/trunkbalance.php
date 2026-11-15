@@ -299,7 +299,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 					$sqldate=' AND calldate>\''.$stringdate.'\'';
 				break;
 				
-				case "floating";
+				case "floating":
 					//get the beginning date of the period
 					$AGI->verbose("billing period $billingperiod hours", 3);
 					$sqldate=' AND calldate>=DATE_SUB(curdate(), INTERVAL '.$billingperiod.' HOUR)';
@@ -362,7 +362,16 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 		$destrunk_channelid=$res[0]['channelid'];
 		switch ($destrunk_tech)
 		{
+			case 'pjsip':
+				// PJSIP channels are named PJSIP/<endpoint>-<id>
+				if ($count_inbound) {
+					$channel_filter="(dstchannel LIKE 'PJSIP/".$destrunk_channelid."-%' OR channel LIKE 'PJSIP/".$destrunk_channelid."-%')";
+				} else {
+					$channel_filter="dstchannel LIKE 'PJSIP/".$destrunk_channelid."-%'";
+				}
+			break;
 			case 'sip':
+				// chan_sip trunks (Asterisk < 21); kept so CDR history still matches
 				if ($count_inbound) {
 					$channel_filter="(dstchannel LIKE 'SIP/".$destrunk_channelid."%' OR channel LIKE 'SIP/".$destrunk_channelid."%')";
 				} else {
@@ -397,7 +406,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 				default: $channel_filter="dstchannel LIKE '%".$destrunk_channelid."%'";
 			}
 			break;
-			default: $channel_filter=$destrunk_channelid;;
+			default: $channel_filter=$destrunk_channelid;
 		}
 		$db2 = new AGIDB($AGI);
 		$db2->dbname='asteriskcdrdb';

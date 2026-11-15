@@ -51,7 +51,7 @@ function wavenet($text) {
     global $filename;
     global $credentials;
 
-    $token = `GOOGLE_APPLICATION_CREDENTIALS=$credentials gcloud auth application-default print-access-token`;
+    $token = (string)shell_exec('GOOGLE_APPLICATION_CREDENTIALS='.escapeshellarg($credentials).' gcloud auth application-default print-access-token');
     $token = chop(trim($token));
     $params = [
       'input'=>[
@@ -80,11 +80,10 @@ function wavenet($text) {
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
     curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
     $response = curl_exec($ch);
-    curl_close($ch);
     $responseDecoded = json_decode($response, true);
 
-    if($responseDecoded['audioContent']){
-        $fp = fopen("${filename}.alaw", 'w');
+    if(!empty($responseDecoded['audioContent'])){
+        $fp = fopen("{$filename}.alaw", 'w');
         fwrite($fp,base64_decode($responseDecoded['audioContent']));
         fclose($fp);
     } 

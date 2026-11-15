@@ -60,7 +60,6 @@ function eleven_tts($text, $key, $filename, $voice_id) {
     curl_setopt($ch, CURLOPT_POST, 1);
     curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
     $content = curl_exec($ch);
-    curl_close($ch);
 
     $fp = fopen($filename.".ulaw", 'w');
     fwrite($fp, $content);

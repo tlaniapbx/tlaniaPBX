@@ -197,7 +197,7 @@ if ($action == "output") {
 
     $k = 0;
     $i=0;
-    while ($file_ok && (($aInfo = fgetcsv($fh, 2000, ",", "\"")) !== FALSE)) {
+    while ($file_ok && (($aInfo = fgetcsv($fh, 2000, ",", "\"", "\\")) !== FALSE)) {
         $k++;
         if (empty($aInfo[0])) {
             continue;

@@ -20,12 +20,13 @@ if (!defined('IN_PHPSYSINFO')) {
     die("No Hacking");
 }
 
-require_once(APP_ROOT . '/class.BSD.common.inc.php');
+require_once(APP_ROOT . '/class.parseProgs.inc.php');
 
 class sysinfo {
   var $inifile = "distros.ini";
   var $icon = "unknown.png";
   var $distro = "unknown";
+  var $distroname = "unknown";
 
     var $parser;
   // get the distro name and icon when create the sysinfo object
@@ -260,9 +261,9 @@ class sysinfo {
     $keys = array_keys($results);
     $keys2be = array('model', 'cpuspeed', 'cache', 'bogomips', 'cpus');
 
-    while ($ar_buf = each($keys2be)) {
-      if (! in_array($ar_buf[1], $keys)) {
-        $results[$ar_buf[1]] = 'N.A.';
+    foreach ($keys2be as $key2be) {
+      if (! in_array($key2be, $keys)) {
+        $results[$key2be] = 'N.A.';
       } 
     } 
     return $results;

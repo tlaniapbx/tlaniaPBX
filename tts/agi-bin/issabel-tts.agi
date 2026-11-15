@@ -81,7 +81,7 @@ if($gui==0) {
                 "rate" => "48000"
             );
         break;
-        default;
+        default:
             $format = array(
                 "ext" => "sln",
                 "rate" => "8000"

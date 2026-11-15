@@ -267,7 +267,7 @@ function show_aststats() {
      * function. However, since this is in Ajax lite weight code, it is currently the cleanest way to get the sip and iax2
      * devices in a hash format that we would like to pass to the class
      */
-    $sql = "SELECT `id` FROM `devices` WHERE `tech` IN ('sip', 'iax2')";
+    $sql = "SELECT `id` FROM `devices` WHERE `tech` IN ('pjsip', 'sip', 'iax2')";
     $devices = $db->getCol($sql);
     if(DB::IsError($devices)) {
         $devices = false;
@@ -499,7 +499,8 @@ function do_syslog_delete() {
 define("IN_PHPSYSINFO", "1");
 define("APP_ROOT", dirname(__FILE__).'/phpsysinfo');
 include APP_ROOT."/common_functions.php";
-include APP_ROOT."/class.".PHP_OS.".inc.php";
+// only the Linux backend is shipped (the BSD/Darwin ones were removed)
+include APP_ROOT."/class.Linux.inc.php";
 include dirname(__FILE__)."/class.astinfo.php";
 include dirname(__FILE__)."/class.average_rate_calculator.php";
 include dirname(__FILE__)."/class.procinfo.php";

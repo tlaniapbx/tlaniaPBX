@@ -11,6 +11,8 @@ $var['from']		= sql('SELECT value FROM fax_details WHERE `key` = "sender_address
 $var['from']		= $var['from'] ? $var['from'] : 'fax@issabel.pbx';
 $var['subject']		= '';
 $var 				= array_merge($var, get_opt());
+// options fax2mail may be called without
+$var 				+= array('callerid' => '', 'delete' => '', 'attachformat' => '', 'exten' => '', 'dest' => '', 'status' => '', 'to' => '', 'file' => '');
 $var['callerid']	= $var['callerid'] === true ? '' : $var['callerid'];//prevent callerid from being blank
 $var['keep_file']	= $var['delete'] == 'true' ? false : true;
 $var['attachformat']	= $var['attachformat'] ? $var['attachformat'] : 'pdf';
@@ -20,7 +22,7 @@ foreach ($var as $k => $v) {
 	switch ($k) {
 		case 'file':
 			if (!file_exists($var['file'])) {
-				die_fax('email-fax dying, file ' . $file . ' not found!');
+				die_fax('email-fax dying, file ' . $var['file'] . ' not found!');
 			}
 			break;
 		case 'to':
@@ -118,13 +120,19 @@ function die_fax($error) {
  */
 function get_opt($noopt = array()) {
 	$result = array();
-	$params = $GLOBALS['argv'];
+	$params = array_values($GLOBALS['argv']);
+	$count = count($params);
 
-	while (list($tmp, $p) = each($params)) {
+	for ($i = 0; $i < $count; $i++) {
+		$p = (string)$params[$i];
+		if ($p === '') {
+			$result[] = $p;
+			continue;
+		}
 		if ($p[0] == '-') {
 			$pname = substr($p, 1);
 			$value = true;
-			if ($pname[0] == '-') {
+			if ($pname !== '' && $pname[0] == '-') {
 				// long-opt (--<param>)
 				$pname = substr($pname, 1);
 				if (strpos($p, '=') !== false) {
@@ -133,9 +141,10 @@ function get_opt($noopt = array()) {
 				}
 			}
 			// check if next parameter is a descriptor or a value
-			$nextparm = current($params);
-			if (!in_array($pname, $noopt) && $value === true && $nextparm !== false && $nextparm[0] != '-') {
-				list($tmp, $value) = each($params);
+			$nextparm = ($i + 1 < $count) ? (string)$params[$i + 1] : false;
+			if (!in_array($pname, $noopt) && $value === true && $nextparm !== false && ($nextparm === '' || $nextparm[0] != '-')) {
+				$value = $nextparm;
+				$i++;
 			}
 			$result[$pname] = $value;
 		} else {

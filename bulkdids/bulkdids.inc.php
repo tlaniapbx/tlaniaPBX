@@ -154,7 +154,7 @@ function bulkdids_generate_table_rows() {
 	}
 	$k = 0;
 	$table = array();
-	while (($csv_data = fgetcsv($fh, 1000, ",", "\"")) !== FALSE) {
+	while (($csv_data = fgetcsv($fh, 1000, ",", "\"", "\\")) !== FALSE) {
 		$k++;
 		for ($i = 0; $i < 5; $i++) {
 			if (isset($csv_data[$i])) {
