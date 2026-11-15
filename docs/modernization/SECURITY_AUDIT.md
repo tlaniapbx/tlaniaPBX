@@ -10,16 +10,16 @@ Todo el código web corre como `asterisk` (PHP-FPM), no como root: estas inyecci
 
 | ID | Sev | CWE | Ubicación | Vector | Estado |
 |---|---|---|---|---|---|
-| SEC-1 | **CRITICAL** | CWE-78 | `fax/functions.inc.php:397,399` | Caller-ID del llamante entrante (controlado por el atacante, sin auth) inyectado en `System(fax2mail.php … --callerid '${STRREPLACE(CALLERID(all),…)}')` — solo se quita `'`; `$(…)`, backticks y `$IFS` sobreviven en contexto de shell con comillas dobles | en corrección (W1) |
-| SEC-2 | HIGH | CWE-78 + CWE-22 | `music/page.music.php:127,249-318` | Nombre de archivo subido → ruta de destino (traversal) y dentro de strings de `exec(sox/mpg123/lame …)` y `exec("rm -rf \"…\"")` | en corrección (W2) |
-| SEC-3 | HIGH | funcional + CWE-502 | `motif/` | chan_motif eliminado en Asterisk 21+: emite `Motif/…` sin gate (page.motif.php:59); `unserialize` de settings en 7 sitios | en corrección (W5) |
-| SEC-4 | HIGH | CWE-89 + CWE-359 | `manager/functions.inc.php:80,235` + `page.manager.php:95` | SQL interpolado (`WHERE name = '$p_name'`); secreto AMI reflejado en `<option value="name/secret">` | en corrección (W3) |
-| SEC-5 | HIGH | CWE-78 (AMI) | `asterisk-cli/functions.inc.php:10` | `$_POST['txtCommand']` crudo → acción AMI `Command`: newlines encadenan acciones AMI adicionales | en corrección (W3) |
-| SEC-6 | HIGH | CWE-78 | `dictate/functions.inc.php:70` | `${DICTEMAIL}` (usuario) y `${NAME}` en `System(audio-email.pl …)` | en corrección (W4) |
-| SEC-7 | HIGH | CWE-78 | `callback/functions.inc.php:134` | `${CALL}` / `${DESTINATION}` en `System(callback … &)` | en corrección (W4) |
-| SEC-8 | HIGH | CWE-78 | `timeconditions/functions.inc.php:200` | `${CALLERID(number)}` en `System(schedtc.php …)` | en corrección (W4) |
-| SEC-9 | MEDIUM | funcional | `conferences/functions.inc.php:237` | `ext_meetme` emite `MeetMe(` si `ASTCONFAPP=app_meetme`; el auto-flip de retrieve_conf (:646-663) depende de AMI arriba | en corrección (W5) |
-| SEC-10 | MEDIUM | CWE-94 (dialplan) | `writequeuelog/functions.inc.php:15-17` | Valores de fila de BD sin sanitizar en argumentos de `QueueLog()` (inyección de comas/paréntesis en dialplan) | en corrección (W5) |
+| SEC-1 | **CRITICAL** | CWE-78 | `fax/functions.inc.php:397,399` | Caller-ID del llamante entrante (controlado por el atacante, sin auth) inyectado en `System(fax2mail.php … --callerid '${STRREPLACE(CALLERID(all),…)}')` — solo se quita `'`; `$(…)`, backticks y `$IFS` sobreviven en contexto de shell con comillas dobles | corregido `69a7dd01` — pendiente validación runtime |
+| SEC-2 | HIGH | CWE-78 + CWE-22 | `music/page.music.php:127,249-318` | Nombre de archivo subido → ruta de destino (traversal) y dentro de strings de `exec(sox/mpg123/lame …)` y `exec("rm -rf \"…\"")` | corregido `5d351d25` — pendiente validación runtime |
+| SEC-3 | HIGH | funcional + CWE-502 | `motif/` | chan_motif eliminado en Asterisk 21+: emite `Motif/…` sin gate (page.motif.php:59); `unserialize` de settings en 7 sitios (9 corregidos en total) | corregido `b812542a` — pendiente validación runtime |
+| SEC-4 | HIGH | CWE-89 + CWE-359 | `manager/functions.inc.php:80,235` + `page.manager.php:95` | SQL interpolado (`WHERE name = '$p_name'`); secreto AMI reflejado en `<option value="name/secret">` | corregido `ab85dbe0` — pendiente validación runtime |
+| SEC-5 | HIGH | CWE-78 (AMI) | `asterisk-cli/functions.inc.php:10` | `$_POST['txtCommand']` crudo → acción AMI `Command`: newlines encadenan acciones AMI adicionales | corregido `ab85dbe0` — pendiente validación runtime |
+| SEC-6 | HIGH | CWE-78 | `dictate/functions.inc.php:70` | `${DICTEMAIL}` (usuario) y `${NAME}` en `System(audio-email.pl …)` | corregido `89b33670` — pendiente validación runtime |
+| SEC-7 | HIGH | CWE-78 | `callback/functions.inc.php:134` | `${CALL}` / `${DESTINATION}` en `System(callback … &)` | corregido `89b33670` — pendiente validación runtime |
+| SEC-8 | HIGH | CWE-78 | `timeconditions/functions.inc.php:200` | `${CALLERID(number)}` en `System(schedtc.php …)` | corregido `89b33670` — pendiente validación runtime |
+| SEC-9 | MEDIUM | funcional | `conferences/functions.inc.php:237` | `ext_meetme` emite `MeetMe(` si `ASTCONFAPP=app_meetme`; el auto-flip de retrieve_conf (:646-663) depende de AMI arriba | corregido `b812542a` — pendiente validación runtime |
+| SEC-10 | MEDIUM | CWE-94 (dialplan) | `writequeuelog/functions.inc.php:15-17` | Valores de fila de BD sin sanitizar en argumentos de `QueueLog()` (inyección de comas/paréntesis en dialplan) | corregido `b812542a` — pendiente validación runtime |
 
 ## Plan de corrección — Wave SEC (Fase 3, seguridad primero)
 
@@ -35,6 +35,14 @@ Todo el código web corre como `asterisk` (PHP-FPM), no como root: estas inyecci
 
 Principios (misión §4.2/§9): preservar la funcionalidad legítima (caller-id visible, email de fax, nombres de MoH), sanitizar por whitelist en el punto de entrada al contexto peligroso (shell/dialplan/SQL/HTML), sin refactorizaciones cosméticas. Nada se declara corregido sin su test.
 
-## Sin hallazgos (auditados limpios)
+## Hallazgos nuevos detectados durante la corrección (pendientes — siguiente wave)
+
+| ID | Sev | CWE | Ubicación | Vector | Estado |
+|---|---|---|---|---|---|
+| SEC-11 | LOW (admin-only) | CWE-79 | `manager/page.manager.php` | campos `deny`/`permit` aún se reflejan sin escapar en `value=""` (los writers mantuvieron el diff quirúrgico al alcance nombrado: secret/name) | pendiente |
+| SEC-12 | MEDIUM | CWE-78 | `dictate/` + `recordings/` | `${DICTFILE}`/`${DICTFMT}` en la misma línea `System()` de dictate y `rm … ${RECFILE}.*` en recordings: candidatos de shell no cubiertos por los hallazgos nombrados de la auditoría | pendiente audit + fix |
+| SEC-13 | doc (no seguridad) | — | `fax/` | la whitelist FILTER es ASCII: los acentos caen del nombre en el email de fax (`Mara Prez`); funcionalidad usable, limitación documentada | aceptado/documentado |
+
+Validación runtime de todos los fixes (semántica de FILTER(), flip de ASTCONFAPP con paging, llamada de fax real) → Fase 6 (lab docker + SIPp).
 
 Los árboles restantes de la auditoría profunda (48) salieron sin vectores nuevos: `accountcodepreserve`, `announcement`, `asteriskinfo`, `asternicivr*`, `blacklist`, `bosssecretary`, `bulkdids`, `bulkextensions`, `callforward`, `callrecording`, `callwaiting`, `customappsreg`, `customcontexts`, `customerdb*`, `daynight`, `dialplaninjection`, `disa`, `donotdisturb`, `dundicheck`, `dynroute`, `extensionsettings*`, `featurecodeadmin*`, `findmefollow`, `fw_langpacks*`, `hotelwakeup`, `iaxsettings`, `infoservices`, `inventorydb*`, `languages`, `managersettings`, `miscapps`, `miscdests`, `phonebook`, `phpagiconf*`, `phpinfo`, `pinsets`, `printextensions*`, `queuemetrics`, `restart`, `ringgroups`, `setcid`, `trunkbalance`, `vmblast`, `weakpasswords`, `build/`, `tgzassets/` (* = grep-clean, lectura profunda aún pendiente).

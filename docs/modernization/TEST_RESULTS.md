@@ -29,6 +29,24 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 - `ereg/split`: los hits grep eran JavaScript `.split(` — sin problema PHP detectado por esa vía.
 - `strftime()`: 3 archivos (cdr/page.cdr.php, hotelwakeup/functions.inc.php, logfiles/views/settings.php) — deprecada en PHP 8.1+… pendiente decidir reemplazo.
 
+## Wave SEC — corrección de los 10 hallazgos de seguridad (2026-11-15)
+
+5 writers paralelos con superficies disjuntas; commits `69a7dd01`, `5d351d25`, `ab85dbe0`, `89b33670`, `b812542a`.
+
+| Test nuevo | Assertions | RED→GREEN |
+|---|---|---|
+| `fax_shell_safety_test.php` | 22 | 17 FAIL → ALL PASS |
+| `music_upload_safety_test.php` | 30 | FAIL (función faltante) → ALL PASS |
+| `manager_cli_safety_test.php` | 23 | 14 FAIL → ALL PASS |
+| `syscall_args_safety_test.php` | 19 | 6 FAIL → ALL PASS |
+| `wql_conf_motif_safety_test.php` | 27 | 3 FAIL → ALL PASS |
+
+- Arnés completo post-wave: **21/21 PASS** (7 shell + 14 PHP, incluye los 5 nuevos) — `/tmp/issabelpbx-baseline/harness2/`.
+- PHPCompatibility global: estable en **1 ERROR + 22 WARNING** (vendor aceptado); los archivos nuevos no introdujeron hallazgos.
+- `php -l` en los 16 archivos de módulos modificados: sin errores (verificado por cada writer + spot-check del parent).
+- Estado: **Corregido, pendiente de validación runtime** (FILTER() en vivo, flip ASTCONFAPP, llamada de fax real → Fase 6 lab).
+- Follow-ups registrados: SEC-11/TD-27, SEC-12/TD-28, SEC-13/TD-29 (SECURITY_AUDIT.md).
+
 ## Pruebas de integración / funcionales
 
 **No probado** — plan en TEST_PLAN.md (Fase 6). El entorno docker documentado (`issabel/base:alma10` → `issabel/pbx` → `issabel/framework` → `issabel/issabelpbx`) debe inspeccionarse antes de usarse (misión §12: no presuponer disponibilidad; requiere sudo: `make -C docker … DOCKER="sudo docker"`).

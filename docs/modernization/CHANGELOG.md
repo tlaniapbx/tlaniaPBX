@@ -2,6 +2,14 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.3.0] — 2026-11-15 — Wave SEC: los 10 hallazgos de seguridad corregidos
+
+- 5 writers paralelos (superficies disjuntas): `69a7dd01` fax SEC-1 (CRITICAL) · `5d351d25` music SEC-2 · `ab85dbe0` manager SEC-4 + asterisk-cli SEC-5 · `89b33670` callback/dictate/timeconditions SEC-6/7/8 · `b812542a` writequeuelog SEC-10 + conferences SEC-9 + motif SEC-3.
+- 5 tests de regresión nuevos (121 assertions totales) con evidencia RED→GREEN; arnés completo **21/21 PASS**; phpcs global estable 1E+22W.
+- Estado honesto: **Corregido, pendiente de validación runtime** (Fase 6 lab).
+- Follow-ups registrados: SEC-11 (deny/permit escaping), SEC-12 (DICTFILE/DICTFMT + RECFILE), SEC-13 (doc fax ASCII).
+- MODULE_AUDIT 82/82 tiers + SECURITY_AUDIT.md producidos con la auditoría profunda.
+
 ## [0.2.1] — 2026-11-15 — Fase 3 estática cerrada
 
 - Arnés completo `framework/tests/`: **11/11 PASS** — línea base de regresión del programa.
