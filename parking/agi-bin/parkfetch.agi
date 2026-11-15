@@ -11,17 +11,25 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 	/* Read one setting from amportal.conf (KEY=value lines, spaces escaped as
 	 * "\ ", rewritten by retrieve_conf on every reload). AMPDBPASS and
 	 * AMPMGRPASS are not dialplan globals: Asterisk would print them in the
-	 * full log. Returns '' when the file or the key is missing. */
+	 * full log. Returns '' when the file or the key is missing, or the value
+	 * is empty, and then reports it once per key and file on stderr (the
+	 * Asterisk log for an AGI), naming the key and the file, never a value. */
 	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
-		if ($lines === false) {
-			return '';
-		}
 		$value = '';
-		foreach ($lines as $line) {
+		foreach ($lines === false ? array() : $lines as $line) {
 			$line = ltrim($line);
 			if (strncmp($line, $key.'=', strlen($key) + 1) === 0) {
 				$value = str_replace('\\ ', ' ', rtrim(substr($line, strlen($key) + 1), "\r"));
+			}
+		}
+		if ($value === '' && !isset($reported[$file."\0".$key])) {
+			$reported[$file."\0".$key] = true;
+			$why = $lines === false ? "$file is not readable" : "$key is empty or not set in $file";
+			$stderr = defined('STDERR') ? STDERR : @fopen('php://stderr', 'w');
+			if ($stderr) {
+				@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
 			}
 		}
 		return $value;

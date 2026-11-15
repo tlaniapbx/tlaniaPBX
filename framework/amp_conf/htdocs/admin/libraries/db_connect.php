@@ -11,6 +11,7 @@ if (strpos(get_include_path(), $issabelpbx_pear_dir) === false) {
 unset($issabelpbx_pear_dir);
 require_once('DB.php');
 require_once(__DIR__ . '/issabelpbx_DB.php');
+require_once(__DIR__ . '/db_host_dsn.php');
 
 switch ($amp_conf['AMPDBENGINE']) {
     case "pgsql":
@@ -20,20 +21,14 @@ switch ($amp_conf['AMPDBENGINE']) {
     case "mysql":
         /* Array DSN, not "mysqli://user:pass@host/db": PEAR DB parses the
         string form as a URL, so a password containing @ : / ? or # broke
-        the connection. An optional ":port" suffix on AMPDBHOST is still
-        honoured, as the string form did. */
-        $datasource = array(
+        the connection. AMPDBHOST is split like CDRDBHOST: unix(/socket),
+        [ipv6]:port, [ipv6], host:port or a plain host. */
+        $datasource = array_merge(array(
             'phptype'  => 'mysqli',
             'username' => $amp_conf['AMPDBUSER'],
             'password' => $amp_conf['AMPDBPASS'],
-            'hostspec' => $amp_conf['AMPDBHOST'],
             'database' => $amp_conf['AMPDBNAME'],
-        );
-        if (preg_match('/^([^:]+):(\d+)$/', (string)$datasource['hostspec'], $issabelpbx_host)) {
-            $datasource['hostspec'] = $issabelpbx_host[1];
-            $datasource['port']     = $issabelpbx_host[2];
-        }
-        unset($issabelpbx_host);
+        ), issabelpbx_db_host_dsn($amp_conf['AMPDBHOST']));
         $db = issabelpbx_DB::connect($datasource); // attempt connection
         $db->query('SET NAMES utf8mb4');
         //$db->query('SET collation_connection = utf8mb4_unicode_ci');

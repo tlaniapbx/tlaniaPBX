@@ -67,7 +67,35 @@ chmod($dir, 0500);
 $r = install_odbc_ini($conf, "$dir/locked.ini");
 check("read-only dir, read-only file: error, file untouched", $r === 'error' && file_get_contents("$dir/locked.ini") === '', $r);
 
+// in-place rewrite failure: the original content is written back. A failing
+// write cannot be provoked through the filesystem as a regular user, so the
+// helper install_odbc_ini() uses is called with failing writers.
 chmod($dir, 0700);
+$original = "[custom]\nDriver = x\n";
+$new = $original."\n[asterisk]\nDriver = y\n";
+$writers = array(
+	'write reports failure after a partial write' => function ($file, $content) {
+		file_put_contents($file, substr($content, 0, 5));
+		return false;
+	},
+	'write claims success but the file differs' => function ($file, $content) {
+		file_put_contents($file, '');
+		return true;
+	},
+);
+foreach ($writers as $label => $writer) {
+	file_put_contents("$dir/fail.ini", $original);
+	$ok = function_exists('install_odbc_ini_write_in_place')
+		&& install_odbc_ini_write_in_place("$dir/fail.ini", $new, $original, $writer);
+	check("in place, $label: reported as failed", function_exists('install_odbc_ini_write_in_place') && $ok === false);
+	check("in place, $label: original content restored", file_get_contents("$dir/fail.ini") === $original,
+		var_export(file_get_contents("$dir/fail.ini"), true));
+}
+file_put_contents("$dir/fail.ini", $original);
+$ok = function_exists('install_odbc_ini_write_in_place')
+	&& install_odbc_ini_write_in_place("$dir/fail.ini", $new, $original);
+check("in place, default writer: written and verified", $ok === true && file_get_contents("$dir/fail.ini") === $new);
+
 array_map('unlink', glob("$dir/{,.}*.ini*", GLOB_BRACE));
 rmdir($dir);
 

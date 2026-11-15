@@ -574,6 +574,30 @@ case 'off':
  *  Returns 'added' when DSNs were written, 'unchanged' when nothing was
  *  missing, 'error' when the file could not be read or written.
  */
+/**
+ * Rewrite $file in place with $new (no temporary file possible: its directory
+ * is not writable) and verify it by reading it back. On a failed or short
+ * write the $original content is written back, so a full disk does not leave
+ * a truncated odbc.ini. $write($file, $content) returns true on a complete
+ * write; it defaults to file_put_contents() with LOCK_EX (tests inject one).
+ * Returns true when $file now holds $new.
+ */
+function install_odbc_ini_write_in_place($file, $new, $original, $write = null) {
+    if ($write === null) {
+        $write = function ($file, $content) {
+            return @file_put_contents($file, $content, LOCK_EX) === strlen($content);
+        };
+    }
+    if ($write($file, $new) && @file_get_contents($file) === $new) {
+        return true;
+    }
+    if (!(@file_put_contents($file, $original, LOCK_EX) === strlen($original)
+        && @file_get_contents($file) === $original)) {
+        out("Could not restore the original content of $file after a failed write: check it by hand");
+    }
+    return false;
+}
+
 function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
     $host = !empty($amp_conf['AMPDBHOST']) ? $amp_conf['AMPDBHOST'] : 'localhost';
     $dsns = array(
@@ -679,7 +703,7 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
         if ($ok && $euid === 0) {
             $ok = chown($file, $uid) && chgrp($file, $gid);
         }
-        $ok = $ok && @file_put_contents($file, $new, LOCK_EX) === strlen($new);
+        $ok = $ok && install_odbc_ini_write_in_place($file, $new, $current);
     }
     if (!$ok) {
         out("Could not write $file, ODBC DSNs missing: CDR/CEL will not reach the database");

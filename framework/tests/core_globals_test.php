@@ -64,6 +64,7 @@ $readers = array(
 	'parking/agi-bin/parkuser.php',
 	'queues/agi-bin/queue_devstate.agi',
 	'trunkbalance/agi-bin/sqltrunkbal.php',
+	'pbdirectory/agi-bin/pbdirectory',
 );
 $block_re = '/^if \(!function_exists\(\'issabelpbx_amportal_setting\'\)\) \{\n.*?^\}\n/ms';
 $blocks = array();
@@ -108,6 +109,44 @@ if (function_exists('issabelpbx_amportal_setting')) {
 	$before = $php_messages;
 	check('loader returns "" for a missing file', issabelpbx_amportal_setting('AMPDBPASS', $tmp.'/missing.conf') === '');
 	check('missing file raises no PHP message', $php_messages === $before);
+}
+
+/* An empty result is reported once per key and file on stderr (the Asterisk
+ * log for an AGI), naming the key and the file, never a value. Run in a child
+ * process so its stderr can be read. */
+if (!empty($blocks) && function_exists('proc_open')) {
+	$script = $tmp.'/loader.php';
+	file_put_contents($script, '<?php '.reset($blocks).'
+$conf = $argv[1];
+foreach (array("NOPE", "NOPE", "EMPTYKEY", "AMPDBPASS") as $k) {
+	echo $k."=[".issabelpbx_amportal_setting($k, $conf)."]\n";
+}
+echo "MISSINGFILE=[".issabelpbx_amportal_setting("AMPMGRPASS", $conf.".missing")."]\n";
+echo "MISSINGFILE=[".issabelpbx_amportal_setting("AMPMGRPASS", $conf.".missing")."]\n";
+');
+	$proc = proc_open(array(PHP_BINARY, '-d', 'display_errors=stderr', $script, $conf),
+		array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes);
+	$out = stream_get_contents($pipes[1]);
+	$err = stream_get_contents($pipes[2]);
+	fclose($pipes[1]);
+	fclose($pipes[2]);
+	$rc = proc_close($proc);
+	$lines = $err === '' ? array() : explode("\n", rtrim($err, "\n"));
+	check('child loader run: rc 0, values unchanged', $rc === 0
+		&& $out === "NOPE=[]\nNOPE=[]\nEMPTYKEY=[]\nAMPDBPASS=[s3cr#t=x;y z]\nMISSINGFILE=[]\nMISSINGFILE=[]\n", "rc $rc: $out");
+	check('missing key reported once, naming key and file',
+		count(preg_grep('/\bNOPE\b.*'.preg_quote($conf, '/').'/', $lines)) === 1, $err);
+	check('empty value reported once, naming key and file',
+		count(preg_grep('/\bEMPTYKEY\b.*'.preg_quote($conf, '/').'/', $lines)) === 1, $err);
+	check('unreadable file reported once, naming key and file',
+		count(preg_grep('/\bAMPMGRPASS\b.*'.preg_quote($conf.'.missing', '/').'/', $lines)) === 1, $err);
+	check('a found setting is not reported', count(preg_grep('/AMPDBPASS/', $lines)) === 0, $err);
+	check('exactly three diagnostics, no PHP message, no value',
+		count($lines) === 3 && strpos($err, 'PHP ') === false && strpos($err, 's3cr') === false
+		&& strpos($err, 'mgr pass') === false, $err);
+	unlink($script);
+} else {
+	echo "SKIP: proc_open unavailable, loader diagnostics not run\n";
 }
 unlink($conf);
 rmdir($tmp);

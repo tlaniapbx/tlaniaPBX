@@ -72,5 +72,47 @@ if (extension_loaded('mysqli')) {
 	echo "SKIP: mysqli extension not loaded, refused-connection case not run\n";
 }
 
+// db_connect.php must split AMPDBHOST with issabelpbx_db_host_dsn() (shared
+// with the CDR connection): unix(socket), [ipv6]:port, [ipv6], host:port and
+// a plain host. Nothing listens on the addresses used, the connection fails
+// and die_issabelpbx() (stubbed to throw) stops the include; the array DSN
+// it built is inspected.
+if (extension_loaded('mysqli')) {
+	if (!function_exists('die_issabelpbx')) {
+		function die_issabelpbx($text) { throw new RuntimeException((string) $text); }
+	}
+	function db_connect_datasource($host, &$died) {
+		global $libraries, $secret;
+		$amp_conf = array('AMPDBENGINE' => 'mysqli', 'AMPDBUSER' => 'asteriskuser',
+			'AMPDBPASS' => $secret, 'AMPDBHOST' => $host, 'AMPDBNAME' => 'asterisk');
+		$datasource = null;
+		$died = '';
+		try {
+			include $libraries.'/db_connect.php';
+		} catch (RuntimeException $e) {
+			$died = $e->getMessage();
+		}
+		return $datasource;
+	}
+	$hosts = array(
+		'unix(socket)' => array('unix(/nonexistent/issabelpbx-test.sock)',
+			array('protocol' => 'unix', 'hostspec' => 'localhost', 'socket' => '/nonexistent/issabelpbx-test.sock')),
+		'[ipv6]:port'  => array('[::1]:1', array('hostspec' => '::1', 'port' => 1)),
+		'bare [ipv6]'  => array('[::1]', array('hostspec' => '::1')),
+		'host:port'    => array('127.0.0.1:1', array('hostspec' => '127.0.0.1', 'port' => 1)),
+		'plain host'   => array('127.0.0.1', array('hostspec' => '127.0.0.1')),
+	);
+	foreach ($hosts as $label => $case) {
+		$ds = db_connect_datasource($case[0], $died);
+		$got = is_array($ds) ? array_intersect_key($ds, array_flip(array('protocol', 'hostspec', 'socket', 'port'))) : $ds;
+		check("db_connect AMPDBHOST $label", is_array($got) && $got == $case[1] && $ds['username'] === 'asteriskuser'
+			&& $ds['password'] === $secret && $ds['database'] === 'asterisk', var_export($ds, true));
+		check("db_connect AMPDBHOST $label: failure reported without the password",
+			$died !== '' && strpos($died, $secret) === false, $died);
+	}
+} else {
+	echo "SKIP: mysqli extension not loaded, AMPDBHOST cases not run\n";
+}
+
 echo ($failures === 0 ? "ALL PASS\n" : "$failures FAILED\n");
 exit($failures === 0 ? 0 : 1);

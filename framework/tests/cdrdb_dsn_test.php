@@ -1,13 +1,11 @@
 <?php
 /*
  * Deterministic test for the CDR database DSN building shared by
- * bootstrap.php ($cdrdb), backup/bin/restore.php and the cdr module
- * (page.cdr.php, install.php): issabelpbx_db_host_dsn() splits the host
- * setting and issabelpbx_cdrdb_dsn() builds the bootstrap/restore array DSN.
- *
- * bootstrap.php cannot be included here (it connects to the databases), so
- * the two functions are extracted from its source with the tokenizer and
- * evaluated alone.
+ * libraries/db_connect.php (AMPDB), bootstrap.php ($cdrdb),
+ * backup/bin/restore.php and the cdr module (page.cdr.php, install.php):
+ * issabelpbx_db_host_dsn() splits the host setting and issabelpbx_cdrdb_dsn()
+ * builds the bootstrap/restore array DSN. Both live in libraries/db_host_dsn.php
+ * (function definitions only), which is loaded directly.
  *
  * Usage: php -d error_reporting=-1 framework/tests/cdrdb_dsn_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -21,7 +19,7 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 });
 
 $repo = dirname(__DIR__, 2);
-$bootstrap = $repo.'/framework/amp_conf/htdocs/admin/bootstrap.php';
+$helpers = $repo.'/framework/amp_conf/htdocs/admin/libraries/db_host_dsn.php';
 
 $failures = 0;
 function check($name, $ok, $detail = '') {
@@ -32,47 +30,9 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* Return the source of the top-level function $name in $file, or ''. */
-function extract_function($file, $name) {
-	$tokens = token_get_all(file_get_contents($file));
-	$count = count($tokens);
-	for ($i = 0; $i < $count; $i++) {
-		if (!is_array($tokens[$i]) || $tokens[$i][0] !== T_FUNCTION) {
-			continue;
-		}
-		$j = $i + 1;
-		while ($j < $count && is_array($tokens[$j]) && $tokens[$j][0] === T_WHITESPACE) {
-			$j++;
-		}
-		if (!is_array($tokens[$j]) || $tokens[$j][0] !== T_STRING || $tokens[$j][1] !== $name) {
-			continue;
-		}
-		$src = '';
-		$depth = 0;
-		$opened = false;
-		for ($k = $i; $k < $count; $k++) {
-			$text = is_array($tokens[$k]) ? $tokens[$k][1] : $tokens[$k];
-			$src .= $text;
-			if ($text === '{' || (is_array($tokens[$k]) && in_array($tokens[$k][0], array(T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES), true))) {
-				$depth++;
-				$opened = true;
-			} elseif ($text === '}') {
-				$depth--;
-				if ($opened && $depth === 0) {
-					return $src;
-				}
-			}
-		}
-	}
-	return '';
-}
-
+require_once $helpers;
 foreach (array('issabelpbx_db_host_dsn', 'issabelpbx_cdrdb_dsn') as $fn) {
-	$src = extract_function($bootstrap, $fn);
-	check("bootstrap.php defines $fn()", $src !== '');
-	if ($src !== '' && !function_exists($fn)) {
-		eval($src);
-	}
+	check("libraries/db_host_dsn.php defines $fn()", function_exists($fn));
 }
 if (!function_exists('issabelpbx_db_host_dsn') || !function_exists('issabelpbx_cdrdb_dsn')) {
 	echo "$failures FAILED\n";
@@ -135,8 +95,10 @@ check('CDRDB user/password/name win', $dsn['username'] === 'cdruser' && $dsn['pa
 	&& $dsn['database'] === 'cdrs', var_export($dsn, true));
 check('no PHP messages', empty($php_messages), implode(' | ', $php_messages));
 
-// Every caller goes through the shared helpers, none keeps its own host:port regex.
+// Every caller goes through the shared helpers, none keeps its own host:port
+// regex; db_connect.php and bootstrap.php load the helper file first.
 $callers = array(
+	'framework/amp_conf/htdocs/admin/libraries/db_connect.php' => 'issabelpbx_db_host_dsn(',
 	'framework/amp_conf/htdocs/admin/bootstrap.php' => 'issabelpbx_cdrdb_dsn(',
 	'backup/bin/restore.php' => 'issabelpbx_cdrdb_dsn(',
 	'cdr/page.cdr.php' => 'issabelpbx_db_host_dsn(',
@@ -144,10 +106,16 @@ $callers = array(
 );
 foreach ($callers as $file => $call) {
 	$src = file_get_contents($repo.'/'.$file);
-	$uses = substr_count($src, $call) - ($file === 'framework/amp_conf/htdocs/admin/bootstrap.php' ? 1 : 0);
-	check("$file calls $call...)", $uses >= 1);
-	check("$file has no own host:port regex", strpos($src, "'/^([^:]+):(\\d+)$/'") === false
-		|| $file === 'framework/amp_conf/htdocs/admin/bootstrap.php' && substr_count($src, "'/^([^:]+):(\\d+)$/'") === 1);
+	check("$file calls $call...)", substr_count($src, $call) >= 1);
+	check("$file has no own host:port regex", strpos($src, "'/^([^:]+):(\\d+)$/'") === false);
+	check("$file defines no helper of its own", strpos($src, 'function issabelpbx_db_host_dsn') === false
+		&& strpos($src, 'function issabelpbx_cdrdb_dsn') === false);
+}
+foreach (array('framework/amp_conf/htdocs/admin/libraries/db_connect.php', 'framework/amp_conf/htdocs/admin/bootstrap.php') as $file) {
+	$src = file_get_contents($repo.'/'.$file);
+	$load = strpos($src, "/db_host_dsn.php');");
+	$connect = strpos($src, 'issabelpbx_db_host_dsn(') !== false ? strpos($src, 'issabelpbx_db_host_dsn(') : strpos($src, 'db_connect.php\');');
+	check("$file loads db_host_dsn.php before using it", $load !== false && $connect !== false && $load < $connect);
 }
 
 echo ($failures === 0 ? "ALL PASS\n" : "$failures FAILED\n");
