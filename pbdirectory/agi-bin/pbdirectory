@@ -89,7 +89,7 @@ function phonebook_list() {
 
 		return $numbers;
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$ampmgruser."/".$ampmgrpass);
+		fatal("Cannot connect to Asterisk Manager as user ".$ampmgruser);
 	}
 
 }
