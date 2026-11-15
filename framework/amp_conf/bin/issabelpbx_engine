@@ -373,11 +373,16 @@ asterisk_running() {
 # Returns 0 once it is gone, 1 on timeout.
 wait_asterisk_stop() {
 	time_to_wait=$1
+	poll_interval=$2
+	# Empty or non-numeric settings (hand-edited amportal.conf) must not turn
+	# this into an endless loop.
+	case "$time_to_wait" in ''|*[!0-9]*) time_to_wait=120 ;; esac
+	case "$poll_interval" in ''|*[!0-9]*|0) poll_interval=2 ;; esac
 	while [ $time_to_wait -gt 0 ];
 	do
 		echo -ne "Waiting for Asterisk to Stop" $time_to_wait "\r"
-		sleep $2
-		let time_to_wait=time_to_wait-$2
+		sleep $poll_interval
+		let time_to_wait=time_to_wait-$poll_interval
 		if ! asterisk_running; then
 			echo
 			return 0
@@ -399,7 +404,7 @@ if asterisk_running; then
 
 	if asterisk_running; then
 		echo "All calls will be dropped once the timer hits 0. To cancel, press CTL-C"
-		if ! wait_asterisk_stop $ASTSTOPTIMEOUT $ASTSTOPPOLLINT; then
+		if ! wait_asterisk_stop "$ASTSTOPTIMEOUT" "$ASTSTOPPOLLINT"; then
 			echo "Force stopping Asterisk and hanging up active channels"
 			/usr/sbin/asterisk -rx "core stop now" 2>&1 >/dev/null | grep -v "No such command"
 			/usr/sbin/asterisk -rx "stop now" 2>&1 >/dev/null | grep -v -E "No such command|deprecated|Unable to connect to remote"
