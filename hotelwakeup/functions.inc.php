@@ -16,6 +16,24 @@ function checkWakeUpProp($file) {
     return $myresult;
 }
 
+// Locale-style short date (what strftime('%x') used to print; strftime is deprecated in PHP 8.1).
+// Uses the current LC_TIME locale through ext-intl; falls back to ISO Y-m-d without it.
+function hotelwakeup_format_date($timestamp) {
+    if (extension_loaded('intl') && class_exists('IntlDateFormatter')) {
+        $locale = setlocale(LC_TIME, 0);
+        $locale = ($locale === false) ? '' : preg_replace('/[.@].*$/', '', $locale);
+        if ($locale === '' || $locale === 'C' || $locale === 'POSIX') {
+            $locale = 'en_US_POSIX';
+        }
+        $formatter = new IntlDateFormatter($locale, IntlDateFormatter::SHORT, IntlDateFormatter::NONE);
+        $formatted = $formatter->format($timestamp);
+        if ($formatted !== false) {
+            return $formatted;
+        }
+    }
+    return date('Y-m-d', $timestamp);
+}
+
 // this function required to make the feature code work
 function hotelwakeup_get_config($engine) {
 	$modulename = 'hotelwakeup';

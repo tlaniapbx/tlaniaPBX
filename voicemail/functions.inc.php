@@ -226,11 +226,25 @@ function voicemail_myvoicemail($c) {
     $ext->add($id, $c, 'playret', new ext_playback('beep&you-will-be-transfered-menu&silence/1'));
     $ext->add($id, $c, '', new ext_goto('1','return','${IVR_CONTEXT}'));
 
-    // Now add to sip_general_addtional.conf, only when chan_sip exists (it is gone in Asterisk 21+)
+    // Now add to sip_general_addtional.conf, only when chan_sip exists (it is gone in Asterisk 21+).
+    // When AMI is down during config generation, fall back to the Asterisk version so the
+    // setting is not silently dropped on chan_sip systems.
     //
     global $astman;
-    if (isset($core_conf) && is_a($core_conf, "core_conf") && method_exists($core_conf, 'addSipGeneral')
-        && $astman && $astman->connected() && $astman->mod_loaded('chan_sip')) {
+    if (function_exists('core_chan_sip_available')) {
+        $chan_sip = core_chan_sip_available();
+    } else {
+        $engineinfo = function_exists('engine_getinfo') ? engine_getinfo() : array();
+        $astver = isset($engineinfo['version']) ? $engineinfo['version'] : '';
+        if ($astver !== '' && version_compare($astver, '21', 'ge')) {
+            $chan_sip = false;
+        } elseif (is_object($astman) && $astman->connected()) {
+            $chan_sip = (bool) $astman->mod_loaded('chan_sip');
+        } else {
+            $chan_sip = true;
+        }
+    }
+    if ($chan_sip && isset($core_conf) && is_a($core_conf, "core_conf") && method_exists($core_conf, 'addSipGeneral')) {
         $core_conf->addSipGeneral('vmexten',$c);
     }
 }

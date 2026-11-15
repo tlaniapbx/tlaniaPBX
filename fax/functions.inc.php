@@ -207,7 +207,10 @@ function fax_detect($astver=null){
   $ast_ge_14 = version_compare($astver, '1.4', 'ge');
   $ast_ge_18 = version_compare($astver, '1.8', 'ge');
 
-    $fax=null;
+    // Nothing detected by default (also when Asterisk isn't reachable); callers read these keys
+    // directly, so return them instead of null. Only apps found loaded are ever enabled here, so
+    // NVFaxDetect/rxfax are never emitted where they are absent (Asterisk 21+: res_fax + ReceiveFAX).
+    $fax = array('module' => null, 'nvfax' => false, 'ffa' => false, 'spandsp' => false, 'receivefax' => 'none', 'license' => '');
     $appfax = $receivefax = false;//return false by default in case asterisk isnt reachable
     if ($amp_conf['AMPENGINE'] == 'asterisk' && isset($astman) && $astman->connected()) {
         //check for fax modules

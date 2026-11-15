@@ -5,6 +5,8 @@ use \UCP\Modules as Modules;
 
 class Findmefollow extends Modules{
 	protected $module = 'Findmefollow';
+	// Declared here: the UCP base class is not shipped in this repo and PHP 8.2+ deprecates dynamic properties.
+	public $Modules;
 
 	function __construct($Modules) {
 		$this->Modules = $Modules;

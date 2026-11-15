@@ -212,7 +212,7 @@ $rnaventries[] = array("config",__("Module configuration"),"");
 foreach ($files as $file) {
     $myresult = checkWakeUpProp($file);
     $filetime = date('H',filemtime($file)).":".date('i',filemtime($file));   //create a time string to display from the file timestamp
-    $filedate = date("Y-m-d",filemtime($file));
+    $filedate = hotelwakeup_format_date(filemtime($file));
     if(count($myresult)>0) {
         $wucext = $myresult['ext'];
         $id = $myresult['tstamp']."-".$wucext;

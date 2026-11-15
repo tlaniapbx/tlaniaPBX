@@ -540,14 +540,14 @@ class DB_rqlite extends DB_common
      */
     function fetchInto($result, &$arr, $fetchmode, $rownum = null)
     {
-        // TODO
+        // rqlite has no native result handles (query() returns the decoded JSON and the
+        // get*() methods are overridden), and PHP's sqlite extension was removed in PHP 5.4,
+        // so there is never a row to fetch here.
         if ($rownum !== null) {
-            if (!@sqlite_seek($this->result, $rownum)) {
-                return null;
-            }
+            return null;
         }
         if ($fetchmode & DB_FETCHMODE_ASSOC) {
-            $arr = @sqlite_fetch_array($result, SQLITE_ASSOC);
+            $arr = null;
             if ($this->options['portability'] & DB_PORTABILITY_LOWERCASE && $arr) {
                 $arr = array_change_key_case($arr, CASE_LOWER);
             }
@@ -562,7 +562,7 @@ class DB_rqlite extends DB_common
                 $arr = $strippedArr;
             }
         } else {
-            $arr = @sqlite_fetch_array($result, SQLITE_NUM);
+            $arr = null;
         }
         if (!$arr) {
             return null;
@@ -620,12 +620,8 @@ class DB_rqlite extends DB_common
      */
     function numCols($result)
     {
-        // TODO
-        $cols = @sqlite_num_fields($result);
-        if (!$cols) {
-            return $this->sqliteRaiseError();
-        }
-        return $cols;
+        // No native result handles in rqlite (see fetchInto()).
+        return $this->sqliteRaiseError(DB_ERROR_NOT_CAPABLE);
     }
 
     // }}}
@@ -712,7 +708,7 @@ class DB_rqlite extends DB_common
         if (DB::isError($result)) {
             return($result);
         }
-        $query   = "CREATE TRIGGER ${seqname}_cleanup AFTER INSERT ON $seqname
+        $query   = "CREATE TRIGGER {$seqname}_cleanup AFTER INSERT ON $seqname
                     BEGIN
                         DELETE FROM $seqname WHERE id<LAST_INSERT_ROWID();
                     END ";
@@ -748,7 +744,7 @@ class DB_rqlite extends DB_common
             $result = $this->query("INSERT INTO $seqname (id) VALUES (NULL)");
             $this->popErrorHandling();
             if ($result === DB_OK) {
-                $id = @sqlite_last_insert_rowid($this->connection);
+                $id = $this->insert_id();
                 if ($id != 0) {
                     return $id;
                 }
@@ -903,7 +899,7 @@ class DB_rqlite extends DB_common
             $errno = $this->errorCode($native);
         }
 
-        $errorcode = @sqlite_last_error($this->connection);
+        $errorcode = $native;
         $userinfo = "$errorcode ** $this->last_query";
 
         return $this->raiseError($errno, null, null, $userinfo, $native);
