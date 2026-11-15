@@ -10,6 +10,20 @@ $recordings_save_path = $amp_conf['ASTSPOOLDIR']."/tmp/";
 $recordings_astsnd_path = isset($asterisk_conf['astdatadir'])?$asterisk_conf['astdatadir']:'/var/lib/asterisk';
 $recordings_astsnd_path .= "/sounds/";
 
+/* Filename stored in the recordings table and interpolated by the
+   macro-systemrecording dialplan, including the System() command that
+   removes old versions of a recording: keep filename characters plus the
+   '/' (sound-file subdirectories) and '&' (compound recordings) the
+   module legitimately stores, and drop path traversal ('..') and
+   leading/trailing slashes so the value can only address files under the
+   sounds directory. recordings_add() and recordings_set_file() store only
+   sanitized filenames, and the System() line filters ${RECFILE} again. */
+function recordings_safe_filename($value) {
+	$value = preg_replace('/[^A-Za-z0-9 .\/_&\-]/', '', (string)$value);
+	$value = str_replace('..', '', $value);
+	return trim($value, '/');
+}
+
 function recordings_get_config($engine) {
 	global $ext;  // is this the best way to pass this?
 	global $recordings_save_path;
@@ -97,7 +111,10 @@ function recordings_get_config($engine) {
 			//
 			// If we get here from *77 then we don't have ARG2, so just skip the remove, otherwise we have two paths
 			$ext->add($context, $exten, '', new ext_gotoif('$["${ARG2}" = ""]','skipremove'));
-			$ext->add($context, $exten, '', new ext_system('rm ${ASTDATADIR}/sounds/${RECFILE}.*'));
+			// RECFILE here is the recordings-table filename from ${ARG2}:
+			// filter it to plain filename characters so no shell metacharacter
+			// or path traversal reaches the System() rm
+			$ext->add($context, $exten, '', new ext_system('rm ${ASTDATADIR}/sounds/${FILTER(A-Za-z0-9 ._-,${RECFILE})}.*'));
 			if ($ast_ge_16) {
 				// Added in Asterisk 1.6: "If the user hangs up during a recording, all data is lost".
 				// Third option - k: Keep recorded file upon hangup.
@@ -239,6 +256,8 @@ function recordings_add($displayname, $filename, $description='') {
 	global $db;
 	global $recordings_astsnd_path;
 
+	$filename = recordings_safe_filename($filename);
+
 	// Check to make sure we can actually read the file if it has an extension (if it doesn't, 
 	// it was put here by system recordings, so we know it's there.
 	if (preg_match("/\.(au|g723|g723sf|g726-\d\d|g729|gsm|h263|ilbc|mp3|ogg|pcm|[au]law|[au]l|mu|sln|raw|vox|WAV|wav|wav49)$/", $filename)) {
@@ -286,7 +305,7 @@ function recordings_update($id, $rname, $descr, $request, $fcode=0, $fcode_pass=
 			$res = strpos($key, 'sysrec');
 			if ($res !== false) {
 				// strip out any relative paths, since this is coming from a URL
-				str_replace('..','',$val);
+				$val = recordings_safe_filename($val);
 
 				$recordings[substr($key,6)]=$val;
 			}
@@ -373,8 +392,9 @@ function recordings_del($id) {
 
 function recordings_set_file($id, $filename) {
 	global $db;
-	// Strip off any dangling &'s on the end:
-	$filename = rtrim($filename, '&');
+	// Strip off any dangling &'s on the end and store only whitelisted
+	// filename characters (recordings_safe_filename drops traversal too)
+	$filename = rtrim(recordings_safe_filename($filename), '&');
 	$results = sql("UPDATE recordings SET filename = '".$db->escapeSimple($filename)."' WHERE id = '$id'");
 }
 
