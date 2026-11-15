@@ -1748,7 +1748,10 @@ if (!$dryrun) {
 
     // amportal (root) runs only these copies, never the AMPBIN ones
     $ipbx_libexec = '/usr/libexec/issabelpbx';
-    install_root_libexec($ipbx_libexec);
+    if (!install_root_libexec($ipbx_libexec)) {
+        // amportal refuses to run without these copies: stop here, loudly
+        fatal("could not install the root-owned engine in $ipbx_libexec");
+    }
 
     if (file_exists($amp_conf["AMPSBIN"]."/amportal")) {
         exec("chmod 755 ".$amp_conf["AMPSBIN"]."/amportal");
