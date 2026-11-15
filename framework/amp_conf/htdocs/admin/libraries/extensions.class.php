@@ -874,12 +874,6 @@ class ext_alertinfo {
 	}
 }
 
-class ext_sipremoveheader extends extension {
-	function output() {
-		return "SIPRemoveHeader(".$this->data.")";
-	}
-}
-
 class ext_wait extends extension {
 	function output() {
 		return "Wait(".$this->data.")";
@@ -1258,22 +1252,6 @@ class ext_confbridge {
 	}
 }
 
-class ext_meetmeadmin {
-	var $confno;
-	var $command;
-	var $user;
-
-	function __construct($confno, $command, $user='') {
-		$this->confno = $confno;
-		$this->command = $command;
-		$this->user = $user;
-	}
-
-	function output() {
-		return "MeetMeAdmin(".$this->confno.",".$this->command.",".$this->user.")";
-	}
-}
-
 class ext_meetme {
 	var $confno;
 	var $options;
@@ -1397,11 +1375,6 @@ class ext_disa extends extension {
 class ext_agi extends extension {
 	function output() {
 		return "AGI(".$this->data.")";
-	}
-}
-class ext_deadagi extends extension {
-	function output() {
-		return "DeadAGI(".$this->data.")";
 	}
 }
 class ext_dbdel extends extension {
@@ -1608,90 +1581,6 @@ class ext_txtcidname extends extension {
 	
 	function output() {
 		return 'Set(TXTCIDNAME=${TXTCIDNAME('.$this->cidnum.')})';
-	}
-}
-
-class ext_mysql_connect extends extension {
-	var $connid;
-	var $dbhost;
-	var $dbuser;
-	var $dbpass;
-	var $dbname;
-	var $charset;
-	
-	function __construct($connid, $dbhost, $dbuser, $dbpass, $dbname, $charset='') {
-		$this->connid = $connid;
-		$this->dbhost = $dbhost;
-		$this->dbuser = $dbuser;
-		$this->dbpass = $dbpass;
-		$this->dbname = $dbname;
-		$this->charset = $charset;
-	}
-	
-	function output() {
-		global $version;
-		if (version_compare($version, "1.8", "ge") && !empty($this->charset)) {
-			return "MYSQL(Connect ".$this->connid." ".$this->dbhost." ".$this->dbuser." ".$this->dbpass." ".$this->dbname." ".$this->charset.")";
-		} else {
-			return "MYSQL(Connect ".$this->connid." ".$this->dbhost." ".$this->dbuser." ".$this->dbpass." ".$this->dbname.")";
-		}
-	}
-}
-
-class ext_mysql_query extends extension {
-	var $resultid;
-	var $connid;
-	var $query;
-	
-	function __construct($resultid, $connid, $query) {
-		$this->resultid = $resultid;
-		$this->connid = $connid;
-		$this->query = $query;
-		// Not escaping mysql query here, you may want to insert asterisk variables in it
-	}
-	
-	function output() {
-		return 'MYSQL(Query '.$this->resultid.' ${'.$this->connid.'} '.$this->query.')';
-	}
-}
-
-class ext_mysql_fetch extends extension {
-	var $fetchid;
-	var $resultid;
-	var $vars;
-	
-	function __construct($fetchid, $resultid, $vars) {
-		$this->fetchid = $fetchid;
-		$this->resultid = $resultid;
-		$this->vars = $vars;
-	}
-	
-	function output() {
-		return 'MYSQL(Fetch '.$this->fetchid.' ${'.$this->resultid.'} '.$this->vars.')';
-	}
-}
-
-class ext_mysql_clear extends extension {
-	var $resultid;
-	
-	function __construct($resultid) {
-		$this->resultid = $resultid;
-	}
-	
-	function output() {
-		return 'MYSQL(Clear ${'.$this->resultid.'})';
-	}
-}
-
-class ext_mysql_disconnect extends extension {
-	var $connid;
-	
-	function __construct($connid) {
-		$this->connid = $connid;
-	}
-	
-	function output() {
-		return 'MYSQL(Disconnect ${'.$this->connid.'})';
 	}
 }
 
