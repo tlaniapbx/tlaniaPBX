@@ -316,7 +316,16 @@ function paging_get_config($engine) {
                 // SIPPEER() was chan_sip only. With PJSIP the user agent belongs to the registered
                 // contact: read the first contact of the AOR (named like the device) and its user_agent.
                 $ext->add($macro, "s", '', new ext_setvar('phone', ''));
-                $ext->add($macro, "s", '', new ext_gotoif('$["${DIAL:0:6}" != "PJSIP/"]', 'uadone'));
+                // chan_sip devices (Asterisk <= 20 with chan_sip loaded) keep the SIPPEER() lookup.
+                // Decided when the dialplan is generated: SIPPEER() does not exist without chan_sip.
+                $chan_sip_ok = function_exists('core_chan_sip_available') ? core_chan_sip_available()
+                    : (isset($version) && version_compare($version, '21', 'lt'));
+                if ($chan_sip_ok) {
+                    $ext->add($macro, "s", '', new ext_gotoif('$["${DIAL:0:4}" != "SIP/"]', 'pjsipua'));
+                    $ext->add($macro, "s", '', new ext_setvar('phone', '${SIPPEER(${CUT(DIAL,/,2)},useragent)}'));
+                    $ext->add($macro, "s", '', new ext_goto('uadone'));
+                }
+                $ext->add($macro, "s", 'pjsipua', new ext_gotoif('$["${DIAL:0:6}" != "PJSIP/"]', 'uadone'));
                 $ext->add($macro, "s", '', new ext_setvar('PAGE_UA_CONTACTS', '${PJSIP_AOR(${CUT(DIAL,/,2)},contact)}'));
                 $ext->add($macro, "s", '', new ext_gotoif('$["${PAGE_UA_CONTACTS}" = ""]', 'uadone'));
                 $ext->add($macro, "s", '', new ext_setvar('phone', '${PJSIP_CONTACT(${CUT(PAGE_UA_CONTACTS,\\,,1)},user_agent)}'));
