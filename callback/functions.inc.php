@@ -104,6 +104,22 @@ function callback_post_values($post) {
 }
 
 
+/* Characters allowed in the values handed to the callback System() command:
+   digits, letters and the dialable symbols for the number to call, periods
+   for the context.exten.priority destination. Everything else, including
+   shell and dialplan metacharacters, is stripped. The dialplan filters the
+   runtime values with the same whitelist through FILTER(). */
+function callback_system_safe_chars($value) {
+	return preg_replace('/[^0-9A-Za-z+*#.\-]/', '', (string)$value);
+}
+
+/* Callback delay in seconds as passed to the callback System() command:
+   digits only, empty or hostile values become 0. */
+function callback_system_safe_sleep($value) {
+	$sleep = preg_replace('/[^0-9]/', '', (string)$value);
+	return ($sleep === '') ? '0' : $sleep;
+}
+
 /* 	Generates dialplan for callback
 	We call this with retrieve_conf
 */
@@ -119,19 +135,22 @@ function callback_get_config($engine) {
 					// add dialplan
 					
 					// use callbacknum if avail, otherwise use cidnum
-					$callback_num = (empty($item['callbacknum']) ? '${CALLERID(number)}' : $item['callbacknum']);
+					$callback_num = (empty($item['callbacknum']) ? '${CALLERID(number)}' : callback_system_safe_chars($item['callbacknum']));
 					$ext->add('callback', $item['callback_id'], '', new ext_setvar("CALL",$callback_num));
 					
 					//substitute commas with periods to keep asterisk dialplan variables happy
-					$callback_destination = str_replace(",",".",$item['destination']);
+					$callback_destination = callback_system_safe_chars(str_replace(",",".",$item['destination']));
 					$ext->add('callback', $item['callback_id'], '', new ext_setvar("DESTINATION",$callback_destination));
 					
 					// set sleep time
-					$sleep = (empty($item['sleep']) ? '0' : $item['sleep']);
+					$sleep = callback_system_safe_sleep(empty($item['sleep']) ? '0' : $item['sleep']);
 					$ext->add('callback', $item['callback_id'], '', new ext_setvar("SLEEP",$sleep));
 					
 					// kick off the callback script - run in background (&) so we can hangup
-					$ext->add('callback', $item['callback_id'], '', new ext_system((empty($amp_conf['ASTVARLIBDIR']) ? '/var/lib/asterisk' : $amp_conf['ASTVARLIBDIR']).'/bin/callback ${CALL} ${DESTINATION} ${SLEEP} &'));
+					// CALL may hold the caller-provided CID number at runtime, so filter it
+					// to the callback_system_safe_chars() whitelist right where the System()
+					// arguments are built (same approach the fax module uses)
+					$ext->add('callback', $item['callback_id'], '', new ext_system((empty($amp_conf['ASTVARLIBDIR']) ? '/var/lib/asterisk' : $amp_conf['ASTVARLIBDIR']).'/bin/callback ${FILTER(0-9a-zA-Z+*#,${CALL})} ${DESTINATION} ${SLEEP} &'));
 					
 					//hangup
 					$ext->add('callback', $item['callback_id'], '', new ext_hangup(''));

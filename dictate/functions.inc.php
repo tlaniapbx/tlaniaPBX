@@ -3,6 +3,23 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
+/* Email handed to the audio-email.pl System() command: strip it to a
+   conservative charset and only keep it when it is still a valid address,
+   otherwise return an empty string (audio-email.pl then uses its default).
+   The dialplan applies the same whitelist through FILTER(), and
+   dictate_update() stores only sanitized addresses. */
+function dictate_safe_email($value) {
+	$value = preg_replace('/[^A-Za-z0-9._%+\-@]/', '', (string)$value);
+	return filter_var($value, FILTER_VALIDATE_EMAIL) ? $value : '';
+}
+
+/* Name used in the audio-email.pl System() subject: letters, digits, spaces
+   and basic punctuation only, so no shell or dialplan metacharacter
+   survives. The dialplan applies the same whitelist through FILTER(). */
+function dictate_safe_name($value) {
+	return preg_replace('/[^A-Za-z0-9 .,\-]/', '', (string)$value);
+}
+
 function dictate_get_config($engine) {
 	$modulename = 'dictate';
 	
@@ -67,7 +84,10 @@ function dictate_senddictate($c) {
 	$ext->add($id, $c, '', new ext_setvar('DICTFMT','${DB(AMPUSER/${AMPUSER}/dictate/format)}'));
 	$ext->add($id, $c, '', new ext_setvar('NAME','${DB(AMPUSER/${AMPUSER}/cidname)}'));
 	$ext->add($id, $c, '', new ext_playback('dictation-being-processed'));
-	$ext->add($id, $c, '', new ext_system($asterisk_conf['astvarlibdir'].'/bin/audio-email.pl --file '.$asterisk_conf['astdatadir'].'/sounds/dictate/${AMPUSER}/${DICTFILE}.raw --attachment dict-${DICTFILE} --format ${DICTFMT} --to ${DICTEMAIL} --subject "Dictation from ${NAME} Attached"'));
+	// DICTEMAIL and NAME come from ASTDB (user-set email and CID name), so
+	// filter them with the dictate_safe_email()/dictate_safe_name()
+	// whitelists right where the System() arguments are built
+	$ext->add($id, $c, '', new ext_system($asterisk_conf['astvarlibdir'].'/bin/audio-email.pl --file '.$asterisk_conf['astdatadir'].'/sounds/dictate/${AMPUSER}/${DICTFILE}.raw --attachment dict-${DICTFILE} --format ${DICTFMT} --to ${FILTER(A-Za-z0-9._%+@-,${DICTEMAIL})} --subject "Dictation from ${FILTER(A-Za-z0-9 .\,()-,${NAME})} Attached"'));
 	$ext->add($id, $c, '', new ext_playback('dictation-sent'));
 	$ext->add($id, $c, '', new ext_macro('hangupcall'));
 }
@@ -191,7 +211,7 @@ function dictate_update($ext, $ena, $fmt, $email) {
 	  if ($astman) {
 		  $astman->database_put("AMPUSER",$ext."/dictate/enabled",$ena);
 		  $astman->database_put("AMPUSER",$ext."/dictate/format",$fmt);
-		  $astman->database_put("AMPUSER",$ext."/dictate/email",$email);
+		  $astman->database_put("AMPUSER",$ext."/dictate/email",dictate_safe_email($email));
 	  } else {
 		  fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	  }

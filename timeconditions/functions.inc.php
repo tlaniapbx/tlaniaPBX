@@ -43,6 +43,13 @@ function timeconditions_destinations() {
     }
 }
 
+/* Characters allowed in a phone number handed to a System() command: digits
+   and the dialable symbols. The schedtc.php System() call below applies the
+   same whitelist at dialplan runtime through FILTER(). */
+function timeconditions_safe_number($value) {
+    return preg_replace('/[^0-9+*#]/', '', (string)$value);
+}
+
 /*
 Generates dialplan for time conditions
 We call this with retrieve_conf
@@ -197,7 +204,10 @@ function timeconditions_get_config($engine) {
                 // If we didn't have any maintenance to do, then don't reschedule the call file
                 //
                 if ($need_maint) {
-                    $ext->add($maint_context, 's', '', new ext_system($amp_conf['ASTVARLIBDIR']."/bin/schedtc.php $interval ".$amp_conf['ASTSPOOLDIR'].'/outgoing ${CALLERID(number)}'));
+                    // CALLERID(number) is caller-controlled: keep it to the
+                    // timeconditions_safe_number() whitelist before schedtc.php
+                    // runs through System()
+                    $ext->add($maint_context, 's', '', new ext_system($amp_conf['ASTVARLIBDIR']."/bin/schedtc.php $interval ".$amp_conf['ASTSPOOLDIR'].'/outgoing ${FILTER(0-9+*#,${CALLERID(number)})}'));
                 }
                 $ext->add($maint_context, 's', '', new ext_answer());
                 $ext->add($maint_context, 's', '', new ext_hangup());
