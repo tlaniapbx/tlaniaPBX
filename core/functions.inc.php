@@ -1604,6 +1604,148 @@ function core_chan_sip_available($force = false) {
     return $available;
 }
 
+/**
+ * Drop the chan_sip parts (SIP/...) of an &-separated dial or hint string
+ * when chan_sip is not available, so stored SIP devices produce no hint or
+ * dial target Asterisk cannot use. The stored data is not touched.
+ * With chan_sip available the string is returned unchanged.
+ *
+ * @param string $dialstring e.g. "SIP/1001&PJSIP/1001"
+ * @param bool|null $sip_available override core_chan_sip_available()
+ * @return string the remaining parts joined with &, '' when none is left
+ */
+function core_dial_without_sip($dialstring, $sip_available = null) {
+    if ($sip_available === null) {
+        $sip_available = core_chan_sip_available();
+    }
+    if ($sip_available || (string) $dialstring === '') {
+        return (string) $dialstring;
+    }
+    $parts = array();
+    foreach (explode('&', (string) $dialstring) as $part) {
+        if (strncasecmp(trim($part), 'SIP/', 4) !== 0) {
+            $parts[] = $part;
+        }
+    }
+    return implode('&', $parts);
+}
+
+/**
+ * Scan custom dialplan files for macro code that no longer works now that
+ * macro-* contexts are entered with Gosub() (Asterisk 21+ has no app_macro):
+ * calls to Macro()/MacroIf()/MacroExclusive()/MacroExit(), and extensions of
+ * macro-* contexts whose last priority is not Return, Hangup or Goto (they
+ * hang the call up instead of returning to the caller). Read only.
+ *
+ * @param array $files paths of the files to scan
+ * @return array of findings, each array('file' => basename, 'line' => int, 'problem' => string)
+ */
+function core_custom_macro_scan($files) {
+    $findings = array();
+    foreach ($files as $file) {
+        if (!is_file($file) || !is_readable($file)) {
+            continue;
+        }
+        $lines = file($file, FILE_IGNORE_NEW_LINES);
+        if ($lines === false) {
+            continue;
+        }
+        $name = basename($file);
+        $context = '';
+        $current_exten = '';
+        $last = array(); // "context|exten" => array(line, app)
+        foreach ($lines as $idx => $raw) {
+            // strip comments, keeping escaped semicolons
+            $line = trim(preg_replace('/(?<!\\\\);.*$/', '', $raw));
+            if ($line === '') {
+                continue;
+            }
+            if (preg_match('/^\[([^\]]+)\]/', $line, $m)) {
+                $context = trim($m[1]);
+                $current_exten = '';
+                continue;
+            }
+            if (preg_match('/(?<![A-Za-z0-9_])(Macro(?:If|Exclusive)?\s*\(|MacroExit\b)/i', $line, $m)) {
+                $findings[] = array(
+                    'file' => $name,
+                    'line' => $idx + 1,
+                    'problem' => sprintf(__('uses %s, which Asterisk 21+ no longer provides'), rtrim(trim($m[1]), '(')),
+                );
+            }
+            if (strncasecmp($context, 'macro-', 6) !== 0) {
+                continue;
+            }
+            if (preg_match('/^exten\s*=>?\s*([^,]+),([^,]+),(.*)$/i', $line, $m)) {
+                $current_exten = trim($m[1]);
+                $priority = trim($m[2]);
+                $app = trim($m[3]);
+            } elseif (preg_match('/^same\s*=>?\s*([^,]+),(.*)$/i', $line, $m) && $current_exten !== '') {
+                $priority = trim($m[1]);
+                $app = trim($m[2]);
+            } else {
+                continue;
+            }
+            if (strcasecmp($priority, 'hint') === 0 || strcasecmp($current_exten, 'h') === 0) {
+                continue;
+            }
+            $last[$context.'|'.$current_exten] = array($idx + 1, $app);
+        }
+        foreach ($last as $key => $info) {
+            if (preg_match('/^(Return|Hangup|Goto)(\(|$)/i', $info[1])) {
+                continue;
+            }
+            list($ctx, $exten) = explode('|', $key, 2);
+            $findings[] = array(
+                'file' => $name,
+                'line' => $info[0],
+                'problem' => sprintf(__('[%s] extension %s does not end with Return(), Hangup() or Goto(): the call hangs up instead of returning to the caller'), $ctx, $exten),
+            );
+        }
+    }
+    return $findings;
+}
+
+/**
+ * Raise (or clear) one warning notification listing the custom macro code
+ * found by core_custom_macro_scan() in the *_custom.conf files and
+ * extensions_override_issabelpbx.conf. Never edits the files.
+ *
+ * @return array the findings
+ */
+function core_check_custom_macros() {
+    global $db, $amp_conf;
+
+    $etc = isset($amp_conf['ASTETCDIR']) && $amp_conf['ASTETCDIR'] !== '' ? $amp_conf['ASTETCDIR'] : '/etc/asterisk';
+    $files = glob(rtrim($etc, '/').'/*_custom.conf');
+    if (!is_array($files)) {
+        $files = array();
+    }
+    $files[] = rtrim($etc, '/').'/extensions_override_issabelpbx.conf';
+    $findings = core_custom_macro_scan($files);
+
+    $nt = notifications::create($db);
+    if (empty($findings)) {
+        if ($nt->exists('core', 'CUSTOM_MACROS')) {
+            $nt->delete('core', 'CUSTOM_MACROS');
+        }
+        return $findings;
+    }
+    $items = array();
+    foreach ($findings as $f) {
+        $items[] = htmlspecialchars($f['file'].':'.$f['line'].' '.$f['problem'], ENT_QUOTES, 'UTF-8');
+    }
+    $nt->add_warning(
+        'core',
+        'CUSTOM_MACROS',
+        sprintf(__('Custom dialplan uses Macro() behaviour (%d)'), count($findings)),
+        __('macro-* contexts are now called with Gosub(). Custom dialplan must use Gosub() instead of Macro(), Return() instead of MacroExit(), and end every path of a macro-* context with Return(). Review:').'<br />'.implode('<br />', $items),
+        '',
+        false,
+        true
+    );
+    return $findings;
+}
+
 function core_destination_popovers() {
     global $amp_conf;
     if ($amp_conf['AMPEXTENSIONS'] == "deviceanduser") {
@@ -1830,6 +1972,9 @@ function core_do_get_config($engine) {
             $nt->delete($modulename, $callrecording_uid);
         }
     }
+
+    // Warn (never edit) about custom macro-* code that relies on Macro() semantics.
+    core_check_custom_macros();
 
     switch($engine) {
         case "asterisk":
@@ -2626,6 +2771,11 @@ function core_do_get_config($engine) {
                     if (trim($trunkprops['disabled']) == 'on') {
                         continue;
                     }
+                    // A stored chan_sip trunk has no usable channel without chan_sip: generate
+                    // no SIP/ dial target for it (the trunk row is kept untouched).
+                    if (strtolower($trunkprops['tech']) == 'sip' && !core_chan_sip_available()) {
+                        continue;
+                    }
                     $trunkgroup = 'OUT_'.$trunkprops['trunkid'];
                     switch ($trunkprops['tech']) {
                         case 'dundi':
@@ -2914,6 +3064,10 @@ function core_do_get_config($engine) {
                 }
                 if ($tech == 'CUSTOM') {
                     $ext->addGlobal('OUT_'.$tid, 'AMP:'.$trunk['channelid']);
+                } elseif ($tech == 'SIP' && !core_chan_sip_available()) {
+                    // chan_sip trunk without chan_sip: no SIP/ dial string; OUTDISABLE_<id>=on below
+                    // makes macro-dialout-trunk skip it so the route fails over to its next trunk.
+                    $ext->addGlobal('OUT_'.$tid, '');
                 } else {
                     $ext->addGlobal('OUT_'.$tid, $tech."/".$trunk['channelid']);
                 }
@@ -2921,7 +3075,7 @@ function core_do_get_config($engine) {
                 $ext->addGlobal('OUTMAXCHANS_'.$tid, $trunk['maxchans']);
                 $ext->addGlobal('OUTFAIL_'.$tid,     $trunk['failscript']);
                 $ext->addGlobal('OUTPREFIX_'.$tid,   $trunk['dialoutprefix']);
-                $ext->addGlobal('OUTDISABLE_'.$tid,  $trunk['disabled']);
+                $ext->addGlobal('OUTDISABLE_'.$tid,  ($tech == 'SIP' && !core_chan_sip_available()) ? 'on' : $trunk['disabled']);
                 $ext->addGlobal('OUTKEEPCID_'.$tid,  $trunk['keepcid']);
         $ext->addGlobal('FORCEDOUTCID_'.$tid, ($trunk['keepcid'] == 'all' ? $trunk['outcid'] : ""));
         if ($trunk['keepcid'] == 'cnum') {
@@ -6342,10 +6496,15 @@ function core_hint_get($account){
     //create an array of strings
     if (is_array($results)){
         foreach ($results as $result) {
+            // chan_sip devices give no hint when chan_sip is not available
+            $device_dial = core_dial_without_sip($result['dial']);
+            if ($device_dial === '') {
+                continue;
+            }
             if ($chan_dahdi) {
-                $dial[] = str_replace('ZAP', 'DAHDI', $result['dial']);
+                $dial[] = str_replace('ZAP', 'DAHDI', $device_dial);
             } else {
-                $dial[] = $result['dial'];
+                $dial[] = $device_dial;
             }
         }
     }
@@ -6354,8 +6513,8 @@ function core_hint_get($account){
     if (isset($dial) && is_array($dial)){
         $hint = implode("&",$dial);
     } else {
-        if (isset($results[0]['dial'])) {
-            $hint = $results[0]['dial'];
+        if (isset($results[0]['dial']) && core_dial_without_sip($results[0]['dial']) !== '') {
+            $hint = core_dial_without_sip($results[0]['dial']);
         } else {
             $hint = null;
         }
