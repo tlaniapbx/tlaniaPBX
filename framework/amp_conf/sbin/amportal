@@ -22,10 +22,84 @@ then
 	exit $E_NOTROOT
 fi
 
+# Load the KEY=value settings of an amportal.conf file ($1) as data. The file
+# is writable by the asterisk user, so root never sources or evaluates it:
+# each value is assigned literally (printf -v) to a global exported variable.
+# Accepted lines: the amportal_generate format (unquoted value, spaces escaped
+# as "\ ", any "\c" read as "c") and hand-edited forms: leading blanks, an
+# "export " prefix, blanks around "=", a value inside one matching pair of
+# double or single quotes (kept literally, nothing expanded), CRLF line ends.
+# Blank lines and lines starting with "#" or ";" are comments. The last
+# occurrence of a name wins. Names that are not shell identifiers are
+# reported on stderr and skipped; names that would change how the root shell
+# runs are skipped silently (_acp_deny is the same list as the regex in
+# gen_amp_conf.php; framework/tests/amportal_conf_parse_test.sh checks it).
+# With more arguments, only those names are loaded.
+# Returns 1, with an error on stderr, when the file cannot be read.
+load_amportal_conf() {
+	local _acp_file=$1 _acp_line _acp_key _acp_val _acp_out _acp_n=0 _acp_q _acp_name _acp_ok
+	local _acp_deny='PATH|IFS|ENV|BASH_ENV|BASHOPTS|SHELLOPTS|BASH_XTRACEFD|BASH_LOADABLES_PATH|POSIXLY_CORRECT|CDPATH|GLOBIGNORE|PS4|PROMPT_COMMAND|HOME|SHELL|TMPDIR|PYTHONPATH|PYTHONSTARTUP|PERL5LIB|PERL5OPT|NODE_OPTIONS|LD_.*|BASH_FUNC_.*'
+	local _acp_re='^(export[[:space:]]+)?([^=]*)=(.*)$'
+	shift
+	if [ ! -r "$_acp_file" ] || [ -d "$_acp_file" ]; then
+		echo "ERROR: cannot read $_acp_file, IssabelPBX settings not loaded from it" >&2
+		return 1
+	fi
+	while IFS= read -r _acp_line || [ -n "$_acp_line" ]; do
+		_acp_n=$((_acp_n + 1))
+		_acp_line=${_acp_line%$'\r'}
+		_acp_line=${_acp_line#"${_acp_line%%[![:space:]]*}"}
+		case $_acp_line in
+			'' | '#'* | ';'*) continue ;;
+		esac
+		if ! [[ $_acp_line =~ $_acp_re ]]; then
+			[ $# -eq 0 ] && echo "WARNING: $_acp_file line $_acp_n is not NAME=value, skipped" >&2
+			continue
+		fi
+		_acp_key=${BASH_REMATCH[2]}
+		_acp_val=${BASH_REMATCH[3]}
+		_acp_key=${_acp_key%"${_acp_key##*[![:space:]]}"}
+		if ! [[ $_acp_key =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || [[ $_acp_key == _acp_* ]]; then
+			[ $# -eq 0 ] && echo "WARNING: $_acp_file line $_acp_n has an invalid name, skipped" >&2
+			continue
+		fi
+		[[ ${_acp_key^^} =~ ^($_acp_deny)$ ]] && continue
+		if [ $# -gt 0 ]; then
+			_acp_ok=
+			for _acp_name in "$@"; do
+				[ "$_acp_name" = "$_acp_key" ] && _acp_ok=1
+			done
+			[ -n "$_acp_ok" ] || continue
+		fi
+		_acp_val=${_acp_val#"${_acp_val%%[![:space:]]*}"}
+		_acp_q=${_acp_val:0:1}
+		if [[ ${#_acp_val} -ge 2 && ( $_acp_q == '"' || $_acp_q == "'" ) && ${_acp_val: -1} == "$_acp_q" ]]; then
+			_acp_val=${_acp_val:1:${#_acp_val}-2}
+		else
+			# drop trailing blanks that are not escaped, then unescape "\c"
+			while [[ $_acp_val =~ [[:space:]]$ && ! $_acp_val =~ \\[[:space:]]$ ]]; do
+				_acp_val=${_acp_val%?}
+			done
+			_acp_out=
+			while [[ $_acp_val == *\\* ]]; do
+				_acp_out+=${_acp_val%%\\*}
+				_acp_val=${_acp_val#*\\}
+				_acp_out+=${_acp_val:0:1}
+				_acp_val=${_acp_val:1}
+			done
+			_acp_val=$_acp_out$_acp_val
+		fi
+		if ! { declare -gx -- "$_acp_key" && printf -v "$_acp_key" '%s' "$_acp_val"; } 2>/dev/null; then
+			echo "WARNING: $_acp_file line $_acp_n: $_acp_key cannot be set, skipped" >&2
+		fi
+	done <"$_acp_file"
+	return 0
+}
+
 # get settings from db/config file
 
 if [ -f /etc/amportal.conf ]; then
-eval `grep ^LANGUAGE /etc/amportal.conf`
+	load_amportal_conf /etc/amportal.conf LANGUAGE
 else
 	LANGUAGE=en_US
 fi
@@ -81,12 +155,12 @@ if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF
 		# when the output cannot be trusted, fall back to amportal.conf
 		if ! load_amp_conf_settings "$gen_amp_conf_dir/gen_amp_conf.php"; then
 			echo "Falling back to the settings in /etc/amportal.conf" >&2
-			. /etc/amportal.conf
+			load_amportal_conf /etc/amportal.conf
 		fi
 	elif [ -e "/etc/amportal.conf" ]; then # Check if file exists.
 		echotr "Fetching settings from amportal.conf file.."
 		echo
-		. /etc/amportal.conf
+		load_amportal_conf /etc/amportal.conf
 	else
 		echo;
 		echotr "IssabelPBX settings could not be fetched and no backup config file found!";
@@ -96,7 +170,7 @@ if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF
 		exit;
 	fi
 elif [ -e "/etc/amportal.conf" ]; then # Check if file exists.
-	. /etc/amportal.conf
+	load_amportal_conf /etc/amportal.conf
 else 
 	echo;
 	echotr "IssabelPBX config file not found!";

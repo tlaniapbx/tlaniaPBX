@@ -54,7 +54,16 @@ Cambios respecto del original
   cada valor con `escapeshellarg()` en una sola línea, omite nombres que alteran el shell de
   root o de los intérpretes que lanza (`PATH`, `IFS`, `BASH_ENV`, `LD_*`, `PERL5OPT`, `PYTHONPATH`, etc.) y termina con una línea de cierre; la salida
   solo se evalúa si cada línea tiene la forma `export NOMBRE='...'` y está la línea de cierre.
-  `amportal` busca el script en `AMPBIN`.
+  `amportal` busca el script en `AMPBIN`. Cuando no se usa `gen_amp_conf.php` (no hay
+  `issabelpbx.conf`, `amportal.conf` no es escribible, `FORCE_AMPORTAL_CONF` o salida
+  rechazada) y para leer `LANGUAGE`, ninguno de los dos scripts hace `source` ni `eval` de
+  `/etc/amportal.conf` (lo puede modificar el usuario `asterisk`): `load_amportal_conf` lo lee
+  como datos `NOMBRE=valor` (formato de `amportal_generate`, con `\ ` para los espacios; acepta
+  también valores entre comillas simples o dobles, comentarios `#`/`;`, líneas vacías y CRLF)
+  y asigna cada valor de forma literal, sin expandir `$()`, comillas invertidas ni variables.
+  Omite los mismos nombres que `gen_amp_conf.php` y avisa por stderr, con el número de línea,
+  de las líneas no válidas. A diferencia del `source` anterior, un valor no puede referirse a
+  otra variable (`$ASTVARLIBDIR/...` queda literal); `amportal_generate` nunca lo escribe así.
 - **`modules.conf`:** sin precarga de `chan_local` y con `format_mp3` opcional. No desactiva
   `chan_sip`: en Asterisk 21+ no existe, y en Asterisk 20 o anterior apagarlo dejaría sin
   servicio a los dispositivos SIP existentes al actualizar. Quien quiera desactivarlo lo hace
