@@ -216,7 +216,14 @@ class core_conf {
         $output .= "bindaddr=".$issabelpbx_conf->get_conf_setting('HTTPBINDADDRESS')."\n";
         $output .= "bindport=".$issabelpbx_conf->get_conf_setting('HTTPBINDPORT')."\n";
         $output .= "prefix=".$issabelpbx_conf->get_conf_setting('HTTPPREFIX')."\n";
-        $output .= "tlsenable=".($issabelpbx_conf->get_conf_setting('HTTPSENABLED') ? 'yes' : 'no')."\n";
+        // Enable TLS only when the certificate and key exist: otherwise Asterisk's
+        // tcptls logs an ERROR on every reload and the TLS listener fails anyway.
+        $https_cert = $issabelpbx_conf->get_conf_setting('HTTPSCERTFILE');
+        $https_key  = $issabelpbx_conf->get_conf_setting('HTTPSPRIVATEKEY');
+        $https_ok   = $issabelpbx_conf->get_conf_setting('HTTPSENABLED')
+            && $https_cert != '' && is_readable($https_cert)
+            && ($https_key == '' || is_readable($https_key));
+        $output .= "tlsenable=".($https_ok ? 'yes' : 'no')."\n";
         $output .= "tlsbindaddr=".$issabelpbx_conf->get_conf_setting('HTTPSBINDADDRESS')."\n";
         $output .= "tlscertfile=".$issabelpbx_conf->get_conf_setting('HTTPSCERTFILE')."\n";
         $output .= "tlsprivatekey=".$issabelpbx_conf->get_conf_setting('HTTPSPRIVATEKEY')."\n";
