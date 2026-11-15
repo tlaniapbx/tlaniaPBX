@@ -90,6 +90,19 @@ class core_conf {
         global $version;
         global $amp_conf;
 
+        // chan_sip is not available (removed in Asterisk 21+): overwrite its files with a stub
+        // so no stale chan_sip configuration is left behind. Stored SIP rows are kept untouched.
+        switch ($file) {
+            case 'sip_general_additional.conf':
+            case 'sip_additional.conf':
+            case 'sip_registrations.conf':
+            case 'sip_notify_additional.conf':
+                if (!core_chan_sip_available()) {
+                    return "; chan_sip is not available on this Asterisk; PJSIP is the only SIP technology.\n";
+                }
+                break;
+        }
+
         switch ($file) {
             case 'sip_general_additional.conf':
                 return $this->generate_sip_general_additional($version);
@@ -1537,6 +1550,37 @@ class core_conf {
     }
 }
 
+/**
+ * Whether chan_sip (device/trunk tech "sip") can be used.
+ *
+ * Asterisk 21 removed chan_sip, so PJSIP is the only SIP technology there.
+ * Below 21 the module must also be loaded (modules.conf may noload it); this
+ * is checked through the manager when it is connected. With no engine version
+ * and no manager connection the legacy behaviour (available) is kept.
+ * The answer is cached for the request.
+ *
+ * @param bool $force re-evaluate instead of using the cached answer
+ * @return bool
+ */
+function core_chan_sip_available($force = false) {
+    global $astman;
+    static $available = null;
+
+    if ($available !== null && !$force) {
+        return $available;
+    }
+    $engineinfo = function_exists('engine_getinfo') ? engine_getinfo() : array();
+    $astver = isset($engineinfo['version']) ? $engineinfo['version'] : '';
+    if ($astver !== '' && version_compare($astver, '21', 'ge')) {
+        $available = false;
+    } elseif (is_object($astman) && $astman->connected()) {
+        $available = (bool) $astman->mod_loaded('chan_sip');
+    } else {
+        $available = true;
+    }
+    return $available;
+}
+
 function core_destination_popovers() {
     global $amp_conf;
     if ($amp_conf['AMPEXTENSIONS'] == "deviceanduser") {
@@ -1937,14 +1981,18 @@ function core_do_get_config($engine) {
             $ext->add($c,$e,'', new \ext_set('SIPHEADERKEYS', '${HASHKEYS(SIPHEADERS)}'));
             $ext->add($c,$e,'', new \ext_while('$["${SET(sipkey=${SHIFT(SIPHEADERKEYS)})}" != ""]'));
             $ext->add($c,$e,'', new \ext_set('sipheader', '${HASH(SIPHEADERS,${sipkey})}'));
-            $ext->add($c,$e,'', new \ext_execif('$["${sipheader}" = "unset" & "${TECH}" = "SIP"]','SIPRemoveHeader','${sipkey}:'));
+            if (core_chan_sip_available()) {
+                $ext->add($c,$e,'', new \ext_execif('$["${sipheader}" = "unset" & "${TECH}" = "SIP"]','SIPRemoveHeader','${sipkey}:'));
+            }
             $ext->add($c,$e,'', new \ext_execif('$["${sipheader}" = "unset" & "${TECH}" = "PJSIP"]','Set','PJSIP_HEADER(remove,${sipkey})='));
 
             // rfc7462
             $ext->add($c,$e,'', new \ext_execif('$["${sipkey}" = "Alert-Info" & ${REGEX("^<[^>]*>" ${sipheader})} != 1 & ${REGEX("\;info=" ${sipheader})} != 1]', 'Set', 'sipheader=<http://127.0.0.1>\;info=${sipheader}'));
             $ext->add($c,$e,'', new \ext_execif('$["${sipkey}" = "Alert-Info" & ${REGEX("^<[^>]*>" ${sipheader})} != 1]', 'Set', 'sipheader=<http://127.0.0.1>${sipheader}'));
 
-            $ext->add($c,$e,'', new \ext_execif('$["${TECH}" = "SIP" & "${sipheader}" != "unset"]','SIPAddHeader','${sipkey}:${sipheader}'));
+            if (core_chan_sip_available()) {
+                $ext->add($c,$e,'', new \ext_execif('$["${TECH}" = "SIP" & "${sipheader}" != "unset"]','SIPAddHeader','${sipkey}:${sipheader}'));
+            }
             $ext->add($c,$e,'', new \ext_execif('$["${TECH}" = "PJSIP" & "${sipheader}" != "unset"]','Set','PJSIP_HEADER(add,${sipkey})=${sipheader}'));
             $ext->add($c,$e,'', new \ext_endwhile(''));
             $ext->add($c,$e,'', new \ext_return());
@@ -3478,7 +3526,8 @@ function core_do_get_config($engine) {
                 $context = 'sub-diversion-header';
                 $exten = 's';
                 $ext->add($context, $exten, '', new ext_set('DIVERSION_REASON', '${IF($[${LEN(${DIVERSION_REASON})}=0]?no-answer:${DIVERSION_REASON})}'));
-                $ext->add($context, $exten, '', new ext_sipaddheader('Diversion', '<tel:${FROM_DID}>\;reason=${DIVERSION_REASON}\;screen=no\;privacy=off'));
+                // Stored in the SIPHEADERS hash; func-apply-sipheaders adds it on the outbound channel (PJSIP_HEADER, or SIPAddHeader when chan_sip is loaded)
+                $ext->add($context, $exten, '', new ext_set('HASH(__SIPHEADERS,Diversion)', '<tel:${FROM_DID}>\;reason=${DIVERSION_REASON}\;screen=no\;privacy=off'));
                 $ext->add($context, $exten, '', new ext_return(''));
             }
 
@@ -3552,7 +3601,7 @@ function core_do_get_config($engine) {
 
             $ext->add($context, $exten, '', new ext_set('DIALSTR', '${OUT_${DIAL_TRUNK}}/${OUTNUM}')); 
             $ext->add($context, $exten, '', new ext_gosubif('$["${DIALSTR:0:5}" = "PJSIP"]','pjsipdial,1'));
-            $ext->add($context, $exten, '', new ext_dial('${DIALSTR}', '${TRUNK_RING_TIMER},${DIAL_TRUNK_OPTIONS}'));  // Regular Trunk Dial
+            $ext->add($context, $exten, '', new ext_dial('${DIALSTR}', '${TRUNK_RING_TIMER},${DIAL_TRUNK_OPTIONS}b(func-apply-sipheaders^s^1)'));  // Regular Trunk Dial
             $ext->add($context, $exten, '', new ext_noop('Dial failed for some reason with DIALSTATUS = ${DIALSTATUS} and HANGUPCAUSE = ${HANGUPCAUSE}'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${ARG4}" = "on"]','continue,1', 's-${DIALSTATUS},1'));
 
@@ -3561,7 +3610,7 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_set('post_num', '${CUT(OUT_${DIAL_TRUNK},$,3)}'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${the_num}" = "OUTNUM"]', 'outnum', 'skipoutnum'));  // if we didn't find "OUTNUM", then skip to Dial
             $ext->add($context, $exten, 'outnum', new ext_set('the_num', '${OUTNUM}'));  // replace "OUTNUM" with the actual number to dial
-            $ext->add($context, $exten, 'skipoutnum', new ext_dial('${pre_num:4}${the_num}${post_num}', '${TRUNK_RING_TIMER},${DIAL_TRUNK_OPTIONS}'));
+            $ext->add($context, $exten, 'skipoutnum', new ext_dial('${pre_num:4}${the_num}${post_num}', '${TRUNK_RING_TIMER},${DIAL_TRUNK_OPTIONS}b(func-apply-sipheaders^s^1)'));
             $ext->add($context, $exten, '', new ext_noop('Dial failed for some reason with DIALSTATUS = ${DIALSTATUS} and HANGUPCAUSE = ${HANGUPCAUSE}'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${ARG4}" = "on"]','continue,1', 's-${DIALSTATUS},1'));
             $ext->add($context, $exten, 'chanfull', new ext_noop('max channels used up'));
@@ -4816,8 +4865,10 @@ function core_do_get_config($engine) {
         $exten = 'clrheader';
         $ext->add($mcontext, $exten, '', new ext_execif('$[${LEN(${SIPURI})}&"${SIPURI}"="${SIP_URI_OPTIONS}"]', 'Set','SIP_URI_OPTIONS='));
         if ($ast_ge_162) {
-          $ext->add($mcontext, $exten, '', new ext_execif('$[${LEN(${ALERTINFO})}]', 'SIPRemoveHeader','${ALERTINFO}'));
-          $ext->add($mcontext, $exten, '', new ext_execif('$[${LEN(${CALLINFO})}]', 'SIPRemoveHeader','${CALLINFO}'));
+          // Mark the intercom headers as "unset" in the SIPHEADERS hash (header name = text before ':');
+          // func-apply-sipheaders then skips/removes them for PJSIP (and chan_sip when loaded).
+          $ext->add($mcontext, $exten, '', new ext_execif('$[${LEN(${ALERTINFO})}]', 'Set','HASH(__SIPHEADERS,${CUT(ALERTINFO,:,1)})=unset'));
+          $ext->add($mcontext, $exten, '', new ext_execif('$[${LEN(${CALLINFO})}]', 'Set','HASH(__SIPHEADERS,${CUT(CALLINFO,:,1)})=unset'));
         } else {
           $ext->add($mcontext, $exten, '', new ext_set('SP', '0'));
           $ext->add($mcontext, $exten, '', new ext_set('ITER', '1'));
@@ -5579,6 +5630,14 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
     if($tech=='webrtcpjsip') { $tech='pjsip'; }
 
     $display = isset($_REQUEST['display'])?$_REQUEST['display']:'';
+
+    // chan_sip is not available (removed in Asterisk 21+): no new SIP devices; existing ones stay editable
+    if (strtolower($tech) == 'sip' && !$editmode && !core_chan_sip_available()) {
+        if ($display != 'extensions') {
+            echo "<script>javascript:alert('".__("chan_sip is not available on this Asterisk: create a PJSIP device instead")."');</script>";
+        }
+        return false;
+    }
 
     if (trim($id) == '' ) {
         if ($display != 'extensions') {
@@ -8351,6 +8410,10 @@ function core_users_configprocess() {
     if (isset($extension) && !checkRange($extension)){
         echo "<script>javascript:alert('". __("Warning! Extension")." ".$extension." ".__("is not allowed for your account").".');</script>";
         $GLOBALS['abort'] = true;
+    } elseif (isset($action) && $action == 'add' && isset($tech) && in_array(strtolower($tech), array('sip', 'webrtc')) && !core_chan_sip_available()) {
+        // chan_sip is not available (removed in Asterisk 21+): do not create the user of a SIP extension
+        echo "<script>javascript:alert('".__("chan_sip is not available on this Asterisk: create a PJSIP extension instead")."');</script>";
+        $GLOBALS['abort'] = true;
     } else {
         //if submitting form, update database
         if (!isset($action)) $action = null;
@@ -8412,7 +8475,10 @@ function core_devices_configpageinit($dispnum) {
     $engineinfo = engine_getinfo();
     $astver =  $engineinfo['version'];
     $pjsip_enabled = version_compare($astver, '13.00.00', 'ge');
-    $sip_deprecated = version_compare($astver, '20.00.00', 'ge');
+    // chan_sip devices can only be created when chan_sip is available (removed in Asterisk 21+)
+    $sip_deprecated = !core_chan_sip_available();
+    $sip_port = '';
+    $pjsip_port = '';
 
     if ( $dispnum == 'devices' || $dispnum == 'extensions' ) {
 
@@ -9103,6 +9169,9 @@ function core_devices_configpageload() {
 
             $device_uses = sprintf(__("This device uses %s technology."),$devinfo_tech).(strtoupper($devinfo_tech) == 'ZAP' && ast_with_dahdi()?" (".__("Via DAHDi compatibility mode").")":"");
             $currentcomponent->addguielem($section, new gui_label('techlabel', $device_uses, true, 'px-2 mb-3 has-background-info has-text-white' ),4);
+            if (($devinfo_tech == 'sip' || $devinfo_tech == 'webrtc') && !core_chan_sip_available()) {
+                $currentcomponent->addguielem($section, new gui_label('techunsupported', __("Unsupported: chan_sip is not available on this Asterisk, so this SIP device cannot register or receive calls. Create a PJSIP device instead; this device's stored settings are kept."), true, 'px-2 mb-3 has-background-danger has-text-white' ),4);
+            }
 
             if($devinfo_tech=='webrtc') {
                 $devopts = $currentcomponent->getgeneralarrayitem('devtechs', 'sip');
