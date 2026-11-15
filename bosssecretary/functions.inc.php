@@ -820,7 +820,6 @@ function bosssecretary_str_extensions_to_array($strExtensions)
 function bosssecretary_create_nav_groups_links($groups)
 {
     $links = array();
-    array_push($links, $link);
     if (!empty($groups))
     {
         foreach ($groups as $group)
@@ -969,8 +968,8 @@ function bosssecretary_get_form_add( array $params)
     $vars["group_label"] = (isset($params["group_label"])) ? $params["group_label"] : '';
     $vars["delete_button"] = "";
     $vars["action"] = "add";
-    $vars["message_details"] = $params["message_details"];
-    $vars["message_title"] = $params["message_title"];
+    $vars["message_details"] = $params["message_details"] ?? '';
+    $vars["message_title"] = $params["message_title"] ?? '';
     $vars["clean_and_remove_duplicates"] = __('Clean and remove duplicates');
     $vars["group_label_title"]=__("Group Label");
     $vars["bosses_label"] = __('Bosses');
@@ -985,7 +984,7 @@ function bosssecretary_get_form_add( array $params)
     $vars['toast_and_submit']="<script>";
     $vars['toast_and_submit'].=js_display_confirmation_toasts();
     $vars['toast_and_submit'].="</script></div>";
-    $vars['toast_and_submit'].=form_action_bar($params["group_number"]);
+    $vars['toast_and_submit'].=form_action_bar($params["group_number"] ?? '');
     return bosssecretary_get_form($vars);
 }
 
@@ -1000,8 +999,8 @@ function bosssecretary_get_form_edit( array $params)
     $vars["group_number"]           = $params["group_number"];
     $vars["group_label"]            = $params["group_label"];
     $vars["action"]                 = "edit";
-    $vars["message_details"]        = $params["message_details"];
-    $vars["message_title"]          = $params["message_title"];
+    $vars["message_details"]        = $params["message_details"] ?? '';
+    $vars["message_title"]          = $params["message_title"] ?? '';
     $vars["delete_question"]        = sprintf(__("Do you really to want delete %s (%s) group?"), $vars["group_number"], $vars["group_label"]);
 
     $vars["group_label_title"]=__("Group Label");
@@ -1029,7 +1028,7 @@ function bosssecretary_get_form ( array $vars)
 
     foreach ($vars as $var => $value)
     {
-        $sForm = str_replace("{".$var. "}", $value, $sForm);
+        $sForm = str_replace("{".$var. "}", (string)$value, $sForm);
     }
     return $sForm;
 }
@@ -1048,13 +1047,13 @@ function bosssecretary_show_nav_users($links){
     }
 
     foreach ($links as $link) {
-        $hidden_members = implode(",",$extensions[$link['name']]);
+        $hidden_members = implode(",", $extensions[$link['name']] ?? array());
 
         $rnaventries[] = array($link['id'],$link['name']."<span class='is-hidden'>".$hidden_members."</span>",'');
     }
     $display='bosssecretary';
     $type='';
-    $extdisplay = $_REQUEST['extdisplay'];
+    $extdisplay = $_REQUEST['extdisplay'] ?? '';
     drawListMenu($rnaventries, $type, $display, $extdisplay);
 
 }

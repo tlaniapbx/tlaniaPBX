@@ -395,7 +395,7 @@ function directory_draw_entries_tr($id, $realid, $name,$foreign_name, $audio = '
 //used to add ALL USERS to the entry table
 function directory_draw_entries_all_users($id){
     $html='';
-    foreach(core_users_list() as $user){
+    foreach((array) core_users_list() as $user){
         $html .= directory_draw_entries_tr($id, $user[0], '', $user[1], 'vm', '',$id++, true);
     }
     return $html;

@@ -153,7 +153,8 @@ switch ($vars['action']) {
 			$vars['devices'] = array();
 		}
         $vars['hooks'] = process_tabindex($module_hook->hookHtml,$tabindex);
-		foreach (core_devices_list() as $d) {
+		$vars['device_list'] = array();
+		foreach ((core_devices_list() ?: array()) as $d) {
 			$vars['device_list'][$d[0]] = $d[0] . ' - ' . $d[1];
 		}
 		$vars['amp_conf'] = $amp_conf;

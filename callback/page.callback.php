@@ -43,7 +43,7 @@ if(isset($_POST['action'])) {
 
 //get list of callbacks
 $rnavitems = array();
-$callbacks = callback_list();
+$callbacks = callback_list() ?: array();
 foreach ($callbacks as $callback) {
     $rnavitems[]=array($callback['callback_id'],$callback['description'],'','');
 }
@@ -67,11 +67,14 @@ if (isset($callbacks)) {
 $helptext = __("A callback will hang up on the caller and then call them back, directing them to the selected destination. This is useful for reducing mobile phone charges as well as other applications. Outbound calls will proceed according to the dial patterns in Outbound Routes."); 
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
-echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Callback').': '.$description : __("Add Callback"))."</h2>$help</div>\n";
-
 if ($itemid) {
     //get details for this time condition
     $thisItem = callback_get($itemid);
+}
+
+echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Callback').': '.htmlspecialchars(isset($thisItem['description']) ? $thisItem['description'] : '') : __("Add Callback"))."</h2>$help</div>\n";
+
+if ($itemid) {
 
     // show usage list
     $usage_list = framework_display_destination_usage(callback_getdest($extdisplay));
@@ -92,11 +95,11 @@ if ($itemid) {
     <tr><td colspan="2"><h5><?php echo ($itemid ? __("Edit Callback") : __("Add Callback")) ?></h5></td></tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Callback Description:")?><span><?php echo __("Enter a description for this callback.")?></span></a></td>
-        <td><input autofocus type="text" name="description" value="<?php echo (isset($thisItem['description']) ? $thisItem['description'] : ''); ?>" tabindex="<?php echo ++$tabindex;?>" class="input w100"></td>
+        <td><input autofocus type="text" name="description" value="<?php echo (isset($thisItem['description']) ? htmlspecialchars($thisItem['description']) : ''); ?>" tabindex="<?php echo ++$tabindex;?>" class="input w100"></td>
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Callback Number:")?><span><?php echo __("Optional: Enter the number to dial for the callback.  Leave this blank to just dial the incoming CallerID Number")?></span></a></td>
-        <td><input type="text" name="callbacknum" value="<?php echo (isset($thisItem['callbacknum']) ? $thisItem['callbacknum'] : ''); ?>" tabindex="<?php echo ++$tabindex;?>" class="input w100"></td>
+        <td><input type="text" name="callbacknum" value="<?php echo (isset($thisItem['callbacknum']) ? htmlspecialchars($thisItem['callbacknum']) : ''); ?>" tabindex="<?php echo ++$tabindex;?>" class="input w100"></td>
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Delay Before Callback:")?><span><?php echo __("Optional: Enter the number of seconds the system should wait before calling back.")?></span></a></td>

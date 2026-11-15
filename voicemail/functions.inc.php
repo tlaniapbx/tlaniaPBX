@@ -169,7 +169,9 @@ function voicemail_get_config($engine) {
             $settings = voicemail_admin_get();
             foreach ($settings as $k => $v) {
                 $ext->addGlobal($k, $v);
-                out(sprintf(__("Added to globals: %s"),"$k = $v"));
+                // Never echo credentials to the console or issabelpbx.log; the global keeps the real value.
+                $shown = preg_match('/PASS|SECRET/i', $k) ? '********' : $v;
+                out(sprintf(__("Added to globals: %s"),"$k = $shown"));
             }
         break;
     }

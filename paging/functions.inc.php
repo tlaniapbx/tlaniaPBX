@@ -36,8 +36,10 @@ function paging_get_config($engine) {
 
             $has_answermacro = false;
 
-            $alertinfo = 'Alert-Info: Ring Answer';
-            $callinfo  = 'Call-Info: <uri>\;answer-after=0';
+            // Header values only: func-set-sipheader stores them in HASH(__SIPHEADERS,<name>)
+            // and func-apply-sipheaders adds the header name itself.
+            $alertinfo = 'Ring Answer';
+            $callinfo  = '<uri>\;answer-after=0';
             $sipuri    = 'intercom=true';
             $doptions = 'A(beep)';
             $vxml_url = '';
@@ -48,10 +50,10 @@ function paging_get_config($engine) {
             foreach ($autoanswer_arr as $autosetting) {
                 switch (trim($autosetting['var'])) {
                     case 'ALERTINFO':
-                        $alertinfo = trim($autosetting['setting']);
+                        $alertinfo = paging_header_value('Alert-Info', $autosetting['setting']);
                         break;
                     case 'CALLINFO':
-                        $callinfo = trim($autosetting['setting']);
+                        $callinfo = paging_header_value('Call-Info', $autosetting['setting']);
                         break;
                     case 'SIPURI':
                         $sipuri = trim($autosetting['setting']);
@@ -332,6 +334,11 @@ function paging_get_config($engine) {
                 $useragent   = trim($autosetting['useragent']);
                 $autovar     = trim($autosetting['var']);
                 $data        = trim($autosetting['setting']);
+                if (ltrim($autovar,'_') == 'ALERTINFO') {
+                    $data = paging_header_value('Alert-Info', $data);
+                } elseif (ltrim($autovar,'_') == 'CALLINFO') {
+                    $data = paging_header_value('Call-Info', $data);
+                }
                 switch (ltrim($autovar,'_')) {
                     case 'ANSWERMACRO':
                         $has_answermacro = true;
@@ -594,6 +601,24 @@ function paging_destinations() {
 
 function paging_getdest($exten) {
     return array('pagegroups,'.$exten.',1');
+}
+
+/**
+ * Return the value of a SIP header setting without its "Name:" prefix.
+ *
+ * paging_autoanswer rows historically store full header lines such as
+ * "Alert-Info: Ring Answer" (the chan_sip SIPAddHeader form). The headers are
+ * now set through HASH(__SIPHEADERS,<name>) and func-apply-sipheaders, which
+ * adds the header name itself, so the prefix must not reach the dialplan.
+ * Stored rows are left untouched; the prefix is removed at generation time.
+ */
+function paging_header_value($name, $setting) {
+    $setting = trim((string)$setting);
+    $prefix = $name . ':';
+    if (strncasecmp($setting, $prefix, strlen($prefix)) == 0) {
+        $setting = trim(substr($setting, strlen($prefix)));
+    }
+    return $setting;
 }
 
 function paging_get_autoanswer_defaults($orderd = false) {

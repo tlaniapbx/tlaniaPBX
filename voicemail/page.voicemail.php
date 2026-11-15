@@ -18,7 +18,7 @@ $vmail_info["disabled_list"]    = array();
 $vmail_info["contexts"]         = array();
 $vmail_info["contexts"]         = array_keys($uservm);        /* All voicemail contexts. */
 
-$extdisplay = isset($_REQUEST["extdisplay"])?$_REQUEST["extdistplay"]:"";
+$extdisplay = isset($_REQUEST["extdisplay"])?$_REQUEST["extdisplay"]:"";
 $type       = (isset($_REQUEST["type"]) && $_REQUEST["type"] != "")?$_REQUEST["type"]:"setup";
 $display    = (isset($_REQUEST["display"]) && $_REQUEST["display"] != "")?$_REQUEST["display"]:"voicemail";
 
@@ -377,9 +377,6 @@ if (empty($action)) {
     $action      = "usage";
 }
 
-foreach($announces as $key=>$val) {
-    $rnaventries[] = array($val['announcement_id'],$val['description'],'','');
-}
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 
 
@@ -555,7 +552,7 @@ switch ($action) {
                     $output .= '<td>'.ipbx_radio($id,array(array('value'=>'yes','text'=>_dgettext('amp','Yes')),array('value'=>'no','text'=>_dgettext('amp','No'))),$val,false).'</td>';
                     $output .= "</tr>";
                 } else if ($descrip["type"] == "textarea") {
-                    $output .= "<td></td></tr><tr><td colspan=2><textarea class='textarea' size='$text_size' maxlength='$len' type='$text_type' name='$id' id='$id' tabindex='1'>".htmlentities($val)."</textarea></td></tr>";
+                    $output .= "<td></td></tr><tr><td colspan=2><textarea class='textarea' size='$text_size' maxlength='$len' type='text' name='$id' id='$id' tabindex='1'>".htmlentities($val)."</textarea></td></tr>";
                 } else {
                     $text_type = ($key == "pwd" || $key == "authpassword")?"password":"text";
                     $output .= "<td><input class='input' size='$text_size' maxlength='$len' type='$text_type' name='$id' id='$id' tabindex='1' value=\"".htmlentities($val)."\" /></td></tr>";
@@ -573,7 +570,7 @@ switch ($action) {
                 $output .= "<td><input size='$text_size' type='text' name='$id' id='$id' tabindex='1' value=\"".htmlentities($val)."\" /></td></tr>";
             }
         }
-        $output .= "<tr class='is-hidden'><td colspan=2><input type=hidden name=action value='".__('Submit')."'>$update_notice</td></tr>";
+        $output .= "<tr class='is-hidden'><td colspan=2><input type=hidden name=action value='".__('Submit')."'></td></tr>";
         $output .= "</table>";
         $output .= "</form>";
         $output .= "<script>";

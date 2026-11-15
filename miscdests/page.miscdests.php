@@ -36,7 +36,7 @@ switch ($action) {
     break;
 }
 $rnavitems = array();
-$miscdests = miscdests_list();
+$miscdests = miscdests_list() ?: array();
 foreach ($miscdests as $miscdest) {
     $rnavitems[]=array($miscdest[0],$miscdest[1],$miscdest[0],'');
 }

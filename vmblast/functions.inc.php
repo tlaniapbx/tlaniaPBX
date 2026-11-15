@@ -186,10 +186,7 @@ function vmblast_list() {
 			$grps[] = array($result['grpnum'], $result['description']);
 		}
 	}
-	if (isset($grps))
-		return $grps;
-	else
-		return null;
+	return isset($grps) ? $grps : array();
 }
 
 function vmblast_get_default_grp() {

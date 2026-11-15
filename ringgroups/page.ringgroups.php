@@ -213,7 +213,7 @@ if(count($gresult)==0) {
                 <input size="5" type="hidden" name="account" value="<?php  echo ltrim($extdisplay,'GRP-'); ?>" tabindex="<?php echo ++$tabindex;?>">
 <?php         } else { ?>
                 <td><a href="#" class="info"><?php echo __("Ring-Group Number")?><span><?php echo __("The number users will dial to ring extensions in this ring group")?></span></a></td>
-                <td><input class='input w100' type="text" data-extdisplay="" name="account" value="<?php  if ($gresult[0]==0) { echo "600"; } else { echo $gresult[0] + 1; } ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+                <td><input class='input w100' type="text" data-extdisplay="" name="account" value="<?php  if ((int)$gresult[0]==0) { echo "600"; } else { echo (int)$gresult[0] + 1; } ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 <?php         } ?>
             </tr>
 
@@ -273,7 +273,7 @@ if(count($gresult)==0) {
                     <select onChange="insertExten();" id="insexten" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
                         <option value=""><?php echo __("(pick extension)")?></option>
     <?php
-                        $results = core_users_list();
+                        $results = core_users_list() ?: array();
                         foreach ($results as $result) {
                             echo "<option value='".$result[0]."'>".$result[0]." (".$result[1].")</option>\n";
                         }

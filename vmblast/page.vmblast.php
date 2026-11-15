@@ -138,7 +138,7 @@ if (isset($gresults)) {
 				<input size="5" type="hidden" name="account" value="<?php  echo $extdisplay; ?>" tabindex="<?php echo ++$tabindex;?>">
 <?php 	} else { ?>
 				<td><a href="#" class="info"><?php echo __("VMBlast Number")?><span><?php echo __("The number users will dial to voicemail boxes in this VMBlast group")?></span></a></td>
-				<td><input class='w100 input' type="text" name="account" data-extdisplay="" value="<?php  if ($gresult[0]==0) { echo "500"; } else { echo $gresult[0] + 1; } ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+				<td><input class='w100 input' type="text" name="account" data-extdisplay="" value="<?php  if ((int)$gresult[0]==0) { echo "500"; } else { echo (int)$gresult[0] + 1; } ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 <?php 		} ?>
 			</tr>
 

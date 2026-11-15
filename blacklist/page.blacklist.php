@@ -58,7 +58,7 @@ if(isset($_REQUEST['action'])) {
 }
 
 $rnaventries = array();
-$numbers     = blacklist_list();
+$numbers     = blacklist_list() ?: array();
 $numberedit  = array();
 foreach($numbers as $num) {
     if($num['number']=='blocked') continue;

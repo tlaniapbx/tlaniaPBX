@@ -1,4 +1,4 @@
-<?php if ($id && $id>1){ ?>
+<?php $id = isset($id) ? $id : null; if ($id && $id>1){ ?>
     <!--a href='config.php?display=parking&amp;action=delete&amp;id=<?php echo $id?>'><img src='images/user_delete.png'> <?php echo __("Delete Parking Lot")?></a-->
 <?php } ?>
 

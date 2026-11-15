@@ -33,7 +33,13 @@ $helptext.= __("Simply transfer the call to said parking lot extension. Asterisk
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 if($extdisplay) {
-     echo "<div class='is-flex'><h2>".__("Edit Parking Lot").": ".$description."</h2>$help</div>";
+     $description = '';
+     foreach ($lots as $l) {
+         if ($l['id'] == $extdisplay) {
+             $description = $l['name'];
+         }
+     }
+     echo "<div class='is-flex'><h2>".__("Edit Parking Lot").": ".htmlspecialchars($description)."</h2>$help</div>";
 }else {
      echo "<div class='is-flex'><h2>".__("Add Parking Lot")."</h2>$help</div>";
 

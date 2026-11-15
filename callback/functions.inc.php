@@ -43,7 +43,7 @@ function callback_getdestinfo($dest) {
 }
 
 function callback_check_destinations($dest=true) {
-	global $active_modules;
+	global $active_modules, $db;
 
 	$destlist = array();
 	if (is_array($dest) && empty($dest)) {
@@ -51,7 +51,7 @@ function callback_check_destinations($dest=true) {
 	}
 	$sql = "SELECT callback_id, destination, description FROM callback ";
 	if ($dest !== true) {
-		$sql .= "WHERE destination in ('".implode("','",$dest)."')";
+		$sql .= "WHERE destination in ('".implode("','",array_map(array($db,'escapeSimple'),(array)$dest))."')";
 	}
 	$results = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 
@@ -70,8 +70,37 @@ function callback_check_destinations($dest=true) {
 }
 
 function callback_change_destination($old_dest, $new_dest) {
-	$sql = 'UPDATE callback SET destination = "' . $new_dest . '" WHERE destination = "' . $old_dest . '"';
-	sql($sql, "query");
+	callback_db_query('UPDATE callback SET destination = ? WHERE destination = ?', array($new_dest, $old_dest));
+}
+
+/* Run a parameterized statement (PEAR DB "?" placeholders) and stop on errors
+   like sql() does. $type is "query" or "getRow". */
+function callback_db_query($sql, $params, $type = 'query') {
+	global $db;
+	if ($type == 'getRow') {
+		$results = $db->getRow($sql, $params, DB_FETCHMODE_ASSOC);
+	} else {
+		$results = $db->query($sql, $params);
+	}
+	if (DB::IsError($results)) {
+		die_issabelpbx($results->getDebugInfo() . "SQL - <br /> $sql");
+	}
+	return $results;
+}
+
+/* Column values of a callback form POST. The destination is the field named by
+   goto0 (drawselects convention); an empty description defaults to it. */
+function callback_post_values($post) {
+	$vals = array();
+	foreach (array('description', 'callbacknum', 'deptname', 'sleep') as $key) {
+		$vals[$key] = isset($post[$key]) ? $post[$key] : '';
+	}
+	$goto = isset($post['goto0']) ? $post['goto0'] : '';
+	$vals['destination'] = ($goto != '' && isset($post[$goto])) ? $post[$goto] : '';
+	if (empty($vals['description'])) {
+		$vals['description'] = $vals['destination'];
+	}
+	return $vals;
 }
 
 
@@ -134,21 +163,21 @@ function callback_list() {
 
 function callback_get($id){
 	//get all the variables for the meetme
-	$results = sql("SELECT * FROM callback WHERE callback_id = '$id'","getRow",DB_FETCHMODE_ASSOC);
+	$results = callback_db_query('SELECT * FROM callback WHERE callback_id = ?', array($id), 'getRow');
 	return $results;
 }
 
 function callback_del($id){
-	$results = sql("DELETE FROM callback WHERE callback_id = '$id'","query");
+	$results = callback_db_query('DELETE FROM callback WHERE callback_id = ?', array($id));
 }
 
 function callback_add($post){
 	global $db, $amp_conf;
 	if(!callback_chk($post))
 		return false;
-	extract($post);
-	if(empty($description)) $description = ${$goto0};
-	$results = sql("INSERT INTO callback (description,callbacknum,destination,deptname,sleep) values (\"$description\",\"$callbacknum\",\"{${$goto0}}\",\"$deptname\",\"$sleep\")");
+	$v = callback_post_values($post);
+	$results = callback_db_query('INSERT INTO callback (description,callbacknum,destination,deptname,sleep) values (?,?,?,?,?)',
+		array($v['description'], $v['callbacknum'], $v['destination'], $v['deptname'], $v['sleep']));
 	$id = $db->insert_id();
 	return($id);
 }
@@ -156,9 +185,9 @@ function callback_add($post){
 function callback_edit($id,$post){
 	if(!callback_chk($post))
 		return false;
-	extract($post);
-	if(empty($description)) $description = ${$goto0};
-	$results = sql("UPDATE callback SET description = \"$description\", callbacknum = \"$callbacknum\", destination = \"{${$goto0}}\", deptname = \"$deptname\", sleep = \"$sleep\" WHERE callback_id = \"$id\"");
+	$v = callback_post_values($post);
+	$results = callback_db_query('UPDATE callback SET description = ?, callbacknum = ?, destination = ?, deptname = ?, sleep = ? WHERE callback_id = ?',
+		array($v['description'], $v['callbacknum'], $v['destination'], $v['deptname'], $v['sleep'], $id));
 }
 
 // ensures post vars is valid

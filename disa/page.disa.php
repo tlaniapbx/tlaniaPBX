@@ -37,7 +37,7 @@ switch ($action) {
     break;
 }
 
-$disas = disa_list();
+$disas = disa_list() ?: array();
 $rnavitems=array();
 foreach($disas as $d) {
     $rnavitems[]=array($d['disa_id'],$d['displayname'],'');

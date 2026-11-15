@@ -74,9 +74,21 @@ class Dir{
   // TODO: hardcoded mysql, deal with sqlite...
   //
 	function __construct_db(){
+		// PEAR DB is vendored in the framework libraries (no EL10 package);
+		// prepend it to include_path like libraries/db_connect.php does.
+		$webroot = $this->agi_get_var('AMPWEBROOT');
+		$pear_dir = ($webroot != '' ? $webroot : '/var/www/html') . '/admin/libraries/pear';
+		if (is_dir($pear_dir) && strpos(get_include_path(), $pear_dir) === false) {
+			set_include_path($pear_dir . PATH_SEPARATOR . get_include_path());
+		}
 		require_once("DB.php");
+		// PEAR DB 1.12 has no "mysql" driver; db_connect.php maps it to mysqli too.
+		$engine = $this->agi_get_var('AMPDBENGINE');
+		if ($engine == 'mysql') {
+			$engine = 'mysqli';
+		}
 		$dsn=array(
-			'phptype'  => $this->agi_get_var('AMPDBENGINE'),
+			'phptype'  => $engine,
 			'hostspec' => $this->agi_get_var('AMPDBHOST'),
 			'database' => $this->agi_get_var('AMPDBNAME'),
 			'username' => $this->agi_get_var('AMPDBUSER'),

@@ -86,7 +86,7 @@ $label = ipbx_label(__('Device List'),
 			__('Devices to page. Please note, paging calls the '
 			. 'actual device (and not the user). Amount of pagable devices is '
 			. 'restricted by the advanced setting key PAGINGMAXPARTICIPANTS '
-			. 'and is currently set to ') . $amp_conf['PAGINGMAXPARTICIPANTS']
+			. 'and is currently set to ') . (isset($amp_conf['PAGINGMAXPARTICIPANTS']) ? $amp_conf['PAGINGMAXPARTICIPANTS'] : __('unlimited'))
 );
 $selected_dev = $notselected_dev = '';
 foreach ($device_list as $ext => $name) {

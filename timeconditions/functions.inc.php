@@ -161,7 +161,7 @@ function timeconditions_get_config($engine) {
                 }
                  */
 
-                $users = core_users_list();
+                $users = core_users_list() ?: array();
                 foreach ($users as $user) {
                     $exten = $user[0];
 

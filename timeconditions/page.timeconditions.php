@@ -40,7 +40,7 @@ switch ($action) {
 
 
 //get list of time conditions
-$data = timeconditions_list();
+$data = timeconditions_list() ?: array();
 $groups=array();
 foreach ($data as $idx=>$row) {
     $groups[] = array($row['timeconditions_id'],$row['displayname']);

@@ -41,7 +41,7 @@ if(isset($_POST['action'])) {
 //get list of time conditions
 
 $rnaventries = array();
-$pinsetss    = pinsets_list();
+$pinsetss    = pinsets_list() ?: array();
 foreach ($pinsetss as $pinsets) {
     $rnaventries[] = array($pinsets['pinsets_id'],$pinsets['description'],'');
 }
