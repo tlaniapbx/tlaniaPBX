@@ -1,6 +1,15 @@
 <?php /* $Id:$ */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
+// chan_sip is not available (removed in Asterisk 21+): its settings would never be loaded.
+// Stored settings are kept; PJSIP is configured from the PJSIP Settings page.
+if (function_exists('core_chan_sip_available') && !core_chan_sip_available()) {
+    echo "<div class='content'><article class='message is-warning'><div class='message-header'><p>".__("Asterisk SIP Settings")."</p></div><div class='message-body'>"
+        .__("chan_sip is not available on this Asterisk, so these settings are not used. Configure SIP from the PJSIP Settings page.")
+        ." <a href='config.php?display=pjsipsettings'>".__("Asterisk PJSIP Settings")."</a></div></article></div>";
+    return;
+}
+
   /* Determines how many columns per row for the codecs and formats the table */
   $cols_per_row   = 4;
   $width          = (100.0 / $cols_per_row);

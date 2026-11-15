@@ -54,6 +54,19 @@ $codecs = array(
 );
 
 $tech         = strtolower(isset($_REQUEST['tech'])?htmlentities($_REQUEST['tech']):'');
+
+// chan_sip is not available (removed in Asterisk 21+): refuse new or copied SIP trunks;
+// stored SIP trunks stay listed and editable but are flagged as unsupported.
+$chan_sip_available = core_chan_sip_available();
+if ($tech == 'sip' && !$chan_sip_available && ($extdisplay == '' || $action == 'addtrunk' || $action == 'copytrunk')) {
+    $_SESSION['msg']=base64_encode(__("chan_sip is not available on this Asterisk: create a PJSIP trunk instead"));
+    $_SESSION['msgtype']='error';
+    $_SESSION['msgtstamp']=time();
+    $tech = '';
+    $action = '';
+    $extdisplay = '';
+    $trunknum = '';
+}
 $outcid       = isset($_REQUEST['outcid'])?$_REQUEST['outcid']:'';
 $maxchans     = isset($_REQUEST['maxchans'])?$_REQUEST['maxchans']:'';
 $dialoutprefix= isset($_REQUEST['dialoutprefix'])?$_REQUEST['dialoutprefix']:'';
@@ -438,6 +451,9 @@ foreach ($tresults as $tresult) {
             $label = substr($tresult['channelid'],0,15);
         }
         $label .= " (".$tresult['tech'].")";
+        if ($tresult['tech'] == 'sip' && !$chan_sip_available) {
+            $label .= " - ".__("unsupported");
+        }
         break;
     }
     $alltrunks[] = array($tresult['trunkid'],$label,0,$extraclass);
@@ -454,7 +470,9 @@ if (!$tech && !$extdisplay) {
     <h2><?php echo __("Add a Trunk")?></h2>
 <?php
     $baseURL   = $_SERVER['PHP_SELF'].'?display='.urlencode($display).'&';
-    $trunks[] = array('url'=> $baseURL.'tech=SIP', 'tlabel' =>  __("Add SIP Trunk"));
+    if ($chan_sip_available) {
+        $trunks[] = array('url'=> $baseURL.'tech=SIP', 'tlabel' =>  __("Add SIP Trunk"));
+    }
     $trunks[] = array('url'=> $baseURL.'tech=PJSIP', 'tlabel' =>  __("Add PJSIP Trunk"));
     $trunks[] = array('url'=> $baseURL.'tech=DAHDI', 'tlabel' =>  __("Add DAHDi Trunk"));
     $trunks[] = array('url'=> $baseURL.'tech=IAX2', 'tlabel' =>  __("Add IAX2 Trunk"));
@@ -625,6 +643,9 @@ if ($helptext != '') {
             <table class='table is-borderless is-narrow'>
 
 <?php
+if ($tech == 'sip' && !$chan_sip_available) {
+    echo "<tr><td colspan=2><article class='message is-danger'><div class='message-header'><p>".__('Unsupported:')."</p></div><div class='message-body'>".__("chan_sip is not available on this Asterisk, so this SIP trunk cannot place or receive calls. Create a PJSIP trunk instead; this trunk's stored settings are kept.")."</div></article></td></tr>";
+}
 if($warning_article!='') {
     echo "<tr><td colspan=2>".$warning_article."</td></tr>";
 }

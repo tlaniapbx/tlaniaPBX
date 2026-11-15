@@ -2,6 +2,11 @@
 
 function generate_configurations_sip($ast_version) {
 
+	// chan_sip was removed in Asterisk 21: there is no sip.conf to generate (PJSIP is the only SIP tech)
+	if (version_compare($ast_version, '21', 'ge')) {
+		return;
+	}
+
 	global $amp_conf;
 	global $db;
 
