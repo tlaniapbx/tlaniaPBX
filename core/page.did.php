@@ -230,7 +230,7 @@ if (isset($inroutes)) {
 
 		// If this is a direct did, e.g. from-did-direct,nnn,1 then make a link to the extension
 		//
-		$did_dest = explode(',',$destination);
+		$did_dest = explode(",", isset($destination) ? (string) $destination : "");
 		if (isset($did_dest[0]) && $did_dest[0] == 'from-did-direct') {
 
 			if (isset($amp_conf["AMPEXTENSIONS"]) && ($amp_conf["AMPEXTENSIONS"] == "deviceanduser")) {
