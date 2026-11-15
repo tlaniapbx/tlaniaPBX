@@ -638,9 +638,9 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
     $euid = function_exists('posix_geteuid') ? posix_geteuid() : -1;
     if ($exists) {
         clearstatcache(true, $file);
-        // unixODBC ships it 0644: drop the world bits, keep it readable by
-        // the asterisk group (res_odbc reads it as that user)
-        $mode = fileperms($file) & 07770 | 0040;
+        // unixODBC ships it 0644: drop group write and the world bits, keep
+        // it readable by the asterisk group (res_odbc reads it as that user)
+        $mode = fileperms($file) & 07750 | 0040;
         $uid = fileowner($file);
         $gid = filegroup($file);
         if ($gid === 0 && !empty($amp_conf['AMPASTERISKGROUP'])) {
