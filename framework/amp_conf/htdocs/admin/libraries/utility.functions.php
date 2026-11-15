@@ -404,6 +404,12 @@ function dbug(){
 function issabelpbx_error_handler($errno, $errstr, $errfile, $errline,  $errcontext=array()) {
         global $amp_conf;
 
+        // Respect error_reporting(): on PHP 8 the @ operator no longer sets it to 0,
+        // it masks it, so @-silenced messages must be skipped explicitly.
+        if (!(error_reporting() & $errno)) {
+                return false;
+        }
+
         $errortype = array (
                 E_ERROR                                 => 'ERROR',
                 E_WARNING                               => 'WARNING',
