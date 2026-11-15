@@ -1,0 +1,19 @@
+Vendored PEAR DB 1.12.3
+=======================
+
+Source:  https://pear.php.net/get/DB-1.12.3.tgz
+SHA-256: 59ef5a5eaada6fa3cfffdd5eea0a756773944ef833eda030f04f23689242ccbf
+Files:   DB.php, DB/common.php, DB/mysqli.php, package.xml
+Local change: DB/mysqli.php no longer reads/sets the 'track_errors' INI
+         directive (removed in PHP 8.0; the calls were no-ops). Everything
+         else is byte-identical to the tarball.
+
+License: PHP License 3.0 (see the LICENSE header of each file and
+         http://www.php.net/license/3_0.txt). Copyright 1997-2007 The PHP Group.
+         The upstream tarball ships no separate license file.
+
+Why vendored: EL10/EPEL10/Remi have no php-pear-DB package. Only the mysqli
+driver is shipped because issabelPBX connects to MariaDB through mysqli.
+PEAR.php itself still comes from the distribution package php-pear.
+libraries/db_connect.php and install_amp prepend this directory to
+include_path, so `require_once 'DB.php'` resolves here first.

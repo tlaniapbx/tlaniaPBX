@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package packagerversion="1.10.1" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
+ <name>DB</name>
+ <channel>pear.php.net</channel>
+ <summary>Database Abstraction Layer</summary>
+ <description>DB is a database abstraction layer providing:
+* an OO-style query API
+* portability features that make programs written for one DBMS work with other DBMS&apos;s
+* a DSN (data source name) format for specifying database servers
+* prepare/execute (bind) emulation for databases that don&apos;t support it natively
+* a result object for each query response
+* portable error codes
+* sequence emulation
+* sequential and non-sequential row fetching as well as bulk fetching
+* formats fetched rows as associative arrays, ordered arrays or objects
+* row limit support
+* transactions support
+* table information interface
+* DocBook and phpDocumentor API documentation
+
+DB layers itself on top of PHP&apos;s existing
+database extensions.
+
+Drivers for the following extensions pass
+the complete test suite and provide
+interchangeability when all of DB&apos;s
+portability options are enabled:
+
+  fbsql, ibase, informix, msql, mssql,
+  mysql, mysqli, oci8, odbc, pgsql,
+  sqlite and sybase.
+
+There is also a driver for the dbase
+extension, but it can&apos;t be used
+interchangeably because dbase doesn&apos;t
+support many standard DBMS features.
+
+DB is compatible with PHP 5 and PHP 8.</description>
+ <lead>
+  <name>Daniel Convissor</name>
+  <user>danielc</user>
+  <email>danielc@php.net</email>
+  <active>no</active>
+ </lead>
+ <lead>
+  <name>Adam Harvey</name>
+  <user>aharvey</user>
+  <email>aharvey@php.net</email>
+  <active>no</active>
+ </lead>
+ <lead>
+  <name>Armin Graefe</name>
+  <user>schengawegga</user>
+  <email>schengawegga@gmail.com</email>
+  <active>yes</active>
+ </lead>
+ <developer>
+  <name>Stig Bakken</name>
+  <user>ssb</user>
+  <email>stig@php.net</email>
+  <active>no</active>
+ </developer>
+ <developer>
+  <name>Tomas V.V.Cox</name>
+  <user>cox</user>
+  <email>cox@idecnet.com</email>
+  <active>no</active>
+ </developer>
+ <date>2025-11-10</date>
+ <time>09:11:16</time>
+ <version>
+  <release>1.12.3</release>
+  <api>1.12.0</api>
+ </version>
+ <stability>
+  <release>stable</release>
+  <api>stable</api>
+ </stability>
+ <license uri="http://www.php.net/license">PHP License</license>
+ <notes>
+* Bug: pgsql back-end resource handling broken on PHP 8.1 #37
+* Bug: fix error in lastId in mysqli driver #42
+* Bug: PHP 8.1 pgsql change of return values #43
+* Task: PostgreSQL refactor: handle all data returned by native functions in DB_pgsql::simpleQuery() #44 #46
+ </notes>
+ <contents>
+  <dir name="/">
+   <file md5sum="f983f83fa2e6e44fac2833a0168bdb11" name="DB/common.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="32738cdc294921842b383c39ae3d4d15" name="DB/dbase.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="7b86364a5bf6339f51397839fc076c9c" name="DB/fbsql.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="bac221129b3b33866e5ce5e8137c81a2" name="DB/ibase.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="7ee113ff9bf8a43c4e401fd48b1d863a" name="DB/ifx.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="0461894702fa683cadc7052cdbdf5676" name="DB/msql.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="e87126f058be896a9340b004e8199460" name="DB/mssql.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="5304c4ec4965d0cfb1065222bfcdf42f" name="DB/mysql.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="a797e4d6f564257857940d7db1caa323" name="DB/mysqli.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="4107cae3d810eeaa1dd0be0adbeea8b2" name="DB/oci8.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="cedc94562344c989ef816aa06532d18a" name="DB/odbc.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="d6fc06a1857c4d7b87158ffcffc70180" name="DB/pgsql.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="742b43ac6ccec9ade63642333a85c440" name="DB/sqlite.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="11bc10d71e9c085c65fb1400216eaade" name="DB/sqlite3.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="90f2ac63f76f79becc102d7dfe731eb1" name="DB/storage.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="ab14f1dc746061809543d309a430b1cc" name="DB/sybase.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+   <file md5sum="c32c12da907325fa75b1d7750599438b" name="doc/IDEAS" role="doc" />
+   <file md5sum="31376db4f79a2c6ebe9fb74661391095" name="doc/MAINTAINERS" role="doc" />
+   <file md5sum="9a7b9dffb99e693bef01fec571cce014" name="doc/STATUS" role="doc" />
+   <file md5sum="a9c24e42f348f8874a35f5582a8f70e5" name="doc/TESTERS" role="doc" />
+   <file md5sum="397dc5fdf7e1901cf3a277bfde82d2ea" name="tests/driver/01connect.phpt" role="test" />
+   <file md5sum="8a184829f542dab3deb46a2438755783" name="tests/driver/02fetch.phpt" role="test" />
+   <file md5sum="6f0e07ed3b078b564afffa896ad5b81f" name="tests/driver/03simplequery.phpt" role="test" />
+   <file md5sum="6db9ba6462375b6e584c96b827ec9ed3" name="tests/driver/04numcols.phpt" role="test" />
+   <file md5sum="eca1551d9801591cfd1da2057c47773b" name="tests/driver/05sequences.phpt" role="test" />
+   <file md5sum="bac3d4f1d20e06fa081b52bbd2270c57" name="tests/driver/06prepexec.phpt" role="test" />
+   <file md5sum="11e106bfc87a68280c8288c948b23286" name="tests/driver/08affectedrows.phpt" role="test" />
+   <file md5sum="ed74db6aa95ea9c0f55e717ee36d75ee" name="tests/driver/09numrows.phpt" role="test" />
+   <file md5sum="b15166967cce33c9cc7a718762e87d6a" name="tests/driver/10errormap.phpt" role="test" />
+   <file md5sum="5b113831e294fb0d16892f06f8051969" name="tests/driver/11transactions.phpt" role="test" />
+   <file md5sum="4e512078b3c6abe91b784424446c8e5d" name="tests/driver/13limit.phpt" role="test" />
+   <file md5sum="4dfc75962383614b085a8e2b5194b6e8" name="tests/driver/14fetchmode_object.phpt" role="test" />
+   <file md5sum="94be9ba2c2d34f6cacb00638a2f6fd37" name="tests/driver/15quote.phpt" role="test" />
+   <file md5sum="8fc9171bc75bb1c17b74f2147714b9d6" name="tests/driver/16tableinfo.phpt" role="test" />
+   <file md5sum="b31eac1ea2c937e7956bb3f8fcc86a29" name="tests/driver/17query.phpt" role="test" />
+   <file md5sum="f6590e8b407f6f5510f4c10164ef0610" name="tests/driver/18get.phpt" role="test" />
+   <file md5sum="5b3e777e10417f95179114c2e1e224d0" name="tests/driver/19getlistof.phpt" role="test" />
+   <file md5sum="3ef00b3846224bdc2e3418bad8b6ce77" name="tests/driver/20locale.phpt" role="test" />
+   <file md5sum="d7339f9aa298e6982ffaa658bd670ce1" name="tests/driver/21freeResult.phpt" role="test" />
+   <file md5sum="1e06ccbd464bcfed9afb4183b3ae53fd" name="tests/driver/connect.inc" role="test" />
+   <file md5sum="135782ce851c1cdb9f2c2d4a87a6ed60" name="tests/driver/droptable.inc" role="test" />
+   <file md5sum="1f46c05fae7569b98cb9d76cedf04f99" name="tests/driver/mktable.inc" role="test" />
+   <file md5sum="f765779372982380ff871aff0abbb8cc" name="tests/driver/multiconnect.php" role="test" />
+   <file md5sum="2c6bf88fd42687105cc0c3f3f009b6a7" name="tests/driver/run.cvs" role="test" />
+   <file md5sum="728f0a0ced355f2a6e7ccdfa513fb5cf" name="tests/driver/setup.inc" role="test">
+    <tasks:replace from="@include_path@" to="php_dir" type="pear-config" />
+   </file>
+   <file md5sum="238da90add3921084866f07c932b64fb" name="tests/driver/skipif.inc" role="test" />
+   <file md5sum="e919a2115f281e1c1f87df4ba0fc3cfd" name="tests/db_error.phpt" role="test" />
+   <file md5sum="9a48eb98008885ef6e128674ac8e7f9d" name="tests/db_error2.phpt" role="test" />
+   <file md5sum="520a12e6abe81f29bba792eed05e4248" name="tests/db_factory.phpt" role="test" />
+   <file md5sum="94774adc51c7ef307e9f4b12d030f0b1" name="tests/db_ismanip.phpt" role="test" />
+   <file md5sum="4187ebe3ea3c3cb35b52bc0475ad0ff0" name="tests/db_parsedsn.phpt" role="test" />
+   <file md5sum="406f5a499367f21d098b1edc12b6bee1" name="tests/errors.inc" role="test" />
+   <file md5sum="5638204c3261a3fbf57ac915edb41604" name="tests/fetchmodes.inc" role="test" />
+   <file md5sum="08d597fe68266a78e320215533a8b072" name="tests/fetchmode_object.inc" role="test" />
+   <file md5sum="6ae5517f12c52668f7e4bcc23c4d73a1" name="tests/include.inc" role="test">
+    <tasks:replace from="@include_path@" to="php_dir" type="pear-config" />
+   </file>
+   <file md5sum="ea69a647999621ecd2be82a2150e83f2" name="tests/limit.inc" role="test" />
+   <file md5sum="7751bf5bf888f5977840163e7f752863" name="tests/numcols.inc" role="test" />
+   <file md5sum="669e7edf19916f1baa7d2cad4299c31a" name="tests/numrows.inc" role="test" />
+   <file md5sum="595317b5a9ba04a557aeea15ea3f37b8" name="tests/prepexe.inc" role="test" />
+   <file md5sum="19c509f30cd9ddf58a22066fed856cb3" name="tests/run.cvs" role="test" />
+   <file md5sum="cf3c7891a52fd88e55e9fecfc6244b45" name="tests/sequences.inc" role="test" />
+   <file md5sum="2b94395033dd97768bae1f7ce5f6cfad" name="tests/simplequery.inc" role="test" />
+   <file md5sum="2a17cbe19a4c5fa17b7425a6d90096be" name="tests/skipif.inc" role="test" />
+   <file md5sum="d9cf4cfa24d67427621a92f273a56afc" name="tests/transactions.inc" role="test" />
+   <file baseinstalldir="/" md5sum="bc19005bd0976cd655c91c39c0c81960" name="DB.php" role="php">
+    <tasks:replace from="@package_version@" to="version" type="package-info" />
+   </file>
+  </dir>
+ </contents>
+ <dependencies>
+  <required>
+   <php>
+    <min>5.0.0</min>
+   </php>
+   <pearinstaller>
+    <min>1.4.0b1</min>
+   </pearinstaller>
+   <package>
+    <name>PEAR</name>
+    <channel>pear.php.net</channel>
+    <min>1.10.0</min>
+   </package>
+  </required>
+ </dependencies>
+ <phprelease />
+</package>
