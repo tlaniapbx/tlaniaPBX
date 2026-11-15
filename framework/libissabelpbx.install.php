@@ -359,6 +359,45 @@ function install_is_root() {
  *   read    path; the result (base64) is in results[index]
  * Returns array('errors' => list of messages, 'results' => array).
  */
+/**
+ * Root side of install_file_ops(): when the first missing component of $dir
+ * sits in a directory that only root can write (root-owned, not group or
+ * world writable, not a symlink), create that single directory as root and
+ * lchown it to the install user. Deeper levels are left to the worker.
+ * Anything else (existing dir, asterisk-writable parent) is left alone.
+ */
+function install_root_prepare_parent($dir) {
+    global $runas_uid, $runas_gid;
+    static $done = array();
+    $dir = rtrim($dir, '/');
+    if ($dir === '' || $dir[0] !== '/' || isset($done[$dir])) {
+        return;
+    }
+    $done[$dir] = true;
+    // find the first missing component
+    $missing = $dir;
+    $parent = dirname($missing);
+    while (!file_exists($parent) && !is_link($parent) && $parent !== '/') {
+        $missing = $parent;
+        $parent = dirname($missing);
+    }
+    if (file_exists($missing) || is_link($missing)) {
+        return;
+    }
+    clearstatcache();
+    $st = @lstat($parent);
+    if ($st === false || is_link($parent) || !is_dir($parent)
+        || $st['uid'] !== 0 || ($st['mode'] & 0022) !== 0) {
+        return; // not a root-only directory: the worker decides
+    }
+    if (@mkdir($missing, 0755)) {
+        $user = isset($runas_uid) && $runas_uid !== '' ? $runas_uid : 'asterisk';
+        $group = isset($runas_gid) && $runas_gid !== '' ? $runas_gid : $user;
+        @lchown($missing, $user);
+        @lchgrp($missing, $group);
+    }
+}
+
 function install_file_ops(array $ops) {
     if (!count($ops)) {
         return array('errors' => array(), 'results' => array());
@@ -366,6 +405,18 @@ function install_file_ops(array $ops) {
     $ops = array_values($ops);
     if (!install_is_root()) {
         return install_apply_file_ops($ops);
+    }
+    // the asterisk worker cannot create the first missing directory under a
+    // root-only parent (e.g. /var/www/html, reset to root:root 755 by
+    // systemd-tmpfiles at every boot): root creates just that one level and
+    // hands it to the install user; it cannot be swapped because asterisk
+    // cannot write the parent
+    foreach ($ops as $op) {
+        foreach (array('path', 'dst') as $k) {
+            if (isset($op[$k]) && is_string($op[$k]) && $op[$k] !== '') {
+                install_root_prepare_parent($op['op'] === 'mkdir' && $k === 'path' ? $op[$k] : dirname($op[$k]));
+            }
+        }
     }
     $input = json_encode($ops, JSON_UNESCAPED_SLASHES);
     if ($input === false) {

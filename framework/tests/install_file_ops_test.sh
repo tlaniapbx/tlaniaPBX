@@ -215,6 +215,26 @@ check "recursive_copy: the root write path is limited to amportal into the real 
 ! grep -qE 'die\("We were not able to create the (local|web) modules directory' "$here/../install_amp"
 check "install_amp: module dir failures go through install_error/install_finish (no exit-0 die)" $?
 
+# --- fresh install: root creates only the first dir under a root-only parent
+if unshare -r true 2>/dev/null; then
+	pp=$(mktemp -d)
+	mkdir "$pp/rootonly" "$pp/shared"; chmod 0755 "$pp/rootonly"; chmod 0777 "$pp/shared"
+	mkdir "$pp/real"; ln -s "$pp/real" "$pp/link"
+	unshare -r php -r '
+		$runas_uid = "nobody"; $runas_gid = "nobody";
+		function out($m) {} function outn($m) {} function debug($m) {}
+		require $argv[1];
+		install_root_prepare_parent($argv[2]."/rootonly/admin/modules/x");
+		install_root_prepare_parent($argv[2]."/shared/admin/modules");
+		install_root_prepare_parent($argv[2]."/link/admin");
+	' "$lib" "$pp" >/dev/null 2>&1
+	[ -d "$pp/rootonly/admin" ] && [ ! -e "$pp/rootonly/admin/modules" ] && [ ! -e "$pp/shared/admin" ] && [ ! -e "$pp/real/admin" ]
+	check "install_root_prepare_parent: one level under a root-only parent only (not shared, not via a symlink)" $? "$(find "$pp" | sed "s#$pp##")"
+	rm -rf "$pp"
+else
+	echo "SKIP: unshare -r not available for install_root_prepare_parent"
+fi
+
 echo
 if [ $failures -gt 0 ]; then
 	echo "$failures assertion(s) failed"
