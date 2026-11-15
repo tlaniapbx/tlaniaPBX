@@ -16,9 +16,15 @@ $db_table_name = !empty($amp_conf['CDRDBTABLENAME'])?$amp_conf['CDRDBTABLENAME']
 // if CDRDBHOST and CDRDBTYPE are not empty then we assume an external connection and don't use the default connection
 //
 if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
-	$db_hash = array('mysql' => 'mysql', 'postgres' => 'pgsql');
-	$db_type = $db_hash[$amp_conf["CDRDBTYPE"]];
-	$db_host = $amp_conf["CDRDBHOST"];
+	// Only MySQL/MariaDB servers: PEAR DB is vendored with its mysqli driver
+	// alone (no mysql or pgsql driver exists on PHP 8 / in this package).
+	$db_hash = array('mysql' => 'mysqli', 'mysqli' => 'mysqli');
+	$cdr_db_type = strtolower(trim((string)$amp_conf["CDRDBTYPE"]));
+	if (!isset($db_hash[$cdr_db_type])) {
+		die_issabelpbx(sprintf(_("Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."), preg_replace('/[^A-Za-z0-9_.-]/', '?', $cdr_db_type)));
+	}
+	$db_type = $db_hash[$cdr_db_type];
+	$db_host = trim((string)$amp_conf["CDRDBHOST"]);
 	$db_user = empty($amp_conf["CDRDBUSER"]) ? $amp_conf["AMPDBUSER"] : $amp_conf["CDRDBUSER"];
 	$db_pass = empty($amp_conf["CDRDBPASS"]) ? $amp_conf["AMPDBPASS"] : $amp_conf["CDRDBPASS"];
 	// Array DSN: the password is passed verbatim (the URL form decodes %xx and
@@ -27,12 +33,24 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 		'phptype'  => $db_type,
 		'username' => $db_user,
 		'password' => $db_pass,
-		'hostspec' => $db_host,
 		'database' => $db_name,
 	);
-	if (!empty($amp_conf["CDRDBPORT"])) {
-		$datasource['port'] = (int) $amp_conf["CDRDBPORT"];
+	// CDRDBHOST may be "host", "host:port" or "unix(/path/to/socket)", as in
+	// the string DSN form PEAR DB parsed before
+	if (preg_match('/^unix\((.+)\)$/', $db_host, $cdr_host)) {
+		$datasource['protocol'] = 'unix';
+		$datasource['socket']   = $cdr_host[1];
+	} elseif (preg_match('/^([^:]+):(\d+)$/', $db_host, $cdr_host)) {
+		$datasource['hostspec'] = $cdr_host[1];
+		$datasource['port']     = (int) $cdr_host[2];
+	} else {
+		$datasource['hostspec'] = $db_host;
 	}
+	// a non-numeric CDRDBPORT is ignored (it used to become port 0)
+	if (isset($amp_conf["CDRDBPORT"]) && ctype_digit(trim((string)$amp_conf["CDRDBPORT"]))) {
+		$datasource['port'] = (int) trim((string)$amp_conf["CDRDBPORT"]);
+	}
+	unset($cdr_host, $cdr_db_type);
 	$dbcdr = DB::connect($datasource); // attempt connection
 	if(DB::isError($dbcdr)) {
 		die_issabelpbx($dbcdr->getDebugInfo()); 
