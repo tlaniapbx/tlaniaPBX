@@ -203,7 +203,17 @@ class FakeAgi {
 	public $set = array();
 	public $log = array();
 	public function __construct($vars) { $this->vars = $vars; }
-	public function get_full_variable($token) { return isset($this->vars[$token]) ? $this->vars[$token] : ''; }
+	public function get_full_variable($token) {
+		// the AGI asks for ${BASE64_ENCODE(<expression>)}; decode the wrapper like Asterisk would
+		if (preg_match('/^\$\{BASE64_ENCODE\((.*)\)\}$/s', $token, $m)) {
+			$this->asked[] = $m[1];
+			return base64_encode(isset($this->vars[$m[1]]) ? $this->vars[$m[1]] : '');
+		}
+		$this->raw[] = $token;
+		return '';
+	}
+	public $asked = array();
+	public $raw = array();
 	public function set_variable($name, $value) { $this->set[$name] = $value; }
 	public function verbose($msg, $level = 1) { $this->log[] = $msg; }
 }
@@ -267,6 +277,17 @@ if ($have) {
 		&& $connects[1]['user'] === 'ciduser' && $connects[1]['password'] === 'CidS3cret'
 		&& $connects[1]['database'] === 'crm' && $connects[1]['charset'] === 'latin1', var_export($connects, true));
 	check('run: source link closed', $src->closed);
+	check('run: channel values are read only through ${BASE64_ENCODE(...)}',
+		$agi->asked === array('${CALLERID(num)}') && $agi->raw === array(), var_export(array($agi->asked, $agi->raw), true));
+
+	/* a value with a newline and ")" arrives intact (it would desync a plain AGI reply) */
+	$src = new FakeLink(array(array('name' => 'X')));
+	$results = array(new FakeLink(array($cid_row)), $src);
+	$connects = array();
+	$agi = new FakeAgi(array('${CALLERID(num)}' => "1)\n200 result=1 (evil"));
+	issabelpbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
+	check('run: newline and ")" in a channel value reach the query intact and escaped',
+		$src->queries === array("SELECT name FROM people WHERE phone='1)\n200 result=1 (evil'"), implode(' | ', $src->queries));
 
 	/* success: dynroute, no row */
 	$dyn = dynroute_row();

@@ -1574,18 +1574,6 @@ class core_conf {
 }
 
 /**
- * Whether chan_sip (device/trunk tech "sip") can be used.
- *
- * Asterisk 21 removed chan_sip, so PJSIP is the only SIP technology there.
- * Below 21 the module must also be loaded (modules.conf may noload it); this
- * is checked through the manager when it is connected. With no engine version
- * and no manager connection the legacy behaviour (available) is kept.
- * The answer is cached for the request.
- *
- * @param bool $force re-evaluate instead of using the cached answer
- * @return bool
- */
-/**
  * Default UDP bind port of the PJSIP transport when none is stored.
  * chan_sip historically held 5060, so PJSIP used 5066; without chan_sip
  * (Asterisk 21+, or not loaded) PJSIP takes the standard 5060. A port
@@ -1598,6 +1586,18 @@ function core_pjsip_default_bindport($force = false) {
     return core_chan_sip_available($force) ? '5066' : '5060';
 }
 
+/**
+ * Whether chan_sip (device/trunk tech "sip") can be used.
+ *
+ * Asterisk 21 removed chan_sip, so PJSIP is the only SIP technology there.
+ * Below 21 the module must also be loaded (modules.conf may noload it); this
+ * is checked through the manager when it is connected. With no engine version
+ * and no manager connection the legacy behaviour (available) is kept.
+ * The answer is cached for the request.
+ *
+ * @param bool $force re-evaluate instead of using the cached answer
+ * @return bool
+ */
 function core_chan_sip_available($force = false) {
     global $astman;
     static $available = null;
