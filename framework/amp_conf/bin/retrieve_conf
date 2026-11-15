@@ -123,6 +123,39 @@ class connectdirs {
         }
     }
 
+    // chan_sip config files: not linked into ASTETCDIR when chan_sip is gone
+    // (Asterisk 21+), where nothing reads them.
+    var $chan_sip_etc_files = array('sip.conf', 'sip_notify.conf');
+    var $chan_sip_unavailable = null;
+
+    function chan_sip_unavailable() {
+        if ($this->chan_sip_unavailable === null) {
+            if (function_exists('core_chan_sip_available')) {
+                $this->chan_sip_unavailable = !core_chan_sip_available();
+            } else {
+                $engineinfo = engine_getinfo();
+                $this->chan_sip_unavailable = !empty($engineinfo['version'])
+                    && version_compare($engineinfo['version'], '21', 'ge');
+            }
+        }
+        return $this->chan_sip_unavailable;
+    }
+
+    // Remove $dest only when it is a symlink into the modules directory (a
+    // link this script made); never a regular file or a link the admin made.
+    function remove_module_symlink($dest) {
+        global $amp_conf;
+        if (!is_link($dest)) {
+            return;
+        }
+        $modules_dir = addslash($amp_conf['AMPWEBROOT']).'admin/modules/';
+        if (strpos((string)readlink($dest), $modules_dir) === 0) {
+            if (!@unlink($dest)) {
+                issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot remove the stale symlink %s. Check Permissions."),$dest));
+            }
+        }
+    }
+
     function symlink_subdirs($moduledir) {
         foreach ($this->symlink_dirs as $subdir => $targetdir) {
             $dir = addslash($moduledir).$subdir;
@@ -130,6 +163,10 @@ class connectdirs {
                 $d = opendir($dir);
                 while ($file = readdir($d)) {
                     if ($file[0] != '.') {
+                        if ($subdir == 'etc' && in_array($file, $this->chan_sip_etc_files) && $this->chan_sip_unavailable()) {
+                            $this->remove_module_symlink(addslash($targetdir).$file);
+                            continue;
+                        }
                         $this->do_symlink(addslash($dir).$file, addslash($targetdir).$file, $subdir, $moduledir);
                     }
                 }
