@@ -24,6 +24,16 @@ Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota 
 | TD-14 | MEDIUM | dashboard/phpsysinfo/class.Linux.inc.php | parsing /proc de kernels EL10 sin verificar | explorador | pendiente runtime (Fase 6) |
 | TD-15 | MEDIUM | digium_phones | `res_digium_phone` para Asterisk 24: disponibilidad sin verificar | explorador | pendiente (Fase 6) |
 | TD-16 | MEDIUM | core/functions.inc.php (9.4k líneas) | Volumen + gates chan_sip centralizados: superficie de regresión grande; los gates están verificados | explorador | deuda estructural — reducir gradualmente en Fase 5 |
+| TD-17 | CRITICAL | fax/functions.inc.php:397,399 | SEC-1: caller-ID del llamante entrante en System(fax2mail…) — solo quita `'`; $(), backticks sobreviven | auditoría profunda | pendiente — Wave SEC (W1) |
+| TD-18 | HIGH | music/page.music.php:127,249-318 | SEC-2: filename subido → traversal + strings de shell en sox/lame/rm | auditoría profunda | pendiente — Wave SEC (W2) |
+| TD-19 | HIGH | motif/ | SEC-3: chan_motif eliminado en A21+; emite Motif/ sin gate; unserialize ×7 | auditoría profunda | pendiente — Wave SEC (W5) |
+| TD-20 | HIGH | manager/functions.inc.php:80,235 + page.manager.php:95 | SEC-4: SQL interpolado + secreto AMI reflejado en HTML | auditoría profunda | pendiente — Wave SEC (W3) |
+| TD-21 | HIGH | asterisk-cli/functions.inc.php:10 | SEC-5: POST crudo → AMI Command; newlines encadenan acciones | auditoría profunda | pendiente — Wave SEC (W3) |
+| TD-22 | HIGH | dictate/functions.inc.php:70 | SEC-6: ${DICTEMAIL}/${NAME} en shell | auditoría profunda | pendiente — Wave SEC (W4) |
+| TD-23 | HIGH | callback/functions.inc.php:134 | SEC-7: ${CALL}/${DESTINATION} en System(callback…&) | auditoría profunda | pendiente — Wave SEC (W4) |
+| TD-24 | HIGH | timeconditions/functions.inc.php:200 | SEC-8: ${CALLERID(number)} en System(schedtc.php…) | auditoría profunda | pendiente — Wave SEC (W4) |
+| TD-25 | MEDIUM | conferences/functions.inc.php:237 | SEC-9: MeetMe( emitible con ASTCONFAPP=app_meetme sin app cargada | auditoría profunda | pendiente — Wave SEC (W5) |
+| TD-26 | MEDIUM | writequeuelog/functions.inc.php:15-17 | SEC-10: filas de BD sin sanitizar en args de QueueLog | auditoría profunda | pendiente — Wave SEC (W5) |
 
 ## Deuda arquitectónica pendiente de clasificar (Fase 5)
 

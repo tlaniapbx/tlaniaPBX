@@ -1,5 +1,40 @@
-# SECURITY_AUDIT.md
+# SECURITY_AUDIT — hallazgos OWASP/CWE y medidas correctivas
 
-> Estado: **No producido aún** — se genera en su fase según la misión §13. Este stub evita afirmar compatibilidad sin evidencia.
+Método: auditoría profunda del explorador (segunda pasada, 2026-11-15) sobre los 61 árboles restantes + triage de la primera pasada. Los límites root/asterisk/apache y el hardening de `install_amp`/`amportal` ya están cubiertos por las olas T0–T23v (`odd/tasks/issabelpbx-el10.md`) — no se re-reportan. Estados: pendiente / en corrección / corregido, pendiente de validación / verificado / aceptado (justificado).
 
-Hallazgos OWASP/CWE con severidad y medidas correctivas. Límites root/asterisk/apache; amportal, install_amp, module_admin, AGI, hooks.
+## Contexto de privilegios
+
+Todo el código web corre como `asterisk` (PHP-FPM), no como root: estas inyecciones comprometen la cuenta `asterisk` y el flujo de llamadas, no root directamente. Los vectores con entrada del **llamante entrante** (sin autenticación) se clasifican CRITICAL.
+
+## Hallazgos
+
+| ID | Sev | CWE | Ubicación | Vector | Estado |
+|---|---|---|---|---|---|
+| SEC-1 | **CRITICAL** | CWE-78 | `fax/functions.inc.php:397,399` | Caller-ID del llamante entrante (controlado por el atacante, sin auth) inyectado en `System(fax2mail.php … --callerid '${STRREPLACE(CALLERID(all),…)}')` — solo se quita `'`; `$(…)`, backticks y `$IFS` sobreviven en contexto de shell con comillas dobles | en corrección (W1) |
+| SEC-2 | HIGH | CWE-78 + CWE-22 | `music/page.music.php:127,249-318` | Nombre de archivo subido → ruta de destino (traversal) y dentro de strings de `exec(sox/mpg123/lame …)` y `exec("rm -rf \"…\"")` | en corrección (W2) |
+| SEC-3 | HIGH | funcional + CWE-502 | `motif/` | chan_motif eliminado en Asterisk 21+: emite `Motif/…` sin gate (page.motif.php:59); `unserialize` de settings en 7 sitios | en corrección (W5) |
+| SEC-4 | HIGH | CWE-89 + CWE-359 | `manager/functions.inc.php:80,235` + `page.manager.php:95` | SQL interpolado (`WHERE name = '$p_name'`); secreto AMI reflejado en `<option value="name/secret">` | en corrección (W3) |
+| SEC-5 | HIGH | CWE-78 (AMI) | `asterisk-cli/functions.inc.php:10` | `$_POST['txtCommand']` crudo → acción AMI `Command`: newlines encadenan acciones AMI adicionales | en corrección (W3) |
+| SEC-6 | HIGH | CWE-78 | `dictate/functions.inc.php:70` | `${DICTEMAIL}` (usuario) y `${NAME}` en `System(audio-email.pl …)` | en corrección (W4) |
+| SEC-7 | HIGH | CWE-78 | `callback/functions.inc.php:134` | `${CALL}` / `${DESTINATION}` en `System(callback … &)` | en corrección (W4) |
+| SEC-8 | HIGH | CWE-78 | `timeconditions/functions.inc.php:200` | `${CALLERID(number)}` en `System(schedtc.php …)` | en corrección (W4) |
+| SEC-9 | MEDIUM | funcional | `conferences/functions.inc.php:237` | `ext_meetme` emite `MeetMe(` si `ASTCONFAPP=app_meetme`; el auto-flip de retrieve_conf (:646-663) depende de AMI arriba | en corrección (W5) |
+| SEC-10 | MEDIUM | CWE-94 (dialplan) | `writequeuelog/functions.inc.php:15-17` | Valores de fila de BD sin sanitizar en argumentos de `QueueLog()` (inyección de comas/paréntesis en dialplan) | en corrección (W5) |
+
+## Plan de corrección — Wave SEC (Fase 3, seguridad primero)
+
+5 writers en paralelo, superficies de edición disjuntas, cada uno con test de regresión enfocado en `framework/tests/` y verificación `php -l` + PHPCompatibility scoped + arnés completo en verde:
+
+| Writer | Árboles (surface) | Ítems |
+|---|---|---|
+| W1 | `fax/` | SEC-1 |
+| W2 | `music/` | SEC-2 |
+| W3 | `manager/`, `asterisk-cli/` | SEC-4, SEC-5 |
+| W4 | `callback/`, `dictate/`, `timeconditions/` | SEC-6, SEC-7, SEC-8 |
+| W5 | `writequeuelog/`, `conferences/`, `motif/` | SEC-10, SEC-9, SEC-3 |
+
+Principios (misión §4.2/§9): preservar la funcionalidad legítima (caller-id visible, email de fax, nombres de MoH), sanitizar por whitelist en el punto de entrada al contexto peligroso (shell/dialplan/SQL/HTML), sin refactorizaciones cosméticas. Nada se declara corregido sin su test.
+
+## Sin hallazgos (auditados limpios)
+
+Los árboles restantes de la auditoría profunda (48) salieron sin vectores nuevos: `accountcodepreserve`, `announcement`, `asteriskinfo`, `asternicivr*`, `blacklist`, `bosssecretary`, `bulkdids`, `bulkextensions`, `callforward`, `callrecording`, `callwaiting`, `customappsreg`, `customcontexts`, `customerdb*`, `daynight`, `dialplaninjection`, `disa`, `donotdisturb`, `dundicheck`, `dynroute`, `extensionsettings*`, `featurecodeadmin*`, `findmefollow`, `fw_langpacks*`, `hotelwakeup`, `iaxsettings`, `infoservices`, `inventorydb*`, `languages`, `managersettings`, `miscapps`, `miscdests`, `phonebook`, `phpagiconf*`, `phpinfo`, `pinsets`, `printextensions*`, `queuemetrics`, `restart`, `ringgroups`, `setcid`, `trunkbalance`, `vmblast`, `weakpasswords`, `build/`, `tgzassets/` (* = grep-clean, lectura profunda aún pendiente).
