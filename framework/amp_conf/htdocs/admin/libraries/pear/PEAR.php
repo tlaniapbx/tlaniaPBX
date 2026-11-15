@@ -49,8 +49,9 @@ $GLOBALS['_PEAR_destructor_object_list'] = array();
 $GLOBALS['_PEAR_shutdown_funcs']         = array();
 $GLOBALS['_PEAR_error_handler_stack']    = array();
 
+// issabelPBX modernization: track_errors/$php_errormsg were removed in PHP 8.0, so this is a proven no-op there; line kept untouched for PHP 7.x compatibility (vendored PEAR)
 if(function_exists('ini_set')) {
-    @ini_set('track_errors', true);
+    @ini_set('track_errors', true); // phpcs:ignore PHPCompatibility.IniDirectives.RemovedIniDirectives.track_errorsDeprecatedRemoved -- no-op on PHP >= 8.0 (directive removed); needed on PHP 7.x
 }
 
 /**
