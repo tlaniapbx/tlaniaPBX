@@ -683,7 +683,7 @@ t type="radio" id="skip_joinannounce-free" name="skip_joinannounce" value="free"
             <select onChange="insertExten('');" id="insexten" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
                 <option value=""><?php echo __("(pick extension)")?></option>
     <?php
-                $results = core_users_list();
+                $results = (array) core_users_list(); // null when there are no users
                 foreach ($results as $result) {
                     echo "<option value='".$result[0]."'>".$result[0]." (".$result[1].")</option>\n";
                 }
@@ -711,7 +711,7 @@ t type="radio" id="skip_joinannounce-free" name="skip_joinannounce" value="free"
             <select onChange="insertExten('dyn');" id="dyninsexten" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
                 <option value=""><?php echo __("(pick extension)")?></option>
     <?php
-                $results = core_users_list();
+                $results = (array) core_users_list(); // null when there are no users
                 foreach ($results as $result) {
                     echo "<option value='".$result[0]."'>".$result[0]." (".$result[1].")</option>\n";
                 }

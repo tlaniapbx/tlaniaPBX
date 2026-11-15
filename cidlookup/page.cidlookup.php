@@ -17,6 +17,9 @@ $tabindex = 0;
 if(isset($_REQUEST['action'])) {
 	switch ($action) {
 		case "add":
+			if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+				break; // a GET with action=add must not create an empty source
+			}
 			cidlookup_add($_REQUEST);
 			needreload();
             $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));

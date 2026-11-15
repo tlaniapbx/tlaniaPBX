@@ -348,7 +348,7 @@ if ($have && $dsn !== false && $dsn !== '' && function_exists('issabelpbx_mysql_
 	$link = issabelpbx_mysql_lookup_connect(array('host' => $h, 'port' => (int)$port, 'socket' => null, 'user' => $u, 'password' => $pw, 'database' => '', 'charset' => 'utf8mb4'));
 	check('integration: connect', is_object($link), is_string($link) ? $link : '');
 	if (is_object($link)) {
-		$q = issabelpbx_mysql_lookup_build_query("SELECT '[NUMBER]'", function ($t) { return "x' OR '1'='1"; }, array($link, 'real_escape_string'));
+		$q = issabelpbx_mysql_lookup_build_query(issabelpbx_mysql_lookup_template('cidlookup', "SELECT '[NUMBER]'"), function ($t) { return "x' OR '1'='1"; }, array($link, 'real_escape_string'));
 		$r = $link->query($q);
 		$row = $r ? $r->fetch_row() : null;
 		check('integration: escaped caller ID comes back literally', $row !== null && $row[0] === "x' OR '1'='1", $q);

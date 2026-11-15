@@ -247,7 +247,7 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
                                 <a href="#" class="info"><?php echo __("Password")?><span><?php echo __("MySQL Password")?></span></a>
                             </td>
                             <td>
-                                <input class="w100 input" type="text" id="mysql_password" name="mysql_password" value="<?php echo (isset($thisItem['mysql_password']) ? $thisItem['mysql_password'] : ''); ?>" tabindex="<?php echo ++$tabindex;?>">
+                                <input class="w100 input" type="password" autocomplete="new-password" id="mysql_password" name="mysql_password" value="<?php echo (isset($thisItem['mysql_password']) ? htmlspecialchars($thisItem['mysql_password'], ENT_QUOTES) : ''); ?>" tabindex="<?php echo ++$tabindex;?>">
                             </td>
                         </tr>
                         <tr>

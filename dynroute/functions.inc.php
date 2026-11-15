@@ -285,8 +285,8 @@ function dynroute_do_edit($id, $post) {
 
         // INSERT IF id is not supplied
         if($id=='') {
-            sql("INSERT INTO dynroute (displayname )  values('$name')");
-            $res = $db->getRow("SELECT dynroute_id from dynroute where displayname='$name'");
+            sql("INSERT INTO dynroute (displayname )  values('$displayname')");
+            $res = $db->getRow("SELECT dynroute_id from dynroute where displayname='$displayname'");
             sql("INSERT INTO dynroute_dests (dynroute_id,selection,default_dest,dest) VALUES ($res[0],'','y','app-blackhole,hangup,1')");
             $id = $res[0];
         }

@@ -219,13 +219,22 @@ function core_top($a, $b) {
         }
 }
 
+// no extensions or devices yet: nothing was added to the list
+if (!isset($html_txt_arr) || !is_array($html_txt_arr)) {
+        $html_txt_arr = array();
+}
+if (!isset($module_select) || !is_array($module_select)) {
+        $module_select = array();
+}
 uksort($html_txt_arr, 'core_top');
 if (!$quietmode) {
         //asort($module_select);
         uasort($module_select, 'core_top');
 }
 
-$html_txt_arr[$sub_heading] .= "</table></div>";
+if (isset($sub_heading) && isset($html_txt_arr[$sub_heading])) {
+        $html_txt_arr[$sub_heading] .= "</table></div>";
+}
 $html_txt .= implode("\n",$html_txt_arr);
 echo $html_txt."</div>";
 ?>
