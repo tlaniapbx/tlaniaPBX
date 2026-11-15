@@ -17,6 +17,11 @@ Requires:       /usr/bin/mysql, (mariadb-server or mariadb-server-any)
 Requires:       php php-cli php-mysqlnd php-mbstring php-pear php-process php-xml
 Requires:       perl-Digest-MD5 perl-URI perl-libwww-perl perl-LWP-Protocol-https
 Requires:       sox mpg123
+# CDR/CEL reach asteriskcdrdb through res_odbc (cdr_adaptive_odbc, cel_odbc);
+# install_amp adds the DSNs to /etc/odbc.ini
+Requires:       unixODBC mariadb-connector-odbc
+# runuser, used by /etc/cron.hourly/issabelPBX
+Requires:       util-linux
 # killall, pidof/pgrep, msgfmt, sudo -u, crontab
 Requires:       psmisc procps-ng gettext sudo cronie
 # %%post may run install_amp right away
@@ -43,9 +48,18 @@ mkdir -p  %{buildroot}/etc/logrotate.d/
 cp        %{buildroot}/usr/src/issabelPBX/build/5.0/files/issabelpbx.logrotate  %{buildroot}/etc/logrotate.d/
 chmod 644 %{buildroot}/etc/logrotate.d/*
 
-%post
+# Hourly IssabelPBX cron scheduler. retrieve_conf runs as asterisk and cannot
+# create it in /etc/cron.hourly; this is the file it used to write.
+mkdir -p %{buildroot}/etc/cron.hourly
+cat > %{buildroot}/etc/cron.hourly/issabelPBX <<'CRONEOF'
+#!/bin/sh
+# IssabelPBX cron scheduler (installed by the issabelPBX package)
+[ -x /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php ] || exit 0
+exec runuser -u asterisk -- /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php
+CRONEOF
+chmod 755 %{buildroot}/etc/cron.hourly/issabelPBX
 
-PODIR=/usr/src/issabelPBX
+%post
 
 if pgrep -x asterisk >/dev/null 2>&1; then
     echo "asterisk is up and running"
@@ -60,7 +74,6 @@ if pgrep -x asterisk >/dev/null 2>&1; then
         else
             /usr/src/issabelPBX/framework/install_amp --dbuser=root --dbpass="$MYSQL_ROOTPWD" --installdb --scripted --language=en || :
         fi
-        PODIR=/var/www/html/admin
     else
         echo "mariadb is not running, installation process has been skipped"
         touch /installamp
@@ -70,20 +83,17 @@ else
     touch /installamp
 fi
 
-# Compile .po files to .mo
-for A in `find $PODIR -name \*.po`
-do
-POFILE=${A}
-MOFILE=${POFILE%.po}.mo
-PODIR=${A%$POFILE}
-sudo -u asterisk msgfmt $POFILE -o $MOFILE || :
-done
+# .po files are compiled to .mo by install_amp (compile_gettext) in the
+# asterisk-owned web root. When install_amp is skipped here it runs later
+# (firstboot or the docker init), so nothing is compiled into the root-owned
+# /usr/src/issabelPBX tree (that failed with "Permission denied").
 
 chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 
 %files
 /usr/src/issabelPBX/
 %config(noreplace) /etc/logrotate.d/issabelpbx.logrotate
+%config(noreplace) %attr(0755,root,root) /etc/cron.hourly/issabelPBX
 
 %doc
 

@@ -557,3 +557,86 @@ case 'off':
     }
 
 }
+
+/** Make sure /etc/odbc.ini defines the unixODBC DSNs that res_odbc.conf points
+ *  at: core generates res_odbc_additional.conf with the connections "asterisk"
+ *  (dsn "asterisk") and "asteriskcdrdb" (dsn "MySQL-asteriskcdrdb"), which feed
+ *  cdr_adaptive_odbc, cel_odbc and func_odbc.
+ *
+ *  Idempotent: DSN sections already present in the file are never touched, only
+ *  the missing ones are appended. No credentials are written here (res_odbc
+ *  passes username/password itself); the file is still kept 0640 root:<asterisk
+ *  group> because sites may add them by hand.
+ *
+ *  Returns true when the file was changed, false otherwise.
+ */
+function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
+    $host = !empty($amp_conf['AMPDBHOST']) ? $amp_conf['AMPDBHOST'] : 'localhost';
+    $dsns = array(
+        'asterisk' => !empty($amp_conf['AMPDBNAME']) ? $amp_conf['AMPDBNAME'] : 'asterisk',
+        'MySQL-asteriskcdrdb' => !empty($amp_conf['CDRDBNAME']) ? $amp_conf['CDRDBNAME'] : 'asteriskcdrdb',
+    );
+
+    // MariaDB Connector/ODBC (mariadb-connector-odbc); fall back to the
+    // driver name unixODBC's stock odbcinst.ini registers for it.
+    $driver = 'MariaDB';
+    foreach (array('/usr/lib64/libmaodbc.so', '/usr/lib/libmaodbc.so', '/usr/lib64/mariadb/libmaodbc.so') as $lib) {
+        if (file_exists($lib)) {
+            $driver = $lib;
+            break;
+        }
+    }
+    $socket = '';
+    if ($host == 'localhost') {
+        foreach (array('/var/lib/mysql/mysql.sock', '/run/mysqld/mysqld.sock') as $sock) {
+            if (file_exists($sock)) {
+                $socket = $sock;
+                break;
+            }
+        }
+    }
+
+    $current = is_file($file) ? file_get_contents($file) : '';
+    if ($current === false) {
+        out("Could not read $file, ODBC DSNs not checked");
+        return false;
+    }
+    preg_match_all('/^\s*\[([^\]]+)\]/m', $current, $m);
+    $present = array_map('strtolower', array_map('trim', $m[1]));
+
+    $add = '';
+    foreach ($dsns as $dsn => $database) {
+        if (in_array(strtolower($dsn), $present)) {
+            continue;
+        }
+        $add .= "\n[$dsn]\n"
+            . "Description = IssabelPBX connection to the '$database' database\n"
+            . "Driver = $driver\n"
+            . "Server = $host\n"
+            . ($socket != '' ? "Socket = $socket\n" : "Port = 3306\n")
+            . "Database = $database\n"
+            . "Charset = utf8mb4\n";
+    }
+
+    $changed = false;
+    if ($add != '') {
+        $new = rtrim($current) == '' ? ltrim($add) : rtrim($current) . "\n" . $add;
+        if (file_put_contents($file, $new, LOCK_EX) === false) {
+            out("Could not write $file, ODBC DSNs missing: CDR/CEL will not reach the database");
+            return false;
+        }
+        $changed = true;
+    }
+
+    // credentials may live here: never world readable
+    $group = !empty($amp_conf['AMPASTERISKGROUP']) ? $amp_conf['AMPASTERISKGROUP'] : 'asterisk';
+    $euid = function_exists('posix_geteuid') ? posix_geteuid() : -1;
+    if ($euid === 0) {
+        chown($file, 'root');
+        chgrp($file, $group);
+    }
+    if ($euid === 0 || fileowner($file) === $euid) {
+        chmod($file, 0640);
+    }
+    return $changed;
+}

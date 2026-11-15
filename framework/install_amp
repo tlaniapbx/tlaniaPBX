@@ -1823,6 +1823,23 @@ if (!is_dir($amp_conf["ASTSPOOLDIR"]."/monitor"))
 if (!is_dir($amp_conf["ASTSPOOLDIR"]."/fax"))
     amp_mkdir($amp_conf["ASTSPOOLDIR"]."/fax","0766",true);
 
+// **** unixODBC DSNs used by res_odbc (CDR/CEL to asteriskcdrdb, func_odbc)
+if (($dbengine == "mysqli" || $dbengine == "mysql") && !$dryrun) {
+    outn("Checking ODBC DSNs in /etc/odbc.ini..");
+    if (install_odbc_ini($amp_conf)) {
+        out("added");
+        // res_odbc gave up on the missing DSNs at load time: reconnect
+        exec("pgrep -x asterisk", $odbc_pgrep, $odbc_ret);
+        if ($odbc_ret == 0) {
+            foreach (array('res_odbc.so', 'cdr_adaptive_odbc.so', 'cel_odbc.so') as $odbc_mod) {
+                exec("asterisk -rx 'module reload $odbc_mod' 2>&1");
+            }
+        }
+    } else {
+        out("OK");
+    }
+}
+
 //Check to make sure database is installed
 $sql = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '".$amp_conf["AMPDBNAME"]."'";
 if(!$db->getOne($sql)) {
