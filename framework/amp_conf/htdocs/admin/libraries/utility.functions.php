@@ -1363,8 +1363,10 @@ function download_file($file, $name = '', $type = '', $force_download = false) {
  * appends failure details to $output.
  */
 function ipbx_manager_conf_edit($conf_file, $value, $edit, &$output) {
-    if (preg_match('/[\r\n]/', (string)$value)) {
-        $output[] = 'value contains a line break';
+    // A line break would split the config; ';' starts an Asterisk comment and
+    // would silently truncate the value.
+    if (preg_match('/[\r\n;]/', (string)$value)) {
+        $output[] = 'value contains a line break or a semicolon';
         return 1;
     }
     $lines = @file($conf_file);

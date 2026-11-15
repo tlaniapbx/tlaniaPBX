@@ -565,10 +565,13 @@ case 'off':
  *
  *  Idempotent: DSN sections already present in the file are never touched, only
  *  the missing ones are appended. No credentials are written here (res_odbc
- *  passes username/password itself); the file is still kept 0640 root:<asterisk
- *  group> because sites may add them by hand.
+ *  passes username/password itself), but sites may add them by hand: a new file
+ *  is created 0640 root:<asterisk group>; an existing file keeps its owner,
+ *  group and mode. The file is only touched when DSNs are missing, and then it
+ *  is replaced atomically (temporary file in the same directory + rename).
  *
- *  Returns true when the file was changed, false otherwise.
+ *  Returns 'added' when DSNs were written, 'unchanged' when nothing was
+ *  missing, 'error' when the file could not be read or written.
  */
 function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
     $host = !empty($amp_conf['AMPDBHOST']) ? $amp_conf['AMPDBHOST'] : 'localhost';
@@ -596,10 +599,20 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
         }
     }
 
-    $current = is_file($file) ? file_get_contents($file) : '';
+    // write through a symlink to its target, rename() would replace the link
+    if (is_link($file)) {
+        $target = realpath($file);
+        if ($target === false) {
+            out("Could not resolve the $file symlink, ODBC DSNs not checked");
+            return 'error';
+        }
+        $file = $target;
+    }
+    $exists = file_exists($file);
+    $current = $exists ? @file_get_contents($file) : '';
     if ($current === false) {
         out("Could not read $file, ODBC DSNs not checked");
-        return false;
+        return 'error';
     }
     preg_match_all('/^\s*\[([^\]]+)\]/m', $current, $m);
     $present = array_map('strtolower', array_map('trim', $m[1]));
@@ -617,26 +630,44 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
             . "Database = $database\n"
             . "Charset = utf8mb4\n";
     }
-
-    $changed = false;
-    if ($add != '') {
-        $new = rtrim($current) == '' ? ltrim($add) : rtrim($current) . "\n" . $add;
-        if (file_put_contents($file, $new, LOCK_EX) === false) {
-            out("Could not write $file, ODBC DSNs missing: CDR/CEL will not reach the database");
-            return false;
-        }
-        $changed = true;
+    if ($add == '') {
+        return 'unchanged';
     }
+    $new = rtrim($current) == '' ? ltrim($add) : rtrim($current) . "\n" . $add;
 
-    // credentials may live here: never world readable
-    $group = !empty($amp_conf['AMPASTERISKGROUP']) ? $amp_conf['AMPASTERISKGROUP'] : 'asterisk';
     $euid = function_exists('posix_geteuid') ? posix_geteuid() : -1;
-    if ($euid === 0) {
-        chown($file, 'root');
-        chgrp($file, $group);
+    if ($exists) {
+        clearstatcache(true, $file);
+        $mode = fileperms($file) & 07777;
+        $uid = fileowner($file);
+        $gid = filegroup($file);
+    } else {
+        // credentials may be added here by hand: never world readable
+        $mode = 0640;
+        $uid = 'root';
+        $gid = !empty($amp_conf['AMPASTERISKGROUP']) ? $amp_conf['AMPASTERISKGROUP'] : 'asterisk';
     }
-    if ($euid === 0 || fileowner($file) === $euid) {
-        chmod($file, 0640);
+
+    $tmp = dirname($file) . '/.' . basename($file) . '.' . bin2hex(random_bytes(6));
+    $fh = @fopen($tmp, 'x');
+    $ok = $fh !== false;
+    if ($ok) {
+        // restrict before any (possibly sensitive) existing content is copied
+        $ok = chmod($tmp, 0600)
+            && fwrite($fh, $new) === strlen($new)
+            && fflush($fh);
+        $ok = fclose($fh) && $ok;
+        if ($ok && $euid === 0) {
+            $ok = chown($tmp, $uid) && chgrp($tmp, $gid);
+        }
+        $ok = $ok && chmod($tmp, $mode) && rename($tmp, $file);
+        if (!$ok) {
+            @unlink($tmp);
+        }
     }
-    return $changed;
+    if (!$ok) {
+        out("Could not write $file, ODBC DSNs missing: CDR/CEL will not reach the database");
+        return 'error';
+    }
+    return 'added';
 }

@@ -118,9 +118,11 @@ rewrite_conf() {
 	fi
 }
 
+# ';' starts a comment in manager.conf: Asterisk would silently truncate the
+# secret (or the [user] header) there; a line break would end the line.
 case "$AMPMGRUSER$AMPMGRPASS" in
-	*$'\n'*|*$'\r'*)
-		echo "AMPMGRUSER/AMPMGRPASS must not contain line breaks; $ASTETCDIR/manager.conf not changed"
+	*$'\n'*|*$'\r'*|*';'*)
+		echo "AMPMGRUSER/AMPMGRPASS must not contain ';' or line breaks (';' starts a comment in manager.conf); $ASTETCDIR/manager.conf not changed"
 		exit 1
 		;;
 esac
