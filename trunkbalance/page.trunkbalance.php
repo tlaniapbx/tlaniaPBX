@@ -68,7 +68,7 @@ if ($extdisplay){
 }
 
 // get current verson of module
-$module_local = trunkbalance_xml2array("admin/modules/trunkbalance/module.xml");
+$module_local = trunkbalance_xml2array(__DIR__ . "/module.xml");
 	
 ?>
 <div class='is-flex'><h2><?php echo ($extdisplay ? __("Edit Balanced Trunk")." ". $extdisplay : __("Add Balanced Trunk")); ?></h2><?php echo $help;?></div>
@@ -242,7 +242,7 @@ $module_local = trunkbalance_xml2array("admin/modules/trunkbalance/module.xml");
 </table>
 
 <p align="center" style="font-size:11px;"><br>
-Trunk Balance module version <?php echo $module_local['module']['version']?> is maintained by the developer community at the <a target="_blank" href="https://github.com/POSSA/freepbx-trunk-balancing"> PBX Open Source Software Alliance</a><br></p>
+Trunk Balance module version <?php echo isset($module_local['module']['version']) ? htmlspecialchars($module_local['module']['version']) : ''?> is maintained by the developer community at the <a target="_blank" href="https://github.com/POSSA/freepbx-trunk-balancing"> PBX Open Source Software Alliance</a><br></p>
 
 </form>
 <script>

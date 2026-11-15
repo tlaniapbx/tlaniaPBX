@@ -31,7 +31,7 @@ function phonebook_list() {
 			}
 		}
 
-		return isset($retnumbers)?$retnumbers:null;
+		return isset($retnumbers)?$retnumbers:array();
 	} else {
 		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
 	}

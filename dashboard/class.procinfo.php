@@ -9,8 +9,18 @@ class procinfo {
 	}
 	
 	function check_port($port, $server = "localhost") {
-		$timeout = 5;
-		if ($sock = @fsockopen($server, $port, $errno, $errstr, $timeout)) {
+		$timeout = 2;
+		// A closed port is an expected answer here, not an error: fsockopen()
+		// always raises a warning on failure and the IssabelPBX error handler
+		// logs it even under @, so swallow it for this call only and rely on
+		// the return value.
+		set_error_handler(function () { return true; }, E_WARNING);
+		try {
+			$sock = fsockopen($server, (int) $port, $errno, $errstr, $timeout);
+		} finally {
+			restore_error_handler();
+		}
+		if ($sock) {
 			fclose($sock);
 			return true;
 		}

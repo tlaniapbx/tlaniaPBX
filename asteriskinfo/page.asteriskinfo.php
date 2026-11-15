@@ -464,6 +464,13 @@ function getPeer($peer, $channelType = NULL){
             return $array;
         }
     }
+    // No usable CLI output (e.g. chan_sip/chan_iax2 not loaded on Asterisk 21+):
+    // report zero peers instead of null, the callers index the result.
+    if ($channelType == 'PJSIP') {
+        return array('available' => 0, 'unavailable' => 0, 'unknown' => 0);
+    }
+    return array('online' => 0, 'offline' => 0, 'online-unmonitored' => 0,
+        'offline-unmonitored' => 0, 'unmonitored' => 0);
 }
 
 function buildAsteriskInfo($astver){

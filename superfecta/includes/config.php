@@ -14,7 +14,12 @@ if(!isset($amp_conf) OR empty($amp_conf)) {
     } else {
             //This is > IssabelPBX 2.8	
             $functions_location = str_replace("modules/superfecta/includes", "", dirname(__FILE__))."functions.inc.php";
-            require_once($functions_location);	
+            require_once($functions_location);
+            // PEAR DB is vendored in admin/libraries/pear (see libraries/db_connect.php)
+            $pear_location = str_replace("modules/superfecta/includes", "", dirname(__FILE__))."libraries/pear";
+            if (strpos(get_include_path(), $pear_location) === false) {
+                set_include_path($pear_location . PATH_SEPARATOR . get_include_path());
+            }
             require_once 'DB.php';
             define("AMP_CONF", "/etc/amportal.conf");
             $amp_conf = parse_amportal_conf(AMP_CONF);
@@ -22,14 +27,14 @@ if(!isset($amp_conf) OR empty($amp_conf)) {
                     fatal("FAILED");
             }
             $dsn = array(
-                'phptype'  => 'mysql',
+                'phptype'  => 'mysqli', // only the mysqli driver is vendored
                 'username' => $amp_conf['AMPDBUSER'],
                 'password' => $amp_conf['AMPDBPASS'],
                 'hostspec' => $amp_conf['AMPDBHOST'],
                 'database' => $amp_conf['AMPDBNAME'],
             );
             $options = array();
-            $db =& DB::connect($dsn, $options);
+            $db = DB::connect($dsn, $options);
             if(PEAR::isError($db)){
                     die($db->getMessage());
             }

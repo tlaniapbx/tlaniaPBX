@@ -242,12 +242,12 @@ if (!$quietmode && ($search_pattern == '' || $found > 0)) {
 	$rnav_txt .= '<input type="hidden" name="quietmode" value="on">';
 	$rnav_txt .= '<input type="hidden" name="display" value="'.$dispnum.'">';
 	$rnav_txt .= '<input type="hidden" name="type" value="'.$type.'">';
-	if ($_GET["sort_table"]) {
-		$rnav_txt .= '<input type="hidden" name="sort_table" value="'.$_GET["sort_table"].'">';
-		$rnav_txt .= '<input type="hidden" name="sort_col" value="'.$_GET["sort_col"].'">';
+	if (!empty($_GET["sort_table"])) {
+		$rnav_txt .= '<input type="hidden" name="sort_table" value="'.htmlspecialchars($_GET["sort_table"]).'">';
+		$rnav_txt .= '<input type="hidden" name="sort_col" value="'.htmlspecialchars(isset($_GET["sort_col"]) ? $_GET["sort_col"] : '').'">';
 	}
 	if ($search_pattern != '') {
-		$rnav_txt .= '<input type="hidden" name="search_pattern" value="'.$_POST['search_pattern'].'">';
+		$rnav_txt .= '<input type="hidden" name="search_pattern" value="'.htmlspecialchars($_POST['search_pattern']).'">';
 		if (isset($_POST['exact'])) {
 			$rnav_txt .= '<input type="hidden" name="exact" value="'.$_POST['exact'].'">';
 			} else if (isset($_POST['bounded'])) {

@@ -150,6 +150,8 @@ function draw_box($text, $value, $total_width = 190) {
 }
 
 function time_string($seconds) {
+    // uptime values arrive as float strings ("18322.89"); % needs an int
+    $seconds = (int) $seconds;
     if ($seconds == 0) {
         return "0 ".__("minutes");
     } elseif ($seconds < 60) {

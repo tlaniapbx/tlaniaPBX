@@ -87,7 +87,7 @@ $h_step = 30;
 				<?php $calldate_tooltip = __("Select time span for your report. You can select Date, Month, Year, Hour and Minute to narrow your search");?>
 				<td><input <?php if (empty($_POST['order']) || $_POST['order'] == 'calldate') { echo 'checked="checked"'; } ?> type="radio" name="order" value="calldate" />&nbsp;<?php echo "<a href=\"#\" class=\"info\">".__("Call Date")."<span>".$calldate_tooltip."</span></a>"?></td>
 				<td>
-				<input type="text" name="dates" class="input" value='<?php echo isset($_POST['dates'])?$_POST['dates']:'';?>'>
+				<input type="text" name="dates" class="input" value='<?php echo isset($_POST['dates'])?htmlspecialchars($_POST['dates'], ENT_QUOTES):'';?>'>
 <!--
 				<input type="text" name="startday" id="startday" size="2" maxlength="2" value="<?php if (isset($_POST['startday'])) { echo htmlspecialchars($_POST['startday']); } else { echo '01'; } ?>" />
 				<select name="startmonth" id="startmonth">
@@ -453,18 +453,26 @@ if ($amp_conf['CEL_ENABLED'] && !isset($_POST['need_html']) && $action == 'cel_s
 
 echo '<a id="CDR"></a>';
 
-list ($startfull,$endfull) = preg_split("/ - /",$_POST['dates']);
-list ($startdate, $starttime) = preg_split("/ /",$startfull);
-list ($enddate, $endtime) = preg_split("/ /",$endfull);
-list ($startyear, $startmonth, $startday) = preg_split("/-/",$startdate);
-list ($starthour, $startmin) = preg_split("/:/",$starttime);
-list ($endyear, $endmonth, $endday) = preg_split("/-/",$enddate);
-list ($endhour, $endmin) = preg_split("/:/",$endtime);
+// The date range picker posts "YYYY-MM-DD HH:mm - YYYY-MM-DD HH:mm". Without
+// a valid value (first visit, or a malformed post) default to today, which is
+// also the picker's own default range. The parts are cast to int so they can
+// be passed to mktime() and interpolated into the SQL below safely.
+$cdr_dates = isset($_POST['dates']) ? trim((string) $_POST['dates']) : '';
+$cdr_date_re = '/^(\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{1,2}) - (\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{1,2})$/';
+if (preg_match($cdr_date_re, $cdr_dates, $cdr_m)) {
+	list(, $startyear, $startmonth, $startday, $starthour, $startmin,
+		$endyear, $endmonth, $endday, $endhour, $endmin) = array_map('intval', $cdr_m);
+} else {
+	list($startyear, $startmonth, $startday) = array_map('intval', explode('-', date('Y-m-d')));
+	list($endyear, $endmonth, $endday) = array($startyear, $startmonth, $startday);
+	list($starthour, $startmin, $endhour, $endmin) = array(0, 0, 23, 59);
+}
+unset($cdr_dates, $cdr_date_re, $cdr_m);
 
 $start_timestamp = mktime( $starthour, $startmin, 59, $startmonth, $startday, $startyear );
-$startdate = "'$startyear-$startmonth-$startday $starthour:$startmin:00'";
+$startdate = sprintf("'%04d-%02d-%02d %02d:%02d:00'", $startyear, $startmonth, $startday, $starthour, $startmin);
 $end_timestamp = mktime( $endhour, $endmin, 59, $endmonth, $endday, $endyear );
-$enddate = "'$endyear-$endmonth-$endday $endhour:$endmin:59'";
+$enddate = sprintf("'%04d-%02d-%02d %02d:%02d:59'", $endyear, $endmonth, $endday, $endhour, $endmin);
 
 #
 # asterisk regexp2sqllike
