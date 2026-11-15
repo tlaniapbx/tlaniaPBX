@@ -107,6 +107,9 @@ class AGI_AsteriskManager {
     public $useCaching = false;
     public $memAstDB = null;
 
+    // events collected by the *_catch handlers (ConfbridgeList, MeetmeList, ...)
+    public $response_catch = array();
+
     /**
      * Constructor
      *

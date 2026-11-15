@@ -67,6 +67,7 @@ if ($amp_conf['USE_ISSABELPBX_MENU_CONF']) {
 
 // TODO: these categories are not localizable
 //
+$menu = array();
 if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf not defined
     if (empty($favorites)) foreach ($ipbx_menu as $mod => $deets) {
         switch(strtolower($deets['category'])) {
@@ -244,25 +245,27 @@ echo $out;
 function _menu_sort($a, $b) {
     $a = strtolower($a);
     $b = strtolower($b);
-    if ($a == 'favorites')
-        return false;
+    if ($a == $b)
+        return 0;
+    else if ($a == 'favorites')
+        return -1;
     else if ($b == 'favorites')
-        return true;
+        return 1;
     else if ($a == 'other')
-        return true;
+        return 1;
     else if ($b == 'other')
-        return false;
+        return -1;
     else
-        return $a > $b;
+        return $a <=> $b;
 }
 
 function _item_sort($a, $b) {
     global $_item_sort;
 
-    if (!empty($_item_sort[$a]) && !empty($_item_sort[$a]) && $_item_sort[$a] != $_item_sort[$b])
-        return $_item_sort[$a] > $_item_sort[$b];
+    if (!empty($_item_sort[$a]) && !empty($_item_sort[$b]) && $_item_sort[$a] != $_item_sort[$b])
+        return $_item_sort[$a] <=> $_item_sort[$b];
     else
-        return $a > $b;
+        return $a <=> $b;
 }
 
 ?>

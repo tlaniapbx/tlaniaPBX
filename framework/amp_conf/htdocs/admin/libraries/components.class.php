@@ -578,7 +578,7 @@ class gui_hidden extends guielement {
         // call parent class contructor
         guielement::__construct($elemname, '', '');
         
-        $this->_html = "<input type=\"hidden\" name=\"$this->_elemname\" id=\"$this->_elemname\" value=\"" . htmlentities($currentvalue) . "\">";
+        $this->_html = "<input type=\"hidden\" name=\"$this->_elemname\" id=\"$this->_elemname\" value=\"" . htmlentities((string)$currentvalue) . "\">";
         
         // make it a new row
         if($table) {
@@ -598,6 +598,7 @@ class guiinput extends guielement {
     var $prompttext;
     var $helptext;
     var $jsvalidation;
+    var $jsvalidationtest;
     var $failvalidationmsg;
     var $canbeempty;
     
@@ -708,7 +709,7 @@ class gui_textbox extends guiinput {
 
         $maxlength = ($maxchars > 0) ? " maxlength=\"$maxchars\"" : '';
         $disable_state = $disable ? 'disabled="disabled"':'';
-        $this->html_input = "<input class='$extraclass' type=\"text\" name=\"$this->_elemname\" id=\"$this->_elemname\" size=\"35\" $disable_state $maxlength tabindex=\"{tabindex}\" value=\"" . htmlspecialchars($this->currentvalue) . "\">".$html_input_extra;
+        $this->html_input = "<input class='$extraclass' type=\"text\" name=\"$this->_elemname\" id=\"$this->_elemname\" size=\"35\" $disable_state $maxlength tabindex=\"{tabindex}\" value=\"" . htmlspecialchars((string)$this->currentvalue) . "\">".$html_input_extra;
     }
 }
 
@@ -740,7 +741,7 @@ class gui_password extends guiinput {
         
         $maxlength = ($maxchars > 0) ? " maxlength=\"$maxchars\"" : '';
         $disable_state = $disable ? 'disabled="disabled"':'';
-        $this->html_input = "<input type=\"password\" name=\"$this->_elemname\" id=\"$this->_elemname\" $disable_state $maxlength tabindex=\"{tabindex}\" value=\"" . htmlentities($this->currentvalue) . "\">";
+        $this->html_input = "<input type=\"password\" name=\"$this->_elemname\" id=\"$this->_elemname\" $disable_state $maxlength tabindex=\"{tabindex}\" value=\"" . htmlentities((string)$this->currentvalue) . "\">";
     }
 }
 
@@ -873,7 +874,7 @@ class gui_textarea extends guiinput {
         $rows = count($list); 
         $rows = (($rows > 20) ? 20 : $rows);
 
-        $this->html_input = "<textarea rows=\"$rows\" cols=\"24\" name=\"$this->_elemname\" id=\"$this->_elemname\"$maxlength>" . htmlentities($this->currentvalue) . "</textarea>";
+        $this->html_input = "<textarea rows=\"$rows\" cols=\"24\" name=\"$this->_elemname\" id=\"$this->_elemname\"$maxlength>" . htmlentities((string)$this->currentvalue) . "</textarea>";
     }
 }
 

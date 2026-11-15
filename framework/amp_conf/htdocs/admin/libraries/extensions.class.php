@@ -831,8 +831,11 @@ class ext_sipaddheader {
 		$this->value = $value;
 	}
 	
+	// SIPAddHeader() is chan_sip only (gone in Asterisk 21+): store the header in the
+	// inherited SIPHEADERS hash; core's func-apply-sipheaders adds it on the outbound
+	// channel (PJSIP_HEADER, or SIPAddHeader when chan_sip is loaded).
 	function output() {
-		return "SIPAddHeader(".$this->header.": ".$this->value.")";
+		return "Set(HASH(__SIPHEADERS,".$this->header.")=".$this->value.")";
 	}
 }
 
@@ -857,8 +860,9 @@ class ext_alertinfo {
 		$this->value = $value;
 	}
 	
+	// Same mechanism as ext_sipaddheader (no chan_sip SIPAddHeader on Asterisk 21+)
 	function output() {
-		return "SIPAddHeader(Alert-Info: ".$this->value.")";
+		return "Set(HASH(__SIPHEADERS,Alert-Info)=".$this->value.")";
 	}
 }
 

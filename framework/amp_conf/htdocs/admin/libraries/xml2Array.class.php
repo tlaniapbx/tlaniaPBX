@@ -36,7 +36,11 @@ class xml2Array {
 	}
 	
 	function parse($strInputXML) {
-	
+			// nothing to parse (e.g. no remote modules XML): xml_parse() rejects null
+			if ($strInputXML === null || $strInputXML === false || $strInputXML === '') {
+				return $this->arrOutput;
+			}
+
 			$this->resParser = xml_parser_create ();
 			xml_set_element_handler($this->resParser, array($this, "tagOpen"), array($this, "tagClosed"));
 			

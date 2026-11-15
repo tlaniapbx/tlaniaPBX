@@ -1068,7 +1068,7 @@ class AGI_AsteriskManager {
      * @return bool True if successful
      */
     function database_put($family, $key, $value) {
-        $value = (trim($value) == '')?'"'.$value.'"':$value;
+        $value = (trim((string)$value) == '')?'"'.$value.'"':$value;
         $r = $this->command("database put ".str_replace(" ","/",$family)." ".str_replace(" ","/",$key)." ".$value);
         if (!empty($this->memAstDB)){
             $keyUsed="/".str_replace(" ","/",$family)."/".str_replace(" ","/",$key);

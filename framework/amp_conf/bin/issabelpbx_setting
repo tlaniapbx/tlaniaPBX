@@ -70,22 +70,30 @@ if (!$issabelpbx_conf->conf_setting_exists($keyword)) {
   exit(10);
 }
 
+// Never echo (or log, out() logs too) secrets such as AMPMGRPASS/AMPDBPASS
+$is_secret = (bool) preg_match('/PASS|SECRET/i', $keyword);
+$shown_value = $is_secret ? '********' : $value;
+
 $cur_value = $issabelpbx_conf->get_conf_setting($keyword);
+$shown_cur_value = $is_secret ? '********' : $cur_value;
 if ($cur_value == $value) {
-  out(sprintf(_("[%s] already set to [%s]"),$keyword, $value));
+  out(sprintf(_("[%s] already set to [%s]"),$keyword, $shown_value));
   out('');
   exit;
 }
 
 $issabelpbx_conf->set_conf_values(array($keyword => trim($value)),false,true);
 $status = $issabelpbx_conf->get_last_update_status();
-if ($status[$keyword]['orig_value'] != $status[$keyword]['saved_value']) {
-  out(_("Invalid Value:") . ' ' . $value);
-  out($status[$keyword]['msg']);
+// Settings with side effects (e.g. AMPMGRPASS) update other settings from
+// set_conf_values(), which resets the status hash: no entry means no rejection.
+$key_status = isset($status[$keyword]) ? $status[$keyword] : array('orig_value' => $value, 'saved_value' => $value, 'msg' => '');
+if ($key_status['orig_value'] != $key_status['saved_value']) {
+  out(_("Invalid Value:") . ' ' . $shown_value);
+  out($key_status['msg']);
   out('');
   exit(10);
 }
 $issabelpbx_conf->commit_conf_settings();
 
-out(sprintf(_("[%s] changed from previous value: [%s] to new value: [%s]"),$keyword, $cur_value, $value));
+out(sprintf(_("[%s] changed from previous value: [%s] to new value: [%s]"),$keyword, $shown_cur_value, $shown_value));
 out('');

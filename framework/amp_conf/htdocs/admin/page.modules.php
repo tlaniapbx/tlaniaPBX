@@ -74,7 +74,7 @@ if (!$quietmode) {
 	}
 
 	$update_blurb   = htmlspecialchars(__("Add your email here to receive important security and module updates. The email address you provide is NEVER transmitted to the IssabelPBX remote servers. The email is ONLY used by your local PBX to send notifications of updates that are available as well as IMPORTANT Security Notifications. It is STRONGLY advised that you keep this enabled and keep updated of these important notifications to avoid costly security vulnerabilities."));
-	$ue = htmlspecialchars($update_email);
+	$ue = htmlspecialchars((string)$update_email);
 ?>
 <div class='content responsive'>
 <?php
