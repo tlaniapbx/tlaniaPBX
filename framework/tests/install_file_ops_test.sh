@@ -208,6 +208,13 @@ out=$(php -r '
 [ $rc -eq 1 ] && [[ $out == *"1 error"* && $out != *"not reached"* ]]
 check "lib: install_finish exits 1 and lists the errors when any was recorded" $? "rc=$rc $out"
 
+# --- root writes only amportal, only into the real AMPSBIN (T22v verifier N1)
+grep -qF "if (\$as_root && preg_match('#(^|/)amp_conf/sbin/amportal\$#', \$source)) {" "$lib" &&
+	grep -qF 'if ($root_dir !== false && $root_dir !== $real_sbin) {' "$lib"
+check "recursive_copy: the root write path is limited to amportal into the real AMPSBIN" $?
+! grep -qE 'die\("We were not able to create the (local|web) modules directory' "$here/../install_amp"
+check "install_amp: module dir failures go through install_error/install_finish (no exit-0 die)" $?
+
 echo
 if [ $failures -gt 0 ]; then
 	echo "$failures assertion(s) failed"

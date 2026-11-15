@@ -811,7 +811,18 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                         // root itself writes only into a root-only system
                         // sbin directory (amportal), everything else as the
                         // asterisk user
-                        $root_dir = $as_root ? install_root_sbin_dir(dirname($destination)) : false;
+                        // only amp_conf/sbin/amportal, and only into the real
+                        // AMPSBIN: an asterisk-owned dir symlinked to
+                        // /usr/local/sbin must not get root-owned tools
+                        $root_dir = false;
+                        if ($as_root && preg_match('#(^|/)amp_conf/sbin/amportal$#', $source)) {
+                            global $amp_conf;
+                            $root_dir = install_root_sbin_dir(dirname($destination));
+                            $real_sbin = !empty($amp_conf['AMPSBIN']) ? realpath($amp_conf['AMPSBIN']) : false;
+                            if ($root_dir !== false && $root_dir !== $real_sbin) {
+                                $root_dir = false;
+                            }
+                        }
                         if ($root_dir !== false) {
                             $op = array('dst' => $root_dir.'/'.basename($destination), 'as_root' => true);
                         }

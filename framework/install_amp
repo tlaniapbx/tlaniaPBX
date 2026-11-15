@@ -1303,6 +1303,7 @@ if($installamp_clean || $uninstallamp) {
         }
     }
     if($uninstallamp) {
+        install_finish(); // exits 1 when an uninstall step failed
         die("Successfully Uninstalled IssabelPBX\n");
     }
 }
@@ -1793,14 +1794,18 @@ if ($install_files)
     if(!is_dir(dirname(__FILE__).'/amp_conf/htdocs/admin/modules')) {
         @mkdir(dirname(__FILE__).'/amp_conf/htdocs/admin/modules',0755,true);
         if(!is_dir(dirname(__FILE__).'/amp_conf/htdocs/admin/modules')) {
-            die("We were not able to create the local modules directory, which is important\n");
+            install_error("We were not able to create the local modules directory, which is important");
+            install_finish(); // die() would exit 0
+
         }
     }
     // the web modules directory is created by (and owned by) the asterisk user
     if(!is_dir($amp_conf['AMPWEBROOT'].'/admin/modules/_cache')) {
         amp_mkdir($amp_conf['AMPWEBROOT'].'/admin/modules/_cache',"0777",true);
         if(!is_dir($amp_conf['AMPWEBROOT'].'/admin/modules')) {
-            die("We were not able to create the web modules directory, which is important\n");
+            install_error("We were not able to create the web modules directory, which is important");
+            install_finish(); // die() would exit 0
+
         }
     }
     // both files live in the asterisk-owned /etc/asterisk: copy them as
