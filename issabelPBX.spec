@@ -59,6 +59,26 @@ exec runuser -u asterisk -- /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php
 CRONEOF
 chmod 755 %{buildroot}/etc/cron.hourly/issabelPBX
 
+%pretrans -p <lua>
+-- Upgrades from el8: retrieve_conf used to write /etc/cron.hourly/issabelPBX
+-- itself (owned by no package). Being %%config(noreplace) here, that old file
+-- would stay and the packaged one would land as .rpmnew, so remove the old
+-- file when it is exactly what retrieve_conf wrote (with or without the
+-- "#!/bin/sh" line). This must be %%pretrans: rpm decides the .rpmnew before
+-- %%pre runs. Lua, because no shell may exist yet on a fresh install.
+local f = "/etc/cron.hourly/issabelPBX"
+if posix.access(f, "f") and not posix.readlink(f) then
+  local h = io.open(f, "r")
+  if h then
+    local c = h:read("*a")
+    h:close()
+    local cmd = "sudo %%-u asterisk /[^%%s]*/issabelpbx%%-cron%%-scheduler%%.php\n?$"
+    if c and (c:match("^" .. cmd) or c:match("^#!/bin/sh\n" .. cmd)) then
+      os.remove(f)
+    end
+  end
+end
+
 %post
 
 if pgrep -x asterisk >/dev/null 2>&1; then
