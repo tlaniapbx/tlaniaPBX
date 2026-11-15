@@ -38,14 +38,18 @@ Cambios respecto del original
     dependencias de archivo en `/bin` (dnf no las resuelve con usrmerge);
   - `%post` detecta el servidor con `pgrep mariadbd|mysqld`, corrige la comprobación de `$?`
     de la contraseña root de `/etc/issabel.conf` y ya no ejecuta `pear install DB` por red.
-- **`install_amp`:** acepta Asterisk 21 a 24 (antes fallaba con 21 o superior); corrige tres
+- **`install_amp`:** acepta Asterisk 13 a 24 (antes fallaba con 21 o superior; menos de 13 se
+  rechaza porque el dialplan usa `CDR_PROP` y PJSIP); corrige tres
   llamadas a `implode()` con los argumentos invertidos; `create_function` pasa a closure;
   `AMPSBIN` por defecto es `/usr/sbin`; oculta en la salida las contraseñas de la base de
   datos y el secreto de AMI. Se eliminan las referencias a `cdr_mysql`, que ya no existe en
   Asterisk.
 - **`amportal`, `issabelpbx_engine`, `start_asterisk`:** localizan la unidad de systemd con
-  `systemctl cat asterisk.service` y controlan Asterisk con `systemctl`. `safe_asterisk` solo
-  se usa sin systemd, así que nunca se inicia un segundo Asterisk.
+  `systemctl cat asterisk.service`. Para detener Asterisk primero piden `core stop gracefully`
+  y esperan `ASTSTOPTIMEOUT` (las llamadas activas terminan), después ejecutan
+  `systemctl stop`, y avisan si no se detuvo. `safe_asterisk` solo se usa sin systemd, así que
+  nunca se inicia un segundo Asterisk. `amportal` carga la configuración con
+  `eval "$(gen_amp_conf.php)"`, que ahora exporta los valores con `escapeshellarg()`.
 - **`modules.conf`:** sin precarga de `chan_local` y con `format_mp3` opcional. No desactiva
   `chan_sip`: en Asterisk 21+ no existe, y en Asterisk 20 o anterior apagarlo dejaría sin
   servicio a los dispositivos SIP existentes al actualizar. Quien quiera desactivarlo lo hace
@@ -54,7 +58,8 @@ Cambios respecto del original
   `asterisk` y `MySQL-asteriskcdrdb` (sin credenciales; `res_odbc` las pasa) sin tocar
   secciones existentes, con modo 0640, e incluye `cdr_adaptive_odbc.conf`. El spec requiere
   `unixODBC` y `mariadb-connector-odbc`.
-- **Cron horario:** el RPM instala `/etc/cron.hourly/issabelPBX`, que ejecuta el planificador
+- **Cron horario:** el RPM instala `/etc/cron.hourly/issabelPBX` (al actualizar desde el8,
+  un `%pretrans` reemplaza el archivo viejo que escribía `retrieve_conf`), que ejecuta el planificador
   como `asterisk` con `runuser`.
 - **PEAR DB 1.12.3 incluido** en `framework/amp_conf/htdocs/admin/libraries/pear/`: EL10, EPEL10
   y Remi no tienen `php-pear-DB`. Es la versión oficial del canal PEAR con un único parche
@@ -211,6 +216,15 @@ Estado de la verificación
   combinados, `STACK_PEEK`, los `Return` automáticos, `CDR_PROP`, `musicclass` y el
   desapilado de `h` a dos niveles de Gosub, con 0 errores de aplicación inexistente.
 - **chan_sip:** el gate se probó con 24.0.0, 21.0.0 y 20.10.0 (con y sin `chan_sip` cargado).
+
+### Pruebas automáticas
+
+`framework/tests/` (no se instala en la interfaz web):
+
+```bash
+php framework/tests/dialplan_engine_test.php   # Macro a Gosub, Return, h, ext_execif, ext_queue
+php framework/tests/db_connect_test.php        # DSN y ocultamiento de contraseñas
+```
 
 ### Resultados de la verificación integral (T9)
 
