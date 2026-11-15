@@ -299,9 +299,16 @@ fi
 ##########################################################
 
 CURDIR="$( cd -P "$( dirname "$0" )" && pwd )"
-for VAR in `ls ${CURDIR}/issabelpbx_engine_hook_* 2>/dev/null`
+for VAR in "$CURDIR"/issabelpbx_engine_hook_*
 do
-	. ${VAR}
+	[ -f "$VAR" ] || continue
+	# as root, only source hooks that root owns and nobody else can write
+	# (the AMPBIN copy of this engine may still be run by root)
+	if [ "$(id -u)" -eq 0 ] && [ -z "$(find "$VAR" -maxdepth 0 -user root ! -perm /022 2>/dev/null)" ]; then
+		echo "not loading $VAR: not owned by root or writable by others" >&2
+		continue
+	fi
+	. "$VAR"
 done
 if [ -n "$AMPBIN" ] && [ "$(cd -P "$AMPBIN" 2>/dev/null && pwd)" != "$CURDIR" ]; then
 	for VAR in "$AMPBIN"/issabelpbx_engine_hook_*; do

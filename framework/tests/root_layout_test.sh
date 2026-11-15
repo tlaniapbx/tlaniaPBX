@@ -164,6 +164,21 @@ check "spec: %files owns %{_libexecdir}/issabelpbx as root:root" $?
 ! grep -qE 'exec\(\$amp_conf\["AMPBIN"\]\."/issabelpbx_engine' "$installamp"
 check "install_amp: does not run the AMPBIN copy of issabelpbx_engine" $?
 
+# --- hooks: as root only root-owned, not group/world-writable files load ---
+mkdir -p "$tmp/hooks"
+printf 'echo LOADED_A\n' >"$tmp/hooks/issabelpbx_engine_hook_a"
+printf 'echo LOADED_B\n' >"$tmp/hooks/issabelpbx_engine_hook_b"
+chmod 644 "$tmp/hooks/issabelpbx_engine_hook_a"
+chmod 666 "$tmp/hooks/issabelpbx_engine_hook_b"
+sed -n '/^CURDIR=/,/^done$/p' "$engine" | sed "s#^CURDIR=.*#CURDIR=$tmp/hooks#" >"$tmp/hooks.sh"
+if unshare -r true 2>/dev/null; then
+	out=$(unshare -r bash "$tmp/hooks.sh" 2>&1)
+	[[ $out == *LOADED_A* && $out != *LOADED_B* && $out == *"not loading"*hook_b* ]]
+	check "as root: a world-writable hook is not sourced, a protected one is" $? "$out"
+else
+	echo "SKIP: unshare -r not available for the hook ownership check"
+fi
+
 echo
 if [ $failures -gt 0 ]; then
 	echo "$failures assertion(s) failed"
