@@ -95,7 +95,9 @@ if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF
         cd $progdir
         gen_path=$PWD
         cd $sv_pwd
-	`$gen_path/gen_amp_conf.php`
+	# the output is shell code with every value single-quoted: eval it (running
+	# it through backticks would keep the quotes as part of the values)
+	eval "$("$gen_path/gen_amp_conf.php")"
 elif [ -e "/etc/amportal.conf" ]; then # Check if file exists, if it dose read it and then write out /etc/issabelpbx.conf
 	. /etc/amportal.conf
 	write_issabelpbxconf
@@ -362,105 +364,73 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 	call_hook run_asterisk
 }
 
+asterisk_running() {
+	pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
+	[ "$pid_length" != "0" -a "$pid_length" != "" ]
+}
+
+# Wait up to $1 seconds (polling every $2) for Asterisk to exit.
+# Returns 0 once it is gone, 1 on timeout.
+wait_asterisk_stop() {
+	time_to_wait=$1
+	while [ $time_to_wait -gt 0 ];
+	do
+		echo -ne "Waiting for Asterisk to Stop" $time_to_wait "\r"
+		sleep $2
+		let time_to_wait=time_to_wait-$2
+		if ! asterisk_running; then
+			echo
+			return 0
+		fi
+	done
+	echo "Waiting for Asterisk to Stop    "
+	return 1
+}
+
 stop_asterisk() {
 echo
 echo "STOPPING ASTERISK"
-if asterisk_systemd_unit; then
-	# systemd sends SIGTERM (graceful core stop) and escalates on its own
-	# TimeoutStopSec; stopping it behind systemd's back would get it restarted.
-	systemctl stop asterisk.service
-	echo -ne "Asterisk Stopped" "\n\n"
-	call_hook stop_asterisk
-	return
-fi
-echo "Waiting for Asterisk to Stop Gracefully..."
-pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
-	if [ "$pid_length" != "0" -a "$pid_length" != "" ]
-		then
-			/usr/sbin/asterisk -rx "core stop gracefully" 2>&1 >/dev/null | grep -v "No such command"
-			/usr/sbin/asterisk -rx "stop gracefully" 2>&1 >/dev/null | grep -v -E "No such command|deprecated|Unable to connect to remote"
+if asterisk_running; then
+	# Graceful first, also under systemd: a plain "systemctl stop" sends
+	# SIGTERM, which drops every active call at once.
+	echo "Waiting for Asterisk to Stop Gracefully..."
+	/usr/sbin/asterisk -rx "core stop gracefully" 2>&1 >/dev/null | grep -v "No such command"
+	/usr/sbin/asterisk -rx "stop gracefully" 2>&1 >/dev/null | grep -v -E "No such command|deprecated|Unable to connect to remote"
 
-			pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
-			if [ "$pid_length" = "0" -o "$pid_length" = "" ]
-			then
-				ast_not_stopped=false
-			else
-				echo "All calls will be dropped once the timer hits 0. To cancel, press CTL-C"
-				ast_not_stopped=true
-				time_to_wait=$ASTSTOPTIMEOUT
-
-				while [ $time_to_wait -gt 0 ];
-				do
-					echo -ne "Waiting for Asterisk to Stop" $time_to_wait "\r"
-					sleep $ASTSTOPPOLLINT
-					let time_to_wait=time_to_wait-ASTSTOPPOLLINT
-					pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
-					if [ "$pid_length" = "0" -o "$pid_length" = "" ]
-					then
-						ast_not_stopped=false
-						break
-					fi
-				done
-			fi
-
-			if $ast_not_stopped ;
-			then
-				echo "Waiting for Asterisk to Stop    "
-			else
-				echo
-			fi
-
-			if $ast_not_stopped ;
-			then
-				echo "Force stopping Asterisk and hanging up active channels"
-				/usr/sbin/asterisk -rx "core stop now" 2>&1 >/dev/null | grep -v "No such command"
-				/usr/sbin/asterisk -rx "stop now" 2>&1 >/dev/null | grep -v -E "No such command|deprecated|Unable to connect to remote"
-				pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
-				if [ "$pid_length" != "0" -a "$pid_length" != "" ]
-				then
-					time_to_wait=20
-					while [ $time_to_wait -gt 0 ];
-					do
-						echo -ne "Waiting for Asterisk to Stop" $time_to_wait "\r"
-						sleep 1
-						let time_to_wait=time_to_wait-1
-						pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
-						if [ "$pid_length" = "0" -o "$pid_length" = "" ]
-						then
-							ast_not_stopped=false
-							break
-						fi
-					done
-
-					if $ast_not_stopped ;
-					then
-						echo "Waiting for Asterisk to Stop    "
-					else
-						echo
-					fi
-
+	if asterisk_running; then
+		echo "All calls will be dropped once the timer hits 0. To cancel, press CTL-C"
+		if ! wait_asterisk_stop $ASTSTOPTIMEOUT $ASTSTOPPOLLINT; then
+			echo "Force stopping Asterisk and hanging up active channels"
+			/usr/sbin/asterisk -rx "core stop now" 2>&1 >/dev/null | grep -v "No such command"
+			/usr/sbin/asterisk -rx "stop now" 2>&1 >/dev/null | grep -v -E "No such command|deprecated|Unable to connect to remote"
+			if asterisk_running && ! wait_asterisk_stop 20 1; then
+				if asterisk_systemd_unit; then
+					# systemctl stop below escalates to SIGKILL on its own
+					# TimeoutStopSec; killing behind systemd's back is not needed.
+					:
 				else
-					ast_not_stopped=false
-				fi
-
-				if $ast_not_stopped ;
-				then
 					echo "Asterisk has still not stopped, killing Asterisk processes"
 					killall -9 safe_asterisk
 					killall -9 asterisk
-
-					pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
-					if [ "$pid_length" != "0" -a "$pid_length" != "" ]
-					then
-						echo "[FATAL] Could not kill Asterisk process, exiting"
-						exit 1
-					fi
 				fi
 			fi
-			echo -ne "Asterisk Stopped" "\n\n"
-
 		fi
-	call_hook stop_asterisk
+	fi
+fi
+if asterisk_systemd_unit; then
+	# Keep the unit state consistent with the process state (and stop it if
+	# the graceful attempts above did not).
+	if ! systemctl stop asterisk.service; then
+		echo "[FATAL] systemctl stop asterisk.service failed, see 'systemctl status asterisk.service'"
+		exit 1
+	fi
+fi
+if asterisk_running; then
+	echo "[FATAL] Could not stop Asterisk (an Asterisk process is still running), exiting"
+	exit 1
+fi
+echo -ne "Asterisk Stopped" "\n\n"
+call_hook stop_asterisk
 }
 
 kill_amp() {
