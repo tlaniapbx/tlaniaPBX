@@ -27,9 +27,11 @@ class issabelpbx_db extends DB {
 
         $classname = "DB_{$type}";
         if (!class_exists($classname)) {
+            // $dsn may be an array; never show the password
             $tmp = PEAR::raiseError(null, DB_ERROR_NOT_FOUND, null, null,
                                     "Unable to include the DB/{$type}.php"
-                                    . " file for '$dsn'",
+                                    . " file for '"
+                                    . DB::getDSNString($dsn, true) . "'",
                                     'DB_Error', true);
             return $tmp;
         }
@@ -48,11 +50,8 @@ class issabelpbx_db extends DB {
 
         $err = $obj->connect($dsninfo, $obj->getOption('persistent'));
         if (DB::isError($err)) {
-            if (is_array($dsn)) {
-                $err->addUserInfo(DB::getDSNString($dsn, true));
-            } else {
-                $err->addUserInfo($dsn);
-            }
+            // never add the password of a string DSN to the error either
+            $err->addUserInfo(DB::getDSNString($dsn, true));
             return $err;
         }
 

@@ -344,7 +344,14 @@ class extensions {
 	 * A hangup inside a Gosub only runs the h extension of the current context,
 	 * while a hangup inside Macro() also ran the caller's h. A macro-* context
 	 * without its own h gets one that pops the frame and jumps to the caller's
-	 * h, so cleanup such as macro-hangupcall still runs.
+	 * h, so cleanup such as macro-hangupcall still runs. It unwinds only while
+	 * the channel is in that macro-* context itself: an h found through a
+	 * static include runs with ${CONTEXT} set to the including context and
+	 * must not pop a frame it does not own. Entered by Goto outside any Gosub,
+	 * STACK_PEEK is empty and nothing is popped; entered by Goto from inside a
+	 * frame, that frame is unwound to its caller's h, as a nested Macro() did.
+	 * Dial U()/b() handler subroutines never run h (Asterisk pops them as an
+	 * "Abnormal exit" on hangup).
 	 * Idempotent: a second call finds the Return() and h already in place.
 	 */
 	function addMacroReturns() {
@@ -356,6 +363,7 @@ class extensions {
 				continue;
 			}
 			if (!isset($this->_exts[$section][' h '])) {
+				$this->add($section, 'h', '', new ext_gotoif('$["${CONTEXT}" != "'.$section.'"]', 'noparent'));
 				$this->add($section, 'h', '', new ext_set('GOSUB_H_CONTEXT', '${STACK_PEEK(1,c,1)}'));
 				$this->add($section, 'h', '', new ext_gotoif('$[!${DIALPLAN_EXISTS(${GOSUB_H_CONTEXT},h,1)}]', 'noparent'));
 				$this->add($section, 'h', '', new ext_stackpop());
@@ -1067,9 +1075,12 @@ class ext_queue extends extension {
 	var $rule;
 	var $position;
 	
-	// Queue(queuename,options,URL,announceoverride,timeout,AGI,gosub,rule,position)
-	// Asterisk 21+ removed the macro argument; a macro passed here runs as the
-	// gosub macro-NAME when no gosub is given.
+	// Asterisk >= 21: Queue(queuename,options,URL,announceoverride,timeout,AGI,gosub,rule,position)
+	// Asterisk <= 20: Queue(queuename,options,URL,announceoverride,timeout,AGI,macro,gosub,rule,position)
+	// macro-* contexts are Gosub subroutines (see ext_macro), so a macro passed
+	// here always runs as the gosub macro-NAME when no gosub is given; before 21
+	// the macro slot is kept empty so the later arguments do not shift. An
+	// unknown Asterisk version uses the >= 21 order.
 	function __construct($queuename, $options, $optionalurl, $announceoverride, $timeout, $agi='', $macro='', $gosub='', $rule='', $position='') {
 		$this->queuename = $queuename;
 		$this->options = $options;
@@ -1084,8 +1095,11 @@ class ext_queue extends extension {
 	}
 	
 	function output() {
+		global $version;
+
 		// TODO: test blank: for some reason the Queue cmd takes an empty last param (timeout) as being 0
 		// when really we want unlimited
+		$macro_slot = (!empty($version) && version_compare($version, '21', 'lt')) ? ',' : '';
 		return "Queue(" 
 			. $this->queuename . ","
 			. $this->options . ","
@@ -1093,6 +1107,7 @@ class ext_queue extends extension {
 			. $this->announceoverride . ","
 			. $this->timeout . ","
 			. $this->agi . ","
+			. $macro_slot
 			. (($this->gosub === '' && $this->macro !== '') ? 'macro-'.$this->macro : $this->gosub) . ","
 			. $this->rule . ","
 			. $this->position . ")";
