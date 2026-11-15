@@ -108,7 +108,15 @@ if (isset($vars['restore'], $vars['items'])) {
 				'database' => $amp_conf['CDRDBNAME'] 
 							? $amp_conf['CDRDBNAME'] 
 							: 'asteriskcdrdb',
-		);  
+		);
+		// Only the mysqli PEAR DB driver is shipped; "mysql" names a missing driver.
+		if ($dsn['phptype'] == 'mysql') {
+			$dsn['phptype'] = 'mysqli';
+		}
+		if (empty($amp_conf['CDRDBPORT']) && preg_match('/^([^:]+):(\d+)$/', $dsn['hostspec'], $m)) {
+			$dsn['hostspec'] = $m[1];
+			$dsn['port'] = $m[2];
+		}  
 		$cdrdb = DB::connect($dsn);	
 		$path = $amp_conf['ASTSPOOLDIR'] . '/tmp/' . time() . '.sql';
 		

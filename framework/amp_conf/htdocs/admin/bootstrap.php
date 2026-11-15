@@ -105,6 +105,16 @@ if ($bootstrap_settings['cdrdb']) {
         //'socket'   => $amp_conf['CDRDBTYPE'] ? $amp_conf['CDRDBTYPE'] : 'mysql',
         'database' => $amp_conf['CDRDBNAME'] ? $amp_conf['CDRDBNAME'] : 'asteriskcdrdb',
     );
+    // Only the mysqli PEAR DB driver is shipped; "mysql" (the usual CDRDBTYPE /
+    // AMPDBENGINE value) names a driver that does not exist.
+    if ($dsn['phptype'] == 'mysql') {
+        $dsn['phptype'] = 'mysqli';
+    }
+    // A host:port value with no CDRDBPORT: split it like db_connect.php does.
+    if (!$amp_conf['CDRDBPORT'] && preg_match('/^([^:]+):(\d+)$/', $dsn['hostspec'], $m)) {
+        $dsn['hostspec'] = $m[1];
+        $dsn['port'] = $m[2];
+    }
     $cdrdb = DB::connect($dsn);
 }
 
