@@ -24,7 +24,7 @@ fi
 if [ -n "$1" ]
 then
 	AMPCONFIG=$1
-	if [ ! -e $AMPCONFIG ]
+	if [ ! -e "$AMPCONFIG" ]
 	then
 		echo "Cannot find $AMPCONFIG"
 		exit
@@ -35,20 +35,58 @@ else
 	echo "Bootstrapping Configuration Settings"
 fi
 
+# Settings are read as data, never run as shell code: sourcing amportal.conf or
+# executing the gen_amp_conf.php output turned passwords with & | \ ' or spaces
+# into shell syntax (and backslash-escaped values). Only the settings this
+# script uses are taken.
+set_setting() {
+	case "$1" in
+		ASTETCDIR|AMPMGRUSER|AMPMGRPASS|AMPWEBADDRESS|AMPSBIN)
+			printf -v "$1" '%s' "$2"
+			;;
+	esac
+}
+
+# amportal.conf lines KEY=VALUE, value up to ';' (as parse_amportal_conf does)
+load_amportal_conf() {
+	local line re='^[[:space:]]*([A-Za-z0-9_]+)[[:space:]]*=[[:space:]]*([^;]*)'
+	while IFS= read -r line || [ -n "$line" ]; do
+		line=${line%$'\r'}
+		if [[ $line =~ $re ]]; then
+			set_setting "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+		fi
+	done < "$1"
+}
+
+# issabelpbx settings, bootstrapped from $ISSABELPBX_CONF, as NUL-separated
+# KEY VALUE pairs so no value can be confused with another setting
+load_issabelpbx_settings() {
+	local key val
+	while IFS= read -r -d '' key && IFS= read -r -d '' val; do
+		set_setting "$key" "$val"
+	done < <(php -r '
+		$bootstrap_settings["issabelpbx_auth"] = false;
+		$bootstrap_settings["skip_astman"] = true;
+		$restrict_mods = true;
+		ob_start();
+		if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
+			include_once("/etc/asterisk/issabelpbx.conf");
+		}
+		ob_end_clean();
+		foreach (array("ASTETCDIR", "AMPMGRUSER", "AMPMGRPASS", "AMPWEBADDRESS", "AMPSBIN") as $k) {
+			if (isset($amp_conf[$k]) && is_scalar($amp_conf[$k])) {
+				echo $k, "\0", $amp_conf[$k], "\0";
+			}
+		}
+	')
+}
+
 # get settings from db/config file
 if [ -n "$AMPCONFIG" ]; then # If told to parse out of file, go for it
-	. $AMPCONFIG
+	load_amportal_conf "$AMPCONFIG"
 elif [[ -e $ISSABELPBX_CONF ]]; then
-
-	# get the path of this file to call the gen_amp_conf.php script which will
-	# generate all the amp_conf variables that can be exported
-	#
-	progdir=`dirname $0`
-	sv_pwd=$PWD
-        cd $progdir
-        gen_path=$PWD
-        cd $sv_pwd
-	`$gen_path/amp_conf/bin/gen_amp_conf.php`
+	export ISSABELPBX_CONF
+	load_issabelpbx_settings
 else 
 	echo;
 	echo "IssabelPBX config file not found!";
@@ -58,9 +96,51 @@ fi
 
 echo "Updating configuration..."
 
+# rewrite_conf FILE AWKPROGRAM: keep FILE.bak (the file as it was before this
+# run), then rewrite FILE in place (owner and mode kept). Values reach awk only
+# through ENVIRON, never through the program text, so passwords containing
+# / & \ | @ : ? # spaces or quotes are written literally and cannot inject
+# sed/awk code (unlike interpolating them into a sed expression).
+rewrite_conf() {
+	local file=$1 prog=$2 tmp
+	if [ ! -f "$file" ]; then
+		echo "Cannot find $file"
+		return 1
+	fi
+	tmp=$(mktemp "$file.XXXXXX") || return 1
+	if awk "$prog" "$file" > "$tmp"; then
+		cp -p "$file" "$file.bak" && cat "$tmp" > "$file"
+		rm -f "$tmp"
+	else
+		rm -f "$tmp"
+		echo "Failed to update $file"
+		return 1
+	fi
+}
+
+case "$AMPMGRUSER$AMPMGRPASS" in
+	*$'\n'*|*$'\r'*)
+		echo "AMPMGRUSER/AMPMGRPASS must not contain line breaks; $ASTETCDIR/manager.conf not changed"
+		exit 1
+		;;
+esac
+
 echo "$ASTETCDIR/manager.conf user: [$AMPMGRUSER] secret: [***]"
-sed -i.bak "s/secret\s*=.*$/secret = $AMPMGRPASS/" $ASTETCDIR/manager.conf
-sed -i.bak "s/\s*\[general\].*$/TEMPCONTEXT/;s/\[.*\]/\[$AMPMGRUSER\]/;s/^TEMPCONTEXT$/\[general\]/" $ASTETCDIR/manager.conf
+# secret = <AMPMGRPASS>; [general] stays, every other [context] becomes [AMPMGRUSER]
+AMPMGRUSER="$AMPMGRUSER" AMPMGRPASS="$AMPMGRPASS" rewrite_conf "$ASTETCDIR/manager.conf" '
+	match($0, /secret[ \t]*=.*$/) {
+		print substr($0, 1, RSTART - 1) "secret = " ENVIRON["AMPMGRPASS"]
+		next
+	}
+	match($0, /[ \t]*\[general\].*$/) {
+		print substr($0, 1, RSTART - 1) "[general]"
+		next
+	}
+	match($0, /\[.*\]/) {
+		$0 = substr($0, 1, RSTART - 1) "[" ENVIRON["AMPMGRUSER"] "]" substr($0, RSTART + RLENGTH)
+	}
+	{ print }
+'
 
 if [ -e "$ASTETCDIR/vm_email.conf" ]; then
 	echo "$ASTETCDIR/vm_email.inc"
@@ -68,7 +148,12 @@ if [ -e "$ASTETCDIR/vm_email.conf" ]; then
 		echo "You might need to modify /etc/asterisk/vm_email.inc manually"
 	else
 		echo "used web address: [$AMPWEBADDRESS] for path"
-		sed -i.bak "s!http://.*/recordings!http://$AMPWEBADDRESS/recordings!" $ASTETCDIR/vm_email.inc
+		AMPWEBADDRESS="$AMPWEBADDRESS" rewrite_conf "$ASTETCDIR/vm_email.inc" '
+			match($0, /http:\/\/.*\/recordings/) {
+				$0 = substr($0, 1, RSTART - 1) "http://" ENVIRON["AMPWEBADDRESS"] "/recordings" substr($0, RSTART + RLENGTH)
+			}
+			{ print }
+		'
 	fi
 fi
 

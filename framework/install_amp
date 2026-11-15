@@ -672,6 +672,24 @@ function insert_admin_user($user,$pass) {
     $db->query($query,$params);
 }
 
+// PEAR DB array DSN. The string form "mysqli://user:pass@host/db" is parsed as a
+// URL, so a password containing @ : / ? or # broke the connection. An optional
+// ":port" suffix on the host is still honoured, as the string form did.
+function install_mysql_dsn($dbengine, $user, $pass, $host, $database = false) {
+    $dsn = array(
+        'phptype'  => $dbengine,
+        'username' => $user,
+        'password' => $pass,
+        'hostspec' => $host,
+        'database' => $database,
+    );
+    if (preg_match('/^([^:]+):(\d+)$/', (string)$host, $m)) {
+        $dsn['hostspec'] = $m[1];
+        $dsn['port']     = $m[2];
+    }
+    return $dsn;
+}
+
 function grant_mysql() {
     global $db;
     global $asterisk_user;
@@ -680,26 +698,30 @@ function grant_mysql() {
 
     if($dbengine!="mysql" && $dbengine!="mysqli") { return; }
     out("Granting MySQL permissions to asteriskuser");
-    $query = "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER, CREATE TEMPORARY TABLES, LOCK TABLES ON `asteriskcdrdb`.* TO 'asteriskuser'@'localhost' IDENTIFIED BY '$database_pass'";
+    // the password is a SQL string literal: escape quotes and backslashes
+    $grant_pass = $db->escapeSimple($database_pass);
+    $query = "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER, CREATE TEMPORARY TABLES, LOCK TABLES ON `asteriskcdrdb`.* TO 'asteriskuser'@'localhost' IDENTIFIED BY '$grant_pass'";
     $res = $db->query($query);
 
     if(DB::IsError($res)) {
         out("FAILED");
-        echo 'Standard Message: ' . $db->getMessage() . "\n";
-        echo 'Standard Code: ' . $db->getCode() . "\n";
-        echo 'DBMS/User Message: ' . $db->getUserInfo() . "\n";
-        echo 'DBMS/Debug Message: ' . $db->getDebugInfo() . "\n";
+        // the error is on $res; its user/debug info holds the GRANT query, so mask the password
+        echo 'Standard Message: ' . $res->getMessage() . "\n";
+        echo 'Standard Code: ' . $res->getCode() . "\n";
+        echo 'DBMS/User Message: ' . str_replace($grant_pass, '***', $res->getUserInfo()) . "\n";
+        echo 'DBMS/Debug Message: ' . str_replace($grant_pass, '***', $res->getDebugInfo()) . "\n";
         fatal("Cannot connect to database");
     }
 
-    $query = "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER, CREATE TEMPORARY TABLES, LOCK TABLES ON `asterisk`.* TO 'asteriskuser'@'localhost' IDENTIFIED BY '$database_pass'";
+    $query = "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER, CREATE TEMPORARY TABLES, LOCK TABLES ON `asterisk`.* TO 'asteriskuser'@'localhost' IDENTIFIED BY '$grant_pass'";
     $res = $db->query($query);
     if(DB::IsError($res)) {
         out("FAILED");
-        echo 'Standard Message: ' . $db->getMessage() . "\n";
-        echo 'Standard Code: ' . $db->getCode() . "\n";
-        echo 'DBMS/User Message: ' . $db->getUserInfo() . "\n";
-        echo 'DBMS/Debug Message: ' . $db->getDebugInfo() . "\n";
+        // the error is on $res; its user/debug info holds the GRANT query, so mask the password
+        echo 'Standard Message: ' . $res->getMessage() . "\n";
+        echo 'Standard Code: ' . $res->getCode() . "\n";
+        echo 'DBMS/User Message: ' . str_replace($grant_pass, '***', $res->getUserInfo()) . "\n";
+        echo 'DBMS/Debug Message: ' . str_replace($grant_pass, '***', $res->getDebugInfo()) . "\n";
         fatal("Cannot connect to database");
     }
 
@@ -1119,7 +1141,7 @@ if($installamp_clean || $uninstallamp) {
         case "yes":
         default:
         outn("Erasing Database...");
-        $datasource = 'mysqli://'.$oldampconf["AMPDBUSER"].':'.$oldampconf["AMPDBPASS"].'@'.$oldampconf["AMPDBHOST"].'/'.$oldampconf["AMPDBNAME"];
+        $datasource = install_mysql_dsn('mysqli', $oldampconf["AMPDBUSER"], $oldampconf["AMPDBPASS"], $oldampconf["AMPDBHOST"], $oldampconf["AMPDBNAME"]);
         $cleandb = DB::connect($datasource); // attempt connection
 
         if(DB::IsError($cleandb)) {
@@ -1155,7 +1177,7 @@ if($installamp_clean || $uninstallamp) {
         case "yes":
         default:
         outn("Erasing Database...");
-        $datasource = 'mysqli://'.$u_username.':'.$u_password.'@'.$u_host;
+        $datasource = install_mysql_dsn('mysqli', $u_username, $u_password, $u_host);
         $cleandb = DB::connect($datasource); // attempt connection
 
         if(DB::IsError($cleandb)) {
@@ -1445,12 +1467,11 @@ switch ($dbengine)
 case "pgsql":
 case "mysqli":
 case "mysql":
-    // datasource in in this style: dbengine://username:password@host/database
     if (!function_exists($dbengine.'_connect')) {
         out("FAILED");
         fatal($dbengine." PHP libraries not installed");
     }
-    $datasource = $dbengine.'://'.$new_username.':'.$new_password.'@'.$db_host;
+    $datasource = install_mysql_dsn($dbengine, $new_username, $new_password, $db_host);
 
     out("Connecting as: ".$dbengine."://".$new_username.":***@".$db_host);
 
@@ -1476,9 +1497,9 @@ case "mysql":
 
     $db->disconnect();
 
-    $dbcdr = DB::connect($datasource."/asteriskcdrdb"); 
+    $dbcdr = DB::connect(install_mysql_dsn($dbengine, $new_username, $new_password, $db_host, 'asteriskcdrdb'));
 
-    $datasource = $dbengine.'://'.$db_user.':'.$db_pass.'@'.$db_host.'/'.$db_name;
+    $datasource = install_mysql_dsn($dbengine, $db_user, $db_pass, $db_host, $db_name);
 
     out("Reconnecting as ".$dbengine."://".$db_user.":***@".$db_host."/".$db_name." with asterisk user ");
 
