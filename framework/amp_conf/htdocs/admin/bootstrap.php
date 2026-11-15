@@ -129,7 +129,8 @@ if (!$bootstrap_settings['skip_astman']) {
 
         if($i<10) {
             unset( $astman );
-            issabelpbx_log(IPBX_LOG_CRITICAL,"Connection attempt to AMI failed: ".$amp_conf["ASTMANAGERHOST"].":".$amp_conf["ASTMANAGERPORT"]." ".$amp_conf["AMPMGRUSER"].":".$amp_conf["AMPMGRPASS"]);
+            // Never log AMPMGRPASS: user and host:port are enough to diagnose.
+            issabelpbx_log(IPBX_LOG_CRITICAL,"Connection attempt to AMI failed: ".$amp_conf["ASTMANAGERHOST"].":".$amp_conf["ASTMANAGERPORT"]." user ".$amp_conf["AMPMGRUSER"]);
         }
     }
 } else {

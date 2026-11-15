@@ -18,19 +18,22 @@ switch ($amp_conf['AMPDBENGINE']) {
         break;
     case "mysqli":
     case "mysql":
-        /* datasource in in this style:
-        dbengine://username:password@host/database */
-
-        $dbengine = 'mysqli';
-
-        $datasource = $dbengine . '://'
-                    . $amp_conf['AMPDBUSER']
-                    . ':'
-                    . $amp_conf['AMPDBPASS']
-                    . '@'
-                    . $amp_conf['AMPDBHOST']
-                    . '/'
-                    . $amp_conf['AMPDBNAME'];
+        /* Array DSN, not "mysqli://user:pass@host/db": PEAR DB parses the
+        string form as a URL, so a password containing @ : / ? or # broke
+        the connection. An optional ":port" suffix on AMPDBHOST is still
+        honoured, as the string form did. */
+        $datasource = array(
+            'phptype'  => 'mysqli',
+            'username' => $amp_conf['AMPDBUSER'],
+            'password' => $amp_conf['AMPDBPASS'],
+            'hostspec' => $amp_conf['AMPDBHOST'],
+            'database' => $amp_conf['AMPDBNAME'],
+        );
+        if (preg_match('/^([^:]+):(\d+)$/', (string)$datasource['hostspec'], $issabelpbx_host)) {
+            $datasource['hostspec'] = $issabelpbx_host[1];
+            $datasource['port']     = $issabelpbx_host[2];
+        }
+        unset($issabelpbx_host);
         $db = issabelpbx_DB::connect($datasource); // attempt connection
         $db->query('SET NAMES utf8mb4');
         //$db->query('SET collation_connection = utf8mb4_unicode_ci');
