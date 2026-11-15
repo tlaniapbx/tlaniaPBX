@@ -183,6 +183,7 @@ load_amportal_conf() {
 # comes from settings that user can change, so a value that is not a plain
 # user name, is unknown or resolves to uid 0 is refused (exit 126, nothing
 # run). runuser keeps the environment; su -s /bin/sh is used without it.
+# The command runs in its own session (setsid), detached from root's terminal.
 run_as_asterisk() {
 	local _raa_user=${AMPASTERISKUSER:-asterisk} _raa_uid=
 	if [[ $_raa_user =~ ^[A-Za-z_][A-Za-z0-9_.-]*\$?$ ]]; then
@@ -203,10 +204,17 @@ run_as_asterisk() {
 		echo "ERROR: will not run $1 as '$_raa_user' without /etc/amportal.conf" >&2
 		return 126
 	fi
+	# setsid: a new session without root's controlling terminal, so the
+	# asterisk process cannot push input into root's tty (TIOCSTI) or get its
+	# job-control signals; -w waits for the command and returns its status
+	if ! command -v setsid >/dev/null 2>&1; then
+		echo "ERROR: will not run $1 as '$_raa_user': setsid (util-linux) is missing" >&2
+		return 126
+	fi
 	if command -v runuser >/dev/null 2>&1; then
-		runuser -u "$_raa_user" -- "$@"
+		setsid -w runuser -u "$_raa_user" -- "$@"
 	else
-		su -s /bin/sh -c 'exec "$0" "$@"' "$_raa_user" "$@"
+		setsid -w su -s /bin/sh -c 'exec "$0" "$@"' "$_raa_user" "$@"
 	fi
 }
 
@@ -377,85 +385,169 @@ call_hook() {
 	return ${RETCODE}
 }
 
+# chown_asterisk hands IssabelPBX files to the asterisk user. The directories
+# come from settings that user can change (gen_amp_conf output or
+# amportal.conf), so root only acts on a path whose real path (symlinks
+# resolved) is one of the IssabelPBX directories below or inside one of them;
+# any other path is skipped with a warning (ASTETCDIR=/etc must never hand
+# /etc to asterisk). These are the parents of the defaults the settings use:
+# ASTETCDIR, ASTVARLIBDIR (AMPBIN, ASTAGIDIR, ASTDATADIR), ASTDATADIR as
+# packaged (/usr/share/asterisk), ASTSPOOLDIR, ASTLOGDIR, ASTRUNDIR
+# (/var/run is /run), AMPWEBROOT (/var/www/html: below /var/www, never
+# /var/www itself), the PHP session directory and the default IPBXDBUGFILE.
+# Prints the real path; returns 1 otherwise.
+ipbx_owned_path() {
+	local _iop_real
+	if [ -z "$1" ] || ! _iop_real=$(readlink -f -- "$1") || [ -z "$_iop_real" ]; then
+		echo "WARNING: not changing permissions of '$1': the path cannot be resolved" >&2
+		return 1
+	fi
+	case $_iop_real in
+		/etc/asterisk | /etc/asterisk/* | \
+		/var/lib/asterisk | /var/lib/asterisk/* | \
+		/usr/share/asterisk | /usr/share/asterisk/* | \
+		/var/spool/asterisk | /var/spool/asterisk/* | \
+		/var/log/asterisk | /var/log/asterisk/* | \
+		/run/asterisk | /run/asterisk/* | /var/run/asterisk | /var/run/asterisk/* | \
+		/var/www/?* | \
+		/var/lib/php/session | /var/lib/php/session/* | \
+		/tmp/issabelpbx_debug.log)
+			printf '%s\n' "$_iop_real"
+			;;
+		*)
+			echo "WARNING: not changing permissions of '$1' ($_iop_real): outside the IssabelPBX directories" >&2
+			return 1
+			;;
+	esac
+}
+
+# A user or group name from settings, used as chown's owner: a plain name or
+# a number, never something chown would read as another argument or a path.
+ipbx_owner_name_ok() {
+	[[ $1 =~ ^([A-Za-z_][A-Za-z0-9_.-]*\$?|[0-9]+)$ ]]
+}
+
+# chown -R owner path, path through ipbx_owned_path. -R never follows the
+# symlinks it meets (coreutils default -P: the links themselves change).
+ipbx_chown_r() {
+	local _icr_path
+	_icr_path=$(ipbx_owned_path "$2") || return 0
+	chown -R -P -- "$1" "$_icr_path"
+}
+
+# chmod -R mode path, path through ipbx_owned_path (chmod -R skips symlinks)
+ipbx_chmod_r() {
+	local _icm_path
+	_icm_path=$(ipbx_owned_path "$2") || return 0
+	chmod -R -- "$1" "$_icm_path"
+}
+
+# chown owner of one path (not recursive), never the target of a symlink
+ipbx_chown_h() {
+	local _ich_path
+	_ich_path=$(ipbx_owned_path "$2") || return 0
+	chown -h -- "$1" "$_ich_path"
+}
+
 chown_asterisk() {
+	local _ca_name _ca_web _ca_child
 	echo SETTING FILE PERMISSIONS
-	
-	chown $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP /etc/amportal.conf
-	chown $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP $ISSABELPBX_CONF
-	chmod 660 /etc/amportal.conf
-	chmod 660 $ISSABELPBX_CONF
-	chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP $(readlink -f $ASTRUNDIR)
-	chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP $(readlink -f $ASTETCDIR)
-	chmod -R g+w $(readlink -f $ASTETCDIR)
-	chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP $(readlink -f $ASTVARLIBDIR)
-    chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP $(readlink -f $ASTDATADIR)
-    chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP $(readlink -f $ASTDATADIR/sounds/custom) 2>&1 >/dev/null
-	chmod -R g+w $(readlink -f $ASTVARLIBDIR)
-	#ssh keys need to be 0600
-	[ -f $ASTVARLIBDIR/.ssh/id_rsa ] && chmod 0600 $ASTVARLIBDIR/.ssh/id_rsa
-	chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP $(readlink -f $ASTLOGDIR)
-	chmod -R g+w $(readlink -f $ASTLOGDIR)
-	chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP $(readlink -f $ASTSPOOLDIR)
-	chmod -R g+w $(readlink -f $ASTSPOOLDIR)
-	chown -R $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP $(readlink -f $AMPWEBROOT/admin)
-	chmod -R g+w $(readlink -f $AMPWEBROOT/admin)
-	#chown -R $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP $(readlink -f $AMPWEBROOT/recordings)
-	#chmod -R g+w $(readlink -f $AMPWEBROOT/recordings)
-	#chmod u+x,g+x $(readlink -f $AMPBIN)/*
-	chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP $(readlink -f $AMPBIN)
+
+	for _ca_name in AMPASTERISKUSER AMPASTERISKGROUP AMPASTERISKWEBUSER AMPASTERISKWEBGROUP AMPDEVUSER AMPDEVGROUP; do
+		if ! ipbx_owner_name_ok "${!_ca_name}"; then
+			echo "ERROR: $_ca_name='${!_ca_name}' is not a user or group name, permissions not changed" >&2
+			return 1
+		fi
+	done
+	local _ca_ast="$AMPASTERISKUSER:$AMPASTERISKGROUP"
+	local _ca_webown="$AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP"
+	local _ca_dev="$AMPDEVUSER:$AMPDEVGROUP"
+
+	# fixed paths in root-owned /etc (ISSABELPBX_CONF is not a setting)
+	chown -h -- "$_ca_webown" /etc/amportal.conf
+	chown -h -- "$_ca_webown" "$ISSABELPBX_CONF"
+	[ -L /etc/amportal.conf ] || chmod 660 /etc/amportal.conf
+	[ -L "$ISSABELPBX_CONF" ] || chmod 660 "$ISSABELPBX_CONF"
+
+	ipbx_chown_r "$_ca_ast" "$ASTRUNDIR"
+	ipbx_chown_r "$_ca_ast" "$ASTETCDIR"
+	ipbx_chmod_r g+w "$ASTETCDIR"
+	ipbx_chown_r "$_ca_ast" "$ASTVARLIBDIR"
+	ipbx_chown_r "$_ca_ast" "$ASTDATADIR"
+	[ -e "$ASTDATADIR/sounds/custom" ] && ipbx_chown_r "$_ca_ast" "$ASTDATADIR/sounds/custom"
+	ipbx_chmod_r g+w "$ASTVARLIBDIR"
+	ipbx_chown_r "$_ca_ast" "$ASTLOGDIR"
+	ipbx_chmod_r g+w "$ASTLOGDIR"
+	ipbx_chown_r "$_ca_ast" "$ASTSPOOLDIR"
+	ipbx_chmod_r g+w "$ASTSPOOLDIR"
+	ipbx_chown_r "$_ca_webown" "$AMPWEBROOT/admin"
+	ipbx_chmod_r g+w "$AMPWEBROOT/admin"
+	ipbx_chown_r "$_ca_ast" "$AMPBIN"
 
 	if [ "$IPBXDBUGFILE" != "" -a -e "$IPBXDBUGFILE" ]; then
-		chown $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP $(readlink -f $IPBXDBUGFILE)
+		ipbx_chown_h "$_ca_webown" "$IPBXDBUGFILE"
 	fi
 
 	if [ "$IPBX_LOG_FILE" != "" -a -e "$IPBX_LOG_FILE" ]; then
-		chown $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP $(readlink -f $IPBX_LOG_FILE)
-	fi
-		
-	if [ "$ASTAGIDIR" != "" ]; then
-		chmod u+x $ASTAGIDIR/*
-		chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP $(readlink -f $ASTAGIDIR)
-	else
-		chmod u+x $(readlink -f $ASTVARLIBDIR/agi-bin)
+		ipbx_chown_h "$_ca_webown" "$IPBX_LOG_FILE"
 	fi
 
+	if [ "$ASTAGIDIR" != "" ]; then
+		ipbx_chown_r "$_ca_ast" "$ASTAGIDIR"
+	fi
+
+	# Mode changes on single files the asterisk user now owns run as that
+	# user: chmod follows symlinks, and these paths are in its directories.
+	if [ "$ASTAGIDIR" != "" ]; then
+		run_as_asterisk find "$ASTAGIDIR/" -maxdepth 1 -type f -exec chmod u+x {} +
+	else
+		run_as_asterisk chmod u+x "$ASTVARLIBDIR/agi-bin"
+	fi
+	#ssh keys need to be 0600
+	[ -f "$ASTVARLIBDIR/.ssh/id_rsa" ] && run_as_asterisk chmod 0600 "$ASTVARLIBDIR/.ssh/id_rsa"
 	# make sure MOHDIR folder has x permission
 	if [ "$MOHDIR" != "" ]; then
-		chmod u+x $ASTVARLIBDIR/$MOHDIR
+		run_as_asterisk chmod u+x "$ASTVARLIBDIR/$MOHDIR"
 	fi
 
-	[ -e /dev/tty9 ] && chown $AMPASTERISKUSER /dev/tty9
+	[ -e /dev/tty9 ] && chown "$AMPASTERISKUSER" /dev/tty9
 
 	# Ensure that various hardware devices are owned correctly.
-	[ -e /dev/zap ] && chown -R $AMPDEVUSER:$AMPDEVGROUP /dev/zap 
-	[ -e /dev/dahdi ] && chown -R $AMPDEVUSER:$AMPDEVGROUP /dev/dahdi 
-	[ -e /dev/capi20 ] && chown -R $AMPDEVUSER:$AMPDEVGROUP /dev/capi20
-	[ -e /dev/misdn ] && chown -R $AMPDEVUSER:$AMPDEVGROUP /dev/misdn
-	[ -e /dev/mISDN ] && chown -R $AMPDEVUSER:$AMPDEVGROUP /dev/mISDN
-	[ -e /dev/dsp ] && chown -R $AMPDEVUSER:$AMPDEVGROUP /dev/dsp
+	[ -e /dev/zap ] && chown -R -- "$_ca_dev" /dev/zap
+	[ -e /dev/dahdi ] && chown -R -- "$_ca_dev" /dev/dahdi
+	[ -e /dev/capi20 ] && chown -R -- "$_ca_dev" /dev/capi20
+	[ -e /dev/misdn ] && chown -R -- "$_ca_dev" /dev/misdn
+	[ -e /dev/mISDN ] && chown -R -- "$_ca_dev" /dev/mISDN
+	[ -e /dev/dsp ] && chown -R -- "$_ca_dev" /dev/dsp
 	
 	# If hardware directories exists, owen them correctly so that modules can create the configs
-	[ -e /etc/dahdi ] && chown -R $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP /etc/dahdi 
-	[ -e /etc/wanpipe ] && chown -R $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP /etc/wanpipe
+	[ -e /etc/dahdi ] && chown -R -- "$_ca_webown" /etc/dahdi
+	[ -e /etc/wanpipe ] && chown -R -- "$_ca_webown" /etc/wanpipe
 
 	# If there is an odbc.ini file make sure we can modify it
-	[ -e /etc/odbc.ini ] && chown -R $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP /etc/odbc.ini 
+	[ -e /etc/odbc.ini ] && chown -h -- "$_ca_webown" /etc/odbc.ini
 
 	# Ensure PHP session directory is owned by asterisk web user.
 	SESSDIR=`php -r "echo ini_get('session.save_path');"`
-	[ ! $SESSDIR ] && SESSDIR=/var/lib/php/session
+	[ ! "$SESSDIR" ] && SESSDIR=/var/lib/php/session
 	# If it's not a directory AND it's not a link, recreate it.
-	if [ ! -d $SESSDIR -a ! -h $SESSDIR ]; then
-		mv $SESSDIR $SESSDIR.$$
-		mkdir $SESSDIR
+	if [ ! -d "$SESSDIR" -a ! -h "$SESSDIR" ]; then
+		mv "$SESSDIR" "$SESSDIR.$$"
+		mkdir "$SESSDIR"
 	fi
-	chown -HR $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP $SESSDIR
+	ipbx_chown_r "$_ca_webown" "$SESSDIR"
 
 	# Make sure that everything in AMPWEBROOT is owned by asterisk.
 	# Edit: No. Don't chown EVERYTHING. Takes too long. Chown
-	# the directory itself, and the first level directories.
-	chown $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP $AMPWEBROOT
-	chown $AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP $AMPWEBROOT/*
+	# the directory itself, and the first level directories (-h: a symlink
+	# there changes, never its target).
+	if _ca_web=$(ipbx_owned_path "$AMPWEBROOT"); then
+		chown -h -- "$_ca_webown" "$_ca_web"
+		for _ca_child in "$_ca_web"/*; do
+			[ -e "$_ca_child" ] || [ -L "$_ca_child" ] || continue
+			chown -h -- "$_ca_webown" "$_ca_child"
+		done
+	fi
 
 	# Fix PIAF immutable files
 	#chattr -i $AMPWEBROOT/*  2>&1 >/dev/null
@@ -464,19 +556,16 @@ chown_asterisk() {
 	call_hook chown_asterisk || true
 }
 
+# find -L follows every symlink it meets: run it as the asterisk user, so a
+# link planted in these directories never lets root delete files elsewhere.
 remove_dangling_links() {
+	local d
 	echo Removing any dangling symlinks
-	find -L $AMPWEBROOT -type l -delete
-	find -L $AMPBIN -type l -delete
-	find -L $ASTETCDIR -type l -delete
-	find -L $ASTVARLIBDIR -type l -delete
-	for d in $ASTSPOOLDIR/* ; do
-		if [ "$d" != "$ASTSPOOLDIR/voicemail" ]
-			then
-			find -L $d -type l -delete
-			fi
-	done;
-	find -L $ASTAGIDIR -type l -delete
+	for d in "$AMPWEBROOT" "$AMPBIN" "$ASTETCDIR" "$ASTVARLIBDIR" "$ASTSPOOLDIR"/* "$ASTAGIDIR"; do
+		[ -n "$d" ] || continue
+		[ "$d" = "$ASTSPOOLDIR/voicemail" ] && continue
+		run_as_asterisk find -L "$d" -type l -delete
+	done
 	echo Dangling symlinks removed
 }
 

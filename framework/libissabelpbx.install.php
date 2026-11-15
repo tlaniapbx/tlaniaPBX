@@ -177,6 +177,62 @@ function checkDiff($file1, $file2) {
     return ($retVal != 0);
 }
 
+/**
+ * Shell command that runs $argv as $user (the unprivileged asterisk user),
+ * the way run_as_asterisk does in amportal and issabelpbx_engine: runuser
+ * drops root, setsid detaches the command from root's controlling terminal
+ * (no TIOCSTI into root's tty) and -w returns its exit status. Every argument
+ * is passed literally (escapeshellarg). install_amp runs as root and the
+ * tools in AMPBIN, module install.php files and the PHP bootstrap they load
+ * are writable by the asterisk user, so they must never run as root.
+ *
+ * @param string $user  user name; refused (false) unless it is a plain name
+ * @param array  $argv  command and arguments
+ * @return string|false the command line, or false when $user is not usable
+ */
+function install_as_user_command($user, array $argv) {
+    if (!is_string($user) || !preg_match('/^[A-Za-z_][A-Za-z0-9_.-]*\$?$/', $user) || !count($argv)) {
+        return false;
+    }
+    $cmd = 'setsid -w runuser -u '.escapeshellarg($user).' --';
+    foreach ($argv as $arg) {
+        $cmd .= ' '.escapeshellarg((string) $arg);
+    }
+    return $cmd;
+}
+
+/**
+ * Run $argv as the install user ($runas_uid, set by root on the install_amp
+ * command line, default asterisk) through install_as_user_command(). $mode is
+ * 'exec' (output collected in $output), 'system' or 'passthru'. The user must
+ * exist and have a uid and primary gid other than 0; otherwise nothing runs
+ * and 126 is returned, like run_as_asterisk.
+ *
+ * @return int the exit status of the command
+ */
+function install_run_as_user(array $argv, $mode = 'exec', &$output = null) {
+    global $runas_uid;
+    $user = isset($runas_uid) ? (string) $runas_uid : 'asterisk';
+    $pw = function_exists('posix_getpwnam') ? posix_getpwnam($user) : false;
+    $cmd = install_as_user_command($user, $argv);
+    if ($cmd === false || !is_array($pw) || $pw['uid'] === 0 || $pw['gid'] === 0) {
+        out("ERROR: will not run ".$argv[0]." as '$user' (unknown user, uid/gid 0 or not a user name)");
+        return 126;
+    }
+    $retval = 0;
+    if ($mode === 'system') {
+        system($cmd, $retval);
+    } elseif ($mode === 'passthru') {
+        passthru($cmd, $retval);
+    } else {
+        if (!is_array($output)) {
+            $output = array();
+        }
+        exec($cmd, $output, $retval);
+    }
+    return $retval;
+}
+
 function amp_mkdir($directory, $mode = "0755", $recursive = false) {
     global $runas_uid;
     global $runas_gid;
@@ -465,8 +521,11 @@ function install_sqlupdate( $version, $file )
 function issabelpbx_settings_init($commit_to_db = false) {
     global $amp_conf;
 
+    // install_amp runs as root: load the classes from this (root-owned)
+    // source tree, never from AMPWEBROOT, which the asterisk user can write
+    // and whose path comes from the asterisk-writable amportal.conf
     if (!class_exists('issabelpbx_conf')) {
-        include_once ($amp_conf['AMPWEBROOT'].'/admin/libraries/issabelpbx_conf.class.php');
+        include_once (__DIR__.'/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
     }
 
     $issabelpbx_conf =& issabelpbx_conf::create();
@@ -545,9 +604,9 @@ case 'off':
 
     //Make sure we don't set the value again because we dont need to do that
     //also to prevent against loops
-    if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK') && file_exists($issabelpbx_conf->get_conf_setting("AMPWEBROOT").'/admin/libraries/cronmanager.class.php')) {
+    if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK') && file_exists(__DIR__.'/amp_conf/htdocs/admin/libraries/cronmanager.class.php')) {
         if(!class_exists('cronmanager')) {
-            include($amp_conf["AMPWEBROOT"].'/admin/libraries/cronmanager.class.php');
+            include(__DIR__.'/amp_conf/htdocs/admin/libraries/cronmanager.class.php');
         }
         global $db;
         if(is_array($db->tableInfo('cronmanager'))) {

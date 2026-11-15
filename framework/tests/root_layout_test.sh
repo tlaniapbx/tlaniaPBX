@@ -9,7 +9,7 @@
 #    asterisk user (run_as_asterisk), never as root;
 #  - issabelPBX.spec installs both scripts root:root under %{_libexecdir}.
 # run_as_asterisk is extracted from each script and run against stub runuser,
-# su and id commands that log their argv.
+# su, setsid and id commands that log their argv.
 #
 # Usage: bash framework/tests/root_layout_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -38,7 +38,7 @@ extract() { # script, function name
 }
 
 # stub commands: id knows asterisk (998), pbx (1500) and root (0)
-mkdir -p "$tmp/with_runuser" "$tmp/with_su"
+mkdir -p "$tmp/with_runuser" "$tmp/with_su" "$tmp/no_setsid"
 cat >"$tmp/id" <<'EOF'
 #!/bin/sh
 case "$1" in -u|-g) ;; *) exit 1 ;; esac
@@ -51,9 +51,11 @@ esac
 EOF
 printf '#!/bin/sh\nprintf "%%s|" runuser "$@" >>"$STUBLOG"\n' >"$tmp/runuser"
 printf '#!/bin/sh\nprintf "%%s|" su "$@" >>"$STUBLOG"\n' >"$tmp/su"
-chmod +x "$tmp/id" "$tmp/runuser" "$tmp/su"
-cp "$tmp/id" "$tmp/runuser" "$tmp/with_runuser/"
-cp "$tmp/id" "$tmp/su" "$tmp/with_su/"
+printf '#!/bin/sh\nprintf "%%s|" setsid "$@" >>"$STUBLOG"\n' >"$tmp/setsid"
+chmod +x "$tmp/id" "$tmp/runuser" "$tmp/su" "$tmp/setsid"
+cp "$tmp/id" "$tmp/runuser" "$tmp/setsid" "$tmp/with_runuser/"
+cp "$tmp/id" "$tmp/su" "$tmp/setsid" "$tmp/with_su/"
+cp "$tmp/id" "$tmp/runuser" "$tmp/su" "$tmp/no_setsid/"
 
 # --- run_as_asterisk in each script ------------------------------------------
 for script in "$amportal" "$engine"; do
@@ -77,10 +79,10 @@ for script in "$amportal" "$engine"; do
 		)
 	}
 	got=$(run with_runuser -unset /usr/libexec/issabelpbx/gen_amp_conf.php)
-	[ "$got" = "rc=0 log=runuser|-u|asterisk|--|/usr/libexec/issabelpbx/gen_amp_conf.php|" ]
-	check "$name: default user asterisk through runuser" $? "got: $got"
+	[ "$got" = "rc=0 log=setsid|-w|runuser|-u|asterisk|--|/usr/libexec/issabelpbx/gen_amp_conf.php|" ]
+	check "$name: default user asterisk through setsid -w runuser" $? "got: $got"
 	got=$(run with_runuser -unset /var/lib/asterisk/bin/module_admin reload "a b")
-	[ "$got" = "rc=0 log=runuser|-u|asterisk|--|/var/lib/asterisk/bin/module_admin|reload|a b|" ]
+	[ "$got" = "rc=0 log=setsid|-w|runuser|-u|asterisk|--|/var/lib/asterisk/bin/module_admin|reload|a b|" ]
 	check "$name: arguments kept literally" $? "got: $got"
 	if [ ! -e /etc/amportal.conf ]; then
 		# AMPASTERISKUSER comes from settings: another account is refused
@@ -89,14 +91,22 @@ for script in "$amportal" "$engine"; do
 		check "$name: an AMPASTERISKUSER other than asterisk is refused without /etc/amportal.conf" $? "got: $got"
 	fi
 	got=$(run with_su -unset /usr/libexec/issabelpbx/gen_amp_conf.php x)
-	[ "$got" = "rc=0 log=su|-s|/bin/sh|-c|exec \"\$0\" \"\$@\"|asterisk|/usr/libexec/issabelpbx/gen_amp_conf.php|x|" ]
-	check "$name: su -s /bin/sh when runuser is missing" $? "got: $got"
+	[ "$got" = "rc=0 log=setsid|-w|su|-s|/bin/sh|-c|exec \"\$0\" \"\$@\"|asterisk|/usr/libexec/issabelpbx/gen_amp_conf.php|x|" ]
+	check "$name: setsid -w su -s /bin/sh when runuser is missing" $? "got: $got"
+	# without setsid the command would keep root's terminal: refused
+	got=$(run no_setsid -unset /usr/libexec/issabelpbx/gen_amp_conf.php)
+	[ "$got" = "rc=126 log=" ] && [ -s "$tmp/err" ]
+	check "$name: refuses to run without setsid (root's terminal), runs nothing" $? "got: $got"
 	for bad in root toor 'x;touch y' nosuchuser '-r'; do
 		got=$(run with_runuser "$bad" /bin/true)
 		[ "$got" = "rc=126 log=" ] && [ -s "$tmp/err" ]
 		check "$name: refuses user '$bad' (uid 0, unknown or not a name), runs nothing" $? "got: $got"
 	done
 done
+
+# the two copies must not drift apart
+diff <(extract "$amportal" run_as_asterisk) <(extract "$engine" run_as_asterisk) >/dev/null
+check "run_as_asterisk is identical in amportal and issabelpbx_engine" $?
 
 # --- amportal runs only the /usr/libexec copies ------------------------------
 # every line that names issabelpbx_engine or gen_amp_conf.php outside comments

@@ -129,6 +129,7 @@ TEXTDOMAIN=amp TEXTDOMAINDIR=/var/www/html/admin/i18n LC_ALL=$LANGUAGE.UTF-8 get
 # comes from settings that user can change, so a value that is not a plain
 # user name, is unknown or resolves to uid 0 is refused (exit 126, nothing
 # run). runuser keeps the environment; su -s /bin/sh is used without it.
+# The command runs in its own session (setsid), detached from root's terminal.
 run_as_asterisk() {
 	local _raa_user=${AMPASTERISKUSER:-asterisk} _raa_uid=
 	if [[ $_raa_user =~ ^[A-Za-z_][A-Za-z0-9_.-]*\$?$ ]]; then
@@ -149,10 +150,17 @@ run_as_asterisk() {
 		echo "ERROR: will not run $1 as '$_raa_user' without /etc/amportal.conf" >&2
 		return 126
 	fi
+	# setsid: a new session without root's controlling terminal, so the
+	# asterisk process cannot push input into root's tty (TIOCSTI) or get its
+	# job-control signals; -w waits for the command and returns its status
+	if ! command -v setsid >/dev/null 2>&1; then
+		echo "ERROR: will not run $1 as '$_raa_user': setsid (util-linux) is missing" >&2
+		return 126
+	fi
 	if command -v runuser >/dev/null 2>&1; then
-		runuser -u "$_raa_user" -- "$@"
+		setsid -w runuser -u "$_raa_user" -- "$@"
 	else
-		su -s /bin/sh -c 'exec "$0" "$@"' "$_raa_user" "$@"
+		setsid -w su -s /bin/sh -c 'exec "$0" "$@"' "$_raa_user" "$@"
 	fi
 }
 

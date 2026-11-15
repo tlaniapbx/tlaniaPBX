@@ -377,11 +377,11 @@ function showEngine() {
 function setPerms() {
 	//If were running as root, attempt to set proper permissions
 	//on the freshly installed files. For simplicity, we run the
-	// default utility for setting perms
-    global $amp_conf;
-    $current_user = posix_getpwuid(posix_geteuid());
-	if ($current_user['uid'] === 0) {
-		system($amp_conf['AMPBIN'] . '/issabelpbx_engine chown');
+	// default utility for setting perms: the root-owned copy the package
+	// installs, never the one in AMPBIN (writable by the asterisk user).
+	// As any other user there is nothing to do (it cannot chown).
+	if (posix_geteuid() === 0) {
+		system('/usr/libexec/issabelpbx/issabelpbx_engine chown');
 	}
 }
 function check_active_repos() {

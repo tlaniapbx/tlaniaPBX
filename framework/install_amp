@@ -18,6 +18,10 @@ define("AMP_CONF",      "/etc/amportal.conf");
 define("ASTERISK_CONF", "/etc/asterisk/asterisk.conf");
 define("UPGRADE_DIR",   dirname(__FILE__)."/upgrades");
 define("MODULE_DIR",    dirname(__FILE__)."/amp_conf/htdocs/admin/modules/");
+// root-owned copies of issabelpbx_engine and gen_amp_conf.php (amportal runs
+// only these); everything in AMPBIN and AMPWEBROOT is writable by the
+// asterisk user and runs as that user (install_run_as_user)
+define("IPBX_LIBEXEC",  "/usr/libexec/issabelpbx");
 
 # semi constants
 $webroot       = "/var/www/html";
@@ -248,7 +252,7 @@ function generate_configs() {
         //
         // TODO: Should check if Asterisk is running and/or try to start it.
         //
-        passthru("sudo -u $runas_uid ".trim($amp_conf["AMPBIN"])."/retrieve_conf --run-install --skip-registry-checks ".($debug ? ' --debug' : ''));
+        install_run_as_user(array_merge(array(trim($amp_conf["AMPBIN"])."/retrieve_conf", '--run-install', '--skip-registry-checks'), $debug ? array('--debug') : array()), 'passthru');
 }
 
 
@@ -512,22 +516,36 @@ function install_modules() {
 
     $SOURCEDIR = dirname(__FILE__)."/../";
 
+    // root copies the packaged modules into the web root ...
+    $copied = array();
     foreach($base_modules as $module) {
         if(is_dir($SOURCEDIR.$module)) {
-            out("installing $module module...");
+            out("copying $module module...");
             if(!is_dir($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module)) {
                 mkdir($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module);
             }
             $md5sum = array();
             recursive_copy($SOURCEDIR.$module, $amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, $md5sum); 
-            chown($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, $runas_uid);
-            chgrp($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, $runas_gid);
-            $output=array();
-            exec($amp_conf['AMPBIN']."/module_admin install $module",$output,$retval);
-            if($retval) {
-                out("problem installing $module module");
-                print_r($output);
-            }
+            // lchown/lchgrp: a symlink planted there changes, never its target
+            lchown($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, $runas_uid);
+            lchgrp($amp_conf['AMPWEBROOT'].'/admin/modules/'.$module, $runas_gid);
+            $copied[] = $module;
+        }
+    }
+    // ... hands the copied files to the asterisk user (the root-owned engine),
+    // so their install.php scripts can update them ...
+    if (!$dryrun && count($copied)) {
+        install_engine_chown();
+    }
+    // ... and module_admin, which runs those install.php scripts and the PHP
+    // bootstrap from the asterisk-writable web root, runs as that user
+    foreach($copied as $module) {
+        out("installing $module module...");
+        $output=array();
+        $retval = install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", 'install', $module), 'exec', $output);
+        if($retval) {
+            out("problem installing $module module");
+            print_r($output);
         }
     }
 
@@ -559,7 +577,8 @@ function install_modules() {
                 // since it is included. (TODO: should we not?)
                 //
                 if ($keep_checking) {
-                    exec($amp_conf['AMPBIN']."/module_admin --no-warnings checkdepends $up_module",$output,$retval);
+                    $output = array();
+                    $retval = install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', 'checkdepends', $up_module), 'exec', $output);
                     unset($output);
                     if ($retval) {
                         out("dependencies pending");
@@ -571,12 +590,12 @@ function install_modules() {
                 switch ($up_module) {
                 case 'framework':
                 case 'fw_ari':
-                    system($amp_conf['AMPBIN']."/module_admin --no-warnings -f install $up_module");
+                    install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'install', $up_module), 'system');
                     out("installed");
                     break;
                 default:
-                    system($amp_conf['AMPBIN']."/module_admin --no-warnings -f install $up_module");
-                    system($amp_conf['AMPBIN']."/module_admin --no-warnings -f enable $up_module");
+                    install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'install', $up_module), 'system');
+                    install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'enable', $up_module), 'system');
                     out("installed");
                 }
                 unset($included_modules[$id]);
@@ -585,6 +604,27 @@ function install_modules() {
             }
         }
     }
+    // module_admin used to fix ownership itself when it ran as root
+    // (setPerms); as the asterisk user it cannot, so root does it once here
+    if (!$dryrun) {
+        install_engine_chown();
+    }
+}
+
+/** Run "issabelpbx_engine chown" (chown_asterisk) as root from the
+ *  root-owned copy in IPBX_LIBEXEC, never AMPSBIN/amportal or AMPBIN: their
+ *  paths come from the asterisk-writable amportal.conf. Returns its status.
+ */
+function install_engine_chown() {
+    $output = array();
+    exec(escapeshellarg(IPBX_LIBEXEC.'/issabelpbx_engine').' chown 2>&1', $output, $retval);
+    if ($retval) {
+        out("[WARNING] issabelpbx_engine chown failed (exit $retval)");
+        foreach ($output as $line) {
+            out($line);
+        }
+    }
+    return $retval;
 }
 
 /** Set the module version number to the packaged version and enable
@@ -1165,7 +1205,7 @@ if($installamp_clean || $uninstallamp) {
         case "yes":
         default:
         outn("Removing ".$oldampconf['AMPWEBROOT']."/admin......");
-        exec('rm -Rf '.$oldampconf['AMPWEBROOT'].'/admin');
+        exec('rm -Rf -- '.escapeshellarg($oldampconf['AMPWEBROOT'].'/admin'));
         out("Done!");
         break;
         }
@@ -1747,66 +1787,49 @@ if (!$dryrun) {
     $asteriskuser = isset($amp_conf['AMPASTERISKUSER']) && $amp_conf['AMPASTERISKUSER'] ? $amp_conf['AMPASTERISKUSER'] : 'asterisk';
 
     // amportal (root) runs only these copies, never the AMPBIN ones
-    $ipbx_libexec = '/usr/libexec/issabelpbx';
+    $ipbx_libexec = IPBX_LIBEXEC;
     if (!install_root_libexec($ipbx_libexec)) {
         // amportal refuses to run without these copies: stop here, loudly
         fatal("could not install the root-owned engine in $ipbx_libexec");
     }
 
-    if (file_exists($amp_conf["AMPSBIN"]."/amportal")) {
-        exec("chmod 755 ".$amp_conf["AMPSBIN"]."/amportal");
-        outn("amportal..");
-    } else {
-        outn("no amportal..");
+    // AMPSBIN and AMPBIN come from the asterisk-writable amportal.conf: no
+    // shell, and chmod (which follows symlinks) never runs as root on a file
+    // the asterisk user can replace: root-owned AMPSBIN only, AMPBIN as that user
+    foreach (array('amportal', 'fpbx') as $name) {
+        $path = $amp_conf["AMPSBIN"]."/".$name;
+        if (file_exists($path) && !is_link($path) && fileowner(dirname($path)) === 0) {
+            chmod($path, 0755);
+            outn("$name..");
+        } else {
+            outn("no $name..");
+        }
     }
-    if (file_exists($amp_conf["AMPSBIN"]."/fpbx")) {
-        exec("chmod 755 ".$amp_conf["AMPSBIN"]."/fpbx");
-        outn("fpbx..");
-    } else {
-        outn("no fpbx..");
-    }
-    if (file_exists($amp_conf["AMPBIN"]."/issabelpbx_engine")) {
-        exec("chmod 755 ".$amp_conf["AMPBIN"]."/issabelpbx_engine");
-        outn("issabelpbx_engine..");
-    } else {
-        outn("no issabelpbx_engine..");
-    }
-    if (file_exists($amp_conf["AMPBIN"]."/issabelpbx_setting")) {
-        exec("chmod 755 ".$amp_conf["AMPBIN"]."/issabelpbx_setting");
-        outn("issabelpbx_setting..");
-    } else {
-        outn("no issabelpbx_setting..");
-    }
-    if (file_exists($amp_conf["AMPBIN"]."/gen_amp_conf.php")) {
-        exec("chmod 755 ".$amp_conf["AMPBIN"]."/gen_amp_conf.php");
-        outn("gen_amp_conf.php..");
-    } else {
-        outn("no gen_amp_conf..");
-    }
-    if (file_exists($amp_conf["AMPBIN"]."/retrieve_conf")) {
-        exec("chmod 755 ".$amp_conf["AMPBIN"]."/retrieve_conf");
-        outn("retrieve_conf.php..");
-    } else {
-        outn("no retrieve_conf..");
-    }
-    if (file_exists($amp_conf["AMPBIN"]."/module_admin")) {
-        exec("chmod 755 ".$amp_conf["AMPBIN"]."/module_admin");
-        outn("module_admin.php..");
-    } else {
-        outn("no module_admin..");
+    foreach (array('issabelpbx_engine', 'issabelpbx_setting', 'gen_amp_conf.php', 'retrieve_conf', 'module_admin') as $name) {
+        $path = $amp_conf["AMPBIN"]."/".$name;
+        if (file_exists($path)) {
+            // recursive_copy already made fresh (root-owned) copies 0755
+            if (fileowner($path) !== 0) {
+                install_run_as_user(array('chmod', '755', $path));
+            }
+            outn("$name..");
+        } else {
+            outn("no $name..");
+        }
     }
 
     out("done");
 
     // Ensure UIDs are set correctly before any chowns happen
     // Note - issabelpbx_engine must be used the first time to ensure that issabelpbx.conf exists.
-    exec($ipbx_libexec."/issabelpbx_engine admin issabelpbx_setting AMPASTERISKWEBGROUP $runas_gid");
-    exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPASTERISKWEBUSER $runas_uid");
-    exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPASTERISKGROUP $runas_gid");
-    exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPASTERISKUSER $runas_uid");
-    exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPDEVGROUP $runas_gid");
-    exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPDEVUSER $runas_uid");
-    exec($amp_conf["AMPBIN"]."/issabelpbx_setting ASTMANAGERHOST $asteriskip");
+    exec(escapeshellarg($ipbx_libexec."/issabelpbx_engine")." admin issabelpbx_setting AMPASTERISKWEBGROUP ".escapeshellarg($runas_gid));
+    // issabelpbx_setting loads the asterisk-writable bootstrap: as that user
+    $ipbx_setting = $amp_conf["AMPBIN"]."/issabelpbx_setting";
+    foreach (array('AMPASTERISKWEBUSER' => $runas_uid, 'AMPASTERISKGROUP' => $runas_gid,
+        'AMPASTERISKUSER' => $runas_uid, 'AMPDEVGROUP' => $runas_gid,
+        'AMPDEVUSER' => $runas_uid, 'ASTMANAGERHOST' => $asteriskip) as $setting => $value) {
+        install_run_as_user(array($ipbx_setting, $setting, $value));
+    }
     // edit conf file passwords and then
     // reload manager in asterisk if it is running:
     //
@@ -1838,7 +1861,7 @@ if (!$dryrun) {
 
     outn("creating missing #include files..");
     $include_err = false;
-    exec("grep '#include' ".$amp_conf['ASTETCDIR']."/*.conf | sed 's/;.*//; s/#include//'",$output,$retcode);
+    exec("grep '#include' ".escapeshellarg(rtrim($amp_conf['ASTETCDIR'], '/'))."/*.conf | sed 's/;.*//; s/#include//'",$output,$retcode);
     if ($retcode != 0) {
         out("Error code $retcode: trying to search for missing #include files");
         $include_err = true;
@@ -1860,7 +1883,9 @@ if (!$dryrun) {
         if(preg_match("/\*/",$target)) { continue; }
 
         if (!file_exists($target)) {
-            exec("sudo -u $asteriskuser touch $target", $output, $retcode);
+            // $target comes from asterisk-writable files: an argument, never shell
+            $touch_out = array();
+            $retcode = install_run_as_user(array('touch', '--', $target), 'exec', $touch_out);
             if ($retcode != 0) {
                 out("Error code $retcode: trying to create empty file $target");
                 $include_err = true;
@@ -1928,7 +1953,7 @@ if ($install_files)
         if ($force_amportal_conf) {
             putenv('FORCE_AMPORTAL_CONF=1');
         }
-        exec($amp_conf["AMPSBIN"]."/amportal chown");
+        install_engine_chown();
         if ($force_amportal_conf) {
             putenv('FORCE_AMPORTAL_CONF=');
         }
@@ -1949,7 +1974,7 @@ issabelpbx_settings_init(true);
 out("..OK");
 
 outn("Setting manager password..");
-exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPMGRPASS ".escapeshellarg($manager_pass));
+install_run_as_user(array($amp_conf["AMPBIN"]."/issabelpbx_setting", 'AMPMGRPASS', $manager_pass));
 out("..OK");
 
 
@@ -2033,7 +2058,7 @@ if($install_moh) {
     $dirfrom = dirname(__DIR__)."/tgzassets/moh";
     $dirto="/moh";
     recursive_copy($dirfrom,$dirto,$md5);
-    exec($amp_conf["AMPSBIN"]."/amportal chown");
+    install_engine_chown();
 }
 
 // **** Set reload flag for AMP admin
@@ -2050,7 +2075,7 @@ else
 
 out("",false);
 if($final_restart) {
-    exec($amp_conf["AMPSBIN"]."/amportal a r");
+    exec(escapeshellarg(IPBX_LIBEXEC.'/issabelpbx_engine').' a r');
     out("Install complete!",false);
 } else {
     out("*************************************************************************",false);

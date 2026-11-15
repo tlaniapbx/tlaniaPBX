@@ -82,6 +82,31 @@ Cambios respecto del original
   `issabelpbx_engine_hook_*` solo se cargan del directorio del motor: un *hook* que un módulo
   copia en `AMPBIN` (por ejemplo `dahdiconfig`) se anuncia pero no se carga; para usarlo hay
   que copiarlo como root a `/usr/libexec/issabelpbx/`.
+  Todo lo que se ejecuta como `asterisk` corre con `setsid -w` en una sesión propia, sin la
+  terminal de root (no puede inyectar teclas en ella con `TIOCSTI`); sin `setsid` no se
+  ejecuta nada. Ese usuario debe ser el dueño de `/etc/amportal.conf` y no tener gid 0; si no,
+  `amportal` no ejecuta nada como él y usa los datos de `amportal.conf`.
+- **Instalación (`install_amp`, `%post` del RPM):** `install_amp` corre como root, pero
+  `module_admin` (`install`, `enable`, `checkdepends`), `issabelpbx_setting`, `retrieve_conf`
+  y la creación de los `#include` que faltan corren como el usuario de `--uid` (por defecto
+  `asterisk`) con `setsid -w runuser`, con cada argumento sin pasar por el shell: cargan
+  `bootstrap.php` y los `install.php` de los módulos desde `AMPWEBROOT`. Root solo copia los
+  archivos de los módulos, entrega la propiedad con `/usr/libexec/issabelpbx/issabelpbx_engine
+  chown` (antes y después de instalarlos; ya no con `AMPSBIN/amportal`, cuya ruta sale de
+  `amportal.conf`) y carga `issabelpbx_conf.class.php` y `cronmanager.class.php` del árbol de
+  fuentes (`/usr/src/issabelPBX`), no de `AMPWEBROOT`. `module_admin` ejecutado como root
+  llama a `/usr/libexec/issabelpbx/issabelpbx_engine chown`, no a la copia de `AMPBIN`.
+- **Permisos (`amportal chown`, `start`, `restart`):** las rutas de `chown_asterisk` salen de
+  la configuración (`ASTETCDIR`, `AMPWEBROOT`, `AMPBIN`...), que puede cambiar `asterisk`.
+  Root solo cambia dueño o permisos si la ruta real (enlaces resueltos) es uno de estos
+  directorios o está dentro: `/etc/asterisk`, `/var/lib/asterisk`, `/usr/share/asterisk`,
+  `/var/spool/asterisk`, `/var/log/asterisk`, `/run/asterisk` (`/var/run/asterisk`), debajo de
+  `/var/www` (no `/var/www` en sí), `/var/lib/php/session` y `/tmp/issabelpbx_debug.log`; las
+  demás se omiten con un aviso. Los nombres de usuario y grupo deben ser nombres o números.
+  `chown -R` no sigue enlaces (`-P`), los `chown` de un solo archivo usan `-h`, los `chmod` de
+  archivos sueltos (AGI, clave SSH, `MOHDIR`) y la limpieza de enlaces rotos (`find -L ...
+  -delete`) corren como `asterisk`. Una instalación con rutas fuera de esa lista debe ajustar
+  los permisos a mano.
 - **`modules.conf`:** sin precarga de `chan_local` y con `format_mp3` opcional. No desactiva
   `chan_sip`: en Asterisk 21+ no existe, y en Asterisk 20 o anterior apagarlo dejaría sin
   servicio a los dispositivos SIP existentes al actualizar. Quien quiera desactivarlo lo hace
