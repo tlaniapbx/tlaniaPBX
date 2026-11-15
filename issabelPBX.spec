@@ -43,6 +43,8 @@ issabelPBX
 %install
 mkdir -p %{buildroot}/usr/src/issabelPBX
 cp -a * %{buildroot}/usr/src/issabelPBX
+# per-host install state (install_amp writes it at install time), never packaged
+rm -f %{buildroot}/usr/src/issabelPBX/framework/upgrades/installed-config.md5
 
 mkdir -p  %{buildroot}/etc/logrotate.d/
 cp        %{buildroot}/usr/src/issabelPBX/build/5.0/files/issabelpbx.logrotate  %{buildroot}/etc/logrotate.d/

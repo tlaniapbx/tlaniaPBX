@@ -49,6 +49,7 @@ php_upgrade='
 	$amp_conf = array("AMPWEBROOT" => $argv[2]."/web", "AMPBIN" => $argv[2]."/bin", "AMPSBIN" => $argv[2]."/sbin");
 	$asterisk_conf = array("astetcdir" => $argv[2]."/etc", "astvarlibdir" => $argv[2]."/varlib", "astdatadir" => $argv[2]."/data", "astagidir" => $argv[2]."/agi");
 	$install_config_md5_prev = $argv[3] !== "" ? read_md5_file($argv[3]) : array();
+	$install_config_fresh = isset($argv[5]) && $argv[5] === "fresh";
 	$install_config_md5_new = array(); $install_config_kept = array();
 	$md5 = array();
 	$r = recursive_copy("amp_conf", "", $md5);
@@ -126,6 +127,17 @@ cp "$w/amp_conf/astetc/enum.conf" "$w/etc/enum.conf"
 out=$(php -r "$php_upgrade" "$lib" "$w" "" 2>&1)
 grep -q 'Fb0otPw' "$w/etc/res_mysql.conf" && [ -e "$w/etc/res_mysql.conf.ipbxnew" ] && [ ! -e "$w/etc/enum.conf.ipbxnew" ]
 check "no md5 map: a destination that differs from the shipped one is kept (.ipbxnew)" $? "$out
+  $(ls -a "$w/etc")"
+
+# fresh install over the sample configs the Asterisk package left in
+# /etc/asterisk: IssabelPBX's own files replace them (T23v verifier B1)
+w="$tmp/freshsamples"; mkdir -p "$w/etc"; mk_src "$w" v1
+printf '[general]\nenabled = no\n' > "$w/etc/manager.conf"
+printf '[modules]\nautoload=yes\n' > "$w/etc/res_mysql.conf"
+out=$(php -r "$php_upgrade" "$lib" "$w" "" 1 fresh 2>&1)
+cmp -s "$w/etc/manager.conf" "$w/amp_conf/astetc/manager.conf" && cmp -s "$w/etc/res_mysql.conf" "$w/amp_conf/astetc/res_mysql.conf" &&
+	! ls -a "$w/etc" | grep -qE '\.ipbxnew|\.old_' && [[ $out != *kept:* ]]
+check "fresh install over Asterisk sample configs: shipped files replace them" $? "$out
   $(ls -a "$w/etc")"
 
 # fresh install: nothing there, everything created, no .ipbxnew

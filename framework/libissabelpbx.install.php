@@ -965,7 +965,7 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
  * @return bool true to write the shipped file over the destination
  */
 function install_config_overwrite($source, $destination, $md5_source, $md5sums, &$install_new) {
-    global $check_md5s, $install_config_md5_prev, $install_config_md5_new, $install_config_kept;
+    global $check_md5s, $install_config_md5_prev, $install_config_md5_new, $install_config_kept, $install_config_fresh;
     $install_new = false;
     $src_md5 = md5_file($source);
     if (!is_array($install_config_md5_new)) {
@@ -989,6 +989,11 @@ function install_config_overwrite($source, $destination, $md5_source, $md5sums, 
         $prev = null;
     }
     if ($dst_md5 !== null && $prev !== null && $dst_md5 === $prev) {
+        return true;
+    }
+    // fresh install (empty IssabelPBX DB): what is there with no record was
+    // left by the Asterisk package (sample configs), not by an admin
+    if ($prev === null && !empty($install_config_fresh)) {
         return true;
     }
     // changed locally (or unknown): keep it

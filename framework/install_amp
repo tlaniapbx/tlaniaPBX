@@ -940,6 +940,7 @@ $set_issabelpbx_settings = false;
 $installamp_clean = false;
 $uninstallamp = false;
 $installdb = false;
+$install_config_fresh = false; // set when the IssabelPBX DB is empty (fresh install)
 $createinstalldb = false;
 $language = "";
 
@@ -1730,6 +1731,9 @@ if($installdb) {
     outn("Checking state of IssabelPBX DB...");
     if(!is_array($db->tableInfo('notifications'))) {
         outn("IssabelPBX DB is empty, inserting standard rows...");
+        // a fresh install: shipped configs replace whatever the Asterisk
+        // package left in ASTETCDIR (install_config_overwrite)
+        $install_config_fresh = true;
         installampimport_mysql_dump('newinstall.sql');
         // asteriskcdrdb.cdr schema (filled by cdr_adaptive_odbc; cdr_mysql no longer exists)
         installampimport_mysql_dump('cdr_mysql_table.sql',$dbcdr);
@@ -1747,6 +1751,7 @@ if (!isset($version)) {
     outn("Checking current version of AMP..");
     $version = install_getversion();
     if (!$version) {
+        $install_config_fresh = true;
         out("no version information");
         outn("Checking version for new installation..");
         $curdir = dirname(__FILE__);
