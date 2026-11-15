@@ -186,6 +186,20 @@ rc=$?
 [ $rc -eq 0 ] && [ $((SECONDS - start)) -le 3 ]
 check "20000 trailing blanks and 5000 escaped backslashes parse in <= 3 s" $? "rc=$rc took $((SECONDS - start)) s"
 
+# --- issabelpbx.conf written by the engine: values stay PHP string data ----
+wfn=$(sed -n '/^php_single_quoted() {$/,/^}$/p;/^write_issabelpbxconf() {$/,/^}$/p' "$engine")
+(
+	eval "$wfn"
+	ISSABELPBX_CONF="$tmp/ipbx.conf" AMPDBUSER="u'x" \
+	AMPDBPASS="p'; touch('$tmp/pwned_php'); \$x='\\" \
+	AMPDBHOST=localhost AMPDBNAME=asterisk AMPDBENGINE=mysql AMPWEBROOT=/nonexistent \
+	write_issabelpbxconf
+) >/dev/null 2>&1
+sed 's/^require_once.*$//' "$tmp/ipbx.conf" >"$tmp/ipbx_noboot.php"
+got=$(php -r 'include $argv[1]; echo $amp_conf["AMPDBUSER"], "|", $amp_conf["AMPDBPASS"];' "$tmp/ipbx_noboot.php" 2>&1)
+[ "$got" = "u'x|p'; touch('$tmp/pwned_php'); \$x='\\" ] && [ ! -e "$tmp/pwned_php" ]
+check "write_issabelpbxconf keeps quotes/backslashes as PHP string data" $? "$got"
+
 echo
 if [ $failures -gt 0 ]; then
 	echo "$failures assertion(s) failed"

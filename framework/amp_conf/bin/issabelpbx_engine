@@ -60,18 +60,26 @@ IPBXDBUGFILE=/var/log/asterisk/issabelpbx_debug
 ASTSTOPTIMEOUT=120
 ASTSTOPPOLLINT=2
 
+# Print $1 as the body of a PHP single-quoted string (escape \ and ').
+php_single_quoted() {
+	local v=${1//\\/\\\\}
+	printf '%s' "${v//\'/\\\'}"
+}
+
 write_issabelpbxconf() {
 	if [ ! -e $ISSABELPBX_CONF  ]; then
+		# values come from the asterisk-writable amportal.conf and the file is
+		# PHP that root later includes: never paste them unescaped
 		cat > $ISSABELPBX_CONF <<-EOF
 		<?php
-		\$amp_conf['AMPDBUSER']	= '$AMPDBUSER';
-		\$amp_conf['AMPDBPASS']	= '$AMPDBPASS';
-		\$amp_conf['AMPDBHOST']	= '$AMPDBHOST';
-		\$amp_conf['AMPDBNAME']	= '$AMPDBNAME';
-		\$amp_conf['AMPDBENGINE'] = '$AMPDBENGINE';
+		\$amp_conf['AMPDBUSER']	= '$(php_single_quoted "$AMPDBUSER")';
+		\$amp_conf['AMPDBPASS']	= '$(php_single_quoted "$AMPDBPASS")';
+		\$amp_conf['AMPDBHOST']	= '$(php_single_quoted "$AMPDBHOST")';
+		\$amp_conf['AMPDBNAME']	= '$(php_single_quoted "$AMPDBNAME")';
+		\$amp_conf['AMPDBENGINE'] = '$(php_single_quoted "$AMPDBENGINE")';
 		\$amp_conf['datasource']	= ''; //for sqlite3
 
-		require_once('${AMPWEBROOT}/admin/bootstrap.php');
+		require_once('$(php_single_quoted "${AMPWEBROOT}")/admin/bootstrap.php');
 
 		EOF
 	fi
