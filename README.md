@@ -255,18 +255,29 @@ Limitaciones conocidas y pendientes
 - El transporte PJSIP usa por defecto el puerto 5066 (heredado de cuando `chan_sip` ocupaba el
   5060); sin `chan_sip` podría pasar a 5060.
 
-**Seguridad (corregido en este fork):** la contraseña fija de `res_mysql.conf` y
-`cbmysql.conf` quedó en blanco; `install_amp`, `apply_conf.sh`, `issabelpbx_setting` y
-`retrieve_conf` ya no muestran contraseñas; se cerraron inyecciones SQL que ya existían en
-`callback` y en el rango de fechas de `cdr` (más un XSS reflejado), y una inyección de shell en
-`enumlookup.agi`.
+**Seguridad (corregido en este fork):**
 
-**Seguridad (pendiente, ya existía en el original):**
+- Contraseñas fijas del original en `res_mysql.conf` y `cbmysql.conf`: quedaron en blanco.
+- Contraseñas a la vista: `install_amp`, `apply_conf.sh`, `issabelpbx_setting`, `retrieve_conf`,
+  `bootstrap.php` y los mensajes de error de conexión a AMI de core y de los módulos ya no
+  las muestran ni las escriben en el log.
+- Inyección SQL en `callback` y en todo el reporte de `cdr`: filtros con *placeholders*,
+  operadores, orden y `limit` validados contra listas fijas. Además se cerró un XSS en `cdr`.
+- Inyección de comandos:
+  - `ipbx_ami_update()` armaba un `sed` con la contraseña de AMI; ahora reescribe
+    `manager.conf` en PHP.
+  - `install_amp` pasaba la contraseña sin comillas a `issabelpbx_setting`.
+  - `apply_conf.sh` hacía `source` de `amportal.conf`; ahora lo lee como datos.
+  - `enumlookup.agi` usaba comillas invertidas con un número sin escapar.
+- Contraseñas con caracteres especiales (`/ & \ | @ : ? # %`, espacios, comillas) funcionan en
+  `apply_conf.sh` y en las conexiones a la base (DSN en forma de array).
 
-- `cdr/page.cdr.php` todavía concatena en el SQL los filtros `cnam`, `did`, `userfield`,
-  `accountcode` y `limit`.
-- Los errores de conexión a AMI de `core` muestran la contraseña.
-- `apply_conf.sh` no escapa contraseñas con `/` o `&`.
+**Seguridad (pendiente):**
+
+- Asterisk trata `;` como comienzo de comentario, así que una contraseña de AMI con `;` queda
+  cortada; conviene rechazarla.
+- El reporte de `cdr` acepta un patrón de Asterisk que se convierte en una expresión regular de
+  MariaDB; un patrón muy costoso puede cargar la base.
 
 **Otros:**
 
