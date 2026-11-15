@@ -11,13 +11,13 @@ Fuente de evidencia: línea base 2026-11-15 (TEST_RESULTS.md). PHP local de desa
 | Ejecución real E_ALL por módulo | sin resultados aún | **No probado** (Fase 4) |
 | PHPUnit (no existe suite aún) | — | **No probado** |
 
-## Hallazgos ERROR (corregir en Fase 3, prioridad por impacto)
+## Hallazgos ERROR
 
 | # | Ubicación | Sniff / problema | Clasificación | Disposición |
 |---|---|---|---|---|
-| E1 | `core/functions.inc.php:2086` | `RemovedHexadecimalNumericStrings` — string `'0x68'` usado como número (soporte eliminado en PHP 7; hoy evalúa a 0) | **código vivo — core** | Corregir en Fase 3 (M6): convertir a entero `0x68` o int-cast explícito según el uso real |
-| E2 | `framework/.../libraries/pear/PEAR.php:53` | `track_errors` ini deprecado 7.2, eliminado 8.0 | vendor (PEAR 1.10.18 vendido) | Documentar; evaluar parche local del vendor (sin `$php_errormsg` el flujo asociado ya no captura errores) |
-| E3 | `framework/.../libraries/pear/PEAR.php:908` | `ArgumentFunctionsReportCurrentValue.Changed` (debug_backtrace con parámetro mutado) | vendor | Documentar; riesgo bajo (logging) |
+| E1 | `core/functions.inc.php:2086` | `RemovedHexadecimalNumericStrings` — string `'0x68'` | **código vivo — core** (rama muerta Asterisk < 1.4) | **CORREGIDO Y VERIFICADO 2026-11-15**: reemplazado por `'104'` (mismo valor); php -l OK, phpcs scoped exit 0, dialplan_engine_test.php ALL PASS |
+| E2 | `framework/.../libraries/pear/PEAR.php:53` | `track_errors` ini deprecado 7.2, eliminado 8.0 | vendor (PEAR 1.10.18 vendido) | **RESUELTO 2026-11-15**: la línea vendor se deja intacta y se documenta como no-op probado en PHP ≥ 8.0 con `phpcs:ignore` + comentario; regresión `db_connect_test.php` ALL PASS |
+| E3 | `framework/.../libraries/pear/PEAR.php:908` | `ArgumentFunctionsReportCurrentValue.Changed` | vendor | **ACEPTADO como deuda TD-3** (nuance de logging interno de PEAR): queda como único ERROR repo, visible a propósito; no se reestructura el manejo de errores de PEAR sin decisión de vendor |
 
 ## Hallazgos WARNING relevantes
 
@@ -30,16 +30,27 @@ Fuente de evidencia: línea base 2026-11-15 (TEST_RESULTS.md). PHP local de desa
 | W5 | build/5.0/files/rqlite.php:1207,1302 | `curl_close()` deprecado en PHP 8.5 | árbol legacy `build/5.0` (fuera del pipeline activo) | Nota — no corregir salvo que se re-active el árbol |
 | W6 | framework/amp_conf/astetc/vm_email.inc, vm_general.inc; userman/functions.inc/auth/issabelpbx.php | `NoCodeFound` — sin código PHP detectable (¿short open tags?) | mixto: los .inc son config de voicemail (no PHP); **userman auth .php exige inspección** | Inspección inmediata en Fase 3: si userman/auth/issabelpbx.php depende de `<?` corto, el auth de userman puede servir archivos vacíos con `short_open_tag=Off` |
 
-## Discrepancias tool vs grep (triage manual requerido)
+## Discrepancias tool vs grep — RESUELTAS por el explorador (Fase 2)
 
-- `each()`: grep `\beach\(` = **29 en 13 archivos**; PHPCompatibility no reportó `each()` — clasificar a mano (comentario vs llamada) antes de Fase 3.
-- `mysql_*`: grep = **27 llamadas API real**; el linter no las marcó (sniff ext/mysql puede estar fuera del standard alpha2) — clasificar mysqli/PDO-adjacentes vs ext/mysql real.
-- `strftime()` en 3 archivos: deprecación PHP 8.1+; decidir reemplazo (`date()`/IntlDateFormatter) al tocar.
+- `each()`: grep crudo 29 → **0 reales**: todos son jQuery `.each(` en vistas (JS). No deuda.
+- `mysql_*`: grep crudo 27 → **0 llamadas ext/mysql**: nombres de columnas (cidlookup, dynroute) y comentarios. No deuda.
+- `strftime()`: 0 uso vivo; `cdr/page.cdr.php:1143` define shim propio. No deuda.
+- Constructores PHP4: **0 riesgos vivos**; shims que delegan a `__construct` verificados (issabelpbx_conf.class.php:186→201, PEAR.php:194→160, XML_Parser.php:183→199); `function AGI(` en phpagi es método AMI, no ctor.
+- `${var}` interpolación: 0 real (literales de Asterisk en strings simples o JS).
+- `utf8_encode/decode`: 0 built-ins; shim propio con `mb_convert_encoding` (superfecta_base.php:484-499).
+- Parámetros nullable implícitos tipados: 0.
+
+**Conclusión PHP 8.5/8.3 (estática): el código vivo está esencialmente limpio.** El ERROR restante a nivel repo es vendor (PEAR). La validación definitiva es ejecución E_ALL por módulo (Fase 4) — No probado.
 
 ## Deprecaciones de terceros inevitables (misión §5)
 
 PEAR DB 1.12.3 + PEAR.php 1.10.18 vendidos en `framework/amp_conf/htdocs/admin/libraries/pear/`: W1/W2/E2/E3. Acción: mantener parche mínimo local y registrar en TECHNICAL_DEBT.md hasta reemplazo mayor (fuera de alcance de este programa sin decisión del equipo).
 
+## W6 — resuelto
+
+- `vm_email.inc` / `vm_general.inc`: plantillas de config de voicemail, no PHP — no aplica.
+- `userman/functions.inc/auth/issabelpbx.php`: **vacío (0 bytes) también en master upstream** (stub de origen, `git log` = Initial commit). No es regresión; la verificación funcional del login userman va a las pruebas E2E (Fase 6).
+
 ## Próximo hito de esta área
 
-Fase 3 (M6): E1 + inspección W6 + triage each()/mysql_*. Fase 4: corrida E_ALL por módulo con log a `/var/log/asterisk/issabelpbx.log` para cero warnings propios.
+Fase 3 restante: TD-7 (inspección debug_backtrace) y decisión TD-3 (vendor PEAR). Fase 4: corrida E_ALL por módulo con log a `/var/log/asterisk/issabelpbx.log` para cero warnings propios.

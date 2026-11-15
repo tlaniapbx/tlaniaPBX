@@ -2,6 +2,14 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.2.0] — 2026-11-15 — Fase 2 estática completada + primeros bloqueadores corregidos
+
+- Mapa de riesgos del explorador integrado: PHP 8.5 vivo esencialmente limpio (falsos positivos resueltos: each()=jQuery, mysql_*=columnas, strftime=shim, ctors PHP4=shims); chan_sip 100% gated; ext_macro emite solo Gosub.
+- ASTERISK24_COMPATIBILITY.md producido con evidencia path:line; TECHNICAL_DEBT.md TD-1..TD-16; MODULE_AUDIT.md con tiers (21 árboles).
+- **fix TD-1**: `core/functions.inc.php:2086` `'0x68'`→`'104'` — phpcs scoped exit 0, dialplan_engine_test ALL PASS.
+- **fix TD-3/E2**: `PEAR.php` track_errors no-op documentado con phpcs:ignore — db_connect_test ALL PASS.
+- phpcs global: 3E+22W → **1E+22W** (restante: vendor aceptado TD-3/E3).
+
 ## [0.1.1] — 2026-11-15 — Línea base estática (Fase 1 cerrada)
 
 - php -l sweep: 571/571 sin errores de sintaxis (PHP 8.5.12) — criterio de aceptación de sintaxis cumplido y documentado.

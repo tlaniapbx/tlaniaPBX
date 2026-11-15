@@ -1,33 +1,36 @@
 # TECHNICAL_DEBT — registro de deuda técnica
 
-Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota o comportamiento incorrecto) · MEDIUM (degradación, vendor, robustez) · LOW (estilo, backlog). Estados: pendiente / en corrección / corregido, pendiente de validación / verificado / no aplica.
+Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota o comportamiento incorrecto) · MEDIUM (degradación, vendor, robustez) · LOW (estilo, backlog). Estados: pendiente / en corrección / corregido, pendiente de validación / verificado / resuelto (no deuda) / no aplica.
 
-> Clasificación preliminar con evidencia estática (2026-11-15). La Fase 2 (mapa de riesgos del explorador + triage manual each/mysql_ + Asterisk 24) amplía este registro; las filas se marcan con su fuente.
+> Actualizado 2026-11-15 con línea base estática + mapa del explorador (Fase 2 estática completada). Evidencia path:line en ASTERISK24_COMPATIBILITY.md y PHP85_COMPATIBILITY.md.
 
 ## Registro
 
 | ID | Sev | Ubicación | Descripción | Fuente | Estado |
 |---|---|---|---|---|---|
-| TD-1 | HIGH | `core/functions.inc.php:2086` | String numérico hex `'0x68'` (comportamiento eliminado en PHP 7) | phpcs E1 | pendiente (Fase 3) |
-| TD-2 | HIGH* | `userman/functions.inc/auth/issabelpbx.php` | `.php` sin código PHP detectado (¿`<?` corto?) — si depende de short_open_tag, el auth serve contenido vacío | phpcs W6 | pendiente inspección (Fase 3) |
-| TD-3 | MEDIUM | `framework/.../pear/PEAR.php:53,221,238,777,908` + `DB.php:1005` | Vendor PEAR: ini track_errors eliminado 8.0, E_USER_ERROR deprecado 8.4, dl() legacy, debug_backtrace mutado | phpcs E2/E3, W1/W2 | documentado — parche mínimo o decisión de vendor (Fase 3 decisión) |
-| TD-4 | MEDIUM | 29 ocurrencias `\beach\(` en 13 archivos (digium_phones views ×3, recordings, manager, page.modules, backup/views/cron, core routing+advancedsettings+trunks, sipsettings ×2, queues cron) | `each()` deprecado/eliminado — linter no las marcó; triage manual requerido | grep manual | pendiente triage (Fase 3) |
-| TD-5 | MEDIUM | 27 ocurrencias API `mysql_*` | ext/mysql eliminado en PHP 7 — clasificar real vs mysqli/PDO-adjacente | grep manual | pendiente triage (Fase 3) |
-| TD-6 | MEDIUM | `strftime()` en cdr/page.cdr.php, hotelwakeup/functions.inc.php, logfiles/views/settings.php | deprecada PHP 8.1+ | grep manual | pendiente (Fase 4) |
-| TD-7 | MEDIUM | superfecta_base.php:1250, superfecta/agi/phpagi.php:1779, framework/agi-bin/phpagi.php:1782 | debug_backtrace + referencia mutada (inspección) | phpcs W3 | pendiente |
+| TD-1 | HIGH | `core/functions.inc.php:2086` | String hex `'0x68'` (sniff PHPCompatibility, rama muerta Asterisk < 1.4) | phpcs E1 | **verificado** — corregido a `'104'`; phpcs scoped exit 0 + dialplan_engine_test ALL PASS |
+| TD-2 | LOW | `userman/functions.inc/auth/issabelpbx.php` | Archivo vacío (0 bytes) también en master upstream — stub de origen, no regresión | phpcs W6 + git | resuelto como hallazgo; **verificación funcional del login userman → Fase 6** |
+| TD-3 | MEDIUM | `framework/.../pear/PEAR.php` + `DB.php:1005` | Vendor PEAR: E2 track_errors (resuelto: no-op probado, phpcs:ignore documentado), E3 debug_backtrace mutado (**aceptado**, único ERROR repo, logging interno), E_USER_ERROR deprecado 8.4 (W1), dl() (W2) | phpcs | E2 resuelto; E3/W1/W2 aceptados como deuda de vendor (no se reestructura PEAR sin decisión) |
+| TD-4 | — | 29 hits `\beach\(` | **Falso positivo**: todos jQuery `.each(` en JS dentro de PHP | explorador | **resuelto — no deuda** |
+| TD-5 | — | 27 hits `mysql_*` | **Falso positivo**: nombres de columnas/comentarios; 0 llamadas ext/mysql | explorador | **resuelto — no deuda** |
+| TD-6 | — | `strftime` 3 archivos | **Resuelto**: 0 uso vivo; cdr/page.cdr.php:1143 tiene shim propio | explorador | **resuelto — no deuda** |
+| TD-7 | MEDIUM | superfecta_base.php:1250; superfecta/agi/phpagi.php:1779; framework/agi-bin/phpagi.php:1782 | debug_backtrace con parámetro por referencia (`NeedsInspection`) | phpcs W3 | pendiente inspección (Fase 3) |
 | TD-8 | LOW | 8 nombres `__*` reservados (directory.lib.php ×4, page.agi ×2, core/install.php ×2) | estilo; funcionan | phpcs W4 | backlog — al tocar archivo |
-| TD-9 | LOW | build/5.0/files/rqlite.php:1207,1302 | curl_close() deprecado PHP 8.5 | phpcs W5 | no aplica (árbol legacy fuera del pipeline) |
-| TD-10 | ? | `ext_macro` (318), `chan_sip` (98), `Macro(` (50), `Monitor(` (14), `MeetMe` (10), `SIPAddHeader` (13), `NoCDR` (5), `SetMusicOnHold` (4), `VALID_EXTEN` (2), `MACRO_EXTEN` (2), `DeadAGI` (1) | Dependencia de APIs de Asterisk eliminadas en 21–23: clasificar emisión viva vs comentario/legacy — **bloquea el criterio Asterisk 24** | grep triage | explorador M5 en curso |
+| TD-9 | LOW | build/5.0/files/rqlite.php | curl_close() deprecado 8.5 (árbol legacy fuera del pipeline) | phpcs W5 | no aplica |
+| TD-10 | — | ext_macro 318 / chan_sip 98 / Macro( 50 hits | Clasificado: emisión Gosub-only verificada; chan_sip 100% tras gate `core_chan_sip_available()` | explorador | **resuelto** — detalles en ASTERISK24_COMPATIBILITY.md |
+| TD-11 | LOW | extensions.class.php:1402-1404, :1614-1696, :1273; phpagi :810-818 | Código muerto confirmado con cero llamadores (ext_deadagi, ext_mysql_*, MeetMeAdmin, helpers SIPAddHeader) | explorador | pendiente borrado quirúrgico (Fase 5) con tests de regresión |
+| TD-12 | MEDIUM | `framework/amp_conf/astetc/cbmysql.conf:11-12` | `ConfApp=MeetMe` — si el callback conf carga en Ast 24, confbridge pediría MeetMe | explorador | pendiente verificación runtime (Fase 6) |
+| TD-13 | HIGH | dahdiconfig (+ sangoma.module:134-136) | DAHDI kernel/userspace en AlmaLinux 10 sin probar; probes exec() | explorador | pendiente — irrelevante sin HW DAHDI; decidir soporte (Fase 6) |
+| TD-14 | MEDIUM | dashboard/phpsysinfo/class.Linux.inc.php | parsing /proc de kernels EL10 sin verificar | explorador | pendiente runtime (Fase 6) |
+| TD-15 | MEDIUM | digium_phones | `res_digium_phone` para Asterisk 24: disponibilidad sin verificar | explorador | pendiente (Fase 6) |
+| TD-16 | MEDIUM | core/functions.inc.php (9.4k líneas) | Volumen + gates chan_sip centralizados: superficie de regresión grande; los gates están verificados | explorador | deuda estructural — reducir gradualmente en Fase 5 |
 
-*Severidad TD-2 preliminar: puede bajar a LOW (archivo decorativo) o subir (auth roto) con la inspección.
+## Deuda arquitectónica pendiente de clasificar (Fase 5)
 
-## Pendientes de abrir (Fase 2+, con evidencia del explorador y auditoría por módulo)
+- Duplicación phpagi (framework/amp_conf/agi-bin + superfecta/agi) y copias legacy (XML_Parser/XML_Unserializer, rain.tpl/Net_Growl en superfecta).
+- superfecta: superficie vendorizada grande (300+ sources) — frágil aunque limpio en PHP.
+- Framework: extensiones legacy PHP4-style de PEAR ya con shims delegantes (verificado, sin riesgo vivo).
 
-- Seguridad OWASP/CWE por límites root/asterisk/apache (migra a SECURITY_AUDIT.md).
-- Deuda arquitectónica (acoplamiento, globals, duplicación phpagi ×2 — ya detectado: `framework/amp_conf/agi-bin/phpagi.php` y `superfecta/agi/phpagi.php`).
-- Dependencias: Smarty vendido (framework/html/libs/smarty), PEAR, phpagi — versiones y licencias.
-- Infraestructura: scripts SysV vs systemd, EL8-ismos en spec/scripts.
+## Regla de oro (misión §4.2, §8)
 
-## No corregir sin análisis (misión §4.2, §8)
-
-Refactorizaciones cosméticas que suban riesgo sin beneficio verificable: explícitamente fuera de alcance. Todo fix sale de un hallazgo con ubicación y prueba.
+Ningún borrado sin verificación de cero llamadores + tests. Ninguna refactorización cosmética sin beneficio verificable.

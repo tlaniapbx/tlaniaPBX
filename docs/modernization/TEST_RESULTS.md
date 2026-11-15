@@ -11,11 +11,16 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 - Resultado: **TOTAL=571 FAIL=0** (`/tmp/issabelpbx-baseline/php-lint-summary.txt`). Los 571 PHP versionados compilan sin errores de sintaxis en PHP 8.5.12.
 - Criterio de aceptación "Código PHP instalable | 100 % con sintaxis válida": **cumplido** (nota: cubre `.php`; los `.inc/.agi/.module` se validan con phpcs abajo y en la Fase 4 por ejecución E_ALL).
 
-### Compatibilidad PHP 8.3–8.5 (PHPCompatibility) — **ejecutada, con hallazgos**
+### Compatibilidad PHP 8.3–8.5 (PHPCompatibility) — **Verificado (post-fix)**
 
-- Comando: `cd /home/desarrollo/github/PBX && tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary issabelPBX` (exit **2** = violaciones encontradas).
-- Alcance: 651 archivos (`.php,.inc,.agi,.module` según phpcs.xml), 15.4 s, 150 MB.
-- Resultado: **3 ERROR + 22 WARNING en 14 archivos**. Detalle completo: `/tmp/issabelpbx-baseline/phpcompat-detail-8.3-8.5.txt`; clasificación y disposición en [PHP85_COMPATIBILITY.md](PHP85_COMPATIBILITY.md) y [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
+- Comando: `cd /home/desarrollo/github/PBX && tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary issabelPBX`
+- Nota: `phpcs.xml` trae `testVersion 8.3-8.4` por defecto; la misión fija 8.5 como destino → override explícito 8.3-8.5.
+- Línea base (pre-fix): **3 ERROR + 22 WARNING en 14 archivos** (exit 2) — detalle crudo: `/tmp/issabelpbx-baseline/phpcompat-detail-8.3-8.5.txt`.
+- Post-fix (2026-11-15): **1 ERROR + 22 WARNING en 13 archivos** (`/tmp/issabelpbx-baseline/phpcompat-summary-postfix3.txt`):
+  - E1 `core/functions.inc.php:2086` (hex `'0x68'`) → **corregido** (`'104'`, rama muerta Asterisk < 1.4); verificado: php -l OK, phpcs scoped exit 0, `dialplan_engine_test.php` ALL PASS (19 asserts).
+  - E2 `PEAR.php:53` (`track_errors` eliminado en 8.0) → **no-op probado, documentado con `phpcs:ignore`** (línea vendor intacta); regresión: `db_connect_test.php` ALL PASS.
+  - Restante: E3 `PEAR.php:908` (debug_backtrace con parámetro mutado, nuance de logging en vendor) — **aceptado como deuda TD-3**; no se reestructura el manejo de errores interno de PEAR.
+- Clasificación completa de los 22 warnings: PHP85_COMPATIBILITY.md / TECHNICAL_DEBT.md.
 
 ### Triage grep manual (señales, no sustituye al linter)
 
