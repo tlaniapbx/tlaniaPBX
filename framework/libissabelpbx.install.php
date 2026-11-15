@@ -351,7 +351,7 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                 // These are modified by apply_conf.sh, there may be others that fit in this category also. This keeps these from
                 // being symlinked and then developers inadvertently checking in the changes when they should not have.
                 //
-                $never_symlink = array("cdr_mysql.conf", "manager.conf", "vm_email.inc");
+                $never_symlink = array("manager.conf", "vm_email.inc");
 
                 $num_files++;
                 if ($overwrite) {

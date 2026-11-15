@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        6
+Release:        7
 Summary:        issabelPBX
 
 License:        GPL
@@ -8,11 +8,21 @@ URL:            www.issabel.org
 Source0:        issabelPBX-2.12.0.tar.gz
 BuildArch:      noarch
 
-BuildRequires:  bash php php-cli
-Requires(pre):  asterisk
-Requires:       php php-mysqlnd php-mbstring mariadb perl-Digest-MD5 perl-URI perl-libwww-perl sox mpg123 perl-LWP-Protocol-https
-
-%{?el8:Requires: php-pear php-pear-DB}
+BuildRequires:  bash php-cli
+# Asterisk is built from source on the target (no RPM provides it);
+# install_amp checks for a running Asterisk 1.6-24 at install time instead.
+# EL10 dnf cannot resolve /bin or /sbin file requires: require packages.
+# MariaDB 11.x streams (e.g. mariadb11.8 on EL10) only provide mariadb-server-any.
+Requires:       /usr/bin/mysql, (mariadb-server or mariadb-server-any)
+Requires:       php php-cli php-mysqlnd php-mbstring php-pear php-process php-xml
+Requires:       perl-Digest-MD5 perl-URI perl-libwww-perl perl-LWP-Protocol-https
+Requires:       sox mpg123
+# killall, pidof/pgrep, msgfmt, sudo -u, crontab
+Requires:       psmisc procps-ng gettext sudo cronie
+# %%post may run install_amp right away
+Requires(post): procps-ng gettext sudo php-cli php-mysqlnd php-pear php-process
+# PEAR DB 1.12.3 is vendored in framework/amp_conf/htdocs/admin/libraries/pear
+# (no php-pear-DB package on EL10).
 
 %undefine __brp_mangle_shebangs
 %define debug_package %{nil}
@@ -35,31 +45,29 @@ chmod 644 %{buildroot}/etc/logrotate.d/*
 
 %post
 
-pear install DB >/dev/null 2>&1 || :
-
 PODIR=/usr/src/issabelPBX
 
-killall -q -0 asterisk
-if [ $? -eq 0 ]; then
-echo "asterisk is up and running"
-killall -q -0 mysqld
-if [ $? -eq 0 ]; then
-echo "mariadb is up and running"
-echo "perform installation"
-if [ $? -eq 1 ]; then
-/usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
+if pgrep -x asterisk >/dev/null 2>&1; then
+    echo "asterisk is up and running"
+    # MariaDB >= 10.5 runs as mariadbd; older servers as mysqld
+    if pgrep -x 'mariadbd|mysqld' >/dev/null 2>&1; then
+        echo "mariadb is up and running"
+        echo "perform installation"
+        MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' /etc/issabel.conf 2>/dev/null | head -n 1)
+        # --installdb only loads the schema when the asterisk DB is still empty
+        if [ -z "$MYSQL_ROOTPWD" ]; then
+            /usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
+        else
+            /usr/src/issabelPBX/framework/install_amp --dbuser=root --dbpass="$MYSQL_ROOTPWD" --installdb --scripted --language=en || :
+        fi
+        PODIR=/var/www/html/admin
+    else
+        echo "mariadb is not running, installation process has been skipped"
+        touch /installamp
+    fi
 else
-MYSQL_ROOTPWD=`grep mysqlrootpwd= /etc/issabel.conf | sed 's/^mysqlrootpwd=//'`
-/usr/src/issabelPBX/framework/install_amp --dbuser=root --dbpass=$MYSQL_ROOTPWD --scripted --language=en || :
-fi
-PODIR=/var/www/html/admin
-else
-echo "mariadb is not running, installation process has been skipped"
-touch /installamp
-fi
-else
-echo "asterisk is not running, installation process has been skipped"
-touch /installamp
+    echo "asterisk is not running, installation process has been skipped"
+    touch /installamp
 fi
 
 # Compile .po files to .mo

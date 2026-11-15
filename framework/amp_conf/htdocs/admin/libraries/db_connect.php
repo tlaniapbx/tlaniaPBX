@@ -1,12 +1,16 @@
 <?php
 
-require_once('DB.php'); //PEAR must be installed
-$MethodChecker = new ReflectionMethod('DB','connect');
-if($MethodChecker->isStatic()==true) {
-    require_once(dirname(__FILE__).'/issabelpbx_DB_static.php');
-} else {
-    require_once(dirname(__FILE__).'/issabelpbx_DB.php');
+// PEAR DB 1.12.3 is vendored in libraries/pear (no distribution packages it
+// on EL10); PEAR.php itself comes from php-pear. Prepend the vendored copy so
+// it wins over any system DB.php, also for code that later does
+// require_once('DB.php').
+$issabelpbx_pear_dir = __DIR__ . '/pear';
+if (strpos(get_include_path(), $issabelpbx_pear_dir) === false) {
+    set_include_path($issabelpbx_pear_dir . PATH_SEPARATOR . get_include_path());
 }
+unset($issabelpbx_pear_dir);
+require_once('DB.php');
+require_once(__DIR__ . '/issabelpbx_DB.php');
 
 switch ($amp_conf['AMPDBENGINE']) {
     case "pgsql":
@@ -58,7 +62,7 @@ switch ($amp_conf['AMPDBENGINE']) {
         break;
 
     default:
-        die_issabelpbx( "Unknown SQL engine: [$db_engine]");
+        die_issabelpbx( "Unknown SQL engine: [" . $amp_conf['AMPDBENGINE'] . "]");
 }
 
 // if connection failed show error

@@ -21,7 +21,7 @@ define("MODULE_DIR",    dirname(__FILE__)."/amp_conf/htdocs/admin/modules/");
 
 # semi constants
 $webroot       = "/var/www/html";
-$ampsbin_dir   = "/usr/local/sbin";
+$ampsbin_dir   = "/usr/sbin";
 $ampbin_dir    = "/var/lib/asterisk/bin";
 $asterisk_user = "asteriskuser";
 $manager_pass  = randomPass(10);
@@ -731,13 +731,16 @@ if (version_compare(phpversion(),'4.3.0','<') || !defined("STDIN")) {
     define('STDIN',fopen("php://stdin","r"));
     define('STDOUT',fopen("php://stdout","r"));
     define('STDERR',fopen("php://stderr","r"));
-    register_shutdown_function( create_function( '' , 'fclose(STDIN); fclose(STDOUT); fclose(STDERR); return true;' ) );
+    register_shutdown_function(function () { fclose(STDIN); fclose(STDOUT); fclose(STDERR); return true; });
 }
 
 // **** Make sure we have PEAR's DB.php, and include it
 
+// PEAR DB is vendored with the framework (EL10 has no php-pear-DB package);
+// prepend it so it is used instead of any system copy.
+set_include_path(dirname(__FILE__).'/amp_conf/htdocs/admin/libraries/pear' . PATH_SEPARATOR . get_include_path());
 outn("Checking for PEAR DB..");
-if (! @ include('DB.php')) {
+if (! @ include_once('DB.php')) {
     out("FAILED");
     fatal("PEAR must be installed (requires DB.php). Include path: ".ini_get("include_path"));
 }
@@ -1365,8 +1368,10 @@ if ((preg_match('/^Asterisk (\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) ||
     if ((version_compare($matches[1], "1.6") < 0)) {
         fatal("Asterisk 1.6, 1.8 or 10 is required for this version of IssabelPBX. Detected version is: ".$matches[1]);
     }
-    if (version_compare($matches[1], "21", "ge")) {
-        fatal("Asterisk 1.6, 1.8, 10, 11, 12, 13, 16, 80 or 20 is required for this version of IssabelPBX. Detected version is: ".$matches[1]);
+    // Asterisk 21+ no longer ships app_macro/chan_sip; the generated dialplan
+    // uses Gosub and PJSIP. Versions newer than the last tested LTS are refused.
+    if (version_compare($matches[1], "25", "ge")) {
+        fatal("Asterisk 1.6, 1.8, 10, 11, 12, 13, 16, 18, 20, 21, 22, 23 or 24 is required for this version of IssabelPBX. Detected version is: ".$matches[1]);
     }
     out("{$matches[1]}");
     $asterisk_version = $matches[1];
@@ -1447,11 +1452,11 @@ case "mysql":
     }
     $datasource = $dbengine.'://'.$new_username.':'.$new_password.'@'.$db_host;
 
-    out("Connecting as: $datasource");
+    out("Connecting as: ".$dbengine."://".$new_username.":***@".$db_host);
 
     $db = DB::connect($datasource); // attempt connection
     if (DB::isError($db)) {
-        fatal("Could not connect to database with supplied credentials (user: $new_username, pass: $new_password)");
+        fatal("Could not connect to database with supplied credentials (user: $new_username): ".$db->getMessage());
     }
 
     $query = "SHOW DATABASES LIKE 'asterisk'";
@@ -1475,7 +1480,7 @@ case "mysql":
 
     $datasource = $dbengine.'://'.$db_user.':'.$db_pass.'@'.$db_host.'/'.$db_name;
 
-    out("Reconnecting as $datasource with asterisk user ");
+    out("Reconnecting as ".$dbengine."://".$db_user.":***@".$db_host."/".$db_name." with asterisk user ");
 
     $db = DB::connect($datasource); // attempt connection
     $db->query('SET NAMES utf8mb4');
@@ -1493,9 +1498,8 @@ case "sqlite3":
     if (isset($amp_conf["AMPDBFILE"]) == "")
         die("AMPDBFILE in /etc/amportal.conf cannot be blank");
 
-    /* on centos this extension is not loaded by default */
-    if (! extension_loaded('sqlite3.so')  && ! extension_loaded('SQLITE3'))
-        dl('sqlite3.so');
+    if (! extension_loaded('sqlite3') && ! extension_loaded('SQLITE3'))
+        fatal("The PHP sqlite3 extension must be loaded to use the sqlite3 engine");
 
 
     /*
@@ -1574,9 +1578,9 @@ if($createinstalldb) {
             $fields[]=$field_create;
 
         }
-        $final_output.="CREATE TABLE `$table` (\n".implode($fields,",\n");
+        $final_output.="CREATE TABLE `$table` (\n".implode(",\n",$fields);
         if(count($count_primary_fields)>1) {
-            $final_output.=",\nPRIMARY KEY (`".implode($count_primary_fields,"`,`")."`)";
+            $final_output.=",\nPRIMARY KEY (`".implode("`,`",$count_primary_fields)."`)";
         }
         $final_output.="\n);\n\n";
 
@@ -1585,7 +1589,7 @@ if($createinstalldb) {
             foreach($data as $idx=>$row) {
                 $fields = count($row);
                 $escaped = array_map('escapeDouble',$row);
-                $final_output.="INSERT INTO `$table` VALUES(\"".implode($escaped,"\",\"")."\");\n";
+                $final_output.="INSERT INTO `$table` VALUES(\"".implode("\",\"",$escaped)."\");\n";
             }
             if(count($data)>0) { $final_output.="\n";}
         }
@@ -1599,6 +1603,7 @@ if($installdb) {
     if(!is_array($db->tableInfo('notifications'))) {
         outn("IssabelPBX DB is empty, inserting standard rows...");
         installampimport_mysql_dump('newinstall.sql');
+        // asteriskcdrdb.cdr schema (filled by cdr_adaptive_odbc; cdr_mysql no longer exists)
         installampimport_mysql_dump('cdr_mysql_table.sql',$dbcdr);
         installampimport_mysql_dump('cel_table.sql',$dbcdr);
         out("Done!");

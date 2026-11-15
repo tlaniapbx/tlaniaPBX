@@ -246,7 +246,7 @@ chown_asterisk() {
 		chmod u+x $ASTVARLIBDIR/$MOHDIR
 	fi
 
-	chown $AMPASTERISKUSER /dev/tty9
+	[ -e /dev/tty9 ] && chown $AMPASTERISKUSER /dev/tty9
 
 	# Ensure that various hardware devices are owned correctly.
 	[ -e /dev/zap ] && chown -R $AMPDEVUSER:$AMPDEVGROUP /dev/zap 
@@ -321,6 +321,16 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 	call_hook check_asterisk
 }
 
+# True when systemd is running and knows an asterisk.service unit, wherever
+# it lives (/usr/lib/systemd/system, /etc/systemd/system, a drop-in, ...).
+# In that case systemd owns the Asterisk process and safe_asterisk must never
+# start a second instance.
+asterisk_systemd_unit() {
+	command -v systemctl >/dev/null 2>&1 || return 1
+	[ -d /run/systemd/system ] || return 1
+	systemctl cat asterisk.service >/dev/null 2>&1
+}
+
 run_asterisk() {
 # check to see if asterisk is running
 echo
@@ -333,8 +343,8 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 			# su - asterisk -c "export PATH=$PATH:/usr/sbin && export LD_LIBRARY_PATH=/usr/local/lib && /usr/sbin/safe_asterisk"
 			export LD_LIBRARY_PATH=/usr/local/lib
 			umask $AMPVMUMASK
-			if [ -f /usr/lib/systemd/system/asterisk.service ]; then
-				systemctl start asterisk
+			if asterisk_systemd_unit; then
+				systemctl start asterisk.service
 			else
 				/usr/sbin/safe_asterisk -U $AMPASTERISKUSER -G $AMPASTERISKGROUP >/dev/null 2>&1
 			fi
@@ -355,6 +365,14 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 stop_asterisk() {
 echo
 echo "STOPPING ASTERISK"
+if asterisk_systemd_unit; then
+	# systemd sends SIGTERM (graceful core stop) and escalates on its own
+	# TimeoutStopSec; stopping it behind systemd's back would get it restarted.
+	systemctl stop asterisk.service
+	echo -ne "Asterisk Stopped" "\n\n"
+	call_hook stop_asterisk
+	return
+fi
 echo "Waiting for Asterisk to Stop Gracefully..."
 pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 	if [ "$pid_length" != "0" -a "$pid_length" != "" ]
@@ -448,6 +466,10 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 kill_amp() {
 	echo
 	echo "KILLING AMP PROCESSES"
+	if asterisk_systemd_unit; then
+		systemctl kill --signal=KILL asterisk.service
+		systemctl stop asterisk.service
+	fi
 	killall -9 safe_asterisk
 	killall -9 asterisk
 	killall -9 mpg123

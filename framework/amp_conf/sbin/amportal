@@ -84,11 +84,11 @@ else
 fi
 
 if [ -x ${AMPBIN}/issabelpbx_engine ]; then
-	${AMPBIN}/issabelpbx_engine $@
+	${AMPBIN}/issabelpbx_engine "$@"
 elif [ -x ${ASTVARLIBDIR}/bin/issabelpbx_engine ]; then
-	${ASTVARLIBDIR}/bin/issabelpbx_engine $@
+	${ASTVARLIBDIR}/bin/issabelpbx_engine "$@"
 elif [ -x /var/lib/asterisk/bin/issabelpbx_engine ]; then
-	/var/lib/asterisk/bin/issabelpbx_engine $@
+	/var/lib/asterisk/bin/issabelpbx_engine "$@"
 else
 	echotr "FATAL: can not find issabelpbx_engine to start Asterisk"
 fi

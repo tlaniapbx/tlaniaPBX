@@ -31,6 +31,14 @@ pid_length=`pidof asterisk|awk '{print length($0)}'`
 		fi
 }
 
+# True when systemd runs and knows an asterisk.service unit (any location);
+# then systemd owns Asterisk and safe_asterisk must not start a second one.
+asterisk_systemd_unit() {
+	command -v systemctl >/dev/null 2>&1 || return 1
+	[ -d /run/systemd/system ] || return 1
+	systemctl cat asterisk.service >/dev/null 2>&1
+}
+
 run_asterisk() {
 # check to see if asterisk is running
 echo
@@ -42,7 +50,11 @@ pid_length=`pidof asterisk|awk '{print length($0)}'`
 		else
 			# su - asterisk -c "export PATH=$PATH:/usr/sbin && export LD_LIBRARY_PATH=/usr/local/lib && /usr/sbin/safe_asterisk"
 			export LD_LIBRARY_PATH=/usr/local/lib
-			/usr/sbin/safe_asterisk -U asterisk -G asterisk
+			if asterisk_systemd_unit; then
+				systemctl start asterisk.service
+			else
+				/usr/sbin/safe_asterisk -U asterisk -G asterisk
+			fi
 			sleep 5
 			check_asterisk
 			sleep 1
@@ -57,7 +69,11 @@ echo "STOPPING ASTERISK"
 pid_length=`pidof asterisk|awk '{print length($0)}'`
 	if [ "$pid_length" != "0" -a "$pid_length" != "" ]
 		then
-			/usr/sbin/asterisk -rx "stop gracefully"
+			if asterisk_systemd_unit; then
+				systemctl stop asterisk.service
+			else
+				/usr/sbin/asterisk -rx "core stop gracefully"
+			fi
 			echo "Asterisk Stopped"
 		fi
 }
@@ -65,6 +81,10 @@ pid_length=`pidof asterisk|awk '{print length($0)}'`
 kill_amp() {
 	echo
 	echo "KILLING AMP PROCESSES"
+	if asterisk_systemd_unit; then
+		systemctl kill --signal=KILL asterisk.service
+		systemctl stop asterisk.service
+	fi
 	killall -9 safe_asterisk
 	killall -9 asterisk
 	killall -9 mpg123
