@@ -96,11 +96,11 @@ if ($extdisplay){
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Deny")?><span><?php echo __("If you want to deny many hosts or networks, use & char as separator.<br/><br/>Example: 192.168.1.0/255.255.255.0&10.0.0.0/255.0.0.0")?></span></a></td>
-        <td><input class="input w100" type="text" name="deny" value="<?php echo (isset($deny) ? $deny : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+        <td><input class="input w100" type="text" name="deny" value="<?php echo (isset($deny) ? manager_html_escape($deny) : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Permit")?><span><?php echo __("If you want to permit many hosts or networks, use & char as separator. Look at deny example.")?></span></a></td>
-        <td><input class="input w100" type="text" name="permit" value="<?php echo (isset($permit) ? $permit : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+        <td><input class="input w100" type="text" name="permit" value="<?php echo (isset($permit) ? manager_html_escape($permit) : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
     </tr>
     <tr>
         <td colspan="2"><h5><?php echo __("Rights")?></h5></td>

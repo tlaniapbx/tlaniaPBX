@@ -8,6 +8,9 @@
  *    does), never interpolated into the SQL string;
  *  - manager_html_escape() and the phpagiconf hook must HTML-escape the
  *    manager name/secret (ENT_QUOTES) at every echo point;
+ *  - the deny/permit inputs in page.manager.php must route the stored values
+ *    through manager_html_escape() so they cannot break out of the value=""
+ *    attribute (SEC-11);
  *  - cli_sanitize_command()/cli_runcommand() must strip CR/LF so extra AMI
  *    actions cannot be chained through the Command action.
  *
@@ -205,6 +208,84 @@ check('phpagiconf hook escapes the option text',
 check('phpagiconf hook output carries no raw payload markup',
 	strpos($html, '<b>') === false && strpos($html, '<script>') === false
 	&& strpos($html, 's\'"<b>') === false, $html);
+
+/* ---- SEC-11: deny/permit value attribute escaping (page.manager.php) ---- */
+
+// Framework helper doubles so page.manager.php can render standalone; the
+// page's own escaping stays observable through the rendered HTML.
+if (!function_exists('engine_getinfo')) {
+	function engine_getinfo() { return array('version' => '22.1.0'); }
+}
+if (!function_exists('drawListMenu')) {
+	function drawListMenu($results, $type, $dispnum, $extdisplay) { }
+}
+if (!function_exists('needreload')) {
+	function needreload() { }
+}
+if (!function_exists('redirect_standard')) {
+	function redirect_standard($unset = '') { }
+}
+if (!function_exists('_dgettext')) {
+	function _dgettext($domain, $message) { return $message; }
+}
+if (!function_exists('form_switch')) {
+	function form_switch($name, $value = false, $checked = false) {
+		return "<input type='checkbox' name='".$name."'>";
+	}
+}
+if (!function_exists('js_display_confirmation_toasts')) {
+	function js_display_confirmation_toasts() { return ''; }
+}
+if (!function_exists('form_action_bar')) {
+	function form_action_bar($extdisplay) { return ''; }
+}
+
+// Renders page.manager.php for one stored manager row (edit view): the path
+// where DB-stored deny/permit values are reflected into value="" attributes.
+function manager_page_render($row) {
+	global $db;
+	$db->rows = array();
+	$db->row = $row;
+	$_REQUEST = array('action' => '', 'extdisplay' => $row['name']);
+	$GLOBALS['amp_conf']['AMPMGRUSER'] = 'issabelpbxmanager';
+	$type = $display = '';
+	ob_start();
+	require __DIR__.'/../../manager/page.manager.php';
+	return ob_get_clean();
+}
+
+$hostile_field = '1"><script>alert(1)</script>';
+check('manager_html_escape neutralizes a hostile deny/permit value',
+	manager_html_escape($hostile_field) === '1&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;', manager_html_escape($hostile_field));
+check('manager_html_escape keeps a legit netmask unchanged',
+	manager_html_escape('255.255.255.0/24') === '255.255.255.0/24');
+check('manager_html_escape renders the & separator HTML-safe',
+	manager_html_escape('192.168.1.0/255.255.255.0&10.0.0.0/255.0.0.0') === '192.168.1.0/255.255.255.0&amp;10.0.0.0/255.0.0.0');
+
+$page = manager_page_render(array(
+	'name' => 'admin', 'secret' => 's3cret',
+	'deny' => $hostile_field, 'permit' => $hostile_field,
+	'read' => 'system', 'write' => 'call',
+));
+foreach (array('deny', 'permit') as $field) {
+	$found = preg_match('/name="'.$field.'" value="([^"]*)"/', $page, $m) === 1;
+	check("page.manager.php escapes the stored $field value attribute",
+		$found && $m[1] === manager_html_escape($hostile_field),
+		$found ? $m[1] : 'value attribute for '.$field.' not found');
+	check("page.manager.php carries no raw <, > or \" in the $field value attribute",
+		$found && strpos($m[1], '<') === false && strpos($m[1], '>') === false
+		&& strpos($m[1], '"') === false);
+}
+
+$page = manager_page_render(array(
+	'name' => 'admin', 'secret' => 's3cret',
+	'deny' => '255.255.255.0/24', 'permit' => '255.255.255.0/24',
+	'read' => 'system', 'write' => 'call',
+));
+check('legit deny netmask passes through the value attribute unchanged',
+	strpos($page, 'name="deny" value="255.255.255.0/24"') !== false);
+check('legit permit netmask passes through the value attribute unchanged',
+	strpos($page, 'name="permit" value="255.255.255.0/24"') !== false);
 
 check('no PHP messages', $php_messages === 0, "$php_messages message(s)");
 

@@ -63,7 +63,7 @@ function manager_get_config($engine) {
 	}
 }
 
-// Escape a manager field (name, secret) for HTML output
+// Escape a manager field (name, secret, deny, permit) for HTML output
 function manager_html_escape($p_value) {
 	return htmlspecialchars($p_value, ENT_QUOTES);
 }
