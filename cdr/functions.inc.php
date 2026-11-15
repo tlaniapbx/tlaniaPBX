@@ -125,10 +125,10 @@ function cdr_get_cel($uid, $cel_table = 'asteriskcdrdb.cel') {
 
 	// get first set of CEL records
 	//
-	$sql_start = $sql_base . "uniqueid = '$uid' OR linkedid = '$uid'" . $sql_order;
-	$pass = $dbcdr->getAll($sql_start,DB_FETCHMODE_ASSOC);
+	$sql_start = $sql_base . "uniqueid = ? OR linkedid = ?" . $sql_order;
+	$pass = $dbcdr->getAll($sql_start, array((string) $uid, (string) $uid), DB_FETCHMODE_ASSOC);
 	if(DB::IsError($pass)) {
-		die_issabelpbx($pass->getDebugInfo() . "SQL - <br /> $sql_start" );
+		die_issabelpbx($pass->getDebugInfo() . "SQL - <br /> " . htmlspecialchars($sql_start));
 	}
 
 	$last_criteria = array();
@@ -141,7 +141,7 @@ function cdr_get_cel($uid, $cel_table = 'asteriskcdrdb.cel') {
 	// found all the records
 	//
 	while (!$done) {
-		unset($next);
+		$next = array();
 		foreach ($pass as $set) {
 			$next[] = $set['uniqueid'];
 			$next[] = $set['linkedid'];
@@ -157,13 +157,15 @@ function cdr_get_cel($uid, $cel_table = 'asteriskcdrdb.cel') {
 		}
 		unset($pass);
 
-		$set = "('" . implode("','",$next) . "')"; 
+		$ids = $next ? array_values($next) : array('');
+		$set = '(' . implode(',', array_fill(0, count($ids), '?')) . ')';
 		$sql_next = $sql_base . "uniqueid IN $set OR linkedid IN $set" . $sql_order;
+		$params = array_merge($ids, $ids);
 		$last_criteria = $next;
 		$next = array();
-		$pass = $dbcdr->getAll($sql_next,DB_FETCHMODE_ASSOC);
+		$pass = $dbcdr->getAll($sql_next, $params, DB_FETCHMODE_ASSOC);
 		if(DB::IsError($pass)) {
-			die_issabelpbx($pass->getDebugInfo() . "SQL - <br /> $sql_next" );
+			die_issabelpbx($pass->getDebugInfo() . "SQL - <br /> " . htmlspecialchars($sql_next));
 		}
 	}
 	return $pass;
