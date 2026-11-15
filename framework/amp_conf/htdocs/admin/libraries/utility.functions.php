@@ -1356,6 +1356,42 @@ function download_file($file, $name = '', $type = '', $force_download = false) {
  *
  * allows IssabelPBX to update the manager credentials primarily used by Advanced Settings and Backup and Restore.
  */
+/**
+ * Rewrite manager.conf line by line with $edit (a callable that returns the new
+ * line), keeping a .bak copy as `sed -i.bak` did. The new value never goes through
+ * a shell. Returns 0 on success and 1 on failure (like a command exit status) and
+ * appends failure details to $output.
+ */
+function ipbx_manager_conf_edit($conf_file, $value, $edit, &$output) {
+    if (preg_match('/[\r\n]/', (string)$value)) {
+        $output[] = 'value contains a line break';
+        return 1;
+    }
+    $lines = @file($conf_file);
+    if ($lines === false) {
+        $output[] = "cannot read $conf_file";
+        return 1;
+    }
+    if (!@copy($conf_file, $conf_file . '.bak')) {
+        $output[] = "cannot write $conf_file.bak";
+        return 1;
+    }
+    $new = '';
+    foreach ($lines as $line) {
+        $eol = '';
+        if (preg_match('/(\r?\n)$/', $line, $m)) {
+            $eol = $m[1];
+            $line = substr($line, 0, -strlen($eol));
+        }
+        $new .= $edit($line) . $eol;
+    }
+    if (@file_put_contents($conf_file, $new) === false) {
+        $output[] = "cannot write $conf_file";
+        return 1;
+    }
+    return 0;
+}
+
 function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
     global $amp_conf, $astman, $db;
     $conf_file = $amp_conf['ASTETCDIR'] . '/manager.conf';
@@ -1363,7 +1399,15 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
     $output = array();
 
     if ($user !== false && $user != '') {
-        exec('sed -i.bak "s/\s*\[general\].*$/TEMPCONTEXT/;s/\[.*\]/\[' . $amp_conf['AMPMGRUSER'] . '\]/;s/^TEMPCONTEXT$/\[general\]/" '. $conf_file, $output, $ret);
+        // Rename every section except [general] to the new user (what the old sed did),
+        // without passing the value through a shell.
+        $new_user = $amp_conf['AMPMGRUSER'];
+        $ret = ipbx_manager_conf_edit($conf_file, $new_user, function ($line) use ($new_user) {
+            if (preg_match('/\s*\[general\].*$/', $line)) {
+                return preg_replace('/\s*\[general\].*$/', '[general]', $line);
+            }
+            return preg_replace_callback('/\[.*\]/', function () use ($new_user) { return '[' . $new_user . ']'; }, $line, 1);
+        }, $output);
         if ($ret) {
             dbug($output);
             dbug($ret);
@@ -1376,11 +1420,14 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
 
     if ($pass !== false && $pass != '') {
         unset($output);
-        exec('sed -i.bak "s/secret\s*=.*$/secret = ' . $amp_conf['AMPMGRPASS'] . '/" ' . $conf_file, $output, $ret2);
+        $new_pass = $amp_conf['AMPMGRPASS'];
+        $ret2 = ipbx_manager_conf_edit($conf_file, $new_pass, function ($line) use ($new_pass) {
+            return preg_replace_callback('/secret\s*=.*$/', function () use ($new_pass) { return 'secret = ' . $new_pass; }, $line, 1);
+        }, $output);
         if ($ret2) {
             dbug($output);
             dbug($ret2);
-            issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("Failed changing AMI password to [%s], internal failure details follow:"),$amp_conf['AMPMGRPASS']));
+            issabelpbx_log(IPBX_LOG_ERROR,__("Failed changing AMI password, internal failure details follow:"));
             foreach ($output as $line) {
                 issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("AMI failure details:"),$line));
             }
@@ -1405,8 +1452,10 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
     //attempt to set writetimeout
     unset($output);
     if ($writetimeout) {
-        exec('sed -i.bak "s/writetimeout\s*=.*$/writetimeout = '
-            . $amp_conf['ASTMGRWRITETIMEOUT'] . '/" ' . $conf_file, $output, $ret3);
+        $new_wt = (string)(int)$amp_conf['ASTMGRWRITETIMEOUT'];
+        $ret3 = ipbx_manager_conf_edit($conf_file, $new_wt, function ($line) use ($new_wt) {
+            return preg_replace_callback('/writetimeout\s*=.*$/', function () use ($new_wt) { return 'writetimeout = ' . $new_wt; }, $line, 1);
+        }, $output);
         if ($ret3) {
             dbug($output);
             dbug($ret3);
