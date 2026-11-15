@@ -599,11 +599,10 @@ $order = 'ORDER BY ' . ((isset($_POST['order']) && in_array($_POST['order'], $cd
 $sort = (isset($_POST['sort']) && strtoupper($_POST['sort']) == 'ASC') ? 'ASC' : 'DESC';
 $group = (isset($_POST['group']) && in_array($_POST['group'], $cdr_group_values, true)) ? $_POST['group'] : 'day';
 
-// LIMIT: a positive integer, at most 100000; anything else uses the default.
-$cdr_max_limit = 100000;
+// LIMIT: any positive integer, used as given (as before); anything else uses the default.
 $result_limit = $db_result_limit;
 if (isset($_POST['limit']) && ctype_digit(trim($_POST['limit'])) && (int) trim($_POST['limit']) > 0) {
-	$result_limit = min((int) trim($_POST['limit']), $cdr_max_limit);
+	$result_limit = (int) trim($_POST['limit']);
 }
 
 // Build the "WHERE" part of the query
