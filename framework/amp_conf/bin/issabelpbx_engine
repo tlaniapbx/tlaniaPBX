@@ -439,7 +439,9 @@ ipbx_chown_r() {
 ipbx_chmod_r() {
 	local _icm_path
 	_icm_path=$(ipbx_owned_path "$2") || return 0
-	chmod -R -- "$1" "$_icm_path"
+	# chmod -R follows a symlink named on the command line: run it as the
+	# owner of the tree (just chowned), so a swapped path cannot reach /etc
+	run_as_asterisk chmod -R -- "$1" "$_icm_path"
 }
 
 # chown owner of one path (not recursive), never the target of a symlink

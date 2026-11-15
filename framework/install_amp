@@ -1762,19 +1762,23 @@ if ($install_files)
     }
     if(!file_exists($amp_conf['AMPWEBROOT'].'/admin/modules/_cache')) {
         mkdir($amp_conf['AMPWEBROOT'].'/admin/modules/_cache',0777,true);
-        chown($amp_conf['AMPWEBROOT'].'/admin/modules',$asteriskuser);
+        // lchown: a symlinked modules dir must not hand its target to asterisk
+        if (!is_link($amp_conf['AMPWEBROOT'].'/admin/modules')) {
+            lchown($amp_conf['AMPWEBROOT'].'/admin/modules',$asteriskuser);
+        }
         if(!file_exists($amp_conf['AMPWEBROOT'].'/admin/modules')) {
             die("We were not able to create the web modules directory, which is important\n");
         }
     }
-    if (!is_file("/etc/asterisk/voicemail.conf")) {  
-        copy("/etc/asterisk/voicemail.conf.template","/etc/asterisk/voicemail.conf"); 
-    } else {  
+    // both files live in the asterisk-owned /etc/asterisk: copy them as
+    // asterisk, so a planted symlink cannot make root write anywhere
+    if (!is_file("/etc/asterisk/voicemail.conf")) {
+        install_run_as_user(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template', '/etc/asterisk/voicemail.conf'));
+    } else {
         exec("grep vm_email /etc/asterisk/voicemail.conf", $output, $return);
         if($return==1) {
             if(is_file("/etc/asterisk/voicemail.conf.template")) {
-                unlink("/etc/asterisk/voicemail.conf");
-                copy("/etc/asterisk/voicemail.conf.template","/etc/asterisk/voicemail.conf"); 
+                install_run_as_user(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template', '/etc/asterisk/voicemail.conf'));
             }
         }
     }

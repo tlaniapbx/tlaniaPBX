@@ -181,7 +181,7 @@ got=$(run_engine chown_asterisk)
 for want in \
 	'chown|-R|-P|--|asterisk:asterisk|/var/run/asterisk|' \
 	'chown|-R|-P|--|asterisk:asterisk|/etc/asterisk|' \
-	'chmod|-R|--|g+w|/etc/asterisk|' \
+	'run_as_asterisk|chmod|-R|--|g+w|/etc/asterisk|' \
 	'chown|-R|-P|--|asterisk:asterisk|/var/lib/asterisk|' \
 	'chown|-R|-P|--|asterisk:asterisk|/var/log/asterisk|' \
 	'chown|-R|-P|--|asterisk:asterisk|/var/spool/asterisk|' \
@@ -230,6 +230,26 @@ check "remove_dangling_links: find -L ... -delete as the asterisk user" $? "$got
 # --- the engine keeps chown -R off symlinks ----------------------------------
 ! grep -vE '^[[:space:]]*#' "$engine" | grep -E 'chown[^|]*-[A-Za-z]*[LH]' | grep -q .
 check "engine: no chown -L/-H (no symlink traversal)" $?
+
+# --- amp_mkdir, voicemail.conf and the modules dir (T21v verifier P1-P3) -----
+inj_dir=$(mktemp -d)
+php -r '
+	$runas_uid = "nobody"; $runas_gid = "nobody";
+	function out($m) {} function outn($m) {} function debug($m) {}
+	require $argv[1];
+	amp_mkdir($argv[2]."/spool;touch ".$argv[2]."/pwned_mkdir", "0755", true);
+' "$lib" "$inj_dir" >/dev/null 2>&1
+[ ! -e "$inj_dir/pwned_mkdir" ]
+check "amp_mkdir: a directory name with ;touch is never run by a shell" $?
+rm -rf "$inj_dir"
+! grep -qE 'exec\("chown -R \$runas_uid' "$lib"
+check "amp_mkdir: no unescaped chown -R shell string left" $?
+grep -q "install_run_as_user(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template'" "$here/../install_amp" &&
+	! grep -qE '^[[:space:]]*copy\("/etc/asterisk/voicemail.conf.template"' "$here/../install_amp"
+check "install_amp: voicemail.conf is copied as asterisk, not by root copy()" $?
+grep -q "if (!is_link(\$amp_conf\['AMPWEBROOT'\].'/admin/modules')) {" "$here/../install_amp" &&
+	! grep -qE "^[[:space:]]*chown\(\$amp_conf\['AMPWEBROOT'\]\.'/admin/modules'" "$here/../install_amp"
+check "install_amp: the modules dir is lchown'ed only when it is not a symlink" $?
 
 echo
 if [ $failures -gt 0 ]; then

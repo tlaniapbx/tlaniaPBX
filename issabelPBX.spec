@@ -25,7 +25,7 @@ Requires:       util-linux
 # killall, pidof/pgrep, msgfmt, sudo -u, crontab
 Requires:       psmisc procps-ng gettext sudo cronie
 # %%post may run install_amp right away
-Requires(post): procps-ng gettext sudo php-cli php-mysqlnd php-pear php-process
+Requires(post): procps-ng gettext sudo php-cli php-mysqlnd php-pear php-process util-linux coreutils
 # PEAR DB 1.12.3 is vendored in framework/amp_conf/htdocs/admin/libraries/pear
 # (no php-pear-DB package on EL10).
 

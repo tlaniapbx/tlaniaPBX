@@ -233,6 +233,16 @@ function install_run_as_user(array $argv, $mode = 'exec', &$output = null) {
     return $retval;
 }
 
+/**
+ * chown -R a directory amp_mkdir() created to the IssabelPBX user.
+ * The path can come from settings asterisk controls (asterisk.conf,
+ * amportal.conf): never through a shell, and never following symlinks.
+ */
+function amp_mkdir_chown($directory) {
+    global $runas_uid, $runas_gid;
+    exec('chown -R -P -- '.escapeshellarg($runas_uid.':'.$runas_gid).' '.escapeshellarg($directory));
+}
+
 function amp_mkdir($directory, $mode = "0755", $recursive = false) {
     global $runas_uid;
     global $runas_gid;
@@ -243,17 +253,17 @@ function amp_mkdir($directory, $mode = "0755", $recursive = false) {
         if ($recursive) {
             $output = false;
             $return_value = false;
-            exec("mkdir -m ".$mode." -p ".$directory,  $output, $return_value);
-            exec("chown -R $runas_uid:$runas_gid $directory");
+            exec("mkdir -m ".escapeshellarg($mode)." -p -- ".escapeshellarg($directory),  $output, $return_value);
+            amp_mkdir_chown($directory);
             return ($return_value == 0);
         } else {
             $ret=mkdir($directory, $modenum);
-            exec("chown -R $runas_uid:$runas_gid $directory");
+            amp_mkdir_chown($directory);
             return $ret;
         }
     } else {
         $ret=mkdir($directory, $modenum, $recursive);
-        exec("chown -R $runas_uid:$runas_gid $directory");
+        amp_mkdir_chown($directory);
         return $ret;
     }
 }
