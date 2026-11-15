@@ -423,7 +423,9 @@ function install_file_ops(array $ops) {
         return array('errors' => array('file operations not run: a path is not valid UTF-8'), 'results' => array());
     }
     $php = PHP_BINARY != '' ? PHP_BINARY : 'php';
-    $rc = install_run_as_user_stdin(array($php, '-n', '-d', 'display_errors=stderr', '-r',
+    // no -n: shared extensions (json on some PHP builds) come from the
+    // root-owned php.ini/php.d; only the prepend/append hooks are cleared
+    $rc = install_run_as_user_stdin(array($php, '-d', 'auto_prepend_file=', '-d', 'auto_append_file=', '-d', 'display_errors=stderr', '-r',
         'require $argv[1]; exit(install_file_ops_worker());', __FILE__), $input, $output);
     // the worker's output is untrusted (it runs as the asterisk user): JSON only
     $result = null;
