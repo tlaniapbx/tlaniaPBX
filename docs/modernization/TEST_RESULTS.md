@@ -33,6 +33,11 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 
 **No probado** — plan en TEST_PLAN.md (Fase 6). El entorno docker documentado (`issabel/base:alma10` → `issabel/pbx` → `issabel/framework` → `issabel/issabelpbx`) debe inspeccionarse antes de usarse (misión §12: no presuponer disponibilidad; requiere sudo: `make -C docker … DOCKER="sudo docker"`).
 
-## Regresión
+## Regresión (arnés framework/tests)
 
-La línea base estática de arriba es la referencia inicial del programa. No hay cambios de código todavía, luego no hay regresión que medir.
+| Prueba | Resultado | Estado |
+|---|---|---|
+| Arnés completo `framework/tests/` (7 shell + 4 PHP, 11 runners) | **11/11 PASS** (logs: `/tmp/issabelpbx-baseline/harness/`) | **Verificado** — línea base de regresión del programa |
+| TD-7 inspección (3 sitios debug_backtrace) | sin mutación de parámetros — falso positivo heurístico | **Verificado** (documentado en TD-7, sin cambio de código) |
+
+Los fixes TD-1/TD-3-E2 se verificaron contra este arnés (dialplan_engine + db_connect ALL PASS); los cambios de código son 2 líneas en total (1 archivo + 1 vendor), sin otra superficie tocada.

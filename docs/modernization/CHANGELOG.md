@@ -2,6 +2,13 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.2.1] — 2026-11-15 — Fase 3 estática cerrada
+
+- Arnés completo `framework/tests/`: **11/11 PASS** — línea base de regresión del programa.
+- TD-7 cerrado sin cambio: los 3 sitios debug_backtrace no mutan parámetros (falso positivo heurístico, verificado por lectura).
+- Decisión de entrega registrada: chained PRs por área (elección del humano); DAHDI/TD-13 sigue pendiente.
+- Auditoría profunda de los 61 árboles restantes lanzada en background (Fase 4).
+
 ## [0.2.0] — 2026-11-15 — Fase 2 estática completada + primeros bloqueadores corregidos
 
 - Mapa de riesgos del explorador integrado: PHP 8.5 vivo esencialmente limpio (falsos positivos resueltos: each()=jQuery, mysql_*=columnas, strftime=shim, ctors PHP4=shims); chan_sip 100% gated; ext_macro emite solo Gosub.

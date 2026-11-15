@@ -14,7 +14,7 @@ Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota 
 | TD-4 | — | 29 hits `\beach\(` | **Falso positivo**: todos jQuery `.each(` en JS dentro de PHP | explorador | **resuelto — no deuda** |
 | TD-5 | — | 27 hits `mysql_*` | **Falso positivo**: nombres de columnas/comentarios; 0 llamadas ext/mysql | explorador | **resuelto — no deuda** |
 | TD-6 | — | `strftime` 3 archivos | **Resuelto**: 0 uso vivo; cdr/page.cdr.php:1143 tiene shim propio | explorador | **resuelto — no deuda** |
-| TD-7 | MEDIUM | superfecta_base.php:1250; superfecta/agi/phpagi.php:1779; framework/agi-bin/phpagi.php:1782 | debug_backtrace con parámetro por referencia (`NeedsInspection`) | phpcs W3 | pendiente inspección (Fase 3) |
+| TD-7 | MEDIUM | superfecta_base.php:1250; superfecta/agi/phpagi.php:1779; framework/agi-bin/phpagi.php:1782 | debug_backtrace con parámetro por referencia (`NeedsInspection`) | phpcs W3 | **verificado — falso positivo heurístico**: lectura de los 3 sitios (2026-11-15): ningún parámetro se muta (`$levelname`/`$level_name` son variables distintas; sin `&`); la copia framework de phpagi ya documenta el patrón de ola previa. Aceptado sin churn |
 | TD-8 | LOW | 8 nombres `__*` reservados (directory.lib.php ×4, page.agi ×2, core/install.php ×2) | estilo; funcionan | phpcs W4 | backlog — al tocar archivo |
 | TD-9 | LOW | build/5.0/files/rqlite.php | curl_close() deprecado 8.5 (árbol legacy fuera del pipeline) | phpcs W5 | no aplica |
 | TD-10 | — | ext_macro 318 / chan_sip 98 / Macro( 50 hits | Clasificado: emisión Gosub-only verificada; chan_sip 100% tras gate `core_chan_sip_available()` | explorador | **resuelto** — detalles en ASTERISK24_COMPATIBILITY.md |
