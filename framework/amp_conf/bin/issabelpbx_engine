@@ -411,6 +411,7 @@ ipbx_owned_path() {
 		/run/asterisk | /run/asterisk/* | /var/run/asterisk | /var/run/asterisk/* | \
 		/var/www/?* | \
 		/var/lib/php/session | /var/lib/php/session/* | \
+		/var/lib/php/session-asterisk | /var/lib/php/session-asterisk/* | \
 		/tmp/issabelpbx_debug.log)
 			printf '%s\n' "$_iop_real"
 			;;

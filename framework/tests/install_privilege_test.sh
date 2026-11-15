@@ -251,6 +251,15 @@ grep -q "if (!is_link(\$amp_conf\['AMPWEBROOT'\].'/admin/modules')) {" "$here/..
 	! grep -qE "^[[:space:]]*chown\(\$amp_conf\['AMPWEBROOT'\]\.'/admin/modules'" "$here/../install_amp"
 check "install_amp: the modules dir is lchown'ed only when it is not a symlink" $?
 
+# --- framework PHP session dir allowed; %post keeps the DB password off argv -
+# (the path does not exist on a build host, so check the allowlist itself)
+grep -qF '/var/lib/php/session-asterisk | /var/lib/php/session-asterisk/* |' "$engine"
+check "allowlist: the Issabel framework session dir /var/lib/php/session-asterisk" $?
+! grep -qE 'install_amp[^#]*--dbpass=' "$here/../../issabelPBX.spec" &&
+	grep -q 'IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"' "$here/../../issabelPBX.spec" &&
+	grep -q "getenv('IPBX_INSTALL_DBPASS')" "$installamp"
+check "spec %post passes the MariaDB root password in the environment, not argv" $?
+
 echo
 if [ $failures -gt 0 ]; then
 	echo "$failures assertion(s) failed"

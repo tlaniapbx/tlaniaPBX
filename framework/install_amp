@@ -934,6 +934,13 @@ $dbengine = 'mysqli';
 $dbfile = '/etc/asterisk/sqldata.db';
 $new_username = null;
 $new_password = null;
+// the RPM %post passes the MariaDB root password in the environment, not
+// on the command line, so it does not show in ps; --dbpass still wins
+if (($env_dbpass = getenv('IPBX_INSTALL_DBPASS')) !== false && $env_dbpass !== '') {
+    $new_password = $env_dbpass;
+}
+putenv('IPBX_INSTALL_DBPASS');
+unset($env_dbpass);
 
 $runas_uid = "asterisk";
 $runas_gid = "asterisk";

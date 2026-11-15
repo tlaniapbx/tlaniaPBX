@@ -100,7 +100,8 @@ if pgrep -x asterisk >/dev/null 2>&1; then
         if [ -z "$MYSQL_ROOTPWD" ]; then
             /usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
         else
-            /usr/src/issabelPBX/framework/install_amp --dbuser=root --dbpass="$MYSQL_ROOTPWD" --installdb --scripted --language=en || :
+            # through the environment: a --dbpass argument shows in ps
+            IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD" /usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
         fi
     else
         echo "mariadb is not running, installation process has been skipped"
