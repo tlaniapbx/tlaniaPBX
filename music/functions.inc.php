@@ -129,4 +129,37 @@ function music_rmdirr($dirname)
 	return rmdir($dirname);
 }
 
+/*
+ * Return a validated MoH file name, or false when $name may not be used.
+ *
+ * Uploaded file names are attacker-influenced data: they are used to build
+ * destination paths and command lines (sox/mpg123/lame), so anything that is
+ * not a plain audio file name is rejected here instead of being escaped on
+ * use. Rules:
+ *   - must be a non-empty string (forged multipart array names rejected)
+ *   - no path separators ("/" or "\") anywhere: traversal names are rejected
+ *     outright, not silently stripped
+ *   - basename only, as defense in depth
+ *   - whitelist: letters, digits, spaces, dot, hyphen, underscore; must start
+ *     with an alphanumeric character (blocks ".." and hidden/control files
+ *     such as .random/.custom used by this module); at most 100 characters
+ *   - control characters and shell metacharacters are outside the whitelist
+ *
+ * The whitelist also excludes every shell metacharacter, so the returned name
+ * is safe for escapeshellarg() quoting in process_mohfile().
+ */
+function music_validate_filename($name) {
+	if (!is_string($name) || $name === '') {
+		return false;
+	}
+	if (strpbrk($name, "/\\") !== false) {
+		return false;
+	}
+	$name = basename($name);
+	if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,99}$/', $name)) {
+		return false;
+	}
+	return $name;
+}
+
 ?>

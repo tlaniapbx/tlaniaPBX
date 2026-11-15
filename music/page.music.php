@@ -64,7 +64,7 @@ switch ($action) {
             $file_array = build_list();
             $numf = count($file_array);
 
-            $del = $_REQUEST['del'];
+            $del = basename((string)$_REQUEST['del']);
             if($del=='') {
                 $_SESSION['msg']=base64_encode(__('No file specified'));
                 $_SESSION['msgtype']='error';
@@ -124,12 +124,23 @@ switch ($action) {
 
         if (isset($_FILES['mohfile']['tmp_name']) && is_uploaded_file($_FILES['mohfile']['tmp_name'])) {
             //echo $_FILES['mohfile']['name']." uploaded OK";
-            move_uploaded_file($_FILES['mohfile']['tmp_name'], $path_to_dir."/orig_".$_FILES['mohfile']['name']);
+            // The uploaded name is attacker-influenced data: validate it before
+            // any use and build every destination path from the validated name.
+            $mohfilename = music_validate_filename($_FILES['mohfile']['name']);
+            if ($mohfilename === false) {
+                $msg = __("Invalid file name").": ".htmlentities(is_string($_FILES['mohfile']['name'])?$_FILES['mohfile']['name']:'');
+                $msg.= " - ".__("Only letters, numbers, spaces, dots, dashes and underscores are allowed");
+                $_SESSION['msg']=base64_encode($msg);
+                $_SESSION['msgtype']='error';
+                $_SESSION['msgtstamp']=time();
+                redirect_standard('extdisplay');
+            }
+            move_uploaded_file($_FILES['mohfile']['tmp_name'], $path_to_dir."/orig_".$mohfilename);
     
             if ($amp_conf['AMPMPG123']) {
-                $process_err = process_mohfile($_FILES['mohfile']['name'],true,$volume);
+                $process_err = process_mohfile($mohfilename,true,$volume);
             } else {
-                $process_err = process_mohfile($_FILES['mohfile']['name'],($_REQUEST['onlywav'] != ''));
+                $process_err = process_mohfile($mohfilename,($_REQUEST['onlywav'] != ''));
             }
     
             if (isset($process_err)) {
@@ -237,7 +248,13 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
 
     $output = 0;
     $returncode = 0;
-    $mohfile = escapeshellcmd($mohfile);
+    // Defense in depth: re-validate the file name before it is used in any
+    // path or command. Every dynamic argument below is additionally quoted
+    // with escapeshellarg().
+    $mohfile = music_validate_filename($mohfile);
+    if ($mohfile === false) {
+        return __("Invalid file name");
+    }
     $origmohfile=$path_to_dir."/orig_".$mohfile;
     if ($amp_conf['AMPMPG123']) {
         if($onlywav) {
@@ -245,17 +262,17 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
 
             // If we are dealing with an MP3, we need to decode it to a wav file. mpg123 -w writes the converted output to $origmohfile.wav
             if (strtoupper(substr($origmohfile,-4)) == '.MP3') {
-                $mpg123cmd = "mpg123 -w \"".substr($origmohfile,0,strrpos($origmohfile,".")).".wav\" \"".$origmohfile."\" 2>&1 ";
+                $mpg123cmd = "mpg123 -w ".escapeshellarg(substr($origmohfile,0,strrpos($origmohfile,".")).".wav")." ".escapeshellarg($origmohfile)." 2>&1 ";
                 exec($mpg123cmd, $output, $returncode);
             }
             $newmohfile = $path_to_dir."/wav_".$newname.".wav";
             //We need to take the output of mpg123 to use in the sox conversion. If we used $origmohfile directly then we would be bypassing mpg123. The mpg123 might not be needed on some systems if we had the sox version with mp3 compiled in. The standard rpmforge sox rpm does not have mp3 included.
             //$soxcmd = "sox \"".$origmohfile."\"";
             $source_file = substr($origmohfile,0,strrpos($origmohfile,".")).".wav";
-            $soxcmd = "sox \"".$source_file."\"";
-            $soxcmd .= " -r 8000 -c 1 \"".$newmohfile."\"";
+            $soxcmd = "sox ".escapeshellarg($source_file);
+            $soxcmd .= " -r 8000 -c 1 ".escapeshellarg($newmohfile);
             if($volume){
-                $soxcmd .= " vol ".$volume;
+                $soxcmd .= " vol ".escapeshellarg($volume);
             }
             $soxresample = " rate -ql ";
             exec($soxcmd.$soxresample."2>&1", $output, $returncode);
@@ -265,7 +282,9 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
                 //
                 $output = array();
                 $returncode = 0;
-                exec("rm -rf \"".$newmohfile."\"");
+                // $newmohfile is built from a validated name inside the MoH
+                // directory, so a plain unlink of that one file is enough
+                @unlink($newmohfile);
                 exec($soxcmd."2>&1", $output, $returncode);
                 // if sox prints no warnings, then despite the return code we will assume it is good
                 if (empty($output)) {
@@ -286,19 +305,19 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
 
         if(!$onlywav) {
             $newmohfile=$path_to_dir."/". ((strpos($newname,'.mp3') === false) ? $newname.".mp3" : $newname);
-            $lamecmd="lame --cbr -m m -t -F \"".$origmohfile."\" \"".$newmohfile."\" 2>&1 ";
+            $lamecmd="lame --cbr -m m -t -F ".escapeshellarg($origmohfile)." ".escapeshellarg($newmohfile)." 2>&1 ";
             if (strpos($newmohfile,'.mp3') !== false) {
                 exec($lamecmd, $output, $returncode);
             }
         } else {
             $newmohfile = $path_to_dir."/wav_".$newname;
-            $soxcmd = "sox \"".$origmohfile."\" -r 8000 -c 1 \"".$newmohfile."\" ";
+            $soxcmd = "sox ".escapeshellarg($origmohfile)." -r 8000 -c 1 ".escapeshellarg($newmohfile)." ";
             $soxresample = "rate -ql ";
             exec($soxcmd.$soxresample."2>&1", $output, $returncode);
             if ($returncode != 0) {
                 // try it again without the resample in case the input sample rate was the same
                 //
-                exec("rm -rf \"".$newmohfile."\"");
+                @unlink($newmohfile);
                 exec($soxcmd."2>&1", $output, $returncode);
             }
         }
@@ -307,15 +326,13 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
     if ($returncode != 0) {
         return join("<br>\n", $output);
     }
-    $rmcmd="rm -f \"". $origmohfile."\"";
-    exec($rmcmd);
+    @unlink($origmohfile);
     if ($amp_conf['AMPMPG123']) {
         // If this started as an mp3, we converted it to a wav and then transcoded it from there,
         // so we have two "original" files to delete
         //
         if (strpos($origmohfile,'.mp3') | strpos($origmohfile,'.MP3') !== false)  {
-            $rmcmd="rm -f \"". substr($origmohfile,0,strrpos($origmohfile,".")).".wav\"";
-            exec($rmcmd);
+            @unlink(substr($origmohfile,0,strrpos($origmohfile,".")).".wav");
         }
     } // AMPMPG123
     return null;
