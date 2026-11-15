@@ -48,8 +48,13 @@ Cambios respecto del original
   `systemctl cat asterisk.service`. Para detener Asterisk primero piden `core stop gracefully`
   y esperan `ASTSTOPTIMEOUT` (las llamadas activas terminan), después ejecutan
   `systemctl stop`, y avisan si no se detuvo. `safe_asterisk` solo se usa sin systemd, así que
-  nunca se inicia un segundo Asterisk. `amportal` carga la configuración con
-  `eval "$(gen_amp_conf.php)"`, que ahora exporta los valores con `escapeshellarg()`.
+  nunca se inicia un segundo Asterisk. Si la unidad tiene `Restart=always` u `on-success`,
+  se detiene solo con `systemctl stop` (un `core stop` limpio la reiniciaría).
+  `amportal` y `issabelpbx_engine` cargan la configuración con `gen_amp_conf.php`, que exporta
+  cada valor con `escapeshellarg()` en una sola línea, omite nombres que alteran el shell de
+  root (`PATH`, `IFS`, `BASH_ENV`, `LD_*`, etc.) y termina con una línea de cierre; la salida
+  solo se evalúa si cada línea tiene la forma `export NOMBRE='...'` y está la línea de cierre.
+  `amportal` busca el script en `AMPBIN`.
 - **`modules.conf`:** sin precarga de `chan_local` y con `format_mp3` opcional. No desactiva
   `chan_sip`: en Asterisk 21+ no existe, y en Asterisk 20 o anterior apagarlo dejaría sin
   servicio a los dispositivos SIP existentes al actualizar. Quien quiera desactivarlo lo hace

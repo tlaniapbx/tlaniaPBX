@@ -201,13 +201,19 @@ function fax_destinations(){
  * On Asterisk 18 and later the only fax stack left is res_fax (app_fax is
  * deprecated in 18 and removed in 19; app_rxfax is out of tree), normally with
  * res_fax_spandsp, so ReceiveFAX is assumed there instead of dropping ext-fax.
- * Older or unknown versions keep the historical "nothing detected" result.
+ * Older or unknown versions keep the historical "nothing detected" result, and
+ * so does a known module directory without res_fax_spandsp.so.
  *
  * @param string|null $astver Asterisk version, e.g. "20.5.0"
+ * @param string|null $moddir Asterisk module directory (ASTMODDIR); when it is
+ *                            an existing directory, res_fax_spandsp.so must be in it
  * @return array same keys as fax_detect(); 'assumed' => true when guessed
  */
-function fax_detect_without_ami($astver) {
+function fax_detect_without_ami($astver, $moddir = null) {
     $fax = array('module' => null, 'nvfax' => false, 'ffa' => false, 'spandsp' => false, 'receivefax' => 'none', 'license' => '');
+    if (is_string($moddir) && $moddir !== '' && is_dir($moddir) && !is_file(rtrim($moddir, '/').'/res_fax_spandsp.so')) {
+        return $fax;
+    }
     if (is_string($astver) && preg_match('/^\d+(\.\d+)*/', $astver, $m) && version_compare($m[0], '18', 'ge')) {
         $fax['module'] = 'res_fax';
         $fax['spandsp'] = true;
@@ -236,7 +242,7 @@ function fax_detect($astver=null){
     if ($amp_conf['AMPENGINE'] == 'asterisk' && !(isset($astman) && is_object($astman) && $astman->connected())) {
         // AMI down (e.g. during retrieve_conf at boot): don't drop ext-fax, assume what
         // every supported Asterisk ships (same idea as core_chan_sip_available()).
-        return fax_detect_without_ami($astver);
+        return fax_detect_without_ami($astver, isset($amp_conf['ASTMODDIR']) ? $amp_conf['ASTMODDIR'] : null);
     }
     if ($amp_conf['AMPENGINE'] == 'asterisk' && isset($astman) && $astman->connected()) {
         //check for fax modules

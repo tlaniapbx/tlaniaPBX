@@ -80,6 +80,15 @@ class t16d_stub_astman {
 	public function send_request($action, $params) { return array('data' => '0 modules loaded', 'Response' => 'Success'); }
 }
 $astman = new t16d_stub_astman();
+$moddir = sys_get_temp_dir().'/t16d_moddir_'.getmypid();
+@mkdir($moddir);
+$fax = fax_detect_without_ami('22.1.0', $moddir);
+check('AMI down, res_fax_spandsp.so missing from ASTMODDIR: nothing assumed', $fax['module'] === null && $fax['receivefax'] === 'none', json_encode($fax));
+touch($moddir.'/res_fax_spandsp.so');
+$fax = fax_detect_without_ami('22.1.0', $moddir);
+check('AMI down, res_fax_spandsp.so present: res_fax assumed', $fax['module'] === 'res_fax', json_encode($fax));
+unlink($moddir.'/res_fax_spandsp.so');
+rmdir($moddir);
 $fax = fax_detect('22.1.0');
 check('AMI up, nothing loaded: no fallback', $fax['module'] === null && $fax['spandsp'] === false && !isset($fax['assumed']), json_encode($fax));
 
