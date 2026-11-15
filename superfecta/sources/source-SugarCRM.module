@@ -90,6 +90,9 @@ class SugarCRM extends superfecta_base {
 		} else {
 			$this->DebugPrint("PDO not present on system...Skipping");
 		}
+		if (!isset($dbh)) {
+			return null;
+		}
 
 		// keep only the filter_length rightmost digits
 		if (strlen($thenumber) > $run_param['Filter_Length']) {
@@ -107,10 +110,6 @@ class SugarCRM extends superfecta_base {
         if ($run_param['Search_Accounts'] == "on") {
 			$sql = "SELECT name FROM accounts WHERE deleted = '0' AND accounts.phone_office REGEXP '" . $thenumberregex . "' OR accounts.phone_alternate REGEXP '" . $thenumberregex . "' OR accounts.phone_fax REGEXP '" . $thenumberregex . "' LIMIT 1";
 
-			if(mysql_num_rows($wquery_result) > 0)	{
-				$wquery_row = mysql_fetch_array($wquery_result);
-				$wresult_caller_name = $wquery_row["name"];
-			}
 			$sth = $dbh->prepare($sql, array(PDO::ATTR_CURSOR => PDO::CURSOR_FWDONLY));
 			if(!$sth) {
 				$this->DebugPrint("Failed to Prepare the SQL Statement. Are we connected?...Skipping");
@@ -130,10 +129,6 @@ class SugarCRM extends superfecta_base {
 		// search users
 		if ($run_param['Search_Users'] == "on") {
 			$sql = "SELECT first_name,last_name FROM users WHERE deleted = '0' AND users.phone_work REGEXP '" . $thenumberregex . "' OR users.phone_mobile REGEXP '" . $thenumberregex . "' OR users.phone_home REGEXP '" . $thenumberregex . "' OR users.phone_other REGEXP '" . $thenumberregex . "'  OR users.phone_fax REGEXP '" . $thenumberregex . "' LIMIT 1";
-			if(mysql_num_rows($wquery_result) > 0)	{
-				$wquery_row = mysql_fetch_array($wquery_result);
-				$wresult_caller_name = $wquery_row["name"];
-			}
 			$sth = $dbh->prepare($sql, array(PDO::ATTR_CURSOR => PDO::CURSOR_FWDONLY));
 			if(!$sth) {
 				$this->DebugPrint("Failed to Prepare the SQL Statement. Are we connected?...Skipping");
@@ -153,10 +148,6 @@ class SugarCRM extends superfecta_base {
 		// search contacts
 		if ($run_param['Search_Contacts'] == "on") {
 			$sql = "SELECT first_name,last_name FROM contacts WHERE deleted = '0' AND contacts.phone_work REGEXP '" . $thenumberregex . "' OR contacts.phone_mobile REGEXP '" . $thenumberregex . "' OR contacts.phone_home REGEXP '" . $thenumberregex . "' OR contacts.phone_other REGEXP '" . $thenumberregex . "'  OR contacts.phone_fax REGEXP '" . $thenumberregex . "' LIMIT 1";
-			if(mysql_num_rows($wquery_result) > 0)	{
-				$wquery_row = mysql_fetch_array($wquery_result);
-				$wresult_caller_name = $wquery_row["name"];
-			}
 			$sth = $dbh->prepare($sql, array(PDO::ATTR_CURSOR => PDO::CURSOR_FWDONLY));
 			if(!$sth) {
 				$this->DebugPrint("Failed to Prepare the SQL Statement. Are we connected?...Skipping");
@@ -176,10 +167,6 @@ class SugarCRM extends superfecta_base {
 		// search leads
 		if ($run_param['Search_Leads'] == "on") {
 			$sql = "SELECT first_name,last_name FROM leads WHERE deleted = '0' AND leads.phone_work REGEXP '" . $thenumberregex . "' OR leads.phone_mobile REGEXP '" . $thenumberregex . "' OR leads.phone_home REGEXP '" . $thenumberregex . "' OR leads.phone_other REGEXP '" . $thenumberregex . "'  OR leads.phone_fax REGEXP '" . $thenumberregex . "' LIMIT 1";
-			if(mysql_num_rows($wquery_result) > 0)	{
-				$wquery_row = mysql_fetch_array($wquery_result);
-				$wresult_caller_name = $wquery_row["name"];
-			}
 			$sth = $dbh->prepare($sql, array(PDO::ATTR_CURSOR => PDO::CURSOR_FWDONLY));
 			if(!$sth) {
 				$this->DebugPrint("Failed to Prepare the SQL Statement. Are we connected?...Skipping");

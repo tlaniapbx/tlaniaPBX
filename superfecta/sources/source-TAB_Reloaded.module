@@ -92,16 +92,28 @@ class TAB_Reloaded extends superfecta_base {
 		$wquery = $wquery.(substr($thenumber,-1))."([^0-9]+|$)'";
 
 		//  Make a MySQL Connection
-		mysql_connect($run_param['tab_server'], $run_param['tab_user'], $run_param['tab_password']) or die(mysql_error());
-		mysql_select_db($run_param['tab_dbase']) or die(mysql_error());
+		try {
+			$link = mysqli_connect($run_param['tab_server'], $run_param['tab_user'], $run_param['tab_password'], $run_param['tab_dbase']);
+		} catch (mysqli_sql_exception $e) {
+			$link = false;
+		}
+		if (!$link) {
+			$this->DebugPrint("Unable to connect to the address book database...Skipping");
+			return null;
+		}
 
 		//  Search phone1 and phone2 fields in theaddressbook
 		$wquery_string = "SELECT * FROM ".$run_param['tab_contact']." INNER JOIN ".$run_param['tab_properties']." ON ".$run_param['tab_properties'].".id = ".$run_param['tab_contact'].".id WHERE ".$run_param['tab_properties'].".value REGEXP ".$wquery." ORDER BY lastUpdate DESC";
-		$wquery_result = mysql_query($wquery_string);
+		try {
+			$wquery_result = mysqli_query($link, $wquery_string);
+		} catch (mysqli_sql_exception $e) {
+			$this->DebugPrint("Address book query failed: " . $e->getMessage());
+			$wquery_result = false;
+		}
 
-		if (mysql_num_rows($wquery_result)>0)  {
+		if ($wquery_result && mysqli_num_rows($wquery_result)>0)  {
 			// If result is found in phone1 or phone2
-			$wquery_row = mysql_fetch_array($wquery_result);
+			$wquery_row = mysqli_fetch_array($wquery_result);
 			$wresult_caller_name = $wquery_row[$tab_fn]." ".$wquery_row[$tab_ln];
 		}
 		

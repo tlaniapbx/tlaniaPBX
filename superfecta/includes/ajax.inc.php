@@ -1,7 +1,6 @@
 <?php
 require_once("superfecta_base.php");
 $superfecta = new superfecta_base;
-//require_once('JSON/JSON.php');
 
 $root_dir = dirname(dirname(__FILE__));
 

@@ -476,10 +476,11 @@ class Net_Growl_Gntp extends Net_Growl
 
         $hash_algorithm  = strtolower($this->options['passwordHashAlgorithm']);
         $crypt_algorithm = strtolower($this->options['encryptionAlgorithm']);
-        $crypt_mode      = MCRYPT_MODE_CBC;
 
         $k = array_search($hash_algorithm, $this->_passwordHashAlgorithm);
 
+        // All encryption algorithms use a block mode of CBC
+        // (Cipher Block Chaining) with PKCS7 padding (OpenSSL default).
         switch ($crypt_algorithm) {
         case 'aes':
             if ($k < 2) {
@@ -489,12 +490,13 @@ class Net_Growl_Gntp extends Net_Growl
                         .  " Please uses SHA256 or SHA512 instead.";
                 throw new Net_Growl_Exception($message);
             }
-            $cipher = MCRYPT_RIJNDAEL_128;
-            // Be compatible with Gfw 2, PHP Mcrypt ext. returns 32 in this case
+            // Be compatible with Gfw 2: 24 byte key, 128-bit block
+            $cipher   = 'aes-192-cbc';
             $key_size = 24;
             break;
         case 'des':
-            $cipher = MCRYPT_DES;
+            $cipher   = 'des-cbc';
+            $key_size = 8;
             break;
         case '3des':
             if ($k < 2) {
@@ -504,7 +506,8 @@ class Net_Growl_Gntp extends Net_Growl
                         .  " Please uses SHA256 or SHA512 instead.";
                 throw new Net_Growl_Exception($message);
             }
-            $cipher = MCRYPT_3DES;
+            $cipher   = 'des-ede3-cbc';
+            $key_size = 24;
             break;
         case 'none':  // No encryption required
             return array('NONE', $plainText);
@@ -513,45 +516,28 @@ class Net_Growl_Gntp extends Net_Growl
             throw new Net_Growl_Exception($message);
         }
 
-        // All encryption algorithms should use
-        // a block mode of CBC (Cipher Block Chaining)
-
-        $td = mcrypt_module_open($cipher, '', $crypt_mode, '');
-
-        $iv_size    = mcrypt_enc_get_iv_size($td);
-        $block_size = mcrypt_enc_get_block_size($td);
-        if (!isset($key_size)) {
-            $key_size = mcrypt_enc_get_key_size($td);
+        if (!function_exists('openssl_encrypt')
+            || !in_array($cipher, openssl_get_cipher_methods())
+        ) {
+            $message = "Encryption algorithm ($crypt_algorithm)"
+                    .  " is not available in the OpenSSL extension";
+            throw new Net_Growl_Exception($message);
         }
 
-        // Here's our 128-bit IV which is used for both 256-bit and 128-bit keys.
-        if (!isset($ivVal)) {
-            $ivVal = mcrypt_create_iv($iv_size, MCRYPT_RAND);
+        $iv_size = openssl_cipher_iv_length($cipher);
+        if (!isset($ivVal[$cipher])) {
+            $ivVal[$cipher] = random_bytes($iv_size);
         }
-        $ivHex = bin2hex($ivVal);
+        $ivHex = bin2hex($ivVal[$cipher]);
 
         // Different encryption algorithms require different key lengths
         // and IV sizes, so use the first X bytes of the key as required.
         $key = substr($key, 0, $key_size);
 
-        $init = mcrypt_generic_init($td, $key, $ivVal);
-        if ($init != -1) {
-            if ($crypt_mode == MCRYPT_MODE_CBC) {
-                /**
-                 * Pads a string using the RSA PKCS7 padding standards
-                 * so that its length is a multiple of the blocksize.
-                 * $block_size - (strlen($text) % $block_size) bytes are added,
-                 * each of which is equal to
-                 * chr($block_size - (strlen($text) % $block_size)
-                 */
-                $length = $this->strByteLen($plainText);
-                $pad = $block_size - ($length % $block_size);
-                $plainText = str_pad($plainText, $length + $pad, chr($pad));
-            }
-            $cipherText = mcrypt_generic($td, $plainText);
-            mcrypt_generic_deinit($td);
-            mcrypt_module_close($td);
-        } else {
+        $cipherText = openssl_encrypt(
+            $plainText, $cipher, $key, OPENSSL_RAW_DATA, $ivVal[$cipher]
+        );
+        if ($cipherText === false) {
             $cipherText = $plainText;
         }
 
@@ -579,4 +565,3 @@ class Net_Growl_Gntp extends Net_Growl
         return 'False';
     }
 }
- 

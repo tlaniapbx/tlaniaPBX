@@ -29,10 +29,12 @@ require_once dirname(__FILE__).'/digium_phones_firmware_manager.php';
  * main class for handling digium_phones configuration
  */
 class digium_phones {
+	public $extensions_settings = array();
+
 	/**
 	 * Constructor
 	 */
-	public function digium_phones () {
+	public function __construct() {
 		$this->load();
 	}
 
@@ -1361,11 +1363,7 @@ class digium_phones {
 		$sql = "INSERT INTO digium_phones_ringtones (id, name, filename) ";
 		$sql.= "VALUES (NULL, '{$db->escapeSimple($ringtone['name'])}', '{$db->escapeSimple($ringtone['file']['name'])}')";
 		$results = $db->query($sql);
-		if(method_exists($db,'insert_id')) {
-			$id = $db->insert_id();
-		} else {
-			$id = $amp_conf["AMPDBENGINE"] == "sqlite3" ? sqlite_last_insert_rowid($db->connection) : mysql_insert_id($db->connection);
-		}
+		$id = $db->insert_id();
 		if (DB::IsError($results)) {
 			echo $results->getDebugInfo();
 			return false;

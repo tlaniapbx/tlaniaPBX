@@ -6,6 +6,11 @@ class superfecta_single extends superfecta_base {
     public $description = 'Runs all sources in specified order, like old superfecta';
     public $type = 'SINGLE';
 
+    public $scheme_name;
+    public $scheme;
+    public $scheme_param = array();
+    public $path_location;
+
     function __construct($options=array()) {
 		if(!empty($options)) {
 	        $this->setDebug($options['debug']);
@@ -73,7 +78,7 @@ class superfecta_single extends superfecta_base {
 
             if ($this->isDebug()) {
                 if ($caller_id != '') {
-                    print "'" . utf8_encode($caller_id) . "'<br>\nresult <img src='images/scrollup.gif'> took " . number_format(($this->mctime_float() - $start_time), 4) . " seconds.<br>\n<br>\n";
+                    print "'" . mb_convert_encoding($caller_id, "UTF-8", "ISO-8859-1") . "'<br>\nresult <img src='images/scrollup.gif'> took " . number_format(($this->mctime_float() - $start_time), 4) . " seconds.<br>\n<br>\n";
                 } else {
                     print "result <img src='images/scrollup.gif'> took " . number_format(($this->mctime_float() - $start_time), 4) . " seconds.<br>\n<br>\n";
                 }

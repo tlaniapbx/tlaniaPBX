@@ -48,7 +48,7 @@ EOF;
                         </select>
                     </div>
                 </div>
-                <div class="columns" id="sangoma_t1mode" style="${display}">
+                <div class="columns" id="sangoma_t1mode" style="{$display}">
                     <div class="column">
                         <label for="sangoma_t1mode">$option2</label>
                     </div>

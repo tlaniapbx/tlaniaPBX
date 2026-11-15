@@ -112,9 +112,19 @@ function digium_phones_get_config($engine) {
 function digium_phones_hookGet_config($engine) {
 	global $ext;
 
-	$execcond = '$[$["${REDIRECTING(reason)}" = "send_to_vm" | "${SIP_HEADER(X-Digium-Call-Feature)}" = "feature_send_to_vm"] & "${ARG1}" != "novm"]';
-	$ext->splice('macro-exten-vm', 's', 'checkrecord', new ext_execif($execcond, 'Macro', 'vm,${ARG1},DIRECTDIAL,${IVR_RETVM}'));
-	$ext->splice('macro-exten-vm', 's', 'checkrecord', new ext_execif($execcond, 'MacroExit'));
+	// PJSIP_HEADER() logs an error on non-PJSIP channels, so the
+	// X-Digium-Call-Feature header is read in a subroutine entered only
+	// for PJSIP callers (dialplan functions inside ExecIf() are always
+	// evaluated, whatever the condition).
+	$featurectx = 'digium-phones-call-feature';
+	$ext->add($featurectx, 's', '', new ext_set('DIGIUM_CALL_FEATURE', '${PJSIP_HEADER(read,X-Digium-Call-Feature)}'));
+	$ext->add($featurectx, 's', '', new ext_return());
+
+	$execcond = '$[$["${REDIRECTING(reason)}" = "send_to_vm" | "${DIGIUM_CALL_FEATURE}" = "feature_send_to_vm"] & "${ARG1}" != "novm"]';
+	$ext->splice('macro-exten-vm', 's', 'checkrecord', new ext_set('DIGIUM_CALL_FEATURE', ''));
+	$ext->splice('macro-exten-vm', 's', 'checkrecord', new ext_gosubif('$["${CHANNEL(channeltype)}" = "PJSIP"]', $featurectx.',s,1'));
+	$ext->splice('macro-exten-vm', 's', 'checkrecord', new ext_execif($execcond, 'Gosub', 'macro-vm,s,1(${ARG1},DIRECTDIAL,${IVR_RETVM})'));
+	$ext->splice('macro-exten-vm', 's', 'checkrecord', new ext_execif($execcond, 'Return'));
 }
 
 /**
@@ -291,7 +301,7 @@ class digium_phones_conf {
 	/**
 	 * Constructor: load main digium phones class and sort userlist
 	 */
-	public function digium_phones_conf() {
+	public function __construct() {
 		require_once dirname(__FILE__).'/classes/digium_phones.php';
 		$this->digium_phones = new digium_phones();
 		$this->autohint = array();

@@ -106,7 +106,6 @@ EOT;
 			curl_setopt ($ch, CURLOPT_RETURNTRANSFER, 1);
 			curl_setopt ($ch, CURLOPT_CONNECTTIMEOUT, $timeout);
 			$value = htmlspecialchars_decode(curl_exec($ch));
-			curl_close($ch);
 
 			$pattern = "/<CompanyName>(.*?)<\/CompanyName>/";
 			preg_match_all($pattern, $value, $matches);
@@ -146,7 +145,6 @@ EOT;
 			curl_setopt ($ch, CURLOPT_RETURNTRANSFER, 1);
 			curl_setopt ($ch, CURLOPT_CONNECTTIMEOUT, $timeout);
 			$value = htmlspecialchars_decode(curl_exec($ch));
-			curl_close($ch);
 
 			$pattern = '/<Value Name="Contact_RecID" Type="Numeric" IsNullable="false">(.*?)<\/Value>/';
 			preg_match($pattern, $value, $match_ContactID);
@@ -174,7 +172,6 @@ EOT;
 				curl_setopt ($ch, CURLOPT_RETURNTRANSFER, 1);
 				curl_setopt ($ch, CURLOPT_CONNECTTIMEOUT, $timeout);
 				$value = htmlspecialchars_decode(curl_exec($ch));
-				curl_close($ch);
 
 				$pattern = "/<LastName>(.*?)<\/LastName>/";
 				preg_match($pattern, $value, $match_LastName);

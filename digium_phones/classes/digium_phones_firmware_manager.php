@@ -29,6 +29,7 @@ require_once dirname(__FILE__).'/digium_phones_firmware_package.php';
  * An object that manages the firmware on the system.
  */
 class digium_phones_firmware_manager {
+	public $error_msg = '';
 
 	public function __construct($phones) {
 		$this->packages = array();

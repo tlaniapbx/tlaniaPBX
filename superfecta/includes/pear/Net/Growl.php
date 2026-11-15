@@ -891,7 +891,7 @@ class Net_Growl
         if (extension_loaded('mbstring')) {
             return mb_convert_encoding($data, 'UTF-8', 'auto');
         } else {
-            return utf8_encode($data);
+            return iconv('ISO-8859-1', 'UTF-8', $data);
         }
     }
 

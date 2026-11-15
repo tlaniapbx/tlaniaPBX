@@ -57,6 +57,13 @@ class AGI_AsteriskManager {
     public $pagi;
 
     /**
+     * Responses collected while response catching is enabled
+     *
+     * @var array
+     */
+    public $response_catch = array();
+
+    /**
      * Username we connected with (for reconnect)
      *
      * @access public
@@ -243,6 +250,7 @@ class AGI_AsteriskManager {
                             }
                         }
                     } elseif(count($parameters) == 2) {
+                        if(!isset($parameters['Response'])) { $parameters['Response']=''; }
                         if($parameters['Response'] == "Success" && isset($parameters['Message']) && $parameters['Message'] == 'Command output follows') {
                             // A 'Command output follows' response means there is a muiltiline field that follows.
                             // This is Asterisk 14 Logic:
@@ -1206,7 +1214,7 @@ class AGI_AsteriskManager {
             if(is_callable($handler)){
                 if (is_array($handler)) {
                     $this->log('Execute handler ' . get_class($handler[0]) . '::' . $handler[1]);
-                    $ret = $handler[0]->$handler[1]($e, $parameters, $this->server, $this->port);
+                    $ret = $handler[0]->{$handler[1]}($e, $parameters, $this->server, $this->port);
                 } else {
                     $this->log("Execute handler $handler");
                     $ret = $handler($e, $parameters, $this->server, $this->port);

@@ -6,6 +6,14 @@ class superfecta_multi extends superfecta_base {
     public $description = 'Multifecta, runs all sources at the same time';
     public $type = 'MULTI';
 
+    public $scheme_name;
+    public $scheme;
+    public $scheme_param = array();
+    public $path_location;
+    public $source;
+    public $multi_type;
+    public $caller_id_array = array();
+
     function __construct($options=array()) {
 		if(!empty($options)) {
 	        $this->setDebug($options['debug']);
@@ -105,11 +113,7 @@ class superfecta_multi extends superfecta_base {
         // (jkiel - 01/04/2011) [Insert complaints on Pear DB not supporting a last_insert_id method here]
         // (jkiel - 01/04/2011) What is the point of an abstraction layer when you are forced to bypass it?!?!?
 		// instead of complaining, just fix it
-		if(method_exists($db,'insert_id')) {
-			$id = $db->insert_id();
-		} else {
-			$id = $amp_conf["AMPDBENGINE"] == "sqlite3" ? sqlite_last_insert_rowid($db->connection) : mysql_insert_id($db->connection);
-		}
+		$id = $db->insert_id();
         if ($superfecta_mf_id = $id) {
             // We have the parent record id
             $this->DebugPrint("Multifecta Parent ID:" . $superfecta_mf_id);
@@ -136,11 +140,7 @@ class superfecta_multi extends superfecta_base {
             if (DB::IsError($res2)) {
                 $this->DebugDie("Unable to create child record: " . $res2->getMessage());
             }
-			if(method_exists($db,'insert_id')) {
-				$id = $db->insert_id();
-			} else {
-				$id = $amp_conf["AMPDBENGINE"] == "sqlite3" ? sqlite_last_insert_rowid($db->connection) : mysql_insert_id($db->connection);
-			}
+			$id = $db->insert_id();
             if ($superfecta_mf_child_id = $id) {
                 $trunk_info = base64_encode(serialize($this->trunk_info));
                 if ($this->isDebug()) {

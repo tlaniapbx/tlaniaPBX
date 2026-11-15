@@ -519,8 +519,22 @@ if (!empty($devices)) foreach ($devices as $deviceid=>$device) {
 	$model = '';
 	$response = null;
 	// XXX When DPMA-273 gets resolved, this needs to be updated accordingly
+	// chan_sip (SIPshowpeer) is gone: read the first registered contact
+	// of the PJSIP AOR through the PJSIP_AOR()/PJSIP_CONTACT() functions.
 	if ($first_internal_line) {
-		$response = $astman->send_request('SIPshowpeer',array('Peer'=>"{$first_internal_line}"));
+		$contacts = $astman->send_request('Getvar',array('Variable'=>"PJSIP_AOR({$first_internal_line},contact)"));
+		if (!empty($contacts['Value'])) {
+			$contact = trim(explode(',', $contacts['Value'])[0]);
+			$via = $astman->send_request('Getvar',array('Variable'=>"PJSIP_CONTACT({$contact},via_addr)"));
+			$agent = $astman->send_request('Getvar',array('Variable'=>"PJSIP_CONTACT({$contact},user_agent)"));
+			if (isset($via['Response']) && $via['Response'] == 'Success') {
+				$response = array(
+					'Response' => 'Success',
+					'Address-IP' => isset($via['Value']) ? $via['Value'] : '',
+					'SIP-Useragent' => isset($agent['Value']) ? $agent['Value'] : '',
+				);
+			}
+		}
 	}
 	if ($response != null && $response['Response'] == 'Success') {
 		$addr = $response['Address-IP'];

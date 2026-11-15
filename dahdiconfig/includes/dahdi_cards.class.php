@@ -5,6 +5,11 @@
 * This class contains all the functions necessary to manage DAHDi hardware.
 */
 class dahdi_cards {
+	public $original_global = array();
+	public $original_modprobe = array();
+	public $original_system = array();
+	public $systemsettings_conf = '';
+	public $has_echo_can = false;
 	private $analog_ports = array();	// stores all analog port info
 	private $systemsettings = array(
 		'tone_region' => 'us'

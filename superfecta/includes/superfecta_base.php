@@ -275,7 +275,6 @@ class superfecta_base {
         if ($ret == '1') {
             $ret = '';
         }
-        curl_close($crl);
         $this->DebugPrint("Orignal Raw Returned Data: </br><textarea>".$ret."</textarea></br>",DEBUG_ALL);
         return $ret;
     }
@@ -487,12 +486,12 @@ class superfecta_base {
         $tmp = $string;
         $count = 0;
         while ($this->isutf8($tmp)) {
-            $tmp = utf8_decode($tmp);
+            $tmp = mb_convert_encoding($tmp, "ISO-8859-1", "UTF-8");
             $count++;
         }
 
         for ($i = 0; $i < $count - 1; $i++) {
-            $string = utf8_decode($string);
+            $string = mb_convert_encoding($string, "ISO-8859-1", "UTF-8");
         }
         return $string;
     }
@@ -964,7 +963,7 @@ class superfecta_base {
                 break; // end RU
 
             default:
-                $this->DebugPrint("Unknown Country Code ${country} passed to IsValidNumber: ${country}");
+                $this->DebugPrint("Unknown Country Code {$country} passed to IsValidNumber: {$country}");
                 $number_error = true;
                 break;
         } // end Country switch
@@ -1069,7 +1068,7 @@ class superfecta_base {
         $goodStr = strip_tags($goodStr);
         //convert HTML entities
         $goodStr = strtr($goodStr, array_flip(get_html_translation_table(HTML_ENTITIES)));
-        preg_replace("/&#(\d+);/me", "chr('$1')", $goodStr);
+        $goodStr = preg_replace_callback("/&#(\d+);/m", function ($m) { $c = mb_chr((int)$m[1], "UTF-8"); return $c === false ? "" : $c; }, $goodStr);
         //wordwrap
         $goodStr = wordwrap($goodStr);
         //make sure there are no more than 3 linebreaks in a row and trim whitespace
@@ -1096,7 +1095,6 @@ class superfecta_base {
         xml_parser_set_option($parser, XML_OPTION_CASE_FOLDING, 0);
         xml_parser_set_option($parser, XML_OPTION_SKIP_WHITE, 1);
         xml_parse_into_struct($parser, trim($contents), $xml_values);
-        xml_parser_free($parser);
         if (!$xml_values) {
             return; //Hmm...
         }
