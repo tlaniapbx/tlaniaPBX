@@ -241,7 +241,7 @@ function queues_add(
 		}
 		$astman->database_put('QPENALTY/'.$account,'dynmemberonly',$dynmemberonly);
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 
 	return true;
@@ -265,7 +265,7 @@ function queues_del($account) {
 	if ($astman) {
 	  $astman->database_deltree('QPENALTY/'.$account);
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 }
 
@@ -404,7 +404,7 @@ function queues_get($account, $queues_conf_only=false) {
 			}
 			$results['dynmemberonly'] = $astman->database_get('QPENALTY/'.$account,'dynmemberonly');
 		} else {
-			fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+			fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 		}
 	}
 

@@ -167,7 +167,7 @@ if ($ver !== null && version_compare($ver,'1.6.2','lt')) { //we have to fix exis
 			$astman->database_put("AMPUSER",$user['extension']."/voicemail","\"novm\"");
 		}
 	} else {
-		echo __("Cannot connect to Asterisk Manager with ").$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"];
+		echo __("Cannot connect to Asterisk Manager as user ").$amp_conf["AMPMGRUSER"];
 		return false;
 	}
 	sql("update users set voicemail='novm' where voicemail='disabled' or voicemail='';");

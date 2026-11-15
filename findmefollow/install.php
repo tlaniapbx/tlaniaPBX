@@ -129,7 +129,7 @@ if ($astman) {
 		$astman->database_put("AMPUSER",$grpnum."/followme/ddial",$ddial);
 	}	
 } else {
-	echo __("Cannot connect to Asterisk Manager with ").$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"];
+	echo __("Cannot connect to Asterisk Manager as user ").$amp_conf["AMPMGRUSER"];
 }
 
 // Version 2.4.13 change (#1961)

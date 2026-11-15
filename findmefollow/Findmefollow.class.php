@@ -318,7 +318,7 @@ class Findmefollow implements BMO {
 	$fixedcid = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
 	$astman->database_put("AMPUSER",$grpnum."/followme/fixedcid",$fixedcid);
 	} else {
-	fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+	fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 	}
 

@@ -31,8 +31,7 @@ global $amp_conf;
 if ($astman) {
         $astman->database_deltree("bosssecretary/group");
 } else {
-        echo __("Cannot connect to Asterisk Manager with
-").$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"];
+        echo __("Cannot connect to Asterisk Manager as user ").$amp_conf["AMPMGRUSER"];
 }
 
 

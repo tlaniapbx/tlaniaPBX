@@ -327,7 +327,7 @@ function findmefollow_add($grpnum,$strategy,$grptime,$grplist,$postdest,$grppre,
 	  $fixedcid = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
 		$astman->database_put("AMPUSER",$grpnum."/followme/fixedcid",$fixedcid);
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 }
 
@@ -341,7 +341,7 @@ function findmefollow_del($grpnum) {
 	if ($astman) {
 		$astman->database_deltree("AMPUSER/".$grpnum."/followme");
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 }
 
@@ -452,7 +452,7 @@ function findmefollow_get($grpnum, $check_astdb=0) {
       $fixedcid = $astman->database_get("AMPUSER",$grpnum."/followme/fixedcid");
 	    $results['fixedcid'] = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
 		} else {
-			fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+			fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 		}
 			$astdb_ddial   = $astman->database_get("AMPUSER",$grpnum."/followme/ddial");                                     
 		// If the values are different then use what is in astdb as it may have been changed.

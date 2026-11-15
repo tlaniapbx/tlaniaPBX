@@ -33,7 +33,7 @@ function phonebook_list() {
 
 		return isset($retnumbers)?$retnumbers:array();
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 }
 
@@ -46,7 +46,7 @@ function phonebook_del($number, $speeddial){
 		if ($speeddial != '')
 			$astman->database_del("sysspeeddials",$speeddial);
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 }
 
@@ -58,7 +58,7 @@ function phonebook_empty(){
 		$astman->database_deltree("cidname");
 		$astman->database_deltree("sysspeeddials");
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 }
 
@@ -88,7 +88,7 @@ function phonebook_add($number, $name, $speeddial, $gensd){
 		if ($speeddial != '')
 			$astman->database_put("sysspeeddials",$speeddial, '"'.$number.'"');
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 
 	}
 }

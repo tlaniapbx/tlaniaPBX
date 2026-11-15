@@ -12,7 +12,7 @@ function queues_get_qnostate($exten) {
 	if ($astman) {
 		$qnostate = $astman->database_get("AMPUSER",$exten."/queues/qnostate");
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 
 	// If it's blank, set it to 'usestate'
@@ -26,7 +26,7 @@ function queues_set_qnostate($exten,$qnostate) {
 	if ($astman) {
 		$astman->database_put("AMPUSER",$exten."/queues/qnostate",$qnostate);
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 }
 

@@ -278,7 +278,7 @@ function ringgroups_add($grpnum,$strategy,$grptime,$grplist,$postdest,$desc,$grp
 	  $fixedcid = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
 		$astman->database_put("RINGGROUP",$grpnum."/fixedcid",$fixedcid);
 	} else {
-		die_issabelpbx("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 	return true;
 }
@@ -291,7 +291,7 @@ function ringgroups_del($grpnum) {
 	if ($astman) {
 		$astman->database_deltree("RINGGROUP/".$grpnum);
 	} else {
-		die_issabelpbx("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 }
 
@@ -387,7 +387,7 @@ function ringgroups_get($grpnum) {
     $fixedcid = $astman->database_get("RINGGROUP",$grpnum."/fixedcid");
     $results['fixedcid'] = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
 	} else {
-		die_issabelpbx("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 	return $results;
 }

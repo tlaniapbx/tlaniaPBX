@@ -171,7 +171,7 @@ function dictate_get($xtn) {
     $format = $astman->database_get("AMPUSER",$xtn."/dictate/format");
     $email = $astman->database_get("AMPUSER",$xtn."/dictate/email");
 	} else {
-		fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 	// If it's blank, set it to disabled
 	if (!$ena) { $ena = "disabled"; }
@@ -193,7 +193,7 @@ function dictate_update($ext, $ena, $fmt, $email) {
 		  $astman->database_put("AMPUSER",$ext."/dictate/format",$fmt);
 		  $astman->database_put("AMPUSER",$ext."/dictate/email",$email);
 	  } else {
-		  fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+		  fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	  }
 	}
 }
@@ -205,7 +205,7 @@ function dictate_del($ext) {
   if ($astman) {
     $astman->database_deltree("AMPUSER/$ext/dictate");
   } else {
-    fatal("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+    fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
   }
 }
 
