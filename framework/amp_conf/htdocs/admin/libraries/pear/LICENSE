@@ -14,6 +14,20 @@ License: PHP License 3.0 (see the LICENSE header of each file and
 
 Why vendored: EL10/EPEL10/Remi have no php-pear-DB package. Only the mysqli
 driver is shipped because issabelPBX connects to MariaDB through mysqli.
-PEAR.php itself still comes from the distribution package php-pear.
 libraries/db_connect.php and install_amp prepend this directory to
 include_path, so `require_once 'DB.php'` resolves here first.
+
+Vendored PEAR base class 1.10.18
+================================
+
+Source:  https://pear.php.net/get/PEAR-1.10.18.tgz
+SHA-256: 276db000b4e0a9388c7f5168522174bae4144c8c411a71d480b82ec25ee3bc8b
+Files:   PEAR.php (byte-identical to the tarball)
+License: New BSD License (see the header of PEAR.php).
+
+Why vendored: EL10 ships php-pear 1.10.14, whose PEAR::__call/__callStatic
+use get_class() without arguments (deprecated since PHP 8.3), so every
+PEAR_Error raised by PEAR DB logs a deprecation. 1.10.18 uses __CLASS__.
+Because this directory is first on include_path, `require_once 'PEAR.php'`
+from DB.php resolves here; the rest of the system PEAR (Console/Getopt,
+the installer) still comes from php-pear.
