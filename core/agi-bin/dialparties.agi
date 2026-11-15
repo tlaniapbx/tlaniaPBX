@@ -105,6 +105,11 @@ $dialopts    = get_var( $AGI, "ARG2" );
 $rgmethod    = get_var( $AGI, "RingGroupMethod" );
 $rgmethod = trim($rgmethod);
 
+// ALERT_INFO / SIPADDHEADER are stored in the inherited SIPHEADERS hash
+// (set_alertinfo()/set_sipheader() in phpagi.php) instead of the chan_sip-only
+// SIPAddHeader; func-apply-sipheaders, appended to the dialopts below, emits
+// them on the dialed channels with PJSIP_HEADER, or SIPAddHeader when chan_sip
+// is loaded.
 $alertinfo = get_var( $AGI, "ALERT_INFO" );
 if ($alertinfo) {
     debug("Setting Alert-Info:  $alertinfo", 4);
@@ -115,7 +120,7 @@ $sippheader = get_var( $AGI, "SIPADDHEADER" );
 if ($sippheader) {
     $fields = explode(':',$sippheader,2);
     debug("Setting sipheader ".$fields[0].": ".$fields[1], 4);
-    $AGI->exec_sipaddheader($fields[0], $fields[1]);
+    $AGI->set_sipheader($fields[0], $fields[1]);
 }
 
 // Follow-Me is only one setting PR_DIALSTATUS so don't bother fetching if not a followme
@@ -140,6 +145,16 @@ if (empty($timer)) {
 }
 if (empty($dialopts)) {    
     $dialopts    = "";
+}
+// The SIP headers set above live in the inherited SIPHEADERS hash; the
+// macro-dial Dial(${ds}) that rings the devices has no pre-dial hook of its
+// own, so pack func-apply-sipheaders into the options built into ${ds} the
+// same way U(macro-auto-blkvm) is appended below. It runs on each dialed
+// channel and emits the hash entries (PJSIP_HEADER, or SIPAddHeader when
+// chan_sip is loaded); guarded so a b() already in the options is not doubled.
+if (strpos($dialopts,"b(func-apply-sipheaders") === false) {
+    $dialopts .= "b(func-apply-sipheaders^s^1)";
+    debug("Adding b(func-apply-sipheaders^s^1) to dialopts: $dialopts",4);
 }
 if (empty($rgmethod)) {
     $rgmethod    = "none";

@@ -8,9 +8,12 @@
  * Gosub-based macro emission must stay intact (conferences and the whole
  * dialplan engine depend on them).
  *
- * The phpagi SIPAddHeader helper is NOT removed: core/agi-bin/dialparties.agi
- * calls $AGI->exec_sipaddheader() directly (and set_alertinfo() wraps it), so
- * both phpagi copies must keep it; this test pins that.
+ * The phpagi SIPAddHeader helper is NOT removed: it stays as the chan_sip-only
+ * legacy API. TD-30 moved the live callers (core/agi-bin/dialparties.agi, and
+ * directory/agi-bin/directory.agi through set_alertinfo()) onto
+ * set_sipheader()/HASH(__SIPHEADERS), so no live caller remains, but both
+ * phpagi copies must keep the helper; this test pins that (the
+ * "(live caller: ...)" check labels below are pre-TD-30 wording).
  *
  * Usage: php framework/tests/dead_api_removal_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -78,7 +81,7 @@ check('macro emission still Gosub-based (Gosub(macro-...',
 check('generateConf() still appends Return()',
 	strpos($ext, 'Return()') !== false);
 
-/* 4. phpagi SIPAddHeader helper must stay: dialparties.agi calls it live. */
+/* 4. phpagi SIPAddHeader helper must stay: chan_sip-only legacy API (TD-30). */
 foreach (array(
 	__DIR__.'/../amp_conf/agi-bin/phpagi.php' => 'framework/amp_conf/agi-bin/phpagi.php',
 	dirname(dirname(__DIR__)).'/superfecta/agi/phpagi.php' => 'superfecta/agi/phpagi.php',

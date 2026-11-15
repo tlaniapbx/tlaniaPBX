@@ -807,7 +807,12 @@
     }
 
    /**
-    * SIPAddHeader
+    * SIPAddHeader (chan_sip only)
+    *
+    * SIPAddHeader does not exist once chan_sip is unloaded (Asterisk 21+):
+    * use set_sipheader() below, which stores the header in the inherited
+    * SIPHEADERS hash for func-apply-sipheaders to emit on the dialed
+    * channels (PJSIP_HEADER, or SIPAddHeader when chan_sip is loaded).
     *
     * @param string $header SIP Header
     * @param string $value SIP Header Value
@@ -819,14 +824,33 @@
     }
 
    /**
+    * Set a SIP header in the inherited SIPHEADERS hash
+    *
+    * Works on PJSIP and chan_sip alike: the hash is inherited by the dialed
+    * channels and func-apply-sipheaders (run as the pre-dial hook
+    * b(func-apply-sipheaders^s^1)) emits each entry with PJSIP_HEADER, or
+    * SIPAddHeader when chan_sip is loaded.
+    *
+    * @param string $header SIP Header
+    * @param string $value SIP Header Value
+    * @return array, see evaluate for return information.
+    */
+    function set_sipheader($header, $value)
+    {
+      return $this->exec('Set', '"HASH(__SIPHEADERS,'.$header.')='.$value.'"');
+    }
+
+   /**
     * Alertinfo
+    *
+    * Stored in the inherited SIPHEADERS hash; see set_sipheader().
     *
     * @param string $value SIP Alertinfo to set
     * @return array, see evaluate for return information.
     */
     function set_alertinfo($value)
     {
-      return $this->exec_sipaddheader('Alert-Info',$value);
+      return $this->set_sipheader('Alert-Info',$value);
     }
 
    /**
