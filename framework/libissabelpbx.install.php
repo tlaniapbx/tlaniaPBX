@@ -568,7 +568,8 @@ case 'off':
  *  passes username/password itself), but sites may add them by hand: a new file
  *  is created 0640 root:<asterisk group>; an existing file keeps its owner,
  *  group and mode. The file is only touched when DSNs are missing, and then it
- *  is replaced atomically (temporary file in the same directory + rename).
+ *  is replaced atomically (temporary file in the same directory + rename), or
+ *  rewritten in place when the directory is not writable but the file is.
  *
  *  Returns 'added' when DSNs were written, 'unchanged' when nothing was
  *  missing, 'error' when the file could not be read or written.
@@ -671,6 +672,14 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
         if (!$ok) {
             @unlink($tmp);
         }
+    } elseif ($exists && is_writable($file)) {
+        // the directory is not writable (no temporary file possible) but
+        // the file is: rewrite it in place, restricting its mode first
+        $ok = @chmod($file, $mode);
+        if ($ok && $euid === 0) {
+            $ok = chown($file, $uid) && chgrp($file, $gid);
+        }
+        $ok = $ok && @file_put_contents($file, $new, LOCK_EX) === strlen($new);
     }
     if (!$ok) {
         out("Could not write $file, ODBC DSNs missing: CDR/CEL will not reach the database");

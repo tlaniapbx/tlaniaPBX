@@ -85,6 +85,38 @@ write_issabelpbxconf() {
 	fi
 }
 
+# Load the settings printed by gen_amp_conf.php ($1). Its output is evaluated
+# only when the script exits 0, ends with the end marker and every other line
+# is `export NAME=value` with a value of TRUE, FALSE or single-quoted literals
+# (escapeshellarg, newlines as $'\n'): a PHP notice or die() text on stdout is
+# never run as shell code. Returns 1, with an error on stderr, otherwise.
+load_amp_conf_settings() {
+	local _gac_out _gac_rc _gac_body _gac_line _gac_n=0
+	local _gac_q="'"
+	local _gac_end="# gen_amp_conf.php: end of settings"
+	local _gac_re="^export [A-Za-z_][A-Za-z0-9_]*=(TRUE|FALSE|(${_gac_q}[^${_gac_q}]*${_gac_q}|\\\\${_gac_q}|\\\$${_gac_q}\\\\n${_gac_q})+)\$"
+	_gac_out=$("$1")
+	_gac_rc=$?
+	if [ $_gac_rc -ne 0 ]; then
+		echo "ERROR: $1 failed (exit $_gac_rc), IssabelPBX settings not loaded from it" >&2
+		return 1
+	fi
+	if [ "${_gac_out##*$'\n'}" != "$_gac_end" ]; then
+		echo "ERROR: $1 output is incomplete (no end marker), IssabelPBX settings not loaded from it" >&2
+		return 1
+	fi
+	_gac_body=${_gac_out%"$_gac_end"}
+	while IFS= read -r _gac_line; do
+		_gac_n=$((_gac_n + 1))
+		[ -z "$_gac_line" ] && continue
+		if ! [[ $_gac_line =~ $_gac_re ]]; then
+			echo "ERROR: $1 printed unexpected output (line $_gac_n), IssabelPBX settings not loaded from it" >&2
+			return 1
+		fi
+	done <<<"$_gac_body"
+	eval "$_gac_body"
+}
+
 # get settings from db/config file
 if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then
 	# get the path of this file to call the gen_amp_conf.php script which will
@@ -95,9 +127,11 @@ if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF
         cd $progdir
         gen_path=$PWD
         cd $sv_pwd
-	# the output is shell code with every value single-quoted: eval it (running
-	# it through backticks would keep the quotes as part of the values)
-	eval "$("$gen_path/gen_amp_conf.php")"
+	# when the output cannot be trusted, fall back to amportal.conf
+	if ! load_amp_conf_settings "$gen_path/gen_amp_conf.php"; then
+		echo "Falling back to the settings in /etc/amportal.conf" >&2
+		. /etc/amportal.conf
+	fi
 elif [ -e "/etc/amportal.conf" ]; then # Check if file exists, if it dose read it and then write out /etc/issabelpbx.conf
 	. /etc/amportal.conf
 	write_issabelpbxconf
@@ -364,6 +398,17 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 	call_hook run_asterisk || true
 }
 
+# A unit that systemd restarts after a clean exit (Restart=always or
+# on-success) would bring Asterisk back up between "core stop gracefully" and
+# "systemctl stop": such a unit is stopped through systemctl only.
+asterisk_unit_restarts_on_clean_exit() {
+	asterisk_systemd_unit || return 1
+	case "$(systemctl show -p Restart --value asterisk.service 2>/dev/null)" in
+		always|on-success) return 0 ;;
+	esac
+	return 1
+}
+
 asterisk_running() {
 	pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 	[ "$pid_length" != "0" -a "$pid_length" != "" ]
@@ -395,7 +440,10 @@ wait_asterisk_stop() {
 stop_asterisk() {
 echo
 echo "STOPPING ASTERISK"
-if asterisk_running; then
+if asterisk_running && asterisk_unit_restarts_on_clean_exit; then
+	# no graceful wait here: systemd would restart Asterisk once it exits
+	echo "asterisk.service restarts on a clean exit, stopping it through systemd (active calls are dropped)"
+elif asterisk_running; then
 	# Graceful first, also under systemd: a plain "systemctl stop" sends
 	# SIGTERM, which drops every active call at once.
 	echo "Waiting for Asterisk to Stop Gracefully..."

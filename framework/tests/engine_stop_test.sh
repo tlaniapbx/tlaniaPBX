@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+#
+# Deterministic test for stop_asterisk() in amp_conf/bin/issabelpbx_engine.
+# The functions are extracted from the script and run against stubs for
+# pidof, asterisk, systemctl, killall and sleep, one scenario per subshell.
+#
+# Usage: bash framework/tests/engine_stop_test.sh
+# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+
+here=$(cd "$(dirname "$0")" && pwd)
+engine="$here/../amp_conf/bin/issabelpbx_engine"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+failures=0
+check() { # name, condition result (0 = ok), detail
+	if [ "$2" -eq 0 ]; then
+		echo "PASS: $1"
+	else
+		echo "FAIL: $1"
+		[ -n "$3" ] && echo "  $3"
+		failures=$((failures + 1))
+	fi
+}
+
+funcs="$tmp/funcs.sh"
+for f in asterisk_systemd_unit asterisk_unit_restarts_on_clean_exit asterisk_running wait_asterisk_stop stop_asterisk; do
+	sed -n "/^$f() {\$/,/^}\$/p" "$engine" >>"$funcs"
+done
+
+# run_scenario <name> [ASTSTOPTIMEOUT]: prints "rc=<n> log=<sorted unique log>"
+#   graceful    "core stop gracefully" stops Asterisk
+#   now         only "core stop now" stops it
+#   killable    nothing but killall stops it
+#   unkillable  nothing stops it
+#   sysd        systemd unit (Restart=no), graceful stop works
+#   sysdstuck   systemd unit, only "systemctl stop" stops it
+#   sysdalways  systemd unit with Restart=always, only "systemctl stop" stops it
+#   sysdsuccess systemd unit with Restart=on-success, same as sysdalways
+#   sysdfailure systemd unit with Restart=on-failure, graceful stop works
+run_scenario() {
+	(
+		SC=$1
+		ST="$tmp/state.$SC"
+		LOG="$tmp/log.$SC"
+		: >"$LOG"
+		echo running >"$ST"
+		. "$funcs"
+		PIDOF=pidof_stub
+		ASTSTOPTIMEOUT=${2-6}
+		ASTSTOPPOLLINT=2
+		is_sysd() { case "$SC" in sysd*) return 0 ;; esac; return 1; }
+		pidof_stub() { [ "$(cat "$ST")" = running ] && echo 1234; }
+		sleep() { :; }
+		call_hook() { echo "hook $1" >>"$LOG"; return 1; } # no hooks: returns 1
+		killall() { echo "killall $*" >>"$LOG"; [ "$SC" = unkillable ] || echo stopped >"$ST"; }
+		systemctl() {
+			echo "systemctl $*" >>"$LOG"
+			case "$1" in
+			cat) is_sysd ;;
+			show)
+				case "$SC" in
+				sysdalways) echo always ;;
+				sysdsuccess) echo on-success ;;
+				sysdfailure) echo on-failure ;;
+				sysd*) echo no ;;
+				esac
+				;;
+			stop) echo stopped >"$ST"; return 0 ;;
+			esac
+		}
+		command() { [ "$2" = systemctl ] && { is_sysd; return; }; builtin command "$@"; }
+		asterisk_cmd() {
+			echo "ast $*" >>"$LOG"
+			case "$SC:$2" in
+			graceful:"core stop gracefully" | sysd:"core stop gracefully" | sysdfailure:"core stop gracefully") echo stopped >"$ST" ;;
+			now:"core stop now") echo stopped >"$ST" ;;
+			esac
+		}
+		eval "$(declare -f stop_asterisk | sed 's#/usr/sbin/asterisk#asterisk_cmd#g')"
+		eval "$(declare -f asterisk_systemd_unit | sed 's#\[ -d /run/systemd/system \] || return 1#true#')"
+		(stop_asterisk) >/dev/null 2>&1
+		rc=$?
+		echo "rc=$rc log=$(sort -u "$LOG" | grep -v '^systemctl \(cat\|show\)' | tr '\n' ' ')"
+	)
+}
+
+[ -s "$funcs" ] && grep -q '^stop_asterisk() {$' "$funcs"
+check "stop_asterisk extracted from issabelpbx_engine" $?
+grep -q '^asterisk_unit_restarts_on_clean_exit() {$' "$funcs"
+check "asterisk_unit_restarts_on_clean_exit defined" $?
+
+expect() { # name, expected substring(s) separated by |, forbidden substring
+	local got
+	got=$(run_scenario "$1" "${4-6}")
+	local ok=0 want
+	IFS='|' read -ra want <<<"$2"
+	for w in "${want[@]}"; do
+		[[ $got == *"$w"* ]] || ok=1
+	done
+	if [ -n "$3" ] && [[ $got == *"$3"* ]]; then
+		ok=1
+	fi
+	check "$1${4+ (ASTSTOPTIMEOUT='$4')}: ${2//|/, }${3:+, no '$3'}" $ok "got: $got"
+}
+
+expect graceful    "rc=0 |ast -rx core stop gracefully|hook stop_asterisk" "core stop now"
+expect now         "rc=0 |ast -rx core stop now|hook stop_asterisk" "killall"
+expect killable    "rc=0 |killall -9 asterisk|hook stop_asterisk"
+expect unkillable  "rc=1 |killall -9 asterisk" "hook"
+expect sysd        "rc=0 |ast -rx core stop gracefully|systemctl stop asterisk.service|hook stop_asterisk" "core stop now"
+expect sysdstuck   "rc=0 |ast -rx core stop now|systemctl stop asterisk.service|hook stop_asterisk" "killall"
+expect sysdfailure "rc=0 |ast -rx core stop gracefully|systemctl stop asterisk.service|hook stop_asterisk"
+expect sysdalways  "rc=0 |systemctl stop asterisk.service|hook stop_asterisk" "ast -rx"
+expect sysdsuccess "rc=0 |systemctl stop asterisk.service|hook stop_asterisk" "ast -rx"
+# an empty timeout (hand-edited amportal.conf) falls back to 120s, never loops forever
+expect unkillable  "rc=1 |killall -9 asterisk" "hook" ""
+
+echo
+if [ $failures -gt 0 ]; then
+	echo "$failures assertion(s) failed"
+	exit 1
+fi
+echo "all assertions passed"

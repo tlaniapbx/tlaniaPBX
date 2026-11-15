@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+#
+# Deterministic test for amp_conf/bin/gen_amp_conf.php and the shell loader
+# (load_amp_conf_settings) that amp_conf/sbin/amportal and
+# amp_conf/bin/issabelpbx_engine use to import its output.
+#
+# gen_amp_conf.php runs only as root: it is run inside a user namespace
+# (unshare -r) against a stub config given in ISSABELPBX_CONF. The loader is
+# extracted from each script and fed the real output and polluted outputs.
+#
+# Usage: bash framework/tests/gen_amp_conf_test.sh
+# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+
+here=$(cd "$(dirname "$0")" && pwd)
+gen="$here/../amp_conf/bin/gen_amp_conf.php"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+failures=0
+check() { # name, condition result (0 = ok), detail
+	if [ "$2" -eq 0 ]; then
+		echo "PASS: $1"
+	else
+		echo "FAIL: $1"
+		[ -n "$3" ] && echo "  $3"
+		failures=$((failures + 1))
+	fi
+}
+
+if ! unshare -r true 2>/dev/null; then
+	echo "SKIP: unshare -r (user namespaces) is not available"
+	exit 0
+fi
+
+# stub config: values that would run code or lose data if handled as shell
+cat >"$tmp/conf.php" <<EOF
+<?php
+\$amp_conf = array(
+	'INJECT' => "it's \\\$(touch $tmp/pwned1) \`touch $tmp/pwned2\` ; touch $tmp/pwned3 & echo",
+	'PADDED' => "  padded value \\n\\t",
+	'MULTI' => "line1\\nline2 'q'\\n\\nline4",
+	'QUOTE' => "'",
+	'DOLLAR' => '\$HOME \${PATH}',
+	'YES' => true,
+	'NO' => false,
+	'NOTHING' => null,
+	'NUMBER' => 42,
+	'LIST' => array('x'),
+	'bad key' => 'x',
+	'K\$(touch $tmp/pwned4)' => 'x',
+	'NULBYTE' => "a\\0b",
+	'EMPTY' => '',
+);
+EOF
+
+printf '#!/bin/sh\nISSABELPBX_CONF=%s exec unshare -r php %s\n' "$tmp/conf.php" "$gen" >"$tmp/gen_ok"
+printf '#!/bin/sh\necho "PHP Notice:  Undefined variable in x.php on line 3"\nexec %s\n' "$tmp/gen_ok" >"$tmp/gen_notice"
+printf '#!/bin/sh\necho "Forbidden - must be root"\nexit 0\n' >"$tmp/gen_die"
+printf '#!/bin/sh\n%s | head -n 3\n' "$tmp/gen_ok" >"$tmp/gen_truncated"
+printf '#!/bin/sh\necho "export X='"'"'a'"'"'; touch %s"\necho "# gen_amp_conf.php: end of settings"\n' "$tmp/pwned5" >"$tmp/gen_inject"
+printf '#!/bin/sh\n%s\nexit 3\n' "$tmp/gen_ok" >"$tmp/gen_fail"
+printf '#!/bin/sh\nISSABELPBX_CONF=%s exec php %s\n' "$tmp/conf.php" "$gen" >"$tmp/gen_notroot"
+chmod +x "$tmp"/gen_*
+
+# --- gen_amp_conf.php output ---------------------------------------------
+out=$("$tmp/gen_ok" 2>"$tmp/gen.err")
+rc=$?
+check "gen_amp_conf.php exits 0 as root" $rc "$(cat "$tmp/gen.err")"
+[ "$(printf '%s\n' "$out" | tail -n 1)" = "# gen_amp_conf.php: end of settings" ]
+check "output ends with the end marker" $?
+n=$(printf '%s\n' "$out" | grep -c '^export ')
+[ "$n" -eq 10 ] && [ "$(printf '%s\n' "$out" | wc -l)" -eq 11 ]
+check "one line per exported setting (10), arrays/bad keys/NUL values skipped" $? "$out"
+[ ! -e "$tmp/pwned4" ]
+check "invalid keys are never printed as code" $?
+
+out=$("$tmp/gen_notroot" 2>"$tmp/gen.err")
+rc=$?
+[ $rc -ne 0 ] && [ -z "$out" ] && grep -q Forbidden "$tmp/gen.err"
+check "non-root: exit != 0, nothing on stdout, error on stderr" $? "rc=$rc out=$out"
+
+# --- the loader in each script --------------------------------------------
+for script in amp_conf/sbin/amportal amp_conf/bin/issabelpbx_engine; do
+	name=$(basename "$script")
+	loader="$tmp/loader.$name"
+	sed -n '/^load_amp_conf_settings() {$/,/^}$/p' "$here/../$script" >"$loader"
+	[ -s "$loader" ]
+	check "$name: load_amp_conf_settings defined" $?
+
+	got=$(
+		. "$loader"
+		load_amp_conf_settings "$tmp/gen_ok" || exit 1
+		for v in INJECT PADDED MULTI QUOTE DOLLAR YES NO NOTHING NUMBER EMPTY; do
+			printf '%s=[%s]\n' "$v" "${!v}"
+		done
+		printf 'LIST=%s NULBYTE=%s\n' "${LIST-unset}" "${NULBYTE-unset}"
+		bash -c 'printf "exported=%s\n" "$PADDED"'
+	)
+	check "$name: real output accepted" $?
+	expected="INJECT=[it's \$(touch $tmp/pwned1) \`touch $tmp/pwned2\` ; touch $tmp/pwned3 & echo]
+PADDED=[padded value]
+MULTI=[line1
+line2 'q'
+
+line4]
+QUOTE=[']
+DOLLAR=[\$HOME \${PATH}]
+YES=[TRUE]
+NO=[FALSE]
+NOTHING=[]
+NUMBER=[42]
+EMPTY=[]
+LIST=unset NULBYTE=unset
+exported=padded value"
+	[ "$got" = "$expected" ]
+	check "$name: values literal, trimmed, multi-line kept, exported" $? "$(diff <(echo "$expected") <(echo "$got"))"
+	[ ! -e "$tmp/pwned1" ] && [ ! -e "$tmp/pwned2" ] && [ ! -e "$tmp/pwned3" ]
+	check "$name: nothing in the values was executed" $?
+
+	for bad in notice die truncated inject fail notroot; do
+		got=$(
+			. "$loader"
+			CANARY=kept
+			load_amp_conf_settings "$tmp/gen_$bad" 2>"$tmp/err.$bad"
+			echo "rc=$? CANARY=$CANARY INJECT=${INJECT-unset} X=${X-unset}"
+		)
+		[ "$got" = "rc=1 CANARY=kept INJECT=unset X=unset" ] && [ -s "$tmp/err.$bad" ] && [ ! -e "$tmp/pwned5" ]
+		check "$name: $bad output rejected with an error, nothing loaded" $? "got: $got, stderr: $(cat "$tmp/err.$bad")"
+	done
+done
+
+# --- amportal finds gen_amp_conf.php in AMPBIN from amportal.conf -----------
+derive=$(sed -n '/^\tgen_amp_conf_dir=\$(sed /,/^\tesac$/p' "$here/../amp_conf/sbin/amportal" | sed "s#/etc/amportal.conf#$tmp/amportal.conf#")
+[ -n "$derive" ]
+check "amportal: AMPBIN lookup present" $?
+while IFS='|' read -r conf want; do
+	printf '%b' "$conf" >"$tmp/amportal.conf"
+	got=$(eval "$derive"; echo "$gen_amp_conf_dir")
+	[ "$got" = "$want" ] && [ ! -e "$tmp/pwned6" ]
+	check "amportal: AMPBIN from '${conf//\\n/;}' -> $want" $? "got: $got"
+done <<EOF
+AMPDBUSER=x\nAMPBIN=/opt/issabel/bin\n|/opt/issabel/bin
+AMPBIN = "/opt/q bin" \n|/opt/q bin
+AMPBIN=/old\nAMPBIN='/new'\n|/new
+AMPDBUSER=x\n|/var/lib/asterisk/bin
+AMPBIN=\$(touch $tmp/pwned6)\n|/var/lib/asterisk/bin
+EOF
+
+echo
+if [ $failures -gt 0 ]; then
+	echo "$failures assertion(s) failed"
+	exit 1
+fi
+echo "all assertions passed"

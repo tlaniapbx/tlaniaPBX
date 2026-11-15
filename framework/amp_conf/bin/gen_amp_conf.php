@@ -2,17 +2,26 @@
 <?php
 	$current_user = posix_getpwuid(posix_geteuid());
 	if ($current_user['uid'] !== 0) {
-		die('Forbidden - must be root');
+		fwrite(STDERR, "Forbidden - must be root\n");
+		exit(1);
 	}
-  // Generate the list of variables as shell code for the caller to eval:
-  //   eval "$(gen_amp_conf.php)"
-  // Every value is single-quoted (escapeshellarg), so spaces, quotes, $, `,
-  // ;, & or line breaks in a value are kept literally and never run as code.
+  // Generate the list of variables as shell code for the caller to load with
+  // load_amp_conf_settings (amportal, issabelpbx_engine):
+  //  - one `export NAME=value` line per setting, then the end marker line;
+  //    the caller runs nothing unless the output has exactly this shape, so a
+  //    PHP notice or other text on stdout is never evaluated as shell code;
+  //  - values are trimmed and single-quoted (escapeshellarg), so spaces,
+  //    quotes, $, `, ; or & are kept literally and never run as code; a line
+  //    break inside a value is written as $'\n' to keep one line per setting.
   $bootstrap_settings['issabelpbx_auth'] = false;
   $bootstrap_settings['skip_astman'] = true;//no need for astman here
   $restrict_mods = true;//no need for modules here
   if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
     include_once("/etc/asterisk/issabelpbx.conf");
+  }
+  if (!isset($amp_conf) || !is_array($amp_conf)) {
+    fwrite(STDERR, "IssabelPBX settings (\$amp_conf) could not be loaded\n");
+    exit(1);
   }
   foreach($amp_conf as $key => $val) {
     $key = trim($key);
@@ -22,6 +31,11 @@
     if (is_bool($val)) {
       echo "export " . $key . "=" . ($val?"TRUE":"FALSE") ."\n";
     } elseif (is_scalar($val) || $val === null) {
-      echo "export " . $key . "=" . escapeshellarg((string)$val) ."\n";
+      $val = trim((string)$val);
+      if (strpos($val, "\0") !== false) {
+        continue; // cannot be passed to a shell (escapeshellarg rejects it)
+      }
+      echo "export " . $key . "=" . str_replace("\n", "'\$'\\n''", escapeshellarg($val)) ."\n";
     }
   }
+  echo "# gen_amp_conf.php: end of settings\n";
