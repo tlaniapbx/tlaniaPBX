@@ -139,7 +139,7 @@ if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '')
 
         // Check first row, ingoring empty rows and get indices setup
         //
-        while (($row = fgetcsv($fh, 5000, ",", "\"")) !== false) {
+        while (($row = fgetcsv($fh, 5000, ",", "\"", "\\")) !== false) {
             if (count($row) == 1 && $row[0] == '') {
                 continue;
             } else {
@@ -168,7 +168,7 @@ if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '')
             }
         }
         $row_count = count($index);
-        while (($row = fgetcsv($fh, 5000, ",", "\"")) !== false) {
+        while (($row = fgetcsv($fh, 5000, ",", "\"", "\\")) !== false) {
             if (count($row) == $row_count) {
                 $csv_file[] = $row;
             }
@@ -282,7 +282,7 @@ case "populatenpanxx10":
         curl_setopt($ch, CURLOPT_URL, "https://www.localcallingguide.com/xmllocalprefix.php?npa=".$matches[1]."&nxx=".$matches[2]);
         curl_setopt($ch, CURLOPT_USERAGENT, "Mozilla/5.0 (Linux; IssabelPBX Local Trunks Configuration)");
         $str = curl_exec($ch);
-        curl_close($ch);
+        unset($ch); // curl_close() is a no-op since PHP 8.0 and deprecated since 8.5
 
         if($str=="") {
             $errormsg = __("Error connecting to localcallinguide.com");

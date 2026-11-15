@@ -1959,7 +1959,7 @@ function core_do_get_config($engine) {
               ; If call confirm is being used in a ringgroup, then calls that do not require confirmation are sent
               ; to this extension instead of straight to the device.
               ;
-              ; The sole purpose of sending them here is to make sure we run Macro(auto-confirm) if this
+              ; The sole purpose of sending them here is to make sure we run macro-auto-confirm (Dial U()) if this
               ; extension answers the line. This takes care of clearing the database key that is used to inform
               ; other potential late comers that the extension has been answered by someone else.
               ;
@@ -1979,7 +1979,7 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten,'', new ext_gotoif('$["${THISDIAL:0:5}"!="PJSIP"]', 'dial'));
             $ext->add($context, $exten,'', new ext_noop('Debug: Found PJSIP Destination ${THISDIAL}, updating with PJSIP_DIAL_CONTACTS'));
             $ext->add($context, $exten,'', new ext_set('THISDIAL', '${PJSIP_DIAL_CONTACTS(${EXTEN:3})}'));
-            $ext->add($context, $exten, 'dial', new ext_dial('${THISDIAL}', '${RT},${DIAL_OPTIONS}M(auto-confirm^${RG_IDX})b(func-apply-sipheaders^s^1)'));
+            $ext->add($context, $exten, 'dial', new ext_dial('${THISDIAL}', '${RT},${DIAL_OPTIONS}U(macro-auto-confirm^${RG_IDX})b(func-apply-sipheaders^s^1)'));
 
             /* This needs to be before outbound-routes since they can have a wild-card in them
              *
@@ -2548,7 +2548,7 @@ function core_do_get_config($engine) {
                             $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_gotoif('$["${OUTMAXCHANS_'.$trunkprops['trunkid'].'}" = ""]', 'nomax'));
                             $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_gotoif('$[${GROUP_COUNT('.$trunkgroup.')} >= ${OUTMAXCHANS_${DIAL_TRUNK}}]', 'hangit'));
                             if ($ast_lt_16) {
-                              $ext->add($tcontext,$trunkprops['trunkid'],'nomax',new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'SetCallerPres', '${CALLINGPRES_SV}'));
+                              $ext->add($tcontext,$trunkprops['trunkid'],'nomax',new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'Set', 'CALLERID(pres)=${CALLINGPRES_SV}'));
                             } else {
                               if($ast_ge_18) {
                                   $ext->add($tcontext,$trunkprops['trunkid'],'nomax',new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'Set', 'CALLERID(pres)=${CALLINGPRES_SV}'));
@@ -2603,7 +2603,7 @@ function core_do_get_config($engine) {
                     $ext->add($tcontext,$tcustom,'',new ext_gotoif('$["${OUTMAXCHANS_${DIAL_TRUNK}}" = ""]', 'nomax'));
                     $ext->add($tcontext,$tcustom,'',new ext_gotoif('$[${GROUP_COUNT(OUT_${DIAL_TRUNK})} >= ${OUTMAXCHANS_${DIAL_TRUNK}}]', 'hangit'));
                     if ($ast_lt_16) {
-                      $ext->add($tcontext,$tcustom,'nomax',new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'SetCallerPres', '${CALLINGPRES_SV}'));
+                      $ext->add($tcontext,$tcustom,'nomax',new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'Set', 'CALLERID(pres)=${CALLINGPRES_SV}'));
                     } else {
                       if($ast_ge_18) {
                           $ext->add($tcontext,$tcustom,'nomax',new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'Set', 'CALLERID(pres)=${CALLINGPRES_SV}'));
@@ -2631,7 +2631,7 @@ function core_do_get_config($engine) {
                     $ext->add($tcontext,$texten,'',new ext_gotoif('$["${OUTMAXCHANS_${DIAL_TRUNK}}" = ""]', 'nomax'));
                     $ext->add($tcontext,$texten,'',new ext_gotoif('$[${GROUP_COUNT(OUT_${DIAL_TRUNK})} >= ${OUTMAXCHANS_${DIAL_TRUNK}}]', 'hangit'));
                     if ($ast_lt_16) {
-                        $ext->add($tcontext,$texten,'nomax',new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'SetCallerPres', '${CALLINGPRES_SV}'));
+                        $ext->add($tcontext,$texten,'nomax',new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'Set', 'CALLERID(pres)=${CALLINGPRES_SV}'));
                     } else {
                       if($ast_ge_18) {
                         $ext->add($tcontext,$texten,'nomax',new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'Set', 'CALLERID(pres)=${CALLINGPRES_SV}'));
@@ -3270,7 +3270,7 @@ function core_do_get_config($engine) {
                 $context = 'bad-number';
                 $exten = '_X.';
                 $ext->add($context, $exten, '', new extension('ResetCDR()'));
-                $ext->add($context, $exten, '', new extension('NoCDR()'));
+                $ext->add($context, $exten, '', new ext_nocdr(''));
                 $ext->add($context, $exten, '', new ext_progress());
                 $ext->add($context, $exten, '', new ext_wait('1'));
                 $ext->add($context, $exten, '', new ext_progress());
@@ -3329,7 +3329,7 @@ function core_do_get_config($engine) {
             $exten = 's';
 
             $ext->add($context, $exten, '', new ext_setvar('LOOPCOUNT','0'));
-            $ext->add($context, $exten, '', new ext_setvar('__MACRO_RESULT','ABORT'));
+            $ext->add($context, $exten, '', new ext_setvar('__GOSUB_RESULT','ABORT'));
             $ext->add($context, $exten, '', new ext_setvar('MSG1','${IF($["${ARG1}${ALT_CONFIRM_MSG}"=""]?incoming-call-1-accept-2-decline:${IF($[${LEN(${ALT_CONFIRM_MSG})}>0]?${ALT_CONFIRM_MSG}:${ARG1})})}'));
             if ($ast_ge_14) {
                 $ext->add($context, $exten, 'start', new ext_background('${MSG1},m,${CHANNEL(language)},macro-confirm'));
@@ -3351,7 +3351,7 @@ function core_do_get_config($engine) {
             if ($amp_conf['AST_FUNC_SHARED']) {
                 $ext->add($context, $exten, '', new ext_setvar('SHARED(ANSWER_STATUS,${FORCE_CONFIRM})',''));
             }
-            $ext->add($context, $exten, 'skip', new ext_setvar('__MACRO_RESULT',''));
+            $ext->add($context, $exten, 'skip', new ext_setvar('__GOSUB_RESULT',''));
             $ext->add($context, $exten, '', new ext_execif('$[("${MOHCLASS}"!="default") & ("${MOHCLASS}"!="")]', 'Set', 'CHANNEL(musicclass)=${MOHCLASS}'));
             $ext->add($context, $exten, 'exitopt1', new ext_macroexit());
 
@@ -3390,13 +3390,13 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_gotoif('$[ ${LOOPCOUNT} < 5 ]', 's,start','noanswer,1'));
 
             $exten = 'noanswer';
-            $ext->add($context, $exten, '', new ext_setvar('__MACRO_RESULT','ABORT'));
+            $ext->add($context, $exten, '', new ext_setvar('__GOSUB_RESULT','ABORT'));
             $ext->add($context, $exten, 'exitnoanswer', new ext_macroexit());
 
             $exten = 'toolate';
             $ext->add($context, $exten, '', new ext_setvar('MSG2','${IF($["foo${ARG2}" != "foo"]?${ARG2}:"incoming-call-no-longer-avail")}'));
             $ext->add($context, $exten, '', new ext_playback('${MSG2}'));
-            $ext->add($context, $exten, '', new ext_setvar('__MACRO_RESULT','ABORT'));
+            $ext->add($context, $exten, '', new ext_setvar('__GOSUB_RESULT','ABORT'));
             $ext->add($context, $exten, 'exittoolate', new ext_macroexit());
 
             $exten = 'h';
@@ -3413,7 +3413,7 @@ function core_do_get_config($engine) {
             */
             $context = 'macro-auto-confirm';
             $exten = 's';
-            $ext->add($context, $exten, '', new ext_setvar('__MACRO_RESULT',''));
+            $ext->add($context, $exten, '', new ext_setvar('__GOSUB_RESULT',''));
             $ext->add($context, $exten, '', new ext_set('CFIGNORE',''));
             $ext->add($context, $exten, '', new ext_set('MASTER_CHANNEL(CFIGNORE)',''));
             $ext->add($context, $exten, '', new ext_set('FORWARD_CONTEXT','from-internal'));
@@ -3439,7 +3439,7 @@ function core_do_get_config($engine) {
             */
             $context = 'macro-auto-blkvm';
             $exten = 's';
-            $ext->add($context, $exten, '', new ext_setvar('__MACRO_RESULT',''));
+            $ext->add($context, $exten, '', new ext_setvar('__GOSUB_RESULT',''));
             $ext->add($context, $exten, '', new ext_set('CFIGNORE',''));
             $ext->add($context, $exten, '', new ext_set('MASTER_CHANNEL(CFIGNORE)',''));
             $ext->add($context, $exten, '', new ext_set('FORWARD_CONTEXT','from-internal'));
@@ -3531,8 +3531,8 @@ function core_do_get_config($engine) {
             // Back to normal processing, whether intracompany or not.
             // But add the macro-setmusic if we don't want music on this outbound call
             // if FORCE_CONFIRM then that macro will set any necessary MOHCLASS, and we will also call the confirm macro
-            $ext->add($context, $exten, '', new ext_execif('$["${MOHCLASS}"!="default" & "${MOHCLASS}"!="" & "${FORCE_CONFIRM}"="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=M(setmusic^${MOHCLASS})${DIAL_TRUNK_OPTIONS}'));
-            $ext->add($context, $exten, '', new ext_execif('$["${FORCE_CONFIRM}"!="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=${DIAL_TRUNK_OPTIONS}M(confirm)'));
+            $ext->add($context, $exten, '', new ext_execif('$["${MOHCLASS}"!="default" & "${MOHCLASS}"!="" & "${FORCE_CONFIRM}"="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=U(macro-setmusic^${MOHCLASS})${DIAL_TRUNK_OPTIONS}'));
+            $ext->add($context, $exten, '', new ext_execif('$["${FORCE_CONFIRM}"!="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=${DIAL_TRUNK_OPTIONS}U(macro-confirm)'));
 
             // This macro call will always be blank and is provided as a hook for customization required prior to making a call
             // such as adding SIP header information or other requirements. All the channel variables from above are present
@@ -3685,8 +3685,8 @@ function core_do_get_config($engine) {
 
             // Back to normal processing, whether intracompany or not.
             // But add the macro-setmusic if we don't want music on this outbound call
-            $ext->add($context, $exten, '', new ext_execif('$["${MOHCLASS}"!="default" & "${MOHCLASS}"!="" & "${FORCE_CONFIRM}"="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=M(setmusic^${MOHCLASS})${DIAL_TRUNK_OPTIONS}'));
-            $ext->add($context, $exten, '', new ext_execif('$["${FORCE_CONFIRM}"!="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=${DIAL_TRUNK_OPTIONS}M(confirm)'));
+            $ext->add($context, $exten, '', new ext_execif('$["${MOHCLASS}"!="default" & "${MOHCLASS}"!="" & "${FORCE_CONFIRM}"="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=U(macro-setmusic^${MOHCLASS})${DIAL_TRUNK_OPTIONS}'));
+            $ext->add($context, $exten, '', new ext_execif('$["${FORCE_CONFIRM}"!="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=${DIAL_TRUNK_OPTIONS}U(macro-confirm)'));
 
             // This macro call will always be blank and is provided as a hook for customization required prior to making a call
             // such as adding SIP header information or other requirements. All the channel variables from above are present
@@ -3853,7 +3853,7 @@ function core_do_get_config($engine) {
                 $ext->add($context, $exten, '', new ext_set('VIRTUAL', '${CUT(AGCHAN,/,2)}'));
                 $ext->add($context, $exten, '', new ext_set('__AGNAME', '${DB(AMPUSER/${VIRTUAL}/cidname)}'));
                 $ext->add($context, $exten, '', new ext_gotoif('$["x${AGNAME}" = "x"]', 'resume'));
-                $ext->add($context, $exten, '', new ext_set('TDEST', '${IF($["${MACRO_EXTEN}" = "s"]?${ARG2}:${MACRO_EXTEN})}'));
+                $ext->add($context, $exten, '', new ext_set('TDEST', '${IF($["${STACK_PEEK(1,e,1)}" = "s"]?${ARG2}:${STACK_PEEK(1,e,1)})}'));
                 $ext->add($context, $exten, '', new ext_queuelog('${NODEST}','${CHANNEL(LINKEDID)}','${AGNAME}','TRANSFER','${TDEST}'));
             }
 
@@ -3958,8 +3958,8 @@ function core_do_get_config($engine) {
                 // Now we have the variable DIALARR set to a list of URI's that can be called, in order of priority
                 // Loop through them trying them in order.
                 $ext->add($context, $exten, 'dialloop', new ext_gotoif('$["foo${DIALARR}"="foo"]', 's-${DIALSTATUS},1'));
-                $ext->add($context, $exten, '', new ext_execif('$["${MOHCLASS}"!="default" & "${MOHCLASS}"!="" & "${FORCE_CONFIRM}"="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=M(setmusic^${MOHCLASS})${DIAL_TRUNK_OPTIONS}'));
-                $ext->add($context, $exten, '', new ext_execif('$["${FORCE_CONFIRM}"!="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=M(confirm)${DIAL_TRUNK_OPTIONS}'));
+                $ext->add($context, $exten, '', new ext_execif('$["${MOHCLASS}"!="default" & "${MOHCLASS}"!="" & "${FORCE_CONFIRM}"="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=U(macro-setmusic^${MOHCLASS})${DIAL_TRUNK_OPTIONS}'));
+                $ext->add($context, $exten, '', new ext_execif('$["${FORCE_CONFIRM}"!="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=U(macro-confirm)${DIAL_TRUNK_OPTIONS}'));
                 $ext->add($context, $exten, '', new ext_set('TRYDIAL', '${CUT(DIALARR,%,1)}'));
                 $ext->add($context, $exten, '', new ext_set('DIALARR', '${CUT(DIALARR,%,2-)}'));
                 $ext->add($context, $exten, '', new ext_dial('${TRYDIAL}', '${DIAL_TRUNK_OPTIONS}'));
@@ -4073,7 +4073,7 @@ function core_do_get_config($engine) {
             // their status if forwarded back out. Not doing this can result in the trunk CID being displayed vs. 'blocked call'
             //
             if ($ast_lt_16) {
-                $ext->add($context, $exten, '', new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'SetCallerPres', '${CALLINGPRES_SV}'));
+                $ext->add($context, $exten, '', new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'Set', 'CALLERID(pres)=${CALLINGPRES_SV}'));
             } else {
                 if($ast_ge_18) {
                   $ext->add($context, $exten, '', new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'Set', 'CALLERID(pres)=${CALLINGPRES_SV}'));
@@ -4118,7 +4118,7 @@ function core_do_get_config($engine) {
              */
             $ext->add($context, $exten, '', new ext_execif('$[${LEN(${TRUNKCIDOVERRIDE})} != 0 | ${LEN(${FORCEDOUTCID_${ARG1}})} != 0]', 'Set', 'CALLERID(all)=${IF($[${LEN(${FORCEDOUTCID_${ARG1}})}=0]?${TRUNKCIDOVERRIDE}:${FORCEDOUTCID_${ARG1}})}'));
             if ($ast_lt_16) {
-                $ext->add($context, $exten, 'hidecid', new ext_execif('$["${CALLERID(name)}"="hidden"]', 'SetCallerPres', 'prohib_passed_screen'));
+                $ext->add($context, $exten, 'hidecid', new ext_execif('$["${CALLERID(name)}"="hidden"]', 'Set', 'CALLERID(pres)=prohib_passed_screen'));
             } else {
                 if($ast_ge_18) {
                   $ext->add($context, $exten, 'hidecid', new ext_execif('$["${CALLERID(name)}"="hidden"]', 'Set', 'CALLERID(pres)=prohib_passed_screen'));
@@ -4161,21 +4161,21 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, 'checkzap', new ext_gotoif('$["${CHANNEL:0:3}"="Zap"]', 'zapok', 'neither'));
             $ext->add($context, $exten, 'neither', new ext_goto('1', '${DID}', 'from-pstn'));
             // If there's no ext-did,s,1, that means there's not a no did/no cid route. Hangup.
-            $ext->add($context, $exten, '', new ext_macro('Hangupcall', 'dummy'));
+            $ext->add($context, $exten, '', new ext_macro('hangupcall', 'dummy'));
 
             $ext->add($context, $exten, 'dahdiok', new ext_noop('Is a DAHDi Channel'));
             $ext->add($context, $exten, '', new ext_set('CHAN', '${CHANNEL:6}'));
             $ext->add($context, $exten, '', new ext_set('CHAN', '${CUT(CHAN,-,1)}'));
-            $ext->add($context, $exten, '', new ext_macro('from-dahdi-${CHAN}', '${DID},1'));
+            $ext->add($context, $exten, '', new ext_gosubif('$[${DIALPLAN_EXISTS(macro-from-dahdi-${CHAN},s,1)}]', 'macro-from-dahdi-${CHAN},s,1', false, '${DID},1'));
             // If nothing there, then treat it as a DID
-            $ext->add($context, $exten, '', new ext_noop('Returned from Macro from-dahdi-${CHAN}'));
+            $ext->add($context, $exten, '', new ext_noop('Returned from macro-from-dahdi-${CHAN}'));
             $ext->add($context, $exten, '', new ext_goto(1, '${DID}', 'from-pstn'));
 
             $ext->add($context, $exten, 'zapok', new ext_noop('Is a Zaptel Channel'));
             $ext->add($context, $exten, '', new ext_set('CHAN', '${CHANNEL:4}'));
             $ext->add($context, $exten, '', new ext_set('CHAN', '${CUT(CHAN,-,1)}'));
-            $ext->add($context, $exten, '', new ext_macro('from-dahdi-${CHAN}', '${DID},1'));
-            $ext->add($context, $exten, '', new ext_noop('Returned from Macro from-dahdi-${CHAN}'));
+            $ext->add($context, $exten, '', new ext_gosubif('$[${DIALPLAN_EXISTS(macro-from-dahdi-${CHAN},s,1)}]', 'macro-from-dahdi-${CHAN},s,1', false, '${DID},1'));
+            $ext->add($context, $exten, '', new ext_noop('Returned from macro-from-dahdi-${CHAN}'));
             $ext->add($context, $exten, '', new ext_goto(1, '${DID}', 'from-pstn'));
 
             /*
@@ -4667,9 +4667,9 @@ function core_do_get_config($engine) {
             $ext->add('macro-vm','o','doopdef',new ext_gotoif('$["x${OPERATOR_XTN}"="x"]','nooper','from-internal,${OPERATOR_XTN},1'));
             $ext->add('macro-vm','o','nooper',new ext_gotoif('$["x${FROM_DID}"="x"]','nodid'));
             $ext->add('macro-vm','o','',new ext_dial('Local/${FROM_DID}@from-pstn',''));
-            $ext->add('macro-vm','o','',new ext_macro('hangup'));
+            $ext->add('macro-vm','o','',new ext_macro('hangupcall'));
             $ext->add('macro-vm','o','nodid',new ext_dial('Local/s@from-pstn',''));
-            $ext->add('macro-vm','o','',new ext_macro('hangup'));
+            $ext->add('macro-vm','o','',new ext_macro('hangupcall'));
 
             // If the user has a * option defined, use that for the * out from within voicemail
             // as well to keep it consistant with the menu structure
@@ -4776,7 +4776,7 @@ function core_do_get_config($engine) {
             $ext->add($mcontext,$exten,'calldocfb', new ext_gosubif('$["${SV_DIALSTATUS}"="BUSY" & "${DB(CFB/${EXTTOCALL})}"!="" & "${SCREEN}"=""]','docfb,1'));
             $ext->add($mcontext,$exten,'', new ext_set("DIALSTATUS", '${SV_DIALSTATUS}'));
 
-            $ext->add($mcontext,$exten,'', new ext_execif('$[("${DIALSTATUS}"="NOANSWER"&"${ARG3}"="1")|("${DIALSTATUS}"="BUSY"&"${ARG4}"="1")|("${DIALSTATUS}"="CHANUNAVAIL"&"${ARG5}"="1")]','MacroExit'));
+            $ext->add($mcontext,$exten,'', new ext_execif('$[("${DIALSTATUS}"="NOANSWER"&"${ARG3}"="1")|("${DIALSTATUS}"="BUSY"&"${ARG4}"="1")|("${DIALSTATUS}"="CHANUNAVAIL"&"${ARG5}"="1")]','Return'));
 
             $ext->add($mcontext,$exten,'', new ext_noop_trace('Voicemail is \'${ARG1}\'',1));
             $ext->add($mcontext,$exten,'',new ext_gotoif('$["${ARG1}"="novm"]','s-${DIALSTATUS},1'));
@@ -4947,11 +4947,9 @@ function core_do_get_config($engine) {
        * We check if the SHARED function is available and if so, we use that in our macro. If not, we
        * fall back to the shared DB variable and keep our cleanup code in hangupcall.
        *
-       * Note that we have chosen to use a Macro() in place of a GoSub() because in the legacy DB
-       * mode we must have the owning ${EXTEN} to create our unique key. Since GoSub() does not support
-       * passing arguments until 1.6 this would not be possible in 1.4 which is still mainstream.
-       * We have chosen to use the GOSUB_RETVAL in anticipation of a future point where we move to
-       * a GoSub() call which would be slightly more efficient.
+       * These macro-blkvm-* contexts are entered with Gosub() (Asterisk 21+ has no Macro()). In the
+       * legacy DB mode the owning extension needed for the unique key is the caller's extension,
+       * ${STACK_PEEK(1,e,1)} (formerly ${MACRO_EXTEN}); results are returned in GOSUB_RETVAL.
        */
 
       $exten = 's';
@@ -5000,8 +4998,8 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_gotoif('$[!${EXISTS(${BLKVM_OVERRIDE})}]', 'init'));
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL','${DB(${BLKVM_OVERRIDE})}'));
         $ext->add($mcontext,$exten,'', new ext_macroexit(''));
-        $ext->add($mcontext,$exten,'init', new ext_set('__BLKVM_OVERRIDE','BLKVM/${MACRO_EXTEN}/${CHANNEL}'));
-        $ext->add($mcontext,$exten,'', new ext_set('__BLKVM_BASE','${MACRO_EXTEN}'));
+        $ext->add($mcontext,$exten,'init', new ext_set('__BLKVM_OVERRIDE','BLKVM/${STACK_PEEK(1,e,1)}/${CHANNEL}'));
+        $ext->add($mcontext,$exten,'', new ext_set('__BLKVM_BASE','${STACK_PEEK(1,e,1)}'));
         $ext->add($mcontext,$exten,'', new ext_set('DB(${BLKVM_OVERRIDE})','TRUE'));
 
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL','TRUE'));
@@ -5010,8 +5008,8 @@ function core_do_get_config($engine) {
         // If BLKVM_OVERRIDE not set or 'reset' is passed, then initialize it to this channel then set and retrun TRUE
         //
         $mcontext = 'macro-blkvm-set';
-        $ext->add($mcontext,$exten,'', new ext_execif('$[!${EXISTS(${BLKVM_OVERRIDE})} | "{ARG1}" = "reset"]', 'Set','__BLKVM_BASE=${MACRO_EXTEN}'));
-        $ext->add($mcontext,$exten,'', new ext_execif('$[!${EXISTS(${BLKVM_OVERRIDE})} | "{ARG1}" = "reset"]', 'Set','__BLKVM_OVERRIDE=BLKVM/${MACRO_EXTEN}/${CHANNEL}'));
+        $ext->add($mcontext,$exten,'', new ext_execif('$[!${EXISTS(${BLKVM_OVERRIDE})} | "{ARG1}" = "reset"]', 'Set','__BLKVM_BASE=${STACK_PEEK(1,e,1)}'));
+        $ext->add($mcontext,$exten,'', new ext_execif('$[!${EXISTS(${BLKVM_OVERRIDE})} | "{ARG1}" = "reset"]', 'Set','__BLKVM_OVERRIDE=BLKVM/${STACK_PEEK(1,e,1)}/${CHANNEL}'));
         $ext->add($mcontext,$exten,'', new ext_set('DB(${BLKVM_OVERRIDE})','TRUE'));
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL','TRUE'));
         $ext->add($mcontext,$exten,'', new ext_macroexit(''));
@@ -5119,16 +5117,12 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_gotoif('$["${DEXTEN:-1}"="#"]','skiptrace'));
         $ext->add($mcontext,$exten,'', new ext_gosubif('$[${REGEX("^[\+]?[0-9]+$" ${CALLERID(number)})} = 1]','ctset,1','ctclear,1'));
         //TODO: do we need to check for anything beyond auto-blkvm in this call path?
-        $ext->add($mcontext,$exten,'skiptrace', new ext_set('D_OPTIONS', '${IF($["${NODEST}"!="" & ${REGEX("(M[(]auto-blkvm[)])" ${ARG2})} != 1]?${ARG2}M(auto-blkvm):${ARG2})}'));
+        $ext->add($mcontext,$exten,'skiptrace', new ext_set('D_OPTIONS', '${IF($["${NODEST}"!="" & ${REGEX("(U[(]macro-auto-blkvm[)])" ${ARG2})} != 1]?${ARG2}U(macro-auto-blkvm):${ARG2})}'));
         //$ext->add($mcontext,$exten,'', new ext_execif('$["${ALERT_INFO}"!=""]', 'SIPAddHeader', 'Alert-Info: ${ALERT_INFO}'));
         $ext->add($mcontext,$exten,'', new ext_gosubif('$["${ALERT_INFO}"!="" & "${HASH(SIPHEADERS,Alert-Info)}"=""]', 'func-set-sipheader,s,1',false,'Alert-Info,${ALERT_INFO}',false));
         //TODO: Do I need to  re-propagage anything from ${SIPADDHEADER} ?
         //$ext->add($mcontext,$exten,'', new ext_execif('$["${SIPADDHEADER}"!=""]', 'SIPAddHeader', '${SIPADDHEADER}'));
-        if ($ast_ge_14) {
-          $ext->add($mcontext,$exten,'', new ext_execif('$["${MOHCLASS}"!=""]', 'Set', 'CHANNEL(musicclass)=${MOHCLASS}'));
-        } else {
-          $ext->add($mcontext,$exten,'', new ext_execif('$["${MOHCLASS}"!=""]', 'SetMusicOnHold', '${MOHCLASS}'));
-        }
+        $ext->add($mcontext,$exten,'', new ext_execif('$["${MOHCLASS}"!=""]', 'Set', 'CHANNEL(musicclass)=${MOHCLASS}'));
         $ext->add($mcontext,$exten,'', new ext_gosubif('$["${QUEUEWAIT}"!=""]','qwait,1'));
         $ext->add($mcontext,$exten,'', new ext_set('__CWIGNORE', '${CWIGNORE}'));
         $ext->add($mcontext,$exten,'', new ext_set('__KEEPCID', 'TRUE'));
@@ -5153,7 +5147,7 @@ function core_do_get_config($engine) {
 
         $ext->add($mcontext,$exten,'godial', new \ext_execif('$["${DIRECTION}" = "INBOUND"]', 'Set', 'D_OPTIONS=${STRREPLACE(D_OPTIONS,T)}'));
         $ext->add($mcontext,$exten,'', new ext_dial('${DSTRING}', '${ARG1},${D_OPTIONS}b(func-apply-sipheaders^s^1)'));
-        $ext->add($mcontext,$exten,'', new ext_execif('$["${DIALSTATUS}"="ANSWER" & "${CALLER_DEST}"!=""]', 'MacroExit'));
+        $ext->add($mcontext,$exten,'', new ext_execif('$["${DIALSTATUS}"="ANSWER" & "${CALLER_DEST}"!=""]', 'Return'));
 
         $ext->add($mcontext,$exten,'', new ext_execif('$["${DIALSTATUS_CW}"!=""]', 'Set', 'DIALSTATUS=${DIALSTATUS_CW}'));
         $ext->add($mcontext,$exten,'', new ext_gosubif('$[("${SCREEN}"!=""&("${DIALSTATUS}"="TORTURE"|"${DIALSTATUS}"="DONTCALL"))|"${DIALSTATUS}"="ANSWER"]','s-${DIALSTATUS},1'));
@@ -5627,20 +5621,8 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
     }
 
     $emergency_cid = trim($emergency_cid);
-    if (version_compare(phpversion(),'7.0.0','>')) {
-        if(!empty($emergency_cid)) $emergency_cid = $db->escapeSimple($emergency_cid);
-        if(!empty($description)) $description = $db->escapeSimple($description);
-    } else {
-        if(is_callable('get_magic_quotes_gpc')) {
-            if(!get_magic_quotes_gpc()) {
-                if(!empty($emergency_cid)) $emergency_cid = $db->escapeSimple($emergency_cid);
-                if(!empty($description)) $description = $db->escapeSimple($description);
-            }
-        } else {
-            if(!empty($emergency_cid)) $emergency_cid = $db->escapeSimple($emergency_cid);
-            if(!empty($description)) $description = $db->escapeSimple($description);
-        }
-    }
+    if(!empty($emergency_cid)) $emergency_cid = $db->escapeSimple($emergency_cid);
+    if(!empty($description)) $description = $db->escapeSimple($description);
 
     //insert into devices table
     $sql="INSERT INTO devices (id,tech,dial,devicetype,user,description,emergency_cid) values (\"$id\",\"$tech\",\"$dial\",\"$devicetype\",\"$user\",\"$description\",\"$emergency_cid\")";
@@ -6516,26 +6498,10 @@ function core_users_add($vars, $editmode=false) {
   }
 
   //escape quotes and any other bad chars:
-  if (version_compare(phpversion(),'7.0.0','>')) {
-      $outboundcid = isset($outboundcid) ? $db->escapeSimple($outboundcid) : '';
-      $outboundcid_db = str_replace('\"','"',$outboundcid);
-      $name = isset($name) ? $db->escapeSimple($name) : '';
-      $name_db = str_replace('\"','"',$name);
-  } else {
-      if(is_callable('get_magic_quotes_gpc')) {
-          if(!get_magic_quotes_gpc()) {
-              $outboundcid = isset($outboundcid) ? $db->escapeSimple($outboundcid) : '';
-              $outboundcid_db = str_replace('\"','"',$outboundcid);
-              $name = isset($name) ? $db->escapeSimple($name) : '';
-              $name_db = str_replace('\"','"',$name);
-          }
-      } else {
-          $outboundcid = isset($outboundcid) ? $db->escapeSimple($outboundcid) : '';
-          $outboundcid_db = str_replace('\"','"',$outboundcid);
-          $name = isset($name) ? $db->escapeSimple($name) : '';
-          $name_db = str_replace('\"','"',$name);
-      }
-  }
+  $outboundcid = isset($outboundcid) ? $db->escapeSimple($outboundcid) : '';
+  $outboundcid_db = str_replace('\"','"',$outboundcid);
+  $name = isset($name) ? $db->escapeSimple($name) : '';
+  $name_db = str_replace('\"','"',$name);
 
     //if voicemail is enabled, set the box@context to use
     //havn't checked but why is voicemail needed on users anyway?  Doesn't exactly make it modular !
@@ -7782,11 +7748,7 @@ function core_routing_addbyid($name, $outcid, $outcid_mode, $password, $emergenc
     VALUES ('$name', '$outcid', '$outcid_mode', '$password', '$emergency_route', '$intracompany_route', '$mohclass', $time_group_id, '$dest')";
   sql($sql);
 
-  if(method_exists($db,'insert_id')) {
-      $route_id = $db->insert_id();
-  } else {
-      $route_id = $amp_conf["AMPDBENGINE"] == "sqlite3" ? sqlite_last_insert_rowid($db->connection) : mysql_insert_id($db->connection);
-  }
+  $route_id = $db->insert_id();
 
   core_routing_updatepatterns($route_id, $patterns);
   core_routing_updatetrunks($route_id, $trunks);
@@ -8298,7 +8260,7 @@ function core_users_configpageload() {
         $section = __("Assigned DID/CID");
         $currentcomponent->addguielem($section, new gui_textbox('newdid_name', $newdid_name, __("DID Description"), __("A description for this DID, such as \"Fax\"")), 4);
         $currentcomponent->addguielem($section, new gui_textbox('newdid', $newdid, __("Add Inbound DID"), __("A direct DID that is associated with this extension. The DID should be in the same format as provided by the provider (e.g. full number, 4 digits for 10x4, etc).<br><br>Format should be: <b>XXXXXXXXXX</b><br><br>.An optional CID can also be associated with this DID by setting the next box"),'!isDialpattern()',$msgInvalidDIDNum,true), 4);
-        $currentcomponent->addguielem($section, new gui_textbox('newdidcid', $newdidcid, __("Add Inbound CID"), __("Add a CID for more specific DID + CID routing. A DID must be specified in the above Add DID box. In addition to standard dial sequences, you can also put Private, Blocked, Unknown, Restricted, Anonymous and Unavailable in order to catch these special cases if the Telco transmits them."),"!frm_${display}_isValidCID()",$msgInvalidCIDNum,true), 4);
+        $currentcomponent->addguielem($section, new gui_textbox('newdidcid', $newdidcid, __("Add Inbound CID"), __("Add a CID for more specific DID + CID routing. A DID must be specified in the above Add DID box. In addition to standard dial sequences, you can also put Private, Blocked, Unknown, Restricted, Anonymous and Unavailable in order to catch these special cases if the Telco transmits them."),"!frm_{$display}_isValidCID()",$msgInvalidCIDNum,true), 4);
 
         $dids = core_did_list('extension');
         $did_count = 0;
@@ -8955,8 +8917,11 @@ function core_devices_configpageinit($dispnum) {
 
         // Devices list
         if ($_SESSION["AMP_user"]->checkSection('999')) {
+            // either tech may be absent (no chan_sip on Asterisk >= 20, PJSIP disabled)
+            $sip_port = '';
+            $pjsip_port = '';
+            $pjsip_second = false;
             if($pjsip_enabled) {
-                $pjsip_second = false;
                 $sql = "SELECT data FROM pjsipsettings WHERE keyword = 'bindport'";
                 $pjsip_port = sql($sql,'getOne');
                 if ($pjsip_port == '5060') {

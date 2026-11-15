@@ -19,6 +19,11 @@ class extensions {
   var $_section_no_custom = array();
 
   var $_disable_custom_contexts = false;
+
+	var $_globals;
+	var $_includes;
+	var $_switches;
+	var $_exec;
 	
 	/** The filename to write this configuration to
 	*/
@@ -326,11 +331,69 @@ class extensions {
 		}
   }
 
+	/** Make every macro-* context safe to enter with Gosub().
+	 *
+	 * Asterisk 21+ has no app_macro, so macro-* contexts are entered with
+	 * Gosub(macro-NAME,s,1(args)) (see ext_macro). Falling off the end of an
+	 * extension returned to the caller under Macro() but hangs the channel up
+	 * under Gosub(), so append a Return() to every extension of a macro-*
+	 * context whose last generated priority is not already an unconditional
+	 * exit (Return, Hangup, Goto). The h extension is skipped: a Return() there
+	 * would resume the caller's dialplan on a channel that already hung up.
+	 *
+	 * A hangup inside a Gosub only runs the h extension of the current context,
+	 * while a hangup inside Macro() also ran the caller's h. A macro-* context
+	 * without its own h gets one that pops the frame and jumps to the caller's
+	 * h, so cleanup such as macro-hangupcall still runs.
+	 * Idempotent: a second call finds the Return() and h already in place.
+	 */
+	function addMacroReturns() {
+		if (!is_array($this->_exts)) {
+			return;
+		}
+		foreach (array_keys($this->_exts) as $section) {
+			if (strncmp($section, 'macro-', 6) !== 0 || !is_array($this->_exts[$section])) {
+				continue;
+			}
+			if (!isset($this->_exts[$section][' h '])) {
+				$this->add($section, 'h', '', new ext_set('GOSUB_H_CONTEXT', '${STACK_PEEK(1,c,1)}'));
+				$this->add($section, 'h', '', new ext_gotoif('$[!${DIALPLAN_EXISTS(${GOSUB_H_CONTEXT},h,1)}]', 'noparent'));
+				$this->add($section, 'h', '', new ext_stackpop());
+				$this->add($section, 'h', '', new ext_goto('1', 'h', '${GOSUB_H_CONTEXT}'));
+				$this->add($section, 'h', 'noparent', new ext_noop('No h extension in ${GOSUB_H_CONTEXT}'));
+			}
+			foreach (array_keys($this->_exts[$section]) as $extension) {
+				$priorities = $this->_exts[$section][$extension];
+				if (trim($extension) === 'h' || !is_array($priorities) || empty($priorities)) {
+					continue;
+				}
+				$last = false;
+				foreach ($priorities as $priority) {
+					$cmd = is_object($priority['cmd']) ? $priority['cmd']->output() : false;
+					if ($cmd !== false) {
+						$last = $cmd;
+					}
+				}
+				if ($last !== false && preg_match('/^(Return|Hangup|Goto)(\(|$)/i', trim($last))) {
+					continue;
+				}
+				$this->_exts[$section][$extension][] = array(
+					'basetag' => 'n',
+					'tag' => '',
+					'addpri' => false,
+					'cmd' => new ext_return(''),
+				);
+			}
+		}
+	}
+
 	/** Generate the file
 	* @return A string containing the extensions.conf file
 	*/
 	function generateConf() {
 		$output = "";
+
+		$this->addMacroReturns();
 		
 		/* sorting is not necessary anymore
 		if (!$this->_sorted) {
@@ -566,6 +629,8 @@ class ext_gosubif extends extension {
 	var $true_priority;
 	var $false_priority;
 	var $condition;
+	var $true_args;
+	var $false_args;
 	function __construct($condition, $true_priority, $false_priority = false, $true_args = '', $false_args = '') {
 		$this->true_priority = $true_priority;
 		$this->false_priority = $false_priority;
@@ -682,7 +747,7 @@ class ext_noop_trace extends extension {
 
     function output() {
         global $amp_conf;
-        if ($amp_conf['NOOPTRACE'] != "" && ctype_digit($amp_conf['NOOPTRACE']) && $amp_conf['NOOPTRACE'] >= $this->level) {
+        if (isset($amp_conf['NOOPTRACE']) && $amp_conf['NOOPTRACE'] != "" && ctype_digit((string) $amp_conf['NOOPTRACE']) && $amp_conf['NOOPTRACE'] >= $this->level) {
             return "Noop([TRACE](".$this->level.") ".$this->string.")";
         } else {
               return false;
@@ -835,9 +900,10 @@ class ext_resetcdr extends extension {
 	}
 }
 
+// NoCDR() was removed in Asterisk 21; CDR_PROP(disable) replaces it (Asterisk 12+)
 class ext_nocdr extends extension {
 	function output() {
-		return "NoCDR()";
+		return "Set(CDR_PROP(disable)=1)";
 	}
 }
 
@@ -873,17 +939,32 @@ class ext_privacymanager extends extension {
 	}
 }
 
-class ext_macro {
+/* Asterisk 21+ removed app_macro: a "macro" is now the context macro-NAME
+ * entered with Gosub(), keeping the macro-* context names so splices and
+ * custom contexts keep working. ${ARGn} keep their meaning; the caller's
+ * extension/context (former MACRO_EXTEN/MACRO_CONTEXT) is ${STACK_PEEK(1,e,1)}
+ * and ${STACK_PEEK(1,c,1)}. Callers may pass "name,arg1,..." as one string,
+ * as Macro() accepted; it is split on the first comma.
+ */
+class ext_macro extends extension {
 	var $macro;
 	var $args;
 	
 	function __construct($macro, $args='') {
-		$this->macro = $macro;
+		$macro = (string) $macro;
+		$args = (string) $args;
+		$comma = strpos($macro, ',');
+		if ($comma !== false) {
+			$inline = substr($macro, $comma + 1);
+			$macro = substr($macro, 0, $comma);
+			$args = ($args === '') ? $inline : $inline.','.$args;
+		}
+		$this->macro = trim($macro);
 		$this->args = $args;
 	}
 	
 	function output() {
-		return "Macro(".$this->macro.",".$this->args.")";
+		return "Gosub(macro-".$this->macro.",s,1(".$this->args."))";
 	}
 }
 
@@ -898,10 +979,28 @@ class ext_execif {
 	
 	function __construct($expr, $app_true, $data_true='', $app_false = '', $data_false = '') {
 		$this->expr = $expr;
-		$this->app_true = $app_true;
-		$this->data_true = $data_true;
-		$this->app_false = $app_false;
-		$this->data_false = $data_false;
+		list($this->app_true, $this->data_true) = self::modernApp($app_true, $data_true);
+		list($this->app_false, $this->data_false) = self::modernApp($app_false, $data_false);
+	}
+
+	/* Map applications removed from Asterisk 21+ to their replacements, so
+	 * ExecIf() callers in any module never emit an unknown application.
+	 */
+	static function modernApp($app, $data) {
+		switch (strtolower(trim((string) $app))) {
+			case 'macroexit':
+				return array('Return', '');
+			case 'macro':
+				$macro = new ext_macro($data);
+				return array('Gosub', 'macro-'.$macro->macro.',s,1('.$macro->args.')');
+			case 'nocdr':
+				return array('Set', 'CDR_PROP(disable)=1');
+			case 'setmusiconhold':
+				return array('Set', 'CHANNEL(musicclass)='.$data);
+			case 'setcallerpres':
+				return array('Set', 'CALLERID(pres)='.$data);
+		}
+		return array($app, $data);
 	}
 	
 	function output() {
@@ -952,11 +1051,21 @@ class ext_playback extends extension {
 	}
 }
 
-class ext_queue {
-	var $var;
-	var $value;
+class ext_queue extends extension {
+	var $queuename;
+	var $options;
+	var $optionalurl;
+	var $announceoverride;
+	var $timeout;
+	var $agi;
+	var $macro;
+	var $gosub;
+	var $rule;
+	var $position;
 	
-	// Queue(queuename,options,URL,announceoverride,timeout,AGI,macro,gosub,rule,position)
+	// Queue(queuename,options,URL,announceoverride,timeout,AGI,gosub,rule,position)
+	// Asterisk 21+ removed the macro argument; a macro passed here runs as the
+	// gosub macro-NAME when no gosub is given.
 	function __construct($queuename, $options, $optionalurl, $announceoverride, $timeout, $agi='', $macro='', $gosub='', $rule='', $position='') {
 		$this->queuename = $queuename;
 		$this->options = $options;
@@ -980,14 +1089,18 @@ class ext_queue {
 			. $this->announceoverride . ","
 			. $this->timeout . ","
 			. $this->agi . ","
-			. $this->macro . ","
-			. $this->gosub . ","
+			. (($this->gosub === '' && $this->macro !== '') ? 'macro-'.$this->macro : $this->gosub) . ","
 			. $this->rule . ","
 			. $this->position . ")";
 	}
 }
 
 class ext_queuelog extends extension {
+	var $queue;
+	var $uniqueid;
+	var $agent;
+	var $event;
+	var $additionalinfo;
 
 	function __construct($queue, $uniqueid, $agent, $event, $additionalinfo = ''){
 		$this->queue			= $queue;
@@ -1054,9 +1167,10 @@ class ext_userevent extends extension {
 	}
 }
 
+// macro-* contexts are entered with Gosub() (see ext_macro), so exit with Return()
 class ext_macroexit extends extension {
 	function output() {
-		return "MacroExit()";
+		return "Return()";
 	}
 }
 
@@ -1522,7 +1636,7 @@ class ext_mysql_query extends extension {
 class ext_mysql_fetch extends extension {
 	var $fetchid;
 	var $resultid;
-	var $fars;
+	var $vars;
 	
 	function __construct($fetchid, $resultid, $vars) {
 		$this->fetchid = $fetchid;
@@ -1595,12 +1709,7 @@ class ext_musiconhold extends extension {
 
 class ext_setmusiconhold extends extension {
 	function output() {
-	    global $version; // Asterisk Version
-	    if (version_compare($version, "1.4", "lt")) {
-			  return "SetMusicOnHold(".$this->data.")";
-	    } else {
-			  return "Set(CHANNEL(musicclass)=".$this->data.")";
-	    }
+		return "Set(CHANNEL(musicclass)=".$this->data.")";
 	}
 }
 
@@ -1865,7 +1974,7 @@ class ext_speechdtmfmaxdigits  extends extension {
 // set by default for this behavior, so if you need to recognize # in a speech/dtmf application
 // You need to set this to some other terminator.
 class ext_speechdtmfterminator  extends extension {
-        var $digits;
+        var $terminator;
         function __construct($terminator)  {
                 $this->terminator = $terminator;
         }

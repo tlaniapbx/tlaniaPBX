@@ -261,7 +261,8 @@ class XML_Parser extends PEAR
      */
     function _initHandlers()
     {
-        if (!is_resource($this->parser)) {
+        // PHP 8 xml_parser_create() returns an XMLParser object, not a resource
+        if (!is_resource($this->parser) && !($this->parser instanceof XMLParser)) {
             return false;
         }
 
@@ -270,14 +271,13 @@ class XML_Parser extends PEAR
         }
         switch ($this->mode) {
 
+            // xml_set_object() is deprecated since PHP 8.4: pass callables bound to the handler object
             case 'func':
-                xml_set_object($this->parser, $this->_handlerObj);
-                xml_set_element_handler($this->parser, array(&$this, 'funcStartHandler'), array(&$this, 'funcEndHandler'));
+                xml_set_element_handler($this->parser, array($this, 'funcStartHandler'), array($this, 'funcEndHandler'));
                 break;
 
             case 'event':
-                xml_set_object($this->parser, $this->_handlerObj);
-                xml_set_element_handler($this->parser, 'startHandler', 'endHandler');
+                xml_set_element_handler($this->parser, array($this->_handlerObj, 'startHandler'), array($this->_handlerObj, 'endHandler'));
                 break;
             default:
                 return $this->raiseError('Unsupported mode given', XML_PARSER_ERROR_UNSUPPORTED_MODE);
@@ -291,7 +291,7 @@ class XML_Parser extends PEAR
         foreach ($this->handler as $xml_func => $method) {
             if (method_exists($this->_handlerObj, $method)) {
                 $xml_func = 'xml_set_' . $xml_func;
-                $xml_func($this->parser, $method);
+                $xml_func($this->parser, array($this->_handlerObj, $method));
             }
 		}
     }
@@ -319,7 +319,7 @@ class XML_Parser extends PEAR
         } else {
             $xp = @xml_parser_create($this->srcenc);
         }
-        if (is_resource($xp)) {
+        if (is_resource($xp) || $xp instanceof XMLParser) {
             if ($this->tgtenc !== null) {
                 if (!@xml_parser_set_option($xp, XML_OPTION_TARGET_ENCODING,
                                             $this->tgtenc)) {
@@ -516,7 +516,7 @@ class XML_Parser extends PEAR
      */
     function parseString($data, $eof = false)
     {
-        if (!isset($this->parser) || !is_resource($this->parser)) {
+        if (!isset($this->parser) || !(is_resource($this->parser) || $this->parser instanceof XMLParser)) {
             $this->reset();
         }
         
@@ -541,8 +541,8 @@ class XML_Parser extends PEAR
      **/
     function free()
     {
-        if (isset($this->parser) && is_resource($this->parser)) {
-            xml_parser_free($this->parser);
+        // xml_parser_free() is a no-op since PHP 8.0 and deprecated since 8.5
+        if (isset($this->parser)) {
             unset( $this->parser );
         }
         if (isset($this->fp) && is_resource($this->fp)) {
@@ -671,7 +671,7 @@ class XML_Parser_Error extends PEAR_Error
     */    
     function __construct($msgorparser = 'unknown error', $code = 0, $mode = PEAR_ERROR_RETURN, $level = E_USER_NOTICE)
     {
-        if (is_resource($msgorparser)) {
+        if (is_resource($msgorparser) || $msgorparser instanceof XMLParser) {
             $code = xml_get_error_code($msgorparser);
             $msgorparser = sprintf('%s at XML input line %d:%d',
                                    xml_error_string($code),
