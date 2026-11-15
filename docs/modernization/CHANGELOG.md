@@ -1,0 +1,18 @@
+# CHANGELOG — programa de modernización Tlania
+
+Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
+
+## [0.1.1] — 2026-11-15 — Línea base estática (Fase 1 cerrada)
+
+- php -l sweep: 571/571 sin errores de sintaxis (PHP 8.5.12) — criterio de aceptación de sintaxis cumplido y documentado.
+- PHPCompatibility 8.3–8.5: 3 ERROR + 22 WARNING en 14 archivos (exit 2), detalle y clasificación en PHP85_COMPATIBILITY.md y TECHNICAL_DEBT.md (TD-1…TD-10).
+- Corrección de conteo: 82 árboles top-level (no 84); matriz MODULE_AUDIT generada por script.
+
+## [0.1.0] — 2026-11-15 — Fase 1 Descubrimiento
+
+- Creado `docs/modernization/` con los 12 documentos obligatorios de la misión + este changelog.
+- Inventario completo versionado: 1921 archivos clasificados (INVENTORY.md + INVENTORY_FILES.md generado), 84 módulos descubiertos + framework + build.
+- Línea base estática lanzada: `php -l` sweep (571 PHP, PHP 8.5.12) y PHPCompatibility `testVersion 8.3-8.5` sobre el repo completo (resultados a TEST_RESULTS.md al finalizar).
+- Matriz MODULE_AUDIT.md generada con los 84 módulos en estado inicial "en auditoría".
+- Triage inicial crudo documentado (señales, no hallazgos): ver MODERNIZATION_STATUS.md §Problemas encontrados.
+- Sin cambios de código todavía.
