@@ -5774,7 +5774,7 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
         }
 
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     // create a voicemail symlink if needed
@@ -5862,7 +5862,7 @@ function core_devices_del($account,$editmode=false){
         //voicemail symlink
         exec("rm -f /var/spool/asterisk/voicemail/device/".$account);
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     //take care of sip/iax/zap config
@@ -6733,7 +6733,7 @@ function core_users_add($vars, $editmode=false) {
         // Moved VmX setup to voicemail module since it is part of voicemail
         //
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     // OK - got this far, if they entered a new inbound DID/CID let's deal with it now
@@ -6809,7 +6809,7 @@ function core_users_get($extension){
         $results['recording_priority'] = (int) $astman->database_get("AMPUSER",$extension."/recording/priority");
 
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     return $results;
@@ -6857,7 +6857,7 @@ function core_users_cleanastdb($extension) {
         $astman->database_del("CFU",$extension);
         $astman->database_del("DND",$extension);
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 }
 
@@ -6873,7 +6873,7 @@ function core_users_edit($extension, $vars){
         $new_vmcontext = isset($vars['vmcontext']) ? $vars['vmcontext'] : 'novm';
         $vars['device'] = $ud;
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager with ".$amp_conf["AMPMGRUSER"]."/".$amp_conf["AMPMGRPASS"]);
+        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     // clean and check the did to make sure it is not being used by another extension or in did routing
