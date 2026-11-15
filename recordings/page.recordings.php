@@ -86,8 +86,8 @@ switch ($action) {
             $tts_engine   = $tts_conf['ttsengine_engine'];
             $tts_cmd      = $tts_conf['ttsengine_cmd'];
             $tts_template = $tts_conf['ttsengine_template'];
-            $cmd = '/var/lib/asterisk/agi-bin/issabel-tts.agi "'.$text."\" $tts_engine ".base64_encode($tts_cmd).' '.base64_encode($tts_template)." 1";
-            $output = `$cmd`;
+            $cmd = '/var/lib/asterisk/agi-bin/issabel-tts.agi '.escapeshellarg($text).' '.escapeshellarg($tts_engine).' '.base64_encode($tts_cmd).' '.base64_encode($tts_template)." 1";
+            $output = shell_exec($cmd);
             //$output="{\"result\":\"error\"}";
             $result=json_decode($output,1);
             if($result['status']=='success') {
@@ -240,7 +240,7 @@ switch ($action) {
         //redirect_standard('id','action');
         break;
 
-    case "delete";
+    case "delete":
         recordings_del($id);
         needreload();
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been deleted'));

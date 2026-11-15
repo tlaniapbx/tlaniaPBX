@@ -5,6 +5,8 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //
 class conferences_conf {
 	private static $obj;
+	var $_meetmes = array();
+	var $_confbridge = array();
 
 	// IssabelPBX magic ::create() call
 	public static function create() {
@@ -215,14 +217,11 @@ function conferences_get_config($engine) {
 				$ast_ge_14 = version_compare($version, "1.4","ge");
 				
 				// Start the conference
-				if ($ast_ge_14) {
-					if ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && $ast_ge_10) {
-						$ext->add($contextname, 'STARTMEETME', '', new ext_execif('$["${MEETME_MUSIC}" != ""]','Set','CONFBRIDGE(user,music_on_hold_class)=${MEETME_MUSIC}'));
-					} else {
-						$ext->add($contextname, 'STARTMEETME', '', new ext_execif('$["${MEETME_MUSIC}" != ""]','Set','CHANNEL(musicclass)=${MEETME_MUSIC}'));
-					}
+				if ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && $ast_ge_10) {
+					$ext->add($contextname, 'STARTMEETME', '', new ext_execif('$["${MEETME_MUSIC}" != ""]','Set','CONFBRIDGE(user,music_on_hold_class)=${MEETME_MUSIC}'));
 				} else {
-					$ext->add($contextname, 'STARTMEETME', '', new ext_execif('$["${MEETME_MUSIC}" != ""]','SetMusicOnHold','${MEETME_MUSIC}'));
+					// SetMusicOnHold() no longer exists; CHANNEL(musicclass) works on every supported Asterisk
+					$ext->add($contextname, 'STARTMEETME', '', new ext_execif('$["${MEETME_MUSIC}" != ""]','Set','CHANNEL(musicclass)=${MEETME_MUSIC}'));
 				}
 				$ext->add($contextname, 'STARTMEETME', '', new ext_setvar('GROUP(meetme)','${MEETME_ROOMNUM}'));
 				$ext->add($contextname, 'STARTMEETME', '', new ext_gotoif('$[${MAX_PARTICIPANTS} > 0 && ${GROUP_COUNT(${MEETME_ROOMNUM}@meetme)}>${MAX_PARTICIPANTS}]','MEETMEFULL,1'));

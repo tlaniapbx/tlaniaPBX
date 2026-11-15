@@ -54,7 +54,7 @@ function hotelwakeup_hotelwakeup($c) {
 	$txtdomain = _textdomain('');
 	modgettext::push_textdomain('hotelwakeup');
 	$ext->addInclude('from-internal-additional', $id, _dgettext('hotelwakeup','Wake Up Calls')); // Add the include from from-internal
-	$ext->add($id, $c, '', new ext_Macro('user-callerid'));
+	$ext->add($id, $c, '', new ext_macro('user-callerid'));
 	$ext->add($id, $c, '', new ext_answer(''));
 	$ext->add($id, $c, '', new ext_wait(1));
 	$ext->add($id, $c, '', new ext_AGI('wakeupphp'));
@@ -202,7 +202,6 @@ function hotelwakeup_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 	xml_parser_set_option($parser, XML_OPTION_CASE_FOLDING, 0);
 	xml_parser_set_option($parser, XML_OPTION_SKIP_WHITE, 1);
 	xml_parse_into_struct($parser, trim($contents), $xml_values);
-	xml_parser_free($parser);
 	if(!$xml_values)
 	{
 		return; //Hmm...

@@ -394,7 +394,7 @@ function ivr_configpageload() {
         foreach ($deet as $d) {
             switch ($d){
                 case 'invalid_loops':
-                case 'timeout_loops';
+                case 'timeout_loops':
                     $ivr[$d] = 3;
                     break;
                 case 'announcement':

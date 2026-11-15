@@ -238,8 +238,9 @@ function parking_generate_sub_return_routing($lot, $pd) {
 
     $ext->add($prr, $pexten, '', new ext_set('PLOT',$pexten));
     if ($lot['alertinfo']) {
-        $ext->add($prr, $pexten, '', new ext_sipremoveheader('Alert-Info:'));
-        $ext->add($prr, $pexten, '', new ext_sipaddheader('Alert-Info',$lot['alertinfo']));
+        // SIPRemoveHeader/SIPAddHeader were chan_sip only: override the header in the SIPHEADERS hash
+        // that core's func-apply-sipheaders pre-dial handler applies (PJSIP_HEADER) on the dialed channel
+        $ext->add($prr, $pexten, '', new ext_set('HASH(__SIPHEADERS,Alert-Info)', str_replace(';', '\;', $lot['alertinfo'])));
     }
 
     // Prepend options are parkingslot they were parked on, or the extension number or user name of the user who parked them
@@ -324,7 +325,7 @@ function parking_generate_parked_call() {
     $ext->add($pc, $exten, '', new ext_macro('user-callerid'));
     $ext->add($pc, $exten, '', new ext_gotoif('$["${ARG1}" = "" | ${DIALPLAN_EXISTS(${IF($["${ARG2}" = "default"]?parkedcalls:${ARG3})},${ARG1},1)} = 1]','pcall')); //fails here when ${ARG2} defined in ext_parkedcall
     $ext->add($pc, $exten, '', new ext_resetcdr(''));
-    $ext->add($pc, $exten, '', new ext_nocdr(''));
+    $ext->add($pc, $exten, '', new ext_set('CDR_PROP(disable)', '1'));
     $ext->add($pc, $exten, '', new ext_wait('1'));
     $ext->add($pc, $exten, '', new ext_noop_trace('User: ${CALLERID(all)} tried to pickup non-existent Parked Call Slot ${ARG1}'));
     $ext->add($pc, $exten, '', new ext_playback('pbx-invalidpark'));

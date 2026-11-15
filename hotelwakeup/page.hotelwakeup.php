@@ -212,7 +212,7 @@ $rnaventries[] = array("config",__("Module configuration"),"");
 foreach ($files as $file) {
     $myresult = checkWakeUpProp($file);
     $filetime = date('H',filemtime($file)).":".date('i',filemtime($file));   //create a time string to display from the file timestamp
-    $filedate = strftime("%x",filemtime($file));
+    $filedate = date("Y-m-d",filemtime($file));
     if(count($myresult)>0) {
         $wucext = $myresult['ext'];
         $id = $myresult['tstamp']."-".$wucext;
@@ -292,7 +292,7 @@ if($extdisplay!='config') {
             <a href="#" class="info"><?php echo __("Date/Time")?><span><?php echo __("The date")?></span></a>
         </td>
         <td>
-            <input class='input' type="datetime-local" name="datetime" value="<?php  echo "$current_year-$current_month-${current_day}T$current_hour:$current_min"; ?>" tabindex="<?php echo ++$tabindex;?>">
+            <input class='input' type="datetime-local" name="datetime" value="<?php  echo "$current_year-$current_month-{$current_day}T$current_hour:$current_min"; ?>" tabindex="<?php echo ++$tabindex;?>">
         </td>
     </tr>
 

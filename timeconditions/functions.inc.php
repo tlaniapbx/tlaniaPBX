@@ -65,7 +65,7 @@ function timeconditions_get_config($engine) {
 
             if ($amp_conf['TCMAINT']) {
                 $maint_context = 'tc-maint';
-                $ext->add($maint_context, 's', '', new ext_nocdr(''));
+                $ext->add($maint_context, 's', '', new ext_set('CDR_PROP(disable)', '1'));
                 $ext->add($maint_context, 's', '', new ext_set("TCMAINT",'RETURN'));
             }
 
@@ -581,11 +581,7 @@ function timeconditions_add($post){
         $displayname = "unnamed";
     }
     $results = sql("INSERT INTO timeconditions (displayname,time,truegoto,falsegoto,deptname,generate_hint) values (\"$displayname\",\"$time\",\"$truegoto\",\"$falsegoto\",\"$deptname\",\"$generate_hint\")");
-    if(method_exists($db,'insert_id')) {
-        $id = $db->insert_id();
-    } else {
-        $id = $amp_conf["AMPDBENGINE"] == "sqlite3" ? sqlite_last_insert_rowid($db->connection) : mysql_insert_id($db->connection);
-    }
+    $id = $db->insert_id();
     timeconditions_create_fc($id, $displayname);
     return $id;
 }
@@ -740,7 +736,7 @@ function timeconditions_timegroups_configpageload() {
 
         $countries=array();
         if(($fp = fopen("countries.csv","r",TRUE)) !== FALSE) {
-            while (($data = fgetcsv($fp, 1000, ",")) !== FALSE) {
+            while (($data = fgetcsv($fp, 1000, ",", "\"", "\\")) !== FALSE) {
                 if($data[0]=='Name') { continue; }
                 $iso = $curlang.".".strtolower($data[1]);
                 $countries[]=array('value'=>$iso,'text'=>$data[0]);
@@ -876,11 +872,7 @@ function timeconditions_timegroups_add_group($description,$times=null) {
 
     $sql = "INSERT INTO timegroups_groups(description) VALUES ('$description')";
     $db->query($sql);
-    if(method_exists($db,'insert_id')) {
-        $timegroup = $db->insert_id();
-    } else {
-        $timegroup = $amp_conf["AMPDBENGINE"] == "sqlite3" ? sqlite_last_insert_rowid($db->connection) : mysql_insert_id($db->connection);
-    }
+    $timegroup = $db->insert_id();
     if (isset($times)) {
         timeconditions_timegroups_edit_times($timegroup,$times);
     }
@@ -894,11 +886,7 @@ function timeconditions_timegroups_add_group_timestrings($description,$timestrin
 
     $sql = "insert timegroups_groups(description) VALUES ('$description')";
     $db->query($sql);
-    if(method_exists($db,'insert_id')) {
-        $timegroup = $db->insert_id();
-    } else {
-        $timegroup = $amp_conf["AMPDBENGINE"] == "sqlite3" ? sqlite_last_insert_rowid($db->connection) : mysql_insert_id($db->connection);
-    }
+    $timegroup = $db->insert_id();
     timeconditions_timegroups_edit_timestrings($timegroup,$timestrings);
     needreload();
     return $timegroup;
@@ -1619,7 +1607,6 @@ function curl_get_contents($url) {
     curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($curl, CURLOPT_HEADER, false);
     $data = curl_exec($curl);
-    curl_close($curl);
     return $data;
 }
 
@@ -1647,7 +1634,7 @@ function fill_holidays($timegroup,$country) {
     $mes[12]='dec';
 
     if(($fp = fopen("countries.csv","r",TRUE)) !== FALSE) {
-        while (($data = fgetcsv($fp, 1000, ",")) !== FALSE) {
+        while (($data = fgetcsv($fp, 1000, ",", "\"", "\\")) !== FALSE) {
             if($data[0]=='Name') { continue; }
             if($isocountry==strtolower($data[1])) {
                 $countryname = strtolower($data[0]);

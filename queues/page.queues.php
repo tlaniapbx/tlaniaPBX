@@ -103,7 +103,7 @@ if (isset($_REQUEST["members"])) {
             case 'D':
                 $exten_type = 'DAHDI';
                 break;
-            default;
+            default:
                 $exten_type = 'Local';
         }
 

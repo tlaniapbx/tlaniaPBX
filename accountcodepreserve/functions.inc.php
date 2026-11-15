@@ -20,10 +20,11 @@ function accountcodepreserve_hookGet_config($engine) {
       /* set the inheritable channel variable to the callee's accountcode if there is one. Then it will be available in any outbound
          trunk calls replacing the code of the user who is making the call. This way a CF situation results in the CF user's account code.
          With typical calls, the callee will be ARG2 of macro-exten-vm so if coming from there, use that. Otherwise it will be the
-         EXTEN that called this macro (such as a followme) so we use MACRO_EXTEN.
+         EXTEN that called this macro (such as a followme) so we use the caller extension from the Gosub stack (STACK_PEEK); the
+         callee ARG2 of macro-exten-vm is read from its frame with LOCAL_PEEK since Gosub masks it.
        */
 			$priority = 'report2';
-      $ext->splice('macro-user-callerid', 's', $priority,new ext_execif('$["${CALLEE_ACCOUNCODE}" = ""]', 'Set', '__CALLEE_ACCOUNCODE=${DB(AMPUSER/${IF($["${MACRO_CONTEXT}"="macro-exten-vm"]?${ARG2}:${MACRO_EXTEN})}/accountcode)}'));
+      $ext->splice('macro-user-callerid', 's', $priority,new ext_execif('$["${CALLEE_ACCOUNCODE}" = ""]', 'Set', '__CALLEE_ACCOUNCODE=${DB(AMPUSER/${IF($["${STACK_PEEK(1,c,1)}"="macro-exten-vm"]?${LOCAL_PEEK(1,ARG2)}:${STACK_PEEK(1,e,1)})}/accountcode)}'));
 
       /* check and set the account code in every route (so we don't have to do it in every trunk in case there are fail-over trunks
        */

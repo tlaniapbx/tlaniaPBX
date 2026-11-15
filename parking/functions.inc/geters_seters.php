@@ -88,11 +88,7 @@ function parking_save($parms=array()) {
 		$id = false;
         die_issabelpbx($res->getDebugInfo() . "SQL - <br /> $sql" );
 	} elseif (empty($var['id'])) {
-		if(method_exists($db,'insert_id')) {
-			$id = $db->insert_id();
-		} else {
-			$id = $amp_conf["AMPDBENGINE"] == "sqlite3" ? sqlite_last_insert_rowid($db->connection) : mysql_insert_id($db->connection);
-		}
+		$id = $db->insert_id();
         needreload();
 	} else {
 		$id = $var['id'];

@@ -46,11 +46,11 @@ while($loopcounter1 <= $dir->dir['repeat_loops']){
 
 	while ($matches > 1 && $matchesloop < $dir->dir['repeat_loops'] && substr($search,-1)!='#') {
 		if ($matches < 10) {
-			$compound = array('silence/1','cdir-there-are',(integer)$matches,'cdir-matching-entries-or-pound');
+			$compound = array('silence/1','cdir-there-are',(int)$matches,'cdir-matching-entries-or-pound');
 			$validdigits = '1234567890#';
 		} else {
 			// don't allow #, get new recording that indicates such
-			$compound = array('silence/1','cdir-there-are',(integer)$matches,'cdir-matching-entries-continue');
+			$compound = array('silence/1','cdir-there-are',(int)$matches,'cdir-matching-entries-continue');
 			$validdigits = '1234567890';
 		}
 		$press=$dir->getKeypress($compound, $validdigits, 3000);

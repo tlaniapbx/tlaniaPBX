@@ -119,12 +119,9 @@ function paging_get_config($engine) {
                 $ext->add($context, $code, '', new ext_gotoif('$[${LOOPCNT} > 1 ]', 'pagemode'));
                 $ext->add($context, $code, '', new ext_macro('autoanswer','${DEVICES}'));
 
-        if ($ast_ge_14) {
-                  $ext->add($context, $code, 'check', new ext_chanisavail('${DIAL}', 's'));
-                $ext->add($context, $code, '', new ext_gotoif('$["${AVAILORIGCHAN}" = ""]', 'end'));            
-        } else {
-                  $ext->add($context, $code, 'check', new ext_chanisavail('${DIAL}', 'sj'));
-        }
+                // ChanIsAvail option 'j' (priority jumping) is gone; branch on AVAILORIGCHAN instead
+                $ext->add($context, $code, 'check', new ext_chanisavail('${DIAL}', 's'));
+                $ext->add($context, $code, '', new ext_gotoif('$["${AVAILORIGCHAN}" = ""]', 'end'));
                 $ext->add($context, $code, '', new ext_noop_trace('AVAILCHAN: ${AVAILCHAN}, AVAILORIGCHAN: ${AVAILORIGCHAN}, AVAILSTATUS: ${AVAILSTATUS}',5));
                 $dopt = '';
                 if ($amp_conf['AST_FUNC_CONNECTEDLINE']) {
@@ -140,11 +137,6 @@ function paging_get_config($engine) {
         $ext->add($context, $code, 'end', new ext_execif('$[${INTERCOM_RETURN}]', 'Return'));
                 $ext->add($context, $code, '', new ext_busy());
                 $ext->add($context, $code, '', new ext_macro('hangupcall'));
-        if (!$ast_ge_14) {
-                  $ext->add($context, $code, '', new ext_execif('$[${INTERCOM_RETURN}]', 'Return'),'check',101);
-                $ext->add($context, $code, '', new ext_busy());
-                $ext->add($context, $code, '', new ext_macro('hangupcall'));
-        }
 
                 $ext->add($context, $code, 'pagemode', new ext_setvar('ITER', '1'));
                 $ext->add($context, $code, '', new ext_setvar('DIALSTR', ''));
@@ -319,7 +311,14 @@ function paging_get_config($engine) {
             // If there are no phone specific auto-answer vars, then we don't care what the phone is below
             //
             if (!empty($autoanswer_arr)) {
-                $ext->add($macro, "s", '', new ext_setvar('phone', '${SIPPEER(${CUT(DIAL,/,2)}:useragent)}'));
+                // SIPPEER() was chan_sip only. With PJSIP the user agent belongs to the registered
+                // contact: read the first contact of the AOR (named like the device) and its user_agent.
+                $ext->add($macro, "s", '', new ext_setvar('phone', ''));
+                $ext->add($macro, "s", '', new ext_gotoif('$["${DIAL:0:6}" != "PJSIP/"]', 'uadone'));
+                $ext->add($macro, "s", '', new ext_setvar('PAGE_UA_CONTACTS', '${PJSIP_AOR(${CUT(DIAL,/,2)},contact)}'));
+                $ext->add($macro, "s", '', new ext_gotoif('$["${PAGE_UA_CONTACTS}" = ""]', 'uadone'));
+                $ext->add($macro, "s", '', new ext_setvar('phone', '${PJSIP_CONTACT(${CUT(PAGE_UA_CONTACTS,\\,,1)},user_agent)}'));
+                $ext->add($macro, "s", 'uadone', new ext_noop('phone user agent: ${phone}'));
             }
             // We used to set all the variables here (ALERTINFO, CALLINFO, etc. That has been moved to each
             // paging group and the intercom main macro, since it was redundant for every phone causing a lot
@@ -766,7 +765,7 @@ function paging_del($xtn) {
     needreload();
 }
 
-function paging_add($xtn, $plist, $force_page, $duplex, $description='', $default_group) {
+function paging_add($xtn, $plist, $force_page, $duplex, $description, $default_group) {
     global $db;
 
     // $plist contains a string of extensions, with \n as a seperator. 

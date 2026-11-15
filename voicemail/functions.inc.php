@@ -224,9 +224,11 @@ function voicemail_myvoicemail($c) {
     $ext->add($id, $c, 'playret', new ext_playback('beep&you-will-be-transfered-menu&silence/1'));
     $ext->add($id, $c, '', new ext_goto('1','return','${IVR_CONTEXT}'));
 
-    // Now add to sip_general_addtional.conf
+    // Now add to sip_general_addtional.conf, only when chan_sip exists (it is gone in Asterisk 21+)
     //
-    if (isset($core_conf) && is_a($core_conf, "core_conf")) {
+    global $astman;
+    if (isset($core_conf) && is_a($core_conf, "core_conf") && method_exists($core_conf, 'addSipGeneral')
+        && $astman && $astman->connected() && $astman->mod_loaded('chan_sip')) {
         $core_conf->addSipGeneral('vmexten',$c);
     }
 }
@@ -553,11 +555,11 @@ function voicemail_configpageload() {
         $vmops_imappassword = isset($vmops_imappassword) ? $vmops_imappassword : '';
 
         $section = __("Voicemail");
-        $currentcomponent->addguielem($section, new gui_selectbox('vm', $currentcomponent->getoptlist('vmena'), $vmselect, __('Status'), '', false,"frm_${display}_voicemailEnabled() && frm_${display}_vmx_disable_fields()"));
+        $currentcomponent->addguielem($section, new gui_selectbox('vm', $currentcomponent->getoptlist('vmena'), $vmselect, __('Status'), '', false,"frm_{$display}_voicemailEnabled() && frm_{$display}_vmx_disable_fields()"));
         $disable = ($vmselect == 'disabled');
-        $currentcomponent->addguielem($section, new gui_textbox('vmpwd', $vmpwd, __('Voicemail Password'), sprintf(__("This is the password used to access the Voicemail system.%sThis password can only contain numbers.%sA user can change the password you enter here after logging into the Voicemail system (%s) with a phone."),"<br /><br />","<br /><br />",$fc_vm), "frm_${display}_isVoiceMailEnabled() && !frm_${display}_isValidVoicemailPass()", $msgInvalidVmPwd, false,0,$disable));
-        $currentcomponent->addguielem($section, new gui_textbox('email', $email, __('Email Address'), __("The email address that Voicemails are sent to."), "frm_${display}_isVoiceMailEnabled() && !isEmail()", $msgInvalidEmail, true, 0, $disable));
-        $currentcomponent->addguielem($section, new gui_textbox('pager', $pager, __('Pager Email Address'), __("Pager/mobile email address that short Voicemail notifications are sent to."), "frm_${display}_isVoiceMailEnabled() && !isEmail()", $msgInvalidEmail, true, 0, $disable));
+        $currentcomponent->addguielem($section, new gui_textbox('vmpwd', $vmpwd, __('Voicemail Password'), sprintf(__("This is the password used to access the Voicemail system.%sThis password can only contain numbers.%sA user can change the password you enter here after logging into the Voicemail system (%s) with a phone."),"<br /><br />","<br /><br />",$fc_vm), "frm_{$display}_isVoiceMailEnabled() && !frm_{$display}_isValidVoicemailPass()", $msgInvalidVmPwd, false,0,$disable));
+        $currentcomponent->addguielem($section, new gui_textbox('email', $email, __('Email Address'), __("The email address that Voicemails are sent to."), "frm_{$display}_isVoiceMailEnabled() && !isEmail()", $msgInvalidEmail, true, 0, $disable));
+        $currentcomponent->addguielem($section, new gui_textbox('pager', $pager, __('Pager Email Address'), __("Pager/mobile email address that short Voicemail notifications are sent to."), "frm_{$display}_isVoiceMailEnabled() && !isEmail()", $msgInvalidEmail, true, 0, $disable));
         $currentcomponent->addguielem($section, new gui_radio('attach', $currentcomponent->getoptlist('vmyn'), $vmops_attach, __('Email Attachment'), __("Option to attach Voicemails to email."),$disable));
         $currentcomponent->addguielem($section, new gui_radio('saycid', $currentcomponent->getoptlist('vmyn'), $vmops_saycid, __('Play CID'), __("Read back caller's telephone number prior to playing the incoming message, and just after announcing the date and time the message was left."), $disable));
         $currentcomponent->addguielem($section, new gui_radio('envelope', $currentcomponent->getoptlist('vmyn'), $vmops_envelope, __('Play Envelope'), __("Envelope controls whether or not the Voicemail system will play the message envelope (date/time) before playing the Voicemail message. This setting does not affect the operation of the envelope option in the advanced Voicemail menu."), $disable));
@@ -567,7 +569,7 @@ function voicemail_configpageload() {
           $currentcomponent->addguielem($section, new gui_textbox('imappassword', $vmops_imappassword, __('IMAP Password'), sprintf(__("This is the IMAP password, if using IMAP storage"),"<br /><br />"),'','',true,0,$disable));
     }
         $currentcomponent->addguielem($section, new gui_textbox('options', $options, __('VM Options'), sprintf(__("Separate options with pipe ( | )%sie: review=yes|maxmessage=60"),"<br /><br />"),'','',true,0,$disable));
-        $currentcomponent->addguielem($section, new gui_textbox('vmcontext', $vmcontext, __('VM Context'), __("This is the Voicemail Context which is normally set to default. Do not change unless you understand the implications."), "frm_${display}_isVoiceMailEnabled() && isEmpty()", $msgInvalidVMContext, false,0,$disable));
+        $currentcomponent->addguielem($section, new gui_textbox('vmcontext', $vmcontext, __('VM Context'), __("This is the Voicemail Context which is normally set to default. Do not change unless you understand the implications."), "frm_{$display}_isVoiceMailEnabled() && isEmpty()", $msgInvalidVMContext, false,0,$disable));
 
         $section = __("VmX Locater");
         $currentcomponent->addguielem($section, new gui_selectbox('vmx_state', $currentcomponent->getoptlist('vmxena'), $vmx_state, __('VmX Locater&trade;'), __("Enable/Disable the VmX Locater feature for this user. When enabled all settings are controlled by the user in the User Portal (ARI). Disabling will not delete any existing user settings but will disable access to the feature"), false, "frm_{$display}_vmx_disable_fields()",$disable),5,6);
@@ -1338,7 +1340,7 @@ function voicemail_get_settings($vmconf, $action, $extension="") {
     }
     return $settings;
 }
-function voicemail_update_usage($vmail_root,$vmail_info, $context="", $extension="", $args) {
+function voicemail_update_usage($vmail_root,$vmail_info, $context, $extension, $args) {
     $take_action = false;
 
     if (isset($args["del_msgs"]) && $args["del_msgs"] == "true") {
@@ -1462,7 +1464,7 @@ function voicemail_del_greeting_files($vmail_root, $context="", $exten="", $name
 function voicemail_get_storage($path) {
     $storage_result = array();
     $matches        = array();
-        $storage = `du -sh $path | awk '{print \$1}'`;
+        $storage = shell_exec('du -sh '.escapeshellarg($path)." | awk '{print \$1}'");
     return $storage;
 }
 
