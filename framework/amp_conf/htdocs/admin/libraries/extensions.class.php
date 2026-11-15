@@ -381,7 +381,7 @@ class extensions {
 					'basetag' => 'n',
 					'tag' => '',
 					'addpri' => false,
-					'cmd' => new ext_return(''),
+					'cmd' => new ext_return('${GOSUB_RETVAL}'), // keep GOSUB_RETVAL as Macro did
 				);
 			}
 		}
@@ -1174,7 +1174,10 @@ class ext_userevent extends extension {
 // macro-* contexts are entered with Gosub() (see ext_macro), so exit with Return()
 class ext_macroexit extends extension {
 	function output() {
-		return "Return()";
+		// MacroExit() left GOSUB_RETVAL untouched; Return() overwrites it with its
+		// argument, so pass the current value through (blkvm-* set it before exiting).
+		$retval = ($this->data !== '' && $this->data !== null) ? $this->data : '${GOSUB_RETVAL}';
+		return "Return(".$retval.")";
 	}
 }
 
