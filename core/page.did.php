@@ -28,7 +28,7 @@ $didfilter = isset($_REQUEST['didfilter'])?$_REQUEST['didfilter']:'';
 
 $tabindex = 0;
 
-if ($_REQUEST['submitclear']==1 && isset($_REQUEST['goto0'])) {
+if (isset($_REQUEST['submitclear']) && $_REQUEST['submitclear']==1 && isset($_REQUEST['goto0'])) {
 	$_REQUEST[$_REQUEST['goto0']] = '';
 }
 

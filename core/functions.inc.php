@@ -431,13 +431,11 @@ class core_conf {
         $output2[] = "protocol=tcp";
         $output2[] = "allow_reload=true";
 
-        if(file_exists($certlistfile)) {
-            $output3[] = "[transport-tls]";
-            $output3[] = "type=transport";
-            $output3[] = "protocol=tls";
-            $output3[] = "allow_reload=true";
-            $output3[] = "ca_list_file=$certlistfile";
-        }
+        $output3[] = "[transport-tls]";
+        $output3[] = "type=transport";
+        $output3[] = "protocol=tls";
+        $output3[] = "allow_reload=true";
+        $output3[] = "ca_list_file=$certlistfile";
 
         $output4[] = "[transport-ws]";
         $output4[] = "type=transport";
@@ -485,10 +483,9 @@ class core_conf {
             if($kw=='method') {
                $output3[]="method=$value";
             } else
-            if($kw=='certfile' && file_exists($certlistfile)) {
-                $output3[]="cert_file=$value";
-                $output3[]="priv_key_file=$value";
-                $cert_file=$value;
+            if($kw=='certfile') {
+                // keep the path's case (only keywords and flags are case-insensitive)
+                $cert_file=trim($result['data']);
             } else
             if(substr($kw,0,8)=="localnet") {
                 $parts = preg_split("/_/",$kw);
@@ -518,16 +515,22 @@ class core_conf {
         if(!isset($tlsbindaddr)) $tlsbindaddr = $tlsbindaddr_df;
         if(!isset($tlsbindport)) $tlsbindport = $tlsbindport_df;
 
-        if($cert_file=='' && file_exists($certlistfile)) {
-            $output3[]="cert_file=/etc/asterisk/keys/asterisk.pem";
-            $output3[]="priv_key_file=/etc/asterisk/keys/asterisk.key";
+        if($cert_file<>'') {
+            $priv_key_file = $cert_file;
+        } else {
+            $cert_file     = '/etc/asterisk/keys/asterisk.pem';
+            $priv_key_file = '/etc/asterisk/keys/asterisk.key';
         }
+        $output3[]="cert_file=$cert_file";
+        $output3[]="priv_key_file=$priv_key_file";
+
+        // Only define the TLS transport when its CA list, certificate and key exist;
+        // res_pjsip logs an error on every reload for a transport it cannot load.
+        $tls_enabled = file_exists($certlistfile) && file_exists($cert_file) && file_exists($priv_key_file);
 
         $output1[]="bind=$bindaddr:$bindport";
         $output2[]="bind=$bindaddr:$bindport";
-        if(file_exists($certlistfile)) {
-            $output3[]="bind=$tlsbindaddr:$tlsbindport";
-        }
+        $output3[]="bind=$tlsbindaddr:$tlsbindport";
         $output4[]="bind=$bindaddr:$bindport";
         $output5[]="bind=$bindaddr:$bindport";
 
@@ -564,6 +567,10 @@ class core_conf {
                 $output4[]="local_net=".$value."/".$netmask[$idx];
                 $output5[]="local_net=".$value."/".$netmask[$idx];
             }
+        }
+
+        if(!$tls_enabled) {
+            $output3 = array();
         }
 
         $output= implode("\n",$output1);
@@ -1491,6 +1498,15 @@ class core_conf {
         $additional = "";
         $output = '';
 
+        // The legacy 'zap' table no longer exists on current installs: skip it
+        // instead of running a query that fails (and raises a PEAR error) on every reload.
+        if ($table_name == 'zap') {
+            $zap_table = $db->getOne("SHOW TABLES LIKE 'zap'");
+            if (!DB::IsError($zap_table) && empty($zap_table)) {
+                return '';
+            }
+        }
+
         $sql = "SELECT keyword,data from $table_name where id=-1 and keyword <> 'account' and flags <> 1";
         $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
         if(DB::IsError($results)) {
@@ -1819,11 +1835,16 @@ function core_do_get_config($engine) {
             $ast_ge_18 = version_compare($version, '18', 'ge');
 
             if (isset($core_conf) && is_a($core_conf, "core_conf")) {
+                // Asterisk 14 replaced 'pooling'/'limit' by 'max_connections'.
+                // The DSNs 'asterisk' and 'MySQL-asteriskcdrdb' must exist in /etc/odbc.ini.
+                $odbc_pool = version_compare($version, '14', 'ge')
+                    ? array('max_connections' => '1')
+                    : array('pooling' => 'no', 'limit' => '1');
+
                 $section = 'asterisk';
                 $core_conf->addResOdbc($section, array('enabled' => 'yes'));
                 $core_conf->addResOdbc($section, array('dsn' => 'asterisk'));
-                $core_conf->addResOdbc($section, array('pooling' => 'no'));
-                $core_conf->addResOdbc($section, array('limit' => '1'));
+                $core_conf->addResOdbc($section, $odbc_pool);
                 $core_conf->addResOdbc($section, array('pre-connect' => 'yes'));
                 $core_conf->addResOdbc($section, array('username' => $amp_conf['AMPDBUSER']));
                 $core_conf->addResOdbc($section, array('password' => $amp_conf['AMPDBPASS']));
@@ -1831,8 +1852,7 @@ function core_do_get_config($engine) {
                 $section = 'asteriskcdrdb';
                 $core_conf->addResOdbc($section, array('enabled' => 'yes'));
                 $core_conf->addResOdbc($section, array('dsn' => 'MySQL-asteriskcdrdb'));
-                $core_conf->addResOdbc($section, array('pooling' => 'no'));
-                $core_conf->addResOdbc($section, array('limit' => '1'));
+                $core_conf->addResOdbc($section, $odbc_pool);
                 $core_conf->addResOdbc($section, array('pre-connect' => 'yes'));
                 $core_conf->addResOdbc($section, array('username' => $amp_conf['AMPDBUSER']));
                 $core_conf->addResOdbc($section, array('password' => $amp_conf['AMPDBPASS']));
@@ -2236,6 +2256,18 @@ function core_do_get_config($engine) {
             }
 
 
+            // macro-outisbusy: the Outbound Route Messages module generates its own
+            // version; only provide the default one when that module is not enabled,
+            // so the context is never defined twice.
+            $outroutemsg_info = module_getinfo('outroutemsg', MODULE_STATUS_ENABLED);
+            if (!isset($outroutemsg_info['outroutemsg']) || $outroutemsg_info['outroutemsg']['status'] !== MODULE_STATUS_ENABLED) {
+                $ext->add('macro-outisbusy', 's', '', new ext_progress());
+                $ext->add('macro-outisbusy', 's', '', new ext_playback('all-circuits-busy-now,noanswer'));
+                $ext->add('macro-outisbusy', 's', '', new ext_playback('pls-try-call-later,noanswer'));
+                $ext->add('macro-outisbusy', 's', '', new ext_macro('hangupcall'));
+            }
+            unset($outroutemsg_info);
+
             // zap barge
             if ($fc_zapbarge != '') {
                 $ext->addInclude('from-internal-additional', 'app-zapbarge', _dgettext('amp','Zap Barge')); // Add the include from from-internal
@@ -2244,7 +2276,13 @@ function core_do_get_config($engine) {
                 $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_setvar('GROUP()','${CALLERID(number)}'));
                 $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_answer(''));
                 $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_wait(1));
-                $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_zapbarge(''));
+                // DAHDIBarge was removed in Asterisk 21: barge in with ChanSpy(DAHDI,B)
+                // (the caller dials the DAHDI channel number followed by #)
+                if ($astman && $astman->connected() && !$astman->app_exists('DAHDIBarge') && !$astman->app_exists('ZapBarge')) {
+                    $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_chanspy('DAHDI', 'B'));
+                } else {
+                    $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_zapbarge(''));
+                }
                 $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_hangup(''));
             }
 
@@ -2775,7 +2813,9 @@ function core_do_get_config($engine) {
                         $value = ($value) ? 'true':'false';
                     }
                     $ext->addGlobal($global, $value);
-                    out(sprintf(__("Added to globals: %s"),"$global = $value"));
+                    // never echo credentials: out() also writes issabelpbx.log
+                    $shown = preg_match('/PASS|SECRET/i', $global) ? '********' : $value;
+                    out(sprintf(__("Added to globals: %s"),"$global = $shown"));
                 }
             }
 
@@ -2798,7 +2838,8 @@ function core_do_get_config($engine) {
             );
             foreach ($add_globals as $g => $v) {
                 $ext->addGlobal($v, $amp_conf[$g]);
-                out(sprintf(__("Added to globals: %s"),"$v = ".$amp_conf[$g]));
+                $shown = preg_match('/PASS|SECRET/i', $v) ? '********' : $amp_conf[$g];
+                out(sprintf(__("Added to globals: %s"),"$v = ".$shown));
             }
             unset($add_globals);
 
@@ -6589,7 +6630,7 @@ function core_users_add($vars, $editmode=false) {
     $chanunavail_cid = isset($chanunavail_cid) ? q($chanunavail_cid) : "''";
 
     $sql="INSERT INTO users (extension,password,name,voicemail,ringtimer,noanswer,recording,outboundcid,sipname,noanswer_cid,busy_cid,chanunavail_cid,noanswer_dest,busy_dest,chanunavail_dest) values (";
-    $sql .= implode(", ", array_map('q', array(
+    $sql .= implode(", ", array_map(function ($value) { return q($value); }, array(
         $extension,
         isset($password)?$password:'',
         isset($name_db)?$name_db:'',
@@ -8116,7 +8157,8 @@ function core_users_configpageload() {
     global $active_modules;
 
     // Ensure variables possibly extracted later exist
-    $name = $outboundcid = $sipname = $cid_masquerade = $newdid_name = $newdid = $newdidcid = $call_screen = $pinless = null;
+    $name = $outboundcid = $sipname = $cid_masquerade = $password = '';
+    $newdid_name = $newdid = $newdidcid = $call_screen = $pinless = null;
 
     // Init vars from $_REQUEST[]
     $display = isset($_REQUEST['display'])?$_REQUEST['display']:null;;
@@ -8477,8 +8519,6 @@ function core_devices_configpageinit($dispnum) {
     $pjsip_enabled = version_compare($astver, '13.00.00', 'ge');
     // chan_sip devices can only be created when chan_sip is available (removed in Asterisk 21+)
     $sip_deprecated = !core_chan_sip_available();
-    $sip_port = '';
-    $pjsip_port = '';
 
     if ( $dispnum == 'devices' || $dispnum == 'extensions' ) {
 

@@ -104,6 +104,16 @@ $pjsip_support_path             = isset($_REQUEST['pjsip_support_path'])?$_REQUE
 $pjsip_outbound_proxy           = isset($_REQUEST['pjsip_outbound_proxy'])?$_REQUEST['pjsip_outbound_proxy']:'';
 $pjsip_user_eq_phone            = isset($_REQUEST['pjsip_user_eq_phone'])?$_REQUEST['pjsip_user_eq_phone']:'no';
 $pjsip_stir_shaken              = isset($_REQUEST['pjsip_stir_shaken'])?$_REQUEST['pjsip_stir_shaken']:'';
+$pjsip_username                 = isset($_REQUEST['pjsip_username'])?$_REQUEST['pjsip_username']:'';
+$pjsip_secret                   = isset($_REQUEST['pjsip_secret'])?$_REQUEST['pjsip_secret']:'';
+$pjsip_authentication           = isset($_REQUEST['pjsip_authentication'])?$_REQUEST['pjsip_authentication']:'';
+$pjsip_registration             = isset($_REQUEST['pjsip_registration'])?$_REQUEST['pjsip_registration']:'';
+$pjsip_server                   = isset($_REQUEST['pjsip_server'])?$_REQUEST['pjsip_server']:'';
+$pjsip_port                     = isset($_REQUEST['pjsip_port'])?$_REQUEST['pjsip_port']:'';
+$pjsip_from_domain              = isset($_REQUEST['pjsip_from_domain'])?$_REQUEST['pjsip_from_domain']:'';
+$pjsip_from_user                = isset($_REQUEST['pjsip_from_user'])?$_REQUEST['pjsip_from_user']:'';
+$pjsip_match                    = isset($_REQUEST['pjsip_match'])?$_REQUEST['pjsip_match']:'';
+$pjsip_codecs                   = '';
 
 $post_codec = isset($_REQUEST['codec']) ? $_REQUEST['codec'] : array(); 
 
@@ -538,7 +548,10 @@ if (!$tech && !$extdisplay) {
                                         // ok, this is ugly, but we need this done fast, not pretty
                     $lineas = explode("\n",$userconfig);
                                         foreach($lineas as $linea) {
-                                            $partes = preg_split("/=/",$linea);
+                                            $partes = explode("=",$linea,2);
+                                            if (count($partes) < 2) {
+                                                continue;
+                                            }
                                             if($partes[0]=='codecs') {
                                                 $storedcodecs=explode(",",$partes[1]);
                                                 $pri=1;

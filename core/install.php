@@ -521,47 +521,28 @@ foreach ($new_cols as $col) {
   }
 }
 
-$sql = "SHOW KEYS FROM devices WHERE Key_name='tech'";
-$check = $db->getOne($sql);
-if (empty($check)) {
-	$sql = "ALTER TABLE devices ADD PRIMARY KEY `id` (`id`), ADD KEY `tech` (`tech`)";
-	$result = $db->query($sql);
+// Indexes on devices/users: check each key before adding it, so a re-install
+// or upgrade does not log errors for keys that already exist.
+$core_index_wanted = array(
+	array('devices', 'PRIMARY',   "ALTER TABLE devices ADD PRIMARY KEY (`id`)",       __("Adding primary index to id field on devices table")),
+	array('devices', 'tech',      "ALTER TABLE devices ADD KEY `tech` (`tech`)",      __("Adding index to tech field in the devices")),
+	array('users',   'PRIMARY',   "ALTER TABLE users ADD PRIMARY KEY (`extension`)",  __("Adding primary index to extension field on users table")),
+);
+foreach ($core_index_wanted as $core_index) {
+	list($core_index_table, $core_index_key, $core_index_sql, $core_index_msg) = $core_index;
+	$check = $db->getOne("SHOW KEYS FROM `$core_index_table` WHERE Key_name='$core_index_key'");
+	if (DB::IsError($check) || !empty($check)) {
+		continue;
+	}
+	$result = $db->query($core_index_sql);
 	if(DB::IsError($result)) {
-		out(__("Unable to add index to tech field in devices"));
-		issabelpbx_log(IPBX_LOG_ERROR, "Failed to add index to tech field in the devices table");
+		out(sprintf(__("Unable to add index %s to table %s"), $core_index_key, $core_index_table));
+		issabelpbx_log(IPBX_LOG_ERROR, "Failed to add index $core_index_key to the $core_index_table table: ".$result->getMessage());
 	} else {
-		out(__("Adding index to tech field in the devices"));
+		out($core_index_msg);
 	}
 }
-
-$sql = "SHOW KEYS FROM users WHERE Key_name='extension'";
-$check = $db->getOne($sql);
-if (empty($check)) {
-	$sql = "ALTER TABLE users ADD PRIMARY KEY `extension` (`extension`)";
-	$result = $db->query($sql);
-	if(DB::IsError($result)) {
-		out(__("Unable to add index to extensions field in users"));
-		issabelpbx_log(IPBX_LOG_ERROR, "Failed to add index to extensions field in the users table");
-	} else {
-		out(__("Adding index to extensions field in the users"));
-	}
-}
-
-$result = $db->query("ALTER TABLE devices ADD PRIMARY KEY `id` (`id`)");
-if(DB::IsError($result)) {
-	out(__("No need to set primary index on devices table"));
-	issabelpbx_log(IPBX_LOG_ERROR, "No need to set primary index on devices table");
-} else {
-	out(__("Adding primary index to id field on devices table"));
-}
-
-$result = $db->query("ALTER TABLE users ADD PRIMARY KEY `extension` (`extension`)");
-if(DB::IsError($result)) {
-	out(__("No need to set primary index on users table"));
-	issabelpbx_log(IPBX_LOG_ERROR, "No need to set primary index on users table");
-} else {
-	out(__("Adding primary index to extension field on users table"));
-}
+unset($core_index_wanted, $core_index, $core_index_table, $core_index_key, $core_index_sql, $core_index_msg);
 
 // The following are from General Settings that may need to be migrated.
 // We will first create them all, the define_conf_settings() method will

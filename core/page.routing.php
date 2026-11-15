@@ -371,7 +371,9 @@ if ($action == 'populatenpanxx') {
 }
 //
 // build trunks associative array
-foreach (core_trunks_listbyid() as $temp) {
+$trunks = array();
+$trunkstate = array();
+foreach ((core_trunks_listbyid() ?: array()) as $temp) {
 	$trunks[$temp['trunkid']] = $temp['name'];
 	$trunkstate[$temp['trunkid']] = $temp['disabled'];
 }
