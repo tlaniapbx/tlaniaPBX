@@ -1,77 +1,296 @@
 IssabelPBX
 ==========
 
-IssabelPBX is an opensource GUI (graphical user interface) that controls and manages Asterisk (PBX). 
+IssabelPBX es una interfaz gráfica de código abierto que controla y administra Asterisk (PBX).
+Deriva de FreePBX 2.x, que a su vez deriva del AMP original publicado en 2004 por Coalescent
+Systems Inc. El repositorio contiene el framework (instalador, motor de generación del dialplan,
+interfaz `/admin`) y los módulos (`core`, `voicemail`, `queues`, `ringgroups`, etc.).
 
-IssabelPBX is derived/forked from FreePBX that was also forked/renamed from the original AMP released
-on 2004 by Coalescent Systems Inc.
+Versión: 2.12.0.
 
-
-Version
--------
-
-2.12
-
-Tech
+Modernización (este fork)
 ----
 
-IssabelPBX uses a number of open source projects to work properly:
+Este fork ([tlaniapbx/issabelPBX](https://github.com/tlaniapbx/issabelPBX), privado) es
+parte del port de Issabel a una plataforma actual, junto con
+[tlaniapbx/framework](https://github.com/tlaniapbx/framework),
+[tlaniapbx/firstboot](https://github.com/tlaniapbx/firstboot) y
+[tlaniapbx/config_helpers](https://github.com/tlaniapbx/config_helpers).
 
-* [Asterisk] - Asterisk is a software implementation of a telephone private branch exchange (PBX) (Supported Versions 1.8 through 12). License GPL
-* [Pear DB] - A database abstraction layer. License PHP License
-* [Pear Console::Getopt] - This is a PHP implementation of "getopt" supporting both short and long options. License PHP License
-* [jQuery] - A multi-browser JavaScript library designed to simplify the client-side scripting of HTML. License MIT
-* [CDR (Call Detail Records) Application] - Orignally by Arezqui Belaid, License GPL (depends on JPGraph which is QPL)
-* [CssMin] - A (simple) css minifier with benefits. By Joe Scylla, Copyright (c) 2008 - 2010. License MIT
-* [Codeigniter helpers/librarires] - Copyright (c) 2008 - 2011, EllisLab, Inc., All rights reserved. License GPL
+- `main` (igual a `modernization`) contiene el trabajo.
+- `master` es una copia sin cambios del original (IssabelFoundation, commit `0f77edaa`).
+- `upstream` apunta a [IssabelFoundation/issabelPBX](https://github.com/IssabelFoundation/issabelPBX).
 
-Visuals
--------
+**Plataforma destino:** AlmaLinux 10 (x86_64), PHP 8.5 (Remi `php:remi-8.5`; el código se
+mantiene compatible con el PHP 8.3 de AppStream), MariaDB 11.8, Apache 2.4 + PHP-FPM y
+Asterisk 24, que ya no incluye `app_macro` ni `chan_sip`.
 
-IssabelPBX uses a number of visual graphics packages to render properly:
+Cambios respecto del original
+----
 
-* [Silk Icon Set] - Version 1.3, Creative Commons Attribution 2.5 License: http://creativecommons.org/licenses/by/2.5/, Originally by Mark James
+### Empaquetado e instalación
 
-Music
------
+- **Spec RPM para EL10** (`issabelPBX.spec`, release 7):
+  - quita `Requires(pre): asterisk` (Asterisk se compila desde las fuentes; ningún RPM lo
+    provee) y `php-pear-DB`, que solo existe para el8;
+  - pide `/usr/bin/mysql`, `(mariadb-server or mariadb-server-any)`, `php-pear`,
+    `php-process`, `php-xml`, `psmisc`, `procps-ng`, `gettext`, `sudo` y `cronie`, sin
+    dependencias de archivo en `/bin` (dnf no las resuelve con usrmerge);
+  - `%post` detecta el servidor con `pgrep mariadbd|mysqld`, corrige la comprobación de `$?`
+    de la contraseña root de `/etc/issabel.conf` y ya no ejecuta `pear install DB` por red.
+- **`install_amp`:** acepta Asterisk 21 a 24 (antes fallaba con 21 o superior); corrige tres
+  llamadas a `implode()` con los argumentos invertidos; `create_function` pasa a closure;
+  `AMPSBIN` por defecto es `/usr/sbin`; oculta en la salida las contraseñas de la base de
+  datos y el secreto de AMI. Se eliminan las referencias a `cdr_mysql`, que ya no existe en
+  Asterisk.
+- **`amportal`, `issabelpbx_engine`, `start_asterisk`:** localizan la unidad de systemd con
+  `systemctl cat asterisk.service` y controlan Asterisk con `systemctl`. `safe_asterisk` solo
+  se usa sin systemd, así que nunca se inicia un segundo Asterisk.
+- **`modules.conf`:** sin precarga de `chan_local` y con `format_mp3` opcional. No desactiva
+  `chan_sip`: en Asterisk 21+ no existe, y en Asterisk 20 o anterior apagarlo dejaría sin
+  servicio a los dispositivos SIP existentes al actualizar. Quien quiera desactivarlo lo hace
+  en `modules_custom.conf`.
+- **CDR y CEL en MariaDB por ODBC:** `install_amp` agrega a `/etc/odbc.ini` los DSN
+  `asterisk` y `MySQL-asteriskcdrdb` (sin credenciales; `res_odbc` las pasa) sin tocar
+  secciones existentes, con modo 0640, e incluye `cdr_adaptive_odbc.conf`. El spec requiere
+  `unixODBC` y `mariadb-connector-odbc`.
+- **Cron horario:** el RPM instala `/etc/cron.hourly/issabelPBX`, que ejecuta el planificador
+  como `asterisk` con `runuser`.
+- **PEAR DB 1.12.3 incluido** en `framework/amp_conf/htdocs/admin/libraries/pear/`: EL10, EPEL10
+  y Remi no tienen `php-pear-DB`. Es la versión oficial del canal PEAR con un único parche
+  (sin `ini_set('track_errors')`), documentado en su `LICENSE`.
+- **`PEAR.php` 1.10.18 incluido:** el `php-pear` 1.10.14 de EL10 usa `get_class()` sin
+  argumentos (obsoleto desde PHP 8.3) y cada error de PEAR DB generaba un aviso. El resto de
+  PEAR (`Console_Getopt`, el instalador) sigue viniendo del paquete del sistema.
+  `db_connect.php` pone `libraries/pear/` primero en el `include_path`.
 
-IssabelPBX incorporates a number of royalty-free, creative commons licensed music files. These files are distributed under the Creative Commons Attribution-ShareAlike 3.0 license through explicit permission from their authors. The license can be found at: http://creativecommons.org/licenses/by-sa/3.0/
+### Dialplan: de Macro a Gosub
 
-* [macroform-cold_day] - Paul Shuler (Macroform), paulshuler@gmail.com
+Asterisk 21 eliminó `app_macro`. El dialplan generado usa ahora una sola ruta de código con
+Gosub, y se conservan los nombres de contexto `macro-*` para que los *splices* y *hooks* de
+los módulos sigan funcionando.
 
-* [macroform-robot_dity] - Paul Shuler (Macroform), paulshuler@gmail.com
+- `ext_macro` genera `Gosub(macro-NOMBRE,s,1(args))`, lo que convierte de una vez las 261
+  llamadas de 29 módulos. Los nombres combinados (`'user-logon,${EXTEN:2}'`) se separan en la
+  primera coma.
+- `generateConf()` recorre cada contexto `macro-*`:
+  - agrega `Return()` al final de cada extensión que no termina en `Return`, `Hangup` o
+    `Goto`;
+  - agrega una extensión `h` que desapila el marco y salta a la `h` del llamador, porque con
+    Gosub un cuelgue solo ejecuta la `h` del contexto actual (Macro ejecutaba también la del
+    llamador).
+- Las opciones `M()` de `Dial` pasan a `U()` (`U(macro-confirm)`, `U(macro-auto-blkvm)`, etc.).
+- `MACRO_EXTEN`/`MACRO_CONTEXT` pasan a `${STACK_PEEK(1,e|c,1)}` y `__MACRO_RESULT` a
+  `__GOSUB_RESULT`.
+- El `extensions.conf` estático de `core` usa Gosub/Return en todas sus macros.
+- `ext_queue` pasa la macro como `gosub` (el `Queue()` de Asterisk 24 no tiene argumento de
+  macro).
 
-* [macroform-the_simplicity] - Paul Shuler (Macroform), paulshuler@gmail.com
+Aplicaciones eliminadas y su reemplazo:
 
-* [manolo_camp-morning_coffee] - Manolo Camp, beatbastard@gmx.net
+| Antes | Ahora |
+|---|---|
+| `Macro(...)` / `MacroExit()` | `Gosub(macro-...)` / `Return()` |
+| `NoCDR()` | `Set(CDR_PROP(disable)=1)` |
+| `SetMusicOnHold(...)` | `Set(CHANNEL(musicclass)=...)` |
+| `SetCallerPres(...)` | `Set(CALLERID(pres)=...)` |
+| `SIPAddHeader` / `SIP_HEADER` | `HASH(__SIPHEADERS,...)` + `PJSIP_HEADER` |
+| `SIPPEER(...,useragent)` | `PJSIP_AOR` + `PJSIP_CONTACT` |
+| `ChanIsAvail(...,j)` | `ChanIsAvail(...,s)` + `AVAILORIGCHAN` |
 
-* [reno_project-system] - Reno Project, renoproject@hotmail.com
+### Retiro de chan_sip
 
-Installation
-------------
+PJSIP es la única tecnología SIP en Asterisk 21 o superior.
 
-```sh
-./install_amp --username <mysql_username> -password <mysql_password> --installdb
+- `core_chan_sip_available()` devuelve falso en Asterisk 21 o superior, o cuando el manager
+  informa que `chan_sip` no está cargado.
+- Sin `chan_sip`, `sip_general_additional`, `sip_additional`, `sip_registrations` y
+  `sip_notify_additional` se generan como archivos vacíos con un comentario.
+- Las cabeceras SIP pasan por el hash `__SIPHEADERS`, que el manejador previo al marcado
+  `func-apply-sipheaders` aplica con `PJSIP_HEADER`. Las troncales PJSIP ahora reciben las
+  cabeceras guardadas (antes no las recibían).
+- Interfaz: no se pueden crear dispositivos SIP/WebRTC ni troncales SIP. Los dispositivos y
+  troncales SIP existentes siguen editables, marcados como "Unsupported". Ningún registro
+  guardado se borra ni se migra.
+- La página `sipsettings` muestra un aviso con enlace a PJSIP Settings; su hook se conserva
+  porque también escribe el rango de puertos de `rtp.conf` y las variables globales que usa
+  PJSIP.
+
+### PHP 8.5
+
+- `php -d error_reporting=-1 -l` sobre 682 archivos PHP: 0 mensajes en 680; los otros dos están
+  en `build/5.0/files/rqlite.php`, que el spec no instala.
+- PHPCompatibility 8.3-8.4: 0 errores reales en el código instalado (los restantes están en
+  `rqlite.php` o son falsos positivos).
+- Correcciones típicas: `case X;`, comillas invertidas → `shell_exec()` con
+  `escapeshellarg`, interpolación `${var}`, conversiones de tipo, `E_STRICT`, `each()`,
+  `strftime()`, `utf8_encode/decode`, modificador `/e`, `mysql_*` → mysqli, constructores
+  estilo PHP4 → `__construct`, propiedades dinámicas declaradas, llamadas sin efecto a
+  `curl_close`/`xml_parser_free`.
+- Código incluido sin uso eliminado en lugar de corregido:
+  - polyfills `php-upgrade` (33 archivos, se conserva solo `ext/gettext.php`);
+  - `superfecta/includes/oauth-php/` y las copias de Services_JSON (95 archivos, donde estaban
+    los 5 errores de sintaxis en PHP 8.5);
+  - los backends BSD/Darwin de phpsysinfo en `dashboard`;
+  - `core/agi-bin/sql.php` (`mysql_*`, sin usos).
+
+### Módulos
+
+- **superfecta:** Net_Growl pasa de mcrypt a openssl; `TAB_Reloaded` usa mysqli.
+- **digium_phones:** constructores `__construct` (ahora sí se llama a `load()`); redirección a
+  buzón con Gosub; `X-Digium-Call-Feature` se lee con `PJSIP_HEADER` solo para llamadas PJSIP.
+- **dahdiconfig:** el constructor vuelve a ejecutarse, como en PHP 7, y escribe
+  modprobe/system.conf salvo que `DAHDIDISABLEWRITE` esté definido.
+- **dashboard:** cuenta endpoints y registros PJSIP; `sip show` solo si `chan_sip` está cargado.
+- **restart:** detecta el teléfono por el *user agent* de PJSIP y envía el NOTIFY con la acción
+  AMI `PJSIPNotify`.
+- **trunkbalance:** helper `AGIDB` portado a mysqli; el filtro de CDR reconoce `PJSIP/<troncal>-`.
+- **fax:** `fax2mail.php` sin `each()`; `continue 2` dentro de `switch`.
+- **cidlookup, dynroute:** las búsquedas `MYSQL()` solo se generan si existe `app_mysql`.
+- **paging, parking, bosssecretary, accountcodepreserve, conferences:** variables y cabeceras
+  adaptadas a Gosub y PJSIP (ver la tabla anterior).
+
+### Inicio de sesión en `/admin`
+
+Para un usuario sin sesión el menú de módulos está vacío y en PHP 8 `uksort(null)` lanzaba un
+`TypeError`: `/admin/config.php` respondía HTTP 500 en lugar del formulario de acceso. Ahora
+responde 200 sin mensajes de PHP.
+
+Compilar e instalar
+----
+
+**Compilar el RPM** (desde el directorio que contiene el repositorio `issabelPBX`):
+
+```bash
+ver=$(rpmspec -q --srpm --qf '%{version}' issabelPBX/issabelPBX.spec)
+tar --exclude=.git --exclude=.github --transform "s,^issabelPBX,issabelPBX-$ver," \
+    -czf ~/rpmbuild/SOURCES/issabelPBX-$ver.tar.gz issabelPBX
+rpmbuild -bb issabelPBX/issabelPBX.spec
 ```
 
-License
--------
+**Instalar** con `dnf` (sin `--nodeps`) sobre `issabel-framework`, con Asterisk 24 instalado y
+MariaDB en marcha:
 
-[![GNU GPL v3.0](http://www.gnu.org/graphics/gplv3-127x51.png)](http://www.gnu.org/licenses/gpl.html)
+```bash
+dnf install ~/rpmbuild/RPMS/noarch/issabelPBX-*.rpm
+```
 
-View official GNU site <http://www.gnu.org/licenses/gpl.html>.
+**Primer arranque:** si `%post` no pudo ejecutar el instalador (Asterisk o la base de datos
+detenidos), se ejecuta antes de `issabel-admin-passwords --cli init`:
 
-Please see the included license files in each module for more information
+```bash
+cd /usr/src/issabelPBX/framework
+./install_amp --dbuser=root --installdb --scripted
+```
+
+Crea las bases `asterisk` y `asteriskcdrdb`, el usuario `admin` de `ampusers` y habilita los
+módulos. Reemplaza los archivos de `/etc/asterisk/*.conf`: la configuración local debe ir en
+los archivos `*_custom.conf`.
+
+**Entorno de pruebas con contenedores:** el espacio de trabajo del proyecto (fuera de este
+repositorio) tiene una pila de imágenes en capas: `issabel/base:alma10` →
+`issabel/pbx` (Asterisk) → `issabel/framework:alma10` → `issabel/issabelpbx:alma10`. Esta
+última compila el RPM desde este repositorio, lo instala con `dnf` y ejecuta `install_amp` en
+el primer arranque. Los puertos se publican solo en `127.0.0.1`. Si Docker necesita sudo:
+
+```bash
+make -C docker issabelpbx DOCKER="sudo docker"
+make -C docker up smoke PBX_IMAGE=issabel/issabelpbx:alma10 DOCKER="sudo docker"
+```
+
+Estado de la verificación
+----
+
+- **Estática** (PHP 8.5.12): `php -l` con `E_ALL` y PHPCompatibility, con los resultados de la
+  sección PHP 8.5.
+- **Instalación** (contenedor de prueba, Asterisk 24.0.0, MariaDB 11.8): `rpmbuild` de
+  2.12.0-7, `dnf install` sin `--nodeps`, `install_amp` completo (bases `asterisk` y
+  `asteriskcdrdb`, usuario `admin`, 57 módulos) y reinstalación sobre una instalación
+  existente; `amportal restart/stop/start` mantiene un solo Asterisk bajo systemd.
+- **Dialplan** (Asterisk 24.0.0): llamadas `Local` originadas confirman los argumentos
+  combinados, `STACK_PEEK`, los `Return` automáticos, `CDR_PROP`, `musicclass` y el
+  desapilado de `h` a dos niveles de Gosub, con 0 errores de aplicación inexistente.
+- **chan_sip:** el gate se probó con 24.0.0, 21.0.0 y 20.10.0 (con y sin `chan_sip` cargado).
+
+### Resultados de la verificación integral (T9)
+
+Prueba en vivo sobre imágenes reconstruidas desde cero (AlmaLinux 10.2, PHP 8.5.12, MariaDB
+11.8.8, httpd 2.4.63, Asterisk 24.0.0, unixODBC 2.3.12, mariadb-connector-odbc 3.2.4):
+
+| Comprobación | Resultado |
+|---|---|
+| Build de las 5 capas y `dnf install` de `issabelPBX-2.12.0-7` sin `--nodeps` | OK, 0 errores de permisos |
+| Smoke `issabel/framework:alma10` / `issabel/issabelpbx:alma10` | 19/19 y 27/27 |
+| `retrieve_conf`, `dialplan reload`, `module reload` | rc 0; sin aplicaciones ni funciones inexistentes |
+| Dialplan generado | 0 `Macro(`, `MacroExit`, `NoCDR`, `SetMusicOnHold`, `SIPPEER`, `SIPAddHeader`, `M()`; el 888 usa `ChanSpy(DAHDI,B)` |
+| Llamada SIPp 1001 → 1002 sin respuesta | `macro-exten-vm` → `macro-dial-one` → `VoiceMail(1002@default)` y desapilado de `h` sin errores |
+| Llamada SIPp a un DID (ruta de entrada creada desde la interfaz) | `from-pstn` → `from-did-direct` → `PJSIP/1001` atendida |
+| CDR/CEL | se registran en `asteriskcdrdb` por ODBC |
+| Recorrido de la interfaz con `E_ALL` (109 URL: menús y formularios de alta/edición) | 109/109 HTTP 200; el único aviso que quedaba (`pjsipsettings`) se corrigió después |
+| "Added to globals" de `retrieve_conf` | `AMPDBPASS` y `AMPMGRPASS` enmascarados |
+
+Además, un verificador independiente revisó el rango completo (instalador, credenciales, SQL,
+dialplan). Encontró un único problema introducido (el `noload => chan_sip.so` descrito arriba),
+ya corregido. En PHPCompatibility solo quedan el controlador `rqlite` (no empaquetado), un
+falso positivo y 2 avisos inofensivos en el `PEAR.php` oficial incluido sin cambios.
+
+Limitaciones conocidas y pendientes
+----
+
+**Decisiones de producto pendientes:**
+
+- Las fuentes `MYSQL()` (cidlookup, dynroute y los `ext_mysql_*`) no funcionan en Asterisk 24,
+  porque `app_mysql` ya no existe: reemplazarlas por `func_odbc` o eliminarlas.
+- El transporte PJSIP usa por defecto el puerto 5066 (heredado de cuando `chan_sip` ocupaba el
+  5060); sin `chan_sip` podría pasar a 5060.
+
+**Seguridad (corregido en este fork):** la contraseña fija de `res_mysql.conf` y
+`cbmysql.conf` quedó en blanco; `install_amp`, `apply_conf.sh`, `issabelpbx_setting` y
+`retrieve_conf` ya no muestran contraseñas; se cerraron inyecciones SQL que ya existían en
+`callback` y en el rango de fechas de `cdr` (más un XSS reflejado), y una inyección de shell en
+`enumlookup.agi`.
+
+**Seguridad (pendiente, ya existía en el original):**
+
+- `cdr/page.cdr.php` todavía concatena en el SQL los filtros `cnam`, `did`, `userfield`,
+  `accountcode` y `limit`.
+- Los errores de conexión a AMI de `core` muestran la contraseña.
+- `apply_conf.sh` no escapa contraseñas con `/` o `&`.
+
+**Otros:**
+
+- El controlador `rqlite` (`build/5.0/files/rqlite.php`, solo para `AMPDBENGINE=rqlite`) no
+  está portado a PHP 8 y el spec no lo instala.
+- Sin inicio de sesión único desde la interfaz de Issabel hacia `/admin` hasta que se porte el
+  repositorio del módulo `pbx`.
+- `issabel-framework` instala `/etc/yum.repos.d/Issabel5.repo`, que habilita en EL10 un
+  repositorio con paquetes el8; se corrige en el repositorio `framework`.
+- Con systemd, `amportal stop/restart` detiene Asterisk con `systemctl stop`, que corta las
+  llamadas activas en lugar de esperar a que terminen.
+- Los dispositivos y troncales `chan_sip` guardados siguen generando `SIP/` en *hints* y
+  cadenas de marcado (sin efecto en Asterisk 24 más allá de "canal no disponible").
+- Al actualizar desde una versión el8, el cron horario nuevo queda como `.rpmnew` si existía
+  el que escribía `retrieve_conf`.
+
+Componentes y créditos
+----
+
+IssabelPBX usa, entre otros: [Asterisk], [Pear DB], [Pear Console::Getopt], [jQuery],
+[CDR (Call Detail Records) Application] (de Arezqui Belaid, GPL; depende de JPGraph, QPL),
+[CssMin] (MIT), los helpers/librerías de [Codeigniter] y el [Silk Icon Set] (Mark James,
+Creative Commons Attribution 2.5).
+
+La música en espera incluida se distribuye bajo Creative Commons Attribution-ShareAlike 3.0
+(<http://creativecommons.org/licenses/by-sa/3.0/>) con permiso explícito de sus autores:
+[macroform-cold_day], [macroform-robot_dity] y [macroform-the_simplicity] (Paul Shuler,
+Macroform), [manolo_camp-morning_coffee] (Manolo Camp) y [reno_project-system] (Reno Project).
 
   [asterisk]: http://www.asterisk.org
-  [jQueryUI]: http://jqueryui.com 
   [jQuery]: http://jquery.com
-  [dialparties.agi]: http://www.sprackett.com
   [CDR (Call Detail Records) Application]: http://www.asterisk-stats.org
-  [spandsp]: http://opencall.org
   [Silk Icon Set]: http://www.famfamfam.com/lab/icons/silk/
   [CssMin]: http://opensource.org/licenses/mit-license.php
-  [Codeigniter helpers/librarires]: http://codeigniter.com/user_guide/license.html
+  [Codeigniter]: http://codeigniter.com/user_guide/license.html
   [macroform-cold_day]: http://macroform.bandcamp.com/
   [macroform-robot_dity]: http://macroform.bandcamp.com/
   [macroform-the_simplicity]: http://macroform.bandcamp.com/
@@ -80,12 +299,16 @@ Please see the included license files in each module for more information
   [pear db]: http://pear.php.net/package/DB
   [pear console::getopt]: http://pear.php.net/package/Console_Getopt
 
-DISCLAIMER THIRD PARTIES
-------------------------
-All product and company names are trademarks™ or registered® trademarks of their respective holders. Use of them does not imply any affiliation with or endorsement by them.
+Licencia
+----
 
-ASTERISK is a registered trademark of Digium, Inc.
+GNU GPL v3.0 (ver `LICENSE` y <http://www.gnu.org/licenses/gpl.html>). Cada módulo puede
+incluir sus propios archivos de licencia. PEAR DB incluido se distribuye bajo la PHP License
+3.01 y `PEAR.php` bajo la licencia BSD (New BSD License).
 
-DAHDI is a registered trademark of Digium, Inc.
+Aviso sobre terceros
+----
 
-FREEPBX is a registered trademark of Sangoma Technologies
+Todos los nombres de productos y empresas son marcas comerciales™ o marcas registradas® de sus
+respectivos titulares; su uso no implica afiliación ni respaldo. ASTERISK y DAHDI son marcas
+registradas de Digium, Inc. FREEPBX es una marca registrada de Sangoma Technologies.
