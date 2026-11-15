@@ -47,7 +47,7 @@ set_setting() {
 	esac
 }
 
-# amportal.conf lines KEY=VALUE, value up to ';' (as parse_amportal_conf does)
+# amportal.conf lines KEY=VALUE, value up to ';' (as install_amp's install_parse_amportal_conf does)
 load_amportal_conf() {
 	local line re='^[[:space:]]*([A-Za-z0-9_]+)[[:space:]]*=[[:space:]]*([^;]*)'
 	while IFS= read -r line || [ -n "$line" ]; do

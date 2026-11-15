@@ -125,7 +125,7 @@ function install_parse_amportal_conf($filename) {
 
     out("parsed amp_conf variables from $filename:");
     foreach ($conf as $keyword => $value) {
-        out("amp_conf [$keyword] => [$value]");
+        out("amp_conf [$keyword] => [".(preg_match('/PASS|SECRET/i', $keyword) ? '********' : $value)."]");
     }
 
     return $conf;
@@ -1899,7 +1899,7 @@ issabelpbx_settings_init(true);
 out("..OK");
 
 outn("Setting manager password..");
-exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPMGRPASS $manager_pass");
+exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPMGRPASS ".escapeshellarg($manager_pass));
 out("..OK");
 
 

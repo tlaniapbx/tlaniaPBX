@@ -1403,6 +1403,9 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
         // without passing the value through a shell.
         $new_user = $amp_conf['AMPMGRUSER'];
         $ret = ipbx_manager_conf_edit($conf_file, $new_user, function ($line) use ($new_user) {
+            if (preg_match('/^\s*secret\s*=/', $line)) {
+                return $line; // a secret may contain [..]; only section headers are renamed
+            }
             if (preg_match('/\s*\[general\].*$/', $line)) {
                 return preg_replace('/\s*\[general\].*$/', '[general]', $line);
             }
