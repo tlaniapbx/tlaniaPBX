@@ -928,6 +928,7 @@ $dryrun = false;
 $install_files = true;
 $override_astvers = false;
 $scripted = false;
+$force_overwrite = false;
 
 $install_moh = false;
 $make_links = false;
@@ -1011,7 +1012,7 @@ foreach ($args[0] as $arg) {
         out("Running upgrade only, without installing files.");
         break;
     case "--force-overwrite":
-        $check_md5s = false;
+        $force_overwrite = true;
         out("Overwriting all files including modified ones.");
         break;
     case "--my-svn-is-correct":
@@ -1776,9 +1777,26 @@ $force_amportal_conf = DB::IsError($num_settings) || $num_settings < 5;
 if ($install_files)
 {
     outn("Installing new IssabelPBX files..");
-    $check_md5s=true;
+    $check_md5s = !$force_overwrite;
     $md5sums = read_md5_file(UPGRADE_DIR."/".$version.".md5");
+    // configuration files behave like RPM %config(noreplace): the md5s of
+    // what the previous install shipped tell a changed file from an
+    // unmodified one (install_config_overwrite)
+    $install_config_md5_file = UPGRADE_DIR."/installed-config.md5";
+    $install_config_md5_prev = read_md5_file($install_config_md5_file);
+    $install_config_md5_new = array();
+    $install_config_kept = array();
     list($num_files, $num_copied, $num_failed) = recursive_copy("amp_conf", "", $md5sums);
+    if (!$dryrun && !$num_failed && !install_config_md5_save($install_config_md5_file, $install_config_md5_new)) {
+        install_error("cannot write ".$install_config_md5_file);
+    }
+    if (count($install_config_kept)) {
+        out("");
+        out("Kept ".count($install_config_kept)." locally modified configuration file(s); where the shipped version changed it is next to it as <file>.ipbxnew:");
+        foreach ($install_config_kept as $kept => $new) {
+            out("  ".$kept.($new ? " (new version: ".$kept.".ipbxnew)" : ""));
+        }
+    }
     // the source tree stays root's: no asterisk-owned or world-writable
     // directory in it (root reads module.xml files from MODULE_DIR). Older
     // installs gave this directory (and a 0777 _cache) to asterisk: back to
@@ -2046,7 +2064,8 @@ issabelpbx_settings_init(true);
 out("..OK");
 
 outn("Setting manager password..");
-out(install_step(array($amp_conf["AMPBIN"]."/issabelpbx_setting", 'AMPMGRPASS', $manager_pass), "issabelpbx_setting AMPMGRPASS") ? "..FAILED" : "..OK");
+// the password goes on stdin: an argument would show in ps
+out(install_set_manager_password($amp_conf["AMPBIN"], $manager_pass) ? "..FAILED" : "..OK");
 
 
 $valid_langs = array("es_ES", "pt_BR", "bg_BG", "zh_CN", "de_DE", "fr_FR", "he_IL", "hu_HU", "it_IT", "pt_PT", "ru_RU", "sv_SE", "ja_JP");

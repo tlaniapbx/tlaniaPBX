@@ -26,6 +26,7 @@ if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc
 if ($argc != 3) {
   out(_("Usage:"),false);
   out($argv[0] . _(" RAW_SETTING_NAME <value>"),false);
+  out($argv[0] . _(" RAW_SETTING_NAME -    (the value is read from the first line of stdin)"),false);
   out(_("RAW_SETTING_NAME is case sensitive and almost always all CAPS"),false);
   out(_("Boolean settings should be set with 0 for false and 1 for true"),false);
   out('');
@@ -33,6 +34,9 @@ if ($argc != 3) {
 }
 
 $keyword = $argv[1];
+// "-": the value comes from stdin (secrets must not show in ps); read after
+// the re-exec below, which passes stdin on
+$value_from_stdin = ($argv[2] === '-');
 $value = $argv[2];
 
 $issabelpbx_conf =& issabelpbx_conf::create();
@@ -52,8 +56,13 @@ exec("id $web_user 2>&1", $null, $retvar);
 if ($web_user != "" && $retvar == 0 && $user == 'root' && $sudo_command == '') {
   out(sprintf(_("trying to run as user %s:"),$web_user));
   out('');
-  system("sudo -u $web_user " . $argv[0] . ' ' . $argv[1] . ' ' . $argv[2], $retval);
+  system("sudo -u ".escapeshellarg($web_user)." ".escapeshellarg($argv[0]).' '.escapeshellarg($argv[1]).' '.escapeshellarg($argv[2]), $retval);
   exit($retval);
+}
+
+if ($value_from_stdin) {
+  $line = fgets(STDIN);
+  $value = $line === false ? '' : rtrim($line, "\r\n");
 }
 
 if (!$issabelpbx_conf->amportal_canwrite()) {

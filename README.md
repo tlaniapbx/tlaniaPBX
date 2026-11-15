@@ -124,6 +124,21 @@ Cambios respecto del original
   `ASTDATADIR/sounds`). `apply_conf.sh`, al correr como `asterisk`, no puede ejecutar
   `amportal chown` (avisa "you must be root"); la propiedad la arregla el paso
   "Setting permissions on files".
+- **Actualizaciones (`rpm -U`, cada una ejecuta `install_amp`):** los archivos de
+  configuración de `amp_conf/astetc` se tratan como `%config(noreplace)` de RPM. Si el archivo
+  de `ASTETCDIR` difiere de la versión que instaló la actualización anterior (cambiado por
+  firstboot, la interfaz o el administrador; por ejemplo `res_mysql.conf`, `cbmysql.conf` o
+  `manager.conf`), se conserva y la versión nueva se escribe al lado como `<archivo>.ipbxnew`
+  (uno solo, reemplazado en cada actualización); `install_amp` lista los archivos conservados.
+  Un archivo sin cambios locales se actualiza; uno que falta se crea. Las sumas md5 de lo
+  instalado quedan en `framework/upgrades/installed-config.md5` del árbol de fuentes; en la
+  primera actualización sin ese registro se conserva todo archivo que difiera del nuevo. Los
+  `*_additional.conf` (los regenera `retrieve_conf`) se siguen reemplazando, los
+  `*_custom.conf` no se tocan nunca y `--force-overwrite` reemplaza todo (antes la copia lo
+  ignoraba). Ya no se crean copias `.old_<fecha>` ni en `ASTETCDIR` ni en las copias de los
+  módulos en `AMPWEBROOT/admin/modules` (las que dejaron versiones anteriores no se borran).
+  El secreto de AMI (`AMPMGRPASS`) llega a `issabelpbx_setting` por la entrada estándar
+  (`issabelpbx_setting AMPMGRPASS -`), no como argumento visible en `ps`.
 - **Permisos (`amportal chown`, `start`, `restart`):** las rutas de `chown_asterisk` salen de
   la configuración (`ASTETCDIR`, `AMPWEBROOT`, `AMPBIN`...), que puede cambiar `asterisk`.
   Root solo cambia dueño o permisos si la ruta real (enlaces resueltos) es uno de estos
@@ -310,6 +325,8 @@ Estado de la verificación
 ```bash
 php framework/tests/dialplan_engine_test.php   # Macro a Gosub, Return, h, ext_execif, ext_queue
 php framework/tests/db_connect_test.php        # DSN y ocultamiento de contraseñas
+bash framework/tests/install_config_noreplace_test.sh  # .conf conservados en actualizaciones (.ipbxnew), AMPMGRPASS por stdin
+php framework/tests/voicemail_vmops_test.php   # opciones de buzón por defecto
 ```
 
 ### Resultados de la verificación integral (T9)

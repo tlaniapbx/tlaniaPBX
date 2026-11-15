@@ -50,7 +50,9 @@ bad=$(printf '%s\n' "$bad" | grep -v 'ipbx_libexec."/issabelpbx_engine")." admin
 check "install_amp: no exec/system/passthru of module_admin, issabelpbx_setting or retrieve_conf as root" $? "$bad"
 for tool in module_admin issabelpbx_setting retrieve_conf; do
 	# install_step = install_run_as_user plus the exit status check
-	printf '%s\n' "$code" | grep -qE "install_(run_as_user|step)\(.*AMPBIN.*/$tool"
+	# (issabelpbx_setting AMPMGRPASS: install_set_manager_password, the
+	# library's install_step_stdin with the password on stdin)
+	printf '%s\n' "$code" | grep -qE "install_(run_as_user|step)\(.*AMPBIN.*/$tool|install_set_manager_password\(.*AMPBIN"
 	check "install_amp: $tool runs through install_run_as_user/install_step" $?
 done
 n=$(printf '%s\n' "$code" | grep -cE "install_(run_as_user|step)\(array\(\\\$amp_conf\['AMPBIN'\]\.\"/module_admin\"")

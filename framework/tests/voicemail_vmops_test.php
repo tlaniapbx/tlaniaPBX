@@ -1,0 +1,54 @@
+<?php
+/*
+ * Deterministic test for the voicemail mailbox options shown on the
+ * extension page: attach/saycid/envelope/delete default to 'no' when the
+ * mailbox options miss them (voicemail/functions.inc.php), instead of
+ * undefined $vmops_* variables.
+ *
+ * Usage: php -d error_reporting=-1 framework/tests/voicemail_vmops_test.php
+ * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ */
+
+error_reporting(E_ALL);
+set_error_handler(function ($errno, $errstr, $errfile, $errline) {
+	fwrite(STDERR, "PHP message: $errstr at $errfile:$errline\n");
+	$GLOBALS['php_messages']++;
+	return true;
+});
+$php_messages = 0;
+
+define('ISSABELPBX_IS_AUTH', true);
+$file = __DIR__.'/../../voicemail/functions.inc.php';
+require $file;
+
+$failures = 0;
+function check($name, $ok, $detail = '') {
+	global $failures;
+	echo ($ok ? 'PASS' : 'FAIL').": $name".((!$ok && $detail !== '') ? "\n  $detail" : '')."\n";
+	if (!$ok) {
+		$failures++;
+	}
+}
+
+check('voicemail_vmops_defaults() exists', function_exists('voicemail_vmops_defaults'));
+if (function_exists('voicemail_vmops_defaults')) {
+	$o = voicemail_vmops_defaults(array('attach' => 'yes', 'review' => 'yes'));
+	check('missing keys default to no, present ones kept',
+		$o['attach'] === 'yes' && $o['saycid'] === 'no' && $o['envelope'] === 'no' && $o['delete'] === 'no' && $o['review'] === 'yes',
+		var_export($o, true));
+	$o = voicemail_vmops_defaults(null);
+	check('no options at all: all four no',
+		$o['attach'] === 'no' && $o['saycid'] === 'no' && $o['envelope'] === 'no' && $o['delete'] === 'no', var_export($o, true));
+}
+
+// the page extracts the options through the defaults
+$src = file_get_contents($file);
+preg_match('/function voicemail_configpageload\(\) \{.*?\n\}/s', $src, $m);
+$body = isset($m[0]) ? $m[0] : '';
+check('voicemail_configpageload extracts voicemail_vmops_defaults($vmoptions)',
+	strpos($body, 'extract(voicemail_vmops_defaults($vmoptions), EXTR_PREFIX_ALL, "vmops")') !== false);
+
+check('no PHP messages', $php_messages === 0, "$php_messages message(s)");
+
+echo "\n".($failures ? "$failures assertion(s) failed\n" : "all assertions passed\n");
+exit($failures ? 1 : 0);

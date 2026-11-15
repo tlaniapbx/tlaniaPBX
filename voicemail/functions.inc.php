@@ -484,6 +484,15 @@ function voicemail_applyhooks() {
     $currentcomponent->addguifunc('voicemail_configpageload');
 }
 
+/**
+ * Mailbox options with the four shown on the extension page (attach, saycid,
+ * envelope, delete) defaulting to 'no' when voicemail.conf does not set them.
+ */
+function voicemail_vmops_defaults($vmoptions) {
+    $defaults = array('attach' => 'no', 'saycid' => 'no', 'envelope' => 'no', 'delete' => 'no');
+    return array_merge($defaults, is_array($vmoptions) ? $vmoptions : array());
+}
+
 function voicemail_configpageload() {
     global $currentcomponent;
     global $amp_conf;
@@ -540,7 +549,7 @@ function voicemail_configpageload() {
                 $options = rtrim($options,'=');
                 
             }
-            extract($vmoptions, EXTR_PREFIX_ALL, "vmops");
+            extract(voicemail_vmops_defaults($vmoptions), EXTR_PREFIX_ALL, "vmops");
         } else {
             $vmops_attach = 'no';
             $vmops_saycid = 'no';

@@ -70,8 +70,8 @@ check "recursive_copy: a symlink at the destination is not followed (outside fil
   outside/a: $(cat "$t/outside/a") outside/b: $(cat "$t/outside/b")"
 [ ! -L "$t/dst/a.txt" ] && [ "$(cat "$t/dst/a.txt")" = new-a ]
 check "recursive_copy: the planted link is replaced by the copied file" $? "$(ls -l "$t/dst")"
-ls "$t/dst/sub/" | grep -q '^b\.conf\.old_' && [ "$(cat "$t/dst/sub/b.conf")" = new-b ]
-check "recursive_copy: an existing .conf is kept as .old_<date>, the new one written" $? "$(ls -l "$t/dst/sub")"
+! ls "$t/dst/sub/" | grep -q '\.old_' && [ "$(cat "$t/dst/sub/b.conf")" = new-b ]
+check "recursive_copy: an existing .conf (not ASTETCDIR config) is replaced, no .old_<date> backup" $? "$(ls -l "$t/dst/sub")"
 
 # --make-links (dev installs): links still made, planted ones replaced
 t="$tmp/links"; mk_tree "$t"
@@ -184,7 +184,7 @@ out=$(php -r '
 ' "$lib" 2>&1)
 [[ $out == *"ERROR: issabelpbx_setting X failed"* && $out == *"errors=1"* && $out != *"rc=0"* ]]
 check "lib: install_step reports a failing step as ERROR and records it" $? "$out"
-n=$(printf '%s\n' "$code" | grep -cE "install_step\(array\(\\\$ipbx_setting, \\\$setting, \\\$value\)|install_step\(array\(\\\$amp_conf\[\"AMPBIN\"\]\.\"/issabelpbx_setting\", 'AMPMGRPASS'")
+n=$(printf '%s\n' "$code" | grep -cE "install_step\(array\(\\\$ipbx_setting, \\\$setting, \\\$value\)|install_set_manager_password\(\\\$amp_conf\[\"AMPBIN\"\], \\\$manager_pass\)")
 [ "$n" -eq 2 ]
 check "install_amp: issabelpbx_setting calls checked (install_step)" $? "found $n"
 loop=$(sed -n '/^function install_modules() {$/,/^}$/p' "$installamp" | sed -n '/Framework modules cannot be enabled/,/unset(\$included_modules/p')
