@@ -285,7 +285,7 @@ chown_asterisk() {
 	#chattr -i $AMPWEBROOT/*  2>&1 >/dev/null
 
 	echo Permissions OK
-	call_hook chown_asterisk
+	call_hook chown_asterisk || true
 }
 
 remove_dangling_links() {
@@ -320,7 +320,7 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 				echo "-----------------------------------------------------"
 				exit 0
 		fi
-	call_hook check_asterisk
+	call_hook check_asterisk || true
 }
 
 # True when systemd is running and knows an asterisk.service unit, wherever
@@ -361,7 +361,7 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 				/usr/sbin/asterisk -rx 'core reload' >/dev/null 2>&1
 			fi
 		fi
-	call_hook run_asterisk
+	call_hook run_asterisk || true
 }
 
 asterisk_running() {
@@ -435,7 +435,7 @@ if asterisk_running; then
 	exit 1
 fi
 echo -ne "Asterisk Stopped" "\n\n"
-call_hook stop_asterisk
+call_hook stop_asterisk || true
 }
 
 kill_amp() {
@@ -450,7 +450,7 @@ kill_amp() {
 	killall -9 mpg123
 	ps -ef | grep safe_opserver | grep -v grep | awk '{print $2}' | xargs kill -9
 	killall -9 op_server.pl
-	call_hook kill_amp
+	call_hook kill_amp || true
 }
 
 
