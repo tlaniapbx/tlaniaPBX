@@ -307,6 +307,27 @@ function fax_detect($astver=null){
     return $fax;
 }
 
+/* Characters a caller-id may keep when fax_get_config() passes CALLERID(all) to
+ * fax2mail.php on the generated System() command line: letters, digits, space
+ * and the punctuation an email/display caller-id needs. Everything else -
+ * quotes, dollars, backticks, semicolons, pipes, ampersands, newlines - is
+ * stripped, because the callerid is controlled by the inbound caller and ends
+ * up inside the shell command System() runs (SEC-1, CWE-78). The same string
+ * is an Asterisk FILTER() character set in the dialplan and a preg character
+ * class here, so both filter alike; the hyphen stays last because that is
+ * where FILTER() and preg read it literally instead of as a range.
+ */
+function fax_callerid_allowed_chars() {
+    return 'A-Za-z0-9 +.():@_<>-';
+}
+
+/* Caller-id whitelisted before fax_get_config() puts it on the System()
+ * command line; fax2mail.php only prints it in the email subject and body,
+ * never executes it. */
+function fax_sanitize_callerid($callerid) {
+    return preg_replace('/[^'.fax_callerid_allowed_chars().']/', '', (string)$callerid);
+}
+
 function fax_get_config($engine){
   global $version;
   global $ext;
@@ -314,7 +335,6 @@ function fax_get_config($engine){
   global $core_conf;
 
     $ast_ge_11 = version_compare($version, '11', 'ge');
-  $ast_ge_10 = version_compare($version, '10', 'ge');
   $ast_lt_18 = version_compare($version, '1.8', 'lt');
   $ast_ge_16 = version_compare($version, '1.6', 'ge');
     $fax=fax_detect($version);
@@ -392,12 +412,12 @@ function fax_get_config($engine){
     //delete is a variable so that other modules can prevent it should then need to prosses the file further
     $ext->add($context, $exten, 'delete_opt', new ext_set('DELETE_AFTER_SEND', 'true'));
 
-    //strreplace wasn't put into asterisk until 10, so fallback to replace to older asterisk versions
-    if ($ast_ge_10) {
-        $ext->add($context, $exten, '', new ext_system('${ASTVARLIBDIR}/bin/fax2mail.php --to "${FAX_RX_EMAIL}" --dest "${FROM_DID}" --callerid \'${STRREPLACE(CALLERID(all),\',\\\\\')}\' --file ${ASTSPOOLDIR}/fax/${UNIQUEID}.tif --exten "${FAX_FOR}" --delete "${DELETE_AFTER_SEND}" --attachformat "${FAX_ATTACH_FORMAT}"'));
-    } else {
-        $ext->add($context, $exten, '', new ext_system('${ASTVARLIBDIR}/bin/fax2mail.php --to "${FAX_RX_EMAIL}" --dest "${FROM_DID}" --callerid \'${REPLACE(CALLERID(all),\', )}\' --file ${ASTSPOOLDIR}/fax/${UNIQUEID}.tif --exten "${FAX_FOR}" --delete "${DELETE_AFTER_SEND}" --attachformat "${FAX_ATTACH_FORMAT}"'));
-    }
+    //CALLERID(all) is set by the inbound caller, so only fax_callerid_allowed_chars()
+    //may reach the System() command line (SEC-1, CWE-78): the old STRREPLACE()/REPLACE()
+    //mangled quotes only and let $(), backticks, ;, |, &, $IFS and newlines through.
+    //FILTER() is the dialplan twin of fax_sanitize_callerid() and has shipped with
+    //asterisk since 1.4, so the old STRREPLACE version split is not needed either.
+    $ext->add($context, $exten, '', new ext_system('${ASTVARLIBDIR}/bin/fax2mail.php --to "${FAX_RX_EMAIL}" --dest "${FROM_DID}" --callerid \'${FILTER('.fax_callerid_allowed_chars().',${CALLERID(all)})}\' --file ${ASTSPOOLDIR}/fax/${UNIQUEID}.tif --exten "${FAX_FOR}" --delete "${DELETE_AFTER_SEND}" --attachformat "${FAX_ATTACH_FORMAT}"'));
 
       $ext->add($context, $exten, 'end', new ext_macro('hangupcall'));
 
