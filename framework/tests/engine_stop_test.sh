@@ -60,10 +60,10 @@ run_scenario() {
 			cat) is_sysd ;;
 			show)
 				case "$SC" in
-				sysdalways) echo always ;;
-				sysdsuccess) echo on-success ;;
-				sysdfailure) echo on-failure ;;
-				sysd*) echo no ;;
+				sysdalways) echo Restart=always ;;
+				sysdsuccess) echo Restart=on-success ;;
+				sysdfailure) echo Restart=on-failure ;;
+				sysd*) echo Restart=no ;;
 				esac
 				;;
 			stop) echo stopped >"$ST"; return 0 ;;

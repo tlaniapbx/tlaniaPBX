@@ -52,7 +52,7 @@ Cambios respecto del original
   se detiene solo con `systemctl stop` (un `core stop` limpio la reiniciaría).
   `amportal` y `issabelpbx_engine` cargan la configuración con `gen_amp_conf.php`, que exporta
   cada valor con `escapeshellarg()` en una sola línea, omite nombres que alteran el shell de
-  root (`PATH`, `IFS`, `BASH_ENV`, `LD_*`, etc.) y termina con una línea de cierre; la salida
+  root o de los intérpretes que lanza (`PATH`, `IFS`, `BASH_ENV`, `LD_*`, `PERL5OPT`, `PYTHONPATH`, etc.) y termina con una línea de cierre; la salida
   solo se evalúa si cada línea tiene la forma `export NOMBRE='...'` y está la línea de cierre.
   `amportal` busca el script en `AMPBIN`.
 - **`modules.conf`:** sin precarga de `chan_local` y con `format_mp3` opcional. No desactiva

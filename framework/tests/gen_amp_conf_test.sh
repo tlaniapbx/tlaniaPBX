@@ -53,6 +53,7 @@ cat >"$tmp/conf.php" <<EOF
 	'PATH' => '/evil',
 	'BASH_ENV' => '/evil/env',
 	'LD_PRELOAD' => '/evil.so',
+	'PERL5OPT' => '-Mevil',
 );
 EOF
 
@@ -76,7 +77,7 @@ n=$(printf '%s\n' "$out" | grep -c '^export ')
 check "one line per exported setting (10), arrays/bad keys/NUL values skipped" $? "$out"
 [ ! -e "$tmp/pwned4" ]
 check "invalid keys are never printed as code" $?
-! printf '%s\n' "$out" | grep -qE '^export (PATH|BASH_ENV|LD_PRELOAD)='
+! printf '%s\n' "$out" | grep -qE '^export (PATH|BASH_ENV|LD_PRELOAD|PERL5OPT)='
 check "shell-control names (PATH, BASH_ENV, LD_*) are never exported" $? "$out"
 
 out=$("$tmp/gen_notroot" 2>"$tmp/gen.err")

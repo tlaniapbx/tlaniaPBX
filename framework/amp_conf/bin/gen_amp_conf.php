@@ -28,7 +28,7 @@
     if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $key)) {
       continue; // not a valid shell variable name
     }
-    if (preg_match('/^(PATH|IFS|ENV|BASH_ENV|BASHOPTS|SHELLOPTS|CDPATH|GLOBIGNORE|PS4|PROMPT_COMMAND|HOME|SHELL|LD_.*|BASH_FUNC_.*)$/i', $key)) {
+    if (preg_match('/^(PATH|IFS|ENV|BASH_ENV|BASHOPTS|SHELLOPTS|BASH_XTRACEFD|BASH_LOADABLES_PATH|POSIXLY_CORRECT|CDPATH|GLOBIGNORE|PS4|PROMPT_COMMAND|HOME|SHELL|TMPDIR|PYTHONPATH|PYTHONSTARTUP|PERL5LIB|PERL5OPT|NODE_OPTIONS|LD_.*|BASH_FUNC_.*)$/i', $key)) {
       continue; // would change how the root shell that loads this output runs
     }
     if (is_bool($val)) {

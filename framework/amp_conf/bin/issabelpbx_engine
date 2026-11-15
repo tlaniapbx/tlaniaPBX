@@ -403,7 +403,9 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 # "systemctl stop": such a unit is stopped through systemctl only.
 asterisk_unit_restarts_on_clean_exit() {
 	asterisk_systemd_unit || return 1
-	case "$(systemctl show -p Restart --value asterisk.service 2>/dev/null)" in
+	# "Restart=<value>"; --value needs systemd >= 230
+	unit_restart=$(systemctl show -p Restart asterisk.service 2>/dev/null)
+	case "${unit_restart#Restart=}" in
 		always|on-success) return 0 ;;
 	esac
 	return 1
