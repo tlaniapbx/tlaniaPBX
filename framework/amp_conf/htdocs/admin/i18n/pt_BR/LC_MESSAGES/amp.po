@@ -16,6 +16,14 @@
 # Copyright 2023, Issabel Foundation
 # Copyright 2009, Marcelo Araujo, Flavio Eduardo Gonçalves
 
+msgid ""
+msgstr ""
+"Project-Id-Version: IssabelPBX\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
 
 msgid " (toggle sort)"
 msgstr "(modificar ordem)"
