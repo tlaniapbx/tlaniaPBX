@@ -36,30 +36,12 @@ TEXTDOMAIN=amp TEXTDOMAINDIR=/var/www/html/admin/i18n LC_ALL=$LANGUAGE.UTF-8 get
 
 if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then        # Check if file exists.
 
-	php -r > /dev/null 2>&1
-	if [ $? -eq 0 ]; then
-		echo "Please wait..."
-  		`php -r '
-		$bootstrap_settings["issabelpbx_auth"] = false;
-		$bootstrap_settings["skip_astman"] = true;
-		$restrict_mods = true;
-		if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
-			include_once("/etc/asterisk/issabelpbx.conf");
-		}
-		foreach($amp_conf as $key => $val) {
-			if (is_bool($val)) {
-				echo "export " . trim($key) . "=" . ($val?"TRUE":"FALSE") ."\n";
-			} else {
-                if(!strstr($val," ")) {
-                    echo "export " . trim($key) . "=" . escapeshellcmd(trim($val)) ."\n";
-			    }
-			}
-		}
-		'`
-	elif [ -e "/var/lib/asterisk/bin/gen_amp_conf.php" ]; then
+	# gen_amp_conf.php prints `export KEY='value'` lines quoted with escapeshellarg();
+	# eval removes the quoting (command substitution alone does not).
+	if [ -e "/var/lib/asterisk/bin/gen_amp_conf.php" ]; then
 		echotr "Fetching IssabelPBX settings with gen_amp_conf.php.."
 		echo
-		`/var/lib/asterisk/bin/gen_amp_conf.php`
+		eval "$(/var/lib/asterisk/bin/gen_amp_conf.php)"
 	elif [ -e "/etc/amportal.conf" ]; then # Check if file exists.
 		echotr "Fetching settings from amportal.conf file.."
 		echo
