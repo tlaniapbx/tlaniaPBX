@@ -68,6 +68,9 @@ CREATE TABLE IF NOT EXISTS `pjsipsettings` (
 )
 END;
 
+// new installs only: an existing bindport row is never changed
+$sipsettings_pjsip_bindport = (function_exists('core_pjsip_default_bindport') ? core_pjsip_default_bindport() : '5060');
+
 outn(__("checking for pjsipsettings table.."));
 $tsql = "SELECT * FROM `pjsipsettings` limit 1";
 $check = $db->getRow($tsql, DB_FETCHMODE_ASSOC);
@@ -76,7 +79,7 @@ if(DB::IsError($check)) {
 	// table does not exist, create it
 	sql($sql);
 
-	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('bindport','5066',1)");
+	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('bindport','".$sipsettings_pjsip_bindport."',1)");
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('tlsbindport','5067',1)");
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('certtfile','/etc/asterisk/keys/asterisk.pem',1)");
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('ALLOW_SIP_ANON','no',1)");
@@ -87,7 +90,7 @@ out(__("Check for pjsipsettings values.."));
 $sql = "SELECT data FROM pjsipsettings WHERE keyword = 'bindport'";
 $PJbindport = sql($sql,'getOne');
 if (!$PJbindport) {
-	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('bindport','5066',1)");
+	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('bindport','".$sipsettings_pjsip_bindport."',1)");
 	out(__("Add bindport.."));
 }
 $sql = "SELECT data FROM pjsipsettings WHERE keyword = 'tlsbindport'";

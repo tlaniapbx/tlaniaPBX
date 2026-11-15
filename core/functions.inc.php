@@ -462,7 +462,7 @@ class core_conf {
         }
 
         $bindaddr_df     = '0.0.0.0';
-        $bindport_df     = '5066';
+        $bindport_df     = core_pjsip_default_bindport();
         $tlsbindaddr_df  = '0.0.0.0';
         $tlsbindport_df  = '5067';
 
@@ -1585,6 +1585,19 @@ class core_conf {
  * @param bool $force re-evaluate instead of using the cached answer
  * @return bool
  */
+/**
+ * Default UDP bind port of the PJSIP transport when none is stored.
+ * chan_sip historically held 5060, so PJSIP used 5066; without chan_sip
+ * (Asterisk 21+, or not loaded) PJSIP takes the standard 5060. A port
+ * already stored in pjsipsettings always wins over this default.
+ *
+ * @param bool $force re-check chan_sip instead of the cached answer
+ * @return string '5060' or '5066'
+ */
+function core_pjsip_default_bindport($force = false) {
+    return core_chan_sip_available($force) ? '5066' : '5060';
+}
+
 function core_chan_sip_available($force = false) {
     global $astman;
     static $available = null;

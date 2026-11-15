@@ -280,8 +280,12 @@ Limitaciones conocidas y pendientes
 
 - Las fuentes `MYSQL()` (cidlookup, dynroute y los `ext_mysql_*`) no funcionan en Asterisk 24,
   porque `app_mysql` ya no existe: reemplazarlas por `func_odbc` o eliminarlas.
-- El transporte PJSIP usa por defecto el puerto 5066 (heredado de cuando `chan_sip` ocupaba el
-  5060); sin `chan_sip` podría pasar a 5060.
+
+**PJSIP en el puerto estándar:** sin `chan_sip` (Asterisk 21 o posterior, o el módulo no
+cargado) el transporte PJSIP UDP usa por defecto el puerto 5060; con `chan_sip` sigue en 5066,
+porque `chan_sip` ocupa el 5060. El valor por defecto sale de `core_pjsip_default_bindport()`
+y solo se aplica cuando no hay un puerto guardado: las instalaciones existentes conservan el
+suyo (se cambia en *Settings → Asterisk PJSIP Settings*).
 
 **Seguridad (corregido en este fork):**
 
