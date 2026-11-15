@@ -110,6 +110,13 @@
     var $asmanager;
 
    /**
+    * Asterisk Manager created by new_AsteriskManager()
+    *
+    * @var AGI_AsteriskManager
+    */
+    var $asm;
+
+   /**
     * Input Stream
     *
     * @access private
@@ -1724,7 +1731,8 @@
  */
   function phpagi_error_handler($level, $message, $file, $line, $context=array())
   {
-    if(ini_get('error_reporting') == 0) return; // this happens with an @
+    // errors silenced with @ (PHP 8 no longer sets error_reporting to 0 for them)
+    if(!(error_reporting() & $level)) return;
 
     @syslog(LOG_WARNING, $file . '[' . $line . ']: ' . $message);
 
@@ -1732,28 +1740,29 @@
     if(function_exists('mail') && !is_null($phpagi_error_handler_email)) // generate email debugging information
     {
       // decode error level
+      $levelname = $level;
       switch($level)
       {
         case E_WARNING:
         case E_USER_WARNING:
-          $level = "Warning";
+          $levelname = "Warning";
           break;
         case E_NOTICE:
         case E_USER_NOTICE:
-          $level = "Notice";
+          $levelname = "Notice";
           break;
         case E_USER_ERROR:
-          $level = "Error";
+          $levelname = "Error";
           break;
       }
 
       // build message
       $basefile = basename($file);
-      $subject = "$basefile/$line/$level: $message";
-      $message = "$level: $message in $file on line $line\n\n";
+      $subject = "$basefile/$line/$levelname: $message";
+      // the mail body goes in $body so $message keeps the value passed in (debug_backtrace() reports current values)
+      $body = "$levelname: $message in $file on line $line\n\n";
 
-      if(function_exists('mysql_errno') && strpos(' '.strtolower($message), 'mysql'))
-        $message .= 'MySQL error ' . mysql_errno() . ": " . mysql_error() . "\n\n";
+      // the ext/mysql error details (mysql_errno/mysql_error) were dropped: ext/mysql was removed in PHP 7.0
 
       // figure out who we are
       if(function_exists('socket_create'))
@@ -1764,43 +1773,43 @@
         @socket_connect($socket, '64.0.0.0', $port);
         @socket_getsockname($socket, $addr, $port);
         @socket_close($socket);
-        $message .= "\n\nIP Address: $addr\n";
+        $body .= "\n\nIP Address: $addr\n";
       }
 
       // include variables
-      $message .= "\n\nContext:\n" . print_r($context, true);
-      $message .= "\n\nGLOBALS:\n" . print_r($GLOBALS, true);
-      $message .= "\n\nBacktrace:\n" . print_r(debug_backtrace(), true);
+      $body .= "\n\nContext:\n" . print_r($context, true);
+      $body .= "\n\nGLOBALS:\n" . print_r($GLOBALS, true);
+      $body .= "\n\nBacktrace:\n" . print_r(debug_backtrace(), true);
 
       // include code fragment
       if(file_exists($file))
       {
-        $message .= "\n\n$file:\n";
+        $body .= "\n\n$file:\n";
         $code = @file($file);
         for($i = max(0, $line - 10); $i < min($line + 10, count($code)); $i++)
-          $message .= ($i + 1)."\t$code[$i]";
+          $body .= ($i + 1)."\t$code[$i]";
       }
 
       // make sure message is fully readable (convert unprintable chars to hex representation)
       $ret = '';
-      for($i = 0; $i < strlen($message); $i++)
+      for($i = 0; $i < strlen($body); $i++)
       {
-        $c = ord($message[$i]);
+        $c = ord($body[$i]);
         if($c == 10 || $c == 13 || $c == 9)
-          $ret .= $message[$i];
+          $ret .= $body[$i];
         elseif($c < 16)
           $ret .= '\x0' . dechex($c);
         elseif($c < 32 || $c > 127)
           $ret .= '\x' . dechex($c);
         else
-          $ret .= $message[$i];
+          $ret .= $body[$i];
       }
-      $message = $ret;
+      $body = $ret;
 
       // send the mail if less than 5 errors
       static $mailcount = 0;
       if($mailcount < 5)
-        @mail($phpagi_error_handler_email, $subject, $message);
+        @mail($phpagi_error_handler_email, $subject, $body);
       $mailcount++;
     }
   }

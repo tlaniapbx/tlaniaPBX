@@ -116,20 +116,13 @@ function db_e($obj, $action = 'die_issabelpbx', $debug_level = 4, $args = '') {
 					break;
 			}
 			
+			// $action is a callable: a function name or array($object, 'method')
 			if (is_array($args)) {
 				$args['error'] = $db_dbug;
-				if (is_array($action)) {
-					call_user_func_array($action[0]->$action[1], $args);
-				} else {
-					call_user_func_array($action, $args);
-				}
+				// PHP 8 treats string keys as named arguments; pass positionally
+				call_user_func_array($action, array_values($args));
 			} else {
-				if (is_array($action)) {
-					call_user_func($action[0]->$action[1], $obj->$db_dbug());
-				} else {
-					call_user_func($action, $db_dbug);
-				}
-
+				call_user_func($action, $db_dbug);
 			}
 		}
 		return true;

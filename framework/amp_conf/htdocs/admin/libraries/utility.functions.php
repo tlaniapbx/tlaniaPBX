@@ -404,10 +404,6 @@ function dbug(){
 function issabelpbx_error_handler($errno, $errstr, $errfile, $errline,  $errcontext=array()) {
         global $amp_conf;
 
-        //for pre 5.2
-        if (!defined('E_RECOVERABLE_ERROR')) {
-                define('E_RECOVERABLE_ERROR', '');
-        }
         $errortype = array (
                 E_ERROR                                 => 'ERROR',
                 E_WARNING                               => 'WARNING',
@@ -420,8 +416,9 @@ function issabelpbx_error_handler($errno, $errstr, $errfile, $errline,  $errcont
                 E_USER_ERROR                    => 'USER_ERROR',
                 E_USER_WARNING                  => 'USER_WARNING',
                 E_USER_NOTICE                   => 'USER_NOTICE',
-                E_STRICT                                => 'RUNTIM_NOTICE',
                 E_RECOVERABLE_ERROR     => 'CATCHABLE_FATAL_ERROR',
+                E_DEPRECATED            => 'DEPRECATED',
+                E_USER_DEPRECATED       => 'USER_DEPRECATED',
                 );
 
         if (!isset($amp_conf['PHP_ERROR_HANDLER_OUTPUT'])) {

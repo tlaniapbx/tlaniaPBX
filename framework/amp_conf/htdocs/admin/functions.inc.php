@@ -68,7 +68,7 @@ if (!function_exists('get_instance')) {
     function &get_instance(){$def = new ci_def(); return $def;}
 }
 if (!class_exists('ci_def')) {
-    class ci_def {function __construct(){$this->lang = new ci_lan_def(); $this->config = new ci_config(); $this->uri = new ci_uri_string();}}
+    class ci_def {public $lang; public $config; public $uri; function __construct(){$this->lang = new ci_lan_def(); $this->config = new ci_config(); $this->uri = new ci_uri_string();}}
 }
 if (!class_exists('ci_lan_def')) {
     class ci_lan_def {function load(){return false;} function line(){return false;}}
@@ -136,7 +136,7 @@ function ipbx_framework_autoloader($class) {
                     function get_instance(){return new ci_def();}
                 }
                 if (!class_exists('ci_def')) {
-                    class ci_def {function __construct(){
+                    class ci_def {public $lang; function __construct(){
                         $this->lang = new ci_lan_def();}}
                 }
                 if (!class_exists('ci_lan_def')) {
@@ -484,7 +484,7 @@ function drawListMenu($results, $type, $dispnum, $extdisplay, $add_extra_param='
             $tooltip = " data-title=\"{$tooltipcontent}\" ";
 
             $extencoded = urlencode($result[0]);
-            echo "<a".(($extdisplay==$extencoded) ? " class='current $extracss'":" class='$extracss'"). " {$tooltip} href=\"config.php?type=".$type."&display=".$dispnum."&extdisplay={$extencoded}${extraparam}\" $unpoly_attributes>{$label}</a></li>\n";
+            echo "<a".(($extdisplay==$extencoded) ? " class='current $extracss'":" class='$extracss'"). " {$tooltip} href=\"config.php?type=".$type."&display=".$dispnum."&extdisplay={$extencoded}{$extraparam}\" $unpoly_attributes>{$label}</a></li>\n";
         }
     }
     echo "</ul>\n";

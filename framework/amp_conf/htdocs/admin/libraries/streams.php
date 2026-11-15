@@ -83,6 +83,7 @@ class StringReader {
 
 class FileReader {
   var $_pos;
+  var $error; // stays unset (null) unless opening the file failed; gettext_reader checks isset()
   var $_fd;
   var $_length;
 
@@ -143,6 +144,8 @@ class FileReader {
 // Preloads entire file in memory first, then creates a StringReader
 // over it (it assumes knowledge of StringReader internals)
 class CachedFileReader extends StringReader {
+  var $error; // stays unset (null) unless opening the file failed; gettext_reader checks isset()
+
   function __construct($filename) {
     if (file_exists($filename)) {
 
@@ -154,6 +157,7 @@ class CachedFileReader extends StringReader {
         return false;
       }
       $this->_str = fread($fd, $length);
+      $this->_pos = 0;
       fclose($fd);
 
     } else {

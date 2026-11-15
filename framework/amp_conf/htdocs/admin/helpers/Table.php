@@ -36,6 +36,7 @@ class CI_Table {
 	var $newline			= "\n";
 	var $empty_cells		= "";
 	var	$function			= FALSE;
+	var $temp;
 
   /* Commented out to make this class PHP 4 compatible, Philippe Lindheimer
 	public function __construct()

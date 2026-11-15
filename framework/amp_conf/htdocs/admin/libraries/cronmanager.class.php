@@ -3,6 +3,8 @@ if(!class_exists('notifications')) {
 	include('notifications.class.php');
 }
 class cronmanager {
+	var $_db;
+
 	/**
 	 * note: time is the hour time of day a job should run, -1 indicates don't care
 	 */

@@ -27,6 +27,7 @@ class connectdirs {
 
     var $nt;
     var $symlink_dirs;
+    var $symlink_sound_dirs;
     var $cp_dirs;
 
     var $cp_errors = '';

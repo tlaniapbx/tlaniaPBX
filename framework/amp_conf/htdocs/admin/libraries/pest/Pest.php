@@ -58,12 +58,10 @@ class Pest
         }
 
         /*
-         * Only enable CURLOPT_FOLLOWLOCATION if safe_mode and open_base_dir are
-         * not in use
+         * CURLOPT_FOLLOWLOCATION used to be enabled only when safe_mode was
+         * 'off'. safe_mode was removed in PHP 5.4, so that check never matched
+         * on PHP 7/8 and redirects were never followed; keep that behavior.
          */
-        if (ini_get('open_basedir') == '' && strtolower(ini_get('safe_mode')) == 'off') {
-            $this->curl_opts['CURLOPT_FOLLOWLOCATION'] = true;
-        }
 
         $this->base_url = $base_url;
 
@@ -237,7 +235,8 @@ class Pest
             throw new Pest_Curl_Meta(curl_error($curl));
         }
 
-        curl_close($curl);
+        // curl_close() is a no-op since PHP 8.0 (deprecated in 8.5)
+        unset($curl);
 
         $this->checkLastResponseForError();
 

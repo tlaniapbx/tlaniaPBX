@@ -45,7 +45,7 @@ $issabelpbx_conf =& issabelpbx_conf::create();
  * on the user running. None of this would matter if cripple mode was
  * not an issue.
  */
-$user = trim(`whoami`);
+$user = trim((string) shell_exec("whoami"));
 $sudo_command = trim(getenv('SUDO_COMMAND'));
 $web_user = $issabelpbx_conf->get_conf_setting('AMPASTERISKWEBUSER');
 exec("id $web_user 2>&1", $null, $retvar);

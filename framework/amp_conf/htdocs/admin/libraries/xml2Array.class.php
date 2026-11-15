@@ -38,10 +38,9 @@ class xml2Array {
 	function parse($strInputXML) {
 	
 			$this->resParser = xml_parser_create ();
-			xml_set_object($this->resParser,$this);
-			xml_set_element_handler($this->resParser, "tagOpen", "tagClosed");
+			xml_set_element_handler($this->resParser, array($this, "tagOpen"), array($this, "tagClosed"));
 			
-			xml_set_character_data_handler($this->resParser, "tagData");
+			xml_set_character_data_handler($this->resParser, array($this, "tagData"));
 		
 			$this->strXmlData = xml_parse($this->resParser,$strInputXML );
 			if(!$this->strXmlData) {
@@ -49,9 +48,10 @@ class xml2Array {
 			xml_error_string(xml_get_error_code($this->resParser)),
 			xml_get_current_line_number($this->resParser)));
 			}
-							
-			xml_parser_free($this->resParser);
-			
+
+			// xml_parser_free() is a no-op since PHP 8.0 (deprecated in 8.5)
+			$this->resParser = null;
+
 			return $this->arrOutput;
 	}
 	function tagOpen($parser, $name, $attrs) {
@@ -164,16 +164,16 @@ class xml2ModuleArray extends xml2Array {
 			// loop through each modules's tags
 			foreach($module['children'] as $modTags) {
 					if(isset($modTags['children']) && is_array($modTags['children'])) {
-						$$modTags['name'] = $modTags['children'];
+						${$modTags['name']} = $modTags['children'];
 						// loop if there are children (menuitems and requirements)
 						foreach($modTags['children'] as $subTag) {
 							$subTags[strtolower($subTag['name'])] = $subTag['tagData'];
 						}
-						$$modTags['name'] = $subTags;
+						${$modTags['name']} = $subTags;
 						unset($subTags);
 					} else {
 						// create a variable for each tag we find
-						$$modTags['name'] = $modTags['tagData'];
+						${$modTags['name']} = $modTags['tagData'];
 					}
 
 			}

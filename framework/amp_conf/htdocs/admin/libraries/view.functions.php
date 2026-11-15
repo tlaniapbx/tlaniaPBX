@@ -1,7 +1,7 @@
 <?php
 
 function frameworkPasswordCheck() {
-    global $amp_conf;
+    global $amp_conf, $db;
 
     $nt = notifications::create($db);
 
@@ -22,16 +22,6 @@ function frameworkPasswordCheck() {
         }
     } else {
         $nt->delete('core', 'MEMLIMIT');
-    }
-
-    // send error if magic_quotes_gpc is enabled on this system as much of the code base assumes not
-    //
-    if (version_compare(PHP_VERSION, '7.0.0') <= 0) {
-        if(get_magic_quotes_gpc()) {
-            $nt->add_error('core', 'MQGPC', __("Magic Quotes GPC"), __("You have magic_quotes_gpc enabled in your php.ini, http or .htaccess file which will cause errors in some modules. IssabelPBX expects this to be off and runs under that assumption"));
-        } else {
-            $nt->delete('core', 'MQGPC');
-        }
     }
 
 }

@@ -89,7 +89,7 @@ if (isset($_REQUEST['handler'])) {
     switch ($_REQUEST['handler']) {
         case 'api':
             break;
-        case 'reload';
+        case 'reload':
             break;
         default:
             // If we didn't provide skip_astman in the $_REQUEST[] array it will be boolean false and for handlers, this should default

@@ -694,10 +694,10 @@ function _module_comparison_error_message($module, $reqversion, $version, $opera
     case 'lt': case '<':
         return sprintf(__('A %s version below %s is required, you have %s'), $module, $reqversion, $version);
         break;
-    case 'le': case '<=';
+    case 'le': case '<=':
         return sprintf(__('%s version %s or below is required, you have %s'), $module, $reqversion, $version);
         break;
-    case 'gt': case '>';
+    case 'gt': case '>':
         return sprintf(__('A %s version newer than %s required, you have %s'), $module, $reqversion, $version);
         break;
     case 'ne': case '!=': case '<>':

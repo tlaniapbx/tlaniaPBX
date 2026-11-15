@@ -153,7 +153,7 @@ function download_progress($action, $params) {
 				out('');
 			}
 		break;
-		case 'done';
+		case 'done':
 			out('Done',false);
 		break;
 	}
@@ -771,7 +771,7 @@ switch ($operation ) {
 		}
 		showReverseDepends($param);
 	break;
-	case 'showannounce';
+	case 'showannounce':
 		$announcements = module_get_annoucements();
 		if (trim($announcements) == "") {
 			echo "No Annoucements Available\n";
