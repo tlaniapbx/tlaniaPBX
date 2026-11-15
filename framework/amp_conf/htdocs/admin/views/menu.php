@@ -89,6 +89,8 @@ if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf n
     }
 
     $count = 0;
+    // $menu is empty for an unauthenticated user: uksort()/implode() need arrays.
+    $mods = array();
     foreach($menu as $t => $cat) { //catagories
         if (count($cat) == 1) {
             if (isset($cat[0]['hidden']) && $cat[0]['hidden'] == 'true') {
@@ -119,6 +121,8 @@ if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf n
         }
         $mods[$t] .= '<div class="navbar-dropdown '.$multico.'">'."\n";
 
+        $items = array();
+        $_item_sort = array();
         foreach ($cat as $c => $mod) { //modules
             if (isset($mod['hidden']) && $mod['hidden'] == 'true') {
                 continue;
@@ -175,7 +179,7 @@ $out.='
   </div>
 ';
 
-$current_lang = $_COOKIE['lang'];
+$current_lang = isset($_COOKIE['lang']) ? $_COOKIE['lang'] : '';
 
 $aval_lang = array();
 $aval_lang["en_US"]=__('English');
