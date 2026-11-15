@@ -48,6 +48,12 @@ $body = isset($m[0]) ? $m[0] : '';
 check('voicemail_configpageload extracts voicemail_vmops_defaults($vmoptions)',
 	strpos($body, 'extract(voicemail_vmops_defaults($vmoptions), EXTR_PREFIX_ALL, "vmops")') !== false);
 
+check('voicemail_mailbox_add: attach/saycid/envelope/delete default to no when not posted',
+	strpos($src, "foreach (array('attach', 'saycid', 'envelope', 'delete') as \$vmkey)") !== false
+	&& strpos($src, '$vmoption = explode("=",$attach);') === false);
+check('voicemail_mailbox_add: options without "=" are skipped',
+	strpos($src, "if (count(\$vmoption) == 2 && \$vmoption[0] !== '') {") !== false);
+
 check('no PHP messages', $php_messages === 0, "$php_messages message(s)");
 
 echo "\n".($failures ? "$failures assertion(s) failed\n" : "all assertions passed\n");

@@ -849,8 +849,10 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
         if ($options!=''){
             $options = explode("|",$options);
             foreach($options as $option) {
-                $vmoption = explode("=",$option);
-                $vmoptions[$vmoption[0]] = $vmoption[1];
+                $vmoption = explode("=",$option,2);
+                if (count($vmoption) == 2 && $vmoption[0] !== '') {
+                    $vmoptions[$vmoption[0]] = $vmoption[1];
+                }
             }
         }
         $imapuser = isset($imapuser) ? $imapuser : '';
@@ -858,14 +860,15 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
             $vmoptions['imapuser'] = $imapuser; 
             $vmoptions['imappassword'] = $imappassword; 
         } 
-        $vmoption = explode("=",$attach);
-            $vmoptions[$vmoption[0]] = $vmoption[1];
-        $vmoption = explode("=",$saycid);
-            $vmoptions[$vmoption[0]] = $vmoption[1];
-        $vmoption = explode("=",$envelope);
-            $vmoptions[$vmoption[0]] = $vmoption[1];
-        $vmoption = explode("=",$delete);
-            $vmoptions[$vmoption[0]] = $vmoption[1];
+        // the GUI posts each as "key=yes|no"; a client that omits one gets "no"
+        foreach (array('attach', 'saycid', 'envelope', 'delete') as $vmkey) {
+            $vmval = isset($$vmkey) ? (string) $$vmkey : '';
+            if (preg_match('/^'.$vmkey.'=(yes|no)$/', $vmval, $vmm)) {
+                $vmoptions[$vmkey] = $vmm[1];
+            } else {
+                $vmoptions[$vmkey] = 'no';
+            }
+        }
             
         $uservm[$vmcontext][$extension] = array(
             'mailbox' => $extension, 
