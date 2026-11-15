@@ -743,13 +743,20 @@ class DB_rqlite extends DB_common
             $this->pushErrorHandling(PEAR_ERROR_RETURN);
             $result = $this->query("INSERT INTO $seqname (id) VALUES (NULL)");
             $this->popErrorHandling();
-            if ($result === DB_OK) {
+            // query() returns the decoded rqlite response (an array) on success,
+            // never DB_OK, and a DB_Error built from rqlite's message on failure.
+            if (!DB::isError($result)) {
                 $id = $this->insert_id();
+                if ($id == 0 && isset($result['results'][0]['last_insert_id'])) {
+                    $id = (int)$result['results'][0]['last_insert_id']; // no APCu cache
+                }
                 if ($id != 0) {
                     return $id;
                 }
-            } elseif ($ondemand && DB::isError($result) &&
-                      $result->getCode() == DB_ERROR_NOSUCHTABLE)
+                return $this->raiseError(DB_ERROR, null, null, null, "nextId($seq_name): no insert id returned");
+            } elseif ($ondemand &&
+                      ($result->getCode() == DB_ERROR_NOSUCHTABLE ||
+                       stripos($result->getMessage(), 'no such table') !== false))
             {
                 $result = $this->createSequence($seq_name);
                 if (DB::isError($result)) {

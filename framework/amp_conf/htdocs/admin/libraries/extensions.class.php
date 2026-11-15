@@ -368,7 +368,7 @@ class extensions {
 				$this->add($section, 'h', '', new ext_gotoif('$[!${DIALPLAN_EXISTS(${GOSUB_H_CONTEXT},h,1)}]', 'noparent'));
 				$this->add($section, 'h', '', new ext_stackpop());
 				$this->add($section, 'h', '', new ext_goto('1', 'h', '${GOSUB_H_CONTEXT}'));
-				$this->add($section, 'h', 'noparent', new ext_noop('No h extension in ${GOSUB_H_CONTEXT}'));
+				$this->add($section, 'h', 'noparent', new ext_noop('No parent h extension for ${CONTEXT}'));
 			}
 			foreach (array_keys($this->_exts[$section]) as $extension) {
 				$priorities = $this->_exts[$section][$extension];

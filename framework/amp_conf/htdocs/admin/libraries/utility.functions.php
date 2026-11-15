@@ -1394,6 +1394,24 @@ function ipbx_manager_conf_edit($conf_file, $value, $edit, &$output) {
     return 0;
 }
 
+/**
+ * One "AMI failure details:" log line for ipbx_ami_update(). The detail is
+ * appended to the translated label (whose msgid has no placeholder) with any
+ * secret/password value and the AMI password itself masked.
+ *
+ * @param string $line detail produced by ipbx_manager_conf_edit()
+ * @return string
+ */
+function ipbx_ami_failure_detail($line) {
+    global $amp_conf;
+    $line = preg_replace('/\b(secret|password|passwd|pass)(\s*[=:]\s*)\S.*$/i', '$1$2********', (string)$line);
+    $pass = isset($amp_conf['AMPMGRPASS']) ? (string)$amp_conf['AMPMGRPASS'] : '';
+    if ($pass !== '') {
+        $line = str_replace($pass, '********', $line);
+    }
+    return __("AMI failure details:") . ' ' . $line;
+}
+
 function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
     global $amp_conf, $astman, $db;
     $conf_file = $amp_conf['ASTETCDIR'] . '/manager.conf';
@@ -1418,7 +1436,7 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
             dbug($ret);
             issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("Failed changing AMI user to [%s], internal failure details follow:"),$amp_conf['AMPMGRUSER']));
             foreach ($output as $line) {
-                issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("AMI failure details:"),$line));
+                issabelpbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
             }
         }
     }
@@ -1434,7 +1452,7 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
             dbug($ret2);
             issabelpbx_log(IPBX_LOG_ERROR,__("Failed changing AMI password, internal failure details follow:"));
             foreach ($output as $line) {
-                issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("AMI failure details:"),$line));
+                issabelpbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
             }
         }
 
@@ -1466,7 +1484,7 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
             dbug($ret3);
             issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("Failed changing AMI writetimout to [%s], internal failure details follow:"),$amp_conf['ASTMGRWRITETIMEOUT']));
             foreach ($output as $line) {
-                issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("AMI failure details:"),$line));
+                issabelpbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
             }
         }
     }

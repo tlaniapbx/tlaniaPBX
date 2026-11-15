@@ -196,6 +196,27 @@ function fax_destinations(){
 }
 
 //check to see if any fax modules and licenses are loaded in to asterisk
+/**
+ * Fax capabilities assumed when the Asterisk Manager is not reachable.
+ * On Asterisk 18 and later the only fax stack left is res_fax (app_fax is
+ * deprecated in 18 and removed in 19; app_rxfax is out of tree), normally with
+ * res_fax_spandsp, so ReceiveFAX is assumed there instead of dropping ext-fax.
+ * Older or unknown versions keep the historical "nothing detected" result.
+ *
+ * @param string|null $astver Asterisk version, e.g. "20.5.0"
+ * @return array same keys as fax_detect(); 'assumed' => true when guessed
+ */
+function fax_detect_without_ami($astver) {
+    $fax = array('module' => null, 'nvfax' => false, 'ffa' => false, 'spandsp' => false, 'receivefax' => 'none', 'license' => '');
+    if (is_string($astver) && preg_match('/^\d+(\.\d+)*/', $astver, $m) && version_compare($m[0], '18', 'ge')) {
+        $fax['module'] = 'res_fax';
+        $fax['spandsp'] = true;
+        $fax['receivefax'] = 'receivefax';
+        $fax['assumed'] = true;
+    }
+    return $fax;
+}
+
 function fax_detect($astver=null){
     global $amp_conf;
     global $astman;
@@ -212,6 +233,11 @@ function fax_detect($astver=null){
     // NVFaxDetect/rxfax are never emitted where they are absent (Asterisk 21+: res_fax + ReceiveFAX).
     $fax = array('module' => null, 'nvfax' => false, 'ffa' => false, 'spandsp' => false, 'receivefax' => 'none', 'license' => '');
     $appfax = $receivefax = false;//return false by default in case asterisk isnt reachable
+    if ($amp_conf['AMPENGINE'] == 'asterisk' && !(isset($astman) && is_object($astman) && $astman->connected())) {
+        // AMI down (e.g. during retrieve_conf at boot): don't drop ext-fax, assume what
+        // every supported Asterisk ships (same idea as core_chan_sip_available()).
+        return fax_detect_without_ami($astver);
+    }
     if ($amp_conf['AMPENGINE'] == 'asterisk' && isset($astman) && $astman->connected()) {
         //check for fax modules
     $module_show_command = $ast_ge_14 ? 'module show like ' : 'show modules like ';

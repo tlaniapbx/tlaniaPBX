@@ -172,6 +172,11 @@ check('context guard runs before StackPop', $pos_guard === 0 && $pos_pop !== fal
 $hd = exten_lines($o1, 'macro-blkvm-check', 'h');
 check('context guard names its own context', isset($hd[0]) && $hd[0] === 'h,1,GotoIf($["${CONTEXT}" != "macro-blkvm-check"]?noparent)',
 	isset($hd[0]) ? $hd[0] : '');
+// The guard can jump to noparent before GOSUB_H_CONTEXT is set (it may hold a
+// stale value from an earlier frame), so the NoOp names ${CONTEXT} instead.
+$noparent = end($ha);
+check('noparent NoOp names the current context, not a stale GOSUB_H_CONTEXT',
+	$noparent === 'h,n(noparent),Noop(No parent h extension for ${CONTEXT})', (string)$noparent);
 
 check('no Macro( or MacroExit( in output', preg_match_all('/\bMacro(Exit)?\(/', $o1) === 0);
 check('no NoCDR/SetMusicOnHold/SetCallerPres application in output',

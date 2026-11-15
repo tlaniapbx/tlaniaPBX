@@ -1,0 +1,89 @@
+<?php
+/*
+ * Deterministic tests for small framework/module fixes:
+ * - AMI failure details are actually logged by ipbx_ami_update() and never
+ *   carry a secret (utility.functions.php);
+ * - fax_detect() still yields res_fax/ReceiveFAX when the Asterisk Manager is
+ *   down on Asterisk >= 18, so ext-fax is generated (fax/functions.inc.php).
+ *
+ * Usage: php -d error_reporting=-1 framework/tests/t16d_fixes_test.php
+ * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ */
+
+error_reporting(E_ALL);
+set_error_handler(function ($errno, $errstr, $errfile, $errline) {
+	fwrite(STDERR, "PHP message: $errstr at $errfile:$errline\n");
+	$GLOBALS['php_messages']++;
+	return true;
+});
+$php_messages = 0;
+
+if (!function_exists('__')) {
+	function __($msgid) {
+		return $msgid;
+	}
+}
+define('ISSABELPBX_IS_AUTH', true);
+$amp_conf = array('AMPENGINE' => 'asterisk', 'AMPMGRPASS' => 'S3cr3tPw', 'ASTETCDIR' => sys_get_temp_dir());
+$astman = null;
+
+require __DIR__.'/../amp_conf/htdocs/admin/libraries/utility.functions.php';
+require __DIR__.'/../../fax/functions.inc.php';
+
+$failures = 0;
+function check($name, $ok, $detail = '') {
+	global $failures;
+	echo ($ok ? 'PASS' : 'FAIL').": $name".((!$ok && $detail !== '') ? "\n  $detail" : '')."\n";
+	if (!$ok) {
+		$failures++;
+	}
+}
+
+/* ---- AMI failure details ---- */
+$fn = 'ipbx_ami_failure_detail';
+$ok = function_exists($fn);
+check('ipbx_ami_failure_detail() exists', $ok);
+if ($ok) {
+	$d = $fn('cannot write /etc/asterisk/manager.conf');
+	check('detail line is included in the log message',
+		$d === 'AMI failure details: cannot write /etc/asterisk/manager.conf', $d);
+	$d = $fn('Secret: hunter2');
+	check('Secret: value is masked', strpos($d, 'hunter2') === false && strpos($d, 'Secret:') !== false, $d);
+	$d = $fn('secret = hunter2');
+	check('secret = value is masked', strpos($d, 'hunter2') === false, $d);
+	$d = $fn('password=hunter2 other');
+	check('password= value is masked', strpos($d, 'hunter2') === false, $d);
+	$d = $fn('value S3cr3tPw rejected');
+	check('AMPMGRPASS never appears', strpos($d, 'S3cr3tPw') === false && strpos($d, 'rejected') !== false, $d);
+}
+$src = file_get_contents(__DIR__.'/../amp_conf/htdocs/admin/libraries/utility.functions.php');
+check('no sprintf("AMI failure details:") without a placeholder left',
+	strpos($src, 'sprintf(__("AMI failure details:")') === false);
+
+/* ---- fax detection with AMI down ---- */
+foreach (array('18.0.0', '20.5.2', '22.1.0', '24.0.0') as $v) {
+	$fax = fax_detect($v);
+	check("AMI down, Asterisk $v: res_fax assumed",
+		$fax['module'] === 'res_fax' && $fax['receivefax'] === 'receivefax' && $fax['spandsp'] === true, json_encode($fax));
+	// the generation gate in fax_get_config()
+	check("AMI down, Asterisk $v: ext-fax gate open",
+		(bool)($fax['module'] && (version_compare($v, '1.8', 'lt') || $fax['ffa'] || $fax['spandsp'])));
+}
+foreach (array('16.30.0', '13.38.3', '1.8.32', '', 'unknown') as $v) {
+	$fax = fax_detect($v);
+	check("AMI down, Asterisk '$v': nothing assumed", $fax['module'] === null && $fax['receivefax'] === 'none', json_encode($fax));
+}
+
+/* AMI up: real detection is kept (stub answers "0 modules loaded" for everything). */
+class t16d_stub_astman {
+	public function connected() { return true; }
+	public function send_request($action, $params) { return array('data' => '0 modules loaded', 'Response' => 'Success'); }
+}
+$astman = new t16d_stub_astman();
+$fax = fax_detect('22.1.0');
+check('AMI up, nothing loaded: no fallback', $fax['module'] === null && $fax['spandsp'] === false && !isset($fax['assumed']), json_encode($fax));
+
+check('no PHP messages', $php_messages === 0, "$php_messages message(s)");
+
+echo ($failures === 0 ? "ALL PASS\n" : "$failures FAILED\n");
+exit($failures === 0 ? 0 : 1);
