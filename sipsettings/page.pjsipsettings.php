@@ -156,6 +156,12 @@ $error_displays = array_merge($error_displays,pjsipsettings_check_custom_files()
   unset($pjsip_settings['codecs']);
   uasort($codecs, 'cmp');
 
+  // sipsettings_get() stores no TLS method until one is saved; default it so the
+  // TLS method select below has a value on the first GET.
+  if (!isset($pjsip_settings['method'])) {
+    $pjsip_settings['method'] = 'tlsv1_2';
+  }
+
   /* EXTRACT THE VARIABLE HERE - MAKE SURE THEY ARE ALL MASSAGED ABOVE */
   extract($pjsip_settings);
 
