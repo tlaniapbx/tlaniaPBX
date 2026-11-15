@@ -59,6 +59,14 @@ exec runuser -u asterisk -- /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php
 CRONEOF
 chmod 755 %{buildroot}/etc/cron.hourly/issabelPBX
 
+# Root-owned copies of the scripts amportal runs (as root: the engine; as the
+# asterisk user: gen_amp_conf.php). The AMPBIN copies (/var/lib/asterisk/bin)
+# that install_amp and module updates write are writable by the asterisk user,
+# so root never runs them.
+mkdir -p %{buildroot}%{_libexecdir}/issabelpbx
+install -m 0755 framework/amp_conf/bin/issabelpbx_engine %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine
+install -m 0755 framework/amp_conf/bin/gen_amp_conf.php %{buildroot}%{_libexecdir}/issabelpbx/gen_amp_conf.php
+
 %pretrans -p <lua>
 -- Upgrades from el8: retrieve_conf used to write /etc/cron.hourly/issabelPBX
 -- itself (owned by no package). Being %%config(noreplace) here, that old file
@@ -114,6 +122,9 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 /usr/src/issabelPBX/
 %config(noreplace) /etc/logrotate.d/issabelpbx.logrotate
 %config(noreplace) %attr(0755,root,root) /etc/cron.hourly/issabelPBX
+%dir %attr(0755,root,root) %{_libexecdir}/issabelpbx
+%attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine
+%attr(0755,root,root) %{_libexecdir}/issabelpbx/gen_amp_conf.php
 
 %doc
 

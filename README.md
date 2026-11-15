@@ -54,7 +54,7 @@ Cambios respecto del original
   cada valor con `escapeshellarg()` en una sola línea, omite nombres que alteran el shell de
   root o de los intérpretes que lanza (`PATH`, `IFS`, `BASH_ENV`, `LD_*`, `PERL5OPT`, `PYTHONPATH`, etc.) y termina con una línea de cierre; la salida
   solo se evalúa si cada línea tiene la forma `export NOMBRE='...'` y está la línea de cierre.
-  `amportal` busca el script en `AMPBIN`. Cuando no se usa `gen_amp_conf.php` (no hay
+  Cuando no se usa `gen_amp_conf.php` (no hay
   `issabelpbx.conf`, `amportal.conf` no es escribible, `FORCE_AMPORTAL_CONF` o salida
   rechazada) y para leer `LANGUAGE`, ninguno de los dos scripts hace `source` ni `eval` de
   `/etc/amportal.conf` (lo puede modificar el usuario `asterisk`): `load_amportal_conf` lo lee
@@ -64,6 +64,24 @@ Cambios respecto del original
   Omite los mismos nombres que `gen_amp_conf.php` y avisa por stderr, con el número de línea,
   de las líneas no válidas. A diferencia del `source` anterior, un valor no puede referirse a
   otra variable (`$ASTVARLIBDIR/...` queda literal); `amportal_generate` nunca lo escribe así.
+- **Lo que ejecuta root:** `AMPBIN` (`/var/lib/asterisk/bin`), `AMPWEBROOT` e
+  `/etc/issabelpbx.conf` los puede modificar el usuario `asterisk`, así que root ya no ejecuta
+  código de esas rutas. El RPM instala `issabelpbx_engine` y `gen_amp_conf.php` como
+  `root:root` (0755) en `/usr/libexec/issabelpbx/`; `install_amp` instala las mismas copias si
+  faltan o son distintas (instalaciones desde el árbol de fuentes). `amportal` solo ejecuta
+  `/usr/libexec/issabelpbx/issabelpbx_engine` (si falta, termina con error, sin buscar en
+  `AMPBIN`) y ejecuta `/usr/libexec/issabelpbx/gen_amp_conf.php` como el usuario `asterisk`
+  (`AMPASTERISKUSER`) con `runuser` (o `su -s /bin/sh` si no existe), porque incluye
+  `issabelpbx.conf` y `bootstrap.php`; su salida se valida como antes. `gen_amp_conf.php`
+  acepta root o ese usuario. Las copias de `AMPBIN` se siguen instalando para los módulos y
+  la documentación anterior, pero root no las usa y las actualizaciones de módulos ya no
+  cambian lo que ejecuta root. En `issabelpbx_engine`, `amportal admin` ejecuta
+  `module_admin`, `issabelpbx_setting`, `mysql` y el `php` de `unlock` como el usuario
+  `asterisk` (se rechaza un usuario con uid 0); ya no mueve un `amportal` dejado en `AMPBIN`
+  a `AMPSBIN`, `PIDOF` ya no sale de la configuración y los *hooks*
+  `issabelpbx_engine_hook_*` solo se cargan del directorio del motor: un *hook* que un módulo
+  copia en `AMPBIN` (por ejemplo `dahdiconfig`) se anuncia pero no se carga; para usarlo hay
+  que copiarlo como root a `/usr/libexec/issabelpbx/`.
 - **`modules.conf`:** sin precarga de `chan_local` y con `format_mp3` opcional. No desactiva
   `chan_sip`: en Asterisk 21+ no existe, y en Asterisk 20 o anterior apagarlo dejaría sin
   servicio a los dispositivos SIP existentes al actualizar. Quien quiera desactivarlo lo hace

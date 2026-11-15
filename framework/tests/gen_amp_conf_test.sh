@@ -4,8 +4,10 @@
 # (load_amp_conf_settings) that amp_conf/sbin/amportal and
 # amp_conf/bin/issabelpbx_engine use to import its output.
 #
-# gen_amp_conf.php runs only as root: it is run inside a user namespace
-# (unshare -r) against a stub config given in ISSABELPBX_CONF. The loader is
+# gen_amp_conf.php runs as root or as the asterisk user (AMPASTERISKUSER,
+# default asterisk): it is run inside a user namespace (unshare -r) and as the
+# current user named in AMPASTERISKUSER, against a stub config given in
+# ISSABELPBX_CONF. The loader is
 # extracted from each script and fed the real output and polluted outputs.
 #
 # Usage: bash framework/tests/gen_amp_conf_test.sh
@@ -63,7 +65,7 @@ printf '#!/bin/sh\necho "Forbidden - must be root"\nexit 0\n' >"$tmp/gen_die"
 printf '#!/bin/sh\n%s | head -n 3\n' "$tmp/gen_ok" >"$tmp/gen_truncated"
 printf '#!/bin/sh\necho "export X='"'"'a'"'"'; touch %s"\necho "# gen_amp_conf.php: end of settings"\n' "$tmp/pwned5" >"$tmp/gen_inject"
 printf '#!/bin/sh\n%s\nexit 3\n' "$tmp/gen_ok" >"$tmp/gen_fail"
-printf '#!/bin/sh\nISSABELPBX_CONF=%s exec php %s\n' "$tmp/conf.php" "$gen" >"$tmp/gen_notroot"
+printf '#!/bin/sh\nunset AMPASTERISKUSER\nISSABELPBX_CONF=%s exec php %s\n' "$tmp/conf.php" "$gen" >"$tmp/gen_notroot"
 chmod +x "$tmp"/gen_*
 
 # --- gen_amp_conf.php output ---------------------------------------------
@@ -80,10 +82,27 @@ check "invalid keys are never printed as code" $?
 ! printf '%s\n' "$out" | grep -qE '^export (PATH|BASH_ENV|LD_PRELOAD|PERL5OPT)='
 check "shell-control names (PATH, BASH_ENV, LD_*) are never exported" $? "$out"
 
-out=$("$tmp/gen_notroot" 2>"$tmp/gen.err")
+me=$(id -un)
+out_root=$("$tmp/gen_ok" 2>/dev/null)
+out=$(AMPASTERISKUSER=$me ISSABELPBX_CONF="$tmp/conf.php" php "$gen" 2>"$tmp/gen.err")
 rc=$?
-[ $rc -ne 0 ] && [ -z "$out" ] && grep -q Forbidden "$tmp/gen.err"
-check "non-root: exit != 0, nothing on stdout, error on stderr" $? "rc=$rc out=$out"
+[ $rc -eq 0 ] && [ "$out" = "$out_root" ]
+check "as the asterisk user (AMPASTERISKUSER=$me): exit 0, same output as root" $? "rc=$rc $(cat "$tmp/gen.err")"
+
+if [ "$(id -u)" -ne 0 ] && ! id -u asterisk >/dev/null 2>&1; then
+	out=$("$tmp/gen_notroot" 2>"$tmp/gen.err")
+	rc=$?
+	[ $rc -ne 0 ] && [ -z "$out" ] && grep -q Forbidden "$tmp/gen.err"
+	check "other user (not root, not asterisk): exit != 0, nothing on stdout, error on stderr" $? "rc=$rc out=$out"
+else
+	echo "SKIP: other-user refusal (running as root or as a user named asterisk exists)"
+fi
+for who in root nosuchuser_t20; do
+	out=$(AMPASTERISKUSER=$who ISSABELPBX_CONF="$tmp/conf.php" php "$gen" 2>"$tmp/gen.err")
+	rc=$?
+	[ $rc -ne 0 ] && [ -z "$out" ] && grep -q Forbidden "$tmp/gen.err"
+	check "AMPASTERISKUSER=$who as $me: refused, nothing on stdout" $? "rc=$rc out=$out"
+done
 
 # --- the loader in each script --------------------------------------------
 for script in amp_conf/sbin/amportal amp_conf/bin/issabelpbx_engine; do
@@ -134,23 +153,6 @@ exported=padded value"
 		check "$name: $bad output rejected with an error, nothing loaded" $? "got: $got, stderr: $(cat "$tmp/err.$bad")"
 	done
 done
-
-# --- amportal finds gen_amp_conf.php in AMPBIN from amportal.conf -----------
-derive=$(sed -n '/^\tgen_amp_conf_dir=\$(sed /,/^\tesac$/p' "$here/../amp_conf/sbin/amportal" | sed "s#/etc/amportal.conf#$tmp/amportal.conf#")
-[ -n "$derive" ]
-check "amportal: AMPBIN lookup present" $?
-while IFS='|' read -r conf want; do
-	printf '%b' "$conf" >"$tmp/amportal.conf"
-	got=$(eval "$derive"; echo "$gen_amp_conf_dir")
-	[ "$got" = "$want" ] && [ ! -e "$tmp/pwned6" ]
-	check "amportal: AMPBIN from '${conf//\\n/;}' -> $want" $? "got: $got"
-done <<EOF
-AMPDBUSER=x\nAMPBIN=/opt/issabel/bin\n|/opt/issabel/bin
-AMPBIN = "/opt/q bin" \n|/opt/q bin
-AMPBIN=/old\nAMPBIN='/new'\n|/new
-AMPDBUSER=x\n|/var/lib/asterisk/bin
-AMPBIN=\$(touch $tmp/pwned6)\n|/var/lib/asterisk/bin
-EOF
 
 echo
 if [ $failures -gt 0 ]; then

@@ -8,7 +8,8 @@
 # The parser is extracted from each script and run against a hostile
 # fixture; amportal itself is then run end to end (as root inside a user
 # namespace, unshare -r) with its paths pointed at the fixture and a stub
-# issabelpbx_engine that prints what it received.
+# issabelpbx_engine (in place of /usr/libexec/issabelpbx) that prints what it
+# received; a stub engine in AMPBIN must not run.
 #
 # Usage: bash framework/tests/amportal_conf_parse_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -162,9 +163,13 @@ printf 'engine args=%s\n' "$*"
 printf 'X=[%s] SPACED=[%s] LANGUAGE=[%s] DUP=[%s] LD_PRELOAD=%s\n' "$X" "$SPACED" "$LANGUAGE" "$DUP" "${LD_PRELOAD-unset}"
 EOF
 	chmod +x "$tmp/bin/issabelpbx_engine"
+	# an engine in AMPBIN (writable by asterisk) must never be run by root
+	mkdir -p "$tmp/ampbin"
+	printf '#!/bin/sh\ntouch %s\n' "$tmp/pwned_ampbin" >"$tmp/ampbin/issabelpbx_engine"
+	chmod +x "$tmp/ampbin/issabelpbx_engine"
 	cp "$tmp/amportal.conf" "$tmp/e2e.conf"
-	echo "AMPBIN=$tmp/bin" >>"$tmp/e2e.conf"
-	sed "s#/etc/amportal.conf#$tmp/e2e.conf#g" "$amportal" >"$tmp/amportal.sh"
+	echo "AMPBIN=$tmp/ampbin" >>"$tmp/e2e.conf"
+	sed -e "s#/etc/amportal.conf#$tmp/e2e.conf#g" -e "s#^IPBX_LIBEXEC=.*#IPBX_LIBEXEC=$tmp/bin#" "$amportal" >"$tmp/amportal.sh"
 	rm -f "$tmp"/pwned*
 	out=$(env -u LD_PRELOAD ISSABELPBX_CONF="$tmp/none.conf" unshare -r bash "$tmp/amportal.sh" status 2>"$tmp/e2e.err")
 	echo "$out" | grep -qxF "engine args=status" &&

@@ -22,6 +22,11 @@ then
 	exit $E_NOTROOT
 fi
 
+# Root-owned copies of issabelpbx_engine and gen_amp_conf.php, installed by
+# the issabelPBX package. The copies in AMPBIN are writable by the asterisk
+# user, so root never runs them. Fixed path: not taken from the environment.
+IPBX_LIBEXEC=/usr/libexec/issabelpbx
+
 # Load the KEY=value settings of an amportal.conf file ($1) as data. The file
 # is writable by the asterisk user, so root never sources or evaluates it:
 # each value is assigned literally (printf -v) to a global exported variable.
@@ -96,7 +101,7 @@ load_amportal_conf() {
 # get settings from db/config file
 
 if [ -f /etc/amportal.conf ]; then
-	load_amportal_conf /etc/amportal.conf LANGUAGE
+	load_amportal_conf /etc/amportal.conf LANGUAGE AMPASTERISKUSER
 else
 	LANGUAGE=en_US
 fi
@@ -105,24 +110,48 @@ function echotr() {
 TEXTDOMAIN=amp TEXTDOMAINDIR=/var/www/html/admin/i18n LC_ALL=$LANGUAGE.UTF-8 gettext "$1"
 }
 
-# Load the settings printed by gen_amp_conf.php ($1). Its output is evaluated
-# only when the script exits 0, ends with the end marker and every other line
-# is `export NAME=value` with a value of TRUE, FALSE or single-quoted literals
-# (escapeshellarg, newlines as $'\n'): a PHP notice or die() text on stdout is
-# never run as shell code. Returns 1, with an error on stderr, otherwise.
+# Run a command as the unprivileged asterisk user (AMPASTERISKUSER, default
+# asterisk). Used for code root must not run: the tools in AMPBIN and the PHP
+# in /etc/issabelpbx.conf and AMPWEBROOT are writable by that user. The name
+# comes from settings that user can change, so a value that is not a plain
+# user name, is unknown or resolves to uid 0 is refused (exit 126, nothing
+# run). runuser keeps the environment; su -s /bin/sh is used without it.
+run_as_asterisk() {
+	local _raa_user=${AMPASTERISKUSER:-asterisk} _raa_uid=
+	if [[ $_raa_user =~ ^[A-Za-z_][A-Za-z0-9_.-]*\$?$ ]]; then
+		_raa_uid=$(id -u "$_raa_user" 2>/dev/null)
+	fi
+	if [ -z "$_raa_uid" ] || [ "$_raa_uid" = 0 ]; then
+		echo "ERROR: will not run $1 as '$_raa_user' (unknown user, uid 0 or not a user name)" >&2
+		return 126
+	fi
+	if command -v runuser >/dev/null 2>&1; then
+		runuser -u "$_raa_user" -- "$@"
+	else
+		su -s /bin/sh -c 'exec "$0" "$@"' "$_raa_user" "$@"
+	fi
+}
+
+# Load the settings printed by gen_amp_conf.php, run as the command "$@"
+# (e.g. run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) from "/".
+# Its output is evaluated only when the command exits 0, ends with the end
+# marker and every other line is `export NAME=value` with a value of TRUE,
+# FALSE or single-quoted literals (escapeshellarg, newlines as $'\n'): a PHP
+# notice or die() text on stdout is never run as shell code. Returns 1, with
+# an error on stderr naming the script (the last argument), otherwise.
 load_amp_conf_settings() {
-	local _gac_out _gac_rc _gac_body _gac_line _gac_n=0
+	local _gac_out _gac_rc _gac_body _gac_line _gac_n=0 _gac_name=${!#}
 	local _gac_q="'"
 	local _gac_end="# gen_amp_conf.php: end of settings"
 	local _gac_re="^export [A-Za-z_][A-Za-z0-9_]*=(TRUE|FALSE|(${_gac_q}[^${_gac_q}]*${_gac_q}|\\\\${_gac_q}|\\\$${_gac_q}\\\\n${_gac_q})+)\$"
-	_gac_out=$("$1")
+	_gac_out=$(cd / && "$@")
 	_gac_rc=$?
 	if [ $_gac_rc -ne 0 ]; then
-		echo "ERROR: $1 failed (exit $_gac_rc), IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: $_gac_name failed (exit $_gac_rc), IssabelPBX settings not loaded from it" >&2
 		return 1
 	fi
 	if [ "${_gac_out##*$'\n'}" != "$_gac_end" ]; then
-		echo "ERROR: $1 output is incomplete (no end marker), IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: $_gac_name output is incomplete (no end marker), IssabelPBX settings not loaded from it" >&2
 		return 1
 	fi
 	_gac_body=${_gac_out%"$_gac_end"}
@@ -130,7 +159,7 @@ load_amp_conf_settings() {
 		_gac_n=$((_gac_n + 1))
 		[ -z "$_gac_line" ] && continue
 		if ! [[ $_gac_line =~ $_gac_re ]]; then
-			echo "ERROR: $1 printed unexpected output (line $_gac_n), IssabelPBX settings not loaded from it" >&2
+			echo "ERROR: $_gac_name printed unexpected output (line $_gac_n), IssabelPBX settings not loaded from it" >&2
 			return 1
 		fi
 	done <<<"$_gac_body"
@@ -139,18 +168,13 @@ load_amp_conf_settings() {
 
 if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then        # Check if file exists.
 
-	# gen_amp_conf.php lives in AMPBIN: read it from amportal.conf as plain
-	# text (the file is sourced only when the script cannot be used)
-	gen_amp_conf_dir=$(sed -n 's/^[[:space:]]*AMPBIN[[:space:]]*=[[:space:]]*//p' /etc/amportal.conf | tail -n 1 | tr -d "\"'" | sed 's/[[:space:]]*$//')
-	case "$gen_amp_conf_dir" in
-		/*) ;;
-		*) gen_amp_conf_dir=/var/lib/asterisk/bin ;;
-	esac
-	if [ -e "$gen_amp_conf_dir/gen_amp_conf.php" ]; then
+	# gen_amp_conf.php includes PHP the asterisk user can write
+	# (/etc/issabelpbx.conf, AMPWEBROOT): run it as that user
+	if [ -e "$IPBX_LIBEXEC/gen_amp_conf.php" ]; then
 		echotr "Fetching IssabelPBX settings with gen_amp_conf.php.."
 		echo
 		# when the output cannot be trusted, fall back to amportal.conf
-		if ! load_amp_conf_settings "$gen_amp_conf_dir/gen_amp_conf.php"; then
+		if ! load_amp_conf_settings run_as_asterisk "$IPBX_LIBEXEC/gen_amp_conf.php"; then
 			echo "Falling back to the settings in /etc/amportal.conf" >&2
 			load_amportal_conf /etc/amportal.conf
 		fi
@@ -177,13 +201,11 @@ else
 	exit;
 fi
 
-if [ -x ${AMPBIN}/issabelpbx_engine ]; then
-	${AMPBIN}/issabelpbx_engine "$@"
-elif [ -x ${ASTVARLIBDIR}/bin/issabelpbx_engine ]; then
-	${ASTVARLIBDIR}/bin/issabelpbx_engine "$@"
-elif [ -x /var/lib/asterisk/bin/issabelpbx_engine ]; then
-	/var/lib/asterisk/bin/issabelpbx_engine "$@"
+# run the root-owned engine
+if [ -x "$IPBX_LIBEXEC/issabelpbx_engine" ]; then
+	"$IPBX_LIBEXEC/issabelpbx_engine" "$@"
 else
 	echotr "FATAL: can not find issabelpbx_engine to start Asterisk"
+	echo " ($IPBX_LIBEXEC/issabelpbx_engine is missing, reinstall the issabelPBX package)" >&2
+	exit 1
 fi
-

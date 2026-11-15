@@ -50,7 +50,7 @@ fi
 # Set some defaults which can be re-defined from the config file/db
 AMPDEVUSER=asterisk
 AMPDEVGROUP=asterisk
-AMPASTERISKUSER=asterisk
+AMPASTERISKUSER=${AMPASTERISKUSER:-asterisk}
 AMPASTERISKGROUP=asterisk
 AMPASTERISKWEBUSER=$AMPASTERISKUSER
 AMPASTERISKWEBGROUP=$AMPASTERISKGROUP
@@ -164,24 +164,48 @@ load_amportal_conf() {
 	return 0
 }
 
-# Load the settings printed by gen_amp_conf.php ($1). Its output is evaluated
-# only when the script exits 0, ends with the end marker and every other line
-# is `export NAME=value` with a value of TRUE, FALSE or single-quoted literals
-# (escapeshellarg, newlines as $'\n'): a PHP notice or die() text on stdout is
-# never run as shell code. Returns 1, with an error on stderr, otherwise.
+# Run a command as the unprivileged asterisk user (AMPASTERISKUSER, default
+# asterisk). Used for code root must not run: the tools in AMPBIN and the PHP
+# in /etc/issabelpbx.conf and AMPWEBROOT are writable by that user. The name
+# comes from settings that user can change, so a value that is not a plain
+# user name, is unknown or resolves to uid 0 is refused (exit 126, nothing
+# run). runuser keeps the environment; su -s /bin/sh is used without it.
+run_as_asterisk() {
+	local _raa_user=${AMPASTERISKUSER:-asterisk} _raa_uid=
+	if [[ $_raa_user =~ ^[A-Za-z_][A-Za-z0-9_.-]*\$?$ ]]; then
+		_raa_uid=$(id -u "$_raa_user" 2>/dev/null)
+	fi
+	if [ -z "$_raa_uid" ] || [ "$_raa_uid" = 0 ]; then
+		echo "ERROR: will not run $1 as '$_raa_user' (unknown user, uid 0 or not a user name)" >&2
+		return 126
+	fi
+	if command -v runuser >/dev/null 2>&1; then
+		runuser -u "$_raa_user" -- "$@"
+	else
+		su -s /bin/sh -c 'exec "$0" "$@"' "$_raa_user" "$@"
+	fi
+}
+
+# Load the settings printed by gen_amp_conf.php, run as the command "$@"
+# (e.g. run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) from "/".
+# Its output is evaluated only when the command exits 0, ends with the end
+# marker and every other line is `export NAME=value` with a value of TRUE,
+# FALSE or single-quoted literals (escapeshellarg, newlines as $'\n'): a PHP
+# notice or die() text on stdout is never run as shell code. Returns 1, with
+# an error on stderr naming the script (the last argument), otherwise.
 load_amp_conf_settings() {
-	local _gac_out _gac_rc _gac_body _gac_line _gac_n=0
+	local _gac_out _gac_rc _gac_body _gac_line _gac_n=0 _gac_name=${!#}
 	local _gac_q="'"
 	local _gac_end="# gen_amp_conf.php: end of settings"
 	local _gac_re="^export [A-Za-z_][A-Za-z0-9_]*=(TRUE|FALSE|(${_gac_q}[^${_gac_q}]*${_gac_q}|\\\\${_gac_q}|\\\$${_gac_q}\\\\n${_gac_q})+)\$"
-	_gac_out=$("$1")
+	_gac_out=$(cd / && "$@")
 	_gac_rc=$?
 	if [ $_gac_rc -ne 0 ]; then
-		echo "ERROR: $1 failed (exit $_gac_rc), IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: $_gac_name failed (exit $_gac_rc), IssabelPBX settings not loaded from it" >&2
 		return 1
 	fi
 	if [ "${_gac_out##*$'\n'}" != "$_gac_end" ]; then
-		echo "ERROR: $1 output is incomplete (no end marker), IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: $_gac_name output is incomplete (no end marker), IssabelPBX settings not loaded from it" >&2
 		return 1
 	fi
 	_gac_body=${_gac_out%"$_gac_end"}
@@ -189,7 +213,7 @@ load_amp_conf_settings() {
 		_gac_n=$((_gac_n + 1))
 		[ -z "$_gac_line" ] && continue
 		if ! [[ $_gac_line =~ $_gac_re ]]; then
-			echo "ERROR: $1 printed unexpected output (line $_gac_n), IssabelPBX settings not loaded from it" >&2
+			echo "ERROR: $_gac_name printed unexpected output (line $_gac_n), IssabelPBX settings not loaded from it" >&2
 			return 1
 		fi
 	done <<<"$_gac_body"
@@ -206,8 +230,10 @@ if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF
         cd $progdir
         gen_path=$PWD
         cd $sv_pwd
-	# when the output cannot be trusted, fall back to amportal.conf
-	if ! load_amp_conf_settings "$gen_path/gen_amp_conf.php"; then
+	# it includes PHP the asterisk user can write (/etc/issabelpbx.conf,
+	# AMPWEBROOT): run it as that user; when the output cannot be trusted,
+	# fall back to amportal.conf
+	if ! load_amp_conf_settings run_as_asterisk "$gen_path/gen_amp_conf.php"; then
 		echo "Falling back to the settings in /etc/amportal.conf" >&2
 		load_amportal_conf /etc/amportal.conf
 	fi
@@ -221,24 +247,13 @@ else
 	exit;
 fi
 
-if [ -z $PIDOF ]; then
-    PIDOF=pidof
-fi
+# never taken from the settings: root runs it
+PIDOF=pidof
 
-if [ -e $AMPBIN/amportal ]; then
-  echo "new amportal script detected, moving it to $AMPSBIN and attempting to backup up old"
-  # just in case it isn't there though it should be
-  if [ -e $AMPSBIN/amportal ]; then
-    mv $AMPSBIN/amportal $AMPSBIN/amportal.bak
-  else
-    echo "no exiting $AMPSBIN/amportal to make a backup of"
-  fi
-  mv $AMPBIN/amportal $AMPSBIN/amportal
-  if [ "$?" -ne "0" ]; then
-    echo "unable to update to new amportal, check permissions and try again"
-  fi
-  chown root:root $AMPSBIN/amportal
-  chmod +x $AMPSBIN/amportal
+# amportal is installed by the issabelPBX package; a copy dropped in AMPBIN
+# (writable by the asterisk user) is never moved into AMPSBIN by root
+if [ -e "$AMPBIN/amportal" ]; then
+	echo "ignoring $AMPBIN/amportal: amportal is updated by the issabelPBX package"
 fi
 
 if [ "$ASTRUNDIR" = "/var/run" ]
@@ -269,13 +284,17 @@ fi
 
 ############ issabelpbx_engine_hooks #########################
 #
-# Look for any file in THIS directory (bin) that is of the format of
+# Look for any file in THIS directory (the root-owned /usr/libexec/issabelpbx
+# when run by amportal) that is of the format of
 #
 # issabelpbx_engine_hook_*
 #
 # If we find it then source it. That file should provide any required
 # code that may need to be initialized and then functions that are
 # called by call_hook below
+#
+# Hooks that modules copy to AMPBIN are writable by the asterisk user and are
+# not sourced by root: install them as root in this directory to enable them.
 #
 ##########################################################
 
@@ -284,6 +303,13 @@ for VAR in `ls ${CURDIR}/issabelpbx_engine_hook_* 2>/dev/null`
 do
 	. ${VAR}
 done
+if [ -n "$AMPBIN" ] && [ "$(cd -P "$AMPBIN" 2>/dev/null && pwd)" != "$CURDIR" ]; then
+	for VAR in "$AMPBIN"/issabelpbx_engine_hook_*; do
+		[ -e "$VAR" ] || continue
+		[ -e "$CURDIR/${VAR##*/}" ] && continue
+		echo "not loading $VAR (writable by $AMPASTERISKUSER); copy it as root to $CURDIR to enable it"
+	done
+fi
 
 
 # call_hook
@@ -615,7 +641,7 @@ case "$1" in
 	admin|a)
 		case $2 in
 			reload|r)
-				$AMPBIN/module_admin reload
+				run_as_asterisk "$AMPBIN/module_admin" reload
 			;;
 			context|ctx)
 			case $3 in
@@ -632,16 +658,16 @@ case "$1" in
 			esac
 			;;
 			modadmin|ma)
-				$AMPBIN/module_admin $3 $4
+				run_as_asterisk "$AMPBIN/module_admin" $3 $4
 			;;
 			issabelpbx_setting|fs)
-				$AMPBIN/issabelpbx_setting $3 $4
+				run_as_asterisk "$AMPBIN/issabelpbx_setting" $3 $4
 			;;
 			auth_database|ad)
-				$AMPBIN/issabelpbx_setting AUTHTYPE database 
+				run_as_asterisk "$AMPBIN/issabelpbx_setting" AUTHTYPE database
 			;;
 			auth_none|an)
-				$AMPBIN/issabelpbx_setting AUTHTYPE none 
+				run_as_asterisk "$AMPBIN/issabelpbx_setting" AUTHTYPE none
 			;;
 			externalip|extip)
 				echo `wget http://myip.issabel.org:5060/whatismyip.php -O - -q|sed 's/<[^>]*>//g'`
@@ -655,27 +681,29 @@ case "$1" in
 					httpd_error='/var/log/httpd/error_log'
 				fi 
 				#enable dbug in case its disabled
-				$AMPBIN/issabelpbx_setting IPBXDBUGDISABLE 0
+				run_as_asterisk "$AMPBIN/issabelpbx_setting" IPBXDBUGDISABLE 0
 				tail -f $IPBXDBUGFILE $httpd_error
 			;;
 			mysql|m)
-				mysql -u$AMPDBUSER -D$AMPDBNAME -p$AMPDBPASS
+				run_as_asterisk mysql -u"$AMPDBUSER" -D"$AMPDBNAME" -p"$AMPDBPASS"
 			;;
 			unlock|u)
-				`php -r '
+				# as the asterisk user: it includes issabelpbx.conf and the
+				# PHP session files belong to that user
+				run_as_asterisk php -r '
 				$bootstrap_settings["issabelpbx_auth"] = false;
 				$bootstrap_settings["skip_astman"] = true;
 				$restrict_mods = true;
 				if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
 					include_once("/etc/asterisk/issabelpbx.conf");
 				}
-				session_id("'$3'");
+				session_id($argv[1]);
 				session_start();
 				if (!isset($_SESSION["AMP_user"])) {
 					$_SESSION["AMP_user"] = new ampuser($amp_conf["AMPDBUSER"]);
 					$_SESSION["AMP_user"]->setAdmin();
 				}
-				'`
+				' -- "$3"
 				if [[ $? = 0 ]]; then
 					echo 'session unlocked!'
 				else

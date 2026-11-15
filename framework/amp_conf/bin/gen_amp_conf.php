@@ -1,8 +1,18 @@
 #!/usr/bin/php -q
 <?php
-	$current_user = posix_getpwuid(posix_geteuid());
-	if ($current_user['uid'] !== 0) {
-		fwrite(STDERR, "Forbidden - must be root\n");
+	// Runs as root or as the asterisk user (AMPASTERISKUSER, default
+	// asterisk): amportal runs it as that user because the PHP it includes
+	// (/etc/issabelpbx.conf, AMPWEBROOT/admin/bootstrap.php) is writable by
+	// it. This is not a security boundary (reading issabelpbx.conf is); it
+	// keeps other users from running it by mistake.
+	$current_uid = posix_geteuid();
+	$asterisk_name = getenv('AMPASTERISKUSER');
+	if (!is_string($asterisk_name) || $asterisk_name === '') {
+		$asterisk_name = 'asterisk';
+	}
+	$asterisk_user = posix_getpwnam($asterisk_name);
+	if ($current_uid !== 0 && ($asterisk_user === false || $asterisk_user['uid'] !== $current_uid)) {
+		fwrite(STDERR, "Forbidden - must be run as root or as the asterisk user ($asterisk_name)\n");
 		exit(1);
 	}
   // Generate the list of variables as shell code for the caller to load with

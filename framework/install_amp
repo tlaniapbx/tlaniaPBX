@@ -432,6 +432,41 @@ function set_base_version() {
     }
 }
 
+/** Install the root-owned copies of issabelpbx_engine and gen_amp_conf.php
+ *  that amportal runs (as root and as the asterisk user) in $dir. The
+ *  issabelPBX package installs the same files there; this keeps installs run
+ *  from a source tree working. The AMPBIN copies are writable by the asterisk
+ *  user and are never run by root. Returns false when a copy failed.
+ */
+function install_root_libexec($dir) {
+    $ok = true;
+    if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
+        out("cannot create $dir");
+        return false;
+    }
+    chown($dir, 0);
+    chgrp($dir, 0);
+    chmod($dir, 0755);
+    foreach (array('issabelpbx_engine', 'gen_amp_conf.php') as $name) {
+        $src = dirname(__FILE__).'/amp_conf/bin/'.$name;
+        $dst = $dir.'/'.$name;
+        if (!is_link($dst) && is_file($dst) && md5_file($dst) === md5_file($src)) {
+            chmod($dst, 0755);
+            continue;
+        }
+        // copy next to the target, then rename over it (never half a file)
+        $tmp = $dst.'.new';
+        if (copy($src, $tmp) && chown($tmp, 0) && chgrp($tmp, 0) && chmod($tmp, 0755) && rename($tmp, $dst)) {
+            outn("$dst..");
+        } else {
+            @unlink($tmp);
+            out("cannot install $dst");
+            $ok = false;
+        }
+    }
+    return $ok;
+}
+
 function compile_gettext() {
     outn("Compiling gettext language files");
     system('find /var/www/html/admin -name "*.po" -exec sh -c \'POFILE="$1"; MOFILE="${POFILE%.po}.mo"; sudo -u asterisk msgfmt "$POFILE" -o "$MOFILE" || :\' sh {} \;');
@@ -1711,6 +1746,10 @@ if ($install_files)
 if (!$dryrun) {
     $asteriskuser = isset($amp_conf['AMPASTERISKUSER']) && $amp_conf['AMPASTERISKUSER'] ? $amp_conf['AMPASTERISKUSER'] : 'asterisk';
 
+    // amportal (root) runs only these copies, never the AMPBIN ones
+    $ipbx_libexec = '/usr/libexec/issabelpbx';
+    install_root_libexec($ipbx_libexec);
+
     if (file_exists($amp_conf["AMPSBIN"]."/amportal")) {
         exec("chmod 755 ".$amp_conf["AMPSBIN"]."/amportal");
         outn("amportal..");
@@ -1758,7 +1797,7 @@ if (!$dryrun) {
 
     // Ensure UIDs are set correctly before any chowns happen
     // Note - issabelpbx_engine must be used the first time to ensure that issabelpbx.conf exists.
-    exec($amp_conf["AMPBIN"]."/issabelpbx_engine admin issabelpbx_setting AMPASTERISKWEBGROUP $runas_gid");
+    exec($ipbx_libexec."/issabelpbx_engine admin issabelpbx_setting AMPASTERISKWEBGROUP $runas_gid");
     exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPASTERISKWEBUSER $runas_uid");
     exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPASTERISKGROUP $runas_gid");
     exec($amp_conf["AMPBIN"]."/issabelpbx_setting AMPASTERISKUSER $runas_uid");
