@@ -38,20 +38,20 @@ fi
 cat >"$tmp/conf.php" <<EOF
 <?php
 \$amp_conf = array(
-	'INJECT' => "it's \\\$(touch $tmp/pwned1) \`touch $tmp/pwned2\` ; touch $tmp/pwned3 & echo",
-	'PADDED' => "  padded value \\n\\t",
-	'MULTI' => "line1\\nline2 'q'\\n\\nline4",
-	'QUOTE' => "'",
-	'DOLLAR' => '\$HOME \${PATH}',
-	'YES' => true,
-	'NO' => false,
-	'NOTHING' => null,
-	'NUMBER' => 42,
+	'AMPINJECT' => "it's \\\$(touch $tmp/pwned1) \`touch $tmp/pwned2\` ; touch $tmp/pwned3 & echo",
+	'AMPPADDED' => "  padded value \\n\\t",
+	'AMPMULTI' => "line1\\nline2 'q'\\n\\nline4",
+	'AMPQUOTE' => "'",
+	'AMPDOLLAR' => '\$HOME \${PATH}',
+	'AMPYES' => true,
+	'AMPNO' => false,
+	'AMPNOTHING' => null,
+	'AMPNUMBER' => 42,
 	'LIST' => array('x'),
 	'bad key' => 'x',
 	'K\$(touch $tmp/pwned4)' => 'x',
 	'NULBYTE' => "a\\0b",
-	'EMPTY' => '',
+	'AMPEMPTY' => '',
 	'PATH' => '/evil',
 	'BASH_ENV' => '/evil/env',
 	'LD_PRELOAD' => '/evil.so',
@@ -108,33 +108,33 @@ done
 for script in amp_conf/sbin/amportal amp_conf/bin/issabelpbx_engine; do
 	name=$(basename "$script")
 	loader="$tmp/loader.$name"
-	sed -n '/^load_amp_conf_settings() {$/,/^}$/p' "$here/../$script" >"$loader"
+	sed -n '/^ipbx_setting_name_allowed() {$/,/^}$/p;/^load_amp_conf_settings() {$/,/^}$/p' "$here/../$script" >"$loader"
 	[ -s "$loader" ]
 	check "$name: load_amp_conf_settings defined" $?
 
 	got=$(
 		. "$loader"
 		load_amp_conf_settings "$tmp/gen_ok" || exit 1
-		for v in INJECT PADDED MULTI QUOTE DOLLAR YES NO NOTHING NUMBER EMPTY; do
+		for v in AMPINJECT AMPPADDED AMPMULTI AMPQUOTE AMPDOLLAR AMPYES AMPNO AMPNOTHING AMPNUMBER AMPEMPTY; do
 			printf '%s=[%s]\n' "$v" "${!v}"
 		done
 		printf 'LIST=%s NULBYTE=%s\n' "${LIST-unset}" "${NULBYTE-unset}"
-		bash -c 'printf "exported=%s\n" "$PADDED"'
+		bash -c 'printf "exported=%s\n" "$AMPPADDED"'
 	)
 	check "$name: real output accepted" $?
-	expected="INJECT=[it's \$(touch $tmp/pwned1) \`touch $tmp/pwned2\` ; touch $tmp/pwned3 & echo]
-PADDED=[padded value]
-MULTI=[line1
+	expected="AMPINJECT=[it's \$(touch $tmp/pwned1) \`touch $tmp/pwned2\` ; touch $tmp/pwned3 & echo]
+AMPPADDED=[padded value]
+AMPMULTI=[line1
 line2 'q'
 
 line4]
-QUOTE=[']
-DOLLAR=[\$HOME \${PATH}]
-YES=[TRUE]
-NO=[FALSE]
-NOTHING=[]
-NUMBER=[42]
-EMPTY=[]
+AMPQUOTE=[']
+AMPDOLLAR=[\$HOME \${PATH}]
+AMPYES=[TRUE]
+AMPNO=[FALSE]
+AMPNOTHING=[]
+AMPNUMBER=[42]
+AMPEMPTY=[]
 LIST=unset NULBYTE=unset
 exported=padded value"
 	[ "$got" = "$expected" ]
@@ -147,11 +147,25 @@ exported=padded value"
 			. "$loader"
 			CANARY=kept
 			load_amp_conf_settings "$tmp/gen_$bad" 2>"$tmp/err.$bad"
-			echo "rc=$? CANARY=$CANARY INJECT=${INJECT-unset} X=${X-unset}"
+			echo "rc=$? CANARY=$CANARY AMPINJECT=${AMPINJECT-unset} X=${X-unset}"
 		)
-		[ "$got" = "rc=1 CANARY=kept INJECT=unset X=unset" ] && [ -s "$tmp/err.$bad" ] && [ ! -e "$tmp/pwned5" ]
+		[ "$got" = "rc=1 CANARY=kept AMPINJECT=unset X=unset" ] && [ -s "$tmp/err.$bad" ] && [ ! -e "$tmp/pwned5" ]
 		check "$name: $bad output rejected with an error, nothing loaded" $? "got: $got, stderr: $(cat "$tmp/err.$bad")"
 	done
+
+	# well-formed but hostile output (gen_amp_conf runs as asterisk and
+	# includes files asterisk can write): only allowed names are set
+	printf '#!/bin/sh\nprintf "%%s\\n" "export LD_PRELOAD='"'"'/tmp/evil.so'"'"'" "export BASH_ENV='"'"'/tmp/evil'"'"'" "export PATH='"'"'/tmp/evil'"'"'" "export ISSABELPBX_CONF='"'"'/etc/profile.d/x.sh'"'"'" "export PIDOF='"'"'/tmp/evil'"'"'" "export AMPOK='"'"'yes'"'"'" "# gen_amp_conf.php: end of settings"\n' >"$tmp/gen_hostile"
+	chmod +x "$tmp/gen_hostile"
+	got=$(
+		. "$loader"
+		unset LD_PRELOAD BASH_ENV ISSABELPBX_CONF PIDOF AMPOK
+		path_before=$PATH
+		load_amp_conf_settings "$tmp/gen_hostile" 2>/dev/null
+		echo "rc=$? LD_PRELOAD=${LD_PRELOAD-unset} BASH_ENV=${BASH_ENV-unset} ISSABELPBX_CONF=${ISSABELPBX_CONF-unset} PIDOF=${PIDOF-unset} AMPOK=${AMPOK-unset} PATH=$([ "$PATH" = "$path_before" ] && echo kept || echo changed)"
+	)
+	[ "$got" = "rc=0 LD_PRELOAD=unset BASH_ENV=unset ISSABELPBX_CONF=unset PIDOF=unset AMPOK=yes PATH=kept" ]
+	check "$name: well-formed hostile output sets only allowed names" $? "got: $got"
 done
 
 echo

@@ -32,7 +32,8 @@ check() { # name, condition result (0 = ok), detail
 	fi
 }
 
-extract() { # script, function name
+extract() { # script, function name (load_amportal_conf also gets its name allowlist)
+	[ "$2" = load_amportal_conf ] && sed -n '/^ipbx_setting_name_allowed() {$/,/^}$/p' "$1"
 	sed -n "/^$2() {\$/,/^}\$/p" "$1"
 }
 
@@ -70,15 +71,15 @@ cat >"$tmp/amportal.conf" <<EOF
 # generated header comment
 ; legacy comment
 
-X=\$(touch $tmp/pwned1)
-BT=\`touch $tmp/pwned2\`
-SEMI=a; touch $tmp/pwned3
-SPACED=a\\ b\\ c
-DQ="double \$(touch $tmp/pwned4) quoted"
-SQ='single \`touch $tmp/pwned5\` quoted'
-CRLF=value$cr
-  INDENTED=yes
-export EXPORTED=e
+AMPX=\$(touch $tmp/pwned1)
+AMPBT=\`touch $tmp/pwned2\`
+AMPSEMI=a; touch $tmp/pwned3
+AMPSPACED=a\\ b\\ c
+AMPDQ="double \$(touch $tmp/pwned4) quoted"
+AMPSQ='single \`touch $tmp/pwned5\` quoted'
+AMPCRLF=value$cr
+  AMPINDENTED=yes
+export AMPEXPORTED=e
 PATH=/evil
 LD_PRELOAD=x
 bash_env=/evil/env
@@ -86,10 +87,10 @@ bad key=1
 K\$(touch $tmp/pwned6)=1
 no equals sign here
 LANGUAGE=es_ES
-DUP=first
-DUP=last
+AMPDUP=first
+AMPDUP=last
 _acp_line=clobber
-EMPTY=
+AMPEMPTY=
 EOF
 
 for script in "$amportal" "$engine"; do
@@ -103,25 +104,25 @@ for script in "$amportal" "$engine"; do
 		unset LD_PRELOAD BASH_ENV
 		path_before=$PATH
 		load_amportal_conf "$tmp/amportal.conf" 2>"$tmp/err.$name" || echo "rc=$?"
-		for v in X BT SEMI SPACED DQ SQ CRLF INDENTED EXPORTED LANGUAGE DUP EMPTY; do
+		for v in AMPX AMPBT AMPSEMI AMPSPACED AMPDQ AMPSQ AMPCRLF AMPINDENTED AMPEXPORTED LANGUAGE AMPDUP AMPEMPTY; do
 			printf '%s=[%s]\n' "$v" "${!v}"
 		done
 		[ "$PATH" = "$path_before" ] && echo "PATH unchanged"
 		echo "LD_PRELOAD=${LD_PRELOAD-unset} BASH_ENV=${BASH_ENV-unset} bash_env=${bash_env-unset} _acp_line=${_acp_line-unset}"
-		bash -c 'printf "exported=%s\n" "$SPACED"'
+		bash -c 'printf "exported=%s\n" "$AMPSPACED"'
 	)
-	expected="X=[\$(touch $tmp/pwned1)]
-BT=[\`touch $tmp/pwned2\`]
-SEMI=[a; touch $tmp/pwned3]
-SPACED=[a b c]
-DQ=[double \$(touch $tmp/pwned4) quoted]
-SQ=[single \`touch $tmp/pwned5\` quoted]
-CRLF=[value]
-INDENTED=[yes]
-EXPORTED=[e]
+	expected="AMPX=[\$(touch $tmp/pwned1)]
+AMPBT=[\`touch $tmp/pwned2\`]
+AMPSEMI=[a; touch $tmp/pwned3]
+AMPSPACED=[a b c]
+AMPDQ=[double \$(touch $tmp/pwned4) quoted]
+AMPSQ=[single \`touch $tmp/pwned5\` quoted]
+AMPCRLF=[value]
+AMPINDENTED=[yes]
+AMPEXPORTED=[e]
 LANGUAGE=[es_ES]
-DUP=[last]
-EMPTY=[]
+AMPDUP=[last]
+AMPEMPTY=[]
 PATH unchanged
 LD_PRELOAD=unset BASH_ENV=unset bash_env=unset _acp_line=unset
 exported=a b c"
@@ -139,9 +140,9 @@ exported=a b c"
 	got=$(
 		. "$parser"
 		load_amportal_conf "$tmp/amportal.conf" LANGUAGE 2>/dev/null
-		echo "LANGUAGE=$LANGUAGE X=${X-unset} DUP=${DUP-unset}"
+		echo "LANGUAGE=$LANGUAGE AMPX=${AMPX-unset} AMPDUP=${AMPDUP-unset}"
 	)
-	[ "$got" = "LANGUAGE=es_ES X=unset DUP=unset" ]
+	[ "$got" = "LANGUAGE=es_ES AMPX=unset AMPDUP=unset" ]
 	check "$name: only the requested names are loaded" $? "got: $got"
 
 	got=$(
@@ -160,7 +161,7 @@ if unshare -r true 2>/dev/null; then
 	cat >"$tmp/bin/issabelpbx_engine" <<'EOF'
 #!/usr/bin/env bash
 printf 'engine args=%s\n' "$*"
-printf 'X=[%s] SPACED=[%s] LANGUAGE=[%s] DUP=[%s] LD_PRELOAD=%s\n' "$X" "$SPACED" "$LANGUAGE" "$DUP" "${LD_PRELOAD-unset}"
+printf 'AMPX=[%s] AMPSPACED=[%s] LANGUAGE=[%s] AMPDUP=[%s] LD_PRELOAD=%s\n' "$AMPX" "$AMPSPACED" "$LANGUAGE" "$AMPDUP" "${LD_PRELOAD-unset}"
 EOF
 	chmod +x "$tmp/bin/issabelpbx_engine"
 	# an engine in AMPBIN (writable by asterisk) must never be run by root
@@ -173,7 +174,7 @@ EOF
 	rm -f "$tmp"/pwned*
 	out=$(env -u LD_PRELOAD ISSABELPBX_CONF="$tmp/none.conf" unshare -r bash "$tmp/amportal.sh" status 2>"$tmp/e2e.err")
 	echo "$out" | grep -qxF "engine args=status" &&
-		echo "$out" | grep -qxF "X=[\$(touch $tmp/pwned1)] SPACED=[a b c] LANGUAGE=[es_ES] DUP=[last] LD_PRELOAD=unset"
+		echo "$out" | grep -qxF "AMPX=[\$(touch $tmp/pwned1)] AMPSPACED=[a b c] LANGUAGE=[es_ES] AMPDUP=[last] LD_PRELOAD=unset"
 	check "amportal: settings parsed from amportal.conf reach issabelpbx_engine" $? "$out
   stderr: $(cat "$tmp/e2e.err")"
 	ls "$tmp"/pwned* >/dev/null 2>&1
@@ -183,10 +184,18 @@ else
 	echo "SKIP: unshare -r (user namespaces) is not available"
 fi
 
+# --- only allowed names reach the root shell ---------------------------------
+printf 'ISSABELPBX_CONF=/etc/profile.d/x.sh\nPIDOF=/tmp/evil\nFORCE_AMPORTAL_CONF=1\nFOO=1\nAMPOK=1\nASTOK=2\nampLower=3\nDAHDIEXEC=/usr/sbin/dahdi\n' >"$tmp/names.conf"
+got=$( eval "$p_amportal"; unset ISSABELPBX_CONF PIDOF FORCE_AMPORTAL_CONF FOO AMPOK ASTOK ampLower DAHDIEXEC
+	load_amportal_conf "$tmp/names.conf" 2>/dev/null
+	echo "${ISSABELPBX_CONF-u} ${PIDOF-u} ${FORCE_AMPORTAL_CONF-u} ${FOO-u} ${AMPOK-u} ${ASTOK-u} ${ampLower-u} ${DAHDIEXEC-u}" )
+[ "$got" = "u u u u 1 2 u /usr/sbin/dahdi" ]
+check "only AMP*/AST* and the listed names are loaded (ISSABELPBX_CONF, PIDOF, FOO never)" $? "got: $got"
+
 # --- long values parse in linear time (root amportal must not hang) ---------
-printf 'LONGWS=x%*s\nLONGBS=%s\n' 20000 '' "$(printf '\\\\%.0s' $(seq 5000))" >"$tmp/long.conf"
+printf 'AMPLONGWS=x%*s\nAMPLONGBS=%s\n' 20000 '' "$(printf '\\\\%.0s' $(seq 5000))" >"$tmp/long.conf"
 start=$SECONDS
-( eval "$p_amportal"; load_amportal_conf "$tmp/long.conf" && [ "$LONGWS" = x ] && [ ${#LONGBS} -eq 5000 ] )
+( eval "$p_amportal"; load_amportal_conf "$tmp/long.conf" && [ "$AMPLONGWS" = x ] && [ ${#AMPLONGBS} -eq 5000 ] )
 rc=$?
 [ $rc -eq 0 ] && [ $((SECONDS - start)) -le 3 ]
 check "20000 trailing blanks and 5000 escaped backslashes parse in <= 3 s" $? "rc=$rc took $((SECONDS - start)) s"

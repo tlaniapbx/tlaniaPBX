@@ -41,7 +41,7 @@ extract() { # script, function name
 mkdir -p "$tmp/with_runuser" "$tmp/with_su"
 cat >"$tmp/id" <<'EOF'
 #!/bin/sh
-[ "$1" = -u ] || exit 1
+case "$1" in -u|-g) ;; *) exit 1 ;; esac
 case "$2" in
 	asterisk) echo 998 ;;
 	pbx) echo 1500 ;;
@@ -79,9 +79,15 @@ for script in "$amportal" "$engine"; do
 	got=$(run with_runuser -unset /usr/libexec/issabelpbx/gen_amp_conf.php)
 	[ "$got" = "rc=0 log=runuser|-u|asterisk|--|/usr/libexec/issabelpbx/gen_amp_conf.php|" ]
 	check "$name: default user asterisk through runuser" $? "got: $got"
-	got=$(run with_runuser pbx /var/lib/asterisk/bin/module_admin reload "a b")
-	[ "$got" = "rc=0 log=runuser|-u|pbx|--|/var/lib/asterisk/bin/module_admin|reload|a b|" ]
-	check "$name: AMPASTERISKUSER and arguments kept literally" $? "got: $got"
+	got=$(run with_runuser -unset /var/lib/asterisk/bin/module_admin reload "a b")
+	[ "$got" = "rc=0 log=runuser|-u|asterisk|--|/var/lib/asterisk/bin/module_admin|reload|a b|" ]
+	check "$name: arguments kept literally" $? "got: $got"
+	if [ ! -e /etc/amportal.conf ]; then
+		# AMPASTERISKUSER comes from settings: another account is refused
+		got=$(run with_runuser pbx /var/lib/asterisk/bin/module_admin reload)
+		[ "$got" = "rc=126 log=" ]
+		check "$name: an AMPASTERISKUSER other than asterisk is refused without /etc/amportal.conf" $? "got: $got"
+	fi
 	got=$(run with_su -unset /usr/libexec/issabelpbx/gen_amp_conf.php x)
 	[ "$got" = "rc=0 log=su|-s|/bin/sh|-c|exec \"\$0\" \"\$@\"|asterisk|/usr/libexec/issabelpbx/gen_amp_conf.php|x|" ]
 	check "$name: su -s /bin/sh when runuser is missing" $? "got: $got"

@@ -41,6 +41,18 @@ IPBX_LIBEXEC=/usr/libexec/issabelpbx
 # gen_amp_conf.php; framework/tests/amportal_conf_parse_test.sh checks it).
 # With more arguments, only those names are loaded.
 # Returns 1, with an error on stderr, when the file cannot be read.
+# Settings root takes from IssabelPBX (gen_amp_conf output or amportal.conf),
+# both under the asterisk user's control: only these names are ever set in
+# the root shell. AMP* and AST* are the IssabelPBX settings the scripts use;
+# the rest are read by the engine or the dahdiconfig hook.
+ipbx_setting_name_allowed() {
+	case $1 in
+		AMP*|AST*) [[ $1 =~ ^[A-Z][A-Z0-9_]*$ ]] ;;
+		DAHDIEXEC|DAHDIMODPROBELOC|DAHDIMODULESLOC|DAHDISYSTEMLOC|DYNAMICHINTS|IPBXDBUGFILE|MOHDIR|SESSDIR|LANGUAGE) return 0 ;;
+		*) return 1 ;;
+	esac
+}
+
 load_amportal_conf() {
 	local _acp_file=$1 _acp_line _acp_key _acp_val _acp_out _acp_n=0 _acp_q _acp_name _acp_ok
 	local _acp_deny='PATH|IFS|ENV|BASH_ENV|BASHOPTS|SHELLOPTS|BASH_XTRACEFD|BASH_LOADABLES_PATH|POSIXLY_CORRECT|CDPATH|GLOBIGNORE|PS4|PROMPT_COMMAND|HOME|SHELL|TMPDIR|PYTHONPATH|PYTHONSTARTUP|PERL5LIB|PERL5OPT|NODE_OPTIONS|PHPRC|PHP_INI_SCAN_DIR|GCONV_PATH|OPENSSL_CONF|PYTHONHOME|PERL5DB|RUBYOPT|NODE_PATH|FUNCNEST|BASH_COMPAT|BASH_ARGV0|EXECIGNORE|TMOUT|HISTFILE|LD_.*|BASH_FUNC_.*'
@@ -69,6 +81,7 @@ load_amportal_conf() {
 			continue
 		fi
 		[[ ${_acp_key^^} =~ ^($_acp_deny)$ ]] && continue
+		ipbx_setting_name_allowed "$_acp_key" || continue
 		if [ $# -gt 0 ]; then
 			_acp_ok=
 			for _acp_name in "$@"; do
@@ -121,8 +134,19 @@ run_as_asterisk() {
 	if [[ $_raa_user =~ ^[A-Za-z_][A-Za-z0-9_.-]*\$?$ ]]; then
 		_raa_uid=$(id -u "$_raa_user" 2>/dev/null)
 	fi
-	if [ -z "$_raa_uid" ] || [ "$_raa_uid" = 0 ]; then
-		echo "ERROR: will not run $1 as '$_raa_user' (unknown user, uid 0 or not a user name)" >&2
+	if [ -z "$_raa_uid" ] || [ "$_raa_uid" = 0 ] || [ "$(id -g "$_raa_user" 2>/dev/null)" = 0 ]; then
+		echo "ERROR: will not run $1 as '$_raa_user' (unknown user, uid/gid 0 or not a user name)" >&2
+		return 126
+	fi
+	# AMPASTERISKUSER comes from settings asterisk controls: it must be the
+	# account that owns /etc/amportal.conf (or "asterisk" before it exists)
+	if [ -e /etc/amportal.conf ]; then
+		if [ "$(stat -c %u /etc/amportal.conf)" != "$_raa_uid" ]; then
+			echo "ERROR: will not run $1 as '$_raa_user': /etc/amportal.conf belongs to another user" >&2
+			return 126
+		fi
+	elif [ "$_raa_user" != asterisk ]; then
+		echo "ERROR: will not run $1 as '$_raa_user' without /etc/amportal.conf" >&2
 		return 126
 	fi
 	if command -v runuser >/dev/null 2>&1; then
@@ -163,7 +187,13 @@ load_amp_conf_settings() {
 			return 1
 		fi
 	done <<<"$_gac_body"
-	eval "$_gac_body"
+	# every line is one validated assignment: set only allowed names
+	while IFS= read -r _gac_line; do
+		[ -z "$_gac_line" ] && continue
+		_gac_n=${_gac_line#export }
+		ipbx_setting_name_allowed "${_gac_n%%=*}" || continue
+		eval "$_gac_line"
+	done <<<"$_gac_body"
 }
 
 if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then        # Check if file exists.
