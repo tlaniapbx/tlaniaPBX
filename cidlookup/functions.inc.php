@@ -50,12 +50,21 @@ function cidlookup_hook_core($viewing_itemid, $target_menuid) {
 }
 
 function cidlookup_did_add($cidlookupid, $extension, $cidnum) {
-        $results = sql(sprintf('INSERT INTO cidlookup_incoming (cidlookup_id, extension, cidnum) VALUES ("%d", "%s", "%s")',
-        $cidlookupid, $extension, $cidnum));
+        global $db;
+        $results = $db->query('INSERT INTO cidlookup_incoming (cidlookup_id, extension, cidnum) VALUES (?, ?, ?)',
+        array($cidlookupid, $extension, $cidnum));
+        if ($db->IsError($results)) {
+            die_issabelpbx($results->getDebugInfo());
+        }
 }
 
 function cidlookup_did_del($extension, $cidnum) {
-        $results = sql(sprintf("DELETE FROM cidlookup_incoming WHERE extension = '%s' AND cidnum = '%s'", $extension, $cidnum));
+        global $db;
+        $results = $db->query('DELETE FROM cidlookup_incoming WHERE extension = ? AND cidnum = ?',
+        array($extension, $cidnum));
+        if ($db->IsError($results)) {
+            die_issabelpbx($results->getDebugInfo());
+        }
 }
 
 function cidlookup_hookProcess_core($viewing_itemid, $request) {
@@ -272,10 +281,14 @@ function cidlookup_get_config($engine) {
 
 
 function cidlookup_did_get($did){
+    global $db;
     $extarray = explode('/', $did, 2);
     if(count($extarray) == 2)    { // differentiate beetween '//' (Any did / any cid and '' empty string)
-        $sql = sprintf("SELECT cidlookup_id FROM cidlookup_incoming WHERE extension = '%s' AND cidnum = '%s'", $extarray[0], $extarray[1]);
-        $result = sql($sql, "getRow", DB_FETCHMODE_ASSOC);
+        $sql = "SELECT cidlookup_id FROM cidlookup_incoming WHERE extension = ? AND cidnum = ?";
+        $result = $db->getRow($sql, array($extarray[0], $extarray[1]), DB_FETCHMODE_ASSOC);
+        if($db->IsError($result)) {
+            die_issabelpbx($result->getDebugInfo());
+        }
         if(is_array($result)){
             return $result['cidlookup_id'];
         } else
@@ -315,14 +328,25 @@ function cidlookup_list($all=false) {
 }
 
 function cidlookup_get($id){
-    $results = sql("SELECT * FROM cidlookup WHERE cidlookup_id = '$id'","getRow",DB_FETCHMODE_ASSOC);
+    global $db;
+    $results = $db->getRow("SELECT * FROM cidlookup WHERE cidlookup_id = ?", array($id), DB_FETCHMODE_ASSOC);
+    if($db->IsError($results)) {
+        die_issabelpbx($results->getDebugInfo());
+    }
     return isset($results)?$results:null;
 }
 
 function cidlookup_del($id){
     // Deleting source and its associations
-    $results = sql("DELETE FROM cidlookup WHERE cidlookup_id = '$id'","query");
-    $results = sql("DELETE FROM cidlookup_incoming WHERE cidlookup_id = '$id'","query");
+    global $db;
+    $results = $db->query("DELETE FROM cidlookup WHERE cidlookup_id = ?", array($id));
+    if($db->IsError($results)) {
+        die_issabelpbx($results->getDebugInfo());
+    }
+    $results = $db->query("DELETE FROM cidlookup_incoming WHERE cidlookup_id = ?", array($id));
+    if($db->IsError($results)) {
+        die_issabelpbx($results->getDebugInfo());
+    }
 }
 
 function cidlookup_add($post){

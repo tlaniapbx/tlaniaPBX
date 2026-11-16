@@ -25,6 +25,19 @@
 
 
 /**
+ * Sanitize a name/value before it is written into res_digium_phone*.conf.
+ * The file format is line-oriented and '#'/';' start comments, so a CR/LF in
+ * an admin-supplied name or setting would inject a new config directive, and
+ * a leading '[' could open a new section. Fold CR/LF to a space, strip comment
+ * markers and a leading '['; normal names pass through unchanged.
+ */
+function res_digium_phone_conf_value($value) {
+	$value = str_replace(array("\r", "\n"), ' ', $value);
+	$value = str_replace(array('#', ';'), '', $value);
+	return preg_replace('/^\s*\[/', '', $value);
+}
+
+/**
  * generate res_digium_phone_devices.conf file
  */
 function res_digium_phone_devices($conf) {
@@ -41,7 +54,7 @@ function res_digium_phone_devices($conf) {
 	foreach ($conf->digium_phones->get_devices() as $deviceid=>$device) {
 		$doutput[] = "[{$deviceid}]";
 		$doutput[] = "type=phone";
-		$doutput[] = "full_name={$device['name']}";
+		$doutput[] = "full_name=".res_digium_phone_conf_value($device['name']);
 
 		/* collect which custom ringtones need to be loaded for this device */
 		$ringtones = array();
@@ -68,7 +81,7 @@ function res_digium_phone_devices($conf) {
 		} else {
 			$locale = $device['settings']['active_locale'];
 		}
-		$doutput[] = "active_locale={$locale}";
+		$doutput[] = "active_locale=".res_digium_phone_conf_value($locale);
 
 		$vm_app = 'voicemail';
 		if (!empty($device['settings']['vm_require_pin']) && $device['settings']['vm_require_pin'] == 'yes') {
@@ -93,7 +106,7 @@ function res_digium_phone_devices($conf) {
 							$doutput[] = "blf_contact_group=internal-{$device['id']}";
 						} else {
 							$doutput[] = "contact=contacts-{$phonebook['id']}.xml";
-							$doutput[] = "blf_contact_group={$phonebook['name']}";
+							$doutput[] = "blf_contact_group=".res_digium_phone_conf_value($phonebook['name']);
 						}
 						break;
 					}
@@ -112,7 +125,7 @@ function res_digium_phone_devices($conf) {
 				if ($ringtone != null) {
 					if ($val < 0) {
 						/* Builtin ringtone */
-						$doutput[] = "active_ringtone={$ringtone['name']}";
+						$doutput[] = "active_ringtone=".res_digium_phone_conf_value($ringtone['name']);
 					} else {
 						$ringtones[$ringtone['id']] = true;
 						$doutput[] = "active_ringtone=ringtone-{$ringtone['id']}";
@@ -123,7 +136,7 @@ function res_digium_phone_devices($conf) {
 				continue;
 			}
 
-			$doutput[] = "{$key}={$val}";
+			$doutput[] = res_digium_phone_conf_value($key)."=".res_digium_phone_conf_value($val);
 		}
 
 		$doutput[] = "use_local_storage=yes";
@@ -180,7 +193,7 @@ function res_digium_phone_devices($conf) {
 			}
 
 			foreach ($line['settings'] as $key=>$val) {
-				$loutput[] = "{$key}={$val}";
+				$loutput[] = res_digium_phone_conf_value($key)."=".res_digium_phone_conf_value($val);
 			}
 			$loutput[] = "";
 		}
@@ -225,17 +238,17 @@ function res_digium_phone_devices($conf) {
 			if ($key=='server_transport') {
 				$key='transport';
 			}
-			$loutput[] = "{$key}={$val}";
+			$loutput[] = res_digium_phone_conf_value($key)."=".res_digium_phone_conf_value($val);
 		}
 		$loutput[] = "";
 	}
 	foreach ($conf->digium_phones->get_networks() as $networkid=>$network) {
 		$output[] = "[network-{$networkid}]";
 		$output[] = "type=network";
-		$output[] = "alias={$network['name']}";
+		$output[] = "alias=".res_digium_phone_conf_value($network['name']);
 
 		foreach ($network['settings'] as $key=>$val) {
-			$output[] = "{$key}={$val}";
+			$output[] = res_digium_phone_conf_value($key)."=".res_digium_phone_conf_value($val);
 		}
 
 		$output[] = "";
@@ -244,8 +257,8 @@ function res_digium_phone_devices($conf) {
 	foreach ($conf->digium_phones->get_alerts() as $alertid=>$alert) {
 		$output[] = "[alert-{$alertid}]";
 		$output[] = "type=alert";
-		$output[] = "alert_info={$alert['alertinfo']}";
-		$output[] = "ring_type={$alert['type']}";
+		$output[] = "alert_info=".res_digium_phone_conf_value($alert['alertinfo']);
+		$output[] = "ring_type=".res_digium_phone_conf_value($alert['type']);
 		if ($alert['ringtone_id'] < 0) {
 			/* Builtin ringtone */
 			$output[] = "ringtone={$alert['ringtone_name']}";
@@ -263,7 +276,7 @@ function res_digium_phone_devices($conf) {
 
 		$output[] = "[ringtone-{$ringtoneid}]";
 		$output[] = "type=ringtone";
-		$output[] = "alias={$ringtone['name']}";
+		$output[] = "alias=".res_digium_phone_conf_value($ringtone['name']);
 		$output[] = "filename=user_ringtone_{$ringtoneid}.raw";
 
 		$output[] = "";

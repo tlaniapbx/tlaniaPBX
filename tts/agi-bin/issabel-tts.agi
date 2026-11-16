@@ -163,30 +163,37 @@ if ( !file_exists($wavefile) ) {
             break;
 
         case 'elevenlabs':
-            $finalcmd = $cmd." --text '$text' --file $soundsdir/$engine-tts-$hash ";
+            $finalcmd = $cmd." --text ".escapeshellarg($text)." --file ".escapeshellarg("$soundsdir/$engine-tts-$hash")." ";
             foreach($json_parameters as $key=>$val) {
-                $finalcmd .= "--$key $val ";
+                $finalcmd .= "--".preg_replace('/[^A-Za-z0-9_.-]/','',$key)." ".escapeshellarg($val)." ";
             }
             exec($finalcmd);
- 
+            break;
+
         case 'azure':
-            $finalcmd = $cmd." --text '$text' --file $soundsdir/$engine-tts-$hash ";
+            $finalcmd = $cmd." --text ".escapeshellarg($text)." --file ".escapeshellarg("$soundsdir/$engine-tts-$hash")." ";
             foreach($json_parameters as $key=>$val) {
-                $finalcmd .= "--$key $val ";
+                $finalcmd .= "--".preg_replace('/[^A-Za-z0-9_.-]/','',$key)." ".escapeshellarg($val)." ";
             }
             exec($finalcmd);
+            break;
+
         case 'google':
-            $finalcmd = $cmd." --text '$text' --file $soundsdir/$engine-tts-$hash ";
+            $finalcmd = $cmd." --text ".escapeshellarg($text)." --file ".escapeshellarg("$soundsdir/$engine-tts-$hash")." ";
             foreach($json_parameters as $key=>$val) {
-                $finalcmd .= "--$key $val ";
+                $finalcmd .= "--".preg_replace('/[^A-Za-z0-9_.-]/','',$key)." ".escapeshellarg($val)." ";
             }
             exec($finalcmd);
+            break;
+
         case 'polly':
-            $finalcmd = $cmd." --mp3=$soundsdir/$engine-tts-$hash.mp3 --text='$text' --wav=$soundsdir/$engine-tts-temp-$hash ";
+            $finalcmd = $cmd." --mp3=".escapeshellarg("$soundsdir/$engine-tts-$hash.mp3")." --text=".escapeshellarg($text)." --wav=".escapeshellarg("$soundsdir/$engine-tts-temp-$hash")." ";
             foreach($json_parameters as $key=>$val) {
-                $finalcmd .= "--$key=".escapeshellarg($val)." ";
+                $finalcmd .= "--".preg_replace('/[^A-Za-z0-9_.-]/','',$key)."=".escapeshellarg($val)." ";
             }
             exec($finalcmd);
+            break;
+
         case 'custom':
             $finalcmd = $cmd;
             $finalcmd = preg_replace("/{TEXT}/",$text,$finalcmd);

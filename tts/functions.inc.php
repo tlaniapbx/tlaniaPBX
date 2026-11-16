@@ -20,6 +20,19 @@
 */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
+/**
+ * Sanitize TTS text for the dialplan AGI argument list. The text is embedded
+ * in extensions_additional.conf as AGI(issabel-tts.agi,"<text>",engine,...):
+ * Asterisk splits AGI arguments on commas and re-parses double quotes, and a
+ * raw CR/LF would break the generated conf mid-line, so fold newlines to
+ * ". " (previous CRLF behavior) and drop quotes/commas entirely to keep the
+ * argument list intact. Normal speech text passes through unchanged.
+ */
+function tts_sanitize_dialplan_text($text) {
+    $text = str_replace(array("\r\n", "\n", "\r"), '. ', $text);
+    return str_replace(array('"', ','), '', $text);
+}
+
 function tts_get_config($engine) {
     global $ext;
 
@@ -37,7 +50,7 @@ function tts_get_config($engine) {
             foreach (tts_list() as $row) {
                 $cur_engine = $row['tts_engine'];
                 $text = $row['tts_text'];
-                $text_without_newlines = str_replace(array("\r\n"), '. ', $text);
+                $text_without_newlines = tts_sanitize_dialplan_text($text);
                 $ext->add('app-tts',$row['tts_id'], '', new ext_answer());
                 $ext->add('app-tts',$row['tts_id'], '', new ext_agi('issabel-tts.agi,"'.$text_without_newlines."\",$cur_engine,".base64_encode($tts_cmd[$cur_engine]).','.base64_encode($tts_template[$cur_engine])));
                 $ext->add('app-tts',$row['tts_id'], '', new ext_goto($row['dest']));
@@ -222,7 +235,7 @@ function tts_getdestinfo($dest) {
         if (empty($thisqid)) {
             return array();
         } else {
-            return array('description' => sprintf(__("Text to Speech %s: "),$thisqid['description']),
+            return array('description' => sprintf(__("Text to Speech %s: "),$thisqid['tts_description']),
                          'edit_url'    => 'config.php?display=tts&extdisplay='.urlencode($id),
                         );
         }
