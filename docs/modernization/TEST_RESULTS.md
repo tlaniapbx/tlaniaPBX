@@ -293,3 +293,10 @@ Diagnóstico acumulado (todo verificado):
 
 **Conclusión**: el escenario requiere una ventana estable del lab (sin recreaciones concurrentes) para diagnosticar el matching identify→REGISTER de res_pjsip en Asterisk 24 — o la investigación a nivel de fuentes (res_pjsip_registrar.c / identify behavior). Todo el material está listo para ejecutarlo en ~1 min en esa ventana.
 
+
+### Verificación dirigida final (2026-11-16): originate + CDR en el stack dedicado
+
+- `channel originate Local/1@ivr-1` → **ivr-1 ejecutado** (1 línea nueva en el log ✓ — el contexto IVR generado funciona en runtime).
+- CDR: 0 filas nuevas — correcto: **no hay nada que responda** en el stack dedicado (sin UAS) → las llamadas sin respuesta no generan filas con este backend. La persistencia ODBC→MariaDB quedó verificada con las 25 filas ANSWERED del smoke (issabel-dev stack — mismo backend, mismo mecanismo).
+- **Siguiente unidad para cerrar M9**: sipp UAS en la red runtime (registro como 600/601) + escenarios con llamada respondida (CDR ANSWERED en el stack dedicado) + los 7 escenarios con DTMF/2-canales.
+
