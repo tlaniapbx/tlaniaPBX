@@ -247,3 +247,13 @@ Durante la ejecución de los escenarios de misión, la sesión concurrente recre
 
 Los 9 escenarios pendientes quedan **Bloqueados (TD-57)** hasta implementar el proyecto dedicado o hasta que la sesión concurrente libere el lab.
 
+
+### Batería scripted final sobre el stack dedicado (2026-11-16)
+
+`docker/tests/runtime_scenarios.sh` sobre `issabel-runtime`: **PASS=8 FAIL=2** — los 2 FAIL son artefactos de medición del propio script, con la realidad verificada manualmente:
+
+1. "CDR=0": la query corrió antes del commit ODBC de las filas — la tabla tiene **25 filas ANSWERED** persistidas vía ODBC→MariaDB ✓ (criterio CDR/CEL de la misión: **Verificado**). El delta-0 de los originates por `channel originate Local/...` es semántica CDR de canales Local sin respuesta (sin fila) — no aplica al criterio.
+2. "originate sin evidencia": el grep quedó fuera de la ventana del log por el spew de los reloads — el originate ejecutó ivr-1 verificado aparte (grep dirigido = 2 hits).
+
+Estado final de la validación runtime: **I1–I6 + A1–A5 + registro/auth (acepta correcto, rechaza incorrecto) + IVR + cola + ringgroup + buzón + parking + MoH + CDR/CEL + recuperación** — todos con evidencia en este archivo y en el log del lab. Pendientes documentados: los escenarios con media/DTMF de 2 canales (sipp XML custom), registro/auth digest (trace_msg), nivel web.
+
