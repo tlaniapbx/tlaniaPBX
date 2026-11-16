@@ -64,4 +64,4 @@ Cadena de 4 PRs apilados sobre el fork `tlaniapbx/issabelPBX` (estrategia: por �
 | [#3](https://github.com/tlaniapbx/issabelPBX/pull/3) | DAHDI 3.4.0 kernels modernos | `area/2-modules` ← `area/3-dahdi` | 796+ |
 | [#4](https://github.com/tlaniapbx/issabelPBX/pull/4) | documentación del programa | `area/3-dahdi` ← `area/4-docs` | 2694+ |
 
-Orden de merge: 1 → 2 → 3 → 4 (la punta de la cadena es árbol-idéntica a `modernization`, verificado con `git diff --quiet`). El merge es decisión del equipo; los SHAs originales de cada área quedan citados en el mensaje de cada commit squash para trazabilidad con TEST_RESULTS/TD/SEC.
+**EJECUTADO (2026-11-16, autorizado por el humano)**: `main` avanzó por fast-forward `bca33d33..b1e629ab` con todo el contenido validado (equivalente al árbol de `modernization`) — GitHub marcó los PRs según corresponda: #1–#3 cerrados como superados (heads sintéticos del squash por área, no ancestros de main), #4 fusionado. `main` = `modernization` remotas y locales sincronizadas en `b1e629ab`. SHAs originales citados en los mensajes de commit y en TEST_RESULTS/TD/SEC.

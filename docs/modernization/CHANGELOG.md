@@ -13,6 +13,11 @@ Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commit
 - A2 cola cron_random: retrieve exit 0 (TD-32); A1 ringgroup: path ext-group→macro-dial→PJSIP ejecutado con originate; A5: GotoIf fijo + hint *21600 (TD-33/35); A3: [ivr-1] + fix desplegado (TD-31); A4: paging 8001 + page.agi pjsip (TD-34).
 - TD-56 nuevo: retrieve_conf muere si queda el dir de un módulo desinstalado (usage registry consulta tablas eliminadas).
 
+## [0.6.0] — 2026-11-16 — Entrega fusionada a main
+
+- `main` avanzada por fast-forward a `b1e629ab` = todo el contenido de `modernization` (84+ commits del programa: SEC-1..22, TD-1..56, DAHDI, arnés 30/30, runtime smoke 27/27).
+- PRs #1–#3 cerrados como superados (squash por área); #4 fusionado. Merge autorizado por el humano.
+
 ## [0.5.2] — 2026-11-16 — I2/I6 verificados + hallazgos runtime y packaging
 
 - I2: retrieve_conf idempotente (diff=0 entre corridas). I6: navegación E_ALL de 14 módulos → 4 hallazgos runtime (TD-54, backlog).
