@@ -55,20 +55,22 @@ function queues_set_backup_cron() {
                 break;
             }
         } else {
+            // Intentional fallthrough: each wider period adds its field on top of
+            // the narrower ones and of 'command'; never reset $cron in here.
             switch ($q['cron_schedule']) {
-                        case 'annually':
+            case 'annually':
                 $cron['month']		= rand(1, 12);
-                        case 'monthly':
-                $cron['dom']		= rand(1, 31);
-                        case 'weekly':
+            case 'monthly':
+                // 1..28 exists in every month, so the reset always fires
+                $cron['dom']		= rand(1, 28);
+            case 'weekly':
                 if(!in_array($q['cron_schedule'], array('annually', 'monthly'))) {
                     $cron['dow']	= rand(0, 6);
                 }
-                        case 'daily':
+            case 'daily':
                 $hour				= rand(0, 7) + 21;
                 $cron['hour']		= $hour > 23 ? $hour - 23 : $hour;
             case 'hourly':
-                $cron=array();
                 $cron['minute']		= rand(0, 59);
                 break;
             default:

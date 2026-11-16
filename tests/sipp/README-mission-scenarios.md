@@ -87,18 +87,24 @@ logger PJSIP se apaga. El contacto de 601 expira solo (Expires 900).
   `Dial` (dst=600/601, billsec 0) y la pata puenteadas (dst vacío, billsec real):
   B verifica ambas.
 
-## TD-32 en runtime: defecto upstream confirmado
+## TD-32 en runtime: cron aleatorio de la cola 800
 
 Con `cron_random=true` + `cron_schedule=annually`, `queues_set_backup_cron()`
-(`queues/functions.inc/cron.php`) ejecuta en cada `case` del switch
-`$cron=array()`, que **borra la clave `command`** fijada antes del switch;
-`edit_crontab()` no añade nada y el crontab queda vacío (además, la pasada
-inicial ya eliminó entradas previas de `queue_reset_stats`). El fix TD-32
-(TypeError PHP 8, commit `4e593052`) funciona — la función corre sin fatal —
-pero el cron aleatorio sigue sin generarse. Los `$cron=array()` provienen del
-update upstream 2.12.0.0 (`42a01f96`), no del fix. Corregir requiere tocar
-`queues/functions.inc/cron.php` (fuera de la superficie `tests/sipp/` de esta
-batería); el chequeo 0d pasará a verde cuando se corrija.
+(`queues/functions.inc/cron.php`) acumula mes, día del mes (1..28, válido en
+todos los meses), hora y minuto por fallthrough del `switch` sobre la clave
+`command`. El update upstream 2.12.0.0 (`42a01f96`) había metido un
+`$cron=array()` en cada `case` —incluido `hourly`— que borraba `command` y
+dejaba el crontab vacío; la corrección quita todos esos reinicios y la cubre
+`framework/tests/queues_cron_test.php`. El chequeo 0d valida la línea
+`minuto hora día mes *` en el crontab del usuario `asterisk`.
+
+## Datos ajenos y limpieza
+
+Antes de crear fixtures, `preflight_fixture_ids` aborta (exit 2, sin tocar
+nada) si los IDs de la batería tienen filas sin su marca de descripción. La
+limpieza solo borra filas con esa marca. La clave root de MariaDB se lee de
+`/etc/issabel.conf` dentro del contenedor (o de `MYSQL_ROOT_PW`) y viaja por
+`MYSQL_PWD`.
 
 ## Uso
 

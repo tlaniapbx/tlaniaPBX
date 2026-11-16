@@ -27,12 +27,23 @@
 # - Convenciones sipp/pjproject: tags SIP sin '@' (pjproject los descarta) y
 #   Call-ID literal [call_id] (sipp no mapea respuestas de Call-IDs prefijados).
 # - Canales adicionales vía `asterisk -rx "channel originate ..."` (equivalente
-#   CLI de AMI Originate); UAS sipp (`-sn uas -rtp_echo`) como 600 (15060) y
-#   601 (15061) desde el contenedor de pruebas.
+#   CLI de AMI Originate); UAS sipp con el escenario uas_media.xml
+#   (`sipp -sf uas_media.xml`) como 600 (15060) y 601 (15061) desde el
+#   contenedor de pruebas.
+#
+# Seguridad de datos: antes de crear fixtures la batería comprueba que los IDs
+# que usa (users/devices 600-601, ringgroup/queue 800, IVR 1, paging 8001,
+# sala $CONF_ROOM, miscapp $IVR_DIALIN) estén libres o lleven su propia marca
+# (descripciones 'Sipp 60x', 'RG Test', 'Queue 800', 'TestIVR', 'Paging Test',
+# 'Battery conference', 'Battery IVR dialin'); si encuentra datos ajenos aborta
+# sin tocar nada. La limpieza solo borra filas con esa marca.
 #
 # Al final se limpian los fixtures EXCEPTO el contacto registrado de 600 y los
 # devices/users/sip 600+601 (estado de laboratorio), que se dejan para la
 # sesión padre.
+#
+# La clave root de MariaDB se lee de /etc/issabel.conf (mysqlrootpwd) dentro
+# del contenedor, o de MYSQL_ROOT_PW, y se pasa por MYSQL_PWD (nunca en argv).
 #
 # Uso: cd tests/sipp && DOCKER="sudo docker" ./mission_scenarios.sh
 set -u
@@ -52,8 +63,22 @@ check() {
     if [ "$2" = "0" ]; then echo "PASS: $1"; PASSED=$((PASSED+1));
     else echo "FAIL: $1 — $3"; FAILED=$((FAILED+1)); fi
 }
-mx()      { $D exec "$P" mysql -N -u root -pIssabelDev.2026 asterisk -e "$1" 2>/dev/null; }
-cdrq()    { $D exec "$P" mysql -N -u root -pIssabelDev.2026 asteriskcdrdb -e "$1" 2>/dev/null; }
+DBPW="${MYSQL_ROOT_PW:-$($D exec "$P" sed -n 's/^mysqlrootpwd=//p' /etc/issabel.conf 2>/dev/null)}"
+if [ -z "$DBPW" ]; then
+    echo "ABORT: no se pudo leer mysqlrootpwd de /etc/issabel.conf en $P (o defina MYSQL_ROOT_PW)"
+    exit 2
+fi
+mx()      { $D exec -e MYSQL_PWD="$DBPW" "$P" mysql -N -u root asterisk -e "$1" 2>/dev/null; }
+cdrq()    { $D exec -e MYSQL_PWD="$DBPW" "$P" mysql -N -u root asteriskcdrdb -e "$1" 2>/dev/null; }
+# wait_until SEGUNDOS COMANDO...: sondea cada 0.5 s hasta que COMANDO sale 0; 1 si vence
+wait_until() {
+    local t=$(( $1 * 2 )); shift
+    while [ "$t" -gt 0 ]; do "$@" && return 0; sleep 0.5; t=$((t-1)); done
+    return 1
+}
+has_channel() { ast "core show channels" | grep -q "^$1"; }
+no_channels() { ! ast "core show channels" | grep -qE "^(PJSIP|Local)/"; }
+conf_has_member() { ast "confbridge list $CONF_ROOM" | tail -n +3 | grep -q .; }
 ast()     { $D exec "$P" asterisk -rx "$1" 2>&1; }
 dbput()   { ast "database put $1 $2 ${3:-}" >/dev/null 2>&1; }
 dbdel()   { ast "database del $1 ${2:-}" >/dev/null 2>&1; }
@@ -96,19 +121,21 @@ cleanup_fixtures() {
     ast "channel request hangup all" >/dev/null 2>&1
     ast "core set verbose 0" >/dev/null 2>&1
     ast "pjsip set logger off" >/dev/null 2>&1
+    # 600/601 son endpoints propios de la batería (preflight lo garantiza)
     dbdel CF 600
     dbdel AMPUSER 600/device; dbdel AMPUSER 600/cidname; dbdel AMPUSER 600/ringtimer
     dbdel AMPUSER 601/device; dbdel AMPUSER 601/cidname; dbdel AMPUSER 601/ringtimer
     dbdel DEVICE PJSIP/600/dial; dbdel DEVICE PJSIP/601/dial
-    mx "DELETE FROM ringgroups WHERE grpnum='800'"
-    mx "DELETE FROM queues_config WHERE extension='800'"
-    mx "DELETE FROM queues_details WHERE id='800'"
-    mx "DELETE FROM ivr_details WHERE id=1"
-    mx "DELETE FROM ivr_entries WHERE ivr_id=1"
-    mx "DELETE FROM paging_config WHERE page_group='8001'"
-    mx "DELETE FROM paging_groups WHERE page_number='8001'"
-    mx "DELETE FROM meetme WHERE exten='$CONF_ROOM'"
-    mx "DELETE f FROM featurecodes f JOIN miscapps m ON f.featurename=CONCAT('miscapp_', m.miscapps_id) WHERE m.ext='$IVR_DIALIN'; DELETE FROM miscapps WHERE ext='$IVR_DIALIN'; DELETE f FROM featurecodes f LEFT JOIN miscapps m ON f.featurename=CONCAT('miscapp_',m.miscapps_id) WHERE f.modulename='miscapps' AND m.miscapps_id IS NULL"
+    # solo filas con la marca de la batería
+    mx "DELETE FROM ringgroups WHERE grpnum='800' AND description='RG Test'"
+    mx "DELETE d FROM queues_details d JOIN queues_config c ON c.extension=d.id WHERE d.id='800' AND c.descr='Queue 800'"
+    mx "DELETE FROM queues_config WHERE extension='800' AND descr='Queue 800'"
+    mx "DELETE e FROM ivr_entries e JOIN ivr_details i ON i.id=e.ivr_id WHERE e.ivr_id=1 AND i.name='TestIVR'"
+    mx "DELETE FROM ivr_details WHERE id=1 AND name='TestIVR'"
+    mx "DELETE g FROM paging_groups g JOIN paging_config c ON c.page_group=g.page_number WHERE g.page_number='8001' AND c.description='Paging Test'"
+    mx "DELETE FROM paging_config WHERE page_group='8001' AND description='Paging Test'"
+    mx "DELETE FROM meetme WHERE exten='$CONF_ROOM' AND description='Battery conference'"
+    mx "DELETE f FROM featurecodes f JOIN miscapps m ON f.featurename=CONCAT('miscapp_', m.miscapps_id) WHERE m.ext='$IVR_DIALIN' AND m.description='Battery IVR dialin'; DELETE FROM miscapps WHERE ext='$IVR_DIALIN' AND description='Battery IVR dialin'"
     R=$(retrieve); check "limpieza: retrieve_conf final (exit 0)" "$R" "$R"
     ast "dialplan reload" >/dev/null 2>&1
     CRON800=$($D exec "$P" crontab -l -u asterisk 2>/dev/null | grep -c "queue_reset_stats.php --id=800")
@@ -119,6 +146,26 @@ cleanup_fixtures() {
     ast "pjsip show contacts" | grep -E "600/sip:600@|601/sip:601@" | sed 's/^/  /'
     $D exec "$P" rm -f "$REC_FILE" >/dev/null 2>&1
 }
+preflight_fixture_ids() {
+    # filas que ocupan los IDs de la batería SIN su marca = datos ajenos
+    local q="SELECT CONCAT_WS(' ', 'users', extension, name) FROM users WHERE extension IN ('600','601') AND name NOT IN ('Sipp 600','Sipp 601')
+      UNION ALL SELECT CONCAT_WS(' ', 'devices', id, description) FROM devices WHERE id IN ('600','601') AND description<>'sipp'
+      UNION ALL SELECT CONCAT_WS(' ', 'ringgroups', grpnum, description) FROM ringgroups WHERE grpnum='800' AND description<>'RG Test'
+      UNION ALL SELECT CONCAT_WS(' ', 'queues_config', extension, descr) FROM queues_config WHERE extension='800' AND descr<>'Queue 800'
+      UNION ALL SELECT CONCAT_WS(' ', 'ivr_details', id, name) FROM ivr_details WHERE id=1 AND name<>'TestIVR'
+      UNION ALL SELECT CONCAT_WS(' ', 'paging_config', page_group, description) FROM paging_config WHERE page_group='8001' AND description<>'Paging Test'
+      UNION ALL SELECT CONCAT_WS(' ', 'meetme', exten, description) FROM meetme WHERE exten='$CONF_ROOM' AND description<>'Battery conference'
+      UNION ALL SELECT CONCAT_WS(' ', 'miscapps', ext, description) FROM miscapps WHERE ext='$IVR_DIALIN' AND description<>'Battery IVR dialin'"
+    local foreign
+    foreign=$($D exec -e MYSQL_PWD="$DBPW" "$P" mysql -N -u root asterisk -e "$q" 2>&1) || {
+        echo "ABORT: preflight no pudo consultar la base: $foreign"; return 1; }
+    if [ -n "$foreign" ]; then
+        echo "ABORT: los IDs de la batería ya tienen datos ajenos; no se toca nada:"
+        echo "$foreign" | sed 's/^/  /'
+        return 1
+    fi
+}
+preflight_fixture_ids || exit 2
 trap cleanup_fixtures EXIT
 
 echo "=== 0. fixtures idempotentes (devices/users/sip 600+601, ringgroup 800, queue 800"
@@ -189,16 +236,14 @@ for CHK in "800@from-internal:ext-(group|queues)" "$CONF_ROOM@from-internal:ext-
         echo "FAIL: 0c: dialplan $EXT ($CTXRE) sin generar"; FAILED=$((FAILED+1))
     fi
 done
-# TD-32 en runtime: cron aleatorio anual de queue_reset_stats para la cola 800.
-# Defecto conocido (upstream, previo a TD-32): el path cron_random=true hace
-# $cron=array() en cada case del switch y borra la clave 'command', con lo que
-# edit_crontab no añade nada (crontab vacío). El fix TD-32 (TypeError PHP 8)
-# se valida aquí porque la función corre sin fatal; el cron sigue sin generarse.
+# TD-32 en runtime: cron aleatorio anual de queue_reset_stats para la cola 800
+# (minuto hora día-del-mes mes *). El path cron_random acumula los campos por
+# fallthrough sin reiniciar $cron (framework/tests/queues_cron_test.php).
 CRONLINE=$($D exec "$P" crontab -l -u asterisk 2>/dev/null | grep "queue_reset_stats.php --id=800" | head -1)
 if echo "$CRONLINE" | grep -qE "^[0-9]+ [0-9]+ [0-9]+ [0-9]+ \* "; then
     echo "PASS: 0d: TD-32 runtime — cron aleatorio anual de queue 800 generado: $CRONLINE"; PASSED=$((PASSED+1))
 else
-    echo "FAIL: 0d: TD-32 runtime — cron de queue 800 ausente (defecto upstream cron_random: \$cron=array() borra command; fix fuera de superficie tests/sipp): '$CRONLINE'"; FAILED=$((FAILED+1))
+    echo "FAIL: 0d: TD-32 runtime — cron de queue 800 ausente o mal formado: '$CRONLINE'"; FAILED=$((FAILED+1))
 fi
 
 echo '=== A. REGISTRO: 600 registrado con auth digest ==='
@@ -221,10 +266,12 @@ C601=$(ast "pjsip show contacts" | grep -c "601/sip:601@")
 uas_start 600 15060 16000; uas_start 601 15061 16002; sleep 2
 T0=$($D exec "$P" date '+%Y-%m-%d %H:%M:%S')
 ast "channel originate Local/600@from-internal extension 601@from-internal" >/dev/null 2>&1
-sleep 7
+wait_until 15 has_channel PJSIP/601
+sleep 3   # duración mínima de la llamada puenteada para billsec>0
 CH600=$(ast "core show channels" | grep -c "^PJSIP/600")
 CH601=$(ast "core show channels" | grep -c "^PJSIP/601")
-ast "channel request hangup all" >/dev/null 2>&1; sleep 2
+ast "channel request hangup all" >/dev/null 2>&1
+wait_until 10 no_channels; sleep 1   # el CDR se escribe al cerrar el canal
 # la optimización de canales Local reparte el billsec entre las patas Dial y la
 # pata puenteadas (dst vacío): se exigen ambas evidencias
 CDRDIAL=$(cdrq "SELECT COUNT(*) FROM cdr WHERE calldate>='$T0' AND dst IN ('600','601') AND disposition='ANSWERED'")
@@ -239,11 +286,12 @@ echo '=== C. GRABACIÓN: MixMonitor vía CLI sobre un originate activo ==='
 $D exec "$P" rm -f "$REC_FILE" >/dev/null 2>&1
 LOG0=$(logmark)
 ast "channel originate Local/600@from-internal extension 601@from-internal" >/dev/null 2>&1
-sleep 3
+wait_until 15 has_channel PJSIP/600
 CH=$(ast "core show channels" | grep "^PJSIP/600" | awk '{print $1}' | head -1)
 ast "mixmonitor start $CH $REC_FILE" >/dev/null 2>&1
-sleep 5
-ast "channel request hangup all" >/dev/null 2>&1; sleep 2
+sleep 5   # duración grabada (>5000 bytes)
+ast "channel request hangup all" >/dev/null 2>&1
+wait_until 10 no_channels
 SIZE=$($D exec "$P" stat -c '%s' "$REC_FILE" 2>/dev/null); SIZE=${SIZE:-0}
 LOGMM=$(logslice "$LOG0" | grep -m1 "MixMonitor")
 if [ "$SIZE" -gt 5000 ] && [ -n "$LOGMM" ]; then
@@ -256,12 +304,13 @@ echo '=== D. DESVÍO INCONDICIONAL: CF 600→601 (astdb) ==='
 LOG0=$(logmark)
 dbput CF 600 601
 ast "channel originate Local/600@from-internal application Wait 12" >/dev/null 2>&1
-sleep 4
+wait_until 15 has_channel PJSIP/601
 CHS=$(ast "core show channels")
 FWD=$(echo "$CHS" | grep -c "^PJSIP/601")
 NOT600=$(echo "$CHS" | grep -c "^PJSIP/600")
 CFLOG=$(logslice "$LOG0" | grep -m1 "cf,1()")
-ast "channel request hangup all" >/dev/null 2>&1; sleep 1
+ast "channel request hangup all" >/dev/null 2>&1
+wait_until 10 no_channels
 dbdel CF 600
 if [ "$FWD" -ge 1 ] && [ "$NOT600" = "0" ] && [ -n "$CFLOG" ]; then
     echo "PASS: D: llamada desviada a 601 (PJSIP/601=$FWD, PJSIP/600=$NOT600) — $(echo "$CFLOG" | cut -c1-140)"; PASSED=$((PASSED+1))
@@ -272,10 +321,11 @@ fi
 echo "=== E. CONFERENCIA: sala $CONF_ROOM → ConfBridge ==="
 LOG0=$(logmark)
 ast "channel originate Local/$CONF_ROOM@from-internal application Wait 12" >/dev/null 2>&1
-sleep 4
+wait_until 15 conf_has_member
 CBL=$(ast "confbridge list $CONF_ROOM" | tail -n +3 | grep -c .)
 LOGCB=$(logslice "$LOG0" | grep -m1 "ConfBridge")
-ast "channel request hangup all" >/dev/null 2>&1; sleep 1
+ast "channel request hangup all" >/dev/null 2>&1
+wait_until 10 no_channels
 if [ "$CBL" -ge 1 ] && [ -n "$LOGCB" ]; then
     echo "PASS: E: participante en ConfBridge $CONF_ROOM (participantes=$CBL) — $(echo "$LOGCB" | cut -c1-140)"; PASSED=$((PASSED+1))
 else
