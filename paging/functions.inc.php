@@ -492,8 +492,11 @@ function paging_get_config($engine) {
                 break;
                 }
 
-                $sql = "SELECT ext FROM paging_groups WHERE page_number='$grp'";
-                $all_exts = $db->getCol($sql);
+                $sql = 'SELECT ext FROM paging_groups WHERE page_number = ?';
+                $all_exts = $db->getCol($sql, 0, array($grp));
+                if ($db->IsError($all_exts)) {
+                    die_issabelpbx($all_exts->getDebugInfo());
+                }
                     
                 // Create the paging context that is used in the paging application for each phone to auto-answer
                 //add ext-paging with goto's to our app-paging context and a hint for the page
