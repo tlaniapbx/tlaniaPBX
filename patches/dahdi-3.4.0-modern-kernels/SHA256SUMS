@@ -7,3 +7,4 @@ e40f6a73c2bfd4d09e435b20acab4540e632ed96ef156d0ff09a37ed0a6525ac  patches/7000-k
 981beb7bd6bd757e642b0bdd690394dedcfbccf11379ed97d1578b8507eec4c2  patches/7100-opvxa1200-ccflags-modern-kbuild.patch
 42eb95b0bec52ceb0df872bb8cf2e8a59cf2392ceb808f87b37bb34fe6c8e39f  patches/reference/upstream-pr77-not-in-3.4.0.diff
 fccd6f147b58cbc8f9afb2235bd2eb2140b99d06eec572cf9860ef8d4bf370d1  dahdi-linux-3.4.0.tar.gz (downloads.asterisk.org/pub/telephony/dahdi-linux/releases)
+dc87d418ca75c838450fe345b32199ddd437fea91b408276c566808a0f049e53  patches/7200-kernel.h-from_timer-wrapper-rhel-el10.patch

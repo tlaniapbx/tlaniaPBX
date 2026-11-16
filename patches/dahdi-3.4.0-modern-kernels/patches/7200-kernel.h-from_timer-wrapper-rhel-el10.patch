@@ -1,0 +1,58 @@
+From: Adapted backport of upstream dahdi-linux commit
+  276c914ea7d58bc2c19478f17835ed833e8f66d4
+  "kernel.h: Add wrapper for renamed from_timer function for rhel 8.9"
+  https://github.com/asterisk/dahdi-linux/commit/276c914ea7d58bc2c19478f17835ed833e8f66d4
+
+from_timer() was renamed to timer_container_of() in mainline kernel
+commit 41cb08555c4164996d67c78b3bf1c658075b75f1 (v6.16). RHEL kernels
+carry the rename as a backport far earlier than the mainline version
+bump: RHEL 8.9+ (4.18), RHEL 9.8+ (5.14) and AlmaLinux 10 (6.12.0-264,
+RHEL_RELEASE_CODE 2563) all provide timer_container_of() but NOT
+from_timer(). A pure LINUX_VERSION_CODE >= 6.16 guard (patch 0006)
+therefore misses them and the build fails with:
+  error: implicit declaration of function 'from_timer'
+in wcte12xp/wcte13xp/wcte43x/wctc4xxp/xpp timer callbacks.
+
+The upstream commit introduces the RHEL_VERSION_GE(maj, min) helper
+(RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(maj, min), 0 when the RHEL
+macros are absent, e.g. on non-RHEL kernels) and extends the guard to
+RHEL >= 9.8. Both macros are force-included by kbuild through the
+generated <linux/version.h> on RHEL-family kernels, so they are visible
+at this point in include/dahdi/kernel.h.
+
+Only the include/dahdi/kernel.h hunk of the upstream commit is kept:
+its remaining hunks mechanically replace the "const struct
+device_driver" guards in dahdi-sysfs*.c / xbus-sysfs.c with the new
+helper, but that guard text exists only in upstream master (after
+commit d1c842a35f8e4c08172cf30231bb99d746a5bc33, RHEL 9.8 support);
+the 3.4.0 tree guarded those functions with
+LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0) already, which selects
+the correct const signature on EL10's 6.12 kernel. The behavioral fix
+is entirely in kernel.h.
+
+Both macros take identical arguments:
+  from_timer(var, callback_timer, timer_fieldname)
+  timer_container_of(var, callback_timer, timer_fieldname)
+so the wrapper is a drop-in rename.
+
+Upstream: https://github.com/asterisk/dahdi-linux/commit/276c914ea7d58bc2c19478f17835ed833e8f66d4
+Backported-by: Gentle AI <dev@tlaniapbx.com>
+---
+--- a/include/dahdi/kernel.h
++++ b/include/dahdi/kernel.h
+@@ -58,7 +58,14 @@
+ 
+ #include <linux/poll.h>
+ 
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
++#ifndef RHEL_VERSION_GE
++#if defined(RHEL_RELEASE_CODE) && defined(RHEL_RELEASE_VERSION)
++#define RHEL_VERSION_GE(maj, min) (RHEL_RELEASE_CODE >= RHEL_RELEASE_VERSION(maj, min))
++#else
++#define RHEL_VERSION_GE(maj, min) (0)
++#endif
++#endif
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0) || RHEL_VERSION_GE(9, 8)
+ #define from_timer timer_container_of
+ #endif
+ 

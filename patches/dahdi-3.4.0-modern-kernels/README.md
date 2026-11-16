@@ -1,11 +1,15 @@
 # DAHDI Linux 3.4.0 patch series for modern kernels (EL10 / 6.x+)
 
 Working patch series that builds `dahdi-linux-3.4.0` out of the box against
-modern kernels. Validated end-to-end on 2026-11-16: clean tarball → apply
-series → `make modules` → exit 0, **33 `.ko` modules generated**.
+modern kernels. Validated end-to-end on 2026-11-16 (two hosts): clean
+tarball → apply series → `make modules` → exit 0, **33 `.ko` modules
+generated**.
 
-* Tested kernel: `7.3.4-arch1-1` (newer than EL10's 6.x — covers it a
-  fortiori) with gcc 16.2.1.
+* EL10 build container: `kernel-devel` `6.12.0-264.16.1.el10_3.x86_64_v2`
+  (AlmaLinux 10, gcc 14.4.1) — see `framework/tests/dahdi_el10_build_test.sh`
+  for the reproducible fresh-extract check.
+* `7.3.4-arch1-1` (newer than EL10's 6.x — covers it a fortiori) with
+  gcc 16.2.1.
 * Upstream source: `dahdi-linux-3.4.0.tar.gz`
   (https://downloads.asterisk.org/pub/telephony/dahdi-linux/releases/),
   sha256 `fccd6f147b58cbc8f9afb2235bd2eb2140b99d06eec572cf9860ef8d4bf370d1`.
@@ -33,7 +37,14 @@ series → `make modules` → exit 0, **33 `.ko` modules generated**.
    `ccflags-y += -DDAHDI_SPAN_OPS` unconditionally (dahdi ≥ 3.x always
    provides `struct dahdi_span_ops`; `base.c` has zero
    `DAHDI_SPAN_MODULE` users).
-4. `patches/reference/upstream-pr77-not-in-3.4.0.diff` is kept for
+4. `7200` (ours): RHEL kernels (`RHEL_RELEASE_CODE`) carry the
+   `from_timer` → `timer_container_of` rename as a backport long before
+   the mainline 6.16 version bump (RHEL 8.9+, EL10 6.12), so the pure
+   version guard in `0006` misses them and five timer callbacks fail with
+   `implicit declaration of 'from_timer'`. Backport of upstream commit
+   `276c914ea7d5` (kernel.h hunk only): introduce `RHEL_VERSION_GE(maj,
+   min)` and extend the guard to `|| RHEL_VERSION_GE(9, 8)`.
+5. `patches/reference/upstream-pr77-not-in-3.4.0.diff` is kept for
    documentation only: the upstream `wctdm` MMIO modern-host fix conflicts
    with the buildroot series (equivalent coverage already present).
 

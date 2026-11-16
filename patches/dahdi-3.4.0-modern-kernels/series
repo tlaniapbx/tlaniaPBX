@@ -5,3 +5,4 @@
 0006-kernel.h-Add-wrapper-for-renamed-from_timer-function.patch
 7000-kbuild-modern-kernel-vpmadt032.patch
 7100-opvxa1200-ccflags-modern-kbuild.patch
+7200-kernel.h-from_timer-wrapper-rhel-el10.patch
