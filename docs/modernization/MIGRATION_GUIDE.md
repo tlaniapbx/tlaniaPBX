@@ -1,5 +1,79 @@
-# MIGRATION_GUIDE.md
+# MIGRATION_GUIDE — instalación, actualización y migración
 
-> Estado: **No producido aún** — se genera en su fase según la misión §13. Este stub evita afirmar compatibilidad sin evidencia.
+Procedimientos basados en lo **validado en runtime** durante el programa (docker lab: install limpio + smoke 27/27 con Asterisk 24/PHP 8.5.12; olas T0–T23v de hardening de `install_amp` documentadas en `odd/tasks/issabelpbx-el10.md`) y el roadmap de modernización (docs/04-roadmap.md, Fase 5). Los estados siguen el vocabulario de la misión (§15).
 
-Procedimientos de instalación limpia, actualización con preservación de datos (*_custom.conf, credenciales, DBs, grabaciones), mecanismo .ipbxnew vs RPM (Fase 6).
+## 1. Instalación limpia en AlmaLinux 10
+
+### Flujo validado en el lab (docker)
+
+```
+issabel/base:alma10        (EL10 + systemd + Apache/PHP-FPM remi-8.5 + MariaDB 11.8)
+  ↓ rpmbuild
+issabel/pbx:alma10-ast24.0.0   (Asterisk 24 desde fuente)
+  ↓ rpmbuild (framework + firstboot + config_helpers RPMs, dnf sin --nodeps)
+issabel/framework:alma10   (config_helpers + firstboot + framework instalados)
+  ↓ rpmbuild
+issabel/issabelpbx:alma10  (issabelPBX: install_amp --scripted primer arranque, 82 módulos)
+```
+
+Validado: primer arranque ejecuta `install_amp --dbuser=root --installdb --scripted` (~5 min, 80+ módulos), credenciales sin interacción (`issabel-admin-passwords`), `retrieve_conf` genera el dialplan sin APIs eliminadas, smoke 27/27 (TEST_RESULTS.md).
+
+### En hardware real (EL10, rpm/dnf)
+
+1. AlmaLinux 10 x86_64 + LVM estándar (el hardware objetivo es moderno/AVX2 — sin variante v2, decisión en docs/05).
+2. Instalar los RPMs del stack con `dnf` (los spec de `framework/`, `firstboot/`, `config_helpers/`; **sin** `--nodeps` — criterio de la misión).
+3. Primer arranque: `install_amp --scripted` (instala los 82 módulos del RPM), credenciales por `issabel-admin-passwords`.
+4. Verificar: `retrieve_conf` exit 0, dialplan sin `Macro(`, smoke, CDR/CEL en `asteriskcdrdb` vía ODBC.
+
+**Estados**: Verificado en contenedor (equivalente de paquetes) / En hardware real: pendiente (M10).
+
+## 2. Actualización sobre instalación existente
+
+Mecanismo validado en las olas T14–T23v (`odd/tasks/issabelpbx-el10.md`):
+
+- `install_amp` **conserva** las configs locales modificadas (semántica `.ipbxnew`: el archivo local se mantiene y el nuevo llega como `.ipbxnew`).
+- Root **no escribe** en paths controlados por asterisk (drops validados por el arnés `install_privilege_test.sh`).
+- Los archivos `.rpmnew` legacy se reemplazan de forma controlada (`bc030a9b`).
+- Desinstalación de módulos: TD-56 documentado (si queda el dir en el webroot, `retrieve_conf` muere — limpiar el dir o reinstalar).
+
+**Pendiente de validación formal**: actualización con datos reales de producción (DBs asterisk/asteriskcdrdb/call_center + SQLite + configs custom + grabaciones) — M10, escenario con backup/restore.
+
+## 3. Migración desde instalaciones legacy (Issabel/FreePBX 2.x)
+
+### 3.1 Pre-migración (escáner obligatorio)
+
+Antes de migrar, escanear el servidor origen por dialplan custom que use APIs eliminadas (el plan de Fase 5 del roadmap):
+
+```bash
+grep -nE "Macro\(|chan_sip|Monitor\(|MeetMe|DeadAGI|VALID_EXTEN|NoCDR|SetMusicOnHold" \
+  /etc/asterisk/extensions_custom.conf /etc/asterisk/extensions_additional.conf \
+  /var/lib/asterisk/agi-bin/*.agi 2>/dev/null
+```
+
+Reportar los hallazgos — **nunca reescribir dialplan custom en silencio** (decisión del roadmap). Los contextos con APIs eliminadas requieren port manual o reemplazo funcional.
+
+### 3.2 Backup en el origen / restore en el destino
+
+- `backup` module → tarball con DBs + configs + grabaciones.
+- Restore en el destino con los **guards nuevos**: los hooks embebidos en el tarball **se rechazan por defecto** (RCE via crafted backup — SEC-20); opt-in explícito con `--allow-restore-hooks` solo si el origen del tarball es confiable.
+- La migración de dispositivos `sip` → PJSIP se hace con la conversión del framework (A2: `extensions_batch` tech `sip`→pjsip, ver pbx-el10 D4).
+
+### 3.3 Post-migración
+
+1. `retrieve_conf` + reload.
+2. Escenarios de misión (TEST_PLAN niveles 4–5) sobre el destino.
+3. El servidor legacy queda como rollback hasta aprobar el piloto (roadmap Fase 5).
+
+## 4. Limitaciones conocidas y documentadas
+
+| Limitación | Referencia |
+|---|---|
+| 25 módulos del árbol fuente no vienen en el RPM (decisión de packaging pendiente — TD-55) | TECHNICAL_DEBT.md |
+| Desinstalar un módulo deja su dir en el webroot y `retrieve_conf` muere (TD-56) — limpiar el dir o reinstalar | TECHNICAL_DEBT.md |
+| `module_admin install backup` falla en la 1ª corrida (PEAR escapeSimple TypeError con conexión nula); funciona en la 2ª | TEST_RESULTS.md |
+| Restore hooks embebidos en tarballs: rechazados por defecto (SEC-20) | SECURITY_AUDIT.md |
+| Dialplan custom con APIs eliminadas: port manual (nunca silencioso) | §3.1 |
+
+## 5. Matriz de criterios de aceptación (misión §15)
+
+Ver `MODERNIZATION_STATUS.md` §criterios — actualizada por fase. La entrega actual (main @ 39f725e3+) incluye: inventario 100%, sintaxis 100%, sin APIs eliminadas obligatorias (estático), sin vulnerabilidades críticas sin mitigar, runtime parcialmente validado (install + smoke + 8/17 escenarios), y el pendiente documentado de los 9 escenarios con media/DPCM + el nivel web.
