@@ -2,6 +2,12 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.5.4] — 2026-11-16 — Batería de misión: matriz de los 17 escenarios
+
+- I2 idempotencia (diff=0) + I6 navegación E_ALL (14 módulos, hallazgos → TD-54).
+- 17 escenarios: 8 verificados/parciales (interna, entrante, IVR, ringgroup, buzón, MoH, colgado-en-Gosub, recuperación + parking parcial) + CDR/CEL verificados; 9 pendientes con método documentado (sipp XML custom, llamada activa, trunk).
+- TD-55: RPM instala 57/82 módulos (decisión M10). TD-56: retrieve muere con dir de módulo desinstalado. TD-54: hallazgos E_ALL runtime.
+
 ## [0.5.3] — 2026-11-16 — Escenarios A1–A5 verificados en runtime
 
 - A2 cola cron_random: retrieve exit 0 (TD-32); A1 ringgroup: path ext-group→macro-dial→PJSIP ejecutado con originate; A5: GotoIf fijo + hint *21600 (TD-33/35); A3: [ivr-1] + fix desplegado (TD-31); A4: paging 8001 + page.agi pjsip (TD-34).

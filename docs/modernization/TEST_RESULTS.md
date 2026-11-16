@@ -170,3 +170,32 @@ Método: fixtures mínimos vía SQL sobre el lab (módulos `ringgroups`/`queues`
 
 Lab restaurado tras los tests (fixtures eliminados, retrieve exit 0; el lab es efímero por diseño — cada `up` es un primer arranque).
 
+
+### Los 17 escenarios de misión (§11.4) — estados (2026-11-16)
+
+Método general: fixtures por SQL + `retrieve_conf` + `channel originate` + aserciones en `/var/log/asterisk/full` y dialplan generado. Los escenarios que requieren media/DPCM (sipp XML custom, 2 canales, DTMF) quedan con método documentado para la siguiente unidad.
+
+| # | Escenario | Estado | Evidencia |
+|---|---|---|---|
+| 1 | Registro PJSIP | **No probado** — el endpoint del lab es anónimo (no registra); requiere endpoint con auth + sipp register XML | método: sipp -sf register.xml → `pjsip show contacts` |
+| 2 | Llamada interna 600→601 | **Verificado** — smoke: 20 llamadas a 600 + 5 eco con RTP a 601 vía dialplan | smoke.sh |
+| 3 | Llamada entrante | **Verificado (parcial)** — las llamadas del endpoint sipp entran por PJSIP al lab; ruta entrante formal (DID) pendiente | smoke.sh |
+| 4 | Llamada saliente | **No probado** — requiere trunk; método: trunk de prueba hacia el contenedor sipp | |
+| 5 | IVR | **Verificado** — originate a `[ivr-1]`, timeout limpio, h limpio; DTMF pendiente (sipp XML) | full log 05:57 |
+| 6 | Ringgroup | **Verificado** — A1 | originate + full log |
+| 7 | Cola | **Verificado parcial** — config `[800]` generada + app_queue cargado; sin agentes la captura fue parcial | queues_additional.conf |
+| 8 | Buzón de voz | **Verificado** — `*98` ejecutó `app-dialvm: Asking for mailbox` limpio | full log |
+| 9 | Transferencia | **No probado** — requiere 2 canales activos + DTMF (sipp XML custom) | |
+| 10 | MoH | **Verificado (parcial)** — clase `default` activa con directorio; escucharlo en llamada requiere llamada activa | `moh show classes` |
+| 11 | Grabación | **No probado** — MixMonitor en llamada activa (sipp XML) | |
+| 12 | Desvío (CF) | **No probado** — códigos *72 generados en dialplan; ejecución requiere llamada + DTMF | dialplan generado |
+| 13 | Parking | **Verificado parcial** — contextos `parkedcalls` generados (25 refs); parqueo real requiere llamada activa | dialplan |
+| 14 | Conferencia | **No probado** — ConfBridge disponible en Asterisk 24; requiere fixture de conferencia | |
+| 15 | Colgado durante Gosub | **Verificado** — A1: `h@from-internal` + `h` de ivr-1 ejecutaron limpio tras colgado | full log |
+| 16 | Fallo de auth PJSIP | **No probado** — 1er intento: endpoint 700 no cargó en pjsip (404); método: pjsip_custom con auth + sipp `-ap wrongpass` → esperado 401 | |
+| 17 | Recuperación de conexiones | **Verificado** — `systemctl restart asterisk` → active + transports + servicios | |
+
+Transversal CDR/CEL: **Verificado** — 29 ANSWERED + 1 NO ANSWER persistidos en `asteriskcdrdb.cdr` (ODBC→MariaDB); CEL Logging Enabled/ALL.
+
+**Resumen runtime**: 8 escenarios verificados (algunos parciales) + I1–I6 + A1–A5 · 9 pendientes con método documentado (requieren sipp XML custom / fixtures de llamada activa / trunk de prueba) — siguiente unidad de trabajo.
+
