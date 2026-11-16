@@ -316,3 +316,14 @@ Captura con DEBUG 3 + pjsip logger verbose: **cero trazas del REGISTER** (ni lle
 
 Criterios de la misión §11.4 afectados: "Registro PJSIP" y "fallos de autenticación" — **No probados** (los demás escenarios verificados).
 
+
+### Diagnóstico de red final del registro (2026-11-16, cierre)
+
+Estado verificado en el último intento: identify test700 (match 172.31.0.50/32 → endpoint 700) cargado y correcto en `pjsip list identifies` ✓; aor/endpoint 700 cargados ✓; identify_by=username,ip en el endpoint ✓; el REGISTER enviado por sipp (trace: "UDP message sent" desde 172.31.0.50:5060) → **sin respuesta y sin trazas en Asterisk** (DEBUG 3 + pjsip logger: cero líneas). El ping ICMP contenedor-a-contenedor funciona.
+
+**Candidatos restantes**: (a) el delivery UDP del bridge runtime (verificar con tcpdump en el host/veth — no disponible en el sandbox); (b) el orden de los endpoint identifiers (res_pjsip global `endpoint_identifier_order` — verificar que `ip` esté incluido); (c) el comportamiento identify→REGISTER de res_pjsip en Asterisk 24 (fuentes).
+
+**Próximos pasos documentados**: (1) tcpdump en el host filtrando udp port 5060 en la bridge del proyecto runtime + sipp run → verificar la llegada del REGISTER; (2) verificar `endpoint_identifier_order` en la config global de res_pjsip; (3) si el identify por IP no matchea REGISTER: el patrón alternativo (endpoint identificado por username del From — ya probado, sin éxito en este lab).
+
+Los otros 8 escenarios de misión verificados no dependen de este caso (llamadas via identify del endpoint sipp por la red issabel-dev — el patrón que funciona en ese lab).
+
