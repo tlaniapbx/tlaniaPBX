@@ -342,15 +342,17 @@ function ivr_get_details($id = '') {
     }
 
     $sql = "SELECT *, announcement announcement_id FROM ivr_details";
+    $params = array();
     if ($id) {
-        $sql .= ' where  id = "' . $id . '"';
+        $sql .= ' where  id = ?';
+        $params[] = $id;
     } else {
         // Corrado Mella, 06/02/2014 - IVR list in alphabetical order
         $sql .= ' ORDER BY name';
         // Corrado Mella
     }
 
-    $res = $db->getAll($sql, DB_FETCHMODE_ASSOC);
+    $res = $db->getAll($sql, $params, DB_FETCHMODE_ASSOC);
     if($db->IsError($res)) {
         die_issabelpbx($res->getDebugInfo());
     }
@@ -780,17 +782,23 @@ function ivr_delete($id) {
 // Dynamic Destination Registry and Recordings Registry Functions
 function ivr_check_destinations($dest=true) {
     global $active_modules;
+    global $db;
 
     $destlist = array();
     if (is_array($dest) && empty($dest)) {
         return $destlist;
     }
     $sql = "SELECT dest, name, selection, a.id id FROM ivr_details a INNER JOIN ivr_entries d ON a.id = d.ivr_id  ";
+    $params = array();
     if ($dest !== true) {
-        $sql .= "WHERE dest in ('".implode("','",$dest)."')";
+        $sql .= "WHERE dest in (" . implode(",", array_fill(0, count($dest), "?")) . ")";
+        $params = $dest;
     }
     $sql .= "ORDER BY name";
-    $results = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
+    $results = $db->getAll($sql, $params, DB_FETCHMODE_ASSOC);
+    if ($db->IsError($results)) {
+        die_issabelpbx($results->getDebugInfo());
+    }
 
     foreach ($results as $result) {
         $thisdest = $result['dest'];
@@ -809,7 +817,7 @@ function ivr_check_destinations($dest=true) {
 
 function ivr_change_destination($old_dest, $new_dest) {
     global $db;
-     $sql = "UPDATE ivr_entires SET dest = '$new_dest' WHERE dest = '$old_dest'";
+     $sql = "UPDATE ivr_entries SET dest = '$new_dest' WHERE dest = '$old_dest'";
      $db->query($sql);
 
 }
@@ -842,9 +850,13 @@ function ivr_getdestinfo($dest) {
 
 function ivr_recordings_usage($recording_id) {
     global $active_modules;
+    global $db;
 
-    $sql = "SELECT `id`, `name` FROM `ivr_details` WHERE `announcement` = '$recording_id' OR `invalid_retry_recording` = '$recording_id' OR `invalid_recording` = '$recording_id' OR `timeout_recording` = '$recording_id' OR `timeout_retry_recording` = '$recording_id'";
-    $results = sql($sql, "getAll",DB_FETCHMODE_ASSOC);
+    $sql = "SELECT `id`, `name` FROM `ivr_details` WHERE `announcement` = ? OR `invalid_retry_recording` = ? OR `invalid_recording` = ? OR `timeout_recording` = ? OR `timeout_retry_recording` = ?";
+    $results = $db->getAll($sql, array($recording_id, $recording_id, $recording_id, $recording_id, $recording_id), DB_FETCHMODE_ASSOC);
+    if ($db->IsError($results)) {
+        die_issabelpbx($results->getDebugInfo());
+    }
     if (empty($results)) {
         return array();
     } else {
