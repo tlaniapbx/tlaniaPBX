@@ -2,6 +2,13 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.7.1] — 2026-11-16 — Revisión independiente y corrección
+
+- `queues/functions.inc/cron.php`: TD-32 seguía roto tras `8687b080` (el `case 'hourly'` reiniciaba `$cron` y todas las frecuencias aleatorias perdían `command`); día del mes aleatorio limitado a 1..28. Prueba nueva `framework/tests/queues_cron_test.php` (`32d5a185`).
+- `tests/sipp/mission_scenarios.sh`: preflight que aborta ante datos ajenos, limpieza solo de filas marcadas, clave de MariaDB fuera del script, sondeos en lugar de esperas fijas (`32d5a185`, `f8f98e10`).
+- Verificado en Docker: batería de misión 15/15 (dos corridas), smoke 27/27, arnés 32/32. Escenarios 1, 5, 11, 12 y 14 pasan a Verificado.
+- MODERNIZATION_STATUS.md reescrito con estados respaldados por evidencia: el informe 0.7.0 declaraba cumplidos el registro PJSIP, la actualización RPM y los escenarios esenciales sin pruebas ejecutadas (`5fc7e9ae`).
+
 ## [0.7.0] — 2026-11-16 — Informe final consolidado del programa
 
 - El informe final consolidado en MODERNIZATION_STATUS.md (los resultados por fase, los criterios de aceptación §15, las pendientes con método, las decisiones abiertas).
