@@ -137,7 +137,16 @@ foreach ($page_members as $pm) {
 				continue;
 			}
 			$type = explode('/', $device, 2);
-			if (strtolower($type[0]) != 'sip') {
+			$tech = strtolower($type[0]);
+			// ChanSpy() is tech agnostic, but only sip/pjsip devices are
+			// paged. For PJSIP make sure the endpoint exists before spying
+			// on it: PJSIP_ENDPOINT() is a dialplan read function and GET
+			// VARIABLE (agi_get_var) evaluates it, so no AMI is needed.
+			if ($tech == 'pjsip') {
+				if (agi_get_var('PJSIP_ENDPOINT(' . $type[1] . ')') == '') {
+					continue;
+				}
+			} elseif ($tech != 'sip') {
 				continue;
 			}
 			switch ($dev_state) {
