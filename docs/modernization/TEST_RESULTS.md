@@ -279,3 +279,17 @@ Análisis multi-red: los paquetes desde contenedores de la red issabel-dev (172.
 
 **Estado final escenarios 1/16**: No probados — **pendiente debugging res_pjsip identify+REGISTER matching** (siguiente unidad, con: -trace_msg + pjsip logger en journal + lectura res_pjsip_registrar.c de Asterisk 24, o el patrón estándar sin identify por IP). Rig completo guardado en docker/tests/sipp/ + tests/runtime-compose.yaml (IP fija .50).
 
+
+### Diagnóstico final del registro (2026-11-16, cierre de unidad): **Bloqueado por churn del lab compartido**
+
+Durante los intentos de registro/auth, la sesión concurrente recreó el contenedor pbx repetidamente (verificado: StartedAt cambiando entre checks, asterisk.ctl desapareciendo a mitad de prueba, conf reseteada). El rig determinístico quedó documentado y guardado; el siguiente paso es correrlo en una **ventana estable** del lab (o el proyecto dedicado sin la otra sesión activa).
+
+Diagnóstico acumulado (todo verificado):
+1. Identify/endpoint/aor trio 700: cargados y correctos (pjsip list).
+2. REGISTER desde .50 con identify /32 correcto: sin respuesta observable de res_pjsip.
+3. REGISTER desde .2 (red issabel-dev): paquetes que llegan (drops de parseo del From con tag @ — bug del XML, ya corregido con tags estáticos).
+4. Respuestas 403 sin challenge 401 observadas con identifies mezclados (endpoint sipp sin aors).
+5. El pjsip logger escribe al console/journal — captura intermitente por los recreos.
+
+**Conclusión**: el escenario requiere una ventana estable del lab (sin recreaciones concurrentes) para diagnosticar el matching identify→REGISTER de res_pjsip en Asterisk 24 — o la investigación a nivel de fuentes (res_pjsip_registrar.c / identify behavior). Todo el material está listo para ejecutarlo en ~1 min en esa ventana.
+
