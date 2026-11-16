@@ -48,22 +48,55 @@ function phpagiconf_get() {
 }
 
 function phpagiconf_update($p_id, $p_debug, $p_error_handler, $p_err_email, $p_hostname, $p_tempdir, $p_festival_text2wave, $p_asman_server, $p_asman_port, $p_asmanager, $p_cepstral_swift, $p_cepstral_voice, $p_setuid, $p_basedir) {
-	$asmanager = preg_split('#/#', $p_asmanager);
-	$results = sql("UPDATE phpagiconf SET `debug`=$p_debug, error_handler=$p_error_handler, err_email='$p_err_email', hostname='$p_hostname', tempdir='$p_tempdir', festival_text2wave='$p_festival_text2wave', asman_server='$p_asman_server', asman_port=$p_asman_port, asman_user='".$asmanager[0]."', asman_secret='".$asmanager[1]."', cepstral_swift='$p_cepstral_swift', cepstral_voice='$p_cepstral_voice', setuid=$p_setuid, basedir='$p_basedir' where phpagiid=$p_id");
+	global $db;
+
+	// $p_asmanager ("user/secret") arrives from the API module or the GUI form
+	// and is optional: an empty or partial value must never wipe the stored AMI
+	// credentials, because phpagi.conf is regenerated from them right after a
+	// save and AGIs depend on them.
+	$asman_user = '';
+	$asman_secret = '';
+	if ($p_asmanager !== '') {
+		$parts = preg_split('#/#', $p_asmanager, 2);
+		$asman_user = $parts[0];
+		$asman_secret = isset($parts[1]) ? $parts[1] : '';
+	}
+	$current = phpagiconf_get();
+	if (!is_array($current)) {
+		$current = array();
+	}
+	if ($asman_user === '') {
+		$asman_user = isset($current['asman_user']) ? $current['asman_user'] : '';
+	}
+	if ($asman_secret === '') {
+		$asman_secret = isset($current['asman_secret']) ? $current['asman_secret'] : '';
+	}
+
+	$sql = 'UPDATE phpagiconf SET `debug` = ?, error_handler = ?, err_email = ?, hostname = ?, tempdir = ?, festival_text2wave = ?, asman_server = ?, asman_port = ?, asman_user = ?, asman_secret = ?, cepstral_swift = ?, cepstral_voice = ?, setuid = ?, basedir = ? WHERE phpagiid = ?';
+	$results = $db->query($sql, array($p_debug, $p_error_handler, $p_err_email, $p_hostname, $p_tempdir, $p_festival_text2wave, $p_asman_server, $p_asman_port, $asman_user, $asman_secret, $p_cepstral_swift, $p_cepstral_voice, $p_setuid, $p_basedir, $p_id));
+	if ($db->IsError($results)) {
+		die_issabelpbx($results->getDebugInfo());
+	}
 }
 
 function phpagiconf_add($p_debug, $p_error_handler, $p_err_email, $p_hostname, $p_tempdir, $p_festival_text2wave, $p_asman_server, $p_asman_port, $p_asmanager, $p_cepstral_swift, $p_cepstral_voice, $p_setuid, $p_basedir) {
 	global $amp_conf;
+	global $db;
+
 	if (!empty($p_asmanager)) {
-		$asmanager = preg_split('#/#', $p_asmanager); 
+		$parts = preg_split('#/#', $p_asmanager, 2);
+		$asmanager = array($parts[0], isset($parts[1]) ? $parts[1] : '');
 	} else {
-		$asmanager = array ($amp_conf['AMPDBUSER'], $amp_conf['AMPDBPASS']);
+		$asmanager = array (isset($amp_conf['AMPDBUSER']) ? $amp_conf['AMPDBUSER'] : '', isset($amp_conf['AMPDBPASS']) ? $amp_conf['AMPDBPASS'] : '');
 	}
 
-        $s = "INSERT INTO phpagiconf
-(`debug`, error_handler, err_email, hostname, tempdir, festival_text2wave, asman_server, asman_port, asman_user, asman_secret, cepstral_swift, cepstral_voice,setuid, basedir)
-VALUES ($p_debug, $p_error_handler, '$p_err_email', '$p_hostname', '$p_tempdir', '$p_festival_text2wave', '$p_asman_server', $p_asman_port, '".$asmanager[0]."', '".$asmanager[1]."', '$p_cepstral_swift', '$p_cepstral_voice', $p_setuid, '$p_basedir')";
-        $results = sql( $s );
+	$sql = 'INSERT INTO phpagiconf
+(`debug`, error_handler, err_email, hostname, tempdir, festival_text2wave, asman_server, asman_port, asman_user, asman_secret, cepstral_swift, cepstral_voice, setuid, basedir)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+	$results = $db->query($sql, array($p_debug, $p_error_handler, $p_err_email, $p_hostname, $p_tempdir, $p_festival_text2wave, $p_asman_server, $p_asman_port, $asmanager[0], $asmanager[1], $p_cepstral_swift, $p_cepstral_voice, $p_setuid, $p_basedir));
+	if ($db->IsError($results)) {
+		die_issabelpbx($results->getDebugInfo());
+	}
 
 }
 

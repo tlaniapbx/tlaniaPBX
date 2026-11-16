@@ -17,10 +17,18 @@ $festival_text2wave = isset($_REQUEST['festival_text2wave'])?$_REQUEST['festival
 $asman_server = isset($_REQUEST['asman_server'])?$_REQUEST['asman_server']:'localhost';
 $asman_port = isset($_REQUEST['asman_port'])?$_REQUEST['asman_port']:'5038';
 $asmanager = isset($_REQUEST['asmanager'])?$_REQUEST['asmanager']:''; // This comes from the API module
+$asman_user = isset($_REQUEST['asman_user'])?$_REQUEST['asman_user']:'';
+$asman_secret = isset($_REQUEST['asman_secret'])?$_REQUEST['asman_secret']:'';
 $cepstral_swift = isset($_REQUEST['cepstral_swift'])?$_REQUEST['cepstral_swift']:'/opt/swift/bin/swift';
 $cepstral_voice = isset($_REQUEST['cepstral_voice'])?$_REQUEST['cepstral_voice']:'David';
 $setuid = isset($_REQUEST['setuid'])?$_REQUEST['setuid']:'0';
 $basedir = isset($_REQUEST['basedir'])?$_REQUEST['basedir']:'/var/lib/asterisk/agi-bin/';
+
+// AMI credentials come from the username/secret form fields below, or as a
+// combined "user/secret" string from the API module (asmanager).
+if ($asmanager === '' && ($asman_user !== '' || $asman_secret !== '')) {
+	$asmanager = $asman_user.'/'.$asman_secret;
+}
 
 $dispnum = "phpagiconf"; //used for switch on config.php
 
@@ -105,6 +113,14 @@ if (is_array($thisConfig)) {
 		<td><a href="#" class="info"><?php echo __("Port")?><span><?php echo __("Port to connect to manager.")?></span></a></td>
 		<td><input type="text" class="input" name="asman_port" value="<?php echo $asman_port; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
+	<tr>
+		<td><a href="#" class="info"><?php echo __("Username")?><span><?php echo __("Username to connect to Asterisk Manager API (asmanager).")?></span></a></td>
+		<td><input type="text" class="input" name="asman_user" value="<?php echo $asman_user; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+	</tr>
+	<tr>
+		<td><a href="#" class="info"><?php echo __("Secret")?><span><?php echo __("Secret to connect to Asterisk Manager API (asmanager).")?></span></a></td>
+		<td><input type="text" class="input" name="asman_secret" value="<?php echo $asman_secret; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+	</tr>
 <?php echo $module_hook->hookHtml; ?>
 	<tr><td colspan="2"><h5><?php echo __("Fast AGI config"); ?></h5></td></tr>
 	<tr>
@@ -134,4 +150,4 @@ if (is_array($thisConfig)) {
 <script>
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-<?php echo form_action_bar($extdisplay); ?>
+<?php echo form_action_bar($extdisplay ?? ''); ?>
