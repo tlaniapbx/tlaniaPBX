@@ -49,7 +49,7 @@ Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota 
 | TD-39 | LOW | queues dialplan.php:101 | escape de ; descartado en QREGEX | auditoría Fase 4 | **corregido** (F4-A) |
 | TD-40 | LOW | extensions.class.php:1296 | `$stra[$i]` typo en pruning de opciones ConfBridge | auditoría Fase 4 | **corregido** (F4-A) — reproducido y pineado por test |
 | TD-41 | MEDIUM | sitios SQL adyacentes (ver SEC-16) | interpolaciones restantes en ivr/findmefollow/paging/queues | writer F4-A | **corregido** (F4-B) — todos los sitios nombrados parametrizados; test 78 asserts |
-| TD-42 | LOW | paging_get_devs():735 + findmefollow_get() | escapeSimple (válido) no migrado a placeholders por consistencia | writer F4-B | pendiente — F4-C (no bloquea) |
+| TD-42 | LOW | paging_get_devs():735 + findmefollow_get() | escapeSimple (válido) no migrado a placeholders por consistencia | writer F4-B | **corregido** (F4-C) — además el UPDATE de findmefollow_get interpolaba grptime/pre_ring/needsconf SIN escapar (valores derivados de ASTDB): los 5 campos ahora bindean; suite 82 asserts |
 
 ## Deuda arquitectónica pendiente de clasificar (Fase 5)
 

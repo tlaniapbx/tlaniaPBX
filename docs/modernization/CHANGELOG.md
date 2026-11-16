@@ -2,6 +2,11 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.4.3] — 2026-11-15 — Wave F4-C
+
+- TD-42 cerrado: paging_get_devs y findmefollow_get a placeholders `?` + IsError; el UPDATE de findmefollow_get interpolaba grptime/pre_ring/needsconf sin escapar (ASTDB-derived) — 5 campos bindean.
+- Suite callpath_fixes_test 78 → **82 asserts**; arnés 25/25; E_ALL gate exit 0; phpcs sin hallazgos nuevos.
+
 ## [0.4.2] — 2026-11-16 — Paquete DAHDI 3.4.0 para kernels modernos
 
 - Serie de 7 parches commiteada en `patches/dahdi-3.4.0-modern-kernels/` (buildroot 0001/0003-0006 + 7000 propio: `.o_shipped`→cp + objtool-exclude + loader opt-in por IBT; 7100 propio: opvxa1200 `ccflags-y` + `DAHDI_SPAN_OPS` incondicional).
