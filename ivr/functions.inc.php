@@ -692,8 +692,10 @@ function ivr_save_details($vals){
 //save ivr entires
 function ivr_save_entries($id, $entries){
     global $db;
-    $id = $db->escapeSimple($id);
-    sql('DELETE FROM ivr_entries WHERE ivr_id = "' . $id . '"');
+    $foo = $db->query('DELETE FROM ivr_entries WHERE ivr_id = ?', array($id));
+    if($db->IsError($foo)) {
+        die_issabelpbx($foo->getDebugInfo());
+    }
 
     if ($entries) {
         for ($i = 0; $i < count($entries['ext']); $i++) {
@@ -775,8 +777,14 @@ function ivr_draw_entries($id){
 //delete an ivr + entires
 function ivr_delete($id) {
     global $db;
-    sql('DELETE FROM ivr_details WHERE id = "' . $db->escapeSimple($id) . '"');
-    sql('DELETE FROM ivr_entries WHERE ivr_id = "' . $db->escapeSimple($id) . '"');
+    $foo = $db->query('DELETE FROM ivr_details WHERE id = ?', array($id));
+    if($db->IsError($foo)) {
+        die_issabelpbx($foo->getDebugInfo());
+    }
+    $foo = $db->query('DELETE FROM ivr_entries WHERE ivr_id = ?', array($id));
+    if($db->IsError($foo)) {
+        die_issabelpbx($foo->getDebugInfo());
+    }
 }
 //----------------------------------------------------------------------------
 // Dynamic Destination Registry and Recordings Registry Functions
@@ -817,9 +825,11 @@ function ivr_check_destinations($dest=true) {
 
 function ivr_change_destination($old_dest, $new_dest) {
     global $db;
-     $sql = "UPDATE ivr_entries SET dest = '$new_dest' WHERE dest = '$old_dest'";
-     $db->query($sql);
-
+    $sql = 'UPDATE ivr_entries SET dest = ? WHERE dest = ?';
+    $foo = $db->query($sql, array($new_dest, $old_dest));
+    if($db->IsError($foo)) {
+        die_issabelpbx($foo->getDebugInfo());
+    }
 }
 
 
