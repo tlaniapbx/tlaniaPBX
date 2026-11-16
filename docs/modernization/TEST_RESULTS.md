@@ -199,3 +199,8 @@ Transversal CDR/CEL: **Verificado** — 29 ANSWERED + 1 NO ANSWER persistidos en
 
 **Resumen runtime**: 8 escenarios verificados (algunos parciales) + I1–I6 + A1–A5 · 9 pendientes con método documentado (requieren sipp XML custom / fixtures de llamada activa / trunk de prueba) — siguiente unidad de trabajo.
 
+
+### Escenarios 1 (registro) y 16 (fallo de auth): **No probados** — intento documentado
+
+Dos corridas con sipp XML de REGISTER con challenge (reg_ok/reg_bad) contra un trio `pjsip 700` (endpoint/auth/aor) terminan en timeout sin contacto — el intercambio no completa. Escenarios XML guardados en `docker/tests/sipp/` (workspace) con el método completo y el siguiente paso de depuración (`-trace_msg`). El resto de la matriz (tabla anterior) queda sin cambios.
+
