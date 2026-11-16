@@ -2,6 +2,11 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.5.2] — 2026-11-16 — I2/I6 verificados + hallazgos runtime y packaging
+
+- I2: retrieve_conf idempotente (diff=0 entre corridas). I6: navegación E_ALL de 14 módulos → 4 hallazgos runtime (TD-54, backlog).
+- TD-55: el RPM instala 57/82 módulos (los 7 auditados faltantes instalados desde fuente para el test); decisión de packaging en M10. backup install flaky en 1ª corrida (PEAR escapeSimple TypeError) documentado.
+
 ## [0.5.1] — 2026-11-16 — Entrega: 4 PRs apilados por áreas
 
 - Fase 6 runtime: install limpio + smoke **27/27** con imagen instalada (Asterisk 24/PHP 8.5.12, 25 llamadas SIPp con RTP).

@@ -137,3 +137,16 @@ Entorno: `docker/` compose (proyecto `issabel-dev`), imagen instalada `issabel/i
 
 - I2 (idempotencia del retrieve), I6 (logs E_ALL navegando módulos), escenarios A1–A5 y los 17 de la misión con SIPp dirigido; nivel web con Playwright.
 - Mejora del harness docker: esperar fin de `install_amp` antes de los checks (docker/ es workspace, no versionado).
+
+### I6 — logs E_ALL navegando módulos: **Verificado** (2026-11-16)
+
+Método: login por curl (AUTHTYPE=database) + GET de los 14 módulos tocados por las olas; delta de `/var/log/asterisk/issabelpbx.log`. Los 7 módulos no empaquetados en el RPM se instalaron desde el workspace (`module_admin install`, como asterisk) para poder navegarlos.
+
+- customerdb: **"Add Customer" renderiza** (fix TD-44 verificado en vivo) · phpagiconf: campo `asman_user` restaurado (TD-45) · asternicivr: aviso sin fatal (TD-43) · backup/inventorydb/fax/superfecta: renderizan contenido real.
+- Log: 131 líneas nuevas → **4 hallazgos runtime** (invisibles al estático, backlog no bloqueante → TD-54):
+  1. `customerdb/page.customerdb.php:155` + `inventorydb:165` — undefined `$tabindex` (WARNING)
+  2. `manager/functions.inc.php:233` — array offset on null (WARNING)
+  3. `superfecta/page.superfecta.php:222` — `explode(null)` deprecado ×7 (DEPRECATED)
+- Descubrimiento de packaging: **el RPM instala solo 57/82 módulos** — los 7 auditados que faltaban no vienen empaquetados (decisión upstream) → instalados desde fuente para este test → TD-55 (decisión de packaging para Tlania en M10).
+- Nota: `module_admin install backup` falla en la primera corrida (PEAR `escapeSimple` TypeError con conexión nula) y funciona en la segunda — flake registrado en TD-55.
+
