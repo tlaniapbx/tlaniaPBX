@@ -157,8 +157,9 @@ preflight_fixture_ids() {
       UNION ALL SELECT CONCAT_WS(' ', 'meetme', exten, description) FROM meetme WHERE exten='$CONF_ROOM' AND description<>'Battery conference'
       UNION ALL SELECT CONCAT_WS(' ', 'miscapps', ext, description) FROM miscapps WHERE ext='$IVR_DIALIN' AND description<>'Battery IVR dialin'"
     local foreign
-    foreign=$($D exec -e MYSQL_PWD="$DBPW" "$P" mysql -N -u root asterisk -e "$q" 2>&1) || {
-        echo "ABORT: preflight no pudo consultar la base: $foreign"; return 1; }
+    # stderr fuera: MariaDB 11.8 avisa ahí que el nombre 'mysql' está deprecado
+    foreign=$($D exec -e MYSQL_PWD="$DBPW" "$P" mysql -N -u root asterisk -e "$q" 2>/dev/null) || {
+        echo "ABORT: preflight no pudo consultar la base asterisk en $P"; return 1; }
     if [ -n "$foreign" ]; then
         echo "ABORT: los IDs de la batería ya tienen datos ajenos; no se toca nada:"
         echo "$foreign" | sed 's/^/  /'

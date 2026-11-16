@@ -177,20 +177,20 @@ Método general: fixtures por SQL + `retrieve_conf` + `channel originate` + aser
 
 | # | Escenario | Estado | Evidencia |
 |---|---|---|---|
-| 1 | Registro PJSIP | **No probado** — el endpoint del lab es anónimo (no registra); requiere endpoint con auth + sipp register XML | método: sipp -sf register.xml → `pjsip show contacts` |
+| 1 | Registro PJSIP | **Verificado** (2026-11-16, sesión de revisión) — REGISTER con auth digest de 600 desde sipp → contacto presente | `tests/sipp/mission_scenarios.sh` escenario A, 2 corridas |
 | 2 | Llamada interna 600→601 | **Verificado** — smoke: 20 llamadas a 600 + 5 eco con RTP a 601 vía dialplan | smoke.sh |
 | 3 | Llamada entrante | **Verificado (parcial)** — las llamadas del endpoint sipp entran por PJSIP al lab; ruta entrante formal (DID) pendiente | smoke.sh |
 | 4 | Llamada saliente | **No probado** — requiere trunk; método: trunk de prueba hacia el contenedor sipp | |
-| 5 | IVR | **Verificado** — originate a `[ivr-1]`, timeout limpio, h limpio; DTMF pendiente (sipp XML) | full log 05:57 |
+| 5 | IVR | **Verificado** — originate a `[ivr-1]` + DTMF por INFO dtmf-relay: dígito 1 enrutado por `1@ivr-1` | full log + `mission_scenarios.sh` F |
 | 6 | Ringgroup | **Verificado** — A1 | originate + full log |
 | 7 | Cola | **Verificado parcial** — config `[800]` generada + app_queue cargado; sin agentes la captura fue parcial | queues_additional.conf |
 | 8 | Buzón de voz | **Verificado** — `*98` ejecutó `app-dialvm: Asking for mailbox` limpio | full log |
 | 9 | Transferencia | **No probado** — requiere 2 canales activos + DTMF (sipp XML custom) | |
 | 10 | MoH | **Verificado (parcial)** — clase `default` activa con directorio; escucharlo en llamada requiere llamada activa | `moh show classes` |
-| 11 | Grabación | **No probado** — MixMonitor en llamada activa (sipp XML) | |
-| 12 | Desvío (CF) | **No probado** — códigos *72 generados en dialplan; ejecución requiere llamada + DTMF | dialplan generado |
+| 11 | Grabación | **Verificado** — MixMonitor sobre llamada 600→601 activa, .wav de 81964 bytes | `mission_scenarios.sh` C |
+| 12 | Desvío (CF) | **Verificado** — DB(CF/600)=601 → `GosubIf(...cf,1)` en macro-dial-one → atiende PJSIP/601, sin canal a 600 | `mission_scenarios.sh` D |
 | 13 | Parking | **Verificado parcial** — contextos `parkedcalls` generados (25 refs); parqueo real requiere llamada activa | dialplan |
-| 14 | Conferencia | **No probado** — ConfBridge disponible en Asterisk 24; requiere fixture de conferencia | |
+| 14 | Conferencia | **Verificado** — sala 8999 (tabla meetme) → `ConfBridge` con 1 participante | `mission_scenarios.sh` E |
 | 15 | Colgado durante Gosub | **Verificado** — A1: `h@from-internal` + `h` de ivr-1 ejecutaron limpio tras colgado | full log |
 | 16 | Fallo de auth PJSIP | **No probado** — 1er intento: endpoint 700 no cargó en pjsip (404); método: pjsip_custom con auth + sipp `-ap wrongpass` → esperado 401 | |
 | 17 | Recuperación de conexiones | **Verificado** — `systemctl restart asterisk` → active + transports + servicios | |
@@ -199,6 +199,8 @@ Transversal CDR/CEL: **Verificado** — 29 ANSWERED + 1 NO ANSWER persistidos en
 
 **Resumen runtime**: 8 escenarios verificados (algunos parciales) + I1–I6 + A1–A5 · 9 pendientes con método documentado (requieren sipp XML custom / fixtures de llamada activa / trunk de prueba) — siguiente unidad de trabajo.
 
+
+> **Superado (2026-11-16, sesión de revisión).** Las secciones siguientes sobre el registro (escenarios 1/16, "bloqueado", sniffer, tcpdump, pjproject log_level) son el historial de depuración. El registro con auth digest quedó **Verificado** con `tests/sipp/mission_scenarios.sh` (ver "Revisión y verificación en Docker" al final). Causa probable de los bloqueos: el endpoint de prueba `sipp` de la imagen se identifica por `172.30.0.0/24` (red de `issabel-dev`), mientras el stack `issabel-runtime` usa `172.31.0.0/24`; el tráfico al 5060 del stack runtime no tiene endpoint. El escenario 16 (rechazo de auth) sigue **No probado**.
 
 ### Escenarios 1 (registro) y 16 (fallo de auth): **No probados** — intento documentado
 
@@ -382,4 +384,22 @@ Comparación de los paquetes (working vs failing): el From `sip:700@172.30.0.10`
 **Requiere**: la captura de los bytes exactos del paquete (tcpdump -X en el host/veth o el wireshark decode del pcap del pjsip logger) o la lectura del parser pjproject (pjsip_from parser / pj_scan) de Asterisk 24 con el input exacto.
 
 Los registros con tags alfanuméricos puros, sin @, sin guiones, con el host correcto y el identify correcto: **el parse pjproject falla igual** → la causa está en el parser pjproject con ese input o en la capa de transporte (no en el contenido del header visible).
+
+## Revisión y verificación en Docker (2026-11-16, sesión de revisión)
+
+Una revisión independiente de los 13 commits sin publicar (`2ff60f56..4c777e67`, gentle-ai review, 4 lentes, aprobada con 13 advertencias no bloqueantes) encontró y esta sesión corrigió:
+
+- **TD-32 seguía roto**: `8687b080` quitó los `$cron=array()` de `annually`..`daily` pero dejó el de `case 'hourly'`, al que caen todos por fallthrough: ninguna frecuencia aleatoria conservaba `command`. Además el día del mes era `rand(1, 31)` (fechas imposibles, p. ej. 31 de febrero). Fix en `queues/functions.inc/cron.php` (sin reinicios, día 1..28) + `framework/tests/queues_cron_test.php`: **RED 9 fallos → GREEN** (incluye 500 sorteos dentro de rango y regresión de los caminos fijos/custom/never).
+- **`tests/sipp/mission_scenarios.sh` podía borrar datos ajenos** (limpieza con `DELETE ... WHERE id=1` sin filtro): ahora un preflight aborta (exit 2) si los IDs de la batería tienen filas sin su marca y la limpieza solo borra filas marcadas. La clave root de MariaDB ya no está en el script: se lee de `/etc/issabel.conf` del contenedor (o `MYSQL_ROOT_PW`) y viaja por `MYSQL_PWD`. Las esperas fijas de B–E se reemplazaron por sondeos con plazo.
+
+Evidencia (imagen `issabel/issabelpbx:alma10` reconstruida con el fix; Asterisk 24.0.0, PHP 8.5.12, MariaDB 11.8.8):
+
+| Prueba | Resultado |
+|---|---|
+| Arnés `framework/tests/` (32 suites, incluye la nueva) | **32/32 PASS** |
+| `php -l` de todos los PHP versionados (8.5.12) | 0 errores |
+| `mission_scenarios.sh` en `issabel-runtime` (corrida 1 y 2) | **15/15 PASS** las dos veces; 0d: crontab `38 21 25 3 * .../queue_reset_stats.php --id=800` |
+| Preflight con un IVR ajeno (`ivr_details` id 1 `CustomerIVR`) | ABORT exit 2, la fila y su entrada quedaron intactas |
+| `docker/tests/smoke.sh` en `issabel-dev` (stack por defecto) | **27/27 PASS** (incluye 20 llamadas SIPp a 600 y 5 con RTP a 601) |
+| `smoke.sh` contra `issabel-runtime` | 25/27: las 2 llamadas SIPp fallan por el identify `172.30.0.0/24` del endpoint de prueba (config de lab, no producto) |
 
