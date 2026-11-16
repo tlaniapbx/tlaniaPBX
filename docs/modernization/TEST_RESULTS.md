@@ -220,3 +220,9 @@ Intento final con identify → endpoint 700 + password hardcodeado en el XML (`[
 
 Infra del test (reutilizable): contenedor sipp con `--entrypoint /bin/sh` (el entrypoint del imagen pisa el comando), identify acotado /32 temporal (restaurar /25), XMLs en `docker/tests/sipp/` (workspace). `pjsip reload` no existe en Asterisk 24 → `module reload res_pjsip.so`.
 
+
+### Bloqueo de coordinación del lab compartido (2026-11-16): TD-57
+
+Los escenarios 1 (registro) y 16 (auth-401) requieren ~1 min de configuración de prueba en el contenedor pbx, pero el stack docker compartido está siendo ciclado por otra sesión activa (recrea `issabel-dev-pbx-1` con imágenes distintas cada pocos minutos — última: `issabel/emailmodule:alma10`), lo que borra el fixture a mitad de test. **Estado de ambos: No probados — Bloqueado (TD-57, coordinación de lab).**
+
+Todo el material para ejecutarlos en ~1 min cuando el lab esté disponible está guardado y probado parcialmente: XMLs (`docker/tests/sipp/reg_ok.xml`, `reg_bad.xml`), servicio `sipptest` con IP fija en compose, script de fixture (`tests/sipp/pbx_fixture.sh`), hallazgos técnicos (identify por red intercepta por especificidad — /32 gana a /25; tags SIP con `@` son inválidos; `pjsip reload` no existe en Asterisk 24, usar `module reload res_pjsip.so`; SQL fixtures requieren ints en modo estricto).
