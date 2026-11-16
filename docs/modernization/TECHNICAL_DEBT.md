@@ -38,6 +38,17 @@ Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota 
 | TD-28 | MEDIUM | dictate (${DICTFILE}/${DICTFMT}) + recordings (${RECFILE}) | SEC-12: candidatos shell no cubiertos por la auditoría nombrada | writers SEC | **corregido** (Wave SEC-2) — helpers + FILTER + storage whitelist; guard muerto reemplazado; test 32 PASS; pendiente validación runtime |
 | TD-29 | LOW (doc) | fax/ | SEC-13: whitelist FILTER ASCII — acentos caen en el email de fax | writers SEC | aceptado/documentado |
 | TD-30 | MEDIUM | dialparties.agi:118,111 + directory.agi:135 + ambas copias phpagi | SEC-14: `exec_sipaddheader`/`set_alertinfo` (API chan_sip) con llamadores vivos en el AGI de routing — no-op en Ast 24 sin chan_sip; migrar a HASH(__SIPHEADERS)/func-apply-sipheaders | worker SEC-2 W3 | **corregido** (Wave SEC-2) — `set_sipheader()` en twins + b(func-apply-sipheaders) en dialopts de macro-dial; test nuevo 33 asserts; pendiente validación runtime (INVITE real, herencia FMPR/FMGL) |
+| TD-31 | HIGH | ivr/functions.inc.php:812 | `UPDATE ivr_entires` typo — cambios de destino de IVR nunca se aplicaban | auditoría Fase 4 | **corregido** (F4-A) |
+| TD-32 | HIGH | queues/functions.inc/cron.php:67 | `in_array` con args invertidos → TypeError fatal PHP 8 en retrieve_conf con cron_random | auditoría Fase 4 | **corregido** (F4-A) |
+| TD-33 | HIGH | findmefollow/functions.inc.php:170 | label malformado de GotoIf — pisa __ALERT_INFO en llamadas con alert | auditoría Fase 4 | **corregido** (F4-A) |
+| TD-34 | MEDIUM | paging/agi-bin/page.agi:152 | SPAGE saltaba todos los dispositivos PJSIP (feature muerto en Ast 24) | auditoría Fase 4 | **corregido** (F4-A) — PJSIP_ENDPOINT in-AGI; lab → Fase 6 |
+| TD-35 | MEDIUM | findmefollow/functions.inc.php:69 | hints toggle fmf sin tech pjsip (sin BLF en PJSIP-only) | auditoría Fase 4 | **corregido** (F4-A) |
+| TD-36 | MEDIUM | queues queue_conf.php:173,191 | escape de coma descartado → args posicionales corridos | auditoría Fase 4 | **corregido** (F4-A) |
+| TD-37 | LOW | voicemail/functions.inc.php:859,990-1027 | condición duplicada imap + switch muerto de 35 líneas | auditoría Fase 4 | **corregido** (F4-A) |
+| TD-38 | LOW | ringgroups/functions.inc.php:437 + findmefollow:568 | claves de config sin isset (ruido E_ALL) | barrido E_ALL | **corregido** (F4-A) — compuerta E_ALL exit 0 |
+| TD-39 | LOW | queues dialplan.php:101 | escape de ; descartado en QREGEX | auditoría Fase 4 | **corregido** (F4-A) |
+| TD-40 | LOW | extensions.class.php:1296 | `$stra[$i]` typo en pruning de opciones ConfBridge | auditoría Fase 4 | **corregido** (F4-A) — reproducido y pineado por test |
+| TD-41 | MEDIUM | sitios SQL adyacentes (ver SEC-16) | interpolaciones restantes en ivr/findmefollow/paging/queues | writer F4-A | pendiente — Wave F4-B (no bloquea) |
 
 ## Deuda arquitectónica pendiente de clasificar (Fase 5)
 

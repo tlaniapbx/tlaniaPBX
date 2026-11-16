@@ -58,6 +58,23 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 
 - Arnés completo post-Wave SEC-2: **22/22 PASS** (`/tmp/issabelpbx-baseline/harness3/`, `harness4/`); phpcs global estable **1E+22W**.
 
+## Wave F4-A — fixes de tránsito de llamada + compuerta E_ALL (2026-11-15)
+
+| Unidad | Commits | Resultado |
+|---|---|---|
+| Harness E_ALL (94 archivos, 20 framework + 74 módulos) | `97fd2fb4` | baseline exit 1 (2 hallazgos) → **exit 0** tras fixes |
+| ivr: tabla typo + parametrización (SEC-15) | `4ae26a43` | 41-assert suite RED(29 FAIL)→GREEN |
+| queues: TypeError PHP 8 + escapes posicionales | `4e593052` | (mismo test) |
+| findmefollow: GotoIf + hints pjsip + guard | `ba6a712c` | (mismo test) |
+| paging: SPAGE llega a PJSIP (PJSIP_ENDPOINT in-AGI) | `0e578271` | (mismo test) |
+| voicemail: guard imap + switch muerto | `d644c3a7` | (mismo test) |
+| ringgroups: isset guard | `47dd2a86` | (mismo test) |
+| ext_meetme pruning typo (reproducido vivo: caía 'ac') | `f39fb88b` | (mismo test) |
+| suite callpath_fixes_test (41 asserts) | `eda11fdb` | ALL PASS |
+
+- Arnés completo: **25/25 PASS** (`/tmp/issabelpbx-baseline/harness6/`); phpcs global estable **1E+22W**; compuerta E_ALL **exit 0** (0 hallazgos vivos en 94 archivos; db_connect NEEDS-RUNTIME y vendor PEAR excluidos por diseño).
+- Adjacentes diferidos (directiva del usuario: se resuelven al final si no bloquean): SEC-16/TD-41 (SQL adyacente en ivr/findmefollow/paging/queues), FOLLOWME_AUTO_CREATE:531 raw read, queue_conf iface sin escapar.
+
 ## Pruebas de integración / funcionales
 
 **No probado** — plan en TEST_PLAN.md (Fase 6). El entorno docker documentado (`issabel/base:alma10` → `issabel/pbx` → `issabel/framework` → `issabel/issabelpbx`) debe inspeccionarse antes de usarse (misión §12: no presuponer disponibilidad; requiere sudo: `make -C docker … DOCKER="sudo docker"`).

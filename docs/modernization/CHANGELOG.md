@@ -2,6 +2,13 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.4.0] — 2026-11-15 — Fase 4-A: fixes de tránsito de llamada + compuerta E_ALL
+
+- Harness E_ALL (94 archivos include-sweep, `97fd2fb4`): baseline exit 1 → **exit 0** tras las correcciones.
+- 13 fixes en 6 módulos + generador (8 commits, `4ae26a43`..`eda11fdb`): ivr tabla typo (destinos nunca se aplicaban) + SQLi parametrizada; queues TypeError PHP 8 en retrieve_conf + escapes posicionales; findmefollow GotoIf malformado (pisaba __ALERT_INFO) + hints pjsip; paging SPAGE llega a PJSIP; voicemail guard imap + switch muerto; ringgroups guard; ext_meetme pruning typo.
+- Suite callpath_fixes_test (41 asserts) RED(29)→GREEN; arnés **25/25 PASS**; phpcs estable 1E+22W.
+- Adjacentes diferidos: SEC-16/TD-41 (SQL adyacente), FOLLOWME_AUTO_CREATE:531, queue_conf iface.
+
 ## [0.3.1] — 2026-11-15 — Wave SEC-2
 
 - `e4e4af34` SEC-11: manager deny/permit escapados (test renderiza la página real con fila hostil; 32 asserts).
