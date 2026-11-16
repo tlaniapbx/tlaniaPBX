@@ -66,7 +66,7 @@ function findmefollow_get_config($engine) {
 				$device_list = core_devices_list("all", 'full', true);
 				if(is_array($device_list)) {
 					foreach ($device_list as $device) {
-			          if ($device['tech'] == 'sip' || $device['tech'] == 'iax2') {
+			          if ($device['tech'] == 'sip' || $device['tech'] == 'iax2' || $device['tech'] == 'pjsip') {
 						  $ext->add($contextname, $fmf_code.$device['id'], '', new ext_goto("1",$fmf_code,"app-fmf-toggle"));
 						  $ext->addHint($contextname, $fmf_code.$device['id'], "Custom:FOLLOWME".$device['id']);
         			  }
@@ -167,7 +167,7 @@ function findmefollow_get_config($engine) {
 						// If ALERTINFO is set, then skip to the next set command. This was modified to two lines because the previous
 						// IF() couldn't handle ':' as part of the string. The jump to PRIORITY+2 allows for now destination label
 						// which is needed in the 2.3 version.
-						$ext->add($contextname, $grpnum, '', new ext_gotoif('$["x${ALERT_INFO}"!="x"]','$[${PRIORITY}+2])}'));
+						$ext->add($contextname, $grpnum, '', new ext_gotoif('$["x${ALERT_INFO}"!="x"]','$[${PRIORITY}+2]'));
 						$ext->add($contextname, $grpnum, '', new ext_setvar("__ALERT_INFO", str_replace(';', '\;', $dring) ));
 					}
 					// If pre_ring is set, then ring this number of seconds prior to moving on
@@ -565,7 +565,7 @@ function findmefollow_configpageload() {
 // If we are auto-creating a followme for each extension then add the hook funcitons for
 // extensions and users.
 //
-if ($amp_conf['FOLLOWME_AUTO_CREATE']) {
+if (isset($amp_conf['FOLLOWME_AUTO_CREATE']) && $amp_conf['FOLLOWME_AUTO_CREATE']) {
 	function findmefollow_configprocess() {
 		global $amp_conf;
 
