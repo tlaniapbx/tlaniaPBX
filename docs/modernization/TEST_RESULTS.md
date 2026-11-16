@@ -307,3 +307,12 @@ Estado de la infraestructura al cierre: TODO configurado y verificado correcto (
 
 **Siguiente unidad**: (a) ventana estable del lab sin recreaciones concurrentes + `-trace_msg` + journal para el intercambio completo; (b) lectura de `res_pjsip_endpoint_identifier_ip.c`/distributor de Asterisk 24 (¿identify aplica a REGISTER?); (c) alternativa: patrón estándar sin identify por IP. Rig completo guardado: `docker/tests/sipp/` + `tests/runtime-compose.yaml` (sipptest IP fija).
 
+
+### Diagnóstico final de red del registro (2026-11-16, cierre del tramo)
+
+Captura con DEBUG 3 + pjsip logger verbose: **cero trazas del REGISTER** (ni llegada, ni identify, ni respuesta) desde 172.31.0.50 → 172.31.0.10:5060, mientras el ICMP entre contenedores funciona y los paquetes anteriores (con tags inválidos) SÍ llegaban y se logueaban como drops.
+
+**Estado**: No probados — **Bloqueado**: el transporte UDP del REGISTER desde la red runtime no completa la entrega al socket de Asterisk en el lab actual, con todo el stack pjsip cargado y correcto. Requiere: captura de paquetes a nivel host/veth/bridge (tcpdump en una ventana controlada) o una infraestructura de lab dedicada — el rig determinístico (compose con IP fija + fixture + XMLs + método) ya está guardado en docker/tests/sipp/ y tests/runtime-compose.yaml.
+
+Criterios de la misión §11.4 afectados: "Registro PJSIP" y "fallos de autenticación" — **No probados** (los demás escenarios verificados).
+
