@@ -204,3 +204,12 @@ Transversal CDR/CEL: **Verificado** — 29 ANSWERED + 1 NO ANSWER persistidos en
 
 Dos corridas con sipp XML de REGISTER con challenge (reg_ok/reg_bad) contra un trio `pjsip 700` (endpoint/auth/aor) terminan en timeout sin contacto — el intercambio no completa. Escenarios XML guardados en `docker/tests/sipp/` (workspace) con el método completo y el siguiente paso de depuración (`-trace_msg`). El resto de la matriz (tabla anterior) queda sin cambios.
 
+
+### Escenarios 1 (registro PJSIP) y 16 (fallo de auth 401): **No probados — bloqueado por infra de lab**
+
+Tres intentos con sipp XML de REGISTER + challenge (reg_ok/reg_bad, password correcto/incorrecto) contra un trio pjsip `700` (endpoint/auth/aor) terminan sin completar el flujo: con `identify` apuntando al endpoint `sipp` los REGISTER no identifican a 700; con identify→700 y match /32 los REGISTER llegan a Asterisk (2 vistos con pjsip logger) pero el flujo no completa — interacción sipp/identify/reload no determinística con contenedores de IP efímera. Escenarios XML (reg_ok/reg_bad con password hardcodeado), método completo y diagnóstico guardados en `docker/tests/sipp/README-register-auth.md` (workspace).
+
+**Solución para la próxima unidad**: contenedor sipp con IP fija declarada en `docker/compose.yaml` (service test) + identify estático a esa IP — elimina el factor efímero y hace los escenarios de registro/auth reproducibles.
+
+Hallazgo lateral verificado en el intento: `pjsip reload` no existe en Asterisk 24 (usar `module reload res_pjsip.so` + los módulos identifier/auth, o `core restart` para reload completo — el full restart sí re-carga las secciones nuevas).
+
