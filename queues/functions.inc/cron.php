@@ -56,19 +56,15 @@ function queues_set_backup_cron() {
             }
         } else {
             switch ($q['cron_schedule']) {
-            case 'annually':
-                $cron=array();
+                        case 'annually':
                 $cron['month']		= rand(1, 12);
-            case 'monthly':
-                $cron=array();
+                        case 'monthly':
                 $cron['dom']		= rand(1, 31);
-            case 'weekly':
-                $cron=array();
+                        case 'weekly':
                 if(!in_array($q['cron_schedule'], array('annually', 'monthly'))) {
                     $cron['dow']	= rand(0, 6);
                 }
-            case 'daily':
-                $cron=array();
+                        case 'daily':
                 $hour				= rand(0, 7) + 21;
                 $cron['hour']		= $hour > 23 ? $hour - 23 : $hour;
             case 'hourly':
