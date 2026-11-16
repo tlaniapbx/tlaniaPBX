@@ -213,3 +213,10 @@ Tres intentos con sipp XML de REGISTER + challenge (reg_ok/reg_bad, password cor
 
 Hallazgo lateral verificado en el intento: `pjsip reload` no existe en Asterisk 24 (usar `module reload res_pjsip.so` + los módulos identifier/auth, o `core restart` para reload completo — el full restart sí re-carga las secciones nuevas).
 
+
+### Escenarios 1 (registro) / 16 (auth-401): **No probados — pendiente debug sipp digest** (2026-11-16)
+
+Intento final con identify → endpoint 700 + password hardcodeado en el XML (`[authentication username="700" password="goodpass"]`) → el flujo REGISTER/401/digest no completa (timeout en sipp, sin contacto). El REGISTER SÍ llega a Asterisk (pjsip logger captura 2 transacciones). Siguiente paso: `-trace_msg` para ver el intercambio (401 challenge, header Authorization generado, respuesta).
+
+Infra del test (reutilizable): contenedor sipp con `--entrypoint /bin/sh` (el entrypoint del imagen pisa el comando), identify acotado /32 temporal (restaurar /25), XMLs en `docker/tests/sipp/` (workspace). `pjsip reload` no existe en Asterisk 24 → `module reload res_pjsip.so`.
+
