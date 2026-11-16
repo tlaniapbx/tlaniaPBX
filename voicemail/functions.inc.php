@@ -856,7 +856,8 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
             }
         }
         $imapuser = isset($imapuser) ? $imapuser : '';
-        if ($imapuser!='' && $imapuser!='') { 
+        $imappassword = isset($imappassword) ? $imappassword : '';
+        if ($imapuser != '' && $imappassword != '') { 
             $vmoptions['imapuser'] = $imapuser; 
             $vmoptions['imappassword'] = $imappassword; 
         } 
@@ -988,42 +989,6 @@ function voicemail_getVoicemail() {
 
 function voicemail_get_title($action, $context="", $account="") {
     $title = "<h2>" . __("Voicemail Administration") . "</h2>";
-    return $title;
-
-    $title = "<h3>" . __("Voicemail Administration") . "<br />";
-    switch ($action) {
-        case "tz":
-            $title .= __("Timezone Definitions");
-            break;
-        case "bsettings":
-            if (!empty($account)) {
-                $title .= __("Basic Settings For: ") . "$account($context)";
-            } else {
-                $title .= __("Basic settings view is for individual accounts.");
-            }
-            break;
-        case "settings":
-            if (!empty($account)) {
-                $title .= __("Advanced Settings For: ") . "$account($context)";
-            } else {
-                $title .= __("System Settings");
-            }
-            break;
-        case "dialplan":
-            $title .= __("Dialplan Behavior");
-            break;
-        case "usage":
-            if (!empty($account)) {
-                $title .= __("Usage Statistics For: ") . "$account($context)";
-            } else {
-                $title .= __("System Usage Statistics");
-            }
-            break;
-        default:
-            $title .= "" . __("Invalid Action");
-            break;
-    }
-    $title .= "</h3>";
     return $title;
 }
 function voicemail_get_scope($extension) {
