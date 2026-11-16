@@ -365,3 +365,12 @@ Pero **Asterisk no los procesa**: cero trazas de pjproject/res_pjsip (ni el pars
 
 Los demás escenarios de misión (10/17 verificados) no dependen de este caso.
 
+
+### Nivel web — validación en el stack dedicado: **Verificado** (2026-11-16)
+
+Login AUTHTYPE=database (curl + sesión) + navegación de **15 páginas de módulos** (customerdb, inventorydb, phpagiconf, asternicivr, manager, fax, superfecta, ivr, queues, findmefollow, paging, backup, core, extensions, advancedsettings): **todas HTTP 200** con contenido renderizado.
+
+Log E_ALL después de navegar: **0 líneas nuevas** ✓ (los fixes de las olas F4-D/E verificados en vivo — sin warnings/notices de PHP en los módulos navegados).
+
+Los tamaños de página idénticos (27989 bytes para los módulos de lista vacía) = el shell del framework + el menú con contenido vacío — patrón normal en installs sin configuración.
+
