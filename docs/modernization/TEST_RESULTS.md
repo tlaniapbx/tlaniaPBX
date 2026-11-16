@@ -272,3 +272,10 @@ Captura completa del intercambio: REGISTER desde 172.31.0.50 → **403 Forbidden
 
 **Pistas para la siguiente unidad** (investigación web ya obtenida): ASTERISK-24290 (parse de CIDR en match — viejo pero relevante), la opción `identify_by` del endpoint (res_pjsip docs: "controls both endpoint matching and AOR determination if a registration occurs"), y el patrón del community post "Unable to apply object type 'identify'" (orden de aplicación identify↔endpoint). Alternativa pragmática si el identify por IP sigue sin matchear REGISTER: usar el patrón estándar (endpoint identificado por username del From/AOR por To — sin identify por IP) con transport restrictivo, o SIP OPTIONS qualify como prueba de conectividad.
 
+
+### Diagnóstico de red del registro (2026-11-16, cierre)
+
+Análisis multi-red: los paquetes desde contenedores de la red issabel-dev (172.30.x) SÍ llegan al pbx runtime (172.31.0.10 — evidenciado por drops de parseo en el log), y los paquetes con tag estático desde la red runtime (172.31.0.50) también se envían (trace_msg) — pero sin respuesta observable de res_pjsip para AOR 700, con identify/endpoint/aor correctos y cargados (verificados con `pjsip list identifies/aors`). El pjsip logger escribe al journal/console — no capturado por los greps usados.
+
+**Estado final escenarios 1/16**: No probados — **pendiente debugging res_pjsip identify+REGISTER matching** (siguiente unidad, con: -trace_msg + pjsip logger en journal + lectura res_pjsip_registrar.c de Asterisk 24, o el patrón estándar sin identify por IP). Rig completo guardado en docker/tests/sipp/ + tests/runtime-compose.yaml (IP fija .50).
+
