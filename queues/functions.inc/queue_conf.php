@@ -170,7 +170,7 @@ class queues_conf {
 					preg_match("/^[a-zA-Z].*\/([\d]+)\@*/",$member,$matches);
 					if (isset($matches[1]) && isset($users[$matches[1]])) {
 						$name = $users[$matches[1]];
-						str_replace(',','\,',$name);
+						$name = str_replace(',','\,',$name);
             
 						$qnostate = queues_get_qnostate($matches[1]);
 						if ($qnostate == 'ignorestate') {
@@ -188,7 +188,7 @@ class queues_conf {
 					preg_match("/^Local\/([\d]+)\@*/",$member,$matches);
 					if (isset($matches[1]) && isset($devices[$matches[1]])) {
 						$name = $users[$matches[1]];
-						str_replace(',','\,',$name);
+						$name = str_replace(',','\,',$name);
 						$qnostate = queues_get_qnostate($matches[1]);
 						if ($qnostate == 'ignorestate') {
 							issabelpbx_log(IPBX_LOG_NOTICE,"Ignoring State information for Queue Member: ".$matches[1]);

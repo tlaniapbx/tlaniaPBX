@@ -98,7 +98,7 @@ function queues_get_config($engine) {
 				// Not sure why someone would ever have a ; in the regex, but since Asterisk has problems with them
 				// it would need to be escaped
 				$qregex = (isset($q['qregex'])?$q['qregex']:'');
-				str_replace(';','\;',$qregex);
+				$qregex = str_replace(';','\;',$qregex);
 			
 				$ext->add($c, $exten, '', new ext_macro('user-callerid'));
 			
