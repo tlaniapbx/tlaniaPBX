@@ -1,0 +1,20 @@
+--- a/drivers/dahdi/Kbuild
++++ b/drivers/dahdi/Kbuild
+@@ -136,10 +136,17 @@
+ 
+ ifneq ($(DAHDI_ARCH),)
+   ifneq ($(wildcard $(src)/vpmadt032_loader/vpmadt032_$(DAHDI_ARCH).o_shipped),)
++    # prebuilt closed-source blob: on objtool/IBT kernels (>= 6.x with X86_KERNEL_IBT) it cannot
++    # pass objtool nor execute safely (no ENDBR). Opt in explicitly with VPMADT032_LOADER=y.
++    ifeq ($(VPMADT032_LOADER),y)
++    # modern kbuild (>= 6.3) dropped %.o_shipped -> %.o support: materialize the prebuilt blob explicitly
++    $(shell cp $(src)/vpmadt032_loader/vpmadt032_$(DAHDI_ARCH).o_shipped $(KBUILD_EXTMOD)/vpmadt032_loader/vpmadt032_$(DAHDI_ARCH).o)
+     $(shell touch $(KBUILD_EXTMOD)/vpmadt032_loader/.vpmadt032_$(DAHDI_ARCH).o.cmd)
+     VPMADT032_LOADER_PRESENT=yes
+     dahdi_vpmadt032_loader-objs += vpmadt032_loader/vpmadt032_$(DAHDI_ARCH).o
+     obj-$(DAHDI_BUILD_ALL)$(CONFIG_DAHDI_VPMADT032_LOADER)	+= dahdi_vpmadt032_loader.o
++OBJECT_FILES_NON_STANDARD_dahdi_vpmadt032_loader.o := y
++    endif # VPMADT032_LOADER=y
+   endif
+ endif
+ 

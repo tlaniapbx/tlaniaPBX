@@ -1,0 +1,9 @@
+853dd2ab60f194ec1e3b47aa803a76d1520f1d99f8cc5c9713345af8c3533cc0  patches/0001-fix-build-with-32-bits-kernel.patch
+070f8d62ef41fea8d7f2caad2fbb3d306f391a905e0b911e15179a4a697b2ac7  patches/0003-xpp-sysfs-Use-const-struct-device_device-if-needed.patch
+405bae1d84adf54564333fa2a955f8e479d01fef78907872517b1e41342e4d93  patches/0004-kernel.h-Add-wrappers-for-del_timer-and-del_timer_sy.patch
+f44cadc3849a5248aaf0c50f4c544d21242fad857c486193c0cd8c96e6f00fb0  patches/0005-Kbuild-Use-ccflags-y-instead-of-EXTRA_CFLAGS.patch
+67fd4c71eea6de0aeb211155abdf23f8fa7c98170ae816aca0bd03125c86c1d4  patches/0006-kernel.h-Add-wrapper-for-renamed-from_timer-function.patch
+e40f6a73c2bfd4d09e435b20acab4540e632ed96ef156d0ff09a37ed0a6525ac  patches/7000-kbuild-modern-kernel-vpmadt032.patch
+981beb7bd6bd757e642b0bdd690394dedcfbccf11379ed97d1578b8507eec4c2  patches/7100-opvxa1200-ccflags-modern-kbuild.patch
+42eb95b0bec52ceb0df872bb8cf2e8a59cf2392ceb808f87b37bb34fe6c8e39f  patches/reference/upstream-pr77-not-in-3.4.0.diff
+fccd6f147b58cbc8f9afb2235bd2eb2140b99d06eec572cf9860ef8d4bf370d1  dahdi-linux-3.4.0.tar.gz (downloads.asterisk.org/pub/telephony/dahdi-linux/releases)

@@ -1,0 +1,7 @@
+0001-fix-build-with-32-bits-kernel.patch
+0003-xpp-sysfs-Use-const-struct-device_device-if-needed.patch
+0004-kernel.h-Add-wrappers-for-del_timer-and-del_timer_sy.patch
+0005-Kbuild-Use-ccflags-y-instead-of-EXTRA_CFLAGS.patch
+0006-kernel.h-Add-wrapper-for-renamed-from_timer-function.patch
+7000-kbuild-modern-kernel-vpmadt032.patch
+7100-opvxa1200-ccflags-modern-kbuild.patch
