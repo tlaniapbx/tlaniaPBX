@@ -2,6 +2,13 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.5.1] — 2026-11-16 — Entrega: 4 PRs apilados por áreas
+
+- Fase 6 runtime: install limpio + smoke **27/27** con imagen instalada (Asterisk 24/PHP 8.5.12, 25 llamadas SIPp con RTP).
+- TEST_PLAN.md real (6 niveles con criterios).
+- Entrega autorizada: PRs #1–#4 apilados por áreas (framework → módulos → DAHDI → docs), squash por área con SHAs de trazabilidad. Merge = decisión del equipo.
+- Nota de infraestructura: el push requería helper de credencial explícito (el helper global de gh está autenticado con otra cuenta).
+
 ## [0.5.0] — 2026-11-16 — Fase 4 completa: tier-3 (F4-D) + módulos MEDIUM (F4-E)
 
 - Auditoría profunda de los 82 árboles completada; 8 suites de regresión nuevas en la semana (arnés 30/30).

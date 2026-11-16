@@ -52,3 +52,16 @@ Ninguno técnico. Decisiones del humano:
 1. Fase 6 (M9) — I1/I3/I4/I5 **Verificados en runtime** (install limpio + smoke 27/27 con imagen instalada; dialplan sin APIs eliminadas; FILTER/__SIPHEADERS presentes; reload limpio). Pendiente: I2/I6, escenarios A1–A5 y los 17 de misión con SIPp dirigido, nivel web.
 2. M10: pipeline RPM EL10 — DAHDI ya mitigado (`patches/dahdi-3.4.0-modern-kernels/`); revalidar contra kernel-devel EL10 en contenedor + dahdi-tools; decisión HW (TD-13) abierta.
 3. Fase 7 (M11): TEST_PLAN/MIGRATION_GUIDE/ARCHITECTURE definitivos + informe final; backlog diferido TD-53/SEC-23 para cierre.
+
+## Entrega (2026-11-16, autorizada por el humano)
+
+Cadena de 4 PRs apilados sobre el fork `tlaniapbx/issabelPBX` (estrategia: por áreas, paths disjuntos; squash por área con SHAs originales citados en cada mensaje):
+
+| PR | Área | Base ← Head | Tamaño |
+|---|---|---|---|
+| [#1](https://github.com/tlaniapbx/issabelPBX/pull/1) | framework: hardening instalación/engine + arnés | `main` ← `area/1-framework` | 8490+/619− |
+| [#2](https://github.com/tlaniapbx/issabelPBX/pull/2) | módulos: SEC-1..16 + F4 + tier-3 | `area/1-framework` ← `area/2-modules` | 1548+/679− |
+| [#3](https://github.com/tlaniapbx/issabelPBX/pull/3) | DAHDI 3.4.0 kernels modernos | `area/2-modules` ← `area/3-dahdi` | 796+ |
+| [#4](https://github.com/tlaniapbx/issabelPBX/pull/4) | documentación del programa | `area/3-dahdi` ← `area/4-docs` | 2694+ |
+
+Orden de merge: 1 → 2 → 3 → 4 (la punta de la cadena es árbol-idéntica a `modernization`, verificado con `git diff --quiet`). El merge es decisión del equipo; los SHAs originales de cada área quedan citados en el mensaje de cada commit squash para trazabilidad con TEST_RESULTS/TD/SEC.
