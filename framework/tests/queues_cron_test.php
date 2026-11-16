@@ -112,8 +112,9 @@ check('fixed daily: event=daily with command', $entry === array('command' => $co
 check('never: nothing scheduled', schedule_for(array('cron_schedule' => 'never')) === null);
 check('missing schedule defaults to never', schedule_for(array()) === null);
 $entry = schedule_for(array('cron_schedule' => 'custom', 'cron_minute' => '5', 'cron_hour' => '2'));
-check('custom: explicit minute/hour, rest *',
-	$entry === array('minute' => '5', 'dom' => '*', 'dow' => '*', 'hour' => '2', 'month' => '*'), var_export($entry, true));
+/* edit_crontab() drops any entry without 'command' ("no command? No cron!"), so custom must keep it. */
+check('custom: command preserved with explicit minute/hour, rest *',
+	$entry === array('command' => $command, 'minute' => '5', 'dom' => '*', 'dow' => '*', 'hour' => '2', 'month' => '*'), var_export($entry, true));
 
 check('no PHP warnings/notices/deprecations', $php_messages === 0, "$php_messages message(s)");
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";

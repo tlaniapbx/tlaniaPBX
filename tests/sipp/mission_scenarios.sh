@@ -43,7 +43,8 @@
 # sesión padre.
 #
 # La clave root de MariaDB se lee de /etc/issabel.conf (mysqlrootpwd) dentro
-# del contenedor, o de MYSQL_ROOT_PW, y se pasa por MYSQL_PWD (nunca en argv).
+# del contenedor y se usa SOLO dentro de él (MYSQL_PWD en el shell del
+# contenedor): nunca aparece en el argv del host ni en el script.
 #
 # Uso: cd tests/sipp && DOCKER="sudo docker" ./mission_scenarios.sh
 set -u
@@ -63,13 +64,14 @@ check() {
     if [ "$2" = "0" ]; then echo "PASS: $1"; PASSED=$((PASSED+1));
     else echo "FAIL: $1 — $3"; FAILED=$((FAILED+1)); fi
 }
-DBPW="${MYSQL_ROOT_PW:-$($D exec "$P" sed -n 's/^mysqlrootpwd=//p' /etc/issabel.conf 2>/dev/null)}"
-if [ -z "$DBPW" ]; then
-    echo "ABORT: no se pudo leer mysqlrootpwd de /etc/issabel.conf en $P (o defina MYSQL_ROOT_PW)"
+if ! $D exec "$P" grep -q '^mysqlrootpwd=' /etc/issabel.conf 2>/dev/null; then
+    echo "ABORT: no hay mysqlrootpwd en /etc/issabel.conf de $P"
     exit 2
 fi
-mx()      { $D exec -e MYSQL_PWD="$DBPW" "$P" mysql -N -u root asterisk -e "$1" 2>/dev/null; }
-cdrq()    { $D exec -e MYSQL_PWD="$DBPW" "$P" mysql -N -u root asteriskcdrdb -e "$1" 2>/dev/null; }
+# sqlq BASE CONSULTA: la clave se lee y se usa dentro del contenedor
+sqlq()    { $D exec "$P" sh -c 'MYSQL_PWD=$(sed -n "s/^mysqlrootpwd=//p" /etc/issabel.conf) exec mariadb -N -u root "$1" -e "$2"' _ "$1" "$2"; }
+mx()      { sqlq asterisk "$1" 2>/dev/null; }
+cdrq()    { sqlq asteriskcdrdb "$1" 2>/dev/null; }
 # wait_until SEGUNDOS COMANDO...: sondea cada 0.5 s hasta que COMANDO sale 0; 1 si vence
 wait_until() {
     local t=$(( $1 * 2 )); shift
@@ -148,17 +150,16 @@ cleanup_fixtures() {
 }
 preflight_fixture_ids() {
     # filas que ocupan los IDs de la batería SIN su marca = datos ajenos
-    local q="SELECT CONCAT_WS(' ', 'users', extension, name) FROM users WHERE extension IN ('600','601') AND name NOT IN ('Sipp 600','Sipp 601')
-      UNION ALL SELECT CONCAT_WS(' ', 'devices', id, description) FROM devices WHERE id IN ('600','601') AND description<>'sipp'
-      UNION ALL SELECT CONCAT_WS(' ', 'ringgroups', grpnum, description) FROM ringgroups WHERE grpnum='800' AND description<>'RG Test'
-      UNION ALL SELECT CONCAT_WS(' ', 'queues_config', extension, descr) FROM queues_config WHERE extension='800' AND descr<>'Queue 800'
-      UNION ALL SELECT CONCAT_WS(' ', 'ivr_details', id, name) FROM ivr_details WHERE id=1 AND name<>'TestIVR'
-      UNION ALL SELECT CONCAT_WS(' ', 'paging_config', page_group, description) FROM paging_config WHERE page_group='8001' AND description<>'Paging Test'
-      UNION ALL SELECT CONCAT_WS(' ', 'meetme', exten, description) FROM meetme WHERE exten='$CONF_ROOM' AND description<>'Battery conference'
-      UNION ALL SELECT CONCAT_WS(' ', 'miscapps', ext, description) FROM miscapps WHERE ext='$IVR_DIALIN' AND description<>'Battery IVR dialin'"
+    local q="SELECT CONCAT_WS(' ', 'users', extension, name) FROM users WHERE extension IN ('600','601') AND NOT (name <=> CONCAT('Sipp ', extension))
+      UNION ALL SELECT CONCAT_WS(' ', 'devices', id, description) FROM devices WHERE id IN ('600','601') AND NOT (description <=> 'sipp')
+      UNION ALL SELECT CONCAT_WS(' ', 'ringgroups', grpnum, description) FROM ringgroups WHERE grpnum='800' AND NOT (description <=> 'RG Test')
+      UNION ALL SELECT CONCAT_WS(' ', 'queues_config', extension, descr) FROM queues_config WHERE extension='800' AND NOT (descr <=> 'Queue 800')
+      UNION ALL SELECT CONCAT_WS(' ', 'ivr_details', id, name) FROM ivr_details WHERE id=1 AND NOT (name <=> 'TestIVR')
+      UNION ALL SELECT CONCAT_WS(' ', 'paging_config', page_group, description) FROM paging_config WHERE page_group='8001' AND NOT (description <=> 'Paging Test')
+      UNION ALL SELECT CONCAT_WS(' ', 'meetme', exten, description) FROM meetme WHERE exten='$CONF_ROOM' AND NOT (description <=> 'Battery conference')
+      UNION ALL SELECT CONCAT_WS(' ', 'miscapps', ext, description) FROM miscapps WHERE ext='$IVR_DIALIN' AND NOT (description <=> 'Battery IVR dialin')"
     local foreign
-    # stderr fuera: MariaDB 11.8 avisa ahí que el nombre 'mysql' está deprecado
-    foreign=$($D exec -e MYSQL_PWD="$DBPW" "$P" mysql -N -u root asterisk -e "$q" 2>/dev/null) || {
+    foreign=$(sqlq asterisk "$q" 2>/dev/null) || {
         echo "ABORT: preflight no pudo consultar la base asterisk en $P"; return 1; }
     if [ -n "$foreign" ]; then
         echo "ABORT: los IDs de la batería ya tienen datos ajenos; no se toca nada:"

@@ -43,7 +43,7 @@ function queues_set_backup_cron() {
                 $cron['event']		= $q['cron_schedule'];
                 break;
             case 'custom':
-                $cron = array();
+                // keep 'command': edit_crontab() drops entries without it
                 $cron['minute']		= isset($q['cron_minute'])	? implode(',', $q['cron_minute'])	: '*';
                 $cron['dom']		= isset($q['cron_dom'])		? implode(',', $q['cron_dom'])		: '*';
                 $cron['dow']		= isset($q['cron_dow'])		? implode(',', $q['cron_dow'])		: '*';

@@ -102,9 +102,10 @@ dejaba el crontab vacío; la corrección quita todos esos reinicios y la cubre
 
 Antes de crear fixtures, `preflight_fixture_ids` aborta (exit 2, sin tocar
 nada) si los IDs de la batería tienen filas sin su marca de descripción. La
-limpieza solo borra filas con esa marca. La clave root de MariaDB se lee de
-`/etc/issabel.conf` dentro del contenedor (o de `MYSQL_ROOT_PW`) y viaja por
-`MYSQL_PWD`.
+limpieza solo borra filas con esa marca (comparación NULL-safe `<=>`: una fila
+ajena sin descripción también bloquea). La clave root de MariaDB se lee y se usa
+dentro del contenedor (`/etc/issabel.conf`, `mysqlrootpwd`); nunca aparece en el
+argv del host.
 
 ## Uso
 
