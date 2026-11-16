@@ -234,3 +234,16 @@ Todo el material para ejecutarlos en ~1 min cuando el lab esté disponible está
 - **7200** (backport de upstream asterisk/dahdi-linux 276c914ea7d5): EL10 6.12 backportó el rename `from_timer`→`timer_container_of` por debajo del gate ≥6.16 del set buildroot → wrapper con `RHEL_VERSION_GE(9,8)`.
 - Test reproducible: `framework/tests/dahdi_el10_build_test.sh` (ALL PASS, 10/10 aserciones).
 - **BUILD-ONLY**: carga de módulos/probe/dahdi_cfg requiere hardware real (TD-13 runtime pendiente). Ferramientas del rig: `docker/tests/sipp/` (registro/auth, pendiente TD-57).
+
+### TD-57 ampliado: churn activo del lab compartido bloquea TODA la validación runtime (2026-11-16)
+
+Durante la ejecución de los escenarios de misión, la sesión concurrente recreó `issabel-dev-pbx-1` (ahora con `issabel/emailmodule:alma10`) al menos 3 veces en ~20 min (cada recreación borra fixtures de `/etc/asterisk`, registros y el estado del init). Los fixtures aplicados morían entre el apply y el test.
+
+**Solución diseñada (para la próxima unidad)**: proyecto compose dedicado para validación runtime, sin tocar el stack de la otra sesión:
+- `docker compose -p issabel-runtime` con red propia (`172.31.0.0/24`, evita colisión de subred con `issabel-dev`) y puertos host propios (PBX_HTTPS_PORT=28443→28543, SIP=25060/25066, etc.).
+- `PBX_IMAGE=issabel/issabelpbx:alma10` (imagen instalada validada).
+- El servicio `sipptest` (IP fija) vive en esa red → identify estático determinístico.
+- Escenarios A1–A5 + 17 de misión corren contra ese stack aislado.
+
+Los 9 escenarios pendientes quedan **Bloqueados (TD-57)** hasta implementar el proyecto dedicado o hasta que la sesión concurrente libere el lab.
+
