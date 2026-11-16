@@ -31,8 +31,12 @@ class Send_to_YAC extends superfecta_base {
         }
 
         if (($run_param['Server_address'] != '') && ($yac_cnam != '')) {
-            $yac_text = $yac_cnam . '~' . $thenumber;
-            shell_exec('/bin/echo -e -n "@CALL' . $yac_text . '"|nc -w 1 ' . $run_param['Server_address'] . ' ' . $run_param['Server_TCP_Port'] . '');
+            // $yac_cnam is remote caller-id derived and lands on a command
+            // line: whitelist it (charset + length, superfecta_base) and
+            // escapeshellarg() every argument before shell_exec(). The
+            // number side is digits only; '~' keeps the YAC protocol intact.
+            $yac_text = self::sanitize_yac_cnam($yac_cnam) . '~' . preg_replace('/\D/', '', (string)$thenumber);
+            shell_exec('/bin/echo -e -n ' . escapeshellarg('@CALL' . $yac_text) . '|nc -w 1 ' . escapeshellarg($run_param['Server_address']) . ' ' . escapeshellarg((string)$run_param['Server_TCP_Port']));
 
             $this->DebugPrint("Send to YAC: {$yac_text}");
         }

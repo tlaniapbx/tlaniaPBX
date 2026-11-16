@@ -19,8 +19,11 @@ function superfecta_hook_core($viewing_itemid, $target_menuid) {
         $html.='<tr><td><a href="#" class="info">' . __('Scheme') . '<span>' . __("Setup Schemes in CID Superfecta section") . '</span></a></td>';
         $html.='<td><select name="superfecta_scheme" class="componentSelect">';
         $info = explode("/", $viewing_itemid);
-        $sql = "SELECT scheme FROM superfecta_to_incoming WHERE extension = '" . $info[0] . "'";
-        $scheme = $db->getOne($sql);
+        $sql = "SELECT scheme FROM superfecta_to_incoming WHERE extension = ?";
+        $scheme = $db->getOne($sql, array($info[0]));
+        if ($db->IsError($scheme)) {
+            die_issabelpbx($scheme->getDebugInfo());
+        }
 
         $first = '<option value="ALL|ALL" {$selected}>ALL</option>';
         $has_selected = FALSE;
@@ -148,9 +151,13 @@ function superfecta_did_list($id=false) {
 }
 
 function superfecta_getConfig($scheme) {
+    global $db;
     $return = array();
-    $sql = "SELECT * FROM superfectaconfig WHERE source='$scheme'";
-    $results = sql($sql, "getAll");
+    $sql = "SELECT * FROM superfectaconfig WHERE source = ?";
+    $results = $db->getAll($sql, array($scheme));
+    if ($db->IsError($results)) {
+        die_issabelpbx($results->getDebugInfo());
+    }
     foreach ($results as $val) {
         $return[$val[1]] = $val[2];
     }

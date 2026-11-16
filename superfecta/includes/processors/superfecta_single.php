@@ -37,8 +37,11 @@ class superfecta_single extends superfecta_base {
             $this->caller_id = '';
             $start_time = $this->mctime_float();
 
-            $sql = "SELECT field,value FROM superfectaconfig WHERE source = '" . $this->scheme_name . "_" . $data . "'";
-            $run_param = $this->db->getAssoc($sql);
+            $sql = "SELECT field,value FROM superfectaconfig WHERE source = ?";
+            $run_param = $this->db->getAssoc($sql, false, array($this->scheme_name . "_" . $data));
+            if (DB::IsError($run_param)) {
+                $this->DebugDie("Unable to load source parameters: " . $run_param->getMessage());
+            }
 
             $source_name = $this->path_location . "/source-" . $data . ".module";
             if (file_exists($source_name)) {
@@ -96,8 +99,11 @@ class superfecta_single extends superfecta_base {
 
         foreach ($sources as $source_name) {
             // Run the source
-            $sql = "SELECT field,value FROM superfectaconfig WHERE source = '" . $this->scheme_name . "_" . $source_name . "'";
-            $run_param = $this->db->getAssoc($sql);
+            $sql = "SELECT field,value FROM superfectaconfig WHERE source = ?";
+            $run_param = $this->db->getAssoc($sql, false, array($this->scheme_name . "_" . $source_name));
+            if (DB::IsError($run_param)) {
+                $this->DebugDie("Unable to load source parameters: " . $run_param->getMessage());
+            }
             $source_file = $this->path_location . "/source-" . $source_name . ".module";
             if (file_exists($source_file)) {
                 require_once($source_file);

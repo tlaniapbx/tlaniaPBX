@@ -44,7 +44,7 @@ if (!preg_match('/\D/i', $agi->request['agi_callerid'])) {
         2 => array("file", "/tmp/error-output.txt", "a") // stderr is a file to write to
     );
 
-    $process = proc_open('/usr/bin/php ' . $base_dir . '/includes/callerid.php -s ' . $sn[1] . ' -t ' . $trunk_info, $descriptorspec, $pipes, $base_dir, NULL);
+    $process = proc_open('/usr/bin/php ' . escapeshellarg($base_dir . '/includes/callerid.php') . ' -s ' . escapeshellarg($sn[1]) . ' -t ' . escapeshellarg($trunk_info), $descriptorspec, $pipes, $base_dir, NULL);
     $status = proc_get_status($process);
 
     while (is_resource($process) && $status['running']) {

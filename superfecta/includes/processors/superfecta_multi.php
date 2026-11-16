@@ -145,9 +145,11 @@ class superfecta_multi extends superfecta_base {
                 $trunk_info = base64_encode(serialize($this->trunk_info));
                 if ($this->isDebug()) {
                     $this->DebugPrint("Spawning child " . $superfecta_mf_child_id . ":" . $data);
-                    exec('/usr/bin/php '.$amp_conf['AMPWEBROOT'].'/admin/modules/superfecta/includes/callerid.php -s ' . $this->scheme_name . ' -d ' . $this->getDebug() . ' -m ' . $superfecta_mf_child_id . ' -t ' . $trunk_info . ' -r ' . $data . ' > log-' . $superfecta_mf_child_id . '.log 2>&1 &');                    
+                    // scheme/source names and child ids reach exec():
+                    // escapeshellarg() every dynamic argument.
+                    exec('/usr/bin/php ' . escapeshellarg($amp_conf['AMPWEBROOT'] . '/admin/modules/superfecta/includes/callerid.php') . ' -s ' . escapeshellarg($this->scheme_name) . ' -d ' . escapeshellarg((string)$this->getDebug()) . ' -m ' . escapeshellarg((string)$superfecta_mf_child_id) . ' -t ' . escapeshellarg($trunk_info) . ' -r ' . escapeshellarg($data) . ' > ' . escapeshellarg('log-' . $superfecta_mf_child_id . '.log') . ' 2>&1 &');                    
                 } else {
-                    exec('/usr/bin/php '.$amp_conf['AMPWEBROOT'].'/admin/modules/superfecta/includes/callerid.php -s ' . $this->scheme_name . ' -m ' . $superfecta_mf_child_id . ' -t ' . $trunk_info . ' -r ' . $data . ' > /dev/null 2>&1 &');
+                    exec('/usr/bin/php ' . escapeshellarg($amp_conf['AMPWEBROOT'] . '/admin/modules/superfecta/includes/callerid.php') . ' -s ' . escapeshellarg($this->scheme_name) . ' -m ' . escapeshellarg((string)$superfecta_mf_child_id) . ' -t ' . escapeshellarg($trunk_info) . ' -r ' . escapeshellarg($data) . ' > /dev/null 2>&1 &');
                 }
             }
             $multifecta_count++;
@@ -287,8 +289,11 @@ class superfecta_multi extends superfecta_base {
         $cache_found = FALSE;
         $start_time = $this->mctime_float();
 
-        $sql = "SELECT field,value FROM superfectaconfig WHERE source = '" . $this->scheme_name . "_" . $this->source . "'";
-        $run_param = $this->db->getAssoc($sql);
+        $sql = "SELECT field,value FROM superfectaconfig WHERE source = ?";
+        $run_param = $this->db->getAssoc($sql, false, array($this->scheme_name . "_" . $this->source));
+        if (DB::IsError($run_param)) {
+            $this->DebugDie("Unable to load source parameters: " . $run_param->getMessage());
+        }
 
         print_r($run_param);
 
@@ -355,8 +360,11 @@ class superfecta_multi extends superfecta_base {
         $this->DebugPrint("Post CID retrieval processing.");
         foreach ($sources as $source_name) {
             // Run the source
-            $sql = "SELECT field,value FROM superfectaconfig WHERE source = '" . $this->scheme_name . "_" . $source_name . "'";
-            $run_param = $this->db->getAssoc($sql);
+            $sql = "SELECT field,value FROM superfectaconfig WHERE source = ?";
+            $run_param = $this->db->getAssoc($sql, false, array($this->scheme_name . "_" . $source_name));
+            if (DB::IsError($run_param)) {
+                $this->DebugDie("Unable to load source parameters: " . $run_param->getMessage());
+            }
 
             $source_file = $this->path_location . "/source-" . $source_name . ".module";
             if (file_exists($source_file)) {

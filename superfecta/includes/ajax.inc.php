@@ -34,7 +34,10 @@ case "update_schemes":
         foreach($results as $row) {
             $currentsource = $row['source'];
             $sql2 = "SELECT source FROM superfectaconfig WHERE field='order' AND value>0 AND source='".$db->escapeSimple($currentsource)."'";
-            $results2 = $db->getAll($sql, DB_FETCHMODE_ASSOC);
+            // Execute $sql2 (the positive-order lookup for this disabled
+            // scheme), not $sql: running the disabled-scheme list again made
+            // the negation below fire once per disabled scheme.
+            $results2 = $db->getAll($sql2, DB_FETCHMODE_ASSOC);
             if(!$db->IsError($results2)) {
                 foreach($results2 as $row2) {
                     $sql = "UPDATE superfectaconfig SET value=value*-1 WHERE source='".$db->escapeSimple($currentsource)."' AND field='order'";
@@ -72,22 +75,31 @@ case "options":
     $show = FALSE;
     $scheme = str_replace("base_", "", $_REQUEST['scheme']);
 
-    $source = $_REQUEST['source'];
+    // $_REQUEST['source'] reaches a require_once() path and a class
+    // instantiation: only accept names with an existing source module.
+    $source = superfecta_base::valid_source_name($_REQUEST['source']);
+    if ($source === false) {
+        $out = array("success" => false, "error" => "Unknown source");
+        break;
+    }
 
-    $sql = "SELECT * FROM superfectaconfig WHERE source = '".$scheme . "_" . $source."'";
-    $settings = sql($sql, 'getAll');
+    $sql = "SELECT * FROM superfectaconfig WHERE source = ?";
+    $settings = $db->getAll($sql, array($scheme . "_" . $source));
+    if ($db->IsError($settings)) {
+        die_issabelpbx($settings->getDebugInfo());
+    }
 
     foreach($settings as $data) {
         $n_settings[$data[1]] = $data[2];
     }
 
     $path = dirname(dirname(__FILE__));
-    require_once($path.'/sources/source-'.$_REQUEST['source'].'.module');
-    $module = new $_REQUEST['source'];
+    require_once($path.'/sources/source-'.$source.'.module');
+    $module = new $source;
     $params = $module->source_param;
 
-    $title = str_replace('_', ' ', $_REQUEST['source']);
-    $form_html = '<h3>'.$title.'</h3><form id="form_options_'.$_REQUEST['source'].'" action="config.php?quietmode=1&handler=file&module=superfecta&file=ajax.html.php&type=save_options&scheme='.$_REQUEST['scheme'].'&source='.$_REQUEST['source'].'" method="post">';
+    $title = str_replace('_', ' ', $source);
+    $form_html = '<h3>'.$title.'</h3><form id="form_options_'.$source.'" action="config.php?quietmode=1&handler=file&module=superfecta&file=ajax.html.php&type=save_options&scheme='.$scheme.'&source='.$source.'" method="post">';
     $form_html .= '<table>';
     foreach($params as $key => $data) {
         $form_html .= '<tr>';
@@ -136,20 +148,29 @@ case "options":
     break;
 case "save_options":
     $path = dirname(dirname(__FILE__));
-    require_once($path.'/sources/source-'.$_REQUEST['source'].'.module');
-    $module = new $_REQUEST['source'];
+    // Same include/instantiation sink as the options form: whitelist the
+    // source name against the actually installed source modules.
+    $source = superfecta_base::valid_source_name($_REQUEST['source']);
+    if ($source === false) {
+        $out = array("success" => false, "error" => "Unknown source");
+        break;
+    }
+    require_once($path.'/sources/source-'.$source.'.module');
+    $module = new $source;
     $params = $module->source_param;
 
     $scheme = str_replace("base_", "", $_REQUEST['scheme']);
-    $source = $_REQUEST['source'];
 
     foreach($params as $key => $data) {
         if(isset($_REQUEST[$key])) {
-            $sql = "REPLACE INTO superfectaconfig (source,field,value) VALUES ('".$scheme . "_" . $source."', '".$key."', '".$_REQUEST[$key]."')";
-            sql($sql);
+            $sql = "REPLACE INTO superfectaconfig (source,field,value) VALUES (?, ?, ?)";
+            $result = $db->query($sql, array($scheme . "_" . $source, $key, (string)$_REQUEST[$key]));
         } else {
-            $sql = "DELETE FROM superfectaconfig WHERE source = '".$scheme . "_" . $source."' AND field = '".$key."'";
-            sql($sql);
+            $sql = "DELETE FROM superfectaconfig WHERE source = ? AND field = ?";
+            $result = $db->query($sql, array($scheme . "_" . $source, $key));
+        }
+        if ($db->IsError($result)) {
+            die_issabelpbx($result->getDebugInfo());
         }
     }
     break;

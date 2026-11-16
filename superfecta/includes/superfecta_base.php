@@ -30,6 +30,28 @@ class superfecta_base {
     protected $spam_count = 0;
     public $debug_log = array(); //Send all log information here
 
+    /* Source names arrive from $_REQUEST (includes/ajax.inc.php) and from
+     * stored scheme parameters, and reach a require_once() path plus a
+     * class instantiation; only accept names that pass a basename
+     * whitelist [A-Za-z0-9_-]+ (no separators) AND match an actually
+     * existing source-<name>.module file (see fax_sanitize_callerid /
+     * music_validate_filename for the whitelist precedent). */
+    static function valid_source_name($name) {
+        if (!is_string($name) || !preg_match('/^[A-Za-z0-9_-]+$/', $name)) {
+            return false;
+        }
+        $module_file = dirname(dirname(__FILE__)) . '/sources/source-' . $name . '.module';
+        return is_file($module_file) ? $name : false;
+    }
+
+    /* YAC notification text is remote caller-id derived and ends up on a
+     * shell_exec() command line (sources/source-Send_to_YAC.module);
+     * keep only the display charset [A-Za-z0-9 .:+@_-] and cap the length
+     * before the string is passed to escapeshellarg(). */
+    static function sanitize_yac_cnam($text) {
+        return substr(preg_replace('/[^A-Za-z0-9 .:+@_-]/', '', (string)$text), 0, 40);
+    }
+
     function isCLI() {
         return $this->cli;
     }
