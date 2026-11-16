@@ -327,3 +327,14 @@ Estado verificado en el último intento: identify test700 (match 172.31.0.50/32 
 
 Los otros 8 escenarios de misión verificados no dependen de este caso (llamadas via identify del endpoint sipp por la red issabel-dev — el patrón que funciona en ese lab).
 
+
+### Causa raíz definitiva del registro (sniffer raw, 2026-11-16): los paquetes llegan al contenedor pero Asterisk no los procesa
+
+Sniffer raw (socket IPPROTO_UDP) dentro del contenedor pbx: **los REGISTER desde 172.31.0.50 llegan a la interfaz del contenedor** (6 retransmisiones capturadas, 344 bytes, RURI sip:172.30.0.10 — el XML viejo del contenedor). El ICMP contenedor-a-contenedor funciona ✓, el UDP 5061 contenedor-a-contenedor funciona ✓ (probe bidireccional), el socket de res_pjsip está bound a 0.0.0.0:5060 ✓ — pero **Asterisk no procesa los paquetes**: cero trazas en el journal/full log (ni drops de parseo, ni identify DEBUG, ni respuestas).
+
+**Candidatos**: (a) el delivery del paquete al socket de pjproject falla a nivel del contenedor (el asterisk proceso con otra network namespace?); (b) el core restart dejó el transporte UDP en estado inconsistente (el restart de Asterisk re-binds ✓ show transports OK); (c) pjproject descarta silenciosamente paquetes con el RURI host ≠ el transport host configurado.
+
+**Siguiente unidad**: (1) tcpdump a nivel HOST en la veth del contenedor pbx para verificar la entrega kernel→socket; (2) el test con el RURI/target correcto (172.31.0.10 — el XML actual del contenedor tiene el 172.30.0.10 viejo, corregible con docker cp del XML fijo); (3) la lectura de res_pjsip_transport/pjsip_distributor de Asterisk 24.
+
+**Estado escenarios 1/16**: No probados — **Bloqueado por este hallazgo de red del lab** (con TODO el material para correrlos en la siguiente unidad: el XML corregido + el identify + el rig).
+
