@@ -1,5 +1,74 @@
-# ARCHITECTURE.md
+# ARCHITECTURE — arquitectura actual de IssabelPBX (modernización Tlania)
 
-> Estado: **No producido aún** — se genera en su fase según la misión §13. Este stub evita afirmar compatibilidad sin evidencia.
+Repo: `tlaniapbx/issabelPBX` (fork privado del IssabelFoundation; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: Fases 1–4 completas (SEC-1..22, TD-1..52), Fase 6 runtime parcialmente verificada (TEST_RESULTS.md).
 
-Arquitectura actual y dependencias entre componentes (framework/, módulos, BD, AMI/AGI, dialplan). Se produce en Fase 2 con el mapa de dependencias.
+## 1. Capas del sistema (empaquetado RPM)
+
+```
+AlmaLinux 10 x86_64 (kernel 6.12, PHP 8.5 remi, MariaDB 11.8, Apache 2.4 + PHP-FPM, Asterisk 24)
+ └─ issabel/pbx:alma10-ast24.0.0     Asterisk 24 compilado desde fuente (sin chan_sip)
+     └─ issabel/framework:alma10     RPMs: config_helpers + firstboot + framework
+         └─ issabel/issabelpbx:alma10  issabelPBX (install_amp --scripted primer arranque)
+             └─ módulos (57 empaquetados del RPM / 82 en el árbol fuente — TD-55)
+```
+
+- El repo `issabelPBX` contiene el árbol instalable: `framework/amp_conf/` (webroot + binarios + configs) y un dir por módulo en el top-level (84 módulos: 57 empaquetados + 25 sin empaquetar — TD-55).
+- `install_amp` instala el framework + módulos en el primer arranque (`--scripted`, docker-init no interactivo).
+- El lab docker (`docker/tests/runtime-compose.yaml`, proyecto `issabel-runtime`, red `172.31.0.0/24`) es el entorno de validación runtime dedicado.
+
+## 2. Internos de IssabelPBX
+
+### 2.1 Generación de dialplan
+
+- **`framework/amp_conf/htdocs/admin/libraries/extensions.class.php`**: motor de generación (clases `ext_*`). `ext_macro` emite **Gosub** (migración Macro→Gosub completada: 0 `Macro(`/`MacroExit(` en el dialplan generado — verificado en runtime).
+- `retrieve_conf` (framework/amp_conf/bin/retrieve_conf) ejecuta el hook `genConf` de cada módulo → `extensions_additional.conf` + `sip/pjsip/queues/voicemail_additional.conf` etc. Idempotente (verificado: diff=0 entre corridas).
+- Contextos clave: `from-internal`, `ext-group`, `macro-dial`, `sub-*.`, `app-*`, `ivr-N`, `from-trunk`.
+- El dialplan custom del usuario vive en `*_custom.conf` (nunca regenerado — includes `-custom`).
+- TD-30: cabeceras SIP vía `HASH(__SIPHEADERS)` + `func-apply-sipheaders` (dialparties.agi migrado desde `SIPAddHeader`).
+
+### 2.2 Módulos (84)
+
+Estructura estándar: `functions.inc.php` (lógica + genConf de dialplan), `page.<name>.php` (GUI), `install.php`/`uninstall.php` (DB + hooks), `views/`, `agi-bin/`. Instalados por `install_amp` en `/var/www/html/admin/modules/`.
+
+Los 6 de tránsito crítico de llamada (verificados en runtime): **core, ivr, queues, ringgroups, findmefollow, paging** (+ voicemail). Matriz completa: MODULE_AUDIT.md (82/82 tiers).
+
+### 2.3 Doble capa de acceso a datos
+
+| Capa | Tecnología | Usado por |
+|---|---|---|
+| Issabel framework | **paloDB** (PDO) sobre SQLite `/var/www/db/*.db` + MariaDB (`asterisk`) | framework, core |
+| issabelPBX módulos | **PEAR DB** (vendido en `libraries/pear/`) sobre MariaDB (`asterisk`) vía mysqli | módulos (F4-B migró CRUD a placeholders) |
+| CDR/CEL | **ODBC** → `asteriskcdrdb` (MariaDB) | Asterisk (res_odbc) |
+
+Registro de hallazgos: TD (TECHNICAL_DEBT.md) — el driver PEAR `escapeSimple` con conexión nula (TD-55 nota) y la família de sitios sin parametrizar (TD-41/SEC-16 corregidos; TD-53 backlog).
+
+### 2.4 AMI / AGI
+
+- AMI: `manager.conf` (usuario admin generado), eventos usados por dashboard/queues/backup. Credenciales AMI NUNCA en argv (T22v: AMPMGRPASS via env/stdin).
+- AGI: `dialparties.agi` (routing de llamadas — migrado a `HASH(__SIPHEADERS)` TD-30), `page.agi` (paging con rama PJSIP TD-34), `queue_devstate.agi`, `superfecta.agi` (callerid), `issabelpbx-mysql-lookup.php` (cidlookup/dynroute — reemplazo de `MYSQL()`).
+- Todos los sinks de comando con `escapeshellarg` + whitelists (SEC-1..12).
+
+### 2.5 Privilegios y seguridad
+
+- `install_amp` ejecuta como root SOLO las operaciones que lo requieren; el resto con drop a asterisk (arnés `install_privilege_test.sh`).
+- Módulos confidenciales con whitelists de entrada (SEC-1..12 en SECURITY_AUDIT.md).
+- Sin secretos en código/argv/logs; restore-hooks de tarballs rechazados por defecto (SEC-20).
+
+## 3. Lab de validación (docker)
+
+```
+docker/tests/runtime-compose.yaml  (proyecto issabel-runtime, red 172.31.0.0/24 dedicada)
+ ├─ pbx (issabel/issabelpbx:alma10, 172.31.0.10, puertos 28xxx localhost-only)
+ ├─ sipptest (sipp, 172.31.0.50 fija → identify /32 endpoint 700 para registro/auth)
+ └─ sipp (efímero, llamadas)
+```
+
+- Smoke: `docker/tests/runtime_scenarios.sh` (fixtures idempotentes + originates + aserciones CDR/dialplan/logs).
+- Arnés de regresión: `framework/tests/` (30 runners: dialplan engine, privilegios install, DSN, E_ALL gate, DAHDI build EL10).
+- El proyecto `issabel-dev` (otra sesión) usa 172.30.0.0/24 — no interferir.
+
+## 4. Pendientes de arquitectura (M11)
+
+- TD-55: decidir si los 25 módulos sin empaquetar entran al RPM.
+- TD-13: DAHDI runtime con HW real (build EL10 ya verificado).
+- Backlog no bloqueante: SEC-23, TD-53/54 (backlog), TD-56 (uninstall dir).
