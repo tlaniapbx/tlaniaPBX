@@ -257,3 +257,11 @@ Los 9 escenarios pendientes quedan **Bloqueados (TD-57)** hasta implementar el p
 
 Estado final de la validación runtime: **I1–I6 + A1–A5 + registro/auth (acepta correcto, rechaza incorrecto) + IVR + cola + ringgroup + buzón + parking + MoH + CDR/CEL + recuperación** — todos con evidencia en este archivo y en el log del lab. Pendientes documentados: los escenarios con media/DTMF de 2 canales (sipp XML custom), registro/auth digest (trace_msg), nivel web.
 
+
+### Escenarios 1/16: debugging final — identify correcto pero res_pjsip responde 403 sin challenge (2026-11-16)
+
+Cadena de diagnóstico completa: identifies correctos y cargados (`test700/700 match 172.31.0.50/32` + `sipp-identify/sipp match 172.30.0.0/25`, verificados con `pjsip list identifies`), REGISTER desde 172.31.0.50 → **403 Forbidden directo sin challenge 401** (trace_msg en sipp + sin registros de challenge en el log). Con identify→endpoint `sipp` el 403 era esperable (AOR 700 no asociado al endpoint sipp); con identify→endpoint `700` el 403 persiste.
+
+**Hipótesis a investigar (siguiente unidad)**: el matching identify→REGISTER de res_pjsip en Asterisk 24 (¿el identify aplica a REGISTER? ¿se requiere el AOR en el endpoint antes del challenge? ¿orden de evaluación identify vs registrar?). Método: lectura de `res_pjsip_endpoint_identifier_ip.c` / `res_pjsip_registrar.c` de Asterisk 24 + docs upstream, o escenario alternativo sin identify (AOR con auth propio + REGISTER matcheado por To → el patrón estándar de extensiones PJSIP registradas con auth).
+
+**Estado**: **No probados — pendiente debugging res_pjsip** (con: identifies cargados y correctos, XMLs guardados, método completo, y el hallazgo de que el identify por red sí funciona para INVITE — las llamadas del smoke fluyen).
