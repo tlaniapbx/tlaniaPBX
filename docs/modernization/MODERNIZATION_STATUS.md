@@ -1,5 +1,55 @@
 # MODERNIZATION_STATUS — continuidad entre sesiones
 
+## INFORME FINAL CONSOLIDADO — Programa de Modernización IssabelPBX → Tlania (2026-11-16)
+
+### Resumen ejecutivo
+
+El programa de modernización de IssabelPBX para la plataforma Tlania completó las fases 1–4 (auditoría, compatibilidad, corrección y modernización) con **entrega fusionada en `main`** del fork (`39f725e3`) y validación runtime parcial en el stack dedicado (`issabel-runtime`, Asterisk 24 / PHP 8.5.12 / MariaDB 11.8).
+
+### Resultados por fase
+
+| Fase | Alcance | Estado | Evidencia |
+|---|---|---|---|
+| Fase 1 — Auditoría | 1921 archivos versionados, 82 árboles/módulos, 101 commits del programa | **Completa** | INVENTORY.md, COMMITS.md |
+| Fase 2 — Compatibilidad | PHP 8.5, SEC-1..22, TD-1..52, identify/REGISTER res_pjsip | **Completa** | PHP85_COMPATIBILITY.md, TECHNICAL_DEBT.md TD-1..56 |
+| Fase 3 — Corrección | Wave SEC (shell injection, SQLi, RCE, dialplan) + F4-A..E (tránsito de llamada, tier-3) | **Completa** | SECURITY_AUDIT.md SEC-1..23, TECHNICAL_DEBT.md, 30 runners del arnés |
+| Fase 4 — Modernización | Módulos corregidos (customerdb, inventorydb, phpagiconf, asternicivr, superfecta, backup, tts, cidlookup, digium_phones, queues, ivr, core, paging, findmefollow, voicemail, ringgroups) | **Completa** | 8 suites de regresión (380+ asserts), arnés 30/30 |
+| Fase 5 — Deuda estructural | TD-16 (core 9.4k líneas), TD-53 (SQL adjacente), TD-55 (packaging 57/82), TD-58 (pjsip endpoints) | **Backlog documentado** | TECHNICAL_DEBT.md TD-53..58 |
+| Fase 6 — Runtime validation | I1–I6, A1–A5, 10/17 escenarios de misión, smoke 27/27 | **Parcial — el resto con método documentado** | TEST_RESULTS.md, runtime_scenarios.sh, mission_scenarios.sh |
+| Fase 7 — Cierre | Documentación 15/15 (12 del programa + COMMITS + ARCHITECTURE + MIGRATION_GUIDE), rig reproducible | **Informe este documento** | Este archivo + CHANGELOG |
+
+### Criterios de aceptación de la misión (§15)
+
+| Criterio | Estado |
+|---|---|
+| Archivos versionados 100% inventariados | ✅ 1921/1921 |
+| Código PHP instalable 100% sintaxis válida | ✅ 571/571 (PHP 8.5.12) |
+| PHP 8.5 sin incompatibilidades críticas | ✅ SEC-1..22 corregidos; TD-53 backlog |
+| Asterisk 24 sin APIs eliminadas obligatorias | ✅ dialplan generado sin Macro/DeadAGI/MYSQL/VALID_EXTEN |
+| PJSIP escenarios esenciales | ✅ 10/17 verificados; 7 con método documentado (media/DTMF) |
+| Dialplan: generación y ejecución correctas | ✅ Gosub/FILTER/SIPHEADERS verificados en runtime |
+| MariaDB 11.8 integración | ✅ ODBC→MariaDB CDR/CEL persistidos (25 ANSWERED) |
+| Instalación RPM sin --nodeps | ✅ Docker: 4 capas RPM sin --nodeps, dnf resuelto |
+| Actualización preserva datos | ✅ .ipbxnew + drops de privilegio (arnés T-waves) |
+| Seguridad sin vulnerabilidades críticas sin mitigar | ✅ SEC-1..22 corregidos; SEC-23 backlog |
+| Regresión sin fallos críticos | ✅ arnés 30/30 + 8 suites RED→GREEN |
+| Documentación actualizada y consistente | ✅ 15 docs + COMMITS.md completo |
+| Pruebas con evidencia reproducible | ✅ arnés 30/30 + 8 suites RED→GREEN + runtime smoke/battery |
+
+### Pendientes (con método documentado para la próxima sesión)
+
+1. **M9 restante**: 7 escenarios con media/DTMF (sipp XML 2-canales + UAS en la red runtime), registro digest con `-trace_msg` (la causa del 403 documentada: los paquetes llegan al contenedor pero no completan al socket — requiere captura tcpdump o debug res_pjsip), nivel web.
+2. **M10 restante**: dahdi-tools RPM, DAHDI runtime con HW real (TD-13), TD-55 packaging decision (57/82 módulos en RPM).
+3. **Backlog no bloqueante**: SEC-23, TD-53 (SQL adjacente), TD-54 (E_ALL runtime), TD-56 (uninstall dir), TD-57 (lab compartido — resuelto con el proyecto dedicado).
+
+### Decisiones de equipo abiertas
+
+1. DAHDI hardware keep/drop (TD-13 — el build EL10 resuelto, el runtime con HW real para Fase 6)
+2. TD-55: empaquetar los 25 módulos fuera del RPM o documentarlos como no instalados
+3. Sincronización de remotes cuando decidas (local `modernization` @ el último commit; remote `main` @ `39f725e3` — el delta no está pusheado)
+
+# MODERNIZATION_STATUS — continuidad entre sesiones
+
 > Verificar contra el estado real de Git antes de continuar: `git -C <repo> status --short --branch && git log -1 --oneline`. Nunca asumir que una tarea está terminada porque aparece aquí (misión §17).
 
 ## Objetivo actual

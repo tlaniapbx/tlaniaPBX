@@ -2,6 +2,12 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.7.0] — 2026-11-16 — Informe final consolidado del programa
+
+- El informe final consolidado en MODERNIZATION_STATUS.md (los resultados por fase, los criterios de aceptación §15, las pendientes con método, las decisiones abiertas).
+- El programa Tlania Fases 1–4 completas; Fase 5 backlog; Fase 6 parcial (10/17 verificados); Fase 7 informe este documento.
+- El rig de escenarios runtime completo (runtime-compose.yaml + runtime_scenarios.sh + mission_scenarios.sh + 4 XMLs sipp) para reproducir la validación en cualquier momento.
+
 ## [0.6.1] — 2026-11-16 — DAHDI compilable contra EL10 (TD-13 build)
 
 - Patch 7200: wrapper `from_timer` para kernels EL10 (RHEL 6.12 backportó el rename por debajo del gate 6.16) — backport de upstream 276c914.
