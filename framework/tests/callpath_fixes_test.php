@@ -2,7 +2,10 @@
 /*
  * Regression assertions for the Phase-4 call-path audit fixes (11 findings
  * + 2 E_ALL guards) across ivr, queues, findmefollow, paging, voicemail,
- * ringgroups and framework extensions.class.php.
+ * ringgroups and framework extensions.class.php, plus the F4-B wave:
+ * parameterized SQL in ivr/findmefollow/paging, the FOLLOWME_AUTO_CREATE
+ * guard inside findmefollow_configpageinit, and the queue member iface
+ * safe-by-construction pins (input constrained in queues/page.queues.php).
  *
  * Most fixes sit inside dialplan/AGI generation paths that need a full
  * IssabelPBX bootstrap (DB, AMI, astdb), so they are pinned at source
@@ -80,7 +83,7 @@ $ivr = src('ivr/functions.inc.php');
 check('f1: zero "ivr_entires" instances anywhere in the ivr module tree',
 	dir_file_contains($root.'/ivr', 'ivr_entires') === null);
 check('f1: ivr_change_destination UPDATE targets ivr_entries',
-	strpos($ivr, 'UPDATE ivr_entries SET dest = '.$sq.'$new_dest'.$sq.' WHERE dest = '.$sq.'$old_dest'.$sq) !== false);
+	strpos($ivr, 'UPDATE ivr_entries SET dest = ?') !== false);
 
 /* ---- f2: queues cron in_array argument order ---- */
 $cron = src('queues/functions.inc/cron.php');
@@ -184,7 +187,7 @@ $cd = func_src('ivr/functions.inc.php', 'ivr_check_destinations');
 check('f10: ivr_check_destinations found in source', $cd !== null);
 if ($cd !== null) {
 	check('f10: ivr_check_destinations no longer implodes $dest into quotes',
-		strpos($cd, 'implode("'.$sq.$sq.'", $dest)') === false);
+		strpos($cd, 'implode("'.$sq.','.$sq.'", $dest)') === false);
 	check('f10: ivr_check_destinations uses ? placeholders for the IN() list',
 		strpos($cd, 'array_fill(0, count($dest), "?")') !== false
 		&& strpos($cd, 'getAll($sql, $params, DB_FETCHMODE_ASSOC)') !== false);
@@ -229,6 +232,208 @@ check('f13: EXTENSION_LIST_RINGGROUPS read through an isset guard',
 	strpos($rg, "isset(\$amp_conf['EXTENSION_LIST_RINGGROUPS']) && \$amp_conf['EXTENSION_LIST_RINGGROUPS']") !== false);
 check('f13: unguarded raw read gone',
 	strpos($rg, 'if ($amp_conf['.$sq.'EXTENSION_LIST_RINGGROUPS'.$sq.']) {') === false);
+
+/* ---- F4-B: parameterize the adjacent SQL interpolation sites ---- */
+
+$icd = func_src('ivr/functions.inc.php', 'ivr_change_destination');
+check('f4b: ivr_change_destination found in source', $icd !== null);
+if ($icd !== null) {
+	check('f4b: ivr_change_destination no longer interpolates $old_dest/$new_dest',
+		strpos($icd, $sq.'$new_dest'.$sq) === false && strpos($icd, $sq.'$old_dest'.$sq) === false
+		&& strpos($icd, "' . ".'$new_dest') === false && strpos($icd, "' . ".'$old_dest') === false);
+	check('f4b: ivr_change_destination binds ? placeholders with an IsError check',
+		strpos($icd, 'UPDATE ivr_entries SET dest = ? WHERE dest = ?') !== false
+		&& strpos($icd, 'array($new_dest, $old_dest)') !== false
+		&& strpos($icd, 'die_issabelpbx(') !== false);
+}
+
+$ide = func_src('ivr/functions.inc.php', 'ivr_delete');
+check('f4b: ivr_delete found in source', $ide !== null);
+if ($ide !== null) {
+	check('f4b: ivr_delete binds the id at both DELETEs instead of escaping it in',
+		strpos($ide, 'escapeSimple') === false
+		&& strpos($ide, 'DELETE FROM ivr_details WHERE id = ?') !== false
+		&& strpos($ide, 'DELETE FROM ivr_entries WHERE ivr_id = ?') !== false);
+}
+
+$ise = func_src('ivr/functions.inc.php', 'ivr_save_entries');
+check('f4b: ivr_save_entries found in source', $ise !== null);
+if ($ise !== null) {
+	check('f4b: ivr_save_entries DELETE parameterized, INSERT still prepared',
+		strpos($ise, 'escapeSimple') === false
+		&& strpos($ise, 'DELETE FROM ivr_entries WHERE ivr_id = ?') !== false
+		&& strpos($ise, "prepare('INSERT INTO ivr_entries VALUES (?, ?, ?, ?, ?)')") !== false);
+}
+
+$fcd = func_src('findmefollow/functions.inc.php', 'findmefollow_change_destination');
+check('f4b: findmefollow_change_destination found in source', $fcd !== null);
+if ($fcd !== null) {
+	check('f4b: findmefollow_change_destination no longer interpolates destinations',
+		strpos($fcd, "' . ".'$new_dest') === false && strpos($fcd, "' . ".'$old_dest') === false
+		&& strpos($fcd, '" . '.'$new_dest') === false && strpos($fcd, '" . '.'$old_dest') === false);
+	check('f4b: findmefollow_change_destination binds ? placeholders with an IsError check',
+		strpos($fcd, 'UPDATE findmefollow SET postdest = ? WHERE postdest = ?') !== false
+		&& strpos($fcd, 'array($new_dest, $old_dest)') !== false
+		&& strpos($fcd, 'die_issabelpbx(') !== false);
+}
+
+$fck = func_src('findmefollow/functions.inc.php', 'findmefollow_check_destinations');
+check('f4b: findmefollow_check_destinations found in source', $fck !== null);
+if ($fck !== null) {
+	check('f4b: findmefollow_check_destinations no longer implodes $dest into quotes',
+		strpos($fck, 'implode("'.$sq.','.$sq.'",$dest)') === false);
+	check('f4b: findmefollow_check_destinations uses ? placeholders for the IN() list',
+		strpos($fck, 'array_fill(0, count($dest), "?")') !== false
+		&& strpos($fck, 'getAll($sql, $params, DB_FETCHMODE_ASSOC)') !== false);
+}
+
+$fru = func_src('findmefollow/functions.inc.php', 'findmefollow_recordings_usage');
+check('f4b: findmefollow_recordings_usage found in source', $fru !== null);
+if ($fru !== null) {
+	check('f4b: findmefollow_recordings_usage no longer interpolates $recording_id',
+		strpos($fru, $sq.'$recording_id'.$sq) === false);
+	check('f4b: findmefollow_recordings_usage binds the id at all three columns',
+		substr_count($fru, '= ?') === 3
+		&& strpos($fru, 'getAll($sql, array($recording_id, $recording_id, $recording_id), DB_FETCHMODE_ASSOC)') !== false);
+}
+
+$fdest = func_src('findmefollow/functions.inc.php', 'findmefollow_destinations');
+check('f4b: findmefollow_destinations found in source', $fdest !== null);
+if ($fdest !== null) {
+	check('f4b: findmefollow_destinations no longer interpolates $extdisplay',
+		strpos($fdest, 'escapeSimple') === false
+		&& strpos($fdest, $sq.'$extdisplay'.$sq) === false);
+	check('f4b: findmefollow_destinations binds $extdisplay via getOne',
+		strpos($fdest, 'WHERE grpnum = ?') !== false
+		&& strpos($fdest, 'getOne($sql, array($extdisplay))') !== false);
+}
+
+$cpi = func_src('findmefollow/functions.inc.php', 'findmefollow_configpageinit');
+check('f4b: findmefollow_configpageinit found in source', $cpi !== null);
+if ($cpi !== null) {
+	check('f4b: FOLLOWME_AUTO_CREATE read through the isset guard inside configpageinit',
+		strpos($cpi, "isset(\$amp_conf['FOLLOWME_AUTO_CREATE']) && \$amp_conf['FOLLOWME_AUTO_CREATE']") !== false);
+	check('f4b: no unguarded raw FOLLOWME_AUTO_CREATE read left in configpageinit',
+		strpos($cpi, "if (\$amp_conf['FOLLOWME_AUTO_CREATE'])") === false);
+}
+
+$pgc = func_src('paging/functions.inc.php', 'paging_get_config');
+check('f4b: paging_get_config found in source', $pgc !== null);
+if ($pgc !== null) {
+	check('f4b: paging_get_config no longer interpolates the page group',
+		strpos($pgc, 'page_number='.$sq.'$grp'.$sq) === false
+		&& strpos($pgc, 'page_number = '.$sq.'$grp'.$sq) === false);
+	check('f4b: paging_get_config binds the page group via getCol params',
+		strpos($pgc, 'SELECT ext FROM paging_groups WHERE page_number = ?') !== false
+		&& strpos($pgc, 'getCol($sql, 0, array($grp))') !== false
+		&& strpos($pgc, 'die_issabelpbx(') !== false);
+}
+
+/* queue member iface: safe-by-construction (constrained at input), pinned */
+$qpage = src('queues/page.queues.php');
+check('f4b: queue member input stripped to digits/#/*/, at intake',
+	strpos($qpage, 'preg_replace("/[^0-9#'.$bs.',*]/", "", $members[$key])') !== false);
+check('f4b: member iface built from the fixed tech switch with re-cleaned number and penalty',
+	strpos($qpage, 'preg_replace("/[^0-9#*]/", "", $this_member)') !== false
+	&& strpos($qpage, 'preg_replace("/[^0-9*]/", "", $penalty_val)') !== false
+	&& strpos($qpage, '$members[$key] = "$exten_type/$this_member,$penalty_val";') !== false
+	&& strpos($qpage, '$members[$key] = "$exten_type/$this_member@$exten_context/n,$penalty_val";') !== false);
+check('f4b: Local member context is the fixed from-queue literal',
+	strpos($qpage, '$exten_context = "from-queue";') !== false);
+check('f4b: queue_conf still emits the stored member iface verbatim',
+	strpos($qconf, '"member=".$member."\n"') !== false);
+
+/* ---- F4-B helpers: capture SQL + bound params through a stub $db ---- */
+if (!defined('DB_FETCHMODE_ASSOC')) {
+	define('DB_FETCHMODE_ASSOC', 2);
+}
+if (!function_exists('sql')) {
+	function sql($sql, $type = 'query', $fetchmode = null) {
+		global $db;
+		return $db->$type($sql, $fetchmode);
+	}
+}
+class f4b_stub_db {
+	public $queries = array();
+	public function query($sql, $params = array()) { $this->queries[] = array('query', $sql, $params); return null; }
+	public function getCol($sql, $col = 0, $params = array()) { $this->queries[] = array('getCol', $sql, $params); return array('101', '102'); }
+	public function getOne($sql, $params = array()) { $this->queries[] = array('getOne', $sql, $params); return '204'; }
+	public function getAll($sql, $params = array(), $fetchmode = null) { $this->queries[] = array('getAll', $sql, $params); return array(); }
+	public function prepare($sql) { $this->queries[] = array('prepare', $sql, array()); return $sql; }
+	public function executeMultiple($stmt, $data) { $this->queries[] = array('executeMultiple', $stmt, $data); return null; }
+	public function escapeSimple($str) { return addslashes($str); }
+	public function IsError($obj) { return false; }
+}
+$db = new f4b_stub_db();
+require $root.'/ivr/functions.inc.php';
+require $root.'/findmefollow/functions.inc.php';
+
+$db->queries = array();
+ivr_change_destination('ivr-5,s,1', 'app-blackhole,hangup,1');
+check('f4b (helper): ivr_change_destination binds dest values, never interpolates them',
+	count($db->queries) === 1
+	&& $db->queries[0] === array('query', 'UPDATE ivr_entries SET dest = ? WHERE dest = ?', array('app-blackhole,hangup,1', 'ivr-5,s,1')));
+
+$db->queries = array();
+$evil = "7'; DROP TABLE ivr_details; --";
+ivr_delete($evil);
+check('f4b (helper): ivr_delete binds the id at both DELETEs',
+	count($db->queries) === 2
+	&& $db->queries[0] === array('query', 'DELETE FROM ivr_details WHERE id = ?', array($evil))
+	&& $db->queries[1] === array('query', 'DELETE FROM ivr_entries WHERE ivr_id = ?', array($evil)));
+
+$db->queries = array();
+$ok_ret = ivr_save_entries(5, array(
+	'ext' => array("O'Brien, Jr.", ''),
+	'goto' => array('ext-local,200,1', 'ext-local,201,1'),
+	'ivr_ret' => array(1, 0),
+	'spoken' => array('uno', 'dos'),
+)) === true;
+check('f4b (helper): ivr_save_entries binds the ivr id on DELETE',
+	$db->queries[0] === array('query', 'DELETE FROM ivr_entries WHERE ivr_id = ?', array(5)));
+check('f4b (helper): ivr_save_entries still bulk-inserts via prepared statement, values bound raw',
+	$ok_ret
+	&& $db->queries[1] === array('prepare', 'INSERT INTO ivr_entries VALUES (?, ?, ?, ?, ?)', array())
+	&& $db->queries[2][0] === 'executeMultiple'
+	&& $db->queries[2][2] === array(array(
+		'ivr_id' => 5,
+		'selection' => "O'Brien, Jr.",
+		'dest' => 'ext-local,200,1',
+		'ivr_ret' => 1,
+		'spoken' => 'uno',
+	)));
+
+$db->queries = array();
+findmefollow_change_destination('ext-local,204,dest', 'app-blackhole,zyapp,1');
+check('f4b (helper): findmefollow_change_destination binds both destinations',
+	count($db->queries) === 1
+	&& $db->queries[0] === array('query', 'UPDATE findmefollow SET postdest = ? WHERE postdest = ?', array('app-blackhole,zyapp,1', 'ext-local,204,dest')));
+
+$db->queries = array();
+$usage = findmefollow_recordings_usage(7);
+check('f4b (helper): findmefollow_recordings_usage binds the id at all three columns',
+	count($db->queries) === 1
+	&& $db->queries[0] === array('getAll', 'SELECT `grpnum` FROM `findmefollow` WHERE `annmsg_id` = ? OR `remotealert_id` = ? OR `toolate_id` = ?', array(7, 7, 7))
+	&& $usage === array());
+
+$db->queries = array();
+$dests = findmefollow_check_destinations(array('ext-findmefollow,FM204,1', 'app-announcement,1,1'));
+check('f4b (helper): findmefollow_check_destinations binds the IN() list',
+	count($db->queries) === 1
+	&& $db->queries[0][0] === 'getAll'
+	&& $db->queries[0][1] === 'SELECT grpnum, postdest, name FROM findmefollow INNER JOIN users ON grpnum = extension WHERE postdest in (?,?)'
+	&& $db->queries[0][2] === array('ext-findmefollow,FM204,1', 'app-announcement,1,1')
+	&& $dests === array());
+
+$GLOBALS['display'] = 'extensions';
+$GLOBALS['extdisplay'] = '204';
+$GLOBALS['followme_exten'] = '';
+$db->queries = array();
+$fmf_dests = findmefollow_destinations();
+check('f4b (helper): findmefollow_destinations binds $extdisplay and still returns the FM destination',
+	count($db->queries) === 1
+	&& $db->queries[0] === array('getOne', 'SELECT grpnum FROM findmefollow WHERE grpnum = ?', array('204'))
+	&& $fmf_dests === array(array('destination' => 'ext-findmefollow,FM204,1', 'description' => 'Force Follow Me')));
 
 check('no unexpected PHP diagnostics during the test', $php_messages === 0);
 
