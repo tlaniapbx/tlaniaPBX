@@ -115,3 +115,25 @@ Los fixes TD-1/TD-3-E2 se verificaron contra este arnés (dialplan_engine + db_c
 - phpcs global estable: **1E+22W** (vendor aceptado).
 - Commits F4-D: `c0443a2b`, `be45a416`; F4-E: `da332fed`, `914d584a`, `96e5433e`.
 
+
+## Fase 6 — validación runtime en el lab docker (2026-11-16)
+
+Entorno: `docker/` compose (proyecto `issabel-dev`), imagen instalada `issabel/issabelpbx:alma10` (rebuild desde este repo), Asterisk **24.0.0**, PHP **8.5.12**, MariaDB activa.
+
+### I1 — instalación limpia: **Verificado**
+
+- `issabel-docker-init` completó `install_amp --scripted` (los ~80 módulos instalan en ~5 min; la primer corrida del smoke fue una carrera de timing — se necesita una espera de instalación en `docker/tests/smoke.sh`, mejora pendiente en el workspace docker).
+- Smoke completo (2ª pasada): **27/27 PASS** — systemd/httpd/php-fpm/mariadb/asterisk activos, chan_sip ausente, PJSIP 5060, sqlite acl/menu/settings, login https + admin login + página admin (display=extensions), `ampusers` con admin, **sipp 20 llamadas a 600 + 5 eco con RTP a 601**.
+
+### I3/I4/I5 — dialplan generado y recarga: **Verificado**
+
+- `retrieve_conf` exit 0 (código de las olas SEC/F4 dentro).
+- `extensions_additional.conf` generado: **0** coincidencias de `Macro(`/`DeadAGI(`/`MYSQL(`/`VALID_EXTEN`/`SetMusicOnHold`/`NoCDR(`.
+- `Gosub(macro-` presente (migración Macro→Gosub en vivo).
+- `FILTER(` presente (fixes fax/callback/timeconditions) y `__SIPHEADERS` presente (mecanismo TD-30).
+- `dialplan reload` sin errores.
+
+### Pendiente en esta fase
+
+- I2 (idempotencia del retrieve), I6 (logs E_ALL navegando módulos), escenarios A1–A5 y los 17 de la misión con SIPp dirigido; nivel web con Playwright.
+- Mejora del harness docker: esperar fin de `install_amp` antes de los checks (docker/ es workspace, no versionado).

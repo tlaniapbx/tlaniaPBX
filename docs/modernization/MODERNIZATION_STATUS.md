@@ -49,6 +49,6 @@ Ninguno técnico. Decisiones del humano:
 2. **DAHDI (TD-13)**: estado nuevo (2026-11-16): paquete de parches **commiteado en el repo** (`patches/dahdi-3.4.0-modern-kernels/`, README con receta): serie de 7 parches que compila dahdi-linux 3.4.0 (upstream final) contra kernel 7.3.4/gcc 16 → exit 0 con 33 .ko; loader vpmadt032 opt-in por IBT. Falta tu decisión HW (keep/drop) y validar el build contra el kernel-devel exacto de EL10 dentro del contenedor M10.
 
 ## Siguiente tarea concreta
-1. Fase 6 (M9): `make issabelpbx` (rebuild capa con el repo actual) → `up` → `smoke` → escenarios SIPp (5 de auditoría + 17 de misión) — valida en runtime todas las olas (SEC-1..22, TD-30, F4-A..E).
+1. Fase 6 (M9) — I1/I3/I4/I5 **Verificados en runtime** (install limpio + smoke 27/27 con imagen instalada; dialplan sin APIs eliminadas; FILTER/__SIPHEADERS presentes; reload limpio). Pendiente: I2/I6, escenarios A1–A5 y los 17 de misión con SIPp dirigido, nivel web.
 2. M10: pipeline RPM EL10 — DAHDI ya mitigado (`patches/dahdi-3.4.0-modern-kernels/`); revalidar contra kernel-devel EL10 en contenedor + dahdi-tools; decisión HW (TD-13) abierta.
 3. Fase 7 (M11): TEST_PLAN/MIGRATION_GUIDE/ARCHITECTURE definitivos + informe final; backlog diferido TD-53/SEC-23 para cierre.
