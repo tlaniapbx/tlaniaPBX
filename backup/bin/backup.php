@@ -86,12 +86,12 @@ if (isset($vars['id']) && $vars['id']) {
 			backup_log(__('Connecting to remote server...'));
 			$cmd[] = ipbx_which('ssh');
 			$cmd[] = '-o StrictHostKeyChecking=no -i';
-			$cmd[] = backup___($s[$b->b['bu_server']]['key']);
+			$cmd[] = escapeshellarg(backup___($s[$b->b['bu_server']]['key']));
 			$cmd[] = '-p';
-			$cmd[] = $s[$b->b['bu_server']]['port'];
-			$cmd[] = backup___($s[$b->b['bu_server']]['user'])
+			$cmd[] = escapeshellarg($s[$b->b['bu_server']]['port']);
+			$cmd[] = escapeshellarg(backup___($s[$b->b['bu_server']]['user']))
 					. '\@'
-					. backup___($s[$b->b['bu_server']]['host']);
+					. escapeshellarg(backup___($s[$b->b['bu_server']]['host']));
 			$cmd[] = '\'php -r "';
 			$escape = '$bootstrap_settings["issabelpbx_auth"] = false;
 				$bootstrap_settings["skip_astman"] = true;
@@ -103,7 +103,7 @@ if (isset($vars['id']) && $vars['id']) {
 				';
 			$cmd[] = addcslashes(str_replace(array("\n", "\t"), '', $escape), '"$');
 			$cmd[] = '"\'';
-			$cmd[] = '> ' . $b->b['_tmpfile'];
+			$cmd[] = '> ' . escapeshellarg($b->b['_tmpfile']);
 			//backup_log(implode(' ', $cmd));
 			exec(implode(' ', $cmd), $ret, $status);
 			if ($status !== 0) {
@@ -175,9 +175,9 @@ if (isset($vars['id']) && $vars['id']) {
 				}
 
 				backup_log(__('Restoring backup...'));
-				$cmd = $amp_conf['AMPBIN'] . '/restore.php '
-						. '--restore=' . $b->b['_tmpfile']
-						. ' --items=' . base64_encode(serialize($restore));
+				$cmd = escapeshellarg($amp_conf['AMPBIN'] . '/restore.php')
+						. ' --restore=' . escapeshellarg($b->b['_tmpfile'])
+						. ' --items=' . escapeshellarg(base64_encode(serialize($restore)));
 				system($cmd);
 			}
 
@@ -236,7 +236,7 @@ if (isset($vars['id']) && $vars['id']) {
 			if (is_file($vars['data'])) {
 				$vars['data'] = file_get_contents($vars['data']);
 			}
-			astdb_put(unserialize($vars['data']), array('RINGGROUP', 'BLKVM', 'FM', 'dundi'));
+			astdb_put(unserialize($vars['data'], array('allowed_classes' => false)), array('RINGGROUP', 'BLKVM', 'FM', 'dundi'));
 			break;
 	}
 } else {

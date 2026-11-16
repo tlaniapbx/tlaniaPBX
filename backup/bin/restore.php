@@ -17,7 +17,11 @@ if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc
  */
 
 $getopt = (function_exists('_getopt') ? '_' : '') . 'getopt';
-$vars = $getopt($short = '', $long = array('restore::', 'items::', 'manifest::'));
+$vars = $getopt($short = '', $long = array('restore::', 'items::', 'manifest::', 'allow-restore-hooks'));
+
+//restore hooks are read from the manifest inside the tarball being restored,
+//so they only run when explicitly allowed (see --allow-restore-hooks)
+$allow_restore_hooks = isset($vars['allow-restore-hooks']);
 
 $issabelpbx_conf =& issabelpbx_conf::create();
 $lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
@@ -30,9 +34,9 @@ if($lang!='') {
 
 //do restore
 if (isset($vars['restore'], $vars['items'])) {
-	$items = unserialize(base64_decode($vars['items']));
+	$items = unserialize(base64_decode($vars['items']), array('allowed_classes' => false));
 
-    if (!$items) {
+    if (!$items || !is_array($items)) {
         backup_log(__('Nothing to restore!'));
         print_r($vars);
 		exit();
@@ -49,9 +53,17 @@ if (isset($vars['restore'], $vars['items'])) {
 	$manifest = backup_get_manifest_tarball($vars['restore']);
 	
 	//run hooks
+	//hooks come from the manifest inside the tarball being restored, so refuse
+	//to execute them unless --allow-restore-hooks was passed
 	if (isset($manifest['hooks']['pre_restore']) && $manifest['hooks']['pre_restore']) {
-		backup_log(__('Running pre-restore scripts...'));
-		exec($manifest['hooks']['pre_restore']);
+		if ($allow_restore_hooks) {
+			backup_log(__('Running pre-restore scripts...'));
+			exec($manifest['hooks']['pre_restore']);
+		} else {
+			backup_log(__('Refusing to run pre-restore hook stored in the backup file '
+						. '(hooks embedded in a backup can run arbitrary commands). '
+						. 'Run restore.php with --allow-restore-hooks to allow it.'));
+		}
 	}
 	backup_log(__('Running pre-restore hooks, if any...'));
 	mod_func_iterator('backup_pre_restore_hook', $manifest);
@@ -65,16 +77,28 @@ if (isset($vars['restore'], $vars['items'])) {
 		}
 		$cmd[] = ipbx_which('tar');
 		$cmd[] = 'zxf';
-		$cmd[] = $vars['restore'];
+		$cmd[] = escapeshellarg($vars['restore']);
 		//switch to root so that files get put back where they belong
 		//aslo, dont preseve access/modified times, as we may not always have the perms to do this
 		//across the entire heirachy of a file we are restoring
 		$cmd[] = '--atime-preserve -m -C /';
+		$valid_paths = 0;
 		foreach ($items['files'] as $f) {
-			$cmd[] = './' . trim($f, '/');
+			$path = backup_restore_item_path($f);
+			if ($path === false) {
+				backup_log(__('Skipping restore of invalid file path: ') . var_export($f, true));
+				continue;
+			}
+			$cmd[] = escapeshellarg('./' . $path);
+			$valid_paths++;
 		}
-        exec(implode(' ', $cmd));
-		backup_log(__('File restore complete!'));
+		//never run tar with no member list: that would extract the whole tarball
+		if ($valid_paths) {
+			exec(implode(' ', $cmd));
+			backup_log(__('File restore complete!'));
+		} else {
+			backup_log(__('No valid file paths to restore, skipping file restore.'));
+		}
 		unset($cmd);
 	}
 	unset($manifest['file_list']);
@@ -160,7 +184,8 @@ if (isset($vars['restore'], $vars['items'])) {
 			}
 
 			//update the user once every 5% or at least every 60 seconds
-			$precent = floor((1 - ($lines - $linecount) / $lines) * 100);
+			//an empty dump has no lines - avoid DivisionByZeroError, report 0%
+			$precent = $lines > 0 ? floor((1 - ($lines - $linecount) / $lines) * 100) : 0;
 			$next_due = time() >= $cdr_stat_time + 60;
 			if (
 				$precent > 1
@@ -265,7 +290,8 @@ if (isset($vars['restore'], $vars['items'])) {
 				}
 
 				//update the user once every 5% or at least every 60 seconds
-				$precent = floor((1 - ($lines - $linecount) / $lines) * 100);
+				//an empty dump has no lines - avoid DivisionByZeroError, report 0%
+				$precent = $lines > 0 ? floor((1 - ($lines - $linecount) / $lines) * 100) : 0;
 				$next_due = time() >= $settings_stat_time + 60;
 				if (
 					$precent > 1
@@ -300,9 +326,9 @@ if (isset($vars['restore'], $vars['items'])) {
 			$cmd[] = ipbx_which('tar');
 			$cmd[] = 'zxOf';
 			$cmd[] = $vars['restore'];
-			$cmd[] = './' . $manifest['astdb'];
+			$cmd[] = escapeshellarg('./' . $manifest['astdb']);
 			exec(implode(' ', $cmd), $file);
-			astdb_put(unserialize($file[0]), array('RINGGROUP', 'BLKVM', 'FM', 'dundi'));
+			astdb_put(unserialize($file[0], array('allowed_classes' => false)), array('RINGGROUP', 'BLKVM', 'FM', 'dundi'));
 			unset($cmd);
 		}
 		
@@ -311,9 +337,17 @@ if (isset($vars['restore'], $vars['items'])) {
 	//dbug($file);
 	
 	//run hooks
+	//hooks come from the manifest inside the tarball being restored, so refuse
+	//to execute them unless --allow-restore-hooks was passed
 	if (isset($manifest['hooks']['post_restore']) && $manifest['hooks']['post_restore']) {
-		backup_log(__('Running post restore script...'));
-		exec($manifest['hooks']['post_restore']);
+		if ($allow_restore_hooks) {
+			backup_log(__('Running post restore script...'));
+			exec($manifest['hooks']['post_restore']);
+		} else {
+			backup_log(__('Refusing to run post-restore hook stored in the backup file '
+						. '(hooks embedded in a backup can run arbitrary commands). '
+						. 'Run restore.php with --allow-restore-hooks to allow it.'));
+		}
 	}
 
 	backup_log(__('Running post-restore hooks, if any...'));
@@ -374,7 +408,36 @@ function show_opts() {
 	$e[] = "\t" . '--restore=</path/to/backup/file>. '
 				. 'Add --opts=<base64 encodes, serialized, array of options>';
 	$e[] = "\t" . '--manifest=</path/to/file>';
+	$e[] = "\t" . '--allow-restore-hooks. Run pre/post-restore hooks embedded in the '
+				. 'backup file being restored (disabled by default: those hooks can '
+				. 'run arbitrary commands)';
 	$e[] = '';
 	$e[] = '';
 	echo implode("\n", $e);
+}
+
+/*
+ * validates one file path from the --items file list: it must be a relative
+ * path inside the tarball, built only from [A-Za-z0-9 ._/-], with no '..'
+ * anywhere (no directory traversal). returns the clean relative path, or
+ * false if the entry must not be restored
+ */
+function backup_restore_item_path($f) {
+	if (!is_string($f)) {
+		return false;
+	}
+
+	//the tar command prefixes './' itself
+	$f = trim($f, '/');
+
+	//'.' segments would corrupt the './' prefix and '..' is traversal
+	if ($f === ''
+		|| strpos($f, '..') !== false
+		|| !preg_match('#^[A-Za-z0-9 ._/-]+$#', $f)
+		|| in_array('.', explode('/', $f))
+	) {
+		return false;
+	}
+
+	return $f;
 }

@@ -121,7 +121,7 @@ class Backup {
 			//get pid that set the lock and ensure its still running
 			$pid = file_get_contents($this->lock_file);
 
-			exec(ipbx_which('ps') . ' h ' . $pid, $ret, $status);
+			exec(ipbx_which('ps') . ' h ' . escapeshellarg($pid), $ret, $status);
 			//exit code ($status) will be 0 if running, or 1 if pid not found
 			if ($status === 0) {
 				return false;
@@ -189,16 +189,16 @@ class Backup {
 					//build command. Were using tar to copy files for two reasons:
 					//a. it's recursive
 					//b. it offers excludes
-					$cmd[] = ipbx_which('tar') . ' cf - ' . $i['path'];
+					$cmd[] = ipbx_which('tar') . ' cf - ' . escapeshellarg($i['path']);
 					if ($i['exclude']) {
 						$excludes = is_array($i['exclude'])
 									? $i['exclude']
 									: explode("\n", $i['exclude']);
 						foreach ($excludes as $x) {
-							$cmd[] = " --exclude='$x'";
+							$cmd[] = " --exclude=" . escapeshellarg($x);
 						}
 					}
-					$cmd[] = ' | ' . ipbx_which('tar') . ' xf - -C ' . $this->b['_tmpdir'];
+					$cmd[] = ' | ' . ipbx_which('tar') . ' xf - -C ' . escapeshellarg($this->b['_tmpdir']);
 					exec(implode(' ', $cmd));
 					unset($cmd);
 					break;
@@ -207,16 +207,16 @@ class Backup {
 					$s = str_replace('server-', '', $i['path']);
 					$sql_file = $this->b['_tmpdir'] . '/' . 'mysql-' . $s . '.sql';
 					$cmd[] = ipbx_which('mysqldump');
-					$cmd[] = '--host='		. backup___($this->s[$s]['host']);
-					$cmd[] = '--port='		. backup___($this->s[$s]['port']);
-					$cmd[] = '--user='		. backup___($this->s[$s]['user']);
-					$cmd[] = '--password='	. backup___($this->s[$s]['password']);
-					$cmd[] = backup___($this->s[$s]['dbname']);
+					$cmd[] = '--host='		. escapeshellarg(backup___($this->s[$s]['host']));
+					$cmd[] = '--port='		. escapeshellarg(backup___($this->s[$s]['port']));
+					$cmd[] = '--user='		. escapeshellarg(backup___($this->s[$s]['user']));
+					$cmd[] = '--password='	. escapeshellarg(backup___($this->s[$s]['password']));
+					$cmd[] = escapeshellarg(backup___($this->s[$s]['dbname']));
 
 					if ($i['exclude']) {
 						foreach ($i['exclude'] as $x) {
-							$cmd[] = '--ignore-table=' . backup___($this->s[$s]['dbname'])
-									. '.' . backup___($x);
+							$cmd[] = '--ignore-table=' . escapeshellarg(backup___($this->s[$s]['dbname'])
+									. '.' . backup___($x));
 						}
 					}
 					$cmd[] = ' --opt --skip-comments --skip-extended-insert';
@@ -227,7 +227,7 @@ class Backup {
 					$cmd[] = ' | ';
 					$cmd[] = ipbx_which('grep');
 					$cmd[] = "-v '^\/\*\|^SET'";
-					$cmd[] = ' > ' .  $sql_file;
+					$cmd[] = ' > ' .  escapeshellarg($sql_file);
 
 					exec(implode(' ', $cmd), $file, $status);
 					unset($cmd, $file);
@@ -388,11 +388,11 @@ class Backup {
 					//ensure directory structure
 					$cmd[] = ipbx_which('ssh');
 					$cmd[] = '-o StrictHostKeyChecking=no -i';
-					$cmd[] = $s['key'];
-					$cmd[] = $s['user'] . '\@' . $s['host'];
-					$cmd[] = '-p ' . $s['port'];
-					$cmd[] = 'mkdir -p ' . $s['path']
-							. '/' . $this->b['_dirname'];
+					$cmd[] = escapeshellarg($s['key']);
+					$cmd[] = escapeshellarg($s['user']) . '\@' . escapeshellarg($s['host']);
+					$cmd[] = '-p ' . escapeshellarg($s['port']);
+					$cmd[] = 'mkdir -p ' . escapeshellarg($s['path']
+							. '/' . $this->b['_dirname']);
 
 					exec(implode(' ', $cmd));
 					unset($cmd);
@@ -400,11 +400,11 @@ class Backup {
 					//put file
 					$cmd[] = ipbx_which('scp');
 					$cmd[] = '-o StrictHostKeyChecking=no -i';
-					$cmd[] = $s['key'];
-					$cmd[] = '-P ' . $s['port'];
-					$cmd[] = $this->b['_tmpfile'];
-					$cmd[] = $s['user'] . '\@' . $s['host']
-							. ':' . $s['path'] . '/' . $this->b['_dirname'];
+					$cmd[] = escapeshellarg($s['key']);
+					$cmd[] = '-P ' . escapeshellarg($s['port']);
+					$cmd[] = escapeshellarg($this->b['_tmpfile']);
+					$cmd[] = escapeshellarg($s['user']) . '\@' . escapeshellarg($s['host'])
+							. ':' . escapeshellarg($s['path'] . '/' . $this->b['_dirname']);
 
 					exec(implode(' ', $cmd));
 					unset($cmd);
@@ -541,10 +541,10 @@ class Backup {
 			case 'ssh':
 				$cmd[] = ipbx_which('ssh');
 				$cmd[] = '-o StrictHostKeyChecking=no -i';
-				$cmd[] = $data['key'];
-				$cmd[] = $data['user'] . '\@' . $data['host'];
-				$cmd[] = '-p ' . $data['port'];
-				$cmd[] = 'ls -1 ' . $data['path'] . '/' . $this->b['_dirname'];
+				$cmd[] = escapeshellarg($data['key']);
+				$cmd[] = escapeshellarg($data['user']) . '\@' . escapeshellarg($data['host']);
+				$cmd[] = '-p ' . escapeshellarg($data['port']);
+				$cmd[] = 'ls -1 ' . escapeshellarg($data['path'] . '/' . $this->b['_dirname']);
 				exec(implode(' ', $cmd), $dir);
 				unset($cmd);
 				break;
@@ -599,10 +599,10 @@ class Backup {
 				case 'ssh':
 					$cmd[] = ipbx_which('ssh');
 					$cmd[] = '-o StrictHostKeyChecking=no -i';
-					$cmd[] = $data['key'];
-					$cmd[] = $data['user'] . '\@' . $data['host'];
-					$cmd[] = '-p ' . $data['port'];
-					$cmd[] = 'rm ' . $data['path'] . '/' . '/' . $this->b['_dirname'] . '/' . $file;
+					$cmd[] = escapeshellarg($data['key']);
+					$cmd[] = escapeshellarg($data['user']) . '\@' . escapeshellarg($data['host']);
+					$cmd[] = '-p ' . escapeshellarg($data['port']);
+					$cmd[] = 'rm ' . escapeshellarg($data['path'] . '/' . '/' . $this->b['_dirname'] . '/' . $file);
 					exec(implode(' ', $cmd));
 					unset($delete[$key]);
 					unset($cmd);

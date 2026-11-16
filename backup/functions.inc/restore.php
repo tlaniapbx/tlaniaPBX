@@ -8,7 +8,7 @@ function backup_jstree_list_dir($id, $path = '') {
 	//sanitize path
 	$path = trim($path, '/');
 	$path = str_replace(array('..', ':'), '', trim($path, '/'));
-	$path = escapeshellcmd($path);
+	//shell quoting is applied at the exec sink below (escapeshellarg)
 
 	$ret = array();
 
@@ -102,10 +102,10 @@ function backup_jstree_list_dir($id, $path = '') {
 			$s['host'] = backup___($s['host']);
 			$cmd[] = 'ssh';//TODO: path shouldnt be hardocded
 			$cmd[] = '-o StrictHostKeyChecking=no -i';
-			$cmd[] = $s['key'];
-			$cmd[] = $s['user'] . '\@' . $s['host'];
-			$cmd[] = '-p ' . $s['port'];
-			$cmd[] = '"cd ' . $s['path'] . '/' . $path . ';';
+			$cmd[] = escapeshellarg($s['key']);
+			$cmd[] = escapeshellarg($s['user']) . '\@' . escapeshellarg($s['host']);
+			$cmd[] = '-p ' . escapeshellarg($s['port']);
+			$cmd[] = '"cd ' . escapeshellarg($s['path'] . '/' . $path) . ';';
 			$cmd[] = 'find * -maxdepth 0 -type f -exec echo f:"{}" \;;';
 			$cmd[] = 'find * -maxdepth 0 -type d -exec echo d:"{}" \;"';
 			exec(implode(' ', $cmd), $ls);
