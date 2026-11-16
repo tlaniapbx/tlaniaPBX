@@ -349,3 +349,19 @@ Con `pjproject.conf log_level=5` + pjsip logger verbose + DEBUG 3, el REGISTER d
 
 **Estado escenarios 1/16**: No probados — **Bloqueado por la entrega UDP del lab runtime** (con TODO el material: el rig compose con IP fija, el fixture, los XMLs corregidos, el método de debug a 3 niveles).
 
+
+### Evidencia de paquete definitiva (tcpdump, 2026-11-16): los REGISTER llegan a la interfaz del contenedor
+
+tcpdump en `eth0` del pbx runtime: **6 REGISTERs desde 172.31.0.50 → 172.31.0.10:5060 capturados, 0 dropped by kernel** — los paquetes **llegan a la interfaz del contenedor** ✓ (la entrega UDP del bridge runtime funciona ✓ el ping ✓ la red ✓).
+
+Pero **Asterisk no los procesa**: cero trazas de pjproject/res_pjsip (ni el parseo, ni el identify DEBUG, ni el challenge 401, ni respuestas) con DEBUG 3 + pjsip logger verbose activos.
+
+**Candidatos para la siguiente unidad** (con las herramientas apropiadas):
+1. La entrega kernel→socket de asterisk: verificar con tcpdump en la loopback del contenedor o con `ss -ulnp` el socket real de pjproject (¿bound tras los restarts?).
+2. El pjproject transport receive path: pjproject.conf `log_level=5` ya activo — los paquetes deberían loguearse como RX en el full log; cero trazas → pjproject no los recibe del kernel.
+3. La lectura de res_pjsip_transport_udp.c de Asterisk 24: el manejo del socket UDP con múltiples interfaces/redes docker.
+
+**Estado escenarios 1/16**: No probados — **Bloqueado por la entrega UDP dentro del contenedor pbx** (con: los REGISTER capturados a nivel de interfaz ✓ la causa raíz acotada al kernel→socket de pjproject ✓ el rig determinístico guardado ✓).
+
+Los demás escenarios de misión (10/17 verificados) no dependen de este caso.
+
