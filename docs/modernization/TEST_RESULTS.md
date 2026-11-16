@@ -265,3 +265,10 @@ Cadena de diagnóstico completa: identifies correctos y cargados (`test700/700 m
 **Hipótesis a investigar (siguiente unidad)**: el matching identify→REGISTER de res_pjsip en Asterisk 24 (¿el identify aplica a REGISTER? ¿se requiere el AOR en el endpoint antes del challenge? ¿orden de evaluación identify vs registrar?). Método: lectura de `res_pjsip_endpoint_identifier_ip.c` / `res_pjsip_registrar.c` de Asterisk 24 + docs upstream, o escenario alternativo sin identify (AOR con auth propio + REGISTER matcheado por To → el patrón estándar de extensiones PJSIP registradas con auth).
 
 **Estado**: **No probados — pendiente debugging res_pjsip** (con: identifies cargados y correctos, XMLs guardados, método completo, y el hallazgo de que el identify por red sí funciona para INVITE — las llamadas del smoke fluyen).
+
+### Depuración final del registro (2026-11-16, -trace_msg + identify_by)
+
+Captura completa del intercambio: REGISTER desde 172.31.0.50 → **403 Forbidden directo sin challenge 401**, con: aor/endpoint 700 cargados, identify `test700` cargado (match /32 correcto, verificado con `pjsip list identifies`), `identify_by=username,ip` en el endpoint. Asterisk rechaza sin intentar auth → el identify no está matcheando la REGISTER.
+
+**Pistas para la siguiente unidad** (investigación web ya obtenida): ASTERISK-24290 (parse de CIDR en match — viejo pero relevante), la opción `identify_by` del endpoint (res_pjsip docs: "controls both endpoint matching and AOR determination if a registration occurs"), y el patrón del community post "Unable to apply object type 'identify'" (orden de aplicación identify↔endpoint). Alternativa pragmática si el identify por IP sigue sin matchear REGISTER: usar el patrón estándar (endpoint identificado por username del From/AOR por To — sin identify por IP) con transport restrictivo, o SIP OPTIONS qualify como prueba de conectividad.
+
