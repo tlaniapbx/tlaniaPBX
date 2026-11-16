@@ -75,6 +75,18 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 - Arnés completo: **25/25 PASS** (`/tmp/issabelpbx-baseline/harness6/`); phpcs global estable **1E+22W**; compuerta E_ALL **exit 0** (0 hallazgos vivos en 94 archivos; db_connect NEEDS-RUNTIME y vendor PEAR excluidos por diseño).
 - Adjacentes diferidos (directiva del usuario: se resuelven al final si no bloquean): SEC-16/TD-41 (SQL adyacente en ivr/findmefollow/paging/queues), FOLLOWME_AUTO_CREATE:531 raw read, queue_conf iface sin escapar.
 
+## Wave F4-B — SQL adyacente parametrizado (2026-11-15)
+
+| Sitio | Decisión |
+|---|---|
+| ivr_change_destination / ivr_delete / ivr_save_entries (DELETE) | placeholders `?` + IsError; escapeSimple del id eliminado (doble-escape) |
+| findmefollow_change_destination / check_destinations (IN() via array_fill) / recordings_usage (3×) / destinations | placeholders `?` + IsError |
+| paging_get_config page_number | getCol con `?` (orden col/params verificado contra PEAR vendor) |
+| FOLLOWME_AUTO_CREATE:531 | isset guard (patrón ba6a712c) |
+| queue_conf iface | safe-by-construction documentado (intake con whitelist + INSERT preparado) — 4 asserts de pin, sin cambio |
+
+- Suite callpath_fixes_test: 41 → **78 asserts**, RED(25 FAIL)→GREEN; arnés **25/25**; E_ALL gate exit 0; phpcs sin hallazgos nuevos. Leftover TD-42 (escapeSimple válido en paging_get_devs/findmefollow_get).
+
 ## Pruebas de integración / funcionales
 
 **No probado** — plan en TEST_PLAN.md (Fase 6). El entorno docker documentado (`issabel/base:alma10` → `issabel/pbx` → `issabel/framework` → `issabel/issabelpbx`) debe inspeccionarse antes de usarse (misión §12: no presuponer disponibilidad; requiere sudo: `make -C docker … DOCKER="sudo docker"`).

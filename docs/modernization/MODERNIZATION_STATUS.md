@@ -6,7 +6,7 @@
 Modernización integral de issabelPBX para Tlania: auditoría de los 1921 archivos versionados, corrección, pruebas reproducibles y documentación en `docs/modernization/`. Plataforma: AlmaLinux 10 x86_64 / Asterisk 24 / PHP 8.5 (piso 8.3) / MariaDB 11.8 / Apache 2.4 + PHP-FPM / PJSIP / CDR-CEL ODBC / systemd / RPM-DNF.
 
 ## Fase activa
-**Fase 1–3: completadas** (incluidas Wave SEC y Wave SEC-2). **Fase 4 — módulos: en curso** (F4-A completado: 13 fixes de tránsito de llamada + compuerta E_ALL exit 0 sobre 94 archivos; F4-B pendiente: SQL adyacente SEC-16/TD-41 + 2 menores). Fases 5–7: pendientes.
+**Fase 1–3: completadas** (SEC-1..14). **Fase 4 — módulos: en curso** (F4-A: 13 fixes + compuerta E_ALL exit 0; F4-B: SEC-16/TD-41 cerrado, 78 asserts; restan: 8 árboles sin lectura profunda, olas tier superfecta/backup/dashboard/tts/digium_phones/cidlookup, TD-42 menor). Fases 5–7: pendientes.
 
 ## Último commit de referencia
 - Ver `git log --oneline -5` en este repo: fixes TD-1 (core hex string) y TD-3/E2 (PEAR no-op documentado) + commits de docs del programa.
@@ -46,9 +46,10 @@ E_ALL por módulo (Fase 4), unitarias PHPUnit (no hay suite), integración (Mari
 ## Bloqueadores
 Ninguno técnico. Decisiones del humano:
 1. ~~Estrategia de entrega~~ **RESUELTA (2026-11-15, Log L11)**: chained PRs por área al momento del push (el push/PR sigue siendo acción explícita del humano).
-2. **DAHDI (TD-13)**: PENDIENTE — ¿se soporta hardware DAHDI en Tlania o se degrada/quita? (dahdiconfig es el único tier HIGH; mientras tanto se trata como dato heredado).
+2. **DAHDI (TD-13)**: PENDIENTE tu decisión, ahora con datos (investigación 2026-11-16): upstream oficial = **dahdi-linux-complete 3.4.0+3.4.0** (jun 2024 — última estable publicada; Asterisk 22/24 requieren línea 3.x). En EL10: EPEL 10 no lo trae → habría que empacar RPM propio; 3.4.0 necesita backports para kernels 6.x (reporte buildroot oct-2025); forks con builds actuales: **Openvox** (tarball current nov-2026, marcador 3.5.0). Opciones: (a) sin HW → dahdiconfig queda dato heredado no instalado (cero trabajo); (b) con HW → RPM propio de 3.4.0+backports o del fork Openvox, con kernel-devel en el pipeline (M10).
 
 ## Siguiente tarea concreta
-1. Wave F4-B: parametrizar SQL adyacente (SEC-16/TD-41: ivr_change_destination old/new_dest, ivr_delete, familia findmefollow_change_destination, paging:477, queue_conf iface) + FOLLOWME_AUTO_CREATE:531 + los menores que reportó el writer.
-2. Olas Fase 4 por tier (resto de módulos MEDIUM: superfecta/backup/dashboard/tts/digium_phones/cidlookup).
-3. Fase 6 (M9): lab docker — validar runtime de Wave SEC/SEC-2/TD-30/F4-A + escenarios SIPp (incluye los 5 definidos por la auditoría de tránsito).
+1. Wave F4-C (menor, no bloquea): TD-42 (escapeSimple→placeholders en paging_get_devs:735 y findmefollow_get).
+2. Lectura profunda de los 8 árboles pendientes (explorador) + olas por tier (superfecta/backup/dashboard/tts/digium_phones/cidlookup).
+3. Fase 6 (M9): lab docker — validar runtime de Wave SEC/SEC-2/TD-30/F4-A/F4-B + escenarios SIPp (los 5 de la auditoría de tránsito + los 17 de la misión).
+4. M10: pipeline RPM EL10 (incluye la decisión DAHDI de arriba).

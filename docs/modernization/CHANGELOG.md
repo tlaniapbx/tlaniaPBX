@@ -2,6 +2,12 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.4.1] — 2026-11-15 — Wave F4-B
+
+- SEC-16/TD-41 cerrado: ivr (change_destination/delete/save_entries), findmefollow (4 funciones + guard :531), paging (page-group) — todos a placeholders `?` + IsError; queue_conf iface documentado safe-by-construction con pins.
+- Suite callpath_fixes_test 41 → **78 asserts** RED(25)→GREEN; arnés 25/25; E_ALL gate exit 0.
+- Investigación DAHDI registrada (TD-13): upstream oficial 3.4.0 (jun 2024); backports necesarios para kernels 6.x; fork Openvox con builds actuales; EPEL 10 no lo trae — decisión HW sigue abierta.
+
 ## [0.4.0] — 2026-11-15 — Fase 4-A: fixes de tránsito de llamada + compuerta E_ALL
 
 - Harness E_ALL (94 archivos include-sweep, `97fd2fb4`): baseline exit 1 → **exit 0** tras las correcciones.

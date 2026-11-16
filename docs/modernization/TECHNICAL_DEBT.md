@@ -20,7 +20,7 @@ Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota 
 | TD-10 | — | ext_macro 318 / chan_sip 98 / Macro( 50 hits | Clasificado: emisión Gosub-only verificada; chan_sip 100% tras gate `core_chan_sip_available()` | explorador | **resuelto** — detalles en ASTERISK24_COMPATIBILITY.md |
 | TD-11 | LOW | extensions.class.php:1402-1404, :1614-1696, :1273, :877-879; phpagi :810-818 | Código muerto confirmado con cero llamadores | explorador | **corregido parcial** (Wave SEC-2): 8 clases muertas eliminadas (111 líneas, cero llamadores probados por grep, engine tests byte-idénticos); phpagi `exec_sipaddheader` RETENIDO — llamadores vivos → TD-30 |
 | TD-12 | MEDIUM | `framework/amp_conf/astetc/cbmysql.conf:11-12` | `ConfApp=MeetMe` — si el callback conf carga en Ast 24, confbridge pediría MeetMe | explorador | pendiente verificación runtime (Fase 6) |
-| TD-13 | HIGH | dahdiconfig (+ sangoma.module:134-136) | DAHDI kernel/userspace en AlmaLinux 10 sin probar; probes exec() | explorador | pendiente — irrelevante sin HW DAHDI; decidir soporte (Fase 6) |
+| TD-13 | HIGH | dahdiconfig (+ sangoma.module:134-136) | DAHDI kernel/userspace en AlmaLinux 10 sin probar; probes exec() | explorador | **decisión HW pendiente del humano**, ahora con datos (investigación 2026-11-16): upstream oficial = dahdi-linux(-complete) **3.4.0** (jun 2024, última estable del equipo DAHDI; Asterisk 22/24 requieren línea 3.x). Riesgo EL10: 3.4.0 necesita backports para kernels 6.x (buildroot oct-2025); forks con builds actuales: Openvox (tarball current nov-2026, marcador 3.5.0). EPEL 10 no trae dahdi → si hay HW: RPM propio (3.4.0+backports o fork Openvox) + kernel-devel en el pipeline (M10); si no: dahdiconfig queda dato heredado no instalado |
 | TD-14 | MEDIUM | dashboard/phpsysinfo/class.Linux.inc.php | parsing /proc de kernels EL10 sin verificar | explorador | pendiente runtime (Fase 6) |
 | TD-15 | MEDIUM | digium_phones | `res_digium_phone` para Asterisk 24: disponibilidad sin verificar | explorador | pendiente (Fase 6) |
 | TD-16 | MEDIUM | core/functions.inc.php (9.4k líneas) | Volumen + gates chan_sip centralizados: superficie de regresión grande; los gates están verificados | explorador | deuda estructural — reducir gradualmente en Fase 5 |
@@ -48,7 +48,8 @@ Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota 
 | TD-38 | LOW | ringgroups/functions.inc.php:437 + findmefollow:568 | claves de config sin isset (ruido E_ALL) | barrido E_ALL | **corregido** (F4-A) — compuerta E_ALL exit 0 |
 | TD-39 | LOW | queues dialplan.php:101 | escape de ; descartado en QREGEX | auditoría Fase 4 | **corregido** (F4-A) |
 | TD-40 | LOW | extensions.class.php:1296 | `$stra[$i]` typo en pruning de opciones ConfBridge | auditoría Fase 4 | **corregido** (F4-A) — reproducido y pineado por test |
-| TD-41 | MEDIUM | sitios SQL adyacentes (ver SEC-16) | interpolaciones restantes en ivr/findmefollow/paging/queues | writer F4-A | pendiente — Wave F4-B (no bloquea) |
+| TD-41 | MEDIUM | sitios SQL adyacentes (ver SEC-16) | interpolaciones restantes en ivr/findmefollow/paging/queues | writer F4-A | **corregido** (F4-B) — todos los sitios nombrados parametrizados; test 78 asserts |
+| TD-42 | LOW | paging_get_devs():735 + findmefollow_get() | escapeSimple (válido) no migrado a placeholders por consistencia | writer F4-B | pendiente — F4-C (no bloquea) |
 
 ## Deuda arquitectónica pendiente de clasificar (Fase 5)
 
