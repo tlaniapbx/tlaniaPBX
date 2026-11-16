@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- UAC hacia el miscapp 6777 (from-internal) que enruta a ivr-1; tras la
+     respuesta envía el dígito 1 como INFO application/dtmf-relay (método
+     independiente del dtmf_mode del endpoint) y espera el enrutado del IVR
+     (ext-local,600,1 atiende el UAS registrado como 600). Cierra con BYE.
+
+     Convenciones requeridas por este laboratorio (ver README):
+     - Call-ID literal [call_id] (sin prefijo: sipp no mapea respuestas a
+       llamadas con Call-ID prefijado) y tags sin '@' (pjproject los rechaza).
+     - From con usuario 600: identificación del endpoint por nombre de
+       usuario (el identify anónimo por IP está neutralizado para permitir
+       el registro digest de 600/601 desde la misma IP).
+     - Destino en el puerto 5061 (transport-udp-alt) porque el 5060 del host
+       está publicado por otro stack.
+     - ACK reusa el branch del INVITE; INFO y BYE usan branches propios. -->
+<scenario name="ivr_dtmf">
+  <send retrans="500">
+    <![CDATA[
+INVITE sip:6777@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch]
+From: "sipp ivr" <sip:600@172.31.0.10:5061>;tag=ivr[pid][call_number]
+To: <sip:6777@172.31.0.10:5061>
+Call-ID: [call_id]
+CSeq: 1 INVITE
+Contact: <sip:sipp@[local_ip]:[local_port]>
+Content-Type: application/sdp
+Content-Length: [len]
+
+v=0
+o=sipp 536876303 536876303 IN IP[local_ip_type] [local_ip]
+s=-
+c=IN IP[local_ip_type] [local_ip]
+t=0 0
+m=audio [media_port] RTP/AVP 0 8 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:8 PCMA/8000
+a=rtpmap:101 telephone-event/8000
+]]>
+  </send>
+  <!-- el endpoint 600 (identificado por usuario) tiene auth: reta el INVITE -->
+  <recv response="401" auth="true"/>
+  <send retrans="500">
+    <![CDATA[
+INVITE sip:6777@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKr[pid][call_number]
+From: "sipp ivr" <sip:600@172.31.0.10:5061>;tag=ivr[pid][call_number]
+To: <sip:6777@172.31.0.10:5061>
+Call-ID: [call_id]
+CSeq: 2 INVITE
+Contact: <sip:sipp@[local_ip]:[local_port]>
+[authentication]
+Content-Type: application/sdp
+Content-Length: [len]
+
+v=0
+o=sipp 536876303 536876303 IN IP[local_ip_type] [local_ip]
+s=-
+c=IN IP[local_ip_type] [local_ip]
+t=0 0
+m=audio [media_port] RTP/AVP 0 8 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:8 PCMA/8000
+a=rtpmap:101 telephone-event/8000
+]]>
+  </send>
+  <recv response="100" optional="true"/>
+  <recv response="180" optional="true"/>
+  <recv response="183" optional="true"/>
+  <recv response="200" rtd="true" timeout="15000"/>
+  <send>
+    <![CDATA[
+ACK sip:6777@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKr[pid][call_number]
+From: "sipp ivr" <sip:600@172.31.0.10:5061>;tag=ivr[pid][call_number]
+[last_To:]
+Call-ID: [call_id]
+CSeq: 2 ACK
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <pause milliseconds="1500"/>
+  <send retrans="500">
+    <![CDATA[
+INFO sip:6777@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKi[pid][call_number]
+From: "sipp ivr" <sip:600@172.31.0.10:5061>;tag=ivr[pid][call_number]
+[last_To:]
+Call-ID: [call_id]
+CSeq: 3 INFO
+Content-Type: application/dtmf-relay
+Content-Length: [len]
+
+Signal=1
+Duration=160
+]]>
+  </send>
+  <recv response="200" timeout="5000"/>
+  <pause milliseconds="3000"/>
+  <send retrans="500">
+    <![CDATA[
+BYE sip:6777@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKb[pid][call_number]
+From: "sipp ivr" <sip:600@172.31.0.10:5061>;tag=ivr[pid][call_number]
+[last_To:]
+Call-ID: [call_id]
+CSeq: 4 BYE
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <recv response="200" timeout="5000"/>
+</scenario>

@@ -1,0 +1,301 @@
+#!/bin/bash
+# Batería de escenarios de misión con 2 canales + DTMF sobre el stack dedicado
+# issabel-runtime (docker/tests/runtime-compose.yaml):
+#
+#   A. REGISTRO           — registro PJSIP con auth digest de 600 (contacto presente)
+#   B. LLAMADA RESPONDIDA — originate 600→601 con dos UAS sipp → CDR ANSWERED + billsec>0
+#   C. GRABACIÓN          — MixMonitor vía CLI sobre un originate activo → fichero .wav
+#   D. DESVÍO (CF)        — DB(CF/600)=601 → salto cf de macro-dial-one → atiende 601
+#   E. CONFERENCIA        — sala meetme 8999 → ConfBridge (participante + log)
+#   F. IVR-DTMF           — INVITE a miscapp 6777 → ivr-1 → INFO dtmf-relay Digit=1 → ext-local,600
+#
+# Fixtures idempotentes por SQL + astdb: devices/users/sip 600 y 601 (pjsip,
+# secret sippdev, max_contacts 2, direct_media=no), ringgroup 800, queue 800 con
+# cron_random/annually (valida TD-32 en runtime), IVR 1 con entrada
+# 1→ext-local,600,1, paging 8001, sala meetme 8999 y miscapp 6777 como ruta de
+# acceso al IVR por SIP (los IVR de IssabelPBX no ocupan extensión propia en
+# from-internal; 7777 colisiona con el echo-test de ext-test).
+#
+# Notas de laboratorio (ver README-mission-scenarios.md):
+# - El 5060/udp del HOST está publicado por otro stack (freepbx17, DNAT global
+#   dst-type LOCAL), así que la señalización del lab usa el transporte extra
+#   transport-udp-alt en el 5061 del contenedor pbx (fixture reversible) y los
+#   sipp usan puertos 15060/15061/16060. Nunca se usa el puerto 5060 en este lab.
+# - El identify anónimo sipp-anon (172.31.0.0/24) se estrecha a 172.31.0.250/32
+#   para que los REGISTER/INVITE desde 172.31.0.50 se identifiquen por usuario
+#   (600/601) y acepten auth digest. Reversible en la limpieza.
+# - Convenciones sipp/pjproject: tags SIP sin '@' (pjproject los descarta) y
+#   Call-ID literal [call_id] (sipp no mapea respuestas de Call-IDs prefijados).
+# - Canales adicionales vía `asterisk -rx "channel originate ..."` (equivalente
+#   CLI de AMI Originate); UAS sipp (`-sn uas -rtp_echo`) como 600 (15060) y
+#   601 (15061) desde el contenedor de pruebas.
+#
+# Al final se limpian los fixtures EXCEPTO el contacto registrado de 600 y los
+# devices/users/sip 600+601 (estado de laboratorio), que se dejan para la
+# sesión padre.
+#
+# Uso: cd tests/sipp && DOCKER="sudo docker" ./mission_scenarios.sh
+set -u
+D="${DOCKER:-sudo docker}"
+P=issabel-runtime-pbx-1
+S=issabel-runtime-sipptest-1
+PBX_SIP=172.31.0.10:5061   # transporte de señalización del lab (ver notas)
+SECRET=sippdev             # secret de los endpoints de laboratorio 600/601
+CONF_ROOM=8999             # sala de conferencia (tabla meetme)
+IVR_DIALIN=6777            # miscapp que enruta a ivr-1,s,1
+REC_FILE=/var/spool/asterisk/monitor/mission_battery_mixmon.wav
+PJSIP_CUSTOM=/etc/asterisk/pjsip_custom.conf
+cd "$(dirname "$0")"
+
+PASSED=0; FAILED=0; CLEANED=0
+check() {
+    if [ "$2" = "0" ]; then echo "PASS: $1"; PASSED=$((PASSED+1));
+    else echo "FAIL: $1 — $3"; FAILED=$((FAILED+1)); fi
+}
+mx()      { $D exec "$P" mysql -N -u root -pIssabelDev.2026 asterisk -e "$1" 2>/dev/null; }
+cdrq()    { $D exec "$P" mysql -N -u root -pIssabelDev.2026 asteriskcdrdb -e "$1" 2>/dev/null; }
+ast()     { $D exec "$P" asterisk -rx "$1" 2>&1; }
+dbput()   { ast "database put $1 $2 ${3:-}" >/dev/null 2>&1; }
+dbdel()   { ast "database del $1 ${2:-}" >/dev/null 2>&1; }
+retrieve(){ $D exec "$P" runuser -u asterisk -- /var/lib/asterisk/bin/retrieve_conf >/dev/null 2>&1; echo $?; }
+reload_pjsip() {
+    $D exec "$P" bash -c 'for m in res_pjsip.so res_pjsip_endpoint_identifier_ip.so res_pjsip_authenticator_digest.so; do asterisk -rx "module reload $m" >/dev/null 2>&1; done'
+}
+logmark()  { $D exec "$P" wc -l /var/log/asterisk/full 2>/dev/null | awk '{print $1}'; }
+logslice() { $D exec "$P" tail -n "+$(( $1 + 1 ))" /var/log/asterisk/full 2>/dev/null; }
+uas_start() { # $1=ext $2=puerto señalización $3=puerto rtp
+    $D exec "$S" sh -c "kill \$(cat /tmp/uas$1.pid) 2>/dev/null; sleep 1; sipp -sf /tmp/uas_media.xml -p $2 -mp $3 -timeout 900s >/tmp/uas$1.log 2>&1 & echo \$! >/tmp/uas$1.pid" >/dev/null 2>&1
+}
+uas_stop() { $D exec "$S" sh -c "kill \$(cat /tmp/uas$1.pid) 2>/dev/null; rm -f /tmp/uas$1.pid" >/dev/null 2>&1; }
+sipptest() { # $1=xml $2=args sipp extra
+    $D exec "$S" sh -c "cd /tmp && sipp -sf /tmp/$1 -trace_err $2 >/tmp/sipp-$1.log 2>&1; echo \$?"
+}
+
+lab_apply() {
+    # transporte alt 5061 + identify anónimo estrechado (idempotente, reversible)
+    $D exec "$P" bash -c "
+        grep -q 'transport-udp-alt' $PJSIP_CUSTOM || printf '\n[transport-udp-alt]\ntype=transport\nprotocol=udp\nbind=0.0.0.0:5061\n' >> $PJSIP_CUSTOM
+        sed -i 's|^match=172.31.0.0/24|match=172.31.0.250/32|' $PJSIP_CUSTOM
+        grep -q 'match=172.31.0.250/32' $PJSIP_CUSTOM || echo 'BATT-ERROR: identify-anon no neutralizado'
+    " 2>/dev/null
+    reload_pjsip
+}
+lab_revert() {
+    $D exec "$P" bash -c "
+        sed -i 's|^match=172.31.0.250/32|match=172.31.0.0/24|' $PJSIP_CUSTOM
+        sed -i '/^\[transport-udp-alt\]$/,/^bind=0.0.0.0:5061$/d' $PJSIP_CUSTOM
+    " 2>/dev/null
+    reload_pjsip
+}
+
+cleanup_fixtures() {
+    [ "$CLEANED" = "1" ] && return 0
+    CLEANED=1
+    echo '=== LIMPIEZA: fixtures revertidos (el contacto de 600 queda registrado) ==='
+    uas_stop 600; uas_stop 601
+    ast "channel request hangup all" >/dev/null 2>&1
+    ast "core set verbose 0" >/dev/null 2>&1
+    ast "pjsip set logger off" >/dev/null 2>&1
+    dbdel CF 600
+    dbdel AMPUSER 600/device; dbdel AMPUSER 600/cidname; dbdel AMPUSER 600/ringtimer
+    dbdel AMPUSER 601/device; dbdel AMPUSER 601/cidname; dbdel AMPUSER 601/ringtimer
+    dbdel DEVICE PJSIP/600/dial; dbdel DEVICE PJSIP/601/dial
+    mx "DELETE FROM ringgroups WHERE grpnum='800'"
+    mx "DELETE FROM queues_config WHERE extension='800'"
+    mx "DELETE FROM queues_details WHERE id='800'"
+    mx "DELETE FROM ivr_details WHERE id=1"
+    mx "DELETE FROM ivr_entries WHERE ivr_id=1"
+    mx "DELETE FROM paging_config WHERE page_group='8001'"
+    mx "DELETE FROM paging_groups WHERE page_number='8001'"
+    mx "DELETE FROM meetme WHERE exten='$CONF_ROOM'"
+    mx "DELETE f FROM featurecodes f JOIN miscapps m ON f.featurename=CONCAT('miscapp_', m.miscapps_id) WHERE m.ext='$IVR_DIALIN'; DELETE FROM miscapps WHERE ext='$IVR_DIALIN'; DELETE f FROM featurecodes f LEFT JOIN miscapps m ON f.featurename=CONCAT('miscapp_',m.miscapps_id) WHERE f.modulename='miscapps' AND m.miscapps_id IS NULL"
+    R=$(retrieve); check "limpieza: retrieve_conf final (exit 0)" "$R" "$R"
+    ast "dialplan reload" >/dev/null 2>&1
+    CRON800=$($D exec "$P" crontab -l -u asterisk 2>/dev/null | grep -c "queue_reset_stats.php --id=800")
+    [ "$CRON800" = "0" ] && echo "PASS: limpieza: cron de queue 800 retirado" && PASSED=$((PASSED+1)) \
+        || { echo "FAIL: limpieza: cron de queue 800 sigue presente"; FAILED=$((FAILED+1)); }
+    lab_revert
+    echo "estado final (deja para la sesión padre):"
+    ast "pjsip show contacts" | grep -E "600/sip:600@|601/sip:601@" | sed 's/^/  /'
+    $D exec "$P" rm -f "$REC_FILE" >/dev/null 2>&1
+}
+trap cleanup_fixtures EXIT
+
+echo "=== 0. fixtures idempotentes (devices/users/sip 600+601, ringgroup 800, queue 800"
+echo "     con cron_random/annually, IVR 1, paging 8001, meetme $CONF_ROOM, miscapp $IVR_DIALIN,"
+echo "     transporte 5061 e identify por usuario) ==="
+lab_apply
+$D cp uas_media.xml "$S":/tmp/uas_media.xml >/dev/null 2>&1
+for E in 600 601; do
+    mx "INSERT INTO users (extension, name, voicemail, mohclass) VALUES ('$E','Sipp $E','default','default') ON DUPLICATE KEY UPDATE name=VALUES(name)"
+    mx "INSERT INTO devices (id, tech, dial, devicetype, user, description) VALUES ('$E','pjsip','PJSIP/$E','fixed','$E','sipp') ON DUPLICATE KEY UPDATE tech=VALUES(tech)"
+    # pares keyword/data equivalentes a core_devices_addsip(...,'pjsip') + opciones
+    # pjsip nativas (direct_media=no: sin re-INVITE hacia los UAS de prueba)
+    mx "REPLACE INTO sip (id,keyword,data,flags) VALUES
+        ('$E','account','$E',2),
+        ('$E','secret','$SECRET',3),
+        ('$E','context','from-internal',4),
+        ('$E','host','dynamic',5),
+        ('$E','type','friend',6),
+        ('$E','nat','yes',7),
+        ('$E','transport','transport-udp-alt',8),
+        ('$E','disallow','all',9),
+        ('$E','allow','ulaw&alaw',10),
+        ('$E','max_contacts','2',11),
+        ('$E','remove_existing','yes',12),
+        ('$E','direct_media','no',13),
+        ('$E','callgroup','1',14),
+        ('$E','pickupgroup','1',15)"
+    # sin fila mailbox: evitar NOTIFY MWI no solicitado que confunde a los UAS
+    mx "DELETE FROM sip WHERE id='$E' AND keyword='mailbox'"
+    dbput AMPUSER $E/device "PJSIP/$E"
+    dbput AMPUSER $E/cidname "Sipp $E"
+    dbput AMPUSER $E/ringtimer 15
+    # imprescindible: macro-dial-one resuelve THISDIAL desde AstDB DEVICE/…/dial
+    dbput DEVICE PJSIP/$E/dial "PJSIP/$E"
+done
+mx "INSERT INTO ringgroups (grpnum, strategy, grptime, grppre, grplist, annmsg_id, postdest, description, alertinfo, remotealert_id, needsconf, toolate_id, ringing, cwignore, cfignore, cpickup, recording) VALUES ('800','ringall',20,'','600',0,'','RG Test','',0,'',0,'ringing','','','','') ON DUPLICATE KEY UPDATE grplist=VALUES(grplist)"
+mx "INSERT INTO queues_config (extension, descr, grppre, alertinfo, ringing, maxwait, password, ivr_id, dest, destcontinue, cwignore, queuewait, use_queue_context, togglehint) VALUES ('800','Queue 800','','',0,'','','','','',0,0,0,0) ON DUPLICATE KEY UPDATE descr=VALUES(descr)"
+mx "REPLACE INTO queues_details (id,keyword,data,flags) VALUES ('800','name','Queue 800',0),('800','strategy','ringall',0),('800','timeout','10',0),('800','retry','5',0),('800','cron_random','true',0),('800','cron_schedule','annually',0)"
+mx "REPLACE INTO ivr_details (id, name, description, announcement, directdial, invalid_loops, invalid_retry_recording, invalid_destination, timeout_enabled, invalid_recording, retvm, timeout_time, timeout_recording, timeout_retry_recording, timeout_destination) VALUES (1,'TestIVR','',0,'',3,'','app-blackhole,hangup,1','','','',5,'','','app-blackhole,hangup,1')"
+mx "DELETE FROM ivr_entries WHERE ivr_id=1"
+mx "INSERT INTO ivr_entries (ivr_id, selection, dest, ivr_ret, spoken) VALUES (1,'1','ext-local,600,1',0,'')"
+mx "REPLACE INTO paging_config (page_group, force_page, duplex, description) VALUES ('8001',0,0,'Paging Test')"
+mx "DELETE FROM paging_groups WHERE page_number='8001'"
+mx "INSERT INTO paging_groups (page_number, ext) VALUES ('8001','600')"
+mx "REPLACE INTO meetme (exten, options, userpin, adminpin, description, joinmsg_id, music, users) VALUES ('$CONF_ROOM','','','','Battery conference',0,'',0)"
+mx "DELETE FROM miscapps WHERE ext='$IVR_DIALIN'"
+mx "INSERT INTO miscapps (ext, description, dest) VALUES ('$IVR_DIALIN','Battery IVR dialin','ivr-1,s,1')"
+# miscapps_list exige featurecode habilitado para generar dialplan
+MID=$(mx "SELECT miscapps_id FROM miscapps WHERE ext='$IVR_DIALIN' LIMIT 1")
+mx "REPLACE INTO featurecodes (modulename, featurename, description, defaultcode, customcode, enabled, providedest) VALUES ('miscapps','miscapp_$MID','Battery IVR dialin','$IVR_DIALIN','',1,1)"
+
+R=$(retrieve); check "0a: retrieve_conf tras fixtures (exit 0)" "$R" "$R"
+reload_pjsip; sleep 2
+ast "dialplan reload" >/dev/null 2>&1
+# verbose(3) ya va a full según logger.conf; el núcleo también debe generarlo
+ast "core set verbose 3" >/dev/null 2>&1
+ast "pjsip set logger on" >/dev/null 2>&1
+
+N=$(ast "pjsip show endpoints" | grep -cE "Endpoint: +(600|601)( |$)")
+[ "$N" = "2" ] && echo "PASS: 0b: endpoints pjsip 600 y 601 cargados" && PASSED=$((PASSED+1)) \
+    || { echo "FAIL: 0b: endpoints 600/601 cargados=$N (esperado 2)"; FAILED=$((FAILED+1)); }
+for CHK in "800@from-internal:ext-(group|queues)" "$CONF_ROOM@from-internal:ext-meetme" "$IVR_DIALIN@from-internal:app-miscapps" "8001@from-internal:ext-paging"; do
+    EXT="${CHK%%:*}"; CTXRE="${CHK#*:}"
+    OK=$(ast "dialplan show $EXT" | grep -cE "'$CTXRE'")
+    if [ "${OK:-0}" -ge 1 ]; then
+        echo "PASS: 0c: dialplan $EXT ($CTXRE) generado"; PASSED=$((PASSED+1))
+    else
+        echo "FAIL: 0c: dialplan $EXT ($CTXRE) sin generar"; FAILED=$((FAILED+1))
+    fi
+done
+# TD-32 en runtime: cron aleatorio anual de queue_reset_stats para la cola 800.
+# Defecto conocido (upstream, previo a TD-32): el path cron_random=true hace
+# $cron=array() en cada case del switch y borra la clave 'command', con lo que
+# edit_crontab no añade nada (crontab vacío). El fix TD-32 (TypeError PHP 8)
+# se valida aquí porque la función corre sin fatal; el cron sigue sin generarse.
+CRONLINE=$($D exec "$P" crontab -l -u asterisk 2>/dev/null | grep "queue_reset_stats.php --id=800" | head -1)
+if echo "$CRONLINE" | grep -qE "^[0-9]+ [0-9]+ [0-9]+ [0-9]+ \* "; then
+    echo "PASS: 0d: TD-32 runtime — cron aleatorio anual de queue 800 generado: $CRONLINE"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: 0d: TD-32 runtime — cron de queue 800 ausente (defecto upstream cron_random: \$cron=array() borra command; fix fuera de superficie tests/sipp): '$CRONLINE'"; FAILED=$((FAILED+1))
+fi
+
+echo '=== A. REGISTRO: 600 registrado con auth digest ==='
+$D cp reg_auth.xml "$S":/tmp/reg_auth.xml >/dev/null 2>&1
+$D exec "$S" sh -c "printf 'SEQUENTIAL\n600\n' > /tmp/inf600.txt" >/dev/null 2>&1
+RC=$(sipptest reg_auth.xml "-inf /tmp/inf600.txt -p 15060 -m 1 -timeout 15s -au 600 -ap $SECRET $PBX_SIP")
+# la inyección solo lleva el usuario; password va por -ap (los [fieldN] anidados
+# en [authentication] no se expanden en sipp)
+CONTACT=$(ast "pjsip show contacts" | grep "600/sip:600@" | head -1)
+if [ "$RC" = "0" ] && [ -n "$CONTACT" ]; then
+    echo "PASS: A: contacto de 600 presente tras REGISTER con auth (sipp exit 0): $(echo "$CONTACT" | awk '{print $1, $2}')"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: A: registro 600 (sipp exit=$RC, contacto='$CONTACT')"; FAILED=$((FAILED+1))
+fi
+
+echo '=== B. LLAMADA INTERNA RESPONDIDA (600→601, dos UAS sipp, CDR) ==='
+$D exec "$S" sh -c "printf 'SEQUENTIAL\n601\n' > /tmp/inf601.txt" >/dev/null 2>&1
+RC=$(sipptest reg_auth.xml "-inf /tmp/inf601.txt -p 15061 -m 1 -timeout 15s -au 601 -ap $SECRET $PBX_SIP")
+C601=$(ast "pjsip show contacts" | grep -c "601/sip:601@")
+uas_start 600 15060 16000; uas_start 601 15061 16002; sleep 2
+T0=$($D exec "$P" date '+%Y-%m-%d %H:%M:%S')
+ast "channel originate Local/600@from-internal extension 601@from-internal" >/dev/null 2>&1
+sleep 7
+CH600=$(ast "core show channels" | grep -c "^PJSIP/600")
+CH601=$(ast "core show channels" | grep -c "^PJSIP/601")
+ast "channel request hangup all" >/dev/null 2>&1; sleep 2
+# la optimización de canales Local reparte el billsec entre las patas Dial y la
+# pata puenteadas (dst vacío): se exigen ambas evidencias
+CDRDIAL=$(cdrq "SELECT COUNT(*) FROM cdr WHERE calldate>='$T0' AND dst IN ('600','601') AND disposition='ANSWERED'")
+CDRBILL=$(cdrq "SELECT GROUP_CONCAT(dst,'/',billsec) FROM cdr WHERE calldate>='$T0' AND disposition='ANSWERED' AND billsec>0")
+if [ "${CDRDIAL:-0}" -ge 2 ] && [ -n "$CDRBILL" ]; then
+    echo "PASS: B: CDR ANSWERED billsec>0 (canales PJSIP/600=$CH600 PJSIP/601=$CH601; patas=$CDRDIAL billsec=$CDRBILL)"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: B: llamada 600→601 (patas=${CDRDIAL:-0} billsec='$CDRBILL' ch600=$CH600 ch601=$CH601 reg601=$C601 reg-rc=$RC)"; FAILED=$((FAILED+1))
+fi
+
+echo '=== C. GRABACIÓN: MixMonitor vía CLI sobre un originate activo ==='
+$D exec "$P" rm -f "$REC_FILE" >/dev/null 2>&1
+LOG0=$(logmark)
+ast "channel originate Local/600@from-internal extension 601@from-internal" >/dev/null 2>&1
+sleep 3
+CH=$(ast "core show channels" | grep "^PJSIP/600" | awk '{print $1}' | head -1)
+ast "mixmonitor start $CH $REC_FILE" >/dev/null 2>&1
+sleep 5
+ast "channel request hangup all" >/dev/null 2>&1; sleep 2
+SIZE=$($D exec "$P" stat -c '%s' "$REC_FILE" 2>/dev/null); SIZE=${SIZE:-0}
+LOGMM=$(logslice "$LOG0" | grep -m1 "MixMonitor")
+if [ "$SIZE" -gt 5000 ] && [ -n "$LOGMM" ]; then
+    echo "PASS: C: grabación $REC_FILE (${SIZE} bytes) — $(echo "$LOGMM" | cut -c1-140)"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: C: grabación (tamaño=$SIZE bytes, canal='$CH', log='$LOGMM')"; FAILED=$((FAILED+1))
+fi
+
+echo '=== D. DESVÍO INCONDICIONAL: CF 600→601 (astdb) ==='
+LOG0=$(logmark)
+dbput CF 600 601
+ast "channel originate Local/600@from-internal application Wait 12" >/dev/null 2>&1
+sleep 4
+CHS=$(ast "core show channels")
+FWD=$(echo "$CHS" | grep -c "^PJSIP/601")
+NOT600=$(echo "$CHS" | grep -c "^PJSIP/600")
+CFLOG=$(logslice "$LOG0" | grep -m1 "cf,1()")
+ast "channel request hangup all" >/dev/null 2>&1; sleep 1
+dbdel CF 600
+if [ "$FWD" -ge 1 ] && [ "$NOT600" = "0" ] && [ -n "$CFLOG" ]; then
+    echo "PASS: D: llamada desviada a 601 (PJSIP/601=$FWD, PJSIP/600=$NOT600) — $(echo "$CFLOG" | cut -c1-140)"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: D: desvío (fwd601=$FWD, ch600=$NOT600, log='$CFLOG')"; FAILED=$((FAILED+1))
+fi
+
+echo "=== E. CONFERENCIA: sala $CONF_ROOM → ConfBridge ==="
+LOG0=$(logmark)
+ast "channel originate Local/$CONF_ROOM@from-internal application Wait 12" >/dev/null 2>&1
+sleep 4
+CBL=$(ast "confbridge list $CONF_ROOM" | tail -n +3 | grep -c .)
+LOGCB=$(logslice "$LOG0" | grep -m1 "ConfBridge")
+ast "channel request hangup all" >/dev/null 2>&1; sleep 1
+if [ "$CBL" -ge 1 ] && [ -n "$LOGCB" ]; then
+    echo "PASS: E: participante en ConfBridge $CONF_ROOM (participantes=$CBL) — $(echo "$LOGCB" | cut -c1-140)"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: E: conferencia (participantes=$CBL, log='$LOGCB')"; FAILED=$((FAILED+1))
+fi
+
+echo "=== F. IVR + DTMF: INVITE $IVR_DIALIN → ivr-1 → INFO dtmf-relay Digit=1 → ext-local,600 ==="
+$D cp ivr_dtmf.xml "$S":/tmp/ivr_dtmf.xml >/dev/null 2>&1
+LOG0=$(logmark)
+RC=$(sipptest ivr_dtmf.xml "-p 16060 -mp 16004 -m 1 -timeout 45s -au 600 -ap $SECRET $PBX_SIP")
+IVRJUMP=$(logslice "$LOG0" | grep -m1 "Executing \[1@ivr-1")
+if [ "$RC" = "0" ] && [ -n "$IVRJUMP" ]; then
+    echo "PASS: F: DTMF 1 (INFO dtmf-relay) enrutado por ivr-1 (sipp exit 0): $(echo "$IVRJUMP" | cut -c1-160)"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: F: IVR-DTMF (sipp exit=$RC, salto='$IVRJUMP') — ver /tmp/sipp-ivr_dtmf.xml.log en sipptest"; FAILED=$((FAILED+1))
+fi
+
+cleanup_fixtures
+trap - EXIT
+
+echo '----------------------------------------'
+echo "RESUMEN: PASS=$PASSED FAIL=$FAILED (A registro, B llamada/CDR, C grabación, D desvío, E conferencia, F IVR-DTMF)"
+exit $FAILED
