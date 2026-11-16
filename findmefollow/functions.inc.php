@@ -28,7 +28,11 @@ function findmefollow_destinations() {
   //TODO: if extdisplay is set, sort such that this extension's follow-me is at the top of the list if they have one
   //      alternatively, only put this extension's follow-me since you should not be able to force to others and you can use their extension
 	//$results = findmefollow_list();
-	$grpnum = sql("SELECT grpnum FROM findmefollow WHERE grpnum = '".$db->escapeSimple($extdisplay)."'","getOne");
+	$sql = 'SELECT grpnum FROM findmefollow WHERE grpnum = ?';
+	$grpnum = $db->getOne($sql, array($extdisplay));
+	if ($db->IsError($grpnum)) {
+		die_issabelpbx($grpnum->getDebugInfo());
+	}
 	
 	// return an associative array with destination and description
 	if ($grpnum != '') {
@@ -528,7 +532,7 @@ function findmefollow_configpageinit($dispnum) {
 	if ( ($dispnum == 'users' || $dispnum == 'extensions') ) {
 		$currentcomponent->addguifunc('findmefollow_configpageload');
 
-		if ($amp_conf['FOLLOWME_AUTO_CREATE']) {
+		if (isset($amp_conf['FOLLOWME_AUTO_CREATE']) && $amp_conf['FOLLOWME_AUTO_CREATE']) {
 			$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 			if ($action=="add") {
 				$currentcomponent->addprocessfunc('findmefollow_configprocess', 8);
@@ -614,16 +618,22 @@ function findmefollow_getdestinfo($dest) {
 
 function findmefollow_check_destinations($dest=true) {
 	global $active_modules;
+	global $db;
 
 	$destlist = array();
 	if (is_array($dest) && empty($dest)) {
 		return $destlist;
 	}
 	$sql = "SELECT grpnum, postdest, name FROM findmefollow INNER JOIN users ON grpnum = extension ";
+	$params = array();
 	if ($dest !== true) {
-		$sql .= "WHERE postdest in ('".implode("','",$dest)."')";
+		$sql .= "WHERE postdest in (" . implode(",", array_fill(0, count($dest), "?")) . ")";
+		$params = $dest;
 	}
-	$results = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
+	$results = $db->getAll($sql, $params, DB_FETCHMODE_ASSOC);
+	if ($db->IsError($results)) {
+		die_issabelpbx($results->getDebugInfo());
+	}
 
 	//$type = isset($active_modules['announcement']['type'])?$active_modules['announcement']['type']:'setup';
 
@@ -640,15 +650,24 @@ function findmefollow_check_destinations($dest=true) {
 }
 
 function findmefollow_change_destination($old_dest, $new_dest) {
-	$sql = 'UPDATE findmefollow SET postdest = "' . $new_dest . '" WHERE postdest = "' . $old_dest . '"';
-	sql($sql, "query");
+	global $db;
+	$sql = 'UPDATE findmefollow SET postdest = ? WHERE postdest = ?';
+	$results = $db->query($sql, array($new_dest, $old_dest));
+	if ($db->IsError($results)) {
+		die_issabelpbx($results->getDebugInfo());
+	}
 }
 
 
 function findmefollow_recordings_usage($recording_id) {
 	global $active_modules;
+	global $db;
 
-	$results = sql("SELECT `grpnum` FROM `findmefollow` WHERE `annmsg_id` = '$recording_id' OR `remotealert_id` = '$recording_id' OR `toolate_id` = '$recording_id'","getAll",DB_FETCHMODE_ASSOC);
+	$sql = 'SELECT `grpnum` FROM `findmefollow` WHERE `annmsg_id` = ? OR `remotealert_id` = ? OR `toolate_id` = ?';
+	$results = $db->getAll($sql, array($recording_id, $recording_id, $recording_id), DB_FETCHMODE_ASSOC);
+	if ($db->IsError($results)) {
+		die_issabelpbx($results->getDebugInfo());
+	}
 	if (empty($results)) {
 		return array();
 	} else {
