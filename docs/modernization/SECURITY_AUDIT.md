@@ -49,3 +49,20 @@ Principios (misión §4.2/§9): preservar la funcionalidad legítima (caller-id 
 Validación runtime de todos los fixes (semántica de FILTER(), flip de ASTCONFAPP con paging, llamada de fax real) → Fase 6 (lab docker + SIPp).
 
 Los árboles restantes de la auditoría profunda (48) salieron sin vectores nuevos: `accountcodepreserve`, `announcement`, `asteriskinfo`, `asternicivr*`, `blacklist`, `bosssecretary`, `bulkdids`, `bulkextensions`, `callforward`, `callrecording`, `callwaiting`, `customappsreg`, `customcontexts`, `customerdb*`, `daynight`, `dialplaninjection`, `disa`, `donotdisturb`, `dundicheck`, `dynroute`, `extensionsettings*`, `featurecodeadmin*`, `findmefollow`, `fw_langpacks*`, `hotelwakeup`, `iaxsettings`, `infoservices`, `inventorydb*`, `languages`, `managersettings`, `miscapps`, `miscdests`, `phonebook`, `phpagiconf*`, `phpinfo`, `pinsets`, `printextensions*`, `queuemetrics`, `restart`, `ringgroups`, `setcid`, `trunkbalance`, `vmblast`, `weakpasswords`, `build/`, `tgzassets/` (* = grep-clean, lectura profunda aún pendiente).
+
+## Tier-3 + Wave F4-E — auditoría profunda completa de los 82 árboles (2026-11-16)
+
+Con F4-D/F4-E, los 82 árboles quedan auditados en profundidad y corregidos.
+
+| ID | Sev | CWE | Ubicación | Vector | Estado |
+|---|---|---|---|---|---|
+| SEC-17 | MEDIUM (admin) | CWE-89 + CWE-627 | `customerdb/` + `inventorydb/` | CRUD completo interpolando `$_REQUEST`; `extract($_REQUEST)` | corregido `c0443a2b` |
+| SEC-18 | HIGH funcional | — | `phpagiconf/` | save sin campo asmanager borraba credenciales AMI de phagi.conf; SQL interpolado | corregido `be45a416` (campos restaurados + keep-stored + placeholders) |
+| SEC-19 | MEDIUM (admin) | CWE-89 + include dinámico | `superfecta/includes/ajax.inc.php` + getConfig/processors | SQL crudo + `require`/`new $_REQUEST['source']` | corregido `da332fed` |
+| SEC-20 | **HIGH (RCE)** | CWE-78 + CWE-502 | `backup/bin/restore.php:47,340,71-74` | hooks exec desde el tarball restaurado + `--items` inyectables | corregido `914d584a` (opt-in `--allow-restore-hooks`; validación + escapeshellarg) |
+| SEC-21 | MEDIUM | CWE-78 + dialplan | `tts/agi-bin/issabel-tts.agi` + `functions.inc.php` | exec sin escapar; texto corrompía extensions_additional.conf | corregido `96e5433e` |
+| SEC-22 | MEDIUM | CWE-89 + config injection | `cidlookup/` + `digium_phones/conf/` | SQL crudo; nombres inyectan directivas res_digium_phone | corregido `96e5433e` |
+| SEC-23 | LOW backlog | varios | adjacentes reportados por writers (backup `tar zxOf`/rm tmpdir/scp sin quoting; `tts_check_destinations` key; `cidlookup_did_list`; bloques muertos superfecta; regex printextensions; echo featurecodeadmin; isset extensionsettings; nits fw_langpacks) | diferido por directiva L13 — no bloquea |
+
+Gating Fase 6 resuelto: los escenarios web de customerdb/inventorydb (drawListMenu) y el save de phpagiconf ya no distorsionan el runtime.
+

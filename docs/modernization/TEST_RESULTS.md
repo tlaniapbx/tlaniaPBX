@@ -99,3 +99,19 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 | TD-7 inspección (3 sitios debug_backtrace) | sin mutación de parámetros — falso positivo heurístico | **Verificado** (documentado en TD-7, sin cambio de código) |
 
 Los fixes TD-1/TD-3-E2 se verificaron contra este arnés (dialplan_engine + db_connect ALL PASS); los cambios de código son 2 líneas en total (1 archivo + 1 vendor), sin otra superficie tocada.
+
+## Waves F4-D / F4-E — tier-3 y módulos MEDIUM (2026-11-16)
+
+| Suite | Asserts | Resultado |
+|---|---|---|
+| `tier_wave_db_fixes_test.php` (customerdb/inventorydb) | 50 | RED(37)→GREEN |
+| `tier_wave_pages_fixes_test.php` (phpagiconf/asternicivr) | 24 | RED(16)→GREEN |
+| `superfecta_fixes_test.php` | 44 | GREEN (RED capturado contra copia pristine) |
+| `backup_fixes_test.php` | 84 | RED(54)→GREEN |
+| `tts_cid_digium_fixes_test.php` | 72 | RED(44)→GREEN |
+
+- Arnés completo: **30/30 PASS** (27 + 5 suites nuevas; 275+ asserts de olas F4 totales).
+- Compuerta E_ALL: **exit 0** (0 hallazgos vivos en 94 archivos).
+- phpcs global estable: **1E+22W** (vendor aceptado).
+- Commits F4-D: `c0443a2b`, `be45a416`; F4-E: `da332fed`, `914d584a`, `96e5433e`.
+

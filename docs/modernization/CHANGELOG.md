@@ -2,6 +2,13 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.5.0] — 2026-11-16 — Fase 4 completa: tier-3 (F4-D) + módulos MEDIUM (F4-E)
+
+- Auditoría profunda de los 82 árboles completada; 8 suites de regresión nuevas en la semana (arnés 30/30).
+- F4-D: SEC-17/18 — customerdb/inventorydb drawListMenu + SQL + extract; phpagiconf borraba credenciales AMI; asternicivr fatal PHP 8 (`c0443a2b`, `be45a416`).
+- F4-E: SEC-19..22 + funcionales HIGH — superfecta sinks/SQL/fuente dinámica; backup RCE por hooks de tarball (opt-in `--allow-restore-hooks`); tts fall-through + dialplan corruption; cidlookup SQL; digium conf injection (`da332fed`, `914d584a`, `96e5433e`).
+- Diferidos no bloqueantes: SEC-23/TD-53 (adjacentes de writers, directiva L13).
+
 ## [0.4.3] — 2026-11-15 — Wave F4-C
 
 - TD-42 cerrado: paging_get_devs y findmefollow_get a placeholders `?` + IsError; el UPDATE de findmefollow_get interpolaba grptime/pre_ring/needsconf sin escapar (ASTDB-derived) — 5 campos bindean.

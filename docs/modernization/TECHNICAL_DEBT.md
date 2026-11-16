@@ -60,3 +60,20 @@ Severidad: CRITICAL (seguridad/datos/llamadas en riesgo) · HIGH (función rota 
 ## Regla de oro (misión §4.2, §8)
 
 Ningún borrado sin verificación de cero llamadores + tests. Ninguna refactorización cosmética sin beneficio verificable.
+
+## Tier-3 + Wave F4-E — hallazgos funcionales corregidos (2026-11-16)
+
+| ID | Sev | Ubicación | Descripción | Estado |
+|---|---|---|---|---|
+| TD-43 | HIGH | `asternicivr/page.asternic.php:4` | función inexistente → pantalla blanca PHP 8 (heredado de upstream `b97c524a`) | corregido `be45a416` (aviso admin + return) |
+| TD-44 | HIGH | `customerdb:117` + `inventorydb:128` | drawListMenu firma vieja → rnav/Add muertos | corregido `c0443a2b` |
+| TD-45 | HIGH | `phpagiconf/` | save borraba credenciales AMI de phagi.conf | corregido `be45a416` |
+| TD-46 | HIGH | `tts/agi-bin/issabel-tts.agi:166` | switch sin break → hasta 5 execs por síntesis | corregido `96e5433e` |
+| TD-47 | HIGH | `superfecta/sources/source-Send_to_YAC.module:35` | shell_exec con CNAM remoto | corregido `da332fed` |
+| TD-48 | HIGH | `backup/bin/restore.php` | RCE por hooks del tarball + items inyectables | corregido `914d584a` |
+| TD-49 | MEDIUM | superfecta (sql2, exec args, getConfig+processors) | orden deshabilitados no ejecutado; sinks sin quoting; SQL crudo | corregido `da332fed` |
+| TD-50 | MEDIUM | backup (divisiones, familia de sinks, unserialize) | DivByZero PHP 8; quoting; allowed_classes | corregido `914d584a` (objeto `--opts` intacto: necesario) |
+| TD-51 | MEDIUM | tts functions.inc (dialplan + key) | texto corrompía conf; key `description`→`tts_description` | corregido `96e5433e` |
+| TD-52 | MEDIUM | cidlookup CRUD + digium conf writes | SQL crudo; inyección de directivas | corregido `96e5433e` |
+| TD-53 | LOW backlog | adjacentes de writers (ver SEC-23) | diferidos por L13 | backlog — no bloquea |
+
