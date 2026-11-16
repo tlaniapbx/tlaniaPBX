@@ -37,8 +37,6 @@ $ip = isset($_REQUEST['ip'])?$_REQUEST['ip']:'';
 $pbxbox = isset($_REQUEST['pbxbox'])?$_REQUEST['pbxbox']:'';
 $extrainfo = isset($_REQUEST['extrainfo'])?$_REQUEST['extrainfo']:'';
 
-extract($_REQUEST);
-
 $dispnum='inventorydb';
 
 if(!isset($action))
@@ -87,7 +85,7 @@ switch($action) {
 // Dirty fix for localization
 __("Add");
 $inventorys=inventorydb_list();
-drawListMenu($inventorys, $skip, $type, $dispnum, $extdisplay, __("inventory"));
+drawListMenu($inventorys, $type, $dispnum, $extdisplay);
 ?>
 </div>
 
@@ -110,30 +108,30 @@ else {
 	//If we have some data, load it up... this means we are editing.
 	if($extdisplay!=""){
 		$inventoryInfo=inventorydb_get($extdisplay);
-		$empnum=$inventoryInfo['empnum'];
-		$empname=$inventoryInfo['empname'];
-		$building=$inventoryInfo['building'];
-		$floor=$inventoryInfo['floor'];
-		$room=$inventoryInfo['room'];
-		$section=$inventoryInfo['section'];
-		$cubicle=$inventoryInfo['cubicle'];
-		$desk=$inventoryInfo['desk'];
-		$exten=$inventoryInfo['exten'];
-		$phusername=$inventoryInfo['phusername'];
-		$phpassword=$inventoryInfo['phpassword'];
-		$mac=$inventoryInfo['mac'];
-		$serial=$inventoryInfo['serial'];
-		$device=$inventoryInfo['device'];
-		$distdate=$inventoryInfo['distdate'];		
-		$ip=$inventoryInfo['ip'];
-		$pbxbox=$inventoryInfo['pbxbox'];
-		$extrainfo=$inventoryInfo['extrainfo'];
+		$empnum=$inventoryInfo['empnum'] ?? '';
+		$empname=$inventoryInfo['empname'] ?? '';
+		$building=$inventoryInfo['building'] ?? '';
+		$floor=$inventoryInfo['floor'] ?? '';
+		$room=$inventoryInfo['room'] ?? '';
+		$section=$inventoryInfo['section'] ?? '';
+		$cubicle=$inventoryInfo['cubicle'] ?? '';
+		$desk=$inventoryInfo['desk'] ?? '';
+		$exten=$inventoryInfo['exten'] ?? '';
+		$phusername=$inventoryInfo['phusername'] ?? '';
+		$phpassword=$inventoryInfo['phpassword'] ?? '';
+		$mac=$inventoryInfo['mac'] ?? '';
+		$serial=$inventoryInfo['serial'] ?? '';
+		$device=$inventoryInfo['device'] ?? '';
+		$distdate=$inventoryInfo['distdate'] ?? '';		
+		$ip=$inventoryInfo['ip'] ?? '';
+		$pbxbox=$inventoryInfo['pbxbox'] ?? '';
+		$extrainfo=$inventoryInfo['extrainfo'] ?? '';
 	}
 
 	if(isset($inventoryInfo) && is_array($inventoryInfo)){
 		$action="edit";
-		echo "<h2> ".$extdisplay." ".$empname."</h2>";
-		echo "<p><a href=\"".$delURL."\">".__("Delete inventory")."</a></p>";
+		echo "<h2> ".$extdisplay." ".htmlspecialchars($empname, ENT_QUOTES)."</h2>";
+		echo "<p><a href=\"".htmlspecialchars($delURL, ENT_QUOTES)."\">".__("Delete inventory")."</a></p>";
 	}
 	else {
 		echo "<h2>".__("Add inventory")."</h2>";

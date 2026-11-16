@@ -16,6 +16,7 @@
 
 $display = isset($_REQUEST['display'])?$_REQUEST['display']:'customerdb';
 $type = isset($_REQUEST['type'])?$_REQUEST['type']:'tool';
+$extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
 
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 $name = isset($_REQUEST['name'])?$_REQUEST['name']:'';
@@ -33,8 +34,6 @@ $account = isset($_REQUEST['account'])?$_REQUEST['account']:'';
 $email = isset($_REQUEST['email'])?$_REQUEST['email']:'';
 $username = isset($_REQUEST['username'])?$_REQUEST['username']:'';
 $password = isset($_REQUEST['password'])?$_REQUEST['password']:'';
-
-extract($_REQUEST);
 
 $dispnum='customerdb';
 
@@ -79,7 +78,7 @@ switch($action) {
 <div class="rnav">
 <?php
 $customers=customerdb_list();
-drawListMenu($customers, $skip, $type, $dispnum, $extdisplay, __("Customer"));
+drawListMenu($customers, $type, $dispnum, $extdisplay);
 ?>
 </div>
 
@@ -102,28 +101,28 @@ else {
 	//If we have some data, load it up... this means we are editing.
 	if($extdisplay!=""){
 		$customerInfo=customerdb_get($extdisplay);
-		$name=$customerInfo['name'];
-		$addr1=$customerInfo['addr1'];
-		$addr2=$customerInfo['addr2'];
-		$city=$customerInfo['city'];
-		$state=$customerInfo['state'];
-		$zip=$customerInfo['zip'];
-		$sip=$customerInfo['sip'];
-		$did=$customerInfo['did'];
-		$device=$customerInfo['device'];
-		$serial=$customerInfo['serial'];
-		$ip=$customerInfo['ip'];
-		$account=$customerInfo['account'];
-		$email=$customerInfo['email'];
-		$username=$customerInfo['username'];
-		$password=$customerInfo['password'];
+		$name=$customerInfo['name'] ?? '';
+		$addr1=$customerInfo['addr1'] ?? '';
+		$addr2=$customerInfo['addr2'] ?? '';
+		$city=$customerInfo['city'] ?? '';
+		$state=$customerInfo['state'] ?? '';
+		$zip=$customerInfo['zip'] ?? '';
+		$sip=$customerInfo['sip'] ?? '';
+		$did=$customerInfo['did'] ?? '';
+		$device=$customerInfo['device'] ?? '';
+		$serial=$customerInfo['serial'] ?? '';
+		$ip=$customerInfo['ip'] ?? '';
+		$account=$customerInfo['account'] ?? '';
+		$email=$customerInfo['email'] ?? '';
+		$username=$customerInfo['username'] ?? '';
+		$password=$customerInfo['password'] ?? '';
 	}
 		
 	
 	if(isset($customerInfo) && is_array($customerInfo)){
 		$action="edit";
-		echo "<h2> ".$extdisplay." ".$name."</h2>";
-		echo "<p><a href=\"".$delURL."\">".__("Delete Customer")."</a></p>";
+		echo "<h2> ".$extdisplay." ".htmlspecialchars($name, ENT_QUOTES)."</h2>";
+		echo "<p><a href=\"".htmlspecialchars($delURL, ENT_QUOTES)."\">".__("Delete Customer")."</a></p>";
 	}
 	else {
 		echo "<h2>".__("Add Customer")."</h2>";
