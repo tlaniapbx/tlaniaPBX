@@ -435,6 +435,14 @@ check('f4b (helper): findmefollow_destinations binds $extdisplay and still retur
 	&& $db->queries[0] === array('getOne', 'SELECT grpnum FROM findmefollow WHERE grpnum = ?', array('204'))
 	&& $fmf_dests === array(array('destination' => 'ext-findmefollow,FM204,1', 'description' => 'Force Follow Me')));
 
+/* ---- F4-C: last escapeSimple SQL sites moved to binding ---- */
+$paging_src = src('paging/functions.inc.php');
+check('f4c: paging_get_devs no longer interpolates page_number', strpos($paging_src, "page_number='" . chr(36) . "grp'") === false);
+check('f4c: paging_get_devs binds the group parameter', strpos($paging_src, 'page_number=?') !== false);
+$fmf_get = func_src('findmefollow/functions.inc.php', 'findmefollow_get');
+// escapeSimple stays allowed ONLY for ASTDB (AMI database_put) values, never for SQL
+check('f4c: findmefollow_get binds grpnum at both SQL queries (no $db->escapeSimple interpolation)', $fmf_get !== null && strpos($fmf_get, '$db->escapeSimple') === false && strpos($fmf_get, 'WHERE grpnum = ?') !== false && strpos($fmf_get, '`extension` = ?') !== false);
+check('f4c: findmefollow_get fails loudly on DB errors', $fmf_get !== null && strpos($fmf_get, 'die_issabelpbx') !== false);
 check('no unexpected PHP diagnostics during the test', $php_messages === 0);
 
 exit($failures === 0 ? 0 : 1);

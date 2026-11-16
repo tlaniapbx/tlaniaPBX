@@ -423,12 +423,18 @@ function findmefollow_get($grpnum, $check_astdb=0) {
 	global $astman;
 	global $db;
 
-	$results = sql("SELECT grpnum, strategy, grptime, grppre, grplist, annmsg_id, postdest, dring, needsconf, remotealert_id, toolate_id, ringing, pre_ring, voicemail FROM findmefollow INNER JOIN `users` ON `extension` = `grpnum` WHERE grpnum = '".$db->escapeSimple($grpnum)."'","getRow",DB_FETCHMODE_ASSOC);
+	$results = $db->getRow("SELECT grpnum, strategy, grptime, grppre, grplist, annmsg_id, postdest, dring, needsconf, remotealert_id, toolate_id, ringing, pre_ring, voicemail FROM findmefollow INNER JOIN `users` ON `extension` = `grpnum` WHERE grpnum = ?", array($grpnum), DB_FETCHMODE_ASSOC);
+	if (DB::IsError($results)) {
+		die_issabelpbx($results->getMessage());
+	}
 	if (empty($results)) {
 		return array();
 	}
 	if (!isset($results['voicemail'])) {
-		$results['voicemail'] = sql("SELECT `voicemail` FROM `users` WHERE `extension` = '".$db->escapeSimple($grpnum)."'","getOne");
+		$results['voicemail'] = $db->getOne("SELECT `voicemail` FROM `users` WHERE `extension` = ?", array($grpnum));
+		if (DB::IsError($results['voicemail'])) {
+			die_issabelpbx($results['voicemail']->getMessage());
+		}
 	}
 	if (!isset($results['strategy'])) {
 		$results['strategy'] = $amp_conf['FOLLOWME_RG_STRATEGY'];
@@ -515,10 +521,11 @@ function findmefollow_get($grpnum, $check_astdb=0) {
 		$results['ddial'] = $ddial;
 
 		if ($changed) {
-			$sql = "UPDATE findmefollow SET grptime = '".$results['grptime']."', grplist = '".
-				$db->escapeSimple(trim($results['grplist']))."', pre_ring = '".$results['pre_ring'].
-				"', needsconf = '".$results['needsconf']."' WHERE grpnum = '".$db->escapeSimple($grpnum)."' LIMIT 1";
-			$sql_results = sql($sql);
+			$sql = "UPDATE findmefollow SET grptime = ?, grplist = ?, pre_ring = ?, needsconf = ? WHERE grpnum = ? LIMIT 1";
+			$sql_results = $db->query($sql, array($results['grptime'], trim($results['grplist']), $results['pre_ring'], $results['needsconf'], $grpnum));
+			if (DB::IsError($sql_results)) {
+				die_issabelpbx($sql_results->getMessage());
+			}
 		}
 	} // if check_astdb
 

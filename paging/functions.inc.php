@@ -732,11 +732,8 @@ function paging_check_extensions($exten=true) {
 function paging_get_devs($grp) {
     global $db;
 
-    // Just in case someone's trying to be smart with a SQL injection.
-    $grp = $db->escapeSimple($grp); 
-
-    $sql = "SELECT ext FROM paging_groups where page_number='$grp'";
-    $results = $db->getAll($sql);
+    $sql = "SELECT ext FROM paging_groups where page_number=?";
+    $results = $db->getAll($sql, array($grp));
     if(DB::IsError($results)) 
         $results = array();
     foreach ($results as $val)
