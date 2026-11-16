@@ -226,3 +226,11 @@ Infra del test (reutilizable): contenedor sipp con `--entrypoint /bin/sh` (el en
 Los escenarios 1 (registro) y 16 (auth-401) requieren ~1 min de configuración de prueba en el contenedor pbx, pero el stack docker compartido está siendo ciclado por otra sesión activa (recrea `issabel-dev-pbx-1` con imágenes distintas cada pocos minutos — última: `issabel/emailmodule:alma10`), lo que borra el fixture a mitad de test. **Estado de ambos: No probados — Bloqueado (TD-57, coordinación de lab).**
 
 Todo el material para ejecutarlos en ~1 min cuando el lab esté disponible está guardado y probado parcialmente: XMLs (`docker/tests/sipp/reg_ok.xml`, `reg_bad.xml`), servicio `sipptest` con IP fija en compose, script de fixture (`tests/sipp/pbx_fixture.sh`), hallazgos técnicos (identify por red intercepta por especificidad — /32 gana a /25; tags SIP con `@` son inválidos; `pjsip reload` no existe en Asterisk 24, usar `module reload res_pjsip.so`; SQL fixtures requieren ints en modo estricto).
+
+### M10/TD-13 — build DAHDI contra kernel-devel EL10: **Verificado** (2026-11-16)
+
+- Contenedor efímero `almalinux/10-init:10.2` + `kernel-devel-6.12.0-264.16.1.el10_3.x86_64_v2`.
+- Serie completa (8 parches: buildroot 0001/0003–0006 + 7000/7100 + **7200 nuevo**): fresh extract → `make modules` → **exit 0, 33 .ko** (dahdi, wcte13xp, xpp, etc.).
+- **7200** (backport de upstream asterisk/dahdi-linux 276c914ea7d5): EL10 6.12 backportó el rename `from_timer`→`timer_container_of` por debajo del gate ≥6.16 del set buildroot → wrapper con `RHEL_VERSION_GE(9,8)`.
+- Test reproducible: `framework/tests/dahdi_el10_build_test.sh` (ALL PASS, 10/10 aserciones).
+- **BUILD-ONLY**: carga de módulos/probe/dahdi_cfg requiere hardware real (TD-13 runtime pendiente). Ferramientas del rig: `docker/tests/sipp/` (registro/auth, pendiente TD-57).

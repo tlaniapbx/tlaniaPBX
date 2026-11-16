@@ -2,6 +2,12 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.6.1] — 2026-11-16 — DAHDI compilable contra EL10 (TD-13 build)
+
+- Patch 7200: wrapper `from_timer` para kernels EL10 (RHEL 6.12 backportó el rename por debajo del gate 6.16) — backport de upstream 276c914.
+- Test reproducible `dahdi_el10_build_test.sh`: fresh extract + serie 8 parches → exit 0, 33 .ko contra kernel-devel 6.12.0-264.16.1.el10_3 x86_64_v2.
+- BUILD-ONLY: runtime con HW real sigue pendiente (TD-13/Fase 6).
+
 ## [0.5.4] — 2026-11-16 — Batería de misión: matriz de los 17 escenarios
 
 - I2 idempotencia (diff=0) + I6 navegación E_ALL (14 módulos, hallazgos → TD-54).
