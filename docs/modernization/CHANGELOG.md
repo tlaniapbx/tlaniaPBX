@@ -2,6 +2,12 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.4.2] — 2026-11-16 — Paquete DAHDI 3.4.0 para kernels modernos
+
+- Serie de 7 parches commiteada en `patches/dahdi-3.4.0-modern-kernels/` (buildroot 0001/0003-0006 + 7000 propio: `.o_shipped`→cp + objtool-exclude + loader opt-in por IBT; 7100 propio: opvxa1200 `ccflags-y` + `DAHDI_SPAN_OPS` incondicional).
+- Validación: tarball limpio → serie → `make modules` **exit 0, 33 .ko** contra kernel 7.3.4/gcc 16 (más nuevo que EL10).
+- README con receta, knobs y notas de empaquetado EL10 (EPEL no trae dahdi → RPM propio en M10); pr77 como referencia (conflicta, cobertura equivalente).
+
 ## [0.4.1] — 2026-11-15 — Wave F4-B
 
 - SEC-16/TD-41 cerrado: ivr (change_destination/delete/save_entries), findmefollow (4 funciones + guard :531), paging (page-group) — todos a placeholders `?` + IsError; queue_conf iface documentado safe-by-construction con pins.

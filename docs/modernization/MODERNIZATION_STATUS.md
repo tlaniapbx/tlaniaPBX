@@ -46,10 +46,10 @@ E_ALL por módulo (Fase 4), unitarias PHPUnit (no hay suite), integración (Mari
 ## Bloqueadores
 Ninguno técnico. Decisiones del humano:
 1. ~~Estrategia de entrega~~ **RESUELTA (2026-11-15, Log L11)**: chained PRs por área al momento del push (el push/PR sigue siendo acción explícita del humano).
-2. **DAHDI (TD-13)**: PENDIENTE tu decisión, ahora con datos (investigación 2026-11-16): upstream oficial = **dahdi-linux-complete 3.4.0+3.4.0** (jun 2024 — última estable publicada; Asterisk 22/24 requieren línea 3.x). En EL10: EPEL 10 no lo trae → habría que empacar RPM propio; 3.4.0 necesita backports para kernels 6.x (reporte buildroot oct-2025); forks con builds actuales: **Openvox** (tarball current nov-2026, marcador 3.5.0). Opciones: (a) sin HW → dahdiconfig queda dato heredado no instalado (cero trabajo); (b) con HW → RPM propio de 3.4.0+backports o del fork Openvox, con kernel-devel en el pipeline (M10).
+2. **DAHDI (TD-13)**: estado nuevo (2026-11-16): paquete de parches **commiteado en el repo** (`patches/dahdi-3.4.0-modern-kernels/`, README con receta): serie de 7 parches que compila dahdi-linux 3.4.0 (upstream final) contra kernel 7.3.4/gcc 16 → exit 0 con 33 .ko; loader vpmadt032 opt-in por IBT. Falta tu decisión HW (keep/drop) y validar el build contra el kernel-devel exacto de EL10 dentro del contenedor M10.
 
 ## Siguiente tarea concreta
 1. Wave F4-C (menor, no bloquea): TD-42 (escapeSimple→placeholders en paging_get_devs:735 y findmefollow_get).
 2. Lectura profunda de los 8 árboles pendientes (explorador) + olas por tier (superfecta/backup/dashboard/tts/digium_phones/cidlookup).
 3. Fase 6 (M9): lab docker — validar runtime de Wave SEC/SEC-2/TD-30/F4-A/F4-B + escenarios SIPp (los 5 de la auditoría de tránsito + los 17 de la misión).
-4. M10: pipeline RPM EL10 (incluye la decisión DAHDI de arriba).
+4. M10: pipeline RPM EL10 — el paquete DAHDI (`patches/dahdi-3.4.0-modern-kernels/`) ya está validado contra kernel moderno; falta revalidar contra kernel-devel EL10 en contenedor y decidir HW (TD-13).
