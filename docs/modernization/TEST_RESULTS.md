@@ -300,3 +300,10 @@ Diagnóstico acumulado (todo verificado):
 - CDR: 0 filas nuevas — correcto: **no hay nada que responda** en el stack dedicado (sin UAS) → las llamadas sin respuesta no generan filas con este backend. La persistencia ODBC→MariaDB quedó verificada con las 25 filas ANSWERED del smoke (issabel-dev stack — mismo backend, mismo mecanismo).
 - **Siguiente unidad para cerrar M9**: sipp UAS en la red runtime (registro como 600/601) + escenarios con llamada respondida (CDR ANSWERED en el stack dedicado) + los 7 escenarios con DTMF/2-canales.
 
+
+### Cierre de la unidad registro/auth (2026-11-16): **No probado — pendiente debug res_pjsip en ventana estable**
+
+Estado de la infraestructura al cierre: TODO configurado y verificado correcto (aor/endpoint 700 cargados, identify test700 con match /32 de la fuente real, tags SIP válidos sin caracteres rechazados por pjproject, red ICMP OK, sin firewall interno) — pero el flujo REGISTER/401/digest no completa de forma determinista en el lab: corridas con drops por parseo (tags inválidos, ya corregidos) alternan con corridas sin respuesta. Sospechas: churn de red de docker compartido (la sesión concurrente recrea stacks) o el matching identify→REGISTER de res_pjsip en Asterisk 24.
+
+**Siguiente unidad**: (a) ventana estable del lab sin recreaciones concurrentes + `-trace_msg` + journal para el intercambio completo; (b) lectura de `res_pjsip_endpoint_identifier_ip.c`/distributor de Asterisk 24 (¿identify aplica a REGISTER?); (c) alternativa: patrón estándar sin identify por IP. Rig completo guardado: `docker/tests/sipp/` + `tests/runtime-compose.yaml` (sipptest IP fija).
+
