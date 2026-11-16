@@ -374,3 +374,12 @@ Log E_ALL después de navegar: **0 líneas nuevas** ✓ (los fixes de las olas F
 
 Los tamaños de página idénticos (27989 bytes para los módulos de lista vacía) = el shell del framework + el menú con contenido vacío — patrón normal en installs sin configuración.
 
+
+### Depuración definitiva del From parse (2026-11-16, cierre): **Bloqueado sin captura de bytes**
+
+Comparación de los paquetes (working vs failing): el From `sip:700@172.30.0.10` (el working — el drop fue el 403 "No matching endpoint" con el From parseado ✓) vs `sip:700@172.31.0.10` (el failing — el drop de parseo a col 37) — la diferencia es el dígito del host (30 vs 31), la longitud idéntica, el col idéntico — **el parse falla en el mismo col con hosts diferentes → el análisis a nivel de línea no revela la causa**.
+
+**Requiere**: la captura de los bytes exactos del paquete (tcpdump -X en el host/veth o el wireshark decode del pcap del pjsip logger) o la lectura del parser pjproject (pjsip_from parser / pj_scan) de Asterisk 24 con el input exacto.
+
+Los registros con tags alfanuméricos puros, sin @, sin guiones, con el host correcto y el identify correcto: **el parse pjproject falla igual** → la causa está en el parser pjproject con ese input o en la capa de transporte (no en el contenido del header visible).
+
