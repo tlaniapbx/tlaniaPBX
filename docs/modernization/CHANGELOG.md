@@ -2,6 +2,11 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.5.3] — 2026-11-16 — Escenarios A1–A5 verificados en runtime
+
+- A2 cola cron_random: retrieve exit 0 (TD-32); A1 ringgroup: path ext-group→macro-dial→PJSIP ejecutado con originate; A5: GotoIf fijo + hint *21600 (TD-33/35); A3: [ivr-1] + fix desplegado (TD-31); A4: paging 8001 + page.agi pjsip (TD-34).
+- TD-56 nuevo: retrieve_conf muere si queda el dir de un módulo desinstalado (usage registry consulta tablas eliminadas).
+
 ## [0.5.2] — 2026-11-16 — I2/I6 verificados + hallazgos runtime y packaging
 
 - I2: retrieve_conf idempotente (diff=0 entre corridas). I6: navegación E_ALL de 14 módulos → 4 hallazgos runtime (TD-54, backlog).

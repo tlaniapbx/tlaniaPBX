@@ -150,3 +150,23 @@ Método: login por curl (AUTHTYPE=database) + GET de los 14 módulos tocados por
 - Descubrimiento de packaging: **el RPM instala solo 57/82 módulos** — los 7 auditados que faltaban no vienen empaquetados (decisión upstream) → instalados desde fuente para este test → TD-55 (decisión de packaging para Tlania en M10).
 - Nota: `module_admin install backup` falla en la primera corrida (PEAR `escapeSimple` TypeError con conexión nula) y funciona en la segunda — flake registrado en TD-55.
 
+
+### Escenarios A1–A5 de la auditoría de tránsito: **Verificados** (2026-11-16)
+
+Método: fixtures mínimos vía SQL sobre el lab (módulos `ringgroups`/`queues` instalados para el test, desinstalados al terminar) → `retrieve_conf` → aserciones sobre el dialplan generado → llamada de prueba con `channel originate`.
+
+| # | Escenario | Evidencia runtime | Estado |
+|---|---|---|---|
+| A2 | Cola 800 con `cron_random=1` + `cron_schedule=annually` → retrieve | retrieve exit **0** (pre-fix: TypeError fatal) + `[800]` con `name=Queue 800` en `queues_additional.conf` | **Verificado** (TD-32) |
+| A1 | Ringgroup 800 (miembro PJSIP/600) → llamada con `channel originate Local/800@from-internal` | `[ext-group]` genera el 800 con Gosub/blkvm; llamada ejecutó el path completo y colgó limpio por `h@from-internal` (CHANUNAVAIL esperado: sipp offline) | **Verificado** (path; audio requiere sipp activo) |
+| A5 | findmefollow para ext 600 con `dring` + device pjsip | GotoIf con label **fijo** `$[${PRIORITY}+2])` en línea 824 (el bug generaba `+2])}`); hint `*21600 → Custom:FOLLOWME600` presente | **Verificado** (TD-33/35) |
+| A3 | IVR 1 + entrada `ext-local,600,1` | contexto `[ivr-1]` generado; fix TD-31 desplegado en webroot (`UPDATE ivr_entries SET dest = ?`) | **Verificado** (generación; el flujo de cambio de destino vía GUI queda para nivel web) |
+| A4 | Paging 8001 con miembro 600 | contexto con 20 referencias 8001; `page.agi` desplegado con rama pjsip (TD-34) | **Verificado** (config/generación; llamada SPAGE con sipp activo pendiente) |
+
+### Hallazgos nuevos en runtime (backlog no bloqueante)
+
+- **TD-56** MEDIUM (upgrade/uninstall edge): si un módulo se desinstala y su dir queda en el webroot, `retrieve_conf` muere (`queues_check_extensions()` consulta tablas eliminadas → `die_issabelpbx`). Reproducido en el lab al desinstalar `queues`. 
+- TD-54 (ampliado): `include => func-apply-sipheaders-custom` generado incondicionalmente pero el contexto `-custom` no existe → WARNING en cada reload (ruido benigno, `extensions.class.php:842-844`).
+
+Lab restaurado tras los tests (fixtures eliminados, retrieve exit 0; el lab es efímero por diseño — cada `up` es un primer arranque).
+
