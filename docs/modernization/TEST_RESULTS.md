@@ -338,3 +338,14 @@ Sniffer raw (socket IPPROTO_UDP) dentro del contenedor pbx: **los REGISTER desde
 
 **Estado escenarios 1/16**: No probados — **Bloqueado por este hallazgo de red del lab** (con TODO el material para correrlos en la siguiente unidad: el XML corregido + el identify + el rig).
 
+
+### Diagnóstico final con pjproject log_level=5 (2026-11-16): el REGISTER no llega al socket de res_pjsip
+
+Con `pjproject.conf log_level=5` + pjsip logger verbose + DEBUG 3, el REGISTER desde 172.31.0.50 → 172.31.0.10:5060 **no genera ninguna traza de recepción** en pjproject (cero líneas RX a pesar del nivel 5), mientras el probe UDP a otro puerto del mismo contenedor (5061) SÍ entrega ✓ (listener verificado). El ping ICMP funciona ✓.
+
+**Candidatos**: (a) el delivery UDP del bridge runtime (la probe a 5061 llegó pero el REGISTER a 5060 no — el puerto 5060 del pbx: el transporte pjsip bound 0.0.0.0:5060 verificado); (b) algo interfiere específicamente con el flujo UDP del puerto 5060 (el port binding 25060→5060 del compose + el DNAT del docker-proxy para el 5060/udp publicado — verificar las iptables DOCKER del host); (c) el pjsip transport state tras los restarts.
+
+**Requiere**: la captura de paquetes a nivel HOST en la veth/bridge del proyecto runtime (tcpdump en una ventana controlada — no disponible en el sandbox actual) o el test desde otra topología (el puerto publicado del host, por ejemplo).
+
+**Estado escenarios 1/16**: No probados — **Bloqueado por la entrega UDP del lab runtime** (con TODO el material: el rig compose con IP fija, el fixture, los XMLs corregidos, el método de debug a 3 niveles).
+
