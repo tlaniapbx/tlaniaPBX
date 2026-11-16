@@ -1292,7 +1292,7 @@ class ext_meetme {
 					$str_array = str_split($this->options);
 					for ($i = 0; $i < count($str_array); $i++) {
 						if (!$this->in_ast_var_range($i, $range)) {
-							$str_array[$i] = str_replace($meetme_only, '', $stra[$i]);
+							$str_array[$i] = str_replace($meetme_only, '', $str_array[$i]);
 						}
 					}
 					$this->options = implode($str_array);
