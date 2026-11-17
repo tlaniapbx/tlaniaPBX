@@ -52,6 +52,23 @@ grep -nE "Macro\(|chan_sip|Monitor\(|MeetMe|DeadAGI|VALID_EXTEN|NoCDR|SetMusicOn
 
 Reportar los hallazgos — **nunca reescribir dialplan custom en silencio** (decisión del roadmap). Los contextos con APIs eliminadas requieren port manual o reemplazo funcional.
 
+#### Dialplan custom tras el port Macro→Gosub
+
+El dialplan generado ya no usa `Macro()`: los contextos `macro-*` se llaman con `Gosub(macro-NOMBRE,s,1(args))` y terminan en `Return()`. Revisar **todos** los `*_custom.conf` (no solo `extensions_custom.conf`):
+
+```bash
+grep -nE "MacroExit|Macro\(|MACRO_(CONTEXT|EXTEN|PRIORITY|OFFSET|DEPTH)|\[macro-" \
+  /etc/asterisk/*_custom.conf 2>/dev/null
+```
+
+- `MacroExit()` → `Return()`. Un `MacroExit` en un contexto llamado por Gosub no existe en Asterisk 21+ y la llamada termina con error.
+- `Macro(nombre,args)` → `Gosub(macro-nombre,s,1(args))`; en `Dial()` usar `U(macro-nombre)` en lugar de `M(nombre)`.
+- `${MACRO_CONTEXT}`, `${MACRO_EXTEN}`, `${MACRO_PRIORITY}` → `${STACK_PEEK(1,c,1)}`, `${STACK_PEEK(1,e,1)}`, `${STACK_PEEK(1,p,1)}` (o `LOCAL_PEEK` para variables locales del llamador).
+- Macros que terminan **por caída** (la última prioridad no es `MacroExit`/`Return`, o un `GotoIf` salta a una prioridad inexistente): con `Macro()` la caída volvía al llamador; con `Gosub` el canal **cuelga**. Agregar `Return()` explícito al final de cada `macro-*` custom y en cada rama que antes caía al final.
+- Los `macro-*` custom que sobrescriben uno de IssabelPBX deben seguir la misma forma (Gosub + `Return()`); `retrieve_conf` agrega `Return()` y el manejo de `h` solo a los contextos que genera, no a los de `*_custom.conf`.
+
+Reportar cada hallazgo y portarlo a mano antes del corte; `dialplan show macro-NOMBRE` en el CLI permite verificar el resultado tras `core reload`.
+
 ### 3.2 Backup en el origen / restore en el destino
 
 - `backup` module → tarball con DBs + configs + grabaciones.
@@ -60,9 +77,10 @@ Reportar los hallazgos — **nunca reescribir dialplan custom en silencio** (dec
 
 ### 3.3 Post-migración
 
-1. `retrieve_conf` + reload.
-2. Escenarios de misión (TEST_PLAN niveles 4–5) sobre el destino.
-3. El servidor legacy queda como rollback hasta aprobar el piloto (roadmap Fase 5).
+1. Propietario de `/etc/amportal.conf`: debe pertenecer al usuario asterisk (`AMPASTERISKUSER`, por defecto `asterisk`). `issabelpbx_engine` se niega a ejecutar `module_admin`, `retrieve_conf` y demás herramientas como ese usuario si el archivo pertenece a otro (p. ej. root tras copiarlo o restaurarlo a mano): `ERROR: will not run ... /etc/amportal.conf belongs to another user` (exit 126). Corregir con `chown asterisk:asterisk /etc/amportal.conf && chmod 660 /etc/amportal.conf` (o `issabelpbx_engine chown` como root, que además fija `/etc/issabelpbx.conf`).
+2. `retrieve_conf` + reload.
+3. Escenarios de misión (TEST_PLAN niveles 4–5) sobre el destino.
+4. El servidor legacy queda como rollback hasta aprobar el piloto (roadmap Fase 5).
 
 ## 4. Limitaciones conocidas y documentadas
 

@@ -286,7 +286,8 @@ function dynroute_show_edit($extdisplay, $nbroptions, $post, $help) {
                         </tr>
                         <tr>
                             <td><a href="#" class="info"><?php echo __("Password");?><span><?php echo __("The password wich is needed to access the database");?></span></a></td>
-                            <td><input class="input" type="password" autocomplete="new-password" name="mysql_password" value="<?php echo (isset($dynroute_details['mysql_password']) ? htmlentities($dynroute_details['mysql_password']) : '') ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+                            <?php /* the stored password is never sent back: blank on save keeps it */ ?>
+                            <td><input class="input" type="password" autocomplete="new-password" name="mysql_password" value=""<?php echo (isset($dynroute_details['mysql_password']) && $dynroute_details['mysql_password'] !== '' ? ' placeholder="'.htmlspecialchars(__("unchanged"), ENT_QUOTES).'"' : '') ?> tabindex="<?php echo ++$tabindex;?>"></td>
                         </tr>
                         <tr>
                             <td><a href="#" class="info"><?php echo __("Query");?><span><?php echo __("The query wich gets the result out of the database");?></span></a></td>

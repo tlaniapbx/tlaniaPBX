@@ -395,19 +395,26 @@ function cidlookup_edit($id,$post){
     $http_host = $db->escapeSimple($post['http_host']);
     $http_port = $db->escapeSimple($post['http_port']);
     $http_username = $db->escapeSimple($post['http_username']);
-    $http_password = $db->escapeSimple($post['http_password']);
+    $http_password = $db->escapeSimple($post['http_password'] ?? '');
     $http_path = $db->escapeSimple($post['http_path']);
     $http_query = $db->escapeSimple($post['http_query']);
     $mysql_host = $db->escapeSimple($post['mysql_host']);
     $mysql_dbname = $db->escapeSimple($post['mysql_dbname']);
     $mysql_query = $db->escapeSimple($post['mysql_query']);
     $mysql_username = $db->escapeSimple($post['mysql_username']);
-    $mysql_password = $db->escapeSimple($post['mysql_password']);
+    $mysql_password = $db->escapeSimple($post['mysql_password'] ?? '');
     $mysql_charset = $db->escapeSimple($post['mysql_charset']);
     $opencnam_account_sid = !empty($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_account_sid']) : '';   // unchecked box is not posted
     $opencnam_auth_token = !empty($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_auth_token']) : '';   // unchecked box is not posted
     $setvariable = $db->escapeSimple($post['setvariable']);
     $cache = $db->escapeSimple($post['cache']);
+    // the edit form never shows the stored passwords: blank keeps them
+    $mysql_password_set = (isset($post['mysql_password']) && $post['mysql_password'] !== '')
+        ? "mysql_password  = '$mysql_password',"
+        : '';
+    $http_password_set = (isset($post['http_password']) && $post['http_password'] !== '')
+        ? "http_password = '$http_password',"
+        : '';
 
     /*
   if (!isset($post['cache'])) {
@@ -430,14 +437,14 @@ function cidlookup_edit($id,$post){
             http_host = '$http_host',
             http_port = '$http_port',
             http_username = '$http_username',
-            http_password = '$http_password',
+            $http_password_set
             http_path = '$http_path',
             http_query = '$http_query',
             mysql_host = '$mysql_host',
             mysql_dbname = '$mysql_dbname',
             mysql_query = '$mysql_query',
             mysql_username = '$mysql_username',
-            mysql_password  = '$mysql_password',
+            $mysql_password_set
             mysql_charset = '$mysql_charset',
             opencnam_account_sid = '$opencnam_account_sid',
             opencnam_auth_token = '$opencnam_auth_token',

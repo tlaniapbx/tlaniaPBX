@@ -1990,6 +1990,40 @@ function core_getdestinfo($dest) {
  * each reload. AGI scripts that need AMPDBPASS/AMPMGRPASS read them from
  * /etc/amportal.conf (see issabelpbx_amportal_setting() in core/agi-bin/dialparties.agi).
  */
+/**
+ * Add the rows of the globals table to the dialplan and return the
+ * amportal.conf names in $amp_conf_globals that are still to be added:
+ * a variable present in the table wins over the amportal.conf default
+ * ($amp_conf_globals is a list of names). RINGTIMER is stored as
+ * RINGTIMER_DEFAULT (ticket 5477) and does not remove anything.
+ *
+ * @param extensions $ext
+ * @param array $globals rows with 'variable' and 'value'
+ * @param array $amp_conf_globals list of setting names
+ * @return array the names of $amp_conf_globals not set by the table
+ */
+function core_add_table_globals($ext, $globals, $amp_conf_globals) {
+    foreach ((array) $globals as $global) {
+        $value = $global['value'];
+
+        // Ticket # 5477 Create a default value that can't be polluted
+        if ($global['variable'] == 'RINGTIMER') {
+            $ext->addGlobal('RINGTIMER_DEFAULT', $value);
+            continue;
+        }
+        $ext->addGlobal($global['variable'],$value);
+
+        // the sql table takes precedence: drop the name from the list so
+        // the amportal.conf value does not overwrite it
+        if (in_array($global['variable'], $amp_conf_globals, true)) {
+            foreach (array_keys($amp_conf_globals, $global['variable'], true) as $index) {
+                unset($amp_conf_globals[$index]);
+            }
+        }
+    }
+    return $amp_conf_globals;
+}
+
 function core_amp_conf_globals() {
     $names = array(
         "ASTETCDIR",
@@ -2989,27 +3023,7 @@ function core_do_get_config($engine) {
 
             $sql = "SELECT * FROM globals";
             $globals = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
-            foreach($globals as $global) {
-                $value = $global['value'];
-
-                // Ticket # 5477 Create a default value that can't be polluted
-                if ($global['variable'] == 'RINGTIMER') {
-                    $ext->addGlobal('RINGTIMER_DEFAULT', $value);
-                    continue;
-                }
-                $ext->addGlobal($global['variable'],$value);
-
-                // now if for some reason we have a variable in the global table
-                // that is in our $amp_conf_globals list, then remove it so we
-                // don't duplicate, the sql table will take precedence
-                //
-                if (array_key_exists($global['variable'],$amp_conf_globals)) {
-                    $rm_keys = array_keys($amp_conf_globals,$global['variable']);
-                    foreach ($rm_keys as $index) {
-                        unset($amp_conf_globals[$index]);
-                    }
-                }
-            }
+            $amp_conf_globals = core_add_table_globals($ext, $globals, $amp_conf_globals);
             foreach ($amp_conf_globals as $global) {
                 if (isset($amp_conf[$global])) {
                     $value = $amp_conf[$global];

@@ -601,7 +601,21 @@ function install_modules() {
                 default:
                     $retval = install_step(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'install', $up_module), "module_admin install $up_module", 'system');
                     if ($retval == 0) {
-                        $retval = install_step(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'enable', $up_module), "module_admin enable $up_module", 'system');
+                        // -f install already enables a new module: module_admin
+                        // then fails with "is already enabled" (exit 2), which is
+                        // the wanted state; any other failure is an install error
+                        $output = array();
+                        $retval = install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'enable', $up_module), 'exec', $output);
+                        $retval = install_module_enable_status($retval, $output, $up_module);
+                        if ($retval != 0 && $retval != 126) {
+                            install_error("module_admin enable $up_module failed (exit $retval)");
+                            foreach ($output as $line) {
+                                install_say("  ".$line);
+                            }
+                        } elseif ($retval == 126) {
+                            install_say("  (module_admin enable $up_module not done)");
+                        }
+                        unset($output);
                     }
                     out($retval ? "FAILED" : "installed");
                 }
@@ -616,6 +630,27 @@ function install_modules() {
     if (!$dryrun) {
         install_engine_chown();
     }
+}
+
+/** Exit status of "module_admin -f enable $module" run after "-f install":
+ *  module_admin exits 2 for every error, so the one outcome that means the
+ *  module is enabled (its only error is "Module $module is already enabled")
+ *  is turned into 0. Any other status or error is returned unchanged.
+ */
+function install_module_enable_status($retval, array $output, $module) {
+    if ((int) $retval !== 2) {
+        return $retval;
+    }
+    $errors = array();
+    foreach ($output as $line) {
+        if (preg_match('/^\s*- (.*)$/', $line, $m)) {
+            $errors[] = trim($m[1]);
+        }
+    }
+    if ($errors === array("Module $module is already enabled")) {
+        return 0;
+    }
+    return $retval;
 }
 
 /** Run "issabelpbx_engine chown" (chown_asterisk) as root from the

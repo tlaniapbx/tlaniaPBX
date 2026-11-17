@@ -266,7 +266,10 @@ function dynroute_do_edit($id, $post) {
         $mysql_dbname = $db->escapeSimple($post['mysql_dbname']);
         $mysql_query = $db->escapeSimple($post['mysql_query']);
         $mysql_username = $db->escapeSimple($post['mysql_username']);
-        $mysql_password = $db->escapeSimple($post['mysql_password']);
+        $mysql_password = $db->escapeSimple($post['mysql_password'] ?? '');
+        // the edit form never shows the stored password: blank keeps it
+        $mysql_password_set = ($id == '' || (isset($post['mysql_password']) && $post['mysql_password'] !== ''))
+                ? "mysql_password='$mysql_password'," : '';
         $odbc_func = $db->escapeSimple($post['odbc_func']);
         $odbc_query = $db->escapeSimple($post['odbc_query']);
         $url_query = $db->escapeSimple($post['url_query']);
@@ -300,7 +303,7 @@ function dynroute_do_edit($id, $post) {
 		mysql_host='$mysql_host', 
 		mysql_dbname='$mysql_dbname', 
 		mysql_username='$mysql_username', 
-		mysql_password='$mysql_password', 
+		$mysql_password_set
 		mysql_query='$mysql_query',
 		odbc_func='$odbc_func',
 		odbc_query='$odbc_query',

@@ -69,7 +69,23 @@ CREATE TABLE IF NOT EXISTS `pjsipsettings` (
 END;
 
 // new installs only: an existing bindport row is never changed
-$sipsettings_pjsip_bindport = (function_exists('core_pjsip_default_bindport') ? core_pjsip_default_bindport() : '5060');
+if (function_exists('core_pjsip_default_bindport')) {
+	$sipsettings_pjsip_bindport = core_pjsip_default_bindport();
+} else {
+	// core not loaded: the rule of core_chan_sip_available() and
+	// core_pjsip_default_bindport(): 5066 while chan_sip may hold 5060
+	global $astman;
+	$sipsettings_engine = function_exists('engine_getinfo') ? engine_getinfo() : array();
+	$sipsettings_astver = isset($sipsettings_engine['version']) ? $sipsettings_engine['version'] : '';
+	if ($sipsettings_astver !== '' && version_compare($sipsettings_astver, '21', 'ge')) {
+		$sipsettings_chan_sip = false;
+	} elseif (is_object($astman) && $astman->connected()) {
+		$sipsettings_chan_sip = (bool) $astman->mod_loaded('chan_sip');
+	} else {
+		$sipsettings_chan_sip = true;
+	}
+	$sipsettings_pjsip_bindport = $sipsettings_chan_sip ? '5066' : '5060';
+}
 
 outn(__("checking for pjsipsettings table.."));
 $tsql = "SELECT * FROM `pjsipsettings` limit 1";
@@ -89,13 +105,15 @@ if(DB::IsError($check)) {
 out(__("Check for pjsipsettings values.."));
 $sql = "SELECT data FROM pjsipsettings WHERE keyword = 'bindport'";
 $PJbindport = sql($sql,'getOne');
-if (!$PJbindport) {
+// a stored '0' is a value: only a missing row (null) is added
+if ($PJbindport === null || $PJbindport === false) {
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('bindport','".$sipsettings_pjsip_bindport."',1)");
 	out(__("Add bindport.."));
 }
 $sql = "SELECT data FROM pjsipsettings WHERE keyword = 'tlsbindport'";
 $PJtlsbindport = sql($sql,'getOne');
-if (!$PJtlsbindport) {
+// a stored '0' is a value: only a missing row (null) is added
+if ($PJtlsbindport === null || $PJtlsbindport === false) {
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('tlsbindport','5067',1)");
 	out(__("Add tlsbindport.."));
 }

@@ -182,7 +182,7 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
                                 <a href="#" class="info"><?php echo __("Password")?><span><?php echo __("Password to use in HTTP authentication")?></span></a>
                             </td>
                             <td>
-                                <input class="w100 input" type="text" name="http_password" value="<?php echo (isset($thisItem['http_password']) ? $thisItem['http_password'] : ''); ?>" tabindex="<?php echo ++$tabindex;?>">
+                                <input class="w100 input" type="password" autocomplete="new-password" name="http_password" value=""<?php echo (isset($thisItem['http_password']) && $thisItem['http_password'] !== '' ? ' placeholder="'.htmlspecialchars(__("unchanged"), ENT_QUOTES).'"' : ''); ?> tabindex="<?php echo ++$tabindex;?>">
                             </td>
                         </tr>
                         <tr>
@@ -247,7 +247,8 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
                                 <a href="#" class="info"><?php echo __("Password")?><span><?php echo __("MySQL Password")?></span></a>
                             </td>
                             <td>
-                                <input class="w100 input" type="password" autocomplete="new-password" id="mysql_password" name="mysql_password" value="<?php echo (isset($thisItem['mysql_password']) ? htmlspecialchars($thisItem['mysql_password'], ENT_QUOTES) : ''); ?>" tabindex="<?php echo ++$tabindex;?>">
+                                <?php /* the stored password is never sent back: blank on save keeps it */ ?>
+                                <input class="w100 input" type="password" autocomplete="new-password" id="mysql_password" name="mysql_password" value=""<?php echo (isset($thisItem['mysql_password']) && $thisItem['mysql_password'] !== '' ? ' placeholder="'.htmlspecialchars(__("unchanged"), ENT_QUOTES).'"' : ''); ?> tabindex="<?php echo ++$tabindex;?>">
                             </td>
                         </tr>
                         <tr>

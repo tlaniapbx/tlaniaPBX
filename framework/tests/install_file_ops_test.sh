@@ -188,9 +188,14 @@ n=$(printf '%s\n' "$code" | grep -cE "install_step\(array\(\\\$ipbx_setting, \\\
 [ "$n" -eq 2 ]
 check "install_amp: issabelpbx_setting calls checked (install_step)" $? "found $n"
 loop=$(sed -n '/^function install_modules() {$/,/^}$/p' "$installamp" | sed -n '/Framework modules cannot be enabled/,/unset(\$included_modules/p')
-n=$(printf '%s\n' "$loop" | grep -c 'install_step(array($amp_conf\[.AMPBIN.\]\."/module_admin", .--no-warnings., .-f., .\(install\|enable\).')
-! printf '%s\n' "$loop" | grep -qE '^[[:space:]]*install_run_as_user\(' && [ "$n" -eq 3 ]
-check "install_amp: second-loop module_admin install/enable checked (install_step)" $? "found $n"
+# install goes through install_step (2 sites); enable reads module_admin's
+# output so "Module X is already enabled" (exit 2 after -f install) is not a
+# failure: install_run_as_user + install_module_enable_status + install_error
+n=$(printf '%s\n' "$loop" | grep -c 'install_step(array($amp_conf\[.AMPBIN.\]\."/module_admin", .--no-warnings., .-f., .install.')
+en=$(printf '%s\n' "$loop" | grep -c "install_run_as_user(array(\$amp_conf\['AMPBIN'\]\.\"/module_admin\", '--no-warnings', '-f', 'enable'")
+printf '%s\n' "$loop" | grep -q 'install_module_enable_status(' && printf '%s\n' "$loop" | grep -q 'install_error("module_admin enable' \
+    && [ "$n" -eq 2 ] && [ "$en" -eq 1 ]
+check "install_amp: second-loop module_admin install/enable checked" $? "install_step=$n enable=$en"
 n=$(printf '%s\n' "$code" | grep -c "install_step(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template'")
 [ "$n" -eq 2 ]
 check "install_amp: voicemail.conf cp results checked" $? "found $n"
