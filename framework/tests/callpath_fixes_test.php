@@ -117,6 +117,10 @@ check('f4: SPAGE branch accepts pjsip tech',
 	&& strpos($agi, "== 'pjsip'") !== false);
 check('f4: PJSIP endpoint existence check done in-AGI (no AMI)',
 	strpos($agi, "agi_get_var('PJSIP_ENDPOINT(") !== false);
+// Asterisk 24.0.0: PJSIP_ENDPOINT(600) logs "Cannot call PJSIP_ENDPOINT with an
+// empty field name" and returns '', so the existence check needs a field
+check('f4: PJSIP_ENDPOINT() is called with a field (aors), not the bare name',
+	strpos($agi, 'agi_get_var(\'PJSIP_ENDPOINT(\' . $type[1] . \',aors)\')') !== false);
 check('f4: non-sip/non-pjsip techs are still skipped',
 	strpos($agi, "\$tech != 'sip'") !== false);
 
