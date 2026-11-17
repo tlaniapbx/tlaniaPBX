@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        7
+Release:        8
 Summary:        issabelPBX
 
 License:        GPL
@@ -132,3 +132,10 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Mon Nov 16 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-8
+- Modernization for AlmaLinux 10 / PHP 8.5 (8.3 floor) / Asterisk 24 (PJSIP).
+- Security fixes SEC-1..22 and review fixes R1-R9 (shell, SQL and XSS
+  injection paths in backup, fax, music, manager, tts, customerdb,
+  inventorydb, phpagiconf, miscdests and others).
+- PJSIP trunks dial their configured SIP server port; queue-stats reset
+  cron is scheduled again; no fatal without ext-gettext.
