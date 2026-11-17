@@ -62,11 +62,14 @@ Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación
 
 Cerrados en la sesión de revisión: todos los módulos validados y migrados (78/78), TD-55 (decisión: backup y bulk por defecto), TD-56, SEC-23/TD-53/TD-54, los dos pendientes explícitos de la misión (AMI y CDR), el lote del triage de *Deferred fixes* y los ítems de instalador/motor.
 
-## Decisiones abiertas del equipo
+## Decisiones tomadas (2026-11-17)
 
-1. DAHDI con hardware real (TD-13): mantener o retirar. El build EL10 ya compila (`patches/dahdi-3.4.0-modern-kernels/`).
-2. TD-55: empaquetar los 25 módulos que no entran en el RPM o documentarlos como no instalados.
-3. Publicación: `main` = `modernization` en el fork, actualizados por fast-forward tras cada commit (autorizado por el humano el 2026-11-16).
+1. **TD-16** (partir `core/functions.inc.php`, 9.4k líneas): diferido. No hay defecto funcional asociado y es la mayor superficie de regresión del producto; se aborda solo con cobertura de pruebas previa por área.
+2. **`issabelpbx-mysql-lookup`**: se acepta la segunda conexión por búsqueda (cada AGI es un proceso: no hay caché entre invocaciones; el costo es una conexión local).
+3. **`.ipbx-orig` en instalación nueva**: no se crea. Lo reemplazado son los ejemplos del paquete de Asterisk, reproducibles desde el paquete; en actualizaciones los archivos editados se conservan y la versión nueva va como `.ipbxnew`.
+4. **DAHDI con hardware real (TD-13)**: el build EL10 compila; la validación con hardware queda para el equipo con tarjetas.
+5. **Laboratorio**: el endpoint de prueba `sipp` de la imagen identifica `172.30.0.0/24`; el smoke se corre en `issabel-dev` y las baterías en `issabel-runtime` (limitación solo del laboratorio).
+6. **Publicación**: `main` = `modernization` en el fork, por fast-forward tras cada commit (autorizado por el humano).
 
 ## Siguiente tarea concreta
 Pendiente 2: identify del endpoint de prueba del lab; después, el backlog no bloqueante.
