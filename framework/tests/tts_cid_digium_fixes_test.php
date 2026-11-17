@@ -243,11 +243,18 @@ $has_conf_val = function_exists('res_digium_phone_conf_value');
 check('f5: res_digium_phone_conf_value() exists', $has_conf_val);
 if ($has_conf_val) {
 	$conf_out = res_digium_phone_conf_value("Name\n# comment");
-	check('f5: "Name\\n# comment" becomes a single safe line',
-		strpos($conf_out, "\n") === false && strpos($conf_out, "\r") === false
-		&& strpos($conf_out, '#') === false && strpos($conf_out, ';') === false
-		&& $conf_out !== '' && $conf_out[0] !== '[',
-		'got: '.var_export($conf_out, true));
+	check('f5: "Name\\n# comment" becomes a single line (mid-line # is data, not a comment)',
+		$conf_out === 'Name # comment', 'got: '.var_export($conf_out, true));
+	// Asterisk's config parser: ';' starts a comment anywhere (literal as '\;'),
+	// '#' only at line start (#include/#exec). Verified on Asterisk 24.0.0.
+	check('f5: "#" inside a secret is kept (Pa#ss123)',
+		res_digium_phone_conf_value('Pa#ss123') === 'Pa#ss123', var_export(res_digium_phone_conf_value('Pa#ss123'), true));
+	check('f5: ";" is escaped as a literal, not stripped (a;b -> a\\;b)',
+		res_digium_phone_conf_value('a;b') === 'a\\;b', var_export(res_digium_phone_conf_value('a;b'), true));
+	check('f5: mixed leading "# [" markers are all dropped',
+		res_digium_phone_conf_value('# [evil] x') === 'evil] x', var_export(res_digium_phone_conf_value('# [evil] x'), true));
+	check('f5: a key cannot become a #exec/#include directive',
+		res_digium_phone_conf_value('#exec /bin/sh') === 'exec /bin/sh', var_export(res_digium_phone_conf_value('#exec /bin/sh'), true));
 	check('f5: normal names pass through unchanged (UTF-8 kept)',
 		res_digium_phone_conf_value('Recepción 200') === 'Recepción 200');
 	check('f5: a leading "[" cannot open a new section',

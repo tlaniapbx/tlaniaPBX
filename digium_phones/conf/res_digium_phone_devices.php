@@ -26,15 +26,17 @@
 
 /**
  * Sanitize a name/value before it is written into res_digium_phone*.conf.
- * The file format is line-oriented and '#'/';' start comments, so a CR/LF in
- * an admin-supplied name or setting would inject a new config directive, and
- * a leading '[' could open a new section. Fold CR/LF to a space, strip comment
- * markers and a leading '['; normal names pass through unchanged.
+ * The file format is line-oriented: a CR/LF in an admin-supplied name or
+ * setting would inject a new directive, ';' starts a comment anywhere on a
+ * line (Asterisk reads '\;' as a literal semicolon), and '#' or '[' only
+ * matter at the start of a line (#include/#exec, a new section). Fold CR/LF
+ * to a space, escape ';' and drop a leading '#'/'['. Everything else is data
+ * and passes through unchanged, so secrets such as "Pa#ss;123" survive.
  */
 function res_digium_phone_conf_value($value) {
-	$value = str_replace(array("\r", "\n"), ' ', $value);
-	$value = str_replace(array('#', ';'), '', $value);
-	return preg_replace('/^\s*\[/', '', $value);
+	$value = str_replace(array("\r", "\n"), ' ', (string)$value);
+	$value = str_replace(';', '\;', $value);
+	return preg_replace('/^(\s*[#\[])+/', '', $value);
 }
 
 /**
