@@ -77,3 +77,19 @@ Reportar los hallazgos — **nunca reescribir dialplan custom en silencio** (dec
 ## 5. Matriz de criterios de aceptación (misión §15)
 
 Ver `MODERNIZATION_STATUS.md` §criterios — actualizada por fase. La entrega actual (main @ 39f725e3+) incluye: inventario 100%, sintaxis 100%, sin APIs eliminadas obligatorias (estático), sin vulnerabilidades críticas sin mitigar, runtime parcialmente validado (install + smoke + 8/17 escenarios), y el pendiente documentado de los 9 escenarios con media/DPCM + el nivel web.
+
+## Módulos instalados por defecto y opcionales (TD-55, 2026-11-16)
+
+El RPM incluye los 78 módulos de issabelPBX. Una instalación nueva (`install_amp`, lista `$base_modules`) instala y habilita **60**: los 57 históricos más `backup`, `bulkextensions` y `bulkdids` (decisión del equipo; `backup` además fallaba en su primera instalación, corregido). En una actualización se reinstalan los módulos presentes en el webroot; los nuevos de la lista no se agregan solos a instalaciones existentes.
+
+Los otros 18 quedan en `/usr/src/issabelPBX/` y se instalan a mano si se necesitan (copiar el directorio a `<AMPWEBROOT>/admin/modules/` y `module_admin install <módulo>`):
+
+| Módulo | Motivo para no instalarlo por defecto |
+|---|---|
+| `dahdiconfig` | requiere hardware DAHDI (TD-13) |
+| `digium_phones` | depende de `res_digium_phone`, sin build para Asterisk 24 |
+| `motif` | Google Voice/XMPP (servicio discontinuado) |
+| `queuemetrics` | integración con un producto comercial |
+| `phpinfo` | expone la configuración de PHP del servidor |
+| `dundicheck` | DUNDi, poco usado |
+| `asternicivr`, `superfecta`, `customerdb`, `inventorydb`, `phpagiconf`, `pbdirectory`, `directory`, `dictate`, `fax`, `restart`, `accountcodepreserve`, `fw_langpacks` | funciones de nicho o integraciones opcionales; auditados y corregidos en el programa, disponibles bajo demanda |

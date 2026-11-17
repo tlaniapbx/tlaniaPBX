@@ -633,7 +633,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
         $new['exclude'][]             = '';
         $new['type'][]                = 'astdb';
         $new['path'][]                = '';
-        $new['email'][]               = '';
+        $new['email']                 = '';
         $new['exclude'][]             = '';
         $new['storage_servers'][]     = $server['local'];
         $new['bu_server']             = 0;

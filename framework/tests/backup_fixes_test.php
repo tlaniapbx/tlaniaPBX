@@ -283,6 +283,25 @@ check('F4: unguarded division removed',
 
 check('F5: restore.php astdb payload hardened',
 	strpos($r, "unserialize(\$file[0], array('allowed_classes' => false))") !== false);
+/* TD-55 (2026-11-16): a fresh install of the backup module died with
+ * "mysqli_real_escape_string(): Argument #2 must be of type string, array
+ * given": install.php built the default backup with $new['email'][] = '',
+ * an array bound into backup_put_backup()'s INSERT. email is one string. */
+$inst = file_get_contents($root.'/backup/install.php');
+/* TD-55 decision (user, 2026-11-16): backup, bulkextensions and bulkdids join
+ * the modules a fresh install_amp installs; the other optional modules stay
+ * out (documented in MIGRATION_GUIDE.md). */
+$amp = file_get_contents($root.'/framework/install_amp');
+$base = preg_match("/\\\$base_modules = array\\('framework','core'[^;]*\\);/", $amp, $bm) ? $bm[0] : '';
+foreach (array('backup', 'bulkextensions', 'bulkdids') as $m) {
+	check("TD-55: fresh install includes $m", strpos($base, "'$m'") !== false);
+}
+foreach (array('digium_phones', 'dahdiconfig', 'motif', 'phpinfo', 'queuemetrics') as $m) {
+	check("TD-55: fresh install still leaves optional $m out", $base !== '' && strpos($base, "'$m'") === false);
+}
+check('TD-55: default backup email is a string, not an array',
+	strpos($inst, "\$new['email'][]") === false && strpos($inst, "\$new['email']                 = '';") !== false);
+
 check('F5: backup.php astdb payload hardened',
 	strpos($b, "unserialize(\$vars['data'], array('allowed_classes' => false))") !== false);
 
