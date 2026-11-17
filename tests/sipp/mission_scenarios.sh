@@ -135,7 +135,9 @@ if ($act === 'apply') {
                                             sql('SELECT trunk_id FROM outbound_route_trunks', 'getCol', 0)));
     $tn = $used ? max($used) + 1 : 1;
     $cfg = implode("\n", array('authentication=none', 'registration=none',
-        "server=172.31.0.50:$port", "port=$port", 'match=172.31.0.251', 'context=from-trunk',
+        // the port goes in its own field (the form's "SIP Server Port"):
+        // this exercises the generator's port handling end to end
+        'server=172.31.0.50', "port=$port", 'match=172.31.0.251', 'context=from-trunk',
         'transport=transport-udp-alt', 'direct_media=no', 'rtp_symmetric=yes',
         'dtmf_mode=rfc4733', 'codecs=ulaw,alaw')) . "\n";
     core_trunks_backendAdd($tn, 'pjsip', $chan, '', '', '', '', '', $cfg, 'none', 'off', '', 'off',

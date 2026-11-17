@@ -58,12 +58,12 @@ que construye `page.trunks.php` (`authentication=none`, `registration=none`,
   600-602) como la troncal.
 - El número `0055501990` evita el patrón `_555.` de `app-chanspy` (ChanSpy
   dirigido), que se comía `5550199` antes de llegar a `outbound-allroutes`.
-- **Defecto de producto**: el campo "SIP Server Port" del formulario PJSIP se
-  guarda como `port` pero el generador de `pjsip_additional.conf` lo ignora
-  (`core/functions.inc.php`, bucle de troncales PJSIP: no hay rama para
-  `port`; el contacto del AOR y el `server_uri` del registro salen como
-  `sip:<server>`, siempre al 5060). La batería pone el puerto en `server`
-  (`172.31.0.50:15070`), que es el workaround disponible para el usuario.
+- El puerto del operador va en su propio campo (`port=15070`, el "SIP Server
+  Port" del formulario), con `server=172.31.0.50`. Esta batería encontró que
+  el generador de `pjsip_additional.conf` ignoraba ese campo (todo troncal
+  PJSIP salía al 5060); corregido en `core/functions.inc.php`
+  (`$server_hostport`, prueba `framework/tests/pjsip_trunk_port_test.php`),
+  así que el escenario I lo prueba de punta a punta.
 
 Los IVR de IssabelPBX no ocupan extensión propia en `from-internal`; el fixture
 miscapp 6777 (→ `ivr-1,s,1`) es la ruta de acceso SIP para el escenario F. El

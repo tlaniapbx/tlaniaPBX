@@ -875,6 +875,7 @@ class core_conf {
         $authentication = array();
         $registration = array();
         $server = array();
+        $port = array();
 
         if(preg_match("/qlite/",$amp_conf['AMPDBENGINE'])){
             $sql = "SELECT channelid,keyword,data FROM trunks LEFT JOIN sip ON 'pjsip-' || trunkid = sip.id WHERE tech='pjsip' UNION ";
@@ -924,6 +925,8 @@ class core_conf {
                $auth[$channelid]['secret']=$data;
            } else if ($keyword == "server") {
                $server[$channelid]=$data;
+           } else if ($keyword == "port") {
+               $port[$channelid]=trim($data);
            } else if ($keyword == "qualify_frequency") {
                $aor[$channelid]['qualify_frequency']=$data;
            } else if ($keyword == "support_path") {
@@ -985,6 +988,23 @@ class core_conf {
            }
         }
 
+        // host[:port] to dial: the trunk form's "SIP Server Port" (keyword
+        // port) used to be ignored, so every PJSIP trunk was dialed on 5060.
+        // A port already written into the server field wins; 5060 and
+        // non-numeric values leave the server as is; bare IPv6 gets brackets.
+        $server_hostport = function ($id) use ($server, $port) {
+            $host = isset($server[$id]) ? trim($server[$id]) : '';
+            $p = isset($port[$id]) ? $port[$id] : '';
+            if ($host === '' || !preg_match('/^\d{1,5}$/', $p) || $p === '5060'
+                || preg_match('/^\[.*\]:\d+$/', $host) || preg_match('/^[^:\[\]]+:\d+$/', $host)) {
+                return $host;
+            }
+            if (substr_count($host, ':') > 1 && $host[0] !== '[') {
+                $host = '['.$host.']';
+            }
+            return $host.':'.$p;
+        };
+
         $output_aor = array();
         foreach($aor as $id=>$data) {
             $output_aor[]="[$id]";
@@ -994,7 +1014,7 @@ class core_conf {
                     if($registration[$id]=='receive') {
                         $val=''; // we do not want contact in aor  
                     } else {
-                        $val = preg_replace("/#SERVER#/",$server[$id],$val);
+                        $val = str_replace('#SERVER#', $server_hostport($id), $val);
                         if($authentication[$id]=='outbound') {
                             $val = preg_replace("/#USER#/",$auth[$id]['username'],$val);
                         } else {
@@ -1061,13 +1081,13 @@ class core_conf {
                 $output_registration[]="endpoint=$id";
                 $output_registration[]="line=yes";
                 $output_registration[]="outbound_auth=$id";
-                $output_registration[]="server_uri=sip:".$server[$id];
+                $output_registration[]="server_uri=sip:".$server_hostport($id);
                 if($authentication[$id]=='outbound') {
                     $output_registration[]="client_uri=sip:".$auth[$id]['username']."@".$server[$id];
                 } else {
                     $output_registration[]="client_uri=sip:".$id."@".$server[$id];
                 }
-                foreach($reg[$id] as $key=>$val) {
+                foreach(($reg[$id] ?? array()) as $key=>$val) {
                     if(trim($val)<>'') {
                         $output_registration[]="$key=$val";
                     }
