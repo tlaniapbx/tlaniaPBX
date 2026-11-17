@@ -91,12 +91,12 @@ function miscdests_list() {
 }
 
 function miscdests_get($id){
-	$results = sql("SELECT id, description, destdial FROM miscdests WHERE id = $id","getRow",DB_FETCHMODE_ASSOC);
+	$results = sql("SELECT id, description, destdial FROM miscdests WHERE id = ".(int)$id,"getRow",DB_FETCHMODE_ASSOC);
 	return $results;
 }
 
 function miscdests_del($id){
-	$results = sql("DELETE FROM miscdests WHERE id = $id","query");
+	$results = sql("DELETE FROM miscdests WHERE id = ".(int)$id,"query");
 }
 
 function miscdests_add($description, $destdial){
@@ -108,7 +108,7 @@ function miscdests_add($description, $destdial){
 }
 
 function miscdests_update($id, $description, $destdial){
-	$results = sql("UPDATE miscdests SET description = ".sql_formattext($description).", destdial = ".sql_formattext($destdial)." WHERE id = ".$id);
+	$results = sql("UPDATE miscdests SET description = ".sql_formattext($description).", destdial = ".sql_formattext($destdial)." WHERE id = ".(int)$id);
 }
 
 function miscdests_lookupfc($matches) {

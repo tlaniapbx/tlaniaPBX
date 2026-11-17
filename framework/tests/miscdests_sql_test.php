@@ -1,0 +1,38 @@
+<?php
+/*
+ * SQL-injection regression test for miscdests (found by the 2026-11-16 web
+ * CRUD test review): miscdests_get/del/update interpolated $id, which comes
+ * from the request's extdisplay, straight into the SQL.
+ *
+ * Usage: php -d error_reporting=-1 framework/tests/miscdests_sql_test.php
+ * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ */
+error_reporting(E_ALL);
+$failures = 0;
+function check($name, $ok, $detail = '') {
+	global $failures;
+	echo ($ok ? 'PASS' : 'FAIL').": $name".((!$ok && $detail !== '') ? "\n  $detail" : '')."\n";
+	if (!$ok) {
+		$failures++;
+	}
+}
+define('ISSABELPBX_IS_AUTH', true);
+define('DB_FETCHMODE_ASSOC', 2);
+$queries = array();
+function sql($q, $type = 'query', $mode = null) { $GLOBALS['queries'][] = $q; return array(); }
+function sql_formattext($v) { return "'".addslashes($v)."'"; }
+require __DIR__.'/../../miscdests/functions.inc.php';
+
+$hostile = '1 OR 1=1; DROP TABLE miscdests';
+miscdests_get($hostile);
+miscdests_del($hostile);
+miscdests_update($hostile, 'desc', '7701');
+check('three queries issued', count($queries) === 3, var_export($queries, true));
+foreach ($queries as $q) {
+	check("id is an integer in: $q", preg_match('/WHERE id = \d+$/', $q) === 1 && strpos($q, 'OR 1=1') === false);
+}
+$queries = array();
+miscdests_get('7');
+check('a normal id still selects that row', $queries === array('SELECT id, description, destdial FROM miscdests WHERE id = 7'), var_export($queries, true));
+echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
+exit($failures ? 1 : 0);
