@@ -17,6 +17,8 @@
 // every value echoed into the page (request, DB) goes through $esc
 $esc = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
 $display = isset($_REQUEST['display'])?$_REQUEST['display']:'customerdb';
+// config.php includes the page without a $tabindex in scope
+$tabindex = isset($tabindex) ? (int)$tabindex : 0;
 $type = isset($_REQUEST['type'])?$_REQUEST['type']:'tool';
 $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
 

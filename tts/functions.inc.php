@@ -218,7 +218,7 @@ function tts_check_destinations($dest=true) {
         $thisid   = $result['tts_id'];
         $destlist[] = array(
             'dest' => $thisdest,
-            'description' => 'Text to Speech: '.$result['description'],
+            'description' => 'Text to Speech: '.$result['tts_description'],
             'edit_url' => 'config.php?display=tts&type=tool&extdisplay='.urlencode($thisid),
         );
     }
@@ -230,7 +230,7 @@ function tts_getdest($id) {
 }
 
 function tts_getdestinfo($dest) {
-    if (substr(trim($dest),0,11) == 'app-tts,') {
+    if (substr(trim($dest),0,8) == 'app-tts,') {
         $grp = explode(',',$dest);
         $id = $grp[1];
         $thisqid = tts_get($id);

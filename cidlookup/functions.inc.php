@@ -304,7 +304,11 @@ function cidlookup_did_list($id=false) {
     INNER JOIN incoming b
     ON a.extension = b.extension AND a.cidnum = b.cidnum
     ";
-  if ($id !== false && ctype_digit($id)) {
+  if ($id !== false) {
+    // a non-numeric id matches no source; it must not list every pairing
+    if (!ctype_digit((string)$id)) {
+      return array();
+    }
     $sql .= " WHERE cidlookup_id = '$id'";
   }
 

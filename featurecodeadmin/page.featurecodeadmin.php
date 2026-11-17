@@ -46,7 +46,8 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 			}
 			if (!empty($conflict_url)) {
 				$str = __("You have feature code conflicts with extension numbers in other modules. This will result in unexpected and broken behavior.");
-				echo "<script>javascript:alert('$str')</script>";
+				// json_encode: a translation with an apostrophe must not break out of the JS string
+				echo "<script>alert(".json_encode($str, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP).")</script>";
       	echo "<h4>".__("Feature Code Conflicts with other Extensions")."</h4>";
       	echo implode('<br .>',$conflict_url);
 
@@ -132,12 +133,12 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 				<?php echo $strong.$featuredesc.$endstrong; ?>
 			</td>
 			<td>
-				<input type="text" name="custom#<?php echo $featureid; ?>" value="<?php echo $featurecodecustom; ?>" <?php echo $background; ?> class="input" tabindex="<?php echo ++$tabindex;?>">
+				<input type="text" name="custom#<?php echo $featureid; ?>" value="<?php echo htmlspecialchars($featurecodecustom, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $background; ?> class="input" tabindex="<?php echo ++$tabindex;?>">
 			</td>
 			<td align="center">
                 <div class="field"><input id="id<?php echo $featureid?>" type="checkbox" class="switch" onclick="usedefault_onclick(this);" name="usedefault_<?php echo $featureid; ?>"<?php if ($featurecodecustom == '') echo "checked"; ?>><label for="id<?php echo $featureid?>"></label></div>
-				<input type="hidden" name="default_<?php echo $featureid; ?>" value="<?php echo $featurecodedefault; ?>">
-				<input type="hidden" name="origcustom_<?php echo $featureid; ?>" value="<?php echo $featurecodecustom; ?>">
+				<input type="hidden" name="default_<?php echo $featureid; ?>" value="<?php echo htmlspecialchars($featurecodedefault, ENT_QUOTES, 'UTF-8'); ?>">
+				<input type="hidden" name="origcustom_<?php echo $featureid; ?>" value="<?php echo htmlspecialchars($featurecodecustom, ENT_QUOTES, 'UTF-8'); ?>">
 			</td>
             <td>
             <?php 

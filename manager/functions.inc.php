@@ -223,6 +223,7 @@ function manager_add($p_name, $p_secret, $p_deny, $p_permit, $p_read, $p_write) 
 function manager_hook_phpagiconf($viewing_itemid, $target_menuid) {
         global $db;
 
+	$selectedmanager = '';
 	switch($target_menuid) {
 		case 'phpagiconf':
 			$sql = "SELECT asman_user FROM phpagiconf";
@@ -230,13 +231,16 @@ function manager_hook_phpagiconf($viewing_itemid, $target_menuid) {
 			if(DB::IsError($res)) {
 				return null;
 			}
-			$selectedmanager = $res['asman_user'];
+			// getRow() returns null while phpagiconf has no row yet
+			if (is_array($res) && isset($res['asman_user'])) {
+				$selectedmanager = $res['asman_user'];
+			}
 		break;
 	}
 	$output = "<tr><td><a href=\"#\" class=\"info\">".__("Choose Manager")."<span>".__("Choose the user that PHPAGI will use to connect the Asterisk API.")."</span></a></td><td><select name=\"asmanager\" class=\"componentSelect\" >";
 	$selected = "";
 	$managers = manager_list();
-	foreach ($managers as $manager) {
+	foreach ((is_array($managers) ? $managers : array()) as $manager) {
 		($manager['name'] === $selectedmanager) ? $selected="selected=\"selected\"" : $selected="";
 		$output .= "<option value=\"".manager_html_escape($manager['name']."/".$manager['secret'])."\" $selected>".manager_html_escape($manager['name']);
 	}

@@ -33,7 +33,6 @@ $supertpl = new RainTPL;
 
 $scheme = (isset($_REQUEST['extdisplay'])) ? $_REQUEST['extdisplay'] : '';
 $module_info = $superfecta->xml2array("modules/superfecta/module.xml");
-$schemecopy = '';
 $goto = NULL;
 
 if(isset($_REQUEST['action'])) {
@@ -71,61 +70,11 @@ if(isset($_REQUEST['action'])) {
 //echo "</pre>";
 }
 
-//create a copy of a scheme if requested
-if ($schemecopy != "") {
-    //determine the highest order amount.
-    $query = "SELECT MAX(ABS(value)) FROM superfectaconfig WHERE field = 'order'";
-    $results = sql($query, "getAll");
-    $new_order = $results[0][0] + 1;
-
-    //set new scheme name
-    $name_good = false;
-    $new_name = $schemecopy . ' copy';
-    $new_name_count = 2;
-    while (!$name_good) {
-        $query = "SELECT * FROM superfectaconfig WHERE source = '" . $new_name . "'";
-        $results = sql($query, "getAll");
-        if (empty($results[0][0])) {
-            $name_good = true;
-        } else {
-            if (substr($new_name, -4) == 'copy') {
-                $new_name .= ' ' . $new_name_count;
-            } else {
-                $new_name = substr($new_name, 0, -2) . ' ' . $new_name_count;
-            }
-            $new_name_count++;
-        }
-    }
-
-    //copy data from existing scheme into new scheme
-    $query = "SELECT field,value FROM superfectaconfig WHERE source = '" . $schemecopy . "'";
-    $results = sql($query, "getAll");
-    foreach ($results as $val) {
-        if (!empty($val)) {
-            if ($val[0] == 'order') {
-                $val[1] = $new_order;
-            }
-            $query = "REPLACE INTO superfectaconfig (source,field,value) VALUES('" . $new_name . "','$val[0]','$val[1]')";
-            sql($query);
-        }
-    }
-
-    $query = "SELECT source,field,value FROM superfectaconfig WHERE source LIKE '" . substr($schemecopy, 5) . "\\_%'";
-    $results = sql($query, "getAll");
-    foreach ($results as $val) {
-        if (!empty($val)) {
-            $new_name_source = substr($new_name, 5) . substr($val[0], strlen(substr($schemecopy, 5)));
-            $query = "REPLACE INTO superfectaconfig (source,field,value) VALUES('$new_name_source','$val[1]','$val[2]')";
-            sql($query);
-        }
-    }
-
-    $scheme = $new_name;
-}
 $sql = "SELECT source, value FROM superfectaconfig WHERE source LIKE 'base_%' AND field = 'order' ORDER BY ABS(value)";
 $results = sql($sql, "getAll", DB_FETCHMODE_ASSOC);
 
 $i = 1;
+$scheme_list = array();
 $total = count($results);
 foreach ($results as $data) {
     $scheme_list[$i] = $data;
@@ -217,7 +166,7 @@ foreach (glob(dirname(__FILE__) . "/sources/source-*.module") as $filename) {
         $source_class = NEW $this_source_name;
 
         $settings = $source_class->settings();
-        $groups = isset($settings['groups']) ? $settings['groups'] : NULL;
+        $groups = isset($settings['groups']) ? (string)$settings['groups'] : '';
 
         $glist = explode(',', $groups);
         $groups_list['ALL'][] = $this_source_name;

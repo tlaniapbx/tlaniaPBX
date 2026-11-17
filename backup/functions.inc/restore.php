@@ -160,7 +160,7 @@ function backup_get_manifest_db($bu) {
  */
 function backup_get_manifest_tarball($bu) {
 	$cmd[] = ipbx_which('tar');
-	$cmd[] = 'zxOf ' . $bu;
+	$cmd[] = 'zxOf ' . escapeshellarg($bu);
 	$cmd[] = './manifest';
 	$cmd[] = '2> /dev/null';
 	exec(implode(' ', $cmd), $manifest, $ret);
@@ -235,7 +235,8 @@ function backup_restore_locate_file($id, $path) {
 	global $amp_conf;
 	$path = trim($path, '/');
 	$path = str_replace(array('..', ':'), '', trim($path, '/'));
-	$path = escapeshellcmd($path);
+	// every shell sink of $path quotes it with escapeshellarg(); an extra
+	// escapeshellcmd() here would turn its backslashes into literal name bytes
 
 	$s = backup_get_server($id);
 	if (!$s) {
@@ -280,11 +281,11 @@ function backup_restore_locate_file($id, $path) {
 			$s['host'] = backup___($s['host']);
 			$cmd[] = ipbx_which('scp');
 			$cmd[] = '-o StrictHostKeyChecking=no -i';
-			$cmd[] = $s['key'];
-			$cmd[] = '-P ' . $s['port'];
-			$cmd[] = $s['user'] . '\@' . $s['host']
-					. ':' . $s['path'] . '/' . $path;
-			$cmd[] = $dest;
+			$cmd[] = escapeshellarg($s['key']);
+			$cmd[] = '-P ' . escapeshellarg($s['port']);
+			$cmd[] = escapeshellarg($s['user']) . '\@' . escapeshellarg($s['host'])
+					. ':' . escapeshellarg($s['path'] . '/' . $path);
+			$cmd[] = escapeshellarg($dest);
 
 			exec(implode(' ', $cmd), $foo, $ret);
 			unset($cmd);
@@ -319,7 +320,7 @@ function backup_migrate_legacy($bu) {
 	//in the tarball
 	$cmd[] = ipbx_which('tar');
 	$cmd[] = 'tf';
-	$cmd[] = $bu;
+	$cmd[] = escapeshellarg($bu);
 	exec(implode(' ', $cmd), $res);
 	unset($cmd);
 
@@ -341,8 +342,8 @@ function backup_migrate_legacy($bu) {
 
 	$cmd[] = ipbx_which('tar');
 	$cmd[] = '-zxf';
-	$cmd[] = $bu;
-	$cmd[] = ' -C ' . $dir;
+	$cmd[] = escapeshellarg($bu);
+	$cmd[] = ' -C ' . escapeshellarg($dir);
 	exec(implode(' ', $cmd));
 	unset($cmd);
 
@@ -353,8 +354,8 @@ function backup_migrate_legacy($bu) {
 		if (substr($file, -7) == '.tar.gz') {
 			$cmd[] = ipbx_which('tar');
 			$cmd[] = '-zxf';
-			$cmd[] = $dir2 . '/' . $file;
-			$cmd[] = ' -C ' . $dir2;
+			$cmd[] = escapeshellarg($dir2 . '/' . $file);
+			$cmd[] = ' -C ' . escapeshellarg($dir2);
 			exec(implode(' ', $cmd));
 			unset($cmd);
 
@@ -419,8 +420,8 @@ function backup_migrate_legacy($bu) {
 		// remove SET and comments that later break restores when using pear
 		$cmd[] = ipbx_which('grep');
 		$cmd[] = "-v '^\/\*\|^SET\|^--'";
-		$cmd[] = $src;
-		$cmd[] = ' > ' .  $dst;
+		$cmd[] = escapeshellarg($src);
+		$cmd[] = ' > ' .  escapeshellarg($dst);
 		exec(implode(' ', $cmd), $file, $status);
 		if ($status) {
 			// The grep failed, if there is a $dst file remove it and either way rename the $src
@@ -447,8 +448,8 @@ function backup_migrate_legacy($bu) {
 		// remove SET and comments that later break restores when using pear
 		$cmd[] = ipbx_which('grep');
 		$cmd[] = "-v '^\/\*\|^SET\|^--'";
-		$cmd[] = $src;
-		$cmd[] = ' > ' .  $dst;
+		$cmd[] = escapeshellarg($src);
+		$cmd[] = ' > ' .  escapeshellarg($dst);
 		exec(implode(' ', $cmd), $file, $status);
 		if ($status) {
 			// The grep failed, if there is a $dst file remove it and either way rename the $src
@@ -467,7 +468,7 @@ function backup_migrate_legacy($bu) {
 	$ret['astdb_count']	= $ret['astdb'] ? count($ret['astdb']) : 0;
 
 	//delete legacy's tmp dir
-	system('rm -rf ' . $dir2 . '/tmp');
+	system('rm -rf ' . escapeshellarg($dir2 . '/tmp'));
 	unset($ret['file_list']['tmp']);
 
 	//store manifest
@@ -483,14 +484,14 @@ function backup_migrate_legacy($bu) {
 			. '.tgz';
 	$cmd[] = ipbx_which('tar');
 	$cmd[] = '-zcf';
-	$cmd[] = $dest;
-	$cmd[] = '-C ' . $dir2;
+	$cmd[] = escapeshellarg($dest);
+	$cmd[] = '-C ' . escapeshellarg($dir2);
 	$cmd[] = '.';
 	exec(implode(' ', $cmd));
 	unset($cmd);
 
 	//remove tmp working dir
-	system('rm -rf '.$dir);
+	system('rm -rf ' . escapeshellarg($dir));
 
 	return $dest;
 }

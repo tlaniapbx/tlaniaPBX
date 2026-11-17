@@ -110,7 +110,7 @@ foreach ($full_list as $key => $value) {
       } else {
         $vmxbusy = "<i class='fa fa-square-o'></i>";
       }
-      if ($ampuser['/AMPUSER/'.$exten.'/vmx/unavail/state'] == "enabled") {
+      if (isset($ampuser['/AMPUSER/'.$exten.'/vmx/unavail/state']) && $ampuser['/AMPUSER/'.$exten.'/vmx/unavail/state'] == "enabled") {
         $vmxunavail = "<i class='fa fa-check-square-o'></i>";
       } else {
       }
@@ -162,7 +162,7 @@ foreach ($full_list as $key => $value) {
     }
     $html_txt_arr[$sub_heading] .= "<td align=\"center\">".$fm."</td>";
     // If follow-me is enabled, get the follow-me list
-    if($fmstate) {
+    if($fmstate && isset($ampuser['/AMPUSER/'.$exten.'/followme/grplist'])) {
       $fmlist = str_replace("-","<br>",$ampuser['/AMPUSER/'.$exten.'/followme/grplist']);
     } else {
     $fmlist = "";

@@ -6,18 +6,20 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $dispnum = 'printextensions';
 $tabindex = isset($tabindex) && $tabindex ? $tabindex : 0;
 $exact = false;
+$search_pattern = '';
 
+// The user's text is a free-form regex: wrap it in a \x01 delimiter, which
+// no typed pattern contains, so a '/' in it (e.g. 20\d/x) cannot end the
+// pattern early or append modifiers.
 if (isset($_POST['search_pattern'])) {
 	if (isset($_POST['exact'])) {
 		$search_pattern = $_POST['search_pattern'];
 		$exact = true;
 		} else if (isset($_POST['bounded'])) {
-			$search_pattern = '/^'.$_POST['search_pattern'].'$/';
+			$search_pattern = "\x01^".$_POST['search_pattern']."$\x01";
 			} else if (isset($_POST['regex'])) {
-				$search_pattern = '/'.$_POST['search_pattern'].'/';
+				$search_pattern = "\x01".$_POST['search_pattern']."\x01";
 			}
-} else {
-	$search_pattern = '';
 }
 
 if (!$quietmode) {
@@ -88,11 +90,13 @@ if (function_exists('core_did_list')) {
 
 if ($search_pattern != '') {
 	$found=0;
+	// an invalid regex matches nothing (checked once, not one warning per extension)
+	$valid_pattern = $exact || @preg_match($search_pattern, '') !== false;
 	foreach ($full_list as $module => $entries) {
 		$this_module = $module;
 		foreach (array_keys($entries) as $exten) {
 			if (($exact === true && $search_pattern != $exten) 
-			|| ($exact === false && !preg_match($search_pattern,$exten))) {
+			|| ($exact === false && (!$valid_pattern || !preg_match($search_pattern,$exten)))) {
 				unset($full_list[$module][$exten]);
 			} else {
 				$found++;
@@ -114,6 +118,9 @@ if ($search_pattern != '' && $found == 0) {
 	$html_txt .= '<br /><h3>'.__("No Matches for the Requested Search").'</h3><br /><br /><br /><br />';
 }
 
+// a search with no matches leaves the module loop below without one pass
+$html_txt_arr = array();
+$module_select = array();
 
 foreach ($full_list as $key => $value) {
 
@@ -234,7 +241,9 @@ if ((!$quietmode || isset($_REQUEST[$sub_heading_id])) && isset($full_list['feat
 	}
 }
 
-$html_txt_arr[$sub_heading] .= "</table></div>";
+if (isset($sub_heading) && isset($html_txt_arr[$sub_heading])) {
+	$html_txt_arr[$sub_heading] .= "</table></div>";
+}
 $html_txt .= implode("\n",$html_txt_arr);
 
 if (!$quietmode && ($search_pattern == '' || $found > 0)) {
@@ -249,11 +258,11 @@ if (!$quietmode && ($search_pattern == '' || $found > 0)) {
 	if ($search_pattern != '') {
 		$rnav_txt .= '<input type="hidden" name="search_pattern" value="'.htmlspecialchars($_POST['search_pattern']).'">';
 		if (isset($_POST['exact'])) {
-			$rnav_txt .= '<input type="hidden" name="exact" value="'.$_POST['exact'].'">';
+			$rnav_txt .= '<input type="hidden" name="exact" value="'.htmlspecialchars($_POST['exact'], ENT_QUOTES, 'UTF-8').'">';
 			} else if (isset($_POST['bounded'])) {
-				$rnav_txt .= '<input type="hidden" name="bounded" value="'.$_POST['bounded'].'">';
+				$rnav_txt .= '<input type="hidden" name="bounded" value="'.htmlspecialchars($_POST['bounded'], ENT_QUOTES, 'UTF-8').'">';
 				} else if (isset($_POST['regex'])) {
-					$rnav_txt .= '<input type="hidden" name="regex" value="'.$_POST['regex'].'">';
+					$rnav_txt .= '<input type="hidden" name="regex" value="'.htmlspecialchars($_POST['regex'], ENT_QUOTES, 'UTF-8').'">';
 				}
 			}
 

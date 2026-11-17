@@ -11,7 +11,7 @@ function fw_langpacks_print_errors($src, $dst, $errors) {
 	issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("fw_langpacks couldn't copy file to %s"),$dst));
 	foreach ($errors as $error) {
 		out("$error");
-		issabelpbx_log(IPBX_LOG_ERROR, __("cp error output: $error"));
+		issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("cp error output: %s"), $error));
 	}
 }
 global $amp_conf;
@@ -67,7 +67,9 @@ if (!function_exists('version_compare_issabel')) {
 				mkdir($i18n."/".$lang."/LC_MESSAGES",0777,true);
 			}
 
-			exec("cp -ru ".$mo." ".$i18n."/".$lang."/LC_MESSAGES/".basename($mo)." 2>&1",$out,$ret);
+			// exec() appends to $out: reset it so one failure does not repeat earlier output
+			$out = array();
+			exec("cp -ru ".escapeshellarg($mo)." ".escapeshellarg($i18n."/".$lang."/LC_MESSAGES/".basename($mo))." 2>&1",$out,$ret);
 			if ($ret != 0) {
 				fw_langpacks_print_errors($mo, $i18n."/".$lang."/LC_MESSAGES/".basename($mo), $out);
 			} else {
@@ -81,7 +83,7 @@ if (!function_exists('version_compare_issabel')) {
 	//
 	out(__("fw_langpacks file install done, removing packages from module"));
 	unset($out);
-	exec("rm -rf $htdocs_source 2>&1",$out,$ret);
+	exec("rm -rf ".escapeshellarg($htdocs_source)." 2>&1",$out,$ret);
 	if ($ret != 0) {
 		out(__("an error occured removing the packaged files"));
 	} else {

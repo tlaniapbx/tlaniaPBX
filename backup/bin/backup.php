@@ -115,7 +115,7 @@ if (isset($vars['id']) && $vars['id']) {
 			backup_log(__('Verifying received file...'));
 			$cmd[] = ipbx_which('tar');
 			$cmd[] = '-zxOf';
-			$cmd[] = $b->b['_tmpfile'];
+			$cmd[] = escapeshellarg($b->b['_tmpfile']);
 			$cmd[] = '&> /dev/null';
 			exec(implode(' ', $cmd), $ret, $status);
 			unset($cmd);

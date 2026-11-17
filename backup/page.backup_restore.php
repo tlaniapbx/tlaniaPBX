@@ -46,7 +46,7 @@ switch ($var['action']) {
 		}
 		
 		//ensure uploaded file is a valid tar file
-		exec(ipbx_which('tar') . ' -tf ' . $_FILES['upload']['tmp_name'], $array, $ret_code);
+		exec(ipbx_which('tar') . ' -tf ' . escapeshellarg($_FILES['upload']['tmp_name']), $array, $ret_code);
 		if ($ret_code !== 0) {
             $var['action'] = '';
             $_SESSION['msg']=base64_encode(__('Error verifying uploaded file!'));
