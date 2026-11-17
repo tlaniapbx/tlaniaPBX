@@ -2,6 +2,14 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.9.0] — 2026-11-17 — Todos los módulos migrados; pendientes del plan cerrados
+
+- Validación módulo por módulo: 78/78 frente a upstream; 18 opcionales migrados (`08e91dca`) y 60 por defecto (`2f920b0d`, 160/160 páginas); TD-55: backup/bulkextensions/bulkdids por defecto (`fd40c239`).
+- Puntos explícitos de la misión: regex costosas en reportes CDR (`90b81905`) y contraseña AMI con caracteres especiales de punta a punta (`1fd87225`, verificado en vivo).
+- Endurecimiento: troncales PJSIP sin auth identificadas solo por IP (`6d988fbd`); escape de etiquetas del menú en ~60 módulos (`a4156b19`).
+- Pendientes diferidos cerrados: TD-56 (`412fc285`), SEC-23/TD-53/TD-54 (`9bd1a107`), lote del triage (`5743699b`), instalador/motor (`56189d78`), framework (`281c84ca`, `be0258e9`); firstboot `774a16c`.
+- Regresión final: batería 23/23, smoke 27/27, CRUD 25/25, páginas 160/160, upgrade PASS.
+
 ## [0.8.0] — 2026-11-16 — Defectos de la revisión corregidos y pendientes cerrados
 
 - Correcciones R1–R9 de las regresiones que introdujeron los fixes SEC/TD (backup, writequeuelog, recordings, digium_phones, paging, customerdb/inventorydb, tts, phpagiconf) y defectos extra: dictate/fax `FILTER()` con `-` final, gettext sin extensión, cron `custom` de colas, SQL en miscdests, puerto de troncales PJSIP ignorado. Detalle en SECURITY_AUDIT.md.

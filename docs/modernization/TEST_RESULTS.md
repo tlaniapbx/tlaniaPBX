@@ -425,3 +425,20 @@ Escenarios §11.4: **13 verificados** (1, 2, 4, 5, 6, 8, 9, 11, 12, 14, 15, 16, 
 
 Imagen reconstruida con `a4156b19` (escape de etiquetas del menú lateral en ~60 módulos). Batería `mission_scenarios.sh` **22/22** (nuevos J entrante por DID, K cola con agente, L música en espera con RTP medido, M parqueo con recuperación del espacio 71), smoke **27/27**, CRUD web **25/25**, arnés **38/38**. Los 17 escenarios de la misión §11.4 quedan **Verificados**.
 
+## Validación de módulos y regresión final (2026-11-17, sesión de revisión)
+
+Imagen reconstruida desde la capa `framework` (incluye `firstboot` `774a16c`) con todo hasta `1fd87225`. AlmaLinux 10 / PHP 8.5.12 / MariaDB 11.8.8 / Asterisk 24.0.0.
+
+| Prueba | Resultado |
+|---|---|
+| Módulos: upstream `master` vs `modernization` | **78 / 78**, ninguno falta ni sobra (`userman` no tiene `module.xml` tampoco en upstream: biblioteca, no módulo) |
+| Instalación nueva | **60 módulos habilitados** (57 + backup, bulkextensions, bulkdids); "Default backup" creada |
+| 18 módulos opcionales (`issabel-runtime`) | los 18 instalan, generan dialplan y renderizan; 10 corregidos (`08e91dca`); no probables en lab: hardware DAHDI, `res_digium_phones`, `chan_motif`, pares DUNDi, envío de correo |
+| 60 módulos por defecto: `tests/web/module_pages_test.sh` | **160/160** páginas en instalación limpia (207/207 con datos de prueba); 23 módulos corregidos (`2f920b0d`) |
+| Batería `mission_scenarios.sh` | **23/23** (incluye J0: INVITE suplantando una troncal sin auth desde otra IP → rechazado) |
+| Smoke | **27/27** |
+| CRUD web (filtro de log corregido a `\[PHP[A-Z-]*\]`) | **25/25** |
+| Actualización RPM `bca33d33` → HEAD | **PASS** |
+| Contraseña AMI en vivo | `Pw\x "q" $y&z ok` se guarda (rc 0), llega exacta a `manager.conf`, `retrieve_conf` autentica (rc 0, 0 fallas AMI); `bad;pw` rechazada (rc 10) y no llega a `manager.conf` |
+| Arnés `framework/tests/` | todo PASS |
+

@@ -56,11 +56,11 @@ Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación
 
 ## Pendientes (en orden de prioridad)
 
-1. ~~Endurecimiento PJSIP~~ **Hecho**: troncales sin auth de entrada con `identify_by=ip` (escenario J0 prueba el rechazo de la suplantación).
+1. En curso: análisis estático nivel 1 (ShellCheck, búsqueda de secretos, PHPStan) y pruebas runtime de TLS/SRTP/WebRTC y AMI (autenticación, permisos, reconexión).
 2. Laboratorio: identify del endpoint de prueba `sipp` fijo a `172.30.0.0/24` (el smoke no corre en `issabel-runtime`).
-3. ~~Backlog SEC-23, TD-53, TD-54, TD-56~~ **corregido** (`9bd1a107`, `412fc285`). Queda: TD-55 (25 módulos fuera del RPM, decisión de producto) y TD-16 (partir `core/functions.inc.php`, refactor estructural de Fase 5).
+3. TD-16: partir `core/functions.inc.php` (refactor estructural de Fase 5, sin defecto funcional asociado).
 
-Cerrados en esta sesión: escape de etiquetas de `drawListMenu()` en todos los llamadores (`a4156b19`); install_amp conservando confs con secretos (comportamiento correcto, documentado).
+Cerrados en la sesión de revisión: todos los módulos validados y migrados (78/78), TD-55 (decisión: backup y bulk por defecto), TD-56, SEC-23/TD-53/TD-54, los dos pendientes explícitos de la misión (AMI y CDR), el lote del triage de *Deferred fixes* y los ítems de instalador/motor.
 
 ## Decisiones abiertas del equipo
 
