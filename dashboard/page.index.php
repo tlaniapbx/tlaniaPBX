@@ -729,7 +729,7 @@ if (!$quietmode) {
                     'aststats'=>show_aststats(),
                     'procinfo'=>show_procinfo(),
                     'sysinfo'=>show_sysinfo(),
-                    'syslog'=>show_syslog(),
+                    'syslog'=>show_syslog($syslog_md5),
                 )
             );
         break;

@@ -308,13 +308,14 @@ class Backup {
 					$cmd[] = $path . '/' . $this->b['_file'] . '.tgz';
 
 					exec(implode(' ', $cmd), $error, $status);
-					unset($cmd, $error);
+					unset($cmd);
 					if ($status !== 0) {
 						$this->b['error'] = 'Error copying ' . $this->b['_tmpfile']
 								. ' to ' . $path . '/' . $this->b['_file']
-								. '.tgz: ' . $error;
+								. '.tgz: ' . implode("\n", $error);
 						backup_log($this->b['error']);
 					}
+					unset($error);
 					//run maintenance on the directory
 					$this->maintenance($s['type'], $s);
 					break;

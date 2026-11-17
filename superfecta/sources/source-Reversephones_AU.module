@@ -19,14 +19,14 @@ class Reversephones_AU extends superfecta_base {
         $num2 = "";
         $num3 = "";
 
-        if (!$this->IsValidNumber('AU', $this->thenumber, $num1, $num2, $num3)) {
-            $this->DebugPrint("Skipping Source - Non AU number: {$this->thenumber}");
+        if (!$this->IsValidNumber('AU', $thenumber, $num1, $num2, $num3)) {
+            $this->DebugPrint("Skipping Source - Non AU number: {$thenumber}");
         } else {
-            $this->DebugPrint("Searching reversephones.com.au - {$this->thenumber} ... ");
+            $this->DebugPrint("Searching reversephones.com.au - {$thenumber} ... ");
 
             // Search reversephones.com.au
             // Download as CSV
-            $url = "http://reversephones.com.au/csp?csv=&surname=&initials=&street_number=&street_name=&street_type=&locality=&state=&phone_number=$$this->thenumber&key=" . (isset($run_param['Premium_Key']) ? $run_param['Premium_Key'] : '') . "&terms=1";
+            $url = "http://reversephones.com.au/csp?csv=&surname=&initials=&street_number=&street_name=&street_type=&locality=&state=&phone_number={$thenumber}&key=" . (isset($run_param['Premium_Key']) ? $run_param['Premium_Key'] : '') . "&terms=1";
             $value = $this->get_url_contents($url);
             //$value = file_get_contents('/tmp/results.csv'); // For debug
             // No name, unless we find one

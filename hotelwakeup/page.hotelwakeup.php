@@ -191,15 +191,15 @@ if(isset($_POST['SCHEDULE'])) {
     $parm_data = 'wakeconfirm.php';
 
     $foo = array(
-        time  => $time_wakeup,
-        date => 'unused',
-        ext => $Ext,
-        maxretries => $moduleconfig['maxretries'],
-        retrytime => $moduleconfig['retrytime'],
-        waittime => $moduleconfig['waittime'],
-        callerid => $moduleconfig['cnam']." <".$moduleconfig['cid'].">",
-        application => $parm_application,
-        data => $parm_data,
+        'time'  => $time_wakeup,
+        'date' => 'unused',
+        'ext' => $Ext,
+        'maxretries' => $moduleconfig['maxretries'],
+        'retrytime' => $moduleconfig['retrytime'],
+        'waittime' => $moduleconfig['waittime'],
+        'callerid' => $moduleconfig['cnam']." <".$moduleconfig['cid'].">",
+        'application' => $parm_application,
+        'data' => $parm_data,
     );
 
     hotelwakeup_gencallfile($foo);

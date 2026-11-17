@@ -68,7 +68,7 @@ if(!DB::IsError($check)) {
           $foreign_id = $parts[1];
         }
         if ($foreign_id === false) {
-	        out();
+	        out('');
           out(__("FAILED migrating route $lookup NOT FOUND"));
 	        outn(__("continuing.."));
         } else {

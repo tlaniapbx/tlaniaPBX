@@ -61,10 +61,10 @@ function weakpasswords_get_users()  {
 		{
 			$weak[] = array("deviceortrunk" => $deviceortrunk, "name" => $name, "message" => __("Secret is empty"), "secret" => $secret);
 		}
-		else if(strpos($match,$secret) || strpos($match,$reversed) && strlen($secret) < 10)  {
+		else if(strpos($match,$secret) !== false || strpos($match,$reversed) !== false && strlen($secret) < 10)  {
 			$weak[] = array("deviceortrunk" => $deviceortrunk, "name" => $name, "message" => __("Secret has sequential digits"), "secret" => $secret);
 		}
-		else if(isset($device) && $device == $secret)  {
+		else if($secret == $id || ($name != '' && $secret == $name))  {
 			$weak[] = array("deviceortrunk" => $deviceortrunk, "name" => $name, "message" => __("Secret same as device"), "secret" => $secret);
 		}
 		else if(preg_match("/(.)\\1{3,}/",$secret,$regs) && strlen($secret) < 10)  {

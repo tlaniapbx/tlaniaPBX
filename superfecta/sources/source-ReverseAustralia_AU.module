@@ -30,7 +30,7 @@ class ReverseAustralia_AU extends superfecta_base {
 		$name = "";
 		$spam = "";
 
-		$this->DebugPrint("Searching reverseaustralia.com - {$this->thenumber} ... ");
+		$this->DebugPrint("Searching reverseaustralia.com - {$thenumber} ... ");
 
 		if ($run_param['Spam_Threshold'])  {
 			$spam = "&spamthreshold=".$run_param['Spam_Threshold'];

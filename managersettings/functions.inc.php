@@ -181,6 +181,8 @@ function managersettings_get($raw=false) {
 function managersettings_edit($manager_settings) {
   global $db;
   $save_settings = array();
+  $codecs = array();       // the manager has no codecs: these stay empty
+  $video_codecs = array();
   $vd = new  managersettings_validate();
 
   $integer_msg = __("%s must be a non-negative integer");

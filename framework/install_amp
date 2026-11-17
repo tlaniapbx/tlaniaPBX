@@ -347,10 +347,11 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
     if (preg_match('/^$/',$key)) $amp_conf["AMPMGRUSER"] = "admin";
     else $amp_conf["AMPMGRUSER"] = $key;
 
-    $rs = substr(md5(rand()), 0, 5);
-    outn("Enter a PASSWORD to connect to the Asterisk Manager interface:\n [amp111] ");
+    // default to the random password generated at startup, never the
+    // widely known amp111
+    outn("Enter a PASSWORD to connect to the Asterisk Manager interface:\n [".$manager_pass."] ");
     $key = trim(fgets(STDIN,1024));
-    if (preg_match('/^$/',$key)) $amp_conf["AMPMGRPASS"] = 'amp111';
+    if (preg_match('/^$/',$key)) $amp_conf["AMPMGRPASS"] = $manager_pass;
     else $amp_conf["AMPMGRPASS"] = $key;
 
     do {
@@ -424,6 +425,11 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
     // write amportal.conf
     write_amportal_conf($filename, $amp_conf);
     outn(AMP_CONF." written");
+
+    // the database grant and the AMI password set later use these globals:
+    // keep them equal to what was just written to amportal.conf
+    $manager_pass = $amp_conf["AMPMGRPASS"];
+    $database_pass = $amp_conf["AMPDBPASS"];
 }
 
 /** Set base of packaged modules to the versions packaged in the tarball since they are

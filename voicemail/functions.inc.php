@@ -837,7 +837,7 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
     //check if VM box already exists
     if ( voicemail_mailbox_get($mbox) != null ) {
         trigger_error("Voicemail mailbox '$mbox' already exists, call to voicemail_mailbox_add failed");
-        die_issabelpbx();
+        die_issabelpbx('voicemail_mailbox_add failed: the voicemail mailbox already exists');
     }
     
     $uservm = voicemail_getVoicemail();

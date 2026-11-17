@@ -304,7 +304,7 @@ class digium_phones_firmware_manager {
 		if ($exitcode != 0) {
 			$this->error_msg = 'Failed to extract archive: tar exited '.$exitcode;
 			if ($output)
-				$this->error_msg .= "\n".$output;
+				$this->error_msg .= "\n".implode("\n", $output);
 			return false;
 		}
 

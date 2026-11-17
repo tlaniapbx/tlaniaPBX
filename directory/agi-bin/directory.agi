@@ -222,10 +222,10 @@ function dbug_write($txt,$check=''){
 	
 }
 
-function error_handler($errno, $errstr, $errfile, $errline, $errcontext){
+function error_handler($errno, $errstr, $errfile, $errline, $errcontext = null){
 	if ($errno == 2048){return;} //keeps out erros related to pear::db
 	$error = "\n\n";
-	$error .= date("Y-M-d H:i:s").$disc."\n"; //add timestamp
+	$error .= date("Y-M-d H:i:s")."\n"; //add timestamp
 	$error .= 'Error Number '.$errno.": ".$errstr."\n";
 	$error .= 'In file: '.$errfile."\n";
 	$error .=  'At line number: '.$errline."\n";

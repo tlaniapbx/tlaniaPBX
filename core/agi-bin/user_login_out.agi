@@ -230,8 +230,8 @@ exten => s,n,System(/bin/ln -s ${ASTSPOOLDIR}/voicemail/${DB(AMPUSER/${AMPUSER}/
 				$agi->set_variable($DEVSTATE.'(Custom:FOLLOWME'.$device.')','INVALID');
 			}
 			if ($que_devstate) {
-				cli_debug("remove_user: Setting queue DEVSTATES for device $device and user $user",5);
-				set_queue_states($user,$device,'off');
+				cli_debug("remove_user: Setting queue DEVSTATES for device $device and user $current_user",5);
+				set_queue_states($current_user,$device,'off');
 			}
 			remove_queue_hint($device, $current_user);
 			if ($dnd_devstate) {
@@ -315,18 +315,17 @@ exten => s,n,System(/bin/ln -s ${ASTSPOOLDIR}/voicemail/${DB(AMPUSER/${AMPUSER}/
 			$response = $astman->send_request('Command',array('Command'=>$dp_pre."remove extension {$queue_toggle}*{$device}@ext-queues hint"));
 		}
 
-		$queues = get_user_queue_assignments($user, false);
+		$queues = get_user_queue_assignments($current_user, false);
 		if ($queue_pause_toggle != '' && !empty($queues)) {
 			foreach($queues as $q) {
 				cli_debug("removing $queue_pause_toggle*$device*$q@ext-queues hint",1);
-				$response = $astman->send_request('Command',array('Command'=>$dp_pre."remove extension {$queue_toggle_pause}*{$device}*{$q}@ext-queues hint"));
+				$response = $astman->send_request('Command',array('Command'=>$dp_pre."remove extension {$queue_pause_toggle}*{$device}*{$q}@ext-queues hint"));
 			}
-			if (!empty($pause_all_hints)) {
-				cli_debug("removing $queue_pause_toggle*$device@ext-queues hint",1);
-				$response = $astman->send_request('Command',array('Command'=>$dp_pre."remove extension {$queue_toggle_pause}*{$device}@ext-queues hint"));
-			}
+			// set_queue_hint() adds this "pause all" hint whenever there are queues
+			cli_debug("removing $queue_pause_toggle*$device@ext-queues hint",1);
+			$response = $astman->send_request('Command',array('Command'=>$dp_pre."remove extension {$queue_pause_toggle}*{$device}@ext-queues hint"));
 		} else {
-			cli_debug("did not remove queue_pause_toggle [$queue_pause_toggle] queues for $user: [" .implode(',',$queues). "]",6);
+			cli_debug("did not remove queue_pause_toggle [$queue_pause_toggle] queues for $current_user: [" .implode(',',$queues). "]",6);
 		}
 	}
 

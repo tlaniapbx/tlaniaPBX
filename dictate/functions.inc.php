@@ -201,6 +201,7 @@ function dictate_configprocess() {
 
 function dictate_get($xtn) {
 	global $astman;
+	global $amp_conf;
 
 	// Retrieve the dictation configuraiton from this user from ASTDB
 	if ($astman) {
@@ -220,6 +221,7 @@ function dictate_get($xtn) {
 
 function dictate_update($ext, $ena, $fmt, $email) {
 	global $astman;
+	global $amp_conf;
 	
 	if ($ena === 'disabled') {
 		dictate_del($ext);
@@ -237,6 +239,7 @@ function dictate_update($ext, $ena, $fmt, $email) {
 
 function dictate_del($ext) {
 	global $astman;
+	global $amp_conf;
 
 	// Clean up the tree when the user is deleted
   if ($astman) {

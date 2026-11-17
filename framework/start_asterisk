@@ -17,8 +17,9 @@ check_asterisk() {
 # check to see if asterisk is running
 # Note, this isn't fool-proof.  If safe_asterisk is constantly restarting a dying asterisk, then there is a chance pidof will return non zero.  
 # We call this twice to reduce chances of this happening
-pid_length=`pidof asterisk|awk '{print length($0)}'`
-	if [ "$pid_length" == "0" -a "$pid_length" != "" ]
+# pidof prints nothing when no asterisk runs, so test for "not running"
+# (the old length == "0" test could never be true and hid failed starts)
+	if ! asterisk_running
 		then
 				killall -9 safe_asterisk
 				killall -9 mpg123 > /dev/null
@@ -71,7 +72,7 @@ asterisk_running() {
 # Wait up to $1 seconds for Asterisk to exit; 0 once gone, 1 on timeout.
 wait_asterisk_stop() {
 	time_to_wait=$1
-	while [ $time_to_wait -gt 0 ];
+	while [ "$time_to_wait" -gt 0 ];
 	do
 		sleep 2
 		let time_to_wait=time_to_wait-2
@@ -88,7 +89,7 @@ if asterisk_running; then
 	# SIGTERM, which drops every active call at once.
 	echo "Waiting for Asterisk to Stop Gracefully..."
 	/usr/sbin/asterisk -rx "core stop gracefully" >/dev/null 2>&1
-	if ! wait_asterisk_stop ${ASTSTOPTIMEOUT:-120}; then
+	if ! wait_asterisk_stop "${ASTSTOPTIMEOUT:-120}"; then
 		echo "Force stopping Asterisk and hanging up active channels"
 		/usr/sbin/asterisk -rx "core stop now" >/dev/null 2>&1
 		wait_asterisk_stop 20

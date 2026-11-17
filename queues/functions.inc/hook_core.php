@@ -7,6 +7,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
  */
 function queues_get_qnostate($exten) {
 	global $astman;
+	global $amp_conf;
 
 	// Retrieve the qnostate configuraiton from this user from ASTDB
 	if ($astman) {
@@ -21,6 +22,7 @@ function queues_get_qnostate($exten) {
 
 function queues_set_qnostate($exten,$qnostate) {
 	global $astman;
+	global $amp_conf;
 	
 	// Update the settings in ASTDB
 	if ($astman) {

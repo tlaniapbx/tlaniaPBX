@@ -323,6 +323,7 @@ class Findmefollow implements BMO {
 	}
 
 	function del($grpnum) {
+		$db = $this->db;
 		$sql = "DELETE FROM findmefollow WHERE grpnum = ?";
 		$sth = $db->prepare($sql);
 		$sth->execute(array($grpnum));

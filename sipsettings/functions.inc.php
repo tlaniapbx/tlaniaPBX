@@ -699,6 +699,7 @@ function pjsipsettings_edit($pjsip_settings) {
     $vd = new  sipsettings_validate();
 
     $codecs = $pjsip_settings['codecs'];
+    $video_codecs = array(); // the PJSIP page has no video codec list
 
     // TODO: this is where I will build validation before saving
     //

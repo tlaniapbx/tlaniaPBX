@@ -7,14 +7,10 @@ function dahdiconfig_start_it_up() {
         then
             echo STARTING WANROUTER FOR SANGOMA CARDS
             exe=$(which wanrouter)
-            #Start Wanrouter but echo output to a temporary file so that we don't get useless information if wanrouter exits other than 0
-            $exe start > wanrouter_tmp 2>&1
+            #Capture Wanrouter output so that we don't get useless information if wanrouter exits other than 0
+            msg=$("$exe" start 2>&1)
             #get exit status of command above
             status=$?
-            #read our temporary file into variable
-            msg="`cat wanrouter_tmp`"
-            #remove our temporary file
-            rm wanrouter_tmp
             #if exits status was anything but 0 then we don't have wanpipe cards installed, don't display output
             if [ $status -ne 0 ]; then
                 echo No Wanrouter Cards Installed
@@ -27,11 +23,11 @@ function dahdiconfig_start_it_up() {
             fi
     fi
     
-    if [ -f $DAHDIEXEC ]
+    if [ -n "$DAHDIEXEC" ] && [ -f "$DAHDIEXEC" ]
         then
             echo -e '\n'
             echo STARTING DAHDI FOR DIGIUM CARDS
-            $DAHDIEXEC start
+            "$DAHDIEXEC" start
             echo Dahdi Started
             echo -e '\n'
     else
@@ -51,14 +47,14 @@ function stop_asterisk_hook_dahdiconfig() {
         then
             echo STOPPING WANROUTER FOR SANGOMA CARDS
             exe=$(which wanrouter)
-            $exe stop
+            "$exe" stop
     fi
     
-    if [ -f $DAHDIEXEC ]
+    if [ -n "$DAHDIEXEC" ] && [ -f "$DAHDIEXEC" ]
         then
             echo -e '\n'
             echo STOPPING DAHDI FOR DIGIUM CARDS
-            $DAHDIEXEC stop
+            "$DAHDIEXEC" stop
             echo Dahdi Stopped
             echo -e '\n'
     fi
@@ -78,27 +74,27 @@ fi
 #chown our files to....us
 function chown_asterisk_hook_dahdiconfig() {
     #Check for System.conf
-    if [ -f $DAHDISYSTEMLOC ]
+    if [ -n "$DAHDISYSTEMLOC" ] && [ -f "$DAHDISYSTEMLOC" ]
         then
             #Change permissions regardless
-            chown $AMPASTERISKUSER:$AMPASTERISKGROUP /etc/dahdi/system.conf
+            chown "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/dahdi/system.conf
     fi
     #Check for Dahdi.conf (modprobe)
-    if [ -f $DAHDIMODPROBELOC ]
+    if [ -n "$DAHDIMODPROBELOC" ] && [ -f "$DAHDIMODPROBELOC" ]
         then
             #Change permissions regardless
-            chown $AMPASTERISKUSER:$AMPASTERISKGROUP /etc/modprobe.d/dahdi.conf
+            chown "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/modprobe.d/dahdi.conf
     fi
     #Change module permissions
-    if [ -f $DAHDIMODULESLOC ]
+    if [ -n "$DAHDIMODULESLOC" ] && [ -f "$DAHDIMODULESLOC" ]
         then
             #Change permissions regardless
-            chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP /etc/dahdi/modules
+            chown -R "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/dahdi/modules
     fi
     #Change wanpipe global.conf permissions
     if [ -f '/etc/wanpipe/global.conf' ]
         then
             #Change permissions regardless
-            chown -R $AMPASTERISKUSER:$AMPASTERISKGROUP /etc/wanpipe/global.conf
+            chown -R "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/wanpipe/global.conf
     fi
 }

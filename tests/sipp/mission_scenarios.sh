@@ -87,7 +87,7 @@ BAD_REG_PORT=16062        # puerto del REGISTER con password errónea (escenario
 DID=0044401230            # DID de la ruta entrante 'Battery DID' (escenario J; evita _555.)
 QUEUE_LOG=/var/log/asterisk/queue_log
 PARK_EXT=70               # extensión de aparcamiento del lot 'default' (escenario M)
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 
 PASSED=0; FAILED=0; CLEANED=0
 check() {

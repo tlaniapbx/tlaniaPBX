@@ -172,13 +172,14 @@ function recordings_get_config($engine) {
 }
 
 function recordings_get_or_create_id($fn, $module) {
+	global $db;
 	$id = recordings_get_id($fn);
 	if ($id != null) {
 		return $id;
 	} else {
 		// Create the id, name it the file name or if multi-part ...
 		//
-		$dname = explode('&',$displayname);
+		$dname = explode('&',$fn);
 		$displayname = 'auto-created: ';
 		$displayname .= count($dname) == 1 ? $fn : $dname[0]."&...";
 		$description = sprintf(__("Missing Sound file auto-created from migration of %s module"),$module);
@@ -289,6 +290,7 @@ function recordings_add($displayname, $filename, $description='') {
 
 function recordings_update($id, $rname, $descr, $request, $fcode=0, $fcode_pass='') {
 	global $db;
+	global $asterisk_conf;
 
 	// Update the descriptive fields
 	$fcode_pass = preg_replace("/[^0-9*]/" ,"", trim($fcode_pass));

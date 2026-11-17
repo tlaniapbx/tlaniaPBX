@@ -9,12 +9,12 @@ class EnumQuery extends superfecta_base {
 
         $caller_id = null;
 
-        if (!$this->IsValidNumber('US,CA', $this->thenumber)) {
-            $this->DebugPrint("Skipping Source - Non US/CAN number: {$this->thenumber}");
+        if (!$this->IsValidNumber('US,CA', $thenumber)) {
+            $this->DebugPrint("Skipping Source - Non US/CAN number: {$thenumber}");
         } else {
-            $this->DebugPrint("Searching EnumQuery - {$this->thenumber} ... ");
+            $this->DebugPrint("Searching EnumQuery - {$thenumber} ... ");
 
-            $url = "http://enumquery.com/lookup?e164=1{$this->thenumber}";
+            $url = "http://enumquery.com/lookup?e164=1{$thenumber}";
 
             $pattern = '/CN=(.*);/isU';
 

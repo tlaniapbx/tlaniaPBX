@@ -277,7 +277,7 @@
 		{
 			
 //			$wtime = strtok( $out[$i], '.' );   // changed Jun 2012 for new .call filename format
-			$wtime = date(H,filemtime($parm_call_dir."/".$out[$i])).date(i,filemtime($parm_call_dir."/".$out[$i]));   //create a time string from the file timestamp			
+			$wtime = date('H',filemtime($parm_call_dir."/".$out[$i])).date('i',filemtime($parm_call_dir."/".$out[$i]));   //create a time string from the file timestamp			
 
 			if ($parm_debug_on)
 				fputs( $stdlog, "wakeup found=$out[0] saying time $wtime\n" );
@@ -438,7 +438,7 @@
 				while ( !$rc['result'] )
 				{
 					
-					if ( !$rc[result] )
+					if ( !$rc['result'] )
 						$rc = execute_agi( "GET DATA 1-for-am-2-for-pm 15000 1");
 					
 				}	

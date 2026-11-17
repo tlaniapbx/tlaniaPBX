@@ -87,7 +87,7 @@ class digium_phones_firmware_conf {
 	 */
 	public function synchronize() {
 		if (count($this->contexts) != 0) {
-			write_file();
+			$this->write_file();
 			return true;
 		}
 		return false;
@@ -99,9 +99,9 @@ class digium_phones_firmware_conf {
 			$output[] = $key;
 			$output[] = 'version='.$context['version'];
 			$output[] = 'file='.$context['file'];
-			$output[] = '\n';
+			$output[] = '';
 		}
-		file_put_contents($this->path, implode('\n', $output));
+		file_put_contents($this->path, implode("\n", $output));
 	}
 
 	private function read_file() {

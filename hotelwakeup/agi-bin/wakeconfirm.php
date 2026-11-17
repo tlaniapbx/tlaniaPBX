@@ -51,7 +51,7 @@
 	// extension number.  This next session will extract both sides
     
 	// split the Channel  SIP/11-3ef4  or Zap/4-1 into is components
-	$channel = $agivar[agi_channel];
+	$channel = $agivar['agi_channel'];
 	if (preg_match('.^([a-zA-Z]+)/([0-9]+)([0-9a-zA-Z-]*).', $channel, $match) )
 	{
 		$sta = trim($match[2]);
@@ -92,59 +92,59 @@
     
 
 
-	if ( !$rc[result] )
+	if ( !$rc['result'] )
 		$rc = execute_agi( "STREAM FILE hello \"\" ");
-	if ( !$rc[result] )
+	if ( !$rc['result'] )
 		$rc = execute_agi( "STREAM FILE this-is-yr-wakeup-call \"\" ");
 
 	// initialize a counter so the while loop will eventually expire
 	$lgcount = 0;
 
 	// Start prompting them if they want to snooze or turn off the wake up
-	while ( !$rc[result] && $lgcount < 15)   // set hard limit of 15 repeats
+	while ( !$rc['result'] && $lgcount < 15)   // set hard limit of 15 repeats
 	{
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE to-cancel-wakeup \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE press-1 \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE to-snooze-for \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE digits/5 \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE minutes \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE press-2 \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE to-snooze-for \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE digits/10 \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE minutes \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE press-3 \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE to-snooze-for \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE digits/15 \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE minutes \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE press-4 \"1234\" ");
-		if ( !$rc[result] )
+		if ( !$rc['result'] )
 		{
 			$rc = execute_agi( "WAIT FOR DIGIT 15000");
 		}
-		if ( $rc[result] != -1 )
+		if ( $rc['result'] != -1 )
 		{
-			if ( $rc[result] == 49 || $rc[result] == 50 || $rc[result] == 51 || $rc[result] == 52 )
+			if ( $rc['result'] == 49 || $rc['result'] == 50 || $rc['result'] == 51 || $rc['result'] == 52 )
 			{
 				; // Do nothing correct input
 			}
 			else
 			{
 				// This was just for fun, if they press something other than 1, 2, 3, or 4
-				$rc[result] = 0;
+				$rc['result'] = 0;
 				$rc = execute_agi( "STREAM FILE im-sorry \"\" ");
 				$rc = execute_agi( "STREAM FILE you-dialed-wrong-number \"\" ");
 				$rc = execute_agi( "STREAM FILE i-dont-understand3 \"\" ");
@@ -156,7 +156,7 @@
 		$lgcount++;   // increment counter so loop will give up eventually
 	}
 
-	switch( $rc[result] )
+	switch( $rc['result'] )
 	{
 	case '49':	// Pressed 1  - This is to cancel the wakeup call
 		{
@@ -254,14 +254,14 @@ function say_wakeup( $wtime )
     
     $rc = execute_agi( "STREAM FILE rqsted-wakeup-for \"\" ");
     
-    if ( !$rc[result] )
+    if ( !$rc['result'] )
     {
         if ( $h1 == 0 ) 
             $rc = execute_agi( "SAY NUMBER $h2 \"\"");
         else
             $rc = execute_agi( "SAY NUMBER $h \"\"");
         
-        if ( !$rc[result] )
+        if ( !$rc['result'] )
         {
             if ($m == 0 )
                 $rc = execute_agi( "STREAM FILE digits/oclock \"\" ");
@@ -275,7 +275,7 @@ function say_wakeup( $wtime )
                 else
                     $rc = execute_agi( "SAY NUMBER $m \"\"");
             }
-            if ( !$rc[result] )
+            if ( !$rc['result'] )
             {
                 if ( $pm )
                     $rc = execute_agi( "STREAM FILE digits/p-m \"\" ");

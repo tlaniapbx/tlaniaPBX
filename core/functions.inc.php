@@ -690,7 +690,7 @@ class core_conf {
             $sql = "SELECT keyword,data from sip where id='$id' and keyword <> 'account' and flags <> 1 order by flags, keyword DESC";
             $results2_pre = $db->getAll($sql, DB_FETCHMODE_ASSOC);
             if(DB::IsError($results2_pre)) {
-                die($results2->getMessage());
+                die($results2_pre->getMessage());
             }
 
             $results2 = array();
@@ -1214,7 +1214,7 @@ class core_conf {
             $sql = "SELECT keyword,data from $table_name where id='$id' and keyword <> 'account' and flags <> 1 order by flags, keyword DESC";
             $results2_pre = $db->getAll($sql, DB_FETCHMODE_ASSOC);
             if(DB::IsError($results2_pre)) {
-               die($results2->getMessage());
+               die($results2_pre->getMessage());
             }
 
             // Move all 'disallow=all' and 'deny' to the top to avoid errors

@@ -921,7 +921,7 @@ class digium_phones {
 			}
 		}
 
-		$this->devices[$id] = $device;
+		$this->devices[$deviceid] = $device;
 
 		// Device settings
 		$devicesettings = array();
@@ -1210,7 +1210,7 @@ class digium_phones {
 
 		$phonebookid = $phonebook['id'];
 
-		$this->phonebooks[$id] = $phonebook;
+		unset($this->phonebooks[$phonebookid]);
 
 		if ($deletefromdevice) {
 			$sql = "DELETE FROM digium_phones_device_phonebooks WHERE phonebookid = \"{$db->escapeSimple($phonebook['id'])}\"";
@@ -1280,7 +1280,7 @@ class digium_phones {
 			}
 		}
 
-		$this->phonebooks[$id] = $phonebook;
+		$this->phonebooks[$phonebookid] = $phonebook;
 
 		// Phonebook entries
 		$entries = array();
@@ -1750,7 +1750,7 @@ class digium_phones {
 
 		$statusid = $status['id'];
 
-		$this->statuses[$id] = $status;
+		unset($this->statuses[$statusid]);
 
 		if ($deletefromdevice) {
 			$sql = "DELETE FROM digium_phones_device_statuses WHERE statusid = \"{$db->escapeSimple($status['id'])}\"";
@@ -1817,7 +1817,7 @@ class digium_phones {
 			}
 		}
 
-		$this->statuses[$id] = $status;
+		$this->statuses[$statusid] = $status;
 
 		// Status settings
 		$statussettings = array();
@@ -1905,7 +1905,7 @@ class digium_phones {
 
 		$customappid = $customapp['id'];
 
-		$this->customapps[$id] = $customapp;
+		unset($this->customapps[$customappid]);
 
 		if ($deletefromdevice) {
 			unlink(digium_phones_get_http_path() . 'application_'.$customappid.'.zip');

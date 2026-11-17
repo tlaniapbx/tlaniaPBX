@@ -39,12 +39,12 @@ class VoIPCNAM extends superfecta_base {
 
         $caller_id = null;
 
-        if (!$this->IsValidNumber('US,CA', $this->thenumber)) {
-            $this->DebugPrint("Skipping Source - Non US/CAN number: {$this->thenumber}");
+        if (!$this->IsValidNumber('US,CA', $thenumber)) {
+            $this->DebugPrint("Skipping Source - Non US/CAN number: {$thenumber}");
         } else {
-            $this->DebugPrint("Searching VoIPCNAM - {$this->thenumber} ... ");
+            $this->DebugPrint("Searching VoIPCNAM - {$thenumber} ... ");
 
-            $url = "http://query.voipcnam.com/query.php?api_key=" . $run_param['API_Key'] . "&number=1$this->thenumber";
+            $url = "http://query.voipcnam.com/query.php?api_key=" . $run_param['API_Key'] . "&number=1$thenumber";
             $value = $this->get_url_contents($url);
 
             if (strlen($value) > 1) {

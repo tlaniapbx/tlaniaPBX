@@ -218,7 +218,7 @@ function build_list() {
         }
     }
     closedir($handle);
-    $emtpy = array();
+    $empty = array();
     return (isset($file_array))?$file_array:$empty;
 }
 

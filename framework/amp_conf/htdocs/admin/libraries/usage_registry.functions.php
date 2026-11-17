@@ -484,7 +484,7 @@ function framework_change_destination($old_dest, $new_dest, $module_hash=false) 
 			$total_updated += $function($old_dest, $new_dest);
 		}
 	}
-	return $total_update;
+	return $total_updated;
 }
 
 /**
