@@ -420,3 +420,8 @@ Imagen `issabel/issabelpbx:alma10` reconstruida con todos los fixes hasta `1f039
 Defectos encontrados por estas pruebas y corregidos: puerto de troncales PJSIP ignorado (`1f0395a3`), SQL con id interpolado en miscdests (`487b2851`), Release del spec sin subir desde antes del programa (`adc6b78c`, ahora 2.12.0-8).
 
 Escenarios §11.4: **13 verificados** (1, 2, 4, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17), **4 parciales** (3 entrante sin DID formal, 7 cola sin agentes, 10 MoH no escuchada, 13 parking sin parqueo real).
+
+## Escenarios parciales cerrados y regresión (2026-11-16, sesión de revisión)
+
+Imagen reconstruida con `a4156b19` (escape de etiquetas del menú lateral en ~60 módulos). Batería `mission_scenarios.sh` **22/22** (nuevos J entrante por DID, K cola con agente, L música en espera con RTP medido, M parqueo con recuperación del espacio 71), smoke **27/27**, CRUD web **25/25**, arnés **38/38**. Los 17 escenarios de la misión §11.4 quedan **Verificados**.
+

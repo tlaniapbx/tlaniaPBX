@@ -44,8 +44,7 @@ Modernización integral de issabelPBX para Tlania: AlmaLinux 10 x86_64 / Asteris
 
 ## Escenarios funcionales (misión §11.4) — 17
 
-- **Verificados (13)**: 1 registro PJSIP con auth, 2 interna, 4 saliente por troncal, 5 IVR con DTMF, 6 ringgroup, 8 buzón, 9 transferencia (REFER), 11 grabación, 12 desvío CF, 14 conferencia, 15 colgado en Gosub, 16 auth rechazada, 17 recuperación.
-- **Parciales (4)**: 3 entrante (sin ruta DID formal), 7 cola (sin agentes), 10 música en espera (no escuchada en llamada), 13 parking (sin parqueo real).
+- **Verificados (17/17)** con `tests/sipp/mission_scenarios.sh` (22/22) y el smoke: registro con auth, interna, entrante por DID, saliente por troncal, IVR con DTMF, ringgroup, cola con agente, buzón, transferencia (REFER), música en espera, grabación, desvío CF, parqueo, conferencia, colgado en Gosub, auth rechazada, recuperación.
 - CDR/CEL transversal: **Verificado**. Nivel web: CRUD con persistencia **Verificado** (`tests/web/crud_test.sh` 25/25).
 
 ## Verificación de la sesión de revisión (2026-11-16)
@@ -57,11 +56,11 @@ Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación
 
 ## Pendientes (en orden de prioridad)
 
-1. Escenarios parciales 3, 7, 10 y 13 (DID entrante, cola con agente, MoH en llamada, parqueo real).
-2. `drawListMenu()` (framework) imprime las etiquetas sin escapar en todos los módulos; corregido solo en customerdb/inventorydb por riesgo de doble escape en >10 módulos que ya escapan.
-3. ~~install_amp marca `cbmysql.conf`, `manager.conf` y `res_mysql.conf` como modificados~~ **Analizado: comportamiento correcto, sin cambio.** `firstboot/issabel-admin-passwords` escribe en ellos las contraseñas de la BD y de AMI y `install_amp` no las vuelve a escribir en cbmysql/res_mysql: sobrescribirlos en un upgrade borraría esas credenciales. Conservarlos y dejar la versión nueva como `.ipbxnew` (aviso en la salida de install_amp) es lo seguro; un cambio futuro de esas plantillas debe migrarse explícitamente en el `%post`/install del release que lo traiga.
-4. Laboratorio: identify del endpoint de prueba `sipp` fijo a `172.30.0.0/24` (el smoke no corre en `issabel-runtime`).
-5. Backlog no bloqueante: SEC-23, TD-53, TD-54, TD-56; Fase 5 (TD-16, TD-55, TD-58).
+1. Endurecimiento PJSIP: un troncal sin autenticación también se identifica por usuario (`endpoint_identifier_order` = `ip,username,anonymous`), así que un INVITE desde cualquier IP con `From: <nombre del troncal>` entra por `from-trunk` (llamadas entrantes falsas a DIDs, no salientes). Propuesta: `identify_by=ip` en los endpoints de troncal sin `auth`.
+2. Laboratorio: identify del endpoint de prueba `sipp` fijo a `172.30.0.0/24` (el smoke no corre en `issabel-runtime`).
+3. Backlog no bloqueante: SEC-23, TD-53, TD-54, TD-56; Fase 5 (TD-16, TD-55, TD-58).
+
+Cerrados en esta sesión: escape de etiquetas de `drawListMenu()` en todos los llamadores (`a4156b19`); install_amp conservando confs con secretos (comportamiento correcto, documentado).
 
 ## Decisiones abiertas del equipo
 
@@ -70,7 +69,7 @@ Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación
 3. Publicación: `main` = `modernization` en el fork, actualizados por fast-forward tras cada commit (autorizado por el humano el 2026-11-16).
 
 ## Siguiente tarea concreta
-Pendiente 1: escenarios parciales 3, 7, 10 y 13.
+Pendiente 1: endurecimiento de identificación de troncales PJSIP sin auth.
 
 ## Historial
 Detalle de las olas anteriores (SEC, F4-A..E, entrega con 4 PRs apilados por área y fast-forward de `main`): CHANGELOG.md, COMMITS.md y `odd/tasks/issabelpbx-modernization.md` (nivel workspace).
