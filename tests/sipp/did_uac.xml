@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- UAC "operador": entrega una llamada entrante al DID [service] (sipp -s)
+     por la troncal de prueba batt-carrier. Sin auth: el INVITE se identifica
+     como el endpoint batt-carrier por el usuario del From
+     (endpoint_identifier_order ip,username; el endpoint de la troncal no
+     lleva auth=), así que entra en su context=from-trunk. Espera el 200,
+     mantiene la llamada 4 s y cuelga con BYE. Lo usa el escenario J.
+     Convenciones del laboratorio: Call-ID literal [call_id], tags sin '@',
+     destino en el 5061 (transport-udp-alt), [last_To:] con los dos puntos. -->
+<scenario name="did_uac">
+  <send retrans="500">
+    <![CDATA[
+INVITE sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch]
+From: "Battery carrier" <sip:batt-carrier@[local_ip]:[local_port]>;tag=did[pid][call_number]
+To: <sip:[service]@172.31.0.10:5061>
+Call-ID: [call_id]
+CSeq: 1 INVITE
+Contact: <sip:batt-carrier@[local_ip]:[local_port]>
+Max-Forwards: 70
+Content-Type: application/sdp
+Content-Length: [len]
+
+v=0
+o=sipp 536876303 536876303 IN IP[local_ip_type] [local_ip]
+s=-
+c=IN IP[local_ip_type] [local_ip]
+t=0 0
+m=audio [media_port] RTP/AVP 8 0
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+]]>
+  </send>
+  <recv response="100" optional="true"/>
+  <recv response="180" optional="true"/>
+  <recv response="183" optional="true"/>
+  <recv response="200" rtd="true" timeout="20000"/>
+  <send>
+    <![CDATA[
+ACK sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKd[pid][call_number]
+From: "Battery carrier" <sip:batt-carrier@[local_ip]:[local_port]>;tag=did[pid][call_number]
+[last_To:]
+Call-ID: [call_id]
+CSeq: 1 ACK
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <!-- duración mínima para billsec>0 en el CDR -->
+  <pause milliseconds="4000"/>
+  <send retrans="500">
+    <![CDATA[
+BYE sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKe[pid][call_number]
+From: "Battery carrier" <sip:batt-carrier@[local_ip]:[local_port]>;tag=did[pid][call_number]
+[last_To:]
+Call-ID: [call_id]
+CSeq: 2 BYE
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <recv response="200" timeout="5000"/>
+</scenario>

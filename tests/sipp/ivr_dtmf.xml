@@ -2,7 +2,7 @@
 <!-- UAC hacia el miscapp 6777 (from-internal) que enruta a ivr-1; tras la
      respuesta envía el dígito 1 como INFO application/dtmf-relay (método
      independiente del dtmf_mode del endpoint) y espera el enrutado del IVR
-     (ext-local,600,1 atiende el UAS registrado como 600). Cierra con BYE.
+     (ext-local,601,1 atiende el UAS registrado como 601). Cierra con BYE.
 
      Convenciones requeridas por este laboratorio (ver README):
      - Call-ID literal [call_id] (sin prefijo: sipp no mapea respuestas a

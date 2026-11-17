@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Llamada en espera (hold) por re-INVITE (RFC 3264 §8.4): el UAC 600 (auth
+     digest por -au/-ap) llama a [service] (sipp -s, p. ej. 601), y tras 2 s
+     puenteado envía un re-INVITE dentro del diálogo con a=sendonly. Asterisk
+     (res_pjsip_session) lo traduce a AST_CONTROL_HOLD y el bridge pone música
+     en espera (clase del canal retenido) al otro extremo, [service]. Mantiene
+     el hold 8 s (el script comprueba MOH y RTP hacia el retenido en ese
+     intervalo) y cuelga con BYE. Lo usa el escenario L.
+     Convenciones del laboratorio: Call-ID literal [call_id], tags sin '@',
+     destino en el 5061 (transport-udp-alt). El To con el tag remoto se
+     captura del 200 (remote_to) para el re-INVITE, su ACK y el BYE. -->
+<scenario name="hold_uac">
+  <send retrans="500">
+    <![CDATA[
+INVITE sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch]
+From: "sipp hold" <sip:600@172.31.0.10:5061>;tag=hld[pid][call_number]
+To: <sip:[service]@172.31.0.10:5061>
+Call-ID: [call_id]
+CSeq: 1 INVITE
+Contact: <sip:600@[local_ip]:[local_port]>
+Max-Forwards: 70
+Content-Type: application/sdp
+Content-Length: [len]
+
+v=0
+o=sipp 536876303 536876303 IN IP[local_ip_type] [local_ip]
+s=-
+c=IN IP[local_ip_type] [local_ip]
+t=0 0
+m=audio [media_port] RTP/AVP 8 0
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+]]>
+  </send>
+  <recv response="401" auth="true"/>
+  <send retrans="500">
+    <![CDATA[
+INVITE sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKh[pid][call_number]
+From: "sipp hold" <sip:600@172.31.0.10:5061>;tag=hld[pid][call_number]
+To: <sip:[service]@172.31.0.10:5061>
+Call-ID: [call_id]
+CSeq: 2 INVITE
+Contact: <sip:600@[local_ip]:[local_port]>
+[authentication]
+Max-Forwards: 70
+Content-Type: application/sdp
+Content-Length: [len]
+
+v=0
+o=sipp 536876303 536876303 IN IP[local_ip_type] [local_ip]
+s=-
+c=IN IP[local_ip_type] [local_ip]
+t=0 0
+m=audio [media_port] RTP/AVP 8 0
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+]]>
+  </send>
+  <recv response="100" optional="true"/>
+  <recv response="180" optional="true"/>
+  <recv response="183" optional="true"/>
+  <recv response="200" rtd="true" timeout="15000">
+    <action>
+      <ereg regexp=".*" search_in="hdr" header="To:" assign_to="remote_to"/>
+    </action>
+  </recv>
+  <send>
+    <![CDATA[
+ACK sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKh[pid][call_number]
+From: "sipp hold" <sip:600@172.31.0.10:5061>;tag=hld[pid][call_number]
+To:[$remote_to]
+Call-ID: [call_id]
+CSeq: 2 ACK
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <pause milliseconds="2000"/>
+  <!-- hold: misma sesión SDP con versión +1 y a=sendonly -->
+  <send retrans="500">
+    <![CDATA[
+INVITE sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKr[pid][call_number]
+From: "sipp hold" <sip:600@172.31.0.10:5061>;tag=hld[pid][call_number]
+To:[$remote_to]
+Call-ID: [call_id]
+CSeq: 3 INVITE
+Contact: <sip:600@[local_ip]:[local_port]>
+Max-Forwards: 70
+Content-Type: application/sdp
+Content-Length: [len]
+
+v=0
+o=sipp 536876303 536876304 IN IP[local_ip_type] [local_ip]
+s=-
+c=IN IP[local_ip_type] [local_ip]
+t=0 0
+m=audio [media_port] RTP/AVP 8 0
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+a=sendonly
+]]>
+  </send>
+  <recv response="100" optional="true"/>
+  <recv response="200" timeout="5000"/>
+  <send>
+    <![CDATA[
+ACK sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKr[pid][call_number]
+From: "sipp hold" <sip:600@172.31.0.10:5061>;tag=hld[pid][call_number]
+To:[$remote_to]
+Call-ID: [call_id]
+CSeq: 3 ACK
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <pause milliseconds="8000"/>
+  <send retrans="500">
+    <![CDATA[
+BYE sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKy[pid][call_number]
+From: "sipp hold" <sip:600@172.31.0.10:5061>;tag=hld[pid][call_number]
+To:[$remote_to]
+Call-ID: [call_id]
+CSeq: 4 BYE
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <recv response="200" timeout="5000"/>
+</scenario>
