@@ -56,8 +56,27 @@ if ($has_wql) {
 
 	check('normal agent value unchanged', writequeuelog_sanitize_dialplan_arg('Agent/1001') === 'Agent/1001');
 	check('normal event value unchanged', writequeuelog_sanitize_dialplan_arg('ENTERQUEUE') === 'ENTERQUEUE');
-	check('variable injection stripped', writequeuelog_sanitize_dialplan_arg('${EXTEN} 555-0100') === '555-0100');
 	check('empty value stays empty', writequeuelog_sanitize_dialplan_arg('') === '');
+
+	// plain variable references are the module's own defaults (${UNIQUEID},
+	// ${QUEUENUM} in page.writequeuelog.php) and must reach the dialplan intact
+	foreach (array('${UNIQUEID}', '${QUEUENUM}', 'Agent/${AMPUSER}', '${CALLERID(num)}x') as $v) {
+		$want = ($v === '${CALLERID(num)}x') ? 'CALLERID(num) x' : $v;
+		check("variable reference kept: $v", writequeuelog_sanitize_dialplan_arg($v) === $want, writequeuelog_sanitize_dialplan_arg($v));
+	}
+	check('substring reference kept: ${EXTEN:1}', writequeuelog_sanitize_dialplan_arg('${EXTEN:1} 555') === '${EXTEN:1} 555');
+	// function calls and expressions are not plain references: neutralized
+	foreach (array('${SHELL(id)}', '${SYSTEM(rm -rf /)}', '$[1+1]', '${CUT(A,|,1)}') as $v) {
+		$clean = writequeuelog_sanitize_dialplan_arg($v);
+		check("function/expression neutralized: $v",
+			strpos($clean, '${') === false && strpos($clean, '$[') === false && strpos($clean, ',') === false, $clean);
+	}
+	check('nested reference keeps only the inner plain reference', writequeuelog_sanitize_dialplan_arg('${A${B}}') === 'A${B}',
+		writequeuelog_sanitize_dialplan_arg('${A${B}}'));
+	$q2 = new ext_queuelog(writequeuelog_sanitize_dialplan_arg('${QUEUENUM}'), writequeuelog_sanitize_dialplan_arg('${UNIQUEID}'),
+		writequeuelog_sanitize_dialplan_arg('Agent/${AMPUSER}'), 'CONNECT', '');
+	check('defaults generate QueueLog(${QUEUENUM},${UNIQUEID},Agent/${AMPUSER},CONNECT,)',
+		$q2->output() === 'QueueLog(${QUEUENUM},${UNIQUEID},Agent/${AMPUSER},CONNECT,)', $q2->output());
 
 	// through the real dialplan classes used by writequeuelog_get_config()
 	$q = new ext_queuelog(

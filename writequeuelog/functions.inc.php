@@ -8,24 +8,28 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
  * Make a value stored in the writequeuelog table safe as a dialplan
  * application argument (NoOp()/QueueLog()).
  *
- * A comma would shift QueueLog() arguments, quotes change how Asterisk
- * parses the argument list, ';'/pipe are comment and legacy separator
- * characters and ${...} would inject channel variables, so they are
- * replaced with a space. Normal queue-log text (letters, digits, spaces,
- * dashes, slashes as in Agent/1001) is preserved.
+ * Plain channel-variable references such as ${UNIQUEID}, ${QUEUENUM} or
+ * ${EXTEN:1} are the module's intended input (the page pre-fills the first
+ * two) and are kept. Everything else is literal text: a comma would shift
+ * QueueLog() arguments, quotes change how Asterisk parses the argument
+ * list, ';'/pipe are comment and legacy separator characters, and any other
+ * ${...}/$[...] (function calls such as ${SHELL(...)}, expressions) would
+ * be evaluated, so those characters are replaced with a space.
  */
 function writequeuelog_sanitize_dialplan_arg($value) {
-    $value = (string) $value;
-    // drop whole variable and expression references first
-    $value = preg_replace('/\$\{[^}]*\}/', '', $value);
-    $value = preg_replace('/\$\[[^\]]*\]/', '', $value);
-    // replace the characters the dialplan parser treats specially
-    $value = strtr($value, array(
-        ','  => ' ', '"'  => ' ', "'"  => ' ', '|'  => ' ',
-        ';'  => ' ', '\\' => ' ', '$'  => ' ', '{'  => ' ',
-        '}'  => ' ', '['  => ' ', ']'  => ' ',
-    ));
-    return trim(preg_replace('/\s+/', ' ', $value));
+    $parts = preg_split('/(\$\{[A-Za-z_][A-Za-z0-9_]*(?::-?[0-9]+(?::-?[0-9]+)?)?\})/',
+        (string) $value, -1, PREG_SPLIT_DELIM_CAPTURE);
+    foreach ($parts as $i => $part) {
+        if ($i % 2) {
+            continue; // captured plain variable reference
+        }
+        $parts[$i] = strtr($part, array(
+            ','  => ' ', '"'  => ' ', "'"  => ' ', '|'  => ' ',
+            ';'  => ' ', '\\' => ' ', '$'  => ' ', '{'  => ' ',
+            '}'  => ' ', '['  => ' ', ']'  => ' ', "\n" => ' ', "\r" => ' ',
+        ));
+    }
+    return trim(preg_replace('/\s+/', ' ', implode('', $parts)));
 }
 
 function writequeuelog_get_config($engine) {
