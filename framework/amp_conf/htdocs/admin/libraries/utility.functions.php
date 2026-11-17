@@ -705,7 +705,7 @@ function generate_module_repo_url($path, $add_options=false) {
 function edit_crontab($remove = '', $add = array()) {
     global $amp_conf;
     $cron_out = array();
-    $cron_add = false;
+    $cron_add = array();  // filled as an array below (false -> array is deprecated in PHP 8.1+)
 
     //if were running as root (i.e. uid === 0), use the asterisk users crontab. If were running as the asterisk user,
     //that will happen automatically. If were anyone else, this cron entry will go the current user

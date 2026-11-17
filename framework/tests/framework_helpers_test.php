@@ -76,5 +76,9 @@ $spec = file_get_contents(dirname($fw).'/issabelPBX.spec');
 check('spec recommends ghostscript and libtiff-tools for fax PDF attachments',
 	preg_match('/^Recommends:.*ghostscript.*libtiff-tools/m', $spec) === 1);
 
+$util = file_get_contents($lib.'/utility.functions.php');
+check('edit_crontab() starts $cron_add as an array (false -> array is deprecated)',
+	strpos($util, '$cron_add = false;') === false && strpos($util, '$cron_add = array();') !== false);
+
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);

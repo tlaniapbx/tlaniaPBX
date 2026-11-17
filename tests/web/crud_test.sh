@@ -121,7 +121,7 @@ new_php_errors() {
             cur=$(wc -l < "$f")
             [ -n "$n" ] && [ "$cur" -ge "$n" ] || n=0
             case "$f" in
-                */issabelpbx.log) pat="\[(PHP|ERROR|WARNING|FATAL|CRITICAL)\]" ;;
+                */issabelpbx.log) pat="\[(PHP[A-Z-]*|ERROR|WARNING|FATAL|CRITICAL|DEPRECATED)\]" ;;
                 *) pat="PHP (Warning|Fatal|Parse|Notice|Deprecated|Recoverable|Error|Stack)|AH01071" ;;
             esac
             tail -n +$((n+1)) "$f" | grep -E "$pat" | sed "s|^|$f: |"
