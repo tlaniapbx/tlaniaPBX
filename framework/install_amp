@@ -83,11 +83,29 @@ function randomPass($length) {
     return bin2hex($bytes);
 }
 
+function install_amportal_unescape($value) {
+    // same decoding as issabelpbx_engine's load_amportal_conf and every
+    // issabelpbx_amportal_setting() copy: surrounding quotes are stripped,
+    // otherwise trailing blanks go (an escaped one stays) and \c becomes c
+    $value = ltrim(rtrim($value, "\r\n"));
+    $q = substr($value, 0, 1);
+    if (strlen($value) >= 2 && ($q === '"' || $q === "'") && substr($value, -1) === $q) {
+        return substr($value, 1, -1);
+    }
+    preg_match('/^(.*[^[:space:]])?([[:space:]]*)$/s', $value, $t);
+    $v = isset($t[1]) ? $t[1] : '';
+    if (isset($t[2]) && $t[2] !== '' && substr($v, -1) === '\\') {
+        $v .= $t[2][0];
+    }
+    return preg_replace('/\\\\(.?)/s', '$1', $v);
+}
+
 function install_parse_amportal_conf($filename) {
     $file = file($filename);
     foreach ($file as $line) {
-        if (preg_match("/^\s*([^;#]*)\s*=\s*([^;\n]*)/",$line,$matches)) {
-            trim($line);
+        // the key is a setting name: a greedy [^;#]* swallowed values containing '='
+        if (preg_match("/^\s*([A-Za-z0-9_]+)\s*=\s*([^;\n]*)/",$line,$matches)) {
+            $matches[2] = install_amportal_unescape($matches[2]);
             // TODO: force booleans into 0/1 this should be ok given the limited number of configuration values
             //
             switch (trim(strtolower($matches[2]))) {

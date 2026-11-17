@@ -1143,7 +1143,8 @@ function issabelpbx_settings_init($commit_to_db = false) {
 
     $issabelpbx_conf =& issabelpbx_conf::create();
 
-    $csv =  array_map('str_getcsv', file('initial_settings.csv'));
+    // explicit escape: omitting it is deprecated on PHP 8.4+ (same parsing as before)
+    $csv = array_map(function ($l) { return str_getcsv($l, ',', '"', '\\'); }, file('initial_settings.csv'));
 
     foreach($csv as $val) {
         $set = array();

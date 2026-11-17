@@ -483,10 +483,29 @@ class issabelpbx_conf {
                   }
               }
           }
-          $this_val = str_replace(' ','\ ',$this_val);
-          $conf_string .= $comments . "$keyword=$this_val\n\n";
+          $conf_string .= $comments . "$keyword=" . $this->amportal_escape_value($this_val) . "\n\n";
       }
       return $conf_string;
+  }
+
+  /** Escape one amportal.conf value so that its readers get it back exactly:
+   * load_amportal_conf (issabelpbx_engine, amportal), apply_conf.sh and the
+   * issabelpbx_amportal_setting() copies in the AGIs read "\c" as "c" and
+   * strip one matching pair of surrounding quotes. A backslash is written
+   * "\\", a blank "\ " or "\<tab>" (also keeps leading/trailing blanks) and a
+   * leading quote "\"" or "\'". Values without these characters are written
+   * unchanged.
+   *
+   * @param string  the value
+   *
+   * @return string the escaped value
+   */
+  function amportal_escape_value($value) {
+      $value = str_replace(array('\\', ' ', "\t"), array('\\\\', '\\ ', "\\\t"), (string) $value);
+      if ($value !== '' && ($value[0] === '"' || $value[0] === "'")) {
+          $value = '\\' . $value;
+      }
+      return $value;
   }
 
 
@@ -639,7 +658,23 @@ class issabelpbx_conf {
       $this->last_update_status[$keyword]['msg'] = '';
       $this->_last_update_status =& $this->last_update_status[$keyword];
 
+      // The AMI user and password go to manager.conf, where ';' starts a
+      // comment and a line break ends the line: Asterisk would read another
+      // user or secret than the one stored and every AMI login would fail.
+      // Refused (nothing stored or applied) whatever validation regex an
+      // older issabelpbx_settings row carries.
+      if (($keyword == 'AMPMGRUSER' || $keyword == 'AMPMGRPASS') && preg_match('/[;\r\n]/', (string) $value)) {
+        $this->_last_update_status['saved_value'] = null;
+        $this->_last_update_status['msg'] = __("Invalid value: ';' and line breaks are not allowed (';' starts a comment in manager.conf)");
+        continue;
+      }
+
       $prep_value = $this->_prepare_conf_value($value, $this->db_conf_store[$keyword]['type'], $this->db_conf_store[$keyword]['emptyok'], $this->db_conf_store[$keyword]['options']);
+      if (!$this->_last_update_status['saved']) {
+        // rejected by validation (e.g. its regex): not stored, so neither
+        // $amp_conf nor the dependent files (manager.conf) change
+        continue;
+      }
 
       // If we reported saved then even if we didn't validate, we still were able to rectify
       // it into something and therefore will use it. For example, if we set an integer out of

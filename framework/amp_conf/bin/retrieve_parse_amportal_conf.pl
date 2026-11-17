@@ -6,6 +6,25 @@
 # the Free Software Foundation.
 # amportal config parser for retrieve_*.pl
 
+# same decoding as issabelpbx_engine's load_amportal_conf: surrounding quotes
+# are stripped, otherwise trailing blanks go (an escaped one stays) and \c -> c
+sub amportal_unescape
+{
+	my $v = $_[0];
+	$v =~ s/[\r\n]+\z//;
+	$v =~ s/^\s+//;
+	if (length($v) >= 2 && $v =~ /\A(["'])(.*)\1\z/s) {
+		return $2;
+	}
+	if ($v =~ /\A(.*\S)?(\s*)\z/s) {
+		my ($head, $tail) = (defined $1 ? $1 : '', $2);
+		$head .= substr($tail, 0, 1) if ($tail ne '' && substr($head, -1) eq '\\');
+		$v = $head;
+	}
+	$v =~ s/\\(.?)/$1/gs;
+	return $v;
+}
+
 sub parse_amportal_conf
 {
 	my $filename = $_[0];
@@ -19,9 +38,9 @@ sub parse_amportal_conf
 	
 	while (<AMPCONF>)
 	{
-		if ($_ =~ /^\s*([a-zA-Z0-9_]+)\s*=\s*(.*)\s*([;#].*)?/)
+		if ($_ =~ /^\s*([a-zA-Z0-9_]+)\s*=(.*)$/s)
 		{
-			$ampconf{$1} = $2;
+			$ampconf{$1} = amportal_unescape($2);
 		}
 	}
 	close(AMPCONF);

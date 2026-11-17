@@ -348,11 +348,14 @@ do
 	fi
 	. "$VAR"
 done
-if [ -n "$AMPBIN" ] && [ "$(cd -P "$AMPBIN" 2>/dev/null && pwd)" != "$CURDIR" ]; then
+# The notice is for a person running amportal: modules such as dahdiconfig
+# ship their hook in AMPBIN, so it would otherwise be printed on every
+# non-interactive run (retrieve_conf, cron, the GUI) and fill their logs.
+if [ -t 2 ] && [ -n "$AMPBIN" ] && [ "$(cd -P "$AMPBIN" 2>/dev/null && pwd)" != "$CURDIR" ]; then
 	for VAR in "$AMPBIN"/issabelpbx_engine_hook_*; do
 		[ -e "$VAR" ] || continue
 		[ -e "$CURDIR/${VAR##*/}" ] && continue
-		echo "not loading $VAR (writable by $AMPASTERISKUSER); copy it as root to $CURDIR to enable it"
+		echo "not loading $VAR (writable by $AMPASTERISKUSER); copy it as root to $CURDIR to enable it" >&2
 	done
 fi
 

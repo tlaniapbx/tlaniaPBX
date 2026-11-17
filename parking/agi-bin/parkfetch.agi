@@ -8,20 +8,38 @@ require_once "phpagi.php";
 require_once "phpagi-asmanager.php";
 
 if (!function_exists('issabelpbx_amportal_setting')) {
-	/* Read one setting from amportal.conf (KEY=value lines, spaces escaped as
-	 * "\ ", rewritten by retrieve_conf on every reload). AMPDBPASS and
-	 * AMPMGRPASS are not dialplan globals: Asterisk would print them in the
-	 * full log. Returns '' when the file or the key is missing, or the value
-	 * is empty, and then reports it once per key and file on stderr (the
-	 * Asterisk log for an AGI), naming the key and the file, never a value. */
+	/* Read one setting from amportal.conf the way issabelpbx_engine's
+	 * load_amportal_conf does (amportal_generate writes it, rewritten by
+	 * retrieve_conf on every reload): KEY=value lines (an "export " prefix
+	 * and blanks around "=" accepted), the last one wins; a value inside one
+	 * matching pair of double or single quotes is taken literally, otherwise
+	 * unescaped blanks at its end are dropped and every "\c" is read as "c"
+	 * (amportal_generate writes "\\", "\ " and a leading "\"" or "\'").
+	 * AMPDBPASS and AMPMGRPASS are not dialplan globals: Asterisk would print
+	 * them in the full log. Returns '' when the file or the key is missing,
+	 * or the value is empty, and then reports it once per key and file on
+	 * stderr (the Asterisk log for an AGI), naming the key and the file,
+	 * never a value. */
 	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
 		$value = '';
 		foreach ($lines === false ? array() : $lines as $line) {
-			$line = ltrim($line);
-			if (strncmp($line, $key.'=', strlen($key) + 1) === 0) {
-				$value = str_replace('\\ ', ' ', rtrim(substr($line, strlen($key) + 1), "\r"));
+			$line = ltrim(rtrim($line, "\r"));
+			if (!preg_match('/^(?:export[[:space:]]+)?([^=]*)=(.*)$/s', $line, $m) || rtrim($m[1]) !== $key) {
+				continue;
+			}
+			$value = ltrim($m[2]);
+			$q = substr($value, 0, 1);
+			if (strlen($value) >= 2 && ($q === '"' || $q === "'") && substr($value, -1) === $q) {
+				$value = substr($value, 1, -1);
+			} else {
+				preg_match('/^(.*[^[:space:]])?([[:space:]]*)$/s', $value, $t);
+				$value = isset($t[1]) ? $t[1] : '';
+				if (isset($t[2]) && $t[2] !== '' && substr($value, -1) === '\\') {
+					$value .= $t[2][0];
+				}
+				$value = preg_replace('/\\\\(.?)/s', '$1', $value);
 			}
 		}
 		if ($value === '' && !isset($reported[$file."\0".$key])) {

@@ -47,13 +47,35 @@ set_setting() {
 	esac
 }
 
-# amportal.conf lines KEY=VALUE, value up to ';' (as install_amp's install_parse_amportal_conf does)
+# amportal.conf lines KEY=VALUE, value up to ';' (as install_amp's
+# install_parse_amportal_conf does), decoded as issabelpbx_engine's
+# load_amportal_conf does, since amportal_generate escapes for it: a value
+# inside one matching pair of quotes is taken literally; otherwise unescaped
+# blanks at its end are dropped and every "\c" is read as "c" ("\\" is "\",
+# "\ " a blank). A value without quotes or backslashes is unchanged.
+amportal_conf_value() {
+	local val=$1 out q
+	q=${val:0:1}
+	if [[ ${#val} -ge 2 && ( $q == '"' || $q == "'" ) && ${val: -1} == "$q" ]]; then
+		val=${val:1:${#val}-2}
+	else
+		[[ $val =~ ^(.*[^[:space:]])?([[:space:]]*)$ ]]
+		val=${BASH_REMATCH[1]}
+		out=${BASH_REMATCH[2]}
+		[[ -n $out && $val == *\\ ]] && val+=${out:0:1}
+		val=${val//'\\'/$'\001'}
+		val=${val//'\'/}
+		val=${val//$'\001'/'\'}
+	fi
+	printf '%s' "$val"
+}
+
 load_amportal_conf() {
 	local line re='^[[:space:]]*([A-Za-z0-9_]+)[[:space:]]*=[[:space:]]*([^;]*)'
 	while IFS= read -r line || [ -n "$line" ]; do
 		line=${line%$'\r'}
 		if [[ $line =~ $re ]]; then
-			set_setting "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+			set_setting "${BASH_REMATCH[1]}" "$(amportal_conf_value "${BASH_REMATCH[2]}")"
 		fi
 	done < "$1"
 }

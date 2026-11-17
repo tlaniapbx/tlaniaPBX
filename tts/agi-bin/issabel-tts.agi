@@ -237,13 +237,30 @@ if(file_exists($wavefile)) {
 
 if($gui==0) debug("TTS AGI end", 1);
 
+function tts_amportal_unescape($value) {
+    // same decoding as issabelpbx_engine's load_amportal_conf and every
+    // issabelpbx_amportal_setting() copy: surrounding quotes are stripped,
+    // otherwise trailing blanks go (an escaped one stays) and \c becomes c
+    $value = ltrim(rtrim($value, "\r\n"));
+    $q = substr($value, 0, 1);
+    if (strlen($value) >= 2 && ($q === '"' || $q === "'") && substr($value, -1) === $q) {
+        return substr($value, 1, -1);
+    }
+    preg_match('/^(.*[^[:space:]])?([[:space:]]*)$/s', $value, $t);
+    $v = isset($t[1]) ? $t[1] : '';
+    if (isset($t[2]) && $t[2] !== '' && substr($v, -1) === '\\') {
+        $v .= $t[2][0];
+    }
+    return preg_replace('/\\\\(.?)/s', '$1', $v);
+}
+
 function parse_amportal_conf($filename) {
     $file = file($filename);
     $matches = array();
-    $matchpattern = '/^\s*([a-zA-Z0-9]+)\s*=\s*(.*)\s*([;#].*)?/';
+    $matchpattern = '/^\s*([a-zA-Z0-9_]+)\s*=(.*)$/s';
     foreach ($file as $line) {
         if (preg_match($matchpattern, $line, $matches)) {
-            $conf[ $matches[1] ] = $matches[2];
+            $conf[ $matches[1] ] = tts_amportal_unescape($matches[2]);
         }
     }
     return $conf;

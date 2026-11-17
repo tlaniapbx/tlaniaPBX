@@ -29,20 +29,38 @@
  */
 
 if (!function_exists('issabelpbx_amportal_setting')) {
-	/* Read one setting from amportal.conf (KEY=value lines, spaces escaped as
-	 * "\ ", rewritten by retrieve_conf on every reload). AMPDBPASS and
-	 * AMPMGRPASS are not dialplan globals: Asterisk would print them in the
-	 * full log. Returns '' when the file or the key is missing, or the value
-	 * is empty, and then reports it once per key and file on stderr (the
-	 * Asterisk log for an AGI), naming the key and the file, never a value. */
+	/* Read one setting from amportal.conf the way issabelpbx_engine's
+	 * load_amportal_conf does (amportal_generate writes it, rewritten by
+	 * retrieve_conf on every reload): KEY=value lines (an "export " prefix
+	 * and blanks around "=" accepted), the last one wins; a value inside one
+	 * matching pair of double or single quotes is taken literally, otherwise
+	 * unescaped blanks at its end are dropped and every "\c" is read as "c"
+	 * (amportal_generate writes "\\", "\ " and a leading "\"" or "\'").
+	 * AMPDBPASS and AMPMGRPASS are not dialplan globals: Asterisk would print
+	 * them in the full log. Returns '' when the file or the key is missing,
+	 * or the value is empty, and then reports it once per key and file on
+	 * stderr (the Asterisk log for an AGI), naming the key and the file,
+	 * never a value. */
 	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
 		$value = '';
 		foreach ($lines === false ? array() : $lines as $line) {
-			$line = ltrim($line);
-			if (strncmp($line, $key.'=', strlen($key) + 1) === 0) {
-				$value = str_replace('\\ ', ' ', rtrim(substr($line, strlen($key) + 1), "\r"));
+			$line = ltrim(rtrim($line, "\r"));
+			if (!preg_match('/^(?:export[[:space:]]+)?([^=]*)=(.*)$/s', $line, $m) || rtrim($m[1]) !== $key) {
+				continue;
+			}
+			$value = ltrim($m[2]);
+			$q = substr($value, 0, 1);
+			if (strlen($value) >= 2 && ($q === '"' || $q === "'") && substr($value, -1) === $q) {
+				$value = substr($value, 1, -1);
+			} else {
+				preg_match('/^(.*[^[:space:]])?([[:space:]]*)$/s', $value, $t);
+				$value = isset($t[1]) ? $t[1] : '';
+				if (isset($t[2]) && $t[2] !== '' && substr($value, -1) === '\\') {
+					$value .= $t[2][0];
+				}
+				$value = preg_replace('/\\\\(.?)/s', '$1', $value);
 			}
 		}
 		if ($value === '' && !isset($reported[$file."\0".$key])) {
@@ -85,15 +103,26 @@ function issabelpbx_mysql_lookup_template($module, $query) {
 
 /**
  * Replace every ${...} and $[...] expression of $template (nesting of the
- * same bracket counted, as Asterisk does) with $escape($resolve($token)).
+ * same bracket counted, as Asterisk does) with its value from $resolve().
  * An unterminated expression and a lone "$" are kept literally.
+ *
+ * A value is always SQL data, never SQL code: inside a quoted string of the
+ * query ('[NUMBER]', as the stored queries are written) it becomes
+ * $escape(value); anywhere else it becomes the quoted literal
+ * '$escape(value)', so an unquoted placeholder (phone=[NUMBER]) cannot be
+ * turned into SQL by the caller ID; inside a `quoted identifier` the value
+ * has its backticks doubled; inside a comment ("#", "-- " or a block
+ * comment other than the executable "/*!" and "/*+" forms) it is dropped. Strings follow MySQL: '' and "" are doubled quotes, \ escapes
+ * the next character.
  */
 function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
 	$out = '';
 	$len = strlen($template);
 	$i = 0;
+	$ctx = ''; // '', "'", '"', '`', '#' (line comment) or '*' (block comment)
 	while ($i < $len) {
-		if ($template[$i] === '$' && $i + 1 < $len && ($template[$i + 1] === '{' || $template[$i + 1] === '[')) {
+		$c = $template[$i];
+		if ($c === '$' && $i + 1 < $len && ($template[$i + 1] === '{' || $template[$i + 1] === '[')) {
 			$open = $template[$i + 1];
 			$close = $open === '{' ? '}' : ']';
 			$depth = 1;
@@ -108,13 +137,64 @@ function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
 			}
 			if ($depth === 0) {
 				$token = substr($template, $i, $j - $i);
-				$out .= (string) call_user_func($escape, (string) call_user_func($resolve, $token));
 				$i = $j;
+				if ($ctx === '#' || $ctx === '*') {
+					continue; // a comment: the value would not be used
+				}
+				$value = (string) call_user_func($resolve, $token);
+				if ($ctx === "'" || $ctx === '"') {
+					$out .= (string) call_user_func($escape, $value);
+				} elseif ($ctx === '`') {
+					$out .= str_replace('`', '``', $value);
+				} else {
+					$out .= "'".(string) call_user_func($escape, $value)."'";
+				}
 				continue;
 			}
 		}
-		$out .= $template[$i];
+		$out .= $c;
 		$i++;
+		$next = $i < $len ? $template[$i] : '';
+		switch ($ctx) {
+		case '':
+			if ($c === "'" || $c === '"' || $c === '`') {
+				$ctx = $c;
+			} elseif ($c === '#' || ($c === '-' && $next === '-' && ($i + 1 >= $len || ctype_space($template[$i + 1])))) {
+				$ctx = '#';
+			} elseif ($c === '/' && $next === '*' && !($i + 1 < $len && ($template[$i + 1] === '!' || $template[$i + 1] === '+'))) {
+				$ctx = '*';
+				$out .= $next; // "/*/" does not close the comment
+				$i++;
+			}
+			break;
+		case "'":
+		case '"':
+		case '`':
+			if ($c === '\\' && $ctx !== '`' && $next !== '' && $next !== '$') {
+				$out .= $next; // escaped character (a "$" may start a placeholder)
+				$i++;
+			} elseif ($c === $ctx) {
+				if ($next === $ctx) {
+					$out .= $next; // doubled quote
+					$i++;
+				} else {
+					$ctx = '';
+				}
+			}
+			break;
+		case '#':
+			if ($c === "\n") {
+				$ctx = '';
+			}
+			break;
+		case '*':
+			if ($c === '*' && $next === '/') {
+				$out .= $next;
+				$i++;
+				$ctx = '';
+			}
+			break;
+		}
 	}
 	return $out;
 }

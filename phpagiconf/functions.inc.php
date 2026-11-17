@@ -3,38 +3,48 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
-function phpagiconf_gen_conf() {
+/* One phpagi.conf value as a double-quoted INI string. phpagi and
+ * phpagi-asmanager read the file with parse_ini_file() (INI_SCANNER_NORMAL),
+ * where an unquoted ; " $ & ! ( ) ~ | ^ { } = or a leading quote breaks the
+ * line or changes the value; inside double quotes only \, " and $ (for
+ * ${...}) need a backslash, so any secret is read back exactly. */
+function phpagiconf_ini_value($value) {
+	return '"'.addcslashes((string) $value, '"\\$').'"';
+}
+
+// $dir: where phpagi.conf goes (the AGIs read /etc/asterisk/phpagi.conf)
+function phpagiconf_gen_conf($dir = '/etc/asterisk') {
 	global $active_modules;
 
 	// create the tmp file in the same dir
 	// fixes ticket:1910
-	$file = "/etc/asterisk/phpagi_".rand().".conf";
+	$file = $dir."/phpagi_".rand().".conf";
 
 	$data = phpagiconf_get();
 	$content = "[phpagi]\n";
 	$content .= "debug=".($data['debug']?'true':'false')."\n";
 	$content .= "error_handler=".($data['error_handler']?'true':'false')."\n";
-	$content .= "admin=".$data['err_email']."\n";
-	$content .= "hostname=".$data['hostname']."\n";
-	$content .= "tempdir=".$data['tempdir']."\n\n";
+	$content .= "admin=".phpagiconf_ini_value($data['err_email'])."\n";
+	$content .= "hostname=".phpagiconf_ini_value($data['hostname'])."\n";
+	$content .= "tempdir=".phpagiconf_ini_value($data['tempdir'])."\n\n";
 	$content .= "[asmanager]\n";
-	$content .= "server=".$data['asman_server']."\n";
-	$content .= "port=".$data['asman_port']."\n";
-	$content .= "username=".$data['asman_user']."\n";
-	$content .= "secret=".$data['asman_secret']."\n\n";
+	$content .= "server=".phpagiconf_ini_value($data['asman_server'])."\n";
+	$content .= "port=".phpagiconf_ini_value($data['asman_port'])."\n";
+	$content .= "username=".phpagiconf_ini_value($data['asman_user'])."\n";
+	$content .= "secret=".phpagiconf_ini_value($data['asman_secret'])."\n\n";
 	$content .= "[fastagi]\n";
 	$content .= "setuid=".($data['setuid']?'true':'false')."\n";
-	$content .= "basedir=".$data['basedir']."\n\n";
+	$content .= "basedir=".phpagiconf_ini_value($data['basedir'])."\n\n";
 	$content .= "[festival]\n";
-	$content .= "text2wave=".$data['festival_text2wave']."\n\n";
+	$content .= "text2wave=".phpagiconf_ini_value($data['festival_text2wave'])."\n\n";
 	$content .= "[cepstral]\n";
-	$content .= "swift=".$data['cepstral_swift']."\n";
-	$content .= "voice=".$data['cepstral_voice']."\n";
+	$content .= "swift=".phpagiconf_ini_value($data['cepstral_swift'])."\n";
+	$content .= "voice=".phpagiconf_ini_value($data['cepstral_voice'])."\n";
 
 	$fd = fopen($file, "w");
 	fwrite($fd, $content);
 	fclose($fd);
-	if (!rename($file, "/etc/asterisk/phpagi.conf")) {
+	if (!rename($file, $dir."/phpagi.conf")) {
 		echo "<script>javascript:alert('".__("Error writing the phpagi.conf file.")."');</script>";
 	}
 }
