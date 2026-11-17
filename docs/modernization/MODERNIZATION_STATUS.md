@@ -59,7 +59,7 @@ Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación
 
 1. Escenarios parciales 3, 7, 10 y 13 (DID entrante, cola con agente, MoH en llamada, parqueo real).
 2. `drawListMenu()` (framework) imprime las etiquetas sin escapar en todos los módulos; corregido solo en customerdb/inventorydb por riesgo de doble escape en >10 módulos que ya escapan.
-3. install_amp marca `cbmysql.conf`, `manager.conf` y `res_mysql.conf` como "modificados localmente" en cada upgrade aunque nadie los edite (escribe secretos en ellos): si una versión futura cambia esos archivos, todos los hosts recibirían `.ipbxnew` en lugar del cambio.
+3. ~~install_amp marca `cbmysql.conf`, `manager.conf` y `res_mysql.conf` como modificados~~ **Analizado: comportamiento correcto, sin cambio.** `firstboot/issabel-admin-passwords` escribe en ellos las contraseñas de la BD y de AMI y `install_amp` no las vuelve a escribir en cbmysql/res_mysql: sobrescribirlos en un upgrade borraría esas credenciales. Conservarlos y dejar la versión nueva como `.ipbxnew` (aviso en la salida de install_amp) es lo seguro; un cambio futuro de esas plantillas debe migrarse explícitamente en el `%post`/install del release que lo traiga.
 4. Laboratorio: identify del endpoint de prueba `sipp` fijo a `172.30.0.0/24` (el smoke no corre en `issabel-runtime`).
 5. Backlog no bloqueante: SEC-23, TD-53, TD-54, TD-56; Fase 5 (TD-16, TD-55, TD-58).
 
