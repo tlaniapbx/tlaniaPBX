@@ -54,13 +54,9 @@ Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación
 - `tests/sipp/mission_scenarios.sh`: preflight contra datos ajenos, limpieza acotada, clave por `MYSQL_PWD`, sondeos en lugar de esperas fijas. 15/15 PASS en dos corridas.
 - Smoke 27/27 en `issabel-dev`. Contra `issabel-runtime` las llamadas SIPp del smoke fallan porque el endpoint de prueba `sipp` de la imagen se identifica por `172.30.0.0/24` y ese stack usa `172.31.0.0/24` (configuración de laboratorio, no del producto).
 
-## Pendientes (en orden de prioridad)
+## Pendientes
 
-1. En curso: análisis estático nivel 1 (ShellCheck, búsqueda de secretos, PHPStan) y pruebas runtime de TLS/SRTP/WebRTC y AMI (autenticación, permisos, reconexión).
-2. Laboratorio: identify del endpoint de prueba `sipp` fijo a `172.30.0.0/24` (el smoke no corre en `issabel-runtime`).
-3. TD-16: partir `core/functions.inc.php` (refactor estructural de Fase 5, sin defecto funcional asociado).
-
-Cerrados en la sesión de revisión: todos los módulos validados y migrados (78/78), TD-55 (decisión: backup y bulk por defecto), TD-56, SEC-23/TD-53/TD-54, los dos pendientes explícitos de la misión (AMI y CDR), el lote del triage de *Deferred fixes* y los ítems de instalador/motor.
+Ninguno funcional abierto. Queda fuera de lo probable en laboratorio: hardware DAHDI, teléfonos Digium (`res_digium_phones` sin build para Asterisk 24), proveedores SIP y envío de correo reales, y medio WebRTC con un navegador real. TD-16 diferido por decisión (ver abajo).
 
 ## Decisiones tomadas (2026-11-17)
 
@@ -72,7 +68,7 @@ Cerrados en la sesión de revisión: todos los módulos validados y migrados (78
 6. **Publicación**: `main` = `modernization` en el fork, por fast-forward tras cada commit (autorizado por el humano).
 
 ## Siguiente tarea concreta
-Pendiente 2: identify del endpoint de prueba del lab; después, el backlog no bloqueante.
+Validación en hardware y servicios reales (DAHDI, operador SIP, correo, navegador WebRTC).
 
 ## Historial
 Detalle de las olas anteriores (SEC, F4-A..E, entrega con 4 PRs apilados por área y fast-forward de `main`): CHANGELOG.md, COMMITS.md y `odd/tasks/issabelpbx-modernization.md` (nivel workspace).

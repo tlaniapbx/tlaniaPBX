@@ -2,6 +2,13 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [1.0.0] — 2026-11-17 — Cierre de la sesión de revisión
+
+- Análisis estático nivel 1 (ShellCheck, gitleaks, PHPStan) y sus correcciones (`abb67324`, `0897ed36`, `11f9362f`).
+- Pruebas de transporte y seguridad (TLS, SRTP, WebRTC, AMI) (`3b3344a2`) y los defectos que encontraron (`d3c701df`): TLS en instalaciones nuevas y cliente AMI con Asterisk caído; mensajes del CDR con `__()` (`eccebded`).
+- Decisiones registradas en MODERNIZATION_STATUS.md (`8547e569`).
+- Prueba completa final en Docker: todo en verde (ver TEST_RESULTS.md).
+
 ## [0.9.0] — 2026-11-17 — Todos los módulos migrados; pendientes del plan cerrados
 
 - Validación módulo por módulo: 78/78 frente a upstream; 18 opcionales migrados (`08e91dca`) y 60 por defecto (`2f920b0d`, 160/160 páginas); TD-55: backup/bulkextensions/bulkdids por defecto (`fd40c239`).
