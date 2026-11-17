@@ -2,6 +2,13 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [0.8.0] — 2026-11-16 — Defectos de la revisión corregidos y pendientes cerrados
+
+- Correcciones R1–R9 de las regresiones que introdujeron los fixes SEC/TD (backup, writequeuelog, recordings, digium_phones, paging, customerdb/inventorydb, tts, phpagiconf) y defectos extra: dictate/fax `FILTER()` con `-` final, gettext sin extensión, cron `custom` de colas, SQL en miscdests, puerto de troncales PJSIP ignorado. Detalle en SECURITY_AUDIT.md.
+- Pruebas nuevas: escenarios SIPp G/H/I (auth rechazada, transferencia, saliente), CRUD web, actualización RPM, y suites unitarias por cada fix.
+- RPM 2.12.0-8 (el Release no se había subido desde antes del programa).
+- Regresión final: arnés 37/37, PHP 8.3 real OK, batería 18/18, smoke 27/27, CRUD web 25/25, upgrade 93/0.
+
 ## [0.7.1] — 2026-11-16 — Revisión independiente y corrección
 
 - `queues/functions.inc/cron.php`: TD-32 seguía roto tras `8687b080` (el `case 'hourly'` reiniciaba `$cron` y todas las frecuencias aleatorias perdían `command`); día del mes aleatorio limitado a 1..28. Prueba nueva `framework/tests/queues_cron_test.php` (`32d5a185`).

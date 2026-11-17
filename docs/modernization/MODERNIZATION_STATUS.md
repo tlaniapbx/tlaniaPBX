@@ -28,27 +28,25 @@ Modernización integral de issabelPBX para Tlania: AlmaLinux 10 x86_64 / Asteris
 | Archivos versionados 100 % inventariados | **Verificado** | 1921/1921 |
 | Código PHP instalable con sintaxis válida | **Verificado** | `php -l` sobre todos los PHP versionados con 8.5.12: 0 errores |
 | PHP 8.5 sin incompatibilidades críticas | **Verificado** (estático + runtime parcial) | PHPCompatibility 8.3–8.5; compuerta E_ALL; navegación web E_ALL delta 0 |
-| PHP 8.3 compatibilidad | **Verificado solo estáticamente** | PHPCompatibility testVersion 8.3; no hay ejecución en un PHP 8.3 real |
+| PHP 8.3 compatibilidad | **Verificado** | suites PHP y `php -l` en PHP 8.3.36 real (`php:8.3-cli`); fatal sin ext-gettext corregido (`7acb4565`) |
 | Asterisk 24 sin APIs eliminadas obligatorias | **Verificado** | dialplan generado sin `Macro(`/`DeadAGI`/`MYSQL(`/`VALID_EXTEN`; smoke "no Macro(" PASS |
-| PJSIP escenarios esenciales | **Parcial** | registro con auth digest Verificado; rechazo de auth, saliente y transferencia No probados |
+| PJSIP escenarios esenciales | **Verificado** | registro con auth, rechazo de auth, interna, saliente por troncal, transferencia REFER (batería 18/18) |
 | Dialplan generación y ejecución | **Verificado** para los escenarios probados | Gosub, colgado en Gosub, CF, IVR, ringgroup |
 | MariaDB 11.8 integración | **Verificado** | stack con MariaDB 11.8.8; CDR por ODBC persistido |
 | CDR/CEL persistencia | **Verificado** (CDR); CEL habilitado | escenario B: CDR ANSWERED billsec>0 |
 | Instalación RPM sin `--nodeps` | **Verificado** en Docker | capas RPM instaladas con dnf; smoke 27/27 |
-| Actualización preserva datos | **No probado** | solo pruebas unitarias del mecanismo `.ipbxnew`; falta `dnf upgrade` real sobre una instalación con datos |
+| Actualización preserva datos | **Verificado** | `tests/upgrade/rpm_upgrade_test.sh` 93/0: `dnf upgrade` desde `bca33d33` + reinstalación |
 | Módulos 100 % auditados | **Verificado** (auditoría); estado funcional runtime parcial | MODULE_AUDIT.md |
-| Seguridad sin críticas/altas sin mitigar | **Verificado** para SEC-1..22; SEC-23 (LOW) abierto | SECURITY_AUDIT.md |
-| Regresión sin fallos críticos | **Verificado** | arnés `framework/tests/` 32/32 |
+| Seguridad sin críticas/altas sin mitigar | **Verificado** para SEC-1..22 y R1–R9 (regresiones de los propios fixes, corregidas); SEC-23 (LOW) abierto | SECURITY_AUDIT.md |
+| Regresión sin fallos críticos | **Verificado** | arnés 37/37, batería 18/18, smoke 27/27, CRUD web 25/25 |
 | Documentación consistente | **Parcial** | TEST_RESULTS.md conserva el historial de depuración del registro marcado como superado |
 | Evidencia reproducible | **Verificado** | comandos en TEST_RESULTS.md; `tests/sipp/mission_scenarios.sh`; `docker/tests/smoke.sh` |
 
 ## Escenarios funcionales (misión §11.4) — 17
 
-- **Verificados (10)**: 1 registro PJSIP con auth, 2 llamada interna, 5 IVR con DTMF, 6 ringgroup, 8 buzón de voz, 11 grabación, 12 desvío CF, 14 conferencia, 15 colgado durante Gosub, 17 recuperación de conexiones.
-- **Parciales (4)**: 3 entrante (sin ruta DID formal), 7 cola (sin agentes), 10 música en espera (clase activa, no escuchada en llamada), 13 parking (contextos generados, sin parqueo real).
-- **No probados (3)**: 4 saliente (necesita trunk de prueba), 9 transferencia, 16 rechazo de auth (401/403 con clave errónea).
-- CDR/CEL transversal: **Verificado**.
-- Nivel web (§11 nivel 5): navegación de 15 páginas HTTP 200 **Verificado**; formularios CRUD con persistencia y Playwright **No probados**.
+- **Verificados (13)**: 1 registro PJSIP con auth, 2 interna, 4 saliente por troncal, 5 IVR con DTMF, 6 ringgroup, 8 buzón, 9 transferencia (REFER), 11 grabación, 12 desvío CF, 14 conferencia, 15 colgado en Gosub, 16 auth rechazada, 17 recuperación.
+- **Parciales (4)**: 3 entrante (sin ruta DID formal), 7 cola (sin agentes), 10 música en espera (no escuchada en llamada), 13 parking (sin parqueo real).
+- CDR/CEL transversal: **Verificado**. Nivel web: CRUD con persistencia **Verificado** (`tests/web/crud_test.sh` 25/25).
 
 ## Verificación de la sesión de revisión (2026-11-16)
 
@@ -59,21 +57,20 @@ Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación
 
 ## Pendientes (en orden de prioridad)
 
-1. Prueba de actualización real: instalar la versión anterior con datos (extensiones, troncales, `*_custom.conf`), `dnf upgrade` a la actual, verificar que todo se preserva.
-2. Escenarios 4 (saliente con trunk de prueba hacia sipp), 9 (transferencia) y 16 (rechazo de auth).
-3. Nivel web completo: CRUD con persistencia (Playwright o equivalente).
-4. Ejecución en un PHP 8.3 real (no solo análisis estático).
-5. Laboratorio: alinear el identify del endpoint de prueba `sipp` con la red de `issabel-runtime` (o hacerlo configurable) para que `smoke.sh` funcione en ambos stacks.
-6. Backlog no bloqueante: SEC-23, TD-53, TD-54, TD-56; Fase 5 (TD-16, TD-55, TD-58).
+1. Escenarios parciales 3, 7, 10 y 13 (DID entrante, cola con agente, MoH en llamada, parqueo real).
+2. `drawListMenu()` (framework) imprime las etiquetas sin escapar en todos los módulos; corregido solo en customerdb/inventorydb por riesgo de doble escape en >10 módulos que ya escapan.
+3. install_amp marca `cbmysql.conf`, `manager.conf` y `res_mysql.conf` como "modificados localmente" en cada upgrade aunque nadie los edite (escribe secretos en ellos): si una versión futura cambia esos archivos, todos los hosts recibirían `.ipbxnew` en lugar del cambio.
+4. Laboratorio: identify del endpoint de prueba `sipp` fijo a `172.30.0.0/24` (el smoke no corre en `issabel-runtime`).
+5. Backlog no bloqueante: SEC-23, TD-53, TD-54, TD-56; Fase 5 (TD-16, TD-55, TD-58).
 
 ## Decisiones abiertas del equipo
 
 1. DAHDI con hardware real (TD-13): mantener o retirar. El build EL10 ya compila (`patches/dahdi-3.4.0-modern-kernels/`).
 2. TD-55: empaquetar los 25 módulos que no entran en el RPM o documentarlos como no instalados.
-3. Publicación: la rama local `modernization` tiene commits sin pushear sobre `origin/main` (`git log --oneline origin/main..modernization`). Push y PR son decisión del humano.
+3. Publicación: `main` = `modernization` en el fork, actualizados por fast-forward tras cada commit (autorizado por el humano el 2026-11-16).
 
 ## Siguiente tarea concreta
-Pendiente 1: prueba de actualización RPM con datos.
+Pendiente 1: escenarios parciales 3, 7, 10 y 13.
 
 ## Historial
 Detalle de las olas anteriores (SEC, F4-A..E, entrega con 4 PRs apilados por área y fast-forward de `main`): CHANGELOG.md, COMMITS.md y `odd/tasks/issabelpbx-modernization.md` (nivel workspace).

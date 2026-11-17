@@ -403,3 +403,20 @@ Evidencia (imagen `issabel/issabelpbx:alma10` reconstruida con el fix; Asterisk 
 | `docker/tests/smoke.sh` en `issabel-dev` (stack por defecto) | **27/27 PASS** (incluye 20 llamadas SIPp a 600 y 5 con RTP a 601) |
 | `smoke.sh` contra `issabel-runtime` | 25/27: las 2 llamadas SIPp fallan por el identify `172.30.0.0/24` del endpoint de prueba (config de lab, no producto) |
 
+
+## Cierre de pendientes y regresión final (2026-11-16, sesión de revisión)
+
+Imagen `issabel/issabelpbx:alma10` reconstruida con todos los fixes hasta `1f0395a3` (Asterisk 24.0.0, PHP 8.5.12, MariaDB 11.8.8).
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| Arnés `framework/tests/` (PHP 8.5.12) | **37/37 PASS** | incluye las suites nuevas de la revisión (backup ssh, recordings, XSS customer/inventory, miscdests SQL, PJSIP trunk port) |
+| Suites PHP en **PHP 8.3.36 real** (`php:8.3-cli`, sin ext-gettext) | **todas PASS**, `php -l` 0 errores | antes del fix `7acb4565` 94 includes morían con `Cannot redeclare __()` |
+| Batería de misión `tests/sipp/mission_scenarios.sh` (`issabel-runtime`) | **18/18 PASS** | nuevos G (auth rechazada), H (transferencia ciega por REFER → `from-internal-xfer`), I (saliente por troncal PJSIP con su puerto propio, CDR por la troncal) |
+| Smoke `docker/tests/smoke.sh` (`issabel-dev`) | **27/27 PASS** | |
+| CRUD web `tests/web/crud_test.sh` (`issabel-dev`) | **25/25 PASS** (3 corridas) | login/sesión/Referer; alta-lectura-aplicar-edición-baja de extensión PJSIP, ring group y destino misc con verificación en BD, dialplan, PJSIP y astdb; logs PHP sin errores nuevos |
+| Actualización RPM `tests/upgrade/rpm_upgrade_test.sh` | **93 PASS / 0 FAIL** | OLD `bca33d33` (2.12.0-7) → NEW HEAD con `dnf upgrade` sin `--nodeps`, más reinstalación: datos, secretos (hash), `*_custom.conf` y confs editados intactos; sin líneas duplicadas |
+
+Defectos encontrados por estas pruebas y corregidos: puerto de troncales PJSIP ignorado (`1f0395a3`), SQL con id interpolado en miscdests (`487b2851`), Release del spec sin subir desde antes del programa (`adc6b78c`, ahora 2.12.0-8).
+
+Escenarios §11.4: **13 verificados** (1, 2, 4, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17), **4 parciales** (3 entrante sin DID formal, 7 cola sin agentes, 10 MoH no escuchada, 13 parking sin parqueo real).
