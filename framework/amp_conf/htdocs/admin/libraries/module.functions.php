@@ -1274,6 +1274,11 @@ function module_uninstall($modulename, $force = false) {
     if(DB::IsError($results)) {
         return array(__("Error updating database: ").$results->getMessage());
     }
+    // the module is gone: invalidate the cached module list (as install and
+    // enable/disable do), or module_getinfo(false, MODULE_STATUS_ENABLED) keeps
+    // returning it and retrieve_conf runs its hooks against dropped tables
+    $modulelist =& modulelist::create($db);
+    $modulelist->invalidate();
 
     if (!_module_runscripts($modulename, 'uninstall', $modules)) {
         return array(__("Failed to run un-installation scripts"));

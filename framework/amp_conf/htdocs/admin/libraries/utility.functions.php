@@ -235,13 +235,24 @@ function die_issabelpbx($text, $extended_text="", $type="FATAL") {
         $f = 'trim';
     }
 
+    // frame args can be arrays or objects: trim()/htmlspecialchars() need a
+    // string on PHP 8 (a TypeError here used to hide the real error)
+    $arg_str = function ($a) {
+        if (is_string($a)) {
+            return $a;
+        }
+        if (is_scalar($a) || $a === null) {
+            return var_export($a, true);
+        }
+        return is_object($a) ? 'object('.get_class($a).')' : gettype($a);
+    };
     foreach ($bt as $l) {
         $cl = isset($l['class']) ? $f($l['class']) : '';
         $ty = isset($l['type']) ? $f($l['type']) : '';
         $func = $f($cl . $ty . $l['function']);
-        $trace .= sprintf($main_fmt, $l['file'], $l['line'], $func);
+        $trace .= sprintf($main_fmt, $l['file'] ?? '', $l['line'] ?? '', $func);
         if (isset($l['args'])) foreach ($l['args'] as $i => $a) {
-            $trace .= sprintf($arg_fmt, $i, $f($a));
+            $trace .= sprintf($arg_fmt, $i, $f($arg_str($a)));
         }
         $trace .= $separator;
     }
