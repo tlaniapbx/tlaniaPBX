@@ -123,6 +123,11 @@ if ($validator !== null) {
 		'var/spool/asterisk/voicemail/default/1234/INBOX/msg0000.txt' => 'var/spool/asterisk/voicemail/default/1234/INBOX/msg0000.txt',
 		'mysql-1.sql'             => 'mysql-1.sql',
 		'file with spaces.txt'    => 'file with spaces.txt',
+		// R9 (2026-11-16 review): real MoH/recording names; the path is
+		// escapeshellarg()ed at the tar sink, '..' is only refused as a segment
+		'var/lib/asterisk/moh/Música/canción (1).wav' => 'var/lib/asterisk/moh/Música/canción (1).wav',
+		'var/lib/asterisk/sounds/custom/a+b@c.wav'    => 'var/lib/asterisk/sounds/custom/a+b@c.wav',
+		'var/lib/asterisk/sounds/custom/a..wav'       => 'var/lib/asterisk/sounds/custom/a..wav',
 	);
 	foreach ($legit as $in => $want) {
 		$got = backup_restore_item_path($in);
@@ -144,8 +149,6 @@ if ($validator !== null) {
 		"etc/x\n../y"            => 'newline',
 		"etc/x\t../y"            => 'tab',
 		"etc/x\0y"               => 'null byte',
-		'...'                    => 'dot run',
-		'a..b'                   => 'double dot inside a name (strict)',
 		'.'                      => 'dot segment',
 		'./etc'                  => 'dot segment prefix',
 		''                       => 'empty',

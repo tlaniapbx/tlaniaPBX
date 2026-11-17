@@ -418,23 +418,27 @@ function show_opts() {
 
 /*
  * validates one file path from the --items file list: it must be a relative
- * path inside the tarball, built only from [A-Za-z0-9 ._/-], with no '..'
- * anywhere (no directory traversal). returns the clean relative path, or
+ * path inside the tarball, with no '.' or '..' segment (no directory
+ * traversal), built from Unicode letters/digits and [ ._/@+()-] so real
+ * MoH/recording names (Música/canción (1).wav) restore; shell
+ * metacharacters and control characters are refused even though the tar
+ * sink escapeshellarg()s the path. returns the clean relative path, or
  * false if the entry must not be restored
  */
 function backup_restore_item_path($f) {
-	if (!is_string($f)) {
+	if (!is_string($f) || !mb_check_encoding($f, 'UTF-8')) {
 		return false;
 	}
 
 	//the tar command prefixes './' itself
 	$f = trim($f, '/');
 
-	//'.' segments would corrupt the './' prefix and '..' is traversal
+	$segments = explode('/', $f);
 	if ($f === ''
-		|| strpos($f, '..') !== false
-		|| !preg_match('#^[A-Za-z0-9 ._/-]+$#', $f)
-		|| in_array('.', explode('/', $f))
+		|| !preg_match('#^[\p{L}\p{N} ._/@+()-]+$#u', $f)
+		|| in_array('.', $segments, true)
+		|| in_array('..', $segments, true)
+		|| in_array('', $segments, true)
 	) {
 		return false;
 	}

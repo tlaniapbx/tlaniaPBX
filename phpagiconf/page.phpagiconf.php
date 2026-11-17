@@ -68,11 +68,11 @@ if (is_array($thisConfig)) {
 <div class='content'>
 	<h2><?php echo __("PHPAGI Config"); ?></h2>
 	<form id="mainform" autocomplete="on" name="editAGIConf" action="config.php?type=tool&amp;display=phpagiconf" method="post" onsubmit="$.LoadingOverlay('show')">
-	<input type="hidden" name="display" value="<?php echo $dispnum?>">
+	<input type="hidden" name="display" value="<?php echo htmlspecialchars((string)$dispnum, ENT_QUOTES, 'UTF-8'); ?>">
 	<input type="hidden" name="action" value="<?php echo (is_array($thisConfig) ? 'edit' : 'add') ?>">
 	<table class='table is-narrow is-borderless'>
 	<tr><td colspan="2"><h5><?php echo __("Main config"); ?></h5></td></tr>
-	<tr><td><input type="hidden" name="id" value="<?php echo $phpagiid; ?>"></td></tr>
+	<tr><td><input type="hidden" name="id" value="<?php echo htmlspecialchars((string)$phpagiid, ENT_QUOTES, 'UTF-8'); ?>"></td></tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Debug")?><span><?php echo __("Enable PHPAGI debugging.")?></span></a></td>
 		<td><select name="debug" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
@@ -89,37 +89,37 @@ if (is_array($thisConfig)) {
 	</tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Mail errors to")?><span><?php echo __("Email where the errors will be sent.")?></span></a></td>
-		<td><input type="text" class="input" name="err_email" value="<?php echo $err_email; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input type="text" class="input" name="err_email" value="<?php echo htmlspecialchars((string)$err_email, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Hostname of the server")?><span><?php echo __("Hostname of this server.")?></span></a></td>
-		<td><input type="text" class="input" name="hostname" value="<?php echo $hostname; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input type="text" class="input" name="hostname" value="<?php echo htmlspecialchars((string)$hostname, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Temporary directory")?><span><?php echo __("Temporary directory for storing temporary output.")?></span></a></td>
-		<td><input size=40 type="text" class="input" name="tempdir" value="<?php echo $tempdir; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input size=40 type="text" class="input" name="tempdir" value="<?php echo htmlspecialchars((string)$tempdir, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr><td colspan="2"><h5><?php echo __("Festival config"); ?></h5></td></tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Path to text2wave")?><span><?php echo __("Path to text2wave binary.")?></span></a></td>
-		<td><input type="text" class="input" name="festival_text2wave" value="<?php echo $festival_text2wave; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input type="text" class="input" name="festival_text2wave" value="<?php echo htmlspecialchars((string)$festival_text2wave, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr><td colspan="2"><h5><?php echo __("Asterisk API settings"); ?></h5></td></tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Server")?><span><?php echo __("Server to connect to.")?></span></a></td>
-		<td><input type="text" class="input" name="asman_server" value="<?php echo $asman_server; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input type="text" class="input" name="asman_server" value="<?php echo htmlspecialchars((string)$asman_server, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Port")?><span><?php echo __("Port to connect to manager.")?></span></a></td>
-		<td><input type="text" class="input" name="asman_port" value="<?php echo $asman_port; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input type="text" class="input" name="asman_port" value="<?php echo htmlspecialchars((string)$asman_port, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Username")?><span><?php echo __("Username to connect to Asterisk Manager API (asmanager).")?></span></a></td>
-		<td><input type="text" class="input" name="asman_user" value="<?php echo $asman_user; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input type="text" class="input" name="asman_user" value="<?php echo htmlspecialchars((string)$asman_user, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Secret")?><span><?php echo __("Secret to connect to Asterisk Manager API (asmanager).")?></span></a></td>
-		<td><input type="text" class="input" name="asman_secret" value="<?php echo $asman_secret; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input type="password" class="input" name="asman_secret" autocomplete="new-password" value="<?php echo htmlspecialchars((string)$asman_secret, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 <?php echo $module_hook->hookHtml; ?>
 	<tr><td colspan="2"><h5><?php echo __("Fast AGI config"); ?></h5></td></tr>
@@ -132,16 +132,16 @@ if (is_array($thisConfig)) {
 	</tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Basedir")?><span><?php echo __("Path to AGI scripts folder.")?></span></a></td>
-		<td><input size=40 type="text" class="input" name="basedir" value="<?php echo $basedir; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input size=40 type="text" class="input" name="basedir" value="<?php echo htmlspecialchars((string)$basedir, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr><td colspan="2"><h5><?php echo __("Cepstral config"); ?></h5></td></tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Swift path")?><span><?php echo __("Path to cepstral TTS binary.")?></span></a></td>
-		<td><input type="text" class="input" name="cepstral_swift" value="<?php echo $cepstral_swift; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input type="text" class="input" name="cepstral_swift" value="<?php echo htmlspecialchars((string)$cepstral_swift, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Cepstral voice")?><span><?php echo __("TTS Voice used.")?></span></a></td>
-		<td><input type="text" class="input" name="cepstral_voice" value="<?php echo $cepstral_voice; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input type="text" class="input" name="cepstral_voice" value="<?php echo htmlspecialchars((string)$cepstral_voice, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 
 	</table>

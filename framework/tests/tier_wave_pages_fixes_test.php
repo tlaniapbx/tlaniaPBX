@@ -207,6 +207,15 @@ check('b6: add() with combined "user/secret" splits (limit 2) and binds both par
 	count($db->queries) === 1
 	&& $db->queries[0][2][8] === 'plainuser' && $db->queries[0][2][9] === 'nopass');
 
+/* R9 (2026-11-16 review): every phpagiconf input value is HTML-escaped
+ * (DB values after extract(), or the request when no row exists), and the
+ * AMI secret is a password field instead of clear text. */
+$pg = file_get_contents($root.'/phpagiconf/page.phpagiconf.php');
+check('R9: no raw value="<?php echo $var ?>" left in phpagiconf',
+	!preg_match('/value="<\?php echo \$\w+;?\s*\?>"/', $pg));
+check('R9: phpagiconf AMI secret is a password input',
+	preg_match('/type="password"[^>]*name="asman_secret"/', $pg) === 1);
+
 check('no unexpected PHP diagnostics during the test', $php_messages === 0);
 
 exit($failures === 0 ? 0 : 1);
