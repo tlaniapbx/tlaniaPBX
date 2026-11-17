@@ -834,19 +834,30 @@ case "$1" in
 				run_as_asterisk "$AMPBIN/issabelpbx_setting" AUTHTYPE none
 			;;
 			externalip|extip)
-				echo `wget http://myip.issabel.org:5060/whatismyip.php -O - -q|sed 's/<[^>]*>//g'`
+				# the service only answers plain HTTP (no HTTPS endpoint): print only
+				# an address-shaped token, never the raw reply; curl first (wget is
+				# not in a minimal EL10 install)
+				extip_url='http://myip.issabel.org:5060/whatismyip.php'
+				extip=$( { curl -fsS -m 10 "$extip_url" 2>/dev/null || wget -q -T 10 -O - "$extip_url" 2>/dev/null; } \
+					| sed 's/<[^>]*>//g' | grep -Eo '([0-9]{1,3}\.){3}[0-9]{1,3}|[0-9A-Fa-f]*:[0-9A-Fa-f:]+' | head -n 1)
+				if [ -n "$extip" ]; then
+					echo "$extip"
+				else
+					echo "could not determine the external IP address ($extip_url)" >&2
+					exit 1
+				fi
 			;;
 			dbug)
-				if [ ! -f $IPBXDBUGFILE ]; then 
-					touch tail -f $IPBXDBUGFILE
-					chown $AMPASTERISKUSER:$AMPASTERISKGROUP $IPBXDBUGFILE
+				if [ ! -f "$IPBXDBUGFILE" ]; then
+					touch "$IPBXDBUGFILE"
+					chown "$AMPASTERISKUSER:$AMPASTERISKGROUP" "$IPBXDBUGFILE"
 				fi
 				if [ -f '/var/log/httpd/error_log' ]; then
 					httpd_error='/var/log/httpd/error_log'
 				fi 
 				#enable dbug in case its disabled
 				run_as_asterisk "$AMPBIN/issabelpbx_setting" IPBXDBUGDISABLE 0
-				tail -f $IPBXDBUGFILE $httpd_error
+				tail -f "$IPBXDBUGFILE" ${httpd_error:+"$httpd_error"}
 			;;
 			mysql|m)
 				run_as_asterisk mysql -u"$AMPDBUSER" -D"$AMPDBNAME" -p"$AMPDBPASS"

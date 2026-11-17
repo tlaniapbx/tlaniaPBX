@@ -28,5 +28,20 @@ grep -q 'cd "\$progdir" || exit 1' "$ENGINE" && grep -q 'cd "\$sv_pwd" || exit 1
 check "cd to progdir/sv_pwd quoted with || exit" $?
 grep -q 'module_admin" "\$3" \${4:+"\$4"}' "$ENGINE" && grep -q 'for i in "\$ASTETCDIR"/extensions\*' "$ENGINE"
 check "module_admin args and extensions* glob quoted" $?
+# externalip: only an address-shaped token is printed; failure exits 1
+ext=$(sed -n '/^[[:space:]]*externalip|extip)$/,/^[[:space:]]*;;$/p' "$ENGINE")
+for reply in '<html><body>203.0.113.7</body></html>' '$(id)<b>evil</b>' ''; do
+	printf '#!/bin/sh\nprintf "%%s" %q\n' "$reply" > "$tmp/bin/curl"; chmod +x "$tmp/bin/curl"
+	printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/wget"; chmod +x "$tmp/bin/wget"
+	body=$(printf '%s\n' "$ext" | sed '1d;$d')
+	out=$(PATH="$tmp/bin:$PATH" bash -c "$body" 2>/dev/null); rc=$?
+	case "$reply" in
+		*203.0.113.7*) [ "$out" = "203.0.113.7" ] && [ $rc = 0 ]; check "externalip prints the address from an HTML reply" $? "out=$out rc=$rc";;
+		*) [ -z "$out" ] && [ $rc != 0 ]; check "externalip refuses a reply without an address ($reply)" $? "out=$out rc=$rc";;
+	esac
+done
+grep -q 'touch "\$IPBXDBUGFILE"' "$ENGINE" && ! grep -q 'touch tail -f' "$ENGINE"
+check "dbug: touches the debug file, not files named tail/-f" $?
+
 [ "$fails" = 0 ] && echo "ALL PASS" || echo "FAILED: $fails"
 exit $([ "$fails" = 0 ] && echo 0 || echo 1)
