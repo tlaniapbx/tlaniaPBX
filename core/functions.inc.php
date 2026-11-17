@@ -1016,7 +1016,7 @@ class core_conf {
                     } else {
                         $val = str_replace('#SERVER#', $server_hostport($id), $val);
                         if($authentication[$id]=='outbound') {
-                            $val = preg_replace("/#USER#/",$auth[$id]['username'],$val);
+                            $val = str_replace('#USER#', $auth[$id]['username'] ?? $id, $val);
                         } else {
                             $val = preg_replace("/#USER#/",$id,$val);
                         }
@@ -1102,6 +1102,14 @@ class core_conf {
             $output_endpoint[]="type=endpoint";
             $output_endpoint[]="aors=$id";
             $output_endpoint[]="disallow=all";
+            // a trunk that does not authenticate inbound requests must only be
+            // matched by its identify (IP): with the global identifier order
+            // ip,username,anonymous an INVITE from any address carrying
+            // From: <trunk name> was otherwise accepted into the trunk context
+            $inauth = $authentication[$id] ?? '';
+            if ($inauth !== 'inbound' && $inauth !== 'both') {
+                $output_endpoint[]="identify_by=ip";
+            }
             foreach($data as $key=>$val) {
                 if(trim($val)<>'') {
                     $output_endpoint[]="$key=$val";

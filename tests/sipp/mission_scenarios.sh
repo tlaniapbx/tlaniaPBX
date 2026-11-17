@@ -77,6 +77,8 @@ CONF_ROOM=8999             # sala de conferencia (tabla meetme)
 IVR_DIALIN=6777            # miscapp que enruta a ivr-1,s,1
 REC_FILE=/var/spool/asterisk/monitor/mission_battery_mixmon.wav
 PJSIP_CUSTOM=/etc/asterisk/pjsip_custom.conf
+LAB_NET=issabel-runtime_pbxnet  # red del lab (runtime-compose.yaml)
+CARRIER_IP=172.31.0.60          # IP propia del operador: el identify de la troncal
 XFER_EXT=602              # destino de la transferencia ciega (escenario H)
 OUT_NUMBER=0055501990     # número saliente de la ruta BatteryOut (escenario I)
 CARRIER=batt-carrier      # channelid de la troncal PJSIP de prueba (escenario I)
@@ -152,7 +154,7 @@ if ($act === 'apply') {
     $cfg = implode("\n", array('authentication=none', 'registration=none',
         // the port goes in its own field (the form's "SIP Server Port"):
         // this exercises the generator's port handling end to end
-        'server=172.31.0.50', "port=$port", 'match=172.31.0.251', 'context=from-trunk',
+        'server=172.31.0.50', "port=$port", 'match=172.31.0.60', 'context=from-trunk',
         'transport=transport-udp-alt', 'direct_media=no', 'rtp_symmetric=yes',
         'dtmf_mode=rfc4733', 'codecs=ulaw,alaw')) . "\n";
     core_trunks_backendAdd($tn, 'pjsip', $chan, '', '', '', '', '', $cfg, 'none', 'off', '', 'off',
@@ -240,6 +242,7 @@ cleanup_fixtures() {
     CLEANED=1
     echo '=== LIMPIEZA: fixtures revertidos (el contacto de 600 queda registrado) ==='
     uas_stop 600; uas_stop 601; uas_stop $XFER_EXT; uas_stop carrier
+    $D rm -f batt-carrier-sipp >/dev/null 2>&1
     ast "channel request hangup all" >/dev/null 2>&1
     ast "core set verbose 0" >/dev/null 2>&1
     ast "pjsip set logger off" >/dev/null 2>&1
@@ -553,16 +556,34 @@ else
     echo "FAIL: I: saliente (sipp exit=$RC, invite='$INVITE_RX', cdr='$CDROUT', dial='$(echo "$ROUTELOG" | cut -c1-120)') — ver /tmp/sipp-uac_call.xml.log y /tmp/uascarrier.log en sipptest"; FAILED=$((FAILED+1))
 fi
 
-echo "=== J. ENTRANTE POR DID: operador → $DID por $CARRIER → from-trunk → ext-did → from-did-direct,601 ==="
+echo "=== J. ENTRANTE POR DID: operador ($CARRIER_IP) → $DID por $CARRIER → from-trunk → ext-did → from-did-direct,601 ==="
 $D cp did_uac.xml "$S":/tmp/did_uac.xml >/dev/null 2>&1
+# J0 (seguridad): la troncal no autentica la entrada, así que solo su
+# identify (IP) la identifica (identify_by=ip). Un INVITE con
+# From: batt-carrier desde otra IP (sipptest, 172.31.0.50) no debe entrar
+# por from-trunk.
+LOG0=$(logmark)
+sipp_bg did_uac.xml "-p 16068 -mp 16036 -m 1 -timeout 10s -s $DID $PBX_SIP"
+RC0=$(sipp_rc did_uac.xml 20)
+SPOOF=$(logslice "$LOG0" | grep -m1 -E "Executing \[$DID@from-trunk:[0-9]+\]")
+if [ "$RC0" != "0" ] && [ -z "$SPOOF" ] && ! has_channel "PJSIP/$CARRIER"; then
+    echo "PASS: J0: INVITE con From: $CARRIER desde 172.31.0.50 rechazado (sipp exit=$RC0, sin from-trunk)"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: J0: INVITE suplantando a $CARRIER desde otra IP entró (sipp exit=$RC0, log='$(echo "$SPOOF" | cut -c1-120)')"; FAILED=$((FAILED+1))
+fi
+wait_until 10 no_channels
 LOG0=$(logmark)
 T0=$($D exec "$P" date '+%Y-%m-%d %H:%M:%S')
-# el operador entra identificado como el endpoint de la troncal (From
-# batt-carrier, sin auth) y llega al contexto del endpoint: from-trunk
-sipp_bg did_uac.xml "-p 16068 -mp 16036 -m 1 -timeout 30s -s $DID $PBX_SIP"
+# el operador real llama desde la IP del identify de la troncal: un sipp
+# efímero en la red del lab con IP fija $CARRIER_IP
+$D rm -f batt-carrier-sipp >/dev/null 2>&1
+$D run -d --name batt-carrier-sipp --network "$LAB_NET" --ip "$CARRIER_IP" \
+    -v "$PWD/did_uac.xml:/tmp/did_uac.xml:ro" issabel/sipp:${SIPP_VERSION:-v3.8.0} \
+    -sf /tmp/did_uac.xml -p 16068 -mp 16036 -m 1 -timeout 30s -s $DID $PBX_SIP >/dev/null 2>&1
 wait_until 15 same_bridge "PJSIP/$CARRIER" PJSIP/601
 same_bridge "PJSIP/$CARRIER" PJSIP/601; DIDBR=$?
-RC=$(sipp_rc did_uac.xml 30)
+RC=$(timeout 40 $D wait batt-carrier-sipp 2>/dev/null || echo timeout)
+$D rm -f batt-carrier-sipp >/dev/null 2>&1
 wait_until 10 no_channels; sleep 1   # el CDR se escribe al cerrar el canal
 # ext-did va incluido en from-trunk (vía from-pstn): el log muestra el
 # contexto del canal; que la extensión venga de la ruta lo prueba ext-did

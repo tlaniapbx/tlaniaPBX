@@ -231,3 +231,16 @@ DOCKER="sudo docker" ./mission_scenarios.sh
 Requiere los contenedores `issabel-runtime-pbx-1` y `issabel-runtime-sipptest-1`
 del proyecto `issabel-runtime` en ejecución. Código de salida = número de
 comprobaciones fallidas.
+
+## Identificación de troncales sin autenticación (J0)
+
+Una troncal PJSIP que no autentica la entrada (`authentication` none u
+outbound) se genera con `identify_by=ip`: solo su `match` la identifica. Antes
+también se identificaba por usuario (`endpoint_identifier_order`
+ip,username,anonymous) y un INVITE desde cualquier IP con `From: <troncal>`
+entraba por `from-trunk`. J0 envía ese INVITE suplantado desde sipptest
+(172.31.0.50) y exige el rechazo; J llama como el operador real desde un sipp
+efímero en la red del lab con IP fija `172.31.0.60`, que es el `match` de la
+troncal `batt-carrier`. Sin el fix, J0 falla (el INVITE llegaba a
+`0044401230@from-trunk`).
+

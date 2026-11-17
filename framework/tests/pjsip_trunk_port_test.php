@@ -97,6 +97,19 @@ check('bare IPv6 server gets brackets before the port', preg_match('/contact=sip
 $conf = trunk_conf('t7', $base + array('port' => '15070;x'));
 check('a non-numeric port is ignored', preg_match('/contact=sip:172\.31\.0\.50$/m', section($conf, 't7', 'aor')) === 1, section($conf, 't7', 'aor'));
 
+/* Hardening (2026-11-16, approved by the user): a trunk endpoint without inbound
+ * auth was also identified by username (endpoint_identifier_order
+ * ip,username,anonymous), so an INVITE from any IP with From: <trunk name>
+ * entered from-trunk (mission scenario J). Such endpoints are identified by IP only. */
+foreach (array('none', 'outbound') as $a) {
+	$conf = trunk_conf("ta-$a", array('authentication' => $a, 'registration' => 'none', 'server' => '198.51.100.7', 'context' => 'from-trunk'));
+	check("authentication=$a: endpoint identified by IP only", strpos(section($conf, "ta-$a", 'endpoint'), 'identify_by=ip') !== false, section($conf, "ta-$a", 'endpoint'));
+}
+foreach (array('inbound', 'both') as $a) {
+	$conf = trunk_conf("ta-$a", array('authentication' => $a, 'registration' => 'none', 'server' => '198.51.100.7', 'context' => 'from-trunk', 'secret' => 'x'));
+	check("authentication=$a: identification unchanged (inbound auth required)", strpos(section($conf, "ta-$a", 'endpoint'), 'identify_by') === false, section($conf, "ta-$a", 'endpoint'));
+}
+
 check('no PHP warnings/notices/deprecations', $php_messages === 0, "$php_messages message(s)");
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);

@@ -56,7 +56,7 @@ Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación
 
 ## Pendientes (en orden de prioridad)
 
-1. Endurecimiento PJSIP: un troncal sin autenticación también se identifica por usuario (`endpoint_identifier_order` = `ip,username,anonymous`), así que un INVITE desde cualquier IP con `From: <nombre del troncal>` entra por `from-trunk` (llamadas entrantes falsas a DIDs, no salientes). Propuesta: `identify_by=ip` en los endpoints de troncal sin `auth`.
+1. ~~Endurecimiento PJSIP~~ **Hecho**: troncales sin auth de entrada con `identify_by=ip` (escenario J0 prueba el rechazo de la suplantación).
 2. Laboratorio: identify del endpoint de prueba `sipp` fijo a `172.30.0.0/24` (el smoke no corre en `issabel-runtime`).
 3. Backlog no bloqueante: SEC-23, TD-53, TD-54, TD-56; Fase 5 (TD-16, TD-55, TD-58).
 
@@ -69,7 +69,7 @@ Cerrados en esta sesión: escape de etiquetas de `drawListMenu()` en todos los l
 3. Publicación: `main` = `modernization` en el fork, actualizados por fast-forward tras cada commit (autorizado por el humano el 2026-11-16).
 
 ## Siguiente tarea concreta
-Pendiente 1: endurecimiento de identificación de troncales PJSIP sin auth.
+Pendiente 2: identify del endpoint de prueba del lab; después, el backlog no bloqueante.
 
 ## Historial
 Detalle de las olas anteriores (SEC, F4-A..E, entrega con 4 PRs apilados por área y fast-forward de `main`): CHANGELOG.md, COMMITS.md y `odd/tasks/issabelpbx-modernization.md` (nivel workspace).
