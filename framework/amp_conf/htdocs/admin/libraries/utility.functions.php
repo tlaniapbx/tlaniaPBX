@@ -182,7 +182,7 @@ function compress_framework_css() {
                 issabelpbx_log(IPBX_LOG_WARNING,
                             sprintf(__('failed to delete %s from assets/css directory after '
                                     . 'creating updated CSS file.'),
-                                    $mainstyle_css_generated_full_path));
+                                    $mainstyle_css_gen));
             }
         }
     }
@@ -988,7 +988,7 @@ function dbug_printtree($dir, $indent = "\t") {
             //return the directory name
             $foo .= '[' . $key . ']' . "\n";
             ++$t;
-            printtree($val, $indent);
+            dbug_printtree($val, $indent);
             --$t;
         } else {
             for ($i = 0; $i < $t; $i++) {
@@ -1576,12 +1576,10 @@ function rrmdir($dir) {
  */
 function bootstrap_include_hooks($hook_type, $module) {
     global $amp_conf;
-    //first parse and load all hook info
-    if (!isset($hooks)) {
-        static $hooks = '';
-        $hooks = _bootstrap_parse_hooks();
-
-    }
+    //parse and load all hook info on every call (as it always behaved: the
+    //old static was declared inside an !isset() test that was always true);
+    //not cached, so modules installed earlier in the same process are seen
+    $hooks = _bootstrap_parse_hooks();
 
     if (isset($hooks[$hook_type][$module])) {
         foreach ($hooks[$hook_type][$module] as $hook) {

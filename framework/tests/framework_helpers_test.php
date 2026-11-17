@@ -80,5 +80,10 @@ $util = file_get_contents($lib.'/utility.functions.php');
 check('edit_crontab() starts $cron_add as an array (false -> array is deprecated)',
 	strpos($util, '$cron_add = false;') === false && strpos($util, '$cron_add = array();') !== false);
 
+check('dbug_printtree() recurses into itself (printtree() does not exist)',
+	strpos($util, 'printtree($val') === false || strpos($util, 'dbug_printtree($val, $indent)') !== false);
+check('generated-CSS delete warning uses the defined $mainstyle_css_gen',
+	strpos($util, '$mainstyle_css_generated_full_path') === false);
+
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);

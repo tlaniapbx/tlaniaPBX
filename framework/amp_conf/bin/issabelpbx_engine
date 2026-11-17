@@ -277,9 +277,9 @@ if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF
 	#
 	progdir=`dirname $0`
 	sv_pwd=$PWD
-        cd $progdir
+        cd "$progdir" || exit 1
         gen_path=$PWD
-        cd $sv_pwd
+        cd "$sv_pwd" || exit 1
 	# it includes PHP the asterisk user can write (/etc/issabelpbx.conf,
 	# AMPWEBROOT): run it as that user; when the output cannot be trusted,
 	# fall back to amportal.conf
@@ -610,7 +610,9 @@ check_asterisk() {
 # Note, this isn't fool-proof.  If safe_asterisk is constantly restarting a dying asterisk,
 # then there is a chance pidof will return non zero.  We call this twice to reduce chances of this happening
 pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
-	if [ "$pid_length" == "0" -a "$pid_length" != "" ]
+	# pidof prints nothing when asterisk is not running (the old test,
+	# == "0" and != "", could never be true, so a failed start went unnoticed)
+	if [ -z "$pid_length" ] || [ "$pid_length" = "0" ]
 		then
 				killall -9 safe_asterisk
 				killall -9 mpg123 > /dev/null
@@ -815,12 +817,12 @@ case "$1" in
 					awk -v var="[$4]" 'f && /^;/{exit} f{print} index($0,var){f=1}' /etc/asterisk/extensions_additional.conf
 				;;
 				*)
-					for i in $ASTETCDIR/extensions*; do	awk -v "var=$3" '$0 ~ "^\\[" var "\\]", /^;/ { print }'  $i; done
+					for i in "$ASTETCDIR"/extensions*; do	awk -v "var=$3" '$0 ~ "^\\[" var "\\]", /^;/ { print }'  "$i"; done
 				;;
 			esac
 			;;
 			modadmin|ma)
-				run_as_asterisk "$AMPBIN/module_admin" $3 $4
+				run_as_asterisk "$AMPBIN/module_admin" "$3" ${4:+"$4"}
 			;;
 			issabelpbx_setting|fs)
 				run_as_asterisk "$AMPBIN/issabelpbx_setting" $3 $4
