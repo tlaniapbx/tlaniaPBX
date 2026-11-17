@@ -83,35 +83,108 @@ function is_blank($value) {
 }
 
 
-/* Asterisk RegExp parser */
-function cdr_asteriskregexp2sqllike( $source_data, $user_num ) {
-        $number = $user_num;
-        if ( strlen($number) < 1 ) {
-                $number = $_POST[$source_data];
-        }
-        if ( '__' == substr($number,0,2) ) {
-                $number = substr($number,1);
-        } elseif ( '_' == substr($number,0,1) ) {
-                $number_chars = preg_split('//', substr($number,1), -1, PREG_SPLIT_NO_EMPTY);
-                $number = '';
-                foreach ($number_chars as $chr) {
-                        if ( $chr == 'X' ) {
-                                $number .= '[0-9]';
-                        } elseif ( $chr == 'Z' ) {
-                                $number .= '[1-9]';
-                        } elseif ( $chr == 'N' ) {
-                                $number .= '[2-9]';
-                        } elseif ( $chr == '.' ) {
-                                $number .= '.+';
-                        } elseif ( $chr == '!' ) {
-                                $_POST[ $source_data .'_neg' ] = 'true';
-                        } else {
-                                $number .= $chr;
-                        }
-                }
-                $_POST[ $source_data .'_mod' ] = 'asterisk-regexp';
-        }
-        return $number;
+/*
+ * Asterisk pattern filter of the CDR report.
+ *
+ * Turns the Asterisk style pattern typed in a CDR search field (the value
+ * starts with "_", several patterns may be separated by commas) into anchored
+ * regular expressions for MariaDB RLIKE (PCRE since MariaDB 10.0.5). Only
+ * this converter decides that a search uses RLIKE: the regexps it returns are
+ * built from a fixed set of constructs, so a client can not send a costly
+ * regexp of its own.
+ *   X [0-9]   Z [1-9]   N [2-9]   [1237-9] class   . one or more characters
+ *   !  search for any match except these patterns (NOT RLIKE)
+ * Every other character is matched literally (escaped), consecutive "."
+ * wildcards collapse into one ".+", and the length of each pattern, its
+ * number of "." wildcards and the number of patterns are capped.
+ *
+ * Returns null when $value is not an Asterisk pattern (it does not start with
+ * a single "_"), array('terms' => array of regexps, 'neg' => bool) for a
+ * valid pattern (no terms when it is blank), or a string with the message to
+ * show when the pattern is rejected.
+ */
+defined('CDR_PATTERN_MAX_LENGTH') || define('CDR_PATTERN_MAX_LENGTH', 40);    // characters per pattern
+defined('CDR_PATTERN_MAX_WILDCARDS') || define('CDR_PATTERN_MAX_WILDCARDS', 2);  // "." wildcards (.+) per pattern
+defined('CDR_PATTERN_MAX_TERMS') || define('CDR_PATTERN_MAX_TERMS', 10);     // comma separated patterns per field
+
+function cdr_asterisk_pattern_to_regexp($value) {
+	$value = (string) $value;
+	if (substr($value, 0, 1) !== '_' || substr($value, 0, 2) === '__') {
+		return null;
+	}
+	$parts = preg_split('/\s*,\s*/', trim(substr($value, 1)), -1, PREG_SPLIT_NO_EMPTY);
+	if (count($parts) > CDR_PATTERN_MAX_TERMS) {
+		return sprintf(_('Too many Asterisk patterns in one search field (at most %d).'), CDR_PATTERN_MAX_TERMS);
+	}
+	$neg = false;
+	$terms = array();
+	foreach ($parts as $n => $part) {
+		if ($n > 0 && substr($part, 0, 1) === '_') {
+			$part = substr($part, 1);
+		}
+		if (strlen($part) > CDR_PATTERN_MAX_LENGTH) {
+			return sprintf(_('The Asterisk pattern "%s" is too long (at most %d characters).'), $part, CDR_PATTERN_MAX_LENGTH);
+		}
+		$regexp = '';
+		$wildcards = 0;
+		$after_dot = false;
+		$len = strlen($part);
+		for ($i = 0; $i < $len; $i++) {
+			$chr = $part[$i];
+			if ($chr === '!') {
+				$neg = true;
+				continue;
+			}
+			if ($chr === '.') {
+				if (!$after_dot) {
+					$regexp .= '.+';
+					$wildcards++;
+				}
+				$after_dot = true;
+				continue;
+			}
+			$after_dot = false;
+			if ($chr === 'X') {
+				$regexp .= '[0-9]';
+			} elseif ($chr === 'Z') {
+				$regexp .= '[1-9]';
+			} elseif ($chr === 'N') {
+				$regexp .= '[2-9]';
+			} elseif ($chr === '[') {
+				$close = strpos($part, ']', $i + 1);
+				$class = ($close === false) ? '' : substr($part, $i + 1, $close - $i - 1);
+				if (!cdr_pattern_class_is_valid($class)) {
+					return sprintf(_('The Asterisk pattern "%s" has an invalid [...] character list (use digits, letters, * # + and ranges such as 7-9).'), $part);
+				}
+				$regexp .= '[' . $class . ']';
+				$i = $close;
+			} else {
+				$regexp .= preg_quote($chr, '/');
+			}
+		}
+		if ($wildcards > CDR_PATTERN_MAX_WILDCARDS) {
+			return sprintf(_('The Asterisk pattern "%s" has too many "." wildcards (at most %d).'), $part, CDR_PATTERN_MAX_WILDCARDS);
+		}
+		if ($regexp !== '') {
+			$terms[] = '^' . $regexp . '$';
+		}
+	}
+	return array('terms' => $terms, 'neg' => $neg);
+}
+
+// [...] list of an Asterisk pattern: digits, letters, * # + and ascending
+// ranges such as 7-9 (nothing that changes the meaning of a regexp class).
+function cdr_pattern_class_is_valid($class) {
+	if (!preg_match('/^(?:[0-9A-Za-z*#+](?:-[0-9A-Za-z*#+])?)+$/', $class)) {
+		return false;
+	}
+	preg_match_all('/(.)-(.)/', $class, $ranges, PREG_SET_ORDER);
+	foreach ($ranges as $range) {
+		if (ord($range[1]) > ord($range[2])) {
+			return false;
+		}
+	}
+	return true;
 }
 
 function cdr_get_cel($uid, $cel_table = 'asteriskcdrdb.cel') {

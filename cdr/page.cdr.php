@@ -536,7 +536,11 @@ $cdr_filter_columns = array(
 );
 // Fields that accept several comma separated values.
 $multi = array('dst', 'cnum', 'outbound_cnum');
-$cdr_mods = array('begins_with', 'contains', 'ends_with', 'exact', 'asterisk-regexp');
+// Modes a client may choose. RLIKE (asterisk-regexp) is never taken from the
+// request: only cdr_asterisk_pattern_to_regexp() selects it, for a value that
+// is an Asterisk pattern (_2XXN, _!562.), and builds its capped regexps.
+$cdr_mods = array('begins_with', 'contains', 'ends_with', 'exact');
+$cdr_filter_errors = array();
 
 $where_sql = '';
 $where_params = array();
@@ -544,15 +548,25 @@ foreach ($cdr_filter_columns as $key => $columns) {
 	if (!isset($_POST[$key])) {
 		continue;
 	}
-	// Turns an Asterisk pattern (_2XXN, _!562.) into a regexp and sets
-	// $_POST[$key.'_mod'] = 'asterisk-regexp' (and _neg for _!).
-	$value = in_array($key, $multi) ? cdr_asteriskregexp2sqllike($key, '') : $_POST[$key];
+	$value = is_array($_POST[$key]) ? '' : (string) $_POST[$key];
+	$mod = (isset($_POST[$key.'_mod']) && in_array($_POST[$key.'_mod'], $cdr_mods, true)) ? $_POST[$key.'_mod'] : 'begins_with';
+	$neg = isset($_POST[$key.'_neg']) && $_POST[$key.'_neg'] == 'true';
+	$pattern = in_array($key, $multi) ? cdr_asterisk_pattern_to_regexp($value) : null;
+	if (is_string($pattern)) {
+		$cdr_filter_errors[] = $pattern;
+		continue;
+	}
+	if (is_array($pattern)) {
+		$mod = 'asterisk-regexp';
+		$neg = $neg || $pattern['neg'];
+		$value = $pattern['terms'] ? $value : '';
+	} elseif (in_array($key, $multi) && '__' == substr($value, 0, 2)) {
+		$value = substr($value, 1); // "__" searches for a literal leading "_"
+	}
 	if (is_blank($value)) {
 		unset($_POST[$key.'_mod']);
 		continue;
 	}
-	$mod = (isset($_POST[$key.'_mod']) && in_array($_POST[$key.'_mod'], $cdr_mods, true)) ? $_POST[$key.'_mod'] : 'begins_with';
-	$neg = isset($_POST[$key.'_neg']) && $_POST[$key.'_neg'] == 'true';
 	$joiner = ' OR ';
 	$terms = array();
 	switch ($mod) {
@@ -561,12 +575,7 @@ foreach ($cdr_filter_columns as $key => $columns) {
 			if ($neg) {
 				$joiner = ' AND ';
 			}
-			foreach (preg_split('/\s*,\s*/', $value, -1, PREG_SPLIT_NO_EMPTY) as $n => $adid) {
-				if ($n > 0 && '_' == substr($adid, 0, 1)) {
-					$adid = substr($adid, 1);
-				}
-				$terms[] = '^' . $adid . '$';
-			}
+			$terms = $pattern['terms'];
 		break;
 		case 'exact':
 			$op = $neg ? '<>' : '=';
@@ -602,6 +611,13 @@ foreach ($cdr_filter_columns as $key => $columns) {
 	}
 	$where_sql .= ' AND (' . implode(' OR ', $column_sql) . ')';
 }
+if ($cdr_filter_errors) {
+	// A rejected pattern returns no calls (instead of silently dropping the filter).
+	foreach ($cdr_filter_errors as $cdr_filter_error) {
+		echo '<p class="center title">' . htmlspecialchars($cdr_filter_error) . '</p>';
+	}
+	$where_sql .= ' AND 1=0';
+}
 
 if (!empty($_POST['disposition']) && $_POST['disposition'] != 'all') {
 	$neg = isset($_POST['disposition_neg']) && $_POST['disposition_neg'] == 'true';
@@ -614,7 +630,7 @@ if (isset($_POST['dur_min']) && !is_blank($_POST['dur_max'] ?? '')) {
 	$where_params[] = (int) $_POST['dur_min'];
 	$where_params[] = (int) $_POST['dur_max'];
 }
-unset($key, $columns, $value, $mod, $neg, $joiner, $terms, $op, $values, $v, $column, $column_sql, $term, $term_sql, $n, $adid);
+unset($key, $columns, $value, $mod, $neg, $joiner, $terms, $op, $values, $v, $column, $column_sql, $term, $term_sql, $pattern, $cdr_filter_error);
 
 // ORDER BY / sort / group by only accept the values the form offers.
 $cdr_order_columns = array('calldate', 'cnum', 'cnam', 'outbound_cnum', 'did', 'dst', 'dst_cnam', 'userfield', 'accountcode', 'duration', 'disposition');
