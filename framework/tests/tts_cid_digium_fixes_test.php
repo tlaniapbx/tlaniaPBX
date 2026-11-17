@@ -117,6 +117,20 @@ foreach (array('elevenlabs', 'azure', 'google', 'polly') as $engine_case) {
 	}
 }
 
+/* f4: the custom engine and pico pass caller-reachable text to a shell.
+ * TTS text may hold ${...} that Asterisk expands at call time (e.g. the
+ * caller's name), so {TEXT} must be shell-quoted, substituted literally
+ * (str_replace: preg_replace would expand $1 in the text), and a template
+ * that already quoted the placeholder must not end up double-quoted. */
+$custom = isset($case_bodies['custom']) ? $case_bodies['custom'] : '';
+check('f4: custom engine shell-quotes {TEXT}', strpos($custom, "str_replace('{TEXT}', escapeshellarg(\$text)") !== false, trim($custom));
+check('f4: custom engine shell-quotes {OUTPUTFILE}', strpos($custom, "str_replace('{OUTPUTFILE}', escapeshellarg(") !== false);
+check('f4: custom engine drops quotes the template put around a placeholder',
+	strpos($custom, "preg_replace('/([\\'\"])\\{(TEXT|OUTPUTFILE)\\}\\1/', '{\$2}'") !== false);
+check('f4: no preg_replace substitution of the raw text remains', strpos($custom, 'preg_replace("/{TEXT}/",$text') === false);
+$pico = isset($case_bodies['pico']) ? $case_bodies['pico'] : '';
+check('f4: pico shell-quotes the language value', strpos($pico, '"-$key ".escapeshellarg($val)') !== false, trim($pico));
+
 /* ---- f3: tts dialplan text sanitizer + tts_description key ---- */
 if (!defined('ISSABELPBX_IS_AUTH')) {
 	define('ISSABELPBX_IS_AUTH', true);
@@ -126,15 +140,22 @@ require $root.'/tts/functions.inc.php';
 $has_san = function_exists('tts_sanitize_dialplan_text');
 check('f3: tts_sanitize_dialplan_text() exists', $has_san);
 if ($has_san) {
-	$hostile_in = "line1\nline2, \"quoted\", \$(id)";
+	// Inside the quoted AGI argument a comma is literal (verified on Asterisk
+	// 24.0.0: Gosub(x,s,1("Hola, buen día\; adiós",google)) gives ARGC=2), so
+	// commas stay (they are the speech pauses); ';' would start a comment in
+	// extensions_additional.conf and is escaped as '\;'.
+	$hostile_in = "line1\nline2, \"quoted\"; \\\$(id)";
 	$hostile_out = tts_sanitize_dialplan_text($hostile_in);
-	check('f3: hostile text: no CR/LF, double quote or comma survive',
+	check('f3: hostile text: no CR/LF, double quote, backslash-escape or bare ";" survive',
 		strpos($hostile_out, "\n") === false && strpos($hostile_out, "\r") === false
-		&& strpos($hostile_out, '"') === false && strpos($hostile_out, ',') === false,
+		&& strpos($hostile_out, '"') === false && !preg_match('/(?<!\\\\);/', $hostile_out)
+		&& strpos($hostile_out, '\\$') === false,
 		'got: '.var_export($hostile_out, true));
-	check('f3: hostile text stays one AGI argument keeping the spoken words',
-		$hostile_out === 'line1. line2 quoted $(id)',
+	check('f3: hostile text stays one AGI argument keeping words and pauses',
+		$hostile_out === 'line1. line2, quoted\; $(id)',
 		'got: '.var_export($hostile_out, true));
+	check('f3: commas (speech pauses) are kept',
+		tts_sanitize_dialplan_text('Hola, bienvenido') === 'Hola, bienvenido');
 	check('f3: legit text passes through unchanged',
 		tts_sanitize_dialplan_text('Hola mundo') === 'Hola mundo');
 	check('f3: CRLF still folds to ". " (previous behavior)',

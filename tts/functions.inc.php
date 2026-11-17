@@ -22,15 +22,17 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /**
  * Sanitize TTS text for the dialplan AGI argument list. The text is embedded
- * in extensions_additional.conf as AGI(issabel-tts.agi,"<text>",engine,...):
- * Asterisk splits AGI arguments on commas and re-parses double quotes, and a
- * raw CR/LF would break the generated conf mid-line, so fold newlines to
- * ". " (previous CRLF behavior) and drop quotes/commas entirely to keep the
- * argument list intact. Normal speech text passes through unchanged.
+ * in extensions_additional.conf as AGI(issabel-tts.agi,"<text>",engine,...).
+ * Inside those double quotes a comma is literal (verified on Asterisk 24.0.0),
+ * so commas, the speech pauses, are kept. A raw CR/LF would break the
+ * generated conf mid-line, so it folds to ". " (previous behavior); '"' and
+ * '\\' would end or escape the quoted argument and are dropped; ';' would
+ * start a config comment and is written as the literal '\\;'.
  */
 function tts_sanitize_dialplan_text($text) {
-    $text = str_replace(array("\r\n", "\n", "\r"), '. ', $text);
-    return str_replace(array('"', ','), '', $text);
+    $text = str_replace(array("\r\n", "\n", "\r"), '. ', (string)$text);
+    $text = str_replace(array('"', '\\'), '', $text);
+    return str_replace(';', '\\;', $text);
 }
 
 function tts_get_config($engine) {

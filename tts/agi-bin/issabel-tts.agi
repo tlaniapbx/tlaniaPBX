@@ -143,7 +143,7 @@ if ( !file_exists($wavefile) ) {
             $finalcmd = $cmd." ";
             foreach($json_parameters as $key=>$val) {
                 if($key=='language') { $key='l'; 
-                    $finalcmd .= "-$key $val ";
+                    $finalcmd .= "-$key ".escapeshellarg($val)." ";
                 }
             }
             $finalcmd.=" -w $tmpwavefile ".escapeshellarg(file_get_contents($textfile));
@@ -195,9 +195,14 @@ if ( !file_exists($wavefile) ) {
             break;
 
         case 'custom':
-            $finalcmd = $cmd;
-            $finalcmd = preg_replace("/{TEXT}/",$text,$finalcmd);
-            $finalcmd = preg_replace("/{OUTPUTFILE}/","$soundsdir/$engine-tts-$hash",$finalcmd);
+            // The text can carry ${...} that Asterisk expanded at call time
+            // (e.g. the caller's name), so both placeholders are shell-quoted
+            // and substituted literally (preg_replace would expand $1 in the
+            // text). Quotes a template already put around a placeholder are
+            // dropped first so the value is not quoted twice.
+            $finalcmd = preg_replace('/([\'"])\{(TEXT|OUTPUTFILE)\}\1/', '{$2}', $cmd);
+            $finalcmd = str_replace('{TEXT}', escapeshellarg($text), $finalcmd);
+            $finalcmd = str_replace('{OUTPUTFILE}', escapeshellarg("$soundsdir/$engine-tts-$hash"), $finalcmd);
             exec($finalcmd);
             break;
         default:
