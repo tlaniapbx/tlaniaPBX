@@ -200,6 +200,41 @@ rc=$?
 [ $rc -eq 0 ] && [ $((SECONDS - start)) -le 3 ]
 check "20000 trailing blanks and 5000 escaped backslashes parse in <= 3 s" $? "rc=$rc took $((SECONDS - start)) s"
 
+# --- comment after a closing quote; size caps (both copies) ----------------
+{
+	printf '%s\n' 'AMPCDQ="dq value" # a note' "AMPCSQ='sq value'	# note" 'AMPCIN="a # b"' \
+		'AMPCHASH=p#x' 'AMPCNOSP="v"#x' 'AMPCMIX="a"b" # n'
+	printf 'AMPHUGE=%s\n' "$(printf 'x%.0s' $(seq 8193))"
+	printf 'AMPMAXOK=%s\n' "$(printf 'y%.0s' $(seq 8192))"
+	echo 'AMPAFTER=kept'
+} >"$tmp/cmt.conf"
+for i in $(seq 40); do printf 'AMPBULK%s=%s\n' "$i" "$(printf 'z%.0s' $(seq 8000))"; done >"$tmp/bulk.conf"
+for script in "$amportal" "$engine"; do
+	name=$(basename "$script")
+	got=$(
+		eval "$(extract "$script" load_amportal_conf)"
+		load_amportal_conf "$tmp/cmt.conf" 2>"$tmp/cmt.err"
+		printf '%s\n' "AMPCDQ=[$AMPCDQ] AMPCSQ=[$AMPCSQ] AMPCIN=[$AMPCIN] AMPCHASH=[$AMPCHASH] AMPCNOSP=[$AMPCNOSP] AMPCMIX=[$AMPCMIX]"
+		printf '%s\n' "AMPHUGE=${AMPHUGE-unset} AMPMAXOK=${#AMPMAXOK} AMPAFTER=$AMPAFTER"
+	)
+	want='AMPCDQ=[dq value] AMPCSQ=[sq value] AMPCIN=[a # b] AMPCHASH=[p#x] AMPCNOSP=["v"#x] AMPCMIX=["a"b" # n]
+AMPHUGE=unset AMPMAXOK=8192 AMPAFTER=kept'
+	[ "$got" = "$want" ]
+	check "$name: KEY=\"v\" # note drops the comment; '#' inside quotes or unquoted kept" $? "$(diff <(echo "$want") <(echo "$got"))"
+	grep -q 'line 7: AMPHUGE is too long' "$tmp/cmt.err" && ! grep -q xxxx "$tmp/cmt.err"
+	check "$name: a value over 8192 characters is skipped with a warning (no value printed)" $? "$(cut -c1-200 "$tmp/cmt.err")"
+	got=$(
+		eval "$(extract "$script" load_amportal_conf)"
+		load_amportal_conf "$tmp/bulk.conf" 2>"$tmp/bulk.err"
+		n=0; for i in $(seq 40); do v=AMPBULK$i; [ -n "${!v}" ] && n=$((n + 1)); done
+		echo "loaded=$n"
+		env true && echo "exec ok"
+	)
+	[ "$got" = "loaded=32
+exec ok" ] && [ "$(grep -c 'too long' "$tmp/bulk.err")" -eq 8 ]
+	check "$name: values loaded (and exported) stop at 256 KiB in total" $? "$got / $(grep -c 'too long' "$tmp/bulk.err") warnings"
+done
+
 # --- issabelpbx.conf written by the engine: values stay PHP string data ----
 wfn=$(sed -n '/^php_single_quoted() {$/,/^}$/p;/^write_issabelpbxconf() {$/,/^}$/p' "$engine")
 (

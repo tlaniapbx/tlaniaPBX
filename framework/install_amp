@@ -1843,9 +1843,16 @@ if ($install_files)
     $install_config_md5_file = UPGRADE_DIR."/installed-config.md5";
     $install_config_md5_prev = read_md5_file($install_config_md5_file);
     $install_config_md5_new = array();
+    $install_config_md5_dst = array();
     $install_config_kept = array();
+    $install_file_queue_failed = array();
     list($num_files, $num_copied, $num_failed) = recursive_copy("amp_conf", "", $md5sums);
-    if (!$dryrun && !$num_failed && !install_config_md5_save($install_config_md5_file, $install_config_md5_new)) {
+    // after a partial failure (already reported as errors) only the files
+    // that were really copied get their new md5; the others keep the old one
+    $install_config_md5_save_map = $num_failed
+        ? install_config_md5_merge($install_config_md5_new, $install_config_md5_prev, $install_config_md5_dst, $install_file_queue_failed)
+        : $install_config_md5_new;
+    if (!$dryrun && !install_config_md5_save($install_config_md5_file, $install_config_md5_save_map)) {
         install_error("cannot write ".$install_config_md5_file);
     }
     if (count($install_config_kept)) {

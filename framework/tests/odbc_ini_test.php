@@ -91,6 +91,21 @@ foreach ($writers as $label => $writer) {
 	check("in place, $label: original content restored", file_get_contents("$dir/fail.ini") === $original,
 		var_export(file_get_contents("$dir/fail.ini"), true));
 }
+// a write that fails at open changes nothing: no restore, no "restore failed"
+// (the file is read-only here, so an attempted restore would fail and say so)
+file_put_contents("$dir/fail.ini", $original);
+chmod("$dir/fail.ini", 0444);
+ob_start();
+$ok = install_odbc_ini_write_in_place("$dir/fail.ini", $new, $original, function ($file, $content) {
+	return false; // e.g. fopen() refused
+});
+$said = ob_get_clean();
+chmod("$dir/fail.ini", 0644);
+check("in place, failed at open: reported as failed, content untouched",
+	$ok === false && file_get_contents("$dir/fail.ini") === $original);
+check("in place, failed at open: no restore attempted, no misleading message",
+	strpos($said, 'restore') === false, trim($said));
+
 file_put_contents("$dir/fail.ini", $original);
 $ok = function_exists('install_odbc_ini_write_in_place')
 	&& install_odbc_ini_write_in_place("$dir/fail.ini", $new, $original);

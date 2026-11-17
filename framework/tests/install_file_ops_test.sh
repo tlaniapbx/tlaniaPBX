@@ -225,8 +225,9 @@ if unshare -r true 2>/dev/null; then
 	pp=$(mktemp -d)
 	mkdir "$pp/rootonly" "$pp/shared"; chmod 0755 "$pp/rootonly"; chmod 0777 "$pp/shared"
 	mkdir "$pp/real"; ln -s "$pp/real" "$pp/link"
+	# uid/gid 0 of the namespace (the test user): the hand-over succeeds
 	unshare -r php -r '
-		$runas_uid = "nobody"; $runas_gid = "nobody";
+		$runas_uid = 0; $runas_gid = 0;
 		function out($m) {} function outn($m) {} function debug($m) {}
 		require $argv[1];
 		install_root_prepare_parent($argv[2]."/rootonly/admin/modules/x");

@@ -358,7 +358,8 @@ function install_is_root() {
  *   write   dst, data (base64), mode (int|null)
  *   read    path; the result (base64) is in results[index]
  *   md5     path; results[index] is the md5 of a regular file, else 'none'
- * Returns array('errors' => list of messages, 'results' => array).
+ * Returns array('errors' => list of messages, 'results' => array,
+ * 'failed' => indices of the operations that failed).
  */
 /**
  * Root side of install_file_ops(): when the first missing component of $dir
@@ -366,13 +367,16 @@ function install_is_root() {
  * world writable, not a symlink), create that single directory as root and
  * lchown it to the install user. Deeper levels are left to the worker.
  * Anything else (existing dir, asterisk-writable parent) is left alone.
+ * Returns null, or an error message when the directory was created but could
+ * not be handed to the install user (it is then removed again: a root-owned
+ * directory there would make every later write into it fail silently).
  */
 function install_root_prepare_parent($dir) {
     global $runas_uid, $runas_gid;
     static $done = array();
     $dir = rtrim($dir, '/');
     if ($dir === '' || $dir[0] !== '/' || isset($done[$dir])) {
-        return;
+        return null;
     }
     $done[$dir] = true;
     // find the first missing component
@@ -383,25 +387,32 @@ function install_root_prepare_parent($dir) {
         $parent = dirname($missing);
     }
     if (file_exists($missing) || is_link($missing)) {
-        return;
+        return null;
     }
     clearstatcache();
     $st = @lstat($parent);
     if ($st === false || is_link($parent) || !is_dir($parent)
         || $st['uid'] !== 0 || ($st['mode'] & 0022) !== 0) {
-        return; // not a root-only directory: the worker decides
+        return null; // not a root-only directory: the worker decides
     }
-    if (@mkdir($missing, 0755)) {
-        $user = isset($runas_uid) && $runas_uid !== '' ? $runas_uid : 'asterisk';
-        $group = isset($runas_gid) && $runas_gid !== '' ? $runas_gid : $user;
-        @lchown($missing, $user);
-        @lchgrp($missing, $group);
+    if (!@mkdir($missing, 0755)) {
+        return null; // the worker reports what it cannot create
     }
+    $user = isset($runas_uid) && $runas_uid !== '' ? $runas_uid : 'asterisk';
+    $group = isset($runas_gid) && $runas_gid !== '' ? $runas_gid : $user;
+    if (@lchown($missing, $user) && @lchgrp($missing, $group)) {
+        return null;
+    }
+    $err = "cannot give $missing to $user:$group";
+    if (!@rmdir($missing)) {
+        $err .= " (and cannot remove it: it stays root-owned)";
+    }
+    return $err;
 }
 
 function install_file_ops(array $ops) {
     if (!count($ops)) {
-        return array('errors' => array(), 'results' => array());
+        return array('errors' => array(), 'results' => array(), 'failed' => array());
     }
     $ops = array_values($ops);
     if (!install_is_root()) {
@@ -412,16 +423,22 @@ function install_file_ops(array $ops) {
     // systemd-tmpfiles at every boot): root creates just that one level and
     // hands it to the install user; it cannot be swapped because asterisk
     // cannot write the parent
+    $prep_errors = array();
     foreach ($ops as $op) {
         foreach (array('path', 'dst') as $k) {
             if (isset($op[$k]) && is_string($op[$k]) && $op[$k] !== '') {
-                install_root_prepare_parent($op['op'] === 'mkdir' && $k === 'path' ? $op[$k] : dirname($op[$k]));
+                $err = install_root_prepare_parent($op['op'] === 'mkdir' && $k === 'path' ? $op[$k] : dirname($op[$k]));
+                if ($err !== null) {
+                    $prep_errors[] = $err;
+                }
             }
         }
     }
+    $all = array_keys($ops);
     $input = json_encode($ops, JSON_UNESCAPED_SLASHES);
     if ($input === false) {
-        return array('errors' => array('file operations not run: a path is not valid UTF-8'), 'results' => array());
+        return array('errors' => array_merge($prep_errors, array('file operations not run: a path is not valid UTF-8')),
+            'results' => array(), 'failed' => $all);
     }
     $php = PHP_BINARY != '' ? PHP_BINARY : 'php';
     // no -n: shared extensions (json on some PHP builds) come from the
@@ -440,15 +457,30 @@ function install_file_ops(array $ops) {
     }
     if (!is_array($result) || !isset($result['errors']) || !is_array($result['errors'])) {
         $why = $rc == 126 ? 'privilege drop refused' : "exit $rc".(count($other) ? ': '.implode(' | ', array_slice($other, 0, 5)) : '');
-        return array('errors' => array(count($ops)." file operation(s) not done ($why)"), 'results' => array());
+        return array('errors' => array_merge($prep_errors, array(count($ops)." file operation(s) not done ($why)")),
+            'results' => array(), 'failed' => $all);
     }
     foreach ($other as $line) {
         install_say($line);
     }
-    $result['errors'] = array_map('strval', $result['errors']);
+    $result['errors'] = array_merge($prep_errors, array_map('strval', $result['errors']));
     if (!isset($result['results']) || !is_array($result['results'])) {
         $result['results'] = array();
     }
+    // which operations failed: indices from the worker, every one when it
+    // reported errors without a usable list
+    $failed = array();
+    if (isset($result['failed']) && is_array($result['failed'])) {
+        foreach ($result['failed'] as $i) {
+            if (is_int($i) && isset($ops[$i])) {
+                $failed[$i] = $i;
+            }
+        }
+    }
+    if (!count($failed) && count($result['errors']) > count($prep_errors)) {
+        $failed = $all;
+    }
+    $result['failed'] = array_values($failed);
     return $result;
 }
 
@@ -472,16 +504,18 @@ function install_file_ops_worker() {
 function install_apply_file_ops(array $ops) {
     $errors = array();
     $results = array();
+    $failed = array();
     foreach ($ops as $i => $op) {
         $result = null;
         $err = is_array($op) ? install_apply_file_op($op, $result) : 'invalid file operation';
         if ($err !== null) {
             $errors[] = $err;
+            $failed[] = $i;
         } elseif ($result !== null) {
             $results[$i] = $result;
         }
     }
-    return array('errors' => $errors, 'results' => $results);
+    return array('errors' => $errors, 'results' => $results, 'failed' => $failed);
 }
 
 /** One file operation; returns null or an error message. */
@@ -620,11 +654,15 @@ function install_run_file_queue(array $queue) {
             $user_ops[] = $op;
         }
     }
+    global $install_file_queue_failed;
+    $install_file_queue_failed = array();
     $r = install_file_ops($user_ops);
     $errors = $r['errors'];
+    install_file_queue_note_failed($user_ops, $r);
     if (count($root_ops)) {
         $r = install_apply_file_ops($root_ops);
         $errors = array_merge($errors, $r['errors']);
+        install_file_queue_note_failed($root_ops, $r);
     }
     foreach (array_slice($errors, 0, 20) as $err) {
         install_error($err);
@@ -633,6 +671,50 @@ function install_run_file_queue(array $queue) {
         install_error((count($errors) - 20)." more file operation error(s)");
     }
     return count($errors);
+}
+
+/**
+ * Add the destinations of the failed operations of $ops (install_file_ops()
+ * result $r) to $install_file_queue_failed (path => true).
+ */
+function install_file_queue_note_failed(array $ops, array $r) {
+    global $install_file_queue_failed;
+    $failed = isset($r['failed']) && is_array($r['failed']) ? $r['failed'] : array();
+    if (!count($failed) && count($r['errors'])) {
+        $failed = array_keys($ops); // no detail: every one may have failed
+    }
+    foreach ($failed as $i) {
+        if (!isset($ops[$i])) {
+            continue;
+        }
+        foreach (array('dst', 'path') as $k) {
+            if (isset($ops[$i][$k]) && is_string($ops[$i][$k])) {
+                $install_file_queue_failed[$ops[$i][$k]] = true;
+            }
+        }
+    }
+}
+
+/**
+ * The md5 map to save after the configuration files were copied: the newly
+ * shipped md5 ($new, path => md5) of each file, except where the copy to its
+ * destination ($dst_of, path => destination) failed: the destination still
+ * holds what the previous install shipped, so its previous entry ($prev) is
+ * kept (none when there was none). Saving only what really landed keeps the
+ * next upgrade from taking the copied files for locally modified ones.
+ */
+function install_config_md5_merge(array $new, $prev, array $dst_of, array $failed) {
+    $map = array();
+    foreach ($new as $path => $md5) {
+        if (isset($dst_of[$path]) && isset($failed[$dst_of[$path]])) {
+            if (is_array($prev) && isset($prev[$path])) {
+                $map[$path] = $prev[$path];
+            }
+        } else {
+            $map[$path] = $md5;
+        }
+    }
+    return $map;
 }
 
 /**
@@ -968,13 +1050,18 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
  */
 function install_config_overwrite($source, $destination, $md5_source, $md5sums, &$install_new) {
     global $check_md5s, $install_config_md5_prev, $install_config_md5_new, $install_config_kept, $install_config_fresh;
+    global $install_config_md5_dst;
     $install_new = false;
     $src_md5 = md5_file($source);
     if (!is_array($install_config_md5_new)) {
         $install_config_md5_new = array();
     }
+    if (!is_array($install_config_md5_dst)) {
+        $install_config_md5_dst = array();
+    }
     if ($src_md5 !== false) {
         $install_config_md5_new[$md5_source] = $src_md5;
+        $install_config_md5_dst[$md5_source] = $destination;
     }
     if (!$check_md5s || is_link($destination) || !file_exists($destination)) {
         return true;
@@ -1251,7 +1338,8 @@ case 'off':
  * Rewrite $file in place with $new (no temporary file possible: its directory
  * is not writable) and verify it by reading it back. On a failed or short
  * write the $original content is written back, so a full disk does not leave
- * a truncated odbc.ini. $write($file, $content) returns true on a complete
+ * a truncated odbc.ini; when the file still holds $original (the write failed
+ * before changing it) nothing is restored. $write($file, $content) returns true on a complete
  * write; it defaults to file_put_contents() with LOCK_EX (tests inject one).
  * Returns true when $file now holds $new.
  */
@@ -1263,6 +1351,9 @@ function install_odbc_ini_write_in_place($file, $new, $original, $write = null) 
     }
     if ($write($file, $new) && @file_get_contents($file) === $new) {
         return true;
+    }
+    if (@file_get_contents($file) === $original) {
+        return false; // nothing was written (e.g. it could not be opened): no restore
     }
     if (!(@file_put_contents($file, $original, LOCK_EX) === strlen($original)
         && @file_get_contents($file) === $original)) {

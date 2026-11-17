@@ -341,18 +341,30 @@ function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect
 	if (is_string($link)) {
 		return $link;
 	}
+	$undecodable = null;
 	$query = issabelpbx_mysql_lookup_build_query(
 		issabelpbx_mysql_lookup_template($module, $row['mysql_query']),
-		function ($token) use ($agi) {
+		function ($token) use ($agi, &$undecodable) {
 			// read the value base64-encoded: the AGI reply is one line and
 			// is not escaped, so a value with a newline or ")" would
 			// desynchronise the protocol
 			$b64 = $agi->get_full_variable('${BASE64_ENCODE('.$token.')}');
-			$value = base64_decode($b64, true);
-			return $value === false ? '' : $value;
+			$value = base64_decode((string) $b64, true);
+			if ($value === false) {
+				if ($undecodable === null) {
+					$undecodable = $token;
+				}
+				return '';
+			}
+			return $value;
 		},
 		array($link, 'real_escape_string')
 	);
+	if ($undecodable !== null) {
+		// never query with a value that was not really read: no result
+		$link->close();
+		return 'the AGI reply for '.preg_replace('/[^\x20-\x7e]/', '?', $undecodable).' is not valid base64: no lookup, no result';
+	}
 	$res = $link->query($query);
 	if (!$res) {
 		$error = $link->error;

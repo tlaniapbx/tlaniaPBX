@@ -124,7 +124,7 @@ check "module_admin: setPerms runs the /usr/libexec engine chown, only as root" 
 
 # --- chown_asterisk / remove_dangling_links with stubs -----------------------
 fns="$tmp/fns.sh"
-for f in ipbx_owned_path ipbx_owner_name_ok ipbx_chown_r ipbx_chmod_r ipbx_chown_h chown_asterisk remove_dangling_links; do
+for f in ipbx_owned_path ipbx_owner_name_ok ipbx_cd_real ipbx_chown_r ipbx_chmod_r ipbx_chown_h chown_asterisk remove_dangling_links; do
 	extract "$engine" "$f" >>"$fns"
 done
 grep -q '^chown_asterisk() {$' "$fns" && grep -q '^ipbx_owned_path() {$' "$fns"
@@ -160,6 +160,8 @@ run_engine() { # function, settings...
 		: >"$STUBLOG"
 		. "$fns"
 		run_as_asterisk() { printf '%s|' run_as_asterisk "$@" >>"$STUBLOG"; echo >>"$STUBLOG"; }
+		# the paths do not exist here: log the directory entered
+		ipbx_cd_real() { printf 'cd|%s|' "$1" >>"$STUBLOG"; }
 		call_hook() { return 1; }
 		AMPASTERISKUSER=asterisk AMPASTERISKGROUP=asterisk
 		AMPASTERISKWEBUSER=asterisk AMPASTERISKWEBGROUP=asterisk
@@ -175,7 +177,9 @@ run_engine() { # function, settings...
 		done
 		PATH="$tmp/bin:$PATH" "$fn" >/dev/null 2>"$tmp/err"
 		echo "rc=$?"
-		cat "$STUBLOG"
+		# "cd|DIR|chown|-R|-P|--|OWNER|.|" (chown -R run inside DIR) is
+		# shown as "chown|-R|-P|--|OWNER|DIR|"
+		sed 's#^cd|\([^|]*\)|\(chown|-R|-P|--|[^|]*|\)\.|$#\2\1|#' "$STUBLOG"
 	)
 }
 : >"$tmp/map"
@@ -229,6 +233,36 @@ check "remove_dangling_links: find never runs as root" $? "$got"
 printf '%s\n' "$got" | grep -qxF 'run_as_asterisk|find|-L|/etc/asterisk|-type|l|-delete|' &&
 	printf '%s\n' "$got" | grep -qxF 'run_as_asterisk|find|-L|/var/www/html|-type|l|-delete|'
 check "remove_dangling_links: find -L ... -delete as the asterisk user" $? "$got"
+
+# --- chown -R on the real tree: a middle directory swapped for a symlink ----
+# (ipbx_owned_path resolved the path before the swap) is never walked
+sw="$tmp/swap"
+mkdir -p "$sw/tree/mid/leaf/sub" "$sw/outside/leaf/sub" "$sw/bin"
+printf '#!/bin/sh\nfor a; do :; done\nprintf "%%s %%s\\n" "$*" "$(readlink -f -- "$a")" >>"$STUBLOG"\n' >"$sw/bin/chown"
+chmod +x "$sw/bin/chown"
+swap_run() { # resolved path
+	(
+		export STUBLOG="$sw/log"
+		: >"$STUBLOG"
+		eval "$(extract "$engine" ipbx_cd_real)"
+		eval "$(extract "$engine" ipbx_chown_r)"
+		ipbx_owned_path() { printf '%s\n' "$1"; }
+		PATH="$sw/bin:$PATH" ipbx_chown_r asterisk:asterisk "$1" 2>"$sw/err"
+		echo "rc=$?"
+		cat "$STUBLOG"
+	)
+}
+got=$(swap_run "$sw/tree/mid/leaf")
+[ "$got" = "rc=0
+-R -P -- asterisk:asterisk . $sw/tree/mid/leaf" ]
+check "ipbx_chown_r: a normal tree is walked from inside it (chown -R -P .)" $? "$got"
+mv "$sw/tree/mid" "$sw/tree/mid.real" && ln -s "$sw/outside" "$sw/tree/mid"
+got=$(swap_run "$sw/tree/mid/leaf")
+[[ $got == rc=1 ]] && grep -q "not a directory, or not that one any more" "$sw/err"
+check "ipbx_chown_r: middle directory swapped for a symlink after the check: nothing changed" $? "$got / $(cat "$sw/err")"
+got=$(swap_run "$sw/tree/mid.real/leaf/missing")
+[[ $got == rc=1 ]]
+check "ipbx_chown_r: a missing directory is skipped with a warning, no chown" $? "$got"
 
 # --- the engine keeps chown -R off symlinks ----------------------------------
 ! grep -vE '^[[:space:]]*#' "$engine" | grep -E 'chown[^|]*-[A-Za-z]*[LH]' | grep -q .

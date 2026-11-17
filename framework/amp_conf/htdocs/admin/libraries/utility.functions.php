@@ -1419,8 +1419,12 @@ function ipbx_ami_failure_detail($line) {
     global $amp_conf;
     $line = preg_replace('/\b(secret|password|passwd|pass)(\s*[=:]\s*)\S.*$/i', '$1$2********', (string)$line);
     $pass = isset($amp_conf['AMPMGRPASS']) ? (string)$amp_conf['AMPMGRPASS'] : '';
-    if ($pass !== '') {
+    if (strlen($pass) >= 4) {
         $line = str_replace($pass, '********', $line);
+    } elseif ($pass !== '') {
+        // a very short password would match inside unrelated words: mask it
+        // only as a whole token (between blanks, quotes, '=' or ':')
+        $line = preg_replace('/(?<=^|[\s=:"\'])'.preg_quote($pass, '/').'(?=$|[\s"\',;.])/', '********', $line);
     }
     return __("AMI failure details:") . ' ' . $line;
 }

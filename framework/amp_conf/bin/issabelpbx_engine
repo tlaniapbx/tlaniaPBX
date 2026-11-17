@@ -121,6 +121,9 @@ ipbx_setting_name_allowed() {
 
 load_amportal_conf() {
 	local _acp_file=$1 _acp_line _acp_key _acp_val _acp_out _acp_n=0 _acp_q _acp_name _acp_ok
+	# every loaded value is exported: cap each one and their sum, so a huge
+	# amportal.conf cannot make later execs fail ("Argument list too long")
+	local _acp_max=8192 _acp_left=262144
 	local _acp_deny='PATH|IFS|ENV|BASH_ENV|BASHOPTS|SHELLOPTS|BASH_XTRACEFD|BASH_LOADABLES_PATH|POSIXLY_CORRECT|CDPATH|GLOBIGNORE|PS4|PROMPT_COMMAND|HOME|SHELL|TMPDIR|PYTHONPATH|PYTHONSTARTUP|PERL5LIB|PERL5OPT|NODE_OPTIONS|PHPRC|PHP_INI_SCAN_DIR|GCONV_PATH|OPENSSL_CONF|PYTHONHOME|PERL5DB|RUBYOPT|NODE_PATH|FUNCNEST|BASH_COMPAT|BASH_ARGV0|EXECIGNORE|TMOUT|HISTFILE|LD_.*|BASH_FUNC_.*'
 	local _acp_re='^(export[[:space:]]+)?([^=]*)=(.*)$'
 	shift
@@ -159,6 +162,10 @@ load_amportal_conf() {
 		_acp_q=${_acp_val:0:1}
 		if [[ ${#_acp_val} -ge 2 && ( $_acp_q == '"' || $_acp_q == "'" ) && ${_acp_val: -1} == "$_acp_q" ]]; then
 			_acp_val=${_acp_val:1:${#_acp_val}-2}
+		elif [[ ( $_acp_q == '"' && $_acp_val =~ ^\"([^\"]*)\"[[:space:]]+# ) ||
+			( $_acp_q == "'" && $_acp_val =~ ^\'([^\']*)\'[[:space:]]+# ) ]]; then
+			# KEY="value" # note: a comment after the closing quote (as sourcing did)
+			_acp_val=${BASH_REMATCH[1]}
 		else
 			# drop trailing blanks that are not escaped, then unescape "\c"
 			# (constant number of expansions: long values must not be slow)
@@ -170,6 +177,11 @@ load_amportal_conf() {
 			_acp_val=${_acp_val//'\'/}
 			_acp_val=${_acp_val//$'\001'/'\'}
 		fi
+		if [ ${#_acp_val} -gt $_acp_max ] || [ $((${#_acp_key} + ${#_acp_val})) -gt $_acp_left ]; then
+			echo "WARNING: $_acp_file line $_acp_n: $_acp_key is too long (over $_acp_max characters or all values over 256 KiB), skipped" >&2
+			continue
+		fi
+		_acp_left=$((_acp_left - ${#_acp_key} - ${#_acp_val}))
 		if ! { declare -gx -- "$_acp_key" && printf -v "$_acp_key" '%s' "$_acp_val"; } 2>/dev/null; then
 			echo "WARNING: $_acp_file line $_acp_n: $_acp_key cannot be set, skipped" >&2
 		fi
@@ -431,12 +443,30 @@ ipbx_owner_name_ok() {
 	[[ $1 =~ ^([A-Za-z_][A-Za-z0-9_.-]*\$?|[0-9]+)$ ]]
 }
 
-# chown -R owner path, path through ipbx_owned_path. -R never follows the
-# symlinks it meets (coreutils default -P: the links themselves change).
+# cd into $1, a real path from ipbx_owned_path, and check that the directory
+# entered is that path (getcwd of the kernel, not $PWD): a middle directory
+# asterisk owns may have been swapped for a symlink since it was resolved.
+# Once inside, later swaps of the names above cannot move the cwd.
+ipbx_cd_real() {
+	if CDPATH= cd -P -- "$1" >/dev/null 2>&1 && [ "$(env pwd -P)" = "$1" ]; then
+		return 0
+	fi
+	echo "WARNING: not changing permissions of '$1': not a directory, or not that one any more" >&2
+	return 1
+}
+
+# chown -R owner path, path through ipbx_owned_path. The walk starts from the
+# directory itself (cwd, "."), never by its name again, so a component
+# swapped after the check cannot lead it elsewhere; -R never follows the
+# symlinks it meets (-P: the links themselves change). Only directories
+# (the callers pass directories): anything else is skipped with a warning.
 ipbx_chown_r() {
 	local _icr_path
 	_icr_path=$(ipbx_owned_path "$2") || return 0
-	chown -R -P -- "$1" "$_icr_path"
+	(
+		ipbx_cd_real "$_icr_path" || exit 1
+		chown -R -P -- "$1" .
+	)
 }
 
 # chmod -R mode path, path through ipbx_owned_path (chmod -R skips symlinks)
