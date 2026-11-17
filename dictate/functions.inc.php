@@ -104,7 +104,7 @@ function dictate_senddictate($c) {
 	// come from ASTDB (user-set format, email and CID name), so filter them
 	// with the dictate_safe_*() whitelists right where the System()
 	// arguments are built
-	$ext->add($id, $c, '', new ext_system($asterisk_conf['astvarlibdir'].'/bin/audio-email.pl --file '.$asterisk_conf['astdatadir'].'/sounds/dictate/${AMPUSER}/${FILTER(A-Za-z0-9 ._-,${DICTFILE})}.raw --attachment dict-${FILTER(A-Za-z0-9 ._-,${DICTFILE})} --format ${FILTER(a-z0-9,${DICTFMT})} --to ${FILTER(A-Za-z0-9._%+@-,${DICTEMAIL})} --subject "Dictation from ${FILTER(A-Za-z0-9 .\,()-,${NAME})} Attached"'));
+	$ext->add($id, $c, '', new ext_system($asterisk_conf['astvarlibdir'].'/bin/audio-email.pl --file '.$asterisk_conf['astdatadir'].'/sounds/dictate/${AMPUSER}/${FILTER(A-Za-z0-9 ._-,${DICTFILE})}.raw --attachment dict-${FILTER(A-Za-z0-9 ._-,${DICTFILE})} --format ${FILTER(a-z0-9,${DICTFMT})} --to ${FILTER(-A-Za-z0-9._%+@,${DICTEMAIL})} --subject "Dictation from ${FILTER(-A-Za-z0-9 .\,(),${NAME})} Attached"'));
 	$ext->add($id, $c, '', new ext_playback('dictation-sent'));
 	$ext->add($id, $c, '', new ext_macro('hangupcall'));
 }

@@ -318,7 +318,8 @@ function fax_detect($astver=null){
  * where FILTER() and preg read it literally instead of as a range.
  */
 function fax_callerid_allowed_chars() {
-    return 'A-Za-z0-9 +.():@_<>-';
+    // '-' first: Asterisk's FILTER() reads a trailing '-' as an unfinished range
+    return '-A-Za-z0-9 +.():@_<>';
 }
 
 /* Caller-id whitelisted before fax_get_config() puts it on the System()

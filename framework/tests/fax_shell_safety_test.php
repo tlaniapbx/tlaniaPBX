@@ -44,7 +44,7 @@ check('fax_sanitize_callerid() exists', function_exists('fax_sanitize_callerid')
 check('fax_callerid_allowed_chars() exists', function_exists('fax_callerid_allowed_chars'));
 if (function_exists('fax_callerid_allowed_chars')) {
 	check('allowed set is the email/display whitelist (letters, digits, space and + - . ( ) : @ _ < >)',
-		fax_callerid_allowed_chars() === 'A-Za-z0-9 +.():@_<>-', fax_callerid_allowed_chars());
+		fax_callerid_allowed_chars() === '-A-Za-z0-9 +.():@_<>', fax_callerid_allowed_chars());
 }
 
 /* Hostile caller-ids: nothing shell-usable may survive the whitelist. */

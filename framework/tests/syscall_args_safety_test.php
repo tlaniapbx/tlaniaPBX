@@ -158,9 +158,9 @@ check('callback System() filters ${CALL} where the command is built',
 	strpos($src, '/bin/callback ${FILTER(0-9a-zA-Z+*#,${CALL})}') !== false);
 $src = file_get_contents(__DIR__.'/../../dictate/functions.inc.php');
 check('dictate System() filters ${DICTEMAIL} where the command is built',
-	strpos($src, '--to ${FILTER(A-Za-z0-9._%+@-,${DICTEMAIL})}') !== false);
+	strpos($src, '--to ${FILTER(-A-Za-z0-9._%+@,${DICTEMAIL})}') !== false);
 check('dictate System() filters ${NAME} where the command is built',
-	strpos($src, '${FILTER(A-Za-z0-9 .\,()-,${NAME})}') !== false);
+	strpos($src, '${FILTER(-A-Za-z0-9 .\,(),${NAME})}') !== false);
 check('dictate_update() stores a sanitized dictation email',
 	strpos($src, 'database_put("AMPUSER",$ext."/dictate/email",dictate_safe_email($email))') !== false);
 check('dictate System() filters ${DICTFILE} where the command is built',
@@ -174,7 +174,28 @@ check('timeconditions System() filters ${CALLERID(number)} where the command is 
 	strpos($src, '${FILTER(0-9+*#,${CALLERID(number)})}') !== false);
 $src = file_get_contents(__DIR__.'/../../recordings/functions.inc.php');
 check('recordings System() filters ${RECFILE} where the command is built',
-	strpos($src, 'rm ${ASTDATADIR}/sounds/${FILTER(A-Za-z0-9 ._-,${RECFILE})}.*') !== false);
+	strpos($src, '${FILTER(-A-Za-z0-9 ._/\x80-\xff,${RECFILE})}') !== false
+	&& strpos($src, 'rm "${ASTDATADIR}/sounds/${RECRM}".*') !== false);
+
+/* Asterisk's FILTER() reads a trailing '-' in the allowed set as an
+   unfinished range and drops the hyphen itself (verified on Asterisk 24.0.0:
+   FILTER(A-Za-z0-9 ._-,custom/x-1) gives customx1). A '-' meant literally
+   must come first. Scan every generated FILTER() set in the modules. */
+$trailing = array();
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__.'/../..', FilesystemIterator::SKIP_DOTS));
+foreach ($it as $f) {
+	$path = $f->getPathname();
+	if (substr($path, -4) !== '.php' || strpos($path, '/framework/tests/') !== false || strpos($path, '/.git/') !== false) {
+		continue;
+	}
+	// the set runs to the first comma not escaped as '\,'
+	if (preg_match_all('/FILTER\(((?:\\\\,|[^,])*)-,/', file_get_contents($path), $mm)) {
+		foreach ($mm[1] as $set) {
+			$trailing[] = str_replace(realpath(__DIR__.'/../..').'/', '', realpath($path)).": FILTER($set-,";
+		}
+	}
+}
+check("no FILTER() set ends with a literal '-' (Asterisk drops it)", $trailing === array(), implode("\n  ", $trailing));
 check('recordings_add() and recordings_set_file() store sanitized filenames',
 	strpos($src, '$filename = recordings_safe_filename($filename);') !== false
 	&& strpos($src, "rtrim(recordings_safe_filename(\$filename), '&')") !== false);
