@@ -28,6 +28,8 @@
 #   verificar el servidor). Es la ruta por defecto de HTTPSCERTFILE y del campo
 #   "certfile" de la página PJSIP Settings.
 # - pjsipsettings certfile/method con seq=97 (la marca): lo que guarda la página
+#   (sipsettings/install.php siembra ya certfile=$CERT y method=tlsv1_2: esas
+#   filas con los valores por defecto no son datos ajenos y no se borran)
 #   PJSIP Settings con sus valores por defecto al pulsar Submit.
 # - devices 650-652 (descripción 'transport-lab') con core_devices_add() y los
 #   campos devinfo_* del formulario; se borran con core_devices_del().
@@ -163,7 +165,7 @@ preflight() {
     local q="SELECT CONCAT_WS(' ', 'devices', id, description) FROM devices WHERE id IN ('650','651','652') AND NOT (description <=> 'transport-lab')
       UNION ALL SELECT CONCAT_WS(' ', 'users', extension, name) FROM users WHERE extension IN ('650','651','652')
       UNION ALL SELECT CONCAT_WS(' ', 'sip', id, 'sin device marcado') FROM sip WHERE id IN ('650','651','652') AND NOT EXISTS (SELECT 1 FROM devices d WHERE d.id=sip.id AND d.description <=> 'transport-lab') GROUP BY id
-      UNION ALL SELECT CONCAT_WS(' ', 'pjsipsettings', keyword, data, seq) FROM pjsipsettings WHERE keyword IN ('certfile','method') AND NOT (seq <=> $MARK_SEQ)
+      UNION ALL SELECT CONCAT_WS(' ', 'pjsipsettings', keyword, data, seq) FROM pjsipsettings WHERE keyword IN ('certfile','method') AND NOT (seq <=> $MARK_SEQ) AND NOT ((keyword = 'certfile' AND data <=> '$CERT') OR (keyword = 'method' AND data <=> 'tlsv1_2'))
       UNION ALL SELECT CONCAT_WS(' ', 'manager', name, permit) FROM manager WHERE name='$MGR' AND NOT (permit <=> '127.0.0.1/255.255.255.255' AND \`write\` <=> '')
       UNION ALL SELECT CONCAT_WS(' ', 'queues_config', extension, descr) FROM queues_config WHERE extension='$QUEUE' AND NOT (descr <=> 'Transport Q')"
     local foreign
