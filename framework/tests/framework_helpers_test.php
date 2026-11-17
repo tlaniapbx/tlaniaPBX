@@ -1,0 +1,80 @@
+<?php
+/*
+ * Framework helper defects found while migrating the optional modules
+ * (2026-11-16): each one warned or misbehaved on PHP 8.5.
+ *  - ipbx_which(): read $path[0] when `which` found nothing.
+ *  - helpers/Email.php: next(explode(...)) passes a temporary by reference.
+ *  - php-asmanager.php: AST_SPOOL_DIR read $asterisk_conf, unset when the
+ *    library is included from inside a function.
+ *  - retrieve_conf: created missing conf files with `touch $target` and
+ *    `chown asterisk.asterisk $target` (unquoted path; deprecated owner.group).
+ *
+ * Usage: php -d error_reporting=-1 framework/tests/framework_helpers_test.php
+ */
+error_reporting(E_ALL);
+$failures = 0;
+function check($name, $ok, $detail = '') {
+	global $failures;
+	echo ($ok ? 'PASS' : 'FAIL').": $name".((!$ok && $detail !== '') ? "\n  $detail" : '')."\n";
+	if (!$ok) {
+		$failures++;
+	}
+}
+$fw = dirname(__DIR__);
+$lib = $fw.'/amp_conf/htdocs/admin/libraries';
+$mode = $argv[1] ?? '';
+
+if ($mode === 'which') {
+	$amp_conf = array();
+	function __($s) { return $s; }
+	class issabelpbx_conf {
+		public static function &create() { static $o; $o = $o ?: new issabelpbx_conf(); return $o; }
+		public function get_conf_setting($k) { return ''; }
+		public function define_conf_setting($k, $v) { }
+		public function commit_conf_settings() { }
+	}
+	require $lib.'/utility.functions.php';
+	$r = ipbx_which('definitely-not-a-binary-xyz');
+	echo 'RESULT='.var_export($r, true)."\n";
+	exit(0);
+}
+if ($mode === 'asman') {
+	function load_asman() {
+		$bootstrap_settings = array('amportal_conf_initialized' => true);
+		$amp_conf = array('ASTETCDIR' => '/etc/asterisk', 'ASTSPOOLDIR' => '/var/spool/asterisk');
+		require dirname(__DIR__).'/amp_conf/htdocs/admin/libraries/php-asmanager.php';
+	}
+	load_asman();
+	echo 'SPOOL='.AST_SPOOL_DIR."\n";
+	exit(0);
+}
+
+$run = function ($m) {
+	return shell_exec(escapeshellarg(PHP_BINARY).' -d error_reporting=-1 -d display_errors=1 '.escapeshellarg(__FILE__).' '.$m.' 2>&1');
+};
+$out = $run('which');
+check('ipbx_which() of a missing binary returns false without warnings',
+	strpos($out, 'RESULT=false') !== false && !preg_match('/Warning|Notice|Deprecated/', $out), trim($out));
+$out = $run('asman');
+check('php-asmanager.php included from a function defines AST_SPOOL_DIR without warnings',
+	strpos($out, 'SPOOL=/var/spool/asterisk') !== false && !preg_match('/Warning|Notice|Deprecated/', $out), trim($out));
+
+$email = file_get_contents($fw.'/amp_conf/htdocs/admin/helpers/Email.php');
+check('Email.php no longer passes explode() to next() by reference', strpos($email, 'next(explode(') === false);
+
+$rc = file_get_contents($fw.'/amp_conf/bin/retrieve_conf');
+check('retrieve_conf: no unquoted touch/chown of $target', strpos($rc, 'exec("touch $target"') === false && strpos($rc, 'chown asterisk.asterisk $target') === false);
+check('retrieve_conf: owner given as asterisk:asterisk', strpos($rc, "'chown asterisk:asterisk '") !== false);
+
+/* res_pjsip_notify does not load without pjsip_notify.conf (restart module,
+ * phone check-cfg); verified on Asterisk 24: 0 -> 1 module loaded. */
+$pn = @file_get_contents($fw.'/amp_conf/astetc/pjsip_notify.conf');
+check('astetc ships pjsip_notify.conf with check-cfg/reboot entries',
+	$pn !== false && strpos($pn, '[polycom-check-cfg]') !== false && strpos($pn, '[yealink-reboot]') !== false
+	&& strpos($pn, '#tryinclude pjsip_notify_custom.conf') !== false);
+$spec = file_get_contents(dirname($fw).'/issabelPBX.spec');
+check('spec recommends ghostscript and libtiff-tools for fax PDF attachments',
+	preg_match('/^Recommends:.*ghostscript.*libtiff-tools/m', $spec) === 1);
+
+echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
+exit($failures ? 1 : 0);

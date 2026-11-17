@@ -1011,11 +1011,11 @@ foreach($output as $file) {
 
     if (!file_exists($target)) {
         $output = array();
-        exec("touch $target", $output, $retcode);
+        exec('touch ' . escapeshellarg($target), $output, $retcode);
         if ($retcode != 0) {
             error("Error code $retcode: trying to create empty file $target");
         }
-        exec("chown asterisk.asterisk $target", $output, $retcode);
+        exec('chown asterisk:asterisk ' . escapeshellarg($target), $output, $retcode);
         if ($retcode != 0) {
             error("Error code $retcode: trying to create empty file $target");
         }
@@ -1028,7 +1028,7 @@ foreach($output as $file) {
 $target = $amp_conf['ASTETCDIR']."/cdr.conf";
 if (!file_exists($target)) {
     $output = array();
-    exec("touch $target", $output, $retcode);
+    exec('touch ' . escapeshellarg($target), $output, $retcode);
     if ($retcode != 0) {
         error("Error code $retcode: trying to create empty file $target");
     }

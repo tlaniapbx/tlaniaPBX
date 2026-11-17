@@ -78,7 +78,20 @@ if ($case === null) {
 		}
 		exec('rm -rf '.escapeshellarg($scratch));
 	}
-	echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
+	/* digium_phones: uninstall drops every table install creates */
+$dp_root = $root;
+$dp_inst = file_get_contents($dp_root.'/digium_phones/install.php');
+$dp_unin = file_get_contents($dp_root.'/digium_phones/uninstall.php');
+preg_match_all('/CREATE TABLE (?:IF NOT EXISTS )?`?([a-z_]+)/', $dp_inst, $dpc);
+$dp_missing = array();
+foreach (array_unique($dpc[1]) as $tbl) {
+	if (strpos($dp_unin, "'$tbl'") === false) {
+		$dp_missing[] = $tbl;
+	}
+}
+check('digium_phones uninstall drops every table its install creates', count($dpc[1]) > 0 && $dp_missing === array(), implode(' ', $dp_missing));
+
+echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 	exit($failures ? 1 : 0);
 }
 

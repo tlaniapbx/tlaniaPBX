@@ -23,7 +23,8 @@ if (!isset($bootstrap_settings['amportal_conf_initialized']) || !$bootstrap_sett
 }
 
 define('AST_CONFIG_DIR', $amp_conf['ASTETCDIR']);
-define('AST_SPOOL_DIR', $asterisk_conf['astspooldir']);
+// $asterisk_conf is not set when this library is included from a function
+define('AST_SPOOL_DIR', $asterisk_conf['astspooldir'] ?? ($amp_conf['ASTSPOOLDIR'] ?? '/var/spool/asterisk'));
 define('AST_TMP_DIR', AST_SPOOL_DIR . '/tmp/');
 define('DEFAULT_PHPAGI_CONFIG', AST_CONFIG_DIR . '/phpagi.conf');
 

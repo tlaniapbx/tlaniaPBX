@@ -1027,8 +1027,10 @@ function ipbx_which($app) {
                 '/usr/bin/which' //centos/mac osx
         );
 
+        $path = array();
         foreach ($which as $w) {
-            exec($w . ' ' . $app, $path, $ret);
+            $path = array();
+            exec($w . ' ' . escapeshellarg($app) . ' 2>/dev/null', $path, $ret);
 
             //exit if we have a posotive find
             if ($ret === 0) {
@@ -1036,7 +1038,7 @@ function ipbx_which($app) {
             }
         }
 
-        if($path[0]) {
+        if(!empty($path[0])) {
             //if we have a path add it to issabelpbx settings
             $set = array(
                     'value'            => $path[0],

@@ -17,6 +17,9 @@ Requires:       /usr/bin/mysql, (mariadb-server or mariadb-server-any)
 Requires:       php php-cli php-mysqlnd php-mbstring php-pear php-process php-xml
 Requires:       perl-Digest-MD5 perl-URI perl-libwww-perl perl-LWP-Protocol-https
 Requires:       sox mpg123
+# fax2mail converts received faxes to PDF with tiff2pdf/gs; libtiff-tools is
+# in CRB on EL10, so these are weak deps (installed when available)
+Recommends:     ghostscript libtiff-tools
 # CDR/CEL reach asteriskcdrdb through res_odbc (cdr_adaptive_odbc, cel_odbc);
 # install_amp adds the DSNs to /etc/odbc.ini
 Requires:       unixODBC mariadb-connector-odbc
