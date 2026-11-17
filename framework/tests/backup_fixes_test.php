@@ -230,27 +230,23 @@ check('F3: mysqldump --ignore-table quoted',
 check('F3: mysqldump output redirect quoted',
 	preg_match('/\' > \'\s*\.\s*escapeshellarg\(\$sql_file\)/', $c) === 1);
 
-/* class.backup.php: store_backup() ssh + scp */
-check('F3: store_backup ssh/scp key quoted (2 sinks)',
-	substr_count($c, "escapeshellarg(\$s['key'])") === 2);
-check('F3: store_backup ssh/scp user@host quoted (2 sinks)',
-	substr_count($c, "escapeshellarg(\$s['user']) . '\@' . escapeshellarg(\$s['host'])") === 2);
-check('F3: store_backup ssh -p port quoted',
-	substr_count($c, "'-p ' . escapeshellarg(\$s['port'])") === 1);
+/* class.backup.php: store_backup() scp; ssh sinks go through backup_ssh_command(),
+ * which quotes the remote command twice (behavior: backup_ssh_safety_test.php) */
+check('F3: store_backup scp key quoted',
+	substr_count($c, "escapeshellarg(\$s['key'])") === 1);
+check('F3: store_backup scp user@host quoted',
+	substr_count($c, "escapeshellarg(\$s['user']) . '\@' . escapeshellarg(\$s['host'])") === 1);
 check('F3: store_backup scp -P port quoted',
 	substr_count($c, "'-P ' . escapeshellarg(\$s['port'])") === 1);
-check('F3: store_backup ssh mkdir -p path quoted',
-	strpos($c, "'mkdir -p ' . escapeshellarg(\$s['path']") !== false);
+check('F3: store_backup ssh mkdir via backup_ssh_command, path quoted for the remote shell',
+	strpos($c, "backup_ssh_command(\$s['key'], \$s['user'], \$s['host'], \$s['port'],") !== false
+	&& strpos($c, "'mkdir -p ' . escapeshellarg(\$s['path']") !== false);
 check('F3: store_backup scp destination path quoted',
 	strpos($c, ". ':' . escapeshellarg(\$s['path'] . '/' . \$this->b['_dirname'])") !== false);
 
 /* class.backup.php: maintenance() ssh ls + rm */
-check('F3: maintenance ssh key quoted (2 sinks)',
-	substr_count($c, "escapeshellarg(\$data['key'])") === 2);
-check('F3: maintenance ssh user@host quoted (2 sinks)',
-	substr_count($c, "escapeshellarg(\$data['user']) . '\@' . escapeshellarg(\$data['host'])") === 2);
-check('F3: maintenance ssh -p port quoted (2 sinks)',
-	substr_count($c, "'-p ' . escapeshellarg(\$data['port'])") === 2);
+check('F3: maintenance ssh ls + rm via backup_ssh_command (2 sinks)',
+	substr_count($c, "backup_ssh_command(\$data['key'], \$data['user'], \$data['host'], \$data['port'],") === 2);
 check('F3: maintenance ssh ls -1 path quoted',
 	strpos($c, "'ls -1 ' . escapeshellarg(") !== false);
 check('F3: maintenance ssh rm path quoted',
@@ -261,15 +257,12 @@ check('F3: class.backup.php unquoted user@host removed',
 /* functions.inc/restore.php: jstree ssh listing */
 check('F3: jstree ssh listing function found', $j !== null);
 if ($j !== null) {
-	check('F3: jstree ssh key quoted',
-		strpos($j, "escapeshellarg(\$s['key'])") !== false);
-	check('F3: jstree ssh user@host quoted',
-		strpos($j, "escapeshellarg(\$s['user']) . '\@' . escapeshellarg(\$s['host'])") !== false);
-	check('F3: jstree ssh -p port quoted',
-		strpos($j, "'-p ' . escapeshellarg(\$s['port'])") !== false);
-	check('F3: jstree ssh cd path quoted',
-		strpos($j, "'\"cd ' . escapeshellarg(\$s['path'] . '/' . \$path) . ';'" ) !== false
-		|| strpos($j, "\"cd \" . escapeshellarg(\$s['path'] . '/' . \$path)") !== false);
+	/* the old '"cd ' . escapeshellarg(...)' form sat inside local double quotes,
+	 * where $() still expanded (R1, 2026-11-16 review) */
+	check('F3: jstree ssh via backup_ssh_command',
+		strpos($j, "backup_ssh_command(\$s['key'], \$s['user'], \$s['host'], \$s['port'], \$remote)") !== false);
+	check('F3: jstree remote cd path quoted for the remote shell',
+		strpos($j, "'cd ' . escapeshellarg(\$s['path'] . '/' . \$path)") !== false);
 	check('F3: jstree ssh unquoted user@host removed',
 		strpos($j, "\$s['user'] . '\@' . \$s['host']") === false);
 	check('F3: jstree path no longer pre-mangled with escapeshellcmd (double escaping)',

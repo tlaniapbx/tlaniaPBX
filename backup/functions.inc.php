@@ -12,6 +12,25 @@ require_once($dir . '/functions.inc/restore.php');
 
 
 /**
+ * Build an ssh command line that runs $remote on a backup server.
+ *
+ * ssh joins its arguments after the host and hands them to the REMOTE
+ * shell, so $remote must already quote its own arguments for that shell
+ * (escapeshellarg on each path); here it is quoted once more for the local
+ * shell that exec() uses.
+ */
+function backup_ssh_command($key, $user, $host, $port, $remote) {
+	return implode(' ', array(
+		ipbx_which('ssh'),
+		'-o StrictHostKeyChecking=no',
+		'-i', escapeshellarg($key),
+		'-p', escapeshellarg($port),
+		escapeshellarg($user . '@' . $host),
+		escapeshellarg($remote),
+	));
+}
+
+/**
 * do variable substitution 
 */
 function backup___($var) {

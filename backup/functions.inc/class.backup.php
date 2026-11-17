@@ -386,16 +386,8 @@ class Backup {
 					$s['host'] = backup___($s['host']);
 
 					//ensure directory structure
-					$cmd[] = ipbx_which('ssh');
-					$cmd[] = '-o StrictHostKeyChecking=no -i';
-					$cmd[] = escapeshellarg($s['key']);
-					$cmd[] = escapeshellarg($s['user']) . '\@' . escapeshellarg($s['host']);
-					$cmd[] = '-p ' . escapeshellarg($s['port']);
-					$cmd[] = 'mkdir -p ' . escapeshellarg($s['path']
-							. '/' . $this->b['_dirname']);
-
-					exec(implode(' ', $cmd));
-					unset($cmd);
+					exec(backup_ssh_command($s['key'], $s['user'], $s['host'], $s['port'],
+							'mkdir -p ' . escapeshellarg($s['path'] . '/' . $this->b['_dirname'])));
 
 					//put file
 					$cmd[] = ipbx_which('scp');
@@ -539,14 +531,8 @@ class Backup {
 				$dir = ftp_nlist($handle, '.');
 				break;
 			case 'ssh':
-				$cmd[] = ipbx_which('ssh');
-				$cmd[] = '-o StrictHostKeyChecking=no -i';
-				$cmd[] = escapeshellarg($data['key']);
-				$cmd[] = escapeshellarg($data['user']) . '\@' . escapeshellarg($data['host']);
-				$cmd[] = '-p ' . escapeshellarg($data['port']);
-				$cmd[] = 'ls -1 ' . escapeshellarg($data['path'] . '/' . $this->b['_dirname']);
-				exec(implode(' ', $cmd), $dir);
-				unset($cmd);
+				exec(backup_ssh_command($data['key'], $data['user'], $data['host'], $data['port'],
+						'ls -1 ' . escapeshellarg($data['path'] . '/' . $this->b['_dirname'])), $dir);
 				break;
 		}
 
@@ -597,15 +583,9 @@ class Backup {
 					unset($delete[$key]);
 					break;
 				case 'ssh':
-					$cmd[] = ipbx_which('ssh');
-					$cmd[] = '-o StrictHostKeyChecking=no -i';
-					$cmd[] = escapeshellarg($data['key']);
-					$cmd[] = escapeshellarg($data['user']) . '\@' . escapeshellarg($data['host']);
-					$cmd[] = '-p ' . escapeshellarg($data['port']);
-					$cmd[] = 'rm ' . escapeshellarg($data['path'] . '/' . '/' . $this->b['_dirname'] . '/' . $file);
-					exec(implode(' ', $cmd));
+					exec(backup_ssh_command($data['key'], $data['user'], $data['host'], $data['port'],
+							'rm ' . escapeshellarg($data['path'] . '/' . $this->b['_dirname'] . '/' . $file)));
 					unset($delete[$key]);
-					unset($cmd);
 					break;
 			}
 		}

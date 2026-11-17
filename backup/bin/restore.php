@@ -122,8 +122,8 @@ if (isset($vars['restore'], $vars['items'])) {
 		//get db
 		$cmd[] = ipbx_which('tar');
 		$cmd[] = 'zxOf';
-		$cmd[] = $vars['restore'];
-		$cmd[] = './' . $file;
+		$cmd[] = escapeshellarg($vars['restore']);
+		$cmd[] = escapeshellarg('./' . $file);
 		$cmd[] = '>';
 		$cmd[] = $path;
 
@@ -228,8 +228,8 @@ if (isset($vars['restore'], $vars['items'])) {
 			//get db
 			$cmd[] = ipbx_which('tar');
 			$cmd[] = 'zxOf';
-			$cmd[] = $vars['restore'];
-			$cmd[] = './' . $file;
+			$cmd[] = escapeshellarg($vars['restore']);
+			$cmd[] = escapeshellarg('./' . $file);
 			$cmd[] = '>';
 			$cmd[] = $path;
 		
@@ -325,7 +325,7 @@ if (isset($vars['restore'], $vars['items'])) {
 			backup_log(__('Restoring astDB...'));
 			$cmd[] = ipbx_which('tar');
 			$cmd[] = 'zxOf';
-			$cmd[] = $vars['restore'];
+			$cmd[] = escapeshellarg($vars['restore']);
 			$cmd[] = escapeshellarg('./' . $manifest['astdb']);
 			exec(implode(' ', $cmd), $file);
 			astdb_put(unserialize($file[0], array('allowed_classes' => false)), array('RINGGROUP', 'BLKVM', 'FM', 'dundi'));

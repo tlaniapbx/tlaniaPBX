@@ -178,8 +178,7 @@ switch ($var['action']) {
         ob_start(); 
         header('Content-Type: text/event-stream'); 
         header('Cache-Control: no-cache');
-        $cmd = $amp_conf['AMPBIN'] . '/restore.php --restore='
-                . $_SESSION['backup_restore_path'] 
+        $cmd = $amp_conf['AMPBIN'] . '/restore.php --restore=' . escapeshellarg($_SESSION['backup_restore_path'])
                 . ' --items=' 
                 . base64_encode(serialize($restore))
                 . ' 2>&1';

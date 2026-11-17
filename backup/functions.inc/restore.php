@@ -100,17 +100,10 @@ function backup_jstree_list_dir($id, $path = '') {
 			$s['path'] = backup___($s['path']);
 			$s['user'] = backup___($s['user']);
 			$s['host'] = backup___($s['host']);
-			$cmd[] = 'ssh';//TODO: path shouldnt be hardocded
-			$cmd[] = '-o StrictHostKeyChecking=no -i';
-			$cmd[] = escapeshellarg($s['key']);
-			$cmd[] = escapeshellarg($s['user']) . '\@' . escapeshellarg($s['host']);
-			$cmd[] = '-p ' . escapeshellarg($s['port']);
-			$cmd[] = '"cd ' . escapeshellarg($s['path'] . '/' . $path) . ';';
-			$cmd[] = 'find * -maxdepth 0 -type f -exec echo f:"{}" \;;';
-			$cmd[] = 'find * -maxdepth 0 -type d -exec echo d:"{}" \;"';
-			exec(implode(' ', $cmd), $ls);
-			//dbug(implode(' ', $cmd), $ls);
-			unset($cmd);
+			$remote = 'cd ' . escapeshellarg($s['path'] . '/' . $path)
+					. ' && { find * -maxdepth 0 -type f -exec echo f:"{}" \\; ;'
+					. ' find * -maxdepth 0 -type d -exec echo d:"{}" \\; ; }';
+			exec(backup_ssh_command($s['key'], $s['user'], $s['host'], $s['port'], $remote), $ls);
 			foreach ($ls as $file) {
 				$f = explode(':', $file);
 				if ($f[0] == 'd') {
