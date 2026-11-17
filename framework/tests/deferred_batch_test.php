@@ -251,6 +251,44 @@ if ($mode === 'sipsettings') {
 	child_report();
 }
 
+/* TLS seeding (transport_scenarios.sh, 2026-11-17): install seeded the
+ * certificate under the misspelled keyword `certtfile`, which the generator
+ * and the settings page never read, and seeded no TLS `method`, so a fresh
+ * install had no working TLS transport. */
+if ($mode === 'sipsettings_tls_legacy') {
+	$astman = null;
+	$db->row = array('keyword' => 'bindport');
+	$sql_results = array(
+		"/keyword = 'certtfile'/" => '/etc/asterisk/keys/custom.pem',
+		"/keyword = 'certfile'/" => null,
+		"/keyword = 'method'/" => null,
+	);
+	include $repo.'/sipsettings/install.php';
+	$all = implode(' | ', $sql_log);
+	check('sipsettings install: an existing certtfile row is renamed to certfile (path kept)',
+		count(preg_grep("/UPDATE pjsipsettings SET keyword\s*=\s*'certfile' WHERE keyword\s*=\s*'certtfile'/", $sql_log)) === 1, $all);
+	check('sipsettings install: no new certtfile row is inserted',
+		count(preg_grep("/values \('certtfile'/", $sql_log)) === 0, $all);
+	check('sipsettings install: a missing TLS method is seeded as tlsv1_2',
+		count(preg_grep("/values \('method','tlsv1_2',1\)/", $sql_log)) === 1, $all);
+	child_report();
+}
+if ($mode === 'sipsettings_tls_fresh') {
+	$astman = null;
+	$db->row = array('keyword' => 'bindport');
+	$sql_results = array(
+		"/keyword = 'certtfile'/" => null,
+		"/keyword = 'certfile'/" => null,
+		"/keyword = 'method'/" => 'tlsv1_3',
+	);
+	include $repo.'/sipsettings/install.php';
+	$all = implode(' | ', $sql_log);
+	check('sipsettings install: a missing certfile is seeded under the keyword the generator reads',
+		count(preg_grep("/values \('certfile','\/etc\/asterisk\/keys\/asterisk.pem',1\)/", $sql_log)) === 1, $all);
+	check('sipsettings install: a stored TLS method is kept', count(preg_grep("/values \('method'/", $sql_log)) === 0, $all);
+	child_report();
+}
+
 if (strpos($mode, 'sip_fallback_') === 0) {
 	// core not loaded: the fallback follows core_pjsip_default_bindport()
 	global $test_astver, $test_loaded;
@@ -305,7 +343,7 @@ if ($mode !== '') {
 
 /* ---- parent: run every case in its own process -------------------------- */
 $php = escapeshellarg(PHP_BINARY).' -d error_reporting=-1 -d display_errors=1 '.escapeshellarg(__FILE__);
-foreach (array('cidlookup_view', 'cidlookup_save', 'dynroute_view', 'dynroute_save', 'core_globals', 'sipsettings', 'install_amp') as $case) {
+foreach (array('cidlookup_view', 'cidlookup_save', 'dynroute_view', 'dynroute_save', 'core_globals', 'sipsettings', 'sipsettings_tls_legacy', 'sipsettings_tls_fresh', 'install_amp') as $case) {
 	$out = array();
 	exec("$php $case 2>&1", $out, $rc);
 	foreach ($out as $line) {

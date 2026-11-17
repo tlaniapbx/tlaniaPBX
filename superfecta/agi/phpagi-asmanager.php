@@ -187,8 +187,14 @@ class AGI_AsteriskManager {
         $req .= "\r\n";
         $this->log("Sending Request down socket:",10);
         $this->log($req,10);
-        fwrite($this->socket, $req);
-        $response = $this->wait_response();
+        // no socket (Asterisk down, connect failed): nothing to write to;
+        // a false response lets the retry below reconnect
+        if ($this->socket && is_resource($this->socket)) {
+            fwrite($this->socket, $req);
+            $response = $this->wait_response();
+        } else {
+            $response = false;
+        }
 
         // If we got a false back then something went wrong, we will try to reconnect the manager connection to try again
         //
@@ -230,7 +236,7 @@ class AGI_AsteriskManager {
             $type = NULL;
             $parameters = array();
 
-            if (feof($this->socket) || !$this->socket) {
+            if (!$this->socket || !is_resource($this->socket) || feof($this->socket)) {
                 $this->log("Got EOF in wait_response() from socket waiting for response, returning false",10);
                 return false;
             }
@@ -320,14 +326,20 @@ class AGI_AsteriskManager {
         if(strpos($server, ':') !== false) {
             $c = explode(':', $server);
             $this->server = $c[0];
-            $this->port = $c[1];
+            $this->port = (int)$c[1];
         } else {
             $this->server = $server;
-            $this->port = $this->config['asmanager']['port'];
+            $this->port = (int)$this->config['asmanager']['port'];
         }
 
         // connect the socket
         $errno = $errstr = NULL;
+        // fsockopen() needs an int port: an empty/invalid one was a TypeError
+        if ($this->server === '' || $this->port <= 0) {
+            $this->log("Unable to connect to manager: no server/port configured");
+            $this->socket = false;
+            return false;
+        }
         $this->socket = @fsockopen($this->server, $this->port, $errno, $errstr);
         if(!$this->socket) {
             $this->log("Unable to connect to manager {$this->server}:{$this->port} ($errno): $errstr");
@@ -362,8 +374,15 @@ class AGI_AsteriskManager {
      * @example examples/sip_show_peer.php Get information about a sip peer
      */
     function disconnect() {
-        $this->logoff();
-        fclose($this->socket);
+        // only a live socket can be logged off and closed (after a failed
+        // connect it is false and fwrite()/fclose() are fatal on PHP 8)
+        if ($this->socket && is_resource($this->socket)) {
+            $this->logoff();
+            if (is_resource($this->socket)) {
+                fclose($this->socket);
+            }
+        }
+        $this->socket = false;
     }
 
     /**

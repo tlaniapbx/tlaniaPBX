@@ -470,6 +470,8 @@ class core_conf {
         $netmask         = array();
 
         $cert_file       = '';
+        $legacy_cert     = '';
+        $tls_method      = '';
         $nat             = '';
 
         foreach($results as $result) {
@@ -488,7 +490,11 @@ class core_conf {
                 $tlsbindport = ($value<>'')?$value:$tlsbindport_df; 
             } else 
             if($kw=='method') {
-               $output3[]="method=$value";
+               $tls_method = $value;
+            } else
+            if($kw=='certtfile') {
+                // older installs seeded the certificate under this typo
+                $legacy_cert = trim($result['data']);
             } else
             if($kw=='certfile') {
                 // keep the path's case (only keywords and flags are case-insensitive)
@@ -522,12 +528,19 @@ class core_conf {
         if(!isset($tlsbindaddr)) $tlsbindaddr = $tlsbindaddr_df;
         if(!isset($tlsbindport)) $tlsbindport = $tlsbindport_df;
 
+        if($cert_file=='' && $legacy_cert<>'') {
+            $cert_file = $legacy_cert;
+        }
         if($cert_file<>'') {
             $priv_key_file = $cert_file;
         } else {
             $cert_file     = '/etc/asterisk/keys/asterisk.pem';
-            $priv_key_file = '/etc/asterisk/keys/asterisk.key';
+            // the combined pem holds the key too when no separate .key exists
+            $priv_key_file = file_exists('/etc/asterisk/keys/asterisk.key') ? '/etc/asterisk/keys/asterisk.key' : $cert_file;
         }
+        // pjproject's default method is refused by OpenSSL 3 (EL10, "no
+        // protocols available"): default to the settings page's tlsv1_2
+        $output3[]="method=".($tls_method<>'' ? $tls_method : 'tlsv1_2');
         $output3[]="cert_file=$cert_file";
         $output3[]="priv_key_file=$priv_key_file";
 

@@ -49,6 +49,28 @@ if ($mode === 'asman') {
 	exit(0);
 }
 
+if ($mode === 'amidown') {
+	function load_asman_down() {
+		$bootstrap_settings = array('amportal_conf_initialized' => true);
+		$amp_conf = array('ASTETCDIR' => '/nonexistent', 'ASTSPOOLDIR' => '/var/spool/asterisk');
+		require dirname(__DIR__).'/amp_conf/htdocs/admin/libraries/php-asmanager.php';
+	}
+	load_asman_down();
+	// Asterisk down: nothing listens on port 1
+	$m = new AGI_AsteriskManager(null, array('server' => '127.0.0.1', 'port' => '1', 'username' => 'u', 'secret' => 's'));
+	$m->socket = false;
+	$r = $m->send_request('Ping', array(), true);
+	echo 'SEND='.var_export($r, true)."\n";
+	$m->disconnect();
+	echo 'DISCONNECT=ok socket='.var_export($m->socket, true)."\n";
+	// configured client whose Asterisk went away: the retry reconnects and fails cleanly
+	$m->server = '127.0.0.1';
+	$m->port = 1;
+	$m->socket = false;
+	echo 'SEND2='.var_export($m->send_request('Ping', array(), true), true)."\n";
+	exit(0);
+}
+
 $run = function ($m) {
 	return shell_exec(escapeshellarg(PHP_BINARY).' -d error_reporting=-1 -d display_errors=1 '.escapeshellarg(__FILE__).' '.$m.' 2>&1');
 };
@@ -84,6 +106,21 @@ check('dbug_printtree() recurses into itself (printtree() does not exist)',
 	strpos($util, 'printtree($val') === false || strpos($util, 'dbug_printtree($val, $indent)') !== false);
 check('generated-CSS delete warning uses the defined $mainstyle_css_gen',
 	strpos($util, '$mainstyle_css_generated_full_path') === false);
+
+$out = $run('amidown');
+check('php-asmanager with Asterisk down: send_request() returns false (no fwrite(false) fatal)',
+	strpos($out, 'SEND=false') !== false && strpos($out, 'TypeError') === false && strpos($out, 'Fatal') === false, trim($out));
+check('php-asmanager configured client, Asterisk gone: retry fails cleanly with false',
+	strpos($out, 'SEND2=false') !== false, trim($out));
+check('php-asmanager with Asterisk down: disconnect() is safe and leaves no socket',
+	strpos($out, 'DISCONNECT=ok socket=false') !== false, trim($out));
+foreach (array('framework/amp_conf/agi-bin/phpagi-asmanager.php', 'superfecta/agi/phpagi-asmanager.php') as $copy) {
+	$cs = file_get_contents(dirname($fw).'/'.$copy);
+	check("$copy: socket checked before fwrite/feof and in disconnect()",
+		strpos($cs, 'if ($this->socket && is_resource($this->socket)) {') !== false
+		&& strpos($cs, '!$this->socket || !is_resource($this->socket) || feof($this->socket)') !== false
+		&& strpos($cs, 'feof($this->socket) || !$this->socket') === false);
+}
 
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);

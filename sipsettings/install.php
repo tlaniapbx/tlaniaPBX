@@ -97,7 +97,8 @@ if(DB::IsError($check)) {
 
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('bindport','".$sipsettings_pjsip_bindport."',1)");
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('tlsbindport','5067',1)");
-	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('certtfile','/etc/asterisk/keys/asterisk.pem',1)");
+	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('certfile','/etc/asterisk/keys/asterisk.pem',1)");
+	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('method','tlsv1_2',1)");
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('ALLOW_SIP_ANON','no',1)");
 
 } 
@@ -117,11 +118,32 @@ if ($PJtlsbindport === null || $PJtlsbindport === false) {
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('tlsbindport','5067',1)");
 	out(__("Add tlsbindport.."));
 }
-$sql = "SELECT data FROM pjsipsettings WHERE keyword = 'certtfile'";
-$PJcerttfile = sql($sql,'getOne');
-if (!$PJcerttfile) {
-	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('certtfile','/etc/asterisk/keys/asterisk.pem',1)");
-	out(__("Add certfile.."));
+// The certificate used to be seeded as 'certtfile' (typo), which neither the
+// transport generator nor the settings page read: a fresh install had no
+// TLS transport. Rename a legacy row (keeping its path) or seed 'certfile'.
+$PJcertfile = sql("SELECT data FROM pjsipsettings WHERE keyword = 'certfile'", 'getOne');
+$PJcerttfile = sql("SELECT data FROM pjsipsettings WHERE keyword = 'certtfile'", 'getOne');
+if ($PJcertfile === null || $PJcertfile === false) {
+	if ($PJcerttfile !== null && $PJcerttfile !== false) {
+		sql("UPDATE pjsipsettings SET keyword = 'certfile' WHERE keyword = 'certtfile'");
+		out(__("Rename certtfile to certfile.."));
+	} else {
+		sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('certfile','/etc/asterisk/keys/asterisk.pem',1)");
+		out(__("Add certfile.."));
+	}
+} elseif ($PJcerttfile !== null && $PJcerttfile !== false) {
+	sql("DELETE FROM pjsipsettings WHERE keyword = 'certtfile'");
+}
+// pjproject's default TLS method is refused by OpenSSL 3 (EL10): seed the
+// value the settings page shows as its default
+$PJmethod = sql("SELECT data FROM pjsipsettings WHERE keyword = 'method'", 'getOne');
+if ($PJmethod === null || $PJmethod === false || $PJmethod === '') {
+	if ($PJmethod === '') {
+		sql("UPDATE pjsipsettings SET data = 'tlsv1_2' WHERE keyword = 'method'");
+	} else {
+		sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('method','tlsv1_2',1)");
+	}
+	out(__("Add TLS method.."));
 }
 $sql = "SELECT data FROM pjsipsettings WHERE keyword = 'ALLOW_SIP_ANON'";
 $PJALLOW_SIP_ANON = sql($sql,'getOne');
