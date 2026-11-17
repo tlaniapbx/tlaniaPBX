@@ -1267,7 +1267,7 @@ function voicemail_get_settings($vmconf, $action, $extension="") {
             }
             break;
         case "tz":
-            if (is_array($vmconf) && is_array($vmconf["zonemessages"])) {
+            if (is_array($vmconf) && isset($vmconf["zonemessages"]) && is_array($vmconf["zonemessages"])) {
                 foreach ($vmconf["zonemessages"] as $key => $val) {
                     $settings[$key] = $val;
                 }

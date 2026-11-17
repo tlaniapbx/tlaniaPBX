@@ -54,7 +54,7 @@ function tts_get_config($engine) {
                 $text = $row['tts_text'];
                 $text_without_newlines = tts_sanitize_dialplan_text($text);
                 $ext->add('app-tts',$row['tts_id'], '', new ext_answer());
-                $ext->add('app-tts',$row['tts_id'], '', new ext_agi('issabel-tts.agi,"'.$text_without_newlines."\",$cur_engine,".base64_encode($tts_cmd[$cur_engine]).','.base64_encode($tts_template[$cur_engine])));
+                $ext->add('app-tts',$row['tts_id'], '', new ext_agi('issabel-tts.agi,"'.$text_without_newlines."\",$cur_engine,".base64_encode($tts_cmd[$cur_engine] ?? '').','.base64_encode($tts_template[$cur_engine] ?? '')));
                 $ext->add('app-tts',$row['tts_id'], '', new ext_goto($row['dest']));
             }
         break;

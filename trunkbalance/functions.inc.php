@@ -72,8 +72,21 @@ function trunkbalance_del($id){
 	$results = sql("DELETE FROM `trunkbalance` WHERE trunkbalance_id = '$id'","query");
 }
 
+/* Form POST with every column key present: unchecked checkboxes (disabled,
+   dp_andor, notdp_andor, count_inbound, count_unanswered) are not posted, and
+   PHP 8 warns on each missing key. */
+function trunkbalance_post_defaults($post) {
+	foreach (array('desttrunk_id', 'disabled', 'description', 'dialpattern', 'dp_andor', 'notdialpattern', 'notdp_andor', 'billing_cycle', 'billingtime', 'billing_day', 'billingdate', 'billingperiod', 'endingdate', 'count_inbound', 'count_unanswered', 'loadratio', 'maxtime', 'maxnumber', 'maxidentical', 'timegroup_id', 'url', 'url_timeout', 'regex') as $k) {
+		if (!isset($post[$k])) {
+			$post[$k] = '';
+		}
+	}
+	return $post;
+}
+
 function trunkbalance_add($post){
 	global $db;
+	$post = trunkbalance_post_defaults($post);
 
 	$desttrunk_id = $db->escapeSimple($post['desttrunk_id']);
 	$disabled = $db->escapeSimple($post['disabled']);
@@ -84,7 +97,7 @@ function trunkbalance_add($post){
 	$notdp_andor = $db->escapeSimple($post['notdp_andor']);
 	$billing_cycle = $db->escapeSimple($post['billing_cycle']);
 	$billingtime = $db->escapeSimple($post['billingtime']);
-	$billingday = $db->escapeSimple($post['billingday']);
+	$billing_day = $db->escapeSimple($post['billing_day']);   // was $post['billingday'] (no such field) into an unused variable
 	$billingdate = $db->escapeSimple($post['billingdate']);
 	$billingperiod = $db->escapeSimple($post['billingperiod']);
 	$endingdate = $db->escapeSimple($post['endingdate']);
@@ -166,6 +179,7 @@ function trunkbalance_add($post){
 
 function trunkbalance_edit($id,$post){
 	global $db;
+	$post = trunkbalance_post_defaults($post);
 
 	$desttrunk_id = $db->escapeSimple($post['desttrunk_id']);
 	$disabled = $db->escapeSimple($post['disabled']);

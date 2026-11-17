@@ -42,8 +42,8 @@ function parking_get_config($engine) {
 
             // Need to setup featurecode.conf configuration for the parking lot:
             //
-            $parkpos1    = $lot['parkpos'];
-            $parkpos2    = $parkpos1 + $lot['numslots'] - 1;
+            $parkpos1    = (int)$lot['parkpos'];    // PHP 8: '' + n is a TypeError
+            $parkpos2    = $parkpos1 + (int)$lot['numslots'] - 1;
 
             // A bit confusing, park_context is when we call to park which seems to want 'default' from various testing
             // hint_context is basically the actual context thus what we set in config file and what we point hints at
@@ -230,8 +230,8 @@ function parking_generate_sub_park_user() {
 function parking_generate_sub_return_routing($lot, $pd) {
     global $ext;
 
-    $parkpos1    = $lot['parkpos'];
-    $parkpos2    = $parkpos1 + $lot['numslots'] - 1;
+    $parkpos1    = (int)$lot['parkpos'];    // PHP 8: '' + n is a TypeError
+    $parkpos2    = $parkpos1 + (int)$lot['numslots'] - 1;
 
     $prr = 'park-return-routing';
     $pexten = $lot['parkext'];

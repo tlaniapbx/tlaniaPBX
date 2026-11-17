@@ -95,6 +95,9 @@ function callback_post_values($post) {
 	foreach (array('description', 'callbacknum', 'deptname', 'sleep') as $key) {
 		$vals[$key] = isset($post[$key]) ? $post[$key] : '';
 	}
+	// sleep is an INT column: an empty or non-numeric delay is 0 (MariaDB's
+	// default STRICT_TRANS_TABLES rejects '' instead of storing 0)
+	$vals['sleep'] = callback_system_safe_sleep($vals['sleep']);
 	$goto = isset($post['goto0']) ? $post['goto0'] : '';
 	$vals['destination'] = ($goto != '' && isset($post[$goto])) ? $post[$goto] : '';
 	if (empty($vals['description'])) {

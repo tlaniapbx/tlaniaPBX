@@ -65,7 +65,7 @@ if ($extdisplay) {
 $helptext = __("Dynamic Features allow you to define custom feature codes  mapped to Asterisk applications. In this way you can trigger some action over an active call by dialing the configured feature code");
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
-echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Dynamic Feature').': '.$description : __("Add Dynamic Feature"))."</h2>$help</div>\n";
+echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Dynamic Feature').': '.$name : __("Add Dynamic Feature"))."</h2>$help</div>\n";
 ?>
 
 <form id="mainform" name="editDynamicFeature" action="<?php  $_SERVER['PHP_SELF'] ?>" method="post" onsubmit="return checkDynamicFeature(this);">

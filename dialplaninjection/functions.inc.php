@@ -36,7 +36,7 @@ function dialplaninjection_getinjections() {
     $sql = "select id, description, exten from dialplaninjection_dialplaninjections order by description";
     $results = $db->getAll($sql);
     if(DB::IsError($results))
-        $results = null;
+        $results = array();   // PHP 8: foreach over null warns
     foreach ($results as $val) {
         $exten = ($val[2])?'('.$val[2].') ':'';
         $tmparray[] = array($val[0], $exten.$val[1]);
@@ -50,7 +50,8 @@ function dialplaninjection_getcommands($injectionid) {
     $sql = "select id, command, sort from dialplaninjection_commands where injectionid = $injectionid order by sort";
     $results = $db->getAll($sql);
     if(DB::IsError($results))
-        $results = null;
+        $results = array();   // PHP 8: foreach over null warns
+    $tmparray = array();
     foreach ($results as $val)
         $tmparray[] = array($val[0], $val[1], $val[2]);
     return $tmparray;
@@ -62,7 +63,8 @@ function dialplaninjection_getcommandlabels($injectionid) {
     $sql = "SELECT substring(command,2,instr(command,'),')-2) as label FROM dialplaninjection_commands WHERE dialplaninjection_commands.injectionid = $injectionid and substring(command,1,1) = '(' and  substring(command,2,instr(command,'),')-2) <> ''";
     $results = $db->getAll($sql);
     if(DB::IsError($results))
-        $results = null;
+        $results = array();   // PHP 8: foreach over null warns
+    $tmparray = array();
     foreach ($results as $val)
         $tmparray[] = array($val[0]);
     return $tmparray;
@@ -74,7 +76,8 @@ function dialplaninjection_commandtypes() {
     $sql = "select command, description from dialplaninjection_commands_list order by description";
     $results = $db->getAll($sql);
     if(DB::IsError($results))
-        $results = null;
+        $results = array();   // PHP 8: foreach over null warns
+    $tmparray = array();
     foreach ($results as $val)
         $tmparray[] = array($val[0], $val[1]);
     return $tmparray;
@@ -91,7 +94,7 @@ function dialplaninjection_get_config($engine) {
         $sql = "select id, description, destination, exten from dialplaninjection_dialplaninjections";
         $results = $db->getAll($sql);
         if(DB::IsError($results))
-            $results = null;
+            $results = array();   // PHP 8: foreach over null warns
         foreach ($results as $val) {
             $injection = $val[0];
 

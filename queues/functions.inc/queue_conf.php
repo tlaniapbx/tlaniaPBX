@@ -65,6 +65,11 @@ class queues_conf {
 		$ver16 = version_compare($ast_version, '1.6', 'ge');
 		$ast_ge_14_25 = version_compare($ast_version,'1.4.25','ge');
 		$ast_ge_18 = version_compare($ast_version,'1.8','ge');
+		// Asterisk 12 removed eventwhencalled/eventmemberstatus (events are
+		// always sent) and Asterisk 21 removed monitor-type (MixMonitor only):
+		// app_queue logs "Unknown keyword" for each of them on every reload
+		$ast_ge_12 = version_compare($ast_version,'12','ge');
+		$ast_ge_21 = version_compare($ast_version,'21','ge');
 		
 		// legacy but in case someone was using this we will leave it
 		//TODO: abstract getters/setters from business logic
@@ -139,8 +144,15 @@ class queues_conf {
 						case 'answered_elsewhere': 
 						case 'skip_joinannounce': 
 							break;
+						case 'eventwhencalled':
+						case 'eventmemberstatus':
+							if ($ast_ge_12) {
+								break;
+							}
+							$output .= $keyword."=".$data."\n";
+							break;
 						case 'monitor-format':
-							if (strtolower($data) != 'no'){
+							if (!$ast_ge_21 && strtolower($data) != 'no'){
 								$output .= "monitor-type=mixmonitor\n";
 							}
 							break;

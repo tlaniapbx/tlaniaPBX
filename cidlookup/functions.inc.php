@@ -404,8 +404,8 @@ function cidlookup_edit($id,$post){
     $mysql_username = $db->escapeSimple($post['mysql_username']);
     $mysql_password = $db->escapeSimple($post['mysql_password']);
     $mysql_charset = $db->escapeSimple($post['mysql_charset']);
-    $opencnam_account_sid = $db->escapeSimple($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_account_sid']) : '';
-    $opencnam_auth_token = $db->escapeSimple($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_auth_token']) : '';
+    $opencnam_account_sid = !empty($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_account_sid']) : '';   // unchecked box is not posted
+    $opencnam_auth_token = !empty($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_auth_token']) : '';   // unchecked box is not posted
     $setvariable = $db->escapeSimple($post['setvariable']);
     $cache = $db->escapeSimple($post['cache']);
 

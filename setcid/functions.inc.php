@@ -18,7 +18,12 @@ function setcid_get_config($engine) {
 
                     $vars = explode(",",$row['variables']);
                     foreach($vars as $setvar) {
-                        list ($key, $val) = preg_split("/=/",$setvar);
+                        // no variables: explode() gives one '' entry, which made
+                        // an undefined-key warning and a useless Set(=)
+                        if (trim($setvar) === '') {
+                            continue;
+                        }
+                        list ($key, $val) = array_pad(preg_split("/=/",$setvar), 2, '');
                         $ext->add('app-setcid',$row['cid_id'], '', new ext_set($key,$val));
                     }
 

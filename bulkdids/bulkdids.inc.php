@@ -10,7 +10,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $modInstall = module_getinfo();
 
 $bulkdids_lang_exists = false;
-if ($modInstall['languages']['status'] == MODULE_STATUS_ENABLED && file_exists("modules/languages/functions.inc.php")) {
+if (($modInstall['languages']['status'] ?? null) == MODULE_STATUS_ENABLED && file_exists("modules/languages/functions.inc.php")) {
 	include_once("modules/languages/functions.inc.php"); // for using languages functions to retrieve language setting
 
 	if (function_exists("languages_incoming_get") && function_exists("languages_incoming_update")) {
@@ -19,7 +19,7 @@ if ($modInstall['languages']['status'] == MODULE_STATUS_ENABLED && file_exists("
 }
 
 $bulkdids_cidlookup_exists = false;
-if ($modInstall['cidlookup']['status'] == MODULE_STATUS_ENABLED && file_exists("modules/cidlookup/functions.inc.php")) {
+if (($modInstall['cidlookup']['status'] ?? null) == MODULE_STATUS_ENABLED && file_exists("modules/cidlookup/functions.inc.php")) {
 	include_once("modules/cidlookup/functions.inc.php"); // for using cidlookup functions to retrieve cidlookup setting
 
 	if (function_exists("cidlookup_did_add") && function_exists("cidlookup_did_del")) {
@@ -28,7 +28,7 @@ if ($modInstall['cidlookup']['status'] == MODULE_STATUS_ENABLED && file_exists("
 }
 
 $bulkdids_fax_exists = false;
-if ($modInstall['fax']['status'] == MODULE_STATUS_ENABLED && file_exists("modules/fax/functions.inc.php")) {
+if (($modInstall['fax']['status'] ?? null) == MODULE_STATUS_ENABLED && file_exists("modules/fax/functions.inc.php")) {
 	include_once("modules/fax/functions.inc.php"); // for using fax functions to retreive fax settings
 
 	if (function_exists("fax_save_incoming") && function_exists("fax_delete_incoming")) {

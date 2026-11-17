@@ -1001,15 +1001,15 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
         $hour_start = $hour_finish = '-';
         $minute_start = $minute_finish = '-';
     } else {
-        list($hour_start_string, $hour_finish_string) = explode('-', $time_hour);
+        list($hour_start_string, $hour_finish_string) = array_pad(explode('-', $time_hour), 2, null);   // a single value has no '-'
         if ($hour_start_string === '*') {
             $hour_start_string = $hour_finish_string;
         }
         if ($hour_finish_string === '*') {
             $hour_finish_string = $hour_start_string;
         }
-        list($hour_start, $minute_start) = explode( ':', $hour_start_string);
-        list($hour_finish, $minute_finish) = explode( ':', $hour_finish_string);
+        list($hour_start, $minute_start) = array_pad(explode( ':', (string)$hour_start_string), 2, null);
+        list($hour_finish, $minute_finish) = array_pad(explode( ':', (string)$hour_finish_string), 2, null);
         if ( !$hour_finish) {
             $hour_finish = $hour_start;
         }
@@ -1086,7 +1086,7 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
 
     // WDay could be *, day, day1-day2
     if ( $time_wday != '*' ) {
-        list($wday_start, $wday_finish) = explode('-', $time_wday);
+        list($wday_start, $wday_finish) = array_pad(explode('-', $time_wday), 2, null);   // a single day has no '-'
         if ($wday_start === '*') {
             $wday_start = $wday_finish;
         }
@@ -1228,7 +1228,7 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
 
     // MDay could be *, day, day1-day2
     if ( $time_mday != '*' ) {
-        list($mday_start, $mday_finish) = explode('-', $time_mday);
+        list($mday_start, $mday_finish) = array_pad(explode('-', $time_mday), 2, null);
         if ($mday_start === '*') {
             $mday_start = $mday_finish;
         }
@@ -1282,7 +1282,7 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
 
     // Month could be *, month, month1-month2
     if ( $time_month != '*' ) {
-        list($month_start, $month_finish) = explode('-', $time_month);
+        list($month_start, $month_finish) = array_pad(explode('-', $time_month), 2, null);
         if ($month_start === '*') {
             $month_start = $month_finish;
         }

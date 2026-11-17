@@ -66,7 +66,8 @@ function bosssecretary_get_config($engine){
                     $astman->database_put("bosssecretary","group/$id_group/member/$extension", "secretary");
                     $astman->database_put("bosssecretary","group/member/$extension", $id_group);
                 }
-                foreach ($group["chiefs"] as $extension)
+                // chiefs are optional: groups without one have no "chiefs" key
+                foreach ((isset($group["chiefs"]) ? $group["chiefs"] : array()) as $extension)
                 {
                     $astman->database_put("bosssecretary","group/$id_group/member/$extension", "chief");
                 }
@@ -269,7 +270,7 @@ function bosssecretary_to_group($groups)
             {
                 $newGroup[$group["id_group"]]["secretaries"][$group["secretary_extension"]] = $group["secretary_extension"];
             }
-            if (!isset($newGroup[$group["id_group"]]["chiefs"][$group["chief_extension"]]))
+            if (isset($group["chief_extension"]) && !isset($newGroup[$group["id_group"]]["chiefs"][$group["chief_extension"]]))
             {
                 $newGroup[$group["id_group"]]["chiefs"][$group["chief_extension"]] = $group["chief_extension"];
             }

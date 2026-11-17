@@ -6,6 +6,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //  Copyright 2013 Schmooze Com Inc.
 //  Copyright 2022 Issabel Foundation
 include('bulkdids.inc.php');
+$tabindex = isset($tabindex) ? $tabindex : 0;
 
 set_time_limit(3000);
 
@@ -19,9 +20,10 @@ function bulkdids_fatal($text)  {
 $change = false;
 $output = "";
 
-if ($_REQUEST["csv_type"] == "output") {
+$csv_type = isset($_REQUEST["csv_type"]) ? $_REQUEST["csv_type"] : "";
+if ($csv_type == "output") {
     bulkdids_exportdids_all();
-} elseif ($_REQUEST["csv_type"] == "input") {
+} elseif ($csv_type == "input") {
 
     if (!$_SESSION["AMP_user"]->checkSection("did")) {
         $output = "<h3>Access denied due to Administrator restrictions</h3>";

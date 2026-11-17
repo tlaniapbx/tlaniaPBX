@@ -64,7 +64,7 @@ if ($extdisplay){
 	//get details for this source
     $thisItem = trunkbalance_get($extdisplay);
 } else {
-	$thisItem = Array( 'description' => null, 'desttrunk_id' => null, 'disabled' => null, 'dp_andor' => null, 'notdp_andor' => null, 'billing_cycle'=>null, 'billing_day'=>null, 'count_inbound'=>null, 'count_unanswered'=>null);
+	$thisItem = Array( 'description' => null, 'desttrunk_id' => null, 'disabled' => null, 'dp_andor' => null, 'notdp_andor' => null, 'timegroup_id' => null, 'billing_cycle'=>null, 'billing_day'=>null, 'count_inbound'=>null, 'count_unanswered'=>null);
 }
 
 // get current verson of module

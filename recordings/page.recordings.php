@@ -783,7 +783,7 @@ function recording_sidebar($id, $num) {
     $extdisplay=$id;
     $type='';
     $rnaventries = array();
-    $rnaventries[] = array(-1,__("Built-in Recordings"),'','',"&usersnum=".urlencode($num)."&action=system");
+    $rnaventries[] = array(-1,__("Built-in Recordings"),'','',"&usersnum=".urlencode((string)$num)."&action=system");
     $tresults   = recordings_list();
     foreach($tresults as $tresult) {
         // result[0] = record id

@@ -15,8 +15,10 @@ function parking_check_extensions($exten=true) {
 	$lots = parking_get('all');
 	foreach ($lots as $id => $lot) {
 		$parkext 	= $lot['parkext'];
-		$parkpos1	= $lot['parkpos'];
-		$parkpos2	= $parkpos1 + $lot['numslots'] - 1;
+		// (int): a lot saved with an empty/non-numeric parkpos made PHP 8 throw a
+		// TypeError here and abort retrieve_conf (Apply Config)
+		$parkpos1	= (int)$lot['parkpos'];
+		$parkpos2	= $parkpos1 + (int)$lot['numslots'] - 1;
 
 		if (!is_array($exten) || in_array($parkext, $exten)) {
 			$extenlist[$parkext]['description'] = sprintf(__("ParkPlus: ParkCall %s"), $lot['name']);

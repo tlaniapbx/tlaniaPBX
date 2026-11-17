@@ -694,7 +694,7 @@ foreach ($trunkpriority as $key=>$trunk) {
 ?>
 		<tr>
 			<td><?php echo $key; ?>&nbsp;&nbsp;
-		    <select id='trunkpri<?php echo $key ?>' name="trunkpriority[<?php echo $key ?>]" style="background: <?php echo $trunkstate[$trunk]=="off"?"#FFF":"#DDD" ?> ;" onChange="showDisable(<?php echo $key ?>); return true;" class='componentSelectAutoWidth'>
+		    <select id='trunkpri<?php echo $key ?>' name="trunkpriority[<?php echo $key ?>]" style="background: <?php echo ($trunkstate[$trunk] ?? '')=="off"?"#FFF":"#DDD" ?> ;" onChange="showDisable(<?php echo $key ?>); return true;" class='componentSelectAutoWidth'>
 				<option value=""></option>
 				<?php 
 				foreach ($trunks as $name=>$display_description) {

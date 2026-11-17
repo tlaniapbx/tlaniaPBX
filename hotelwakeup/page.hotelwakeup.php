@@ -37,24 +37,29 @@ case "edit":
         $originalfile = '';
     }
 
-    $parts = preg_split("/T/",$_POST['datetime']);
-    $date = $parts[0];
-    $time = $parts[1];
-    $dateparts = preg_split("/-/",$date);
-    $timeparts = preg_split("/:/",$time);
+    // datetime-local value "YYYY-MM-DDTHH:MM"; an empty or malformed value
+    // leaves the missing parts empty and falls into the error below
+    $parts = explode("T", (string)($_POST['datetime'] ?? ''), 2);
+    $dateparts = explode("-", $parts[0]);
+    $timeparts = explode(":", $parts[1] ?? '');
 
     $HH   = $timeparts[0];
-    $MM   = $timeparts[1];
-    $ext  = $_POST['ExtBox'];
-    $DD   = $dateparts[2];
-    $MON  = $dateparts[1];
+    $MM   = $timeparts[1] ?? '';
+    $ext  = $_POST['ExtBox'] ?? '';
+    $DD   = $dateparts[2] ?? '';
+    $MON  = $dateparts[1] ?? '';
     $YYYY = $dateparts[0];
 
     //  check to prevent user from scheduling a call in the past
     if ($MM == "") {
         $MM = "0";
     }
-    $time_wakeup = mktime( $HH , $MM, 0, $MON, $DD, $YYYY );
+    // PHP 8 mktime() throws a TypeError on non-numeric strings: only call it
+    // with numeric parts, otherwise treat the time as invalid (in the past)
+    $time_wakeup = 0;
+    if (is_numeric($HH) && is_numeric($MM) && is_numeric($MON) && is_numeric($DD) && is_numeric($YYYY)) {
+        $time_wakeup = mktime((int)$HH, (int)$MM, 0, (int)$MON, (int)$DD, (int)$YYYY);
+    }
     $time_now = time( );
     $badtime = false;
     if ( $time_wakeup <= $time_now )  {

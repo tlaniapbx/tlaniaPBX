@@ -9357,7 +9357,7 @@ function core_devices_configpageload() {
                 $currentcomponent->addguielem('_top', new gui_link('del', $label, $delURL, true, false), 0);
                  */
 
-                if ($deviceInfo['device_user'] != 'none') {
+                if (($deviceInfo['device_user'] ?? null) != 'none') {   // key never set: link always shown, as on PHP 7
                     $editURL = $_SERVER['PHP_SELF'].'?display=users&skip=0&extdisplay='.$deviceInfo['user'];
                     $tlabel =  $deviceInfo['devicetype'] == 'adhoc' ? sprintf(__("Edit Default User: %s"),$deviceInfo['user']) : sprintf(__("Edit Fixed User: %s"),$deviceInfo['user']);
                     $label = '<span><img width="16" height="16" border="0" title="'.$tlabel.'" alt="" src="images/user_edit.png"/>&nbsp;'.$tlabel.'</span>';

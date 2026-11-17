@@ -697,6 +697,7 @@ function ivr_save_entries($id, $entries){
         die_issabelpbx($foo->getDebugInfo());
     }
 
+    $d = array();   // no usable entry: executeMultiple() over null warned
     if ($entries) {
         for ($i = 0; $i < count($entries['ext']); $i++) {
             //make sure there is an extension & goto set - otherwise SKIP IT

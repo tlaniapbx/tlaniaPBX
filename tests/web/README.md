@@ -62,3 +62,62 @@ y 2 si aborta antes de tocar datos. Tarda alrededor de un minuto.
   stdin, nunca en el argv del host.
 - El intento con clave errónea deja una línea `[SECURITY] Invalid Login` en
   `issabelpbx.log`; es esperada y no cuenta como error.
+
+# Recorrido de páginas de todos los módulos
+
+`module_pages_test.sh` abre, con la sesión de `admin`, cada página de cada
+módulo habilitado de IssabelPBX y falla si alguna no se ve bien. Solo hace
+`GET`: no crea, modifica ni borra datos.
+
+## Uso
+
+```sh
+DOCKER="sudo docker" issabelPBX/tests/web/module_pages_test.sh
+# solo algunos módulos:
+MODULES="core queues" DOCKER="sudo docker" issabelPBX/tests/web/module_pages_test.sh
+```
+
+Termina con `RESUMEN: PASS=n FAIL=m` y la lista de fallos; sale con 0 si todo
+pasa, 1 si algo falla y 2 si aborta (contenedor caído, login imposible).
+Con la instalación limpia del stack `issabel-dev` (60 módulos) visita unas 160
+páginas en alrededor de un minuto; con datos visita también sus vistas de
+edición. `VERBOSE=1` imprime cada `PASS`.
+
+| Variable | Por defecto | Uso |
+| --- | --- | --- |
+| `PBX_CONTAINER`, `PBX_URL`, `ISSABEL_ADMIN_USER`, `ISSABEL_ADMIN_PW` | como `crud_test.sh` | contenedor, URL y login |
+| `MODULES` | los de `modules.enabled=1` | lista de módulos a recorrer |
+| `MAX_SUBPAGES` | `8` | enlaces extra visitados por página |
+| `WEB_TEST_TMP` | `mktemp -d` (se borra) | cookies y el HTML de cada página (`pN.html`, en el orden de la salida) |
+
+## Qué páginas visita
+
+- Los módulos salen de MariaDB (`SELECT modulename FROM modules WHERE
+  enabled=1`) y sus páginas, del `module.xml` instalado en el contenedor: cada
+  hijo de `<menuitems>` es un `display=` (el atributo `display` manda si
+  existe, como en el panel `index`), incluidos los ocultos.
+- De cada página sigue los enlaces del cuerpo a la misma página que abren
+  otra vista: alta vacía (`action=add`), tecnologías de troncales
+  (`tech=PJSIP`, `tech=IAX2`…), elementos ya creados (`extdisplay=…`),
+  pestañas (`view=…`). Visita una por forma de enlace (mismas claves y mismos
+  `action`/`tech`/`view`/`type`) y como mucho `MAX_SUBPAGES`.
+- En extensiones y dispositivos, cada opción del selector `tech_hardware`
+  (el formulario de alta por tecnología).
+- Descarta todo enlace cuya clave o valor empiece por un verbo que cambia
+  estado (`del…`, `remov…`, `restart`, `reload`, `save`, `upload`,
+  `install`, `enable`, `disable`, `download`, `export`…) y los de AJAX
+  (`handler=`, `quietmode=`).
+
+## Qué comprueba en cada página
+
+| Comprobación | Falla si |
+| --- | --- |
+| HTTP | el código no es 200 |
+| sesión | aparece el formulario de login o falta la cabecera de sesión (`user_logout`) |
+| contenido | el cuerpo dice *Not found*, *Potential Security Breach* (`CHECKREFERER`) o queda vacío |
+| HTML | contiene `Fatal error`, `Uncaught …Error`, `Stack trace:`, `<b>Warning</b>:`/`Notice`/`Deprecated`, `SQLSTATE[`, `DB Error:` |
+| logs | aparece alguna línea nueva de error/warning/deprecación PHP en `/var/log/php-fpm/*.log`, `/var/log/httpd/*error_log` o `[PHP…]` (el manejador de issabelPBX escribe `[PHP-WARNING]`, `[PHP-DEPRECATED]`…)/`[ERROR]`/`[WARNING]`/`[FATAL]`/`[CRITICAL]`/`[DEPRECATED]` en `/var/log/asterisk/issabelpbx.log`; se cuentan las líneas antes y después de **cada** página, así cada línea se atribuye a la página que la produjo |
+
+Si una página pierde la sesión, vuelve a iniciarla para no arrastrar el fallo
+al resto. La clave web va a `curl` por stdin y la de MariaDB no sale del
+contenedor, igual que en `crud_test.sh`.

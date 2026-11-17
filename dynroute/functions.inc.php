@@ -116,6 +116,7 @@ function dynroute_get_config($engine) {
 			if(is_array($dynroutelist)) {
 				foreach($dynroutelist as $item) {
 					$id = "dynroute-".$item['dynroute_id'];
+					$query = '';   // sourcetype none/unknown: no lookup query
 					$details = dynroute_get_details($item['dynroute_id']);	
 					if ($item['sourcetype']=='mysql') {
 						if (version_compare($version, "1.6", "lt")) {
@@ -326,7 +327,7 @@ function dynroute_do_edit($id, $post) {
 		if (preg_match('/goto(\d+)/', $var, $match)) {
 			// This is a really horrible line of code. take N, and get value of fooN. See above. Note we
 			// get match[1] from the preg_match above
-             $dest = $post[$post[$var]];
+             $dest = $post[$post[$var]] ?? null;   // gotoN without a chosen destination
              $option_field = 'option'.$match[1];
 			 $cmd = isset($post[$option_field])?$post[$option_field]:'';
 			// Debugging if it all goes pear shaped.

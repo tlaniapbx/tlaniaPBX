@@ -501,7 +501,8 @@ function queues_get_config($engine) {
 
 
 				$userQueues = array();
-				if ($bmo && $bmo->Cos && $bmo->Cos->isLicensed()) {
+				$cos = null;   // no Class of Service module: neither branch sets it
+				if (!empty($bmo) && $bmo->Cos && $bmo->Cos->isLicensed()) {
 					$cos = $bmo->Cos;
 				} else if (function_exists('cos_islicenced') && cos_islicenced()) {
 					$cos = Cos::create();

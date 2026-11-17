@@ -91,7 +91,7 @@ if ($extdisplay) {
     $vars = explode(",",$row['variables']);
     $count=0;
     foreach($vars as $setvar) {
-        list ($key, $val) = preg_split("/=/",$setvar);
+        list ($key, $val) = array_pad(preg_split("/=/",$setvar), 2, '');   // '' when there are no variables
         ${"variables_custom_key_".$count} = $key;
         ${"variables_custom_val_".$count} = $val;
         $count++;

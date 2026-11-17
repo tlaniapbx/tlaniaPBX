@@ -7,6 +7,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //    Copyright 2013 Schmooze Com Inc.
 //
 include('bulkextensions.inc.php');
+$tabindex = isset($tabindex) ? $tabindex : 0;
 
 // This is a long running process, so extend time limit for execution.
 // Typical PHP default is 30 seconds, but this only allows 100 to 200

@@ -1,3 +1,4 @@
+<?php $tabindex = isset($tabindex) ? $tabindex : 0;   // show_view() does not pass it ?>
 <table class='table is-borderless is-narrow'>
 	<tr>
 		<td colspan='2'>
@@ -71,8 +72,8 @@
 			<?php echo ipbx_label(__("Disable Standard Prompt after Max Loops"), __("If the Max Loops are reached and the call goes to voicemail, checking this box will disable the standard voicemail prompt prompt that follows the user's recorded greeting. This default can be overriden with a unique ..vmx/vmxopts/loops AstDB entry for the given mode (busy/unavail) and user.")) ?>
 		</td>
 		<td>
-            <?php $checked = ($settings['VM_OPTS_LOOP']=='s')?' checked="checked" ':'';?>
-            <div class='field'><input type='checkbox' class='switch' id='VM_OPTS_LOOP' name='VM_OPTS_LOOP' value='s' <?php echo $checked;?> tabindex='<?php echo ++$tabindex;?>'/><label style='height:auto; line-height:1em; padding-left:3em;' for='VM_OPTS_LOOP'>&nbsp;</label></div>
+            <?php $checked = ($settings['VMX_OPTS_LOOP']=='s')?' checked="checked" ':'';?>
+            <div class='field'><input type='checkbox' class='switch' id='VMX_OPTS_LOOP' name='VMX_OPTS_LOOP' value='s' <?php echo $checked;?> tabindex='<?php echo ++$tabindex;?>'/><label style='height:auto; line-height:1em; padding-left:3em;' for='VMX_OPTS_LOOP'>&nbsp;</label></div>
 		</td>
 	</tr>
 	<tr>
@@ -80,8 +81,8 @@
 			<?php echo ipbx_label(__("Disable Standard Prompt on 'dovm' Extension"), __("If the special advanced extension of 'dovm' is used, checking this box will disable the standard voicemail prompt prompt that follows the user's recorded greeting. This default can be overriden with a unique ..vmx/vmxopts/dovm AstDB entry for the given mode (busy/unavail) and user.")) ?>
 		</td>
 		<td>
-            <?php $checked = ($settings['VM_OPTS_DOVM']=='s')?' checked="checked" ':'';?>
-            <div class='field'><input type='checkbox' class='switch' id='VM_OPTS_DOVM' name='VM_OPTS_DOVM' value='s' <?php echo $checked;?> tabindex='<?php echo ++$tabindex;?>'/><label style='height:auto; line-height:1em; padding-left:3em;' for='VM_OPTS_DOVM'>&nbsp;</label></div>
+            <?php $checked = ($settings['VMX_OPTS_DOVM']=='s')?' checked="checked" ':'';?>
+            <div class='field'><input type='checkbox' class='switch' id='VMX_OPTS_DOVM' name='VMX_OPTS_DOVM' value='s' <?php echo $checked;?> tabindex='<?php echo ++$tabindex;?>'/><label style='height:auto; line-height:1em; padding-left:3em;' for='VMX_OPTS_DOVM'>&nbsp;</label></div>
 		</td>
 	</tr>
 	<tr class='is-hidden'>
