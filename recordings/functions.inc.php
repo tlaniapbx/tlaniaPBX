@@ -19,7 +19,11 @@ $recordings_astsnd_path .= "/sounds/";
    sounds directory. recordings_add() and recordings_set_file() store only
    sanitized filenames, and the System() line filters ${RECFILE} again. */
 function recordings_safe_filename($value) {
-	$value = preg_replace('/[^A-Za-z0-9 .\/_&\-]/', '', (string)$value);
+	$value = (string)$value;
+	// keep non-ASCII letters (Menú, Atención): the file on disk keeps them,
+	// so the stored name must match it; invalid UTF-8 bytes are dropped
+	$value = mb_convert_encoding($value, 'UTF-8', 'UTF-8');
+	$value = preg_replace('/[^\p{L}\p{N} .\/_&\-]/u', '', $value);
 	$value = str_replace('..', '', $value);
 	return trim($value, '/');
 }
@@ -111,10 +115,15 @@ function recordings_get_config($engine) {
 			//
 			// If we get here from *77 then we don't have ARG2, so just skip the remove, otherwise we have two paths
 			$ext->add($context, $exten, '', new ext_gotoif('$["${ARG2}" = ""]','skipremove'));
-			// RECFILE here is the recordings-table filename from ${ARG2}:
-			// filter it to plain filename characters so no shell metacharacter
-			// or path traversal reaches the System() rm
-			$ext->add($context, $exten, '', new ext_system('rm ${ASTDATADIR}/sounds/${FILTER(A-Za-z0-9 ._-,${RECFILE})}.*'));
+			// RECFILE here is the recordings-table filename from ${ARG2}.
+			// FILTER keeps only filename characters: '-' goes first because
+			// Asterisk reads a trailing '-' as an unfinished range, '/' keeps
+			// sound subdirectories (custom/...) and \x80-\xff keeps UTF-8 names.
+			// No shell metacharacter survives, the path is double-quoted for
+			// the spaces, and a '..' skips the rm instead of escaping sounds/.
+			$ext->add($context, $exten, '', new ext_setvar('RECRM', '${FILTER(-A-Za-z0-9 ._/\x80-\xff,${RECFILE})}'));
+			$ext->add($context, $exten, '', new ext_gotoif('$[${REGEX("[.][.]" ${RECRM})}]', 'skipremove'));
+			$ext->add($context, $exten, '', new ext_system('rm "${ASTDATADIR}/sounds/${RECRM}".*'));
 			if ($ast_ge_16) {
 				// Added in Asterisk 1.6: "If the user hangs up during a recording, all data is lost".
 				// Third option - k: Keep recorded file upon hangup.
