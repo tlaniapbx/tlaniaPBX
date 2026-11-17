@@ -66,3 +66,22 @@ Con F4-D/F4-E, los 82 árboles quedan auditados en profundidad y corregidos.
 
 Gating Fase 6 resuelto: los escenarios web de customerdb/inventorydb (drawListMenu) y el save de phpagiconf ya no distorsionan el runtime.
 
+
+## Revisión independiente de las correcciones SEC/TD (2026-11-16, sesión de revisión)
+
+Un revisor independiente leyó el diff de código del programa (`bca33d33..HEAD`, 54 archivos) contra el código, sin fiarse de los mensajes de commit. Encontró defectos **introducidos por las propias correcciones**. Cada uno se verificó en el código, la mayoría en runtime sobre Asterisk 24.0.0, y se corrigió con prueba de regresión:
+
+| ID | Severidad | Ubicación | Defecto | Corrección |
+|---|---|---|---|---|
+| R1 | HIGH (CWE-78) | `backup/functions.inc/restore.php` | El fix cambió `escapeshellcmd()` por `escapeshellarg()` **dentro** de comillas dobles locales: `list_dir&path=x$(cmd)` ejecutaba `cmd` como asterisk | `0160ff19`: `backup_ssh_command()`, comando remoto citado dos veces |
+| R8 | MEDIUM (CWE-78) | `backup/functions.inc/class.backup.php`, `bin/restore.php`, `page.backup_restore.php` | mkdir/ls/rm por ssh citados solo para el shell local (ssh re-parsea en el remoto); nombres del archivo y del manifest sin citar en tar | `0160ff19` |
+| R2 | HIGH funcional | `writequeuelog/functions.inc.php` | SEC-10 borraba todo `${...}`: los valores por defecto `${UNIQUEID}`/`${QUEUENUM}` quedaban vacíos (módulo roto) | `4ca00aac`: se conservan referencias simples; funciones/expresiones neutralizadas |
+| R3 | HIGH funcional | `recordings/functions.inc.php` | `FILTER(A-Za-z0-9 ._-)` quitaba `/` y `-` (la re-grabación no borraba el audio viejo); nombres con acentos no se podían guardar | `77887170` |
+| — | MEDIUM funcional | `dictate`, `fax` | Mismo defecto del `-` final en `FILTER()`: el dictado para `juan-perez@...` se enviaba a `juanperez@...` | `c116e136` + chequeo global de `FILTER()` |
+| R4 | MEDIUM funcional | `digium_phones/conf/res_digium_phone_devices.php` | Borraba `#` y `;` de los valores (secrets con `#` dejaban de registrar) | `1e637e6c`: `;`→`\;`, solo `#`/`[` iniciales |
+| R5 | MEDIUM funcional | `paging/agi-bin/page.agi` | `PJSIP_ENDPOINT(name)` sin campo devuelve vacío en Asterisk 24: el soporte PJSIP de SPAGE nunca funcionó | `9fd31238`: `PJSIP_ENDPOINT(name,aors)` |
+| R6 | MEDIUM (CWE-79) | `customerdb`, `inventorydb` | SEC-17 escapó solo el nombre del `<h2>`; `extdisplay`, inputs, options y nav seguían sin escapar (XSS reflejado) | `ab17916b` + prueba que renderiza las páginas |
+| R7 | HIGH (CWE-78) | `tts/agi-bin/issabel-tts.agi` | Motor `custom`: `{TEXT}` crudo en el shell (el texto puede traer `${CALLERID(name)}`); "piper sin break" era falso positivo | `955327f8` |
+| R9 | LOW | `phpagiconf`, `backup/bin/restore.php` | Inputs sin escapar y secret AMI en claro; whitelist de restore descartaba nombres con acentos | `b9bf2577` |
+
+Además, preexistentes en upstream: TD-32 seguía roto también en el horario `custom` (`17c76b99`), y sin `ext-gettext` todo issabelPBX moría con `Cannot redeclare __()` (`7acb4565`).
