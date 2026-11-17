@@ -72,7 +72,7 @@ switch ($action) {
 $rnavitems = array();
 $setcids   = setcid_list();
 foreach ($setcids as $row) {
-    $rnavitems[]=array($row['cid_id'],$row['description'],'','');
+    $rnavitems[]=array($row['cid_id'],htmlspecialchars((string)$row['description'], ENT_QUOTES, 'UTF-8'),'','');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 

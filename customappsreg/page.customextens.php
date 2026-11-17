@@ -62,8 +62,9 @@ switch ($action) {
 $rnaventries = array();
 $list   = customappsreg_customextens_list();
 foreach($list as $row) {
-	$descr = $row['description'] != '' ? $row['description'] : '('.$row['custom_exten'].')';
-    $rnaventries[] = array($row['custom_exten'],$descr,$row['custom_exten'],'');
+	// description is stored htmlentities()-encoded by this page: decode first so it is escaped exactly once
+	$descr = $row['description'] != '' ? html_entity_decode($row['description'], ENT_QUOTES, 'UTF-8') : '('.$row['custom_exten'].')';
+    $rnaventries[] = array($row['custom_exten'],htmlspecialchars((string)$descr, ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$row['custom_exten'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 

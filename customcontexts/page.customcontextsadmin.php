@@ -22,7 +22,7 @@ $dispnum = 'customcontextsadmin'; //used for switch on config.php
 $contexts = customcontexts_getcontextslist();
 $rnavitems=array();
 foreach($contexts as $idx=>$context) {
-   $rnavitems[]=array($context[0],$context[1],'');
+   $rnavitems[]=array($context[0],htmlspecialchars((string)$context[1], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 echo "<div class='content'>";

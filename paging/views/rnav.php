@@ -36,7 +36,7 @@ $rnaventries = array();
 $rnaventries[] = array('',__('General Settings'),'','','&action=settings',false);
 
 foreach ($groups as $group) {
-    $rnaventries[] = array($group['page_group'],$group['description'],'');
+    $rnaventries[] = array($group['page_group'],htmlspecialchars((string)$group['description'], ENT_QUOTES, 'UTF-8'),'');
 }
 
 if($extdisplay=="") { $extdisplay='-1'; }

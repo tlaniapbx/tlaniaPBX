@@ -44,7 +44,7 @@ case 'add':
 $rnaventries = array();
 $data        = queueprio_list();
 foreach ($data as $idx=>$row) {
-    $rnaventries[] = array($row['queueprio_id'],'<span class="tag is-info">'.$row['queue_priority'].'</span> '.$row['description'],'');
+    $rnaventries[] = array($row['queueprio_id'],'<span class="tag is-info">'.htmlspecialchars((string)$row['queue_priority'], ENT_QUOTES, 'UTF-8').'</span> '.htmlspecialchars((string)$row['description'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?> 

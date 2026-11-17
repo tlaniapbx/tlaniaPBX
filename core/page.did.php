@@ -127,9 +127,9 @@ if (isset($inroutes)) {
             $didtype = 'unused';
         }
         
-		$displaydid = ( (trim($inroute['extension']) == "") ? __("any DID") : $inroute['extension'] );
- 		$displaycid = ( (trim($inroute['cidnum']) == "") ? __("any CID") : $inroute['cidnum'] );
-        $desc = ( empty($inroute['description'])? "" : htmlspecialchars($inroute['description'])."<br />" );
+		$displaydid = ( (trim($inroute['extension']) == "") ? __("any DID") : htmlspecialchars((string)$inroute['extension'], ENT_QUOTES, 'UTF-8') );
+ 		$displaycid = ( (trim($inroute['cidnum']) == "") ? __("any CID") : htmlspecialchars((string)$inroute['cidnum'], ENT_QUOTES, 'UTF-8') );
+        $desc = ( empty($inroute['description'])? "" : htmlspecialchars((string)$inroute['description'], ENT_QUOTES, 'UTF-8')."<br />" );
         $rnaventries[]=array(urlencode($inroute['extension'])."/".urlencode($inroute['cidnum']),"{$desc} <span class='is-size-7'>{$displaydid} / {$displaycid}</span><span class='is-hidden'>{$didtype}</span>","");
 	}
 }
@@ -184,9 +184,9 @@ switch ($didfilter) {
 }
 if (isset($inroutes)) {
 	foreach ($inroutes as $inroute) {
-		$displaydid = ( (trim($inroute['extension']) == "") ? __("any DID") : $inroute['extension'] );
- 		$displaycid = ( (trim($inroute['cidnum']) == "") ? __("any CID") : $inroute['cidnum'] );
-		$desc = ( empty($inroute['description'])? "" : htmlspecialchars($inroute['description'])."<br />" );
+		$displaydid = ( (trim($inroute['extension']) == "") ? __("any DID") : htmlspecialchars((string)$inroute['extension'], ENT_QUOTES, 'UTF-8') );
+ 		$displaycid = ( (trim($inroute['cidnum']) == "") ? __("any CID") : htmlspecialchars((string)$inroute['cidnum'], ENT_QUOTES, 'UTF-8') );
+		$desc = ( empty($inroute['description'])? "" : htmlspecialchars((string)$inroute['description'], ENT_QUOTES, 'UTF-8')."<br />" );
 		echo "\t<li><a ".($extdisplay==$inroute['extension']."/".$inroute['cidnum'] ? 'class="current"':'')." href=\"config.php?display=$dispnum&didfilter=$didfilter&rnavsort=$rnavsort&extdisplay=".urlencode($inroute['extension'])."/".urlencode($inroute['cidnum'])."\">{$desc} {$displaydid} / {$displaycid} </a></li>\n";
 	}
 }

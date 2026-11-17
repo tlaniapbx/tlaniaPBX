@@ -13,6 +13,11 @@ if(isset($_REQUEST['action'])) {
 
 <?php 
 $groups = timeconditions_timegroups_list_groups();
+// drawListMenu() prints the label unescaped ([0] is the numeric id)
+$groups = array_map(function ($r) {
+    $r[1] = htmlspecialchars((string)$r[1], ENT_QUOTES, 'UTF-8');
+    return $r;
+}, (array)$groups);
 drawListMenu($groups, $type, $display, $extdisplay);
 ?>
 

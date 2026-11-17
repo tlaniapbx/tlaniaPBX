@@ -102,7 +102,7 @@ $rnaventries = array();
 if (isset($gresults)) {
     foreach($gresults as $gresult) {
         $defined = is_array($set_users) ? (in_array($gresult[0], $set_users) ? __("(edit)") : __("(add)")) : __("(add)");
-        $rnaventries[] = array('GRP-'.$gresult[0],$gresult[1].' '.$defined,$gresult[0],'');
+        $rnaventries[] = array('GRP-'.$gresult[0],htmlspecialchars((string)$gresult[1], ENT_QUOTES, 'UTF-8').' '.$defined,htmlspecialchars((string)$gresult[0], ENT_QUOTES, 'UTF-8'),'');
     }
 }
 $disable_add_button=true;

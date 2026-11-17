@@ -67,7 +67,7 @@ $gresults    = vmblast_list();
 $default_grp = vmblast_get_default_grp();
 foreach ($gresults as $gresult) {
     $hl = $gresult[0] == $default_grp ? __(' [DEFAULT]') : '';
-    $rnaventries[] = array($gresult[0],$gresult[1].$hl,$gresult[0]);
+    $rnaventries[] = array($gresult[0],htmlspecialchars((string)$gresult[1], ENT_QUOTES, 'UTF-8').$hl,htmlspecialchars((string)$gresult[0], ENT_QUOTES, 'UTF-8'));
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

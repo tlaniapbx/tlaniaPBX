@@ -38,7 +38,7 @@ switch ($action) {
 $rnavitems = array();
 $miscdests = miscdests_list() ?: array();
 foreach ($miscdests as $miscdest) {
-    $rnavitems[]=array($miscdest[0],$miscdest[1],$miscdest[0],'');
+    $rnavitems[]=array($miscdest[0],htmlspecialchars((string)$miscdest[1], ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$miscdest[0], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 ?>

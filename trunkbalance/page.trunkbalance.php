@@ -47,7 +47,7 @@ $rnaventries = array();
 $trunkbalances = trunkbalance_list();
 foreach ($trunkbalances as $trunkbalance) {
     if ($trunkbalance['trunkbalance_id'] != 0) {
-        $rnaventries[] = array($trunkbalance['trunkbalance_id'],$trunkbalance['description'],'');
+        $rnaventries[] = array($trunkbalance['trunkbalance_id'],htmlspecialchars((string)$trunkbalance['description'], ENT_QUOTES, 'UTF-8'),'');
     }
 }
 

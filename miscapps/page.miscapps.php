@@ -65,7 +65,7 @@ switch ($action) {
 $rnaventries = array();
 $data        = miscapps_list();
 foreach ($data as $idx=>$row) {
-    $rnaventries[] = array($row['miscapps_id'],$row['description'],'');
+    $rnaventries[] = array($row['miscapps_id'],htmlspecialchars((string)$row['description'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?> 

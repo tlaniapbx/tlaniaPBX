@@ -50,7 +50,7 @@ foreach ($data as $key=>$result) {
     if ($result['id'] == $def_dir) {
         $result['dirname'] = '<span id="defdir" >' . $result['dirname'] . '</span>';
     }
-    $rnaventries[] = array($result['id'],$result['dirname'],'');
+    $rnaventries[] = array($result['id'],htmlspecialchars((string)$result['dirname'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

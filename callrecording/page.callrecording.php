@@ -47,7 +47,7 @@ switch ($action) {
 $rnavitems = array();
 $callrec   = callrecording_list();
 foreach ($callrec as $row) {
-    $rnavitems[]=array($row['callrecording_id'],$row['description'],'','');
+    $rnavitems[]=array($row['callrecording_id'],htmlspecialchars((string)$row['description'], ENT_QUOTES, 'UTF-8'),'','');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 ?>

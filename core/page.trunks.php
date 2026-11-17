@@ -466,7 +466,8 @@ foreach ($tresults as $tresult) {
         }
         break;
     }
-    $alltrunks[] = array($tresult['trunkid'],$label,0,$extraclass);
+    // drawListMenu() prints the label unescaped; [2] is '' (not 0: PHP 8 treats 0 != '' as true and prefixed "0: ")
+    $alltrunks[] = array($tresult['trunkid'],htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8'),'',$extraclass);
 //    echo "\t<li><a ".($trunknum==$tresult['trunkid'] ? 'class="current"':'')." href=\"config.php?display=".urlencode($display)."&amp;extdisplay=OUT_".urlencode($tresult['trunkid'])."\" title=\"".urlencode($tresult['name'])."\" style=\"background: $background;\" >".$label."</a></li>\n";
 }
 drawListMenu($alltrunks, $type, $display, $extdisplay);

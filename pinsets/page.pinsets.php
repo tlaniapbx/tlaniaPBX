@@ -43,7 +43,7 @@ if(isset($_POST['action'])) {
 $rnaventries = array();
 $pinsetss    = pinsets_list() ?: array();
 foreach ($pinsetss as $pinsets) {
-    $rnaventries[] = array($pinsets['pinsets_id'],$pinsets['description'],'');
+    $rnaventries[] = array($pinsets['pinsets_id'],htmlspecialchars((string)$pinsets['description'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

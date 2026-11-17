@@ -43,7 +43,7 @@ switch ($action) {
 $data = timeconditions_list() ?: array();
 $groups=array();
 foreach ($data as $idx=>$row) {
-    $groups[] = array($row['timeconditions_id'],$row['displayname']);
+    $groups[] = array($row['timeconditions_id'],htmlspecialchars((string)$row['displayname'], ENT_QUOTES, 'UTF-8'));
 }
 drawListMenu($groups, $type, $display, $extdisplay);
 

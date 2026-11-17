@@ -70,7 +70,7 @@ if (isset($extens) && is_array($extens)) {
                 $extrarnav = "&display=users&xxextdisplay=" . $exten[0] . "#" . $exten[0];
             }
         }
-        $unsortrnaventries[$group][$exten[0]] = array($exten[0],$name.$context,$exten[0],$extraclass,$extrarnav);
+        $unsortrnaventries[$group][$exten[0]] = array($exten[0],htmlspecialchars((string)$name.$context, ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$exten[0], ENT_QUOTES, 'UTF-8'),$extraclass,$extrarnav);
     }
 }
 ksort($unsortrnaventries);

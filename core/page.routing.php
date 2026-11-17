@@ -333,7 +333,7 @@ $reporoutekey = isset($_REQUEST['reporoutekey'])?$_REQUEST['reporoutekey']:'';
 $routepriority = core_routing_list();
 $positions=count($routepriority);
 foreach($routepriority as $key=>$tresult) {
-    $rnaventries[] = array($tresult['route_id'],'<i class="fa fa-arrows-v"></i> '.$tresult['name'],'','');
+    $rnaventries[] = array($tresult['route_id'],'<i class="fa fa-arrows-v"></i> '.htmlspecialchars((string)$tresult['name'], ENT_QUOTES, 'UTF-8'),'','');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

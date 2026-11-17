@@ -40,7 +40,7 @@ switch ($action) {
 $disas = disa_list() ?: array();
 $rnavitems=array();
 foreach($disas as $d) {
-    $rnavitems[]=array($d['disa_id'],$d['displayname'],'');
+    $rnavitems[]=array($d['disa_id'],htmlspecialchars((string)$d['displayname'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 ?>

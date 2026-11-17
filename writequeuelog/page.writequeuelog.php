@@ -54,7 +54,7 @@ switch ($action) {
 $rnavitems = array();
 $wqllist = writequeuelog_list();
 foreach ($wqllist as $row) {
-    $rnavitems[]=array($row['qlog_id'],$row['description'],'','');
+    $rnavitems[]=array($row['qlog_id'],htmlspecialchars((string)$row['description'], ENT_QUOTES, 'UTF-8'),'','');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 ?>

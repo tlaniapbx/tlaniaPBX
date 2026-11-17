@@ -64,7 +64,7 @@ $managers = manager_list();
 
 $rnaventries = array();
 foreach($managers as $manager) {
-    $rnaventries[] = array($manager['name'],$manager['name'],'','');
+    $rnaventries[] = array($manager['name'],htmlspecialchars((string)$manager['name'], ENT_QUOTES, 'UTF-8'),'','');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

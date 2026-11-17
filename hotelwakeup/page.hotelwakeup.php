@@ -216,7 +216,7 @@ foreach ($files as $file) {
     if(count($myresult)>0) {
         $wucext = $myresult['ext'];
         $id = $myresult['tstamp']."-".$wucext;
-        $label = '<span class="tag is-info is-small">'.$filedate." ".$filetime.'</span> '.$wucext.'';
+        $label = '<span class="tag is-info is-small">'.$filedate." ".$filetime.'</span> '.htmlspecialchars((string)$wucext, ENT_QUOTES, 'UTF-8');
         $rnaventries[] = array($id,$label,'');
         $allcalls[$id]=$myresult;
         $count++;

@@ -43,7 +43,7 @@ switch ($action) {
 $rnavitems = array();
 $dynfeat   = dynamicfeatures_list();
 foreach ($dynfeat as $row) {
-    $rnavitems[]=array($row['id'],$row['name'],$row['dtmf'],'');
+    $rnavitems[]=array($row['id'],htmlspecialchars((string)$row['name'], ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$row['dtmf'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 ?> 

@@ -1049,7 +1049,7 @@ function bosssecretary_show_nav_users($links){
     foreach ($links as $link) {
         $hidden_members = implode(",", $extensions[$link['name']] ?? array());
 
-        $rnaventries[] = array($link['id'],$link['name']."<span class='is-hidden'>".$hidden_members."</span>",'');
+        $rnaventries[] = array($link['id'],htmlspecialchars((string)$link['name'], ENT_QUOTES, 'UTF-8')."<span class='is-hidden'>".htmlspecialchars((string)$hidden_members, ENT_QUOTES, 'UTF-8')."</span>",'');
     }
     $display='bosssecretary';
     $type='';

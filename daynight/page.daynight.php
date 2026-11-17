@@ -21,7 +21,7 @@ foreach($daynightcodes as $code) {
     unset($fcc);
     $dnobj = daynight_get_obj($code['ext']);
     $class = $dnobj['state'] == 'DAY' ? "has-text-success'" : "has-text-danger'";
-    $rnaventries[] = array($code['ext'],$code['dest'],$fc,$class);
+    $rnaventries[] = array($code['ext'],htmlspecialchars((string)$code['dest'], ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$fc, ENT_QUOTES, 'UTF-8'),$class);
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

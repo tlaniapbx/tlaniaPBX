@@ -9,7 +9,7 @@ $rnaventries = array();
 $announces   = announcement_list();
 foreach($cidsources as $cidsource) {
     if ($cidsource['cidlookup_id'] != 0) {
-        $rnaventries[] = array($cidsource['cidlookup_id'],$cidsource['description'],'','');
+        $rnaventries[] = array($cidsource['cidlookup_id'],htmlspecialchars((string)$cidsource['description'], ENT_QUOTES, 'UTF-8'),'','');
     }
 }
 

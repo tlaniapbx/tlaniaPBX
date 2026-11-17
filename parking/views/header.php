@@ -9,7 +9,7 @@ foreach ($lots as $l) {
     if($l['defaultlot']=='yes') {
         $extra=' <span class="tag is-info">'.__('Default').'</span>';
     }
-    $rnaventries[] = array($l['id'],$l['name'].$extra,$l['parkext']);
+    $rnaventries[] = array($l['id'],htmlspecialchars((string)$l['name'], ENT_QUOTES, 'UTF-8').$extra,htmlspecialchars((string)$l['parkext'], ENT_QUOTES, 'UTF-8'));
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 
@@ -20,7 +20,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 
         <li><hr></li>
         <?php foreach($lots as $l) {?>
-        <li><a href="config.php?display=parking&amp;id=<?php echo $l['id']?>&amp;action=modify"><?php echo $l['defaultlot'] == 'yes' ? '<strong>[D]</strong> ' : ''?><?php echo $l['name']?></a></li>
+        <li><a href="config.php?display=parking&amp;id=<?php echo $l['id']?>&amp;action=modify"><?php echo $l['defaultlot'] == 'yes' ? '<strong>[D]</strong> ' : ''?><?php echo htmlspecialchars((string)$l['name'], ENT_QUOTES, 'UTF-8')?></a></li>
         <?php } ?>
 	</ul>
 </div-->

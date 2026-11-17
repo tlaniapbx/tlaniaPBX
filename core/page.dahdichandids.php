@@ -41,7 +41,7 @@ switch ($action) {
 
 $dahdidids = array();
 foreach (core_dahdichandids_list() as $row) {
-    $dahdidids[] = array($row['channel'],$row['description'],$row['channel'],'');
+    $dahdidids[] = array($row['channel'],htmlspecialchars((string)$row['description'], ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$row['channel'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($dahdidids, $type, $display, $extdisplay);
 ?>

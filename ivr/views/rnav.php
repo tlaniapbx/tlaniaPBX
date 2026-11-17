@@ -16,7 +16,7 @@ $type = '';
 $rnaventries = array();
 foreach ($ivr_results as $r) {
     $r['name'] = $r['name'] ? $r['name'] : 'IVR ID: ' . $r['id'];
-    $rnaventries[] = array($r['id'],$r['name'],'');
+    $rnaventries[] = array($r['id'],htmlspecialchars((string)$r['name'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 

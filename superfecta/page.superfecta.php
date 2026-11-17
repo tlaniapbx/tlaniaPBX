@@ -151,7 +151,7 @@ foreach ($scheme_list as $idx=>$row) {
     } else {
         $extra='rnavdisabled';
     }
-    $rnaventries[] = array('base_'.$row['name'],'<i class="fa fa-arrows-v"></i> '.$row['name'],'',$extra);
+    $rnaventries[] = array('base_'.$row['name'],'<i class="fa fa-arrows-v"></i> '.htmlspecialchars((string)$row['name'], ENT_QUOTES, 'UTF-8'),'',$extra);
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 

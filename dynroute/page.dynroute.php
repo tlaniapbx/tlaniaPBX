@@ -34,7 +34,7 @@ if($extdisplay!='' && $action=='') {
 $rnaventries = array();
 $dynroute_results = dynroute_list();
 foreach ($dynroute_results as $tresult) {
-    $rnaventries[] = array($tresult['dynroute_id'],$tresult['displayname'],'');
+    $rnaventries[] = array($tresult['dynroute_id'],htmlspecialchars((string)$tresult['displayname'], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 

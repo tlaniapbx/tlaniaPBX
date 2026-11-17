@@ -62,7 +62,7 @@ $numbers     = blacklist_list() ?: array();
 $numberedit  = array();
 foreach($numbers as $num) {
     if($num['number']=='blocked') continue;
-    $rnaventries[] = array($num['number'],$num['description'],$num['number'],'');
+    $rnaventries[] = array($num['number'],htmlspecialchars((string)$num['description'], ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$num['number'], ENT_QUOTES, 'UTF-8'),'');
     $numberedit[$num['number']]=$num['description'];
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);

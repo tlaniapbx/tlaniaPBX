@@ -480,7 +480,9 @@ function drawListMenu($results, $type, $dispnum, $extdisplay, $add_extra_param='
             } else {
                 $unpoly_attributes = '';
             }
-            $tooltipcontent = htmlspecialchars($result[1]);
+            // labels are HTML (callers escape their data, some add markup):
+            // the tooltip shows the text, without re-encoding entities
+            $tooltipcontent = htmlspecialchars(strip_tags((string)$result[1]), ENT_QUOTES, 'UTF-8', false);
             $tooltip = " data-title=\"{$tooltipcontent}\" ";
 
             $extencoded = urlencode($result[0]);

@@ -87,8 +87,10 @@ if(isset($_REQUEST['action'])) {
 }
 $rnavitems = array();
 $numbers = phonebook_list();
+// entries imported from CSV are stored htmlentities()-encoded, form entries raw: decode, then escape exactly once
+$pbesc = function ($v) { return htmlspecialchars(html_entity_decode((string)$v, ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8'); };
 foreach ($numbers as $num=>$values) {
-    $rnavitems[]=array(trim($num),$values['name'].' '.$num,$values['speeddial'],'');
+    $rnavitems[]=array(trim($num),$pbesc($values['name'].' '.$num),$pbesc($values['speeddial']),'');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 ?>

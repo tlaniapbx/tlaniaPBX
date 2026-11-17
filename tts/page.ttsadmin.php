@@ -121,7 +121,7 @@ switch ($action) {
 $rnaventries = array();
 $engines     = ttsengine_list();
 foreach($engines as $row) {
-    $rnaventries[] = array($row['ttsengine_id'],$row['ttsengine_description'],'','');
+    $rnaventries[] = array($row['ttsengine_id'],htmlspecialchars((string)$row['ttsengine_description'], ENT_QUOTES, 'UTF-8'),'','');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

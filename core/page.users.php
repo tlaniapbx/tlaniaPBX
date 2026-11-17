@@ -11,7 +11,7 @@ $extens = core_users_list();
 if($extens===null) $extens=array();
 $rnaventries = array();
 foreach($extens as $idx=>$data) {
-    $rnaventries[]=array($data[0],$data[1],$data[0]);
+    $rnaventries[]=array($data[0],htmlspecialchars((string)$data[1], ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$data[0], ENT_QUOTES, 'UTF-8'));
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 

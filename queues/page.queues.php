@@ -205,7 +205,7 @@ if(isset($_REQUEST['action'])) {
 $rnaventries = array();
 $queues      = queues_list();
 foreach ($queues as $queue) {
-    $rnaventries[] = array($queue[0],$queue[1],$queue[0],'');
+    $rnaventries[] = array($queue[0],htmlspecialchars((string)$queue[1], ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$queue[0], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

@@ -180,7 +180,7 @@ $tresults    = music_list();
 $rnaventries[] = array('',__("Add Streaming Category"),'','','&action=addstream');
 foreach ($tresults as $tresult) {
     if ($tresult != "none") {
-        ( $tresult == 'default' ? $ttext = __("default") : $ttext = $tresult );
+        ( $tresult == 'default' ? $ttext = __("default") : $ttext = htmlspecialchars((string)$tresult, ENT_QUOTES, 'UTF-8') );
         $rnaventries[] = array($tresult,$ttext,'');
     }
 }

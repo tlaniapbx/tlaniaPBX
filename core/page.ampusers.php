@@ -109,7 +109,7 @@ switch ($action) {
 $rnaventries = array();
 $users       = core_ampusers_list();
 foreach($users as $row) {
-    $rnaventries[] = array($row[0],$row[0],'','');
+    $rnaventries[] = array($row[0],htmlspecialchars((string)$row[0], ENT_QUOTES, 'UTF-8'),'','');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

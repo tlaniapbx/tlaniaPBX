@@ -84,6 +84,12 @@ if (!isset($astver)) {
 //this function needs to be available to other modules (those that use goto destinations)
 //therefore we put it in globalfunctions.php
 $meetmes = conferences_list();
+// drawListMenu() prints the label unescaped; [0] is shown as the label prefix
+$meetmes = array_map(function ($r) {
+    $r[2] = htmlspecialchars((string)$r[0], ENT_QUOTES, 'UTF-8');
+    $r[1] = htmlspecialchars((string)$r[1], ENT_QUOTES, 'UTF-8');
+    return $r;
+}, (array)$meetmes);
 
 drawListMenu($meetmes, $type, $display, $extdisplay);
 

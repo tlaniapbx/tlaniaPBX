@@ -53,7 +53,7 @@ switch ($action) {
 $rnaventries = array();
 $announces   = announcement_list();
 foreach($announces as $key=>$val) {
-    $rnaventries[] = array($val['announcement_id'],$val['description'],'','');
+    $rnaventries[] = array($val['announcement_id'],htmlspecialchars((string)$val['description'], ENT_QUOTES, 'UTF-8'),'','');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?> 

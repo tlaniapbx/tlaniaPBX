@@ -113,7 +113,7 @@ if(isset($_POST['action'])){
 $rnaventries = array();
 $data        = ringgroups_list();
 foreach ($data as $idx=>$row) {
-    $rnaventries[] = array(urlencode("GRP-".$row[0]),$row[1],$row[0]);
+    $rnaventries[] = array(urlencode("GRP-".$row[0]),htmlspecialchars((string)$row[1], ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$row[0], ENT_QUOTES, 'UTF-8'));
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>

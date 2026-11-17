@@ -17,6 +17,12 @@ $dispnum = 'customcontexts'; //used for switch on config.php
 
 <?php 
 $contexts = customcontexts_getcontexts();
+// drawListMenu() prints the label unescaped; [0] is shown as the label prefix
+$contexts = array_map(function ($r) {
+    $r[2] = htmlspecialchars((string)$r[0], ENT_QUOTES, 'UTF-8');
+    $r[1] = htmlspecialchars((string)$r[1], ENT_QUOTES, 'UTF-8');
+    return $r;
+}, (array)$contexts);
 drawListMenu($contexts, $type, $display, $extdisplay);
 echo "<div class='content'>";
 ?>

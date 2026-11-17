@@ -14,7 +14,7 @@ $dispnum = 'dialplaninjection'; //used for switch on config.php
 $rnaventries = array();
 $contexts    = dialplaninjection_getinjections();
 foreach ($contexts as $row) {
-    $rnaventries[] = array($row[0],$row[1],'');
+    $rnaventries[] = array($row[0],htmlspecialchars((string)$row[1], ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 

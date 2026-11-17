@@ -45,7 +45,7 @@ if(isset($_POST['action'])) {
 $rnavitems = array();
 $callbacks = callback_list() ?: array();
 foreach ($callbacks as $callback) {
-    $rnavitems[]=array($callback['callback_id'],$callback['description'],'','');
+    $rnavitems[]=array($callback['callback_id'],htmlspecialchars((string)$callback['description'], ENT_QUOTES, 'UTF-8'),'','');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 ?>

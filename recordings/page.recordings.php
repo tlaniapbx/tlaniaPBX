@@ -791,7 +791,7 @@ function recording_sidebar($id, $num) {
         // result[2] = id to print
         // result[3] = extra css class
         // result[4] = custom param
-        $rnaventries[] = array($tresult[0],$tresult[1],'','',"&usersnum=".urlencode($num)."&action=edit");
+        $rnaventries[] = array($tresult[0],htmlspecialchars((string)$tresult[1], ENT_QUOTES, 'UTF-8'),'','',"&usersnum=".urlencode($num)."&action=edit");
     }
     drawListMenu($rnaventries, $type, $display, $extdisplay);
 }
