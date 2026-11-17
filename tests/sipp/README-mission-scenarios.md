@@ -3,8 +3,10 @@
 `mission_scenarios.sh` ejecuta los escenarios de misión pendientes de la Fase 6
 (medios de 2 canales y DTMF) contra el proyecto compose dedicado
 `issabel-runtime` (`docker/tests/runtime-compose.yaml`), inmune al churn del lab
-compartido (TD-57). Resultado de referencia: 14 PASS / 1 FAIL (0d, defecto
-upstream fuera de superficie — ver abajo).
+compartido (TD-57), más los escenarios G (auth rechazada, misión 16), H
+(transferencia ciega, misión 9) e I (saliente por troncal, misión 4).
+Resultado de referencia: 18 PASS / 0 FAIL, idempotente (dos ejecuciones
+seguidas dan el mismo resultado).
 
 ## Escenarios y evidencia
 
@@ -16,6 +18,52 @@ upstream fuera de superficie — ver abajo).
 | D | DESVÍO (CF) | `database put CF 600 601` (astdb, igual que el módulo `callforward`) + originate a 600 | salto `cf,1()` de `macro-dial-one` en el log; canal `PJSIP/601` activo y ningún `PJSIP/600` |
 | E | CONFERENCIA | sala en tabla `meetme` (ASTCONFAPP=app_confbridge → ConfBridge) + originate `Local/8999@from-internal` | participante en `confbridge list 8999` + línea `ConfBridge` en `full` |
 | F | IVR-DTMF | INVITE con auth digest (el endpoint 600 identificado por usuario reta el INVITE) al miscapp 6777 → `ivr-1`; dígito 1 por INFO `application/dtmf-relay` (`ivr_dtmf.xml`) | línea `Executing [1@ivr-1` con el enrutado a `ext-local,600,1` en `full` + sipp exit 0 |
+| G | AUTH RECHAZADA | `reg_auth.xml` como 600 desde el puerto 16062 con `-ap sippdev-wrong`: Asterisk vuelve a retar (401) en lugar de 200 | sipp exit ≠ 0 + `NOTICE … pjsip_distributor.c: Request 'REGISTER' … failed for '172.31.0.50:16062' … - Failed to authenticate` en `full` + ningún contacto `600/sip:600@172.31.0.50:16062` |
+| H | TRANSFERENCIA CIEGA | SIP REFER (`refer_uac.xml`): UAC 600 (16064) llama a 601 (UAS 15061), 2 s puenteado, `REFER` con `Refer-To: <sip:602@…>`; 602 registrado y con UAS en 15062 | sipp exit 0 (202 + NOTIFY sipfrag + BYE del transferidor) + `PJSIP/601` y `PJSIP/602` con el mismo bridge id en `core show channels concise` + `Executing [602@from-internal-xfer:1] … "PJSIP/601-…"` + ningún `PJSIP/600` |
+| I | SALIENTE POR TRONCAL | troncal PJSIP `batt-carrier` + ruta `BatteryOut` (patrón exacto `0055501990`) creadas con las funciones reales del módulo core; `uac_call.xml` como 600 marca `0055501990`; UAS "operador" (`uas_media.xml` con `-trace_msg`) en 172.31.0.50:15070 | `INVITE sip:0055501990@172.31.0.50:15070` en el log de mensajes del operador + `Dial("PJSIP/600-…", "PJSIP/0055501990@batt-carrier…")` en `full` + fila CDR `src 600, dst 0055501990, dstchannel PJSIP/batt-carrier-…, ANSWERED, billsec>0` |
+
+### Por qué REFER (H) y no la transferencia DTMF
+
+Se prueba la transferencia ciega por **SIP REFER** porque es el mecanismo que
+usan los teléfonos SIP reales (botón "Transfer") y ejercita la parte del
+producto que depende del dialplan generado: Asterisk (`res_pjsip_refer`)
+lleva al transferido al contexto de `TRANSFER_CONTEXT`, que IssabelPBX fija a
+`from-internal-xfer`; el escenario verifica que ese contexto sigue resolviendo
+extensiones tras el port `Macro`→`Gosub` (`602@from-internal-xfer` →
+`macro-exten-vm` → `macro-dial-one` → `PJSIP/602`). La transferencia por código
+DTMF (`##` de `features.conf`, opción `t/T` de Dial) depende de inband/RFC 4733
+desde un UAS sipp y no aporta cobertura adicional del dialplan de IssabelPBX.
+
+Asterisk 22+ **no envía BYE** al transferidor tras una transferencia ciega
+correcta: manda los NOTIFY sipfrag (100 Trying, 180 Ringing, 200 OK +
+`Subscription-State: terminated`) y espera a que el transferidor cuelgue
+(RFC 5589 §6.1). Por eso `refer_uac.xml` envía él mismo el BYE cuando dejan de
+llegar NOTIFY.
+
+### Troncal y ruta de prueba (I)
+
+`trunk_fixture apply|clean` arranca IssabelPBX con `/etc/issabelpbx.conf`
+dentro del contenedor (`php` como usuario `asterisk`) y llama a
+`core_trunks_backendAdd()`, `core_routing_addbyid()`, `core_trunks_del()` y
+`core_routing_delbyid()` (`core/functions.inc.php`) con el mismo `userconfig`
+que construye `page.trunks.php` (`authentication=none`, `registration=none`,
+`server`, `port`, `match`, `context=from-trunk`, `transport`, `codecs`…). Detalles:
+
+- El `trunkid` se elige libre también en `outbound_route_trunks`: el lab trae
+  la ruta ajena `9_outside` apuntando a un trunk 1 inexistente, y
+  `core_trunks_add()` (que reutiliza el primer hueco) le habría dado a esa ruta
+  la troncal de prueba.
+- `match=172.31.0.251`: sin él, el identify de la troncal (`match=server`)
+  identificaría por IP todo el tráfico de 172.31.0.50 (REGISTER/INVITE de
+  600-602) como la troncal.
+- El número `0055501990` evita el patrón `_555.` de `app-chanspy` (ChanSpy
+  dirigido), que se comía `5550199` antes de llegar a `outbound-allroutes`.
+- **Defecto de producto**: el campo "SIP Server Port" del formulario PJSIP se
+  guarda como `port` pero el generador de `pjsip_additional.conf` lo ignora
+  (`core/functions.inc.php`, bucle de troncales PJSIP: no hay rama para
+  `port`; el contacto del AOR y el `server_uri` del registro salen como
+  `sip:<server>`, siempre al 5060). La batería pone el puerto en `server`
+  (`172.31.0.50:15070`), que es el workaround disponible para el usuario.
 
 Los IVR de IssabelPBX no ocupan extensión propia en `from-internal`; el fixture
 miscapp 6777 (→ `ivr-1,s,1`) es la ruta de acceso SIP para el escenario F. El
@@ -40,11 +88,14 @@ rows AstDB **`AMPUSER/<ext>/device|cidname|ringtimer`** y
 `DB(DEVICE/…/dial)` y sin él la llamada cae a `macro-vm exit-FAILED`. El resto:
 ringgroup 800 (`grplist 600`), queue 800 con `cron_random=true`/
 `cron_schedule=annually` (valida TD-32 en runtime), IVR 1 con entrada
-`1 → ext-local,600,1`, paging 8001, sala meetme 8999 y miscapp 6777+featurecode.
+`1 → ext-local,600,1`, paging 8001, sala meetme 8999 y miscapp 6777+featurecode;
+para G-I, device/user/sip 602 (mismas opciones que 600/601), troncal
+`Battery carrier` y ruta `BatteryOut` (ver arriba).
 
 La limpieza final revierte todo lo anterior **excepto** el contacto registrado
 de 600 y los devices/users/sip 600+601 (estado de laboratorio preexistente), que
-se dejan para la sesión padre. El nivel de verbose del núcleo vuelve a 0 y el
+se dejan para la sesión padre. 602, la troncal y la ruta de prueba sí se
+borran (con sus marcas). El nivel de verbose del núcleo vuelve a 0 y el
 logger PJSIP se apaga. El contacto de 601 expira solo (Expires 900).
 
 ## Convenciones sipp/pjproject aprendidas (todas aplicadas en los XML)
@@ -66,6 +117,16 @@ logger PJSIP se apaga. El contacto de 601 expira solo (Expires 900).
   `/usr/share/sipp/pcap/g711a.pcap`).
 - El endpoint identificado por usuario (From=600) **reta el INVITE** porque tiene
   `auth=`: el UAC del escenario F hace el flujo 401→INVITE(auth)→200.
+- **Ráfagas de mensajes**: sipp aborta la llamada (`while sending (index N),
+  received …`) si llega un mensaje mientras el paso actual es un `send` aún no
+  ejecutado. Para los NOTIFY en ráfaga del REFER, el bucle es `recv → send
+  next=` sin `<nop>` ni `test=` intermedios.
+- **To con tag remoto tras recibir requests**: después de un NOTIFY,
+  `[last_To:]` es el To del NOTIFY (nuestro propio tag). El BYE del escenario H
+  usa el To capturado del 200 del INVITE (`<ereg … header="To:"
+  assign_to="remote_to"/>` y `To:[$remote_to]`).
+- `-key nombre valor` define `[nombre]` en el escenario (destino del REFER) y
+  `-s` define `[service]` (número marcado).
 
 ## Notas de laboratorio (docker host)
 
@@ -101,7 +162,10 @@ dejaba el crontab vacío; la corrección quita todos esos reinicios y la cubre
 ## Datos ajenos y limpieza
 
 Antes de crear fixtures, `preflight_fixture_ids` aborta (exit 2, sin tocar
-nada) si los IDs de la batería tienen filas sin su marca de descripción. La
+nada) si los IDs de la batería tienen filas sin su marca de descripción
+(incluidos users/devices 602, filas `sip` de 602 sin device marcado, una
+troncal `batt-carrier` sin nombre `Battery carrier` y un patrón `0055501990`
+de otra ruta). La
 limpieza solo borra filas con esa marca (comparación NULL-safe `<=>`: una fila
 ajena sin descripción también bloquea). La clave root de MariaDB se lee y se usa
 dentro del contenedor (`/etc/issabel.conf`, `mysqlrootpwd`); nunca aparece en el

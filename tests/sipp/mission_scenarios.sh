@@ -8,13 +8,20 @@
 #   D. DESVÍO (CF)        — DB(CF/600)=601 → salto cf de macro-dial-one → atiende 601
 #   E. CONFERENCIA        — sala meetme 8999 → ConfBridge (participante + log)
 #   F. IVR-DTMF           — INVITE a miscapp 6777 → ivr-1 → INFO dtmf-relay Digit=1 → ext-local,600
+#   G. AUTH RECHAZADA     — REGISTER de 600 con password errónea → rechazo + log, sin contacto nuevo
+#   H. TRANSFERENCIA      — llamada 600→601 + SIP REFER (ciega) a 602 → 601 y 602 en el mismo bridge
+#   I. SALIENTE/TRONCAL   — troncal PJSIP + ruta saliente (funciones core reales) → UAS operador + CDR
 #
 # Fixtures idempotentes por SQL + astdb: devices/users/sip 600 y 601 (pjsip,
 # secret sippdev, max_contacts 2, direct_media=no), ringgroup 800, queue 800 con
 # cron_random/annually (valida TD-32 en runtime), IVR 1 con entrada
 # 1→ext-local,600,1, paging 8001, sala meetme 8999 y miscapp 6777 como ruta de
 # acceso al IVR por SIP (los IVR de IssabelPBX no ocupan extensión propia en
-# from-internal; 7777 colisiona con el echo-test de ext-test).
+# from-internal; 7777 colisiona con el echo-test de ext-test). Para G-I además:
+# device/user/sip 602 (destino de la transferencia), troncal PJSIP
+# 'Battery carrier' (channelid batt-carrier → UAS operador 172.31.0.50:15070)
+# y ruta saliente 'BatteryOut' (patrón exacto $OUT_NUMBER), creadas con
+# core_trunks_backendAdd()/core_routing_addbyid() vía `php` en el contenedor.
 #
 # Notas de laboratorio (ver README-mission-scenarios.md):
 # - El 5060/udp del HOST está publicado por otro stack (freepbx17, DNAT global
@@ -35,12 +42,13 @@
 # que usa (users/devices 600-601, ringgroup/queue 800, IVR 1, paging 8001,
 # sala $CONF_ROOM, miscapp $IVR_DIALIN) estén libres o lleven su propia marca
 # (descripciones 'Sipp 60x', 'RG Test', 'Queue 800', 'TestIVR', 'Paging Test',
-# 'Battery conference', 'Battery IVR dialin'); si encuentra datos ajenos aborta
-# sin tocar nada. La limpieza solo borra filas con esa marca.
+# 'Battery conference', 'Battery IVR dialin', troncal 'Battery carrier', ruta
+# 'BatteryOut'); si encuentra datos ajenos aborta sin tocar nada. La limpieza
+# solo borra filas con esa marca.
 #
 # Al final se limpian los fixtures EXCEPTO el contacto registrado de 600 y los
 # devices/users/sip 600+601 (estado de laboratorio), que se dejan para la
-# sesión padre.
+# sesión padre. 602, la troncal y la ruta de prueba sí se retiran.
 #
 # La clave root de MariaDB se lee de /etc/issabel.conf (mysqlrootpwd) dentro
 # del contenedor y se usa SOLO dentro de él (MYSQL_PWD en el shell del
@@ -57,6 +65,11 @@ CONF_ROOM=8999             # sala de conferencia (tabla meetme)
 IVR_DIALIN=6777            # miscapp que enruta a ivr-1,s,1
 REC_FILE=/var/spool/asterisk/monitor/mission_battery_mixmon.wav
 PJSIP_CUSTOM=/etc/asterisk/pjsip_custom.conf
+XFER_EXT=602              # destino de la transferencia ciega (escenario H)
+OUT_NUMBER=0055501990     # número saliente de la ruta BatteryOut (escenario I)
+CARRIER=batt-carrier      # channelid de la troncal PJSIP de prueba (escenario I)
+CARRIER_PORT=15070        # UAS "operador" en sipptest
+BAD_REG_PORT=16062        # puerto del REGISTER con password errónea (escenario G)
 cd "$(dirname "$0")"
 
 PASSED=0; FAILED=0; CLEANED=0
@@ -90,12 +103,56 @@ reload_pjsip() {
 }
 logmark()  { $D exec "$P" wc -l /var/log/asterisk/full 2>/dev/null | awk '{print $1}'; }
 logslice() { $D exec "$P" tail -n "+$(( $1 + 1 ))" /var/log/asterisk/full 2>/dev/null; }
-uas_start() { # $1=ext $2=puerto señalización $3=puerto rtp
-    $D exec "$S" sh -c "kill \$(cat /tmp/uas$1.pid) 2>/dev/null; sleep 1; sipp -sf /tmp/uas_media.xml -p $2 -mp $3 -timeout 900s >/tmp/uas$1.log 2>&1 & echo \$! >/tmp/uas$1.pid" >/dev/null 2>&1
+uas_start() { # $1=etiqueta $2=puerto señalización $3=puerto rtp [$4=args sipp extra]
+    $D exec "$S" sh -c "kill \$(cat /tmp/uas$1.pid) 2>/dev/null; sleep 1; sipp -sf /tmp/uas_media.xml -p $2 -mp $3 -timeout 900s ${4:-} >/tmp/uas$1.log 2>&1 & echo \$! >/tmp/uas$1.pid" >/dev/null 2>&1
 }
 uas_stop() { $D exec "$S" sh -c "kill \$(cat /tmp/uas$1.pid) 2>/dev/null; rm -f /tmp/uas$1.pid" >/dev/null 2>&1; }
 sipptest() { # $1=xml $2=args sipp extra
     $D exec "$S" sh -c "cd /tmp && sipp -sf /tmp/$1 -trace_err $2 >/tmp/sipp-$1.log 2>&1; echo \$?"
+}
+# trunk_fixture apply|clean: troncal PJSIP 'Battery carrier' + ruta 'BatteryOut'
+# con las funciones reales del módulo core (core_trunks_backendAdd,
+# core_routing_addbyid, core_trunks_del, core_routing_delbyid) arrancando
+# IssabelPBX con /etc/issabelpbx.conf como usuario asterisk. Solo toca filas con
+# su marca. El trunkid se elige libre TAMBIÉN en outbound_route_trunks: un id
+# huérfano (p. ej. trunk 1 de la ruta 9_outside sin troncal) haría que esa ruta
+# ajena heredase la troncal de prueba. 'port' se guarda como lo hace el
+# formulario, pero el generador PJSIP lo ignora: el puerto va en 'server'.
+trunk_fixture() {
+    $D exec -i "$P" runuser -u asterisk -- php -- "$1" "$CARRIER" "$OUT_NUMBER" "$CARRIER_PORT" 2>&1 <<'PHP' | tail -n 2
+<?php
+$bootstrap_settings['issabelpbx_auth'] = false;
+require '/etc/issabelpbx.conf';
+list(, $act, $chan, $num, $port) = $argv;
+foreach (sql("SELECT route_id FROM outbound_routes WHERE name='BatteryOut'", 'getCol', 0) as $rid) {
+    core_routing_delbyid($rid);
+}
+foreach (sql("SELECT trunkid FROM trunks WHERE channelid='$chan' AND name='Battery carrier'", 'getCol', 0) as $tid) {
+    core_trunks_del($tid, 'pjsip');
+}
+if ($act === 'apply') {
+    $used = array_map('intval', array_merge(sql('SELECT trunkid FROM trunks', 'getCol', 0),
+                                            sql('SELECT trunk_id FROM outbound_route_trunks', 'getCol', 0)));
+    $tn = $used ? max($used) + 1 : 1;
+    $cfg = implode("\n", array('authentication=none', 'registration=none',
+        "server=172.31.0.50:$port", "port=$port", 'match=172.31.0.251', 'context=from-trunk',
+        'transport=transport-udp-alt', 'direct_media=no', 'rtp_symmetric=yes',
+        'dtmf_mode=rfc4733', 'codecs=ulaw,alaw')) . "\n";
+    core_trunks_backendAdd($tn, 'pjsip', $chan, '', '', '', '', '', $cfg, 'none', 'off', '', 'off',
+                           'Battery carrier', '', 'off', false);
+    $patterns = array(array('match_pattern_prefix' => '', 'match_pattern_pass' => $num,
+                            'match_cid' => '', 'prepend_digits' => ''));
+    $trunks = array($tn);
+    $rid = core_routing_addbyid('BatteryOut', '', '', '', '', '', 'default', '', $patterns, $trunks);
+    echo "trunk=$tn route=$rid\n";
+}
+echo "TRUNK-FIXTURE-OK\n";
+PHP
+}
+same_bridge() { # $1 $2 prefijos de canal: ambos con el mismo bridge id no vacío
+    ast "core show channels concise" | awk -F'!' -v a="$1" -v b="$2" '
+        index($1,a)==1 && $13!="" {ba=$13} index($1,b)==1 && $13!="" {bb=$13}
+        END {exit !(ba!="" && ba==bb)}'
 }
 
 lab_apply() {
@@ -119,7 +176,7 @@ cleanup_fixtures() {
     [ "$CLEANED" = "1" ] && return 0
     CLEANED=1
     echo '=== LIMPIEZA: fixtures revertidos (el contacto de 600 queda registrado) ==='
-    uas_stop 600; uas_stop 601
+    uas_stop 600; uas_stop 601; uas_stop $XFER_EXT; uas_stop carrier
     ast "channel request hangup all" >/dev/null 2>&1
     ast "core set verbose 0" >/dev/null 2>&1
     ast "pjsip set logger off" >/dev/null 2>&1
@@ -128,6 +185,14 @@ cleanup_fixtures() {
     dbdel AMPUSER 600/device; dbdel AMPUSER 600/cidname; dbdel AMPUSER 600/ringtimer
     dbdel AMPUSER 601/device; dbdel AMPUSER 601/cidname; dbdel AMPUSER 601/ringtimer
     dbdel DEVICE PJSIP/600/dial; dbdel DEVICE PJSIP/601/dial
+    # 602 solo existe para el escenario H: se retira entero (con su marca)
+    dbdel AMPUSER $XFER_EXT/device; dbdel AMPUSER $XFER_EXT/cidname; dbdel AMPUSER $XFER_EXT/ringtimer
+    dbdel DEVICE PJSIP/$XFER_EXT/dial
+    mx "DELETE s FROM sip s JOIN devices d ON d.id=s.id WHERE s.id='$XFER_EXT' AND d.description='sipp'"
+    mx "DELETE FROM devices WHERE id='$XFER_EXT' AND description='sipp'"
+    mx "DELETE FROM users WHERE extension='$XFER_EXT' AND name='Sipp $XFER_EXT'"
+    TF=$(trunk_fixture clean | tail -n 1)
+    [ "$TF" = "TRUNK-FIXTURE-OK" ] || echo "AVISO: limpieza de troncal/ruta de prueba: $TF"
     # solo filas con la marca de la batería
     mx "DELETE FROM ringgroups WHERE grpnum='800' AND description='RG Test'"
     mx "DELETE d FROM queues_details d JOIN queues_config c ON c.extension=d.id WHERE d.id='800' AND c.descr='Queue 800'"
@@ -150,8 +215,11 @@ cleanup_fixtures() {
 }
 preflight_fixture_ids() {
     # filas que ocupan los IDs de la batería SIN su marca = datos ajenos
-    local q="SELECT CONCAT_WS(' ', 'users', extension, name) FROM users WHERE extension IN ('600','601') AND NOT (name <=> CONCAT('Sipp ', extension))
-      UNION ALL SELECT CONCAT_WS(' ', 'devices', id, description) FROM devices WHERE id IN ('600','601') AND NOT (description <=> 'sipp')
+    local q="SELECT CONCAT_WS(' ', 'users', extension, name) FROM users WHERE extension IN ('600','601','$XFER_EXT') AND NOT (name <=> CONCAT('Sipp ', extension))
+      UNION ALL SELECT CONCAT_WS(' ', 'devices', id, description) FROM devices WHERE id IN ('600','601','$XFER_EXT') AND NOT (description <=> 'sipp')
+      UNION ALL SELECT CONCAT_WS(' ', 'sip', id, 'sin device marcado') FROM sip WHERE id='$XFER_EXT' AND NOT EXISTS (SELECT 1 FROM devices WHERE id='$XFER_EXT' AND description <=> 'sipp') GROUP BY id
+      UNION ALL SELECT CONCAT_WS(' ', 'trunks', trunkid, channelid, name) FROM trunks WHERE channelid='$CARRIER' AND NOT (name <=> 'Battery carrier')
+      UNION ALL SELECT CONCAT_WS(' ', 'outbound_route_patterns', p.route_id, r.name) FROM outbound_route_patterns p LEFT JOIN outbound_routes r ON r.route_id=p.route_id WHERE p.match_pattern_pass='$OUT_NUMBER' AND NOT (r.name <=> 'BatteryOut')
       UNION ALL SELECT CONCAT_WS(' ', 'ringgroups', grpnum, description) FROM ringgroups WHERE grpnum='800' AND NOT (description <=> 'RG Test')
       UNION ALL SELECT CONCAT_WS(' ', 'queues_config', extension, descr) FROM queues_config WHERE extension='800' AND NOT (descr <=> 'Queue 800')
       UNION ALL SELECT CONCAT_WS(' ', 'ivr_details', id, name) FROM ivr_details WHERE id=1 AND NOT (name <=> 'TestIVR')
@@ -172,10 +240,10 @@ trap cleanup_fixtures EXIT
 
 echo "=== 0. fixtures idempotentes (devices/users/sip 600+601, ringgroup 800, queue 800"
 echo "     con cron_random/annually, IVR 1, paging 8001, meetme $CONF_ROOM, miscapp $IVR_DIALIN,"
-echo "     transporte 5061 e identify por usuario) ==="
+echo "     transporte 5061 e identify por usuario; 602, troncal $CARRIER y ruta BatteryOut) ==="
 lab_apply
 $D cp uas_media.xml "$S":/tmp/uas_media.xml >/dev/null 2>&1
-for E in 600 601; do
+for E in 600 601 $XFER_EXT; do
     mx "INSERT INTO users (extension, name, voicemail, mohclass) VALUES ('$E','Sipp $E','default','default') ON DUPLICATE KEY UPDATE name=VALUES(name)"
     mx "INSERT INTO devices (id, tech, dial, devicetype, user, description) VALUES ('$E','pjsip','PJSIP/$E','fixed','$E','sipp') ON DUPLICATE KEY UPDATE tech=VALUES(tech)"
     # pares keyword/data equivalentes a core_devices_addsip(...,'pjsip') + opciones
@@ -218,6 +286,8 @@ mx "INSERT INTO miscapps (ext, description, dest) VALUES ('$IVR_DIALIN','Battery
 # miscapps_list exige featurecode habilitado para generar dialplan
 MID=$(mx "SELECT miscapps_id FROM miscapps WHERE ext='$IVR_DIALIN' LIMIT 1")
 mx "REPLACE INTO featurecodes (modulename, featurename, description, defaultcode, customcode, enabled, providedest) VALUES ('miscapps','miscapp_$MID','Battery IVR dialin','$IVR_DIALIN','',1,1)"
+TF=$(trunk_fixture apply)
+echo "$TF" | grep -q '^TRUNK-FIXTURE-OK$' || echo "AVISO: fixture troncal/ruta: $TF"
 
 R=$(retrieve); check "0a: retrieve_conf tras fixtures (exit 0)" "$R" "$R"
 reload_pjsip; sleep 2
@@ -345,9 +415,65 @@ else
     echo "FAIL: F: IVR-DTMF (sipp exit=$RC, salto='$IVRJUMP') — ver /tmp/sipp-ivr_dtmf.xml.log en sipptest"; FAILED=$((FAILED+1))
 fi
 
+echo "=== G. AUTH RECHAZADA: REGISTER de 600 con password errónea (puerto $BAD_REG_PORT) ==="
+LOG0=$(logmark)
+# mismo escenario que A, pero con -ap erróneo: tras el REGISTER con
+# credenciales Asterisk vuelve a retar (401) en vez de 200 → sipp aborta (exit≠0)
+RC=$(sipptest reg_auth.xml "-inf /tmp/inf600.txt -p $BAD_REG_PORT -m 1 -timeout 15s -au 600 -ap ${SECRET}-wrong $PBX_SIP")
+auth_failed_logged() { logslice "$LOG0" | grep -q "failed for '172.31.0.50:$BAD_REG_PORT'.*Failed to authenticate"; }
+wait_until 10 auth_failed_logged
+AUTHLOG=$(logslice "$LOG0" | grep -m1 "failed for '172.31.0.50:$BAD_REG_PORT'.*Failed to authenticate")
+BADC=$(ast "pjsip show contacts" | grep -c "600/sip:600@172.31.0.50:$BAD_REG_PORT")
+if [ "$RC" != "0" ] && [ -n "$AUTHLOG" ] && [ "$BADC" = "0" ]; then
+    echo "PASS: G: REGISTER con password errónea rechazado (sipp exit=$RC, sin contacto :$BAD_REG_PORT) — $(echo "$AUTHLOG" | cut -c1-200)"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: G: auth rechazada (sipp exit=$RC esperado≠0, contactos :$BAD_REG_PORT=$BADC esperado 0, log='$AUTHLOG')"; FAILED=$((FAILED+1))
+fi
+
+echo "=== H. TRANSFERENCIA CIEGA: 600→601 establecida, SIP REFER a $XFER_EXT ==="
+$D cp refer_uac.xml "$S":/tmp/refer_uac.xml >/dev/null 2>&1
+$D exec "$S" sh -c "printf 'SEQUENTIAL\n$XFER_EXT\n' > /tmp/inf$XFER_EXT.txt" >/dev/null 2>&1
+RCR=$(sipptest reg_auth.xml "-inf /tmp/inf$XFER_EXT.txt -p 15062 -m 1 -timeout 15s -au $XFER_EXT -ap $SECRET $PBX_SIP")
+uas_start $XFER_EXT 15062 16020; sleep 2
+LOG0=$(logmark)
+# el UAC (600, puerto 16064) llama a 601 (UAS 15061), espera 2 s puenteado y
+# envía REFER Refer-To: 602; sale 0 tras 202 + NOTIFY sipfrag + BYE de Asterisk
+RC=$(sipptest refer_uac.xml "-p 16064 -mp 16028 -m 1 -timeout 40s -s 601 -key xfer $XFER_EXT -au 600 -ap $SECRET $PBX_SIP")
+# tras la transferencia el transferido (PJSIP/601) queda en el bridge del destino
+wait_until 15 same_bridge PJSIP/601 PJSIP/$XFER_EXT
+BR=$(ast "core show channels concise" | awk -F'!' '$1 ~ /^PJSIP\/(601|'"$XFER_EXT"')-/ {print $1 "@" $13}' | tr '\n' ' ')
+same_bridge PJSIP/601 PJSIP/$XFER_EXT; SAMEBR=$?
+NOT600=$(ast "core show channels" | grep -c "^PJSIP/600")
+XFERLOG=$(logslice "$LOG0" | grep -m1 -E "Executing \[$XFER_EXT@from-internal(-xfer)?:1\].*\"PJSIP/601-")
+ast "channel request hangup all" >/dev/null 2>&1
+wait_until 10 no_channels
+if [ "$RC" = "0" ] && [ "$SAMEBR" = "0" ] && [ "$NOT600" = "0" ] && [ -n "$XFERLOG" ]; then
+    echo "PASS: H: REFER aceptado y 601 transferido a $XFER_EXT (mismo bridge: $BR; transferidor 600 colgado) — $(echo "$XFERLOG" | cut -c1-160)"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: H: transferencia (sipp exit=$RC, bridge 601/$XFER_EXT=$SAMEBR [$BR], canales 600=$NOT600, reg$XFER_EXT=$RCR, log='$XFERLOG') — ver /tmp/sipp-refer_uac.xml.log en sipptest"; FAILED=$((FAILED+1))
+fi
+
+echo "=== I. SALIENTE POR TRONCAL: 600 marca $OUT_NUMBER → ruta BatteryOut → troncal $CARRIER → UAS operador ==="
+$D cp uac_call.xml "$S":/tmp/uac_call.xml >/dev/null 2>&1
+$D exec "$S" rm -f /tmp/carrier_msgs.log >/dev/null 2>&1
+uas_start carrier $CARRIER_PORT 16024 "-trace_msg -message_file /tmp/carrier_msgs.log"; sleep 2
+LOG0=$(logmark)
+T0=$($D exec "$P" date '+%Y-%m-%d %H:%M:%S')
+RC=$(sipptest uac_call.xml "-p 16066 -mp 16032 -m 1 -timeout 30s -s $OUT_NUMBER -au 600 -ap $SECRET $PBX_SIP")
+wait_until 10 no_channels; sleep 1   # el CDR se escribe al cerrar el canal
+INVITE_RX=$($D exec "$S" grep -m1 "^INVITE sip:$OUT_NUMBER@172.31.0.50:$CARRIER_PORT" /tmp/carrier_msgs.log 2>/dev/null)
+ROUTELOG=$(logslice "$LOG0" | grep -m1 "Dial(\"PJSIP/600-.*PJSIP/$OUT_NUMBER@$CARRIER")
+CDROUT=$(cdrq "SELECT CONCAT_WS(' ', src, dst, dstchannel, disposition, CONCAT('billsec=', billsec)) FROM cdr WHERE calldate>='$T0' AND dst='$OUT_NUMBER' AND dstchannel LIKE 'PJSIP/$CARRIER-%' AND disposition='ANSWERED' LIMIT 1")
+uas_stop carrier
+if [ "$RC" = "0" ] && [ -n "$INVITE_RX" ] && [ -n "$CDROUT" ] && [ -n "$ROUTELOG" ]; then
+    echo "PASS: I: INVITE recibido por el operador ($INVITE_RX) y CDR por la troncal: $CDROUT"; PASSED=$((PASSED+1))
+else
+    echo "FAIL: I: saliente (sipp exit=$RC, invite='$INVITE_RX', cdr='$CDROUT', dial='$(echo "$ROUTELOG" | cut -c1-120)') — ver /tmp/sipp-uac_call.xml.log y /tmp/uascarrier.log en sipptest"; FAILED=$((FAILED+1))
+fi
+
 cleanup_fixtures
 trap - EXIT
 
 echo '----------------------------------------'
-echo "RESUMEN: PASS=$PASSED FAIL=$FAILED (A registro, B llamada/CDR, C grabación, D desvío, E conferencia, F IVR-DTMF)"
+echo "RESUMEN: PASS=$PASSED FAIL=$FAILED (A registro, B llamada/CDR, C grabación, D desvío, E conferencia, F IVR-DTMF, G auth rechazada, H transferencia, I saliente/troncal)"
 exit $FAILED

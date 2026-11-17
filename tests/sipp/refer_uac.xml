@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- Transferencia ciega por SIP REFER (RFC 3515). UAC identificado como 600
+     (auth digest por -au/-ap) llama a [service] (sipp -s, p. ej. 601); tras el
+     200/ACK envía un REFER dentro del diálogo con Refer-To al destino [xfer]
+     (sipp -key xfer 602). Espera el 202 Accepted y contesta 200 a cada NOTIFY
+     (message/sipfrag: 100 Trying, 180 Ringing, 200 OK + terminated). Cuando
+     dejan de llegar NOTIFY (3 s), el transferidor cuelga con BYE (RFC 5589
+     §6.1): Asterisk 22+ no envía BYE tras una transferencia ciega correcta,
+     espera a que cuelgue el transferidor.
+     El bucle es recv→send(next) sin <nop>/test: sipp aborta la llamada si un
+     NOTIFY llega mientras el paso actual es un send aún no ejecutado, y los
+     NOTIFY de Asterisk llegan en ráfaga.
+
+     Convenciones del laboratorio (ver README-mission-scenarios.md):
+     - Call-ID literal [call_id] y tags sin '@' (pjproject los rechaza).
+     - Destino en el 5061 (transport-udp-alt).
+     - [last_To:] con los dos puntos para reutilizar el To con tag remoto.
+     - ACK reusa el branch del INVITE autenticado; REFER usa branch propio. -->
+<scenario name="refer_uac">
+  <send retrans="500">
+    <![CDATA[
+INVITE sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch]
+From: "sipp xfer" <sip:600@172.31.0.10:5061>;tag=xfr[pid][call_number]
+To: <sip:[service]@172.31.0.10:5061>
+Call-ID: [call_id]
+CSeq: 1 INVITE
+Contact: <sip:600@[local_ip]:[local_port]>
+Max-Forwards: 70
+Content-Type: application/sdp
+Content-Length: [len]
+
+v=0
+o=sipp 536876303 536876303 IN IP[local_ip_type] [local_ip]
+s=-
+c=IN IP[local_ip_type] [local_ip]
+t=0 0
+m=audio [media_port] RTP/AVP 8 0
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+]]>
+  </send>
+  <!-- el endpoint 600 (identificado por usuario) reta el INVITE -->
+  <recv response="401" auth="true"/>
+  <send retrans="500">
+    <![CDATA[
+INVITE sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKx[pid][call_number]
+From: "sipp xfer" <sip:600@172.31.0.10:5061>;tag=xfr[pid][call_number]
+To: <sip:[service]@172.31.0.10:5061>
+Call-ID: [call_id]
+CSeq: 2 INVITE
+Contact: <sip:600@[local_ip]:[local_port]>
+[authentication]
+Max-Forwards: 70
+Content-Type: application/sdp
+Content-Length: [len]
+
+v=0
+o=sipp 536876303 536876303 IN IP[local_ip_type] [local_ip]
+s=-
+c=IN IP[local_ip_type] [local_ip]
+t=0 0
+m=audio [media_port] RTP/AVP 8 0
+a=rtpmap:8 PCMA/8000
+a=rtpmap:0 PCMU/8000
+]]>
+  </send>
+  <recv response="100" optional="true"/>
+  <recv response="180" optional="true"/>
+  <recv response="183" optional="true"/>
+  <recv response="200" rtd="true" timeout="15000">
+    <action>
+      <!-- To con el tag remoto, para el BYE final (tras los NOTIFY [last_To:]
+           ya no es el del diálogo) -->
+      <ereg regexp=".*" search_in="hdr" header="To:" assign_to="remote_to"/>
+    </action>
+  </recv>
+  <send>
+    <![CDATA[
+ACK sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKx[pid][call_number]
+From: "sipp xfer" <sip:600@172.31.0.10:5061>;tag=xfr[pid][call_number]
+[last_To:]
+Call-ID: [call_id]
+CSeq: 2 ACK
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <!-- llamada establecida (600 puenteado con [service]) antes de transferir -->
+  <pause milliseconds="2000"/>
+  <send retrans="500">
+    <![CDATA[
+REFER sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKf[pid][call_number]
+From: "sipp xfer" <sip:600@172.31.0.10:5061>;tag=xfr[pid][call_number]
+[last_To:]
+Call-ID: [call_id]
+CSeq: 3 REFER
+Contact: <sip:600@[local_ip]:[local_port]>
+Refer-To: <sip:[xfer]@172.31.0.10:5061>
+Referred-By: <sip:600@172.31.0.10:5061>
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <recv response="202" timeout="5000"/>
+  <!-- primer NOTIFY obligatorio; los siguientes hasta 3 s de silencio -->
+  <recv request="NOTIFY" timeout="10000" next="1"/>
+  <label id="0"/>
+  <recv request="NOTIFY" timeout="3000" ontimeout="2"/>
+  <label id="1"/>
+  <send next="0">
+    <![CDATA[
+SIP/2.0 200 OK
+[last_Via:]
+[last_From:]
+[last_To:]
+[last_Call-ID:]
+[last_CSeq:]
+Content-Length: 0
+]]>
+  </send>
+  <label id="2"/>
+  <send retrans="500">
+    <![CDATA[
+BYE sip:[service]@172.31.0.10:5061 SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=z9hG4bKy[pid][call_number]
+From: "sipp xfer" <sip:600@172.31.0.10:5061>;tag=xfr[pid][call_number]
+To:[$remote_to]
+Call-ID: [call_id]
+CSeq: 4 BYE
+Max-Forwards: 70
+Content-Length: 0
+]]>
+  </send>
+  <recv response="200" timeout="5000"/>
+</scenario>
