@@ -13,7 +13,7 @@ if (! function_exists("outn")) {
 }
 
 // Set execute permissions for AGI script
-chmod(dirname(__FILE__) . '/superfecta.agi', 0755);
+chmod(dirname(__FILE__) . '/agi/superfecta.agi', 0755);
 
 $autoincrement=(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) ? "AUTOINCREMENT":"AUTO_INCREMENT";
 
@@ -335,7 +335,7 @@ $dir_iterator = new RecursiveDirectoryIterator($amp_conf['AMPBIN']."/");
 $iterator = new RecursiveIteratorIterator($dir_iterator, RecursiveIteratorIterator::SELF_FIRST);
 foreach ($iterator as $filename) {
 	$path_parts = pathinfo($filename);
-	if(($path_parts['extension'] == "php") && is_link($filename)) {
+	if((($path_parts['extension'] ?? '') == "php") && is_link($filename)) {
 		$location = readlink($filename);
 		if(($location) && (dirname($location) == dirname(__FILE__)."/bin") && !file_exists($location)) {
 			out("Removing ".$filename);

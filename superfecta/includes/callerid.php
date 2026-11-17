@@ -141,7 +141,7 @@ foreach ($scheme_name_array as $list) {
         'trunk_info' => $trunk_info
     );
 	
-    switch ($scheme_param['processor']) {
+    switch ($scheme_param['processor'] ?? '') {
         case 'superfecta_multi.php':
             require_once(dirname(__FILE__) . '/processors/superfecta_multi.php');
             $options['multifecta_id'] = isset($multifecta_id) ? $multifecta_id : null;
@@ -170,7 +170,7 @@ foreach ($scheme_name_array as $list) {
         $superfecta->outn("<strong>The Original Number: </strong>" . $trunk_info['callerid']);
         $superfecta->outn("<strong>The Scheme: </strong>" . $superfecta->scheme_name);
         $superfecta->outn("<strong>Scheme Type: </strong>" . $superfecta->type . "FECTA");
-        $superfecta->outn("<strong>SPAM Destination: </strong>" . $scheme_param['spam_destination']);
+        $superfecta->outn("<strong>SPAM Destination: </strong>" . ($scheme_param['spam_destination'] ?? ''));
         $superfecta->out("<strong>is CLI: </strong>");
         $superfecta->outn($cli ? 'true' : 'false');
         $start_time_whole = $superfecta->mctime_float();
@@ -256,7 +256,7 @@ foreach ($scheme_name_array as $list) {
 
             //Set Spam Destination
             $spam_dest = (!empty($scheme_param['spam_interceptor']) && ($scheme_param['spam_interceptor'] == 'Y')) ? $scheme_param['spam_destination'] : '';
-            $spam_dest = ($superfecta->get_SpamCount() >= $scheme_param['SPAM_threshold']) ? $spam_dest : '';
+            $spam_dest = ($superfecta->get_SpamCount() >= ($scheme_param['SPAM_threshold'] ?? null)) ? $spam_dest : '';
 
             //Send out final data
             if (!$superfecta->isDebug()) {

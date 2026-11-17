@@ -504,7 +504,7 @@ class superfecta_base {
     }
 
     function _utf8_decode($string) {
-        $string = html_entity_decode($string);
+        $string = html_entity_decode((string)$string);
         $tmp = $string;
         $count = 0;
         while ($this->isutf8($tmp)) {

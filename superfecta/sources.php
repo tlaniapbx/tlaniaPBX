@@ -10,7 +10,7 @@ $major_version = $matches[1];
 
 //Get the enabled sources from this scheme
 $sql = "SELECT value FROM superfectaconfig WHERE source='$scheme' AND field='sources'";
-$enabled_sources = explode(',', $db->getOne($sql));
+$enabled_sources = explode(',', (string)$db->getOne($sql));
 
 //get a list of the files that are on this local server
 $tpl_sources = array();

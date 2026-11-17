@@ -15,12 +15,12 @@ if (isset($_POST['restartamportal'])) {
 $dahdi_info = dahdiconfig_getinfo();
 $dahdi_ge_260 = version_compare(dahdiconfig_getinfo('version'),'2.6.0','ge');
 global $amp_conf;
-$brand = $amp_conf['DASHBOARD_ISSABELPBX_BRAND']?$amp_conf['DASHBOARD_ISSABELPBX_BRAND']:'IssabelPBX';
+$brand = !empty($amp_conf['DASHBOARD_ISSABELPBX_BRAND'])?$amp_conf['DASHBOARD_ISSABELPBX_BRAND']:'IssabelPBX';
 
 echo "<div class='content'>";
 
 //Check to make sure dahdi is running. Display an error if it's not
-if(!preg_match('/\d/i',$dahdi_info[1])) {
+if(!preg_match('/\d/i',$dahdi_info[1] ?? '')) {
     $type='is-danger';
     $dahdi_message = __("DAHDi Doesn't appear to be running. Click the 'Reload Asterisk Dahdi Module' below");
     include('views/dahdi_message_box.php');

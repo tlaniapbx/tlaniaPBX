@@ -128,6 +128,10 @@ class dahdi_cards {
 		global $db;
 		$nt =& notifications::create($db);
 		foreach($check as $list) {
+			// Without DAHDI installed the files do not exist: nothing to own.
+			if (!file_exists($list)) {
+				continue;
+			}
 			$o = posix_getpwuid(fileowner($list));
 			if($me != $o['name']) {
 				$nt->add_error('dahdiconfig', str_replace("/","",$list), sprintf(__('File %s is not owned by %s'), $list, $me), sprintf(__("Please run '%s', then go back into the DAHDi Config Module"),'amportal chown'), "", false, true);
@@ -173,7 +177,7 @@ class dahdi_cards {
 
 	public function get_all_modules() {
 		global $amp_conf;
-		$module_file = file_get_contents($amp_conf['DAHDIMODULESLOC']);
+		$module_file = is_readable($amp_conf['DAHDIMODULESLOC']) ? file_get_contents($amp_conf['DAHDIMODULESLOC']) : '';
 		$list = explode("\n",$module_file);
 		$modules = array();
 		foreach($list as $key => $item) {
@@ -663,7 +667,7 @@ class dahdi_cards {
 		$nomore = false;
 		$ctr = 0;
 		do {
-			$this->systemsettings_conf = file_get_contents('/etc/dahdi/system.conf');
+			$this->systemsettings_conf = is_readable('/etc/dahdi/system.conf') ? file_get_contents('/etc/dahdi/system.conf') : false;
 			if (! $this->systemsettings_conf) {
 				return FALSE;
 			}

@@ -457,7 +457,7 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			$d['id'] = $row['deviceid'];
 			$d['name'] = $row['name'];
@@ -485,7 +485,7 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['keyword'] != null) {
 				$d['settings'][$row['keyword']] = $row['val'];
@@ -507,10 +507,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['lineid'] != null) {
-				$l = $d['lines'][$row['lineid']];
+				$l = $d['lines'][$row['lineid']] ?? array();
 				$l['id'] = $row['lineid'];
 				$l['extension'] = $row['extension'];
 				$l['settings'] = array();
@@ -534,10 +534,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['keyword'] != null) {
-				$l = $d['lines'][$row['lineid']];
+				$l = $d['lines'][$row['lineid']] ?? array();
 
 				$l['settings'][$row['keyword']] = $row['val'];
 
@@ -560,10 +560,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['id'] != null) {
-				$p = $d['phonebooks'][$row['id']];
+				$p = $d['phonebooks'][$row['id']] ?? array();
 				$p['phonebookid'] = $row['phonebookid'];
 				$d['phonebooks'][$row['id']] = $p;
 			}
@@ -584,10 +584,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['id'] != null) {
-				$n = $d['networks'][$row['id']];
+				$n = $d['networks'][$row['id']] ?? array();
 				$n['networkid'] = $row['networkid'];
 				$d['networks'][$row['id']] = $n;
 			} else {
@@ -612,10 +612,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['id'] != null) {
-				$el = $d['externallines'][$row['id']];
+				$el = $d['externallines'][$row['id']] ?? array();
 				$el['externallineid'] = $row['externallineid'];
 				$d['externallines'][$row['id']] = $el;
 			}
@@ -636,10 +636,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['id'] != null) {
-				$l = $d['logos'][$row['id']];
+				$l = $d['logos'][$row['id']] ?? array();
 				$l['logoid'] = $row['logoid'];
 				$d['logos'][$row['id']] = $l;
 			}
@@ -660,10 +660,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['id'] != null) {
-				$a = $d['alerts'][$row['id']];
+				$a = $d['alerts'][$row['id']] ?? array();
 				$a['alertid'] = $row['alertid'];
 				$d['alerts'][$row['id']] = $a;
 			}
@@ -684,10 +684,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['id'] != null) {
-				$a = $d['ringtones'][$row['id']];
+				$a = $d['ringtones'][$row['id']] ?? array();
 				$a['ringtoneid'] = $row['ringtoneid'];
 				$d['ringtones'][$row['id']] = $a;
 			}
@@ -708,10 +708,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['id'] != null) {
-				$a = $d['statuses'][$row['id']];
+				$a = $d['statuses'][$row['id']] ?? array();
 				$a['statusid'] = $row['statusid'];
 				$d['statuses'][$row['id']] = $a;
 			}
@@ -732,10 +732,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$d = $devices[$row['deviceid']];
+			$d = $devices[$row['deviceid']] ?? array();
 
 			if ($row['id'] != null) {
-				$a = $d['customapps'][$row['id']];
+				$a = $d['customapps'][$row['id']] ?? array();
 				$a['customappid'] = $row['customappid'];
 				$d['customapps'][$row['id']] = $a;
 			}
@@ -1181,12 +1181,12 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$p = $this->phonebooks[$row['phonebookid']];
+			$p = $this->phonebooks[$row['phonebookid']] ?? array();
 
 			$p['id'] = $row['phonebookid'];
 			$p['name'] = $row['name'];
 			if ($row['entryid'] != null) {
-				$e = $p['entries'][$row['entryid']];
+				$e = $p['entries'][$row['entryid']] ?? array();
 
 				$e['extension'] = $row['extension'];
 				if ($row['keyword'] != null) {
@@ -1629,10 +1629,10 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$q = $this->queues[$row['queueid']];
+			$q = $this->queues[$row['queueid']] ?? array();
 			$q['id'] = $row['queueid'];
 
-			$entry = $q['entries'][$row['deviceid']];
+			$entry = $q['entries'][$row['deviceid']] ?? array();
 			$entry['deviceid'] = $row['deviceid'];
 			$entry['permission'] = $row['permission'];
 			$q['entries'][$row['deviceid']] = $entry;
@@ -1707,7 +1707,7 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$s = $this->statuses[$row['statusid']];
+			$s = $this->statuses[$row['statusid']] ?? array();
 			$s['id'] = $row['statusid'];
 			$s['name'] = $row['name'];
 			if ($row['keyword'] != null) {
@@ -1726,7 +1726,7 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$s = $this->statuses[$row['statusid']];
+			$s = $this->statuses[$row['statusid']] ?? array();
 			$s['id'] = $row['statusid'];
 			$s['name'] = $row['name'];
 			if ($row['entryid'] != null) {
@@ -1884,7 +1884,7 @@ class digium_phones {
 				$db->query($sql);
 				continue;
 			}
-			$s = $this->customapps[$row['customappid']];
+			$s = $this->customapps[$row['customappid']] ?? array();
 			$s['id'] = $row['customappid'];
 			$s['name'] = $row['name'];
 			if ($row['keyword'] != null) {
@@ -2016,37 +2016,37 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$n = $this->networks[$row['networkid']];
+			$n = $this->networks[$row['networkid']] ?? array();
 			$n['id'] = $row['networkid'];
 			$n['name'] = $row['name'];
 			if ($row['keyword'] != null) {
 				$n['settings'][$row['keyword']] = $row['val'];
 			}
 
-			if ($n['settings']['registration_address'] == '') {
+			if (($n['settings']['registration_address'] ?? '') == '') {
 				$n['settings']['registration_address'] = $this->get_general('mdns_address');
 			}
-			if ($n['settings']['registration_port'] == '') {
+			if (($n['settings']['registration_port'] ?? '') == '') {
 				$n['settings']['registration_port'] = $this->get_general('mdns_port');
 			}
-			if ($n['settings']['file_url_prefix'] == '' || 
+			if (($n['settings']['file_url_prefix'] ?? '') == '' || 
 				// also update deprecated path
 				strstr($n['settings']['file_url_prefix'], '/admin/modules/digium_phones/firmware_package/')) {
 				$n['settings']['file_url_prefix'] = digium_phones_get_http_path('http://' . $this->get_general('mdns_address'));
 			}
-			if ($n['settings']['ntp_server'] == '') {
+			if (($n['settings']['ntp_server'] ?? '') == '') {
 				$n['settings']['ntp_server'] = "0.digium.pool.ntp.org";
 			}
-			if ($n['settings']['syslog_server'] == '') {
+			if (($n['settings']['syslog_server'] ?? '') == '') {
 				$n['settings']['syslog_server'] = $this->get_general('mdns_address');
 			}
-			if ($n['settings']['syslog_port'] == '') {
+			if (($n['settings']['syslog_port'] ?? '') == '') {
 				$n['settings']['syslog_port'] = "514";
 			}
-			if ($n['settings']['sip_dscp'] == '') {
+			if (($n['settings']['sip_dscp'] ?? '') == '') {
 				$n['settings']['sip_dscp'] = "24";
 			}
-			if ($n['settings']['rtp_dscp'] == '') {
+			if (($n['settings']['rtp_dscp'] ?? '') == '') {
 				$n['settings']['rtp_dscp'] = "46";
 			}
 
@@ -2164,7 +2164,7 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$n = $this->externallines[$row['externallineid']];
+			$n = $this->externallines[$row['externallineid']] ?? array();
 			$n['id'] = $row['externallineid'];
 			$n['name'] = $row['name'];
 			if ($row['keyword'] != null) {
@@ -2284,7 +2284,7 @@ class digium_phones {
 		}
 
 		foreach ($results as $row) {
-			$s = $this->logos[$row['id']];
+			$s = $this->logos[$row['id']] ?? array();
 			$s['id'] = $row['id'];
 			$s['name'] = $row['name'];
 			$s['model'] = $row['model'];

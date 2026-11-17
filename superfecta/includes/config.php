@@ -40,14 +40,18 @@ if(!isset($amp_conf) OR empty($amp_conf)) {
             }
 
             //connect to the asterisk manager
-            $phpasman_location = exec('find '.$amp_conf['AMPWEBROOT'].'/admin -name php-asmanager.php');
+            // The framework's own library: a recursive find also hits stale copies
+            // (e.g. modules/framework/amp_conf/...) and returned the last match.
+            $phpasman_location = rtrim($amp_conf['AMPWEBROOT'], '/').'/admin/libraries/php-asmanager.php';
             if (file_exists($phpasman_location)) {
 
-                require_once($phpasman_location);
+                if (!class_exists('AGI_AsteriskManager')) {
+                    require_once($phpasman_location);
+                }
                 $astman = new AGI_AsteriskManager();
 
                 // attempt to connect to asterisk manager proxy
-                if (!isset($amp_conf["ASTMANAGERPROXYPORT"]) || !$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPROXYPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
+                if (empty($amp_conf["ASTMANAGERPROXYPORT"]) || !$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPROXYPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
                     // attempt to connect directly to asterisk, if no proxy or if proxy failed
                     if (!$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
                         // couldn't connect at all
@@ -63,13 +67,17 @@ if(!isset($amp_conf) OR empty($amp_conf)) {
     global $db,$amp_conf,$astman;
     
     if (!is_object($astman)) {
-        $phpasman_location = exec('find '.$amp_conf['AMPWEBROOT'].'/admin -name php-asmanager.php');
+        // The framework's own library: a recursive find also hits stale copies
+        // (e.g. modules/framework/amp_conf/...) and returned the last match.
+        $phpasman_location = rtrim($amp_conf['AMPWEBROOT'], '/').'/admin/libraries/php-asmanager.php';
         if (file_exists($phpasman_location)) {
-            require_once($phpasman_location);
+            if (!class_exists('AGI_AsteriskManager')) {
+                require_once($phpasman_location);
+            }
             $astman = new AGI_AsteriskManager();
 
             // attempt to connect to asterisk manager proxy
-            if (!isset($amp_conf["ASTMANAGERPROXYPORT"]) || !$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPROXYPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
+            if (empty($amp_conf["ASTMANAGERPROXYPORT"]) || !$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPROXYPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
                 // attempt to connect directly to asterisk, if no proxy or if proxy failed
                 if (!$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
                     // couldn't connect at all

@@ -83,7 +83,9 @@ $attachment = $file unless ($attachment);
 
 my $encoded="";
 # Create the file based on the format the user has specified 
-open FILE, "sox -r 8000 -2 -c 1 -s $file -t $format - |";
+# SoX 14.4 (EL9/EL10) dropped -2/-s: describe the signed 16-bit slin input
+# with -t raw -b 16 -e signed-integer instead.
+open FILE, "sox -t raw -r 8000 -b 16 -c 1 -e signed-integer $file -t $format - |";
 $buf = "";
 while (read(FILE, $buf, 60*57))  {
 	$encoded .= encode_base64($buf);

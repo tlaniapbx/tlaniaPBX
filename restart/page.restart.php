@@ -9,6 +9,7 @@ $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 $restartlist = isset($_REQUEST['restartlist'])?$_REQUEST['restartlist']:'';
 $restarted = false;
 $selected = array();
+$tabindex = 0;
 
 switch ($action) {
 	case "restart":

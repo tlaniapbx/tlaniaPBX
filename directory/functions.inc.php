@@ -19,6 +19,7 @@ function directory_configpageload() {
                 'callid_prefix', 'alert_info', 'invalid_destination', 'retivr',
                 'say_extension', 'id', 'extdisplay');
 
+            $dirdefault = false;
             foreach ($deet as $d) {
                 switch ($d){
                     case 'repeat_loops':
@@ -164,7 +165,10 @@ function directory_configprocess(){
         switch($action){
             case 'edit':
                 //get real dest
-                $vars['invalid_destination'] = $_REQUEST[$_REQUEST[$_REQUEST['invalid_destination']]];
+                // invalid_destination names the goto select, whose value names the
+                // module select holding the real destination; nothing chosen = ''.
+                $dest_goto = $_REQUEST[$_REQUEST['invalid_destination'] ?? ''] ?? '';
+                $vars['invalid_destination'] = $_REQUEST[$dest_goto] ?? '';
                 $vars['extdisplay'] = directory_save_dir_details($vars);
                 directory_save_dir_entries($vars['extdisplay'],$entries);
                 $this_dest = directory_getdest($vars['extdisplay']);

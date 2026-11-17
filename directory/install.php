@@ -117,7 +117,7 @@ if (!$migrated) {
 	$section = null;
 	$vmusers = array();
 	parse_voicemailconf(rtrim($amp_conf["ASTETCDIR"],"/")."/voicemail.conf", $vmconf, $section);
-	if (isset($vmconf) && $vmconf) {
+	if (isset($vmconf['default']) && is_array($vmconf['default'])) {
 		foreach ($vmconf['default'] as $ext => $vm) {
 			$vmusers[$ext] = $vm['name'];
 		}

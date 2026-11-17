@@ -15,7 +15,7 @@ if (! function_exists("outn")) {
 	}
 }
 
-if($amp_conf["AMPDBENGINE"] == "mysql")  {
+if($amp_conf["AMPDBENGINE"] == "mysql" || $amp_conf["AMPDBENGINE"] == "mysqli")  {
 	$sql = "CREATE TABLE IF NOT EXISTS `motif` (
 	`id` int(11) NOT NULL AUTO_INCREMENT,
 	`phonenum` varchar( 12 ) NOT NULL ,

@@ -282,10 +282,11 @@ function dahdiconfig_get_unused_fxs_channels($current_device='') {
 function _dahdiconfig_gsort($a, $b) {
 	$gn_a = substr($a,1);
 	$gn_b = substr($b,1);
+	// PHP 8 deprecates bool returns from sort callbacks; same order.
 	if ($gn_a == $gn_b) {
-		return ($b > $a);
+		return $b <=> $a;
 	} else {
-		return ($gn_a > $gn_b);
+		return $gn_a <=> $gn_b;
 	}
 }
 

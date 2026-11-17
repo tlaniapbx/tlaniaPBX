@@ -26,6 +26,7 @@ function superfecta_hook_core($viewing_itemid, $target_menuid) {
         }
 
         $first = '<option value="ALL|ALL" {$selected}>ALL</option>';
+        $last = '';
         $has_selected = FALSE;
         foreach ($schemes as $data) {
             if ($scheme == $data['source']) {

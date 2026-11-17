@@ -98,13 +98,13 @@ unset($fcc);
 
 //check to make sure that min/maxrate and ecm are set; if not set them to defaults
 $settings=sql('SELECT * FROM fax_details', 'getAssoc', 'DB_FETCHMODE_ASSOC');
+$set=array();//never return a null value
 foreach($settings as $setting => $value){$set[$setting]=$value['0'];}
-if(!is_array($set)){$set=array();}//never return a null value
-if(!$set['minrate']){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("minrate","14400")';}
-if(!$set['maxrate']){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("maxrate","14400")';}
-if(!$set['ecm']){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("ecm","yes")';}
-if(!$set['legacy_mode']){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("legacy_mode","no")';}
-if(!$set['force_detection']){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("force_detection","no")';}
+if(empty($set['minrate'])){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("minrate","14400")';}
+if(empty($set['maxrate'])){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("maxrate","14400")';}
+if(empty($set['ecm'])){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("ecm","yes")';}
+if(empty($set['legacy_mode'])){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("legacy_mode","no")';}
+if(empty($set['force_detection'])){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("force_detection","no")';}
  
 if(isset($sql)){
 	foreach ($sql as $statement){

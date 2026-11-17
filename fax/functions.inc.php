@@ -30,7 +30,7 @@ function fax_getdestinfo($dest) {
 function fax_check_destinations($dest=true) {
     global $active_modules, $version;
 
-    $ast_lt_18 = version_compare($version, '1.8', 'lt');
+    $ast_lt_18 = version_compare((string)$version, '1.8', 'lt');
     $fax=fax_detect();
     if(!$fax['module'] || ($fax['module'] && (!$fax['ffa'] && !$fax['spandsp'])) || !$ast_lt_18){
         return false;
@@ -84,7 +84,7 @@ function fax_configpageload() {
     $extensions=isset($_REQUEST['extensions'])?$_REQUEST['extensions']:'';
     $users=isset($_REQUEST['users'])?$_REQUEST['users']:'';
 
-    $ast_lt_18 = version_compare($version, '1.8', 'lt');
+    $ast_lt_18 = version_compare((string)$version, '1.8', 'lt');
 
     if ($display == 'extensions' || $display == 'users') {
         if($extdisplay!=''){

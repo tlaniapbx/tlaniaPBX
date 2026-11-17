@@ -37,11 +37,12 @@ function digium_phones_sanitize_filepath($pathfile)
  * @return string path to the directory
  */
 function digium_phones_get_http_path($url=False) {
+	global $amp_conf;
 	$path = "/digium_phones/";
 	if ($url) {
 		return $url . $path;
 	}
-	$webroot = $amp_conf['AMPWEBROOT'];
+	$webroot = $amp_conf['AMPWEBROOT'] ?? '';
 	if (!$webroot) {
 		$webroot = '/var/www/html';
 	}
@@ -421,7 +422,8 @@ class digium_phones_conf {
 		$aexten = $a["id"];
 		$bexten = $b["id"];
 		if (is_numeric($aexten) && is_numeric($bexten)) {
-			return $aexten > $bexten;
+			// PHP 8 deprecates bool returns from usort callbacks.
+			return $aexten <=> $bexten;
 		} else {
 			return strcmp($aexten, $bexten);
 		}
