@@ -14,6 +14,8 @@
 
 //Set all the vars so there arent a ton of errors in the httpd error_log
 
+// every value echoed into the page (request, DB) goes through $esc
+$esc = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
 $display = isset($_REQUEST['display'])?$_REQUEST['display']:'inventorydb';
 $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
 $type = isset($_REQUEST['type'])?$_REQUEST['type']:'tool';
@@ -85,6 +87,11 @@ switch($action) {
 // Dirty fix for localization
 __("Add");
 $inventorys=inventorydb_list();
+$inventorys = array_map(function ($r) use ($esc) {
+	$r[2] = $esc($r[0]);	// drawListMenu() prints the label unescaped
+	$r[1] = $esc($r[1]);
+	return $r;
+}, (array)$inventorys);
 drawListMenu($inventorys, $type, $dispnum, $extdisplay);
 ?>
 </div>
@@ -93,7 +100,7 @@ drawListMenu($inventorys, $type, $dispnum, $extdisplay);
 <div class="content">
 <?php
 if($action=='del'){
-	echo "<br><h3>ID ".$extdisplay." ".__("deleted")."!</h3><br><Br><br><br><br><br><br>";
+	echo "<br><h3>ID ".$esc($extdisplay)." ".__("deleted")."!</h3><br><Br><br><br><br><br><br>";
 }
 else if(!isset($extdisplay)) {
 
@@ -130,7 +137,7 @@ else {
 
 	if(isset($inventoryInfo) && is_array($inventoryInfo)){
 		$action="edit";
-		echo "<h2> ".$extdisplay." ".htmlspecialchars($empname, ENT_QUOTES)."</h2>";
+		echo "<h2> ".$esc($extdisplay)." ".htmlspecialchars($empname, ENT_QUOTES)."</h2>";
 		echo "<p><a href=\"".htmlspecialchars($delURL, ENT_QUOTES)."\">".__("Delete inventory")."</a></p>";
 	}
 	else {
@@ -140,7 +147,7 @@ else {
 }
 
 echo "<form name=\"addNew\" action=\"".$_SERVER['PHP_SELF']."\" method=\"post\" onsubmit=\"return addNew_onsubmit();\">";
-echo "<input type=hidden name=extdisplay value=$extdisplay>\n";
+echo "<input type=hidden name=extdisplay value=\"".$esc($extdisplay)."\">\n";
 echo "<input type=hidden name=action value=\"";
 echo ($action=="" ? "add" : $action);
 echo "\">\n";
@@ -162,7 +169,7 @@ echo "><td>";
 echo "<a href=\"#\" class=\"info\">".$employee."\n";
 echo "<span>".$employeehelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"empnum\" value=\"$empnum\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"empnum\" value=\"".$esc($empnum)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //empname
@@ -173,7 +180,7 @@ echo "<a href=\"#\" class=\"info\">".$employeename."\n";
 echo "<span>".$employeenamehelp."</span></a>\n";
 echo "</td>";
 echo "<td>";
-echo "<input type=text name=\"empname\" value=\"$empname\" tabindex=".++$tabindex.">\n";
+echo "<input type=text name=\"empname\" value=\"".$esc($empname)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //building
@@ -183,7 +190,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$buildingloc."\n";
 echo "<span>".$buildinglochelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"building\" value=\"$building\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"building\" value=\"".$esc($building)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //floor
@@ -193,7 +200,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$floorno."\n";
 echo "<span>".$floornohelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"floor\" value=\"$floor\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"floor\" value=\"".$esc($floor)."\" tabindex=".++$tabindex.">\n";
 echo "</td><tr>\n";
 
 //room
@@ -203,7 +210,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$roomno."\n";
 echo "<span>".$roomnohelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"room\" value=\"$room\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"room\" value=\"".$esc($room)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //section
@@ -213,7 +220,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$sectionno."\n";
 echo "<span>".$sectionnohelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"section\" value=\"$section\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"section\" value=\"".$esc($section)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //cubicle
@@ -223,7 +230,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$cubicleno."\n";
 echo "<span>".$cubiclenohelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"cubicle\" value=\"$cubicle\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"cubicle\" value=\"".$esc($cubicle)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //desk
@@ -233,7 +240,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$deskno."\n";
 echo "<span>".$desknohelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"desk\" value=\"$desk\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"desk\" value=\"".$esc($desk)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //exten
@@ -243,7 +250,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$extenno."\n";
 echo "<span>".$extennohelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"exten\" value=\"$exten\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"exten\" value=\"".$esc($exten)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //phusername
@@ -253,7 +260,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$phuser."\n";
 echo "<span>".$phuserhelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"phusername\" value=\"$phusername\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"phusername\" value=\"".$esc($phusername)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //phpassword
@@ -263,7 +270,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$phpass."\n";
 echo "<span>".$phpasshelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"phpassword\" value=\"$phpassword\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"phpassword\" value=\"".$esc($phpassword)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //mac
@@ -273,7 +280,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$macaddr."\n";
 echo "<span>".$macaddrhelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"mac\" value=\"$mac\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"mac\" value=\"".$esc($mac)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //Serial
@@ -283,7 +290,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$serialno."\n";
 echo "<span>".$serialnohelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"serial\" value=\"$serial\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"serial\" value=\"".$esc($serial)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //Device
@@ -293,7 +300,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$phdevice."\n";
 echo "<span>".$phdevicehelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input type=text name=\"device\" value=\"$device\" tabindex=".++$tabindex.">\n";
+echo "<input type=text name=\"device\" value=\"".$esc($device)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //DistDate
@@ -303,7 +310,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$dateinst."\n";
 echo "<span>".$dateinsthelp."</font></span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"distdate\" value=\"$distdate\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"distdate\" value=\"".$esc($distdate)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //IP
@@ -313,7 +320,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$ipaddr."\n";
 echo "<span>".$ipaddrhelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"ip\" value=\"$ip\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"ip\" value=\"".$esc($ip)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //pbxbox
@@ -323,7 +330,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$pbxname."\n";
 echo "<span>".$pbxnamehelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input type=text name=\"pbxbox\" value=\"$pbxbox\" tabindex=".++$tabindex.">\n";
+echo "<input type=text name=\"pbxbox\" value=\"".$esc($pbxbox)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //extrainfo
@@ -333,7 +340,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$extra."\n";
 echo "<span>".$extrahelp."</span></span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"extrainfo\" value=\"$extrainfo\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"extrainfo\" value=\"".$esc($extrainfo)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 
