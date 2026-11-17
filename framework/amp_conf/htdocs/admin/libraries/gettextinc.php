@@ -513,9 +513,8 @@ if (!function_exists('gettext')) {
     function gettext($msgid) {
         return _gettext($msgid);
     }
-    function __($msgid) {
-        return ___($msgid);
-    }
+    // __() is declared unconditionally above; redeclaring it here was a
+    // fatal "Cannot redeclare __()" whenever ext-gettext is not loaded.
     function ngettext($singular, $plural, $number) {
         return _ngettext($singular, $plural, $number);
     }

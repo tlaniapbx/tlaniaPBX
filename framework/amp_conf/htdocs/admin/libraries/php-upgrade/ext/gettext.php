@@ -380,8 +380,10 @@ if (!function_exists("gettext")) {
 
 
 #-- define gettexts preferred function name _ separately
+#   (declaring __() here collided with gettextinc.php's __() when ext-gettext
+#   is not loaded: fatal "Cannot redeclare __()")
 if (!function_exists("_")) {
-   function __($str) {
+   function _($str) {
       return gettext($str);
    }
 }
