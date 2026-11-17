@@ -58,7 +58,7 @@ Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación
 
 1. ~~Endurecimiento PJSIP~~ **Hecho**: troncales sin auth de entrada con `identify_by=ip` (escenario J0 prueba el rechazo de la suplantación).
 2. Laboratorio: identify del endpoint de prueba `sipp` fijo a `172.30.0.0/24` (el smoke no corre en `issabel-runtime`).
-3. Backlog no bloqueante: SEC-23, TD-53, TD-54, TD-56; Fase 5 (TD-16, TD-55, TD-58).
+3. ~~Backlog SEC-23, TD-53, TD-54, TD-56~~ **corregido** (`9bd1a107`, `412fc285`). Queda: TD-55 (25 módulos fuera del RPM, decisión de producto) y TD-16 (partir `core/functions.inc.php`, refactor estructural de Fase 5).
 
 Cerrados en esta sesión: escape de etiquetas de `drawListMenu()` en todos los llamadores (`a4156b19`); install_amp conservando confs con secretos (comportamiento correcto, documentado).
 

@@ -62,7 +62,7 @@ Con F4-D/F4-E, los 82 árboles quedan auditados en profundidad y corregidos.
 | SEC-20 | **HIGH (RCE)** | CWE-78 + CWE-502 | `backup/bin/restore.php:47,340,71-74` | hooks exec desde el tarball restaurado + `--items` inyectables | corregido `914d584a` (opt-in `--allow-restore-hooks`; validación + escapeshellarg) |
 | SEC-21 | MEDIUM | CWE-78 + dialplan | `tts/agi-bin/issabel-tts.agi` + `functions.inc.php` | exec sin escapar; texto corrompía extensions_additional.conf | corregido `96e5433e` |
 | SEC-22 | MEDIUM | CWE-89 + config injection | `cidlookup/` + `digium_phones/conf/` | SQL crudo; nombres inyectan directivas res_digium_phone | corregido `96e5433e` |
-| SEC-23 | LOW backlog | varios | adjacentes reportados por writers (backup `tar zxOf`/rm tmpdir/scp sin quoting; `tts_check_destinations` key; `cidlookup_did_list`; bloques muertos superfecta; regex printextensions; echo featurecodeadmin; isset extensionsettings; nits fw_langpacks) | diferido por directiva L13 — no bloquea |
+| SEC-23 | LOW backlog | varios | adjacentes reportados por writers (backup `tar zxOf`/rm tmpdir/scp sin quoting; `tts_check_destinations` key; `cidlookup_did_list`; bloques muertos superfecta; regex printextensions; echo featurecodeadmin; isset extensionsettings; nits fw_langpacks) | **corregido** `9bd1a107` (11 defectos reales, prueba `backlog_sec23_td54_test.php`) |
 
 Gating Fase 6 resuelto: los escenarios web de customerdb/inventorydb (drawListMenu) y el save de phpagiconf ya no distorsionan el runtime.
 

@@ -75,14 +75,14 @@ Ningún borrado sin verificación de cero llamadores + tests. Ninguna refactoriz
 | TD-50 | MEDIUM | backup (divisiones, familia de sinks, unserialize) | DivByZero PHP 8; quoting; allowed_classes | corregido `914d584a` (objeto `--opts` intacto: necesario) |
 | TD-51 | MEDIUM | tts functions.inc (dialplan + key) | texto corrompía conf; key `description`→`tts_description` | corregido `96e5433e` |
 | TD-52 | MEDIUM | cidlookup CRUD + digium conf writes | SQL crudo; inyección de directivas | corregido `96e5433e` |
-| TD-53 | LOW backlog | adjacentes de writers (ver SEC-23) | diferidos por L13 | backlog — no bloquea |
+| TD-53 | LOW backlog | adjacentes de writers (ver SEC-23) | diferidos por L13 | **corregido** `9bd1a107` |
 
 
 ## Hallazgos runtime (Fase 6, I6) y packaging (2026-11-16)
 
 | ID | Sev | Ubicación | Descripción | Estado |
 |---|---|---|---|---|
-| TD-54 | LOW/MEDIUM | customerdb:155, inventorydb:165, manager/functions.inc.php:233, superfecta/page.superfecta.php:222 | Hallazgos E_ALL en runtime (undefined $tabindex ×2, null-offset, explode(null) ×7) — invisibles al barrido include | backlog (no bloquea; directo L13) |
+| TD-54 | LOW/MEDIUM | customerdb:155, inventorydb:165, manager/functions.inc.php:233, superfecta/page.superfecta.php:222 | Hallazgos E_ALL en runtime (undefined $tabindex ×2, null-offset, explode(null) ×7) — invisibles al barrido include | **corregido** `9bd1a107` |
 | TD-55 | MEDIUM (empaquetado) | `issabelPBX.spec` | El RPM instala 57/82 módulos — 25 árboles (incl. 7 auditados: asternicivr, customerdb, inventorydb, phpagiconf, fax, superfecta, backup) no se empaquetan. Decisión Tlania: empaquetarlos o documentarlos como no instalados. Además: `module_admin install backup` falla en 1ª corrida (PEAR escapeSimple TypeError, conexión nula) | pendiente decisión (M10) |
 
 ## TD-56 y TD-54 (sipheaders) — sesión de revisión, 2026-11-16
