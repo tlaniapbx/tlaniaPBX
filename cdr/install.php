@@ -21,7 +21,7 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 	$db_hash = array('mysql' => 'mysqli', 'mysqli' => 'mysqli');
 	$cdr_db_type = strtolower(trim((string)$amp_conf["CDRDBTYPE"]));
 	if (!isset($db_hash[$cdr_db_type])) {
-		die_issabelpbx(sprintf(_("Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."), preg_replace('/[^A-Za-z0-9_.-]/', '?', $cdr_db_type)));
+		die_issabelpbx(sprintf(__("Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."), preg_replace('/[^A-Za-z0-9_.-]/', '?', $cdr_db_type)));
 	}
 	$db_type = $db_hash[$cdr_db_type];
 	$db_host = trim((string)$amp_conf["CDRDBHOST"]);

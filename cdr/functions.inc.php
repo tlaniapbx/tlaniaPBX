@@ -114,7 +114,7 @@ function cdr_asterisk_pattern_to_regexp($value) {
 	}
 	$parts = preg_split('/\s*,\s*/', trim(substr($value, 1)), -1, PREG_SPLIT_NO_EMPTY);
 	if (count($parts) > CDR_PATTERN_MAX_TERMS) {
-		return sprintf(_('Too many Asterisk patterns in one search field (at most %d).'), CDR_PATTERN_MAX_TERMS);
+		return sprintf(__('Too many Asterisk patterns in one search field (at most %d).'), CDR_PATTERN_MAX_TERMS);
 	}
 	$neg = false;
 	$terms = array();
@@ -123,7 +123,7 @@ function cdr_asterisk_pattern_to_regexp($value) {
 			$part = substr($part, 1);
 		}
 		if (strlen($part) > CDR_PATTERN_MAX_LENGTH) {
-			return sprintf(_('The Asterisk pattern "%s" is too long (at most %d characters).'), $part, CDR_PATTERN_MAX_LENGTH);
+			return sprintf(__('The Asterisk pattern "%s" is too long (at most %d characters).'), $part, CDR_PATTERN_MAX_LENGTH);
 		}
 		$regexp = '';
 		$wildcards = 0;
@@ -154,7 +154,7 @@ function cdr_asterisk_pattern_to_regexp($value) {
 				$close = strpos($part, ']', $i + 1);
 				$class = ($close === false) ? '' : substr($part, $i + 1, $close - $i - 1);
 				if (!cdr_pattern_class_is_valid($class)) {
-					return sprintf(_('The Asterisk pattern "%s" has an invalid [...] character list (use digits, letters, * # + and ranges such as 7-9).'), $part);
+					return sprintf(__('The Asterisk pattern "%s" has an invalid [...] character list (use digits, letters, * # + and ranges such as 7-9).'), $part);
 				}
 				$regexp .= '[' . $class . ']';
 				$i = $close;
@@ -163,7 +163,7 @@ function cdr_asterisk_pattern_to_regexp($value) {
 			}
 		}
 		if ($wildcards > CDR_PATTERN_MAX_WILDCARDS) {
-			return sprintf(_('The Asterisk pattern "%s" has too many "." wildcards (at most %d).'), $part, CDR_PATTERN_MAX_WILDCARDS);
+			return sprintf(__('The Asterisk pattern "%s" has too many "." wildcards (at most %d).'), $part, CDR_PATTERN_MAX_WILDCARDS);
 		}
 		if ($regexp !== '') {
 			$terms[] = '^' . $regexp . '$';
