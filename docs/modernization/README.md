@@ -19,6 +19,7 @@ Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature
 | [SECURITY_AUDIT.md](SECURITY_AUDIT.md) | Vulnerabilidades y medidas correctivas | pendiente |
 | [TEST_PLAN.md](TEST_PLAN.md) | Plan de pruebas y criterios de aceptación | pendiente (Fase 6) |
 | [TEST_RESULTS.md](TEST_RESULTS.md) | Resultados reales, comandos y evidencia | se actualiza con cada corrida |
+| [INSTALL_EL10.md](INSTALL_EL10.md) | Instalación paso a paso en AlmaLinux 10 | vigente |
 | [MIGRATION_GUIDE.md](MIGRATION_GUIDE.md) | Instalación, actualización y migración | pendiente (Fase 6) |
 | [CHANGELOG.md](CHANGELOG.md) | Resumen de cambios del programa | activo |
 

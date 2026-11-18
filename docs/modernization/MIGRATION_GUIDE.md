@@ -4,6 +4,8 @@ Procedimientos basados en lo **validado en runtime** durante el programa (docker
 
 ## 1. Instalación limpia en AlmaLinux 10
 
+Paso a paso (repositorios, Asterisk 24, orden de paquetes, funciones opcionales y bibliotecas incluidas): **[INSTALL_EL10.md](INSTALL_EL10.md)**.
+
 ### Flujo validado en el lab (docker)
 
 ```
