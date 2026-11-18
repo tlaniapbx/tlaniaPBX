@@ -24,7 +24,11 @@ if (!function_exists('__')) {
 	}
 }
 define('ISSABELPBX_IS_AUTH', true);
-$amp_conf = array('AMPENGINE' => 'asterisk', 'AMPMGRPASS' => 'S3cr3tPw', 'ASTETCDIR' => sys_get_temp_dir());
+$ipbx_log = tempnam(sys_get_temp_dir(), 't16d_log_');
+$amp_conf = array('AMPENGINE' => 'asterisk', 'AMPMGRPASS' => 'S3cr3tPw', 'ASTETCDIR' => sys_get_temp_dir(), 'IPBX_LOG_FILE' => $ipbx_log);
+function t16d_fax_log_lines() {
+	return preg_grep('/fax: Asterisk Manager not reachable/', (array) @file($GLOBALS['ipbx_log']));
+}
 $astman = null;
 
 require __DIR__.'/../amp_conf/htdocs/admin/libraries/utility.functions.php';
@@ -61,6 +65,8 @@ check('no sprintf("AMI failure details:") without a placeholder left',
 	strpos($src, 'sprintf(__("AMI failure details:")') === false);
 
 /* ---- fax detection with AMI down ---- */
+fax_detect('16.30.0');
+check('AMI down, nothing assumed: no fax assumption logged', count(t16d_fax_log_lines()) === 0, implode('', t16d_fax_log_lines()));
 foreach (array('18.0.0', '20.5.2', '22.1.0', '24.0.0') as $v) {
 	$fax = fax_detect($v);
 	check("AMI down, Asterisk $v: res_fax assumed",
@@ -69,6 +75,9 @@ foreach (array('18.0.0', '20.5.2', '22.1.0', '24.0.0') as $v) {
 	check("AMI down, Asterisk $v: ext-fax gate open",
 		(bool)($fax['module'] && (version_compare($v, '1.8', 'lt') || $fax['ffa'] || $fax['spandsp'])));
 }
+$lines = t16d_fax_log_lines();
+check('AMI down, res_fax assumed: logged once (IssabelPBX log), naming the version',
+	count($lines) === 1 && strpos(implode('', $lines), 'Asterisk 18.0.0') !== false, implode('', $lines));
 foreach (array('16.30.0', '13.38.3', '1.8.32', '', 'unknown') as $v) {
 	$fax = fax_detect($v);
 	check("AMI down, Asterisk '$v': nothing assumed", $fax['module'] === null && $fax['receivefax'] === 'none', json_encode($fax));
@@ -91,6 +100,9 @@ unlink($moddir.'/res_fax_spandsp.so');
 rmdir($moddir);
 $fax = fax_detect('22.1.0');
 check('AMI up, nothing loaded: no fallback', $fax['module'] === null && $fax['spandsp'] === false && !isset($fax['assumed']), json_encode($fax));
+
+check('AMI up: no fax assumption logged', count(t16d_fax_log_lines()) === 1);
+@unlink($ipbx_log);
 
 check('no PHP messages', $php_messages === 0, "$php_messages message(s)");
 

@@ -85,3 +85,10 @@ Un revisor independiente leyó el diff de código del programa (`bca33d33..HEAD`
 | R9 | LOW | `phpagiconf`, `backup/bin/restore.php` | Inputs sin escapar y secret AMI en claro; whitelist de restore descartaba nombres con acentos | `b9bf2577` |
 
 Además, preexistentes en upstream: TD-32 seguía roto también en el horario `custom` (`17c76b99`), y sin `ext-gettext` todo issabelPBX moría con `Cannot redeclare __()` (`7acb4565`).
+
+## Backlog root/asterisk del instalador (triage 2026-11-18)
+
+| ID | Sev | CWE | Ubicación | Vector | Estado |
+|---|---|---|---|---|---|
+| SEC-24 (I118) | LOW | CWE-59 + CWE-400 | `framework/libissabelpbx.install.php` (`recursive_copy`, `checkDiff`), `framework/install_amp` (`ask_overwrite`, chequeo `vm_email`) | `install_amp` (root) leía como root archivos de directorios del usuario asterisk: `md5_file()`, `diff` y `grep` a través de un enlace o FIFO plantado (instalador colgado; el diff interactivo podía mostrar un archivo legible solo por root) | **corregido** — md5 vía `install_file_md5_as_user()` (no regular → se reemplaza), `diff`/`grep` vía `install_read_as_user()` (usuario de instalación cuando corre como root, acotado por `timeout`; `grep -D skip`); prueba `framework/tests/install_root_reads_test.sh` |
+| SEC-25 (I104) | LOW (root) | CWE-250 | `dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig` | Al instalar el hook como root (TD-57): `DAHDIEXEC` sale de `amportal.conf` (editable por asterisk) y el hook entregaba a asterisk `/etc/modprobe.d/dahdi.conf` (líneas `install` = comandos como root) y `/etc/dahdi/modules` | **corregido** — `DAHDIEXEC` solo si es de root y no escribible por otros (también sus directorios); solo `system.conf` con `chown -h`; prueba `framework/tests/dahdiconfig_hook_test.sh` |

@@ -1,8 +1,52 @@
 #!/bin/bash
 # This script is called when the user executes 'amportal start/stop/chown'
+#
+# The engine sources it as root only from the root-owned package copy in
+# /usr/libexec/issabelpbx. DAHDIEXEC and the other DAHDI* settings come from
+# amportal.conf, which the asterisk user (the web GUI) can change, so as root:
+#  - DAHDIEXEC runs only when it and every directory above it belong to root
+#    and nobody else can write them (dahdiconfig_exec_trusted);
+#  - only /etc/dahdi/system.conf is handed to asterisk, with chown -h (a link
+#    there changes the link, never its target). /etc/dahdi/modules (module
+#    names root modprobes), /etc/modprobe.d/dahdi.conf ("install" lines run
+#    commands as root) and /etc/wanpipe/global.conf stay root's: giving them to
+#    the web user would give it root.
+
+# The package installs this hook whether or not the dahdiconfig module is
+# installed; its settings (DAHDIEXEC ...) exist only while it is. Without them
+# this hook does nothing.
+dahdiconfig_enabled() {
+    [ -n "$DAHDIEXEC" ]
+}
+
+# Whether $1 may be run by root: an existing regular file that, like every
+# directory above it, is owned by root and not writable by group or others.
+# Always true for a non-root caller (it runs with its own rights).
+dahdiconfig_exec_trusted() {
+    local p
+    [ "$(id -u)" -eq 0 ] || return 0
+    p=$(readlink -f -- "$1" 2>/dev/null) || return 1
+    [ -n "$p" ] && [ -f "$p" ] || return 1
+    while :; do
+        [ -n "$(find "$p" -maxdepth 0 -user root ! -perm /022 2>/dev/null)" ] || return 1
+        [ "$p" = / ] && return 0
+        p=$(dirname -- "$p")
+    done
+}
+
+# Run "$DAHDIEXEC" $1 when it is trusted (see above); otherwise say why not.
+dahdiconfig_run_exec() {
+    if dahdiconfig_exec_trusted "$DAHDIEXEC"; then
+        "$DAHDIEXEC" "$1"
+    else
+        echo "not running DAHDIEXEC $DAHDIEXEC: it, or a directory above it, is not owned by root or is writable by others" >&2
+        return 1
+    fi
+}
 
 #function to start our drivers
 function dahdiconfig_start_it_up() {
+    dahdiconfig_enabled || return 0
     if which wanrouter > /dev/null 2>&1
         then
             echo STARTING WANROUTER FOR SANGOMA CARDS
@@ -27,7 +71,7 @@ function dahdiconfig_start_it_up() {
         then
             echo -e '\n'
             echo STARTING DAHDI FOR DIGIUM CARDS
-            "$DAHDIEXEC" start
+            dahdiconfig_run_exec start
             echo Dahdi Started
             echo -e '\n'
     else
@@ -42,6 +86,7 @@ f_command=$1
 
 #This happens AFTER asterisk has been stopped
 function stop_asterisk_hook_dahdiconfig() {
+    dahdiconfig_enabled || return 0
     #look for wanrouter. Echo output to null
     if which wanrouter > /dev/null 2>&1
         then
@@ -54,7 +99,7 @@ function stop_asterisk_hook_dahdiconfig() {
         then
             echo -e '\n'
             echo STOPPING DAHDI FOR DIGIUM CARDS
-            "$DAHDIEXEC" stop
+            dahdiconfig_run_exec stop
             echo Dahdi Stopped
             echo -e '\n'
     fi
@@ -73,28 +118,21 @@ fi
 
 #chown our files to....us
 function chown_asterisk_hook_dahdiconfig() {
+    dahdiconfig_enabled || return 0
     #Check for System.conf
     if [ -n "$DAHDISYSTEMLOC" ] && [ -f "$DAHDISYSTEMLOC" ]
         then
-            #Change permissions regardless
-            chown "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/dahdi/system.conf
+            #Change permissions regardless (-h: a link itself, never its target)
+            chown -h "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/dahdi/system.conf
     fi
-    #Check for Dahdi.conf (modprobe)
-    if [ -n "$DAHDIMODPROBELOC" ] && [ -f "$DAHDIMODPROBELOC" ]
-        then
-            #Change permissions regardless
-            chown "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/modprobe.d/dahdi.conf
+    # root-only on purpose, see the top of this file; the notice is for a
+    # person running amportal, not for module_admin/retrieve_conf logs
+    if [ "$(id -u)" -ne 0 ] || [ ! -t 2 ]; then
+        return 0
     fi
-    #Change module permissions
-    if [ -n "$DAHDIMODULESLOC" ] && [ -f "$DAHDIMODULESLOC" ]
-        then
-            #Change permissions regardless
-            chown -R "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/dahdi/modules
-    fi
-    #Change wanpipe global.conf permissions
-    if [ -f '/etc/wanpipe/global.conf' ]
-        then
-            #Change permissions regardless
-            chown -R "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/wanpipe/global.conf
-    fi
+    local f
+    for f in /etc/dahdi/modules /etc/modprobe.d/dahdi.conf /etc/wanpipe/global.conf; do
+        [ -e "$f" ] && echo "not giving $f to $AMPASTERISKUSER: root acts on its content; edit it as root" >&2
+    done
+    return 0
 }

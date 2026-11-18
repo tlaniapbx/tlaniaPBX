@@ -29,7 +29,7 @@ Requires:       unixODBC mariadb-connector-odbc
 # runuser, used by /etc/cron.hourly/issabelPBX
 Requires:       util-linux
 # killall, pidof/pgrep, msgfmt, sudo -u, crontab
-Requires:       psmisc procps-ng gettext sudo cronie
+Requires:       psmisc procps-ng gettext sudo cronie diffutils
 # %%post may run install_amp right away
 Requires(post): procps-ng gettext sudo php-cli php-mysqlnd php-pear php-process util-linux coreutils
 # PEAR DB 1.12.3 is vendored in framework/amp_conf/htdocs/admin/libraries/pear
@@ -74,6 +74,9 @@ chmod 755 %{buildroot}/etc/cron.hourly/issabelPBX
 mkdir -p %{buildroot}%{_libexecdir}/issabelpbx
 install -m 0755 framework/amp_conf/bin/issabelpbx_engine %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine
 install -m 0755 framework/amp_conf/bin/gen_amp_conf.php %{buildroot}%{_libexecdir}/issabelpbx/gen_amp_conf.php
+# The engine sources hooks as root only from its own root-owned directory; the
+# copy dahdiconfig writes to AMPBIN is asterisk-writable and never loaded.
+install -m 0755 dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig
 
 %pretrans -p <lua>
 -- Upgrades from el8: retrieve_conf used to write /etc/cron.hourly/issabelPBX
@@ -134,6 +137,7 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %dir %attr(0755,root,root) %{_libexecdir}/issabelpbx
 %attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine
 %attr(0755,root,root) %{_libexecdir}/issabelpbx/gen_amp_conf.php
+%attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig
 
 %doc
 
@@ -145,3 +149,12 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
   inventorydb, phpagiconf, miscdests and others).
 - PJSIP trunks dial their configured SIP server port; queue-stats reset
   cron is scheduled again; no fatal without ext-gettext.
+- install_amp reads installed files in asterisk-owned directories (md5,
+  diff, voicemail.conf check) as the install user, never as root (SEC-24).
+- The dahdiconfig engine hook is installed root-owned in
+  /usr/libexec/issabelpbx (DAHDI start/stop never ran); as root it runs
+  only a root-owned DAHDIEXEC and hands asterisk only system.conf (SEC-25).
+- ConfbridgeUnmute() sends the Channel (both phpagi-asmanager copies); fax
+  logs when it assumes res_fax; Requires diffutils (install_amp diff check).
+- install_amp no longer loops forever asking about a changed file when
+  stdin is at its end (%post): the installed file is kept, with a warning.

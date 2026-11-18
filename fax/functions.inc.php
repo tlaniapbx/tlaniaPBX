@@ -242,7 +242,14 @@ function fax_detect($astver=null){
     if ($amp_conf['AMPENGINE'] == 'asterisk' && !(isset($astman) && is_object($astman) && $astman->connected())) {
         // AMI down (e.g. during retrieve_conf at boot): don't drop ext-fax, assume what
         // every supported Asterisk ships (same idea as core_chan_sip_available()).
-        return fax_detect_without_ami($astver, isset($amp_conf['ASTMODDIR']) ? $amp_conf['ASTMODDIR'] : null);
+        $fax = fax_detect_without_ami($astver, isset($amp_conf['ASTMODDIR']) ? $amp_conf['ASTMODDIR'] : null);
+        // say so (once per run): ext-fax is then generated from a guess
+        static $assumed_logged = false;
+        if (!empty($fax['assumed']) && !$assumed_logged && function_exists('issabelpbx_log')) {
+            $assumed_logged = true;
+            issabelpbx_log(IPBX_LOG_NOTICE, sprintf('fax: Asterisk Manager not reachable, assuming %s/ReceiveFAX for Asterisk %s', $fax['module'], $astver));
+        }
+        return $fax;
     }
     if ($amp_conf['AMPENGINE'] == 'asterisk' && isset($astman) && $astman->connected()) {
         //check for fax modules

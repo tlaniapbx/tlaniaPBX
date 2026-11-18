@@ -637,9 +637,10 @@ class AGI_AsteriskManager {
      *
      * @link https://wiki.asterisk.org/wiki/display/AST/Asterisk+11+ManagerAction_ConfbridgeUnmute
      * @param string $conference Conference number.
+     * @param string $channel If this parameter is not a complete channel name, the first channel with this prefix will be used.
      */
-    function ConfbridgeUnmute($conference) {
-        return $this->send_request('ConfbridgeUnmute', array('Conference'=>$conference));
+    function ConfbridgeUnmute($conference,$channel) {
+        return $this->send_request('ConfbridgeUnmute', array('Conference'=>$conference, 'Channel' => $channel));
     }
 
     /**

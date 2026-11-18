@@ -209,6 +209,12 @@ function ask_overwrite($file1, $file2) {
         out($file2." has been changed from the original version.");
         outn("Overwrite (y=yes/a=all/n=no/d=diff/s=shell/x=exit)? ");
         $key = fgets(STDIN,1024);
+        if ($key === false) {
+            // no answer can come (stdin at its end, e.g. the RPM %post):
+            // asking again would loop forever; keep the installed file
+            out("WARNING: no answer (end of input): keeping ".$file2."; run install_amp --force-overwrite to replace it");
+            return false;
+        }
         switch (strtolower($key[0])) {
         case "y": return true;
         case "a": $check_md5s=false; return true;
@@ -216,7 +222,9 @@ function ask_overwrite($file1, $file2) {
         case "d":
             out("");
             // w = ignore whitespace, u = unified
-            passthru("diff -wu ".escapeshellarg($file2)." ".escapeshellarg($file1));
+            // the installed copy is in an asterisk-owned directory: read it
+            // as that user (install_read_as_user), never as root
+            install_read_as_user(array('diff', '-wu', '--', $file2, $file1), 'passthru');
             break;
         case "s":
             if (function_exists("pcntl_fork")) {
@@ -1902,7 +1910,10 @@ if ($install_files)
     if (!is_file("/etc/asterisk/voicemail.conf")) {
         install_step(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template', '/etc/asterisk/voicemail.conf'), "copy of voicemail.conf.template to voicemail.conf");
     } else {
-        exec("grep vm_email /etc/asterisk/voicemail.conf", $output, $return);
+        // read as the asterisk user (a link or FIFO there is never opened by
+        // root); -D skip ignores a FIFO or device; 1 = no vm_email line
+        $output = array();
+        $return = install_read_as_user(array('grep', '-q', '-D', 'skip', '-e', 'vm_email', '--', '/etc/asterisk/voicemail.conf'), 'exec', $output);
         if($return==1) {
             if(is_file("/etc/asterisk/voicemail.conf.template")) {
                 install_step(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template', '/etc/asterisk/voicemail.conf'), "copy of voicemail.conf.template to voicemail.conf");

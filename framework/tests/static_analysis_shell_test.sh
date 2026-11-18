@@ -55,7 +55,10 @@ run_hook() { # function, env assignments...
 	local fn=$1; shift
 	: >"$tmp/log"
 	(cd "$tmp/cwd" && env -i PATH="$tmp/bin:/usr/bin:/bin" "$@" \
-		bash -c "$(extract "$hook" dahdiconfig_start_it_up)
+		bash -c "$(extract "$hook" dahdiconfig_enabled)
+$(extract "$hook" dahdiconfig_exec_trusted)
+$(extract "$hook" dahdiconfig_run_exec)
+$(extract "$hook" dahdiconfig_start_it_up)
 $(extract "$hook" "$fn")
 $fn" >"$tmp/out" 2>&1)
 }
@@ -79,15 +82,16 @@ run_hook chown_asterisk_hook_dahdiconfig DAHDISYSTEMLOC= DAHDIMODPROBELOC= DAHDI
 grep -q '^chown' "$tmp/log"
 check "dahdi hook: empty *_LOC settings chown nothing" $((! $?)) "$(cat "$tmp/log")"
 touch "$tmp/system.conf"
-run_hook chown_asterisk_hook_dahdiconfig DAHDISYSTEMLOC="$tmp/system.conf" \
+# (DAHDIEXEC set: the module is installed; -h: a link itself, not its target)
+run_hook chown_asterisk_hook_dahdiconfig DAHDISYSTEMLOC="$tmp/system.conf" DAHDIEXEC="$tmp/bin/dahdi" \
 	AMPASTERISKUSER=asterisk AMPASTERISKGROUP=asterisk
-grep -qx 'chown asterisk:asterisk /etc/dahdi/system.conf' "$tmp/log"
+grep -qx 'chown -h asterisk:asterisk /etc/dahdi/system.conf' "$tmp/log"
 check "dahdi hook: existing DAHDISYSTEMLOC is still chowned" $? "$(cat "$tmp/log")"
 
 # 4. wanrouter output is captured without a temp file in the current
 # directory, so it works from an unwritable cwd (amportal runs from anywhere)
 chmod 555 "$tmp/cwd"
-run_hook dahdiconfig_start_it_up STUB_WANROUTER=1 DAHDIEXEC=
+run_hook dahdiconfig_start_it_up STUB_WANROUTER=1 DAHDIEXEC="$tmp/bin/dahdi"
 chmod 755 "$tmp/cwd"
 grep -qx 'wanrouter start' "$tmp/log" && grep -qx 'wanrouter output' "$tmp/out"
 check "dahdi hook: wanrouter start works from an unwritable cwd" $? "$(cat "$tmp/log" "$tmp/out")"
