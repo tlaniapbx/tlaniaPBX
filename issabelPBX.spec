@@ -154,6 +154,9 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 - The dahdiconfig engine hook is installed root-owned in
   /usr/libexec/issabelpbx (DAHDI start/stop never ran); as root it runs
   only a root-owned DAHDIEXEC and hands asterisk only system.conf (SEC-25).
+  It runs the resolved trusted path, so a swapped symlink can't race it.
+- install_amp reads /tmp/ipbx.lang only when it is a root-owned regular
+  file nobody else can write.
 - ConfbridgeUnmute() sends the Channel (both phpagi-asmanager copies); fax
   logs when it assumes res_fax; Requires diffutils (install_amp diff check).
 - install_amp no longer loops forever asking about a changed file when

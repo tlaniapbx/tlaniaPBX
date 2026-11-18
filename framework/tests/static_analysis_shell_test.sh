@@ -56,7 +56,7 @@ run_hook() { # function, env assignments...
 	: >"$tmp/log"
 	(cd "$tmp/cwd" && env -i PATH="$tmp/bin:/usr/bin:/bin" "$@" \
 		bash -c "$(extract "$hook" dahdiconfig_enabled)
-$(extract "$hook" dahdiconfig_exec_trusted)
+$(extract "$hook" dahdiconfig_trusted_path)
 $(extract "$hook" dahdiconfig_run_exec)
 $(extract "$hook" dahdiconfig_start_it_up)
 $(extract "$hook" "$fn")

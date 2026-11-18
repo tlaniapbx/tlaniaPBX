@@ -5,7 +5,7 @@
 # /usr/libexec/issabelpbx. DAHDIEXEC and the other DAHDI* settings come from
 # amportal.conf, which the asterisk user (the web GUI) can change, so as root:
 #  - DAHDIEXEC runs only when it and every directory above it belong to root
-#    and nobody else can write them (dahdiconfig_exec_trusted);
+#    and nobody else can write them (dahdiconfig_trusted_path), and runs the resolved path;
 #  - only /etc/dahdi/system.conf is handed to asterisk, with chown -h (a link
 #    there changes the link, never its target). /etc/dahdi/modules (module
 #    names root modprobes), /etc/modprobe.d/dahdi.conf ("install" lines run
@@ -19,25 +19,32 @@ dahdiconfig_enabled() {
     [ -n "$DAHDIEXEC" ]
 }
 
-# Whether $1 may be run by root: an existing regular file that, like every
-# directory above it, is owned by root and not writable by group or others.
-# Always true for a non-root caller (it runs with its own rights).
-dahdiconfig_exec_trusted() {
-    local p
-    [ "$(id -u)" -eq 0 ] || return 0
+# Print the resolved path of $1 when root may run it: an existing regular file
+# that, like every directory above it, is owned by root and not writable by
+# group or others. The caller runs that resolved path, never "$1" itself: $1
+# comes from amportal.conf and may be a symlink asterisk can swap between the
+# check and the run.
+dahdiconfig_trusted_path() {
+    local p d
     p=$(readlink -f -- "$1" 2>/dev/null) || return 1
     [ -n "$p" ] && [ -f "$p" ] || return 1
+    d=$p
     while :; do
-        [ -n "$(find "$p" -maxdepth 0 -user root ! -perm /022 2>/dev/null)" ] || return 1
-        [ "$p" = / ] && return 0
-        p=$(dirname -- "$p")
+        [ -n "$(find "$d" -maxdepth 0 -user root ! -perm /022 2>/dev/null)" ] || return 1
+        [ "$d" = / ] && break
+        d=$(dirname -- "$d")
     done
+    printf '%s\n' "$p"
 }
 
-# Run "$DAHDIEXEC" $1 when it is trusted (see above); otherwise say why not.
+# Run DAHDIEXEC with $1. As root only its trusted resolved path (see above);
+# a non-root caller runs it with its own rights.
 dahdiconfig_run_exec() {
-    if dahdiconfig_exec_trusted "$DAHDIEXEC"; then
+    local p
+    if [ "$(id -u)" -ne 0 ]; then
         "$DAHDIEXEC" "$1"
+    elif p=$(dahdiconfig_trusted_path "$DAHDIEXEC"); then
+        "$p" "$1"
     else
         echo "not running DAHDIEXEC $DAHDIEXEC: it, or a directory above it, is not owned by root or is writable by others" >&2
         return 1

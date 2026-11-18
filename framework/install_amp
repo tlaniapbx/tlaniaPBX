@@ -2150,11 +2150,18 @@ outn("Setting manager password..");
 out(install_set_manager_password($amp_conf["AMPBIN"], $manager_pass) ? "..FAILED" : "..OK");
 
 
+/* /tmp/ipbx.lang (written by issabel-change-language as root) is trusted only
+   as a root-owned regular file nobody else can write: /tmp is world-writable */
+function ipbx_lang_file_trusted($f) {
+    clearstatcache();
+    return is_file($f) && !is_link($f) && fileowner($f) === 0 && (fileperms($f) & 0022) === 0;
+}
+
 $valid_langs = array("es_ES", "pt_BR", "bg_BG", "zh_CN", "de_DE", "fr_FR", "he_IL", "hu_HU", "it_IT", "pt_PT", "ru_RU", "sv_SE", "ja_JP");
 $langs = array('ipbxLang'=>'en');
-if(file_exists("/tmp/ipbx.lang")) {
+if(ipbx_lang_file_trusted("/tmp/ipbx.lang")) {
     $langs=parse_ini_file("/tmp/ipbx.lang");
-    $language = $langs['ipbxLang'];
+    $language = isset($langs['ipbxLang']) ? $langs['ipbxLang'] : '';
 }
 
 if($language!="") {

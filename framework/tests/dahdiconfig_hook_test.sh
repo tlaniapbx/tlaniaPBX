@@ -65,6 +65,13 @@ chmod 0755 "$tmp/dahdi"
 out=$(run_hook 1 stop stop_asterisk_hook_dahdiconfig DAHDIEXEC="$tmp/dahdi")
 [[ $out != *EXEC-RAN* ]]
 check "root: DAHDIEXEC under a directory others can write is not run" $? "$out"
+# root runs the path the trust check resolved, never DAHDIEXEC itself: a
+# symlink asterisk swaps after the check must not change what root runs
+printf '#!/bin/sh\necho "SWAPPED-RAN $1"\n' > "$tmp/swapped"; chmod 0755 "$tmp/swapped"
+ln -sfn "$tmp/swapped" "$tmp/link"
+out=$(run_hook 1 stop "dahdiconfig_trusted_path() { echo \"$tmp/dahdi\"; }; stop_asterisk_hook_dahdiconfig" DAHDIEXEC="$tmp/link")
+[[ $out == *"EXEC-RAN stop"* ]] && [[ $out != *SWAPPED-RAN* ]]
+check "root: runs the resolved trusted path, not the DAHDIEXEC symlink" $? "$out"
 # normal user: runs as before (its own rights)
 out=$(run_hook 0 stop stop_asterisk_hook_dahdiconfig DAHDIEXEC="$tmp/dahdi")
 [[ $out == *"EXEC-RAN stop"* ]]
