@@ -116,7 +116,6 @@ del sistema las reemplaza.
 | TCPDF | 6.11.4 | LGPL-3.0-or-later | `libs/tcpdf/` |
 | Chart.js | 4.6.1 | MIT | `libs/js/chart.js/` |
 | jQuery | 3.7.1 | MIT | `libs/js/jquery/` |
-| jQuery Migrate | 3.6.0 (transitorio) | MIT | `libs/js/jquery/` |
 | jQuery UI (y sus 24 temas) | 1.14.2 | MIT | `libs/js/jquery/` |
 | Bootstrap (JavaScript) | 3.4.1 | MIT | `themes/{tenant,farsi_rtl}/js/` |
 | jQuery Validation | 1.22.1 | MIT | `themes/{tenant,farsi_rtl}/js/` |
