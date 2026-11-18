@@ -20,6 +20,9 @@ Requires:       sox mpg123
 # fax2mail converts received faxes to PDF with tiff2pdf/gs; libtiff-tools is
 # in CRB on EL10, so these are weak deps (installed when available)
 Recommends:     ghostscript libtiff-tools
+# Text to speech (tts module, engine "flite"): festival is not shipped in
+# EL10; flite comes from EPEL 10 (verified end to end on Asterisk 24)
+Recommends:     flite
 # CDR/CEL reach asteriskcdrdb through res_odbc (cdr_adaptive_odbc, cel_odbc);
 # install_amp adds the DSNs to /etc/odbc.ini
 Requires:       unixODBC mariadb-connector-odbc
