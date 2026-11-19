@@ -89,3 +89,36 @@ Defectos encontrados y corregidos:
 | fail2ban detenido tras desactivar firewalld (`PartOf=firewalld.service`) | documentado en el paso 10 |
 | Zona horaria de PHP fuera de la web en UTC | framework 5.0.0-19 |
 | `qr_batch`: `<select>` anidado | pbx 5.0.0-12 |
+
+## Regresión final (2026-11-19, todos los paquetes en la última versión de cada repositorio)
+
+| Batería | Resultado |
+|---|---|
+| Páginas del menú | 83/83 |
+| Funcional A | 360/360 (1 omitida: conferencia con participante en vivo) |
+| Funcional B | 457/457 (incluye exportación PDF con TCPDF) |
+| Registro / llamada, CDR y grabación | 5/5, 3/3 |
+| Telefonía (grupos, colas, conferencia, IVR, paginación, horarios, DISA, transferencias, parqueo...) | 26/26 |
+| Transporte: TLS :5061, SRTP, WebRTC (WSS), AMI, IAX2 | 13/13 |
+| Servicios (XMPP, correo, fail2ban, portknock, firewall, respaldo/restauración, reportes, agenda, aprovisionamiento, panel, grabaciones, música en espera) | 171/171 (1 omitida: Roundcube no está empaquetado para EL10) |
+| SELinux | Enforcing, 0 rechazos nuevos durante toda la regresión |
+
+Llamadas reales por la troncal `trunk2` (línea 2 del GXW4104) en toda la validación:
+salientes al 5550100 (eco y ruta saliente normal) y entrante desde un celular al
+5550101 (DID 400 → eco con grabación forzada).
+
+## Pendientes y límites conocidos (no bloquean)
+
+- Webmail (Roundcube): no hay paquete para EL10.
+- GeoIP: los datos GeoLite2 necesitan una clave de MaxMind; el temporizador de
+  actualización queda programado.
+- Texto a voz: sin `flite` instalado, el recordatorio de la agenda llama pero sin
+  audio (`dnf install flite`, EPEL).
+- endpointconfig2: solo configura teléfonos con la IP detectada por el escaneo de red.
+- Firewall: una regla nueva queda después de la regla final de rechazo; hay que
+  reordenarla en la GUI.
+- Borrar una grabación del sistema no borra el archivo (comportamiento original).
+- Módulos de issabelPBX sin `embedcategory` (bulkdids, hotelwakeup, manager...) no
+  se muestran dentro de Issabel (diseño de la integración).
+- La agenda de contactos de los teléfonos (phonesrv) verifica la contraseña con
+  PBKDF2 en cada consulta (~0,8 s de CPU).
