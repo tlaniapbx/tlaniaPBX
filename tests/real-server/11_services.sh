@@ -20,7 +20,7 @@ new_log_lines() { local i=0 f n; read -ra before <<< "$1"
         tail -n "+$((n+1))" "$f" | grep -E "$logpat" | sed "s|^|$(basename "$f"): |"; done; }
 login() { rm -f $jar; curl -sk -c $jar -b $jar -o /dev/null $base/
   printf '%s' "$ISSABEL_ADMIN_PW" | curl -sk -c $jar -b $jar -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass@-" --data-urlencode submit_login= $base/index.php
-  curl -sk -b $jar -c $jar -o $W6/l.html $base/index.php; grep -q Logout $W6/l.html; }
+  curl -sk -b $jar -c $jar -o $W6/l.html $base/index.php; grep -q logout=yes $W6/l.html; }
 # req LABEL CODE-REGEX curl-args: body in $OUT; fails on HTTP code, PHP error in page or new log line
 req() { local label=$1 exp=$2; shift 2; local before; before=$(count_logs)
   CODE=$(curl -sk -b $jar -c $jar -o $OUT -w '%{http_code}' "$@")
@@ -147,7 +147,17 @@ s_mail() {
   expect "cyrus: quota 20480 applied" sh -c "su -s /bin/sh cyrus -c cyr_quota | grep 'user/$A' | grep -q 20480"
   su -s /bin/sh cyrus -c cyr_quota 2>/dev/null | grep "user/$A" | sed 's/^/  cyr_quota: /'
   req "email_stats page" 200 "$(Ux email_stats)"
-  if rpm -q roundcubemail >/dev/null 2>&1; then echo "  roundcube installed: TODO"; else skip "webmail: roundcubemail not installed (not packaged for EL10 in this install)"; fi
+  if rpm -q roundcubemail >/dev/null 2>&1; then
+    req "webmail: Email -> Webmail menu frames /mail/" 200 "$(Ux webmail)"; expect "webmail: menu page has the /mail/ iframe" has 'src="/mail/"'
+    x=$(python3 -I $T45/webmail_e2e.py https://127.0.0.1/mail/ $A $PW "$subj"); echo "$x" | sed 's/^/  /'
+    expect "webmail: login with the mail account" grep -q 'WEBMAIL LOGIN-OK' <<< "$x"
+    expect "webmail: INBOX lists the SMTP message" grep -q 'inbox-has-subject=1' <<< "$x"
+    expect "webmail: logout" grep -q 'WEBMAIL LOGOUT OK' <<< "$x"
+    expect "webmail: wrong password refused" grep -q 'WEBMAIL WRONG-PASSWORD REFUSED' <<< "$x"
+    for p in /mail/config/config.inc.php /mail/SQL/mysql.initial.sql /mail/installer/ /mail/bin/updatedb.sh /mail/logs/; do
+      expect "webmail: $p not served" test "$(curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1$p)" = 404
+    done
+  else skip "webmail: roundcubemail not installed (dnf install roundcubemail)"; fi
   # removal through the GUI
   req "email_accounts: view" 200 "$(Ux email_accounts "action=view&username=guitest%40$DOM")"; ET=$(etok)
   req "email_accounts: delete $A" "200|302" "$(Ux email_accounts)" -d delete=Delete -d email_csrf=$ET -d username=$A -d domain=$did -d id_domain=$did
@@ -213,14 +223,14 @@ s_backup() {
   CLEAN+=("for f in \$(comm -13 <(echo '$before') <(ls /var/www/backup | sort)); do case \$f in issabelbackup-*) rm -f /var/www/backup/\$f;; esac; done")
   sumb=$(ck); echo "  before: ${sumb:0:200}..."
   req "backup: full backup (config files + every database)" 200 "$BR" --data "process=Process&option_url=backup&as_config_files=on&as_db=on&em_db=on&ep_db=on&ep_config_files=on&menus_permissions=on&calendar_db=on&address_db=on&conference_db=on&eop_db=on"
-  expect "backup: Backup Complete!" has 'Backup Complete!'
+  expect "backup: Backup Complete!" has 'Backup Complete!\|Respaldo Completado!'
   BK=$(comm -13 <(echo "$before") <(ls /var/www/backup | sort) | head -1); echo "  file: $BK ($(stat -c %s /var/www/backup/$BK 2>/dev/null) bytes)"
   expect "backup: tar holds mysqldb_asterisk" sh -c "tar tf /var/www/backup/$BK | grep -q mysqldb_asterisk"
   tar tf /var/www/backup/$BK | grep -oE 'backup/[^/]+' | sort -u | head -20 | paste -sd' ' | sed 's/^/  tar: /'
   req "restore: form" 200 "$BR" --data "submit_restore[$BK]=Restore"
   local rsts0; rsts0=$(my -e "select count(*) from mysql.user where user like 'issabel\\_rst\\_%'")
   req "restore: asterisk database only" 200 "$BR" --data "process=Process&option_url=restore&backup_file=$BK&as_db=on"
-  expect "restore: Restore Complete!" has 'Restore Complete!'
+  expect "restore: Restore Complete!" has 'Restore Complete!\|restauración Completado!'
   local i; for i in $(seq 1 60); do asterisk -rx 'core show uptime' >/dev/null 2>&1 && break; sleep 1; done
   suma=$(ck)
   expect "restore: asterisk tables identical (CHECKSUM TABLE)" test "$suma" = "$sumb"
@@ -398,7 +408,7 @@ s_rec() {
   CLEAN+=("for i in \$(MYSQL_PWD=\"\$ISSABEL_MYSQL_PW\" mariadb -uroot -N -B -e \"select id from asterisk.recordings where displayname='guitest_t6rec'\"); do $IW/web.sh $W6/rd.html '$A?display=recordings&action=delete&id='\$i -e '$base$A' >/dev/null; done; rm -f /var/lib/asterisk/sounds/custom/guitest_t6rec.wav; [ -d /var/lib/asterisk/moh/guitestt6 ] && $IW/web.sh $W6/md.html '$A?display=music&extdisplay=guitestt6&action=delete' -e '$base$A' >/dev/null; rm -rf /var/lib/asterisk/moh/guitestt6; true")
   web $W6/r1.html "$A?display=recordings" -e "$base$A" >/dev/null
   local c; c=$(web $W6/r2.html "$A?display=recordings" -e "$base$A?display=recordings" -F display=recordings -F action=recordings_start -F usersnum= -F "ivrfile=@$R;filename=guitest_t6rec.wav;type=audio/wav")
-  expect "recordings: upload accepted (HTTP $c)" sh -c "grep -q 'successfully uploaded' $W6/r2.html"
+  expect "recordings: upload accepted (HTTP $c)" sh -c "grep -q 'successfully uploaded\|fue subido correctamente' $W6/r2.html"
   c=$(web $W6/r3.html "$A?display=recordings" -e "$base$A?display=recordings" --data "display=recordings&action=recorded&usersnum=&rname=guitest_t6rec&suffix=wav&Submit=Save")
   rid=$(mx "select id from recordings where displayname='guitest_t6rec'"); expect "recordings: stored (id=$rid, HTTP $c)" test -n "$rid"
   local f=/var/lib/asterisk/sounds/custom/guitest_t6rec.wav

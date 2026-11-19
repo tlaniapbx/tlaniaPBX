@@ -100,7 +100,7 @@ Defectos encontrados y corregidos:
 | Registro / llamada, CDR y grabación | 5/5, 3/3 |
 | Telefonía (grupos, colas, conferencia, IVR, paginación, horarios, DISA, transferencias, parqueo...) | 26/26 |
 | Transporte: TLS :5061, SRTP, WebRTC (WSS), AMI, IAX2 | 13/13 |
-| Servicios (XMPP, correo, fail2ban, portknock, firewall, respaldo/restauración, reportes, agenda, aprovisionamiento, panel, grabaciones, música en espera) | 171/171 (1 omitida: Roundcube no está empaquetado para EL10) |
+| Servicios (XMPP, correo, fail2ban, portknock, firewall, respaldo/restauración, reportes, agenda, aprovisionamiento, panel, grabaciones, música en espera) | 171/171 (1 omitida: Roundcube aún no integrado; ver "Webmail" más abajo) |
 | SELinux | Enforcing, 0 rechazos nuevos durante toda la regresión |
 
 Llamadas reales por la troncal `trunk2` (línea 2 del GXW4104) en toda la validación:
@@ -109,7 +109,6 @@ salientes al 5550100 (eco y ruta saliente normal) y entrante desde un celular al
 
 ## Pendientes y límites conocidos (no bloquean)
 
-- Webmail (Roundcube): no hay paquete para EL10.
 - GeoIP: los datos GeoLite2 necesitan una clave de MaxMind; el temporizador de
   actualización queda programado.
 - endpointconfig2: solo configura teléfonos con la IP detectada por el escaneo de
@@ -152,7 +151,7 @@ Defectos encontrados y corregidos:
 | Funcional A | 354/354 (2 omitidas: conferencia con participante en vivo; restauración de sonidos, porque `sounds/custom/tts` tiene los audios de flite) |
 | Funcional B | 457/457 |
 | Registro / llamada, CDR y grabación / telefonía / transporte | 5/5, 3/3, 26/26, 13/13 |
-| Servicios (incluye el recordatorio hablado de la agenda) | 175/175 (1 omitida: Roundcube) |
+| Servicios (incluye el recordatorio hablado de la agenda) | 175/175 (1 omitida: Roundcube aún no integrado) |
 | SELinux | Enforcing, 0 rechazos nuevos |
 
 La primera ejecución de la batería B dio un falso "admin login failed": comprobaba
@@ -200,4 +199,39 @@ La limpieza de la batería B borraba todos los dispositivos `GUITEST%`, incluida
 las extensiones 7901-7906 del arnés de la VM (el teléfono quedó `NonQual`, sin
 AOR). Ahora solo borra sus propias extensiones 1001-1003; tras la corrección, B
 459/459 y el teléfono sigue `Avail`.
+
+## Webmail (Roundcube)
+
+EPEL 10 trae Roundcube (`roundcubemail` 1.6.20). issabel-email_admin 5.0.0-9/-10 lo
+integra: `Recommends: roundcubemail` (dnf lo instala con el paquete), menú **Email →
+Webmail** (todos los grupos) que muestra `https://<servidor>/mail/` dentro de Issabel.
+`/usr/lib/issabel-email/issabel-webmail-config` (en el `%post` y cada vez que se
+instala o actualiza `roundcubemail`):
+
+- base `roundcubedb` (el nombre de Issabel 5) y usuario `roundcube@localhost` con
+  contraseña aleatoria; crea o actualiza el esquema; sin MariaDB en marcha lo deja
+  para el primer arranque;
+- `/etc/roundcubemail/config.inc.php`: IMAP `localhost:143` (Cyrus), SMTP
+  `localhost:25` sin autenticación, `des_key` aleatoria; no toca un archivo
+  modificado a mano;
+- PHP corre como `asterisk`: lo agrega al grupo `apache`, dueño de los archivos de
+  Roundcube;
+- `/mail` publica solo `public_html` (config, SQL, `bin`, instalador y logs no se
+  sirven: 404);
+- fail2ban: jail `roundcube-auth` sobre `/var/log/roundcubemail/userlogins.log`,
+  banea por el firewall de Issabel (5 intentos, 12 h).
+
+```sh
+dnf -y install roundcubemail      # si no se instaló con email_admin
+```
+
+Prueba (`tests/real-server`, etapa 11, `webmail_e2e.py`): login con una cuenta de
+correo de prueba, la bandeja muestra el mensaje enviado por SMTP, logout y
+contraseña incorrecta rechazada; el menú Webmail carga; seis logins fallidos desde
+una IP de prueba la banean en `f2b_v4`. Resultado: servicios 186/186 sin omisiones,
+páginas del menú 84/84, SELinux sin rechazos nuevos.
+
+Las pruebas detectaban el login buscando el texto "Logout" y algunos mensajes en
+inglés; con la interfaz en español fallaban. Ahora usan el enlace `logout=yes` y
+aceptan ambos idiomas.
 
