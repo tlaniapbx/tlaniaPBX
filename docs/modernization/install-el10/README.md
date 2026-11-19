@@ -19,7 +19,7 @@ probada en un servidor real con SELinux en modo `enforcing`.
 | 6 | [Contraseñas iniciales](06-contrasenas.md) |
 | 7 | [Módulos de Issabel](07-modulos.md) |
 | 8 | [Reinicio y servicios](08-reinicio.md) |
-| — | [SELinux](selinux.md) (en curso) |
+| 9 | [SELinux en modo enforcing](selinux.md) |
 
 Convenciones:
 

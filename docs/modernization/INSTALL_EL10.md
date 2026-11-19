@@ -11,8 +11,10 @@ que instalan los mismos RPM con `dnf`) con las pruebas indicadas al final.
 
 - AlmaLinux 10 x86_64 (instalación mínima), 2 GB de RAM o más, 20 GB de disco.
 - Acceso a los repositorios de AlmaLinux, EPEL 10 y, si se quiere PHP 8.5, Remi.
-- SELinux: el laboratorio corre sin SELinux; el modo `enforcing` todavía no está
-  validado.
+- SELinux en `enforcing` está soportado (issabel-framework >= 5.0.0-17, ver
+  `install-el10/selinux.md`).
+- Instalación detallada paso a paso, probada en un servidor real:
+  `install-el10/README.md`.
 
 ## 2. Repositorios
 
@@ -49,7 +51,14 @@ menuselect/menuselect --disable BUILD_NATIVE --enable app_confbridge --enable ap
     --enable res_fax --enable res_fax_spandsp --enable cdr_adaptive_odbc --enable res_odbc \
     --enable func_odbc menuselect.makeopts
 make -j"$(nproc)" && make install
+make samples && make install-logrotate
+restorecon -R /etc/asterisk /var/lib/asterisk /var/spool/asterisk /var/log/asterisk /usr/lib64/asterisk
 ```
+
+`make install` no crea el servicio de systemd ni el usuario: ver
+`install-el10/02-asterisk.md` (usuario `asterisk`, `asterisk.service`, etiquetas
+SELinux). Si la red tiene una ruta IPv6 sin salida a Internet, la descarga de
+pjproject falla: ver `install-el10/01-repositorios.md`.
 
 `install_amp` acepta Asterisk 21 a 24 y rechaza 25 o superior. chan_sip ya no existe:
 las extensiones y troncales son PJSIP.
@@ -61,9 +70,10 @@ Se construyen con `rpmbuild -ba <repo>/*.spec` y se instalan con `dnf` (nunca co
 
 | Orden | Paquete | Repo |
 |---|---|---|
+| 0 | `mariadb11.8-server` (antes que todo: si no, `dnf` elige MariaDB 10.11) | AppStream |
 | 1 | `issabel-framework`, `issabel-firstboot`, `issabel-config_helpers` | framework, firstboot, config_helpers |
 | 2 | `issabelPBX` | issabelPBX |
-| 3 | `issabel-pbx`, `issabel-system`, `issabel-my_extension`, `issabel-reports`, `issabel-security` | pbx, system, my_extension, reports, security |
+| 3 | `issabel-pbx`, `issabel-system`, `issabel-my_extension`, `issabel-reports`, `issabel-security`, `issabel-portknock` | pbx, system, my_extension, reports, security, portknock |
 | 4 | `issabel-agenda`, `issabel-email_admin`, `issabel-endpointconfig2` | agenda, email_admin, endpointconfig2 |
 | 5 | `issabel-geoip`, `issabel-prosody-auth`, `issabel-storage`, `issabel-extras`, `issabel-portknock`, `issabel-packetbl`, `issabel-control-panel` | repos del mismo nombre, panel-issabel5 |
 
@@ -79,7 +89,9 @@ falla si faltan.
    módulos de issabelPBX. En el laboratorio lo hace el servicio de primer arranque
    de la imagen.
 3. Defina las contraseñas con `issabel-admin-passwords` (administrador web, MariaDB,
-   AMI). No quedan contraseñas por defecto.
+   AMI): en la consola al reiniciar, o sin consola con `--cli init` y las variables
+   `ISSABEL_MARIADB_PASSWORD` / `ISSABEL_ADMIN_PASSWORD`
+   (`install-el10/06-contrasenas.md`). No quedan contraseñas por defecto.
 4. Entre a `https://<servidor>/` con el usuario `admin`.
 
 ## 6. Funciones opcionales y reemplazos en EL10

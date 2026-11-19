@@ -62,19 +62,13 @@ avc:  denied  { write } for comm="php-fpm" name="var" scontext=system_u:system_r
 
 Issabel necesita escribir en varios lugares (`/var/www/db`, `/var/www/html/var`,
 respaldos...), ejecutar ayudantes con `sudo` y conectarse a MariaDB y a la AMI
-desde PHP. La política para eso está en preparación (ver
-[SELinux](selinux.md)). Mientras tanto, **solo los dominios de Apache/PHP y de
-Asterisk** quedan en modo permisivo; el resto del sistema sigue en `enforcing` y los
-rechazos de esos dominios se siguen registrando para construir la política:
+desde PHP. Desde issabel-framework 5.0.0-17 el propio paquete lo resuelve (PHP-FPM y
+Asterisk como servicios no confinados, ver [paso 9](selinux.md)); no hay que hacer
+nada aquí. Con versiones anteriores se usó, solo para depurar:
 
 ```sh
-semanage permissive -a httpd_t
-semanage permissive -a asterisk_t
-semanage permissive -l            # httpd_t, asterisk_t
+semanage permissive -a httpd_t; semanage permissive -a asterisk_t
 ```
-
-Para depurar SELinux también se registran los accesos `dontaudit`:
-`semodule -DB` (volver con `semodule -B`).
 
 Verificación: `curl -sk https://localhost/ | grep -c input_user` → `1` (página de
 login).
