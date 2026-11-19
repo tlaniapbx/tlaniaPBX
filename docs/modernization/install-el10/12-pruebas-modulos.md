@@ -254,3 +254,21 @@ antes), B 459/459, SELinux sin rechazos nuevos.
 | phonesrv: PBKDF2 por consulta | 0,225 s; sin cambios (ver arriba) |
 | Login con doble factor sin token JWT de pbxapi (lo usa el addon `ai_assistant`) | framework 5.0.0-22: el token se pide con la contraseña antes de pedir el código, queda pendiente en la sesión y se entrega solo con el código correcto; al bloquearse se descarta. El módulo `sec_2fa` no está en estos repositorios: probado con pruebas unitarias; el login normal sigue recibiendo su token (verificado en la VM) |
 
+## Pendientes de seguridad revisados contra el código (2026-11-19)
+
+| Punto | Resultado |
+|---|---|
+| `generic-cloexec` (sudo para `asterisk`) podía detener o deshabilitar cualquier servicio (firewall, nftables, fail2ban) | framework 5.0.0-23: solo cambia el estado de los servicios que administra la interfaz; consultar sigue permitido. Verificado en la VM: `fail2ban stop` e `issabel-firewall disable` rechazados |
+| `hardware_detector` (root) seguía enlaces simbólicos en `/etc/asterisk` (dueño `asterisk`) | system 5.0.0-18: escribe con archivo temporal + `mv`, lee con `O_NOFOLLOW` |
+| portknock (root) abría `acl.db` / `iptables.db` (dueño `asterisk`) | security 5.0.0-12: las consultas corren en un proceso hijo como `asterisk`. Golpes reales en la VM: 30/30 |
+| Acceso directo a issabelPBX desactivado pero el login propio funcionaba | pbx 5.0.0-13: sin sesión de Issabel, `/admin/config.php` redirige al login de Issabel. Verificado en la VM |
+| email_admin guardaba en claro las contraseñas de buzones y del relay SMTP | email_admin 5.0.0-12: buzones solo en `sasldb2` (la carpeta Spam se suscribe con el administrador de Cyrus actuando por el usuario), relay solo en `/etc/postfix/sasl/passwd`; copias existentes borradas al actualizar; la exportación CSV ya no incluye contraseñas |
+| Agenda: un contacto privado cambiaba el nombre de llamada entrante de todos | agenda 5.0.0-11 |
+| DHCP "solo teléfonos" sin prefijos MAC válidos abría el rango a todos | system 5.0.0-19: se rechaza (solo prueba unitaria: un DHCP real en la red de la oficina no es seguro) |
+| Token CSRF de escritura en la URL de los flujos de eventos | endpointconfig2 5.0.0-15: token propio derivado (HMAC), solo de lectura |
+| Meet sin límite de invitaciones | extras 5.0.0-4: 100 destinatarios por usuario y hora |
+| Cisco phonesrv: `name` sin escapar en el XML | Sin cambio: todo recurso exige `name` = `SEP` + 12 hex (`_checkSEP`) |
+| Reportes: Top 10 de cualquier extensión | Sin cambio: el módulo es solo para administradores y su listado ya muestra todas las extensiones |
+
+Batería B 459/459 tras todos los cambios; SELinux sin rechazos nuevos.
+
