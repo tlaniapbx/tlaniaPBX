@@ -374,9 +374,16 @@ function paging_get_config($engine) {
             $ext->add($macro, "s", '', new ext_gosubif('$["${ALERT_INFO}"!="" & "${HASH(SIPHEADERS,Alert-Info)}"=""]', 'func-set-sipheader,s,1', false, 'Alert-Info,${ALERT_INFO}', false));
             $ext->add($macro, "s", '', new ext_gosubif('$["${CALLINFO}"!="" & "${HASH(SIPHEADERS,Call-Info)}"=""]', 'func-set-sipheader,s,1',false,'Call-Info,${CALLINFO}', false));
             $ext->add($macro, "s", '', new ext_execif('$["${SIPURI}" != ""]', 'Set','__SIP_URI_OPTIONS=${SIPURI}'));
+            // Macro() returned to the caller at the end of a macro; with the
+            // Gosub port the labelled branches below (placed with a priority
+            // gap) were reached by falling through, which hung up the page
+            // leg. Each path now returns explicitly.
+            $ext->add($macro, "s", '', new ext_return());
             $ext->add($macro, "s", 'macro', new ext_macro('${DB(DEVICE/${ARG1}/autoanswer/macro)}','${ARG1}'), 'n',2);
+            $ext->add($macro, "s", '', new ext_return());
             if ($has_answermacro) {
                 $ext->add($macro, "s", 'macro2', new ext_macro('${ANSWERMACRO}','${ARG1}'), 'n',2);
+                $ext->add($macro, "s", '', new ext_return());
             }
 
 

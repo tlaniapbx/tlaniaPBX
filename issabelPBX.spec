@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        9
+Release:        10
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,18 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-10
+- Found on a real AlmaLinux 10 server:
+  - paging/intercom: macro-autoanswer returns explicitly on each path (after
+    the Gosub port the page legs fell through and hung up; no phone rang);
+  - ivr: an absent "Return" switch stores 0 (strict MariaDB refused '' in
+    the tinyint ivr_ret and the IVR entries were lost);
+  - PJSIP TLS default port is 5061 without chan_sip (the Issabel firewall
+    opens 5061; 5067 left TLS phones blocked); the old 5067 default moves
+    to 5061 on upgrade;
+  - timeconditions: week-day selects closed; findmefollow: no warning when
+    there are no users yet.
+
 * Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-9
 - PJSIP trunks the device registers to (registration receive, no server and
   no match, e.g. a Grandstream GXW410x) no longer get an empty identify

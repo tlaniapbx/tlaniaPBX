@@ -464,7 +464,7 @@ class core_conf {
         $bindaddr_df     = '0.0.0.0';
         $bindport_df     = core_pjsip_default_bindport();
         $tlsbindaddr_df  = '0.0.0.0';
-        $tlsbindport_df  = '5067';
+        $tlsbindport_df  = core_pjsip_default_tlsbindport();
 
         $localnet        = array();
         $netmask         = array();
@@ -1631,6 +1631,14 @@ class core_conf {
  */
 function core_pjsip_default_bindport($force = false) {
     return core_chan_sip_available($force) ? '5066' : '5060';
+}
+
+/**
+ * Default PJSIP TLS port: 5061 (the SIP standard, and the port the Issabel
+ * firewall opens for SIP-TLS) unless chan_sip may hold it, then 5067.
+ */
+function core_pjsip_default_tlsbindport($force = false) {
+    return core_chan_sip_available($force) ? '5067' : '5061';
 }
 
 /**

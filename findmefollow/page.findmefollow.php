@@ -287,7 +287,7 @@ if ($extdisplay == "") {
                         <option value=""><?php echo __("(pick extension)")?></option>
     <?php
                         $results = core_users_list();
-                        foreach ($results as $result) {
+                        foreach ((array)$results as $result) {
                             echo "<option value='".$result[0]."'>".$result[0]." (".$result[1].")</option>\n";
                         }
     ?>

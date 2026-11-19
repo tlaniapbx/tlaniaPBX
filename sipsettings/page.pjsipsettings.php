@@ -102,7 +102,7 @@ $submit_changes = __("Submit Changes");
   $pjsip_settings['bindaddr']          = isset($_POST['bindaddr']) ? htmlspecialchars($_POST['bindaddr']) : '0.0.0.0';
   $pjsip_settings['bindport']          = isset($_POST['bindport']) ? htmlspecialchars($_POST['bindport']) : (function_exists('core_pjsip_default_bindport') ? core_pjsip_default_bindport() : '5060');
   $pjsip_settings['tlsbindaddr']       = isset($_POST['tlsbindaddr']) ? htmlspecialchars($_POST['tlsbindaddr']) : '0.0.0.0';
-  $pjsip_settings['tlsbindport']       = isset($_POST['tlsbindport']) ? htmlspecialchars($_POST['tlsbindport']) : '5067';
+  $pjsip_settings['tlsbindport']       = isset($_POST['tlsbindport']) ? htmlspecialchars($_POST['tlsbindport']) : (function_exists('core_pjsip_default_tlsbindport') ? core_pjsip_default_tlsbindport() : '5061');
   $pjsip_settings['certfile']          = isset($_POST['certfile']) ? htmlspecialchars($_POST['certfile']) : '/etc/asterisk/keys/asterisk.pem';
 
   $p_idx = 0;

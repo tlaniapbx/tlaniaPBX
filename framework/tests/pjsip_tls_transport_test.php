@@ -72,6 +72,32 @@ check('an empty method row also falls back to tlsv1_2 (never "method=")', preg_m
 $t = tls_section($base + array('certtfile' => "$tmp/asterisk.pem"));
 check('a legacy certtfile row still enables TLS with its path', strpos($t, "cert_file=$tmp/asterisk.pem") !== false, $t);
 
+/* Default TLS port (found on the real server: PJSIP listened on 5067 while the
+ * Issabel firewall's SIP-TLS rule opens 5061): 5061 without chan_sip */
+check('PJSIP default TLS port is 5061 on Asterisk 24 (no chan_sip)', core_pjsip_default_tlsbindport() === '5061', core_pjsip_default_tlsbindport());
+$repo = dirname(__DIR__, 2);
+foreach (array('sipsettings/functions.inc.php', 'sipsettings/page.pjsipsettings.php', 'core/functions.inc.php') as $f) {
+	check("$f: no hardcoded 5067 TLS default", preg_match("/tlsbindport[^\n]*'5067'/", file_get_contents("$repo/$f")) === 0);
+}
+$inst = file_get_contents("$repo/sipsettings/install.php");
+check('sipsettings install: the old 5067 default moves to 5061 without chan_sip',
+	strpos($inst, "UPDATE pjsipsettings SET data = '5061' WHERE keyword = 'tlsbindport'") !== false);
+
+/* Other real-server findings in modules without their own test file */
+$pg = explode("\n", file_get_contents("$repo/paging/functions.inc.php"));
+$mi = 0;
+foreach ($pg as $n => $line) if (strpos($line, "'macro', new ext_macro(") !== false) $mi = $n;
+check('paging macro-autoanswer: main path returns before the macro branch (Gosub port)',
+	$mi > 0 && strpos($pg[$mi - 1], 'new ext_return()') !== false, $mi > 0 ? $pg[$mi - 1] : 'macro line not found');
+check('paging macro-autoanswer: the device-macro branch returns too',
+	$mi > 0 && strpos($pg[$mi + 1], 'new ext_return()') !== false, $mi > 0 ? $pg[$mi + 1] : '');
+check('ivr: an absent "Return" switch stores 0, never \'\' (tinyint, strict mode)',
+	strpos(file_get_contents("$repo/ivr/functions.inc.php"), 'intval($entries[\'ivr_ret\'][$i]) : 0)') !== false);
+$tc = file_get_contents("$repo/timeconditions/functions.inc.php");
+check('timeconditions: every <select> is closed', substr_count($tc, '<select') === substr_count($tc, '</select>'),
+	substr_count($tc, '<select').' vs '.substr_count($tc, '</select>'));
+check('findmefollow: user list loop tolerates no users', strpos(file_get_contents("$repo/findmefollow/page.findmefollow.php"), 'foreach ((array)$results as $result)') !== false);
+
 check('no PHP warnings/notices/deprecations', $php_messages === 0, "$php_messages message(s)");
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);

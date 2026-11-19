@@ -86,6 +86,9 @@ if (function_exists('core_pjsip_default_bindport')) {
 	}
 	$sipsettings_pjsip_bindport = $sipsettings_chan_sip ? '5066' : '5060';
 }
+// TLS: the SIP standard 5061 (opened by the Issabel firewall) unless chan_sip may hold it
+$sipsettings_pjsip_tlsbindport = (isset($sipsettings_chan_sip) ? $sipsettings_chan_sip
+	: (function_exists('core_chan_sip_available') && core_chan_sip_available())) ? '5067' : '5061';
 
 outn(__("checking for pjsipsettings table.."));
 $tsql = "SELECT * FROM `pjsipsettings` limit 1";
@@ -96,7 +99,7 @@ if(DB::IsError($check)) {
 	sql($sql);
 
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('bindport','".$sipsettings_pjsip_bindport."',1)");
-	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('tlsbindport','5067',1)");
+	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('tlsbindport','".$sipsettings_pjsip_tlsbindport."',1)");
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('certfile','/etc/asterisk/keys/asterisk.pem',1)");
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('method','tlsv1_2',1)");
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('ALLOW_SIP_ANON','no',1)");
@@ -115,8 +118,12 @@ $sql = "SELECT data FROM pjsipsettings WHERE keyword = 'tlsbindport'";
 $PJtlsbindport = sql($sql,'getOne');
 // a stored '0' is a value: only a missing row (null) is added
 if ($PJtlsbindport === null || $PJtlsbindport === false) {
-	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('tlsbindport','5067',1)");
+	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('tlsbindport','".$sipsettings_pjsip_tlsbindport."',1)");
 	out(__("Add tlsbindport.."));
+} elseif ($PJtlsbindport === '5067' && $sipsettings_pjsip_tlsbindport === '5061') {
+	// the old default, kept off 5061 for chan_sip, which no longer exists here
+	sql("UPDATE pjsipsettings SET data = '5061' WHERE keyword = 'tlsbindport'");
+	out(__("tlsbindport 5067 (old default) moved to 5061.."));
 }
 // The certificate used to be seeded as 'certtfile' (typo), which neither the
 // transport generator nor the settings page read: a fresh install had no

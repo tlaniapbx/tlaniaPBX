@@ -317,7 +317,7 @@ function pjsipsettings_get($raw=false) {
     $pjsip_settings['bindaddr']          = '0.0.0.0';
     $pjsip_settings['bindport']          = (function_exists('core_pjsip_default_bindport') ? core_pjsip_default_bindport() : '5060');
     $pjsip_settings['tlsbindaddr']       = '0.0.0.0';
-    $pjsip_settings['tlsbindport']       = '5067';
+    $pjsip_settings['tlsbindport']       = (function_exists('core_pjsip_default_tlsbindport') ? core_pjsip_default_tlsbindport() : '5061');
     $pjsip_settings['certfile']          = '/etc/asterisk/keys/asterisk.pem';
     $pjsip_settings['sip_language']      = '';
 

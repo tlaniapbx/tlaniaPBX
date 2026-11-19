@@ -1157,6 +1157,7 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
         $default = '';
     }
     $html = $html."<option value=\"sun\" $default>" . __("Sunday");
+    $html = $html.'</select>';
 
     $html = $html.'</td>';
     $html = $html.'</tr>';
@@ -1220,6 +1221,7 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
         $default = '';
     }
     $html = $html."<option value=\"sun\" $default>" . __("Sunday");
+    $html = $html.'</select>';
 
     $html = $html.'</td>';
     $html = $html.'</tr>';
