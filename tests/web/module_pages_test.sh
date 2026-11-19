@@ -28,6 +28,10 @@
 #      MAX_SUBPAGES (enlaces extra por página, 8), MODULES (lista separada por
 #      espacios para limitar el recorrido), WEB_TEST_TMP (directorio para
 #      cookies/HTML; si no, mktemp -d y se borra).
+#      Servidor Issabel real (sin docker, corriendo en el propio servidor como
+#      root): PBX_CONTAINER=local ejecuta los comandos en el host;
+#      ISSABEL_SSO=1 inicia sesión por el login de Issabel (index.php) y no por
+#      el de issabelPBX, como hace la integración (issabel_issabelpbx_auth.php).
 set -u
 D="${DOCKER:-sudo docker}"
 P="${PBX_CONTAINER:-issabel-dev-pbx-1}"
@@ -37,6 +41,10 @@ ADMIN_USER="${ISSABEL_ADMIN_USER:-admin}"
 ADMIN_PW="${ISSABEL_ADMIN_PW:-IssabelDev.2026}"
 MAX_SUB="${MAX_SUBPAGES:-8}"
 MODDIR=/var/www/html/admin/modules
+SSO="${ISSABEL_SSO:-0}"
+# PBX_CONTAINER=local: "$D exec [-i] local CMD..." ejecuta CMD en este host
+pbx_local() { shift; [ "${1:-}" = -i ] && shift; shift; "$@"; }
+[ "$P" = local ] && D=pbx_local
 
 if [ -n "${WEB_TEST_TMP:-}" ]; then
     T="$WEB_TEST_TMP"; mkdir -p "$T"; KEEP_T=1
@@ -46,6 +54,7 @@ fi
 JAR="$T/cookies.txt"
 trap '[ "$KEEP_T" = 0 ] && rm -rf "$T"' EXIT
 trap 'exit 130' INT TERM
+export ISSABEL_SSO="$SSO"
 
 PASSED=0; FAILED=0; FAILS=""
 pass() { PASSED=$((PASSED+1)); [ -n "${VERBOSE:-}" ] && echo "PASS: $1"; return 0; }
@@ -82,7 +91,7 @@ new_php_errors() {
 cat > "$T/page.py" <<'PY'
 # page.py check HTML  -> "OK" o el motivo del fallo
 # page.py links HTML DISPLAY MAX -> query strings de enlaces seguros de la página
-import html, re, sys
+import html, os, re, sys
 from urllib.parse import urlsplit, parse_qsl, urlencode
 
 def body(s):
@@ -99,7 +108,9 @@ def check(path):
     s = open(path, encoding='utf-8', errors='replace').read()
     if 'id="loginform"' in s:
         return 'muestra el login (sesión perdida)'
-    if 'user_logout' not in s:
+    # con ISSABEL_SSO no hay cabecera user_logout (la sesión es la de Issabel):
+    # una sesión perdida se ve como "Not found" (vista noaccess), abajo
+    if os.environ.get('ISSABEL_SSO', '0') != '1' and 'user_logout' not in s:
         return 'sin la cabecera de sesión (página incompleta o en blanco)'
     m = ERR.search(s)
     if m:
@@ -160,21 +171,39 @@ else:
     links(sys.argv[2], sys.argv[3], int(sys.argv[4]))
 PY
 
-# menuitems MODULE: display= de cada <menuitems> del module.xml instalado
+# menuitems MODULE: display= de cada <menuitems> del module.xml instalado.
+# Con ISSABEL_SSO=1 imprime "!NOEMBED" si el módulo no tiene <embedcategory>:
+# issabel_issabelpbx_auth.php (pbx) solo habilita las secciones de módulos con
+# embedcategory y quita core/ampusers, así que esas páginas muestran "noaccess"
+# por diseño dentro de Issabel.
 menuitems() {
     $D exec "$P" cat "$MODDIR/$1/module.xml" 2>/dev/null | python3 -c '
-import sys, xml.etree.ElementTree as ET
+import os, sys, xml.etree.ElementTree as ET
 try:
     r = ET.fromstring(sys.stdin.read())
 except Exception as e:
     print("!XML " + str(e)); sys.exit()
 m = r.find("menuitems")
+sso = os.environ.get("ISSABEL_SSO", "0") == "1"
+if sso and m is not None and len(m) and r.find("embedcategory") is None:
+    print("!NOEMBED"); sys.exit()
 for c in (m if m is not None else []):
-    print(c.get("display") or c.tag)'
+    d = c.get("display") or c.tag
+    if not (sso and d == "ampusers"):
+        print(d)'
 }
 
 login() {
     rm -f "$JAR"
+    if [ "$SSO" = 1 ]; then
+        curl -sk -b "$JAR" -c "$JAR" -o /dev/null "$BASE/"
+        printf '%s' "$ADMIN_PW" | curl -sk -b "$JAR" -c "$JAR" -o "$T/login_post.html" \
+            --data-urlencode "input_user=$ADMIN_USER" --data-urlencode "input_pass@-" \
+            --data-urlencode submit_login= "$BASE/index.php"
+        curl -sk -b "$JAR" -c "$JAR" -o "$T/after_login.html" "$U?display=extensions"
+        grep -q 'frm_extensions' "$T/after_login.html"
+        return
+    fi
     curl -sk -b "$JAR" -c "$JAR" -o "$T/login.html" "$U"
     printf '%s' "$ADMIN_PW" | curl -sk -b "$JAR" -c "$JAR" -e "$U" -o "$T/login_post.html" \
         --data-urlencode "username=$ADMIN_USER" --data-urlencode "password@-" "$U"
@@ -200,17 +229,21 @@ visit() {
     fi
     # una página que pierde la sesión no debe arrastrar al resto
     grep -q 'id="loginform"' "$out" && login
+    [ "$SSO" = 1 ] && grep -q 'The section you requested does not exist' "$out" && login
 }
 
 if ! login; then echo "ABORT: no se pudo iniciar sesión como $ADMIN_USER en $U"; exit 2; fi
 
 MODS="${MODULES:-$(sqlq 'SELECT modulename FROM modules WHERE enabled=1 ORDER BY modulename')}"
 [ -n "$MODS" ] || { echo "ABORT: no hay módulos habilitados"; exit 2; }
-NMOD=0; NNOMENU=0
+NMOD=0; NNOMENU=0; NNOEMBED=0; NOEMBED=""
 for m in $MODS; do
     NMOD=$((NMOD+1))
     disps=$(menuitems "$m")
-    case "$disps" in "!XML"*) fail "$m: module.xml ilegible: $disps"; continue ;; esac
+    case "$disps" in
+        "!XML"*) fail "$m: module.xml ilegible: $disps"; continue ;;
+        "!NOEMBED") NNOEMBED=$((NNOEMBED+1)); NOEMBED="$NOEMBED $m"; continue ;;
+    esac
     if [ -z "$disps" ]; then NNOMENU=$((NNOMENU+1)); continue; fi
     for d in $disps; do
         visit "$m/$d" "display=$d"
@@ -223,6 +256,7 @@ done
 
 echo '----------------------------------------'
 echo "Módulos habilitados: $NMOD ($NNOMENU sin páginas propias); páginas visitadas: $NPAGE"
+[ "$NNOEMBED" -gt 0 ] && echo "SKIP: $NNOEMBED módulos sin <embedcategory>, no accesibles con la sesión de Issabel:$NOEMBED (y core/ampusers)"
 [ "$FAILED" = 0 ] || printf 'Fallos:%s\n' "$FAILS"
 echo "RESUMEN: PASS=$PASSED FAIL=$FAILED"
 [ "$KEEP_T" = 1 ] && echo "Artefactos: $T"

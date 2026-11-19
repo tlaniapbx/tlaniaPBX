@@ -31,6 +31,10 @@
 # Uso: DOCKER="sudo docker" tests/web/crud_test.sh
 #      Variables: PBX_CONTAINER, PBX_URL, ISSABEL_ADMIN_USER, ISSABEL_ADMIN_PW,
 #      WEB_TEST_TMP (directorio para cookies/HTML; si no, mktemp -d y se borra).
+#      Servidor Issabel real (sin docker, corriendo en el propio servidor como
+#      root): PBX_CONTAINER=local ejecuta los comandos en el host;
+#      ISSABEL_SSO=1 inicia sesión por el login de Issabel (index.php) y no por
+#      el de issabelPBX, como hace la integración (issabel_issabelpbx_auth.php).
 set -u
 D="${DOCKER:-sudo docker}"
 P="${PBX_CONTAINER:-issabel-dev-pbx-1}"
@@ -44,6 +48,12 @@ MARK=WebCRUD
 MD_DESC="$MARK MD $EXT"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 FORMPOST="$HERE/formpost.py"
+SSO="${ISSABEL_SSO:-0}"
+# PBX_CONTAINER=local: "$D exec [-i] local CMD..." ejecuta CMD en este host
+pbx_local() { shift; [ "${1:-}" = -i ] && shift; shift; "$@"; }
+[ "$P" = local ] && D=pbx_local
+# vista noaccess de config.php: lo que se ve sin sesión con la integración de Issabel
+NOACCESS='The section you requested does not exist'
 
 if [ -n "${WEB_TEST_TMP:-}" ]; then
     T="$WEB_TEST_TMP"; mkdir -p "$T"; KEEP_T=1
@@ -100,6 +110,15 @@ apply_config() {
 # login JAR_FILE: imprime 0 si la sesión quedó autenticada
 login() {
     local jar=$1
+    if [ "$SSO" = 1 ]; then
+        curl -sk -b "$jar" -c "$jar" -o "$T/login.html" "$BASE/"
+        printf '%s' "$ADMIN_PW" | curl -sk -b "$jar" -c "$jar" -o "$T/login_post.html" \
+            --data-urlencode "input_user=$ADMIN_USER" --data-urlencode "input_pass@-" \
+            --data-urlencode submit_login= "$BASE/index.php"
+        curl -sk -b "$jar" -c "$jar" -o "$T/after_login.html" "$U?display=extensions"
+        grep -q 'frm_extensions' "$T/after_login.html"
+        return
+    fi
     curl -sk -b "$jar" -c "$jar" -o "$T/login.html" "$U"
     printf '%s' "$ADMIN_PW" | curl -sk -b "$jar" -c "$jar" -e "$U" -o "$T/login_post.html" \
         --data-urlencode "username=$ADMIN_USER" --data-urlencode "password@-" "$U"
@@ -194,8 +213,10 @@ LOGMARKS=$(log_marks)
 echo "=== 0. Autenticación y CSRF ==="
 rm -f "$T/anon.txt"
 code=$(curl -sk -b "$T/anon.txt" -c "$T/anon.txt" -o "$T/anon_ext.html" -w '%{http_code}' "$U?display=extensions")
-if [ "$code" = 200 ] && grep -q 'name="password"' "$T/anon_ext.html" && ! grep -q 'frm_extensions\|devinfo_secret\|user_logout' "$T/anon_ext.html"; then
-    pass "0a: config.php?display=extensions sin sesión muestra el login, no la página del módulo"
+if [ "$SSO" = 1 ]; then anon_ok=$(grep -q "$NOACCESS" "$T/anon_ext.html" && echo 1); else
+    anon_ok=$(grep -q 'name="password"' "$T/anon_ext.html" && echo 1); fi
+if [ "$code" = 200 ] && [ "${anon_ok:-}" = 1 ] && ! grep -q 'frm_extensions\|devinfo_secret\|user_logout' "$T/anon_ext.html"; then
+    pass "0a: config.php?display=extensions sin sesión muestra el login (o noaccess con ISSABEL_SSO), no la página del módulo"
 else
     fail "0a: sin sesión se expone la página de extensiones (HTTP $code, $T/anon_ext.html)"
 fi
@@ -204,12 +225,23 @@ curl -sk -b "$T/anon.txt" -c "$T/anon.txt" -e "$U" -o /dev/null \
 n=$(sqlq "SELECT COUNT(*) FROM miscdests WHERE description='$MARK MD anon'")
 check "0b: POST sin sesión no escribe en la BD" "$([ "$n" = 0 ] && echo 0 || echo 1)" "filas=$n"
 rm -f "$T/bad.txt"
-curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -o /dev/null "$U"
-printf '%s' "wrong-$ADMIN_PW" | curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -e "$U" -o "$T/bad_login.html" \
-    --data-urlencode "username=$ADMIN_USER" --data-urlencode "password@-" "$U"
-curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -o "$T/bad_after.html" "$U?display=extensions"
-if grep -q 'Invalid Username or Password' "$T/bad_login.html" && ! grep -q 'frm_extensions\|user_logout' "$T/bad_after.html"; then
-    pass "0c: login con clave errónea rechazado ('Invalid Username or Password', sin sesión)"
+if [ "$SSO" = 1 ]; then
+    # login de Issabel con clave errónea: vuelve a mostrar el formulario y no da sesión
+    curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -o /dev/null "$BASE/"
+    printf '%s' "wrong-$ADMIN_PW" | curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -o "$T/bad_login.html" \
+        --data-urlencode "input_user=$ADMIN_USER" --data-urlencode "input_pass@-" \
+        --data-urlencode submit_login= "$BASE/index.php"
+    curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -o "$T/bad_after.html" "$U?display=extensions"
+    bad_ok=$(grep -q 'name="input_pass"' "$T/bad_login.html" && grep -q "$NOACCESS" "$T/bad_after.html" && echo 1)
+else
+    curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -o /dev/null "$U"
+    printf '%s' "wrong-$ADMIN_PW" | curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -e "$U" -o "$T/bad_login.html" \
+        --data-urlencode "username=$ADMIN_USER" --data-urlencode "password@-" "$U"
+    curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -o "$T/bad_after.html" "$U?display=extensions"
+    bad_ok=$(grep -q 'Invalid Username or Password' "$T/bad_login.html" && echo 1)
+fi
+if [ "${bad_ok:-}" = 1 ] && ! grep -q 'frm_extensions\|user_logout' "$T/bad_after.html"; then
+    pass "0c: login con clave errónea rechazado (sin sesión)"
 else
     fail "0c: clave errónea no rechazada ($T/bad_login.html)"
 fi

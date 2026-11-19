@@ -22,6 +22,7 @@ y 2 si aborta antes de tocar datos. Tarda alrededor de un minuto.
 | `PBX_URL` | `https://127.0.0.1:18443` | URL base de la GUI |
 | `ISSABEL_ADMIN_USER` / `ISSABEL_ADMIN_PW` | `admin` / clave de desarrollo de `docker/README.md` | login de issabelPBX |
 | `WEB_TEST_TMP` | `mktemp -d` (se borra al terminar) | cookies y HTML de cada paso; si se indica, se conserva |
+| `ISSABEL_SSO` | `0` | `1`: inicia sesión por el login de Issabel (`index.php`, `input_user`/`input_pass`) en vez del de issabelPBX; sin sesión `config.php` muestra la vista *noaccess* |
 
 ## Qué comprueba
 
@@ -121,3 +122,19 @@ edición. `VERBOSE=1` imprime cada `PASS`.
 Si una página pierde la sesión, vuelve a iniciarla para no arrastrar el fallo
 al resto. La clave web va a `curl` por stdin y la de MariaDB no sale del
 contenedor, igual que en `crud_test.sh`.
+
+# Servidor Issabel real (sin docker)
+
+Ambas pruebas corren en el propio servidor, como root, con los comandos
+locales y la sesión de Issabel:
+
+```sh
+ISSABEL_ADMIN_PW=... PBX_CONTAINER=local ISSABEL_SSO=1 PBX_URL=https://127.0.0.1 ./crud_test.sh
+ISSABEL_ADMIN_PW=... PBX_CONTAINER=local ISSABEL_SSO=1 PBX_URL=https://127.0.0.1 ./module_pages_test.sh
+```
+
+`PBX_CONTAINER=local` ejecuta en el host lo que normalmente iría por
+`docker exec`. Con `ISSABEL_SSO=1`, `module_pages_test.sh` omite (y lista como
+`SKIP`) los módulos sin `<embedcategory>` en su `module.xml` y la página
+`core/ampusers`: `issabel_issabelpbx_auth.php` (repo `pbx`) solo habilita esas
+secciones dentro de Issabel, así que muestran *noaccess* por diseño.
