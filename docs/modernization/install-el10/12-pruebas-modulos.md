@@ -235,3 +235,8 @@ Las pruebas detectaban el login buscando el texto "Logout" y algunos mensajes en
 inglés; con la interfaz en español fallaban. Ahora usan el enlace `logout=yes` y
 aceptan ambos idiomas.
 
+Las baterías A y B comprueban los mensajes en inglés: mientras corren ponen la
+interfaz en inglés y al terminar (también si fallan) restauran el idioma que tenía
+el servidor. Con la interfaz en español: A 354/354 (2 omitidas, las mismas de
+antes), B 459/459, SELinux sin rechazos nuevos.
+
