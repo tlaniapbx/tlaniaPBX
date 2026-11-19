@@ -278,7 +278,7 @@ s_agenda() {
   sqlite3 $CDB "select id,startdate,starttime,call_to,asterisk_call,reminderTimer from events where id=${id:-0}" 2>/dev/null | sed 's/^/  ev: /' || sqlite3 $CDB "select * from events where id=${id:-0}" | cut -c1-250 | sed 's/^/  ev: /'
   local cf; cf=$(comm -13 <(sort $W6/og.before) <(ls /var/spool/asterisk/outgoing | sort) | head -1)
   expect "calendar: call file queued in the spool (${cf:-none})" test -n "$cf"
-  [ -n "$cf" ] && { ls -lZ --time-style=+%T /var/spool/asterisk/outgoing/$cf | sed 's/^/  /'; sed 's/^/  callfile: /' /var/spool/asterisk/outgoing/$cf | head -8; }
+  [ -n "$cf" ] && { ls -lZ --time-style=+%T /var/spool/asterisk/outgoing/$cf | sed 's/^/  /'; sed 's/^/  callfile: /' /var/spool/asterisk/outgoing/$cf | head -8; cp /var/spool/asterisk/outgoing/$cf $W6/cf.copy; }
   local due; due=$(stat -c %Y /var/spool/asterisk/outgoing/$cf 2>/dev/null || echo 0)
   echo "  call file due $(date -d @$due +%T), expected start-1min = $(date -d @$((now+40)) +%T)"
   expect "reminder: call file scheduled 1 min before the event (+-60 s)" test $(( due - (now+40) )) -ge -60 -a $(( due - (now+40) )) -le 60
@@ -288,6 +288,14 @@ s_agenda() {
   logslice $m | grep -E 'Local/7901@from-internal|PJSIP/7901|picotts|Festival|pbx_spool|outgoing' | head -8 | cut -c1-220 | sed 's/^/  ast: /'
   expect "reminder: Asterisk originated the call to 7901" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -qE 'Local/7901@from-internal|Called (PJSIP/)?7901'"
   expect "reminder: 7901 (SIPp) received the INVITE" sh -c "grep -q 'INVITE sip:7901' $W/uas_7901.msg 2>/dev/null"
+  # spoken reminder (flite installed): the call file runs issabel-tts.agi and the audio is played
+  if [ -x /usr/bin/flite ]; then
+    expect "reminder: call file uses flite through issabel-tts.agi" sh -c "[ -z '$cf' ] || grep -q 'issabel-tts.agi' $W6/cf.copy"
+    expect "reminder: issabel-tts.agi ran and generated the audio" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -q 'Launched AGI Script /var/lib/asterisk/agi-bin/issabel-tts.agi' && tail -n +$((m+1)) /var/log/asterisk/full | grep -q 'Generated WAV file'"
+    expect "reminder: synthesized audio played" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -qE 'Playing .*(tts|flite)'"
+    expect "reminder: no AGI error" sh -c "! tail -n +$((m+1)) /var/log/asterisk/full | grep -qiE 'issabel-tts.agi.*(fail|error)|AGI Script issabel-tts.agi completed, returning -1'"
+    tail -n +$((m+1)) /var/log/asterisk/full | grep -E 'issabel-tts|Playing' | head -4 | cut -c1-200 | sed 's/^/  tts: /'
+  else skip "reminder audio: flite not installed (dnf install flite)"; fi
   expect "reminder: call file consumed" sh -c "[ -z '$cf' ] || [ ! -e /var/spool/asterisk/outgoing/$cf ]"
   uas_stop 7901
   req "calendar: delete event" "200|204" -X DELETE -H "X-CSRF-Token: $CT" "$base/rest.php/calendar/CalendarEvent/$id"
