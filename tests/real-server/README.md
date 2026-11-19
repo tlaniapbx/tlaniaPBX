@@ -19,7 +19,7 @@ VM=... PSTN=1 PSTN_NUMBER=<número> TRUNK=<troncal> T05=outbound ./vm.sh setup 0
 |---|---|
 | setup | Compila SIPp 3.7.3 en el servidor (EPEL 10 no trae `sipp`) |
 | 00 | Línea base, marca del log de auditoría |
-| 01 | Extensiones GUITEST 7901-7906 creadas por la GUI de issabelPBX |
+| 01 | Extensiones GUITEST 7901-7903 y 7905-7907 creadas por la GUI de issabelPBX (7904 queda libre para un teléfono físico: `PHONE_EXT`, que ninguna etapa crea, cambia ni borra) |
 | 02 | Registro con autenticación y rechazo de clave errónea |
 | 03 | Llamada interna, CDR/CEL y grabación |
 | 04 | Objetos por la GUI: grupo, cola, conferencia, IVR, anuncio, horarios, día/noche, DISA, callback, sígueme, paginación, ruta saliente GUITEST-OUT... |

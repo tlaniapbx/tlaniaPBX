@@ -23,8 +23,8 @@ if want queue; then start; QL0=$(wc -l < /var/log/asterisk/queue_log); rc=$(ucal
   check "QUEUE 7920 (GUI, static member 7903) → ENTERQUEUE+CONNECT in queue_log" "$([ $rc = 0 ] && grep -q ENTERQUEUE <<< "$ql" && grep -q '|CONNECT|' <<< "$ql" && echo 0 || echo 1)" "rc=$rc ql=$(echo "$ql" | cut -d'|' -f3- | tr '\n' ' ')"
   echo "  queue_log: $(echo "$ql" | cut -d'|' -f3-5 | tr '\n' ' ')"; fi
 if want conf; then start; gen hold15 "p15000"
-  (ucall 7901 7930 gen_hold15.xml 5 >/dev/null &) ; (ucall 7904 7930 gen_hold15.xml 6 >/dev/null &); sleep 8
-  n=$(ast "confbridge list 7930" | grep -cE "PJSIP/790[14]-"); ast "confbridge list 7930" | tail -n +3 | cut -c1-60
+  (ucall 7901 7930 gen_hold15.xml 5 >/dev/null &) ; (ucall 7907 7930 gen_hold15.xml 6 >/dev/null &); sleep 8
+  n=$(ast "confbridge list 7930" | grep -cE "PJSIP/790[17]-"); ast "confbridge list 7930" | tail -n +3 | cut -c1-60
   check "CONFERENCE 7930 (GUI) → 2 participants in ConfBridge" "$([ "$n" = 2 ] && echo 0 || echo 1)" "participants=$n"; sleep 9; fi
 if want ivr; then IVR=$(mx "SELECT id FROM ivr_details WHERE name='GUITEST IVR'"); start; gen ivr1 "p3000,d1,p5000"; rc=$(ucall 7901 7942 gen_ivr1.xml)
   check "IVR via miscapp 7942 (GUI) + DTMF 1 (SIP INFO) → ivr-$IVR option 1 → 7902" "$([ $rc = 0 ] && logslice $LOG0 | grep -q "Executing \\[1@ivr-$IVR" && dialed 7902 && echo 0 || echo 1)" "rc=$rc $(logslice $LOG0 | grep -E "ivr-$IVR|WARNING" | tail -2 | cut -c1-200)"; fi

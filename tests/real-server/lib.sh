@@ -1,4 +1,5 @@
 # PSTN_NUMBER: real number for the single outbound test call (no real call when empty;
+PHONE_EXT=${PHONE_EXT:-7904}   # the lab's physical phone: never created, changed or deleted by the stages
 # the GUITEST route then matches the fictional 5550100). TRUNK: outbound trunk.
 PSTN_NUMBER=${PSTN_NUMBER:-5550100}; TRUNK=${TRUNK:-trunk2}
 # t45 lib: sourced on the VM (root). No passwords in argv.

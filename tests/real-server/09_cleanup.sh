@@ -27,14 +27,15 @@ for i in $(mx "SELECT timeconditions_id FROM timeconditions WHERE displayname='G
 for i in $(mx "SELECT id FROM timegroups_groups WHERE description='GUITEST TG'"); do web $W/tgdel.html "/admin/config.php?display=timegroups&extdisplay=$i&action=del" -e "$U" >/dev/null; echo "del timegroup $i"; done
 for i in $(mx "SELECT id FROM ivr_details WHERE name='GUITEST IVR'"); do del "display=ivr&action=edit&extdisplay=$i" frm_ivr action=delete; done
 for i in $(mx "SELECT announcement_id FROM announcement WHERE description='GUITEST ANN'"); do del "display=announcement&extdisplay=$i" mainform action=delete; done
-for e in 7901 7902 7903 7904 7905 7906; do [ -n "$(mx "SELECT 1 FROM users WHERE extension='$e' AND name LIKE 'GUITEST%'")" ] && del "display=extensions&extdisplay=$e" frm_extensions action=del; done
+for e in 7901 7902 7903 7905 7906 7907; do [ -n "$(mx "SELECT 1 FROM users WHERE extension='$e' AND name LIKE 'GUITEST%'")" ] && del "display=extensions&extdisplay=$e" frm_extensions action=del; done
 apply && echo APPLIED
 # AstDB residue left by feature codes / registrations of the deleted GUITEST devices
-ast "database show" | grep -E "^/(CALLTRACE|RECCONF)/79[0-9][0-9] |^/CustomDevstate/(DEV)?(CF|DND|FOLLOWME|PAGE)79[0-9][0-9] " | awk '{print $1}' | while read k; do ast "database del $(dirname "${k#/}") $(basename "$k")" >/dev/null; done
-for k in $(ast "database show registrar/contact" | grep -oE "^/registrar/contact/79[0-9][0-9];@[0-9a-f]+"); do ast "database del registrar/contact ${k#/registrar/contact/}" >/dev/null; done
-[ -s $T45/start ] && find /var/spool/asterisk/monitor -type f -newermt "@$(cat $T45/start)" -name '*-79[0-9][0-9]-*' -delete
+# (never the lab phone PHONE_EXT, which lives in the same 79xx range)
+ast "database show" | grep -E "^/(CALLTRACE|RECCONF)/79[0-9][0-9] |^/CustomDevstate/(DEV)?(CF|DND|FOLLOWME|PAGE)79[0-9][0-9] " | grep -vE "[/A-Z]$PHONE_EXT " | awk '{print $1}' | while read k; do ast "database del $(dirname "${k#/}") $(basename "$k")" >/dev/null; done
+for k in $(ast "database show registrar/contact" | grep -oE "^/registrar/contact/79[0-9][0-9];@[0-9a-f]+" | grep -v "/$PHONE_EXT;"); do ast "database del registrar/contact ${k#/registrar/contact/}" >/dev/null; done
+[ -s $T45/start ] && find /var/spool/asterisk/monitor -type f -newermt "@$(cat $T45/start)" -name '*-79[0-9][0-9]-*' ! -name "*-$PHONE_EXT-*" -delete
 echo "== leftovers (must be empty):"
-mx "SELECT 'users',extension FROM users WHERE extension BETWEEN '7900' AND '7999' UNION ALL SELECT 'devices',id FROM devices WHERE id BETWEEN '7900' AND '7999' UNION ALL SELECT 'sip',id FROM sip WHERE id BETWEEN '7900' AND '7999' GROUP BY id
+mx "SELECT 'users',extension FROM users WHERE extension BETWEEN '7900' AND '7999' AND extension <> '$PHONE_EXT' UNION ALL SELECT 'devices',id FROM devices WHERE id BETWEEN '7900' AND '7999' AND id <> '$PHONE_EXT' UNION ALL SELECT 'sip',id FROM sip WHERE id BETWEEN '7900' AND '7999' AND id <> '$PHONE_EXT' GROUP BY id
  UNION ALL SELECT 'miscapps',ext FROM miscapps WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'route',name FROM outbound_routes WHERE name LIKE 'GUITEST%' UNION ALL SELECT 'did',extension FROM incoming WHERE extension='7977'
  UNION ALL SELECT 'paging',page_group FROM paging_config WHERE page_group='7950' UNION ALL SELECT 'fm',grpnum FROM findmefollow WHERE grpnum='7905' UNION ALL SELECT 'vmblast',grpnum FROM vmblast WHERE grpnum='7960'
  UNION ALL SELECT 'rg',grpnum FROM ringgroups WHERE grpnum IN ('7910','7911') UNION ALL SELECT 'queue',extension FROM queues_config WHERE extension='7920' UNION ALL SELECT 'queue_details',id FROM queues_details WHERE id='7920' GROUP BY id UNION ALL SELECT 'meetme',exten FROM meetme WHERE exten='7930'
@@ -42,7 +43,7 @@ mx "SELECT 'users',extension FROM users WHERE extension BETWEEN '7900' AND '7999
  UNION ALL SELECT 'miscdests',description FROM miscdests WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'customdest',description FROM custom_destinations WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'daynight',ext FROM daynight WHERE dest='GUITEST DN'
  UNION ALL SELECT 'tc',displayname FROM timeconditions WHERE displayname LIKE 'GUITEST%' UNION ALL SELECT 'tg',description FROM timegroups_groups WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'ivr',name FROM ivr_details WHERE name LIKE 'GUITEST%' UNION ALL SELECT 'ivr_entries',ivr_id FROM ivr_entries WHERE ivr_id NOT IN (SELECT id FROM ivr_details)
  UNION ALL SELECT 'ann',description FROM announcement WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'featurecode',featurename FROM featurecodes WHERE featurename LIKE 'miscapp_%' AND featurename NOT IN (SELECT CONCAT('miscapp_',miscapps_id) FROM miscapps)"
-ast "database show" | grep -E "/(AMPUSER|DEVICE|CW|CF|CFB|CFU|DND|DAYNIGHT|blacklist|TC|RINGGROUP|QPENALTY)/?[^ ]*79[0-9][0-9]|5550199123|/DAYNIGHT/C0|/TC/1 " | head
-ls -d /var/spool/asterisk/voicemail/default/79* /var/spool/asterisk/voicemail/device/79* 2>/dev/null
-ast "pjsip show endpoints" | grep -E "Endpoint: +79" ; ast "dialplan show $PSTN_NUMBER@outbound-allroutes" | grep -c outrt
+ast "database show" | grep -E "/(AMPUSER|DEVICE|CW|CF|CFB|CFU|DND|DAYNIGHT|blacklist|TC|RINGGROUP|QPENALTY)/?[^ ]*79[0-9][0-9]|5550199123|/DAYNIGHT/C0|/TC/1 " | grep -v "/$PHONE_EXT[/ ]" | head
+ls -d /var/spool/asterisk/voicemail/default/79* /var/spool/asterisk/voicemail/device/79* 2>/dev/null | grep -v "/$PHONE_EXT$"
+ast "pjsip show endpoints" | grep -E "Endpoint: +79" | grep -v "Endpoint: +$PHONE_EXT[ /]" ; ast "dialplan show $PSTN_NUMBER@outbound-allroutes" | grep -c outrt
 echo "== preserved: $TRUNK $(ast 'pjsip show contacts' | grep -o "$TRUNK/[^ ]* *[0-9a-f]* *[A-Za-z]*" | tr -s ' ') | DID 400 $(mx "SELECT destination FROM incoming WHERE extension='400'") | test-echo $(grep -c '^\[issabel-test-echo\]' /etc/asterisk/extensions_custom.conf) | route 9_outside $(mx "SELECT COUNT(*) FROM outbound_routes WHERE name='9_outside'")"

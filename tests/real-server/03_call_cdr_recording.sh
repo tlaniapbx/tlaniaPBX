@@ -2,7 +2,7 @@
 # T4: internal call 7901->7902 (two SIPp UAs), CDR + CEL rows, call recording (7901 has
 # "record internal: always" set in the GUI): file in /var/spool/asterisk/monitor, MixMonitor in the log.
 . ./lib.sh
-for e in 7902 7903 7904; do online $e && echo "online $e" || echo "NOT online $e"; done
+for e in 7902 7903 7907; do online $e && echo "online $e" || echo "NOT online $e"; done
 LOG0=$(logmark); T0=$(date '+%F %T')
 rc=$(scall uac_call.xml 7901 7902)
 sleep 2
