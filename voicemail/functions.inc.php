@@ -845,6 +845,11 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
     
     if ($vm != 'disabled')
     { 
+        // a client that omits optional fields (options, email, pager) must not
+        // trigger undefined-variable warnings or str_replace() on null
+        foreach (array('options', 'email', 'pager') as $vmfield) {
+            if (!isset($$vmfield)) $$vmfield = '';
+        }
         // need to check if there are any options entered in the text field
         if ($options!=''){
             $options = explode("|",$options);

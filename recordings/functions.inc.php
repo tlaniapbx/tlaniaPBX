@@ -294,7 +294,7 @@ function recordings_update($id, $rname, $descr, $request, $fcode=0, $fcode_pass=
 
 	// Update the descriptive fields
 	$fcode_pass = preg_replace("/[^0-9*]/" ,"", trim($fcode_pass));
-	$results = sql("UPDATE recordings SET displayname = '".$db->escapeSimple($rname)."', description = '".$db->escapeSimple($descr)."', fcode='$fcode', fcode_pass='".$fcode_pass."' WHERE id = '$id'");
+	$results = sql("UPDATE recordings SET displayname = '".$db->escapeSimple($rname)."', description = '".$db->escapeSimple($descr)."', fcode='".(int)$fcode."', fcode_pass='".$db->escapeSimple((string)$fcode_pass)."' WHERE id = '".(int)$id."'");
 	
 	// Build the file list from request
         $astsnd = isset($asterisk_conf['astvarlibdir'])?$asterisk_conf['astvarlibdir']:'/var/lib/asterisk';
@@ -393,7 +393,7 @@ function recordings_delete_file($id, $src) {
 	
 
 function recordings_del($id) {
-	$results = sql("DELETE FROM recordings WHERE id = \"$id\"");
+	$results = sql("DELETE FROM recordings WHERE id = '".(int)$id."'");
 
 	// delete the feature code if it existed
 	$fcc = new featurecode('recordings', 'edit-recording-'.$id);
@@ -406,7 +406,7 @@ function recordings_set_file($id, $filename) {
 	// Strip off any dangling &'s on the end and store only whitelisted
 	// filename characters (recordings_safe_filename drops traversal too)
 	$filename = rtrim(recordings_safe_filename($filename), '&');
-	$results = sql("UPDATE recordings SET filename = '".$db->escapeSimple($filename)."' WHERE id = '$id'");
+	$results = sql("UPDATE recordings SET filename = '".$db->escapeSimple($filename)."' WHERE id = '".(int)$id."'");
 }
 
 

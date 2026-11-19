@@ -28,6 +28,8 @@ switch ($action) {
 }
 
 $id          =  isset($_REQUEST['id'])&&!isset($_REQUEST['Cancel'])?$_REQUEST['id']:'';
+// recording ids are integers: anything else never reaches SQL or the page
+if (!is_string($id) || !ctype_digit($id)) $id = '';
 $extdisplay  =  isset($_REQUEST['extdisplay'])&&!isset($_REQUEST['Cancel'])?$_REQUEST['extdisplay']:'';
 if($id=='' & $extdisplay !='') $id=$extdisplay;
 if($extdisplay=='' & $id !='') $extdisplay=$id;

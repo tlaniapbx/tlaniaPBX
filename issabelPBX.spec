@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        11
+Release:        12
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,13 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-12
+- recordings: only integer ids reach SQL and the page (the request id was
+  used unescaped in DELETE/UPDATE and in a hidden field); the SQL helpers
+  cast the id.
+- voicemail: a mailbox saved without options/email/pager no longer logs
+  undefined-variable warnings.
+
 * Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-11
 - cdr: CEL peer and appdata are varchar(1024) (existing tables widened by
   the cdr module upgrade): strict MariaDB refused bridge events with several
