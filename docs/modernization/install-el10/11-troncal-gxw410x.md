@@ -114,3 +114,38 @@ del gateway funciona desde el Issabel nuevo sin tocar la cuenta 1.
 Pendiente: reiniciar el gateway para que la cuenta 2 se registre (lo necesitan las
 rutas salientes normales, `PJSIP/<número>@trunk2`, y las llamadas entrantes de la
 línea 2).
+
+## Prueba de audio en ambos sentidos (eco, 60 s, grabada)
+
+`Playback hello-world` cuelga apenas termina el mensaje (en el teléfono se oye que
+"se corta"). Para probar la troncal de verdad se usa un contexto de prueba en
+`/etc/asterisk/extensions_custom.conf` (archivo propio del administrador, no lo
+reemplaza `install_amp`):
+
+```
+; Issabel install test: two-way audio check through a trunk (echo test, 60 s max, recorded)
+[issabel-test-echo]
+exten => s,1,Answer()
+ same => n,Set(TIMEOUT(absolute)=60)
+ same => n,MixMonitor(/var/spool/asterisk/monitor/test-echo-${UNIQUEID}.wav)
+ same => n,Playback(demo-echotest)
+ same => n,Echo()
+ same => n,Hangup()
+```
+
+```sh
+asterisk -rx "dialplan reload"
+asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@172.16.20.160:5062 extension s@issabel-test-echo"
+asterisk -rx "pjsip show channelstats"      # durante la llamada
+```
+
+Resultado (2026-11-18 21:58):
+
+```
+trunk2-00000001  00:00:21  ulaw  Receive 659 / 0 lost / jitter 0   Transmit 627 / 0 lost
+CDR: ANSWERED, duration 68, billsec 59
+test-echo-<uniqueid>.wav: 59.96 s, RMS amplitude 0.0949, maximum 0.9186 (audio real, no silencio)
+```
+
+El teléfono llamado escucha las instrucciones del eco y su propia voz: audio en los
+dos sentidos por la línea 2 del gateway, códec ulaw, sin pérdida de paquetes.
