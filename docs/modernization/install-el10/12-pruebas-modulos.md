@@ -144,3 +144,19 @@ Defectos encontrados y corregidos:
 | El recordatorio usaba siempre Festival (no existe en EL10): llamada muda | agenda 5.0.0-9: mismo motor que la prueba de voz (flite vía `issabel-tts.agi`) |
 | `picotts.agi` lo instala el módulo announcement de issabelPBX, pero `pico2wave` no existe en EL10: la agenda lo elegía y la llamada era muda | agenda 5.0.0-9: picotts solo con `pico2wave` instalado |
 | Tras actualizar un RPM, PHP-FPM seguía ejecutando el código anterior: `rpmbuild` fija las fechas de los archivos a la del changelog y el opcache no ve el cambio | framework 5.0.0-21: *file trigger* que recarga php-fpm cuando un paquete instala archivos en `/var/www/html` |
+
+## Segunda regresión completa (2026-11-19, con flite y fail2ban activos)
+
+| Batería | Resultado |
+|---|---|
+| Páginas del menú | 83/83 |
+| Funcional A | 354/354 (2 omitidas: conferencia con participante en vivo; restauración de sonidos, porque `sounds/custom/tts` tiene los audios de flite) |
+| Funcional B | 457/457 |
+| Registro / llamada, CDR y grabación / telefonía / transporte | 5/5, 3/3, 26/26, 13/13 |
+| Servicios (incluye el recordatorio hablado de la agenda) | 175/175 (1 omitida: Roundcube) |
+| SELinux | Enforcing, 0 rechazos nuevos |
+
+La primera ejecución de la batería B dio un falso "admin login failed": comprobaba
+el login con `curl | grep -q Logout` bajo `pipefail` y, con la página grande, curl
+recibe SIGPIPE. El registro de auditoría mostraba el login aceptado. Corregido en la
+prueba (se guarda la página y luego se busca).
