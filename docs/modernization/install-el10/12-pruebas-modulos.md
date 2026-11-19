@@ -303,3 +303,23 @@ Durante esta revisión aparecieron dos problemas más:
   tiempo). Se restauró a `root:root` y la etapa 10 de `tests/real-server` ahora falla
   si un directorio del sistema no es de root.
 
+## Pendientes menores (2026-11-19)
+
+| Punto | Resultado |
+|---|---|
+| Envío de correo desde clientes fuera de la red | email_admin 5.0.0-14 + security 5.0.0-16: servicio *submission* en el puerto 587 (STARTTLS obligatorio, usuario `buzón@dominio` y contraseña del buzón). Probado desde la LAN: sin TLS 530, sin login 554, clave mala 535, clave buena 235 y reenvío 250; el puerto 25 sigue sin AUTH |
+| Revocar autorizaciones de portknock con error | security 5.0.0-15: muestra el formulario con el error (antes, página en blanco) |
+| Ayuda de Let's Encrypt | Un solo dominio, como acepta el formulario |
+| ping: "Invalid host" sin traducir | system 5.0.0-23 |
+| Scripts de migración con `mysqlrootpwd = x` | system 5.0.0-23: se aceptan espacios alrededor de `=` |
+| Registro de depuración de wakeup.agi | pbx 5.0.0-15: apagado por defecto |
+| Nombres de grabación terminados en salto de línea | pbx 5.0.0-15: rechazados |
+| Visor del log de Asterisk sin color en INFO | reports 5.0.0-9 |
+| Crons de vacaciones y antispam tras desinstalar | email_admin 5.0.0-15: se borran |
+| Montajes FAT del spool con `dosfs_t` | storage 4.0.0-5: `context=` con la etiqueta del spool |
+
+Sin cambio, con motivo: la base de endpointconfig2 queda al desinstalar (el borrado no
+respalda antes), las filas de OpenFire/MGCP del firewall (quitarlas renumeraría reglas
+existentes), el panel con Ember 1.5 (rediseño, no arreglo menor) y la licencia de
+portknock (upstream solo dice "GPL", sin versión: decisión del dueño del proyecto).
+
