@@ -146,7 +146,7 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 - Dashboard: the AJAX refresh failed on every call (NOTIFICATION_TYPE_*
   constants used before their class was loaded).
 - Translations: invalid printf conversions that made sprintf() throw on PHP 8
-  (findmefollow es/pt_BR "%S" broke the Follow Me page; customcontexts pt_BR,
+  (findmefollow es/pt_BR "%%S" broke the Follow Me page; customcontexts pt_BR,
   ringgroups he_IL, amp ru_RU); framework/tests/i18n_printf_test.php checks
   every .po.
 
