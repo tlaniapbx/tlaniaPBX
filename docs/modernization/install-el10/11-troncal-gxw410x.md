@@ -160,3 +160,60 @@ test-echo-<uniqueid>.wav: 59.96 s, RMS amplitude 0.0949, maximum 0.9186 (audio r
 
 El teléfono llamado escucha las instrucciones del eco y su propia voz: audio en los
 dos sentidos por la línea 2 del gateway, códec ulaw, sin pérdida de paquetes.
+
+## Llamadas entrantes por la línea 2
+
+### Gateway: a dónde manda cada línea sus entrantes
+
+En el GXW410x las entrantes no dependen de la cuenta sino de **Settings → Channels
+Settings → Unconditional Call Forward to VoIP**:
+
+| Campo | Original | Nuevo |
+|---|---|---|
+| User ID (`P3607`) | `ch1-4:400;` | sin cambio (las entrantes llegan al DID `400`) |
+| SIP Server (`P3306`) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = 172.16.20.1) | `ch1:p1;ch2:p2;ch3-4:p1;` (solo la línea 2 a la cuenta 2 = Issabel) |
+| SIP Destination Port (`P3307`) | `ch1-4:5060;` | sin cambio |
+
+Se envía solo `P3306` y se reinicia el gateway (corta la cuenta 1 durante el
+reinicio). Las líneas 1, 3 y 4 siguen entrando a 172.16.20.1.
+
+### Issabel: ruta entrante
+
+Conectividad → Rutas entrantes: DID `400`, descripción `Linea 2 GXW4104`,
+grabación `Force`, destino **Feature Code Admin → Echo Test <*43>**.
+
+### Las INVITE del gateway no traen el usuario de la troncal: Match por IP
+
+Primer intento: el gateway envía `INVITE sip:400@172.16.20.122` con
+`From: <sip:unknown@...>` (el número de quien llama, aquí desconocido), no
+`trunk2`. PJSIP no puede asociar ese INVITE a la troncal (no coincide el usuario y
+la troncal no tenía identificación por IP), lo atiende el endpoint artificial y
+responde `401 Unauthorized` sin fin:
+
+```
+INVITE sip:400@172.16.20.122 SIP/2.0
+SIP/2.0 401 Unauthorized        (x3)
+NOTICE res_pjsip/pjsip_distributor.c: Request 'INVITE' from '<sip:unknown@172.16.20.122>' failed for '172.16.20.160:5062'
+```
+
+Es el equivalente de `insecure=port,invite` + `host=` de chan_sip. En la troncal
+PJSIP: **Match (Permit) = `172.16.20.160`** (la IP del gateway). Se genera la
+sección `identify` y la INVITE entra a `trunk2` (que sigue pidiendo la clave del
+registro: el gateway responde al desafío con `username="trunk2"`).
+
+```sh
+asterisk -rx "pjsip show identify trunk2"     # match : 172.16.20.160/255.255.255.255
+```
+
+### Resultado (2026-11-18 22:36, llamada desde un celular al 5550101)
+
+```
+Executing [400@from-pstn...] → ext-did 400 → MixMonitor(force-400-unknown-...wav)
+Executing [*43@from-internal:4] Playback(demo-echotest) → Echo()
+pjsip show channelstats: trunk2-00000002 ulaw  Rx 1127 / 0 lost  Tx 1077 / 0 lost  jitter 0
+CDR: src unknown, did 400, dst *43, ANSWERED, 177 s, recordingfile force-400-unknown-20261118-223616-1795062976.2.wav
+grabación: 177.3 s, RMS 0.092 (audio real), etiqueta SELinux asterisk_spool_t
+```
+
+Entrante, ruta, grabación forzada, eco (audio en ambos sentidos) y CDR funcionan
+por la línea 2 del gateway, con SELinux en enforcing.
