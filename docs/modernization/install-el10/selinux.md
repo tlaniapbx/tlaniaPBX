@@ -18,6 +18,9 @@ Confinar PHP-FPM (`httpd_t`) o Asterisk (`asterisk_t`) exigiría permitirles cas
 todo (ejecución de `sudo`, escritura en `/var/www`, `/etc/asterisk`...): un
 confinamiento sin valor real y difícil de mantener.
 
+| fail2ban | `fail2ban_t` (confinado) | Su ayudante de Issabel `/usr/libexec/issabel-f2b-nft` (`issabel_f2b_exec_t`) corre como servicio no confinado: guarda su estado en `/run` y registra los ataques como `asterisk` |
+| prosody (XMPP) | `prosody_t` (confinado) | Solo puede leer `/var/www/db/acl.db` para autenticar con las contraseñas web |
+
 ## Qué hace el RPM `issabel-framework` (`%post`)
 
 Si SELinux está habilitado:
@@ -41,7 +44,24 @@ restorecon -F /usr/sbin/php-fpm /usr/sbin/asterisk
   avc: denied { connectto } ... scontext=httpd_t tcontext=unconfined_service_t tclass=unix_stream_socket
   ```
 
-Al desinstalar el paquete se quitan el módulo y las dos reglas.
+Desde issabel-framework 5.0.0-20 el módulo también:
+
+- deja que `prosody_t` lea la base de usuarios web (sin esto todo login XMPP con
+  credenciales de Issabel falla: `Cannot open /var/www/db/acl.db: unable to open
+  database file`, `avc: denied { getattr } comm="prosody" path="/var/www/db/acl.db"`);
+- define `issabel_f2b_exec_t` con una transición `fail2ban_t → unconfined_service_t`
+  para el ayudante de baneo, y el `%post` etiqueta `/usr/libexec/issabel-f2b-nft`.
+  Confinado, el ayudante no podía crear `/run/issabel-f2b-nft` ni ejecutar `runuser`.
+
+Además (issabel-security 5.0.0-9) el ayudante corre PHP con `-dopcache.enable_cli=0`:
+el opcache de CLI de Remi pedía memoria compartida que SELinux negaba (`Cannot create
+lock - Permission denied`), PHP terminaba con error y **ningún baneo llegaba a
+nftables**.
+
+Verificación (fail2ban): `fail2ban-client set sshd banip 192.0.2.66` →
+`nft list set inet issabel f2b_v4` contiene la IP; `unbanip` la quita.
+
+Al desinstalar el paquete se quitan el módulo y las reglas de etiquetas.
 
 Asterisk se instala antes que el framework (paso 2) y ya corre en `asterisk_t`: el
 cambio de dominio aplica en su siguiente reinicio (`systemctl restart asterisk`, o

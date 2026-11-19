@@ -62,3 +62,30 @@ Omitidos: conferencia con participante en vivo (falta el plan de marcado de prue
 activo), interfaz de portknock (no hay `eth0`) y "PDF exports need TCPDF" (la
 condición de la prueba busca el paquete `php-tcpdf`; TCPDF va incluido en el
 framework: revisar).
+
+## Telefonía, transporte y servicios (agentes de prueba en la VM)
+
+Batería `docker/tests/real-server/` (SIPp 3.7.3 compilado en la VM, porque EPEL 10 no
+trae `sipp`; cliente WebSocket propio; cliente XMPP SASL; generador de golpes de
+portknock con la criptografía del cliente Go de ejemplo).
+
+| Área | Resultado |
+|---|---|
+| Telefonía (registro, llamadas, CDR/CEL, grabación, grupos, colas, conferencia, IVR, anuncios, horarios, día/noche, DISA, callback, sígueme, desvío, no molestar, llamada en espera, buzón de voz, vmblast, marcación rápida, transferencias, parqueo, lista negra, ruta entrante, ruta saliente real por trunk2) | 40/40 (tras corregir paginación e IVR) |
+| Transporte: TLS :5061, SRTP, WebRTC (WSS :8089), AMI, IAX2 | 13/13 |
+| Servicios: XMPP, correo (SMTP/IMAP), fail2ban, portknock, firewall, respaldo/restauración, reportes y PDF, agenda con recordatorio, aprovisionamiento, panel, grabaciones y música en espera | 34/34 en la repetición (tras corregir XMPP y fail2ban) |
+
+Defectos encontrados y corregidos:
+
+| Defecto | Corrección |
+|---|---|
+| Paginación/intercomunicador: nadie sonaba (`macro-autoanswer` caía al vacío tras el paso de Macro a Gosub) | issabelPBX 2.12.0-10: `Return()` explícito |
+| IVR: con MariaDB estricto se perdían las opciones (`''` en `ivr_ret`, tinyint) | issabelPBX 2.12.0-10 |
+| TLS en 5067 mientras el firewall abre 5061 | issabelPBX 2.12.0-10 + sipsettings 2.12.0.1 (migra 5067 → 5061) |
+| CEL: eventos de puentes con varios canales rechazados (`peer` varchar(80)) | issabelPBX 2.12.0-11 + cdr 2.12.0.1 (`peer`, `appdata` → 1024) |
+| Condiciones de horario sin `</select>`; aviso en sígueme sin usuarios | issabelPBX 2.12.0-10 |
+| XMPP: ningún login funcionaba (SELinux, `prosody_t` → `acl.db`) | framework 5.0.0-20 |
+| fail2ban: ningún baneo llegaba a nftables (opcache de CLI bajo `fail2ban_t`; estado en `/run`, `runuser`) | security 5.0.0-9 + framework 5.0.0-20 |
+| fail2ban detenido tras desactivar firewalld (`PartOf=firewalld.service`) | documentado en el paso 10 |
+| Zona horaria de PHP fuera de la web en UTC | framework 5.0.0-19 |
+| `qr_batch`: `<select>` anidado | pbx 5.0.0-12 |

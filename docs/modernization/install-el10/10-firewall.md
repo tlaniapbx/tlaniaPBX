@@ -32,7 +32,9 @@ sqlite3 -header /var/www/db/iptables.db "select id,name,details from port"
 
 ## Cambio (en este orden, en un solo paso para no dejar el equipo abierto)
 
-1. Desactivar firewalld: `systemctl disable --now firewalld`.
+1. Desactivar firewalld: `systemctl disable --now firewalld`. **fail2ban se detiene con
+   él** (su unidad tiene `PartOf=firewalld.service`): volver a iniciarlo con
+   `systemctl start fail2ban` (en el siguiente arranque inicia solo).
 2. Activar el firewall de Issabel: en la web, **Seguridad → Firewall → Activate
    FireWall**. Sin navegador, la misma acción con la sesión de admin y su token
    CSRF (la página lo publica como `var sec_csrf = "..."`):
