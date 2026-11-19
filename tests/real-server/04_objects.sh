@@ -48,8 +48,8 @@ SC=$(mx "SELECT cid_id FROM setcid WHERE description='GUITEST SETCID'"); row "SE
 row "SELECT page_number,ext FROM paging_groups WHERE page_number=7950"
 mk FOLLOWME "display=findmefollow&extdisplay=GRP-7905" mainform account=7905 grplist=$'7905\n7903' strategy=ringallv2 grptime=20 pre_ring=0 $(dest 0 core0 $EXT3) action=addGRP
 row "SELECT grpnum,strategy,grplist,postdest FROM findmefollow WHERE grpnum=7905"
-# ring group whose only member (7905) has follow-me: its Alert-Info must survive the Local FMPR/FMGL hops
-[ -z "$(mx "SELECT 1 FROM ringgroups WHERE grpnum='7911'")" ] && mk RG2 "display=ringgroups" mainform account=7911 description="GUITEST RG FM" grplist='7905' strategy=ringall grptime=15 alertinfo='<http://127.0.0.1/guitest>;info=guitest-fm' $(dest 0 core_032059588d9d2d4bb67c6abeccbb6b51 $HUP)
+# ring group whose only member is 7905# (dialled through from-internal, so its follow-me runs): its Alert-Info must survive the Local FMPR/FMGL hops
+[ -z "$(mx "SELECT 1 FROM ringgroups WHERE grpnum='7911'")" ] && mk RG2 "display=ringgroups" mainform account=7911 description="GUITEST RG FM" grplist='7905#' strategy=ringall grptime=15 alertinfo='<http://127.0.0.1/guitest>;info=guitest-fm' $(dest 0 core_032059588d9d2d4bb67c6abeccbb6b51 $HUP)
 row "SELECT grpnum,grplist,alertinfo FROM ringgroups WHERE grpnum=7911"
 # --- misc applications 7941-7949 as dial-in entry points
 f=$(gform "display=miscapps")
