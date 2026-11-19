@@ -272,3 +272,34 @@ antes), B 459/459, SELinux sin rechazos nuevos.
 
 Batería B 459/459 tras todos los cambios; SELinux sin rechazos nuevos.
 
+## Pendientes funcionales revisados contra el código (2026-11-19)
+
+| Punto | Resultado |
+|---|---|
+| Carpeta "spam" duplicada | No ocurre en la práctica: los buzones los crea el administrador y el autocreate de Cyrus nunca actúa (verificado en la VM). El ajuste quedó en "Spam" (email_admin 5.0.0-13) |
+| Firewalls actualizados sin SIP-TCP 5060 / SIP-TLS 5061 | security 5.0.0-13: la actualización agrega puertos y reglas antes del rechazo final. Transporte 13/13 |
+| GeoLite2 sin actualización periódica | Sin cambio: `issabel-geoip-update.timer` (diario) está activo; falta solo la clave de MaxMind |
+| Flujos de eventos bloqueaban la sesión hasta 2 min | endpointconfig2 5.0.0-16: la sesión se libera mientras esperan. En la VM otra petición respondió en 0,07 s durante un flujo abierto |
+| Panel: respuestas AMI emparejadas por orden de llegada | panel 5.0.0-5: cada acción espera su `ActionID`; una respuesta tardía se descarta |
+| Panel: troncales con registro saliente sin estado | panel 5.0.0-5: `PJSIPShowRegistrationsOutbound` al iniciar y eventos `Registry` |
+| Cambio de contraseña de la base no atómico | security 5.0.0-14: si un paso falla se deshacen los anteriores |
+| Reimportación masiva PJSIP perdía ajustes | pbx 5.0.0-14: lo que el CSV no trae conserva el valor guardado |
+| reports sin dependencia de issabel-pbx | reports 5.0.0-8: `Requires: issabel-pbx` |
+| `%post` de pbx con éxito aunque falle `installer.php` | Sin cambio: avisar sin fallar es la convención de todos los módulos (un `%post` fallido deja el paquete a medias) |
+| "Mi extensión": error con DND/desvío ya aplicado | my_extension 5.0.0-4: si falla el estado del dispositivo se deshace el cambio |
+| Migración desde EL8: mapas `hash:` | email_admin 5.0.0-13: pasan a `lmdb:`. El `sasldb2` de EL8 (Berkeley DB) no se lee en EL10: las contraseñas vuelven restaurando un respaldo de EL8 |
+| portknock en enlaces PPP | portknock 5.0.0-2: cabecera PPP de 4 o 2 bytes detectada por paquete |
+
+Durante esta revisión aparecieron dos problemas más:
+
+- **Regresión propia**: al dejar de guardar contraseñas de buzones en `email.db`, la
+  restauración del correo descartaba las cuentas. Corregido en system 5.0.0-20 a -22:
+  el respaldo incluye `/etc/sasl2/sasldb2`, y la restauración lo repone (root:mail
+  0640) antes del login del administrador. Verificado en la VM: respaldo → borrar
+  buzón → restaurar → la cuenta entra con su contraseña y conserva su correo.
+- **`/etc` con dueño `asterisk`** en la VM (`rpm -V filesystem`): escalada a root para
+  el usuario de la web. No se encontró la causa en el código (el motor de issabelPBX
+  se niega explícitamente a entregar `/etc`; otra sesión trabajaba en la VM al mismo
+  tiempo). Se restauró a `root:root` y la etapa 10 de `tests/real-server` ahora falla
+  si un directorio del sistema no es de root.
+
