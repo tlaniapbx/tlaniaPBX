@@ -1082,6 +1082,12 @@ class core_conf {
                     $thismatch = $match[$id];
                 }
             }
+            if(trim($thismatch)=="") {
+                // no server and no match (a device that registers to us):
+                // an empty identify is refused by Asterisk, leave it out
+                array_splice($output_identify, -3);
+                continue;
+            }
             $output_identify[]="match=".$thismatch;
             $output_identify[]="";
         }

@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        8
+Release:        9
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,11 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-9
+- PJSIP trunks the device registers to (registration receive, no server and
+  no match, e.g. a Grandstream GXW410x) no longer get an empty identify
+  section, which Asterisk refused on every reload.
+
 * Mon Nov 16 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-8
 - Modernization for AlmaLinux 10 / PHP 8.5 (8.3 floor) / Asterisk 24 (PJSIP).
 - Security fixes SEC-1..22 and review fixes R1-R9 (shell, SQL and XSS
