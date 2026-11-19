@@ -12,14 +12,13 @@ CDR en MariaDB por ODBC.
 | Apache (`httpd`) | `httpd_t` (confinado) | Es la cara pública; solo sirve archivos y pasa PHP a PHP-FPM |
 | PHP-FPM | `unconfined_service_t` | El código de Issabel ejecuta ayudantes como root con `sudo` (red, firewall, servicios, respaldos), escribe bases SQLite y la configuración de Asterisk |
 | Asterisk | `unconfined_service_t` | Ejecuta AGI en PHP, sox, sendmail, ODBC y escribe en directorios de la web |
-| MariaDB, sshd, postfix, prosody, cyrus... | sus dominios de la distribución | sin cambios |
+| fail2ban | `fail2ban_t` (confinado) | Su ayudante de Issabel `/usr/libexec/issabel-f2b-nft` (`issabel_f2b_exec_t`) corre como servicio no confinado: guarda su estado en `/run` y registra los ataques como `asterisk` |
+| prosody (XMPP) | `prosody_t` (confinado) | Solo puede leer `/var/www/db/acl.db` para autenticar con las contraseñas web |
+| MariaDB, sshd, postfix, cyrus... | sus dominios de la distribución | sin cambios |
 
 Confinar PHP-FPM (`httpd_t`) o Asterisk (`asterisk_t`) exigiría permitirles casi
 todo (ejecución de `sudo`, escritura en `/var/www`, `/etc/asterisk`...): un
 confinamiento sin valor real y difícil de mantener.
-
-| fail2ban | `fail2ban_t` (confinado) | Su ayudante de Issabel `/usr/libexec/issabel-f2b-nft` (`issabel_f2b_exec_t`) corre como servicio no confinado: guarda su estado en `/run` y registra los ataques como `asterisk` |
-| prosody (XMPP) | `prosody_t` (confinado) | Solo puede leer `/var/www/db/acl.db` para autenticar con las contraseñas web |
 
 ## Qué hace el RPM `issabel-framework` (`%post`)
 
@@ -36,7 +35,7 @@ restorecon -F /usr/sbin/php-fpm /usr/sbin/asterisk
   se escriben con `/usr/bin` (con `/usr/sbin`, `semanage` responde
   `ValueError: ... está en conflicto con la regla de equivalencia '/usr/sbin /usr/bin'`).
 - Un binario `bin_t` iniciado por systemd corre en `unconfined_service_t`.
-- El módulo CIL `issabel` tiene una sola regla: Apache puede conectarse al socket
+- La primera regla del módulo CIL `issabel`: Apache puede conectarse al socket
   de PHP-FPM. Sin ella la web responde 503:
 
   ```
