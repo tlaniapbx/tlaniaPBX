@@ -111,9 +111,20 @@ SIP/2.0 200 OK
 CDR en `asteriskcdrdb.cdr`: `ANSWERED`, duración 10 s. La salida por la línea 2
 del gateway funciona desde el Issabel nuevo sin tocar la cuenta 1.
 
-Pendiente: reiniciar el gateway para que la cuenta 2 se registre (lo necesitan las
-rutas salientes normales, `PJSIP/<número>@trunk2`, y las llamadas entrantes de la
-línea 2).
+## Reinicio del gateway y registro
+
+Con autorización (corta la cuenta 1 durante el reinicio): Maintenance → Reboot, o
+`curl -b j http://172.16.20.160/rs.htm`. A los ~28 s:
+
+```
+asterisk -rx "pjsip show contacts"
+  Contact:  trunk2/sip:trunk2@172.16.20.160:5062   Avail   2.189
+asterisk -rx "pjsip show endpoint trunk2"
+ Endpoint:  trunk2   Not in use   0 of inf
+```
+
+El estado del gateway muestra `Account 2 "trunk2" Registered: Yes`; la cuenta 1
+sigue como estaba (apunta a `172.16.20.1`, que la usa sin registro).
 
 ## Prueba de audio en ambos sentidos (eco, 60 s, grabada)
 
