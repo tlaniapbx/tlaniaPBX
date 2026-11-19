@@ -20,6 +20,8 @@ probada en un servidor real con SELinux en modo `enforcing`.
 | 7 | [Módulos de Issabel](07-modulos.md) |
 | 8 | [Reinicio y servicios](08-reinicio.md) |
 | 9 | [SELinux en modo enforcing](selinux.md) |
+| 10 | [Firewall: firewalld → firewall de Issabel](10-firewall.md) |
+| 11 | [Troncal PJSIP con gateway FXO Grandstream GXW410x](11-troncal-gxw410x.md) |
 
 Convenciones:
 
