@@ -164,7 +164,7 @@ prueba (se guarda la página y luego se busca).
 
 | Defecto | Corrección |
 |---|---|
-| Firewall: una regla nueva quedaba después del rechazo final de su cadena y no tenía efecto hasta reordenarla | security 5.0.0-10: se inserta antes del `REJECT`/`DROP` general de su cadena |
+| Firewall: una regla nueva quedaba después del rechazo final de su cadena y no tenía efecto hasta reordenarla | security 5.0.0-10 y 5.0.0-11: se inserta antes del `REJECT`/`DROP` general de su cadena (uno limitado a una interfaz no cuenta; hallazgo de la revisión de gentle-ai) |
 | Configurador de equipos: "configurar" informaba éxito sin hacer nada si ningún equipo tenía IP conocida | endpointconfig2 5.0.0-7: error "None of the selected endpoints has a known IP address: scan the network first" |
 
 ## Teléfono IP real: Grandstream GXP1610 (172.16.20.180)
@@ -194,5 +194,10 @@ El teléfono quedó en **Seguridad → Lista blanca** (nota "Test phone GXP1610 
 baneándolo a propósito (`fail2ban-client set asterisk banip 172.16.20.180`): sigue
 `Avail` y accesible por HTTP.
 
-Después de estas correcciones: batería B 459/459, SELinux sin rechazos nuevos.
+Después de estas correcciones: batería B 459/459, SELinux sin rechazos nuevos. Revisión de gentle-ai (con tu consentimiento): security aprobada tras una corrección, endpointconfig2 y agenda aprobadas.
+
+La limpieza de la batería B borraba todos los dispositivos `GUITEST%`, incluidas
+las extensiones 7901-7906 del arnés de la VM (el teléfono quedó `NonQual`, sin
+AOR). Ahora solo borra sus propias extensiones 1001-1003; tras la corrección, B
+459/459 y el teléfono sigue `Avail`.
 
