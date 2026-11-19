@@ -82,3 +82,35 @@ Comprobado después: cuenta 1 sigue en `172.16.20.1`; cuenta 2 en `172.16.20.122
 El GXW410x (firmware 1.4.1.5) **no aplica los cambios de una cuenta SIP hasta
 reiniciarse**: sin reinicio no envía ningún REGISTER al servidor nuevo
 (`tcpdump -n -i ens19 udp port 5060 and host 172.16.20.160` → 0 paquetes).
+
+## Prueba de marcado sin reiniciar el gateway (2026-11-18)
+
+El GXW4104 escucha cada cuenta en su propio puerto (SIP OPTIONS desde el servidor):
+5060 = cuenta 1, **5062 = cuenta 2**, 5064, 5066, 5068 (`User-Agent: Grandstream
+GXW4104 (HW 2.3) 1.4.1.5`). Mientras la cuenta 2 no se registra, Asterisk puede
+llamar a esa cuenta con la URI explícita, usando la configuración de la troncal:
+
+```sh
+asterisk -rx "pjsip set logger host 172.16.20.160"
+asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@172.16.20.160:5062 application Playback hello-world"
+```
+
+Resultado:
+
+```
+INVITE sip:5550100@172.16.20.160:5062 SIP/2.0
+SIP/2.0 100 Trying
+SIP/2.0 180 Ringing
+SIP/2.0 200 OK
+PJSIP/trunk2-00000000 answered
+Playing 'hello-world.gsm'
+BYE sip:trunk2@172.16.20.160:5062 SIP/2.0
+SIP/2.0 200 OK
+```
+
+CDR en `asteriskcdrdb.cdr`: `ANSWERED`, duración 10 s. La salida por la línea 2
+del gateway funciona desde el Issabel nuevo sin tocar la cuenta 1.
+
+Pendiente: reiniciar el gateway para que la cuenta 2 se registre (lo necesitan las
+rutas salientes normales, `PJSIP/<número>@trunk2`, y las llamadas entrantes de la
+línea 2).
