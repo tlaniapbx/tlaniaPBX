@@ -34,7 +34,7 @@ msgstr "בשימוש"
 
 #, php-format
 msgid "Ring Group: %s (%s)"
-msgstr "קבוצת צלצול (s% (%s: "
+msgstr "קבוצת צלצול: %s (%s)"
 
 msgid "added field cwignore to ringgroups table"
 msgstr ""

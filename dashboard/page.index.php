@@ -372,6 +372,11 @@ function show_syslog(&$md5_checksum) {
     $out = '';
     $checksum = '';
 
+    // The NOTIFICATION_TYPE_* constants live in the notifications class file,
+    // which the autoloader only reads on first use of the class: the quiet
+    // AJAX refresh (info=info/syslog) gets here before anything else used it.
+    class_exists('notifications');
+
     // notify_classes are also used as the image names
     $notify_classes = array(
         NOTIFICATION_TYPE_CRITICAL => 'notify_critical',

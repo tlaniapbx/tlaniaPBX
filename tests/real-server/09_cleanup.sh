@@ -11,9 +11,10 @@ RID=$(mx "SELECT route_id FROM outbound_routes WHERE name='GUITEST-OUT'"); [ -n 
 [ -n "$(mx "SELECT 1 FROM incoming WHERE extension='7977'")" ] && del "display=did&extdisplay=7977/" mainform action=delete
 ast "database show blacklist" | grep -q 5550199123 && del "display=blacklist&extdisplay=5550199123" mainform action=delete extdisplay=5550199123
 [ -n "$(mx "SELECT 1 FROM paging_config WHERE page_group='7950'")" ] && del "display=paging&extdisplay=7950&action=modify" mainform action=delete
-[ -n "$(mx "SELECT 1 FROM findmefollow WHERE grpnum='7904'")" ] && del "display=findmefollow&extdisplay=GRP-7904" mainform action=delGRP
+[ -n "$(mx "SELECT 1 FROM findmefollow WHERE grpnum='7905'")" ] && del "display=findmefollow&extdisplay=GRP-7905" mainform action=delGRP
 [ -n "$(mx "SELECT 1 FROM vmblast WHERE grpnum='7960'")" ] && del "display=vmblast&extdisplay=GRP-7960" mainform action=delete
 [ -n "$(mx "SELECT 1 FROM ringgroups WHERE grpnum='7910'")" ] && del "display=ringgroups&extdisplay=GRP-7910" mainform action=delete
+[ -n "$(mx "SELECT 1 FROM ringgroups WHERE grpnum='7911'")" ] && del "display=ringgroups&extdisplay=GRP-7911" mainform action=delete
 [ -n "$(mx "SELECT 1 FROM queues_config WHERE extension='7920'")" ] && del "display=queues&extdisplay=7920" mainform action=delete
 [ -n "$(mx "SELECT 1 FROM meetme WHERE exten='7930'")" ] && del "display=conferences&extdisplay=7930" mainform action=delete
 for i in $(mx "SELECT cid_id FROM setcid WHERE description='GUITEST SETCID'"); do del "display=setcid&extdisplay=$i" mainform action=delete; done
@@ -35,8 +36,8 @@ for k in $(ast "database show registrar/contact" | grep -oE "^/registrar/contact
 echo "== leftovers (must be empty):"
 mx "SELECT 'users',extension FROM users WHERE extension BETWEEN '7900' AND '7999' UNION ALL SELECT 'devices',id FROM devices WHERE id BETWEEN '7900' AND '7999' UNION ALL SELECT 'sip',id FROM sip WHERE id BETWEEN '7900' AND '7999' GROUP BY id
  UNION ALL SELECT 'miscapps',ext FROM miscapps WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'route',name FROM outbound_routes WHERE name LIKE 'GUITEST%' UNION ALL SELECT 'did',extension FROM incoming WHERE extension='7977'
- UNION ALL SELECT 'paging',page_group FROM paging_config WHERE page_group='7950' UNION ALL SELECT 'fm',grpnum FROM findmefollow WHERE grpnum='7904' UNION ALL SELECT 'vmblast',grpnum FROM vmblast WHERE grpnum='7960'
- UNION ALL SELECT 'rg',grpnum FROM ringgroups WHERE grpnum='7910' UNION ALL SELECT 'queue',extension FROM queues_config WHERE extension='7920' UNION ALL SELECT 'queue_details',id FROM queues_details WHERE id='7920' GROUP BY id UNION ALL SELECT 'meetme',exten FROM meetme WHERE exten='7930'
+ UNION ALL SELECT 'paging',page_group FROM paging_config WHERE page_group='7950' UNION ALL SELECT 'fm',grpnum FROM findmefollow WHERE grpnum='7905' UNION ALL SELECT 'vmblast',grpnum FROM vmblast WHERE grpnum='7960'
+ UNION ALL SELECT 'rg',grpnum FROM ringgroups WHERE grpnum IN ('7910','7911') UNION ALL SELECT 'queue',extension FROM queues_config WHERE extension='7920' UNION ALL SELECT 'queue_details',id FROM queues_details WHERE id='7920' GROUP BY id UNION ALL SELECT 'meetme',exten FROM meetme WHERE exten='7930'
  UNION ALL SELECT 'setcid',description FROM setcid WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'callback',description FROM callback WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'disa',displayname FROM disa WHERE displayname LIKE 'GUITEST%'
  UNION ALL SELECT 'miscdests',description FROM miscdests WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'customdest',description FROM custom_destinations WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'daynight',ext FROM daynight WHERE dest='GUITEST DN'
  UNION ALL SELECT 'tc',displayname FROM timeconditions WHERE displayname LIKE 'GUITEST%' UNION ALL SELECT 'tg',description FROM timegroups_groups WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'ivr',name FROM ivr_details WHERE name LIKE 'GUITEST%' UNION ALL SELECT 'ivr_entries',ivr_id FROM ivr_entries WHERE ivr_id NOT IN (SELECT id FROM ivr_details)

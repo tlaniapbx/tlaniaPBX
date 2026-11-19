@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        12
+Release:        13
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,14 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-13
+- Dashboard: the AJAX refresh failed on every call (NOTIFICATION_TYPE_*
+  constants used before their class was loaded).
+- Translations: invalid printf conversions that made sprintf() throw on PHP 8
+  (findmefollow es/pt_BR "%S" broke the Follow Me page; customcontexts pt_BR,
+  ringgroups he_IL, amp ru_RU); framework/tests/i18n_printf_test.php checks
+  every .po.
+
 * Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-12
 - recordings: only integer ids reach SQL and the page (the request id was
   used unescaped in DELETE/UPDATE and in a hidden field); the SQL helpers

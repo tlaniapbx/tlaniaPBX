@@ -384,7 +384,7 @@ msgid ""
 msgstr ""
 "O contexto que contém as inclusões que você deseja disponibilizar no %s. "
 "Qualquer contexto inserido aqui será verificado quanto a inclusões e você "
-"poderá incluí-los individualmente em sua %. Removê-los daqui NÃO remove o "
+"poderá incluí-los individualmente em sua %s. Removê-los daqui NÃO remove o "
 "contexto, apenas o torna inacessível para seu %s."
 
 msgid ""

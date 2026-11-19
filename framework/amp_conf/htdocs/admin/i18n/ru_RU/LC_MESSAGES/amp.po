@@ -4202,7 +4202,7 @@ msgstr "Следующие команды завершились с ошибка
 #: amp_conf/htdocs/admin/page.modules.php:620
 #, fuzzy, php-format
 msgid "The following error(s) occurred processing the uploaded file: %s"
-msgstr "%s Следующая ошибка(-и) произошла при загрузке файла: %s"
+msgstr "Следующая ошибка(-и) произошла при загрузке файла: %s"
 
 #: amp_conf/htdocs/admin/libraries/module.functions.php:1764
 msgid "The following modules are disabled because they are broken:"

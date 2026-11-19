@@ -139,7 +139,7 @@ msgid "Edit %s"
 msgstr "Modificar %s"
 
 msgid "Edit %s %s"
-msgstr "Modificar %s %S"
+msgstr "Modificar %s %s"
 
 msgid "Edit Follow Me"
 msgstr "Modificar Siga-me"

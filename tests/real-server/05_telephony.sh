@@ -12,8 +12,12 @@ dialed() { logslice $LOG0 | grep -qE "Dial\(\"[^\"]*\", \"[^\"]*PJSIP/$1"; }   #
 answered_by() { logslice $LOG0 | grep -qE "PJSIP/$1-[0-9a-f]+ answered"; }
 for e in 7902 7903; do online $e >/dev/null || echo "WARN $e not online"; done
 start() { hangup_ours; LOG0=$(logmark); T0=$(date '+%F %T'); }
-if want rg; then start; rc=$(ucall 7901 7910 gen_hold4.xml)
-  check "RINGGROUP 7910 ringall (GUI) → 7902&7903 dialed, answered" "$([ $rc = 0 ] && dialed '7902[^&"]*&PJSIP/7903' && echo 0 || echo 1)" "rc=$rc $(logslice $LOG0 | grep -m1 'Dial(' | cut -c60-200)"; fi
+if want rg; then start; M2=$(msgmark 7902); M3=$(msgmark 7903); rc=$(ucall 7901 7910 gen_hold4.xml)
+  check "RINGGROUP 7910 ringall (GUI) → 7902&7903 dialed, answered" "$([ $rc = 0 ] && dialed '7902[^&"]*&PJSIP/7903' && echo 0 || echo 1)" "rc=$rc $(logslice $LOG0 | grep -m1 'Dial(' | cut -c60-200)"
+  # TD-30: the group's Alert-Info goes through dialparties.agi set_alertinfo() (SIPHEADERS hash,
+  # no chan_sip SIPAddHeader) and must reach the real INVITE of every member
+  a2=$(msgslice 7902 $M2 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-rg'); a3=$(msgslice 7903 $M3 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-rg')
+  check "RINGGROUP 7910 Alert-Info (GUI) in the INVITE to 7902 and 7903" "$([ "$a2" -ge 1 ] && [ "$a3" -ge 1 ] && echo 0 || echo 1)" "7902=$a2 7903=$a3 $(msgslice 7902 $M2 | grep -i -m1 '^Alert-Info' | cut -c1-120)"; fi
 if want queue; then start; QL0=$(wc -l < /var/log/asterisk/queue_log); rc=$(ucall 7901 7920 gen_hold4.xml); sleep 1
   ql=$(tail -n +$((QL0+1)) /var/log/asterisk/queue_log | grep '|7920|')
   check "QUEUE 7920 (GUI, static member 7903) → ENTERQUEUE+CONNECT in queue_log" "$([ $rc = 0 ] && grep -q ENTERQUEUE <<< "$ql" && grep -q '|CONNECT|' <<< "$ql" && echo 0 || echo 1)" "rc=$rc ql=$(echo "$ql" | cut -d'|' -f3- | tr '\n' ' ')"
@@ -49,8 +53,11 @@ if want callback; then start; M2=$(msgmark 7902); M3=$(msgmark 7903); gen cb "p2
 if want paging; then start; M2=$(msgmark 7902); M3=$(msgmark 7903); rc=$(ucall 7901 7950 gen_hold4.xml)
   a2=$(msgslice 7902 $M2 | grep -ciE '^(Call-Info|Alert-Info):.*(answer|auto|intercom)'); a3=$(msgslice 7903 $M3 | grep -ciE '^(Call-Info|Alert-Info):.*(answer|auto|intercom)')
   check "PAGING 7950 (GUI) → page.agi to 7902+7903 with auto-answer header, both answered" "$([ $rc = 0 ] && logslice $LOG0 | grep -q 'AGI(\"PJSIP/7901-[0-9a-f]*\", \"page.agi\")' && logslice $LOG0 | grep -qE 'PJSIP/7902-[0-9a-f]+ answered Local/PAGE7902' && logslice $LOG0 | grep -qE 'PJSIP/7903-[0-9a-f]+ answered Local/PAGE7903' && [ $a2 -ge 1 ] && [ $a3 -ge 1 ] && echo 0 || echo 1)" "rc=$rc aa7902=$a2 aa7903=$a3 (issabelPBX pages with page.agi + ConfBridge, not app_page)"; fi
-if want followme; then start; uas_stop 7904; ast "pjsip qualify 7904" >/dev/null; sleep 3; rc=$(ucall 7901 7904 gen_hold4.xml)
-  check "FOLLOW-ME 7904 (GUI, 7904 offline) → ringallv2 7904-7903 → 7903 answers" "$([ $rc = 0 ] && logslice $LOG0 | grep -q 'Local/FMGL-7903@from-internal' && logslice $LOG0 | grep -qE 'PJSIP/7903-[0-9a-f]+ answered' && echo 0 || echo 1)" "rc=$rc $(logslice $LOG0 | grep -E 'Dial\(' | head -2 | cut -c60-200 | tr '\n' ' ')"; fi
+if want followme; then start; uas_stop 7905; ast "pjsip qualify 7905" >/dev/null; sleep 3; rc=$(ucall 7901 7905 gen_hold4.xml)
+  check "FOLLOW-ME 7905 (GUI, 7905 offline) → ringallv2 7905-7903 → 7903 answers" "$([ $rc = 0 ] && logslice $LOG0 | grep -q 'Local/FMGL-7903@from-internal' && logslice $LOG0 | grep -qE 'PJSIP/7903-[0-9a-f]+ answered' && echo 0 || echo 1)" "rc=$rc $(logslice $LOG0 | grep -E 'Dial\(' | head -2 | cut -c60-200 | tr '\n' ' ')"; fi
+if want followme; then start; M3=$(msgmark 7903); rc=$(ucall 7901 7911 gen_hold4.xml)
+  a3=$(msgslice 7903 $M3 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-fm')
+  check "RINGGROUP 7911 → follow-me 7905 → 7903: Alert-Info inherited through Local FMPR/FMGL (TD-30)" "$([ $rc = 0 ] && [ "$a3" -ge 1 ] && logslice $LOG0 | grep -q 'Local/FM' && echo 0 || echo 1)" "rc=$rc 7903=$a3 $(logslice $LOG0 | grep -m1 -o 'Local/FM[^ ,\"]*')"; fi
 if want cf; then start; ucall 7902 '*727903' gen_fc.xml >/dev/null; cf=$(ast "database get CF 7902" | sed -n 's/^Value: //p')
   start; rc=$(ucall 7901 7902 gen_hold4.xml); ok=$(logslice $LOG0 | grep -qE 'PJSIP/7903-[0-9a-f]+ answered' && echo y)
   start; ucall 7902 '*73' gen_fc.xml >/dev/null; cf2=$(ast "database get CF 7902" | sed -n 's/^Value: //p')
