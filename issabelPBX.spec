@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        13
+Release:        14
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,10 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-14
+- Dashboard network rates read 0 with a stats refresh of 10 seconds or more
+  (DASHBOARD_STATS_UPDATE_TIME): the samples now live three refreshes.
+
 * Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-13
 - Dashboard: the AJAX refresh failed on every call (NOTIFICATION_TYPE_*
   constants used before their class was loaded).

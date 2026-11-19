@@ -187,6 +187,16 @@ function time_string($seconds) {
     return implode(", ",$output);
 }
 
+/**
+ * Age (seconds) of the network samples kept for the receive/transmit rates.
+ * The rate needs two samples, taken one stats refresh apart: with a fixed
+ * 10 s window every refresh interval of 10 s or more (DASHBOARD_STATS_UPDATE_TIME
+ * offers 6..600) kept a single sample and the rates always read 0.
+ */
+function dashboard_net_max_age($refresh) {
+    return max(30, 3 * (int)$refresh);
+}
+
 function show_sysstats() {
     global $sysinfo;
     $out = '';
@@ -216,8 +226,8 @@ function show_sysstats() {
         $net_name = trim($net_name);
         if ($net_name == 'lo' || $net_name == 'sit0' || preg_match('/w.g./',$net_name)) continue;
 
-        $tx = new average_rate_calculator($_SESSION["netstats"][$net_name]["tx"], 10); // 30s max age
-        $rx = new average_rate_calculator($_SESSION["netstats"][$net_name]["rx"], 10); // 30s max age
+        $tx = new average_rate_calculator($_SESSION["netstats"][$net_name]["tx"], dashboard_net_max_age(STATS_UPDATE_TIME));
+        $rx = new average_rate_calculator($_SESSION["netstats"][$net_name]["rx"], dashboard_net_max_age(STATS_UPDATE_TIME));
 
         $rx->add( $net["rx_bytes"] );
         $tx->add( $net["tx_bytes"] );
