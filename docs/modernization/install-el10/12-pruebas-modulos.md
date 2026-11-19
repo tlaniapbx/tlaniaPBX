@@ -117,7 +117,9 @@ salientes al 5550100 (eco y ruta saliente normal) y entrante desde un celular al
 - Módulos de issabelPBX sin `embedcategory` (bulkdids, hotelwakeup, manager...) no
   se muestran dentro de Issabel (diseño de la integración).
 - La agenda de contactos de los teléfonos (phonesrv) verifica la contraseña con
-  PBKDF2 en cada consulta (~0,8 s de CPU).
+  PBKDF2 en cada consulta: 0,225 s de CPU en este servidor (los 0,8 s eran del
+  laboratorio Docker). Es el mismo costo que el login web y frena la fuerza bruta;
+  no se agrega una caché de autenticación.
 
 ## Recordatorio hablado de la agenda (flite)
 
@@ -239,4 +241,16 @@ Las baterías A y B comprueban los mensajes en inglés: mientras corren ponen la
 interfaz en inglés y al terminar (también si fallan) restauran el idioma que tenía
 el servidor. Con la interfaz en español: A 354/354 (2 omitidas, las mismas de
 antes), B 459/459, SELinux sin rechazos nuevos.
+
+
+
+## Revisión de los pendientes menores (2026-11-19)
+
+| Punto | Resultado |
+|---|---|
+| Avisos al recargar el plan de marcado: `Unable to register extension 's' ... in 'macro-hangupcall', already in use` | Esperado: `extensions_override_issabel.conf` (paquete pbx) reemplaza `[macro-hangupcall]` y se carga antes. Su versión trae el manejo de grabaciones y `Return()`; la extensión `h` generada (desapila el Gosub) sí se registra. Sin cambios |
+| `Context 'vm-callme' tries to include nonexistent context 'vm-callme-custom'` | Cada contexto generado incluye su `-custom` para personalizarlo; faltan unos 100 y Asterisk solo avisa del primero. Es el mecanismo previsto; sin cambios |
+| `The use of '_.' ... Please use '_X.'` | Patrones comodín intencionales; `_X.` cambiaría qué marcaciones coinciden. Sin cambios |
+| phonesrv: PBKDF2 por consulta | 0,225 s; sin cambios (ver arriba) |
+| Login con doble factor sin token JWT de pbxapi (lo usa el addon `ai_assistant`) | framework 5.0.0-22: el token se pide con la contraseña antes de pedir el código, queda pendiente en la sesión y se entrega solo con el código correcto; al bloquearse se descarta. El módulo `sec_2fa` no está en estos repositorios: probado con pruebas unitarias; el login normal sigue recibiendo su token (verificado en la VM) |
 
