@@ -112,9 +112,8 @@ salientes al 5550100 (eco y ruta saliente normal) y entrante desde un celular al
 - Webmail (Roundcube): no hay paquete para EL10.
 - GeoIP: los datos GeoLite2 necesitan una clave de MaxMind; el temporizador de
   actualización queda programado.
-- endpointconfig2: solo configura teléfonos con la IP detectada por el escaneo de red.
-- Firewall: una regla nueva queda después de la regla final de rechazo; hay que
-  reordenarla en la GUI.
+- endpointconfig2: solo configura teléfonos con la IP detectada por el escaneo de
+  red; sin ninguno, la configuración ahora da un error claro (endpointconfig2 5.0.0-7).
 - Borrar una grabación del sistema no borra el archivo (comportamiento original).
 - Módulos de issabelPBX sin `embedcategory` (bulkdids, hotelwakeup, manager...) no
   se muestran dentro de Issabel (diseño de la integración).
@@ -160,3 +159,40 @@ La primera ejecución de la batería B dio un falso "admin login failed": compro
 el login con `curl | grep -q Logout` bajo `pipefail` y, con la página grande, curl
 recibe SIGPIPE. El registro de auditoría mostraba el login aceptado. Corregido en la
 prueba (se guarda la página y luego se busca).
+
+## Correcciones posteriores (2026-11-19)
+
+| Defecto | Corrección |
+|---|---|
+| Firewall: una regla nueva quedaba después del rechazo final de su cadena y no tenía efecto hasta reordenarla | security 5.0.0-10: se inserta antes del `REJECT`/`DROP` general de su cadena |
+| Configurador de equipos: "configurar" informaba éxito sin hacer nada si ningún equipo tenía IP conocida | endpointconfig2 5.0.0-7: error "None of the selected endpoints has a known IP address: scan the network first" |
+
+## Teléfono IP real: Grandstream GXP1610 (172.16.20.180)
+
+Aprovisionado desde **PBX → Configurador de equipos**: escaneo `172.16.20.180/32`,
+asignación de la extensión de prueba 7904, IP fija y **Configurar**. Resultado: el
+teléfono quedó registrado en Issabel (`pjsip show contacts` → `7904 ... Avail`),
+recibe llamadas (`PJSIP/7904 is ringing` → `answered`) y su configuración apunta al
+servidor (`P47`, `P237` = IP de Issabel; descarga por TFTP).
+
+El teléfono venía registrado en otra central (cuentas 160 y 161); el aprovisionamiento
+reemplaza toda su configuración. Para volver a la central anterior hay que
+reconfigurarlo a mano con las contraseñas originales.
+
+Defectos encontrados y corregidos (endpointconfig2 5.0.0-8 a 5.0.0-14, agenda 5.0.0-10):
+
+| Defecto | Corrección |
+|---|---|
+| El escaneo veía el teléfono (`nmap`: `MAC Address: C0:74:AD:77:1A:BE (Grandstream Networks)`) pero lo descartaba: solo se conocía el prefijo `00:0B:82` | Prefijos `C0:74:AD` y `EC:74:D7`; modelos GXP1610/1615/1620/1628/1630 |
+| Al actualizar el RPM no se aplicaba ninguna actualización de base de datos: `%pre` guarda la versión sin salto de línea y `read -r preversion < archivo \|\| preversion=""` la borraba | Se lee con `$(cat ...)` (también en agenda) |
+| "There is a network scan in progress" / "There is an endpoint configuration in progress" para siempre si la página no seguía el progreso (pestaña cerrada); cancelar no lo limpiaba | El estado se da por terminado cuando el escaneo o la configuración ya acabaron; el registro de la configuración se guarda igual |
+| `HTTP Error 403: Forbidden` al configurar: el firmware 1.0.7.x exige `Referer` en `/cgi-bin/dologin` | Se envía `Referer` |
+| fail2ban baneaba el teléfono: conservaba como servidor de respaldo (`P2312`, `P2412`) la central anterior y lo registraba a través del proxy de Issabel; ese registro fallaba | Se vacía el servidor de respaldo de cada cuenta |
+
+El teléfono quedó en **Seguridad → Lista blanca** (nota "Test phone GXP1610 (ext
+7904)"): la lista blanca va en nftables antes del bloqueo de fail2ban. Comprobado
+baneándolo a propósito (`fail2ban-client set asterisk banip 172.16.20.180`): sigue
+`Avail` y accesible por HTTP.
+
+Después de estas correcciones: batería B 459/459, SELinux sin rechazos nuevos.
+
