@@ -346,3 +346,15 @@ Las pruebas destaparon tres fallas que no tenían que ver con las llamadas:
 Nota: el arnés usaba 7904 para el sígueme; 7904 es ahora el teléfono físico, así que el sígueme
 de prueba pasó a 7905.
 
+## Dashboard y teléfonos Digium (2026-11-19)
+
+| Punto | Resultado |
+|---|---|
+| TD-14 lecturas de `/proc` en EL10 | Correctas: carga, CPU (0 % en reposo, 100 % con carga), memoria, swap, discos y red coinciden con el sistema. Las tasas de red marcaban 0 con refrescos de 10 s o más (la configuración ofrece de 6 a 600 s); corregido en issabelPBX 2.12.0-14 y comprobado con 20 s entre lecturas (7,2 MB/s) |
+| TD-15 `res_digium_phone` | Existe para Asterisk 24 (DPMA 3.6.13, x86_64). `digium_phones` no se empaqueta (TD-55); sin teléfonos serie D no hay prueba funcional |
+
+**Incidente del laboratorio**: el teléfono GXP1610 estaba aprovisionado sobre la extensión
+"GUITEST 7904", que la limpieza de la batería borraba. Se recreó la 7904 como "GXP1610 lab phone"
+(contraseña nueva en `/root/issabel-install/phone_7904_secret`, 0600) y se reaprovisionó; la
+batería ahora usa 7907 y nunca toca `PHONE_EXT` (7904 por defecto).
+
