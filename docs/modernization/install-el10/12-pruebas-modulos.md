@@ -323,3 +323,26 @@ respalda antes), las filas de OpenFire/MGCP del firewall (quitarlas renumeraría
 existentes), el panel con Ember 1.5 (rediseño, no arreglo menor) y la licencia de
 portknock (upstream solo dice "GPL", sin versión: decisión del dueño del proyecto).
 
+## Validaciones con llamadas reales (2026-11-19)
+
+| Punto | Resultado |
+|---|---|
+| TD-30 cabeceras SIP | El `Alert-Info` de un grupo de timbrado llega en el INVITE real a cada miembro, y también cuando la llamada pasa por el sígueme de un miembro (`7905#`, canales Local FMPR/FMGL). Etapa 05 `rg` y `followme` |
+| TD-17 fax | Fax real (SendFAX → ReceiveFAX) con identificador de llamada `x$(touch …)y` y `` `touch …` ``: `fax2mail.php` corrió y mandó el correo, no se ejecutó ningún comando. `tests/real-server/fax_td17.sh` instala el módulo (no empaquetado, TD-55) solo durante la prueba |
+| TD-12 MeetMe en `cbmysql.conf` | Inerte: nada lo lee en Asterisk 24; las conferencias reservadas usan ConfBridge |
+
+Las pruebas destaparon tres fallas que no tenían que ver con las llamadas:
+
+- **Sígueme no abría en español**: la traducción `"Modificar %s %S"` hace que `sprintf()` lance
+  `ValueError` en PHP 8 y la página se corta tras el título. Se corrigieron siete traducciones así
+  (findmefollow es/pt_BR, customcontexts pt_BR, ringgroups he_IL, amp ru_RU) y
+  `framework/tests/i18n_printf_test.php` revisa todos los `.po` (2253 textos con formato).
+- **Dashboard de issabelPBX**: cada refresco AJAX fallaba (`Undefined constant
+  NOTIFICATION_TYPE_CRITICAL`, 106 veces en el log). Corregido en issabelPBX 2.12.0-13.
+- **Portugués (br)**: `sec_advanced_settings` (security 5.0.0-17) y `asterisk_log` (reports
+  5.0.0-10) tenían errores de sintaxis en su `br.lang`; todo el módulo fallaba en ese idioma.
+  Las pruebas de empaquetado ahora compilan cada `.lang`.
+
+Nota: el arnés usaba 7904 para el sígueme; 7904 es ahora el teléfono físico, así que el sígueme
+de prueba pasó a 7905.
+

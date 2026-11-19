@@ -29,6 +29,13 @@ VM=... PSTN=1 PSTN_NUMBER=<número> TRUNK=<troncal> T05=outbound ./vm.sh setup 0
 | 10 | SELinux: rechazos AVC nuevos desde la etapa 00 (deben ser 0) |
 | 11 | Servicios (`T11="xmpp_pk mail fw f2b backup reports agenda endpoint panel rec"`) |
 
+**Fax (TD-17), aparte:** el módulo `fax` no se empaqueta todavía (TD-55). `fax_td17.sh <árbol issabelPBX>`
+(como root en el servidor, con las extensiones GUITEST de la etapa 01) lo instala temporalmente,
+manda un fax real (SendFAX → ReceiveFAX por canales Local) con un identificador de llamada que
+contiene `$(...)` y comillas invertidas, y comprueba que `fax2mail.php` corre sin ejecutar nada;
+al salir deja todo como estaba.
+
+
 No toca la troncal indicada en `TRUNK`, la ruta entrante DID 400 ni
 `[issabel-test-echo]`, no reinicia nada, no desactiva SELinux ni el firewall y no
 cambia reglas de SSH/HTTP(S)/SIP. Las contraseñas se pasan por archivos 0600 o por la
