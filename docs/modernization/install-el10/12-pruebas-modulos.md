@@ -112,8 +112,6 @@ salientes al 5550100 (eco y ruta saliente normal) y entrante desde un celular al
 - Webmail (Roundcube): no hay paquete para EL10.
 - GeoIP: los datos GeoLite2 necesitan una clave de MaxMind; el temporizador de
   actualización queda programado.
-- Texto a voz: sin `flite` instalado, el recordatorio de la agenda llama pero sin
-  audio (`dnf install flite`, EPEL).
 - endpointconfig2: solo configura teléfonos con la IP detectada por el escaneo de red.
 - Firewall: una regla nueva queda después de la regla final de rechazo; hay que
   reordenarla en la GUI.
@@ -122,3 +120,27 @@ salientes al 5550100 (eco y ruta saliente normal) y entrante desde un celular al
   se muestran dentro de Issabel (diseño de la integración).
 - La agenda de contactos de los teléfonos (phonesrv) verifica la contraseña con
   PBKDF2 en cada consulta (~0,8 s de CPU).
+
+## Recordatorio hablado de la agenda (flite)
+
+```sh
+dnf -y install flite        # EPEL: flite 2.2
+```
+
+Prueba (`tests/real-server`, `T11=agenda`): evento con recordatorio por llamada a
+una extensión registrada con SIPp. Resultado 29/29:
+
+```
+callfile: Application: AGI
+callfile: Data: issabel-tts.agi,"GUITEST reminder",flite,L3Vzci9iaW4vZmxpdGU=,
+res_agi.c: Launched AGI Script /var/lib/asterisk/agi-bin/issabel-tts.agi
+res_agi.c: ... Generated WAV file: /var/lib/asterisk/sounds/custom/tts/flite-tts-....wav
+```
+
+Defectos encontrados y corregidos:
+
+| Defecto | Corrección |
+|---|---|
+| El recordatorio usaba siempre Festival (no existe en EL10): llamada muda | agenda 5.0.0-9: mismo motor que la prueba de voz (flite vía `issabel-tts.agi`) |
+| `picotts.agi` lo instala el módulo announcement de issabelPBX, pero `pico2wave` no existe en EL10: la agenda lo elegía y la llamada era muda | agenda 5.0.0-9: picotts solo con `pico2wave` instalado |
+| Tras actualizar un RPM, PHP-FPM seguía ejecutando el código anterior: `rpmbuild` fija las fechas de los archivos a la del changelog y el opcache no ve el cambio | framework 5.0.0-21: *file trigger* que recarga php-fpm cuando un paquete instala archivos en `/var/www/html` |
