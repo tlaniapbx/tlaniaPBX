@@ -134,12 +134,12 @@ CREATE TABLE IF NOT EXISTS `" . $db_cel_name . "`.`" . $db_cel_table_name . "` (
   `channel` varchar(80) NOT NULL,
   `dstchannel` varchar(80) NOT NULL,
   `appname` varchar(80) NOT NULL,
-  `appdata` varchar(240) NOT NULL,
+  `appdata` varchar(1024) NOT NULL,
   `amaflags` int(11) NOT NULL,
   `accountcode` varchar(20) NOT NULL,
   `uniqueid` varchar(32) NOT NULL,
   `linkedid` varchar(32) NOT NULL,
-  `peer` varchar(80) NOT NULL,
+  `peer` varchar(1024) NOT NULL,
   `userdeftype` varchar(255) NOT NULL,
   `eventextra` varchar(255) NOT NULL default '',
   `userfield` varchar(255) NOT NULL,
@@ -153,6 +153,20 @@ if(DB::IsError($check)) {
 	die_issabelpbx("Can not create $db_cel_table_name table");
 } else {
 	out(__("OK"));
+}
+
+// In a bridge with several channels (paging, conferences) Asterisk writes the
+// list of the other channels to peer, and whole Dial strings to appdata: the
+// old varchar(80)/varchar(240) made strict MariaDB refuse those CEL rows.
+foreach (array('peer', 'appdata') as $col) {
+	$len = $dbcdr->getOne("SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = "
+		.$dbcdr->quoteSmart($db_cel_name)." AND TABLE_NAME = ".$dbcdr->quoteSmart($db_cel_table_name)
+		." AND COLUMN_NAME = ".$dbcdr->quoteSmart($col));
+	if (!DB::IsError($len) && $len !== null && (int)$len < 1024) {
+		outn(sprintf(__("Widening %s.%s to 1024.."), $db_cel_table_name, $col));
+		$r = $dbcdr->query("ALTER TABLE `$db_cel_name`.`$db_cel_table_name` MODIFY `$col` varchar(1024) NOT NULL");
+		out(DB::IsError($r) ? __("FAILED") : __("OK"));
+	}
 }
 
 $issabelpbx_conf =& issabelpbx_conf::create();

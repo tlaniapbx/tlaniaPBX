@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        10
+Release:        11
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,11 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-11
+- cdr: CEL peer and appdata are varchar(1024) (existing tables widened by
+  the cdr module upgrade): strict MariaDB refused bridge events with several
+  peers (paging, conferences) and those CEL rows were lost.
+
 * Wed Nov 18 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-10
 - Found on a real AlmaLinux 10 server:
   - paging/intercom: macro-autoanswer returns explicitly on each path (after
