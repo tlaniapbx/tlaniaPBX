@@ -217,3 +217,22 @@ grabación: 177.3 s, RMS 0.092 (audio real), etiqueta SELinux asterisk_spool_t
 
 Entrante, ruta, grabación forzada, eco (audio en ambos sentidos) y CDR funcionan
 por la línea 2 del gateway, con SELinux en enforcing.
+
+## Reversión (2026-11-19, a pedido)
+
+Terminadas las pruebas, la línea 2 del gateway volvió a la central anterior con los
+valores del respaldo inicial, y el gateway se reinició para aplicarlos:
+
+| Campo | Valor restaurado |
+|---|---|
+| `P3306` (SIP Server de las entrantes) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = 172.16.20.1) |
+| `P402` / `P403` (cuenta 2: SIP Server / Outbound Proxy) | `172.16.20.1` |
+
+Estado después del reinicio: cuenta 1 `trunk1` y cuenta 2 `trunk2` sin registro,
+como al principio. La contraseña de autenticación de la cuenta 2 (`P3121`) no se pudo
+restaurar porque el gateway no la muestra; queda la que se usó con Issabel (la cuenta
+2 nunca estuvo registrada en 172.16.20.1).
+
+En Issabel la troncal `trunk2` y la ruta entrante DID 400 siguen configuradas; el
+contacto registrado expira solo y la troncal queda no disponible hasta que el gateway
+vuelva a apuntar a 172.16.20.122.
