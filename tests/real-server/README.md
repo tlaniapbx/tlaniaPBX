@@ -13,6 +13,9 @@ export SSHPASS='<contraseña ssh/sudo>'   # nunca en la línea de comandos
 VM=<ip-del-servidor> VMUSER=<usuario-con-sudo> ./vm.sh            # etapas por defecto
 VM=... ./vm.sh setup 00 01 11 09 10                               # servicios (etapa 11)
 VM=... PSTN=1 PSTN_NUMBER=<número> TRUNK=<troncal> T05=outbound ./vm.sh setup 00 01 02 04 05 09
+# la troncal debe poder marcar: con servidor (el contacto del AOR). Una troncal solo de entrada, como trunk2 (la pasarela se
+# registra con nosotros), no marca ("Could not create dialog to invalid URI"). gw160: autenticación none, registro none,
+# servidor = IP de la pasarela, identificada por IP
 ```
 
 | Etapa | Contenido |

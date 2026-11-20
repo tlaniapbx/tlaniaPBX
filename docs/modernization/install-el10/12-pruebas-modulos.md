@@ -405,3 +405,26 @@ con un aviso por endpoint en cada recarga (`2.12.0-18`).
 
 No se probaron los drivers de las tarjetas (`wct4xxp`, `wctdm`, `wcte13xp`...): necesitan hardware.
 
+## Llamada saliente real por una pasarela SIP (2026-11-19)
+
+Una sola llamada de la batería (`PSTN=1`, `T05=outbound`): la extensión 7901 llama por una ruta
+creada en la GUI (`GUITEST-OUT`) a un número de la red telefónica, a través de una troncal PJSIP
+hacia el GXW4104 del laboratorio (firmware 1.4.1.5), que la saca por una línea FXO. La llamada se
+cortó sola a los pocos segundos.
+
+| Punto | Resultado |
+|---|---|
+| Alcance de la pasarela | `OPTIONS` desde la VM: `200 OK`; la troncal queda `Avail` (2 ms) |
+| Llamada | `ANSWERED`, 21 s de duración y 12 s hablados, canal `PJSIP/gw160`; el destino la recibió |
+| SIP | `INVITE` aceptado por la pasarela; `BYE` con `Reason: Q.850;cause=16` al colgar |
+
+La primera tentativa no marcó: `trunk2` se creó solo para recibir (la pasarela se registra con
+nosotros: autenticación `inbound`, registro `receive`, sin servidor) y Asterisk no tenía a dónde
+enviar el `INVITE` ("Could not create dialog to invalid URI"). Para marcar hace falta una troncal
+con servidor: `gw160` (autenticación `none`, registro `none`, servidor = IP de la pasarela).
+
+La llamada destapó dos errores del log, corregidos y con prueba (`2.12.0-19`): `core` escribía una
+sección `auth` con contraseña vacía para una troncal sin autenticación (Asterisk 24 la rechaza con
+un `ERROR` en cada carga) y el AGI de `trunkbalance` respondía "Unknown database type: mysqli" en
+cada llamada saliente y nunca leía sus reglas.
+
