@@ -6,10 +6,10 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 function featurecodeadmin_update($req) {
 	foreach ($req as $key => $item) {
-		// Split up...
-		// 0 - action
-		// 1 - modulename
-		// 2 - featurename
+		// Dividir...
+		// 0 - acción
+		// 1 - nombre del módulo
+		// 2 - nombre de la función
 		$arr = explode("#", $key);
 		if (count($arr) == 3) {
 			$action = $arr[0];
@@ -17,7 +17,7 @@ function featurecodeadmin_update($req) {
 			$featurename = $arr[2];
 			$fieldvalue = $item;
 			
-			// Is there a more efficient way of doing this?
+			// ¿Hay una forma más eficiente de hacer esto?
 			switch ($action)
 			{
 				case "ena":
@@ -32,7 +32,7 @@ function featurecodeadmin_update($req) {
 				case "custom":
 					$fcc = new featurecode($modulename, $featurename);
 					if ($fieldvalue == $fcc->getDefault()) {
-						$fcc->setCode(''); // using default
+						$fcc->setCode(''); // usando el valor predeterminado
 					} else {
 						$fcc->setCode($fieldvalue);
 					}
@@ -55,7 +55,7 @@ function featurecodeadmin_check_extensions($exten=true) {
 	foreach ($featurecodes as $result) {
 		$thisexten = ($result['customcode'] != '')?$result['customcode']:$result['defaultcode'];
 
-		// Ignore disabled codes, and modules, and any exten not being requested unless all (true)
+		// Ignorar los códigos y módulos deshabilitados, y cualquier extensión no solicitada salvo que sea todas (true)
 		//
 		if (($result['featureenabled'] == 1) && ($result['moduleenabled'] == 1) && ($exten === true || in_array($thisexten, $exten))) {
 			$extenlist[$thisexten]['description'] = __("Featurecode: ").$result['featurename']." (".$result['modulename'].":".$result['featuredescription'].")";
@@ -68,7 +68,7 @@ function featurecodeadmin_check_extensions($exten=true) {
 
 
 function featurecodeadmin_get_config($engine) {
-	global $ext;  // is this the best way to pass this?
+	global $ext;  // ¿es esta la mejor forma de pasar esto?
 
   switch($engine) {
     case "asterisk":
@@ -77,7 +77,7 @@ function featurecodeadmin_get_config($engine) {
 
       $contextname = 'ext-featurecodes';
       foreach ($featurecodes as $result) {
-        // Ignore disabled codes, and modules, and ones not providing destinations
+        // Ignorar los códigos y módulos deshabilitados, y los que no proveen destinos
         //
         if ($result['featureenabled'] == 1 && $result['moduleenabled'] == 1 && $result['providedest'] == 1) {
           $thisexten = ($result['customcode'] != '')?$result['customcode']:$result['defaultcode'];
@@ -154,14 +154,14 @@ function featurecodeadmin_destinations() {
 	if (isset($featurecodes)) {
     $text_domain = Array();
     foreach ($featurecodes as $result) {
-      // Ignore disabled codes, and modules, and ones not providing destinations
+      // Ignorar los códigos y módulos deshabilitados, y los que no proveen destinos
       //
       if ($result['featureenabled'] == 1 && $result['moduleenabled'] == 1 && $result['providedest'] == 1) {
         $modulename = $result['modulename'];
 
 				$description = modgettext::_($result['featuredescription'], $modulename);
-				// Just in case the translation was not found in either the module or amp, we will try to see
-				// if they put it in the featurecode module i18n
+				// Por si la traducción no se encontró ni en el módulo ni en amp, se intentará ver
+				// si la pusieron en el i18n del módulo featurecode
         if ($description == $result['featuredescription']) {
             $description = __($description);
         }

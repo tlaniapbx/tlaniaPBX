@@ -1,17 +1,17 @@
 <?php
 /*
- * Deterministic tests for deferred installer/engine fixes:
- * - install_root_prepare_parent(): a directory root created but could not
- *   hand to the install user (lchown/lchgrp failure) is reported and removed
- *   (root simulated with unshare -r, where chown to an unmapped uid fails);
- * - a partial copy failure still saves installed-config.md5, with the new
- *   md5 only for the files really copied (install_run_file_queue() records
- *   which destinations failed, install_config_md5_merge() keeps the previous
- *   entry for those);
- * - the MySQL lookup AGI: an undecodable base64 reply is logged and gives
- *   no result (no query, fetchid stays 0);
- * - ipbx_ami_failure_detail(): a very short AMI password is masked only as a
- *   whole token, longer ones everywhere.
+ * Pruebas deterministas de las correcciones diferidas del instalador/motor:
+ * - install_root_prepare_parent(): un directorio que root creó pero no pudo
+ *   entregar al usuario de instalación (fallo de lchown/lchgrp) se informa y se elimina
+ *   (root simulado con unshare -r, donde chown a un uid sin mapear falla);
+ * - un fallo parcial de copia aún guarda installed-config.md5, con el nuevo
+ *   md5 solo para los archivos realmente copiados (install_run_file_queue() registra
+ *   qué destinos fallaron, install_config_md5_merge() conserva la entrada
+ *   anterior para esos);
+ * - el AGI de consulta MySQL: una respuesta base64 no decodificable se registra y no da
+ *   ningún resultado (sin consulta, fetchid sigue en 0);
+ * - ipbx_ami_failure_detail(): una contraseña AMI muy corta se enmascara solo como
+ *   token completo, las más largas en todas partes.
  *
  * Usage: php framework/tests/installer_deferred_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -21,7 +21,7 @@ error_reporting(E_ALL);
 $php_messages = array();
 set_error_handler(function ($errno, $errstr, $errfile, $errline) use (&$php_messages) {
 	if (!(error_reporting() & $errno)) {
-		return true; // silenced with @ (the code handles the failure itself)
+		return true; // silenciado con @ (el código maneja el fallo por sí mismo)
 	}
 	$php_messages[] = "$errstr ($errfile:$errline)";
 	return true;
@@ -59,7 +59,7 @@ function run_cmd(array $argv, &$out) {
 	return proc_close($p);
 }
 
-/* ---- 1. lchown failure in install_root_prepare_parent ------------------- */
+/* ---- 1. fallo de lchown en install_root_prepare_parent ------------------- */
 
 if (run_cmd(array('unshare', '-r', 'true'), $o) === 0) {
 	$code = 'function out($m) {} function outn($m) {} function debug($m) {}
@@ -79,7 +79,7 @@ if (run_cmd(array('unshare', '-r', 'true'), $o) === 0) {
 				strpos($o, 'R=NULL') !== false && is_dir("$base/admin"), trim($o));
 		}
 	}
-	// the error reaches install_file_ops() callers (root path, worker refused)
+	// el error llega a quienes llaman a install_file_ops() (ruta de root, worker rechazado)
 	$base = "$tmp/pp_ops";
 	mkdir($base, 0755);
 	$code = 'function out($m) { echo "out: $m\n"; } function outn($m) {} function debug($m) {}
@@ -94,7 +94,7 @@ if (run_cmd(array('unshare', '-r', 'true'), $o) === 0) {
 	echo "SKIP: unshare -r not available for install_root_prepare_parent\n";
 }
 
-/* ---- 2. installed-config.md5 after a partial copy failure --------------- */
+/* ---- 2. installed-config.md5 tras un fallo parcial de copia --------------- */
 
 $src = "$tmp/src";
 mkdir($src);
@@ -122,14 +122,14 @@ check('md5 merge: copied file gets the new md5, failed one keeps the previous, f
 $map = function_exists('install_config_md5_merge') ? install_config_md5_merge($new, $prev, $dst_of, array()) : null;
 check('md5 merge: no failure -> the new map unchanged', $map === $new, var_export($map, true));
 
-// install_amp saves the merged map even when a copy failed
+// install_amp guarda el mapa fusionado aunque una copia haya fallado
 $ia = (string) file_get_contents($fw.'/install_amp');
 check('install_amp: installed-config.md5 is saved after a partial failure (merged map), not skipped',
 	strpos($ia, '!$num_failed && !install_config_md5_save') === false
 	&& preg_match('/install_config_md5_merge\(\$install_config_md5_new, \$install_config_md5_prev, \$install_config_md5_dst, \$install_file_queue_failed\)/', $ia) === 1
 	&& strpos($ia, 'install_config_md5_save($install_config_md5_file, $install_config_md5_save_map)') !== false);
 
-// install_config_overwrite records where each config file goes
+// install_config_overwrite registra adónde va cada archivo de configuración
 $GLOBALS['check_md5s'] = false;
 $install_config_md5_new = array();
 $install_config_md5_dst = array();
@@ -138,7 +138,7 @@ install_config_overwrite("$src/a.conf", "$tmp/dst/a.conf", '/astetc/a.conf', arr
 check('install_config_overwrite: destination recorded per shipped file',
 	isset($install_config_md5_dst['/astetc/a.conf']) && $install_config_md5_dst['/astetc/a.conf'] === "$tmp/dst/a.conf");
 
-/* ---- 3. MySQL lookup AGI: undecodable base64 reply ---------------------- */
+/* ---- 3. AGI de consulta MySQL: respuesta base64 no decodificable ---------------------- */
 
 require_once $fw.'/amp_conf/agi-bin/issabelpbx-mysql-lookup.php';
 
@@ -188,9 +188,9 @@ foreach (array('undecodable' => '%%%not-base64%%%', 'valid' => base64_encode('55
 	}
 }
 
-/* ---- 4. AMI failure detail masking --------------------------------------- */
+/* ---- 4. enmascaramiento del detalle de fallo de AMI --------------------------------------- */
 
-// in a child: utility.functions.php defines out() as well
+// en un hijo: utility.functions.php también define out()
 $code = 'function __($s) { return $s; } define("ISSABELPBX_IS_AUTH", true);
 	require $argv[1];
 	foreach (array(array("ab", "cannot write /etc/asterisk/manager.conf: disabled by label"),
@@ -209,7 +209,7 @@ check('short password: secret = value still masked', isset($d[2]) && $d[2] === '
 check('password of 4+ characters: masked everywhere (also inside words)',
 	isset($d[3]) && $d[3] === 'AMI failure details: value x********y rejected', $o);
 
-/* ---- cleanup ------------------------------------------------------------- */
+/* ---- limpieza ------------------------------------------------------------- */
 
 exec('rm -rf '.escapeshellarg($tmp));
 check('no PHP warnings or notices', !count($php_messages), implode("\n  ", $php_messages));

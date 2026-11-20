@@ -7,7 +7,7 @@ $list = array(
 		);
 		
 foreach ($list as $k => $v) {
-	// If current user does not have access to this sub-menu then don't display it
+	// Si el usuario actual no tiene acceso a este submenú, no se muestra
 	//
 	if (is_object($_SESSION["AMP_user"]) && !$_SESSION["AMP_user"]->checkSection($k)) {
 		continue;

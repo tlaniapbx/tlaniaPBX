@@ -1,9 +1,9 @@
 #!/bin/bash
-# TD-17 live check: a real fax (SendFAX -> ReceiveFAX over Local channels) whose
-# caller-ID carries shell syntax must reach fax2mail.php without running it.
-# Temporary: installs the issabelPBX fax module from the repo tree, enables fax
-# for 7902 and adds [td17-src] to extensions_custom.conf; all undone on exit.
-# Usage (root): td17_fax.sh <path-to-issabelPBX-tree>
+# Verificación en vivo de TD-17: un fax real (SendFAX -> ReceiveFAX sobre canales Local) cuyo
+# caller-ID lleva sintaxis de shell debe llegar a fax2mail.php sin ejecutarla.
+# Temporal: instala el módulo fax de issabelPBX desde el árbol del repo, habilita fax
+# para 7902 y añade [td17-src] a extensions_custom.conf; todo se deshace al salir.
+# Uso (root): td17_fax.sh <ruta-al-árbol-de-issabelPBX>
 set -u
 TREE=$1
 MODDIR=/var/www/html/admin/modules/fax
@@ -34,7 +34,7 @@ trap cleanup EXIT
 pass=0; fail=0
 check() { if [ "$2" = 0 ]; then echo "PASS: $1"; pass=$((pass+1)); else echo "FAIL: $1 -- $3"; fail=$((fail+1)); fi; }
 
-# 1. fax module from the repository tree
+# 1. módulo fax desde el árbol del repositorio
 [ -z "$had_mod" ] && { cp -a "$TREE/fax" $MODDIR; chown -R asterisk:asterisk $MODDIR; restorecon -R $MODDIR 2>/dev/null; }
 $MA install fax > $W/install.log 2>&1
 check "fax module installed" "$(sqlq "SELECT enabled FROM modules WHERE modulename='fax'" | grep -qx 1 && echo 0 || echo 1)" "$(tail -3 $W/install.log | tr '\n' ' ')"
@@ -44,13 +44,13 @@ $MA reload > $W/reload.log 2>&1
 asterisk -rx "dialplan show h@ext-fax" > $W/h.txt
 check "ext-fax h: System() gets the caller-id through FILTER()" "$(grep -q 'fax2mail.php' $W/h.txt && grep -q 'FILTER(' $W/h.txt && echo 0 || echo 1)" "$(grep -m1 System $W/h.txt | cut -c1-160)"
 
-# 2. one real fax page (TIFF G3, 204x196 dpi, 1728 px wide)
+# 2. una página de fax real (TIFF G3, 204x196 dpi, 1728 px de ancho)
 printf '%%!PS\n/Helvetica findfont 48 scalefont setfont 100 1500 moveto (Issabel TD-17 fax test) show showpage\n' > $W/page.ps
 gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=tiffg3 -r204x196 -g1728x2156 -sOutputFile=$SPOOL/td17.tif $W/page.ps
 chown asterisk:asterisk $SPOOL/td17.tif
 check "test page generated" "$([ -s $SPOOL/td17.tif ] && echo 0 || echo 1)" ""
 
-# 3. the hostile caller: shell syntax in name and number
+# 3. el llamante hostil: sintaxis de shell en el nombre y el número
 cat >> $CUSTOM <<'EOF'
 
 [td17-src]

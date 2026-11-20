@@ -1,15 +1,15 @@
 <?php
-// Set language, needs to be set here for full localization of the gui
+// Establecer el idioma; debe establecerse aquí para la localización completa de la gui
 set_language();
 
-//promt for a password if there there is no user set
+//pedir una contraseña si no hay ningún usuario establecido
 if (!isset($_SESSION['AMP_user'])) {
 
     if(!isset($username)) $username='';
     if(!isset($password)) $password='';
 
     //|| (isset($_SESSION['AMP_user']->username) && $_SESSION['AMP_user']->username != $_SERVER['PHP_AUTH_USER'])) {
-    //if we dont have a username/pass prompt for one
+    //si no tenemos usuario/contraseña, pedirlos
     if (($username!='' && $password!='') || !count(getAmpAdminUsers())) {
         switch(strtolower($amp_conf['AUTHTYPE'])) {
             case 'database':
@@ -22,13 +22,13 @@ if (!isset($_SESSION['AMP_user'])) {
         }
     }
 
-    //test credentials
+    //probar las credenciales
     switch (strtolower($amp_conf['AUTHTYPE'])) {
         case 'webserver':
-            // handler for apache doing authentication
+            // manejador para cuando apache hace la autenticación
             $_SESSION['AMP_user'] = new ampuser($_SERVER['PHP_AUTH_USER']);
             if (!empty($_SESSION['AMP_user']->username)) {
-                // admin user, grant full access
+                // usuario admin, otorgar acceso completo
                 $_SESSION['AMP_user']->setAdmin();
             } else {
                 unset($_SESSION['AMP_user']);
@@ -41,11 +41,11 @@ if (!isset($_SESSION['AMP_user'])) {
             break;
         case 'database':
         default:
-            // not logged in, and have provided a user/pass
+            // no ha iniciado sesión y proporcionó usuario/contraseña
 	        if(is_array($password)) $password=$password[0];
             $_SESSION['AMP_user'] = new ampuser($username);
             if (!$_SESSION['AMP_user']->checkPassword(sha1($password))) {
-                // password failed and admin user fall-back failed
+                // falló la contraseña y también falló el respaldo del usuario admin
                 unset($_SESSION['AMP_user']);
                 $no_auth = true;
             } else {

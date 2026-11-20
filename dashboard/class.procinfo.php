@@ -10,10 +10,10 @@ class procinfo {
 	
 	function check_port($port, $server = "localhost") {
 		$timeout = 2;
-		// A closed port is an expected answer here, not an error: fsockopen()
-		// always raises a warning on failure and the IssabelPBX error handler
-		// logs it even under @, so swallow it for this call only and rely on
-		// the return value.
+		// Un puerto cerrado es una respuesta esperada aquí, no un error: fsockopen()
+		// siempre genera una advertencia al fallar y el manejador de errores de IssabelPBX
+		// la registra incluso con @, así que se silencia solo para esta llamada y se confía en
+		// el valor de retorno.
 		set_error_handler(function () { return true; }, E_WARNING);
 		try {
 			$sock = fsockopen($server, (int) $port, $errno, $errstr, $timeout);
@@ -45,7 +45,7 @@ class procinfo {
 		$host = 'localhost';
 		$port = '3306';
 		if (preg_match('/^([^:]+)(:(\d+))?$/',$hoststr,$matches)) {
-			// matches[1] = host, [3] = port
+			// matches[1] = host, [3] = puerto
 			$host = $matches[1];
 			if (!empty($matches[3])) {
 				$port = $matches[3];

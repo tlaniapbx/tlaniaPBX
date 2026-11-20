@@ -2,7 +2,7 @@
 
 /* $Id: sql.php 7805 2009-06-09 11:05:41Z xrobau $ */
 
-// SQL Abstraction Layer for AGI Applications
+// Capa de abstracción SQL para aplicaciones AGI
 // Original Release by Rob Thomas (xrobau@gmail.com)
 // Copyright Rob Thomas (2009)
 //
@@ -22,44 +22,44 @@
 //    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
-//  -- Usage --
-//  Simply include this file in any AGI scripts that require database access.
-//  It automatically determines the type of database being used (MySQL/sqlite)
-//  and offers an abstraction layer to access the database.
+//  -- Uso --
+//  Simplemente incluya este archivo en cualquier script AGI que requiera acceso a la base de datos.
+//  Determina automáticamente el tipo de base de datos usada (MySQL/sqlite)
+//  y ofrece una capa de abstracción para acceder a la base de datos.
 //
-//  Note that this DOES NOT use PEAR. Deliberate design decision, as Pear/DB
-//  is depreciated anyway. It shouldn't bother you, and by not using it, we
-//  speed things up. Speed is important in an AGI.
+//  Nótese que esto NO usa PEAR. Es una decisión de diseño deliberada, ya que Pear/DB
+//  de todos modos está obsoleto. No debería molestarle y, al no usarlo,
+//  se gana velocidad. La velocidad es importante en un AGI.
 //
-//  Commands:
+//  Comandos:
 //
 //  $AGI = new AGI();
 //  $db = new AGIDB($AGI);
 //
 //  $result = $db->escape($sql)
-//	Escapes any characters that could confuse the database and lead to SQL injection problems.
-//	You should use this on ANY browser-supplied or user-supplied input.
+//	Escapa cualquier carácter que pudiera confundir a la base de datos y provocar problemas de inyección SQL.
+//	Debe usarse con CUALQUIER entrada proporcionada por el navegador o por el usuario.
 //	
 //  $result = $db->sql($sql, $type)
-//	Returns the result of the SQL command $sql.  This will die noisily if you 
-//	try to do something that isn't portable between databases (eg ALTER TABLE 
-//	or use CREATE with 'auto_increment') - use the alternate commands below, 
-//	or design your database to be portable.
+//	Devuelve el resultado del comando SQL $sql. Esto morirá ruidosamente si 
+//	se intenta algo que no es portable entre bases de datos (p. ej. ALTER TABLE 
+//	o usar CREATE con 'auto_increment'): use los comandos alternativos de abajo, 
+//	o diseñe su base de datos para que sea portable.
 //	$type specifies the return type - 
-//		ASSOC for an Associative array 
-//		NUM for a numeric array. 
-//		BOTH for both in the same result
+//		ASSOC para un arreglo asociativo 
+//		NUM para un arreglo numérico. 
+//		BOTH para ambos en el mismo resultado
 //
-//	Note this returns the ENTIRE result. So for example taken from routepermissions:
+//	Nótese que esto devuelve el resultado COMPLETO. Por ejemplo, tomado de routepermissions:
 //
 //	$res = $db->sql("SELECT allowed,faildest FROM routepermissions WHERE exten='$cidnum' and routename='$routename'", "BOTH");
 //
-//	if allowed and faildest return 'NO' and 'ext-vm,300', the result would look like this:
+//	si allowed y faildest devuelven 'NO' y 'ext-vm,300', el resultado se vería así:
 //	$result = {
 //			[0] =>  {  
-//					[0] = 'NO',		// Only these with 'NUM' type
+//					[0] = 'NO',		// Solo con el tipo 'NUM'
 //					[1] = 'ext-vm,300',
-//					'allowed' => 'NO',	// Only these with 'ASSOC' type
+//					'allowed' => 'NO',	// Solo con el tipo 'ASSOC'
 //					'faildest => 'ext-vm,300',
 //				}
 //		  }
@@ -70,35 +70,35 @@
 //
 //
 //  $result = $db->rename_table($from, $to)
-//	Renames a table. Result is not null if an error occured, and the errorstr
-//	is in $result.
+//	Renombra una tabla. El resultado no es nulo si ocurrió un error, y el errorstr
+//	queda en $result.
 //
 //  $result = $db->add_col($tablename, $colname, $type)
-//	Add a column called $col_name of type $type to table $tablename. Result is not
-//	null if an error occured, and the errorstr is in $result.
+//	Agrega una columna llamada $col_name del tipo $type a la tabla $tablename. El resultado no es
+//	nulo si ocurrió un error, y el errorstr queda en $result.
 //
 //  $result = $db->drop_col($tablename, $colname)
-//	Drops a column from table $tablename. Actually drops the column if using MySQL,
-//	recreates the table if using SQLite.
+//	Elimina una columna de la tabla $tablename. Realmente elimina la columna si se usa MySQL,
+//	recrea la tabla si se usa SQLite.
 //
 //  $result = $db->alter_col($tablename, $colname, $type)
-//	Changes the type of a column. Changes it directly in MySQL, recreates the table
-//	if using SQLite
+//	Cambia el tipo de una columna. Lo cambia directamente en MySQL, recrea la tabla
+//	si se usa SQLite
 //
 
 if (!function_exists('issabelpbx_amportal_setting')) {
-	/* Read one setting from amportal.conf the way issabelpbx_engine's
-	 * load_amportal_conf does (amportal_generate writes it, rewritten by
-	 * retrieve_conf on every reload): KEY=value lines (an "export " prefix
-	 * and blanks around "=" accepted), the last one wins; a value inside one
-	 * matching pair of double or single quotes is taken literally, otherwise
-	 * unescaped blanks at its end are dropped and every "\c" is read as "c"
-	 * (amportal_generate writes "\\", "\ " and a leading "\"" or "\'").
-	 * AMPDBPASS and AMPMGRPASS are not dialplan globals: Asterisk would print
-	 * them in the full log. Returns '' when the file or the key is missing,
-	 * or the value is empty, and then reports it once per key and file on
-	 * stderr (the Asterisk log for an AGI), naming the key and the file,
-	 * never a value. */
+	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
+	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
+	 * alrededor de "="), gana la última; un valor dentro de un único
+	 * par de comillas dobles o simples se toma literalmente; de lo contrario
+	 * se descartan los espacios sin escapar al final y cada "\c" se lee como "c"
+	 * (amportal_generate escribe "\\", "\ " y un "\"" o "\'" inicial).
+	 * AMPDBPASS y AMPMGRPASS no son globales del dialplan: Asterisk las imprimiría
+	 * en el log completo. Devuelve '' cuando falta el archivo o la clave,
+	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
+	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
+	 * nunca un valor. */
 	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
@@ -134,33 +134,33 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 }
 
 class AGIDB {
-  // Database Variables from [globals]. Self explanatory.
+  // Variables de base de datos de [globals]. Se explican por sí solas.
   private $dbhost;
   private $dbuser;
   private $dbpass;
   private $dbfile;
   public $dbname;
 
-  private $agi; // A copy of the AGI class already running
-  private $db;  // 'mysql' (mysqli) or 'sqlite' (SQLite3 class). Set in sql_database_connect, so we
-		// know which commands to use. 
+  private $agi; // Una copia de la clase AGI que ya está en ejecución
+  private $db;  // 'mysql' (mysqli) o 'sqlite' (clase SQLite3). Se establece en sql_database_connect para
+		// saber qué comandos usar. 
 
-  // Public things that you might need to access
+  // Elementos públicos que podría necesitar acceder
 
-  public $errstr; 	// Holder for error string
-  public $numrows; 	// Number of rows returned in the query
+  public $errstr; 	// Contenedor de la cadena de error
+  public $numrows; 	// Número de filas devueltas por la consulta
 
-  // Just in case someone REALLY wants to work around all the sanity checks here, these
-  // two variables are public, so you can use them if you REALLY must.
+  // Por si alguien REALMENTE quiere saltarse todas las verificaciones de coherencia de aquí, estas
+  // dos variables son públicas, así que puede usarlas si REALMENTE debe hacerlo.
   public $dbtype;
   public $dbhandle; 
 
   function __construct($AGI=null) { 
-	// This gets called when 'new AGIDB(..)' is run.
+	// Esto se llama cuando se ejecuta 'new AGIDB(..)'.
 
 	if (!class_exists('AGI')) {
-		// Running from the command line.. Hardcode everything, don't
-		// use AGI
+		// Ejecución desde la línea de comandos.. Fijar todo, no
+		// usar AGI
 		$this->dbtype = 'sqlite3';
 		$this->dbfile = '/var/lib/asterisk/issabelpbx.db';
 		$this->dbhost = 'localhost';
@@ -169,8 +169,8 @@ class AGIDB {
 		$this->dbname = 'asterisk';
 		$this->agi = null;
 	} else {
-		$this->agi = $AGI; // Grab a copy of the AGI class.
-		// Load up the variables we'll need later.
+		$this->agi = $AGI; // Obtener una copia de la clase AGI.
+		// Cargar las variables que se necesitarán después.
 		$this->dbtype = $this->get_var("AMPDBENGINE");
 		$this->dbhost = $this->get_var("AMPDBHOST");
 		$this->dbuser = $this->get_var("AMPDBUSER");
@@ -178,18 +178,18 @@ class AGIDB {
 		$this->dbfile = $this->get_var("AMPDBFILE");
 		$this->dbname = $this->get_var("AMPDBNAME");
 	}
-	// Don't connect to the database on startup, as you want the AGI
-	// to be up and running as fast as possible. Connect on the first
-	// SQL command.
+	// No conectarse a la base de datos al iniciar, ya que se quiere que el AGI
+	// esté en marcha lo más rápido posible. Conectarse en la primera
+	// consulta SQL.
 	$this->dbhandle = null;
   }
 
   function sql_database_connect() {
-	// Connect to 'the database' - whatever it may be. Return a handle to use.
+	// Conectarse a 'la base de datos', sea cual sea. Devolver un handle para usar.
 
-  	// Determine DB type
+  	// Determinar el tipo de BD
 	if ($this->dbtype == 'mysql') {
-		// mysqli throws by default since PHP 8.1; keep the legacy return-code flow
+		// mysqli lanza excepciones por omisión desde PHP 8.1; se conserva el flujo heredado de códigos de retorno
 		mysqli_report(MYSQLI_REPORT_OFF);
 		$dbhandle = @mysqli_connect($this->dbhost, $this->dbuser, $this->dbpass);
 		if (!$dbhandle) {
@@ -209,8 +209,8 @@ class AGIDB {
 		$this->db = "mysql";
 		return $dbhandle;
 	} elseif ($this->dbtype == 'sqlite3') {
-		// Database is SQLite. It's preferrable to use the inbuilt PHP5 sqlite3 class, so
-		// check if that exist first. Requires PHP 5.3.0
+		// La base de datos es SQLite. Es preferible usar la clase sqlite3 integrada de PHP5, por lo que
+		// se verifica primero si existe. Requiere PHP 5.3.0
 		if (class_exists('SQLite3')) {
 			$dbhandle = new SQLite3($this->dbfile, SQLITE3_OPEN_READWRITE);
 			if (!$dbhandle) {
@@ -237,7 +237,7 @@ class AGIDB {
   function sql($command, $type = "BLANK", $override=false) {
 
 	$this->debug("Running SQL Command $command", 4);
-	// Ensure we're connected to the database.
+	// Asegurar que estamos conectados a la base de datos.
 	if ($this->dbhandle == null) {
 		if (!$this->dbhandle = $this->sql_database_connect()) {
 			$this->debug('SEVERE: Unable to connect to database.', 1);
@@ -245,10 +245,10 @@ class AGIDB {
 		}
 	}
 
-	// Check for non-portable stuff. 
+	// Verificar cosas no portables. 
 	if ($override != true) {
 		$result = $this->sql_check($command);
-		// sql_check returns a sanitized SQL command, or false if error.
+		// sql_check devuelve un comando SQL saneado, o false si hay error.
 		if ($result == false) {
 			return false;
 		}
@@ -256,7 +256,7 @@ class AGIDB {
 		$result = $command;
 	}
 
-	// Check the TYPE
+	// Verificar el TYPE
 	switch ($type) {
 		case "BLANK":
 			$this->debug("WARNING: Please provide the type of the query for SQL command '$result'. Defaulting to BOTH", 2);
@@ -273,7 +273,7 @@ class AGIDB {
 			return false;
 	}
 
-	// Actually do the SQL
+	// Ejecutar realmente el SQL
 
 	$sqlresult = null;
 
@@ -285,15 +285,15 @@ class AGIDB {
 				$this->debug($this->errstr, 1);
 				return false;
 			}
-			// Statements without a result set (INSERT, UPDATE, ...)
+			// Sentencias sin conjunto de resultados (INSERT, UPDATE, ...)
 			if ($res === true) {
 				$this->numrows = 0;
 				return true;
 			}
-			// Loop through the returned result set, loading it into the array to return
-			// to the caller.
+			// Recorrer el conjunto de resultados devuelto, cargándolo en el arreglo a devolver
+			// al llamador.
 			$this->numrows = mysqli_num_rows($res);
-			// Return the correct type.
+			// Devolver el tipo correcto.
 			if ($type == "NONE") {
 				mysqli_free_result($res);
 				return true;
@@ -305,8 +305,8 @@ class AGIDB {
 			} else {
 				$mode = MYSQLI_BOTH;
 			}
-			// Like the former mysql_* loop, the result ends with one false entry
-			// (callers count rows as count($result) - 1).
+			// Como el antiguo bucle mysql_*, el resultado termina con una entrada false
+			// (los llamadores cuentan las filas como count($result) - 1).
 			for ($i = 0; $i <= $this->numrows; $i++) {
 				$row = mysqli_fetch_array($res, $mode);
 				$sqlresult[$i] = ($row === null) ? false : $row;
@@ -320,9 +320,9 @@ class AGIDB {
 				$this->debug($this->errstr, 1);
 				return false;
 			}
-			// Loop through the returned result set, loading it into the array to return
-			// to the caller.
-			// Return the correct type.
+			// Recorrer el conjunto de resultados devuelto, cargándolo en el arreglo a devolver
+			// al llamador.
+			// Devolver el tipo correcto.
 			if ($type == "NONE") {
 				return true;
 			}
@@ -376,7 +376,7 @@ class AGIDB {
 
   function drop_col($tablename, $colname) {
 
-	// Ensure we're connected to the database.
+	// Asegurar que estamos conectados a la base de datos.
 	if ($this->dbhandle == null) {
 		if (!$this->dbhandle = $this->sql_database_connect()) {
 			$this->debug('SEVERE: Unable to connect to database.', 1);
@@ -389,53 +389,53 @@ class AGIDB {
 			return $this->sql("ALTER TABLE `$tablename` DROP COLUMN `$colname`");
 		case "sqlite":
 		case "sqlite3":
-		// As SQLite doesn't support much in the way of 'alter table', we need to do some fiddling.
-		// We need to rename the table, create a new one without the col that they want deleted,
-		// copy everything from the old table, then delete the old table.
-		// We use the magic 'sqlite_master' table to get the information about the table.
-		// Note we CAN'T use $this->sql (aka, sqlite3_exec) because it segvs when using the
-		// sqlite_master table. I don't know enough about sqlite to be able to fix it. This 
-		// works though.
+		// Como SQLite no soporta mucho de 'alter table', hay que hacer algunos malabares.
+		// Hay que renombrar la tabla, crear una nueva sin la columna que se quiere eliminar,
+		// copiar todo de la tabla anterior y luego eliminar la tabla anterior.
+		// Usamos la tabla mágica 'sqlite_master' para obtener la información de la tabla.
+		// Nótese que NO podemos usar $this->sql (es decir, sqlite3_exec) porque da segfault al usar la
+		// tabla sqlite_master. No sé lo suficiente de sqlite para poder corregirlo. Esto 
+		// funciona.
 
-			// We're using the SQLite3 class, which works normally.
+			// Usamos la clase SQLite3, que funciona normalmente.
 			$res = $this->sql("select `tbl_name`,`sql` from `sqlite_master` where `tbl_name`='$tablename'"
 				, "ASSOC", true);
 			$sqlarr = $res[0];
 
 			$sqlCreate = $sqlarr['sql'];
-			// This deletes any line that starts with any number of space characters
-			// (^\s+), then has a back tick (`), the name ($colname), another tick
-			// (`) and anything else (.+) until the end of the line ($) including the
-			// new line character (\n), and it needs to be multiline aware (m)
+			// Esto elimina cualquier línea que empiece con cualquier cantidad de espacios
+			// (^\s+), luego tenga un acento grave (`), el nombre ($colname), otro acento
+			// grave (`) y cualquier otra cosa (.+) hasta el final de la línea ($) incluido el
+			// carácter de nueva línea (\n), y debe soportar multilínea (m)
 			$sqlStripped = preg_replace("/^\s+`$colname`.+$\n/m", "", $sqlCreate);
 			if ($sqlStripped == $sqlCreate) {
-				// Nothing to remove.
+				// Nada que quitar.
 				$this->debug("Column $colname doesn't exist in table $tablename", 4);
 				return true;
 			}
 
-			// Rename table
+			// Renombrar la tabla
 			$this->rename_table($tablename, "{$tablename}_temp");
 
-			// Create new table without $colname
+			// Crear la nueva tabla sin $colname
 			if (!$this->sql($sqlStripped, "NONE", true)) {
 				$this->debug("SQL Command Failed: $sqlStripped\n".$this->errstr."\n");
 			}
 
-			// Split the CREATE command into col names and types
+			// Separar el comando CREATE en nombres de columna y tipos
 			preg_match_all('/\n\s+(`.+`)\s(.+)/', $sqlStripped, $arrNewTableInfo);
 
-			// Join the table names back together, so we can use them in the query
-			// below.
+			// Volver a unir los nombres de tabla para poder usarlos en la consulta
+			// abajo.
 			$strAllCols = implode(",", $arrNewTableInfo[1]);
 
-			// Copy everything from the old table to the new
+			// Copiar todo de la tabla anterior a la nueva
 			$sql = "INSERT INTO `$tablename` SELECT $strAllCols FROM {$tablename}_temp";
 			if (!$this->sql($sql, "NONE", true)) {
 				$this->debug("SQL Command Failed: $sqlStripped\n".$this->errstr."\n");
 			}
 
-			// Delete the old table
+			// Eliminar la tabla anterior
 			$sql = "DROP TABLE {$tablename}_temp";
 			if (!$this->sql($sql, "NONE", true)) {
 				$this->debug("SQL Command Failed: $sql\n".$this->errstr."\n");
@@ -450,7 +450,7 @@ class AGIDB {
 
   function alter_col($tablename, $colname, $type) {
 
-	// Ensure we're connected to the database.
+	// Asegurar que estamos conectados a la base de datos.
 	if ($this->dbhandle == null) {
 		if (!$this->dbhandle = $this->sql_database_connect()) {
 			$this->debug('SEVERE: Unable to connect to database.', 1);
@@ -463,48 +463,48 @@ class AGIDB {
 			return $this->sql("ALTER TABLE `$tablename` CHANGE `$colname` `$colname` $type");
 		case "sqlite":
 		case "sqlite3":
-		// As per remove_col - SQLite doesn't support ALTER TABLE properly. We have to work 
-		// around it's limitations.
-			// We're using the SQLite3 class, which works normally.
+		// Como en remove_col: SQLite no soporta ALTER TABLE adecuadamente. Hay que sortear 
+		// sus limitaciones.
+			// Usamos la clase SQLite3, que funciona normalmente.
 			$res = $this->sql("select `tbl_name`,`sql` from `sqlite_master` where `tbl_name`='$tablename'"
 				, "ASSOC", true);
 			$sqlarr = $res[0];
 
 			$sqlCreate = $sqlarr['sql'];
 
-			// Extract the col types for all the cols in the $sqlCreate string
+			// Extraer los tipos de columna de todas las columnas de la cadena $sqlCreate
 			preg_match_all('/\n\s+`(.+)`\s(.+)[,?$]/', $sqlCreate, $arrNewTableInfo);
 
-			// Which loads the col NAMES into $arr[1] and col TYPES into $arr[2]
-			// For ease of use, we'll just make it assocative. 
+			// Lo que carga los NOMBRES de columna en $arr[1] y los TIPOS de columna en $arr[2]
+			// Para mayor comodidad, simplemente se vuelve asociativo. 
 			$i = 0;
 			foreach ($arrNewTableInfo[1] as $name) {
 				$arrAssocTypes[$name] = $arrNewTableInfo[2][$i++];
 			}
 
-			// and NOW we know what the types are for each name.  Lets make sure
-			// that the col you want to change actually exists.
+			// y AHORA conocemos los tipos de cada nombre. Verifiquemos
+			// que la columna que se quiere cambiar realmente exista.
 			if (!isset($arrAssocTypes[$colname])) {
 				$this->debug("SQL Error - Tried to change col $colname, but it doesn't exist", 2);
 				print_r($arrAssocTypes);
 				return false;
 			}
 
-			// Now we need to replace the type of the col in $sqlCreate with the correct one.
+			// Ahora hay que reemplazar el tipo de la columna en $sqlCreate por el correcto.
 			$strOld = "`$colname` ".$arrAssocTypes[$colname];
 			$strNew = "`$colname` ".$type;
 			$sqlNewCreate = str_replace($strOld, $strNew, $sqlCreate);
 
-			// Right. So we've got the new table definition in $sqlNewCreate, now all we need
-			// to do is move the old table out of the way, create the new table, and copy 
-			// everything across.
+			// Bien. Ya tenemos la nueva definición de tabla en $sqlNewCreate; ahora solo hay que
+			// mover la tabla anterior, crear la nueva tabla y copiar 
+			// todo.
 			$this->rename_table($tablename, "{$tablename}_temp");
 			$this->sql($sqlNewCreate, "NONE", true);
 
-			// Create the list of cols to use on the import.
+			// Crear la lista de columnas a usar en la importación.
 			$strAllCols = implode(",", $arrNewTableInfo[1]);
 
-			// Copy everything from the old table to the new
+			// Copiar todo de la tabla anterior a la nueva
 			$sql = "INSERT INTO `$tablename` SELECT $strAllCols FROM {$tablename}_temp";
 			if (!$this->sql($sql, "NONE", true)) {
 				$this->debug("SQL Command Failed: $sql\n".$this->errstr."\n");
@@ -529,13 +529,13 @@ class AGIDB {
   }
 
   function sql_check($sql) {
-	// Anything starting with ALTER is right out. 
+	// Cualquier cosa que empiece con ALTER queda descartada. 
 	if (preg_match('/^ALTER/', $sql)) {
 		$this->debug("SEVERE PROGRAMMING ERROR: Do not use ALTER in SQL Queries. ".
 			"Use SQL Class functions. ABORTING.", 0);
 		exit;
 	}
-	// Make sure that at least one pair of backticks has been found.
+	// Asegurarse de que se haya encontrado al menos un par de acentos graves.
 	if (!preg_match('/\`.+\`/', $sql)) {
 		$this->debug("SEVERE PROGRAMMING ERROR: For portability, COLUMNS must be ".
 			"surrounded by BACK TICKS (`), yet none were found. Continuing.", 0);
@@ -547,10 +547,10 @@ class AGIDB {
 	return $sql;
   }
 
-  // Escape magic characters that are important to databases
+  // Escapar los caracteres mágicos que son importantes para las bases de datos
   function escape($str) {
 
-	// Ensure we're connected to the database.
+	// Asegurar que estamos conectados a la base de datos.
 	if ($this->dbhandle == null) {
 		if (!$this->dbhandle = $this->sql_database_connect()) {
 			$this->debug('SEVERE: Unable to connect to database.', 1);
@@ -563,8 +563,8 @@ class AGIDB {
 			return mysqli_real_escape_string($this->dbhandle, $str);
 		case "sqlite":
 		case "sqlite3":
-			// SQLite only needs to care about single ticks - "'". Escape
-			// that with another tick.
+			// SQLite solo necesita preocuparse por las comillas simples - "'". Escaparlas
+			// con otra comilla.
 			return str_replace("'", "''", $str);
 		default:
 			$this->debug("SEVERE: Database type '".$this->db."' NOT SUPPORTED (escape)", 0);

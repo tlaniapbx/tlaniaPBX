@@ -4,7 +4,7 @@
 <script type="text/javascript">
 <?php
 
-// table of phone models & logo sizes
+// tabla de modelos de teléfono y tamaños de logo
 $phone_models=array(
 	'd40' => array('name' => 'D40', 'size' => '150x45'),
 	'd45' => array('name' => 'D45', 'size' => '150x45'),
@@ -21,7 +21,7 @@ function phone_model_options() {
 
 
 
-// we need our logo stash
+// necesitamos nuestro almacén de logos
 $logos = $digium_phones->get_logos();
 
 $js_logos= json_encode($logos);
@@ -36,7 +36,7 @@ function add_logo_clicked()
 function edit_logo_clicked(id)
 {
 	$('#divaddlogo').slideUp('fast');
-	if ('undefined' == typeof id) { // cancel button
+	if ('undefined' == typeof id) { // botón cancelar
 		$('#diveditlogo').slideUp('fast');
 	} else {
 		$('#diveditlogo').slideDown('fast');
@@ -49,18 +49,18 @@ function edit_logo_clicked(id)
 </script>
 
 <?php
-// deal with uploaded images
+// maneja las imágenes subidas
 if (isset($_GET['logo_upload']) && isset($_FILES['logo_upload']) && $_FILES['logo_upload']['size'] > 0) {
 	$tmp_file = digium_phones_sanitize_filepath($_FILES['logo_upload']['tmp_name']);
 	$filename = basename(digium_phones_sanitize_filepath($_GET['logo_upload']));
 
-	// we need to get the id for our new logo
+	// necesitamos obtener el id de nuestro nuevo logo
 	foreach ($logos as $logo) {
-		// original upload
+		// subida original
 		if ($_POST['logo_name'] == $logo['name']) {
 			$filename = $logo['id'];
 		}
-		// edit upload
+		// subida de edición
 		if ($_POST['edit_logo_name'] == $logo['name']) {
 			$filename = $logo['id'];
 		}

@@ -1,9 +1,9 @@
 <?php
 /*
- * Deterministic test for issabelpbx_db::connect() error reporting
- * (libraries/issabelpbx_DB.php) with the vendored PEAR DB: a DSN naming a
- * driver that is not installed must give a DB_Error without PHP messages and
- * without printing the password, for array and string DSNs.
+ * Prueba determinista del reporte de errores de issabelpbx_db::connect()
+ * (libraries/issabelpbx_DB.php) con PEAR DB incluido: un DSN que nombra un
+ * driver no instalado debe dar un DB_Error sin mensajes de PHP y
+ * sin imprimir la contraseña, tanto para DSN en arreglo como en cadena.
  *
  * Usage: php -d error_reporting=-1 framework/tests/db_connect_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -13,7 +13,7 @@ error_reporting(E_ALL);
 $php_messages = array();
 set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 	if (!(error_reporting() & $errno)) {
-		return false; // silenced with @, as the driver include is
+		return false; // silenciado con @, igual que el include del driver
 	}
 	$GLOBALS['php_messages'][] = "$errstr at ".basename($errfile).":$errline";
 	return true;
@@ -58,8 +58,8 @@ foreach ($dsns as $label => $dsn) {
 	check("$label: password not shown", strpos($text, $secret) === false, $text);
 }
 
-// A failed connection (nothing listens on 127.0.0.1:1) must not show the
-// password of a string DSN in the error user info either.
+// Una conexión fallida (nada escucha en 127.0.0.1:1) tampoco debe mostrar la
+// contraseña de un DSN en cadena en la información de usuario del error.
 if (extension_loaded('mysqli')) {
 	$php_messages = array();
 	$db = issabelpbx_db::connect("mysqli://asteriskuser:$secret@127.0.0.1:1/asterisk");
@@ -72,11 +72,11 @@ if (extension_loaded('mysqli')) {
 	echo "SKIP: mysqli extension not loaded, refused-connection case not run\n";
 }
 
-// db_connect.php must split AMPDBHOST with issabelpbx_db_host_dsn() (shared
-// with the CDR connection): unix(socket), [ipv6]:port, [ipv6], host:port and
-// a plain host. Nothing listens on the addresses used, the connection fails
-// and die_issabelpbx() (stubbed to throw) stops the include; the array DSN
-// it built is inspected.
+// db_connect.php debe dividir AMPDBHOST con issabelpbx_db_host_dsn() (compartido
+// con la conexión CDR): unix(socket), [ipv6]:puerto, [ipv6], host:puerto y
+// un host simple. Nada escucha en las direcciones usadas, la conexión falla
+// y die_issabelpbx() (simulado para lanzar excepción) detiene el include; se inspecciona el DSN
+// en arreglo que construyó.
 if (extension_loaded('mysqli')) {
 	if (!function_exists('die_issabelpbx')) {
 		function die_issabelpbx($text) { throw new RuntimeException((string) $text); }

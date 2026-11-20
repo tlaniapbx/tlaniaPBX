@@ -71,12 +71,12 @@ function fax_change_destination($old_dest, $new_dest) {
 
 function fax_applyhooks() {
     global $currentcomponent;
-    // Add the 'process' function - this gets called when the page is loaded, to hook into
-    // displaying stuff on the page.
+    // Agrega la función 'process': se llama cuando se carga la página, para engancharse a
+    // mostrar cosas en la página.
     $currentcomponent->addguifunc('fax_configpageload');
 }
 
-// This is called before the page is actually displayed, so we can use addguielem(). draws hook on the extensions/users page
+// Se llama antes de mostrar la página, así que podemos usar addguielem(). dibuja el hook en la página de extensions/users
 function fax_configpageload() {
     global $currentcomponent, $version;
     global $display;
@@ -92,12 +92,12 @@ function fax_configpageload() {
             $faxenabled=isset($fax['faxenabled'])?$fax['faxenabled']:'';
             $faxemail=isset($fax['faxemail'])?$fax['faxemail']:'';
             $faxattachformat=isset($fax['faxattachformat'])?$fax['faxattachformat']:'';
-        }//get settings in to variables
+        }//obtiene los ajustes en variables
         $section = __('Fax');
         $toggleemail='if($(this).attr(\'checked\')){$(\'[id^=fax]\').removeAttr(\'disabled\');}else{$(\'[id^=fax]\').attr(\'disabled\',\'true\');$(this).removeAttr(\'disabled\');}';
-        //check for fax prereqs, and alert the user if something is amiss
+        //verifica los prerrequisitos de fax y avisa al usuario si algo anda mal
         $fax=fax_detect();
-        if(!$fax['module'] || ($fax['module'] && (!$fax['ffa'] && !$fax['spandsp'])) || !$ast_lt_18){//missing modules
+        if(!$fax['module'] || ($fax['module'] && (!$fax['ffa'] && !$fax['spandsp'])) || !$ast_lt_18){//módulos faltantes
             $currentcomponent->addguielem($section, new gui_label('error','<font color="red">'.__('ERROR: No FAX modules detected!<br>Fax-related dialplan will <b>NOT</b> be generated.<br>This module requires Fax for Asterisk (res_fax_digium.so) or spandsp based app_fax (res_fax_spandsp.so) to function.').'</font>'));
         }elseif($fax['ffa'] && $fax['license'] < 1){//missing license
             $currentcomponent->addguielem($section, new gui_label('error','<font color="red">'.__('ERROR: No Fax license detected.<br>Fax-related dialplan will <b>NOT</b> be generated!<br>This module has detected that Fax for Asterisk is installed without a license.<br>At least one license is required (it is available for free) and must be installed.').'</font>'));
@@ -131,7 +131,7 @@ function fax_configpageload() {
 
 function fax_configpageinit($pagename) {
     global $currentcomponent;
-    // On a 'new' user, 'tech_hardware' is set, and there's no extension.
+    // En un usuario 'new' tech_hardware está establecido y no hay extensión.
     if (
         isset($_REQUEST['display'])
         && ($_REQUEST['display'] == 'users' || $_REQUEST['display'] == 'extensions')
@@ -143,7 +143,7 @@ function fax_configpageinit($pagename) {
     }
 }
 
-//prosses received arguments
+//procesa los argumentos recibidos
 function fax_configprocess() {
     $action        = isset($_REQUEST['action']) ?$_REQUEST['action']:null;
     $ext        = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:$_REQUEST['extension'];
@@ -162,7 +162,7 @@ function fax_configprocess() {
 
 function fax_dahdi_faxdetect(){
     /*
-     * kepping this always set to true for issabelpbx 2.7 as we cant currently properly detect this - MB
+     * se mantiene siempre en true para issabelpbx 2.7 porque actualmente no podemos detectarlo correctamente - MB
      *
      */
   return true;
@@ -172,7 +172,7 @@ function fax_delete_incoming($extdisplay){
     global $db;
     $opts        = explode('/', $extdisplay);
     $extension    = $opts['0'];
-    $cidnum        = $opts['1']; //set vars
+    $cidnum        = $opts['1']; //establece las variables
     sql("DELETE FROM fax_incoming WHERE cidnum = '"
         . $db->escapeSimple($cidnum)
         . "' and extension = '"
@@ -197,17 +197,17 @@ function fax_destinations(){
 
 //check to see if any fax modules and licenses are loaded in to asterisk
 /**
- * Fax capabilities assumed when the Asterisk Manager is not reachable.
- * On Asterisk 18 and later the only fax stack left is res_fax (app_fax is
- * deprecated in 18 and removed in 19; app_rxfax is out of tree), normally with
- * res_fax_spandsp, so ReceiveFAX is assumed there instead of dropping ext-fax.
- * Older or unknown versions keep the historical "nothing detected" result, and
- * so does a known module directory without res_fax_spandsp.so.
+ * Capacidades de fax asumidas cuando el Asterisk Manager no es accesible.
+ * En Asterisk 18 y posteriores el único stack de fax que queda es res_fax (app_fax está
+ * obsoleto en 18 y eliminado en 19; app_rxfax está fuera del árbol), normalmente con
+ * res_fax_spandsp, así que se asume ReceiveFAX allí en lugar de descartar ext-fax.
+ * Las versiones antiguas o desconocidas mantienen el resultado histórico de "nada detectado", y
+ * también un directorio de módulos conocido sin res_fax_spandsp.so.
  *
- * @param string|null $astver Asterisk version, e.g. "20.5.0"
- * @param string|null $moddir Asterisk module directory (ASTMODDIR); when it is
- *                            an existing directory, res_fax_spandsp.so must be in it
- * @return array same keys as fax_detect(); 'assumed' => true when guessed
+ * @param string|null $astver Versión de Asterisk, p. ej. "20.5.0"
+ * @param string|null $moddir Directorio de módulos de Asterisk (ASTMODDIR); cuando es
+ *                            un directorio existente, res_fax_spandsp.so debe estar en él
+ * @return array las mismas claves que fax_detect(); 'assumed' => true cuando es una suposición
  */
 function fax_detect_without_ami($astver, $moddir = null) {
     $fax = array('module' => null, 'nvfax' => false, 'ffa' => false, 'spandsp' => false, 'receivefax' => 'none', 'license' => '');
@@ -234,16 +234,16 @@ function fax_detect($astver=null){
   $ast_ge_14 = version_compare($astver, '1.4', 'ge');
   $ast_ge_18 = version_compare($astver, '1.8', 'ge');
 
-    // Nothing detected by default (also when Asterisk isn't reachable); callers read these keys
-    // directly, so return them instead of null. Only apps found loaded are ever enabled here, so
-    // NVFaxDetect/rxfax are never emitted where they are absent (Asterisk 21+: res_fax + ReceiveFAX).
+    // Por defecto no se detecta nada (también cuando Asterisk no es accesible); los llamantes leen estas claves
+    // directamente, así que se devuelven en lugar de null. Aquí solo se habilitan las apps que se encuentran cargadas, así que
+    // NVFaxDetect/rxfax nunca se emiten donde no existen (Asterisk 21+: res_fax + ReceiveFAX).
     $fax = array('module' => null, 'nvfax' => false, 'ffa' => false, 'spandsp' => false, 'receivefax' => 'none', 'license' => '');
-    $appfax = $receivefax = false;//return false by default in case asterisk isnt reachable
+    $appfax = $receivefax = false;//devuelve false por defecto por si asterisk no es accesible
     if ($amp_conf['AMPENGINE'] == 'asterisk' && !(isset($astman) && is_object($astman) && $astman->connected())) {
-        // AMI down (e.g. during retrieve_conf at boot): don't drop ext-fax, assume what
-        // every supported Asterisk ships (same idea as core_chan_sip_available()).
+        // AMI caído (p. ej. durante retrieve_conf al arrancar): no descarta ext-fax, asume lo que
+        // incluye todo Asterisk soportado (misma idea que core_chan_sip_available()).
         $fax = fax_detect_without_ami($astver, isset($amp_conf['ASTMODDIR']) ? $amp_conf['ASTMODDIR'] : null);
-        // say so (once per run): ext-fax is then generated from a guess
+        // lo indica (una vez por ejecución): ext-fax se genera entonces a partir de una suposición
         static $assumed_logged = false;
         if (!empty($fax['assumed']) && !$assumed_logged && function_exists('issabelpbx_log')) {
             $assumed_logged = true;
@@ -252,7 +252,7 @@ function fax_detect($astver=null){
         return $fax;
     }
     if ($amp_conf['AMPENGINE'] == 'asterisk' && isset($astman) && $astman->connected()) {
-        //check for fax modules
+        //verifica los módulos de fax
     $module_show_command = $ast_ge_14 ? 'module show like ' : 'show modules like ';
         $app = $astman->send_request('Command', array('Command' => $module_show_command.'res_fax'));
         if (preg_match('/[1-9] modules loaded/', $app['data'])){
@@ -314,30 +314,30 @@ function fax_detect($astver=null){
     return $fax;
 }
 
-/* Characters a caller-id may keep when fax_get_config() passes CALLERID(all) to
- * fax2mail.php on the generated System() command line: letters, digits, space
- * and the punctuation an email/display caller-id needs. Everything else -
- * quotes, dollars, backticks, semicolons, pipes, ampersands, newlines - is
- * stripped, because the callerid is controlled by the inbound caller and ends
- * up inside the shell command System() runs (SEC-1, CWE-78). The same string
- * is an Asterisk FILTER() character set in the dialplan and a preg character
- * class here, so both filter alike; the hyphen stays last because that is
- * where FILTER() and preg read it literally instead of as a range.
+/* Caracteres que un caller-id puede conservar cuando fax_get_config() pasa CALLERID(all) a
+ * fax2mail.php en la línea de comandos System() generada: letras, dígitos, espacio
+ * y la puntuación que necesita un caller-id de email/pantalla. Todo lo demás -
+ * comillas, dólares, comillas invertidas, punto y coma, pipes, ampersands, saltos de línea - se
+ * elimina, porque el callerid lo controla el llamante entrante y termina
+ * dentro del comando de shell que ejecuta System() (SEC-1, CWE-78). La misma cadena
+ * es un conjunto de caracteres FILTER() de Asterisk en el dialplan y una clase de caracteres preg
+ * aquí, así que ambos filtran igual; el guion queda al final porque ahí
+ * es donde FILTER() y preg lo leen literalmente en lugar de como un rango.
  */
 function fax_callerid_allowed_chars() {
-    // '-' first: Asterisk's FILTER() reads a trailing '-' as an unfinished range
+    // '-' primero: el FILTER() de Asterisk lee un '-' final como un rango sin terminar
     return '-A-Za-z0-9 +.():@_<>';
 }
 
-/* Caller-id whitelisted before fax_get_config() puts it on the System()
- * command line; fax2mail.php only prints it in the email subject and body,
- * never executes it. */
+/* Caller-id en lista blanca antes de que fax_get_config() lo ponga en la línea de comandos
+ * de System(); fax2mail.php solo lo imprime en el asunto y el cuerpo del email,
+ * nunca lo ejecuta. */
 function fax_sanitize_callerid($callerid) {
     return preg_replace('/[^'.fax_callerid_allowed_chars().']/', '', (string)$callerid);
 }
 
-/* Default fax e-mail (fax_details FAX_RX_EMAIL), '' when the row is missing:
- * a reinstall finds the legacy columns already migrated and never adds it. */
+/* E-mail de fax por defecto (fax_details FAX_RX_EMAIL), '' cuando falta la fila:
+ * una reinstalación encuentra las columnas legacy ya migradas y nunca lo agrega. */
 function fax_default_rx_email() {
     $row = sql('SELECT value FROM fax_details WHERE `key` = \'FAX_RX_EMAIL\'', 'getRow');
     return is_array($row) && isset($row[0]) ? (string)$row[0] : '';
@@ -353,7 +353,7 @@ function fax_get_config($engine){
   $ast_lt_18 = version_compare($version, '1.8', 'lt');
   $ast_ge_16 = version_compare($version, '1.6', 'ge');
     $fax=fax_detect($version);
-    if($fax['module'] && ($ast_lt_18 || $fax['ffa'] || $fax['spandsp'])){ //dont continue unless we have a fax module in asterisk
+    if($fax['module'] && ($ast_lt_18 || $fax['ffa'] || $fax['spandsp'])){ //no continuar a menos que tengamos un módulo de fax en asterisk
 
     $t38_fb = $ast_ge_16 ? ',f' : '';
         $context='ext-fax';
@@ -381,30 +381,30 @@ function fax_get_config($engine){
     $ext->add($context, $exten, 'receivefax', new ext_stopplaytones(''));
     switch ($fax['module']) {
     case 'app_rxfax':
-      $ext->add($context, $exten, '', new ext_rxfax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif')); //receive fax, then email it on
+      $ext->add($context, $exten, '', new ext_rxfax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif')); //recibe el fax y luego lo envía por email
     break;
     case 'app_fax':
-      // $fax['receivefax'] should be rxfax or receivefax, it could be none in which case we don't know. We'll just make it
-      // ReceiveFAX in that case since it will fail anyhow.
+      // $fax['receivefax'] debería ser rxfax o receivefax; podría ser none, en cuyo caso no sabemos. Simplemente lo dejamos como
+      // ReceiveFAX en ese caso, ya que fallará de todos modos.
       if ($fax['receivefax'] == 'rxfax') {
-        $ext->add($context, $exten, '', new ext_rxfax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif')); //receive fax, then email it on
+        $ext->add($context, $exten, '', new ext_rxfax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif')); //recibe el fax y luego lo envía por email
       } elseif ($fax['receivefax'] == 'receivefax') {
-        $ext->add($context, $exten, '', new ext_receivefax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif'.$t38_fb)); //receive fax, then email it on
+        $ext->add($context, $exten, '', new ext_receivefax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif'.$t38_fb)); //recibe el fax y luego lo envía por email
       } else {
         $ext->add($context, $exten, '', new ext_noop('ERROR: NO Receive FAX application detected, putting in dialplan for ReceiveFAX as default'));
-        $ext->add($context, $exten, '', new ext_receivefax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif'.$t38_fb)); //receive fax, then email it on
+        $ext->add($context, $exten, '', new ext_receivefax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif'.$t38_fb)); //recibe el fax y luego lo envía por email
               $ext->add($context, $exten, '', new ext_execif('$["${FAXSTATUS}" = ""]','Set','FAXSTATUS=${IF($["${FAXOPT(error)}" = ""]?"FAILED LICENSE EXCEEDED":"FAILED FAXOPT: error: ${FAXOPT(error)} status: ${FAXOPT(status)} statusstr: ${FAXOPT(statusstr)}")}'));
       }
     break;
     case 'res_fax':
-      $ext->add($context, $exten, '', new ext_receivefax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif'.$t38_fb)); //receive fax, then email it on
+      $ext->add($context, $exten, '', new ext_receivefax('${ASTSPOOLDIR}/fax/${UNIQUEID}.tif'.$t38_fb)); //recibe el fax y luego lo envía por email
       if ($ast_ge_16) {
         if ($fax['ffa']) {
           $ext->add($context, $exten, '', new ext_execif('$["${FAXSTATUS}"="" | "${FAXSTATUS}" = "FAILED" & "${FAXERROR}" = "INIT_ERROR"]','Set','FAXSTATUS=FAILED LICENSE MAY BE EXCEEDED check log errors'));
         }
         $ext->add($context, $exten, '', new ext_execif('$["${FAXSTATUS:0:6}"="FAILED" && "${FAXERROR}"!="INIT_ERROR"]','Set','FAXSTATUS="FAILED: error: ${FAXERROR} statusstr: ${FAXOPT(statusstr)}"'));
       } else {
-        // Some versions or settings appear to have successful completions continue, so check status and goto hangup code
+        // Algunas versiones o ajustes parecen continuar tras finalizaciones exitosas, así que verifica el estado y salta al código de hangup
         if ($fax['ffa']) {
           $ext->add($context, $exten, '', new ext_execif('$["${FAXOPT(error)}"=""]','Set','FAXSTATUS=FAILED LICENSE MAY BE EXCEEDED'));
         }
@@ -413,25 +413,25 @@ function fax_get_config($engine){
           $ext->add($context, $exten, '', new ext_hangup());
 
     break;
-    default: // unknown
+    default: // desconocido
       $ext->add($context, $exten, '', new ext_noop('No Known FAX Technology installed to receive a fax, aborting'));
             $ext->add($context, $exten, '', new ext_set('FAXSTATUS','FAILED No Known Fax Reception Apps available to process'));
             $ext->add($context, $exten, '', new ext_hangup());
     }
     $exten = 'h';
 
-    // if there is a file there, mail it even if we failed:
+    // si hay un archivo allí, lo envía por email aunque haya fallado:
     $ext->add($context, $exten, '', new ext_gotoif('$[${STAT(e,${ASTSPOOLDIR}/fax/${UNIQUEID}.tif)} = 0]','failed'));
     $ext->add($context, $exten, '', new ext_noop_trace('PROCESSING FAX with status: [${FAXSTATUS}] for: [${FAX_RX_EMAIL}], From: [${CALLERID(all)}]'));
     $ext->add($context, $exten, 'process', new ext_gotoif('$[${LEN(${FAX_RX_EMAIL})} = 0]','noemail'));
-    //delete is a variable so that other modules can prevent it should then need to prosses the file further
+    //delete es una variable para que otros módulos puedan impedirlo si necesitan procesar más el archivo
     $ext->add($context, $exten, 'delete_opt', new ext_set('DELETE_AFTER_SEND', 'true'));
 
-    //CALLERID(all) is set by the inbound caller, so only fax_callerid_allowed_chars()
-    //may reach the System() command line (SEC-1, CWE-78): the old STRREPLACE()/REPLACE()
-    //mangled quotes only and let $(), backticks, ;, |, &, $IFS and newlines through.
-    //FILTER() is the dialplan twin of fax_sanitize_callerid() and has shipped with
-    //asterisk since 1.4, so the old STRREPLACE version split is not needed either.
+    //CALLERID(all) lo establece el llamante entrante, así que solo fax_callerid_allowed_chars()
+    //puede llegar a la línea de comandos de System() (SEC-1, CWE-78): el antiguo STRREPLACE()/REPLACE()
+    //solo alteraba las comillas y dejaba pasar $(), comillas invertidas, ;, |, &, $IFS y saltos de línea.
+    //FILTER() es el equivalente en dialplan de fax_sanitize_callerid() y se incluye con
+    //asterisk desde 1.4, así que tampoco hace falta la antigua separación de versiones con STRREPLACE.
     $ext->add($context, $exten, '', new ext_system('${ASTVARLIBDIR}/bin/fax2mail.php --to "${FAX_RX_EMAIL}" --dest "${FROM_DID}" --callerid \'${FILTER('.fax_callerid_allowed_chars().',${CALLERID(all)})}\' --file ${ASTSPOOLDIR}/fax/${UNIQUEID}.tif --exten "${FAX_FOR}" --delete "${DELETE_AFTER_SEND}" --attachformat "${FAX_ATTACH_FORMAT}"'));
 
       $ext->add($context, $exten, 'end', new ext_macro('hangupcall'));
@@ -443,7 +443,7 @@ function fax_get_config($engine){
       $ext->add($context, $exten, '', new ext_macro('hangupcall'));
 
 
-        //write out res_fax.conf and res_fax_digium.conf
+        //escribe res_fax.conf y res_fax_digium.conf
         fax_write_conf();
 
     $modulename = 'fax';
@@ -452,13 +452,13 @@ function fax_get_config($engine){
     unset($fcc);
 
     if ($fc_simu_fax != '') {
-      $ext->addInclude('from-internal-additional', 'app-fax'); // Add the include from from-internal
+      $ext->addInclude('from-internal-additional', 'app-fax'); // Agrega el include desde from-internal
       $ext->add('app-fax', $fc_simu_fax, '', new ext_setvar('FAX_RX_EMAIL', fax_default_rx_email()));
       $ext->add('app-fax', $fc_simu_fax, '', new ext_goto('1', 's', 'ext-fax'));
       $ext->add('app-fax', 'h', '', new ext_macro('hangupcall'));
     }
-    // This is not really needed but is put here in case some ever accidently switches the order below when
-    // checking for this setting since $fax['module'] will be set there and the 2nd part never checked
+    // Esto no hace realmente falta, pero se pone aquí por si alguien cambia accidentalmente el orden de abajo al
+    // verificar este ajuste, ya que $fax['module'] se establecerá allí y la 2ª parte nunca se revisa
     $fax_settings['force_detection'] = 'yes';
     } else {
     $fax_settings=fax_get_settings();
@@ -474,7 +474,7 @@ function fax_get_config($engine){
         $ext->add('ext-did-0002', 'fax', '', new ext_setvar('__DIRECTION',($amp_conf['INBOUND_NOTRANS'] ? 'INBOUND' : '')));
         $ext->add('ext-did-0002', 'fax', '', new ext_goto('${CUT(FAX_DEST,^,1)},${CUT(FAX_DEST,^,2)},${CUT(FAX_DEST,^,3)}'));
 
-    // Add fax extension to ivr and announcement as inbound controle may be passed quickly to them and still detection is desired
+    // Agrega la extensión de fax al ivr y al announcement, ya que el control de entrada puede pasarse rápido a ellos y aun así se desea la detección
     if (function_exists('ivr_list')) {
             $ivrlist = ivr_list();
             if(is_array($ivrlist)) foreach($ivrlist as $item) {
@@ -502,7 +502,7 @@ function fax_get_incoming($extension=null,$cidnum=null){
     if($extension !== null || $cidnum !== null){
         $sql="SELECT * FROM fax_incoming WHERE extension = ? AND cidnum = ?";
         $settings = $db->getRow($sql, array($extension, $cidnum), DB_FETCHMODE_ASSOC);
-        if(isset($settings['legacy_email'])&&$settings['legacy_email']=='NULL'){$settings['legacy_email']=null;}//convert string to real value
+        if(isset($settings['legacy_email'])&&$settings['legacy_email']=='NULL'){$settings['legacy_email']=null;}//convierte la cadena a un valor real
     }else{
         $sql="SELECT fax_incoming.*, incoming.pricid FROM fax_incoming, incoming where fax_incoming.cidnum=incoming.cidnum and fax_incoming.extension=incoming.extension;";
         $settings=$db->getAll($sql, DB_FETCHMODE_ASSOC);
@@ -521,7 +521,7 @@ function fax_get_user($faxext = ''){
     }
     db_e($settings);
 
-    //make sure were retuning an array (even if its blank)
+    //asegura que devolvemos un arreglo (aunque esté vacío)
     if (!is_array($settings)) {
         $settings = array();
     }
@@ -534,23 +534,23 @@ function fax_get_settings(){
     foreach($settings as $setting => $value){
         $set[$setting]=$value['0'];
     }
-    if(!is_array($set)){$set=array();}//never return a null value
+    if(!is_array($set)){$set=array();}//nunca devuelve un valor null
     return $set;
 }
 
 
 function fax_hook_core($viewing_itemid, $target_menuid){
-    //hmm, not sure why engine_getinfo() isnt being called here?! should probobly read: $info=engine_getinfo();
-    //this is what serves fax code to inbound routing
+    //mmm, no sé por qué no se llama a engine_getinfo() aquí?! probablemente debería leer: $info=engine_getinfo();
+    //esto es lo que sirve el código de fax al enrutamiento de entrada
     $tabindex=null;
     $type=isset($_REQUEST['type'])?$_REQUEST['type']:'';
     $extension=isset($_REQUEST['extension'])?$_REQUEST['extension']:'';
     $cidnum=isset($_REQUEST['cidnum'])?$_REQUEST['cidnum']:'';
     $extdisplay=isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
 
-    //if were editing, get save parms. Get parms
+    //si estamos editando, obtiene los parámetros de guardado. Obtiene los parámetros
 
-    if(!$extension && !$cidnum){//set $extension,$cidnum if we dont already have them
+    if(!$extension && !$cidnum){//establece $extension,$cidnum si todavía no los tenemos
         if ($extdisplay) {
             $opts        = explode('/', $extdisplay);
             $extension    = $opts['0'];
@@ -572,7 +572,7 @@ function fax_hook_core($viewing_itemid, $target_menuid){
     $dahdi=ast_with_dahdi()?__('Dahdi'):__('Zaptel');
     $fax_detect=fax_detect();
     $fax_settings=fax_get_settings();
-    //ensure that we are using destination for both fax detect and the regular calls
+    //asegura que usamos el destino tanto para la detección de fax como para las llamadas normales
         $html='<script type="text/javascript">$(document).ready(function(){
         $("input[name=Submit]").on("click",function(){
             if($("input[name=faxenabled]:checked").val()=="true" && !$("[name=gotoFAX]").val()){//ensure the user selected a fax destination
@@ -588,7 +588,7 @@ function fax_hook_core($viewing_itemid, $target_menuid){
         }
         $html.='</ul></span></a></td>';
 
-        //dont allow detection to be set if we have no valid detection types
+        //no permite establecer la detección si no hay tipos de detección válidos
         if(!$fax_dahdi_faxdetect && !$fax_sip_faxdetect && !$fax_detect['nvfax']){
             $js="if ($(this).val() == 'true'){sweet_alert('".__('No fax detection methods found or no valid license. Faxing cannot be enabled.')."');return false;}";
             $html.='<td>';
@@ -601,11 +601,11 @@ function fax_hook_core($viewing_itemid, $target_menuid){
             $html.='</td></tr>';
         }else{
             /*
-             * show detection options
+             * muestra las opciones de detección
              *
-             * js to show/hide the detection settings. Second slide is always in a
-             * callback so that we ait for the fits animation to complete before
-             * playing the second
+             * js para mostrar/ocultar los ajustes de detección. La segunda animación siempre va en un
+             * callback para esperar a que termine la primera animación antes de
+             * reproducir la segunda
              */
             if($fax['legacy_email']===null && $fax_settings['legacy_mode'] == 'no'){
                 $jsno="$('.faxdetect').slideUp();";
@@ -640,7 +640,7 @@ function fax_hook_core($viewing_itemid, $target_menuid){
 
             $html.='</td></tr>';
         }
-        //fax detection+destinations, hidden if there is fax is disabled
+        //detección de fax + destinos, ocultos si el fax está deshabilitado
         $info=engine_getinfo();
         $html.='<tr class=faxdetect '.($fax['detection']==''?'style="display: none;"':'').'><td><a href="#" class="info">'.__('Fax Detection type').'<span>'.__("Type of fax detection to use.")."<ul><li>".$dahdi.": ".__("use ").$dahdi.__(" fax detection; requires 'faxdetect=' to be set to 'incoming' or 'both' in ").$dahdi.".conf</li><li>".__("SIP: use sip fax detection (t38). Requires asterisk 1.6.2 or greater and 'faxdetect=yes' in the sip config files")."</li><li>".__("NV Fax Detect: Use NV Fax Detection; Requires NV Fax Detect to be installed and recognized by asterisk")."</li></ul>".'.</span></a></td>';
         $html.='<td><select name="faxdetection" tabindex="'.++$tabindex.'" class="componentSelect">';
@@ -652,7 +652,7 @@ function fax_hook_core($viewing_itemid, $target_menuid){
 
         $html.='<tr class="faxdetect" '.($fax['detection']==''?'style="display: none;"':'').'><td><a href="#" class="info">'.__("Fax Detection Time").'<span>'._dgettext('fax','How long to wait and try to detect fax. Please note that callers to a ').$dahdi._dgettext('fax',' channel will hear ringing for this amount of time (i.e. the system wont "answer" the call, it will just play ringing)').'.</span></a></td>';
         $html.='<td><select name="faxdetectionwait" tabindex="'.++$tabindex.'" class="componentSelect">';
-        if(!$fax['detectionwait']){$fax['detectionwait']=4;}//default wait time is 4 second
+        if(!$fax['detectionwait']){$fax['detectionwait']=4;}//el tiempo de espera por defecto es de 4 segundos
         for($i=2;$i < 11; $i++){
             $html.='<option value="'.$i.'" '.($fax['detectionwait']==$i?'SELECTED':'').'>'.$i.'</option>';
         }
@@ -681,22 +681,22 @@ function fax_hookGet_config($engine){
   } else {
     $fax_settings=fax_get_settings();
   }
-    if($fax_settings['force_detection'] == 'yes'){ //dont continue unless we have a fax module in asterisk
+    if($fax_settings['force_detection'] == 'yes'){ //no continuar a menos que tengamos un módulo de fax en asterisk
         global $ext;
         global $engine;
         $routes=fax_get_incoming();
         foreach($routes as $current => $route){
       if ($route['detection'] == 'nvfax' && !$fax['nvfax']) {
-        //TODO: add notificatoin to notification panel that this was skipped because NVFaxdetec not present
-        continue; // skip this one if there is no NVFaxdetect installed on this system
+        //TODO: agregar una notificación al panel de notificaciones de que esto se omitió porque NVFaxdetect no está presente
+        continue; // omite este si no hay NVFaxdetect instalado en este sistema
       }
-            if($route['extension']=='' && $route['cidnum']){//callerID only
+            if($route['extension']=='' && $route['cidnum']){//solo callerID
                 $extension='s/'.$route['cidnum'];
                 $context=($route['pricid']=='CHECKED')?'ext-did-0001':'ext-did-0002';
             }else{
-                if(($route['extension'] && $route['cidnum'])||($route['extension']=='' && $route['cidnum']=='')){//callerid+did / any/any
+                if(($route['extension'] && $route['cidnum'])||($route['extension']=='' && $route['cidnum']=='')){//callerid+did / cualquiera/cualquiera
                     $context='ext-did-0001';
-                }else{//did only
+                }else{//solo did
                     $context='ext-did-0002';
                 }
                 $extension=($route['extension']!=''?$route['extension']:'s').($route['cidnum']==''?'':'/'.$route['cidnum']);
@@ -716,7 +716,7 @@ function fax_hookGet_config($engine){
         }
               $ext->splice($context, $extension, 'dest-ext', new ext_setvar('FAX_RX_EMAIL',$fax_rx_email));
       }
-            //If we have fax incoming, we need to set fax detection to yes if we are on Asterisk 11 or newer
+            //Si hay fax entrante, hay que establecer la detección de fax en yes si estamos en Asterisk 11 o más reciente
             if ($ast_ge_11) {
                 $ext->splice($context, $extension, 'dest-ext', new ext_setvar('FAXOPT(faxdetect)', 'yes'));
             }
@@ -749,7 +749,7 @@ function fax_hookProcess_core(){
     } else {
         $legacy_email=isset($_REQUEST['legacy_email'])?$_REQUEST['legacy_email']:'';
     }
-        fax_delete_incoming($extdisplay);    //remove mature entry on edit or delete
+        fax_delete_incoming($extdisplay);    //elimina la entrada obsoleta al editar o eliminar
         if (($action == 'edtIncoming' || $action == 'addIncoming') && $enabled != 'false'){
             fax_save_incoming($cidnum,$extension,$enabled,$detection,$detectionwait,$dest,$legacy_email);
         }
@@ -786,7 +786,7 @@ function fax_sip_faxdetect(){
      return true;
 }
 
-//write out res_fax.conf and res_fax_digium.conf
+//escribe res_fax.conf y res_fax_digium.conf
 function fax_write_conf(){
     global $amp_conf, $WARNING_BANNER;
     $set=fax_get_settings();
@@ -816,27 +816,27 @@ function fax_write_conf(){
 }
 
 /**
- * Converts a file to different format
- * @param string - conversion type in the format of 'from2to'
- * @param string - path to origional file
- * @param string - path to save new file
- * @param bool - wether to keep or delete the orgional file
+ * Convierte un archivo a un formato distinto
+ * @param string - tipo de conversión en el formato 'from2to'
+ * @param string - ruta al archivo original
+ * @param string - ruta donde guardar el archivo nuevo
+ * @param bool - si se conserva o se elimina el archivo original
  *
- * @return string - path to fresh pdf
+ * @return string - ruta al pdf nuevo
  *
- * Supported conversions:
+ * Conversiones soportadas:
  *    - pdf2tif
  *    - tif2pdf
  *    - ps2tif
  */
 function fax_file_convert($type, $in, $out = '', $keep_orig = false, $opts = array()) {
     global $amp_conf;
-    //ensure file exists
+    //asegura que el archivo exista
     if (!is_file($in)) {
         return false;
     }
 
-    //set out filename if not specified
+    //establece el nombre del archivo de salida si no se especificó
     if (!$out) {
         switch ($type) {
             case 'pdf2tif':
@@ -849,7 +849,7 @@ function fax_file_convert($type, $in, $out = '', $keep_orig = false, $opts = arr
         }
         $pathinfo = pathinfo($in);
 
-        //php < 5.2 doesnt provide filename
+        //php < 5.2 no proporciona filename
         if (!isset($pathinfo['filename'])) {
             $pathinfo['filename']
                 = substr($pathinfo['basename'], 0,
@@ -865,12 +865,12 @@ function fax_file_convert($type, $in, $out = '', $keep_orig = false, $opts = arr
                     . $ext;
     }
 
-    //if file exists, assume its been converted already
+    //si el archivo existe, asume que ya fue convertido
     if (file_exists($out)) {
         return $out;
     }
 
-    //ensure cli command exists
+    //asegura que el comando cli exista
     switch ($type) {
         case 'pdf2tif':
         case 'ps2tif':
@@ -890,7 +890,7 @@ function fax_file_convert($type, $in, $out = '', $keep_orig = false, $opts = arr
             break;
     }
 
-    //convert!
+    //¡convierte!
     switch ($type) {
         case 'pdf2tif':
         case 'ps2tif':
@@ -912,7 +912,7 @@ function fax_file_convert($type, $in, $out = '', $keep_orig = false, $opts = arr
 
     exec($cmd, $ret, $status);
 
-    //remove original
+    //elimina el original
     if ($status === 0 && !$keep_orig) {
         unlink($in);
     }
@@ -921,15 +921,15 @@ function fax_file_convert($type, $in, $out = '', $keep_orig = false, $opts = arr
 }
 
 /**
- * Get info on a tiff file. Require tiffinfo
- * @param string - absolute path to file
- * @param string - specifc option to receive
+ * Obtiene información de un archivo tiff. Requiere tiffinfo
+ * @param string - ruta absoluta al archivo
+ * @param string - opción específica a recibir
  *
- * @return mixed - if $opt & exists returns a string, else bool false,
- * otherwise an array of details
+ * @return mixed - si $opt existe devuelve una cadena, de lo contrario false bool,
+ * en otro caso un arreglo de detalles
  */
 function fax_tiffinfo($file, $opt = '') {
-    //ensure file exists
+    //asegura que el archivo exista
     if (!is_file($file)) {
         return false;
     }
@@ -955,8 +955,8 @@ function fax_tiffinfo($file, $opt = '') {
         return false;
     }
 
-    //special case prossesing
-    //Page Number: defualt format = 0-0. Use only first set of digits, increment by 1
+    //procesamiento de casos especiales
+    //Page Number: formato por defecto = 0-0. Usa solo el primer grupo de dígitos, incrementado en 1
     $info['Page Number'] = explode('-', $info['Page Number']);
     $info['Page Number'] = $info['Page Number'][0] + 1;
 

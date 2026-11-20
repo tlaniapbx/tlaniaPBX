@@ -10,7 +10,7 @@
 //MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 //GNU General Public License for more details.
 
-$dispnum = 'dialplaninjection'; //used for switch on config.php
+$dispnum = 'dialplaninjection'; //usado para el switch en config.php
 $rnaventries = array();
 $contexts    = dialplaninjection_getinjections();
 foreach ($contexts as $row) {

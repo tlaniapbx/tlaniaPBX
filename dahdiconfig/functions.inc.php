@@ -12,14 +12,14 @@ global $db;
 /**
 * DAHDI CONF
 *
-* This class contains all the functions to configure asterisk via issabelpbx
+* Esta clase contiene todas las funciones para configurar asterisk mediante issabelpbx
 */
 class dahdiconfig_conf {
 	public $cards;
 
 	public function __construct() {
 		$this->cards = new dahdi_cards();
-		//TODO remove
+		//TODO eliminar
 		global $amp_conf;
 		if (!$amp_conf['DAHDIDISABLEWRITE']) {
 			$this->cards->write_modprobe();
@@ -29,7 +29,7 @@ class dahdiconfig_conf {
 	}
 
 	public function get_filename() {
-		//TODO: remove
+		//TODO: eliminar
 		global $amp_conf;
 		return !$amp_conf['DAHDIDISABLEWRITE'] ? array('chan_dahdi_general.conf', 'chan_dahdi_groups.conf', 'chan_dahdi.conf') : array();
 	}
@@ -98,7 +98,7 @@ class dahdiconfig_conf {
 
 					$groups = json_decode($span['additional_groups'],TRUE);
 					foreach($groups as $gkey => $data) {
-						//Add option for skip group for people who don't want to use all channels
+						//Agrega una opción para omitir el grupo, para quienes no quieren usar todos los canales
 						if ($data['group'] == 's' || empty($data['fxx'])){
 							continue;
 						}
@@ -215,17 +215,17 @@ function dahdi_array2chans($arr) {
 	$seq_count = 0;
 	$first = '';
 	foreach($arr as $key => $chan) {
-		//Separator
+		//Separador
 		$sep = ($seq_count > 0) ? '-' : ',';
 		switch($key) {
 			case 0:
-				//First chan in array
+				//Primer canal del arreglo
 				$first = $chan;
 				$prev = $chan;
 				$conf_chans[$seq] = $chan;
 			break;
 			case $total_chans:
-				//Last chan in array
+				//Último canal del arreglo
 				if($prev == ($chan-1)) {
 					$conf_chans[$seq] = $first.$sep.$chan;
 				} else {
@@ -235,12 +235,12 @@ function dahdi_array2chans($arr) {
 			break;
 			default:
 				if($prev == ($chan-1)) {
-					//Old Set
+					//Conjunto anterior
 					$conf_chans[$seq] = $first.$sep.$chan;
 					$seq_count++;
 					$prev = $chan;
 				} else {
-					//New Set
+					//Conjunto nuevo
 					$seq++;
 					$conf_chans[$seq] = $chan;
 					$seq_count = 0;
@@ -253,7 +253,7 @@ function dahdi_array2chans($arr) {
 	return implode(',',$conf_chans);
 }
 
-// list unused DAHDI fxs channels that can be configured for extensions
+// lista los canales DAHDI fxs sin usar que se pueden configurar para extensiones
 //
 function dahdiconfig_get_unused_fxs_channels($current_device='') {
 	$all_channels = sql('SELECT * FROM dahdi_analog WHERE type = "fxs"','getAll',DB_FETCHMODE_ASSOC);
@@ -282,7 +282,7 @@ function dahdiconfig_get_unused_fxs_channels($current_device='') {
 function _dahdiconfig_gsort($a, $b) {
 	$gn_a = substr($a,1);
 	$gn_b = substr($b,1);
-	// PHP 8 deprecates bool returns from sort callbacks; same order.
+	// PHP 8 depreca los retornos bool de los callbacks de sort; mismo orden.
 	if ($gn_a == $gn_b) {
 		return $b <=> $a;
 	} else {
@@ -291,7 +291,7 @@ function _dahdiconfig_gsort($a, $b) {
 }
 
 function dahdiconfig_get_unused_trunk_options($current_identifier='') {
-	//TODO: remove
+	//TODO: eliminar
 	global $amp_conf;
 	$avail_group = array();
 	$analog_chan = array();
@@ -300,7 +300,7 @@ function dahdiconfig_get_unused_trunk_options($current_identifier='') {
 	$dahdi_cards = new dahdi_cards();
 	$analog_ports = $dahdi_cards->get_fxo_ports();
 
-	// Get Analog Groups and Channels for FXO
+	// Obtiene los grupos y canales analógicos para FXO
 	//
 	foreach ($analog_ports as $port) {
 		$port_details = $dahdi_cards->get_port($port);
@@ -312,8 +312,8 @@ function dahdiconfig_get_unused_trunk_options($current_identifier='') {
 		$avail_group["R$grp"] = array('identifier' => "R$grp",'name' => sprintf(__("Group %s Round Robin Descending"),$grp),'alarms' => '','selected' => ($current_identifier == "R$grp"));
 		$analog_chan[$chan] = array('identifier' => $chan, 'name' => sprintf(__("Analog Channel %s"),$chan),'alarms' => '','selected' => ($current_identifier == $chan));
 	}
-	// Get Digital Groups and Channels. Channels are not that useful
-	// but can be helpful when testing bad channels
+	// Obtiene los grupos y canales digitales. Los canales no son tan útiles
+	// pero pueden servir al probar canales defectuosos
 	//
 	$digital_spans = $dahdi_cards->get_spans();
 	foreach ($digital_spans as $span) {
@@ -329,7 +329,7 @@ function dahdiconfig_get_unused_trunk_options($current_identifier='') {
 				$avail_group["r$grp"] = array('identifier' => "r$grp",'name' => sprintf(__("Group %s Round Robin Ascending"),$grp),'alarms' => '','selected'  => ($current_identifier == "r$grp"));
 				$avail_group["R$grp"] = array('identifier' => "R$grp",'name' => sprintf(__("Group %s Round Robin Descending"),$grp),'alarms' => '','selected' => ($current_identifier == "R$grp"));
 			} else {
-				//TODO: figure out the possible alarms and the create proper hiearchy of what to report
+				//TODO: determinar las posibles alarmas y crear una jerarquía adecuada de qué reportar
 				//
 				if ($alarms == 'RED' || $avail_group["g$grp"]['alarms'] == '') {
 					$avail_group["g$grp"]['alarms'] = $alarms;
@@ -370,8 +370,8 @@ function dahdiconfig_configpageinit($dispnum) {
 	switch ($dispnum) {
 		case 'devices':
 		case 'extensions':
-		// if tech_hardware set, this is an initial extension/device creation
-		// otherwise, determine if the target extension/device is DAHDI
+		// si tech_hardware está establecido, es la creación inicial de una extensión/dispositivo
+		// de lo contrario, determina si la extensión/dispositivo de destino es DAHDI
 		//
 		if (isset($_REQUEST['tech_hardware']) && $_REQUEST['tech_hardware'] == 'dahdi_generic') {
 			$extdisplay = '';
@@ -410,7 +410,7 @@ function dahdiconfig_configpageinit($dispnum) {
 			}
 			$_REQUEST['dahdi_current_channel'] = $trunk_details['channelid'];
 		}
-		// dahdiconfig_hook_core will see this and create the needed selelect structure
+		// dahdiconfig_hook_core lo verá y creará la estructura de select necesaria
 		//
 		$_REQUEST['display_dahdi_select'] = 'true';
 		break;
@@ -453,7 +453,7 @@ function dahdiconfig_hook_core($viewing_itemid, $target_menuid) {
 	$html = '';
 	if ($target_menuid == 'trunks' && isset($_REQUEST['display_dahdi_select']) && $_REQUEST['display_dahdi_select'] == 'true') {
 
-		// TODO: If list is exhausted, write message that no options left
+		// TODO: Si se agota la lista, escribir un mensaje indicando que no quedan opciones
 		//
 		$avail_trunks = dahdiconfig_get_unused_trunk_options($_REQUEST['dahdi_current_channel']);
 		if (!empty($avail_trunks)) {
@@ -499,7 +499,7 @@ function dahdiconfig_hook_core($viewing_itemid, $target_menuid) {
 	return $html;
 }
 
-//hook gui function
+//función del hook de gui
 //
 function dahdiconfig_devices_configpageload() {
 	dahdiconfig_configpageload('device');
@@ -516,7 +516,7 @@ function dahdiconfig_configpageload($mode) {
 
 	$dahdi_channel_select = $currentcomponent->getoptlist('dahdi_channel_select');
 	if (!empty($dahdi_channel_select)) {
-		// Generate Channel Select, on submit populuate device channel, dial and signalling fields
+		// Genera el Select de canales; al enviar, llena los campos de canal, dial y signalling del dispositivo
 		$currentcomponent->addguielem($section, new gui_selectbox(
 		'dahdi_channel',
 		$dahdi_channel_select,
@@ -527,7 +527,7 @@ function dahdiconfig_configpageload($mode) {
 		"javascript:if (document.frm_{$mode}s.dahdi_channel.value) {parts = document.frm_{$mode}s.dahdi_channel.value.split(':');document.frm_{$mode}s.devinfo_channel.value = parts[0];document.frm_{$mode}s.devinfo_dial.value = 'DAHDI/'+parts[0];document.frm_{$mode}s.devinfo_signalling.value = parts[1]; } else { document.frm_{$mode}s.devinfo_channel.value = ''}"
 	));
 
-	// On pageload hide channel, signalling and dial fields and select dahdi_channel based on channel field's contents
+	// Al cargar la página oculta los campos de canal, signalling y dial y selecciona dahdi_channel según el contenido del campo de canal
 	$js = '<script type="text/javascript">
 	$(document).ready(function(){
 		$("#dahdi_channel").val($("#devinfo_channel").val()+":"+$("#devinfo_signalling").val());
@@ -541,7 +541,7 @@ function dahdiconfig_configpageload($mode) {
 	</script>';
 	$currentcomponent->addguielem($section, new guielement('dahdi-chan-html', $js, ''));
 } else {
-	// No available channels so display that and hide channel, signalling and dial fields
+	// No hay canales disponibles: lo muestra y oculta los campos de canal, signalling y dial
 	$currentcomponent->addguielem($section, new gui_label('no_dahdi_channel', __('No Unused DAHDi Channels Available')));
 	$js = '<script type="text/javascript">
 	$(document).ready(function(){
@@ -567,7 +567,7 @@ function dahdiconfig_trunks_configpageload() {
 		});
 	});
 	</script>';
-	//Hide Dahdi Identifier original setting
+	//Oculta el ajuste original de Dahdi Identifier
 	$currentcomponent->addguielem('_top', new guielement('dahdi-chan-html', $js, ''));
 }
 

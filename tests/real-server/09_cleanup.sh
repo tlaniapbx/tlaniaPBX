@@ -1,10 +1,10 @@
 #!/bin/bash
-# Remove every GUITEST object through the GUI (edit page + its form posted with the delete action),
-# Apply Config, then drop the AstDB/registrar residue and the test recordings of 79xx calls made
-# since 00_start, and list leftovers (the "leftovers" query must print nothing). CDR/CEL rows stay.
+# Elimina cada objeto GUITEST mediante la GUI (página de edición + su formulario enviado con la acción de borrado),
+# Apply Config, luego descarta los residuos de AstDB/registrar y las grabaciones de prueba de las llamadas 79xx hechas
+# desde 00_start, y lista los sobrantes (la consulta "leftovers" no debe imprimir nada). Las filas de CDR/CEL permanecen.
 . ./lib.sh
 pkill -f "$X/" 2>/dev/null; hangup_ours
-del() { # query formid [overrides]
+del() { # consulta formid [anulaciones]
   local q=$1 id=$2; shift 2; local code; code=$(gpost "$q" "$id" "$@"); echo "del $q HTTP $code"; }
 for m in $(mx "SELECT miscapps_id FROM miscapps WHERE description LIKE 'GUITEST%'"); do del "display=miscapps&extdisplay=$m" mainform action=delete; done
 RID=$(mx "SELECT route_id FROM outbound_routes WHERE name='GUITEST-OUT'"); [ -n "$RID" ] && del "display=routing&extdisplay=$RID" mainform action=delete
@@ -29,8 +29,8 @@ for i in $(mx "SELECT id FROM ivr_details WHERE name='GUITEST IVR'"); do del "di
 for i in $(mx "SELECT announcement_id FROM announcement WHERE description='GUITEST ANN'"); do del "display=announcement&extdisplay=$i" mainform action=delete; done
 for e in 7901 7902 7903 7905 7906 7907; do [ -n "$(mx "SELECT 1 FROM users WHERE extension='$e' AND name LIKE 'GUITEST%'")" ] && del "display=extensions&extdisplay=$e" frm_extensions action=del; done
 apply && echo APPLIED
-# AstDB residue left by feature codes / registrations of the deleted GUITEST devices
-# (never the lab phone PHONE_EXT, which lives in the same 79xx range)
+# residuo de AstDB dejado por códigos de función / registros de los dispositivos GUITEST eliminados
+# (nunca el teléfono del laboratorio PHONE_EXT, que vive en el mismo rango 79xx)
 ast "database show" | grep -E "^/(CALLTRACE|RECCONF)/79[0-9][0-9] |^/CustomDevstate/(DEV)?(CF|DND|FOLLOWME|PAGE)79[0-9][0-9] " | grep -vE "[/A-Z]$PHONE_EXT " | awk '{print $1}' | while read k; do ast "database del $(dirname "${k#/}") $(basename "$k")" >/dev/null; done
 for k in $(ast "database show registrar/contact" | grep -oE "^/registrar/contact/79[0-9][0-9];@[0-9a-f]+" | grep -v "/$PHONE_EXT;"); do ast "database del registrar/contact ${k#/registrar/contact/}" >/dev/null; done
 [ -s $T45/start ] && find /var/spool/asterisk/monitor -type f -newermt "@$(cat $T45/start)" -name '*-79[0-9][0-9]-*' ! -name "*-$PHONE_EXT-*" -delete

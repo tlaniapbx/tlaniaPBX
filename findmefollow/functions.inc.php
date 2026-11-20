@@ -5,8 +5,8 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //  Copyright (C) 2006 Philippe Lindheimer
 //
 
-/* 	Generates dialplan for findmefollow
-	We call this with retrieve_conf
+/* 	Genera el dialplan de findmefollow
+	Lo llamamos con retrieve_conf
 */
 
 function findmefollow_destinations() {
@@ -23,10 +23,10 @@ function findmefollow_destinations() {
 		return null;
   }
 
-  //TODO: need to do a join with user to get the displayname also
+  //TODO: es necesario hacer un join con user para obtener también el displayname
 
-  //TODO: if extdisplay is set, sort such that this extension's follow-me is at the top of the list if they have one
-  //      alternatively, only put this extension's follow-me since you should not be able to force to others and you can use their extension
+  //TODO: si extdisplay está establecido, ordenar de modo que el follow-me de esta extensión quede al inicio de la lista si lo tiene
+  //      alternativamente, poner solo el follow-me de esta extensión, ya que no se debería poder forzar a otros y se puede usar su extensión
 	//$results = findmefollow_list();
 	$sql = 'SELECT grpnum FROM findmefollow WHERE grpnum = ?';
 	$grpnum = $db->getOne($sql, array($extdisplay));
@@ -34,7 +34,7 @@ function findmefollow_destinations() {
 		die_issabelpbx($grpnum->getDebugInfo());
 	}
 	
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	if ($grpnum != '') {
     $extens[] = array('destination' => 'ext-findmefollow,FM'.$grpnum.',1', 'description' => __("Force Follow Me"));
 		return $extens;
@@ -44,7 +44,7 @@ function findmefollow_destinations() {
 }
 
 function findmefollow_get_config($engine) {
-	global $ext;  // is this the best way to pass this?
+	global $ext;  // ¿es esta la mejor forma de pasar esto?
 	global $amp_conf;
 	switch($engine) {
 		case "asterisk":
@@ -64,7 +64,7 @@ function findmefollow_get_config($engine) {
 			$ext->addInclude('from-internal-additional','fmgrps',_dgettext('findmefollow','Follow Me Groups'));
 			$contextname = 'ext-findmefollow';
 
-			// Before creating all the contexts, let's make a list of hints if needed
+			// Antes de crear todos los contextos, hagamos una lista de hints si es necesario
 			//
 			if ($amp_conf['USEDEVSTATE'] && $fmf_code != '') {
 				$device_list = core_devices_list("all", 'full', true);
@@ -104,21 +104,21 @@ function findmefollow_get_config($engine) {
 					if($ringing == 'Ring' || empty($ringing) ) {
 						$dialopts = '${DIAL_OPTIONS}';
 					} else {
-						// We need the DIAL_OPTIONS variable
+						// Necesitamos la variable DIAL_OPTIONS
             if (!isset($sops)) {
 						  $sops = sql("SELECT value from globals where variable='DIAL_OPTIONS'", "getRow");
             }
 						$dialopts = "m({$ringing})".str_replace('r', '', $sops[0]);
 					}
 
-					// Direct target to Follow-Me come here bypassing the followme/ddial conditional check
+					// Los destinos directos a Follow-Me llegan aquí sin pasar por la verificación condicional de followme/ddial
 					//
 					$ext->add($contextname, 'FM'.$grpnum, '', new ext_goto("FM$grpnum","$grpnum"));
 
 					//
-					// If the followme is configured for extension dialing to go to the the extension and not followme then
-					// go there. This is often used in VmX Locater functionality when the user does not want the followme
-					// to automatically be called but only if chosen by the caller as an alternative to going to voicemail
+					// Si followme está configurado para que el marcado por extensión vaya a la extensión y no a followme,
+					// ir allí. Esto se usa a menudo en la funcionalidad VmX Locater cuando el usuario no quiere que followme
+					// se llame automáticamente sino solo si el llamante lo elige como alternativa a ir al buzón de voz
 					//
 					$ext->add($contextname, $grpnum, '', new ext_gotoif('$[ "${DB(AMPUSER/'.$grpnum.'/followme/ddial)}" = "EXTENSION" ]', 'ext-local,'.$grpnum.',1'));
 					$ext->add($contextname, $grpnum, 'FM'.$grpnum, new ext_macro('user-callerid'));
@@ -135,17 +135,17 @@ function findmefollow_get_config($engine) {
 					$ext->add($contextname, $grpnum, '', new ext_set('__EXTTOCALL','${EXTEN}'));
 					$ext->add($contextname, $grpnum, '', new ext_set('__PICKUPMARK','${EXTEN}'));
 
-					// block voicemail until phone is answered at which point a macro should be called on the answering
-					// line to clear this flag so that subsequent transfers can occur, if already set by a the caller
-					// then don't change.
+					// bloquear el buzón de voz hasta que se conteste el teléfono, momento en que debe llamarse a un macro en la línea
+					// que contesta para limpiar esta marca y permitir transferencias posteriores, si ya la estableció el llamante
+					// entonces no cambiar.
 					//
 					$ext->add($contextname, $grpnum, '', new ext_macro('blkvm-setifempty'));
 					$ext->add($contextname, $grpnum, '', new ext_gotoif('$["${GOSUB_RETVAL}" = "TRUE"]', 'skipov'));
 					$ext->add($contextname, $grpnum, '', new ext_macro('blkvm-set','reset'));
 					$ext->add($contextname, $grpnum, '', new ext_setvar('__NODEST', ''));
 
-					// Remember if NODEST was set later, but clear it in case the call is answered so that subsequent
-					// transfers work.
+					// Recordar si NODEST se estableció después, pero limpiarlo por si la llamada se contesta, para que las transferencias posteriores
+					// las transferencias funcionen.
 					//
 					$ext->add($contextname, $grpnum, 'skipov', new ext_setvar('RRNODEST', '${NODEST}'));
 					$ext->add($contextname, $grpnum, 'skipvmblk', new ext_setvar('__NODEST', '${EXTEN}'));
@@ -153,58 +153,58 @@ function findmefollow_get_config($engine) {
 					$ext->add($contextname, $grpnum, '', new ext_gosubif('$[${DB_EXISTS(AMPUSER/'.$grpnum.'/followme/changecid)} = 1 & "${DB(AMPUSER/'.$grpnum.'/followme/changecid)}" != "default" & "${DB(AMPUSER/'.$grpnum.'/followme/changecid)}" != ""]', 'sub-fmsetcid,s,1'));
 
 
-					// deal with group CID prefix
+					// manejar el prefijo de CID del grupo
 					if ($grppre != '') {
 						// $ext->add($contextname, $grpnum, '', new ext_macro('prepend-cid', $grppre)); // MACRO DEPRECATION
 						$ext->add($contextname, $grpnum, '', new ext_gosub('1','s','sub-prepend-cid', $grppre));
 					}
-					// recording stuff
+					// cosas de grabación
 					$ext->add($contextname, $grpnum, '', new ext_setvar('RecordMethod','Group'));
 
-          // Note there is no cancel later as the special case of follow-me, if they say record, it should stick
+          // Nótese que no hay cancelación posterior porque, como caso especial de follow-me, si piden grabar debe mantenerse
           $ext->add($contextname, $grpnum, 'checkrecord', new ext_gosub('1','s','sub-record-check',"exten,$grpnum,"));
 
 					// MODIFIED (PL)
-					// Add Alert Info if set but don't override and already set value (could be from ringgroup, directdid, etc.)
+					// Agregar Alert Info si está establecido, pero sin sobrescribir un valor ya establecido (podría venir de ringgroup, directdid, etc.)
 					//
 					if ((isset($dring) ? $dring : '') != '') {
-						// If ALERTINFO is set, then skip to the next set command. This was modified to two lines because the previous
-						// IF() couldn't handle ':' as part of the string. The jump to PRIORITY+2 allows for now destination label
-						// which is needed in the 2.3 version.
+						// Si ALERTINFO está establecido, saltar al siguiente comando set. Se modificó a dos líneas porque el
+						// IF() anterior no podía manejar ':' como parte de la cadena. El salto a PRIORITY+2 permite no tener etiqueta de destino
+						// que se necesita en la versión 2.3.
 						$ext->add($contextname, $grpnum, '', new ext_gotoif('$["x${ALERT_INFO}"!="x"]','$[${PRIORITY}+2]'));
 						$ext->add($contextname, $grpnum, '', new ext_setvar("__ALERT_INFO", str_replace(';', '\;', $dring) ));
 					}
-					// If pre_ring is set, then ring this number of seconds prior to moving on
+					// Si pre_ring está establecido, timbrar esta cantidad de segundos antes de continuar
 					if ((isset($strategy) ? substr($strategy,0,strlen('ringallv2')) : '') != 'ringallv2') {
 						$ext->add($contextname, $grpnum, '', new ext_gotoif('$[$[ "${DB(AMPUSER/'.$grpnum.'/followme/prering)}" = "0" ] | $[ "${DB(AMPUSER/'.$grpnum.'/followme/prering)}" = "" ]] ', 'skipsimple'));
 						$ext->add($contextname, $grpnum, '', new ext_macro('simple-dial',$grpnum.',${DB(AMPUSER/'."$grpnum/followme/prering)}"));
 					}
 
-					// group dial
+					// marcado de grupo
 					$ext->add($contextname, $grpnum, 'skipsimple', new ext_setvar('RingGroupMethod',$strategy));
 					$ext->add($contextname, $grpnum, '', new ext_setvar('_FMGRP',$grpnum));
 
                                         if ((isset($annmsg_id) ? $annmsg_id : '')) {
 						$annmsg = recordings_get_file($annmsg_id);
-						// should always answer before playing anything, shouldn't we ?
+						// siempre debería contestar antes de reproducir algo, ¿no?
 						$ext->add($contextname, $grpnum, '', new ext_gotoif('$[$["${DIALSTATUS}" = "ANSWER"] | $["foo${RRNODEST}" != "foo"]]','DIALGRP'));			
 						$ext->add($contextname, $grpnum, '', new ext_answer(''));
 						$ext->add($contextname, $grpnum, '', new ext_wait(1));
 						$ext->add($contextname, $grpnum, '', new ext_playback($annmsg));
 					}
 
-					// Create the confirm target
+					// Crear el destino de confirmación
 					$len=strlen($grpnum)+4;
 					$remotealert = recordings_get_file($remotealert_id);
 					$toolate = recordings_get_file($toolate_id);
 					$ext->add("fmgrps", "_RG-{$grpnum}.", '', new ext_set('CDR_PROP(disable)', '1'));
 					$ext->add("fmgrps", "_RG-{$grpnum}.", '', new ext_macro('dial','${DB(AMPUSER/'."$grpnum/followme/grptime)},$dialopts" . "U(macro-confirm^{$remotealert}^{$toolate}^{$grpnum})".',${EXTEN:'.$len.'}'));
 
-					// If grpconf == ENABLED call with confirmation ELSE call normal
+					// Si grpconf == ENABLED llamar con confirmación; de lo contrario llamar normalmente
 					$ext->add($contextname, $grpnum, 'DIALGRP', new 
 					    ext_gotoif('$[("${DB(AMPUSER/'.$grpnum.'/followme/grpconf)}"="ENABLED") | ("${FORCE_CONFIRM}"!="") ]', 'doconfirm'));
 
-					// Normal call
+					// Llamada normal
 					if ((isset($strategy) ? substr($strategy,0,strlen('ringallv2')) : '') != 'ringallv2') {
 						$ext->add($contextname, $grpnum, '', new ext_macro('dial','${DB(AMPUSER/'."$grpnum/followme/grptime)},$dialopts,".'${DB(AMPUSER/'."$grpnum/followme/grplist)}"));
 					} else {
@@ -212,7 +212,7 @@ function findmefollow_get_config($engine) {
 					}
 					$ext->add($contextname, $grpnum, '', new ext_goto('nextstep'));
 
-					// Call Confirm call
+					// Llamada con confirmación
 					if ((isset($strategy) ? substr($strategy,0,strlen('ringallv2')) : '') != 'ringallv2') {
 						$ext->add($contextname, $grpnum, 'doconfirm', new ext_macro('dial-confirm','${DB(AMPUSER/'."$grpnum/followme/grptime)},$dialopts,".'${DB(AMPUSER/'."$grpnum/followme/grplist)},".$grpnum));
 					} else {
@@ -221,8 +221,8 @@ function findmefollow_get_config($engine) {
 
 					$ext->add($contextname, $grpnum, 'nextstep', new ext_setvar('RingGroupMethod',''));
 
-					// Did the call come from a queue or ringgroup, if so, don't go to the destination, just end and let
-					// the queue or ringgroup decide what to do next
+					// ¿La llamada vino de una cola o ringgroup? Si es así, no ir al destino, solo terminar y dejar que
+					// la cola o ringgroup decida qué hacer a continuación
 					//
 					$ext->add($contextname, $grpnum, '', new ext_gotoif('$["foo${RRNODEST}" != "foo"]', 'nodest'));
 					$ext->add($contextname, $grpnum, '', new ext_setvar('__NODEST', ''));
@@ -239,7 +239,7 @@ function findmefollow_get_config($engine) {
 						. '${IF($["${DIALSTATUS}"="CHANUNAVAIL"|"${FM_DIALSTATUS}"="UNAVAILABLE"|"${FM_DIALSTATUS}"="UNKNOWN"|"${FM_DIALSTATUS}"="INVALID"]?'
 					 	. 'CHANUNAVAIL:BUSY)})}'));
 
-					// where next?
+					// ¿a dónde ir después?
 					if ((isset($postdest) ? $postdest : '') != '') {
 						$ext->add($contextname, $grpnum, '', new ext_goto($postdest));
 					} else {
@@ -249,18 +249,18 @@ function findmefollow_get_config($engine) {
 				}
 
         /*
-          ASTDB Settings:
+          Configuraciones de ASTDB:
           AMPUSER/nnn/followme/changecid default | did | fixed | extern
           AMPUSER/nnn/followme/fixedcid XXXXXXXX
 
           changecid:
-            default   - works as always, same as if not present
-            fixed     - set to the fixedcid
-            extern    - set to the fixedcid if the call is from the outside only
-            did       - set to the DID that the call came in on or leave alone, treated as foreign
-            forcedid  - set to the DID that the call came in on or leave alone, not treated as foreign
+            default   - funciona como siempre, igual que si no estuviera presente
+            fixed     - se establece al fixedcid
+            extern    - se establece al fixedcid solo si la llamada viene del exterior
+            did       - se establece al DID por el que entró la llamada o se deja como está, tratado como foráneo
+            forcedid  - se establece al DID por el que entró la llamada o se deja como está, no tratado como foráneo
           
-          EXTTOCALL   - has the exten num called, hoaky if that goes away but for now use it
+          EXTTOCALL   - tiene el número de extensión llamada; es frágil si desaparece, pero por ahora se usa
         */
         if (count($ringlist)) {
           $contextname = 'sub-fmsetcid';
@@ -385,10 +385,10 @@ function findmefollow_list($get_all=false) {
 	}
 }
 
-// This gets the list of all active users so that the Find Me Follow display can limit the options to only created users.
-// the returned arrays contain [0]:extension [1]:name
+// Esto obtiene la lista de todos los usuarios activos para que la pantalla Find Me Follow pueda limitar las opciones solo a los usuarios creados.
+// los arreglos devueltos contienen [0]:extensión [1]:nombre
 //
-// This was pulled straight out of previous 1.x version, might need cleanup laster
+// Esto se tomó directamente de la versión 1.x anterior; podría necesitar limpieza más adelante
 //
 function findmefollow_allusers() {
         global $db;
@@ -407,16 +407,16 @@ function findmefollow_allusers() {
         return $users;
 }
 
-// Only check astdb if check_astdb is not 0. For some reason, this fails if the asterisk manager code
-// is included (executed) by all calls to this function. This results in silently not generating the
-// extensions_additional.conf file. page.findmefollow.php does set it to 1 which means that when running
-// the GUI, any changes not reflected in SQL will be detected and written back to SQL so that they are
-// in sync. Ideally, anything that changes the astdb should change SQL. (in some ways, these should both
-// not be here but ...
+// Solo consultar astdb si check_astdb no es 0. Por alguna razón, esto falla si el código del manager de asterisk
+// se incluye (ejecuta) en todas las llamadas a esta función. Esto hace que no se genere en silencio el
+// archivo extensions_additional.conf. page.findmefollow.php lo establece en 1, lo que significa que al ejecutar
+// la GUI, cualquier cambio no reflejado en SQL se detectará y se escribirá de vuelta en SQL para que
+// estén sincronizados. Idealmente, todo lo que cambie astdb debería cambiar SQL. (en cierto modo, ambos deberían
+// no estar aquí pero ...
 //
-// Need to go back and confirm at some point that the $check_astdb error is still there and deal with it.
-// as variables like $ddial get introduced to only be in astdb, the result array will not include them
-// if not able to get to astdb. (I suspect in 2.2 and beyond this may all be fixed).
+// Hay que volver en algún momento a confirmar que el error de $check_astdb sigue ahí y atenderlo.
+// como variables como $ddial se introducen para estar solo en astdb, el arreglo de resultado no las incluirá
+// si no se puede acceder a astdb. (Sospecho que en 2.2 y posteriores todo esto podría estar corregido).
 //
 function findmefollow_get($grpnum, $check_astdb=0) {
 	global $amp_conf;
@@ -465,9 +465,9 @@ function findmefollow_get($grpnum, $check_astdb=0) {
 			fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 		}
 			$astdb_ddial   = $astman->database_get("AMPUSER",$grpnum."/followme/ddial");                                     
-		// If the values are different then use what is in astdb as it may have been changed.
-		// If sql returned no results for pre_ring/grptime then it's not configued so we reset
-		// the astdb defaults as well
+		// Si los valores son distintos, usar lo que hay en astdb, ya que pudo haber cambiado.
+		// Si sql no devolvió resultados para pre_ring/grptime, no está configurado, así que se restablecen
+		// también los valores predeterminados de astdb
 		//
 		$changed=0;
     if (!isset($results['pre_ring'])) {
@@ -500,7 +500,7 @@ function findmefollow_get($grpnum, $check_astdb=0) {
 		} elseif (trim($astdb_grpconf) == 'DISABLED') {
 			$confvalue = '';
 		} else {
-			//Bogus value, should not get here but treat as disabled
+			//Valor falso, no debería llegar aquí, pero tratarlo como deshabilitado
 			$confvalue = '';
 		}
 		if ($confvalue != trim($results['needsconf'])) {
@@ -508,14 +508,14 @@ function findmefollow_get($grpnum, $check_astdb=0) {
 			$changed=1;
 		}
 
-		// Not in sql so no sanity check needed
+		// No está en sql, así que no hace falta verificación de coherencia
 		//
 		if (trim($astdb_ddial) == 'EXTENSION') {
 			$ddial = 'CHECKED';
 		} elseif (trim($astdb_ddial) == 'DIRECT') {
 			$ddial = '';
 		} else {
-			// If here then followme must not be set so use default
+			// Si llega aquí, followme no debe estar establecido, así que usar el valor predeterminado
 			$ddial = $amp_conf['FOLLOWME_DISABLED'] ? 'CHECKED' : '';
 		}
 		$results['ddial'] = $ddial;
@@ -527,7 +527,7 @@ function findmefollow_get($grpnum, $check_astdb=0) {
 				die_issabelpbx($sql_results->getMessage());
 			}
 		}
-	} // if check_astdb
+	} // fin de if check_astdb
 
 	return $results;
 }
@@ -573,14 +573,14 @@ function findmefollow_configpageload() {
     }
 }
 
-// If we are auto-creating a followme for each extension then add the hook funcitons for
-// extensions and users.
+// Si se crea automáticamente un followme para cada extensión, agregar las funciones de hook para
+// extensiones y usuarios.
 //
 if (isset($amp_conf['FOLLOWME_AUTO_CREATE']) && $amp_conf['FOLLOWME_AUTO_CREATE']) {
 	function findmefollow_configprocess() {
 		global $amp_conf;
 
-		//create vars from the request
+		//crear variables a partir de la solicitud
 		$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 		$ext = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
 		$extn = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
@@ -601,7 +601,7 @@ if (isset($amp_conf['FOLLOWME_AUTO_CREATE']) && $amp_conf['FOLLOWME_AUTO_CREATE'
 	}
 }
 
-// we only return the destination that other modules might use, e.g. extenions/users
+// solo devolvemos el destino que otros módulos podrían usar, p. ej. extensions/users
 function findmefollow_getdest($exten) {
 	return array('ext-findmefollow,FM' . $exten . ',1');
 }
@@ -694,8 +694,8 @@ function findmefollow_fmf_toggle($c) {
 	global $amp_conf;
 	global $version;
 
-	$id = "app-fmf-toggle"; // The context to be included
-	$ext->addInclude('from-internal-additional', $id, _dgettext('findmefollow','Findme Follow Toggle')); // Add the include from from-internal
+	$id = "app-fmf-toggle"; // El contexto a incluir
+	$ext->addInclude('from-internal-additional', $id, _dgettext('findmefollow','Findme Follow Toggle')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_goto('start','s',$id));
 	$c = 's';

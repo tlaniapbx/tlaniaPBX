@@ -67,19 +67,19 @@ foreach($sql as $q) {
 }
 unset($sql);
 //#5751
-//#7842 Move up so email column added on new installs before defaults are inserted.
+//#7842 Se mueve arriba para que la columna email se agregue en instalaciones nuevas antes de insertar los valores por defecto.
 if (!$db->getAll('SHOW COLUMNS FROM backup WHERE FIELD = "email"')) {
     sql('ALTER TABLE backup ADD COLUMN `email` longtext default NULL');
 }
 
 if($amp_conf["AMPDBENGINE"] == "mysqli") {
 
-    //migration to 2.7
+    //migración a 2.7
     $migrate=$db->getAll('show tables like "Backup"');
     if($db->IsError($migrate)) {
         die_issabelpbx(__("Can't check for Backup table")."\n".$migrate->getMessage());
     }
-    if(count($migrate) > 0){//migrate to new backup structure
+    if(count($migrate) > 0){//migra a la nueva estructura de backup
         $sql=$db->query('insert into backup (name, voicemail, recordings, configurations, cdr, fop, minutes, hours, days, months, weekdays, command, method, id) select * from Backup;');
         if ($db->IsError($sql)) {
             out(__('ERROR: failed to migrate from old "Backup" table to new "backup" table'));
@@ -89,7 +89,7 @@ if($amp_conf["AMPDBENGINE"] == "mysqli") {
             out(__('backup data will be preserved.'));
             out(__("Failure Message:")."\n".$sql->getMessage());
         } else {
-            //get data from amportal and populate the table with it
+            //obtiene los datos de amportal y llena la tabla con ellos
             //ftp
             if (isset($amp_conf['FTPBACKUP']) && $amp_conf['FTPBACKUP'] == strtolower('yes')) {
                 $data['ftpuser']=$amp_conf['FTPUSER'];
@@ -104,7 +104,7 @@ if($amp_conf["AMPDBENGINE"] == "mysqli") {
                 $data['sshhost']=$amp_conf['SSHSERVER'];
                 $data['sshdir']=$amp_conf['SSHSUBDIR'];
             }
-            //includes & excludes
+            //incluidos y excluidos
             if (isset($amp_conf['AMPPROVROOT']) && $amp_conf['AMPPROVROOT']!='') {
                 $data['include']=str_replace(' ',"\n",$amp_conf['AMPPROVROOT']);
                 if(isset($amp_conf['AMPPROVEXCLUDELIST']) && $amp_conf['AMPPROVEXCLUDELIST']!=''){
@@ -117,13 +117,13 @@ if($amp_conf["AMPDBENGINE"] == "mysqli") {
             if(isset($data)){
                 $db_parms=$data;
                 $data='';
-                //dont include empty values in the query
+                //no incluye valores vacíos en la consulta
                 foreach(array_keys($db_parms) as $key){
                     if($db_parms[$key]!=''){
                         $data.=$key.'="'.$db->escapeSimple($db_parms[$key]).'",';
                     }
                 }
-                $data=substr($data,0,-1);//remove trailing ,
+                $data=substr($data,0,-1);//quita la coma final
                 $sql='UPDATE backup set '.$data;
                 $check = $db->query($sql);
                 if($db->IsError($check)) {
@@ -147,12 +147,12 @@ if($amp_conf["AMPDBENGINE"] == "mysqli") {
     }
 }
 
-//migration to 2.9
+//migración a 2.9
 $sql    = 'describe backup';
 $fields    = $db->getAssoc($sql);
 if (!array_key_exists('remotesshhost',$fields) && array_key_exists('command',$fields)) {
-    // This should only be needed once.
-    // But the original migration did not do it and there is no harm in cleansing the database anyhow
+    // Esto solo debería hacer falta una vez.
+    // Pero la migración original no lo hizo y no hay problema en depurar la base de datos de todos modos
     outn(__('Replacing ampbackup.pl in db..'));
     $sql=$db->query("UPDATE backup SET command = REPLACE(command,'ampbackup.pl','ampbackup.php')");
     if($db->IsError($sql)) {
@@ -162,7 +162,7 @@ if (!array_key_exists('remotesshhost',$fields) && array_key_exists('command',$fi
         out(__('ok'));
     }
 
-    // Remove retrieve_backup_cron_from_mysql.pl if still there and a link
+    // Elimina retrieve_backup_cron_from_mysql.pl si todavía está y es un enlace
     //
     if (is_link($amp_conf['AMPBIN'].'/retrieve_backup_cron_from_mysql.pl') && readlink($amp_conf['AMPBIN'].'/retrieve_backup_cron_from_mysql.pl') == $amp_conf['AMPWEBROOT'].'/admin/modules/backup/bin/retrieve_backup_cron_from_mysql.pl') {
         outn(__("removing retrieve_backup_cron_from_mysql.pl.."));
@@ -173,7 +173,7 @@ if (!array_key_exists('remotesshhost',$fields) && array_key_exists('command',$fi
         }
     }
 
-    //check remote backup fields
+    //revisa los campos de backup remoto
     $sql    = 'describe backup';
     $fields    = $db->getAssoc($sql);
     if (!array_key_exists('remotesshhost',$fields)) {
@@ -190,7 +190,7 @@ if (!array_key_exists('remotesshhost',$fields) && array_key_exists('command',$fi
         }
     }
 
-    //check for overwritebackup filed
+    //revisa el campo overwritebackup
     $sql='describe backup';
     $fields=$db->getAssoc($sql);
     if(!array_key_exists('overwritebackup',$fields)){
@@ -216,12 +216,12 @@ if (!array_key_exists('remotesshhost',$fields) && array_key_exists('command',$fi
 
 }
 
-//migration to 2.10
+//migración a 2.10
 
-//migrate pre 2.10 backups
+//migra los backups anteriores a 2.10
 if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
-    // Don't know which of these it needs, but including functions.inc.php won't work when ugprading form earlier releases as the old version will
-    // already be there.
+    // No sé cuál de estos hace falta, pero incluir functions.inc.php no funcionará al actualizar desde versiones anteriores, ya que la versión antigua
+    // ya estará allí.
     $dir = dirname(__FILE__);
     require_once($dir . '/functions.inc/class.backup.php');
     require_once($dir . '/functions.inc/backup.php');
@@ -229,7 +229,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
     require_once($dir . '/functions.inc/templates.php');
     require_once($dir . '/functions.inc/restore.php');
 
-    //create default servers
+    //crea los servidores por defecto
     $server['legacy'] = array(
                     'id'        => '',
                     'name'        => 'Legacy Backup',
@@ -284,7 +284,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
 
     out(__('added default backup servers'));
 
-    //create default temaplates
+    //crea las plantillas por defecto
     $temp['basic'] = array(
                     'id'        => '',
                     'name'        => 'Config Backup',
@@ -422,7 +422,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
         $temp[$that] = backup_put_template($t);
     }
 
-    //lock this all down so that their readonly
+    //bloquea todo esto para que sean de solo lectura
     sql('UPDATE backup_templates SET immortal = "true"');
     $createdby = serialize(array('created_by' => 'install.php'));
     sql('UPDATE backup_templates SET data = \'' . $createdby . '\'');
@@ -433,7 +433,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
     $fields    = $db->getAssoc($sql);
     db_e($fields);
     if (array_key_exists('command', $fields)) {
-        //migrate backup table
+        //migra la tabla backup
         $sql = 'SELECT * FROM backup';
         $backup = $db->getAll($sql, DB_FETCHMODE_ASSOC);
         sql('RENAME TABLE backup TO backup_old', 'query');
@@ -441,23 +441,23 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
 
 
 
-        //if we currently have backups, migrate them
+        //si actualmente hay backups, los migra
         if (count($backup)) {
             foreach ($backup as $b) {
                 out('migrating backup ' . $b['name']);
-                //prapre old values
+                //prepara los valores antiguos
                 $b['minutes']                = trim($b['minutes'], ':');
                 $b['days']                    = trim($b['days'], ':');
                 $b['weekdays']                = trim($b['weekdays'], ':');
                 $b['hours']                    = trim($b['hours'], ':');
                 $b['months']                = trim($b['months'], ':');
 
-                //set up array for insertion
+                //prepara el arreglo para la inserción
                 $new['name']                = __('MIGRATED') . ' ' . $b['name'];
                 $new['id']                    = '';
                 $new['desc']                = __('migrated backup') . ' ' . $b['name'];
 
-                if (substr($b['command'], 0, 9) == '0 0 0 0 0') {//formerly "now"
+                if (substr($b['command'], 0, 9) == '0 0 0 0 0') {//antes "now"
                     $new['cron_schedule']    = 'never';
                 } else {
                     $new['cron_schedule']    = 'custom';
@@ -468,7 +468,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
                     $new['cron_month']        = explode('::', $b['months']);
                 }
 
-                //include items
+                //incluir elementos
                 foreach ($b as $k => $v) {
                     if (!isset($v) || $v != 'yes') {
                         continue;
@@ -532,7 +532,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
 
                 }
 
-                //include/exclude
+                //incluir/excluir
                 $includes = explode("\n", $b['include']);
                 foreach ($includes as $include) {
                     $new['type'][]            = 'dir';
@@ -540,12 +540,12 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
                     $new['exclude'][]        = $b['exclude'];
                 }
 
-                //storage
-                //always assume local
+                //almacenamiento
+                //siempre asume local
                 $new['storage_servers'][]    = $server['local'];
-                $new['bu_server']             = 0;//not remote. will get reset later if needed
+                $new['bu_server']             = 0;//no es remoto. Se restablecerá más tarde si hace falta
 
-                //ftp server
+                //servidor ftp
                 if ($b['ftpuser'] && $b['ftppass'] && $b['ftphost']) {
                     $s = array(
                                 'id'        => '',
@@ -561,7 +561,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
                     $new['storage_servers'][] = backup_put_server($s);
                 }
 
-                //sshserver
+                //servidor ssh
                 if ($b['sshkey'] && $b['sshhost'] ) {
                     $s = array(
                                 'id'        => '',
@@ -577,7 +577,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
                     $new['storage_servers'][] = backup_put_server($s);
                 }
 
-                //email server
+                //servidor de email
                 if ($b['sshkey'] && $b['sshhost'] ) {
                     $s = array(
                                 'id'        => '',
@@ -590,7 +590,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
                     $new['storage_servers'][]= backup_put_server($s);
                 }
 
-                //remote ssh server
+                //servidor ssh remoto
                 if ($b['remoterestore']) {
                     $s = array(
                                 'id'        => '',
@@ -609,21 +609,21 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
                     $new['bu_server'] = $s;
                 }
 
-                //insert backup
+                //inserta el backup
                 backup_put_backup($new);
                 unset($new);
             }
 
-            //drop tem backup table
+            //elimina la tabla temporal de backup
             sql('DROP TABLE backup_old');
         }
 
-    } else {//no items to migrate, just install a default backup
+    } else {//no hay elementos que migrar, solo instala un backup por defecto
 
-        //remove the legacy backup location
+        //elimina la ubicación legacy de backups
         backup_del_server($server['legacy']);
 
-        //add a default backup
+        //agrega un backup por defecto
         $new['id']                    = '';
         $new['name']                  = 'Default backup';
         $new['desc']                  = __('Default backup; automatically installed');
@@ -639,7 +639,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
         $new['bu_server']             = 0;
         $new['delete_amount']         = 12;
 
-        //insert backup
+        //inserta el backup
         backup_put_backup($new);
         $createdby = serialize(array('created_by' => 'install.php'));
         sql('UPDATE backup SET data = \'' . $createdby . '\'');
@@ -650,7 +650,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
 
 
 if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
-//add data fields if they dont exists
+//agrega los campos de datos si no existen
 //2.10 beta
 if (!array_key_exists('data', $db->getAssoc('describe backup'))) {
     sql('ALTER TABLE backup ADD COLUMN `data` longtext default NULL');
@@ -665,7 +665,7 @@ if (!array_key_exists('data', $db->getAssoc('describe backup_templates'))) {
 }
 }
 
-//fix for schmooze#1388, __AMPBIN__ excludes were being set to null
+//corrección para schmooze#1388: las exclusiones de __AMPBIN__ se estaban estableciendo como null
 $ex = $db->getOne('SELECT exclude FROM backup_template_details '
     . 'WHERE template_id = 2 AND path =  "__AMPBIN__"');
 db_e($ex);
@@ -681,7 +681,7 @@ if ($ex = 'N;') {
     db_e($res);
 }
 
-//fix for #6083
+//corrección para #6083
 $full_issabelpbx_conf = $db->getOne('select path FROM backup_template_details '
             . 'WHERE template_id = 2 AND path = "/etc/issabelpbx.conf"');
 

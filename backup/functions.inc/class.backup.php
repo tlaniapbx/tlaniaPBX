@@ -3,32 +3,32 @@
 class Backup {
 
 	/**
-	 * Holds a list of paths to applications that we might need
+	 * Contiene una lista de rutas a aplicaciones que podríamos necesitar
 	 * @param var
 	 */
 	public $apps;
 
 
 	/**
-	 * Holds settings for this backup
+	 * Contiene la configuración de este backup
 	 * @param var
 	 */
 	public $b;
 
 	/**
-	 * Holds a list of all servers
+	 * Contiene una lista de todos los servidores
 	 * @param var
 	 */
 	public $s;
 
 	/**
-	 * Holds a list of all templates
+	 * Contiene una lista de todas las plantillas
 	 * @param var
 	 */
 	public $t;
 
 	/**
-	 * IssabelPBX settings, database handles and the backup lock
+	 * Configuración de IssabelPBX, manejadores de base de datos y el lock del backup
 	 */
 	public $amp_conf;
 	public $db;
@@ -55,7 +55,7 @@ class Backup {
 		$this->amp_conf['CDRDBPORT']	= $this->cdrdb->dsn['port'];
 		$this->amp_conf['CDRDBNAME']	= $this->cdrdb->dsn['database'];
 
-		//defualt properties
+		//propiedades por defecto
 		$this->b['prebu_hook']			= isset($b['prebu_hook'])	? $b['prebu_hook']	: '';
 		$this->b['postbu_hook']			= isset($b['postbu_hook'])	? $b['postbu_hook']	: '';
 		$this->b['prere_hook']			= isset($b['prere_hook'])	? $b['prere_hook']	: '';
@@ -67,12 +67,12 @@ class Backup {
 	}
 
 	function __destruct() {
-		//remove temp files and directories
+		//elimina los archivos y directorios temporales
 		if (!empty($this->b['_tmpfile']) && file_exists($this->b['_tmpfile'])) {
 			unlink($this->b['_tmpfile']);
 		}
 
-		//remove file lock and release file handler
+		//elimina el lock de archivo y libera el manejador de archivo
 		if (isset($this->lock) && $this->lock) {
 			flock($this->lock, LOCK_UN);
 			fclose($this->lock);
@@ -85,10 +85,10 @@ class Backup {
 		}
 
 		/*
-		 * cleanup stale backup files (older than one day)
-		 * these files are those that were downloaded from a remote server
-		 * usually, backups will be deleted after a restore
-		 * but the user aborted the restore/decided not to go through with it
+		 * limpia los archivos de backup obsoletos (de más de un día)
+		 * son los archivos que se descargaron de un servidor remoto
+		 * normalmente los backups se eliminan tras una restauración
+		 * pero el usuario abortó la restauración o decidió no continuar
 		 */
 		$files = scandir($this->amp_conf['ASTSPOOLDIR'] . '/tmp/');
 		foreach ($files as $file) {
@@ -106,7 +106,7 @@ class Backup {
 		$this->b['_tmpfile']	= $this->amp_conf['ASTSPOOLDIR'] . '/tmp/' . $this->b['_file'] . '.tgz';
 		$this->lock_file		= $this->b['_tmpdir'] . '/.lock';
 
-		//create backup directory
+		//crea el directorio de backup
 		if (!(is_dir($this->b['_tmpdir']))) {
 			mkdir($this->b['_tmpdir'], 0755, true);
 		}
@@ -114,19 +114,19 @@ class Backup {
 
 
 	function acquire_lock() {
-		//acquire file handler on lock file
+		//obtiene el manejador de archivo del archivo de lock
 
-		//TODO: use 'c+' once the project require php > 5.2.8
+		//TODO: usar 'c+' cuando el proyecto requiera php > 5.2.8
 		if (file_exists($this->lock_file)) {
-			//get pid that set the lock and ensure its still running
+			//obtiene el pid que estableció el lock y verifica que siga en ejecución
 			$pid = file_get_contents($this->lock_file);
 
 			exec(ipbx_which('ps') . ' h ' . escapeshellarg($pid), $ret, $status);
-			//exit code ($status) will be 0 if running, or 1 if pid not found
+			//el código de salida ($status) será 0 si está en ejecución, o 1 si no se encuentra el pid
 			if ($status === 0) {
 				return false;
 			} else {
-				//if we dont see the prosses running, remove the lock
+				//si no vemos el proceso en ejecución, elimina el lock
 				unlink($this->lock_file);
 			}
 		}
@@ -148,21 +148,21 @@ class Backup {
 		foreach ($this->b['items'] as $i) {
 			switch ($i['type']) {
 				case 'file':
-					//substitute variable if nesesary
+					//sustituye la variable si es necesario
 					$i['path'] = backup___($i['path']);
 
-					//make sure file exists
+					//verifica que el archivo exista
 					if (!file_exists($i['path'])) {
 						break;
 					}
 
-					//ensure directory structure
+					//asegura la estructura de directorios
 					$dest = $this->b['_tmpdir'] . realpath($i['path']);
 					if (!is_dir(dirname($dest))) {
 						mkdir(dirname($dest), 0755, true);
 					}
 
-					//copy file
+					//copia el archivo
 					$cmd[] = ipbx_which('cp');
 					$cmd[] = $i['path'];
 					$cmd[] = $dest;
@@ -172,23 +172,23 @@ class Backup {
 					break;
 				case 'dir':
 
-					//subsitute variable if nesesary
+					//sustituye la variable si es necesario
 					$i['path'] = backup___($i['path']);
 
-					//ensure directory exists
+					//asegura que el directorio exista
 					if (!is_dir($i['path'])) {
 						break;
 					}
 
-					//ensure directory structure
+					//asegura la estructura de directorios
 					$dest = $this->b['_tmpdir'] . realpath($i['path']);
 					if (!is_dir($dest)) {
 						mkdir($dest, 0755, true);
 					}
 
-					//build command. Were using tar to copy files for two reasons:
-					//a. it's recursive
-					//b. it offers excludes
+					//construye el comando. Usamos tar para copiar archivos por dos razones:
+					//a. es recursivo
+					//b. permite excluir archivos
 					$cmd[] = ipbx_which('tar') . ' cf - ' . escapeshellarg($i['path']);
 					if ($i['exclude']) {
 						$excludes = is_array($i['exclude'])
@@ -203,7 +203,7 @@ class Backup {
 					unset($cmd);
 					break;
 				case 'mysql':
-					//build command
+					//construye el comando
 					$s = str_replace('server-', '', $i['path']);
 					$sql_file = $this->b['_tmpdir'] . '/' . 'mysql-' . $s . '.sql';
 					$cmd[] = ipbx_which('mysqldump');
@@ -221,8 +221,8 @@ class Backup {
 					}
 					$cmd[] = ' --opt --skip-comments --skip-extended-insert';
 
-					// Need to grep out leading /* comments and SET commands as they create problems
-					// restoring using the PEAR $db class
+					// Hay que filtrar con grep los comentarios /* iniciales y los comandos SET, ya que causan problemas
+					// restaurando mediante la clase $db de PEAR
 					//
 					$cmd[] = ' | ';
 					$cmd[] = ipbx_which('grep');
@@ -232,7 +232,7 @@ class Backup {
 					exec(implode(' ', $cmd), $file, $status);
 					unset($cmd, $file);
 
-					// remove file and log error information if it failed.
+					// elimina el archivo y registra la información del error si falló.
 					//
 					if ($status !== 0) {
 						unlink($sql_file);
@@ -294,14 +294,14 @@ class Backup {
 			switch ($s['type']) {
 				case 'local':
 					$path = backup___($s['path']) . '/' . $this->b['_dirname'];
-					//ensure directory structure
+					//asegura la estructura de directorios
 					if (!is_dir($path)) {
 						mkdir($path, 0755, true);
 					}
 
-					//would rather use the native copy() here, but by defualt
-					//php doesnt support files > 2GB
-					//see here for a posible solution:
+					//preferiríamos usar el copy() nativo aquí, pero por defecto
+					//php no soporta archivos > 2GB
+					//vea aquí una posible solución:
 					//http://ca3.php.net/manual/en/function.fopen.php#37791
 					$cmd[] = ipbx_which('cp');
 					$cmd[] = $this->b['_tmpfile'];
@@ -316,16 +316,16 @@ class Backup {
 						backup_log($this->b['error']);
 					}
 					unset($error);
-					//run maintenance on the directory
+					//ejecuta mantenimiento en el directorio
 					$this->maintenance($s['type'], $s);
 					break;
 				case 'email':
-					//dont run if the file is too big
+					//no ejecutar si el archivo es demasiado grande
 					if (filesize($this->b['_tmpfile']) > $s['maxsize']) {
 						break;
 					}
 
-					//TODO: set agent to something informative, including fpbx & backup versions
+					//TODO: establecer el agent a algo informativo, incluyendo las versiones de fpbx y backup
 					$email_options = array('useragent' => 'issabelpbx', 'protocol' => 'mail');
 					$email = new CI_Email();
 					$from = $this->amp_conf['AMPBACKUPEMAILFROM']
@@ -348,7 +348,7 @@ class Backup {
 					unset($msg);
 					break;
 				case 'ftp':
-					//subsitute variables if nesesary
+					//sustituye las variables si es necesario
 					$s['host'] = backup___($s['host']);
 					$s['port'] = backup___($s['port']);
 					$s['user'] = backup___($s['user']);
@@ -356,24 +356,24 @@ class Backup {
 					$s['path'] = backup___($s['path']);
 					$ftp = ftp_connect($s['host'], $s['port']);
 					if (ftp_login($ftp, $s['user'], $s['password'])) {
-						//chose pasive/active transfer mode
+						//elige el modo de transferencia pasivo/activo
 						ftp_pasv($ftp, ($s['transfer'] == 'passive'));
 
-						//switch to directory. If we fail, build directory structure and try again
+						//cambia al directorio. Si falla, construye la estructura de directorios e inténtalo de nuevo
 						if (!ftp_chdir($ftp, $s['path'] . '/' . $this->b['_dirname'])) {
-							//ensure directory structure
+							//asegura la estructura de directorios
 							ftp_mkdir($ftp, $s['path']);
 							ftp_mkdir($ftp, $s['path'] . '/' . $this->b['_dirname']);
 							ftp_chdir($ftp, $s['path'] . '/' . $this->b['_dirname']);
 						}
 
-						//copy file
+						//copia el archivo
 						ftp_put($ftp, $this->b['_file'] . '.tgz', $this->b['_tmpfile'], FTP_BINARY);
 
-						//run maintenance on the directory
+						//ejecuta mantenimiento en el directorio
 						$this->maintenance($s['type'], $s, $ftp);
 
-						//release handel
+						//libera el manejador
 						ftp_close($ftp);
 					} else {
 						$this->b['error'] = __("Error connecting to the FTP Server...");
@@ -381,16 +381,16 @@ class Backup {
 					}
 					break;
 				case 'ssh':
-					//subsitute variables if nesesary
+					//sustituye las variables si es necesario
 					$s['path'] = backup___($s['path']);
 					$s['user'] = backup___($s['user']);
 					$s['host'] = backup___($s['host']);
 
-					//ensure directory structure
+					//asegura la estructura de directorios
 					exec(backup_ssh_command($s['key'], $s['user'], $s['host'], $s['port'],
 							'mkdir -p ' . escapeshellarg($s['path'] . '/' . $this->b['_dirname'])));
 
-					//put file
+					//sube el archivo
 					$cmd[] = ipbx_which('scp');
 					$cmd[] = '-o StrictHostKeyChecking=no -i';
 					$cmd[] = escapeshellarg($s['key']);
@@ -402,7 +402,7 @@ class Backup {
 					exec(implode(' ', $cmd));
 					unset($cmd);
 
-					//run maintenance on the directory
+					//ejecuta mantenimiento en el directorio
 					$this->maintenance($s['type'], $s);
 					break;
 			}
@@ -420,9 +420,9 @@ class Backup {
 							'pre_restore'	=> $this->b['prere_hook'],
 							'post_restore'	=> $this->b['postre_hook']
 		);
-		//TODO: add fpnx/asterisk/backup verions
-		//TODO: add format version, same as backup module version
-		//get all files in the directory
+		//TODO: agregar las versiones de fpnx/asterisk/backup
+		//TODO: agregar la versión del formato, igual a la versión del módulo backup
+		//obtiene todos los archivos del directorio
 		$ret['pbx_framework_version']	= get_framework_version();
 		$ret['backup_version']			= modules_getversion('backup');
 		$ret['pbx_version']				= getversion();
@@ -431,18 +431,18 @@ class Backup {
 		$ret['astdb']					= '';
 
 
-		//remove the mysql/astdb files, add them seperatly
+		//quita los archivos de mysql/astdb, se agregan por separado
 		foreach($ret['file_list'] as $key => $file) {
 			if (!is_array($file)) {
 				if ($file == 'astdb') {
 					unset($ret['file_list'][$key]);
 					$ret['astdb'] = 'astdb';
 				} elseif (strpos($file, 'mysql-') === 0) {
-					//get server id
+					//obtiene el id del servidor
 					$s = substr($file, 6);
 					$s = substr($s, 0, -4);
 
-					//get exclude
+					//obtiene las exclusiones
 					foreach($this->b['items'] as $i) {
 						if($i['type'] == 'mysql' && $i['path'] == 'server-' . $s) {
 							$exclude = $i['exclude'];
@@ -450,7 +450,7 @@ class Backup {
 						}
 					}
 
-					//build array on this server
+					//construye el arreglo de este servidor
 					$ret['mysql'][$s] = array(
 								'file'		=> $file,
 								'host'		=> backup___($this->s[$s]['host']),
@@ -460,10 +460,10 @@ class Backup {
 								'exclude'	=> $exclude
 					);
 
-					//if this server is issabelpbx's primary server datastore, record that
+					//si este servidor es el almacén de datos del servidor primario de issabelpbx, lo registra
 					if ($ret['mysql'][$s]['dbname'] == $this->amp_conf['AMPDBNAME']) {
 
-						//localhost and 127.0.0.1 are intergangeable, so test both scenarios
+						//localhost y 127.0.0.1 son intercambiables, así que se prueban ambos escenarios
 						if (in_array(strtolower($ret['mysql'][$s]['host']), array('localhost', '127.0.0.1'))
 							&& in_array(strtolower($this->amp_conf['AMPDBHOST']), array('localhost', '127.0.0.1'))
 							|| $ret['mysql'][$s]['host'] == $this->amp_conf['AMPDBHOST']
@@ -471,9 +471,9 @@ class Backup {
 							$ret['fpbx_db'] = 'mysql-' . $s;
 						}
 
-						//if this server is issabelpbx's primary cdr server datastore, record that
+						//si este servidor es el almacén de datos del servidor cdr primario de issabelpbx, lo registra
 					} elseif($ret['mysql'][$s]['dbname'] == $this->amp_conf['CDRDBNAME']) {
-						//localhost and 127.0.0.1 are intergangeable, so test both scenarios
+						//localhost y 127.0.0.1 son intercambiables, así que se prueban ambos escenarios
 						if (in_array(strtolower($ret['mysql'][$s]['host']), array('localhost', '127.0.0.1'))
 							&& in_array(strtolower($this->amp_conf['CDRDBHOST']), array('localhost', '127.0.0.1'))
 							|| $ret['mysql'][$s]['host'] == $this->amp_conf['CDRDBHOST']
@@ -492,7 +492,7 @@ class Backup {
 		$ret['file_count']	= count($ret['file_list'], COUNT_RECURSIVE);
 		$ret['mysql_count']	= $ret['mysql'] ? count($ret['mysql']) : 0;
         $ret['astdb_count'] = $ret['astdb']!='' ? 1 : 0;
-		$ret['ftime']		= time();//finish time
+		$ret['ftime']		= time();//hora de finalización
 
 		$this->b['manifest'] = $ret;
 	}
@@ -505,8 +505,8 @@ class Backup {
 			case 'db':
 				$manifest = $this->b['manifest'];
 				unset($manifest['file_list']);
-				//save manifest in db
-				//dontsave the file list in the db - its way to big
+				//guarda el manifiesto en la db
+				//no guarda la lista de archivos en la db: es demasiado grande
 
 				$sql = 'INSERT INTO backup_cache (id, manifest) VALUES (?, ?)';
 				$q = $this->db->query($sql, array($this->b['_file'], serialize($manifest)));
@@ -523,7 +523,7 @@ class Backup {
 		}
 		$delete = $dir = array();
 
-		//get file list
+		//obtiene la lista de archivos
 		switch ($type) {
 			case 'local':
 				$dir = scandir(backup___($data['path']) . '/' . $this->b['_dirname']);
@@ -537,24 +537,24 @@ class Backup {
 				break;
 		}
 
-		//sanitize file list
+		//sanea la lista de archivos
 		foreach ($dir as $file) {
-			//dont include the current backup or special items
+			//no incluye el backup actual ni los elementos especiales
 			if (in_array($file, array('.', '..', $this->b['_file']))) {
 				continue;
 			}
 			$f = explode('-', $file);
 
-			//remove file sufix
+			//quita el sufijo del archivo
 			$files[$f[2]] = $file;
 
 		}
 
 
-		//sort file list based on backup creation time
+		//ordena la lista de archivos según la hora de creación del backup
 		ksort($files, SORT_NUMERIC);
 
-		//create delete list based on creation time
+		//crea la lista de eliminación según la hora de creación
 		if (isset($this->b['delete_time']) && $this->b['delete_time']) {
 			$cut_line = strtotime($this->b['delete_time'] . ' ' . $this->b['delete_time_type'] . ' ago');
 			foreach ($files as $epoch => $file) {
@@ -564,7 +564,7 @@ class Backup {
 			}
 		}
 
-		//create delete list based on quantity of files
+		//crea la lista de eliminación según la cantidad de archivos
 		if (isset($this->b['delete_amount']) && $this->b['delete_amount']) {
 			for ($i = 0; $i < $this->b['delete_amount']; $i++) {
 				array_pop($files);
@@ -572,7 +572,7 @@ class Backup {
 			$delete = array_merge($files, $delete);
 		}
 
-		//now delete the actual files
+		//ahora elimina los archivos reales
 		foreach($delete as $key => $file) {
 			switch($type) {
 				case 'local':

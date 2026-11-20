@@ -7,7 +7,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 function weakpasswords_get_config($engine) {
 	switch($engine) {
 		case "asterisk":
-			// Clear all weak password notifications
+			// Limpiar todas las notificaciones de contraseñas débiles
 			$nt = notifications::create($db);
 			$security_notifications = $nt->list_security();
 			foreach($security_notifications as $notification)  {
@@ -15,7 +15,7 @@ function weakpasswords_get_config($engine) {
 					$nt->delete($notification['module'],$notification['id']);
 				}
 			}
-			// Generate new notifications
+			// Generar nuevas notificaciones
 			$weak = weakpasswords_get_users();
 			if(sizeof($weak) > 0)  {
 				$extended_text = __("Warning: The use of weak SIP/IAX passwords can compromise this system resulting in toll theft of your telephony service.  You should change the reported devices and trunks to use strong secrets.")."<br /><br />"; 

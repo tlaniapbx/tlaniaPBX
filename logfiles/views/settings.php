@@ -5,12 +5,12 @@ global $amp_conf;
 $html = '<div class="content">';
 $html .= heading(__('Log File Settings'), 2);
 $html .= form_open($_SERVER['REQUEST_URI'], '', array('action' => 'save'));
-//general settings
+//configuración general
 $table = new CI_Table;
 $table->set_template(array('table_open' => '<table class="table is-narrow is-borderless" id="logfile_settings">'));
 
 $table->add_row(array('colspan' => 2, 'data' => heading(_dgettext('amp','General Settings'), 5) ));
-//date format
+//formato de fecha
 $data = array(
             'name'            => 'dateformat',
             //'id'            => 'username',
@@ -41,13 +41,13 @@ $table->add_row($label, ipbx_radio('queue_log',array(array('value'=>'yes','text'
 $html .= $table->generate();
 
 
-//log files
+//archivos de registro
 
 $table = new CI_Table;
 $table->add_row(array('colspan' => 10, 'data' => heading(__('Log Files'), 5) ));
 $table->set_template(array('table_open' => '<table class="table is-narrow notfixed" id="logfile_entries">'));
 
-//draw table header with help on every option
+//dibujar el encabezado de la tabla con ayuda en cada opción
 $has_security_option = version_compare($amp_conf['ASTVERSION'],'11.0','ge');
 $heading = array(
             ipbx_label(__('File Name'), __('Name of file. Use absolute path for a different location.')),
@@ -73,7 +73,7 @@ $heading[] = ipbx_label(__('Delete'));
 $table->add_row($heading);
 
 
-//actual log files
+//archivos de registro reales
 $count = 0;
 
 foreach ($logfiles as $l) {

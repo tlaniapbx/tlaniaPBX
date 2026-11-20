@@ -17,18 +17,18 @@
 require_once("includes/superfecta_base.php");
 $superfecta = new superfecta_base;
 
-//Define our rootpath
+//Define nuestra ruta raíz
 define("SUPERFECTA_ROOT_PATH", dirname(__FILE__) . '/');
 
-//Include templating engine
+//Incluye el motor de plantillas
 require_once(SUPERFECTA_ROOT_PATH . 'includes/rain.tpl.class.php');
 
-//Define template locations
+//Define las ubicaciones de las plantillas
 raintpl::configure("base_url", SUPERFECTA_ROOT_PATH . '/views/images/');
 raintpl::configure("tpl_dir", SUPERFECTA_ROOT_PATH . 'views/');
 raintpl::configure("cache_dir", SUPERFECTA_ROOT_PATH . 'views/compiled/');
 
-//Setup templating engine
+//Configura el motor de plantillas
 $supertpl = new RainTPL;
 
 $scheme = (isset($_REQUEST['extdisplay'])) ? $_REQUEST['extdisplay'] : '';
@@ -133,7 +133,7 @@ $supertpl->assign('action', $action);
 
 $supertpl->draw('header');
 
-//Get list of processors
+//Obtiene la lista de procesadores
 $processors_list = array();
 $conf['processor'] = ((!isset($conf['processor'])) OR (empty($conf['processor']))) ? 'superfecta_single.php' : $conf['processor'];
 $processors_loc = dirname(__FILE__);
@@ -152,7 +152,7 @@ foreach (glob($processors_loc . "/includes/processors/*.php") as $filename) {
     unset($class_class);
 }
 
-//get a list of the files that are on this local server
+//obtiene una lista de los archivos que hay en este servidor local
 $groups_list = array();
 
 foreach (glob(dirname(__FILE__) . "/sources/source-*.module") as $filename) {

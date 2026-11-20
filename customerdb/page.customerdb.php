@@ -1,5 +1,5 @@
 <?php
-//CustomerDB 1.00 written by Keith Dowell 2006-04-07
+//CustomerDB 1.00 escrito por Keith Dowell 2006-04-07
 //Copyright (C) 2006 Keith Dowell (snowolfex@yahoo.com)
 //
 //This program is free software; you can redistribute it and/or
@@ -12,12 +12,12 @@
 //MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 //GNU General Public License for more details.
 
-//Set all the vars so there arent a ton of errors in the httpd error_log
+//Establece todas las variables para que no haya un montón de errores en el error_log de httpd
 
-// every value echoed into the page (request, DB) goes through $esc
+// todo valor que se imprime en la página (request, DB) pasa por $esc
 $esc = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
 $display = isset($_REQUEST['display'])?$_REQUEST['display']:'customerdb';
-// config.php includes the page without a $tabindex in scope
+// config.php incluye la página sin un $tabindex en el ámbito
 $tabindex = isset($tabindex) ? (int)$tabindex : 0;
 $type = isset($_REQUEST['type'])?$_REQUEST['type']:'tool';
 $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
@@ -62,7 +62,7 @@ switch($action) {
 		$username='';
 		$password='';
 		//needreload(); 
-		//right now... not writing config files... don't need to reload
+		//por ahora... no se escriben archivos de configuración... no hace falta recargar
 		redirect_standard();
 	break;
 	case "del":
@@ -83,7 +83,7 @@ switch($action) {
 <?php
 $customers=customerdb_list();
 $customers = array_map(function ($r) use ($esc) {
-	$r[2] = $esc($r[0]);	// drawListMenu() prints the label unescaped
+	$r[2] = $esc($r[0]);	// drawListMenu() imprime la etiqueta sin escapar
 	$r[1] = $esc($r[1]);
 	return $r;
 }, (array)$customers);
@@ -107,7 +107,7 @@ else if(!isset($extdisplay)) {
 else {
 	$delURL = $_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&action=del&extdisplay=$extdisplay";
 
-	//If we have some data, load it up... this means we are editing.
+	//Si tenemos algunos datos, los carga... esto significa que estamos editando.
 	if($extdisplay!=""){
 		$customerInfo=customerdb_get($extdisplay);
 		$name=$customerInfo['name'] ?? '';
@@ -153,7 +153,7 @@ echo "<tr><td colspan=2><h5>";
 echo ($extdisplay ? __('Edit Customer') : __('Add Customer'));
 echo "</h5></td></tr>\n";
 
-//Name
+//Nombre
 echo "<tr ";
 echo ($extdisplay ? '' : '');
 echo "><td>";
@@ -164,7 +164,7 @@ echo "<td>";
 echo "<input type=text name=\"name\" value=\"".$esc($name)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//Address Line 1
+//Dirección línea 1
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("Address 1")."\n";
 echo "<span>".__("Address Line 1 (REQUIRED)")."</span></a>\n";
@@ -172,7 +172,7 @@ echo "</td><td>\n";
 echo "<input type=text tabindex=".++$tabindex." name=\"addr1\" value=\"".$esc($addr1)."\"\n";
 echo "</td></tr>\n";
 
-//Address Line 2
+//Dirección línea 2
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("Address 2")."\n";
 echo "<span>".__("Address Line 2")."</span></a>\n";
@@ -180,7 +180,7 @@ echo "</td><td>\n";
 echo "<input type=text tabindex=".++$tabindex." name=\"addr2\" value=\"".$esc($addr2)."\">\n";
 echo "</td><tr>\n";
 
-//City
+//Ciudad
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("City")."\n";
 echo "<span>".__("City (REQUIRED)")."</span></a>\n";
@@ -188,7 +188,7 @@ echo "</td><td>\n";
 echo "<input type=text name=\"city\" value=\"".$esc($city)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//State
+//Estado
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("State")."\n";
 echo "<span>".__("State (REQUIRED)")."</span></a>\n";
@@ -204,7 +204,7 @@ foreach ($states as $s){
 echo "</select>\n";
 echo "</td></tr>\n";
 
-//Zip
+//Código postal
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("Zip/Post Code")."\n";
 echo "<span>".__("Zip (REQUIRED)")."</span></a>\n";
@@ -245,7 +245,7 @@ foreach ($dids as $didnum){
 echo "</select>\n";
 echo "</td></tr>\n";
 
-//Device
+//Dispositivo
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("Device")."\n";
 echo "<span>".__("Device (example... Linksys PAP-2, Sipura)")."</span></a>\n";
@@ -253,7 +253,7 @@ echo "</td><td>\n";
 echo "<input type=text name=\"device\" value=\"".$esc($device)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//Serial
+//Serie
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("Serial")."\n";
 echo "<span>".__("Serial Number")."</span></a>\n";
@@ -269,7 +269,7 @@ echo "</td><td>\n";
 echo "<input type=text name=\"ip\" value=\"".$esc($ip)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//Account
+//Cuenta
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("Account")."\n";
 echo "<span>".__("Account Number (internal use)")."</span></a>\n";
@@ -285,7 +285,7 @@ echo "</td><td>\n";
 echo "<input name=\"email\" value=\"".$esc($email)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//Username
+//Usuario
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("Username")."\n";
 echo "<span>".__("Username for the device")."</span></a>\n";
@@ -293,7 +293,7 @@ echo "</td><td>\n";
 echo "<input name=\"username\" value=\"".$esc($username)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//Password
+//Contraseña
 echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("Password")."\n";
 echo "<span>".__("Password for device")."</span></a>\n";

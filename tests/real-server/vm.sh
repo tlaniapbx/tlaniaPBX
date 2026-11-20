@@ -1,13 +1,13 @@
 #!/bin/bash
-# Real-server test battery (telephony, transport, services) for an installed Issabel
-# on the Issabel VM itself, never in Docker. Needs sshpass locally and on the VM the files that
-# web.sh / credentials.txt of the install procedure leave in /root/issabel-install.
-#   SSHPASS=... ./vm.sh [stage ...]      stages: setup 00 01 02 03 04 05 06 09 10 11 (default: all but 11)
-#   PSTN=1 PSTN_NUMBER=<number> adds the single real outbound call through $TRUNK (default trunk2)
-#   in stage 05; T05="ivr cf ..." limits
-#   stage 05 to those scenarios (names in 05_telephony.sh). T11="xmpp_pk mail ..." limits stage 11
-#   (T6 services, 11_services.sh); setup also builds portknock/knockgen (needs go locally).
-# The SSH/sudo password comes only from $SSHPASS (sshpass -e and sudo -S stdin), never argv.
+# Batería de pruebas en servidor real (telefonía, transporte, servicios) para un Issabel instalado
+# en la propia VM de Issabel, nunca en Docker. Necesita sshpass en local y en la VM los archivos que
+# web.sh / credentials.txt del procedimiento de instalación dejan en /root/issabel-install.
+#   SSHPASS=... ./vm.sh [etapa ...]      etapas: setup 00 01 02 03 04 05 06 09 10 11 (por defecto: todas menos 11)
+#   PSTN=1 PSTN_NUMBER=<número> añade la única llamada saliente real mediante $TRUNK (troncal por defecto trunk2)
+#   en la etapa 05; T05="ivr cf ..." limita
+#   la etapa 05 a esos escenarios (nombres en 05_telephony.sh). T11="xmpp_pk mail ..." limita la etapa 11
+#   (servicios T6, 11_services.sh); setup también compila portknock/knockgen (necesita go en local).
+# La contraseña de SSH/sudo viene solo de $SSHPASS (sshpass -e y stdin de sudo -S), nunca por argv.
 set -u
 VM=${VM:?set VM to the server address}; VMUSER=${VMUSER:-usuario}; H=$(cd "$(dirname "$0")" && pwd)
 [ -n "${SSHPASS:-}" ] || { echo "export SSHPASS first"; exit 2; }; export SSHPASS

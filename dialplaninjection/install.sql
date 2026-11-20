@@ -1,11 +1,11 @@
 --
--- Database: `asterisk`
+-- Base de datos: `asterisk`
 --
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dialplaninjection_commands`
+-- Estructura de la tabla `dialplaninjection_commands`
 --
 
 CREATE TABLE IF NOT EXISTS `dialplaninjection_commands` (
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS `dialplaninjection_commands` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dialplaninjection_commands_list`
+-- Estructura de la tabla `dialplaninjection_commands_list`
 --
 
 CREATE TABLE IF NOT EXISTS `dialplaninjection_commands_list` (
@@ -31,14 +31,14 @@ CREATE TABLE IF NOT EXISTS `dialplaninjection_commands_list` (
 );
 
 --
--- Dumping data for table `dialplaninjection_commands_list`
+-- Volcado de datos de la tabla `dialplaninjection_commands_list`
 --
 
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dialplaninjection_dialplaninjections`
+-- Estructura de la tabla `dialplaninjection_dialplaninjections`
 --
 
 CREATE TABLE IF NOT EXISTS `dialplaninjection_dialplaninjections` (
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS `dialplaninjection_dialplaninjections` (
 
 
 --
--- Table structure for table `dialplaninjection_module`
+-- Estructura de la tabla `dialplaninjection_module`
 --
 
 CREATE TABLE IF NOT EXISTS `dialplaninjection_module` (
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS `dialplaninjection_module` (
 );
 
 --
--- Dumping data for table `dialplaninjection_module`
+-- Volcado de datos de la tabla `dialplaninjection_module`
 --
 
 INSERT IGNORE INTO `dialplaninjection_module` VALUES ('modulerawname', 'dialplaninjection');

@@ -1,21 +1,21 @@
 <?php
 /*
- * Regression assertions for the Phase-4 deep-audit fixes in the tts, cidlookup
- * and digium_phones modules:
- *   f1 (HIGH): issabel-tts.agi engine switch fall-through — every case must
- *      end with break so exactly one engine command executes per call (the
- *      old elevenlabs→azure→google→polly→custom chain ran up to five
- *      synthesis commands and finally a bare $cmd without --text).
- *   f2: the elevenlabs/azure/google/polly exec sites must escapeshellarg()
- *      dynamic arguments (text, parameter values) and whitelist option names,
- *      following the piper/flite escaping pattern.
- *   f3: tts dialplan text sanitized for the AGI argument context (CR/LF
- *      folded, " and , neutralized) and tts_getdestinfo reading the real
- *      tts_description key.
- *   f4: cidlookup did add/del/get and get/del SQL parameterized (? + bound
- *      params + IsError->die_issabelpbx, no quoted interpolation).
- *   f5: digium res_digium_phone*.conf writes sanitized against CR/LF/#/;
- *      leading-[ config injection at the conf-generation point.
+ * Aserciones de regresión de las correcciones de auditoría profunda de la Fase 4 en los módulos tts, cidlookup
+ * y digium_phones:
+ *   f1 (ALTA): fall-through del switch de motores de issabel-tts.agi: cada case debe
+ *      terminar con break para que se ejecute exactamente un comando de motor por llamada (la
+ *      antigua cadena elevenlabs→azure→google→polly→custom ejecutaba hasta cinco
+ *      comandos de síntesis y por último un $cmd suelto sin --text).
+ *   f2: los puntos exec de elevenlabs/azure/google/polly deben aplicar escapeshellarg() a los
+ *      argumentos dinámicos (texto, valores de parámetros) y usar lista blanca en los nombres de opción,
+ *      siguiendo el patrón de escape de piper/flite.
+ *   f3: texto del dialplan de tts saneado para el contexto de argumento AGI (CR/LF
+ *      plegados, " y , neutralizados) y tts_getdestinfo leyendo la clave real
+ *      tts_description.
+ *   f4: add/del/get de cidlookup y SQL de get/del parametrizados (? + parámetros
+ *      enlazados + IsError->die_issabelpbx, sin interpolación entrecomillada).
+ *   f5: escrituras de res_digium_phone*.conf de digium saneadas contra la inyección de configuración
+ *      con CR/LF/#/; y [ inicial en el punto de generación del conf.
  *
  * Usage: php framework/tests/tts_cid_digium_fixes_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any fails.
@@ -43,9 +43,9 @@ function check($name, $ok, $detail = '') {
 
 $root = dirname(__DIR__, 2);
 
-/* chr() shorthand so escaped-string needles stay unambiguous */
+/* atajo de chr() para que las agujas de cadenas escapadas no sean ambiguas */
 $sq = chr(39); // single quote
-$dl = chr(36); // dollar
+$dl = chr(36); // dólar
 
 function src($rel) {
 	global $root;
@@ -70,7 +70,7 @@ function func_src($rel, $func) {
 	return $end === false ? null : substr($src, $m[0][1], $end - $m[0][1] + 2);
 }
 
-/* ---- f1 + f2: the tts AGI engine switch ---- */
+/* ---- f1 + f2: el switch de motores del AGI de tts ---- */
 $agi = src('tts/agi-bin/issabel-tts.agi');
 $sw_start = strpos($agi, 'switch ($engine) {');
 $sw_end = strpos($agi, 'if(file_exists($tmpwavefile))');
@@ -93,13 +93,13 @@ if ($sw_start !== false && $sw_end > $sw_start) {
 		'labels: '.implode(',', $labels));
 }
 
-/* f1: every case (including default) must end with its own break */
+/* f1: cada case (incluido default) debe terminar con su propio break */
 foreach ($case_bodies as $label => $body) {
 	check("f1: case '$label' ends with break (no fall-through to the next engine)",
 		strpos($body, 'break;') !== false);
 }
 
-/* f2: the four billable exec sites escape dynamic arguments */
+/* f2: los cuatro puntos exec facturables escapan los argumentos dinámicos */
 foreach (array('elevenlabs', 'azure', 'google', 'polly') as $engine_case) {
 	$body = isset($case_bodies[$engine_case]) ? $case_bodies[$engine_case] : '';
 	$found = $body !== '';
@@ -117,11 +117,11 @@ foreach (array('elevenlabs', 'azure', 'google', 'polly') as $engine_case) {
 	}
 }
 
-/* f4: the custom engine and pico pass caller-reachable text to a shell.
- * TTS text may hold ${...} that Asterisk expands at call time (e.g. the
- * caller's name), so {TEXT} must be shell-quoted, substituted literally
- * (str_replace: preg_replace would expand $1 in the text), and a template
- * that already quoted the placeholder must not end up double-quoted. */
+/* f4: el motor custom y pico pasan a un shell texto alcanzable por quien llama.
+ * El texto de TTS puede contener ${...} que Asterisk expande en el momento de la llamada (p. ej. el
+ * nombre de quien llama), así que {TEXT} debe entrecomillarse para el shell, sustituirse literalmente
+ * (str_replace: preg_replace expandiría $1 en el texto), y una plantilla
+ * que ya entrecomillaba el marcador de posición no debe terminar con doble entrecomillado. */
 $custom = isset($case_bodies['custom']) ? $case_bodies['custom'] : '';
 check('f4: custom engine shell-quotes {TEXT}', strpos($custom, "str_replace('{TEXT}', escapeshellarg(\$text)") !== false, trim($custom));
 check('f4: custom engine shell-quotes {OUTPUTFILE}', strpos($custom, "str_replace('{OUTPUTFILE}', escapeshellarg(") !== false);
@@ -131,7 +131,7 @@ check('f4: no preg_replace substitution of the raw text remains', strpos($custom
 $pico = isset($case_bodies['pico']) ? $case_bodies['pico'] : '';
 check('f4: pico shell-quotes the language value', strpos($pico, '"-$key ".escapeshellarg($val)') !== false, trim($pico));
 
-/* ---- f3: tts dialplan text sanitizer + tts_description key ---- */
+/* ---- f3: saneador de texto del dialplan de tts + clave tts_description ---- */
 if (!defined('ISSABELPBX_IS_AUTH')) {
 	define('ISSABELPBX_IS_AUTH', true);
 }
@@ -140,10 +140,10 @@ require $root.'/tts/functions.inc.php';
 $has_san = function_exists('tts_sanitize_dialplan_text');
 check('f3: tts_sanitize_dialplan_text() exists', $has_san);
 if ($has_san) {
-	// Inside the quoted AGI argument a comma is literal (verified on Asterisk
-	// 24.0.0: Gosub(x,s,1("Hola, buen día\; adiós",google)) gives ARGC=2), so
-	// commas stay (they are the speech pauses); ';' would start a comment in
-	// extensions_additional.conf and is escaped as '\;'.
+	// Dentro del argumento AGI entrecomillado una coma es literal (verificado en Asterisk
+	// 24.0.0: Gosub(x,s,1("Hola, buen día\; adiós",google)) da ARGC=2), así que las
+	// comas se conservan (son las pausas del habla); ';' iniciaría un comentario en
+	// extensions_additional.conf y se escapa como '\;'.
 	$hostile_in = "line1\nline2, \"quoted\"; \\\$(id)";
 	$hostile_out = tts_sanitize_dialplan_text($hostile_in);
 	check('f3: hostile text: no CR/LF, double quote, backslash-escape or bare ";" survive',
@@ -180,7 +180,7 @@ if ($tgd !== null) {
 		strpos($tgd, '$thisqid['.$sq.'description'.$sq.']') === false);
 }
 
-/* ---- f4: cidlookup CRUD parameterized ---- */
+/* ---- f4: CRUD de cidlookup parametrizado ---- */
 $cid_funcs = array('cidlookup_did_add', 'cidlookup_did_del', 'cidlookup_did_get', 'cidlookup_get', 'cidlookup_del');
 foreach ($cid_funcs as $fn) {
 	$f = func_src('cidlookup/functions.inc.php', $fn);
@@ -195,7 +195,7 @@ foreach ($cid_funcs as $fn) {
 	}
 }
 
-/* f4 helpers: capture SQL + bound params through a stub $db */
+/* ayudantes de f4: capturar SQL + parámetros enlazados mediante un $db simulado */
 if (!defined('DB_FETCHMODE_ASSOC')) {
 	define('DB_FETCHMODE_ASSOC', 2);
 }
@@ -257,7 +257,7 @@ check('f4 (helper): cidlookup_del binds the id at both DELETEs',
 	),
 	'got: '.var_export($db->queries, true));
 
-/* ---- f5: digium conf writes sanitized ---- */
+/* ---- f5: escrituras de conf de digium saneadas ---- */
 require $root.'/digium_phones/conf/res_digium_phone_devices.php';
 
 $has_conf_val = function_exists('res_digium_phone_conf_value');
@@ -266,8 +266,8 @@ if ($has_conf_val) {
 	$conf_out = res_digium_phone_conf_value("Name\n# comment");
 	check('f5: "Name\\n# comment" becomes a single line (mid-line # is data, not a comment)',
 		$conf_out === 'Name # comment', 'got: '.var_export($conf_out, true));
-	// Asterisk's config parser: ';' starts a comment anywhere (literal as '\;'),
-	// '#' only at line start (#include/#exec). Verified on Asterisk 24.0.0.
+	// Analizador de configuración de Asterisk: ';' inicia un comentario en cualquier parte (literal como '\;'),
+	// '#' solo al inicio de línea (#include/#exec). Verificado en Asterisk 24.0.0.
 	check('f5: "#" inside a secret is kept (Pa#ss123)',
 		res_digium_phone_conf_value('Pa#ss123') === 'Pa#ss123', var_export(res_digium_phone_conf_value('Pa#ss123'), true));
 	check('f5: ";" is escaped as a literal, not stripped (a;b -> a\\;b)',

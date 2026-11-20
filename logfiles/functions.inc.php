@@ -9,7 +9,7 @@ class logfiles_conf {
 
     private static $obj;
 
-    // IssabelPBX magic ::create() call
+    // Llamada mágica ::create() de IssabelPBX
     public static function create() {
         if (!isset(self::$obj))
             self::$obj = new logfiles_conf();
@@ -21,7 +21,7 @@ class logfiles_conf {
         self::$obj = $this;
     }
 
-    // return an array of filenames to write
+    // devuelve un arreglo con los nombres de archivo a escribir
     function get_filename() {
         return array(
                 'logger_general_additional.conf',
@@ -29,7 +29,7 @@ class logfiles_conf {
                 );
     }
 
-    // return the output that goes in each of the files
+    // devuelve la salida que va en cada uno de los archivos
     function generateConf($file) {
         global $version, $amp_conf;
 
@@ -76,15 +76,15 @@ class logfiles_conf {
 
 }
 /*
- * Highlight asterisk applications
+ * Resaltar las aplicaciones de asterisk
  */
 function logfiles_highlight_asterisk($line,&$channels) {
-    // Applications available on Asterisk 22/24 (app_macro, res_monitor, chan_sip,
-    // app_meetme and other removed applications are no longer listed).
+    // Aplicaciones disponibles en Asterisk 22/24 (app_macro, res_monitor, chan_sip,
+    // app_meetme y otras aplicaciones eliminadas ya no se listan).
     //for i in `asterisk -rx 'core show applications'|awk '{print $1}'|grep -v -|sed 's/://g'`; do echo -n $i'|'; done
     static $apps = 'AddQueueMember|ADSIProg|AELSub|AGI|Answer|Authenticate|BackGround|BackgroundDetect|Bridge|BridgeWait|Busy|CallCompletionCancel|CallCompletionRequest|CELGenUserEvent|ChanIsAvail|ChannelRedirect|ChanSpy|ClearHash|ConfBridge|Congestion|ContinueWhile|ControlPlayback|DAHDIAcceptR2Call|DAHDIBarge|DAHDIRAS|DAHDIScan|DAHDISendKeypadFacility|DateTime|DBdel|DBdeltree|Dial|Dictate|Directory|DISA|DumpChan|EAGI|Echo|EndWhile|Exec|ExecIf|ExecIfTime|ExitWhile|ExtenSpy|ExternalIVR|Flash|Flite|ForkCDR|GetCPEID|Gosub|GosubIf|Goto|GotoIf|GotoIfTime|Hangup|IAX2Provision|ICES|ImportVar|Incomplete|Log|MailboxExists|Milliwatt|MinivmAccMess|MinivmDelete|MinivmGreet|MinivmMWI|MinivmNotify|MinivmRecord|MixMonitor|Morsecode|MP3Player|MSet|MusicOnHold|NBScat|NoOp|Originate|Page|Park|ParkAndAnnounce|ParkedCall|PauseQueueMember|Pickup|PickupChan|PJSIPHangup|Playback|PlayTones|PrivacyManager|Proceeding|Progress|Queue|QueueLog|RaiseException|Read|ReadExten|ReadFile|ReceiveFAX|Record|RemoveQueueMember|ResetCDR|RetryDial|Return|Ringing|SayAlpha|SayCountPL|SayDigits|SayNumber|SayPhonetic|SayUnixTime|SendDTMF|SendFAX|SendImage|SendText|SendURL|Set|SetCallerPres|SLAStation|SLATrunk|SMS|SoftHangup|SpeechActivateGrammar|SpeechBackground|SpeechCreate|SpeechDeactivateGrammar|SpeechDestroy|SpeechLoadGrammar|SpeechProcessingSound|SpeechStart|SpeechUnloadGrammar|StackPop|StartMusicOnHold|Stasis|StopMixMonitor|StopMusicOnHold|StopPlayTones|System|TestClient|TestServer|Transfer|TryExec|TrySystem|UnpauseQueueMember|UserEvent|Verbose|VMAuthenticate|VMSayName|VoiceMail|VoiceMailMain|Wait|WaitExten|WaitForNoise|WaitForRing|WaitForSilence|WaitUntil|While|Zapateller';
 
-    //Match Channel ID
+    //Coincidir con el ID del canal
     $colors = array("silver","seagreen","lime","red","orange","green","yellow","magenta","pink");
     if(preg_match('/\[(\d*)\]/',$line,$matches)) {
         if(!isset($channels[$matches[1]])) {
@@ -93,16 +93,16 @@ function logfiles_highlight_asterisk($line,&$channels) {
         $line = str_replace('['.$matches[1].']','[<span class="'.$channels[$matches[1]].'">'.$matches[1].'</span>]',$line);
     }
 
-    //match any app
+    //coincidir con cualquier app
     $line = preg_replace('/(?:' . $apps . ')(?=\()/', '<span class="app">$0</span>', $line, 1);
-    //match arguments
+    //coincidir con los argumentos
     $line = preg_replace('/(?<=\(\").*(?=\"\,)/', '<span class="appargs">$0</span>', $line, 1);
     $line = preg_replace('/(?<=\,( )\").*(?=\"\))/', '<span class="appargs">$0</span>', $line, 1);
     return $line;
 }
 
 /**
- * Get last X lines of log file, with html tags to provide highlighting
+ * Obtiene las últimas X líneas del archivo de registro, con etiquetas html para resaltarlas
  */
 function logfiles_get_logfile($lines, $file) {
     global $amp_conf;
@@ -145,7 +145,7 @@ function logfiles_get_logfile($lines, $file) {
 }
 
 /**
- * Generate astierks configs
+ * Genera las configuraciones de asterisk
  */
 function logfiles_get_config($engine) {
     global $ext, $amp_conf;
@@ -155,7 +155,7 @@ function logfiles_get_config($engine) {
     switch ($engine) {
         case 'asterisk':
             $opts = logfiles_get_opts();
-            //set logfile data to be generated
+            //establecer los datos del archivo de registro a generar
             //dbug('here', (isset($logfiles_conf) && ($logfiles_conf instanceof logfiles_conf)), 1);
             if (!isset($logfiles_conf) || !($logfiles_conf instanceof logfiles_conf)) {
                 dbug('NOT GENERATING LOGGER CONFIGS AS $logfiles_conf IS NOT SET!');
@@ -200,7 +200,7 @@ function logfiles_get_config($engine) {
 }
 
 /**
- * Gets logfile relates settings
+ * Obtiene las configuraciones relacionadas con los archivos de registro
  */
 function logfiles_get_opts() {
     global $db;
@@ -214,7 +214,7 @@ function logfiles_get_opts() {
         }
     }
 
-    //add defaults if none are set
+    //agregar valores predeterminados si no hay ninguno establecido
     $settings['dateformat']    = isset($settings['dateformat'])
         ? $settings['dateformat'] : '';
     $settings['appendhostname']    = isset($settings['appendhostname'])
@@ -256,19 +256,19 @@ function logfiles_get_opts() {
 }
 
 /**
- * Get list of files in log directory
+ * Obtiene la lista de archivos del directorio de registros
  */
 function logfiles_list() {
     global $amp_conf;
 
     $dir = scandirr($amp_conf['ASTLOGDIR'], true);
 
-    //only show files, relative to $amp_conf['ASTLOGDIR']
+    //mostrar solo archivos, relativos a $amp_conf['ASTLOGDIR']
     foreach ($dir as $k => $v) {
         if (!is_file($v)) {
             unset($dir[$k]);
         } else {
-            $dir[$k] = str_replace($amp_conf['ASTLOGDIR'] . '/', '', $v); //relative paths only
+            $dir[$k] = str_replace($amp_conf['ASTLOGDIR'] . '/', '', $v); //solo rutas relativas
         }
     }
 
@@ -277,12 +277,12 @@ function logfiles_list() {
 
 
 /**
- * Saves logfile related settings
+ * Guarda las configuraciones relacionadas con los archivos de registro
  */
 function logfiles_put_opts($opts) {
     global $db, $amp_conf;
     $has_security_option = version_compare($amp_conf['ASTVERSION'],'11.0','ge');
-    //save options
+    //guardar opciones
     foreach ($opts as $k => $v) {
         switch ($k) {
             case 'appendhostname':
@@ -292,7 +292,7 @@ function logfiles_put_opts($opts) {
                 $data[] = array($k, $v);
                 break;
             default:
-                break; //do nothing
+                break; //no hacer nada
         }
     }
 
@@ -303,7 +303,7 @@ function logfiles_put_opts($opts) {
 
     unset($data);
 
-    //save log files
+    //guardar archivos de registro
     foreach ($opts['logfiles'] as $item => $values) {
         foreach ($values as $index => $v) {
             $logs[$index][$item] = $v;
@@ -313,7 +313,7 @@ function logfiles_put_opts($opts) {
         }
     }
 
-    //ensure the order of our array is correct
+    //asegurar que el orden de nuestro arreglo sea correcto
     foreach ($logs as $k => $l) {
         $data = array('name' => $l['name'],
                 'debug' => $l['debug'],
@@ -344,7 +344,7 @@ function logfiles_put_opts($opts) {
 }
 
 /*
- * Draw right navigation box
+ * Dibuja el cuadro de navegación derecho
  */
 function logfiles_rnav() {
     $html = '';

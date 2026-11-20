@@ -121,7 +121,7 @@
 					</select>
 				</td>
         </tr>
-        <?php if(function_exists('recordings_list')) { //only include if recordings is enabled?>
+        <?php if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado?>
         	<tr>
         		<td><a href="#" class="info"><?php echo __("Announcement")?><span><?php echo __("Optional message to be played to the call prior to sending back to the Originator or the Alternate Destination.") ?></span></a></td>
         		<td>
@@ -182,7 +182,7 @@
 if ($id && $id>1){ 
     echo form_action_bar($id); 
 } else {
-    // id 1 cannot be deleted
+    // el id 1 no se puede eliminar
     echo form_action_bar(''); 
 }
 ?>

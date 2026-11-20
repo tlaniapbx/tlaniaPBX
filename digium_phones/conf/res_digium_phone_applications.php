@@ -25,7 +25,7 @@
 
 
 /**
- * generate res_digium_phone_applications.conf file
+ * genera el archivo res_digium_phone_applications.conf
  */
 function res_digium_phone_applications($conf) {
 
@@ -54,7 +54,7 @@ function res_digium_phone_applications($conf) {
 			$vm_app .= "-{$locale}";
 		}
 
-		// Output a voicemail app and its corresponding translation table only once.
+		// Genera una aplicación de voicemail y su tabla de traducción correspondiente una sola vez.
 		if (in_array($vm_app, $vm_apps)) {
 			unset($table);
 			continue;
@@ -104,7 +104,7 @@ function res_digium_phone_applications($conf) {
 				if ($entry['location'] != null) {
 					$output[] = "location={$entry['location']}";
 				}
-				/* Try to find the toggle feature code and use that */
+				/* Intenta encontrar el feature code de toggle y lo usa */
 				$fcc = new featurecode('queues', 'que_toggle');
 				$toggle = $fcc->getCodeActive();
 				unset($fcc);

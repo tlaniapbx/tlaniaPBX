@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 #
-# Deterministic test for the root/asterisk boundary at install time and in
-# issabelpbx_engine's chown_asterisk:
-#  - install_amp (root, RPM %post) runs module_admin, issabelpbx_setting,
-#    retrieve_conf and touch only through install_run_as_user (setsid -w
-#    runuser), runs the root-owned /usr/libexec engine instead of
-#    AMPSBIN/amportal, and loads its classes from the source tree;
-#  - module_admin setPerms runs the /usr/libexec engine, only as root;
-#  - chown_asterisk only changes paths whose real path is inside the
-#    IssabelPBX directories, refuses owner names that are not names, and
-#    remove_dangling_links runs find -L as the asterisk user.
-# chown_asterisk runs against stub chown/chmod/find/readlink/php commands
-# that log their argv (nothing on the host changes).
+# Prueba determinista de la frontera root/asterisk en la instalación y en
+# chown_asterisk de issabelpbx_engine:
+#  - install_amp (root, %post del RPM) ejecuta module_admin, issabelpbx_setting,
+#    retrieve_conf y touch solo mediante install_run_as_user (setsid -w
+#    runuser), ejecuta el motor de /usr/libexec propiedad de root en lugar de
+#    AMPSBIN/amportal, y carga sus clases desde el árbol fuente;
+#  - setPerms de module_admin ejecuta el motor de /usr/libexec, solo como root;
+#  - chown_asterisk solo cambia rutas cuya ruta real está dentro de los
+#    directorios de IssabelPBX, rechaza nombres de propietario que no son nombres, y
+#    remove_dangling_links ejecuta find -L como el usuario asterisk.
+# chown_asterisk se ejecuta contra comandos simulados chown/chmod/find/readlink/php
+# que registran su argv (nada en el host cambia).
 #
 # Usage: bash framework/tests/install_privilege_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -39,19 +39,19 @@ extract() { # script, function name
 	sed -n "/^$2() {\$/,/^}\$/p" "$1"
 }
 
-# PHP code of install_amp without comment-only lines
+# Código PHP de install_amp sin líneas que sean solo comentarios
 code=$(grep -vE '^[[:space:]]*(//|\*|/\*)' "$installamp")
 
-# --- install_amp: AMPBIN tools only as the asterisk user ---------------------
+# --- install_amp: herramientas de AMPBIN solo como el usuario asterisk ---------------------
 bad=$(printf '%s\n' "$code" | grep -E '(exec|system|passthru)\(' | grep -E 'module_admin|issabelpbx_setting|retrieve_conf')
-# the libexec engine's "admin issabelpbx_setting" subcommand drops by itself
+# el subcomando "admin issabelpbx_setting" del motor libexec cambia de privilegios por sí mismo
 bad=$(printf '%s\n' "$bad" | grep -v 'ipbx_libexec."/issabelpbx_engine")." admin issabelpbx_setting' | sed '/^$/d')
 [ -z "$bad" ]
 check "install_amp: no exec/system/passthru of module_admin, issabelpbx_setting or retrieve_conf as root" $? "$bad"
 for tool in module_admin issabelpbx_setting retrieve_conf; do
-	# install_step = install_run_as_user plus the exit status check
-	# (issabelpbx_setting AMPMGRPASS: install_set_manager_password, the
-	# library's install_step_stdin with the password on stdin)
+	# install_step = install_run_as_user más la comprobación del estado de salida
+	# (issabelpbx_setting AMPMGRPASS: install_set_manager_password, el
+	# install_step_stdin de la biblioteca con la contraseña por stdin)
 	printf '%s\n' "$code" | grep -qE "install_(run_as_user|step)\(.*AMPBIN.*/$tool|install_set_manager_password\(.*AMPBIN"
 	check "install_amp: $tool runs through install_run_as_user/install_step" $?
 done
@@ -73,7 +73,7 @@ check "install_amp: IPBX_LIBEXEC is the fixed /usr/libexec/issabelpbx" $?
 check "install_amp: no shell chmod with AMPBIN/AMPSBIN paths" $?
 printf '%s\n' "$code" | grep -qF "install_run_as_user(array('touch', '--', \$target)"
 check "install_amp: missing #include files touched as the asterisk user, target as an argument" $?
-# install_modules: module_admin install runs after the copy and the chown
+# install_modules: module_admin install se ejecuta después de la copia y del chown
 im=$(sed -n '/^function install_modules() {$/,/^}$/p' "$installamp")
 c=$(printf '%s\n' "$im" | grep -n 'recursive_copy(' | head -1 | cut -d: -f1)
 o=$(printf '%s\n' "$im" | grep -n 'install_engine_chown();' | head -1 | cut -d: -f1)
@@ -83,7 +83,7 @@ check "install_modules: copy (as asterisk), engine chown, then module_admin inst
 ! printf '%s\n' "$im" | grep -qE '(^|[^a-z_])(chown|chgrp)\('
 check "install_modules: root does not chown the module directory (created as asterisk)" $?
 
-# --- libissabelpbx.install.php: classes from the source tree -----------------
+# --- libissabelpbx.install.php: clases desde el árbol fuente -----------------
 libcode=$(grep -vE '^[[:space:]]*(//|\*|/\*)' "$lib")
 ! printf '%s\n' "$libcode" | grep -qE "(include|require)(_once)? ?\(\\\$amp_conf\[.AMPWEBROOT.\]"
 check "lib: install never includes PHP from AMPWEBROOT" $?
@@ -97,7 +97,7 @@ if command -v php >/dev/null 2>&1; then
 	[ "$got" = "$want" ]
 	check "lib: install_as_user_command = setsid -w runuser -u user -- quoted argv" $? "got:  $got
   want: $want"
-	# the command really runs the argv literally (sh parses it back)
+	# el comando ejecuta realmente el argv literalmente (sh lo vuelve a analizar)
 	cmd=$(php -r 'function out($t) {} require $argv[1]; echo install_as_user_command("asterisk", array("printf", "[%s]", "a b;id", "x'"'"'y", "\$HOME"));' "$lib")
 	cmd=${cmd#'setsid -w runuser -u '\''asterisk'\'' -- '}
 	got=$(sh -c "$cmd")
@@ -115,14 +115,14 @@ else
 	echo "SKIP: php not available for install_as_user_command"
 fi
 
-# --- module_admin setPerms ---------------------------------------------------
+# --- setPerms de module_admin ---------------------------------------------------
 sp=$(sed -n '/^function setPerms() {$/,/^}$/p' "$module_admin" | grep -vE '^[[:space:]]*//')
 printf '%s\n' "$sp" | grep -qF "system('/usr/libexec/issabelpbx/issabelpbx_engine chown');" &&
 	! printf '%s\n' "$sp" | grep -q 'AMPBIN' &&
 	printf '%s\n' "$sp" | grep -qF 'if (posix_geteuid() === 0) {'
 check "module_admin: setPerms runs the /usr/libexec engine chown, only as root" $? "$sp"
 
-# --- chown_asterisk / remove_dangling_links with stubs -----------------------
+# --- chown_asterisk / remove_dangling_links con stubs -----------------------
 fns="$tmp/fns.sh"
 for f in ipbx_owned_path ipbx_owner_name_ok ipbx_cd_real ipbx_chown_r ipbx_chmod_r ipbx_chown_h chown_asterisk remove_dangling_links; do
 	extract "$engine" "$f" >>"$fns"
@@ -134,8 +134,8 @@ mkdir -p "$tmp/bin"
 for c in chown chmod find mv mkdir; do
 	printf '#!/bin/sh\nprintf "%%s|" %s "$@" >>"$STUBLOG"\necho >>"$STUBLOG"\n' "$c" >"$tmp/bin/$c"
 done
-# readlink -f: path from $READLINK_MAP ("from to" lines), else the path
-# without trailing slashes
+# readlink -f: ruta desde $READLINK_MAP (líneas "origen destino"), o si no la ruta
+# sin barras finales
 cat >"$tmp/bin/readlink" <<'EOF'
 #!/bin/bash
 p=${!#}
@@ -150,9 +150,9 @@ EOF
 printf '#!/bin/sh\necho /var/lib/php/session\n' >"$tmp/bin/php"
 chmod +x "$tmp/bin/"*
 
-# run_chown <settings...>: run chown_asterisk with the default settings
-# overridden by NAME=value arguments; prints the stub log
-run_engine() { # function, settings...
+# run_chown <ajustes...>: ejecuta chown_asterisk con los ajustes por defecto
+# sobrescritos por argumentos NOMBRE=valor; imprime el log de los stubs
+run_engine() { # función, ajustes...
 	local fn=$1
 	shift
 	(
@@ -160,7 +160,7 @@ run_engine() { # function, settings...
 		: >"$STUBLOG"
 		. "$fns"
 		run_as_asterisk() { printf '%s|' run_as_asterisk "$@" >>"$STUBLOG"; echo >>"$STUBLOG"; }
-		# the paths do not exist here: log the directory entered
+		# las rutas no existen aquí: registrar el directorio al que se entra
 		ipbx_cd_real() { printf 'cd|%s|' "$1" >>"$STUBLOG"; }
 		call_hook() { return 1; }
 		AMPASTERISKUSER=asterisk AMPASTERISKGROUP=asterisk
@@ -177,8 +177,8 @@ run_engine() { # function, settings...
 		done
 		PATH="$tmp/bin:$PATH" "$fn" >/dev/null 2>"$tmp/err"
 		echo "rc=$?"
-		# "cd|DIR|chown|-R|-P|--|OWNER|.|" (chown -R run inside DIR) is
-		# shown as "chown|-R|-P|--|OWNER|DIR|"
+		# "cd|DIR|chown|-R|-P|--|OWNER|.|" (chown -R ejecutado dentro de DIR) se
+		# muestra como "chown|-R|-P|--|OWNER|DIR|"
 		sed 's#^cd|\([^|]*\)|\(chown|-R|-P|--|[^|]*|\)\.|$#\2\1|#' "$STUBLOG"
 	)
 }
@@ -206,7 +206,7 @@ done
 [[ $got == rc=0* ]]
 check "chown_asterisk defaults: returns 0" $? "$got"
 
-# hostile settings: nothing outside the IssabelPBX directories changes
+# ajustes hostiles: nada fuera de los directorios de IssabelPBX cambia
 printf '%s\n' '/var/www/html/admin /etc' '/var/lib/asterisk/agi-bin /usr/bin' >"$tmp/map"
 got=$(run_engine chown_asterisk ASTETCDIR=/etc AMPWEBROOT=/ ASTVARLIBDIR=/var ASTDATADIR=/usr \
 	ASTLOGDIR=/var/log ASTSPOOLDIR=/var/spool/../.. AMPBIN=/usr/bin ASTRUNDIR=/run \
@@ -234,13 +234,13 @@ printf '%s\n' "$got" | grep -qxF 'run_as_asterisk|find|-L|/etc/asterisk|-type|l|
 	printf '%s\n' "$got" | grep -qxF 'run_as_asterisk|find|-L|/var/www/html|-type|l|-delete|'
 check "remove_dangling_links: find -L ... -delete as the asterisk user" $? "$got"
 
-# --- chown -R on the real tree: a middle directory swapped for a symlink ----
-# (ipbx_owned_path resolved the path before the swap) is never walked
+# --- chown -R sobre el árbol real: un directorio intermedio cambiado por un enlace simbólico ----
+# (ipbx_owned_path resolvió la ruta antes del cambio) nunca se recorre
 sw="$tmp/swap"
 mkdir -p "$sw/tree/mid/leaf/sub" "$sw/outside/leaf/sub" "$sw/bin"
 printf '#!/bin/sh\nfor a; do :; done\nprintf "%%s %%s\\n" "$*" "$(readlink -f -- "$a")" >>"$STUBLOG"\n' >"$sw/bin/chown"
 chmod +x "$sw/bin/chown"
-swap_run() { # resolved path
+swap_run() { # ruta resuelta
 	(
 		export STUBLOG="$sw/log"
 		: >"$STUBLOG"
@@ -264,11 +264,11 @@ got=$(swap_run "$sw/tree/mid.real/leaf/missing")
 [[ $got == rc=1 ]]
 check "ipbx_chown_r: a missing directory is skipped with a warning, no chown" $? "$got"
 
-# --- the engine keeps chown -R off symlinks ----------------------------------
+# --- el motor mantiene chown -R lejos de los enlaces simbólicos ----------------------------------
 ! grep -vE '^[[:space:]]*#' "$engine" | grep -E 'chown[^|]*-[A-Za-z]*[LH]' | grep -q .
 check "engine: no chown -L/-H (no symlink traversal)" $?
 
-# --- amp_mkdir, voicemail.conf and the modules dir (T21v verifier P1-P3) -----
+# --- amp_mkdir, voicemail.conf y el directorio de módulos (T21v verificador P1-P3) -----
 inj_dir=$(mktemp -d)
 php -r '
 	$runas_uid = "nobody"; $runas_gid = "nobody";
@@ -288,8 +288,8 @@ grep -qF "amp_mkdir(\$amp_conf['AMPWEBROOT'].'/admin/modules/_cache',\"0777\",tr
 	! grep -qE "^[[:space:]]*l?chown\(\\\$amp_conf\['AMPWEBROOT'\]\.'/admin/modules'" "$here/../install_amp"
 check "install_amp: the web modules dir is created as asterisk, never chown'ed by root" $?
 
-# --- framework PHP session dir allowed; %post keeps the DB password off argv -
-# (the path does not exist on a build host, so check the allowlist itself)
+# --- directorio de sesiones PHP del framework permitido; el %post mantiene la contraseña de BD fuera de argv -
+# (la ruta no existe en un host de compilación, así que se comprueba la propia lista de permitidos)
 grep -qF '/var/lib/php/session-asterisk | /var/lib/php/session-asterisk/* |' "$engine"
 check "allowlist: the Issabel framework session dir /var/lib/php/session-asterisk" $?
 ! grep -qE 'install_amp[^#]*--dbpass=' "$here/../../issabelPBX.spec" &&

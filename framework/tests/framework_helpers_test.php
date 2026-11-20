@@ -1,13 +1,13 @@
 <?php
 /*
- * Framework helper defects found while migrating the optional modules
- * (2026-11-16): each one warned or misbehaved on PHP 8.5.
- *  - ipbx_which(): read $path[0] when `which` found nothing.
- *  - helpers/Email.php: next(explode(...)) passes a temporary by reference.
- *  - php-asmanager.php: AST_SPOOL_DIR read $asterisk_conf, unset when the
- *    library is included from inside a function.
- *  - retrieve_conf: created missing conf files with `touch $target` and
- *    `chown asterisk.asterisk $target` (unquoted path; deprecated owner.group).
+ * Defectos de ayudantes del framework hallados al migrar los módulos opcionales
+ * (2026-11-16): cada uno emitía advertencias o fallaba en PHP 8.5.
+ *  - ipbx_which(): leía $path[0] cuando `which` no encontraba nada.
+ *  - helpers/Email.php: next(explode(...)) pasa un temporal por referencia.
+ *  - php-asmanager.php: AST_SPOOL_DIR leía $asterisk_conf, sin definir cuando la
+ *    biblioteca se incluye desde dentro de una función.
+ *  - retrieve_conf: creaba archivos conf faltantes con `touch $target` y
+ *    `chown asterisk.asterisk $target` (ruta sin entrecomillar; owner.group obsoleto).
  *
  * Usage: php -d error_reporting=-1 framework/tests/framework_helpers_test.php
  */
@@ -56,14 +56,14 @@ if ($mode === 'amidown') {
 		require dirname(__DIR__).'/amp_conf/htdocs/admin/libraries/php-asmanager.php';
 	}
 	load_asman_down();
-	// Asterisk down: nothing listens on port 1
+	// Asterisk caído: nada escucha en el puerto 1
 	$m = new AGI_AsteriskManager(null, array('server' => '127.0.0.1', 'port' => '1', 'username' => 'u', 'secret' => 's'));
 	$m->socket = false;
 	$r = $m->send_request('Ping', array(), true);
 	echo 'SEND='.var_export($r, true)."\n";
 	$m->disconnect();
 	echo 'DISCONNECT=ok socket='.var_export($m->socket, true)."\n";
-	// configured client whose Asterisk went away: the retry reconnects and fails cleanly
+	// cliente configurado cuyo Asterisk desapareció: el reintento reconecta y falla limpiamente
 	$m->server = '127.0.0.1';
 	$m->port = 1;
 	$m->socket = false;
@@ -88,8 +88,8 @@ $rc = file_get_contents($fw.'/amp_conf/bin/retrieve_conf');
 check('retrieve_conf: no unquoted touch/chown of $target', strpos($rc, 'exec("touch $target"') === false && strpos($rc, 'chown asterisk.asterisk $target') === false);
 check('retrieve_conf: owner given as asterisk:asterisk', strpos($rc, "'chown asterisk:asterisk '") !== false);
 
-/* res_pjsip_notify does not load without pjsip_notify.conf (restart module,
- * phone check-cfg); verified on Asterisk 24: 0 -> 1 module loaded. */
+/* res_pjsip_notify no carga sin pjsip_notify.conf (módulo restart,
+ * phone check-cfg); verificado en Asterisk 24: 0 -> 1 módulo cargado. */
 $pn = @file_get_contents($fw.'/amp_conf/astetc/pjsip_notify.conf');
 check('astetc ships pjsip_notify.conf with check-cfg/reboot entries',
 	$pn !== false && strpos($pn, '[polycom-check-cfg]') !== false && strpos($pn, '[yealink-reboot]') !== false

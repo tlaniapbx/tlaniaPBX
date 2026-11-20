@@ -6,12 +6,12 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 function languages_destinations() {
 	global $module_page;
 
-	// it makes no sense to point at another queueprio (and it can be an infinite loop)
+	// no tiene sentido apuntar a otro queueprio (y puede ser un bucle infinito)
 	if ($module_page == 'languages') {
 		return false;
 	}
 
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	foreach (languages_list() as $row) {
 		$extens[] = array('destination' => 'app-languages,' . $row['language_id'] . ',1', 'description' => $row['description']);
 	}
@@ -70,13 +70,13 @@ function languages_hookGet_config($engine) {
 			
 			$routes=languages_incoming_get();
 			foreach($routes as $current => $route){
-				if($route['extension']=='' && $route['cidnum']){//callerID only
+				if($route['extension']=='' && $route['cidnum']){//solo callerID
 					$extension='s/'.$route['cidnum'];
 					$context=$route['pricid']?'ext-did-0001':'ext-did-0002';
 				}else{
-					if(($route['extension'] && $route['cidnum'])||($route['extension']=='' && $route['cidnum']=='')){//callerid+did / any/any
+					if(($route['extension'] && $route['cidnum'])||($route['extension']=='' && $route['cidnum']=='')){//callerid+did / cualquiera/cualquiera
 						$context='ext-did-0001';
-					}else{//did only
+					}else{//solo did
 						$context='ext-did-0002';
 					}
 					$extension=($route['extension']!=''?$route['extension']:'s').($route['cidnum']==''?'':'/'.$route['cidnum']);
@@ -91,7 +91,7 @@ function languages_hookGet_config($engine) {
 	}
 }
 
-/**  Get a list of all languages
+/**  Obtiene una lista de todos los idiomas
  */
 function languages_list() {
 	global $db;
@@ -158,18 +158,18 @@ function languages_configpageinit($pagename) {
 	$extension = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
 	$tech_hardware = isset($_REQUEST['tech_hardware'])?$_REQUEST['tech_hardware']:null;
 
-	// We only want to hook 'users' or 'extensions' pages.
+	// Solo queremos enganchar las páginas 'users' o 'extensions'.
 	if ($pagename != 'users' && $pagename != 'extensions') 
 		return true;
-	// On a 'new' user, 'tech_hardware' is set, and there's no extension. Hook into the page.
+	// En un usuario 'nuevo', 'tech_hardware' está establecido y no hay extensión. Engancharse a la página.
 	if ($tech_hardware != null || $pagename == 'users') {
 		language_applyhooks();
 		$currentcomponent->addprocessfunc('languages_configprocess', 8);
 	} elseif ($action=="add") {
-		// We don't need to display anything on an 'add', but we do need to handle returned data.
+		// No necesitamos mostrar nada en un 'add', pero sí manejar los datos devueltos.
 		$currentcomponent->addprocessfunc('languages_configprocess', 8);
 	} elseif ($extdisplay != '') {
-		// We're now viewing an extension, so we need to display _and_ process.
+		// Ahora estamos viendo una extensión, así que hay que mostrar _y_ procesar.
 		language_applyhooks();
 		$currentcomponent->addprocessfunc('languages_configprocess', 8);
 	}
@@ -178,20 +178,20 @@ function languages_configpageinit($pagename) {
 function language_applyhooks() {
 	global $currentcomponent;
 
-	// Add the 'process' function - this gets called when the page is loaded, to hook into 
-	// displaying stuff on the page.
+	// Agregar la función 'process': se llama cuando se carga la página, para engancharse a 
+	// mostrar cosas en la página.
 	$currentcomponent->addguifunc('languages_configpageload');
 }
 
-// This is called before the page is actually displayed, so we can use addguielem().
+// Esto se llama antes de mostrar realmente la página, así que podemos usar addguielem().
 function languages_configpageload() {
 	global $currentcomponent;
 
-	// Init vars from $_REQUEST[]
+	// Inicializar variables desde $_REQUEST[]
 	$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 	$extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
 	
-	// Don't display this stuff it it's on a 'This xtn has been deleted' page.
+	// No mostrar esto si está en una página de 'Esta extensión ha sido eliminada'.
 	if ($action != 'del') {
 		$langcode = languages_user_get($extdisplay);
 
@@ -202,7 +202,7 @@ function languages_configpageload() {
 }
 
 function languages_configprocess() {
-	//create vars from the request
+	//crear variables a partir de la solicitud
 	$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 	$ext = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
 	$extn = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
@@ -225,7 +225,7 @@ function languages_configprocess() {
 function languages_user_get($xtn) {
 	global $astman;
 
-	// Retrieve the language configuraiton from this user from ASTDB
+	// Recuperar de ASTDB la configuración de idioma de este usuario
 	$langcode = $astman->database_get("AMPUSER",$xtn."/language");
 
 	return $langcode;
@@ -233,25 +233,25 @@ function languages_user_get($xtn) {
 
 function languages_user_update($ext, $langcode) {
 	global $astman;
-	// Update the settings in ASTDB
+	// Actualizar las configuraciones en ASTDB
 	$astman->database_put("AMPUSER",$ext."/language",$langcode);
 }
 
 function languages_user_del($ext) {
 	global $astman;
 
-	// Clean up the tree when the user is deleted
+	// Limpiar el árbol cuando se elimina el usuario
 	$astman->database_deltree("AMPUSER/$ext/language");
 }
 
-	//inbound route language settings
+	//configuración de idioma de la ruta entrante
 function languages_hook_core($viewing_itemid, $target_menuid){
 	$extension	= isset($_REQUEST['extension'])		? $_REQUEST['extension']	:'';
 	$cidnum		= isset($_REQUEST['cidnum'])		? $_REQUEST['cidnum']		:'';
 	$extdisplay	= isset($_REQUEST['extdisplay'])	? $_REQUEST['extdisplay']	:'';
 	$action		= isset($_REQUEST['action'])		? $_REQUEST['action']		:'';
 	$language	= isset($_REQUEST['language'])		? $_REQUEST['language']		:'';
-	//set $extension,$cidnum if we dont already have them
+	//establecer $extension, $cidnum si aún no los tenemos
 	if(!$extension && !$cidnum){
 		$opts		= explode('/', $extdisplay);
 		$extension	= $opts['0'];
@@ -261,7 +261,7 @@ function languages_hook_core($viewing_itemid, $target_menuid){
 		$cidnum		= $cidnum;
 	}
 	
-	//update if we have enough info
+	//actualizar si tenemos información suficiente
 	if($action == 'edtIncoming' || ( $extension != '' || $cidnum != '') && $language != ''){
 		languages_incoming_update($language=$language,$extension,$cidnum);
 	}
@@ -293,7 +293,7 @@ function languages_incoming_update($language=null,$extension=null,$cidnum=null){
 	global $db;
 	$sql='DELETE FROM language_incoming WHERE extension = ? AND cidnum = ?';
 	$db->query($sql,array($extension,$cidnum));
-	if(isset($language) && $language!=''){//no need to keep a record if were not setting the language
+	if(isset($language) && $language!=''){//no hace falta guardar un registro si no se está estableciendo el idioma
 		$sql='INSERT INTO language_incoming (extension,cidnum,language) VALUES (?, ?, ?)';
 		$db->query($sql,array($extension,$cidnum,$language));
 	};

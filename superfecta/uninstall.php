@@ -19,7 +19,7 @@ if (! function_exists("outn")) {
 	}
 }
 
-// drop the tables
+// elimina las tablas
 $sql = "DROP TABLE IF EXISTS superfectaconfig";
 $check = $db->query($sql);
 if (DB::IsError($check))

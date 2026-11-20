@@ -17,7 +17,7 @@ class ampuser {
             $this->_deptname = $user["deptname"];
             $this->_sections = $user["sections"];
         } else {
-            // user doesn't exist
+            // el usuario no existe
             $this->_password = false;
             $this->_extension_high = "";
             $this->_extension_low = "";
@@ -26,7 +26,7 @@ class ampuser {
         }
     }
 
-    /** Give this user full admin access
+    /** Dar a este usuario acceso completo de administrador
     */
     function setAdmin() {
         $this->_extension_high = "";
@@ -36,12 +36,12 @@ class ampuser {
     }
 
     function checkPassword($password) {
-        // strict checking so false will never match
+        // comparación estricta para que false nunca coincida
         return ($this->_password === $password);
     }
 
     function checkSection($section) {
-        // if they have * then it means all sections
+        // si tienen * significa todas las secciones
         return in_array("*", $this->_sections) || in_array($section, $this->_sections);
     }
 

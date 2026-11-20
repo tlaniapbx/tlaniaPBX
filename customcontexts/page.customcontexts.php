@@ -11,13 +11,13 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 //GNU General Public License for more details.
 
-$dispnum = 'customcontexts'; //used for switch on config.php
+$dispnum = 'customcontexts'; //usado para el switch en config.php
 ?>
 
 
 <?php 
 $contexts = customcontexts_getcontexts();
-// drawListMenu() prints the label unescaped; [0] is shown as the label prefix
+// drawListMenu() imprime la etiqueta sin escapar; [0] se muestra como prefijo de la etiqueta
 $contexts = array_map(function ($r) {
     $r[2] = htmlspecialchars((string)$r[0], ENT_QUOTES, 'UTF-8');
     $r[1] = htmlspecialchars((string)$r[1], ENT_QUOTES, 'UTF-8');

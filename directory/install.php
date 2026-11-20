@@ -43,7 +43,7 @@ foreach ($sql as $s) {
 $sql = "SELECT say_extension FROM directory_details";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-  // add new field
+  // agrega un campo nuevo
   outn(__("adding say_extension field to directory_details.."));
   $sql = "ALTER TABLE directory_details ADD say_extension VARCHAR(5)";
   $result = $db->query($sql);
@@ -69,13 +69,13 @@ if(!DB::IsError($check)) {
 }
 
 //
-//add e_id field if it doesnt already exists
+//agrega el campo e_id si todavía no existe
 //
 $sql = 'SHOW COLUMNS FROM directory_entries LIKE "e_id"';
 $res = $db->getAll($sql);
-//check to see if the field already exists
+//verifica si el campo ya existe
 if (count($res) == 0) {
-	//if not add it
+	//si no, lo agrega
 	$sql = 'ALTER TABLE directory_entries ADD COLUMN e_id INT AFTER id';
 	$do = $db->query($sql);
 	if(DB::IsError($do)) { 
@@ -83,20 +83,20 @@ if (count($res) == 0) {
 	} else {
 		out(__("e_id added to table directory_entries"));
 	}
-	//get ALL directory entires
+	//obtiene TODAS las entradas del directorio
 	$sql = 'SELECT * FROM directory_entries';
 	$de = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 	$count = array();
 	foreach($de as $d => $e) {
 		if (!isset($count[$e['id']]) || $count[$e['id']] == '') {
-			//set id and delete all entires for this ivr. This only gets run once per ivr
+			//establece el id y elimina todas las entradas de este ivr. Esto solo se ejecuta una vez por ivr
 			$count[$e['id']] = 1;
 			sql('DELETE FROM directory_entries WHERE id = "' . $e['id'] . '"');
 		} else {
 			$count[$e['id']]++;
 		}
 		$de[$d]['e_id'] = $count[$e['id']];
-		//update entire
+		//actualiza la entrada
 		$sql = 'INSERT INTO directory_entries (id, e_id, name, type, foreign_id, audio, dial) VALUES (?, ?, ?, ?, ?, ?, ?)';
 		$do = $db->query($sql, $de[$d]);
 		if(DB::IsError($do)) { 
@@ -105,14 +105,14 @@ if (count($res) == 0) {
 	}
 }
 
-//check to see if there is a need to migrate from legacy directory
+//verifica si hace falta migrar desde el directorio legacy
 $migrated = $db->getOne("SELECT value FROM `admin` WHERE `variable` = 'directory28_migrated'");
 
-// TODO: restrucutre without the die_issabelpbx() where it is not critical (e.g. creating new directory failures
-//       should not kill the install
+// TODO: reestructurar sin die_issabelpbx() donde no sea crítico (p. ej. fallos al crear un directorio nuevo
+//       no debería abortar la instalación
 if (!$migrated) {
-	//migrate legacy directories to new directory
-	//get a list of vm users
+	//migra los directorios legacy al nuevo directorio
+	//obtiene una lista de usuarios de vm
 	$vmconf = null;
 	$section = null;
 	$vmusers = array();
@@ -124,10 +124,10 @@ if (!$migrated) {
 	}
 
 
-	//create a new directory if we have voicemail users
+	//crea un nuevo directorio si hay usuarios con voicemail
 	if (isset($vmusers) && $vmusers) {
 		out(__("Migrating Directory"));
-		//TODO: make this the default directory
+		//TODO: hacer que este sea el directorio por defecto
 		$vals = array('Migrated Directory', '', '0', '', '', '2', 
 						'0', '0', 'app-blackhole,hangup,1', '', '1');
 		$sql = 'INSERT INTO directory_details (dirname, description, announcement,
@@ -138,13 +138,13 @@ if (!$migrated) {
 		if(DB::IsError($new)) { 
 			die_issabelpbx(__('Error migrating to new directory! ERROR: Could not create new Directory.' . $new->getDebugInfo()));
 		}
-		//get the id of the new directory
+		//obtiene el id del nuevo directorio
 		$sql = ( ($amp_conf["AMPDBENGINE"] == "sqlite3") ? 'SELECT last_insert_rowid()' : 'SELECT LAST_INSERT_ID()');
 		$newdir = $db->getOne($sql);
 		$dirdest = 'directory,' . $newdir  . ',1';
 	
-		//insert all system users to the new directory, 
-		//Just insert their ext. number, everythign else will be handeled automatically by directory
+		//inserta todos los usuarios del sistema en el nuevo directorio,
+		//Solo inserta su número de extensión; todo lo demás lo manejará directory automáticamente
 		$e_id = 0;
 		foreach ($vmusers as $ext => $user) {
 			$vals = array($newdir, $e_id++, 'user', $ext, 'vm');
@@ -156,7 +156,7 @@ if (!$migrated) {
 			}
 		}
 	
-		//set as default directory
+		//establece como directorio por defecto
 		if (!isset($def_dir) || !$def_dir) {
 			out(__("Setting migrated directory as default"));
 			$sql = 'REPLACE INTO `admin` (`variable`, value) VALUES ("default_directory", ?)';
@@ -164,7 +164,7 @@ if (!$migrated) {
 		}
 	}
 
-	//Seem where done with migration - mark that in the database
+	//Parece que terminamos la migración: lo marca en la base de datos
 	$migrated_dir = (isset($newdir) && $newdir != "") ? $newdir : 'true';
 	$q = $db->query("REPLACE INTO `admin` (`variable`, value) VALUES ('directory28_migrated', '$migrated_dir')");
 	if(DB::IsError($q)) { 

@@ -75,7 +75,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <?php
 
 if ($extdisplay) {
-    // load
+    // cargar
     $row = tts_get($extdisplay);
     $description    = $row['tts_description'];
     $tts_engine     = htmlspecialchars($row['tts_engine']);
@@ -132,7 +132,7 @@ if (!empty($usage_list)) {
     <tr><td colspan="2"><br><h5><?php echo __("Destination")?></h5></td></tr>
 
 <?php
-//draw goto selects
+//dibujar los selects de goto
 if($dest=='') { $dest='app-blackhole,hangup,1';  }
 echo drawselects($dest,0);
 ?>
@@ -152,7 +152,7 @@ $(function () {
 function checkTexttospeech(theForm) {
     var msgInvalidDescription = "<?php echo __('Invalid description specified'); ?>";
 
-    // form validation
+    // validación del formulario
     defaultEmptyOK = false;
     if (isEmpty(theForm.description.value))
         return warnInvalid(theForm.description, msgInvalidDescription);
@@ -165,5 +165,5 @@ function checkTexttospeech(theForm) {
 }
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

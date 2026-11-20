@@ -21,13 +21,13 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /**
- * Sanitize TTS text for the dialplan AGI argument list. The text is embedded
- * in extensions_additional.conf as AGI(issabel-tts.agi,"<text>",engine,...).
- * Inside those double quotes a comma is literal (verified on Asterisk 24.0.0),
- * so commas, the speech pauses, are kept. A raw CR/LF would break the
- * generated conf mid-line, so it folds to ". " (previous behavior); '"' and
- * '\\' would end or escape the quoted argument and are dropped; ';' would
- * start a config comment and is written as the literal '\\;'.
+ * Sanea el texto TTS para la lista de argumentos AGI del dialplan. El texto se incrusta
+ * en extensions_additional.conf como AGI(issabel-tts.agi,"<text>",engine,...).
+ * Dentro de esas comillas dobles una coma es literal (verificado en Asterisk 24.0.0),
+ * por lo que las comas, las pausas del habla, se conservan. Un CR/LF crudo rompería el
+ * conf generado a mitad de línea, por lo que se convierte en ". " (comportamiento anterior); '"' y
+ * '\\' terminarían o escaparían el argumento entrecomillado y se descartan; ';' iniciaría
+ * un comentario de configuración y se escribe como el literal '\;'.
  */
 function tts_sanitize_dialplan_text($text) {
     $text = str_replace(array("\r\n", "\n", "\r"), '. ', (string)$text);
@@ -61,7 +61,7 @@ function tts_get_config($engine) {
     }
 }
 
-/**  Get a list of all tts entries */
+/**  Obtiene una lista de todas las entradas tts */
 function tts_list() {
     global $db;
     $sql = "SELECT tts_id, tts_description, tts_engine, tts_text, dest FROM tts ORDER BY tts_description ";
@@ -72,7 +72,7 @@ function tts_list() {
     return $results;
 }
 
-/**  Get a list of all tts entries */
+/**  Obtiene una lista de todas las entradas tts */
 function ttsengine_list() {
     global $db;
     $sql = "SELECT ttsengine_id, ttsengine_description, ttsengine_engine, ttsengine_cmd, ttsengine_template FROM tts_engines ORDER BY ttsengine_description ";
@@ -88,12 +88,12 @@ function tts_destinations() {
     global $module_page;
     $extens = array();
 
-    // it makes no sense to point at another tts (and it can be an infinite loop)
+    // no tiene sentido apuntar a otro tts (y puede ser un bucle infinito)
     if ($module_page == 'tts') {
      //   return false;
     }
 
-    // return an associative array with destination and description
+    // devuelve un arreglo asociativo con el destino y la descripción
     foreach (tts_list() as $row) {
         $extens[] = array('destination' => 'app-tts,' . $row['tts_id'] . ',1', 'description' => $row['tts_description']);
     }
@@ -196,7 +196,7 @@ function ttsengine_edit($ttsengine_id, $description, $ttsengine_engine, $ttsengi
 }
 
 //-----------------------------
-// Dynamic Destination Registry 
+// Registro de Destinos Dinámicos 
 
 function tts_check_destinations($dest=true) {
     global $active_modules;

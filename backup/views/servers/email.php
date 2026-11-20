@@ -17,7 +17,7 @@ $html .= form_hidden('id', $id);
 
 $table = new CI_Table;
 
-//name
+//nombre
 $label	= ipbx_label(__('Server Name'));
 $data 	= array(
 			'name'		=> 'name', 
@@ -27,7 +27,7 @@ $data 	= array(
 $data = backup_server_writeable('name', $readonly, $data);
 $table->add_row($label, form_input($data));
 
-//decription
+//descripción
 $label	= ipbx_label(__('Description'), __('Description or notes for this server'));
 $data 	= array(
 			'name'		=> 'desc', 
@@ -37,7 +37,7 @@ $data 	= array(
 $data = backup_server_writeable('desc', $readonly, $data);
 $table->add_row($label, form_input($data));
 
-//hostname
+//nombre de host
 $label = ipbx_label(__('Email Address'), __('Email address where backups should be emailed to'));
 $data  = array(
 			'name' 		=> 'addr', 
@@ -49,7 +49,7 @@ $data  = array(
 $data = backup_server_writeable('addr', $readonly, $data);
 $table->add_row($label, form_input($data));
 
-//size
+//tamaño
 $label = ipbx_label(
 			__('Max Email Size'), 
 			__('The maximum size a backup can be and still be emailed. '

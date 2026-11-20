@@ -4,7 +4,7 @@
 //  Copyright (C) 2012 HEHE Enterprises, LLC d.b.a. i9 Technologies
 //	Copyright 2013 Schmooze Com Inc.
 //
-//Bootstrap IssabelPBX
+//Inicializar IssabelPBX
 $bootstrap_settings['issabelpbx_auth'] = false;
 if(!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
 	include_once('/etc/asterisk/issabelpbx.conf');
@@ -19,7 +19,7 @@ $astman->SetVar($channel, "ONETOUCH_REC_SCRIPT_STATUS", "STARTED");
 
 ot_debug("Channel: {$channel}");
 
-//Attempt to determin the extension
+//Intentar determinar la extensión
 ot_debug("Gathering variables");
 $pickupExten = getVariable($channel, "PICKUP_EXTEN");
 $callFileName = getVariable($channel, "CALLFILENAME");
@@ -55,18 +55,18 @@ if($thisExtension == "") {
 	$astman->SetVar($channel, "THISEXTEN", $thisExtension);
 }
 
-// Attended Transfer Issues:
+// Problemas con la transferencia asistida:
 //
-// Testing has uncovered some cases where thisExtension ends up being derrived to the extension that
-// called this extension in a scenario where the orginal caller dose an attended transfer elsewhere.
-// So ... we go through the added trouble of checking if the DEVICE object for the suspected user
-// matches the connected channel.
+// Las pruebas han revelado casos en que thisExtension termina derivándose de la extensión que
+// llamó a esta extensión, en un escenario donde el llamante original hace una transferencia asistida a otro lugar.
+// Por eso nos tomamos el trabajo extra de verificar si el objeto DEVICE del usuario sospechado
+// coincide con el canal conectado.
 //
-// If it does NOT match, we search through ALL the DEVICE dial records to see if any of them match
-// this channel and if so, check their assigned user to identify who this is.
+// Si NO coincide, buscamos entre TODOS los registros de marcado DEVICE para ver si alguno coincide con
+// este canal y, de ser así, revisamos su usuario asignado para identificar quién es.
 //
 
-// Let's make sure $thisExtension matches our device
+// Asegurémonos de que $thisExtension coincida con nuestro dispositivo
 //
 $device = $astman->database_get("AMPUSER/{$thisExtension}", "device");
 ot_debug("Checking to make sure thisExtension is correct, Got device(s) $device");
@@ -74,7 +74,7 @@ $devices = explode('&',$device);
 $channelComponents = explode('-', $channel);
 $baseChannel = $channelComponents[0];
 $dev_confirmed=false;
-// in case mutliple devices are defined in the form of 222&322
+// en caso de que haya varios dispositivos definidos en la forma 222&322
 foreach ($devices as $dev) {
 	$dial = $astman->database_get("DEVICE/{$dev}", "dial");
 	ot_debug("checking device $dev got dial $dial");
@@ -84,7 +84,7 @@ foreach ($devices as $dev) {
 		break;
 	}
 }
-// If we have not confirmed, let's search all the DEVICE array and see if we can find a dial string that matches
+// Si no lo hemos confirmado, busquemos en todo el arreglo DEVICE para ver si hay una cadena de marcado que coincida
 //
 if (!$dev_confirmed) {
 	ot_debug("thisExension $thisExtension is suspicious, checking for a better match");
@@ -94,14 +94,14 @@ if (!$dev_confirmed) {
 		if (!empty($myvar[2]) && $myvar[2] == 'dial') {
 			//ot_debug("Checking DEVICE/{$myvar[1]}");
 			if (strcasecmp($dial, $baseChannel) == 0) {
-				// we found a DEVICE who's dialstring matches, hopefully they have a user assigned
+				// encontramos un DEVICE cuya cadena de marcado coincide; con suerte tiene un usuario asignado
 				$user = $astman->database_get("DEVICE/{$myvar[1]}", "user");
 				ot_debug("We found device {$myvar[1]} to match our channel with user: $user");
 				if ($user != '') {
 					$dev_confirmed = true;
 					$thisExtension = $user;
 					ot_debug("Changed thisExtension to $thisExtension");
-					// wasn't sure if we should change it back in the channel since it could create undeterministic behavior elsewhere
+					// no estaba claro si debíamos cambiarlo de vuelta en el canal, ya que podría crear un comportamiento indeterminado en otras partes
 					break;
 				} else {
 					ot_debug("No user specified, unable to track a better user to this device");
@@ -112,7 +112,7 @@ if (!$dev_confirmed) {
 	}
 }
 
-//Check on demand setting for the extension
+//Revisar la configuración bajo demanda de la extensión
 ot_debug("Checking on demand setting");
 $extenRecordingOnDemand = $astman->database_get("AMPUSER/{$thisExtension}/recording", "ondemand");
 ot_debug("AMPUSER/{$thisExtension}/recording/ondemand: {$extenRecordingOnDemand}");
@@ -122,7 +122,7 @@ if($callFileNameType == "exten" && $extenRecordingOnDemand != "enabled") {
 	exit(0);
 }
 
-//Grab the bridge peer
+//Obtener el peer del puente
 $bridgePeer = getVariable($channel, "BRIDGEPEER");
 ot_debug("BRIDGEPEER: {$bridgePeer}");
 
@@ -135,16 +135,16 @@ $myMaster = getVariable($channel, "MASTER_CHANNEL(CHANNEL(name))");
 $theirMaster = getVariable($bridgePeer, "MASTER_CHANNEL(CHANNEL(name))");
 //ot_debug("theirMaster: {$theirMaster}");
 
-// Figure out who is 'MasterChannel' - in the simplest case, there is a real
-// master channel. Otherwise let's see if we've already run into this dilema
-// and tagged someone with the MASERONETOUCH variable set. If not, then let's
-// see which channel inheritted the ONETOUCH_RECFILE variable if any and lastly
-// let's just choose 'us' if all else fails.
+// Determinar quién es el 'MasterChannel': en el caso más simple hay un
+// canal maestro real. De lo contrario veamos si ya nos topamos con este dilema
+// y etiquetamos a alguien con la variable MASERONETOUCH. Si no, veamos
+// qué canal heredó la variable ONETOUCH_RECFILE, si alguno, y por último
+// elijamos 'nosotros' si todo lo demás falla.
 //
 if (($myMaster == $theirMaster) && ($myMaster == $channel) || ($myMaster == $brdigePeer)) {
-	// Since these agree, there was a real master channel relationship, otherwise these
-	// would have just been the channel from each side of the bridge. Maybe there is
-	// a more CONCLUSIVE way to deterine such a relationship???
+	// Como estos coinciden, hubo una relación real de canal maestro; de lo contrario estos
+	// habría sido simplemente el canal de cada lado del puente. Quizás haya
+	// una forma más CONCLUYENTE de determinar tal relación???
 	//
 	$masterChannel = $myMaster;
 	ot_debug("There is a real Master Channel: {$masterChannel}");
@@ -162,7 +162,7 @@ if (($myMaster == $theirMaster) && ($myMaster == $channel) || ($myMaster == $brd
 		$astman->SetVar($masterChannel, "MASTERONETOUCH", 'TRUE');
 		ot_debug("No conclusive master but they have ONETOUCH_RECFILE defined so let's designate them");
 	} else {
-		// Either ONETOUCH_RECFILE is set for us or not, either way ... tag, we're it!
+		// O ONETOUCH_RECFILE está establecido para nosotros o no; de cualquier modo ... etiquetar, ¡somos nosotros!
 		//
 		$masterChannel = $channel;
 		$astman->SetVar($masterChannel, "MASTERONETOUCH", 'TRUE');
@@ -170,20 +170,20 @@ if (($myMaster == $theirMaster) && ($myMaster == $channel) || ($myMaster == $brd
 	}
 }
 
-//If channel is already being recoreded if so stop the recording
+//Si el canal ya se está grabando, detener la grabación
 ot_debug("Checking if channel is already recording");
 $masterChannelOneTouchRec = getVariable($masterChannel, "ONETOUCH_REC");
 ot_debug("MASTER_CHANNEL(ONETOUCH_REC): {$masterChannelOneTouchRec}");
 if($masterChannelOneTouchRec == "RECORDING") {
 	ot_debug("Stop recording channel");
 	$astman->stopmixmonitor($channel, rand());
-	// Setting in both channels in case a subsequent park or attended transfer of one
+	// Se establece en ambos canales por si luego una de las partes hace un park o una transferencia asistida
 	$astman->SetVar($channel, "ONETOUCH_REC", "PAUSED");
 	$astman->SetVar($bridgePeer, "ONETOUCH_REC", "PAUSED");
 	$astman->SetVar($channel, "REC_STATUS", "PAUSED");
 	$astman->SetVar($bridgePeer, "REC_STATUS", "PAUSED");
 
-	// TODO: Can it be blank at this point
+	// TODO: ¿puede estar en blanco en este punto?
 	//
 	if($thisExtension == "") {
 		$dialPeerNumber = getVariable($channel, "DIALEDPEERNUMBER");
@@ -195,7 +195,7 @@ if($masterChannelOneTouchRec == "RECORDING") {
 	exit(0);
 }
 
-//If the recording poicy is never exit
+//Si la política de grabación es nunca, salir
 ot_debug("Checking recording polcy");
 $masterChannelRecPolicyMode = getVariable($masterChannel, "REC_POLICY_MODE");
 ot_debug("MASTER_CHANNEL(REC_POLICY_MODE): {$masterChannelRecPolicyMode}");
@@ -205,7 +205,7 @@ if($masterChannelRecPolicyMode == "never") {
 	exit(0);
 }
 
-//Check one touch recording setting
+//Revisar la configuración de grabación one touch
 ot_debug("Checking one touch recording");
 $masterChannelRecStatus = getVariable($masterChannel, "REC_STATUS");
 ot_debug("MASTER_CHANNEL(REC_STATUS): {$masterChannelRecStatus}");
@@ -215,7 +215,7 @@ if($masterChannelOneTouchRec == "" && $masterChannelRecStatus == "RECORDING") {
 	exit(0);
 }
 
-//Start recording the channel
+//Iniciar la grabación del canal
 ot_debug("Recording Channel");
 $mixMonDir = getVariable($channel, "MIXMON_DIR");
 $year = getVariable($channel, "YEAR");
@@ -230,7 +230,7 @@ ot_debug("DAY: {$day}");
 ot_debug("MIXMON_FORMAT: {$mixMonFormat}");
 ot_debug("MIXMON_POST: {$mixMonPost}");
 
-// Setting in both channels in case a subsequent park or attended transfer of one
+// Se establece en ambos canales por si luego una de las partes hace un park o una transferencia asistida
 $astman->SetVar($bridgePeer, "ONETOUCH_REC", "RECORDING");
 $astman->SetVar($channel, "ONETOUCH_REC", "RECORDING");
 $astman->SetVar($bridgePeer, "REC_STATUS", "RECORDING");
@@ -239,20 +239,20 @@ $astman->SetVar($channel, "AUDIOHOOK_INHERIT(MixMonitor)", "yes");
 $astman->SetVar($bridgePeer, "AUDIOHOOK_INHERIT(MixMonitor)", "yes");
 $astman->mixmonitor($channel, "{$mixMonDir}{$year}/{$month}/{$day}/{$callFileName}.{$mixMonFormat}", "a", $mixMonPost, rand());
 
-//Set the monitor format and file name for the cdr entry
+//Establecer el formato de monitor y el nombre de archivo para la entrada del cdr
 ot_debug("Setting CDR info");
 $monFmt = ($mixMonFormat != "" ? $mixMonFormat : "wav");
 $astman->SetVar($channel, "MON_FMT", $monFmt);
 $astman->SetVar($bridgePeer, "CDR(recordingfile)", "{$callFileName}.{$monFmt}");
 $astman->SetVar($channel, "CDR(recordingfile)", "{$callFileName}.{$monFmt}");
 
-// The following 2 lines are to deal with a bug in Asterisk 1.8 not setting the CDR rec file after hangup
+// Las siguientes 2 líneas tratan un bug de Asterisk 1.8 que no establece el archivo de grabación del CDR tras colgar
 $astman->SetVar($bridgePeer, "ONETOUCH_RECFILE", "{$callFileName}.{$monFmt}");
 $astman->SetVar($channel, "ONETOUCH_RECFILE", "{$callFileName}.{$monFmt}");
 
 $astman->SetVar($channel, "ONETOUCH_REC_SCRIPT_STATUS", "RECORDING_STARTED");
 
-//Get variable function
+//Función para obtener variable
 function getVariable($channel, $varName) {
 	global $astman;
 

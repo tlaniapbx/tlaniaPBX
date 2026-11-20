@@ -8,7 +8,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 class cdr_conf {
 	var $_cel_general = array();
 
-	// return an array of filenames to write
+	// devuelve un arreglo con los nombres de archivo a escribir
 	function get_filename() {
 		global $chan_dahdi;
 		
@@ -75,37 +75,37 @@ function cdr_get_config($engine) {
 }
 
 
-// NOTE: This function should probably be in a IssabelPBX library
-// php function empty() treats 0 as empty, that is why I need the function below
-// to be able to search for any number starting with 0
+// NOTE: Esta función probablemente debería estar en una biblioteca de IssabelPBX
+// la función empty() de php trata 0 como vacío, por eso se necesita la función de abajo
+// para poder buscar cualquier número que empiece con 0
 function is_blank($value) {
 	return empty($value) && !is_numeric($value);
 }
 
 
 /*
- * Asterisk pattern filter of the CDR report.
+ * Filtro por patrón de Asterisk del reporte CDR.
  *
- * Turns the Asterisk style pattern typed in a CDR search field (the value
- * starts with "_", several patterns may be separated by commas) into anchored
- * regular expressions for MariaDB RLIKE (PCRE since MariaDB 10.0.5). Only
- * this converter decides that a search uses RLIKE: the regexps it returns are
- * built from a fixed set of constructs, so a client can not send a costly
- * regexp of its own.
- *   X [0-9]   Z [1-9]   N [2-9]   [1237-9] class   . one or more characters
- *   !  search for any match except these patterns (NOT RLIKE)
- * Every other character is matched literally (escaped), consecutive "."
- * wildcards collapse into one ".+", and the length of each pattern, its
- * number of "." wildcards and the number of patterns are capped.
+ * Convierte el patrón estilo Asterisk escrito en un campo de búsqueda del CDR (el valor
+ * empieza con "_", se pueden separar varios patrones con comas) en expresiones
+ * regulares ancladas para RLIKE de MariaDB (PCRE desde MariaDB 10.0.5). Solo
+ * este conversor decide que una búsqueda usa RLIKE: las expresiones regulares que devuelve se
+ * construyen con un conjunto fijo de construcciones, por lo que un cliente no puede enviar una
+ * expresión regular costosa propia.
+ *   X [0-9]   Z [1-9]   N [2-9]   clase [1237-9]   . uno o más caracteres
+ *   !  buscar cualquier coincidencia excepto estos patrones (NOT RLIKE)
+ * Cualquier otro carácter se compara literalmente (escapado), los comodines "."
+ * consecutivos se colapsan en un solo ".+", y se limitan la longitud de cada patrón, su
+ * número de comodines "." y el número de patrones.
  *
- * Returns null when $value is not an Asterisk pattern (it does not start with
- * a single "_"), array('terms' => array of regexps, 'neg' => bool) for a
- * valid pattern (no terms when it is blank), or a string with the message to
- * show when the pattern is rejected.
+ * Devuelve null cuando $value no es un patrón de Asterisk (no empieza con
+ * un solo "_"), array('terms' => arreglo de expresiones regulares, 'neg' => bool) para un
+ * patrón válido (sin terms cuando está en blanco), o una cadena con el mensaje a
+ * mostrar cuando se rechaza el patrón.
  */
-defined('CDR_PATTERN_MAX_LENGTH') || define('CDR_PATTERN_MAX_LENGTH', 40);    // characters per pattern
-defined('CDR_PATTERN_MAX_WILDCARDS') || define('CDR_PATTERN_MAX_WILDCARDS', 2);  // "." wildcards (.+) per pattern
-defined('CDR_PATTERN_MAX_TERMS') || define('CDR_PATTERN_MAX_TERMS', 10);     // comma separated patterns per field
+defined('CDR_PATTERN_MAX_LENGTH') || define('CDR_PATTERN_MAX_LENGTH', 40);    // caracteres por patrón
+defined('CDR_PATTERN_MAX_WILDCARDS') || define('CDR_PATTERN_MAX_WILDCARDS', 2);  // comodines "." (.+) por patrón
+defined('CDR_PATTERN_MAX_TERMS') || define('CDR_PATTERN_MAX_TERMS', 10);     // patrones separados por comas por campo
 
 function cdr_asterisk_pattern_to_regexp($value) {
 	$value = (string) $value;
@@ -172,8 +172,8 @@ function cdr_asterisk_pattern_to_regexp($value) {
 	return array('terms' => $terms, 'neg' => $neg);
 }
 
-// [...] list of an Asterisk pattern: digits, letters, * # + and ascending
-// ranges such as 7-9 (nothing that changes the meaning of a regexp class).
+// lista [...] de un patrón de Asterisk: dígitos, letras, * # + y rangos
+// ascendentes como 7-9 (nada que cambie el significado de una clase de expresión regular).
 function cdr_pattern_class_is_valid($class) {
 	if (!preg_match('/^(?:[0-9A-Za-z*#+](?:-[0-9A-Za-z*#+])?)+$/', $class)) {
 		return false;
@@ -190,13 +190,13 @@ function cdr_pattern_class_is_valid($class) {
 function cdr_get_cel($uid, $cel_table = 'asteriskcdrdb.cel') {
 	global $dbcdr;
 
-	// common query components
+	// componentes comunes de la consulta
 	//
 	$sql_base = "SELECT * FROM $cel_table WHERE "; 
 	$sql_order = " ORDER BY eventtime, id";
 
 
-	// get first set of CEL records
+	// obtener el primer conjunto de registros CEL
 	//
 	$sql_start = $sql_base . "uniqueid = ? OR linkedid = ?" . $sql_order;
 	$pass = $dbcdr->getAll($sql_start, array((string) $uid, (string) $uid), DB_FETCHMODE_ASSOC);
@@ -208,10 +208,10 @@ function cdr_get_cel($uid, $cel_table = 'asteriskcdrdb.cel') {
 	$next =array();
 	$done = false;
 
-	// continue querying all records based on the uniqueid and linkedid fields associated
-	// with the first set we queried until we have found all of them. This usually results
-	// in one or two more queries prior to the last one being identical indicating we have
-	// found all the records
+	// seguir consultando todos los registros según los campos uniqueid y linkedid asociados
+	// al primer conjunto consultado hasta encontrarlos todos. Normalmente esto da como resultado
+	// una o dos consultas más, hasta que la última es idéntica a la anterior, lo que indica que se han
+	// encontrado todos los registros
 	//
 	while (!$done) {
 		$next = array();
@@ -222,7 +222,7 @@ function cdr_get_cel($uid, $cel_table = 'asteriskcdrdb.cel') {
 		$next = array_unique($next);
 		sort($next);
 
-		// if our criteria is now the same then we have found everything
+		// si ahora el criterio es el mismo, hemos encontrado todo
 		//
 		if ($next == $last_criteria) {
 			$done = true;
@@ -248,26 +248,26 @@ function cdr_download($data, $name) {
     $filesize = strlen($data);
     $mimetype = "application/octet-stream";
 	
-    // Make sure there's not anything else left
+    // Asegurarse de que no quede nada más
     cdr_ob_clean_all();
-    // Start sending headers
-    header("Pragma: public"); // required
+    // Empezar a enviar los encabezados
+    header("Pragma: public"); // requerido
     header("Expires: 0");
     header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
-    header("Cache-Control: private",false); // required for certain browsers
+    header("Cache-Control: private",false); // requerido por ciertos navegadores
     header("Content-Transfer-Encoding: binary");
     header("Content-Type: " . $mimetype);
     header("Content-Length: " . $filesize);
     header("Content-Disposition: attachment; filename=\"" . $name . "\";" );
-    // Send data
+    // Enviar los datos
     echo $data;
     die();
 }
 
 function cdr_export_csv($csvdata) {
-	// Searching for more than 10,000 records take more than 30 seconds.
-	// php default timeout is 30 seconds, hard code it to 3000 seconds for now (which is WAY overkill).
-	// TODO: make this value a setting in Advanced Settings
+	// Buscar más de 10,000 registros toma más de 30 segundos.
+	// el tiempo de espera predeterminado de php es 30 segundos; se fija en 3000 segundos por ahora (lo cual es MUCHÍSIMO).
+	// TODO: convertir este valor en una opción de Advanced Settings
 	set_time_limit(3000);
 	$fname		= "cdr__" .  (string) time() . $_SERVER["SERVER_NAME"] . ".csv";
 	$csv_header ="calldate,clid,src,dst,dcontext,channel,dstchannel,lastapp,lastdata,duration,billsec,disposition,amaflags,accountcode,uniqueid,userfield\n";
@@ -292,7 +292,7 @@ function cdr_export_csv($csvdata) {
 		$csv_line[15]	= $csv['userfield'];
 
 		for ($i = 0; $i < count($csv_line); $i++) {
-			/* If the string contains a comma, enclose it in double-quotes. */
+			/* Si la cadena contiene una coma, encerrarla entre comillas dobles. */
 			if (strpos($csv_line[$i], ",") !== FALSE) {
 				$csv_line[$i] = "\"" . $csv_line[$i] . "\"";
 			}

@@ -7,7 +7,7 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $tabindex = 0;
-$dispnum = 'ringgroups'; //used for switch on config.php
+$dispnum = 'ringgroups'; //usado para el switch en config.php
 
 isset($_REQUEST['action'])         ? $action         = $_REQUEST['action']         : $action='';
 isset($_REQUEST['extdisplay'])     ? $extdisplay     = $_REQUEST['extdisplay']     : $extdisplay='';
@@ -43,30 +43,30 @@ if (isset($_REQUEST["grplist"])) {
     }
 
     foreach (array_keys($grplist) as $key) {
-        //trim it
+        //recortar
         $grplist[$key] = trim($grplist[$key]);
 
-        // remove invalid chars
+        // quitar los caracteres inválidos
         $grplist[$key] = preg_replace("/[^0-9#*]/", "", $grplist[$key]);
 
         if ($grplist[$key] == ltrim($extdisplay,'GRP-').'#')
             $grplist[$key] = rtrim($grplist[$key],'#');
 
-        // remove blanks
+        // quitar los espacios en blanco
         if ($grplist[$key] == "") unset($grplist[$key]);
     }
 
-    // check for duplicates, and re-sequence
+    // verificar duplicados y volver a secuenciar
     $grplist = array_values(array_unique($grplist));
 }
 
-// do if we are submitting a form
+// hacer si se está enviando un formulario
 if(isset($_POST['action'])){
-    //check if the extension is within range for this user
+    //verificar si la extensión está dentro del rango de este usuario
     if (isset($account) && !checkRange($account)){
         echo "<script>javascript:alert('". __("Warning! Extension")." ".$account." ".__("is not allowed for your account").".');</script>";
     } else {
-        //add group
+        //agregar grupo
         if ($action == 'addGRP') {
 
             $conflict_url = array();
@@ -75,7 +75,7 @@ if(isset($_POST['action'])){
                 $conflict_url = framework_display_extension_usage_alert($usage_arr);
             } elseif (ringgroups_add($account,$strategy,$grptime,implode("-",$grplist),$goto,$description,$grppre,$annmsg_id,$alertinfo,$needsconf,$remotealert_id,$toolate_id,$ringing,$cwignore,$cfignore,$changecid,$fixedcid,$cpickup,$recording)) {
 
-                // save the most recent created destination which will be picked up by
+                // guardar el destino creado más recientemente, que será recogido por
                 //
                 $this_dest = ringgroups_getdest($account);
                 fwmsg::set_dest($this_dest[0]);
@@ -97,7 +97,7 @@ if(isset($_POST['action'])){
             redirect_standard();
         }
 
-        //edit group - just delete and then re-add the extension
+        //editar grupo: simplemente eliminar y luego volver a agregar la extensión
         if ($action == 'edtGRP') {
             ringgroups_del($account);
             ringgroups_add($account,$strategy,$grptime,implode("-",$grplist),$goto,$description,$grppre,$annmsg_id,$alertinfo,$needsconf,$remotealert_id,$toolate_id,$ringing,$cwignore,$cfignore,$changecid,$fixedcid,$cpickup,$recording);
@@ -121,7 +121,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <!--div class="rnav"><ul>
         <li><a class="<?php  echo ($extdisplay=='' ? 'current':'') ?>" href="config.php?display=<?php echo urlencode($dispnum)?>"><?php echo __("Add Ring Group")?></a></li>
 <?php
-//get unique ring groups
+//obtener los ring groups únicos
 $gresults = ringgroups_list();
 $gresult  = array();
 
@@ -145,7 +145,7 @@ if(count($gresult)==0) {
     $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
     if ($extdisplay) {
-        // We need to populate grplist with the existing extension list.
+        // Necesitamos poblar grplist con la lista de extensiones existente.
         $thisgrp = ringgroups_get(ltrim($extdisplay,'GRP-'));
         $grpliststr = $thisgrp['grplist'];
         $grplist = explode("-", $grpliststr);
@@ -282,7 +282,7 @@ if(count($gresult)==0) {
                 </td>
             </tr>
 
-<?php if(function_exists('recordings_list')) { //only include if recordings is enabled?>
+<?php if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado?>
             <tr>
                 <td>
                     <a href="#" class="info"><?php echo __("Announcement")?><span><?php echo __("Message to be played to the caller before dialing this group.<br><br>To add additional recordings please use the \"System Recordings\" MENU to the left")?></span></a>
@@ -372,7 +372,7 @@ if(count($gresult)==0) {
                 </td>
             </tr>
 
-<?php if(function_exists('recordings_list')) { //only include if recordings is enabled?>
+<?php if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado?>
             <tr>
                 <td><a href="#" class="info"><?php echo __("Remote Announce")?><span><?php echo __("Message to be played to the person RECEIVING the call, if 'Confirm Calls' is enabled.<br><br>To add additional recordings use the \"System Recordings\" MENU to the left")?></span></a></td>
                 <td>
@@ -451,15 +451,15 @@ if(count($gresult)==0) {
             </tr>
 
 <?php
-            // implementation of module hook
-            // object was initialized in config.php
+            // implementación del hook del módulo
+            // el objeto se inicializó en config.php
             echo process_tabindex($module_hook->hookHtml,$tabindex);
 ?>
 
             <tr><td colspan="2"><br><h5><?php echo __("Destination if no answer")?></h5></td></tr>
 
 <?php
-//draw goto selects
+//dibujar los selects de goto
 echo drawselects($goto,0);
 ?>
 
@@ -496,7 +496,7 @@ function insertExten() {
     }
 
     textAreaAdjust(document.getElementById('grplist'));
-    // reset element
+    // restablecer el elemento
     document.getElementById('insexten').value = '';
 }
 
@@ -508,10 +508,10 @@ function checkGRP(theForm) {
     var msgInvalidDescription = "<?php echo __('Please enter a valid Group Description'); ?>";
     var msgInvalidRingStrategy = "<?php echo __('Only ringall, ringallv2, hunt and the respective -prim versions are supported when confirmation is checked'); ?>";
 
-    // set up the Destination stuff
+    // configurar lo relacionado con los destinos
     setDestinations(theForm, 1);
 
-    // form validation
+    // validación del formulario
     defaultEmptyOK = false;
     if (!isInteger(theForm.account.value)) {
         return warnInvalid(theForm.account, msgInvalidGrpNum);

@@ -14,11 +14,11 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 // GNU General Public License for more details.
 
 // TODO:
-// Localization
-// get all settings from astdb for extensions - DONE
-// click on bulltest/checks toggle state
-// same for VmX, enable or disable, or if time permits, change destinations
-// make table scrollable with the headers intact
+// Localización
+// obtener todas las configuraciones de astdb para las extensiones - HECHO
+// hacer clic en el interruptor de bulltest/checks cambia el estado
+// lo mismo para VmX: habilitar o deshabilitar o, si hay tiempo, cambiar destinos
+// hacer la tabla desplazable manteniendo visibles los encabezados
 
 $dispnum = 'extensionsettings';
 $extension = __("Extension");
@@ -35,25 +35,25 @@ if (!$extdisplay) {
         $html_txt .= '<h2>'.__("IssabelPBX Extension Settings").'</h2>';
 }
 $full_list = framework_check_extension_usage(true);
-// Dont waste astman calls, get all family keys in one call
-// Get all AMPUSER settings
+// No desperdiciar llamadas a astman, obtener todas las claves de familia en una sola llamada
+// Obtener todas las configuraciones de AMPUSER
 $ampuser = $astman->database_show("AMPUSER");
-// Get all CW settings
+// Obtener todas las configuraciones de CW
 $cwsetting = $astman->database_show("CW");
-// get all CF settings
+// obtener todas las configuraciones de CF
 $cfsetting = $astman->database_show("CF");
-// get all CFB settings
+// obtener todas las configuraciones de CFB
 $cfbsetting = $astman->database_show("CFB");
-// get all CFU settings
+// obtener todas las configuraciones de CFU
 $cfusetting = $astman->database_show("CFU");
-// get all DND settings
+// obtener todas las configuraciones de DND
 $dndsetting = $astman->database_show("DND");
 
 foreach ($full_list as $key => $value) {
   $vmxcolor = "BLACK;\"";
   $sub_heading_id = $txtdom = $active_modules[$key]['rawname'];
   if ($active_modules[$key]['rawname'] != 'core' || ($quietmode && !isset($_REQUEST[$sub_heading_id]))) {
-    continue; // we just want core
+    continue; // solo queremos core
   }
   if ($txtdom == 'core') {
     $active_modules[$key]['name'] = 'Extensions';
@@ -88,15 +88,15 @@ foreach ($full_list as $key => $value) {
     $vmxbusy = "<i class='fa fa-square-o'></i>";
     $vmxunavail = "<i class='fa fa-square-o'></i>";
     $description = explode(":",$item['description'],2);
-	//Hack for PHP 5.3 negative number key issue
+	//Parche para el problema de claves numéricas negativas de PHP 5.3
 	//https://bugs.php.net/bug.php?id=51008
 	preg_match('/display=(\d+)&/i',$item['edit_url'],$matches);
 	$exten = !empty($matches[1]) ? $matches[1] : $exten;
 	//end hack
     $html_txt_arr[$sub_heading] .= "<tr><td><a data-tooltip='".(trim($description[1])==''?$exten:$description[1])."' href=\"".$item['edit_url']."\" class=\"has-tooltip-right\">".$exten."</a></td>";
-    // Is VmX enabled, check only busy, if VmX is enabled, we have either "disabled", "enabled" or "blocked" in one of the states.
+    // ¿VmX está habilitado? Revisar solo busy; si VmX está habilitado, en uno de los estados hay "disabled", "enabled" o "blocked".
     if ( isset($ampuser['/AMPUSER/'.$exten.'/vmx/busy/state'])) {
-      // We have one of the states, if it is "blocked", set proper icon
+      // Tenemos uno de los estados; si es "blocked", poner el icono correspondiente
       if ($ampuser['/AMPUSER/'.$exten.'/vmx/busy/state'] == "blocked" ) {
         $vmxstate = "<i class='fa fa-square-o'></i>";
         //$vmxcolor = "\"RED\"";
@@ -104,7 +104,7 @@ foreach ($full_list as $key => $value) {
       } else {
         $vmxstate = "<i class='fa fa-check-square-o'></i>";
       }
-      // Get the states of the VmX, we have either Busy or Unavailable enabled
+      // Obtener los estados de VmX; tenemos Busy o Unavailable habilitado
       if ($ampuser['/AMPUSER/'.$exten.'/vmx/busy/state'] == "enabled") {
         $vmxbusy = "<i class='fa fa-check-square-o'></i>";
       } else {
@@ -114,7 +114,7 @@ foreach ($full_list as $key => $value) {
         $vmxunavail = "<i class='fa fa-check-square-o'></i>";
       } else {
       }
-      // Do we have a VmX Busy/Unavail number for 0? If we have, then show it, otherwise display "Operator"
+      // ¿Hay un número VmX Busy/Unavail para 0? Si lo hay, mostrarlo; de lo contrario mostrar "Operator"
       if( isset($ampuser['/AMPUSER/'.$exten.'/vmx/busy/0/ext'])) {
         $vmxzero = $ampuser['/AMPUSER/'.$exten.'/vmx/busy/0/ext'];
         $vmxoperator = "<i class='fa fa-square-o'></i>";
@@ -122,13 +122,13 @@ foreach ($full_list as $key => $value) {
         $vmxzero = "Operator";
         $vmxoperator = "<i class='fa fa-check-square-o'></i>";
       }
-      // Do we have a VmX Busy/Unavail for 1? We only need to check Busy, as the number is the same for busy and unavail
+      // ¿Hay un VmX Busy/Unavail para 1? Solo hace falta revisar Busy, ya que el número es el mismo para busy y unavail
       if( isset($ampuser['/AMPUSER/'.$exten.'/vmx/busy/1/ext'])) {
         $vmxone = $ampuser['/AMPUSER/'.$exten.'/vmx/busy/1/ext'];
       } else {
         $vmxone = "";
       }
-      // Do we have a VmX Busy/Unavailable number for 2?
+      // ¿Hay un número VmX Busy/Unavailable para 2?
       if( isset($ampuser['/AMPUSER/'.$exten.'/vmx/busy/2/ext'])) {
         $vmxtwo = $ampuser['/AMPUSER/'.$exten.'/vmx/busy/2/ext'];
       } else {
@@ -148,7 +148,7 @@ foreach ($full_list as $key => $value) {
     $html_txt_arr[$sub_heading] .= "<td>".$vmxzero."</td>";
     $html_txt_arr[$sub_heading] .= "<td>".$vmxone."</td>";
 		$html_txt_arr[$sub_heading] .= "<td>".$vmxtwo."</td>";
-    // Has the extension followme enabled?
+    // ¿La extensión tiene followme habilitado?
     $fm = "<i class='fa fa-square-o'></i>";
     $fmstate = false;
     if( isset($ampuser['/AMPUSER/'.$exten.'/followme/ddial'])) {
@@ -161,15 +161,15 @@ foreach ($full_list as $key => $value) {
       }
     }
     $html_txt_arr[$sub_heading] .= "<td align=\"center\">".$fm."</td>";
-    // If follow-me is enabled, get the follow-me list
+    // Si follow-me está habilitado, obtener la lista de follow-me
     if($fmstate && isset($ampuser['/AMPUSER/'.$exten.'/followme/grplist'])) {
       $fmlist = str_replace("-","<br>",$ampuser['/AMPUSER/'.$exten.'/followme/grplist']);
     } else {
     $fmlist = "";
 		}
     $html_txt_arr[$sub_heading] .= "<td>".$fmlist."</td>";
-    $fmlist = ""; // Empty the list
-    // Now get CW, CF, CFB and CFU if set
+    $fmlist = ""; // Vaciar la lista
+    // Ahora obtener CW, CF, CFB y CFU si están establecidos
     if( isset($cwsetting['/CW/'.$exten]) && $cwsetting['/CW/'.$exten] == "ENABLED" ) {
         $cw = "<i class='fa fa-check-square-o'></i>";
     } else {
@@ -219,7 +219,7 @@ function core_top($a, $b) {
         }
 }
 
-// no extensions or devices yet: nothing was added to the list
+// aún no hay extensiones ni dispositivos: no se agregó nada a la lista
 if (!isset($html_txt_arr) || !is_array($html_txt_arr)) {
         $html_txt_arr = array();
 }

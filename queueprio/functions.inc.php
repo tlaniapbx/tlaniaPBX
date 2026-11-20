@@ -8,12 +8,12 @@ function queueprio_destinations() {
 	global $module_page;
 	$extens = array();
 
-	// it makes no sense to point at another queueprio (and it can be an infinite loop)
+	// no tiene sentido apuntar a otro queueprio (y puede ser un bucle infinito)
 	if ($module_page == 'queueprio') {
 		return false;
 	}
 
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	foreach (queueprio_list() as $row) {
 		$extens[] = array('destination' => 'app-queueprio,' . $row['queueprio_id'] . ',1', 'description' => $row['description']);
 	}
@@ -57,7 +57,7 @@ function queueprio_get_config($engine) {
 	}
 }
 
-/**  Get a list of all queueprio
+/**  Obtiene una lista de todos los queueprio
  */
 function queueprio_list() {
 	global $db;

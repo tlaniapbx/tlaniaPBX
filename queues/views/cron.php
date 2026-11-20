@@ -39,7 +39,7 @@ $data = array(
 $html .= br() . form_label(__('Randomize'), 'cron_random') . form_checkbox($data);
 
 $html .= '<div id="crondiv" class="columns">';
-//minutes
+//minutos
 $html .= "<div class='column'>";
 $html .= form_fieldset(__('Minutes'), ' class="cronset ui-widget-content" ');
 $html .= '<div class="cronsetdiv">';
@@ -55,7 +55,7 @@ $html .= '</div>';
 $html .= '</div>';
 $html .= form_fieldset_close();
 
-//hours
+//horas
 $html .= "<div class='column'>";
 $html .= form_fieldset(__('Hour'), ' class="cronset ui-widget-content" ');
 $html .= '<div class="cronsetdiv">';
@@ -69,7 +69,7 @@ $html .= '</div>';
 $html .= '</div>';
 $html .= form_fieldset_close();
 
-//day of week
+//día de la semana
 $html .= "<div class='column'>";
 $html .= form_fieldset(__('Day of Week'), ' class="cronset ui-widget-content" ');
 $html .= '<div class="cronsetdiv">';
@@ -104,7 +104,7 @@ maxW=0;
 </script>
 ";
 
-//month
+//mes
 $html .= "<div class='column'>";
 $html .= form_fieldset(__('Month'), ' class="cronset ui-widget-content" ');
 $html .= '<div class="cronsetdiv">';
@@ -145,7 +145,7 @@ maxW=0;
 ";
 
 
-//day of month
+//día del mes
 $html .= "<div class='column'>";
 $html .= form_fieldset(__('Day of Month'), ' class="cronset ui-widget-content" ');
 $html .= '<div class="cronsetdiv">';

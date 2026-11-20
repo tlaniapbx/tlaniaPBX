@@ -6,8 +6,8 @@ isset($_REQUEST['action']) ? $action = $_REQUEST['action'] : $action = 'add';
 
 global $astman;
 
-// chan_motif/res_xmpp are not available (removed in Asterisk 21+): no Motif
-// trunk or dialplan can be emitted. Stored accounts are kept.
+// chan_motif/res_xmpp no están disponibles (eliminados en Asterisk 21+): no se puede emitir ninguna troncal
+// ni dialplan de Motif. Las cuentas almacenadas se conservan.
 if (function_exists('motif_chan_motif_available') && !motif_chan_motif_available()) {
 	echo "<div class='content'><article class='message is-warning'><div class='message-header'><p>".__("Google Voice (Motif)")."</p></div><div class='message-body'>"
 		.__("This feature requires chan_motif and res_xmpp, which were removed in Asterisk 21+. No Motif trunk or dialplan is generated.")
@@ -16,29 +16,29 @@ if (function_exists('motif_chan_motif_available') && !motif_chan_motif_available
 }
 
 if($action == 'delete') {
-	//Get settings from DB and see if we created a trunk
+	//Obtiene los ajustes de la DB y verifica si creamos una troncal
 	$sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($_REQUEST['id']);
 	$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
 	$s = unserialize($a['settings'], array('allowed_classes' => false));
 
-	//If we created a trunk then delete it
+	//Si creamos una troncal, la elimina
 	if(isset($s['trunk_number'])) {
 		core_trunks_del($s['trunk_number']);
 	}
 
-	//If we created a route then delete it
+	//Si creamos una ruta, la elimina
 	if(isset($s['obroute_number'])) {
 		core_routing_delbyid($s['obroute_number']);
 	}
 
-	//Delete our settings from our own DB
+	//Elimina nuestros ajustes de nuestra propia DB
 	$sql = "DELETE FROM `motif` WHERE id = ".$db->escapeSimple($_REQUEST['id']);
 	sql($sql);
 	$action = 'add';
 	needreload();
 }
 
-//Check to see if Asterisk is running along with chan_motif and res_xmpp
+//Verifica si Asterisk está en ejecución junto con chan_motif y res_xmpp
 if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->mod_loaded('xmpp')) {
 	if(isset($_REQUEST['username'])) {
 		$pn = isset($_REQUEST['number']) ? $db->escapeSimple($_REQUEST['number']) : '';
@@ -50,21 +50,21 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 		
         $statusmessage = isset($_REQUEST['statusmessage']) ? $db->escapeSimple($_REQUEST['statusmessage']) : 'I am Available';
 
-		//Add '@gmail.com' if not already appended.
+		//Agrega '@gmail.com' si todavía no está agregado.
 		$un = preg_match('/@/i',$un) ? $un : $un . '@gmail.com';
 
 		$settings = array();
-		//Check trunk/Routes values
+		//Verifica los valores de troncal/rutas
 		$settings['trunk'] = isset($_REQUEST['trunk']) ? true : null;
 		$settings['ibroute'] = isset($_REQUEST['ibroute']) ? true : null;
 		$settings['obroute'] = isset($_REQUEST['obroute']) ? true : null;
 		$settings['gvm'] = isset($_REQUEST['gvm']) ? true : null;
 		$settings['greeting'] = isset($_REQUEST['greeting']) ? true : null;
 
-		//Check to make sure all values are set and not empty
+		//Verifica que todos los valores estén establecidos y no vacíos
 		if(!empty($pn) && !empty($un) && !empty($pw)) {
-			//Add/Remove Trunk Values
-			//The dial String
+			//Agrega/Quita valores de la troncal
+			//La cadena de dial
 			$dialstring = 'Motif/g'.str_replace('@','',str_replace('.','',$un)).'/$OUTNUM$@voice.google.com';
 			if($settings['trunk'] && $action == 'add') {
 				$trunknum = core_trunks_add('custom', $dialstring, '', '', $pn, '', 'notneeded', '', '', 'off', '', 'off', 'GVM_' . $pn, '', 'off', 'r');
@@ -89,7 +89,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 				}
 			}
 
-			//Add/Remove Route Values
+			//Agrega/Quita valores de la ruta
 			$dialpattern[] = array(
 	            'prepend_digits' => '1',
 	            'match_pattern_prefix' => '',
@@ -102,11 +102,11 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
                     'match_pattern_pass' => '1NXXNXXXXXX',
                     'match_cid' => ''
             );      
-	        //Replace all non-standard characters for route names.
+	        //Reemplaza todos los caracteres no estándar en los nombres de ruta.
 			$routename = str_replace('@','',str_replace('.','',$un));
 			
 			if($action == 'add') {
-			    //Outbound Routes add section
+			    //Sección de agregar rutas de salida
 			    if($settings['obroute']) {
 			        if(isset($settings['trunk_number'])) {
     					$routenum = core_routing_addbyid($routename, '', '', '', '', '', 'default', '', $dialpattern, array($settings['trunk_number']));
@@ -117,7 +117,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 			        
 			    }
 			} elseif($action == 'edit') {
-			    //Outbound Routes add section
+			    //Sección de agregar rutas de salida
 			    if($settings['obroute']) {    			    
 			        $sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($_REQUEST['id']);
     				$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
@@ -129,7 +129,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
     					$routenum = core_routing_addbyid($routename, '', '', '', '', '', 'default', '', $dialpattern, array($settings['trunk_number']));
     					$settings['obroute_number'] = $routenum;
     				}
-    			//Outbound Routes delete section
+    			//Sección de eliminar rutas de salida
 			    } elseif(!$settings['obroute']) {
 			        $sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($_REQUEST['id']);
     				$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
@@ -139,16 +139,16 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
     				}
 			    }
 			    
-			    //Inbound Routes add section
+			    //Sección de agregar rutas de entrada
 			    if($settings['ibroute']) {
 			        
-			    //Inbound Routes add section
+			    //Sección de agregar rutas de entrada
 			    } elseif(!$settings['ibroute']) {
 			        
 		        }
 			}
 
-			//Prepare settings to be stored in the database
+			//Prepara los ajustes para guardarlos en la base de datos
 			$settings = serialize($settings);
 
             $statusmessage = isset($statusmessage) && !empty($statusmessage) ? $statusmessage : 'I am Available';
@@ -168,7 +168,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 	$sql = 'SELECT * FROM `motif`';
 	$accounts = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
 
-	//If editing then let's get some important data back
+	//Si se está editando, recupera algunos datos importantes
 	if($action == 'edit') {
 		$sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($_REQUEST['id']);
 		$account = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
@@ -216,7 +216,7 @@ if($astman && $astman->connected() && $astman->mod_loaded('motif') && $astman->m
 	echo "<h3>This module requires Asterisk chan_motif & res_xmpp to be installed and loaded</h3>";
 }
 
-/* List of command conversions from jabber to xmpp
+/* Lista de conversiones de comandos de jabber a xmpp
 jabber list nodes=xmpp list nodes
 jabber purge nodes=xmpp purge nodes
 jabber delete node=xmpp delete node

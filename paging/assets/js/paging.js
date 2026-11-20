@@ -23,11 +23,11 @@ up.compiler('.content', function(element,data) {
         });
     }
 
-	//add devices to form on submit
+	//agregar dispositivos al formulario al enviar
 	$('#mainform').on('submit',function(){
 
         if(typeof msgInvalidExtension == 'undefined') {
-            // In General Settings Form we do not have invalid messages, do not validate form
+            // En el formulario de General Settings no hay mensajes de inválido, no validar el formulario
             $.LoadingOverlay('show');
             return true;
         }
@@ -55,7 +55,7 @@ up.compiler('.content', function(element,data) {
 
 });
 
-//make devlist heights the same
+//igualar las alturas de las listas de dispositivos
 function dev_list_height() {
 	var height = 0;
 	$('.device_list').height('auto').each(function(){
@@ -85,9 +85,9 @@ function dev_list_sort() {
 }
 
 /**
- * limit the amount of devices a page can contain, based on the advanced settings
- * key PAGINGMAXPARTICIPANTS
- * @param string id - id of target
+ * limitar la cantidad de dispositivos que puede contener una página, según los ajustes avanzados
+ * clave PAGINGMAXPARTICIPANTS
+ * @param string id - id del destino
  *
  * @returns bool
  */
@@ -96,7 +96,7 @@ function dev_limit(id) {
 		return true;
 	}
 	
-	//if key isnt set, just return true
+	//si la clave no está establecida, simplemente devolver true
 	if (typeof ipbx.conf.PAGINGMAXPARTICIPANTS == 'undefined') {
 		return true;
 	}

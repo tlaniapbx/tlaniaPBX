@@ -1,23 +1,23 @@
 <?php
 
 /***********************************************************************************************************
-                                       Module functions
+                                       Funciones de módulos
 ************************************************************************************************************/
 
-/** Get the latest module.xml file for this IssabelPBX version.
- * Caches in the database for 5 mintues.
- * If $module is specified, only returns the data for that module.
- * If the module is not found (or none are available for whatever reason),
- * then null is returned.
+/** Obtener el último archivo module.xml para esta versión de IssabelPBX. Se guarda
+ * en caché en la base de datos durante
+ * 5 minutos. Si se especifica $module, solo devuelve los datos de ese módulo.
+ * Si el módulo no se encuentra (o no hay ninguno disponible por la razón
+ * que sea), se devuelve null.
  *
- * Sets the global variable $module_getonlinexml_error to true if an error
- * occurred getting the module from the repository, false if no error occurred,
- * or null if the repository wasn't checked. Note that this may change in the
- * future if we decide we need to return more error codes, but as long as it's
- * a php zero-value (false, null, 0, etc) then no error happened.
+ * Establece la variable global $module_getonlinexml_error en true si ocurrió un error al obtener el
+ * módulo del repositorio, en false si no ocurrió ningún error, o en null si no
+ * se consultó el repositorio. Tenga en cuenta que esto puede cambiar en el futuro si
+ * decidimos que hace falta devolver más códigos de error, pero mientras sea un valor cero
+ * de php (false, null, 0, etc.) significa que no ocurrió ningún error.
  */
 function module_getonlinexml($module = false, $override_xml = false, &$sec_array=false) {
-    global $amp_conf, $db, $module_getonlinexml_error;  // okay, yeah, this sucks, but there's no other good way to do it without breaking BC
+    global $amp_conf, $db, $module_getonlinexml_error;  // bueno, sí, esto es malo, pero no hay otra buena forma de hacerlo sin romper la compatibilidad hacia atrás
     $module_getonlinexml_error = null;
     $got_new = false;
     $skip_cache = false;
@@ -25,8 +25,8 @@ function module_getonlinexml($module = false, $override_xml = false, &$sec_array
     $result = sql("SELECT * FROM module_xml WHERE id = 'xml'",'getRow',DB_FETCHMODE_ASSOC);
     $data = $result['data'];
 
-    // Check if the cached module xml is for the same repo as being requested
-    // if not, then we get it anyhow
+    // Comprobar si el xml de módulos en caché es del mismo repositorio que se solicita; si
+    // no, lo obtenemos de todos modos
     //
     $repo_url = ($override_xml === false) ? $amp_conf['MODULE_REPO'] : $override_xml;
     $result2 = sql("SELECT * FROM module_xml WHERE id = 'module_repo'",'getRow',DB_FETCHMODE_ASSOC);
@@ -38,21 +38,21 @@ function module_getonlinexml($module = false, $override_xml = false, &$sec_array
         $skip_cache = true;
     }
 
-    // if the epoch in the db is more than 2 hours old, or the xml is less than 100 bytes, then regrab xml
-    // Changed to 5 minutes while not in release. Change back for released version.
+    // si la época en la bd tiene más de 2 horas, o el xml tiene menos de 100 bytes, volver a obtener el
+    // xml. Cambiado a 5 minutos mientras no esté en release. Volver a cambiarlo en la versión publicada.
     //
-    // used for debug, time set to 0 to always fall through
+    // se usa para depuración, el tiempo en 0 para que siempre continúe
     $skip_cache |= $amp_conf['MODULEADMIN_SKIP_CACHE'];
     $version = getversion();
-    // we need to know the issabelpbx major version we have running (ie: 2.1.2 is 2.1)
+    // necesitamos conocer la versión mayor de issabelpbx en ejecución (p. ej. 2.1.2 es 2.1)
     preg_match('/(\d+\.\d+)/',$version,$matches);
     $base_version = $matches[1];
     if((time() - $result['time']) > 300 || $skip_cache || strlen($data) < 100 ) {
         if ($override_xml) {
             $fn = $override_xml."/modules-" . $base_version . ".xml";
         } else {
-            // We pass in true to add options to accomodate future needs of things like php versions to get properly zended
-            // tarballs of the same version for modules that are zended.
+            // Pasamos true para agregar opciones que se adapten a necesidades futuras, como las versiones de php, para obtener tarballs correctamente procesados con
+            // zend de la misma versión para los módulos que usan zend.
             //
             $fn = generate_module_repo_url("/modules-" . $base_version . ".xml", true);
             // echo "(From default)"; //debug
@@ -67,21 +67,21 @@ function module_getonlinexml($module = false, $override_xml = false, &$sec_array
         $old_xml = array();
         $got_new = false;
         if (!empty($data)) {
-            // Compare the download to our current XML to see if anything changed for the notification system.
+            // Comparar la descarga con nuestro XML actual para ver si algo cambió, para el sistema de notificaciones.
             //
             $sql = "SELECT data FROM module_xml WHERE id = 'xml'";
             $old_xml = sql($sql, "getOne");
             $got_new = true;
-            // remove the old xml
+            // eliminar el xml antiguo
             sql("DELETE FROM module_xml WHERE id = 'xml'");
-            // update the db with the new xml
+            // actualizar la bd con el xml nuevo
             $data4sql = $db->escapeSimple($data);
             sql("INSERT INTO module_xml (id,time,data) VALUES ('xml',".time().",'".$data4sql."')");
         }
     }
 
     if (empty($data)) {
-        // no data, probably couldn't connect online, and nothing cached
+        // sin datos, probablemente no se pudo conectar en línea y no hay nada en caché
         return null;
     }
 
@@ -124,18 +124,18 @@ function module_getonlinexml($module = false, $override_xml = false, &$sec_array
     return null;
 }
 
-/** Return any existing security vulnerabilities in currently installed modules if
- * present in the xmlarray
+/** Devolver cualquier vulnerabilidad de seguridad existente en los módulos instalados actualmente, si está
+ * presente en el xmlarray
  *
- * @param array the parsed xml array containing the security information
- * @param string the current base version of issabelpbx if already available, or leave out
- * @return array an array of vulnerable modules along with some vulnerability data
+ * @param array el array xml analizado que contiene la información de seguridad
+ * @param string la versión base actual de issabelpbx si ya está disponible, o dejarla fuera
+ * @return array un array de módulos vulnerables junto con algunos datos de la vulnerabilidad
  */
 function module_get_security($xmlarray, $base_version=null) {
 
     if ($base_version === null) {
         $version = getversion();
-        // we need to know the issabelpbx major version we have running (ie: 2.1.2 is 2.1)
+        // necesitamos conocer la versión mayor de issabelpbx en ejecución (p. ej. 2.1.2 es 2.1)
         preg_match('/(\d+\.\d+)/',$version,$matches);
         $base_version = $matches[1];
     }
@@ -144,29 +144,29 @@ function module_get_security($xmlarray, $base_version=null) {
         $exposures = array();
         $modinfo = module_getinfo();
 
-        // check each listed vulnerability to see if there are vulnerable modules for this version
+        // comprobar cada vulnerabilidad listada para ver si hay módulos vulnerables en esta versión
         //
         foreach ($xmlarray['xml']['security']['issue'] as $sinfo) {
             $vul = $sinfo['id'];
             if (!empty($sinfo['versions']['v' . $base_version])) {
-                // If this version has vulnerabilities, check each vulnerable module to see if we have any
+                // Si esta versión tiene vulnerabilidades, comprobar cada módulo vulnerable para ver si tenemos alguno
                 if (strtolower($sinfo['versions']['v' . $base_version]['vulnerable']) == 'yes' &&
                     !empty($sinfo['versions']['v' . $base_version]['fixes']))
                     foreach ($sinfo['versions']['v' . $base_version]['fixes'] as $rmod => $mver) {
                         $rmod = trim($rmod);
                         $mver = trim($mver);
-                        // If we have $rmod on our system then we will check if it is a vulnerable version
+                        // Si tenemos $rmod en nuestro sistema, comprobaremos si es una versión vulnerable
                         //
                         if (!empty($modinfo[trim($rmod)])) {
                             $thisver = isset($modinfo[$rmod]['dbversion']) ? $modinfo[$rmod]['dbversion'] : $modinfo[$rmod]['version'];
                             if (version_compare_issabel($thisver, $mver, 'lt')) {
                                 if (!isset($exposures[$rmod])) {
-                                    // First exposure we have seen that affects this module so hash it
+                                    // Primera exposición que vemos que afecta a este módulo, así que se guarda en el hash
                                     //
                                     $exposures[$rmod] = array('vul' => array($vul), 'minver' => $mver, 'curver' => $thisver);
                                 } else {
-                                    // We already know this module is suceptible so check a higher version then already recorded
-                                    // is need to secure this module
+                                    // Ya sabemos que este módulo es susceptible, así que comprobar si hace falta una versión superior a la
+                                    // ya registrada para asegurar este módulo
                                     //
                                     $exposures[$rmod]['vul'][] = $vul;
                                     if (version_compare_issabel($mver, $exposures[$rmod]['minver'], 'gt')) {
@@ -183,8 +183,8 @@ function module_get_security($xmlarray, $base_version=null) {
 }
 
 
-/**  Determines if there are updates we don't already know about and posts to notification
- *   server about those updates.
+/**  Determina si hay actualizaciones que aún no conocemos y las publica en
+ *   el servidor de notificaciones.
  *
  */
 function module_update_notifications(&$old_xml, &$xmlarray, $passive) {
@@ -209,8 +209,8 @@ function module_update_notifications(&$old_xml, &$xmlarray, $passive) {
         }
     }
 
-    // If keys (rawnames) are different then there are new modules, create a notification.
-    // The first time if xml is empty, skip notification
+    // Si las claves (rawnames) son diferentes, hay módulos nuevos; crear una notificación. La primera
+    // vez, si el xml está vacío, omitir la notificación
     if(count($old_modules)>0) {
         $diff_modules = array_diff_key($new_modules, $old_modules);
         $cnt = count($diff_modules);
@@ -220,7 +220,7 @@ function module_update_notifications(&$old_xml, &$xmlarray, $passive) {
             foreach ($diff_modules as $modname=>$nada) {
                 $mod = $new_modules[$modname];
                 if (!isset($mod['repo'])) { $mod['repo']='unset'; }
-                // If it's a new module in a repo we are not interested in, then don't send a notification.
+                // Si es un módulo nuevo en un repositorio que no nos interesa, no enviar una notificación.
                 if (isset($active_repos[$mod['repo']]) && $active_repos[$mod['repo']]) {
                     $extext .= $mod['rawname']." (".$mod['version'].")<br />";
                 } else {
@@ -233,14 +233,14 @@ function module_update_notifications(&$old_xml, &$xmlarray, $passive) {
         }
     }
 
-    // Now check if any of the installed modules need updating
+    // Ahora comprobar si alguno de los módulos instalados necesita actualización
     //
     module_upgrade_notifications($new_modules, $reset_value);
 }
 
-/** Compare installed (enabled or disabled) modules against the xml to generate or
- *  update the noticiation table of which modules have available updates. If the list
- *  is empty then delete the notification.
+/** Comparar los módulos instalados (habilitados o deshabilitados) con el xml para generar o
+ *  actualizar la tabla de notificaciones de qué módulos tienen actualizaciones disponibles. Si la
+ *  lista está vacía, eliminar la notificación.
  */
 function module_upgrade_notifications(&$new_modules, $passive_value) {
     global $db;
@@ -278,11 +278,11 @@ function module_upgrade_notifications(&$new_modules, $passive_value) {
     }
 }
 
-/** Updates the notification panel of any known vulnerable modules present
- * on the system. Since these are security notifications, emails will be
- * sent out informing of the issues if enabled.
+/** Actualiza el panel de notificaciones con cualquier módulo vulnerable conocido presente
+ * en el sistema. Como son notificaciones de seguridad, si está habilitado
+ * se enviarán correos informando de los problemas.
  *
- * @param array vulnerability information array returned by module_get_security()
+ * @param array array de información de vulnerabilidades devuelto por module_get_security()
  */
 function module_update_security_notifications($exposures) {
     global $db;
@@ -332,11 +332,11 @@ function module_set_active_repos($repos) {
     sql("REPLACE INTO `module_xml` (`id`, `time`, `data`) VALUES ('repos_serialized', '".time()."','".$repos_serialized."')");
 }
 
-/** Looks through the modules directory and modules database and returns all available
- * information about one or all modules
- * @param string  (optional) The module name to query, or false for all module
- * @param mixed   (optional) The status(es) to show, using MODULE_STATUS_* constants. Can
- *                either be one value, or an array of values.
+/** Recorre el directorio de módulos y la base de datos de módulos y devuelve toda la información
+ * disponible sobre uno o todos los módulos
+ * @param string (opcional) El nombre del módulo a consultar, o false para todos los módulos
+ * @param mixed (opcional) Los estados a mostrar, usando las constantes MODULE_STATUS_*. Puede ser
+ *                un valor o un array de valores.
  */
 function module_getinfo($module = false, $status = false, $forceload = false) {
 
@@ -344,29 +344,29 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
     $modules = array();
 
     if ($module) {
-        // get info on only one module
+        // obtener información de un solo módulo
         $xml = _module_readxml($module);
         if (!is_null($xml)) {
             $modules[$module] = $xml;
-            // if status is anything else, it will be updated below when we read the db
+            // si el estado es cualquier otro, se actualizará más abajo al leer la bd
             $modules[$module]['status'] = MODULE_STATUS_NOTINSTALLED;
         }
 
-        // query to get just this one
+        // consulta para obtener solo este
         $sql = 'SELECT * FROM modules WHERE modulename = "'.$module.'"';
     } else {
-        // create the modulelist so it is static and does not need to be recreated
-        // in subsequent calls
+        // crear la modulelist para que sea estática y no haga falta recrearla
+        // en llamadas posteriores
         //
         $modulelist =& modulelist::create($db);
         if ($forceload) {
             $modulelist->invalidate();
         }
         if (!$modulelist->is_loaded()) {
-            // initialize list with "builtin" module
+            // inicializar la lista con el módulo "builtin"
             $module_list = array('builtin');
 
-            // read modules dir for module names
+            // leer el directorio de módulos para obtener los nombres de los módulos
             $dir = opendir($amp_conf['AMPWEBROOT'].'/admin/modules');
             while ($file = readdir($dir)) {
                 if (($file != ".") && ($file != "..") && ($file != "CVS") &&
@@ -376,19 +376,19 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
                     }
             }
 
-            // read the xml for each
+            // leer el xml de cada uno
             foreach ($module_list as $file) {
                 $xml = _module_readxml($file);
                 if (!is_null($xml)) {
                     $modules[$file] = $xml;
-                    // if status is anything else, it will be updated below when we read the db
+                    // si el estado es cualquier otro, se actualizará más abajo al leer la bd
                     $modules[$file]['status'] = MODULE_STATUS_NOTINSTALLED;
-                    // I think this is the source of reading every module from a file. The assumption is all modules
-                    // from the online repo will always have a repo defined but local ones may not so we need to define
-                    // them here.
+                    // Creo que esta es la fuente de leer cada módulo desde un archivo. Se asume que todos los módulos
+                    // del repositorio en línea siempre tendrán un repositorio definido, pero los locales pueden no tenerlo, así que hay que
+                    // definirlo aquí.
 
-                    //TODO: should we have a master list of supported repos and validate against that, or do it dynamically
-                    //      we do with other stuff
+                    //TODO: ¿deberíamos tener una lista maestra de repositorios soportados y validar contra ella, o hacerlo dinámicamente como
+                    //      hacemos con otras cosas?
                     if (!isset($modules[$file]['repo']) || !$modules[$file]['repo']) {
                         $modules[$file]['repo'] = 'local';
                     }
@@ -396,12 +396,12 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
             }
             closedir($dir);
 
-            // query to get everything
+            // consulta para obtener todo
             $sql = 'SELECT * FROM modules';
         }
     }
-    // determine details about this module from database
-    // modulename should match the directory name
+    // determinar detalles de este módulo desde la base de datos;
+    // modulename debe coincidir con el nombre del directorio
 
     if ($module || !$modulelist->is_loaded()) {
         $results = $db->getAll($sql,DB_FETCHMODE_ASSOC);
@@ -414,8 +414,8 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
                 if (isset($modules[ $row['modulename'] ])) {
                     if ($row['enabled'] != 0) {
 
-                        // check if file and registered versions are the same
-                        // version_compare returns 0 if no difference
+                        // comprobar si el archivo y las versiones registradas son la
+                        // misma versión; version_compare devuelve 0 si no hay diferencia
                         if (version_compare_issabel($row['version'], $modules[ $row['modulename'] ]['version']) == 0) {
                             $modules[ $row['modulename'] ]['status'] = MODULE_STATUS_ENABLED;
                         } else {
@@ -426,7 +426,7 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
                         $modules[ $row['modulename'] ]['status'] = MODULE_STATUS_DISABLED;
                     }
                 } else {
-                    // no directory for this db entry
+                    // no hay directorio para esta entrada de la bd
                     $modules[ $row['modulename'] ]['status'] = MODULE_STATUS_BROKEN;
                     $modules[ $row['modulename'] ]['repo'] = 'broken';
                 }
@@ -434,7 +434,7 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
             }
         }
 
-        // "builtin" module is always enabled
+        // el módulo "builtin" siempre está habilitado
         $modules['builtin']['status'] = MODULE_STATUS_ENABLED;
     }
     if (!$module && !$modulelist->is_loaded()) {
@@ -452,12 +452,12 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
             $modules =  $modulelist->module_array;
         }
         if (!is_array($status)) {
-            // make a one element array so we can use in_array below
+            // hacer un array de un elemento para poder usar in_array más abajo
             $status = array($status);
         }
         foreach (array_keys($modules) as $name) {
             if (!in_array($modules[$name]['status'], $status)) {
-                // not found in the $status array, remove it
+                // no se encontró en el array $status, eliminarlo
                 unset($modules[$name]);
             }
         }
@@ -465,17 +465,17 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
     }
 }
 
-/** Check if a module meets dependencies.
- * @param  mixed  The name of the module, or the modulexml Array
- * @return mixed  Returns true if dependencies are met, or an array
- *                containing a list of human-readable errors if not.
- *                NOTE: you must use strict type checking (===) to test
- *                for true, because  array() == true !
+/** Comprobar si un módulo cumple las dependencias.
+ * @param mixed El nombre del módulo, o el Array de modulexml
+ * @return mixed Devuelve true si se cumplen las dependencias, o un
+ *                array con una lista de errores legibles si no.
+ *                NOTA: debe usar comprobación estricta de tipos (===) para
+ *                comprobar true, porque array() == true.
  */
 function module_checkdepends($modulename) {
 
-    // check if we were passed a modulexml array, or a string (name)
-    // ensure $modulexml is the modules array, and $modulename is the name (as a string)
+    // comprobar si se nos pasó un array modulexml o una cadena (nombre);
+    // asegurar que $modulexml sea el array del módulo y $modulename sea el nombre (como cadena)
     if (is_array($modulename)) {
         $modulexml = $modulename;
         $modulename = $modulename['rawname'];
@@ -485,15 +485,15 @@ function module_checkdepends($modulename) {
 
     $errors = array();
 
-    // special handling for engine
-    $engine_dependency = false; // if we've found ANY engine dependencies to check
-    $engine_matched = false; // if an engine dependency has matched
-    $engine_errors = array(); // the error strings for engines
+    // manejo especial para engine
+    $engine_dependency = false; // si encontramos CUALQUIER dependencia de engine que comprobar
+    $engine_matched = false; // si coincidió una dependencia de engine
+    $engine_errors = array(); // las cadenas de error para los engines
 
     if (isset($modulexml['depends'])) {
         foreach ($modulexml['depends'] as $type => $requirements) {
-            // if only a single item, make it an array so we can use the same code as for multiple items
-            // this is because if there is  <module>a</module><module>b</module>  we will get array('module' => array('a','b'))
+            // si es un solo elemento, convertirlo en array para poder usar el
+            // mismo código que para varios elementos; esto es porque si hay <module>a</module><module>b</module> obtendremos array('module' => array('a','b'))
             if (!is_array($requirements)) {
                 $requirements = array($requirements);
             }
@@ -502,58 +502,58 @@ function module_checkdepends($modulename) {
                 switch ($type) {
                 case 'version':
                     if (preg_match('/^(lt|le|gt|ge|==|=|eq|!=|ne)?\s*(\d*[beta|alpha|rc|RC]?\d+(\.[^\.]+)*)$/i', $value, $matches)) {
-                        // matches[1] = operator, [2] = version
+                        // matches[1] = operador, [2] = versión
                         $installed_ver = getversion();
-                        $operator = (!empty($matches[1]) ? $matches[1] : 'ge'); // default to >=
+                        $operator = (!empty($matches[1]) ? $matches[1] : 'ge'); // por defecto >=
                         $compare_ver = $matches[2];
                         if (version_compare_issabel($installed_ver, $compare_ver, $operator) ) {
-                            // version is good
+                            // la versión es correcta
                         } else {
                             $errors[] = _module_comparison_error_message('IssabelPBX', $compare_ver, $installed_ver, $operator);
                         }
                     }
                     break;
                 case 'phpversion':
-                        /* accepted formats
+                        /* formatos aceptados
                            <depends>
-                               <phpversion>5.1.0<phpversion>       TRUE: if php is >= 5.1.0
-                                 <phpversion>gt 5.1.0<phpversion>    TRUE: if php is > 5.1.0
+                               <phpversion>5.1.0<phpversion> TRUE: si php es >= 5.1.0
+                                 <phpversion>gt 5.1.0<phpversion> TRUE: si php es > 5.1.0
                             </depends>
                          */
                     if (preg_match('/^(lt|le|gt|ge|==|=|eq|!=|ne)?\s*(\d*[beta|alpha|rc|RC]?\d+(\.[^\.]+)*)$/i', $value, $matches)) {
-                        // matches[1] = operator, [2] = version
+                        // matches[1] = operador, [2] = versión
                         $installed_ver = phpversion();
-                        $operator = (!empty($matches[1]) ? $matches[1] : 'ge'); // default to >=
+                        $operator = (!empty($matches[1]) ? $matches[1] : 'ge'); // por defecto >=
                         $compare_ver = $matches[2];
                         if (version_compare($installed_ver, $compare_ver, $operator) ) {
-                            // php version is good
+                            // la versión de php es correcta
                         } else {
                             $errors[] = _module_comparison_error_message('PHP', $compare_ver, $installed_ver, $operator);
                         }
                     }
                     break;
                 case 'phpcomponent':
-                        /* accepted formats
-                           <depends>
-                               <phpcomponent>zlib<phpversion>        TRUE: if extension zlib is loaded
-                               <phpcomponent>zlib 1.2<phpversion>    TRUE: if extension zlib is loaded and >= 1.2
-                                <phpcomponent>zlib gt 1.2<phpversion> TRUE: if extension zlib is loaded and > 1.2
+                        /* formatos aceptados
+                           <depends> <phpcomponent>zlib<phpversion>
+                               TRUE: si la extensión zlib está cargada <phpcomponent>zlib 1.2<phpversion> TRUE:
+                               si la extensión zlib está cargada y es >= 1.2 <phpcomponent>zlib gt
+                                1.2<phpversion> TRUE: si la extensión zlib está cargada y es > 1.2
                            </depends>
                          */
                     $phpcomponents = explode('||',$value);
                     $newerrors = array();
                     foreach($phpcomponents as $value) {
                         if (preg_match('/^([a-z0-9_]+|Zend (Optimizer|Guard Loader))(\s+(lt|le|gt|ge|==|=|eq|!=|ne)?\s*(\d+(\.\d*[beta|alpha|rc|RC]*\d+)+))?$/i', $value, $matches)) {
-                            // matches[1] = extension name, [3]=comparison operator, [4] = version
+                            // matches[1] = nombre de la extensión, [3]=operador de comparación, [4] = versión
                             $compare_ver = isset($matches[4]) ? $matches[4] : '';
                             if (extension_loaded($matches[1])) {
                                 if (empty($compare_ver)) {
-                                    // extension is loaded and no version specified
+                                    // la extensión está cargada y no se especificó versión
                                 } else {
                                     if (($installed_ver = phpversion($matches[1])) != '') {
-                                        $operator = (!empty($matches[3]) ? $matches[3] : 'ge'); // default to >=
+                                        $operator = (!empty($matches[3]) ? $matches[3] : 'ge'); // por defecto >=
                                         if (version_compare($installed_ver, $compare_ver, $operator) ) {
-                                            // version is good
+                                            // la versión es correcta
                                         } else {
                                             $newerrors[] = _module_comparison_error_message("PHP Component ".$matches[1], $compare_ver, $installed_ver, $operator);
                                         }
@@ -575,22 +575,22 @@ function module_checkdepends($modulename) {
                     }
                     break;
                 case 'module':
-                    // Modify to allow versions such as 2.3.0beta1.2
+                    // Modificar para permitir versiones como 2.3.0beta1.2
                     if (preg_match('/^([a-z0-9_]+)(\s+(lt|le|gt|ge|==|=|eq|!=|ne)?\s*(\d+(\.\d*[beta|alpha|rc|RC]*\d+)+))?$/i', $value, $matches)) {
-                        // matches[1] = modulename, [3]=comparison operator, [4] = version
+                        // matches[1] = nombre del módulo, [3]=operador de comparación, [4] = versión
                         $modules = module_getinfo($matches[1]);
                         if (isset($modules[$matches[1]])) {
                             $needed_module = "<strong>".(isset($modules[$matches[1]]['name'])?$modules[$matches[1]]['name']:$matches[1])."</strong>";
                             switch ($modules[$matches[1]]['status'] ) {
                             case MODULE_STATUS_ENABLED:
                                 if (!empty($matches[4])) {
-                                    // also doing version checking
+                                    // también se comprueba la versión
                                     $installed_ver = $modules[$matches[1]]['dbversion'];
                                     $compare_ver = $matches[4];
-                                    $operator = (!empty($matches[3]) ? $matches[3] : 'ge'); // default to >=
+                                    $operator = (!empty($matches[3]) ? $matches[3] : 'ge'); // por defecto >=
 
                                     if (version_compare_issabel($installed_ver, $compare_ver, $operator) ) {
-                                        // version is good
+                                        // la versión es correcta
                                     } else {
                                         $errors[] = _module_comparison_error_message($needed_module.' module', $compare_ver, $installed_ver, $operator);
                                     }
@@ -618,8 +618,8 @@ function module_checkdepends($modulename) {
                         }
                     }
                     break;
-                case 'file': // file exists
-                    // replace embedded amp_conf %VARIABLES% in string
+                case 'file': // el archivo existe
+                    // reemplazar los %VARIABLES% de amp_conf incrustados en la cadena
 
 
 
@@ -633,16 +633,16 @@ function module_checkdepends($modulename) {
                     break;
                 case 'engine':
                     /****************************
-                     *  NOTE: there is special handling for this check. We want to "OR" conditions, instead of
-                     *        "AND"ing like the rest of them.
+                     *  NOTA: esta comprobación tiene un manejo especial. Queremos combinar las condiciones con "OR", en lugar
+                     *        de "AND" como el resto.
                      */
 
-                    // we found at least one engine, so mark that we're matching this
+                    // encontramos al menos un engine, así que marcar que coincidimos con este
                     $engine_dependency = true;
 
                     if (preg_match('/^([a-z0-9_]+)(\s+(lt|le|gt|ge|==|=|eq|!=|ne)?\s*(\d+(\.[^\.]+)*))?$/i', $value, $matches)) {
-                        // matches[1] = engine, [3]=comparison operator, [4] = version
-                        $operator = (!empty($matches[3]) ? $matches[3] : 'ge'); // default to >=
+                        // matches[1] = engine, [3]=operador de comparación, [4] = versión
+                        $operator = (!empty($matches[3]) ? $matches[3] : 'ge'); // por defecto >=
 
                         $engine = engine_getinfo();
                         if (($engine['engine'] == $matches[1]) &&
@@ -651,13 +651,13 @@ function module_checkdepends($modulename) {
 
                             $engine_matched = true;
                         } else {
-                            // add it to the error messages
+                            // agregarlo a los mensajes de error
                             if ($matches[4]) {
-                                // version specified
+                                // versión especificada
                                 $operator_friendly = str_replace(array('gt','ge','lt','le','eq','ne'), array('>','>=','<','<=','=','not ='), $operator);
                                 $engine_errors[] = $matches[1].' ('.$operator_friendly.' '.$matches[4].')';
                             } else {
-                                // no version
+                                // sin versión
                                 $engine_errors[] = $matches[1];
                             }
                         }
@@ -667,13 +667,13 @@ function module_checkdepends($modulename) {
             }
         }
 
-        // special handling for engine
-        // if we've had at least one engine dependency check, and no engine dependencies matched, we have an error
+        // manejo especial para engine:
+        // si hicimos al menos una comprobación de dependencia de engine y no coincidió ninguna, tenemos un error
         if ($engine_dependency && !$engine_matched) {
 
             $engineinfo = engine_getinfo();
             $yourengine = $engineinfo['engine'].' '.$engineinfo['version'];
-            // print it nicely
+            // imprimirlo de forma legible
             if (count($engine_errors) == 1) {
                 $errors[] = sprintf(__('Requires engine %s, you have: %s'),$engine_errors[0],$yourengine);
             } else {
@@ -712,13 +712,13 @@ function _module_comparison_error_message($module, $reqversion, $version, $opera
     }
 }
 
-/** Finds all the enabled modules that depend on a given module
- * @param  mixed  The name of the module, or the modulexml Array
- * @return array  Array containing the list of modules, or false if no dependencies
+/** Encuentra todos los módulos habilitados que dependen de un módulo dado
+ * @param mixed El nombre del módulo, o el Array de modulexml
+ * @return array Array con la lista de módulos, o false si no hay dependencias
  */
 function module_reversedepends($modulename) {
-    // check if we were passed a modulexml array, or a string (name)
-    // ensure $modulename is the name (as a string)
+    // comprobar si se nos pasó un array modulexml o una cadena (nombre);
+    // asegurar que $modulename sea el nombre (como cadena)
     if (is_array($modulename)) {
         $modulename = $modulename['rawname'];
     }
@@ -731,19 +731,19 @@ function module_reversedepends($modulename) {
         if (isset($modules[$name]['depends'])) {
             foreach ($modules[$name]['depends'] as $type => $requirements) {
                 if ($type == 'module') {
-                    // if only a single item, make it an array so we can use the same code as for multiple items
-                    // this is because if there is  <module>a</module><module>b</module>  we will get array('module' => array('a','b'))
+                    // si es un solo elemento, convertirlo en array para poder usar el
+                    // mismo código que para varios elementos; esto es porque si hay <module>a</module><module>b</module> obtendremos array('module' => array('a','b'))
                     if (!is_array($requirements)) {
                         $requirements = array($requirements);
                     }
 
                     foreach ($requirements as $value) {
                         if (preg_match('/^([a-z0-9_]+)(\s+(>=|>|=|<|<=|!=)?\s*(\d(\.\d)*))?$/i', $value, $matches)) {
-                            // matches[1] = modulename, [3]=comparison operator, [4] = version
+                            // matches[1] = nombre del módulo, [3]=operador de comparación, [4] = versión
 
-                            // note, we're not checking version here. Normally this function is used when
-                            // uninstalling a module, so it doesn't really matter anyways, and version
-                            // dependency should have already been checked when the module was installed
+                            // nota: aquí no comprobamos la versión. Normalmente esta función se usa al
+                            // desinstalar un módulo, así que de todos modos no importa mucho,
+                            // y la dependencia de versión ya debió comprobarse al instalar el módulo
                             if ($matches[1] == $modulename) {
                                 $depends[] = $name;
                             }
@@ -757,19 +757,19 @@ function module_reversedepends($modulename) {
     return (count($depends) > 0) ? $depends : false;
 }
 
-/** Enables a module
- * @param string    The name of the module to enable
- * @param bool      If true, skips status and dependency checks
- * @return  mixed   True if succesful, array of error messages if not succesful
+/** Habilita un módulo
+ * @param string El nombre del módulo a habilitar
+ * @param bool Si es true, omite las comprobaciones de estado y dependencias
+ * @return mixed True si tuvo éxito, array de mensajes de error si no
  */
-function module_enable($modulename, $force = false) { // was enableModule
+function module_enable($modulename, $force = false) { // antes era enableModule
     $modules = module_getinfo($modulename);
 
     if ($modules[$modulename]['status'] == MODULE_STATUS_ENABLED) {
         return array(__("Module ".$modulename." is already enabled"));
     }
 
-    // doesn't make sense to skip this on $force - eg, we can't enable a non-installed or broken module
+    // no tiene sentido omitir esto con $force; p. ej. no podemos habilitar un módulo no instalado o roto
     if ($modules[$modulename]['status'] != MODULE_STATUS_DISABLED) {
         return array(__("Module ".$modulename." cannot be enabled"));
     }
@@ -780,26 +780,26 @@ function module_enable($modulename, $force = false) { // was enableModule
         }
     }
 
-    // disabled (but doesn't needupgrade or need install), and meets dependencies
+    // deshabilitado (pero no necesita actualización ni instalación) y cumple las dependencias
     _module_setenabled($modulename, true);
     needreload();
     return true;
 }
 
-/** Downloads the latest version of a module
- * and extracts it to the directory
- * @param string    The name of the module to install
- * @param bool      If true, skips status and dependency checks
- * @param string    The name of a callback function to call with progress updates.
- function($action, $params). Possible actions:
- getinfo: while downloading modules.xml
- downloading: while downloading file; params include 'read' and 'total'
- untar: before untarring
- done: when complete
- * @return  mixed   True if succesful, array of error messages if not succesful
+/** Descarga la última versión de un módulo
+ * y la extrae en el directorio
+ * @param string El nombre del módulo a instalar
+ * @param bool Si es true, omite las comprobaciones de estado y dependencias
+ * @param string El nombre de una función callback a llamar con las actualizaciones de progreso.
+ function($action, $params). Acciones posibles:
+ getinfo: al descargar modules.xml; downloading: al
+ descargar el archivo; los parámetros incluyen 'read' y 'total'; untar:
+ antes de descomprimir;
+ done: al completar
+ * @return mixed True si tuvo éxito, array de mensajes de error si no
  */
 
-// was fetchModule
+// antes era fetchModule
 function module_download($modulename, $force = false, $progress_callback = null, $override_svn = false, $override_xml = false) {
     global $amp_conf;
 
@@ -807,11 +807,11 @@ function module_download($modulename, $force = false, $progress_callback = null,
         set_time_limit($time_limit);
     }
 
-    // size of download blocks to fread()
-    // basically, this controls how often progress_callback is called
+    // tamaño de los bloques de descarga
+    // para fread(); básicamente controla con qué frecuencia se llama a progress_callback
     $download_chunk_size = 12*1024;
 
-    // invoke progress callback
+    // invocar el callback de progreso
     if (function_exists($progress_callback)) {
         $progress_callback('getinfo', array('module'=>$modulename));
     }
@@ -823,9 +823,9 @@ function module_download($modulename, $force = false, $progress_callback = null,
 
     $file = basename($res['location']);
     $filename = $amp_conf['AMPWEBROOT']."/admin/modules/_cache/".$file;
-    // if we're not forcing the download, and a file with the target name exists..
+    // si no forzamos la descarga y existe un archivo con el nombre de destino..
     if (!$force && file_exists($filename)) {
-        // We might already have it! Let's check the MD5.
+        // ¡Puede que ya lo tengamos! Comprobemos el MD5.
         $filedata = "";
         if ( $fh = @ fopen($filename, "r") ) {
             while (!feof($fh)) {
@@ -835,19 +835,19 @@ function module_download($modulename, $force = false, $progress_callback = null,
         }
 
         if (isset($res['md5sum']) && $res['md5sum'] == md5 ($filedata)) {
-            // Note, if there's no MD5 information, it will redownload
-            // every time. Otherwise theres no way to avoid a corrupt
-            // download
+            // Nota: si no hay información de MD5, se volverá a descargar
+            // cada vez. De lo contrario no hay forma de evitar una
+            // descarga corrupta
 
-            // invoke progress callback
+            // invocar el callback de progreso
             if (function_exists($progress_callback)) {
                 $progress_callback('untar', array('module'=>$modulename, 'size'=>filesize($filename)));
             }
 
-            /* We will explode the tarball in the cache directory and then once successful, remove the old module before before
-             * moving the new one over. This way, things like removed files end up being removed instead of laying around
+            /* Descomprimiremos el tarball en el directorio de caché y, una vez que tenga éxito, eliminaremos el módulo antiguo
+             * antes de mover el nuevo. Así, cosas como los archivos eliminados terminan eliminadas en lugar de quedar sueltas
              *
-             * TODO: save old module being replaced, if there is an old one.
+             * TODO: guardar el módulo antiguo que se reemplaza, si hay uno.
              */
             exec("rm -rf ".$amp_conf['AMPWEBROOT']."/admin/modules/_cache/$modulename", $output, $exitcode);
             if ($exitcode != 0) {
@@ -858,7 +858,7 @@ function module_download($modulename, $force = false, $progress_callback = null,
                 issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
                 return array(sprintf(__('Could not untar %s to %s'), $filename, $amp_conf['AMPWEBROOT'].'/admin/modules/_cache'));
             } else {
-                // since untarring was successful, remvove the tarball so they do not accumulate
+                // como la descompresión tuvo éxito, eliminar el tarball para que no se acumulen
                 if (unlink($filename) === false) {
                     issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
                 }
@@ -872,7 +872,7 @@ function module_download($modulename, $force = false, $progress_callback = null,
                 return array(sprintf(__('Could not move %s to %s'), $amp_conf['AMPWEBROOT']."/admin/modules/_cache/$modulename", $amp_conf['AMPWEBROOT'].'/admin/modules/'));
             }
 
-            // invoke progress_callback
+            // invocar progress_callback
             if (function_exists($progress_callback)) {
                 $progress_callback('done', array('module'=>$modulename));
             }
@@ -893,8 +893,8 @@ function module_download($modulename, $force = false, $progress_callback = null,
         $url_list = generate_module_repo_url("/pbxmodules/".$res['location'], true);
     }
 
-    // Check each URL until get_headers_assoc() returns something intelligible. We then use
-    // that URL and hope the file is there, we won't check others.
+    // Comprobar cada URL hasta que get_headers_assoc() devuelva algo inteligible. Luego usamos esa URL y
+    // esperamos que el archivo esté allí; no comprobaremos otras.
     //
     $headers = false;
     foreach ($url_list as $u) {
@@ -909,19 +909,19 @@ function module_download($modulename, $force = false, $progress_callback = null,
         return array(sprintf(__("Unable to connect to servers from URLs provided: %s"), implode(',',$url_list)));
     }
 
-    // TODO: do we want to make more robust past this point:
-    // At this point we have settled on a specific URL that we can reach, if the file isn't there we won't try
-    // other servers to check for it. The assumption is that no backup server will have it either at this point
-    // If we wanted to make this more robust we could go back and try other servers. This code is a bit tangled
-    // so some better factoring might help.
+    // TODO: ¿queremos hacer esto más robusto a partir de este
+    // punto? En este punto nos hemos decidido por una URL específica a la que podemos llegar; si el
+    // archivo no está allí, no probaremos otros servidores. Se asume que ningún servidor de respaldo lo tendrá tampoco en
+    // este punto. Si quisiéramos hacerlo más robusto, podríamos volver atrás y probar otros servidores. Este código está algo enredado,
+    // así que una mejor factorización podría ayudar.
     //
     $totalread = 0;
-    // invoke progress_callback
+    // invocar progress_callback
     if (function_exists($progress_callback)) {
         $progress_callback('downloading', array('module'=>$modulename, 'read'=>$totalread, 'total'=>$headers['content-length']));
     }
 
-    // Check MODULEADMINWGET first so we don't execute the fopen() if set
+    // Comprobar primero MODULEADMINWGET para no ejecutar fopen() si está establecido
     //
     if ($amp_conf['MODULEADMINWGET'] || !$dp = @fopen($url,'r')) {
         exec("wget --tries=1 --timeout=600 -O $filename $url 2> /dev/null", $filedata, $retcode);
@@ -952,7 +952,7 @@ function module_download($modulename, $force = false, $progress_callback = null,
         return array(sprintf(__('Unable to save %s'),$filename));
     }
 
-    // Check the MD5 info against what's in the module's XML
+    // Comprobar la información de MD5 contra lo que hay en el XML del módulo
     if (!isset($res['md5sum']) || empty($res['md5sum'])) {
         //echo "<div class=\"error\">".__("Unable to Locate Integrity information for")." {$filename} - ".__("Continuing Anyway")."</div>";
     } else if ($res['md5sum'] != md5 ($filedata)) {
@@ -960,15 +960,15 @@ function module_download($modulename, $force = false, $progress_callback = null,
         return array(sprintf(__('File Integrity failed for %s - aborting'), $filename));
     }
 
-    // invoke progress callback
+    // invocar el callback de progreso
     if (function_exists($progress_callback)) {
         $progress_callback('untar', array('module'=>$modulename, 'size'=>filesize($filename)));
     }
 
-    /* We will explode the tarball in the cache directory and then once successful, remove the old module before before
-     * moving the new one over. This way, things like removed files end up being removed instead of laying around
+    /* Descomprimiremos el tarball en el directorio de caché y, una vez que tenga éxito, eliminaremos el módulo antiguo
+     * antes de mover el nuevo. Así, cosas como los archivos eliminados terminan eliminadas en lugar de quedar sueltas
      *
-     * TODO: save old module being replaced, if there is an old one.
+     * TODO: guardar el módulo antiguo que se reemplaza, si hay uno.
      *
      */
     exec("rm -rf ".$amp_conf['AMPWEBROOT']."/admin/modules/_cache/$modulename", $output, $exitcode);
@@ -980,7 +980,7 @@ function module_download($modulename, $force = false, $progress_callback = null,
         issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
         return array(sprintf(__('Could not untar %s to %s'), $filename, $amp_conf['AMPWEBROOT'].'/admin/modules/_cache'));
     } else {
-        // since untarring was successful, remvove the tarball so they do not accumulate
+        // como la descompresión tuvo éxito, eliminar el tarball para que no se acumulen
         if (unlink($filename) === false) {
             issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
         }
@@ -994,7 +994,7 @@ function module_download($modulename, $force = false, $progress_callback = null,
         return array(sprintf(__('Could not move %s to %s'), $amp_conf['AMPWEBROOT']."/admin/modules/_cache/$modulename", $amp_conf['AMPWEBROOT'].'/admin/modules/'));
     }
 
-    // invoke progress_callback
+    // invocar progress_callback
     if (function_exists($progress_callback)) {
         $progress_callback('done', array('module'=>$modulename));
     }
@@ -1041,7 +1041,7 @@ function module_handleupload($uploaded_file) {
     }
 
     foreach ($output as $line) {
-        // make sure all lines start with "modulename/"
+        // asegurar que todas las líneas empiecen con "modulename/"
         if (!preg_match('/^'.$modulename.'\//', $line)) {
             $errors[] = 'File extracting to invalid location: '.$line;
         }
@@ -1050,10 +1050,10 @@ function module_handleupload($uploaded_file) {
         return $errors;
     }
 
-    /* We will explode the tarball in the cache directory and then once successful, remove the old module before before
-     * moving the new one over. This way, things like removed files end up being removed instead of laying around
+    /* Descomprimiremos el tarball en el directorio de caché y, una vez que tenga éxito, eliminaremos el módulo antiguo
+     * antes de mover el nuevo. Así, cosas como los archivos eliminados terminan eliminadas en lugar de quedar sueltas
      *
-     * TODO: save old module being replaced, if there is an old one.
+     * TODO: guardar el módulo antiguo que se reemplaza, si hay uno.
      *
      */
     exec("rm -rf ".$amp_conf['AMPWEBROOT']."/admin/modules/_cache/$modulename", $output, $exitcode);
@@ -1065,7 +1065,7 @@ function module_handleupload($uploaded_file) {
         issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
         return array(sprintf(__('Could not untar %s to %s'), $filename, $amp_conf['AMPWEBROOT'].'/admin/modules/_cache'));
     } else {
-        // since untarring was successful, remvove the tarball so they do not accumulate
+        // como la descompresión tuvo éxito, eliminar el tarball para que no se acumulen
         if (unlink($filename) === false) {
             issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
         }
@@ -1088,15 +1088,15 @@ function module_handleupload($uploaded_file) {
         return $errors;
     }
 
-    // finally, module installation is successful
+    // finalmente, la instalación del módulo tuvo éxito
     return true;
 }
 
-/** Installs or upgrades a module from it's directory
- * Checks dependencies, and enables
- * @param string   The name of the module to install
- * @param bool     If true, skips status and dependency checks
- * @return mixed   True if succesful, array of error messages if not succesful
+/** Instala o actualiza un módulo desde su directorio.
+ * Comprueba las dependencias y lo habilita
+ * @param string El nombre del módulo a instalar
+ * @param bool Si es true, omite las comprobaciones de estado y dependencias
+ * @return mixed True si tuvo éxito, array de mensajes de error si no
  */
 function module_install($modulename, $force = false) {
     global $db, $amp_conf;
@@ -1107,19 +1107,19 @@ function module_install($modulename, $force = false) {
 
     $modules = module_getinfo($modulename);
 
-    // make sure we have a directory, to begin with
+    // asegurar primero que tenemos un directorio
     $dir = $amp_conf['AMPWEBROOT'].'/admin/modules/'.$modulename;
     if (!is_dir($dir)) {
         return array(__("Cannot find module"));
     }
 
-    // read the module.xml file
+    // leer el archivo module.xml
     $modules = module_getinfo($modulename);
     if (!isset($modules[$modulename])) {
         return array(__("Could not read module.xml"));
     }
 
-    // don't force this bit - we can't install a broken module (missing files)
+    // no forzar esta parte: no podemos instalar un módulo roto (con archivos faltantes)
     if ($modules[$modulename]['status'] == MODULE_STATUS_BROKEN) {
         return array(__("Module ".$modules[$modulename]['rawname']." is broken and cannot be installed. You should try to download it again."));
     }
@@ -1128,25 +1128,25 @@ function module_install($modulename, $force = false) {
 
         if (!in_array($modules[$modulename]['status'], array(MODULE_STATUS_NOTINSTALLED, MODULE_STATUS_NEEDUPGRADE))) {
             //return array(__("This module is already installed."));
-            // This isn't really an error, we just exit
+            // Esto realmente no es un error, simplemente salimos
             return true;
         }
 
-        // check dependencies
+        // comprobar dependencias
         if (is_array($errors = module_checkdepends($modules[$modulename]))) {
             return $errors;
         }
     }
 
-    // Check if another module wants this install to be rejected
-    // The module must have a callback: [modulename]_module_install_check_callback() that takes
-    // a single modules array from module_getinfo() about the module to be installed
-    // and it must pass back boolean true if the installation can proceed, or a message
-    // indicating why the installation must fail
+    // Comprobar si otro módulo quiere que se rechace esta
+    // instalación. El módulo debe tener un callback: [modulename]_module_install_check_callback() que reciba un único array
+    // de módulos de module_getinfo() sobre el módulo a instalar y debe devolver
+    // el booleano true si la instalación puede continuar, o un mensaje que indique
+    // por qué la instalación debe fallar
     //
     $rejects = array();
 
-    //We need to include developer files before the callback happens during an install
+    //Necesitamos incluir los archivos de desarrollador antes de que ocurra el callback durante una instalación
     if (!_module_runscripts_include($modules, 'install')) {
         return array(__("Failed to run installation scripts"));
     }
@@ -1160,32 +1160,32 @@ function module_install($modulename, $force = false) {
         return $rejects;
     }
 
-    // run the scripts
+    // ejecutar los scripts
     if (!_module_runscripts($modulename, 'install', $modules)) {
         return array(__("Failed to run installation scripts"));
     }
 
     if ($modules[$modulename]['status'] == MODULE_STATUS_NOTINSTALLED) {
-        // customize INSERT query
+        // personalizar la consulta INSERT
         $sql = "INSERT INTO modules (modulename, version, enabled) values ('".$db->escapeSimple($modules[$modulename]['rawname'])."','".$db->escapeSimple($modules[$modulename]['version'])."', 1);";
     } else {
-        // just need to update the version
+        // solo hace falta actualizar la versión
         $sql = "UPDATE modules SET version='".$db->escapeSimple($modules[$modulename]['version'])."' WHERE modulename = '".$db->escapeSimple($modules[$modulename]['rawname'])."'";
     }
 
-    // run query
+    // ejecutar la consulta
     $results = $db->query($sql);
     if(DB::IsError($results)) {
         return array(sprintf(__("Error updating database. Command was: %s; error was: %s "), $sql, $results->getMessage()));
     }
 
-    // module is now installed & enabled, invalidate the modulelist class since it is now stale
+    // el módulo ahora está instalado y habilitado; invalidar la clase modulelist, ya que ahora está obsoleta
     $modulelist =& modulelist::create($db);
     $modulelist->invalidate();
 
-    // edit the notification table to list any remaining upgrades available or clear
-    // it if none are left. It requres a copy of the most recent module_xml to compare
-    // against the installed modules.
+    // editar la tabla de notificaciones para listar las actualizaciones restantes disponibles, o
+    // limpiarla si no queda ninguna. Requiere una copia del module_xml más reciente para
+    // comparar con los módulos instalados.
     //
     $sql = 'SELECT data FROM module_xml WHERE id = "xml"';
     $data = sql($sql, "getOne");
@@ -1203,12 +1203,12 @@ function module_install($modulename, $force = false) {
     return true;
 }
 
-/** Disable a module, but reqmains installed
- * @param string   The name of the module to disable
- * @param bool     If true, skips status and dependency checks
- * @return mixed   True if succesful, array of error messages if not succesful
+/** Deshabilita un módulo, pero sigue instalado
+ * @param string El nombre del módulo a deshabilitar
+ * @param bool Si es true, omite las comprobaciones de estado y dependencias
+ * @return mixed True si tuvo éxito, array de mensajes de error si no
  */
-function module_disable($modulename, $force = false) { // was disableModule
+function module_disable($modulename, $force = false) { // antes era disableModule
     $modules = module_getinfo($modulename);
     if (!isset($modules[$modulename])) {
         return array(__("Specified module not found"));
@@ -1229,10 +1229,10 @@ function module_disable($modulename, $force = false) { // was disableModule
     return true;
 }
 
-/** Uninstall a module, but files remain
- * @param string   The name of the module to install
- * @param bool     If true, skips status and dependency checks
- * @return mixed   True if succesful, array of error messages if not succesful
+/** Desinstala un módulo, pero los archivos permanecen
+ * @param string El nombre del módulo a desinstalar
+ * @param bool Si es true, omite las comprobaciones de estado y dependencias
+ * @return mixed True si tuvo éxito, array de mensajes de error si no
  */
 function module_uninstall($modulename, $force = false) {
     global $db;
@@ -1253,11 +1253,11 @@ function module_uninstall($modulename, $force = false) {
         }
     }
 
-    // Check if another module wants this uninstall to be rejected
-    // The module must have a callback: [modulename]_module_uninstall_check_callbak() that takes
-    // a single modules array from module_getinfo() about the module to be uninstalled
-    // and it must pass back boolean true if the uninstall can proceed, or a message
-    // indicating why the uninstall must fail
+    // Comprobar si otro módulo quiere que se rechace esta
+    // desinstalación. El módulo debe tener un callback: [modulename]_module_uninstall_check_callbak() que reciba un único array de
+    // módulos de module_getinfo() sobre el módulo a desinstalar y debe devolver el
+    // booleano true si la desinstalación puede continuar, o un mensaje que indique
+    // por qué la desinstalación debe fallar
     //
     $rejects = array();
     foreach (mod_func_iterator('module_uninstall_check_callback', $modules) as $mod => $res) {
@@ -1274,9 +1274,9 @@ function module_uninstall($modulename, $force = false) {
     if(DB::IsError($results)) {
         return array(__("Error updating database: ").$results->getMessage());
     }
-    // the module is gone: invalidate the cached module list (as install and
-    // enable/disable do), or module_getinfo(false, MODULE_STATUS_ENABLED) keeps
-    // returning it and retrieve_conf runs its hooks against dropped tables
+    // el módulo ya no está: invalidar la lista de módulos en
+    // caché (como hacen la instalación y habilitar/deshabilitar); de lo contrario module_getinfo(false,
+    // MODULE_STATUS_ENABLED) sigue devolviéndolo y retrieve_conf ejecuta sus hooks contra tablas eliminadas
     $modulelist =& modulelist::create($db);
     $modulelist->invalidate();
 
@@ -1284,9 +1284,9 @@ function module_uninstall($modulename, $force = false) {
         return array(__("Failed to run un-installation scripts"));
     }
 
-    // Now make sure all feature codes are uninstalled in case the module has not already done it
+    // Ahora asegurar que todos los feature codes estén desinstalados por si el módulo no lo hizo ya
     //
-    require_once(dirname(__FILE__) . '/featurecodes.class.php'); //TODO: do we need this, now that we have bootstrap? -MB
+    require_once(dirname(__FILE__) . '/featurecodes.class.php'); //TODO: ¿hace falta esto, ahora que tenemos bootstrap? -MB
     featurecodes_delModuleFeatures($modulename);
 
     $issabelpbx_conf =& issabelpbx_conf::create();
@@ -1300,10 +1300,10 @@ function module_uninstall($modulename, $force = false) {
     return true;
 }
 
-/** Totally deletes a module
- * @param string   The name of the module to install
- * @param bool     If true, skips status and dependency checks
- * @return mixed   True if succesful, array of error messages if not succesful
+/** Elimina un módulo por completo
+ * @param string El nombre del módulo a eliminar
+ * @param bool Si es true, omite las comprobaciones de estado y dependencias
+ * @return mixed True si tuvo éxito, array de mensajes de error si no
  */
 function module_delete($modulename, $force = false) {
     global $amp_conf;
@@ -1319,8 +1319,8 @@ function module_delete($modulename, $force = false) {
         }
     }
 
-    // delete module directory
-    //TODO : do this in pure php
+    // eliminar el directorio del módulo.
+    //TODO: hacerlo en php puro
     $dir = $amp_conf['AMPWEBROOT'].'/admin/modules/'.$modulename;
     if (!is_dir($dir)) {
         return array(sprintf(__("Cannot delete directory %s"), $dir));
@@ -1333,11 +1333,11 @@ function module_delete($modulename, $force = false) {
         return array(sprintf(__("Error deleting directory %s (code %d)"), $dir, $exitcode));
     }
 
-    // uninstall will have called needreload() if necessary
+    // la desinstalación habrá llamado a needreload() si era necesario
     return true;
 }
 
-/** Internal use only */
+/** Solo para uso interno */
 function _module_setenabled($modulename, $enabled) {
     global $db;
     $sql = 'UPDATE modules SET enabled = '.($enabled ? '1' : '0').' WHERE modulename = "'.$db->escapeSimple($modulename).'"';
@@ -1352,7 +1352,7 @@ function _module_setenabled($modulename, $enabled) {
 function _module_readxml($modulename) {
     global $amp_conf;
     switch ($modulename) {
-    case 'builtin': // special handling
+    case 'builtin': // manejo especial
         $dir = $amp_conf['AMPWEBROOT'];
         $xmlfile = $dir.'/admin/module-builtin.xml';
         break;
@@ -1370,7 +1370,7 @@ function _module_readxml($modulename) {
         $parser = new xml2Array($data);
         $xmlarray = $parser->data;
         if (isset($xmlarray['module'])) {
-            // add a couple fields first
+            // agregar primero un par de campos
             $xmlarray['module']['name'] = str_replace("\n&\n","&",$xmlarray['module']['name']);
             $xmlarray['module']['displayname'] = $xmlarray['module']['name'];
             if (isset($xmlarray['module']['description'])) {
@@ -1414,7 +1414,7 @@ function _module_readxml($modulename) {
                     $xmlarray['module']['menuitems'][$item] = $displayname;
                     $path = '/module/menuitems/'.$item;
 
-                    // find category
+                    // buscar categoría
                     if (isset($parser->attributes[$path]['category'])) {
                         $category = str_replace("\n&\n","&",$parser->attributes[$path]['category']);
                     } else if (isset($xmlarray['module']['category'])) {
@@ -1423,7 +1423,7 @@ function _module_readxml($modulename) {
                         $category = 'Basic';
                     }
 
-                    // find type
+                    // buscar tipo
                     if (isset($parser->attributes[$path]['type'])) {
                         $type = $parser->attributes[$path]['type'];
                     } else if (isset($xmlarray['module']['type'])) {
@@ -1432,9 +1432,9 @@ function _module_readxml($modulename) {
                         $type = 'setup';
                     }
 
-                    // sort priority
+                    // prioridad de orden
                     if (isset($parser->attributes[$path]['sort'])) {
-                        // limit to -10 to 10
+                        // limitar a -10 a 10
                         if ($parser->attributes[$path]['sort'] > 10) {
                             $sort = 10;
                         } else if ($parser->attributes[$path]['sort'] < -10) {
@@ -1446,7 +1446,7 @@ function _module_readxml($modulename) {
                         $sort = 0;
                     }
 
-                    // setup basic items array
+                    // configurar el array de elementos básico
                     $xmlarray['module']['items'][$item] = array(
                         'name' => $displayname,
                         'type' => $type,
@@ -1454,17 +1454,17 @@ function _module_readxml($modulename) {
                         'sort' => $sort,
                     );
 
-                    // add optional values:
+                    // agregar valores opcionales:
                     $optional_attribs = array(
-                        'href', // custom href
-                        'target', // custom target frame
-                        'display', // display= override
-                        'needsenginedb', // set to true if engine db access required (e.g. astman access)
-                        'needsenginerunning', // set to true if required to run
-                        'access', // set to all if all users should always have access
-                        'hidden', //keep hidden from the gui at all times - but accesable if you kknow how...
-                        'requires_auth', //option todisable auth check
-                        'beta', //option to display Beta warning on display page
+                        'href', // href personalizado
+                        'target', // marco de destino personalizado
+                        'display', // anulación de display=
+                        'needsenginedb', // establecer en true si se requiere acceso a la bd del engine (p. ej. acceso a astman)
+                        'needsenginerunning', // establecer en true si es necesario para ejecutar
+                        'access', // establecer en all si todos los usuarios deben tener acceso siempre
+                        'hidden', //mantener oculto de la gui en todo momento, pero accesible si sabes cómo...
+                        'requires_auth', //opción para deshabilitar la comprobación de autenticación
+                        'beta', //opción para mostrar una advertencia Beta en la página
                     );
                     foreach ($optional_attribs as $attrib) {
                         if (isset($parser->attributes[$path][ $attrib ])) {
@@ -1479,14 +1479,14 @@ function _module_readxml($modulename) {
     return null;
 }
 
-// Temporarily copied here, for people that haven't upgraded their
-// IVR module..
+// Copiado temporalmente aquí, para quienes no han actualizado su
+// módulo IVR..
 
 function modules_getversion($modname) {
     return _modules_getversion($modname);
 }
 
-// This returns the version of a module
+// Devuelve la versión de un módulo
 function _modules_getversion($modname) {
     global $db;
 
@@ -1498,8 +1498,8 @@ function _modules_getversion($modname) {
         return null;
 }
 
-/** Updates the version field in the module table
- * Should only be called internally
+/** Actualiza el campo de versión en la tabla
+ * de módulos. Solo debe llamarse internamente
  */
 function _modules_setversion($modname, $vers) {
     global $db;
@@ -1507,10 +1507,10 @@ function _modules_setversion($modname, $vers) {
     return ;
 }
 
-/** Include additional files requested in module.xml for install and uninstall
- * @param array   The modulexml array
- * @param string  The action to perform, either 'install' or 'uninstall'
- * @return boolean   If the action was successful, currently TRUE so we don't prevent the install
+/** Incluir los archivos adicionales solicitados en module.xml para instalar y desinstalar
+ * @param array El array modulexml
+ * @param string La acción a realizar, 'install' o 'uninstall'
+ * @return boolean Si la acción tuvo éxito; actualmente TRUE para no impedir la instalación
  */
 function _module_runscripts_include($modulexml, $type) {
     global $amp_conf;
@@ -1536,11 +1536,11 @@ function _module_runscripts_include($modulexml, $type) {
     return true;
 }
 
-/** Run the module install/uninstall scripts
- * @param string  The name of the module
- * @param string  The action to perform, either 'install' or 'uninstall'
- * @param array      The modulexml array
- * @return boolean  If the action was succesful
+/** Ejecutar los scripts de instalación/desinstalación del módulo
+ * @param string El nombre del módulo
+ * @param string La acción a realizar, 'install' o 'uninstall'
+ * @param array El array modulexml
+ * @return boolean Si la acción tuvo éxito
  */
 function _module_runscripts($modulename, $type, $modulexml = false) {
     global $amp_conf;
@@ -1553,7 +1553,7 @@ function _module_runscripts($modulename, $type, $modulexml = false) {
 
     switch ($type) {
     case 'install':
-        // install sql files
+        // instalar archivos sql
         $sqlfilename = "install.sql";
         $rc = true;
 
@@ -1561,26 +1561,26 @@ function _module_runscripts($modulename, $type, $modulexml = false) {
             $rc = execSQL($moduledir.'/'.$sqlfilename);
         }
 
-        //include additional files developer requested
+        //incluir los archivos adicionales que solicitó el desarrollador
         if ($modulexml !== false) {
             _module_runscripts_include($modulexml, $type);
         }
 
-        // then run .php scripts
+        // luego ejecutar los scripts .php
         return (_modules_doinclude($moduledir.'/install.php', $modulename) && $rc);
         break;
     case 'uninstall':
-        //include additional files developer requested
+        //incluir los archivos adicionales que solicitó el desarrollador
         if ($modulexml !== false) {
             _module_runscripts_include($modulexml, $type);
         }
 
-        // run uninstall .php scripts first
+        // ejecutar primero los scripts .php de desinstalación
         $rc = _modules_doinclude($moduledir.'/uninstall.php', $modulename);
 
         $sqlfilename = "uninstall.sql";
 
-        // then uninstall sql files
+        // luego desinstalar los archivos sql
         if (is_file($moduledir.'/'.$sqlfilename)) {
             return ($rc && execSQL($moduledir.'/'.$sqlfilename));
         } else {
@@ -1596,7 +1596,7 @@ function _module_runscripts($modulename, $type, $modulexml = false) {
 }
 
 function _modules_doinclude($filename, $modulename) {
-    // we provide the following variables to the included file (as well as $filename and $modulename)
+    // proporcionamos las siguientes variables al archivo incluido (además de $filename y $modulename)
     global $db, $amp_conf, $asterisk_conf;
 
     if (file_exists($filename) && is_file($filename)) {
@@ -1608,9 +1608,9 @@ function _modules_doinclude($filename, $modulename) {
 
 /* module_get_annoucements()
 
-    Get's any annoucments, security warnings, etc. that may be related to the current issabelpbx version. Also
-    transmits a uniqueid to help track the number of installations using the online module admin system.
-    The uniqueid used is completely anonymous and not trackable.
+    Obtiene los anuncios, advertencias de seguridad, etc. que puedan estar relacionados con la versión actual de issabelpbx. También transmite un
+    uniqueid para ayudar a rastrear el número de instalaciones que usan el sistema de administración de módulos en
+    línea. El uniqueid usado es completamente anónimo y no es rastreable.
  */
 function module_get_annoucements() {
     global $db;
@@ -1621,11 +1621,11 @@ function module_get_annoucements() {
     return $announcement;
 }
 
-/* Assumes properly formated input, which is ok since
-   this is a private function and error checking is done
-     through proper regex scanning above
+/* Asume una entrada con el formato correcto, lo cual está bien
+   ya que esta es una función privada y la comprobación de errores
+     se hace mediante el escaneo regex de arriba
 
-     Returns: random md5 hash
+     Devuelve: un hash md5 aleatorio
  */
 function _module_generate_random_id($type=null, $mac=null) {
     global $db;
@@ -1640,7 +1640,7 @@ function _module_generate_random_id($type=null, $mac=null) {
             sql("INSERT INTO module_xml (id,time,data) VALUES ('randomid',".time().",'".$data4sql."')");
         }
     } else {
-        // MD5 hash of the MAC so it is not identifiable
+        // Hash MD5 de la MAC para que no sea identificable
         //
         $id['uniqueid'] = md5($mac);
     }
@@ -1664,12 +1664,12 @@ function _module_regenerate_unique_id() {
 
 /* _module_generate_unique_id
 
-    The purpose of this function is to generate a unique id that will try
-    and regenerate the same unique id on a system if called multiple
-    times. The id is unique but is not in any way identifable so that
-    privacy is not compromised.
+    El propósito de esta función es generar un id único que intente regenerar
+    el mismo id único en un sistema si se llama varias veces.
+    El id es único pero no es identificable de ninguna manera, para que
+    no se comprometa la privacidad.
 
-    Returns:
+    Devuelve:
 
     Array: ["uniqueid"] => unique_md5_hash
            ["type"]     => type_passed_in
@@ -1677,8 +1677,8 @@ function _module_regenerate_unique_id() {
  */
 function _module_generate_unique_id($type=null) {
 
-    // Array of macs that require identification so we know these are not
-    // 'real' systems. Either home setups or test environments
+    // Array de macs que requieren identificación para saber que no son
+    // sistemas 'reales'. Ya sean configuraciones domésticas o entornos de prueba
     //
     $ids = array('080027' => 'virtualbox',
         '001C42' => 'parallels',
@@ -1693,27 +1693,27 @@ function _module_generate_unique_id($type=null) {
     $mac_address = array();
     $chosen_mac = null;
 
-    // TODO: put proper path in places for ifconfig, try various locations where it may be if
-    //       non-0 return code.
+    // TODO: poner la ruta correcta en los lugares para ifconfig; probar varias ubicaciones donde pueda estar si el código de
+    //       retorno no es 0.
     //
     exec('/sbin/ifconfig',$output, $return);
 
     if ($return != '0') {
 
-        // OK try another path
+        // OK, probar otra ruta
         //
         exec('ifconfig',$output, $return);
 
         if ($return != '0') {
-            // No seed available so return with random seed
+            // No hay semilla disponible, así que devolver con una semilla aleatoria
             return _module_generate_random_id($type);
         }
     }
 
-    // parse the output of ifconfig to get list of MACs returned
+    // analizar la salida de ifconfig para obtener la lista de MACs devueltas
     //
     foreach ($output as $str) {
-        // make sure each line contains a valid MAC and IP address and then
+        // asegurar que cada línea contenga una MAC y una dirección IP válidas y luego
         //
         if (preg_match("/([0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5})/", $str, $mac)) {
             $mac_address[] = strtoupper(preg_replace("/:/","",$mac[0]));
@@ -1724,8 +1724,8 @@ function _module_generate_unique_id($type=null) {
         foreach ($mac_address as $mac) {
             $id = substr($mac,0,6);
 
-            // If we care about this id, then choose it and set the type
-            // we only choose the first one we see
+            // Si nos importa este id, elegirlo y establecer el tipo;
+            // solo elegimos el primero que vemos
             //
             if (array_key_exists($id,$ids)) {
                 $chosen_mac = $mac;
@@ -1735,11 +1735,11 @@ function _module_generate_unique_id($type=null) {
         }
     }
 
-    // Now either we have a chosen_mac, we will use the first mac, or if something went wrong
-    // and there is nothing in the array (couldn't find a mac) then we will make it purely random
+    // Ahora, o tenemos una chosen_mac, o usaremos la primera mac, o, si algo salió mal y
+    // no hay nada en el array (no se pudo encontrar una mac), lo haremos puramente aleatorio
     //
     if ($type == "vmware" || $type == "xensource") {
-        // vmware, xensource machines will have repeated macs so make random
+        // las máquinas vmware y xensource tendrán macs repetidas, así que hacerlo aleatorio
         return _module_generate_random_id($type);
     } else if ($chosen_mac != "") {
         return _module_generate_random_id($type, $chosen_mac);
@@ -1774,8 +1774,8 @@ function module_run_notification_checks() {
     }
 }
 
-/** Replaces variables in a string with the values from ampconf
- * eg, "%AMPWEBROOT%/admin" => "/var/www/html/admin"
+/** Reemplaza las variables de una cadena con los valores de ampconf
+ * p. ej., "%AMPWEBROOT%/admin" => "/var/www/html/admin"
  */
 function _module_ampconf_string_replace($string) {
     $issabelpbx_conf =& issabelpbx_conf::create();
@@ -1791,9 +1791,9 @@ function _module_ampconf_string_replace($string) {
     return str_replace($target, $replace, $string);
 }
 
-/* Get the brand from the pbx-brand file. This can be overriden
- * by setting it first, used primarily to modify current brand
- * to get a specific version that may exist online
+/* Obtener la marca del archivo pbx-brand. Se puede anular estableciéndola
+ * primero; se usa principalmente para modificar la marca actual y obtener
+ * una versión específica que pueda existir en línea
  */
 function _module_brandid($brand_override=false) {
     static $brand;
@@ -1805,7 +1805,7 @@ function _module_brandid($brand_override=false) {
     }
 
     $brandfile = "/etc/issabel/pbx-brand";
-    // TODO: log error if file is un-readable or blank?
+    // TODO: ¿registrar un error si el archivo no se puede leer o está en blanco?
     if (file_exists($brandfile)) {
         return strtolower(trim(file_get_contents($brandfile)));
     } else {
@@ -1813,7 +1813,7 @@ function _module_brandid($brand_override=false) {
     }
 }
 
-/* Get the deploymentid from zend.
+/* Obtener el deploymentid de zend.
  */
 function _module_deploymentid() {
     if (function_exists('sysadmin_get_license')) {
@@ -1906,7 +1906,7 @@ function _module_distro_id() {
         if (file_exists('/etc/pbx/.color')) {
             $pbx_version .= '.' . trim(file_get_contents('/etc/pbx/.color'));
         }
-        //this probably wont work correctly for his beaglebone stuff
+        //esto probablemente no funcionará correctamente para sus cosas de beaglebone
         if(preg_match('/arm/i',$cpu_arch)) {
             $pbx_type = 'piaf-IncrediblePI';
         }
@@ -1934,7 +1934,7 @@ function _module_distro_id() {
             $pbx_version = 'unknown';
         }
 
-        // Old PIAF or Fonica
+        // PIAF antiguo o Fonica
     } elseif (file_exists('/etc/pbx/version') || file_exists('/etc/pbx/ISO-Version')) {
         $pbx_type = 'fonica';
         if (file_exists('/etc/pbx/ISO-Version')) {
@@ -1957,7 +1957,7 @@ function _module_distro_id() {
         $pbx_version = 'unknown';
     }
 
-    //Final Check if we are still unknown
+    //Comprobación final si todavía es desconocido
     if($pbx_type == 'unknown') {
         exec('uname 2>&1',$kernel,$ret1);
         exec('uname -r 2>&1',$kernelv,$ret2);

@@ -1,10 +1,10 @@
 <?php
 /*
- * Deterministic tests for small framework/module fixes:
- * - AMI failure details are actually logged by ipbx_ami_update() and never
- *   carry a secret (utility.functions.php);
- * - fax_detect() still yields res_fax/ReceiveFAX when the Asterisk Manager is
- *   down on Asterisk >= 18, so ext-fax is generated (fax/functions.inc.php).
+ * Pruebas deterministas de pequeñas correcciones del framework/módulos:
+ * - los detalles de fallos de AMI realmente se registran por ipbx_ami_update() y nunca
+ *   llevan un secreto (utility.functions.php);
+ * - fax_detect() sigue dando res_fax/ReceiveFAX cuando el Asterisk Manager está
+ *   caído en Asterisk >= 18, así que se genera ext-fax (fax/functions.inc.php).
  *
  * Usage: php -d error_reporting=-1 framework/tests/t16d_fixes_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -43,7 +43,7 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* ---- AMI failure details ---- */
+/* ---- detalles de fallos de AMI ---- */
 $fn = 'ipbx_ami_failure_detail';
 $ok = function_exists($fn);
 check('ipbx_ami_failure_detail() exists', $ok);
@@ -64,14 +64,14 @@ $src = file_get_contents(__DIR__.'/../amp_conf/htdocs/admin/libraries/utility.fu
 check('no sprintf("AMI failure details:") without a placeholder left',
 	strpos($src, 'sprintf(__("AMI failure details:")') === false);
 
-/* ---- fax detection with AMI down ---- */
+/* ---- detección de fax con AMI caído ---- */
 fax_detect('16.30.0');
 check('AMI down, nothing assumed: no fax assumption logged', count(t16d_fax_log_lines()) === 0, implode('', t16d_fax_log_lines()));
 foreach (array('18.0.0', '20.5.2', '22.1.0', '24.0.0') as $v) {
 	$fax = fax_detect($v);
 	check("AMI down, Asterisk $v: res_fax assumed",
 		$fax['module'] === 'res_fax' && $fax['receivefax'] === 'receivefax' && $fax['spandsp'] === true, json_encode($fax));
-	// the generation gate in fax_get_config()
+	// la compuerta de generación en fax_get_config()
 	check("AMI down, Asterisk $v: ext-fax gate open",
 		(bool)($fax['module'] && (version_compare($v, '1.8', 'lt') || $fax['ffa'] || $fax['spandsp'])));
 }
@@ -83,7 +83,7 @@ foreach (array('16.30.0', '13.38.3', '1.8.32', '', 'unknown') as $v) {
 	check("AMI down, Asterisk '$v': nothing assumed", $fax['module'] === null && $fax['receivefax'] === 'none', json_encode($fax));
 }
 
-/* AMI up: real detection is kept (stub answers "0 modules loaded" for everything). */
+/* AMI activo: se conserva la detección real (el stub responde "0 modules loaded" a todo). */
 class t16d_stub_astman {
 	public function connected() { return true; }
 	public function send_request($action, $params) { return array('data' => '0 modules loaded', 'Response' => 'Success'); }

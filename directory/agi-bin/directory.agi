@@ -15,9 +15,9 @@ if ($dir->agivar['keypress']) {
 }
 
 while($loopcounter1 <= $dir->dir['repeat_loops']){
-	//get inital search term
+	//obtiene el término de búsqueda inicial
 	while($loopcounter2 <= $dir->dir['repeat_loops'] && !$matches ){
-		//get any number of digits, terminated by timeout or #
+		//obtiene cualquier cantidad de dígitos, terminada por timeout o #
 		$buffer = '';
 		if ($needs_welcome) {
 			$needs_welcome = false;
@@ -30,26 +30,26 @@ while($loopcounter1 <= $dir->dir['repeat_loops']){
 		} else {
  			$search = $dir->agi->fastpass_get_data($buffer, $dir->dir['repeat_recording'], 3000, 3);
     	}
-		$search = $search['result'];//being set so we can use it later
+		$search = $search['result'];//se establece para poder usarlo después
 		$matches = $dir->search($search,1);
 		$loopcounter2++;
 	}
-	//hangup if we failed to receive anything meanigfull
-	if($loopcounter2 == 3){//seem like we ran out of tries... 
+	//cuelga si no recibimos nada significativo
+	if($loopcounter2 == 3){//parece que se agotaron los intentos... 
 		$dir->agi->stream_file('sorry-youre-having-problems');
 		$dir->bail();
 		break;
 	}
 	$matchesloop = 0;
 	$matches = $dir->search($search,1);
-	//prompt the caller for more info if there are too many results (and he didnt terminate with #)
+	//pide más información al llamante si hay demasiados resultados (y no terminó con #)
 
 	while ($matches > 1 && $matchesloop < $dir->dir['repeat_loops'] && substr($search,-1)!='#') {
 		if ($matches < 10) {
 			$compound = array('silence/1','cdir-there-are',(int)$matches,'cdir-matching-entries-or-pound');
 			$validdigits = '1234567890#';
 		} else {
-			// don't allow #, get new recording that indicates such
+			// no permite #, obtiene una nueva grabación que lo indica
 			$compound = array('silence/1','cdir-there-are',(int)$matches,'cdir-matching-entries-continue');
 			$validdigits = '1234567890';
 		}
@@ -64,22 +64,22 @@ while($loopcounter1 <= $dir->dir['repeat_loops']){
 		}else{
 			$matchesloop++;
 		}
-		// if they timeout and there are 3 or fewer matches then just play them
+		// si hay timeout y hay 3 coincidencias o menos, simplemente las reproduce
 		if (empty($press['result']) && $matches <=3) {
 			break;
 		}
 	}
 
-	//act based on the amount of matches
+	//actúa según la cantidad de coincidencias
 	if($matches > 1 && $matches <= 9){
-		//draw up variable of valid key presses
+		//arma la variable de teclas válidas
 		$validkeys='';
 		for ($i=1; $i<$matches+1; $i++) { 
 			$validkeys .= $i;
 		}
 		dbug("valid keys for entries are: $validkeys");
 		
-		//playback entries
+		//reproduce las entradas
 		$matches=$dir->search($search);
 		foreach($matches as $idx => $match){
 			$ret = $dir->getKeypress('for',$validkeys,0);
@@ -102,7 +102,7 @@ while($loopcounter1 <= $dir->dir['repeat_loops']){
 					
 		}
 
-		//wait for a responce before restarting loop
+		//espera una respuesta antes de reiniciar el bucle
 		if (!isset($ret) || !$ret || $ret['result'] == '0') {
 			$ret = $dir->agi->wait_for_digit(10000);
 			if (trim($ret['result'])) {
@@ -114,7 +114,7 @@ while($loopcounter1 <= $dir->dir['repeat_loops']){
 			call($matches[$ret['result']-1]);
 		}
 	} elseif($matches == 1) {
-		//call person $macthes[0];
+		//llama a la persona $macthes[0];
 		$matches=$dir->search($search);
 		call($matches[0]);
 	} else {
@@ -143,14 +143,14 @@ function call($contact){
 }
 
 /* 
- * IssabelPBX dbuging function
- * This function can be called as follows:
- * dbug() - will just print a time stamp to the dbug log file ($amp_conf['IPBXDBUGFILE'])
- * dbug('string') - same as above + will print the string
- * dbug('string',$array) - same as above + will print_r the array after the message
- * dbug($array) - will print_r the array with no message (just a time stamp)  
- * dbug('string',$array,1) - same as above + will var_dump the array
- * dbug($array,1) - will var_dump the array with no message  (just a time stamp)
+ * Función de depuración (dbug) de IssabelPBX
+ * Esta función puede llamarse así:
+ * dbug() - solo imprime una marca de tiempo en el archivo de log de dbug ($amp_conf['IPBXDBUGFILE'])
+ * dbug('string') - igual que lo anterior + imprime la cadena
+ * dbug('string',$array) - igual que lo anterior + imprime con print_r el arreglo tras el mensaje
+ * dbug($array) - imprime con print_r el arreglo sin mensaje (solo una marca de tiempo)
+ * dbug('string',$array,1) - igual que lo anterior + imprime con var_dump el arreglo
+ * dbug($array,1) - imprime con var_dump el arreglo sin mensaje (solo una marca de tiempo)
  * 	 
 */  
 
@@ -158,7 +158,7 @@ function dbug(){
 	$opts = func_get_args();
 
 	$dump = 0;
-	//sort arguments
+	//ordena los argumentos
 	switch (count($opts)) {
 		case 1:
 			$msg		= $opts[0];
@@ -190,9 +190,9 @@ function dbug(){
 		. "\t" . $bt[0]['file'] . ':' . $bt[0]['line'] 
 		. "\n\n"
 		. $disc 
-		. "\n"; //add timestamp + file info
+		. "\n"; //agrega marca de tiempo + información del archivo
 	dbug_write($txt);
-	if ($dump==1) {//force output via var_dump
+	if ($dump==1) {//fuerza la salida mediante var_dump
 		ob_start();
 		var_dump($msg);
 		$msg=ob_get_contents();
@@ -208,9 +208,9 @@ function dbug(){
 function dbug_write($txt,$check=''){
 	global $amp_conf;
 	$append=false;
-	//optionaly ensure that dbug file is smaller than $max_size
+	//opcionalmente asegura que el archivo de dbug sea menor que $max_size
 	if($check){
-		$max_size = 52428800;//hardcoded to 50MB. is that bad? not enough?
+		$max_size = 52428800;//fijado en 50MB. ¿Es malo? ¿No alcanza?
 		$size = filesize('/tmp/issabelpbx_debug.log');
 		$append = (($size > $max_size) ? false : true );
 	}
@@ -223,9 +223,9 @@ function dbug_write($txt,$check=''){
 }
 
 function error_handler($errno, $errstr, $errfile, $errline, $errcontext = null){
-	if ($errno == 2048){return;} //keeps out erros related to pear::db
+	if ($errno == 2048){return;} //evita errores relacionados con pear::db
 	$error = "\n\n";
-	$error .= date("Y-M-d H:i:s")."\n"; //add timestamp
+	$error .= date("Y-M-d H:i:s")."\n"; //agrega marca de tiempo
 	$error .= 'Error Number '.$errno.": ".$errstr."\n";
 	$error .= 'In file: '.$errfile."\n";
 	$error .=  'At line number: '.$errline."\n";

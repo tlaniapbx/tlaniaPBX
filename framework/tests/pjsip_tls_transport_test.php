@@ -1,12 +1,12 @@
 <?php
 /*
- * PJSIP TLS transport generation (core_conf::generate_pjsip_transport_additional),
- * defects found by tests/sipp/transport_scenarios.sh on Asterisk 24 / EL10:
- *  - with no `method` row nothing was written and pjproject's default method
- *    is refused by OpenSSL 3 ("no protocols available"): tlsv1_2 by default;
- *  - installs seeded the certificate as `certtfile` (typo): it is read too;
- *  - with no certificate row the key defaulted to a separate asterisk.key and
- *    the transport was dropped when only the combined asterisk.pem exists.
+ * Generación del transporte TLS de PJSIP (core_conf::generate_pjsip_transport_additional),
+ * defectos hallados por tests/sipp/transport_scenarios.sh en Asterisk 24 / EL10:
+ *  - sin fila `method` no se escribía nada y el método por defecto de pjproject
+ *    es rechazado por OpenSSL 3 ("no protocols available"): tlsv1_2 por defecto;
+ *  - las instalaciones sembraban el certificado como `certtfile` (error tipográfico): también se lee;
+ *  - sin fila de certificado la clave tomaba por defecto un asterisk.key separado y
+ *    el transporte se descartaba cuando solo existe el asterisk.pem combinado.
  * Usage: php -d error_reporting=-1 framework/tests/pjsip_tls_transport_test.php
  */
 error_reporting(E_ALL);
@@ -72,8 +72,8 @@ check('an empty method row also falls back to tlsv1_2 (never "method=")', preg_m
 $t = tls_section($base + array('certtfile' => "$tmp/asterisk.pem"));
 check('a legacy certtfile row still enables TLS with its path', strpos($t, "cert_file=$tmp/asterisk.pem") !== false, $t);
 
-/* Default TLS port (found on the real server: PJSIP listened on 5067 while the
- * Issabel firewall's SIP-TLS rule opens 5061): 5061 without chan_sip */
+/* Puerto TLS por defecto (hallado en el servidor real: PJSIP escuchaba en 5067 mientras
+ * la regla SIP-TLS del firewall de Issabel abre 5061): 5061 sin chan_sip */
 check('PJSIP default TLS port is 5061 on Asterisk 24 (no chan_sip)', core_pjsip_default_tlsbindport() === '5061', core_pjsip_default_tlsbindport());
 $repo = dirname(__DIR__, 2);
 foreach (array('sipsettings/functions.inc.php', 'sipsettings/page.pjsipsettings.php', 'core/functions.inc.php') as $f) {
@@ -83,7 +83,7 @@ $inst = file_get_contents("$repo/sipsettings/install.php");
 check('sipsettings install: the old 5067 default moves to 5061 without chan_sip',
 	strpos($inst, "UPDATE pjsipsettings SET data = '5061' WHERE keyword = 'tlsbindport'") !== false);
 
-/* Other real-server findings in modules without their own test file */
+/* Otros hallazgos del servidor real en módulos sin su propio archivo de prueba */
 $pg = explode("\n", file_get_contents("$repo/paging/functions.inc.php"));
 $mi = 0;
 foreach ($pg as $n => $line) if (strpos($line, "'macro', new ext_macro(") !== false) $mi = $n;

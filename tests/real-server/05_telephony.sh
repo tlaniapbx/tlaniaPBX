@@ -1,21 +1,21 @@
 #!/bin/bash
-# T4 telephony scenarios over the GUITEST objects of 01/04, SIPp UACs/UASs on 127.0.0.1.
+# T4 escenarios de telefonía sobre los objetos GUITEST de 01/04, UAC/UAS de SIPp en 127.0.0.1.
 # Usage: ./05_telephony.sh [scenario ...]   (default: all except the real PSTN call)
 #   rg queue conf ivr ann tc daynight miscdest customdest setcid disa callback paging followme
 #   cf dnd cw vm vmblast speeddial blind park atxfer blacklist outbound
-# "outbound" places ONE real call through $TRUNK to $PSTN_NUMBER (<= 30 s): only with PSTN=1, PSTN_NUMBER set and when named
-# explicitly or with PSTN=1.
+# "outbound" realiza UNA llamada real mediante $TRUNK a $PSTN_NUMBER (<= 30 s): solo con PSTN=1, PSTN_NUMBER definido y cuando se nombra
+# explícitamente o con PSTN=1.
 . ./lib.sh
 ONLY=" $* "; want() { [[ "$ONLY" == *" $1 "* ]] && return 0; [ "$ONLY" = "  " ] || return 1; [ "$1" != outbound ] || [ "${PSTN:-0}" = 1 ]; }
 gen hold4 "p4000"; gen hold12 "p12000"; gen hold20 "p20000"; gen fc "p3000"
-dialed() { logslice $LOG0 | grep -qE "Dial\(\"[^\"]*\", \"[^\"]*PJSIP/$1"; }   # a Dial to PJSIP/$1 happened
+dialed() { logslice $LOG0 | grep -qE "Dial\(\"[^\"]*\", \"[^\"]*PJSIP/$1"; }   # ocurrió un Dial a PJSIP/$1
 answered_by() { logslice $LOG0 | grep -qE "PJSIP/$1-[0-9a-f]+ answered"; }
 for e in 7902 7903; do online $e >/dev/null || echo "WARN $e not online"; done
 start() { hangup_ours; LOG0=$(logmark); T0=$(date '+%F %T'); }
 if want rg; then start; M2=$(msgmark 7902); M3=$(msgmark 7903); rc=$(ucall 7901 7910 gen_hold4.xml)
   check "RINGGROUP 7910 ringall (GUI) → 7902&7903 dialed, answered" "$([ $rc = 0 ] && dialed '7902[^&"]*&PJSIP/7903' && echo 0 || echo 1)" "rc=$rc $(logslice $LOG0 | grep -m1 'Dial(' | cut -c60-200)"
   # TD-30: the group's Alert-Info goes through dialparties.agi set_alertinfo() (SIPHEADERS hash,
-  # no chan_sip SIPAddHeader) and must reach the real INVITE of every member
+  # sin chan_sip SIPAddHeader) y debe llegar al INVITE real de cada miembro
   a2=$(msgslice 7902 $M2 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-rg'); a3=$(msgslice 7903 $M3 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-rg')
   check "RINGGROUP 7910 Alert-Info (GUI) in the INVITE to 7902 and 7903" "$([ "$a2" -ge 1 ] && [ "$a3" -ge 1 ] && echo 0 || echo 1)" "7902=$a2 7903=$a3 $(msgslice 7902 $M2 | grep -i -m1 '^Alert-Info' | cut -c1-120)"; fi
 if want queue; then start; QL0=$(wc -l < /var/log/asterisk/queue_log); rc=$(ucall 7901 7920 gen_hold4.xml); sleep 1

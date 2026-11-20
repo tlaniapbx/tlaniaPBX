@@ -9,13 +9,13 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 include('bulkextensions.inc.php');
 $tabindex = isset($tabindex) ? $tabindex : 0;
 
-// This is a long running process, so extend time limit for execution.
-// Typical PHP default is 30 seconds, but this only allows 100 to 200
-// extensions to be processed. Setting time limit to 3000 seconds allows
-// 10000 to 20000 extensions to be processed.
+// Este es un proceso largo, así que se amplía el límite de tiempo de ejecución.
+// El valor típico de PHP es 30 segundos, pero eso solo permite procesar de 100 a 200
+// extensiones. Un límite de 3000 segundos permite procesar
+// de 10000 a 20000 extensiones.
 set_time_limit(3000);
-// $change is used as a flag whether or not a reload is needed. If no changes
-// are made, no reload will be prompted.
+// $change se usa como indicador de si se necesita o no una recarga. Si no
+// se hacen cambios, no se solicitará recargar.
 $change = false;
 $output = "";
 $action = isset($_REQUEST["csv_type"])?$_REQUEST["csv_type"]:'';
@@ -24,7 +24,7 @@ global $db;
 if ($action == "output") {
     bulkextensions_exportextensions_allusers();
 } elseif ($action == "input") {
-    // Set email notification variables
+    // Establecer las variables de notificación por correo
     if (isset($_REQUEST["default_email"])) {
         $default_email = $_REQUEST["default_email"];
     } else {
@@ -82,19 +82,19 @@ if ($action == "output") {
         "emergency_cid" => array(false, -1),
         "tech" => array(false, -1),
         "hardware" => array(false, -1),
-        "devinfo_channel" => array(false, -1),                // for zap devices
+        "devinfo_channel" => array(false, -1),                // para dispositivos zap
         "devinfo_secret" => array(false, -1),
-        "devinfo_notransfer" => array(false, -1),             // for iax2 devices
-        "devinfo_dtmfmode" => array(false, -1),               // used in core\core_devices_add<sip|zap|iax2>()
-        "devinfo_canreinvite" => array(false, -1),            // used in core\core_devices_add<sip|zap|iax2>()
+        "devinfo_notransfer" => array(false, -1),             // para dispositivos iax2
+        "devinfo_dtmfmode" => array(false, -1),               // usado en core\core_devices_add<sip|zap|iax2>()
+        "devinfo_canreinvite" => array(false, -1),            // usado en core\core_devices_add<sip|zap|iax2>()
         "devinfo_context" => array(false, -1),
-        "devinfo_immediate" => array(false, -1),              // for zap devices
-        "devinfo_signalling" => array(false, -1),                // for zap devices
-        "devinfo_echocancel" => array(false, -1),                // for zap devices
-        "devinfo_echocancelwhenbridged" => array(false, -1),  // for zap devices
-        "devinfo_echotraining" => array(false, -1),           // for zap devices
-        "devinfo_busydetect" => array(false, -1),             // for zap devices
-        "devinfo_busycount" => array(false, -1),              // for zap devices
+        "devinfo_immediate" => array(false, -1),              // para dispositivos zap
+        "devinfo_signalling" => array(false, -1),                // para dispositivos zap
+        "devinfo_echocancel" => array(false, -1),                // para dispositivos zap
+        "devinfo_echocancelwhenbridged" => array(false, -1),  // para dispositivos zap
+        "devinfo_echotraining" => array(false, -1),           // para dispositivos zap
+        "devinfo_busydetect" => array(false, -1),             // para dispositivos zap
+        "devinfo_busycount" => array(false, -1),              // para dispositivos zap
         "devinfo_callprogress" => array(false, -1),
         "devinfo_host" => array(false, -1),
         "devinfo_type" => array(false, -1),
@@ -204,7 +204,7 @@ if ($action == "output") {
             continue;
         }
 
-        // If this is the first row then we need to check each field listed (these are the headings)
+        // Si es la primera fila, hay que revisar cada campo listado (son los encabezados)
         if ($i==0) {
             for ($j=0; $j<count($aInfo); $j++) {
                 $aKeys = array_keys($aFields);
@@ -220,7 +220,7 @@ if ($action == "output") {
             continue;
         }
 
-        //reset destvars array or else we end up with extensions sharing destinations
+        //reiniciar el arreglo destvars o las extensiones terminan compartiendo destinos
         $destvars = array();
 
         if ($aFields["action"][0]) {
@@ -498,9 +498,9 @@ if ($action == "output") {
         }
 
         if ($aFields["devinfo_deny"][0]) {
-            // If field is empty fill in default 0.0.0.0/0.0.0.0
+            // Si el campo está vacío, usar el valor predeterminado 0.0.0.0/0.0.0.0
             if (!isset($aInfo[$aFields["devinfo_deny"][1]]) || ($aInfo[$aFields["devinfo_deny"][1]] == "")){
-                $vars["devinfo_deny"] = "0.0.0.0/0.0.0.0";    // default value
+                $vars["devinfo_deny"] = "0.0.0.0/0.0.0.0";    // valor predeterminado
             }
             else {
                 $vars["devinfo_deny"] = trim($aInfo[$aFields["devinfo_deny"][1]]);
@@ -508,9 +508,9 @@ if ($action == "output") {
         }
 
         if ($aFields["devinfo_permit"][0]) {
-            // If field is empty fill in default 0.0.0.0/0.0.0.0                
+            // Si el campo está vacío, usar el valor predeterminado 0.0.0.0/0.0.0.0                
             if (!isset($aInfo[$aFields["devinfo_deny"][1]]) || ($aInfo[$aFields["devinfo_permit"][1]] == "")){
-                $vars["devinfo_permit"] = "0.0.0.0/0.0.0.0"; // default value
+                $vars["devinfo_permit"] = "0.0.0.0/0.0.0.0"; // valor predeterminado
             }
             else {
                 $vars["devinfo_permit"] = trim($aInfo[$aFields["devinfo_permit"][1]]);
@@ -640,7 +640,7 @@ if ($action == "output") {
         if ($aFields["account"][0]) {
             $vars["account"] = trim($aInfo[$aFields["account"][1]]);
             if ($vars["account"] == $vars["extension"]) {
-                $followme_set = TRUE;   /* indicate we have follow me settings to set */
+                $followme_set = TRUE;   /* indica que hay configuraciones de follow me por establecer */
             } else {
                 $followme_set = FALSE;
             }
@@ -792,14 +792,14 @@ if ($action == "output") {
         }
         if ($aFields["jabber_resource"][0]) {
             if (!isset($aInfo[$aFields["jabber_resource"][1]]) || ($aInfo[$aFields["jabber_resource"][1]] == "")){
-                $vars["jabber_resource"] = "XactView"; //default
+                $vars["jabber_resource"] = "XactView"; //predeterminado
             } else {
                 $vars["jabber_resource"] = trim($aInfo[$aFields["jabber_resource"][1]]);
             }
         }
         if ($aFields["jabber_port"][0]) {
             if (!isset($aInfo[$aFields["jabber_port"][1]]) || ($aInfo[$aFields["jabber_port"][1]] == "")){
-                $vars["jabber_port"] = "5222"; //default
+                $vars["jabber_port"] = "5222"; //predeterminado
             } else {
                 $vars["jabber_port"] = trim($aInfo[$aFields["jabber_port"][1]]);
             }
@@ -812,7 +812,7 @@ if ($action == "output") {
         }
         if ($aFields["xactview_createprofile"][0]) {
             if (!isset($aInfo[$aFields["xactview_createprofile"][1]]) || ($aInfo[$aFields["xactview_createprofile"][1]] == "")){
-                $vars["xactview_createprofile"] = "0"; //default
+                $vars["xactview_createprofile"] = "0"; //predeterminado
             } else {
                 $vars["xactview_createprofile"] = trim($aInfo[$aFields["xactview_createprofile"][1]]);
             }
@@ -856,23 +856,23 @@ if ($action == "output") {
         if ($aFields["xmpp_pass"][0]) {
             $vars["xmpp_pass"] = trim($aInfo[$aFields["xmpp_pass"][1]]);
         }
-        /* Needed fields for creating a Follow Me are account (aka grpnum), strategy, grptime,  */
-        /* grplist and pre_ring.                                                                */
+        /* Los campos necesarios para crear un Follow Me son account (grpnum), strategy, grptime,  */
+        /* grplist y pre_ring.                                                                    */
         if ($followme_set) {
             if (!isset($vars["strategy"]) || ($vars["strategy"] == "")) {
-                $vars["strategy"] = "ringallv2";        // default value
+                $vars["strategy"] = "ringallv2";        // valor predeterminado
             }
 
             if(!isset($vars["grptime"]) || ($vars["grptime"] == "")) {
-                $vars["grptime"] = "20";                // default value
+                $vars["grptime"] = "20";                // valor predeterminado
             }
 
             if(!isset($vars["grplist"]) || ($vars["grplist"] == "")) {
-                $vars["grplist"] = $vars["extension"];  // default value
+                $vars["grplist"] = $vars["extension"];  // valor predeterminado
             }
 
             if(!isset($vars["pre_ring"]) || ($vars["pre_ring"] == "")) {
-                $vars["pre_ring"] = "0";                    // default value
+                $vars["pre_ring"] = "0";                    // valor predeterminado
             }
         }
 
@@ -881,7 +881,7 @@ if ($action == "output") {
             $vars["deviceid"] = $vars["deviceuser"] = $vars["extension"];
             $vars["description"] = $vars["name"];
         } else {
-            /* deviceid is required; if issabelpbx is in devicesandusers mode, deviceid cannot be left blank. */
+            /* deviceid es obligatorio; si issabelpbx está en modo devicesandusers, deviceid no puede quedar en blanco. */
             if ($vars["deviceid"] == "") {
                 $vars["deviceid"] = $vars["extension"];
             }
@@ -895,17 +895,17 @@ if ($action == "output") {
         if (checkRange($vars["extension"])) {
             switch ($vars["action"]) {
             case "add":
-                // Only add if no Voicemail, no user and no device entry already
-                // exist for the extension we're trying to add.
-                // Check the list of Voicemail entries.
-                // user_vmexists == false means add  new Voicemail entry.
+                // Agregar solo si no existe entrada de Voicemail, usuario ni dispositivo
+                // para la extensión que se intenta agregar.
+                // Revisar la lista de entradas de Voicemail.
+                // user_vmexists == false significa agregar una nueva entrada de Voicemail.
                 $user_vmexists = FALSE;
                 if ($vm_exists) {
                     $uservm = voicemail_getVoicemail();
                     $vmcontexts = array_keys($uservm);
                     foreach ($vmcontexts as $vmcontext) {
                         if (isset($uservm[$vmcontext][$vars["extension"]])) {
-                            $user_vmexists = TRUE;      // DO NOT add.
+                            $user_vmexists = TRUE;      // NO agregar.
                         }
                     }
                 }
@@ -916,8 +916,8 @@ if ($action == "output") {
                         voicemail_mailbox_add($vars["extension"], $vars);
                     }
                     core_users_add($vars);
-                    // This is to add destinations for extension, as the standard API core_users_add can't handle this
-                    // a new function was needed.
+                    // Esto sirve para agregar destinos de la extensión, ya que la API estándar core_users_add no puede manejarlo
+                    // hacía falta una nueva función.
                     bulkextensions_dest_add($destvars, $vars["extension"]);
                     core_devices_add($vars["deviceid"],$vars["tech"],$vars["devinfo_dial"],$vars["devicetype"],$vars["deviceuser"],$vars["description"],$vars["emergency_cid"]);
 
@@ -956,21 +956,21 @@ if ($action == "output") {
                         }
                         extensionroutes_add_user($vars['extension'], $route_list);
                     }
-                    // begin status output for this row
+                    // iniciar la salida de estado para esta fila
                     $output .= sprintf(__("Row %s: Added: %s"),$k,$vars['extension']);
-                    // send notification email for new Voicemail account
+                    // enviar correo de notificación para la nueva cuenta de Voicemail
                     $email_to = "";
-                    // first use user email defined for Voicemail account
+                    // primero usar el correo del usuario definido para la cuenta de Voicemail
                     if (isset($vars["email"])) {
                         $email_to = $vars["email"];
                     }
-                    // if no user email specified, use default email
+                    // si no hay correo de usuario, usar el correo predeterminado
                     if (isset($default_email) && ($email_to == "")) {
                         $email_to = $default_email;
                     }
-                    // if an override email is specified, use it
-                    // if "noemail" is set for override email
-                    // set email_to = "" so that an email will not be sent
+                    // si se especifica un correo de reemplazo, usarlo
+                    // si "noemail" está establecido en el correo de reemplazo
+                    // establecer email_to = "" para que no se envíe correo
                     if (isset($override_email) && ($override_email != "")) {
                         if ($override_email == "noemail") {
                             $email_to = "";
@@ -979,25 +979,25 @@ if ($action == "output") {
                         }
                     }
                     if ($email_to != "") {
-                        // SUBJECT - set default subject if not set by user
+                        // SUBJECT - establecer el asunto predeterminado si el usuario no lo define
                         if (!isset($email_subject) || $email_subject == "") {
                             $email_subject = __("Voicemail Account Activated");
                         }
-                        // FROM - if specified, use that, otherwise leave blank
+                        // FROM - si se especifica, usarlo; de lo contrario dejar en blanco
                         if (isset($email_from) && $email_from != "") {
                             $email_from_header = "From: " . $email_from . $line_end;
                         } else {
                             $email_from_header = "";
                         }
-                        // REPLY-TO - if specified, use that, otherwise leave blank
+                        // REPLY-TO - si se especifica, usarlo; de lo contrario dejar en blanco
                         if (isset($email_replyto) && $email_replyto != "") {
                             $email_replyto_header = "Reply-To: " . $email_replyto . $line_end;
                         } else {
                             $email_replyto_header = "";
                         }
-                        // HEADERS
+                        // ENCABEZADOS
                         $email_headers = $email_from_header . $email_replyto_header;
-                        // BODY
+                        // CUERPO
                         if (!isset($email_body_open) || $email_body_open == "") {
                             $email_body = __("Login information for your Voicemail account is as follows:"). "\n\n";
                         } else {
@@ -1010,26 +1010,26 @@ if ($action == "output") {
                             $email_body .= "\n\n" . $email_body_close . $line_end;
                         }
 
-                        // Mail it!
+                        // ¡Enviarlo!
                         if (mail($email_to, $email_subject, $email_body, $email_headers)) {
                             $output .= sprintf(__(", notification sent to: %s"),$email_to);;
                         } else {
                             $output .= sprintf(__(", notification failed to: %s"),$email_to);;
                         }
                     }
-                    // close status output for this row with line break
+                    // cerrar la salida de estado de esta fila con un salto de línea
                     $output .= "<br>";
                     $change = true;
                 }
                 break;
             case "edit":
-                // Functions core_devices_del and core_users_del
-                // do not check that the device or user actually
-                // exists.
-                // We check that the device or user exists before
-                // deleting by looking them up by the extension.
-                // Only if the device or user exists do we call
-                // core_devices_del or core_users_del.
+                // Funciones core_devices_del y core_users_del
+                // no verifican que el dispositivo o usuario realmente
+                // existe.
+                // Verificamos que el dispositivo o usuario exista antes de
+                // eliminarlo, buscándolo por la extensión.
+                // Solo si el dispositivo o usuario existe llamamos a
+                // core_devices_del o core_users_del.
                 if (core_devices_get($vars["extension"])) {
                     core_devices_del($vars["extension"]);
                     $change = true;
@@ -1048,28 +1048,28 @@ if ($action == "output") {
                     }
                     $change = true;
                 }
-                // The Voicemail functions have their own internal
-                // checking.
-                // If the Voicemail box in question does not exist,
-                // the functions simply return.  No harm done.
+                // Las funciones de Voicemail tienen su propia verificación interna
+                // de errores.
+                // Si el buzón de Voicemail en cuestión no existe,
+                // las funciones simplemente retornan. No pasa nada.
                 //
-                // When editting an existing extension do not call
-                // voicemail_mailbox_remove, it will delete existing
-                // voicemail messages, which is undesirable.
+                // Al editar una extensión existente no llamar a
+                // voicemail_mailbox_remove, eliminaría los mensajes de
+                // voicemail existentes, lo cual no es deseable.
                 if ($vm_exists) {
                     voicemail_mailbox_del($vars["extension"]);
                 }
-                // Only add if no Voicemail, no user and no device entry already
-                // exist for the extension we're trying to add.
-                // Check the list of Voicemail entries.
-                // user_vmexists == false means add new Voicemail entry.
+                // Agregar solo si no existe entrada de Voicemail, usuario ni dispositivo
+                // para la extensión que se intenta agregar.
+                // Revisar la lista de entradas de Voicemail.
+                // user_vmexists == false significa agregar una nueva entrada de Voicemail.
                 $user_vmexists = FALSE;
                 if ($vm_exists) {
                     $uservm = voicemail_getVoicemail();
                     $vmcontexts = array_keys($uservm);
                     foreach ($vmcontexts as $vmcontext) {
                         if (isset($uservm[$vmcontext][$vars["extension"]])) {
-                            $user_vmexists = TRUE;        // DO NOT add.
+                            $user_vmexists = TRUE;        // NO agregar.
                         }
                     }
                 }
@@ -1080,8 +1080,8 @@ if ($action == "output") {
                         voicemail_mailbox_add($vars["extension"], $vars);
                     }
                     core_users_add($vars);
-                    // This is to add destinations for extension, as the standard API core_users_add can't handle this
-                    // a new function was needed.
+                    // Esto sirve para agregar destinos de la extensión, ya que la API estándar core_users_add no puede manejarlo
+                    // hacía falta una nueva función.
                     bulkextensions_dest_add($destvars, $vars["extension"]);
                     core_devices_add($vars["deviceid"],$vars["tech"],$vars["devinfo_dial"],$vars["devicetype"],$vars["deviceuser"],$vars["description"],$vars["emergency_cid"]);
                     if ($lang_exists) {
@@ -1096,7 +1096,7 @@ if ($action == "output") {
                     $change = true;
                 }
                 if ($fax_exists) {
-                    // If there is no entry in faxenabled, then delete the user in the fax table
+                    // Si no hay entrada en faxenabled, eliminar el usuario de la tabla fax
                     if (!isset($aInfo[$aFields["faxenabled"][1]]) || ($aInfo[$aFields["faxenabled"][1]] == "")){
                         fax_delete_user($vars["extension"]);
                     } else {
@@ -1128,13 +1128,13 @@ if ($action == "output") {
                 $output .= sprintf(__("Row %s: Edited: %s"),$k,$vars['extension'])."<br>";
                 break;
             case "del":
-                // Functions core_devices_del and core_users_del
-                // do not check that the device or user actually
-                // exists.
-                // We check that the device or user exists before
-                // deleting by looking them up by the extension.
-                // Only if the device or user exists do we call
-                // core_devices_del or core_users_del.
+                // Funciones core_devices_del y core_users_del
+                // no verifican que el dispositivo o usuario realmente
+                // existe.
+                // Verificamos que el dispositivo o usuario exista antes de
+                // eliminarlo, buscándolo por la extensión.
+                // Solo si el dispositivo o usuario existe llamamos a
+                // core_devices_del o core_users_del.
                 if (core_devices_get($vars["extension"])) {
                     core_devices_del($vars["extension"]);
                     $change = true;
@@ -1153,16 +1153,16 @@ if ($action == "output") {
                     }
                     $change = true;
                 }
-                // The Voicemail functions have their own internal checking.
-                // If the Voicemail box in question does not exist,
-                // the functions simply return. No harm done.
+                // Las funciones de Voicemail tienen su propia verificación interna.
+                // Si el buzón de Voicemail en cuestión no existe,
+                // las funciones simplemente retornan. No pasa nada.
                 //
-                // call remove BEFORE del
+                // llamar a remove ANTES de del
                 if ($vm_exists) {
                     voicemail_mailbox_remove($vars["extension"]);
                     voicemail_mailbox_del($vars["extension"]);
                 }
-                // Fax settings
+                // Configuración de fax
                 if ($fax_exists) {
                     fax_delete_user($vars["extension"]);
                 }
@@ -1183,15 +1183,15 @@ if ($action == "output") {
             default:
                 $output .= sprintf(__("Row %s: Unrecognized action: the only actions recognized are add, edit, del."),$k)."<br>";
                 break;
-            }  // end switch
+            }  // fin del switch
 
             if ($change) {
                 needreload();
             }
-        } else { // End if checkrange
+        } else { // Fin de if checkrange
             $output .= sprintf(__("Row $k: Access denied to extension %s. No action performed."),$vars['extension'])."<br>";
         }
-    } // while loop
+    } // fin del bucle while
     print $output;
 
 } else {

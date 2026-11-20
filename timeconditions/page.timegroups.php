@@ -1,7 +1,7 @@
 <?php /* $Id: page.timegroups.php $ */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-$dispnum = 'timegroups'; //used for switch on config.php
+$dispnum = 'timegroups'; //usado para el switch en config.php
 
 if(isset($_REQUEST['action'])) {
     if($_REQUEST['action']=='holidayfill') {
@@ -13,7 +13,7 @@ if(isset($_REQUEST['action'])) {
 
 <?php 
 $groups = timeconditions_timegroups_list_groups();
-// drawListMenu() prints the label unescaped ([0] is the numeric id)
+// drawListMenu() imprime la etiqueta sin escapar ([0] es el id numérico)
 $groups = array_map(function ($r) {
     $r[1] = htmlspecialchars((string)$r[1], ENT_QUOTES, 'UTF-8');
     return $r;

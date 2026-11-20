@@ -4,7 +4,7 @@ global $asterisk_conf;
 global $amp_conf;
 require_once(dirname(__FILE__).'/functions.inc.php');
 
-// In case there is an old version as part of the upgrade process, we will derive the current path
+// Si hay una versión antigua como parte del proceso de actualización, se deriva la ruta actual
 //
 $moh_subdir = isset($amp_conf['MOHDIR']) ? trim(trim($amp_conf['MOHDIR']),'/') : 'mohmp3';
 $path_to_moh_dir = $amp_conf['ASTDATADIR']."/$moh_subdir";

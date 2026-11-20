@@ -17,7 +17,7 @@ $html .= form_hidden('id', $id);
 
 $table = new CI_Table;
 
-//name
+//nombre
 $label	= ipbx_label(__('Server Name'));
 $data 	= array(
 			'name' => 'name', 
@@ -27,7 +27,7 @@ $data 	= array(
 $data = backup_server_writeable('name', $readonly, $data);
 $table->add_row($label, form_input($data));
 
-//decription
+//descripción
 $label	= ipbx_label(__('Description'), __('Description or notes for this server'));
 $data 	= array(
 			'name' => 'desc', 
@@ -37,7 +37,7 @@ $data 	= array(
 $data = backup_server_writeable('desc', $readonly, $data);
 $table->add_row($label, form_input($data));
 
-//hostname
+//nombre de host
 $label = ipbx_label(__('Hostname'), __('IP address or FQDN of remote ftp host'));
 $data  = array(
 			'name' => 'host', 
@@ -48,7 +48,7 @@ $data  = array(
 $data = backup_server_writeable('host', $readonly, $data);
 $table->add_row($label, form_input($data));
 		
-//port
+//puerto
 $data = array(
 			'name' => 'port', 
 			'value' => $port,
@@ -58,7 +58,7 @@ $data = array(
 $data = backup_server_writeable('port', $readonly, $data);
 $table->add_row(ipbx_label(__('Port'), __('remote ftp port')), form_input($data));
 		
-//user name
+//nombre de usuario
 $data = array(
 			'name' => 'user', 
 			'value' => $user,
@@ -68,7 +68,7 @@ $data = array(
 $data = backup_server_writeable('user', $readonly, $data);
 $table->add_row(ipbx_label(__('User Name')), form_input($data));
 		
-//ftp key
+//clave ftp
 $label	= ipbx_label(__('Password'));
 $data 	= array(
 			'name' => 'password', 
@@ -80,7 +80,7 @@ $data = backup_server_writeable('password', $readonly, $data);
 $table->add_row($label, form_input($data));
 
 
-//remote directory
+//directorio remoto
 $label	= ipbx_label(__('Path'), __('Path where files are stored'));
 $data 	= array(
 			'name' => 'path', 
@@ -90,7 +90,7 @@ $data 	= array(
 $data = backup_server_writeable('path', $readonly, $data);
 $table->add_row($label, form_input($data));
 
-//connection type key
+//clave del tipo de conexión
 $label	= ipbx_label(__('Transfer Mode'));
 
 $table->add_row($label, 

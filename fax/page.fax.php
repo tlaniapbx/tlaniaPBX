@@ -18,7 +18,7 @@ foreach($get_vars as $k => $v){
 }
 
 $tabindex = 0;
-// get/put options
+// obtiene/guarda opciones
 if (isset($_REQUEST['action']) &&  $_REQUEST['action'] == 'edit'){
     fax_save_settings($fax);
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
@@ -28,7 +28,7 @@ if (isset($_REQUEST['action']) &&  $_REQUEST['action'] == 'edit'){
         redirect_standard('action');
 }
 $fax = array_merge($fax, fax_get_settings());
-$action = '';//no action to do
+$action = '';//no hay acción que hacer
 
 $fax_detect = fax_detect();
 $trans_rates = array(
@@ -111,7 +111,7 @@ $trans_rates = array(
 
 </form>
 <?php
-//add hooks
+//agrega los hooks
 echo $module_hook->hookHtml;
 ?>
 <script>

@@ -3,7 +3,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /**
  * @file
- * popup window for playing recording
+ * ventana emergente para reproducir la grabación
  */
 include_once("crypt.php");
 ?>

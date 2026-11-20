@@ -4,7 +4,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //    Copyright 2013 Schmooze Com Inc.
 //
 function customappsreg_destinations() {
-    // return an associative array with destination and description
+    // devuelve un arreglo asociativo con el destino y la descripción
     foreach (customappsreg_customdests_list() as $row) {
         $extens[] = array('destination' => $row['custom_dest'], 'description' => $row['description'], 'category' => __("Custom Destinations"), 'id' => 'customdests');
     }
@@ -12,15 +12,15 @@ function customappsreg_destinations() {
 
 }
 
-/** the 'exten' is the same as the destination for this module
+/** la 'exten' es igual al destino de este módulo
  */
 function customappsreg_customdests_getdest($exten) {
     return array($exten);
 }
 
-/** If this is ours, we return it, otherwise we return false
- *  We use just use customappsreg and not the display because it
- *  is a per-module routine
+/** Si es nuestro, lo devolvemos; de lo contrario devolvemos false
+ *  Usamos solo customappsreg y no el display porque
+ *  es una rutina por módulo
  */
 function customappsreg_getdestinfo($dest) {
     global $active_modules;

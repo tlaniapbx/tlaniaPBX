@@ -5,7 +5,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //  Portions Copyright 2009, 2010, 2011 Mikael Carlsson, mickecamino@gmail.com
 //	Copyright 2013 Schmooze Com Inc.
 //
-/* Verify existence of Voicemail, dictate, languages and findmefollow functions. */
+/* Verificar la existencia de las funciones de Voicemail, dictate, languages y findmefollow. */
 if (function_exists("voicemail_mailbox_get") && function_exists("voicemail_mailbox_add") && function_exists("voicemail_mailbox_del") && function_exists("voicemail_mailbox_remove") && class_exists("vmxObject")) {
 	$vm_exists	= TRUE;
 } else {
@@ -85,8 +85,8 @@ function bulkextensions_exportextensions_allusers() {
 		} else {
 			$v_info = NULL;
 		}
-		/* To properly obtain Voicemail information, detect enabled/disabled vm value.   */
-		/* Parse extra Voicemail options.						 */
+		/* Para obtener correctamente la información de Voicemail, detectar el valor vm habilitado/deshabilitado.   */
+		/* Analizar las opciones extra de Voicemail.						 */
 		if ($v_info == NULL) {
 			$v_enabled	= "disabled";
 		} else {
@@ -110,7 +110,7 @@ function bulkextensions_exportextensions_allusers() {
 				next($v_options);
 			}
 		}
-		/* Obtain vmx settings. */
+		/* Obtener la configuración de vmx. */
 		if ($vm_exists) {
 			$vmxobj		= new vmxObject($e);
 		} else {
@@ -140,17 +140,17 @@ function bulkextensions_exportextensions_allusers() {
 			}
 		}
 
-		/* Obtain dictation services settings. */
+		/* Obtener la configuración de los servicios de dictado. */
 		if ($dict_exists) {
 			$dictate_settings = dictate_get($e);
 		}
 
-		/* Obtain language code. */
+		/* Obtener el código de idioma. */
 		if ($lang_exists) {
 			$langcode = languages_user_get($e);
 		}
 
-		/* Obtain follow me settings. */
+		/* Obtener la configuración de follow me. */
 		if ($findme_exists) {
 			$followme_settings = findmefollow_get($u_info["extension"], TRUE);
 		}
@@ -171,7 +171,7 @@ function bulkextensions_exportextensions_allusers() {
 			$ddial 		= isset($followme_settings["ddial"])?$followme_settings["ddial"]:"";
 		}
 
-		/* Obtain fax settings */
+		/* Obtener la configuración de fax */
 		if ($fax_exists) {
 		    $fax_settings = fax_get_user($e);
 		}
@@ -187,7 +187,7 @@ function bulkextensions_exportextensions_allusers() {
 		}
 
 		//SHMZ
-		/* Obtain xactview settings */
+		/* Obtener la configuración de xactview */
 		if($xactview_exists) {
 			$xactview_settings = xactview_user_get($e);
 		}
@@ -208,7 +208,7 @@ function bulkextensions_exportextensions_allusers() {
 		if (isset($xmpp_exists) && $xmpp_exists) {
 			$xmpp_settings = xmpp_users_get($e);
 		}
-		//number our columns
+		//numerar nuestras columnas
 		$csvi = 1;
 
 		$csv_line[$csvi] 	= $action;
@@ -265,7 +265,7 @@ function bulkextensions_exportextensions_allusers() {
 		$csv_line[$csvi++]	= isset($d_info["description"])?$d_info["description"]:(isset($u_info["name"])?$u_info["name"]:"");
 
 		$csv_line[$csvi++]	= isset($dictate_settings["enabled"])?$dictate_settings["enabled"]:"disabled";	// dictenabled
-		$csv_line[$csvi++]	= isset($dictate_settings["format"])?$dictate_settings["format"]:"ogg";		// dictformat (ogg is default)
+		$csv_line[$csvi++]	= isset($dictate_settings["format"])?$dictate_settings["format"]:"ogg";		// dictformat (ogg es el predeterminado)
 		$csv_line[$csvi++]	= isset($dictate_settings["email"])?$dictate_settings["email"]:""; 		// dictemail
 		$csv_line[$csvi++]	= isset($langcode)?$langcode:"";
 		$csv_line[$csvi++]	= $v_enabled; // vm
@@ -276,7 +276,7 @@ function bulkextensions_exportextensions_allusers() {
 		$csv_line[$csvi++]	= isset($v_info["options"]["saycid"])?("saycid=" . $v_info["options"]["saycid"]):"saycid=no";
 		$csv_line[$csvi++]	= isset($v_info["options"]["envelope"])?("envelope=" . $v_info["options"]["envelope"]):"envelope=no";
 		$csv_line[$csvi++]	= isset($v_info["options"]["delete"])?("delete=" . $v_info["options"]["delete"]):"delete=no";
-		$csv_line[$csvi++]	= isset($vm_other_opts)?$vm_other_opts:""; // additional options
+		$csv_line[$csvi++]	= isset($vm_other_opts)?$vm_other_opts:""; // opciones adicionales
 		$csv_line[$csvi++]	= isset($v_info["vmcontext"])?$v_info["vmcontext"]:"";
 		$csv_line[$csvi++]	= isset($vmx_state)?$vmx_state:"";
 		$csv_line[$csvi++]	= isset($vmx_unavail_enabled)?$vmx_unavail_enabled:"";
@@ -303,12 +303,12 @@ function bulkextensions_exportextensions_allusers() {
 		$csv_line[$csvi++]	= isset($postdest)?$postdest:"";
 		$csv_line[$csvi++]   	= isset($faxenabled)?$faxenabled:"";
 		$csv_line[$csvi++]   	= isset($faxemail)?$faxemail:"";
-		//missing extension options
+		//faltan opciones de extensión
 		$csv_line[$csvi++]   	= isset($u_info["cfringtimer"])?$u_info["cfringtimer"]:0;
 		$csv_line[$csvi++]   	= isset($u_info["concurrency_limit"])?$u_info["concurrency_limit"]:0;
 		$csv_line[$csvi++]   	= isset($u_info["answermode"])?$u_info["answermode"]:"disabled";
 		$csv_line[$csvi++]   	= isset($q_info)?$q_info:"usestate";
-		//missing device info
+		//falta información del dispositivo
 		$csv_line[$csvi++]   	= isset($d_info["trustrpid"])?$d_info["trustrpid"]:"yes";
 		$csv_line[$csvi++]   	= isset($d_info["sendrpid"])?$d_info["sendrpid"]:"no";
 		$csv_line[$csvi++]   	= isset($d_info["qualifyfreq"])?$d_info["qualifyfreq"]:"60";
@@ -318,7 +318,7 @@ function bulkextensions_exportextensions_allusers() {
 		//campon
 		$csv_line[$csvi++]  	= isset($campon_settings['cc_agent_policy'])?$campon_settings['cc_agent_policy']:"generic";
 		$csv_line[$csvi++]  	= isset($campon_settings['cc_monitor_policy'])?$campon_settings['cc_monitor_policy']:"generic";
-		//call recordings
+		//grabaciones de llamadas
 		$csv_line[$csvi++]  	= isset($u_info['recording_in_external'])?$u_info['recording_in_external']:"dontcare";
 		$csv_line[$csvi++]  	= isset($u_info['recording_out_external'])?$u_info['recording_out_external']:"dontcare";
 		$csv_line[$csvi++]  	= isset($u_info['recording_in_internal'])?$u_info['recording_in_internal']:"dontcare";
@@ -341,7 +341,7 @@ function bulkextensions_exportextensions_allusers() {
 		$csv_line[$csvi++]  	= isset($xmpp_settings["password"])?$xmpp_settings["password"]:"";
 
 		for ($i = 0; $i < count($csv_line); $i++) {
-			/* If the string contains a comma, enclose it in double-quotes. */
+			/* Si la cadena contiene una coma, encerrarla entre comillas dobles. */
 			if (strpos($csv_line[$i], ",") !== FALSE) {
 				$csv_line[$i] = "\"" . $csv_line[$i] . "\"";
 			}
@@ -369,26 +369,26 @@ function bulkextensions_get_all_exts() {
 }
 
 function bulkextensions_force_download ($data, $name, $mimetype="", $filesize=false) {
-    // File size not set?
+    // ¿Tamaño de archivo no definido?
     if ($filesize == false OR !is_numeric($filesize)) {
         $filesize = strlen($data);
     }
-    // Mimetype not set?
+    // ¿Mimetype no definido?
     if (empty($mimetype)) {
         $mimetype = "application/octet-stream";
     }
-    // Make sure there's not anything else left
+    // Asegurarse de que no quede nada más
     bulkextensions_ob_clean_all();
-    // Start sending headers
-    header("Pragma: public"); // required
+    // Empezar a enviar los encabezados
+    header("Pragma: public"); // requerido
     header("Expires: 0");
     header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
-    header("Cache-Control: private",false); // required for certain browsers
+    header("Cache-Control: private",false); // requerido por ciertos navegadores
     header("Content-Transfer-Encoding: binary");
     header("Content-Type: " . $mimetype);
     header("Content-Length: " . $filesize);
     header("Content-Disposition: attachment; filename=\"" . $name . "\";" );
-    // Send data
+    // Enviar los datos
     echo $data;
     die();
 }
@@ -404,9 +404,9 @@ function bulkextensions_ob_clean_all () {
 
 function bulkextensions_generate_table_rows() {
 	$langcookie =  $_COOKIE['lang'];
-	if (file_exists("modules/bulkextensions/i18n/$langcookie/LC_MESSAGES/table.csv")) {		// check if translated file exists
-		$fh = fopen("modules/bulkextensions/i18n/$langcookie/LC_MESSAGES/table.csv", "r");	// open it
-    		} else { 										// nope, no translated file was found, open the default one
+	if (file_exists("modules/bulkextensions/i18n/$langcookie/LC_MESSAGES/table.csv")) {		// verificar si existe el archivo traducido
+		$fh = fopen("modules/bulkextensions/i18n/$langcookie/LC_MESSAGES/table.csv", "r");	// abrirlo
+    		} else { 										// no se encontró un archivo traducido, abrir el predeterminado
 	        $fh = fopen("modules/bulkextensions/table.csv", "r");
     		}
         if ($fh == NULL) {
@@ -428,10 +428,10 @@ function bulkextensions_generate_table_rows() {
 	return $table;
 }
 
-// Function to add extensions destination.
-// Takes two parameters:
-// $destvars = array of the three destinations
-// $extension = the extension to add the destination
+// Función para agregar el destino de extensiones.
+// Recibe dos parámetros:
+// $destvars = arreglo con los tres destinos
+// $extension = la extensión a la que se agrega el destino
 function bulkextensions_dest_add($destvars, $extension)
 {
 extract ($destvars);

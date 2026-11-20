@@ -77,7 +77,7 @@ $helptext = __("Misc Applications are for adding feature codes that you can dial
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 if ($extdisplay) {
-	// load
+	// cargar
 	$row = miscapps_get($extdisplay);
 	
 	$description = $row['description'];
@@ -137,7 +137,7 @@ if (!empty($conflict_url)) {
 	<tr><td colspan="2"><br><h5><?php echo __("Destination")?></h5></td></tr>
 
 <?php 
-//draw goto selects
+//dibujar los selects de goto
 echo drawselects($dest,0);
 ?>
 			
@@ -149,10 +149,10 @@ echo drawselects($dest,0);
 function checkMiscapp(theForm) {
 	var msgInvalidDescription = "<?php echo __('Invalid description specified'); ?>";
 
-	// set up the Destination stuff
+	// configurar lo relacionado con los destinos
 	setDestinations(theForm, '_post_dest');
 
-	// form validation
+	// validación del formulario
 	defaultEmptyOK = false;	
 	if (isEmpty(theForm.description.value))
 		return warnInvalid(theForm.description, msgInvalidDescription);

@@ -2,13 +2,13 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
-//the extension we are currently displaying
+//la extensión que se muestra actualmente
 $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
 $name = isset($_REQUEST['name'])?$_REQUEST['name']:'';
 $secret = isset($_REQUEST['secret'])?$_REQUEST['secret']:'';
 $deny = isset($_REQUEST['deny'])?$_REQUEST['deny']:'0.0.0.0/0.0.0.0';
 $permit = isset($_REQUEST['permit'])?$_REQUEST['permit']:'127.0.0.1/255.255.255.0';
-$dispnum = "manager"; //used for switch on config.php
+$dispnum = "manager"; //usado para el switch en config.php
 
 $engineinfo = engine_getinfo();
 $astver =  $engineinfo['version'];
@@ -17,7 +17,7 @@ $ast_ge_11 = version_compare($astver, '11', 'ge');
 
 $tabindex = 0;
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 global $amp_conf;
 
 if($action == 'add' || $action == 'delete') {
@@ -45,7 +45,7 @@ switch ($action) {
         $_SESSION['msgtstamp']=time();
         redirect_standard();
     break;
-    case "edit":  //just delete and re-add
+    case "edit":  //simplemente eliminar y volver a agregar
         manager_del($name);
         $rights = manager_format_in($_REQUEST);
         manager_add($name,$secret,$deny,$permit,$rights['read'],$rights['write']);
@@ -56,7 +56,7 @@ switch ($action) {
         redirect_standard('extdisplay');
     break;
     case "conflict":
-        //do nothing we are conflicting with the IssabelPBX Asterisk Manager User
+        //no hacer nada, estamos en conflicto con el usuario Asterisk Manager de IssabelPBX
     break;
 }
 
@@ -72,7 +72,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <?php
 
 if ($extdisplay){
-    //get details for this manager
+    //obtener los detalles de este manager
     $thisManager = manager_get($extdisplay);
     extract(manager_format_out($thisManager));
     echo "<h2>".__("Edit Manager").": ".manager_html_escape($extdisplay)."</h2>\n";
@@ -178,7 +178,7 @@ if ($extdisplay){
             return warnInvalid(theForm.name, errName);
         if (theForm.secret.value.length == 0)
             return warnInvalid(theForm.name, errSecret);
-        // Only IP/MASK format are checked
+        // Solo se verifica el formato IP/MASK
         if (theForm.deny.value.search(/\b(?:\d{1,3}\.){3}\d{1,3}\b\/\b(?:\d{1,3}\.){3}\d{1,3}\b(&\b(?:\d{1,3}\.){3}\d{1,3}\b\/\b(?:\d{1,3}\.){3}\d{1,3}\b)*$/))
             return warnInvalid(theForm.name, errDeny);
         if (theForm.permit.value.search(/\b(?:\d{1,3}\.){3}\d{1,3}\b\/\b(?:\d{1,3}\.){3}\d{1,3}\b(&\b(?:\d{1,3}\.){3}\d{1,3}\b\/\b(?:\d{1,3}\.){3}\d{1,3}\b)*$/))
@@ -190,5 +190,5 @@ if ($extdisplay){
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

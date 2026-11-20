@@ -1,42 +1,42 @@
 <?php
 /*
- * Regression test for the PHP 8 warnings/deprecations that the
- * module_pages_test.sh walk (tests/web) found in the default modules once
- * issabelpbx.log's [PHP-WARNING]/[PHP-DEPRECATED] tags were matched. Each
- * case renders the page/view or runs the generator/save function with stubs
- * under E_ALL and asserts the observable result stays the same:
+ * Prueba de regresión de las advertencias/obsolescencias de PHP 8 que el recorrido de
+ * module_pages_test.sh (tests/web) encontró en los módulos por defecto una vez que las etiquetas
+ * [PHP-WARNING]/[PHP-DEPRECATED] de issabelpbx.log se cotejaron. Cada
+ * caso renderiza la página/vista o ejecuta la función generadora/de guardado con stubs
+ * bajo E_ALL y comprueba que el resultado observable se mantiene:
  *
- *  - dialplaninjection: getcommands/getcommandlabels/commandtypes returned an
- *    undefined $tmparray with no rows and foreach'ed over null on DB errors
- *    (logged on every page with a destination picker).
- *  - backup views/cron.php: $cron_dom[0] of an empty day-of-month list.
- *  - bulkdids: $modInstall['fax'] when fax is not installed, csv_type unset,
- *    $tabindex undefined (bulkextensions too).
- *  - dynamicfeatures: edit heading printed an undefined $description.
- *  - setcid: no custom variables -> undefined key 1 and a "Set(=)" line.
- *  - trunkbalance: unchecked checkboxes not posted -> undefined keys; add()
- *    read 'billingday' (no such field) and inserted an undefined $billing_day;
- *    the add page lacked 'timegroup_id'.
- *  - voicemail: views/dialplan.php read VM_OPTS_LOOP/VM_OPTS_DOVM (the saved
- *    settings are VMX_OPTS_LOOP/VMX_OPTS_DOVM, so the boxes never saved) and an
- *    undefined $tabindex; the tz page read a missing "zonemessages".
- *  - bosssecretary: retrieve_conf foreach'ed over the missing "chiefs" of a
- *    group without chief.
- *  - cidlookup: cidlookup_edit() read the unposted opencnam checkbox.
- *  - dynroute: $query undefined for sourcetype none; save read $post[''] for a
- *    gotoN without destination.
- *  - ivr: ivr_save_entries() passed an undefined $d (null) to executeMultiple
- *    when no entry was usable (warning inside PEAR DB).
- *  - tts: an entry without engine read $tts_cmd[''] (base64_encode(null)).
- *  - timeconditions: a single day/month-day/month/hour (no '-') -> undefined
- *    key 1 drawing the time group.
- *  - core: devices page read $deviceInfo['device_user'] (never set); routing
- *    page read the state of a trunk that no longer exists.
- *  - recordings: urlencode(null) in the side bar; queues: undefined
- *    $bmo/$cos in the queue dialplan.
+ *  - dialplaninjection: getcommands/getcommandlabels/commandtypes devolvían un
+ *    $tmparray sin definir sin filas e iteraban con foreach sobre null ante errores de BD
+ *    (registrado en cada página con un selector de destino).
+ *  - backup views/cron.php: $cron_dom[0] de una lista vacía de días del mes.
+ *  - bulkdids: $modInstall['fax'] cuando fax no está instalado, csv_type sin definir,
+ *    $tabindex sin definir (también bulkextensions).
+ *  - dynamicfeatures: el encabezado de edición imprimía un $description sin definir.
+ *  - setcid: sin variables personalizadas -> clave 1 sin definir y una línea "Set(=)".
+ *  - trunkbalance: casillas sin marcar que no se envían -> claves sin definir; add()
+ *    leía 'billingday' (campo inexistente) e insertaba un $billing_day sin definir;
+ *    la página de alta carecía de 'timegroup_id'.
+ *  - voicemail: views/dialplan.php leía VM_OPTS_LOOP/VM_OPTS_DOVM (los ajustes guardados
+ *    son VMX_OPTS_LOOP/VMX_OPTS_DOVM, así que las casillas nunca se guardaban) y un
+ *    $tabindex sin definir; la página tz leía un "zonemessages" inexistente.
+ *  - bosssecretary: retrieve_conf iteraba con foreach sobre los "chiefs" inexistentes de un
+ *    grupo sin jefe.
+ *  - cidlookup: cidlookup_edit() leía la casilla opencnam no enviada.
+ *  - dynroute: $query sin definir para sourcetype none; el guardado leía $post[''] para un
+ *    gotoN sin destino.
+ *  - ivr: ivr_save_entries() pasaba un $d sin definir (null) a executeMultiple
+ *    cuando ninguna entrada era utilizable (advertencia dentro de PEAR DB).
+ *  - tts: una entrada sin motor leía $tts_cmd[''] (base64_encode(null)).
+ *  - timeconditions: un solo día/día del mes/mes/hora (sin '-') -> clave 1
+ *    sin definir al dibujar el grupo horario.
+ *  - core: la página de dispositivos leía $deviceInfo['device_user'] (nunca definido); la página de
+ *    rutas leía el estado de una troncal que ya no existe.
+ *  - recordings: urlencode(null) en la barra lateral; queues: $bmo/$cos
+ *    sin definir en el dialplan de la cola.
  *
- * Every case runs in its own child process. Set BACKLOG_ROOT to run it
- * against another checkout.
+ * Cada caso se ejecuta en su propio proceso hijo. Defina BACKLOG_ROOT para ejecutarla
+ * contra otra copia del código.
  *
  * Usage: php framework/tests/default_modules_php8_warnings_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -86,7 +86,7 @@ function __($s) { return $s; }
 function _dgettext($d, $s) { return $s; }
 register_shutdown_function(function () { echo "CASE DONE\n"; });
 
-/* new ext_xxx(...) records its arguments */
+/* new ext_xxx(...) registra sus argumentos */
 spl_autoload_register(function ($cls) {
 	if (strpos($cls, 'ext_') === 0) {
 		eval("class $cls { public \$args; function __construct() { \$this->args = func_get_args(); } }");
@@ -99,9 +99,9 @@ class StubExt {
 	function addHint() { }
 	function addGlobal() { }
 }
-class DB { static function IsError($r) { return false; } }   // method names are case-insensitive: covers DB::isError() too
-/* PEAR DB stand-in: answers are picked by the first $GLOBALS['answers'] key
-   found in the SQL; every statement is recorded with its parameters. */
+class DB { static function IsError($r) { return false; } }   // los nombres de método no distinguen mayúsculas: cubre también DB::isError()
+/* sustituto de PEAR DB: las respuestas se eligen por la primera clave de $GLOBALS['answers']
+   encontrada en el SQL; cada sentencia se registra con sus parámetros. */
 class StubDB {
 	public $log = array();
 	private function answer($sql) {
@@ -164,7 +164,7 @@ case 'dialplaninjection':
 
 case 'backup':
 case 'backupdays':
-	/* the view declares nice_checkbox(): one render per child */
+	/* la vista declara nice_checkbox(): un renderizado por hijo */
 	$days = $case === 'backup' ? array() : array('1,15');
 	list($html, $out) = run(function () use ($root, $days) {
 		$cron_schedule = 'custom'; $cron_random = 'false';
@@ -175,7 +175,7 @@ case 'backupdays':
 	$on = preg_grep('/checked/', $m[0]);
 	if ($case === 'backup') {
 		check('backup cron view: 31 day-of-month boxes, none checked, with an empty day list', $boxes === 31 && !$on, (string)$boxes);
-		no_problems('backup cron view, empty day list', $out."\n".$html);   // the view's own ob_start() holds its warnings
+		no_problems('backup cron view, empty day list', $out."\n".$html);   // el ob_start() propio de la vista retiene sus advertencias
 	} else {
 		check('backup cron view: stored days 1,15 are the checked boxes', count($on) === 2
 			&& preg_match("/value='1'/", implode('', $on)) && preg_match("/value='15'/", implode('', $on)), implode("\n", $on));
@@ -210,7 +210,7 @@ case 'dynamicfeatures':
 	function drawListMenu() { return ''; }
 	$_REQUEST = array('extdisplay' => '1');
 	list($html, $out) = run(function () use ($root) {
-		$display = 'dynamicfeatures'; $extdisplay = '1';   // set by config.php
+		$display = 'dynamicfeatures'; $extdisplay = '1';   // definido por config.php
 		ob_start(); include $root.'/dynamicfeatures/page.dynamicfeatures.php'; return ob_get_clean();
 	});
 	check('dynamicfeatures edit page: heading shows the feature name', strpos((string)$html, 'Edit Dynamic Feature: transfer2') !== false,
@@ -327,7 +327,7 @@ case 'dynroute':
 	check('dynroute_get_config sourcetype none: context generated', count($ext->rows) > 0);
 	no_problems('dynroute_get_config sourcetype none', $out);
 	$sqllog = array();
-	/* every text field of the form is posted (empty); gotoN without a destination */
+	/* cada campo de texto del formulario se envía (vacío); gotoN sin destino */
 	$post = array_fill_keys(array('agi_query', 'agi_var_name_res', 'annmsg_id', 'astvar_query', 'enable_dtmf_input', 'mysql_dbname',
 		'mysql_host', 'mysql_password', 'mysql_query', 'mysql_username', 'odbc_func', 'odbc_query', 'timeout', 'url_query',
 		'chan_var_name', 'chan_var_name_res'), '') + array('displayname' => 'dr', 'sourcetype' => 'none', 'goto0' => 'core0', 'core0' => 'app-blackhole,hangup,1', 'goto1' => '',
@@ -385,7 +385,7 @@ case 'timeconditions':
 	break;
 
 case 'sources':
-	/* page-level fixes whose pages need the whole GUI to render */
+	/* correcciones a nivel de página cuyas páginas necesitan toda la GUI para renderizarse */
 	$src = file_get_contents($root.'/core/functions.inc.php');
 	check("core devices page: device_user read with ?? (no undefined key)", strpos($src, "(\$deviceInfo['device_user'] ?? null) != 'none'") !== false);
 	$src = file_get_contents($root.'/core/page.routing.php');

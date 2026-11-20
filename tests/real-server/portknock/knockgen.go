@@ -1,8 +1,8 @@
 package main
 
-// Harness copy: reuses the sample client's GetMD5Hash/GetAESEncrypted unchanged but takes the
-// source IP from -ip (the sample asks checkip.dyndns.com) and prints "user:payload" instead of
-// sending the UDP packet. The password is read from a file, never argv.
+// Copia de arnés: reutiliza GetMD5Hash/GetAESEncrypted del cliente de ejemplo sin cambios pero toma la
+// IP de origen de -ip (el ejemplo consulta checkip.dyndns.com) e imprime "user:payload" en lugar de
+// enviar el paquete UDP. La contraseña se lee de un archivo, nunca por argv.
 import (
 	"flag"
 	"fmt"

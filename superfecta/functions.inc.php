@@ -51,7 +51,7 @@ function superfecta_hook_core($viewing_itemid, $target_menuid) {
 
 function superfecta_hookProcess_core($viewing_itemid, $request) {
 
-    // TODO: move sql to functions superfecta_did__(add, del, edit)
+    // TODO: mover el sql a las funciones superfecta_did__(add, del, edit)
     if (!isset($request['action']))
         return;
 
@@ -69,7 +69,7 @@ function superfecta_hookProcess_core($viewing_itemid, $request) {
                 $result = sql($sql);
             }
             break;
-        case 'edtIncoming': // deleting and adding as in core module
+        case 'edtIncoming': // eliminar y agregar como en el módulo core
             $extarray = explode('/', $request['extdisplay'], 2);
             if (count($extarray) == 2) {
                 $sql = "DELETE FROM superfecta_to_incoming WHERE extension = " . q($extarray[0]) . " AND cidnum = " . q($extarray[1]);
@@ -84,9 +84,9 @@ function superfecta_hookProcess_core($viewing_itemid, $request) {
 }
 
 function superfecta_hookGet_config($engine) {
-    // TODO: integrating with direct extension <-> DID association
-    // TODO: add option to avoid callerid lookup if the telco already supply a callerid name (GosubIf)
-    global $ext;  // is this the best way to pass this?
+    // TODO: integrar con la asociación directa extensión <-> DID
+    // TODO: agregar una opción para evitar la búsqueda de callerid si la telco ya provee un nombre de callerid (GosubIf)
+    global $ext;  // ¿es esta la mejor forma de pasar esto?
 
     switch ($engine) {
         case "asterisk":
@@ -94,7 +94,7 @@ function superfecta_hookGet_config($engine) {
             if (is_array($pairing)) {
                 foreach ($pairing as $item) {
                     if ($item['superfecta_to_incoming_id'] != 0) {
-                        // Code from modules/core/functions.inc.php core_get_config inbound routes
+                        // Código de las rutas de entrada de modules/core/functions.inc.php core_get_config
                         $exten = trim($item['extension']);
                         $cidnum = trim($item['cidnum']);
                         $scheme = trim($item['scheme']);
@@ -113,7 +113,7 @@ function superfecta_hookGet_config($engine) {
                         $context = ($pricid) ? "ext-did-0001" : "ext-did-0002";
 
                         $exten = (empty($exten) ? "s" : $exten);
-                        $exten = $exten . (empty($cidnum) ? "" : "/" . $cidnum); //if a CID num is defined, add it
+                        $exten = $exten . (empty($cidnum) ? "" : "/" . $cidnum); //si se define un número CID, lo agrega
 
                         $ext->splice($context, $exten, 1, new ext_setvar('CIDSFSCHEME', base64_encode($scheme)));
                         $ext->splice($context, $exten, 2, new ext_setvar('CALLERID(name)', '${lookupcid}'));
@@ -163,7 +163,7 @@ function superfecta_getConfig($scheme) {
         $return[$val[1]] = $val[2];
     }
 
-    //set some default values for creating a new scheme
+    //establece algunos valores por defecto para crear un esquema nuevo
     if ($scheme == 'new') {
         $return['Curl_Timeout'] = 3;
         $return['SPAM_Text'] = 'SPAM';
@@ -190,7 +190,7 @@ function superfecta_delete_scheme($post) {
     $sql = "DELETE FROM superfectaconfig WHERE source = '".  $db->escapeSimple($data)."'";
     sql($sql);
 
-    //We now have to reorder the array. Well, we don't -have- to. But it's prettier
+    //Ahora hay que reordenar el arreglo. Bueno, no -hay- que hacerlo. Pero queda más bonito
     $sql = "SELECT * FROM superfectaconfig WHERE field LIKE 'order' ORDER BY value ASC";
     $scheme_list = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
     $order = 1;
@@ -226,7 +226,7 @@ function superfecta_update_scheme($post) {
     $error = false;
     $error_text = '';
 
-    //see if the scheme name has changed, and make sure that there isn't already one named the new name.
+    //verifica si el nombre del esquema cambió y asegura que no exista ya uno con el nombre nuevo.
     if($scheme_name == "") {
         $error = true;
         $error_text = __('Name cannot be blank');
@@ -248,7 +248,7 @@ function superfecta_update_scheme($post) {
     }
 
     if(!$error) {
-        //update database
+        //actualiza la base de datos
         if($enable_interceptor) {
             $sql = "REPLACE INTO superfectaconfig (source,field,value) VALUES('base_".$scheme_name."','spam_interceptor','Y')";
         } else {
@@ -278,7 +278,7 @@ function superfecta_update_scheme($post) {
         $sql = "REPLACE INTO superfectaconfig (source,field,value) VALUES('base_".$scheme_name."','status','$status')";
         sql($sql);
 
-        //add ordering information to database if this scheme doesn't have it
+        //agrega la información de orden a la base de datos si este esquema no la tiene
         $highest_order = 0;
         $already_has_order = false;
         $sql = "SELECT source,ABS(value) FROM superfectaconfig WHERE field = 'order' ORDER BY ABS(value)";

@@ -27,7 +27,7 @@ switch ($action) {
         $_SESSION['msgtstamp']=time();
         redirect_standard();
     break;
-    case "edit":  //just delete and re-add
+    case "edit":  //simplemente eliminar y volver a agregar
         disa_edit($itemid,$_POST);
         needreload();
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
@@ -68,7 +68,7 @@ if ($itemid) {
         echo "<div class='tag is-success is-light ml-2'><a href='#' class='info'>{$usage_list['text']}:<span>{$usage_list['tooltip']}</span></a></div>";
     }
 }
-// Get hangup code for tooltip
+// Obtener el código de hangup para el tooltip
 //
 $fcc = new featurecode('core', 'disconnect');
 $hangup_code = $fcc->getCodeActive();
@@ -168,6 +168,6 @@ function edit_onsubmit(theForm) {
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
 
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 
 <?php echo form_action_bar($extdisplay); ?>

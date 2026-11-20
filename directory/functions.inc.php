@@ -45,7 +45,7 @@ function directory_configpageload() {
                 $dirdefault=true;
             }
             $currentcomponent->addguielem('_top', new gui_pageheading('title', $label), 0);
-            //display usage
+            //muestra el uso
             $usage_list            = framework_display_destination_usage(directory_getdest($dir['id']));
             $usage_list_text       = isset($usage_list['text']) ? $usage_list['text'] : '';
             $usage_list_tooltip    = isset($usage_list['tooltip']) ? $usage_list['tooltip'] : '';
@@ -62,19 +62,19 @@ function directory_configpageload() {
 
         $section = __('Directory Options (DTMF)');
 
-        //build recordings select list
+        //construye la lista select de grabaciones
         $currentcomponent->addoptlistitem('recordings', 0, __('Default'));
         foreach(recordings_list() as $r){
             $currentcomponent->addoptlistitem('recordings', $r['id'], $r['displayname']);
         }
         $currentcomponent->setoptlistopts('recordings', 'sort', false);
-        //build repeat_loops select list and defualt it to 3
+        //construye la lista select de repeat_loops y la deja por defecto en 3
         for($i=0; $i <11; $i++){
             $currentcomponent->addoptlistitem('repeat_loops', $i, $i);
         }
 
         $currentcomponent->addguielem('_top', new gui_hidden('extdisplay', $dir['id']));
-        //generate page
+        //genera la página
         $currentcomponent->addguielem($section, new gui_selectbox('announcement', $currentcomponent->getoptlist('recordings'), $dir['announcement'], __('Announcement'), __('Greeting to be played on entry to the directory.'), false),2);
         $currentcomponent->addguielem($section, new gui_selectbox('repeat_loops', $currentcomponent->getoptlist('repeat_loops'), $dir['repeat_loops'], __('Invalid Retries'), __('Number of times to retry when receiving an invalid/unmatched response from the caller'), false));
         $currentcomponent->addguielem($section, new gui_selectbox('repeat_recording', $currentcomponent->getoptlist('recordings'), $dir['repeat_recording'], __('Invalid Retry Recording'), __('Prompt to be played when an invalid/unmatched response is received, before prompting the caller to try again'), false));
@@ -88,9 +88,9 @@ function directory_configpageload() {
         $currentcomponent->addguielem($section, new gui_hidden('id', $dir['id']));
         $currentcomponent->addguielem($section, new gui_hidden('action', 'edit'));
 
-        //TODO: the &nbsp; needs to be here instead of a space, guielements freaks for some reason with this specific section name
+        //TODO: el &nbsp; debe estar aquí en lugar de un espacio; guielements falla por algún motivo con este nombre de sección específico
         $section = __('Directory Entries');
-        //draw the entries part of the table. A bit hacky perhaps, but hey - it works!
+        //dibuja la parte de entradas de la tabla. Quizá un poco chapucero, pero funciona.
         $currentcomponent->addguielem($section, new guielement('rawhtml', directory_draw_entries($dir['id']), ''),3);
     }
 }
@@ -108,12 +108,12 @@ function directory_configpageinit($pagename) {
         $id        = isset($_REQUEST['extdisplay']) 
                 ? $_REQUEST['extdisplay'] : '';
         if ($action || $id) {
-            //add help text
+            //agrega el texto de ayuda
             $currentcomponent->addgeneralarrayitem('directdial_help', 'directory', 
                     __('Tied to a Directory allowing all entries in that directory '
                     . 'to be dialed directly, as they appear in the directory'));
 
-            //add gui items
+            //agrega los elementos de la gui
             foreach ((array) directory_list() as $dir) {
                 $name = $dir['dirname'] ? $dir['dirname'] : 'Directory ' . $dir['id'];
                 $currentcomponent->addoptlistitem('directdial', $dir['id'], $name);
@@ -122,7 +122,7 @@ function directory_configpageinit($pagename) {
     return true;
     }
 
-    // We only want to hook 'users' or 'extensions' pages.
+    // Solo queremos enganchar las páginas 'users' o 'extensions'.
     if ($pagename != 'users' && $pagename != 'extensions') {
         return true;
     }
@@ -136,20 +136,20 @@ function directory_configpageinit($pagename) {
         directory_applyhooks();
         $currentcomponent->addprocessfunc('directory_configprocess_exten', 8);
     } elseif ($action == "add") {
-        // We don't need to display anything on an 'add', but we do need to handle returned data.
+        // No necesitamos mostrar nada en un 'add', pero sí manejar los datos devueltos.
         $currentcomponent->addprocessfunc('directory_configprocess_exten', 8);
     } elseif ($extdisplay != '') {
-        // We're now viewing an extension, so we need to display _and_ process.
+        // Ahora estamos viendo una extensión, así que hay que mostrar _y_ procesar.
         directory_applyhooks();
         $currentcomponent->addprocessfunc('directory_configprocess_exten', 8);
     }
 }
 
-//prosses received arguments
+//procesa los argumentos recibidos
 function directory_configprocess(){
     if($_REQUEST['display'] == 'directory'){
         global $db,$amp_conf;
-        //get variables for directory_details
+        //obtiene las variables de directory_details
         $requestvars = array('id','dirname','description','announcement',
                             'callid_prefix','alert_info','repeat_loops',
                             'repeat_recording','invalid_recording',
@@ -164,9 +164,9 @@ function directory_configprocess(){
 
         switch($action){
             case 'edit':
-                //get real dest
-                // invalid_destination names the goto select, whose value names the
-                // module select holding the real destination; nothing chosen = ''.
+                //obtiene el destino real
+                // invalid_destination nombra el select goto, cuyo valor nombra el
+                // select de módulo que contiene el destino real; si no se eligió nada = ''.
                 $dest_goto = $_REQUEST[$_REQUEST['invalid_destination'] ?? ''] ?? '';
                 $vars['invalid_destination'] = $_REQUEST[$dest_goto] ?? '';
                 $vars['extdisplay'] = directory_save_dir_details($vars);
@@ -200,8 +200,8 @@ function directory_get_config($engine) {
             $results=sql($sql,'getAll',DB_FETCHMODE_ASSOC);
             if($results){
                 $c = 'directory';
-                // Note create a dial-id label for each directory to allow other modules to hook on a per
-                // directory basis. (Otherwise we could have consolidated this into a call extension)
+                // Nota: crea una etiqueta dial-id para cada directorio para permitir que otros módulos se enganchen por
+                // directorio. (De lo contrario podríamos haberlo consolidado en una llamada a la extensión)
                 foreach ($results as $row) {
                     $ext->add($c, $row['id'], '', new ext_answer(''));
                     $ext->add($c, $row['id'], '', new ext_wait('1'));
@@ -311,7 +311,7 @@ function directory_draw_entries($id){
     $newuser .= '<option value="all">'.__('All Users').'</option>';
     $newuser .= '<option value="|">'.__('Custom').'</option>';
 
-  //TODO: could this cause a problem with the '|' separator if a name has a '|' in it? (probably not check for comment where parsed
+  //TODO: ¿podría esto causar un problema con el separador '|' si un nombre tiene '|'? (probablemente no, ver el comentario donde se analiza)
     foreach((array) core_users_list() as $user){
         $newuser .= '<option value="'.$user[0].'|'.$user[1].'">('.$user[0].') '.$user[1]."</option>\n";
     }
@@ -328,7 +328,7 @@ function directory_draw_entries($id){
     return $html;
 }
 
-//used to add row's the entry table
+//se usa para agregar filas a la tabla de entradas
 function directory_draw_entries_tr($id, $realid, $name,$foreign_name, $audio = '',$num = '',$e_id = '', $reuse_audio = false){
     global $amp_conf,  $directory_draw_recordings_list, $audio_select;
     if (!$directory_draw_recordings_list) {
@@ -381,7 +381,7 @@ function directory_draw_entries_tr($id, $realid, $name,$foreign_name, $audio = '
     
     $td[] = $delete.$user;
     
-    //build html
+    //construye el html
     $html = '<tr class="entrie'.$e_id.'">';
     foreach ($td as $t) {
         if (is_array($t)) {
@@ -396,7 +396,7 @@ function directory_draw_entries_tr($id, $realid, $name,$foreign_name, $audio = '
     return $html;
 }
 
-//used to add ALL USERS to the entry table
+//se usa para agregar TODOS LOS USUARIOS a la tabla de entradas
 function directory_draw_entries_all_users($id){
     $html='';
     foreach((array) core_users_list() as $user){
@@ -424,7 +424,7 @@ function directory_get_default_dir() {
 
 }
 
-// TODO: clean this up passing in $vals with expected positions for insert is very error prone!
+// TODO: limpiar esto; pasar $vals con posiciones esperadas para el insert es muy propenso a errores!
 //
 function directory_save_dir_details($vals){
     global $db, $amp_conf;
@@ -467,15 +467,15 @@ function directory_save_dir_entries($id,$entries){
     $id = $db->escapeSimple($id);
     sql("DELETE FROM directory_entries WHERE id = $id");
 
-    //TODO = prepare the data:
-    //       if 'dial' is the same as type_id, then delete the 'dial,' leave as default
-    //       if 'name' is same as default_name, then delete the 'name,' leave as default
+    //TODO = preparar los datos:
+    //       si 'dial' es igual a type_id, elimina 'dial,' y deja el valor por defecto
+    //       si 'name' es igual a default_name, elimina 'name,' y deja el valor por defecto
     if($entries){
         $insert='';
-        // TODO: should we change to perpare/execute ?
+        // TODO: ¿deberíamos cambiar a prepare/execute?
         foreach($entries as $idx => $row){
             if($row['foreign_id'] == 'custom' && trim($row['name']) == '' || $row['foreign_id']==''){
-                continue;//dont insert a blank row
+                continue;//no inserta una fila en blanco
             }
             if ($row['foreign_id'] == 'custom') {
                 $type = 'custom';
@@ -495,7 +495,7 @@ function directory_save_dir_entries($id,$entries){
 }
 
 //----------------------------------------------------------------------------
-// Deal with default company directory hook
+// Maneja el hook del directorio de la empresa por defecto
 
 function directory_check_default($extension) {
     $def_dir = directory_get_default_dir();
@@ -522,8 +522,8 @@ function directory_set_default($extension, $value) {
 function directory_applyhooks() {
     global $currentcomponent;
 
-    // Add the 'process' function - this gets called when the page is loaded, to hook into 
-    // displaying stuff on the page.
+    // Agrega la función 'process': se llama cuando se carga la página, para engancharse a
+    // mostrar cosas en la página.
     $currentcomponent->addoptlistitem('directory_group', '0', __("Exclude"));
     $currentcomponent->addoptlistitem('directory_group', '1', __("Include"));
     $currentcomponent->setoptlistopts('directory_group', 'sort', false);
@@ -531,15 +531,15 @@ function directory_applyhooks() {
     $currentcomponent->addguifunc('directory_configpageload_exten');
 }
 
-// This is called before the page is actually displayed, so we can use addguielem().
+// Se llama antes de mostrar la página, así que podemos usar addguielem().
 function directory_configpageload_exten() {
     global $currentcomponent;
 
-    // Init vars from $_REQUEST[]
+    // Inicializa las variables desde $_REQUEST[]
     $action = isset($_REQUEST['action']) ? $_REQUEST['action']:null;
     $extdisplay = isset($_REQUEST['extdisplay']) ? $_REQUEST['extdisplay']:null;
     
-    // Don't display this stuff it it's on a 'This xtn has been deleted' page.
+    // No mostrar esto si es una página de 'Esta extensión ha sido eliminada'.
     if ($action != 'del') {
 
         $default_directory_id = directory_get_default_dir();
@@ -554,7 +554,7 @@ function directory_configpageload_exten() {
 function directory_configprocess_exten() {
     global $db;
 
-    //create vars from the request
+    //crea variables a partir del request
     //
     $action                    = isset($_REQUEST['action'])                ? $_REQUEST['action']                : null;
     $ext                    = isset($_REQUEST['extdisplay'])            ? $_REQUEST['extdisplay']            : null;
@@ -576,7 +576,7 @@ function directory_configprocess_exten() {
 }
 
 //----------------------------------------------------------------------------
-// Dynamic Destination Registry and Recordings Registry Functions
+// Funciones del Dynamic Destination Registry y del Recordings Registry
 
 function directory_check_destinations($dest=true) {
     global $active_modules;

@@ -5,18 +5,18 @@
     require_once "phpagi-asmanager.php";
 
 if (!function_exists('issabelpbx_amportal_setting')) {
-	/* Read one setting from amportal.conf the way issabelpbx_engine's
-	 * load_amportal_conf does (amportal_generate writes it, rewritten by
-	 * retrieve_conf on every reload): KEY=value lines (an "export " prefix
-	 * and blanks around "=" accepted), the last one wins; a value inside one
-	 * matching pair of double or single quotes is taken literally, otherwise
-	 * unescaped blanks at its end are dropped and every "\c" is read as "c"
-	 * (amportal_generate writes "\\", "\ " and a leading "\"" or "\'").
-	 * AMPDBPASS and AMPMGRPASS are not dialplan globals: Asterisk would print
-	 * them in the full log. Returns '' when the file or the key is missing,
-	 * or the value is empty, and then reports it once per key and file on
-	 * stderr (the Asterisk log for an AGI), naming the key and the file,
-	 * never a value. */
+	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
+	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
+	 * alrededor de "="), gana la última; un valor dentro de un único
+	 * par de comillas dobles o simples se toma literalmente; de lo contrario
+	 * se descartan los espacios sin escapar al final y cada "\c" se lee como "c"
+	 * (amportal_generate escribe "\\", "\ " y un "\"" o "\'" inicial).
+	 * AMPDBPASS y AMPMGRPASS no son globales del dialplan: Asterisk las imprimiría
+	 * en el log completo. Devuelve '' cuando falta el archivo o la clave,
+	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
+	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
+	 * nunca un valor. */
 	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
@@ -51,19 +51,19 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 	}
 }
 
-    /* Usage:
+    /* Uso:
      *
      * AGI(queue_dev_state.agi,getqueues|getall[,user][,queue])
      *
-     * ARG1: action
-     * ARG2: user
-     * ARG3: queue
+     * ARG1: acción
+     * ARG2: usuario
+     * ARG3: cola
      *
      */
     
     $agi = new AGI();
 
-    // get manager credentials out of the channel
+    // obtener las credenciales del manager desde el canal
     //
     $ampmgruser   = get_var( "AMPMGRUSER" );
     $ampmgrpass   = issabelpbx_amportal_setting("AMPMGRPASS");
@@ -128,7 +128,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
     exit;
 
 
-    // Get the requested action
+    // Obtener la acción solicitada
     //
     function get_action() {
         global $argv;
@@ -139,7 +139,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
         global $astman;
         global $queue_member_tech;
         $this_agents_queues = array();
-        // possible QPENALTY prefixes
+        // posibles prefijos de QPENALTY
         $member_prefix = array('A'=>'AGENT','S'=>'SIP','P'=>'PJSIP','X'=>'IAX2','Z'=>'ZAP','D'=>'DAHDI');
 
         $get=$astman->database_show('QPENALTY');
@@ -147,11 +147,11 @@ if (!function_exists('issabelpbx_amportal_setting')) {
         if ($get) foreach($get as $key => $value){
             //  0: QPENALTY
             //  1: QueueNum
-            //  2: agents (or dynmembers)
-            //  3: AgentNum (if agents)
+            //  2: agents (o dynmembers)
+            //  3: AgentNum (si es agents)
             //
-            $key=explode('/',trim($key,'/')); // get rid of leading '/'
-            if(isset($key[3])) { // dynmemberonly does not have an agent field
+            $key=explode('/',trim($key,'/')); // quitar el '/' inicial
+            if(isset($key[3])) { // dynmemberonly no tiene campo de agente
                 if(array_key_exists(substr($key[3],0,1),$member_prefix)) {
                     $exten = substr($key[3],1);
                     $queue_member_tech[$key[1]][$exten]=$member_prefix[substr($key[3],0,1)];
@@ -168,7 +168,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
         return $this_agents_queues;
     }
 
-    // if they are logged into any of the queues provided, they are considered logged in and we will log them out of all
+    // si están conectados a alguna de las colas indicadas, se consideran conectados y se les desconectará de todas
     //
     function get_agent_allqueue_state($user, $queues) {
         global $logged_agents_array;
@@ -207,7 +207,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 
         $response = $astman->send_request('Command',array('Command'=>"queue show"));
         $response1=explode("\n",trim($response['data']));
-        // Lets try and process our results here.
+        // Intentemos procesar aquí nuestros resultados.
         $inqueue='false';
         $callers_list = false;
         foreach ($response1 as $item) {
@@ -234,12 +234,12 @@ if (!function_exists('issabelpbx_amportal_setting')) {
                     }
                 }
             } else {
-                // If we have a parenthesis is a queue member line (and it does not have to have talktime as that is a queue line)
+                // Si hay un paréntesis es una línea de miembro de cola (y no tiene que tener talktime, ya que eso es una línea de cola)
                 if (strstr($item1,"(") && strpos($item1, "talktime")===false) {
                     $channel='';
                     $parts = preg_split("/ /",$item1);
                     do {
-                       // Find the channel line by looking the first word that has a forward slash (will discard member name if any)
+                       // Buscar la línea del canal tomando la primera palabra que tenga una barra diagonal (descarta el nombre del miembro si existe)
                        $element = array_shift($parts);
                        if(strstr($element,"/")) {
                            if(substr($element,0,1)=="(") {
@@ -308,8 +308,8 @@ if (!function_exists('issabelpbx_amportal_setting')) {
         return $queues;
     }
 
-    // Since we are pausing/unpausing specific queues, we only care about which queues they are logged into static or dynamic
-    // othewise we throw warnings
+    // Como se pausan/reanudan colas específicas, solo nos importa en cuáles colas están conectados, estática o dinámicamente
+    // de lo contrario se generan advertencias
     //
     function toggle_pause_all($pause_user) {
         global $agi;
@@ -331,8 +331,8 @@ if (!function_exists('issabelpbx_amportal_setting')) {
             $state = get_var("QUEUE_MEMBER($q,paused,$user_interface)");
             $paused_state |= $state;
         }
-        // If one was paused then treat as all paused and unpause all, otherwise pause all
-        // in all queues
+        // Si uno estaba pausado, tratarlos todos como pausados y reanudar todos; de lo contrario pausar todos
+        // en todas las colas
         $new_state = $paused_state ? '0' : '1';
         foreach ($agent_queues as $q) {
             $tech = isset($queue_member_tech[$q][$pause_user])?$queue_member_tech[$q][$pause_user]:'Local';
@@ -353,7 +353,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
         return trim($argv['2']);
     }
 
-    // Get a channel variable
+    // Obtener una variable de canal
     //
     function get_var($value) {
         global $agi;

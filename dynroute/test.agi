@@ -10,7 +10,7 @@ error_reporting(0);
 
 $parm_error_log = '/tmp/error.log';
 
-// Set to 1 to turn on the log file
+// Establecer en 1 para activar el archivo de registro
 $parm_debug_on = 1;
 
 
@@ -28,7 +28,7 @@ while ( !feof($stdin) )
 {
 	$temp = fgets( $stdin );
       
-	// Strip off any new-line characters
+	// Quitar cualquier carácter de nueva línea
 	$temp = str_replace( "\n", "", $temp );
       
 	$s = explode( ":", $temp );
@@ -44,12 +44,12 @@ while ( !feof($stdin) )
 $result=$argv[1]+$argv[2];
 execute_agi('SET VARIABLE dynroute '.$result);
 //execute_agi('SET VARIABLE xxxx '.$result); 
-// where xxxx is the AGI result variable defined in dynroute
+// donde xxxx es la variable de resultado AGI definida en dynroute
 exit;
 
 //--------------------------------------------------
-// This function will send out the command and get
-// the response back
+// Esta función enviará el comando y obtendrá
+// la respuesta
 //--------------------------------------------------
 function execute_agi( $command )
 

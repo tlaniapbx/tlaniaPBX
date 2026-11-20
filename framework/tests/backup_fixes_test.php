@@ -1,32 +1,32 @@
 <?php
 /*
- * Regression test for the Phase-4 backup module security fixes:
+ * Prueba de regresión de las correcciones de seguridad de la Fase 4 del módulo backup:
  *
- *  F1 (HIGH, RCE): bin/restore.php executed pre/post-restore hooks read from
- *     the manifest INSIDE the tarball being restored (backup_get_manifest_tarball),
- *     so a crafted backup file meant arbitrary code execution. The hooks are now
- *     refused unless --allow-restore-hooks is passed on the CLI.
- *  F2 (MED-HIGH): --items file entries (browser-controlled, serialized by
- *     page.backup_restore.php) were concatenated unquoted into a
- *     "tar ... -C /" command. Every entry is now validated by
- *     backup_restore_item_path() (relative path, charset whitelist, no '..')
- *     and escapeshellarg()ed at the exec site; tar never runs with an empty
- *     member list (that would extract the whole tarball over /).
- *  F3 (MED): admin-config data reached exec()/system() unquoted at every
- *     command sink: tar paths + --exclude, mysqldump credentials, ssh/scp
- *     user/host/key/port/path, the lock-file pid in "ps", and amp_conf
- *     substitution in bin/backup.php. Every dynamic argument is now
- *     escapeshellarg()ed at each sink.
- *  F4 (MED): an empty SQL dump made ($lines - $linecount) / $lines throw a
- *     DivisionByZeroError. Both progress calculations are guarded.
- *  F5 (LOW): unserialize() on the astdb payloads (arrays/scalars only) now
- *     passes array('allowed_classes' => false).
+ *  F1 (ALTA, RCE): bin/restore.php ejecutaba hooks pre/post-restauración leídos del
+ *     manifiesto DENTRO del tarball que se restauraba (backup_get_manifest_tarball),
+ *     así que un archivo de backup manipulado permitía ejecución arbitraria de código. Los hooks ahora se
+ *     rechazan salvo que se pase --allow-restore-hooks en la CLI.
+ *  F2 (MEDIA-ALTA): las entradas de archivo de --items (controladas por el navegador, serializadas por
+ *     page.backup_restore.php) se concatenaban sin entrecomillar en un
+ *     comando "tar ... -C /". Ahora cada entrada se valida con
+ *     backup_restore_item_path() (ruta relativa, lista blanca de caracteres, sin '..')
+ *     y se escapa con escapeshellarg() en el punto de ejecución; tar nunca se ejecuta con una lista
+ *     de miembros vacía (eso extraería todo el tarball sobre /).
+ *  F3 (MEDIA): datos de configuración de administración llegaban a exec()/system() sin entrecomillar en cada
+ *     punto de ejecución de comandos: rutas de tar + --exclude, credenciales de mysqldump, usuario/host/clave/puerto/ruta
+ *     de ssh/scp, el pid del archivo de bloqueo en "ps" y la sustitución de amp_conf
+ *     en bin/backup.php. Ahora cada argumento dinámico se escapa con
+ *     escapeshellarg() en cada punto de ejecución.
+ *  F4 (MEDIA): un volcado SQL vacío hacía que ($lines - $linecount) / $lines lanzara una
+ *     DivisionByZeroError. Ambos cálculos de progreso están protegidos.
+ *  F5 (BAJA): unserialize() sobre las cargas útiles de astdb (solo arreglos/escalares) ahora
+ *     pasa array('allowed_classes' => false).
  *
- *     Note: bin/backup.php --opts unserialize is deliberately NOT hardened:
- *     that payload carries a Backup OBJECT ($r['b']) and cannot take
+ *     Nota: el unserialize de bin/backup.php --opts deliberadamente NO se endurece:
+ *     esa carga útil lleva un OBJETO Backup ($r['b']) y no admite
  *     allowed_classes => false without breaking warm-spare restores.
  *
- * Usage: php -d error_reporting=-1 framework/tests/backup_fixes_test.php
+ *     allowed_classes => false sin romper las restauraciones de warm-spare.
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
  * Not packaged into the web root: install_amp copies amp_conf/ only.
  */
@@ -39,7 +39,7 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 });
 $php_messages = 0;
 
-$root = dirname(__DIR__, 2); // issabelPBX repo root
+$root = dirname(__DIR__, 2); // raíz del repositorio issabelPBX
 
 $failures = 0;
 function check($name, $ok, $detail = '') {
@@ -73,7 +73,7 @@ function func_src($rel, $func) {
 	return $end === false ? null : substr($src, $m[0][1], $end - $m[0][1] + 2);
 }
 
-/* first position of $needle in $src, or -1 */
+/* primera posición de $needle en $src, o -1 */
 function pos_of($src, $needle) {
 	$p = strpos($src, $needle);
 	return $p === false ? -1 : $p;
@@ -84,7 +84,7 @@ $b = src('backup/bin/backup.php');
 $c = src('backup/functions.inc/class.backup.php');
 $j = func_src('backup/functions.inc/restore.php', 'backup_jstree_list_dir');
 
-/* ---- F1: restore hooks behind --allow-restore-hooks ---- */
+/* ---- F1: hooks de restauración tras --allow-restore-hooks ---- */
 
 check('F1: getopt accepts --allow-restore-hooks',
 	strpos($r, "array('restore::', 'items::', 'manifest::', 'allow-restore-hooks')") !== false);
@@ -109,7 +109,7 @@ foreach (array('pre_restore', 'post_restore') as $hook) {
 check('F1: show_opts() documents the flag',
 	strpos($r, '--allow-restore-hooks. Run pre/post-restore hooks') !== false);
 
-/* ---- F2: --items entry validation + quoting at the tar sink ---- */
+/* ---- F2: validación de entradas de --items + entrecomillado en el punto de tar ---- */
 
 $validator = func_src('backup/bin/restore.php', 'backup_restore_item_path');
 check('F2: backup_restore_item_path() defined', $validator !== null);
@@ -118,13 +118,13 @@ if ($validator !== null) {
 
 	$legit = array(
 		'etc/asterisk/sip.conf'   => 'etc/asterisk/sip.conf',
-		'/etc/asterisk/sip.conf'  => 'etc/asterisk/sip.conf', // leading / trimmed: stays inside the tarball tree
+		'/etc/asterisk/sip.conf'  => 'etc/asterisk/sip.conf', // / inicial recortada: permanece dentro del árbol del tarball
 		'etc/asterisk/sip.conf/'  => 'etc/asterisk/sip.conf',
 		'var/spool/asterisk/voicemail/default/1234/INBOX/msg0000.txt' => 'var/spool/asterisk/voicemail/default/1234/INBOX/msg0000.txt',
 		'mysql-1.sql'             => 'mysql-1.sql',
 		'file with spaces.txt'    => 'file with spaces.txt',
-		// R9 (2026-11-16 review): real MoH/recording names; the path is
-		// escapeshellarg()ed at the tar sink, '..' is only refused as a segment
+		// R9 (revisión del 2026-11-16): nombres reales de MoH/grabaciones; la ruta se
+		// escapa con escapeshellarg() en el punto de tar, '..' solo se rechaza como segmento
 		'var/lib/asterisk/moh/Música/canción (1).wav' => 'var/lib/asterisk/moh/Música/canción (1).wav',
 		'var/lib/asterisk/sounds/custom/a+b@c.wav'    => 'var/lib/asterisk/sounds/custom/a+b@c.wav',
 		'var/lib/asterisk/sounds/custom/a..wav'       => 'var/lib/asterisk/sounds/custom/a..wav',
@@ -184,10 +184,10 @@ check('F2: raw unquoted item concatenation removed',
 check('F2: --items unserialized without object instantiation',
 	strpos($r, "unserialize(base64_decode(\$vars['items']), array('allowed_classes' => false))") !== false);
 
-/* ---- F3: escapeshellarg at every named command sink ---- */
+/* ---- F3: escapeshellarg en cada punto de comando nombrado ---- */
 
-/* bin/backup.php: remote ssh build (key/port/user/host), output redirect,
-   warm-spare restore.php system() (amp_conf/_tmpfile/items) */
+/* bin/backup.php: construcción de ssh remoto (clave/puerto/usuario/host), redirección de salida,
+   system() de restore.php de warm-spare (amp_conf/_tmpfile/items) */
 check('F3: bin/backup.php ssh key quoted',
 	strpos($b, "escapeshellarg(backup___(\$s[\$b->b['bu_server']]['key']))") !== false);
 check('F3: bin/backup.php ssh port quoted',
@@ -206,11 +206,11 @@ check('F3: bin/backup.php restore command quotes --items payload',
 check('F3: bin/backup.php unquoted --restore removed',
 	strpos($b, "'--restore=' . \$b->b['_tmpfile']") === false);
 
-/* class.backup.php: ps pid from the lock file */
+/* class.backup.php: pid de ps desde el archivo de bloqueo */
 check('F3: lock-file pid quoted in ps command',
 	strpos($c, "exec(ipbx_which('ps') . ' h ' . escapeshellarg(\$pid)") !== false);
 
-/* class.backup.php: dir-copy tar (path, excludes, -C tmpdir) */
+/* class.backup.php: tar de copia de directorio (ruta, exclusiones, -C tmpdir) */
 check('F3: tar cf source path quoted',
 	strpos($c, "' cf - ' . escapeshellarg(\$i['path'])") !== false);
 check('F3: tar --exclude entries quoted',
@@ -220,7 +220,7 @@ check('F3: raw --exclude=\$x quoting removed',
 check('F3: tar xf -C destination quoted',
 	strpos($c, "' xf - -C ' . escapeshellarg(\$this->b['_tmpdir'])") !== false);
 
-/* class.backup.php: mysqldump credentials (tab-aligned '= . value' tokens) */
+/* class.backup.php: credenciales de mysqldump (tokens '= . valor' alineados con tabuladores) */
 check('F3: mysqldump --host/--port/--user/--password quoted',
 	preg_match("/'--host='\s*\.\s*escapeshellarg\(backup___\(/", $c) === 1
 	&& preg_match("/'--port='\s*\.\s*escapeshellarg\(backup___\(/", $c) === 1
@@ -233,8 +233,8 @@ check('F3: mysqldump --ignore-table quoted',
 check('F3: mysqldump output redirect quoted',
 	preg_match('/\' > \'\s*\.\s*escapeshellarg\(\$sql_file\)/', $c) === 1);
 
-/* class.backup.php: store_backup() scp; ssh sinks go through backup_ssh_command(),
- * which quotes the remote command twice (behavior: backup_ssh_safety_test.php) */
+/* class.backup.php: scp de store_backup(); los puntos ssh pasan por backup_ssh_command(),
+ * que entrecomilla dos veces el comando remoto (comportamiento: backup_ssh_safety_test.php) */
 check('F3: store_backup scp key quoted',
 	substr_count($c, "escapeshellarg(\$s['key'])") === 1);
 check('F3: store_backup scp user@host quoted',
@@ -247,7 +247,7 @@ check('F3: store_backup ssh mkdir via backup_ssh_command, path quoted for the re
 check('F3: store_backup scp destination path quoted',
 	strpos($c, ". ':' . escapeshellarg(\$s['path'] . '/' . \$this->b['_dirname'])") !== false);
 
-/* class.backup.php: maintenance() ssh ls + rm */
+/* class.backup.php: ssh ls + rm de maintenance() */
 check('F3: maintenance ssh ls + rm via backup_ssh_command (2 sinks)',
 	substr_count($c, "backup_ssh_command(\$data['key'], \$data['user'], \$data['host'], \$data['port'],") === 2);
 check('F3: maintenance ssh ls -1 path quoted',
@@ -257,11 +257,11 @@ check('F3: maintenance ssh rm path quoted',
 check('F3: class.backup.php unquoted user@host removed',
 	strpos($c, "\$s['user'] . '\@' . \$s['host']") === false);
 
-/* functions.inc/restore.php: jstree ssh listing */
+/* functions.inc/restore.php: listado ssh de jstree */
 check('F3: jstree ssh listing function found', $j !== null);
 if ($j !== null) {
-	/* the old '"cd ' . escapeshellarg(...)' form sat inside local double quotes,
-	 * where $() still expanded (R1, 2026-11-16 review) */
+	/* la forma antigua '"cd ' . escapeshellarg(...)' quedaba dentro de comillas dobles locales,
+	 * donde $() aún se expandía (R1, revisión del 2026-11-16) */
 	check('F3: jstree ssh via backup_ssh_command',
 		strpos($j, "backup_ssh_command(\$s['key'], \$s['user'], \$s['host'], \$s['port'], \$remote)") !== false);
 	check('F3: jstree remote cd path quoted for the remote shell',
@@ -272,25 +272,25 @@ if ($j !== null) {
 		strpos($j, 'escapeshellcmd($path)') === false);
 }
 
-/* ---- F4: empty-dump division guard ---- */
+/* ---- F4: guarda de división con volcado vacío ---- */
 
 check('F4: both progress calculations guard $lines',
 	substr_count($r, '$lines > 0 ? floor((1 - ($lines - $linecount) / $lines) * 100) : 0') === 2);
 check('F4: unguarded division removed',
 	strpos($r, '= floor((1 - ($lines - $linecount) / $lines) * 100);') === false);
 
-/* ---- F5: unserialize hardening (array/scalar payloads only) ---- */
+/* ---- F5: endurecimiento de unserialize (solo cargas útiles de arreglos/escalares) ---- */
 
 check('F5: restore.php astdb payload hardened',
 	strpos($r, "unserialize(\$file[0], array('allowed_classes' => false))") !== false);
-/* TD-55 (2026-11-16): a fresh install of the backup module died with
+/* TD-55 (2026-11-16): una instalación nueva del módulo backup moría con
  * "mysqli_real_escape_string(): Argument #2 must be of type string, array
- * given": install.php built the default backup with $new['email'][] = '',
- * an array bound into backup_put_backup()'s INSERT. email is one string. */
+ * given": install.php construía el backup por defecto con $new['email'][] = '',
+ * un arreglo enlazado al INSERT de backup_put_backup(). email es una sola cadena. */
 $inst = file_get_contents($root.'/backup/install.php');
-/* TD-55 decision (user, 2026-11-16): backup, bulkextensions and bulkdids join
- * the modules a fresh install_amp installs; the other optional modules stay
- * out (documented in MIGRATION_GUIDE.md). */
+/* Decisión TD-55 (usuario, 2026-11-16): backup, bulkextensions y bulkdids se unen
+ * a los módulos que instala una install_amp nueva; los demás módulos opcionales quedan
+ * fuera (documentado en MIGRATION_GUIDE.md). */
 $amp = file_get_contents($root.'/framework/install_amp');
 $base = preg_match("/\\\$base_modules = array\\('framework','core'[^;]*\\);/", $amp, $bm) ? $bm[0] : '';
 foreach (array('backup', 'bulkextensions', 'bulkdids') as $m) {
@@ -305,7 +305,7 @@ check('TD-55: default backup email is a string, not an array',
 check('F5: backup.php astdb payload hardened',
 	strpos($b, "unserialize(\$vars['data'], array('allowed_classes' => false))") !== false);
 
-/* ---- summary ---- */
+/* ---- resumen ---- */
 
 if ($php_messages > 0) {
 	echo "$php_messages PHP message(s) were raised\n";

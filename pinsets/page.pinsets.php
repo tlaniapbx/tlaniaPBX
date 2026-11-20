@@ -3,12 +3,12 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $tabindex = 0;
 isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
 
-//the item we are currently displaying
+//el elemento que se muestra actualmente
 isset($_REQUEST['extdisplay'])?$extdisplay=$_REQUEST['extdisplay']:$extdisplay='';
 
-$dispnum = "pinsets"; //used for switch on config.php
+$dispnum = "pinsets"; //usado para el switch en config.php
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 if(isset($_POST['action'])) {
     switch ($action) {
         case "add":
@@ -38,7 +38,7 @@ if(isset($_POST['action'])) {
     }
 }
 
-//get list of time conditions
+//obtener la lista de condiciones de tiempo
 
 $rnaventries = array();
 $pinsetss    = pinsets_list() ?: array();
@@ -48,7 +48,7 @@ foreach ($pinsetss as $pinsets) {
 drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>
 
-<!-- right side menu -->
+<!-- menú del lado derecho -->
 <!--div class="rnav"><ul>
     <li><a class="<?php echo ($extdisplay=='' ? 'current':'') ?>" href="config.php?display=<?php echo urlencode($dispnum)?>"><?php echo __("Add PIN Set")?></a></li>
 <?php
@@ -65,7 +65,7 @@ $helptext = __("PIN Sets are used to manage lists of PINs that can be used to ac
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 if ($extdisplay){
-    //get details for this time condition
+    //obtener los detalles de esta condición de tiempo
     $thisItem = pinsets_get($extdisplay);
     echo "<div class='is-flex'><h2>".__("Edit PIN Set").": ".$thisItem['description']."</h2>$help</div>";
 } else {

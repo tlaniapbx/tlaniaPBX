@@ -7,7 +7,7 @@ $tabindex = 0;
 isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
 isset($_REQUEST['extdisplay'])?$extdisplay = $_REQUEST['extdisplay']:$extdisplay='';
 
-$dispnum = "miscdests"; //used for switch on config.php
+$dispnum = "miscdests"; //usado para el switch en config.php
 
 switch ($action) {
     case "add":
@@ -26,7 +26,7 @@ switch ($action) {
         $_SESSION['msgtstamp']=time();
         redirect_standard();
     break;
-    case "edit":  //just delete and re-add
+    case "edit":  //simplemente eliminar y volver a agregar
         miscdests_update($extdisplay,$_REQUEST['description'],$_REQUEST['destdial']);
         needreload();
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
@@ -45,9 +45,9 @@ drawListMenu($rnavitems, $type, $display, $extdisplay);
 <div class='content'>
 <?php
 if ($extdisplay){
-    //get details for this meetme
+    //obtener los detalles de este meetme
     $thisMiscDest = miscdests_get($extdisplay);
-    //create variables
+    //crear variables
     $description = "";
     $destdial = "";
     extract($thisMiscDest);
@@ -106,11 +106,11 @@ function editMD_onsubmit(theForm) {
     if (!isAlphanumeric(theForm.description.value))
         return warnInvalid(theForm.description, msgInvalidDescription);
 
-    // go thru text and remove the {} bits so we only check the actual dial digits
+    // recorrer el texto y quitar las partes {} para verificar solo los dígitos marcados reales
     var fldText = theForm.destdial.value;
     var chkText = "";
 
-    if ( (fldText.indexOf("{") > -1) && (fldText.indexOf("}") > -1) ) { // has one or more sets of {mod:fc}
+    if ( (fldText.indexOf("{") > -1) && (fldText.indexOf("}") > -1) ) { // tiene uno o más conjuntos de {mod:fc}
 
         var inbraces = false;
         for (var i=0; i<fldText.length; i++) {
@@ -123,16 +123,16 @@ function editMD_onsubmit(theForm) {
             }
         }
 
-        // if there is nothing in chkText but something in fldText
-        // then the field must contain a featurecode only, therefore
-        // there really is something in thre!
+        // si no hay nada en chkText pero sí en fldText
+        // entonces el campo debe contener solo un featurecode, por lo tanto
+        // ¡realmente hay algo ahí!
         if ( (chkText == "") & (fldText != "") )
             chkText = "0";
 
     } else {
         chkText = fldText;
     }
-    // now do the check using the chkText var made above
+    // ahora hacer la verificación usando la variable chkText creada arriba
     if (!isDialDigits(chkText))
         return warnInvalid(theForm.destdial, msgInvalidDial);
 
@@ -141,5 +141,5 @@ function editMD_onsubmit(theForm) {
 }
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

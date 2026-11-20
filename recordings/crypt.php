@@ -2,16 +2,16 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /*
- * Allows encrypt and decrypt
+ * Permite cifrar y descifrar
  */
 class Crypt {
 
   /**
-   * Gets a random value for encryption
-   * - From php.net docs
+   * Obtiene un valor aleatorio para el cifrado
+   * - De la documentación de php.net
    *
    * @param $iv_len
-   *   length of random variable
+   *   longitud de la variable aleatoria
    */
   function getRndIV($iv_len) {
 
@@ -23,15 +23,15 @@ class Crypt {
   }
 
   /**
-   * Encrypts string
-   * - From php.net docs
+   * Cifra una cadena
+   * - De la documentación de php.net
    *
    * @param $str
-   *   string to encrypt
+   *   cadena a cifrar
    * @param $salt
-   *   password to use for encryption
+   *   contraseña a usar para el cifrado
    * @param $iv_len
-   *   length of random number
+   *   longitud del número aleatorio
    */
   function encrypt($str, $salt, $iv_len = 16) {
 
@@ -51,15 +51,15 @@ class Crypt {
   }
 
   /**
-   * Decrypts string
-   * - From php.net docs
+   * Descifra una cadena
+   * - De la documentación de php.net
    *
    * @param $enc
-   *   encrypted string to decrypt
+   *   cadena cifrada a descifrar
    * @param $salt
-   *   password to use for encryption
+   *   contraseña a usar para el cifrado
    * @param $iv_len
-   *   length of random number
+   *   longitud del número aleatorio
    */
   function decrypt($enc, $salt, $iv_len = 16) {
 

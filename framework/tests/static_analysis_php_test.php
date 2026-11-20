@@ -1,24 +1,24 @@
 <?php
 /*
- * Regression test for the defects PHPStan (levels 0-2) and the secret scan
- * found in shipped issabelPBX PHP code. Each check runs the fixed function
- * (extracted from its file with the tokenizer, against stubs) or, where the
- * code needs a live PBX, checks the exact construct that broke:
- *  - PHP 8 fatals: bare-word array keys / constants (hotelwakeup,
- *    trunkbalance, daynight, voicemail), show_syslog() and out() /
- *    die_issabelpbx() called without their required argument, write_file()
- *    called as a global function, error handler with a required 5th
- *    parameter (PHP 8 passes 4), count() of the null that build_list()
- *    returned through a misspelled variable;
- *  - wrong variable names: $user / $queue_toggle_pause in remove_queue_hint,
- *    $this->thenumber and $source_param in superfecta sources, $id in
- *    digium_phones caches, $displayname in recordings_get_or_create_id,
- *    $total_update in framework_change_destination, $device in
- *    weakpasswords, $results2 in core's sip/iax error paths, globals
- *    ($amp_conf, $asterisk_conf, $db) missing in functions using them;
- *  - install_amp's interactive install defaulted the AMI password to the
- *    widely known amp111 and left typed passwords out of the globals the
- *    database grant and AMI setup use.
+ * Prueba de regresión de los defectos que PHPStan (niveles 0-2) y el escaneo de secretos
+ * hallaron en el código PHP de issabelPBX entregado. Cada comprobación ejecuta la función corregida
+ * (extraída de su archivo con el tokenizer, contra stubs) o, donde el
+ * código necesita una PBX activa, comprueba la construcción exacta que fallaba:
+ *  - fatales de PHP 8: claves de arreglo / constantes de palabra sin comillas (hotelwakeup,
+ *    trunkbalance, daynight, voicemail), show_syslog() y out() /
+ *    die_issabelpbx() llamadas sin su argumento obligatorio, write_file()
+ *    llamada como función global, manejador de errores con un 5.º
+ *    parámetro obligatorio (PHP 8 pasa 4), count() del null que build_list()
+ *    devolvía por una variable mal escrita;
+ *  - nombres de variable erróneos: $user / $queue_toggle_pause en remove_queue_hint,
+ *    $this->thenumber y $source_param en las fuentes de superfecta, $id en
+ *    las cachés de digium_phones, $displayname en recordings_get_or_create_id,
+ *    $total_update en framework_change_destination, $device en
+ *    weakpasswords, $results2 en las rutas de error sip/iax de core, globales
+ *    ($amp_conf, $asterisk_conf, $db) ausentes en funciones que las usan;
+ *  - la instalación interactiva de install_amp tomaba por defecto la contraseña AMI como el
+ *    conocido amp111 y dejaba las contraseñas tecleadas fuera de las globales que usan
+ *    el grant de la base de datos y la configuración de AMI.
  *
  * Usage: php framework/tests/static_analysis_php_test.php [repo-root]
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -52,7 +52,7 @@ function src($rel) {
 	return $s;
 }
 
-/* Source of function $name in $rel (first definition), via the tokenizer. */
+/* Código fuente de la función $name en $rel (primera definición), mediante el tokenizer. */
 function func_src($rel, $name) {
 	$code = src($rel);
 	$tokens = token_get_all($code);
@@ -96,7 +96,7 @@ function func_src($rel, $name) {
 	exit(2);
 }
 
-/* Calls of $fn with no arguments, as "line N" strings. */
+/* Llamadas a $fn sin argumentos, como cadenas "line N". */
 function zero_arg_calls($rel, $fn) {
 	$tokens = array_values(array_filter(token_get_all(src($rel)), function ($t) {
 		return !is_array($t) || !in_array($t[0], array(T_WHITESPACE, T_COMMENT, T_DOC_COMMENT), true);
@@ -112,13 +112,13 @@ function zero_arg_calls($rel, $fn) {
 	return $hits;
 }
 
-/* Bare words in code that PHP 8 resolves as (undefined) constants. */
+/* Palabras sin comillas en el código que PHP 8 resuelve como constantes (indefinidas). */
 function bare_constants($rel, array $names) {
 	$tokens = array_values(array_filter(token_get_all(src($rel)), function ($t) {
 		return !is_array($t) || !in_array($t[0], array(T_WHITESPACE, T_COMMENT, T_DOC_COMMENT), true);
 	}));
 	$hits = array();
-	$in_string = false; // "$a[key]" inside a string is a valid string key
+	$in_string = false; // "$a[key]" dentro de una cadena es una clave de cadena válida
 	foreach ($tokens as $i => $t) {
 		if ($t === '"' || $t === '`' || (is_array($t) && in_array($t[0], array(T_START_HEREDOC, T_END_HEREDOC), true))) {
 			$in_string = !$in_string;
@@ -145,7 +145,7 @@ function run($name, $fn) {
 	}
 }
 
-/* ---- PHP 8 fatals: bare-word constants ---------------------------------- */
+/* ---- fatales de PHP 8: constantes de palabra sin comillas ---------------------------------- */
 foreach (array(
 	'hotelwakeup/agi-bin/wakeconfirm.php' => array('result', 'agi_channel'),
 	'hotelwakeup/agi-bin/wake.inc.php' => array('ASTLOGDIR', 'ASTSPOOLDIR', 'cid', 'cnam', 'operator_extensions'),
@@ -160,7 +160,7 @@ foreach (array(
 	check("$rel: no bare-word constants (PHP 8 Error)", empty($hits), implode(', ', $hits));
 }
 
-/* ---- PHP 8 fatals: required arguments missing --------------------------- */
+/* ---- fatales de PHP 8: faltan argumentos obligatorios --------------------------- */
 foreach (array(
 	array('dashboard/page.index.php', 'show_syslog'),
 	array('pinsets/install.php', 'out'),
@@ -170,7 +170,7 @@ foreach (array(
 	check("{$c[0]}: {$c[1]}() always gets its required argument", empty($hits), implode(', ', $hits));
 }
 
-/* directory.agi: PHP 8 calls error handlers with 4 arguments */
+/* directory.agi: PHP 8 llama a los manejadores de errores con 4 argumentos */
 run('directory.agi: error_handler accepts the 4 arguments PHP 8 passes', function () {
 	$f = str_replace('function error_handler(', 'function sa_directory_error_handler(', func_src('directory/agi-bin/directory.agi', 'error_handler'));
 	eval($f);
@@ -180,7 +180,7 @@ run('directory.agi: error_handler accepts the 4 arguments PHP 8 passes', functio
 	check('directory.agi: error_handler uses no undefined $disc', strpos($f, '$disc') === false);
 });
 
-/* digium_phones_firmware_conf::synchronize() called an undefined global write_file() */
+/* digium_phones_firmware_conf::synchronize() llamaba a un write_file() global indefinido */
 run('digium_phones_firmware_conf: synchronize() writes a file read() parses back', function () {
 	global $root;
 	require_once $root.'/digium_phones/classes/digium_phones_firmware_conf.php';
@@ -198,7 +198,7 @@ run('digium_phones_firmware_conf: synchronize() writes a file read() parses back
 		var_export($contexts, true));
 });
 
-/* ---- wrong variable names ------------------------------------------------ */
+/* ---- nombres de variable erróneos ------------------------------------------------ */
 run('user_login_out.agi: remove_queue_hint removes the queue pause hints of the logged-out user', function () {
 	$GLOBALS['sa_cmds'] = array();
 	$GLOBALS['sa_qa_user'] = null;
@@ -227,7 +227,7 @@ $sources = glob($root.'/superfecta/sources/source-*.module');
 $bad = array();
 foreach ($sources as $f) {
 	$s = '';
-	foreach (token_get_all(file_get_contents($f)) as $t) { // code only, no comments
+	foreach (token_get_all(file_get_contents($f)) as $t) { // solo código, sin comentarios
 		$s .= (is_array($t) && in_array($t[0], array(T_COMMENT, T_DOC_COMMENT), true)) ? '' : (is_array($t) ? $t[1] : $t);
 	}
 	if (strpos($s, '$this->thenumber') !== false) {
@@ -320,7 +320,7 @@ check('pjsipsettings_edit: video codec list is initialized', preg_match('/\$vide
 check('Findmefollow::del(): uses $this->db', strpos(func_src('findmefollow/Findmefollow.class.php', 'del'), '$db = $this->db;') !== false);
 check('backup: the copy error message keeps the cp output', strpos(src('backup/functions.inc/class.backup.php'), 'unset($cmd, $error);') === false);
 
-/* ---- install_amp: interactive AMI password default ----------------------- */
+/* ---- install_amp: contraseña AMI por defecto interactiva ----------------------- */
 run('install_amp collect_settings', function () {
 	global $root;
 	$tmp = sys_get_temp_dir().'/sa_ia_'.getmypid();
@@ -347,7 +347,7 @@ echo json_encode(array("conf" => $GLOBALS["written"], "mgr" => $manager_pass, "d
 		proc_close($p);
 		return json_decode($out, true);
 	};
-	// prompts: db user, db pass, db host, AMI user, AMI pass, webroot, extensions, AMPBIN, AMPSBIN
+	// solicitudes: usuario de BD, contraseña de BD, host de BD, usuario AMI, contraseña AMI, webroot, extensiones, AMPBIN, AMPSBIN
 	$r = $run(str_repeat("\n", 9));
 	check('install_amp: interactive AMI password defaults to the generated one, not amp111',
 		is_array($r) && $r['conf']['AMPMGRPASS'] === 'MGRRANDOM', var_export($r, true));

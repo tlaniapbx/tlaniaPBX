@@ -1,13 +1,13 @@
 #!/usr/bin/php -q
 <?php
-//include bootstrap
+//incluir bootstrap
 $bootstrap_settings['issabelpbx_auth'] = false;
 if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
     if(!is_readable('/etc/asterisk/issabelpbx.conf')) { die(); }
     include_once('/etc/asterisk/issabelpbx.conf');
 }
 
-// Set language
+// Establecer idioma
 $lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
 if($lang!='') {
     T_setlocale(LC_MESSAGES,  $lang);
@@ -17,11 +17,11 @@ if($lang!='') {
     _textdomain('amp');
 }
 
-// Define the notification class for logging to the dashboard
+// Definir la clase de notificación para registrar en el dashboard
 //
 $nt = notifications::create($db);
 
-// Check to see if email should be sent
+// Comprobar si se debe enviar el correo
 //
 
 $cm =& cronmanager::create($db);
@@ -33,12 +33,12 @@ if ($email) {
 
     $text="";
 
-    // clear email flag
+    // limpiar la marca de correo
     $nt->delete('issabelpbx', 'NOEMAIL');
 
-    // set to false, if no updates are needed then it will not be
-    // set to true and no email will go out even though the hash
-    // may have changed.
+    // se establece en false; si no hacen falta actualizaciones, no se
+    // establecerá en true y no saldrá ningún correo aunque el
+    // hash haya cambiado.
     //
     $send_email = false;
 

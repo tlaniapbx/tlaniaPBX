@@ -1,9 +1,9 @@
 <?php
 /*
- * PJSIP trunk "SIP Server Port" regression test (found by mission scenario I,
- * 2026-11-16). The trunk form stores a `port` keyword, but
- * core_conf::generate_pjsip_additional() ignored it, so every PJSIP trunk was
- * dialed on 5060: a trunk with server=172.31.0.50 port=15070 produced
+ * Prueba de regresión del "SIP Server Port" de troncales PJSIP (hallado por el escenario de misión I,
+ * 2026-11-16). El formulario de troncal guarda una palabra clave `port`, pero
+ * core_conf::generate_pjsip_additional() la ignoraba, así que toda troncal PJSIP se
+ * marcaba por 5060: una troncal con server=172.31.0.50 port=15070 producía
  * "contact=sip:172.31.0.50".
  *
  * Usage: php -d error_reporting=-1 framework/tests/pjsip_trunk_port_test.php
@@ -37,10 +37,10 @@ if (!class_exists('DB')) {
 	class DB { public static function IsError($r) { return false; } }
 }
 
-/* Fake PEAR DB: the trunk query returns the keyword rows of $GLOBALS['rows']. */
+/* PEAR DB falso: la consulta de troncal devuelve las filas de palabras clave de $GLOBALS['rows']. */
 class FakeTrunkDb {
 	public function getAll($sql, $mode = null) {
-		// only the trunk keyword query; device/endpoint queries get no rows
+		// solo la consulta de palabras clave de troncal; las consultas de dispositivo/endpoint no reciben filas
 		return strpos($sql, 'FROM trunks') !== false ? $GLOBALS['rows'] : array();
 	}
 	public function getOne($sql) { return null; }
@@ -97,10 +97,10 @@ check('bare IPv6 server gets brackets before the port', preg_match('/contact=sip
 $conf = trunk_conf('t7', $base + array('port' => '15070;x'));
 check('a non-numeric port is ignored', preg_match('/contact=sip:172\.31\.0\.50$/m', section($conf, 't7', 'aor')) === 1, section($conf, 't7', 'aor'));
 
-/* Hardening (2026-11-16, approved by the user): a trunk endpoint without inbound
- * auth was also identified by username (endpoint_identifier_order
- * ip,username,anonymous), so an INVITE from any IP with From: <trunk name>
- * entered from-trunk (mission scenario J). Such endpoints are identified by IP only. */
+/* Endurecimiento (2026-11-16, aprobado por el usuario): un endpoint de troncal sin autenticación
+ * entrante también se identificaba por nombre de usuario (endpoint_identifier_order
+ * ip,username,anonymous), así que un INVITE desde cualquier IP con From: <nombre de troncal>
+ * entraba a from-trunk (escenario de misión J). Tales endpoints se identifican solo por IP. */
 foreach (array('none', 'outbound') as $a) {
 	$conf = trunk_conf("ta-$a", array('authentication' => $a, 'registration' => 'none', 'server' => '198.51.100.7', 'context' => 'from-trunk'));
 	check("authentication=$a: endpoint identified by IP only", strpos(section($conf, "ta-$a", 'endpoint'), 'identify_by=ip') !== false, section($conf, "ta-$a", 'endpoint'));
@@ -110,9 +110,9 @@ foreach (array('inbound', 'both') as $a) {
 	check("authentication=$a: identification unchanged (inbound auth required)", strpos(section($conf, "ta-$a", 'endpoint'), 'identify_by') === false, section($conf, "ta-$a", 'endpoint'));
 }
 
-/* A trunk the device registers to (registration=receive, authentication=inbound,
- * e.g. a Grandstream GXW410x) has no server: no empty identify section, which
- * Asterisk refuses ("Identify 'x' is not configured to match anything"). */
+/* Una troncal a la que el dispositivo se registra (registration=receive, authentication=inbound,
+ * p. ej. un Grandstream GXW410x) no tiene servidor: sin sección identify vacía, que
+ * Asterisk rechaza ("Identify 'x' is not configured to match anything"). */
 $conf = trunk_conf('gw', array('authentication' => 'inbound', 'registration' => 'receive', 'server' => '',
 	'username' => 'gw', 'secret' => 'x', 'context' => 'from-pstn'));
 check('receive trunk without server: no identify section', strpos($conf, "[gw]\ntype=identify") === false, $conf);

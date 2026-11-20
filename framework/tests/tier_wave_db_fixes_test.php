@@ -1,25 +1,25 @@
 <?php
 /*
- * Regression assertions for the tier-3 customerdb/inventorydb audit fixes:
+ * Aserciones de regresión de las correcciones de auditoría de customerdb/inventorydb de nivel 3:
  *
- *  HIGH   - drawListMenu() call sites remapped to the modernized framework
- *           signature drawListMenu($results, $type, $dispnum, $extdisplay)
- *           (framework functions.inc.php), dropping the legacy $skip
- *           argument that shifted every parameter, left $skip undefined,
- *           suppressed the Add button and broke every rnav link.
- *  MEDIUM - extract($_REQUEST) removed from both pages; the request
- *           variables the pages use (extdisplay included) are defined
- *           explicitly through isset() ternaries.
- *  MEDIUM - every CRUD query in customerdb/inventorydb functions.inc.php is
- *           parameterized (? placeholders + bound params, IsError ->
- *           die_issabelpbx), matching the F4-A/F4-B ivr pattern.
- *  LOW    - null-row $customerInfo/$inventoryInfo reads get ?? defaults,
- *           and the echoed name / delete-link URL pass through
+ *  ALTA  - llamadas a drawListMenu() remapeadas a la firma modernizada del framework
+ *           drawListMenu($results, $type, $dispnum, $extdisplay)
+ *           (functions.inc.php del framework), eliminando el argumento heredado $skip
+ *           que desplazaba todos los parámetros, dejaba $skip sin definir,
+ *           suprimía el botón Add y rompía todos los enlaces de rnav.
+ *  MEDIA - extract($_REQUEST) eliminado de ambas páginas; las variables de la petición
+ *           que usan las páginas (extdisplay incluida) se definen
+ *           explícitamente mediante ternarios con isset().
+ *  MEDIA - cada consulta CRUD en functions.inc.php de customerdb/inventorydb está
+ *           parametrizada (marcadores ? + parámetros enlazados, IsError ->
+ *           die_issabelpbx), igual que el patrón F4-A/F4-B de ivr.
+ *  BAJA  - las lecturas de $customerInfo/$inventoryInfo con fila nula reciben valores ?? por defecto,
+ *           y el nombre impreso / la URL del enlace de borrado pasan por
  *           htmlspecialchars(..., ENT_QUOTES).
  *
- * Source-level pins (src()/func_src() helpers, callpath_fixes_test.php
- * style) plus stub-$db helper runs proving the CRUD functions bind values
- * instead of interpolating them.
+ * Fijaciones a nivel de código fuente (ayudantes src()/func_src(), estilo de callpath_fixes_test.php)
+ * más ejecuciones de ayudantes con $db simulado que demuestran que las funciones CRUD enlazan los valores
+ * en lugar de interpolarlos.
  *
  * Usage: php framework/tests/tier_wave_db_fixes_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any fails.
@@ -72,7 +72,7 @@ function func_src($rel, $func) {
 	return $end === false ? null : substr($src, $m[0][1], $end - $m[0][1] + 2);
 }
 
-/* ---- HIGH: drawListMenu remapped to the new-signature arity ---- */
+/* ---- ALTA: drawListMenu remapeado a la aridad de la nueva firma ---- */
 $cpage = src('customerdb/page.customerdb.php');
 $ipage = src('inventorydb/page.inventorydb.php');
 
@@ -87,7 +87,7 @@ check('t3: inventorydb legacy shifted-arg call and $skip gone entirely',
 	strpos($ipage, 'drawListMenu($inventorys, $skip') === false
 	&& strpos($ipage, '$skip') === false);
 
-/* ---- MEDIUM: extract($_REQUEST) removed, vars defined explicitly ---- */
+/* ---- MEDIA: extract($_REQUEST) eliminado, variables definidas explícitamente ---- */
 $ext_def = '$extdisplay = isset($_REQUEST['.$sq.'extdisplay'.$sq.'])?$_REQUEST['.$sq.'extdisplay'.$sq.']:'.$sq.$sq.';';
 check('t3: extract($_REQUEST) gone from the customerdb page',
 	strpos($cpage, 'extract($_REQUEST') === false);
@@ -98,16 +98,16 @@ check('t3: customerdb defines $extdisplay explicitly (previously extract-only)',
 check('t3: inventorydb still defines $extdisplay explicitly',
 	strpos($ipage, $ext_def) !== false);
 
-/* ---- MEDIUM: CRUD queries parameterized (F4-A style) ---- */
+/* ---- MEDIA: consultas CRUD parametrizadas (estilo F4-A) ---- */
 $crud = array(
 	array('customerdb/functions.inc.php', 'customerdb_get',   1),
 	array('customerdb/functions.inc.php', 'customerdb_add',  15),
 	array('customerdb/functions.inc.php', 'customerdb_del',   1),
-	array('customerdb/functions.inc.php', 'customerdb_edit', 30), // 15 updates x 2 marks
+	array('customerdb/functions.inc.php', 'customerdb_edit', 30), // 15 actualizaciones x 2 marcas
 	array('inventorydb/functions.inc.php', 'inventorydb_get',  1),
 	array('inventorydb/functions.inc.php', 'inventorydb_add', 18),
 	array('inventorydb/functions.inc.php', 'inventorydb_del',  1),
-	array('inventorydb/functions.inc.php', 'inventorydb_edit', 36), // 18 updates x 2 marks
+	array('inventorydb/functions.inc.php', 'inventorydb_edit', 36), // 18 actualizaciones x 2 marcas
 );
 foreach ($crud as $spec) {
 	list($rel, $func, $want_marks) = $spec;
@@ -130,7 +130,7 @@ foreach ($crud as $spec) {
 		&& strpos($f, 'die_issabelpbx(') !== false);
 }
 
-/* ---- LOW: null-row guards + htmlspecialchars on echoed values ---- */
+/* ---- BAJA: guardas de fila nula + htmlspecialchars en valores impresos ---- */
 $name_guard = '$customerInfo['.$sq.'name'.$sq.'] ?? '.$sq.$sq;
 $pw_guard = '$customerInfo['.$sq.'password'.$sq.'] ?? '.$sq.$sq;
 check('t3: customerdb guards all 15 null-row reads with ?? defaults',
@@ -150,7 +150,7 @@ check('t3: inventorydb escapes the echoed name and delete URL',
 	strpos($ipage, 'htmlspecialchars($empname, ENT_QUOTES)') !== false
 	&& strpos($ipage, 'htmlspecialchars($delURL, ENT_QUOTES)') !== false);
 
-/* ---- helpers: capture SQL + bound params through a stub $db ---- */
+/* ---- ayudantes: capturar SQL + parámetros enlazados mediante un $db simulado ---- */
 if (!defined('DB_FETCHMODE_ASSOC')) {
 	define('DB_FETCHMODE_ASSOC', 2);
 }

@@ -3,7 +3,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2006-2013 Schmooze Com Inc.s
 //
-//for translation only
+//solo para traducción
 if (false) {
 __("Voicemail");
 __("My Voicemail");
@@ -49,7 +49,7 @@ $globals_convert['VMX_TIMEOUT'] = '2';
 $globals_convert['VMX_REPEAT'] = '1';
 $globals_convert['VMX_LOOPS'] = '1';
 
-// Migrate the global settings now being managed here
+// Migrar los ajustes globales que ahora se gestionan aquí
 //
 $sql = "SELECT `variable`, `value`";
 $sql_where = " FROM globals WHERE `variable` IN ('".implode("','",array_keys($globals_convert))."')";
@@ -81,7 +81,7 @@ if (count($globals)) {
    			out(sprintf(__("%s adjusted from bad value %s to default no gain"), $global['variable'], $global['value']));
 				$global['value'] = '';
 			}
-			// FALL THROUGH TO SAVE
+			// PASA AL GUARDADO (FALL THROUGH TO SAVE)
 		default:
 			$sql = 'INSERT INTO `voicemail_admin` (`variable`, `value`) VALUES ("' . $global['variable'] . '","' . $global['value'] . '")';;
 			$result = $db->query($sql);
@@ -97,8 +97,8 @@ if (count($globals)) {
   out(__("not needed"));
 }
 
-// Now add any defaults not found in the globals table even though that should not happen
-// if already there we just ignore
+// Ahora agregar los valores predeterminados no encontrados en la tabla globals aunque eso no debería ocurrir
+// si ya están, simplemente se ignoran
 if (isset($globals_convert['VMX_OPTS_TIMEOUT'])) {
 	unset($globals_convert['VMX_OPTS_TIMEOUT']);
 }
@@ -122,7 +122,7 @@ if (count($globals)) {
   }
 }
 
-// Migrate VM_PREFIX from globals if needed
+// Migrar VM_PREFIX desde globals si es necesario
 //
 $current_prefix = $default_prefix = '*';
 $sql = "SELECT `value` FROM globals WHERE `variable` = 'VM_PREFIX'";
@@ -142,7 +142,7 @@ if(!DB::IsError($globals)) {
 	}
 }
 
-// Now setup the new feature code, if blank then disable
+// Ahora configurar el nuevo código de función; si está en blanco, deshabilitarlo
 //
 $fcc = new featurecode('voicemail', 'directdialvoicemail');
 $fcc->setDescription('Direct Dial Prefix');
@@ -159,7 +159,7 @@ unset($fcc);
 
 //1.6.2
 $ver = modules_getversion('voicemail');
-if ($ver !== null && version_compare($ver,'1.6.2','lt')) { //we have to fix existing users with wrong values for vm ticket #1697
+if ($ver !== null && version_compare($ver,'1.6.2','lt')) { //hay que corregir a los usuarios existentes con valores incorrectos de vm, ticket #1697
 	if ($astman) {
 		$sql = "select * from users where voicemail='disabled' or voicemail='';";
 		$users = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
@@ -173,8 +173,8 @@ if ($ver !== null && version_compare($ver,'1.6.2','lt')) { //we have to fix exis
 	sql("update users set voicemail='novm' where voicemail='disabled' or voicemail='';");
 }
 
-// vmailadmin module functionality has been fully incporporated into this module
-// so if it is installed we remove and delete it from the repository.
+// la funcionalidad del módulo vmailadmin se incorporó por completo a este módulo,
+// así que si está instalado se elimina y se borra del repositorio.
 //
 outn(__("checking if Voicemail Admin (vmailadmin) is installed.."));
 $modules = module_getinfo('vmailadmin');
@@ -227,9 +227,9 @@ $set['type'] = CONF_TYPE_BOOL;
 $issabelpbx_conf->define_conf_setting('USERESMWIBLF',$set,true);
 
 /*
-   update modules.conf to make sure it preloads res_mwi_blf.so if they have it
-   This makes sure that the modules.conf has been updated for older systems
-   which assures that mwi blf events are captured when Asterisk first starts
+   actualizar modules.conf para asegurar que precargue res_mwi_blf.so si lo tienen
+   Esto asegura que modules.conf se haya actualizado en sistemas más antiguos,
+   lo que garantiza que los eventos mwi blf se capturen cuando Asterisk inicia por primera vez
 */
 if (file_exists($amp_conf['ASTMODDIR']."/res_mwi_blf.so")) {
     $mod_conf = $amp_conf['ASTETCDIR'].'/modules.conf';

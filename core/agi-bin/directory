@@ -5,12 +5,12 @@
 //
 /* --------WARNING---------
  * 
- * This script is auto-copied from an included module and will get overwritten.
- * If you modify it, you must change it to write only, in the agi-bin directory,
- * to keep it from getting changed.
+ * Este script se copia automáticamente desde un módulo incluido y será sobrescrito.
+ * Si lo modifica, debe cambiarlo a solo escritura, en el directorio agi-bin,
+ * para evitar que se modifique.
  */
 
-// set to 1 to say "zed" instead of "zee"
+// establecer en 1 para decir "zed" en lugar de "zee"
 define("SAY_ZED",0);
 
 /******************************************************************************/
@@ -22,9 +22,9 @@ define("DIR_FIRST", 1);
 define("DIR_BOTH", 2);
 
 define("NUM_DIGITS", 3);
-define("MAX_REPEAT", 2); // how many times can we repeat the menu before hanging up?
+define("MAX_REPEAT", 2); // ¿cuántas veces podemos repetir el menú antes de colgar?
 
-// ordinal values of digits
+// valores ordinales de los dígitos
 define("D_0",48);
 define("D_1",49);
 define("D_2",50);
@@ -81,7 +81,7 @@ function parse_voicemailconf($filename, &$vmconf, &$section) {
 		while ($line = fgets($fd, 1024)) {
       if (preg_match("/^\s*(\d+)\s*=>\s*(\d*),(.*),(.*),(.*),(.*)\s*([;#].*)?/",$line,$matches)) {
 				// "mailbox=>password,name,email,pager,options"
-				// this is a voicemail line	
+				// esta es una línea de voicemail	
 				$vmconf[$section][ $matches[1] ] = array("mailbox"=>$matches[1],
 									"pwd"=>$matches[2],
 									"name"=>$matches[3],
@@ -89,7 +89,7 @@ function parse_voicemailconf($filename, &$vmconf, &$section) {
 									"pager"=>$matches[5],
 									);
 								
-				// parse options
+				// analizar las opciones
 				foreach (explode("|",$matches[6]) as $opt) {
 					$temp = explode("=",$opt);
 					if (isset($temp[1])) {
@@ -98,24 +98,24 @@ function parse_voicemailconf($filename, &$vmconf, &$section) {
 					}
 				}
 			} else if (preg_match("/^\s*#include\s+(.*)\s*([;#].*)?/",$line,$matches)) {
-				// include another file
+				// incluir otro archivo
 				
 				if ($matches[1][0] == "/") {
-					// absolute path
+					// ruta absoluta
 					$filename = $matches[1];
 				} else {
-					// relative path
+					// ruta relativa
 					$filename =  dirname($filename)."/".$matches[1];
 				}
 				
 				parse_voicemailconf($filename, $vmconf, $section);
 				
 			} else if (preg_match("/^\s*\[(.+)\]/",$line,$matches)) {
-				// section name
+				// nombre de sección
 				$section = strtolower($matches[1]);
 			} else if (preg_match("/^\s*([a-zA-Z0-9-_]+)\s*=\s*(.*?)\s*([;#].*)?$/",$line,$matches)) {
-				// name = value
-				// option line
+				// nombre = valor
+				// línea de opción
 				$vmconf[$section][ $matches[1] ] = $matches[2];
 			}
 		}
@@ -123,13 +123,13 @@ function parse_voicemailconf($filename, &$vmconf, &$section) {
 }
 
 
-/** Play a bunch of files, optionally accepting input and looping
- * @param $files		The file/files to play (for multiple files, pass array)
- * @param $escape_digits	The DTMF tones that can be pressed & returned, ie, "123*"
- * @param $timeout		The timeout waiting for a digit, or 0 to not wait at all.
- * @param $max_digits		Maximum number of digits to get. **NOT IMPLEMENTED YET.. 1 only**
- * @param $loop			False for no loop, or an integer >0 being the number of times to loop. 
- * @param $loopreturn		Value to return when the loop expires
+/** Reproducir varios archivos, opcionalmente aceptando entrada y repitiendo en bucle
+ * @param $files		El archivo o archivos a reproducir (para varios archivos, pasar un arreglo)
+ * @param $escape_digits	Los tonos DTMF que se pueden presionar y devolver, p. ej., "123*"
+ * @param $timeout		El tiempo de espera de un dígito, o 0 para no esperar en absoluto.
+ * @param $max_digits		Número máximo de dígitos a obtener. **AÚN NO IMPLEMENTADO.. solo 1**
+ * @param $loop			False para no repetir, o un entero >0 con el número de veces a repetir. 
+ * @param $loopreturn		Valor a devolver cuando se agota el bucle
 */
 function stream_multiple($files, $escape_digits = "", $timeout = 0, $max_digits = 1, $loop = false, $loopreturn = 0) {
 	global $agi;
@@ -145,13 +145,13 @@ function stream_multiple($files, $escape_digits = "", $timeout = 0, $max_digits 
 			$r = $agi->stream_file($file, $escape_digits);
 			$agi->conlog("stream_multiple: $file returned ".$r["result"]);
 			switch ($r["result"]) {
-				case 0: // they did nothing
+				case 0: // no hicieron nada
 				break;
-				case -1: // they hungup
+				case -1: // colgaron
 					$agi->verbose("remote user hungup");
 					return -1;
 				break;
-				default: // they pressed a key
+				default: // presionaron una tecla
 					return $r["result"];
 				break;
 			}
@@ -160,8 +160,8 @@ function stream_multiple($files, $escape_digits = "", $timeout = 0, $max_digits 
 		if ($timeout > 0) {
 			$r = $agi->wait_for_digit($timeout);
 			if (($r["result"] != 0) || (!$loop)) {
-				// return only if the reult is not 0 (timeout)
-				// or we're not doing a loop
+				// devolver solo si el resultado no es 0 (timeout)
+				// o si no estamos haciendo un bucle
 				return $r["result"];
 			}
 		}
@@ -174,7 +174,7 @@ function stream_multiple($files, $escape_digits = "", $timeout = 0, $max_digits 
 	return 0;
 }
 
-/** If $file.(wav|WAV|gsm|GSM) exists
+/** Si existe $file.(wav|WAV|gsm|GSM)
  */
 function sound_file_exists($file) {
 	global $agi;
@@ -280,27 +280,27 @@ function do_directory($type, &$directory, $dial_context, $say_exten, $operator) 
 		$r = $agi->get_data($intro, 4000, NUM_DIGITS);
 		
 		if (($r["result"] == "0") && $operator) {
-			// operator
+			// operador
 			$agi->verbose("Dropping to operator");
-			// switch to o,1 in the current context
+			// cambiar a o,1 en el contexto actual
 			$agi->set_extension("o");
 			$agi->set_priority("1");
-			// exiting application immediately!
+			// ¡saliendo de la aplicación de inmediato!
 			exit(0);
 		}
 		$digits = $r["result"];
 		
-		usleep(500); // pause a bit, so digit presses get cleared
+		usleep(500); // pausar un poco, para que se borren las pulsaciones de dígitos
 		
 		if ($digits != "") {
-			// they entered SOMETHING, reset our loop
+			// ingresaron ALGO, reiniciar nuestro bucle
 			$loop = 0;
 		}
 		
 		$i = 0;
 		$digit = false;
 		if (isset($directory[$digits]) && isset($directory[$digits][$i])) {
-			$loop = 0; // reset loop counter
+			$loop = 0; // reiniciar el contador del bucle
 			do {
 				$match = & $directory[$digits][$i];
 				
@@ -318,7 +318,7 @@ function do_directory($type, &$directory, $dial_context, $say_exten, $operator) 
 				}
 				
 				switch ($digit) {
-					case D_1: // dial this
+					case D_1: // marcar esto
 						if ($say_exten) {
 							$agi->stream_file("pls-hold-while-try");
 							$agi->stream_file("to-extension");
@@ -332,27 +332,27 @@ function do_directory($type, &$directory, $dial_context, $say_exten, $operator) 
 						$agi->set_priority("1");
 						exit(0);
 					break;
-					case D_STAR: // not correct
+					case D_STAR: // incorrecto
 						$i += 1;
 					break;
-					case D_0: // operator
+					case D_0: // operador
 						if ($operator) {
 							$agi->verbose("Dropping to operator");
-							// switch to o,1 in the current context
+							// cambiar a o,1 en el contexto actual
 							$agi->set_extension("o");
 							$agi->set_priority("1");
-							// exiting application immediately!
+							// ¡saliendo de la aplicación de inmediato!
 							exit(0);
 						}
 					break;
-					case -1: // hungup
+					case -1: // colgaron
 						$agi->conlog("User hungup");
 						exit(1);
 					break;
-					case 0: // no response
+					case 0: // sin respuesta
 						$loop++;
 					break;
-					case -2: // loop timed out
+					case -2: // el bucle expiró
 						$agi->stream_file("goodbye");
 						$agi->hangup();
 						exit(0);
@@ -367,12 +367,12 @@ function do_directory($type, &$directory, $dial_context, $say_exten, $operator) 
 			
 			if (!isset($directory[$digits][$i])) {
 				$agi->stream_file("dir-nomore");
-				$loop = 0; // reset our loop counter so it doesn't hangup
+				$loop = 0; // reiniciar nuestro contador del bucle para que no cuelgue
 			}
 		} else if (!empty($digits) || ($digits === "0")) {
-			// strict type checking as they may have entered "0" (string) which is empty()
+			// verificación estricta de tipos, ya que pueden haber ingresado "0" (cadena), que es empty()
 			$agi->stream_file("dir-nomatch");
-		} // else, we timed out
+		} // si no, expiró el tiempo
 		
 		$loop++;
 	}
@@ -384,10 +384,10 @@ $agi = new AGI;
 
 $directory_file = get_var($agi, "ASTETCDIR")."/voicemail.conf";
 
-// where is voicemail stored?
+// ¿dónde se almacena el voicemail?
 $voicemail_dir  = get_var($agi, "ASTSPOOLDIR")."/voicemail/%s/%d";
 
-// where should we store logs? (fixes #1912)
+// ¿dónde debemos almacenar los logs? (corrige #1912)
 $log_dir        = get_var($agi, "ASTLOGDIR");
 
 if (DEBUG) $logfile = fopen( $log_dir . "/directory.log","w");
@@ -405,7 +405,7 @@ if (!$argv[1]) {
 }
 
 if (!isset($vmconf[$vm_context]) && ($vm_context != "general")) {
-	// we make an exception for "general" context,as it just includes other contexts
+	// hacemos una excepción para el contexto "general", ya que solo incluye otros contextos
 	$agi->verbose("Cannot find context ".$vm_context." in ".$directory_file);
 	exit(1);
 }
@@ -445,13 +445,13 @@ if (isset($argv[3])) {
 if ($vm_context == "general") {
 	$boxes = array();
 	foreach ($vmconf as $context=>$arr) {
-		// skip if it's general context -- this doesn't contain mailboxes
+		// omitir si es el contexto general -- este no contiene buzones
 		if ($context == "general") continue;
 		
 		foreach ($arr as $key=>$box) {
-			// we could do if !isset($boxes[$key]) to NOT override mailboxes
+			// podríamos hacer if !isset($boxes[$key]) para NO sobrescribir los buzones
 			
-			// add in the context, otherwise we don't know what it is
+			// agregar el contexto, de lo contrario no sabemos cuál es
 			$box["context"] = $context;
 			
 			$boxes[$key] = $box;
@@ -473,17 +473,17 @@ foreach ($boxes as $box) {
 		}
 		
 		switch ($dir_type) {
-			case DIR_FIRST: // first name only
+			case DIR_FIRST: // solo el nombre
 				$digits = string_to_digits($name[0]);
 				$directory[$digits][] = array("ext"=>$box["mailbox"], "name"=>$box["name"], "context"=>$context);
 			break;
-			case DIR_BOTH: // all names
+			case DIR_BOTH: // todos los nombres
 				foreach ($name as $temp) {
 					$digits = string_to_digits($temp);
 					$directory[$digits][] = array("ext"=>$box["mailbox"], "name"=>$box["name"], "context"=>$context);
 				}
 			break;
-			case DIR_LAST: default: // last name only
+			case DIR_LAST: default: // solo el apellido
 				$digits = string_to_digits(end($name));
 				$directory[$digits][] = array("ext"=>$box["mailbox"], "name"=>$box["name"], "context"=>$context);
 			break;

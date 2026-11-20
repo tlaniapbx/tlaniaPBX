@@ -2,7 +2,7 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /* $Id:$ */
 
-//used to get module information
+//usado para obtener información del módulo
 function customcontexts_getmodulevalue($id) {
     static $moduledisplayname = null;
     static $moduleversion = null;
@@ -31,14 +31,14 @@ function customcontexts_getmodulevalue($id) {
     }
 }
 
-//used to get module information
+//usado para obtener información del módulo
 function customcontexts_setmodulevalue($id,$value) {
     global $db;
     $sql = "update customcontexts_module set value = '$value' where id = '$id'";
     $db->query($sql);
 }
 
-//after dialplan is created and ready for injection, we grab the includes of any context the user added in admin
+//después de crear el dialplan y dejarlo listo para inyección, se toman los includes de cualquier contexto que el usuario agregó en admin
 function customcontexts_hookGet_config($engine) {
     global $db;
     global $ext;
@@ -85,10 +85,10 @@ function customcontexts_hookGet_config($engine) {
     }
 }
 
-// provide hook for routing
+// proveer hook para el enrutamiento
 function customcontexts_hook_core($viewing_itemid, $target_menuid) {
     switch ($target_menuid) {
-        // only provide display for outbound routing
+        // solo mostrar para el enrutamiento saliente
         case 'routing':
             /*$route = substr($viewing_itemid,4);$hookhtml = '';return $hookhtml;*/
             return '';
@@ -99,8 +99,8 @@ function customcontexts_hook_core($viewing_itemid, $target_menuid) {
     }
 }
 
-//this lists all includes from the sql database (for the requsted context) which we parsed out of the dialplan
-//from any contexts the user entered in admin - information was saved to database on the last reload
+//esto lista todos los includes de la base de datos sql (del contexto solicitado) que se extrajeron del dialplan
+//de cualquier contexto que el usuario ingresó en admin; la información se guardó en la base de datos en la última recarga
 
 function customcontexts_getincludeslist($context) {
 	global $db;
@@ -125,7 +125,7 @@ function customcontexts_getincludeslist($context) {
     return $tmparray;
 }
 
-//lists any contexts the user entered in admin for us to parse for includes to make available to his custom contexts
+//lista los contextos que el usuario ingresó en admin para que los analicemos en busca de includes disponibles para sus contextos personalizados
 function customcontexts_getcontextslist() {
     global $db;
     $sql = "select context, description from customcontexts_contexts_list order by description";
@@ -139,7 +139,7 @@ function customcontexts_getcontextslist() {
     return $tmparray;
 }
 
-//these are the users selections of includes for the selected custom context
+//estas son las selecciones de includes del usuario para el contexto personalizado elegido
 function customcontexts_getincludes($context) {
 	global $db, $amp_conf;
 //    $sql = "select customcontexts_contexts_list.context, customcontexts_contexts_list.description as contextdescription, customcontexts_includes_list.include, customcontexts_includes_list.description, if(saved.include is null, 'no', if(saved.timegroupid is null, 'yes', saved.timegroupid)) as allow, saved.sort from customcontexts_contexts_list inner join customcontexts_includes_list on customcontexts_contexts_list.context = customcontexts_includes_list.context left outer join (select * from customcontexts_includes where context = '$context') saved on customcontexts_includes_list.include = saved.include order by customcontexts_contexts_list.description, customcontexts_includes_list.description";
@@ -186,7 +186,7 @@ function customcontexts_getincludes($context) {
     return $tmparray;
 }
 
-//these are the users custom contexts
+//estos son los contextos personalizados del usuario
 function customcontexts_getcontexts() {
     global $db;
     $tmparray = array();
@@ -202,9 +202,9 @@ function customcontexts_getcontexts() {
 }
 
 /* 
- * allow reload to get our config
- * we add all user custom contexts ad include his selected includes
- * also maybe allow the user to specify invalid destination
+ * permitir que la recarga obtenga nuestra configuración
+ * agregamos todos los contextos personalizados del usuario e incluimos los includes que seleccionó
+ * quizás también permitir que el usuario especifique un destino no válido
  */ 
 function customcontexts_get_config($engine) {
   global $ext;
@@ -220,51 +220,51 @@ function customcontexts_get_config($engine) {
     foreach ($results as $val) {
         $context = $val[0];
         //$ext->_exts[$context][] = null;
-        //partially stolen from outbound routing
+        //parcialmente tomado del enrutamiento saliente
         $dialpattern = explode("\n",$val[1]);
         if (!$dialpattern) {
             $dialpattern = array();
         }
         foreach (array_keys($dialpattern) as $key) {
-            //trim it
+            //recortar
             $dialpattern[$key] = trim($dialpattern[$key]);
             
-            // remove blanks
+            // quitar los espacios en blanco
             if ($dialpattern[$key] == "") {
                 unset($dialpattern[$key]);
             } else {
             
-	    // remove leading underscores (we do that on backend)
+	    // quitar los guiones bajos iniciales (eso se hace en el backend)
             if ($dialpattern[$key][0] == "_") {
                 $dialpattern[$key] = substr($dialpattern[$key],1);
             }
             }
         }
-        // check for duplicates, and re-sequence
+        // verificar duplicados y volver a secuenciar
         $dialpattern = array_values(array_unique($dialpattern));
         if (is_array($dialpattern)) {
             foreach ($dialpattern as $pattern) {
                 if (false !== ($pos = strpos($pattern,"|"))) {
-                    // we have a | meaning to not pass the digits on
-                    // (ie, 9|NXXXXXX should use the pattern _9NXXXXXX but only pass NXXXXXX, not the leading 9)
+                    // tenemos un | que significa no pasar los dígitos
+                    // (es decir, 9|NXXXXXX debe usar el patrón _9NXXXXXX pero pasar solo NXXXXXX, sin el 9 inicial)
                     
-                    $pattern = str_replace("|","",$pattern); // remove all |'s
-                    $exten = "EXTEN:".$pos; // chop off leading digit
+                    $pattern = str_replace("|","",$pattern); // quitar todos los |
+                    $exten = "EXTEN:".$pos; // cortar el dígito inicial
                 } else {
-                    // we pass the full dialed number as-is
+                    // pasamos el número marcado completo tal cual
                     $exten = "EXTEN"; 
                 }
                 
                 if (!preg_match("/^[0-9*]+$/",$pattern)) { 
-                    // note # is not here, as asterisk doesn't recoginize it as a normal digit, thus it requires _ pattern matching
+                    // nota: # no está aquí, ya que asterisk no lo reconoce como un dígito normal, por lo que requiere coincidencia con patrón _
                     
-                    // it's not strictly digits, so it must have patterns, so prepend a _
+                    // no son estrictamente dígitos, así que debe tener patrones; anteponer _
                     $pattern = "_".$pattern;
                 }
                 $ext->add($context,$pattern, '', new ext_goto('1','${'.$exten.'}',$context.'_rulematch')); 
             }
         }
-        //switch to first line to deny all access when time group deleted
+        //cambiar a la primera línea para denegar todo acceso cuando se elimina el grupo de tiempo
         //$sql = "select include, time from customcontexts_includes left outer join customcontexts_timegroups_detail on  customcontexts_includes.timegroupid = customcontexts_timegroups_detail.timegroupid where context = '".$context."' and (customcontexts_includes.timegroupid is null or customcontexts_timegroups_detail.timegroupid is not null) order by sort";
         $sql  = "SELECT include, time, userules, seq FROM customcontexts_includes 
                         LEFT OUTER JOIN timegroups_details
@@ -296,8 +296,8 @@ function customcontexts_get_config($engine) {
                 break;
             }
         }
-        //these go in funny "exten => s,1,Macro(hangupcall,)"
-        //i'd rather use the base extension class to type it normally, but there is a bug in the class see ticket http://www.issabel.org/trac/ticket/1453
+        //estos van en un formato extraño "exten => s,1,Macro(hangupcall,)"
+        //preferiría usar la clase base de extensiones para escribirlo normalmente, pero hay un bug en la clase, ver el ticket http://www.issabel.org/trac/ticket/1453
         $ext->add($context,'s', '', new ext_macro('hangupcall')); 
         $ext->add($context,'h', '', new ext_macro('hangupcall'));
         $ext->addInclude($context,$context.'_bad-number');
@@ -328,9 +328,9 @@ function customcontexts_get_config($engine) {
   }
 }
 
-// returns a associative arrays with keys 'destination' and 'description'
-// it allows custom contexts to be chosen as destinations
-//this may seem a bit strange, but it works simply it sends the user to the EXTEN he dialed (or IVR option) within the selected context
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
+// permite elegir contextos personalizados como destinos
+//esto puede parecer extraño, pero funciona: simplemente envía al usuario a la EXTEN que marcó (u opción de IVR) dentro del contexto seleccionado
 function customcontexts_destinations() {
     $contexts =  customcontexts_getcontexts();
     $extens[] = array('destination' => 'from-internal,${EXTEN},1', 'description' => _dgettext('customcontexts','Full Internal Access'));
@@ -343,7 +343,7 @@ function customcontexts_destinations() {
     return $extens;
 }
 
-//brute force hoook to devices and extensions pages to inform the user that they can place these devices in their custom contexts
+//hook por fuerza bruta a las páginas de dispositivos y extensiones para informar al usuario que puede colocar estos dispositivos en sus contextos personalizados
 function customcontexts_configpageinit($dispnum) {
 
   global $currentcomponent;
@@ -393,7 +393,7 @@ function customcontexts_configpageinit($dispnum) {
     }
 }
 
-//hook gui function
+//función de hook de la GUI
 function customcontexts_devices_configpageload() {
   global $currentcomponent;
 
@@ -409,7 +409,7 @@ function customcontexts_devices_configpageload() {
   $currentcomponent->addguielem(__('Extension Options'), new guielement('test-html', $js, ''));
 }
 
-//hook gui function
+//función de hook de la GUI
 function customcontexts_extensions_configpageload() {
   global $currentcomponent;
 
@@ -426,10 +426,10 @@ function customcontexts_extensions_configpageload() {
 }
 
 /*
- * admin page helper
- * we are using gui styles so there is very little on the page
- * the admin page is used to list _existing_ contexts for us to parse for includes
- * these contexts/includes can be tagged with a description for the user to select on the custom contexts page
+ * auxiliar de la página admin
+ * usamos estilos de la gui, por lo que hay muy poco en la página
+ * la página admin sirve para listar los contextos _existentes_ y analizarlos en busca de includes
+ * estos contextos/includes pueden etiquetarse con una descripción para que el usuario los seleccione en la página de contextos personalizados
  */ 
 function customcontexts_customcontextsadmin_configpageinit($dispnum) {
 global $currentcomponent;
@@ -441,7 +441,7 @@ global $currentcomponent;
     }
 }
 
-//this is the dirty work displaying the admin page
+//este es el trabajo pesado de mostrar la página admin
 function customcontexts_customcontextsadmin_configpageload() {
     global $currentcomponent;
     $contexterr = 'Class may not be left blank and must contain only letters, numbers and a few select characters!';
@@ -451,7 +451,7 @@ function customcontexts_customcontextsadmin_configpageload() {
     if ($action == 'del') {
         $currentcomponent->addguielem('_top', new gui_pageheading('title', sprintf(__("Class %s deleted"),$extdisplay), false), 0);
     } else {
-        //need to get module name/type dynamically
+        //es necesario obtener el nombre/tipo del módulo dinámicamente
         $query = ($_SERVER['QUERY_STRING'])?$_SERVER['QUERY_STRING']:'type=tool&display=customcontextsadmin&extdisplay='.$extdisplay;
         $delURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=del';
         $info = sprintf(__('The context which contains includes which you would like to make available to %s. Any context you enter here will be parsed for includes and you can then include them in your own %s. Removing them here does NOT delete the context, rather makes them unavailable to your %s.'),customcontexts_getmodulevalue('moduledisplayname'),customcontexts_getmodulevalue('moduledisplayname'),customcontexts_getmodulevalue('moduledisplayname'));
@@ -491,7 +491,7 @@ function customcontexts_customcontextsadmin_configpageload() {
 }
 
 
-//handle the admin submit button
+//manejar el botón de envío de admin
 function customcontexts_customcontextsadmin_configprocess() {
     $action      = isset($_REQUEST['action'])      ? $_REQUEST['action']      : null;
     $context     = isset($_REQUEST['extdisplay'])  ? $_REQUEST['extdisplay']  : null;
@@ -526,7 +526,7 @@ function customcontexts_customcontextsadmin_configprocess() {
 }
 
 
-//retrieve a single context for the admin page
+//recuperar un solo contexto para la página admin
 function customcontexts_customcontextsadmin_get($context) {
     global $db;
     $sql = "select context, description, locked from customcontexts_contexts_list where context = '$context'";
@@ -538,7 +538,7 @@ function customcontexts_customcontextsadmin_get($context) {
     return $tmparray;
 }
 
-//add a single context for admin
+//agregar un solo contexto para admin
 function customcontexts_customcontextsadmin_add($context,$description) {
     global $db;
     $sql = "insert into customcontexts_contexts_list (context, description) VALUES ('$context','$description')";
@@ -546,7 +546,7 @@ function customcontexts_customcontextsadmin_add($context,$description) {
     needreload();
 }
 
-//del a single context from admin
+//eliminar un solo contexto de admin
 function customcontexts_customcontextsadmin_del($context) {
     global $db;
     $sql = "delete from customcontexts_includes_list where context = '$context'";
@@ -556,7 +556,7 @@ function customcontexts_customcontextsadmin_del($context) {
     needreload();
 }
 
-//update a single context for admin
+//actualizar un solo contexto para admin
 function customcontexts_customcontextsadmin_edit($context,$description) {
     global $db;
     $sql = "update customcontexts_contexts_list set description = '$description' where context = '$context'";
@@ -564,7 +564,7 @@ function customcontexts_customcontextsadmin_edit($context,$description) {
     needreload();
 }
 
-//edit the includes under a single admin context
+//editar los includes de un solo contexto de admin
 function customcontexts_customcontextsadmin_editincludes($context,$includes) {
     global $db;
     $sql = "delete from customcontexts_includes_list  where context = '$context'";
@@ -578,10 +578,10 @@ function customcontexts_customcontextsadmin_editincludes($context,$includes) {
 
 //---------------------------------------------
 
-/* custom contexts page helper
- * we are using gui styles so there is very little on the page
- * the custom contexts page is used to create _new_ contexts for use in the dialplan
- * these contexts can include any includes which were made available from admin
+/* auxiliar de la página de contextos personalizados
+ * usamos estilos de la gui, por lo que hay muy poco en la página
+ * la página de contextos personalizados sirve para crear _nuevos_ contextos para usar en el dialplan
+ * estos contextos pueden incluir cualquier include que se haya puesto a disposición desde admin
  */ 
 function customcontexts_customcontexts_configpageinit($dispnum) {
     global $currentcomponent;
@@ -605,7 +605,7 @@ function customcontexts_customcontexts_configpageinit($dispnum) {
     }
 }
 
-//actually render the custom contexts page
+//renderizar realmente la página de contextos personalizados
 function customcontexts_customcontexts_configpageload() {
 global $currentcomponent;
     $contexterr = 'Class may not be left blank and must contain only letters, numbers and a few select characters!';
@@ -619,8 +619,8 @@ global $currentcomponent;
     if ($action == 'del') {
         $currentcomponent->addguielem('_top', new gui_pageheading('title', sprintf(__("Class %s deleted"),$extdisplay), false), 0);
     } else {
-        //need to get page name/type dynamically
-        //caused trouble on dup or del after dup or rename
+        //es necesario obtener el nombre/tipo de la página dinámicamente
+        //causaba problemas al duplicar o eliminar después de duplicar o renombrar
         //$query = ($_SERVER['QUERY_STRING'])?$_SERVER['QUERY_STRING']:'type=setup&display=customcontexts&extdisplay='.$extdisplay;
         $query = 'type=setup&display=customcontexts&extdisplay='.$extdisplay;
         $delURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=del';
@@ -712,7 +712,7 @@ global $currentcomponent;
        $currentcomponent->addguielem('_top', new gui_hidden('action', ($extdisplay ? 'edit' : 'add')));
 }
 
-//handle custom contexts page submit button
+//manejar el botón de envío de la página de contextos personalizados
 function customcontexts_customcontexts_configprocess() {
     $action          = isset($_REQUEST['action'])         ? $_REQUEST['action']         : null;
     $context         = isset($_REQUEST['extdisplay'])     ? $_REQUEST['extdisplay']     : null;
@@ -759,7 +759,7 @@ function customcontexts_customcontexts_configprocess() {
     }
 }
 
-//retrieve a single custom context for the custom contexts page
+//recuperar un solo contexto personalizado para la página de contextos personalizados
 function customcontexts_customcontexts_get($context) {
     global $db;
     $sql = "select context, description, dialrules, faildestination, featurefaildestination, failpin, featurefailpin from customcontexts_contexts where context = '$context'";
@@ -771,7 +771,7 @@ function customcontexts_customcontexts_get($context) {
     return $tmparray;
 }
 
-//add a new custom context for custom contexts page
+//agregar un nuevo contexto personalizado para la página de contextos personalizados
 function customcontexts_customcontexts_add($context,$description,$dialrules,$faildest,$featurefaildest,$failpin,$featurefailpin) {
     global $db;
     $sql = "insert into customcontexts_contexts (context, description, dialrules, faildestination, featurefaildestination, failpin, featurefailpin) VALUES ('$context','$description','$dialrules','$faildest','$featurefaildest','$failpin','$featurefailpin')";
@@ -779,7 +779,7 @@ function customcontexts_customcontexts_add($context,$description,$dialrules,$fai
     needreload();
 }
 
-//delete a single custom context from the custom contexts page
+//eliminar un solo contexto personalizado desde la página de contextos personalizados
 function customcontexts_customcontexts_del($context) {
     global $db;
     $sql = "delete from customcontexts_includes where context = '$context'";
@@ -789,7 +789,7 @@ function customcontexts_customcontexts_del($context) {
     needreload();
 }
 
-//update a single custom context from the custom contexts page
+//actualizar un solo contexto personalizado desde la página de contextos personalizados
 function customcontexts_customcontexts_edit($context,$newcontext,$description,$dialrules,$faildest,$featurefaildest,$failpin,$featurefailpin) {
     global $db;
     if (!isset($newcontext) || ($newcontext == '')) {
@@ -799,14 +799,14 @@ function customcontexts_customcontexts_edit($context,$newcontext,$description,$d
     $db->query($sql);
 
     if($newcontext != $context) {
-        // Update context on sip/pjsip extensions if renamed
+        // Actualizar el contexto en las extensiones sip/pjsip si se renombró
         $sql = "UPDATE sip SET data='".$db->escapeSimple($newcontext)."' WHERE keyword='context' AND data='".$db->escapeSimple($context)."'";
         $db->query($sql);
     }
     needreload();
 }
 
-//update the includes under a single custom context from the custom contexts page
+//actualizar los includes de un solo contexto personalizado desde la página de contextos personalizados
 function customcontexts_customcontexts_editincludes($context,$includes,$newcontext) {
     global $db;
     $sql = "delete from customcontexts_includes  where context = '$context'";
@@ -876,8 +876,8 @@ function customcontexts_customcontexts_duplicatecontext($context) {
     return $context.$suffix;
 }
 
-/* callback to Time Groups Module so it can display usage information
-   of specific groups
+/* callback al módulo Time Groups para que pueda mostrar información de uso
+   de grupos específicos
  */
 function customcontexts_timegroups_usage($group_id) {
 
@@ -913,7 +913,7 @@ function customcontexts_check_destinations($dest=true) {
 
     foreach ($results as $result) {
         $thisdest    = $result['faildestination'];
-    // blank destinations in custom context are valid
+    // los destinos en blanco en un contexto personalizado son válidos
     if (!$thisdest) {
       continue;
     }

@@ -19,8 +19,8 @@ if(DB::IsError($check)) {
 	die_issabelpbx("Can not create daynight table");
 }
 
-// Get the old feature code if it existed to determine
-// if it had been changed and if it was enabled
+// Obtener el código de función anterior, si existía, para determinar
+// si había cambiado y si estaba habilitado
 //
 $delete_old = false;
 $fcc = new featurecode('daynight', 'toggle-mode');
@@ -32,7 +32,7 @@ if ($code != '') {
 }
 unset($fcc);	
 
-// If we found the old one then we must create all the new ones
+// Si encontramos el anterior, debemos crear todos los nuevos
 //
 if ($delete_old) {
 	$list = daynight_list();
@@ -71,7 +71,7 @@ if ($delete_old) {
 $fcc->update();
 unset($fcc);	
 
-// Sqlite3 does not like this syntax, but no migration needed since it started in 2.5
+// A Sqlite3 no le gusta esta sintaxis, pero no se necesita migración ya que empezó en 2.5
 //
 if($amp_conf["AMPDBENGINE"] != "sqlite3")  {
 	outn(__("changing primary keys to all fields.."));

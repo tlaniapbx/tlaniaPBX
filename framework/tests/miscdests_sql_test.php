@@ -1,8 +1,8 @@
 <?php
 /*
- * SQL-injection regression test for miscdests (found by the 2026-11-16 web
- * CRUD test review): miscdests_get/del/update interpolated $id, which comes
- * from the request's extdisplay, straight into the SQL.
+ * Prueba de regresión de inyección SQL para miscdests (hallada por la revisión de la
+ * prueba CRUD web del 2026-11-16): miscdests_get/del/update interpolaban $id, que proviene
+ * del extdisplay de la petición, directamente en el SQL.
  *
  * Usage: php -d error_reporting=-1 framework/tests/miscdests_sql_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.

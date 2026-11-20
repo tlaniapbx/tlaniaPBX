@@ -1,9 +1,9 @@
 <?php
-// Seeds the upgrade test fixtures through the real issabelPBX functions, the
-// ones the Extensions and Trunks pages call: a PJSIP extension 7001 with a
-// voicemail box and a PJSIP trunk "upgtrunk". Run inside the container as the
-// asterisk user (like php-fpm): runuser -u asterisk -- php seed.php
-// Idempotent: does nothing when the fixtures already exist.
+// Siembra los fixtures de la prueba de actualización mediante las funciones reales de issabelPBX,
+// las que llaman las páginas de Extensions y Trunks: una extensión PJSIP 7001 con un
+// buzón de voz y una troncal PJSIP "upgtrunk". Se ejecuta dentro del contenedor como el
+// usuario asterisk (como php-fpm): runuser -u asterisk -- php seed.php
+// Idempotente: no hace nada cuando los fixtures ya existen.
 $bootstrap_settings['issabelpbx_auth'] = false;
 if (!@include_once('/etc/issabelpbx.conf')) {
     fwrite(STDERR, "seed: cannot bootstrap issabelPBX\n");
@@ -14,7 +14,7 @@ $ext = '7001';
 $done = array();
 
 if (!core_users_get($ext)) {
-    // what the Extensions page posts for a new PJSIP extension
+    // lo que la página Extensions envía para una nueva extensión PJSIP
     $_REQUEST = array(
         'display' => 'extensions', 'action' => 'add', 'tech' => 'pjsip',
         'extension' => $ext, 'name' => 'Upgrade Test', 'outboundcid' => '',
@@ -55,7 +55,7 @@ if (!core_users_get($ext)) {
 }
 
 if (!$db->getOne("SELECT COUNT(*) FROM trunks WHERE channelid='upgtrunk'")) {
-    // the userconfig the Trunks page builds from its pjsip_* fields
+    // el userconfig que la página Trunks construye a partir de sus campos pjsip_*
     $userconfig = "context=from-pstn\ntransport=transport-udp\nserver=203.0.113.10\n"
         ."port=5060\nusername=upgtrunk\nsecret=UpgTrunkSecret9\nauthentication=outbound\n"
         ."registration=none\nqualify_frequency=60\ndtmf_mode=auto\ncodecs=ulaw,alaw\n";

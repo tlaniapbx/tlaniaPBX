@@ -7,10 +7,10 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /* $Id */
 
 
-// This is the hook for 'destinations'
+// Este es el hook para 'destinations'
 function disa_destinations() {
 	$results = disa_list();
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	if (isset($results)) {
 		foreach($results as $result){
 			$extens[] = array('destination' => 'disa,'.$result['disa_id'].',1', 'description' => $result['displayname']);
@@ -45,7 +45,7 @@ function disa_getdestinfo($dest) {
 	}
 }
 
-// This actually generates the dialplan
+// Esto es lo que realmente genera el dialplan
 function disa_get_config($engine) {
 	global $ext;
 	switch($engine) {
@@ -55,8 +55,8 @@ function disa_get_config($engine) {
 			foreach($disalist as $item) {
 				$nopass = false;
 
-				// delete it incase there was one from before (of course if it was deleted???
-				// this should all be done properly in class, see pinsets, but for now ...
+				// eliminarlo por si existía uno de antes (¿y si fue eliminado?
+				// todo esto debería hacerse bien en la clase, ver pinsets, pero por ahora ...
 				//
 				$filename = "/etc/asterisk/disa-".$item['disa_id'].".conf";
 				if (file_exists($filename)) {
@@ -69,7 +69,7 @@ function disa_get_config($engine) {
 					if (count($pinarr) > 1) {
 						$is_file = true;
 						foreach($pinarr as $pin) {
-							// Don't support remote MWI, too easy for users to break.
+							// No soportar MWI remoto, es muy fácil que los usuarios lo rompan.
 							fwrite($fh, "$pin\n");
 						}
 						fclose($fh);
@@ -82,7 +82,7 @@ function disa_get_config($engine) {
 				}
 
 				$thisitem = disa_get(ltrim($item['disa_id']));
-				// add dialplan
+				// agregar dialplan
 
 				if ($thisitem['needconf'] == 'CHECKED') {
 					$ext->add('disa', $item['disa_id'], '', new ext_setvar('RESCOUNT', '1'));
@@ -125,7 +125,7 @@ function disa_get_config($engine) {
 
 			foreach (array('_[0-9a-zA-Z]','_[0-9a-zA-Z*#].') as $exten) {
 				$ext->add($context, $exten, '', new ext_noop('called ${EXTEN} in ${DISACONTEXT} by ID: ${CUT(DISA,^,2)}'));
-				$ext->add($context, $exten, '', new ext_dial('Local/${EXTEN}@${DISACONTEXT}', '300,${HANGUP}'));  // Regular Trunk Dial
+				$ext->add($context, $exten, '', new ext_dial('Local/${EXTEN}@${DISACONTEXT}', '300,${HANGUP}'));  // Marcado normal por trunk
 				$ext->add($context, $exten, '', new ext_gosub('1', 's-${DIALSTATUS}'));
 				$ext->add($context, $exten, '', new ext_goto('${CUT(DISA,^,1)},${CUT(DISA,^,2)},${CUT(DISA,^,3)}'));
 			}
@@ -156,9 +156,9 @@ function disa_list() {
 	$results = sql("SELECT * FROM disa","getAll",DB_FETCHMODE_ASSOC);
 	if(is_array($results)){
 		foreach($results as $result){
-			// check to see if we have a dept match for the current AMP User.
+			// verificar si hay una coincidencia de departamento para el usuario AMP actual.
 			if (!isset($results['deptname']) || checkDept($result['deptname'])){
-				// return this item's dialplan destination, and the description
+				// devolver el destino de dialplan de este elemento y la descripción
 				$allowed[] = $result;
 			}
 		}
@@ -171,7 +171,7 @@ function disa_list() {
 }
 
 function disa_get($id){
-	//get all the variables for the meetme
+	//obtener todas las variables del meetme
 	$results = sql("SELECT * FROM disa WHERE disa_id = '$id'","getRow",DB_FETCHMODE_ASSOC);
 	return $results;
 }

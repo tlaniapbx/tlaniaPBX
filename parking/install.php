@@ -1,7 +1,7 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-//for translation only
+//solo para traducción
 if (false) {
   __("Pickup ParkedCall Any");
   __("Park Prefix");
@@ -53,23 +53,23 @@ foreach ($sql as $t => $s) {
 $sql = "SELECT * FROM parkplus WHERE defaultlot = 'yes'";
 $default_lot = sql($sql,"getAll");
 
-// There should never be more than a single default lot so just blow them
-// all away if we or esomeone did something dumb.
+// Nunca debería haber más de un lote predeterminado, así que se eliminan
+// todos si nosotros o alguien hizo algo mal.
 if (count($default_lot) > 1) {
 	out(__("ERROR: too many default lots detected, deleting and reinitializing"));
 	$sql = "DELETE FROM parkplus WHERE defaultlot = 'yes'";
 	sql($sql);
-	//We deleted all default lots to we need to trick the system into reinstalling the default lot!
+	//Eliminamos todos los lotes predeterminados, por lo que hay que engañar al sistema para que reinstale el lote predeterminado.
 	$default_lot = 0;
 }
 
-//If we have a default parking lot and we are within the new verion then we should check to make sure destination isn't blank
+//Si tenemos un lote de parking predeterminado y estamos en la nueva versión, hay que verificar que el destino no esté vacío
 if(count($default_lot) == 1 && empty($default_lot[0]['dest'])) {
 	$sql = "UPDATE parkplus SET dest = 'app-blackhole,hangup,1' WHERE defaultlot = 'yes'";
 	sql($sql);
 }
 
-//Add default parking lot or try to migrate the old one.
+//Agregar el lote de parking predeterminado o intentar migrar el anterior.
 if (count($default_lot) == 0) {
 
 	outn(__("Initializing default parkinglot.."));

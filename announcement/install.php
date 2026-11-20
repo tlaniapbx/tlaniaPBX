@@ -22,32 +22,32 @@ if(DB::IsError($check)) {
 	die_issabelpbx("Can not create announcement table");
 }
 
-// Version 0.3 adds auto-return to IVR
+// La versión 0.3 agrega retorno automático al IVR
 $sql = "SELECT return_ivr FROM announcement";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
     $sql = "ALTER TABLE announcement ADD return_ivr TINYINT(1) NOT NULL DEFAULT 0;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
 }
 
-// Version 0.4 adds auto-return to IVR
+// La versión 0.4 agrega retorno automático al IVR
 $sql = "SELECT noanswer FROM announcement";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
     $sql = "ALTER TABLE announcement ADD noanswer TINYINT(1) NOT NULL DEFAULT 0;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
 }
 
-// Version 0.8 upgrade
+// Actualización a la versión 0.8
 $repeat = (($amp_conf["AMPDBENGINE"] == "sqlite") || ($amp_conf["AMPDBENGINE"] == "sqlite3")) ? "repeat":"`repeat`";
 $sql = "SELECT $repeat FROM announcement";
 $check = @$db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(! DB::IsError($check)) {
-    // Change field name because php5 was not happy with repeat
+    // Se cambia el nombre del campo porque php5 no aceptaba repeat
     //
     $sql = "ALTER TABLE announcement CHANGE $repeat repeat_msg VARCHAR( 2 ) NOT NULL DEFAULT '' ;"; 
     $result = $db->query($sql);
@@ -56,11 +56,11 @@ if(! DB::IsError($check)) {
     }
 }
 
-// Version 0.6 adds repeat_msg
+// La versión 0.6 agrega repeat_msg
 $sql = "SELECT repeat_msg FROM announcement";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
     $sql = "ALTER TABLE announcement ADD repeat_msg VARCHAR(2) NOT NULL DEFAULT '';";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -69,7 +69,7 @@ if(DB::IsError($check)) {
 $results = array();
 $sql = "SELECT announcement_id, post_dest FROM announcement";
 $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
-if (!DB::IsError($results)) { // error - table must not be there
+if (!DB::IsError($results)) { // error: la tabla no debe existir
 	foreach ($results as $result) {
 		$old_dest  = $result['post_dest'];
 		$announcement_id    = $result['announcement_id'];
@@ -85,13 +85,13 @@ if (!DB::IsError($results)) { // error - table must not be there
 	}
 }
 
-// Version 2.5 migrate to recording ids
+// Versión 2.5: migrar a ids de grabaciones
 //
 outn(__("Checking if recordings need migration.."));
 $sql = "SELECT recording_id FROM announcement";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	//  Add recording_id field
+	//  Agregar el campo recording_id
 	//
 	out(__("migrating"));
 	outn(__("adding recording_id field.."));
@@ -104,7 +104,7 @@ if(DB::IsError($check)) {
 		out(__("ok"));
 	}
 
-	// Get all the valudes and replace them with recording_id
+	// Obtener todos los valores y reemplazarlos por recording_id
 	//
 	outn(__("migrate to recording ids.."));
   $sql = "SELECT `announcement_id`, `recording` FROM `announcement`";
@@ -132,7 +132,7 @@ if(DB::IsError($check)) {
 	}
 	out(sprintf(__("migrated %s entries"),$count));
 
-	// Now remove the old recording field replaced by new id field
+	// Ahora eliminar el campo recording anterior, reemplazado por el nuevo campo id
 	//
 	outn(__("dropping recording field.."));
   $sql = "ALTER TABLE `announcement` DROP `recording`";
@@ -151,7 +151,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT tts_lang FROM announcement";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
 	outn(__("adding tts_lang and tts_text fields.."));
     $sql = "ALTER TABLE announcement ADD `tts_lang` VARCHAR( 10 ) NOT NULL DEFAULT 'en-US'";
     $result = $db->query($sql);

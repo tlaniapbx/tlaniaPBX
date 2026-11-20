@@ -3,7 +3,7 @@
 
 /********************************************************
 *                                                       *
-*                  API FUNCTIONS                        *
+*                  FUNCIONES DE LA API                *
 *                                                       *
 ********************************************************/
 
@@ -66,7 +66,7 @@ function bosssecretary_get_config($engine){
                     $astman->database_put("bosssecretary","group/$id_group/member/$extension", "secretary");
                     $astman->database_put("bosssecretary","group/member/$extension", $id_group);
                 }
-                // chiefs are optional: groups without one have no "chiefs" key
+                // los jefes son opcionales: los grupos sin jefe no tienen la clave "chiefs"
                 foreach ((isset($group["chiefs"]) ? $group["chiefs"] : array()) as $extension)
                 {
                     $astman->database_put("bosssecretary","group/$id_group/member/$extension", "chief");
@@ -194,7 +194,7 @@ function bosssecretary_get_config($engine){
 
 /********************************************************
  *                                                        *
- *                     DATABASE FUNCTIONS                    *
+ *                     FUNCIONES DE BASE DE DATOS                    *
  *                                                        *
  ********************************************************/
 
@@ -245,11 +245,11 @@ function bosssecretary_to_group($groups)
         {
             $newGroup[$group["id_group"]] =  $group;
             $newGroup[$group["id_group"]]["bosses"] = array();
-            // isset is so much faster than in_array ;)
+            // isset es mucho más rápido que in_array ;)
             $newGroup[$group["id_group"]]["bosses"][$group["boss_extension"]] = $group["boss_extension"];
 
             $newGroup[$group["id_group"]]["secretaries"] = array();
-            // isset is so much faster than in_array ;)
+            // isset es mucho más rápido que in_array ;)
             $newGroup[$group["id_group"]]["secretaries"][$group["secretary_extension"]] = $group["secretary_extension"];
 
             if (isset($group["chief_extension"]))
@@ -260,12 +260,12 @@ function bosssecretary_to_group($groups)
         }
         else
         {
-            // isset is so much faster than in_array ;)
+            // isset es mucho más rápido que in_array ;)
             if (!isset($newGroup[$group["id_group"]]["bosses"][$group["boss_extension"]]))
             {
                 $newGroup[$group["id_group"]]["bosses"][$group["boss_extension"]] = $group["boss_extension"];
             }
-            // isset is so much faster than in_array ;)
+            // isset es mucho más rápido que in_array ;)
             if (!isset($newGroup[$group["id_group"]]["secretaries"][$group["secretary_extension"]]))
             {
                 $newGroup[$group["id_group"]]["secretaries"][$group["secretary_extension"]] = $group["secretary_extension"];
@@ -699,7 +699,7 @@ function bosssecretary_get_data_of_group($group)
 {
     global $db;
 
-    // we use LEFT JOIN because at least we wanna to know info group (id_group and label)!
+    // usamos LEFT JOIN porque al menos queremos conocer la información del grupo (id_group y label)
     $sql = "SELECT
         g.id_group, 
         g.label, 
@@ -746,7 +746,7 @@ function bosssecretary_extension_exists($ext){
 
 /********************************************************
  *                                                        *
- *                     UTILS FUNCTIONS                        *
+ *                     FUNCIONES DE UTILIDAD                        *
  *                                                        *
  ********************************************************/
 
@@ -812,7 +812,7 @@ function bosssecretary_str_extensions_to_array($strExtensions)
     {
         $ext = str_replace('\n','', $ext);
         $ext = trim($ext);
-        if (empty($ext) and $ext != '0') // 0 is considered an empty string by some versions of php
+        if (empty($ext) and $ext != '0') // 0 se considera una cadena vacía en algunas versiones de php
             unset($arrExtensions[$key]);
     }
     return $arrExtensions;
@@ -879,7 +879,7 @@ function bosssecretary_set_params_to_edit( $records)
 
 /********************************************************
  *                                                      *
- *                     GUI FUNCTIONS                    *
+ *                     FUNCIONES DE LA GUI                    *
  *                                                      *
  ********************************************************/
 

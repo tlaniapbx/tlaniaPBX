@@ -1,26 +1,26 @@
 <?php
 /*
- * AMI client for transport_scenarios.sh (scenario A). Runs inside the PBX
- * container as the asterisk user:
+ * Cliente AMI para transport_scenarios.sh (escenario A). Se ejecuta dentro del contenedor
+ * de la PBX como el usuario asterisk:
  *
- *   php ami_client.php raw USER SECRET [ACTION...]
- *       Raw TCP session to 127.0.0.1:5038: Login with USER/SECRET, then each
- *       ACTION (Ping, CoreStatus, Command, Originate). Prints one line per
- *       step: "<step>: <Response> | <Message>".
+ *   php ami_client.php raw USER SECRET [ACCIÓN...]
+ *       Sesión TCP cruda a 127.0.0.1:5038: Login con USER/SECRET, luego cada
+ *       ACTION (Ping, CoreStatus, Command, Originate). Imprime una línea por
+ *       paso: "<paso>: <Response> | <Message>".
  *   php ami_client.php events USER SECRET on|off SECONDS READYFILE
- *       Login with "Events: on|off", touch READYFILE, collect events for
- *       SECONDS and print "EVENTS <count> <name=count,...>".
+ *       Login con "Events: on|off", crea READYFILE con touch, recopila eventos durante
+ *       SECONDS e imprime "EVENTS <cantidad> <nombre=cantidad,...>".
  *   php ami_client.php getvar CHANNEL VARIABLE
- *       GetVar through the framework's php-asmanager ($astman from bootstrap).
+ *       GetVar mediante el php-asmanager del framework ($astman del bootstrap).
  *   php ami_client.php restart DIR
- *       Framework php-asmanager ($astman from bootstrap, AMPMGRUSER) across an
- *       Asterisk restart driven by the shell through marker files in DIR:
- *       touch DIR/ready, wait DIR/bounced (Asterisk restarted and fully
- *       booted) -> Command must succeed through the library's reconnect.
+ *       php-asmanager del framework ($astman del bootstrap, AMPMGRUSER) a través de un
+ *       reinicio de Asterisk dirigido por el shell mediante archivos marcador en DIR:
+ *       touch DIR/ready, esperar DIR/bounced (Asterisk reiniciado y totalmente
+ *       arrancado) -> Command debe tener éxito mediante la reconexión de la biblioteca.
  *   php ami_client.php down DIR
- *       Same library while Asterisk is stopped: touch DIR/ready, wait
- *       DIR/down -> Command must return false in bounded time (no fatal),
- *       touch DIR/downdone, wait DIR/up -> Command must reconnect.
+ *       La misma biblioteca mientras Asterisk está detenido: touch DIR/ready, esperar
+ *       DIR/down -> Command debe devolver false en un tiempo acotado (sin fatal),
+ *       touch DIR/downdone, esperar DIR/up -> Command debe reconectar.
  */
 
 function say($s) { echo $s, "\n"; @ob_flush(); flush(); }
@@ -47,7 +47,7 @@ function raw_action($fp, $action, $fields, $id) {
     $req = "Action: $action\r\nActionID: $id\r\n";
     foreach ($fields as $k => $v) $req .= "$k: $v\r\n";
     fwrite($fp, $req . "\r\n");
-    // skip events until the response for this ActionID
+    // descartar eventos hasta la respuesta de este ActionID
     while (($pkt = raw_read_packet($fp)) !== false) {
         if (isset($pkt['Response']) && ($pkt['ActionID'] ?? '') === $id) return $pkt;
     }
@@ -110,7 +110,7 @@ if ($mode === 'events') {
     exit(0);
 }
 
-// framework modes: $astman comes from the IssabelPBX bootstrap (AMPMGRUSER)
+// modos del framework: $astman viene del bootstrap de IssabelPBX (AMPMGRUSER)
 $bootstrap_settings['issabelpbx_auth'] = false;
 require '/etc/issabelpbx.conf';
 if (!$astman) { say('BOOTSTRAP: no $astman'); exit(4); }

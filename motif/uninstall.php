@@ -18,22 +18,22 @@ $sql = 'SELECT * FROM `motif`';
 $accounts = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
 
 foreach($accounts as $list) {
-	//Get settings from DB and see if we created a trunk
+	//Obtiene los ajustes de la DB y verifica si creamos una troncal
 	$sql = 'SELECT * FROM `motif` WHERE `id` = '.$db->escapeSimple($list['id']);
 	$a = sql($sql, 'getRow', DB_FETCHMODE_ASSOC);
 	$s = unserialize($a['settings'], array('allowed_classes' => false));
 
-	//If we created a trunk then delete it
+	//Si creamos una troncal, la elimina
 	if(isset($s['trunk_number'])) {
 		core_trunks_del($s['trunk_number']);
 	}
 
-	//If we created a route then delete it
+	//Si creamos una ruta, la elimina
 	if(isset($s['obroute_number'])) {
 		core_routing_delbyid($s['obroute_number']);
 	}
 
-	//Delete our settings from our own DB
+	//Elimina nuestros ajustes de nuestra propia DB
 	$sql = "DELETE FROM `motif` WHERE id = ".$db->escapeSimple($list['id']);
 	sql($sql);
 }

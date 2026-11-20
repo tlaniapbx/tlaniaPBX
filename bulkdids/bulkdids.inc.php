@@ -5,13 +5,13 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //  Portions Copyright 2009, 2011 Mikael Carlsson, mickecamino@gmail.com
 //	Copyright 2013 Schmooze Com Inc.
 //
-/* functions.inc.php - functions for BulkDIDs module. */
+/* functions.inc.php - funciones del módulo BulkDIDs. */
 
 $modInstall = module_getinfo();
 
 $bulkdids_lang_exists = false;
 if (($modInstall['languages']['status'] ?? null) == MODULE_STATUS_ENABLED && file_exists("modules/languages/functions.inc.php")) {
-	include_once("modules/languages/functions.inc.php"); // for using languages functions to retrieve language setting
+	include_once("modules/languages/functions.inc.php"); // para usar las funciones de languages y obtener la configuración de idioma
 
 	if (function_exists("languages_incoming_get") && function_exists("languages_incoming_update")) {
 		$bulkdids_lang_exists    = true;
@@ -20,7 +20,7 @@ if (($modInstall['languages']['status'] ?? null) == MODULE_STATUS_ENABLED && fil
 
 $bulkdids_cidlookup_exists = false;
 if (($modInstall['cidlookup']['status'] ?? null) == MODULE_STATUS_ENABLED && file_exists("modules/cidlookup/functions.inc.php")) {
-	include_once("modules/cidlookup/functions.inc.php"); // for using cidlookup functions to retrieve cidlookup setting
+	include_once("modules/cidlookup/functions.inc.php"); // para usar las funciones de cidlookup y obtener la configuración de cidlookup
 
 	if (function_exists("cidlookup_did_add") && function_exists("cidlookup_did_del")) {
 		$bulkdids_cidlookup_exists    = true;
@@ -29,7 +29,7 @@ if (($modInstall['cidlookup']['status'] ?? null) == MODULE_STATUS_ENABLED && fil
 
 $bulkdids_fax_exists = false;
 if (($modInstall['fax']['status'] ?? null) == MODULE_STATUS_ENABLED && file_exists("modules/fax/functions.inc.php")) {
-	include_once("modules/fax/functions.inc.php"); // for using fax functions to retreive fax settings
+	include_once("modules/fax/functions.inc.php"); // para usar las funciones de fax y obtener la configuración de fax
 
 	if (function_exists("fax_save_incoming") && function_exists("fax_delete_incoming")) {
 		$bulkdids_fax_exists = true;
@@ -85,7 +85,7 @@ function bulkdids_exportdids_all() {
 			$csv_line[19]	= isset($fax_info['destination'])?$fax_info['destination']:"";
 		}
 		for ($i = 0; $i < count($csv_line); $i++) {
-			/* If the string contains a comma, enclose it in double-quotes. */
+			/* Si la cadena contiene una coma, encerrarla entre comillas dobles. */
 			if (strpos($csv_line[$i], ",") !== FALSE) {
 				$csv_line[$i] = "\"" . $csv_line[$i] . "\"";
 			}
@@ -114,26 +114,26 @@ function bulkdids_get_all_dids() {
 }
 
 function bulkdids_force_download ($data, $name, $mimetype="", $filesize=false) {
-    // File size not set?
+    // ¿Tamaño de archivo no definido?
     if ($filesize == false OR !is_numeric($filesize)) {
         $filesize = strlen($data);
     }
-    // Mimetype not set?
+    // ¿Mimetype no definido?
     if (empty($mimetype)) {
         $mimetype = "application/octet-stream";
     }
-    // Make sure there's not anything else left
+    // Asegurarse de que no quede nada más
     bulkdids_ob_clean_all();
-    // Start sending headers
-    header("Pragma: public"); // required
+    // Empezar a enviar los encabezados
+    header("Pragma: public"); // requerido
     header("Expires: 0");
     header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
-    header("Cache-Control: private",false); // required for certain browsers
+    header("Cache-Control: private",false); // requerido por ciertos navegadores
     header("Content-Transfer-Encoding: binary");
     header("Content-Type: " . $mimetype);
     header("Content-Length: " . $filesize);
     header("Content-Disposition: attachment; filename=\"" . $name . "\";" );
-    // Send data
+    // Enviar los datos
     echo $data;
     die();
 }

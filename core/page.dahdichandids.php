@@ -52,7 +52,7 @@ $helptext = __("DAHDI Channel DIDs allow you to assign a DID to specific DAHDI C
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 if ($extdisplay != '') {
-    // load
+    // cargar
     $row = core_dahdichandids_get($extdisplay);
     
     $description = $row['description'];
@@ -135,5 +135,5 @@ function checkDAHDIchandid(theForm) {
 }
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegurarse de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

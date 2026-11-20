@@ -28,7 +28,7 @@ $().ready(function() {
 	if (isset($_GET['optype'])) {
 		$op_type = htmlspecialchars($_GET['optype']);
 	}
-	// Check if we need to display a form
+	// Verifica si hace falta mostrar un formulario
 	if ($op_type != null and $op_type !== 'delete_firmware') {
 ?>
 		$('div[id=<?php echo $op_type?>]').show();
@@ -128,7 +128,7 @@ function perform_download(version) {
 	<!-- <input type="button" id="upload_firmware" value="Upload Firmware" onClick="parent.location='config.php?type=setup&display=digium_phones&digium_phones_form=firmware_edit&optype=upload_firmware'"/> -->
 </div>
 
-<!-- Hidden edit/info forms -->
+<!-- Formularios ocultos de edición/información -->
 
 <div id="edit_firmware" style="display: none; margin-right:auto;">
 	<?php

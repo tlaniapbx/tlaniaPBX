@@ -2,21 +2,21 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /************************************************************************************************************
- * Hook Exentions/Users to allow an extension to indicate if the Queue should ignore it's state information
- * when it is acting as a Queue Member (Agent).
+ * Engancha Extensions/Users para permitir que una extensión indique si la cola debe ignorar su información de estado
+ * cuando actúa como miembro de cola (Agente).
  */
 function queues_get_qnostate($exten) {
 	global $astman;
 	global $amp_conf;
 
-	// Retrieve the qnostate configuraiton from this user from ASTDB
+	// Recuperar de ASTDB la configuración qnostate de este usuario
 	if ($astman) {
 		$qnostate = $astman->database_get("AMPUSER",$exten."/queues/qnostate");
 	} else {
 		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 
-	// If it's blank, set it to 'usestate'
+	// Si está en blanco, establecerlo en 'usestate'
 	return ($qnostate == 'ignorestate' ? $qnostate : 'usestate');
 }
 
@@ -24,7 +24,7 @@ function queues_set_qnostate($exten,$qnostate) {
 	global $astman;
 	global $amp_conf;
 	
-	// Update the settings in ASTDB
+	// Actualizar los ajustes en ASTDB
 	if ($astman) {
 		$astman->database_put("AMPUSER",$exten."/queues/qnostate",$qnostate);
 	} else {
@@ -39,22 +39,22 @@ function queues_applyhooks() {
     $currentcomponent->addoptlistitem('qnostate', 'ignorestate',_dgettext('queues','Ignore State'));
 	$currentcomponent->setoptlistopts('qnostate', 'sort', false);
 
-	// Add the 'process' function - this gets called when the page is loaded, to hook into 
-	// displaying stuff on the page.
+	// Agregar la función 'process': se invoca cuando se carga la página, para engancharse a
+	// la visualización de contenido en la página.
 	$currentcomponent->addguifunc('queues_configpageload',9);
 
 }
 
-// This is called before the page is actually displayed, so we can use addguielem().
+// Esto se invoca antes de mostrar realmente la página, por lo que podemos usar addguielem().
 function queues_configpageload() {
 	global $currentcomponent;
 
-	// Init vars from $_REQUEST[]
+	// Inicializar variables desde $_REQUEST[]
 	$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     $display = isset($_REQUEST['display'])?$_REQUEST['display']:null;
 	
-	// Don't display this stuff it it's on a 'This xtn has been deleted' page.
+	// No mostrar esto si está en una página de 'Esta extensión ha sido eliminada'.
 	if ($action != 'del' && $display=='extensions') {
 
 		$qnostate = queues_get_qnostate($extdisplay);
@@ -82,7 +82,7 @@ function queues_configpageload() {
 }
 
 function queues_configprocess() {
-	//create vars from the request
+	//crear variables a partir del request
 	$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 	$id = isset($_REQUEST['id'])?$_REQUEST['id']:null;
 	$ext = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
@@ -99,11 +99,11 @@ function queues_configprocess() {
 		if (!isset($GLOBALS['abort']) || $GLOBALS['abort'] !== true) {
 			queues_set_qnostate($extdisplay, $qnostate);
 		}
-	} // if 'del' then core will remove the entire tree
+	} // si es 'del', core eliminará todo el árbol
 }
 
 function queues_hook_core($viewing_itemid, $request) {
-// This is empty. Need to be here for the queues_hookProcess_core function to work
+// Está vacío. Debe estar aquí para que funcione la función queues_hookProcess_core
 }
 
 function queues_hookProcess_core($viewing_itemid, $request) {
@@ -113,25 +113,25 @@ function queues_hookProcess_core($viewing_itemid, $request) {
 		return;
 	switch ($request['action']) {
 		case 'del':
-			// Get all members that exists in any queue, if any
+			// Obtener todos los miembros que existen en alguna cola, si hay
 			$members = queues_get_members();
-			// We need to track the array index
+			// Necesitamos llevar el control del índice del arreglo
 			$item = 0;
-			// Scan all members until we find a match
+			// Recorrer todos los miembros hasta encontrar una coincidencia
 			foreach ($members as $member) {
 				preg_match("/^Local\/([\d]+)\@*/",$member,$matches);
 				if($matches[1] == $viewing_itemid) {
-					// We got a match, now delete that member from all queues
-					// Strip the penalty from the member
+					// Hay coincidencia, ahora eliminar ese miembro de todas las colas
+					// Quitar la penalización del miembro
 					$member_to_delete = explode(',',$members[$item]);
 					$sql = "DELETE FROM queues_details WHERE data LIKE '$member_to_delete[0]%'";
 					$result = $db->query($sql);
 					if($db->IsError($result)) {
 						die_issabelpbx($result->getMessage().$sql);
 					}
-					// Now we are done, no need to scan the rest of the entries
-					// Break out of the foreach loop
-					// TODO: I think it is neccessary to sort the flag value??
+					// Ya terminamos, no hace falta recorrer el resto de las entradas
+					// Salir del bucle foreach
+					// TODO: ¿creo que es necesario ordenar el valor del flag??
 					break;
 				}
 				$item ++;

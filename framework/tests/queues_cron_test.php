@@ -1,13 +1,13 @@
 <?php
 /*
- * TD-32 regression test for queues_set_backup_cron() (queues/functions.inc/cron.php).
+ * Prueba de regresión TD-32 de queues_set_backup_cron() (queues/functions.inc/cron.php).
  *
- * With cron_random=true the schedule switch falls through from the widest
- * period (annually) down to hourly, accumulating month, dom, dow, hour and
- * minute on top of the 'command' key. Any $cron=array() reset inside that
- * fallthrough drops the command, so edit_crontab() schedules nothing.
- * The random day of month must also exist in every month (1..28), otherwise
- * an annual reset such as "Feb 31" never fires.
+ * Con cron_random=true el switch de programación cae en cascada desde el período
+ * más amplio (anual) hasta cada hora, acumulando mes, dom, dow, hora y
+ * minuto sobre la clave 'command'. Cualquier reinicio $cron=array() dentro de esa
+ * cascada elimina el comando, así que edit_crontab() no programa nada.
+ * El día del mes aleatorio también debe existir en todos los meses (1..28); de lo contrario
+ * un reinicio anual como "31 de febrero" nunca se dispara.
  *
  * Usage: php -d error_reporting=-1 framework/tests/queues_cron_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -25,7 +25,7 @@ $amp_conf = array('AMPBIN' => '/var/lib/asterisk/bin');
 $fixture_queues = array();
 $crontab_adds = array();
 
-/* Stubs for the issabelPBX functions queues_set_backup_cron() depends on. */
+/* Stubs de las funciones de issabelPBX de las que depende queues_set_backup_cron(). */
 function queues_list($listall = false) {
 	$list = array();
 	foreach (array_keys($GLOBALS['fixture_queues']) as $id) {
@@ -54,7 +54,7 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* Runs the scheduler for one queue and returns the single crontab entry it added (or null). */
+/* Ejecuta el planificador para una cola y devuelve la única entrada de crontab que añadió (o null). */
 function schedule_for(array $details) {
 	$GLOBALS['fixture_queues'] = array('800' => $details);
 	$GLOBALS['crontab_adds'] = array();
@@ -93,7 +93,7 @@ foreach ($expected_fields as $schedule => $fields) {
 	check("random $schedule: timing fields are ".implode(',', $fields), $timing === $want, var_export($entry, true));
 }
 
-/* Random values must stay in range over many draws (dom <= 28 so every month has it). */
+/* Los valores aleatorios deben mantenerse en rango tras muchos sorteos (dom <= 28 para que todo mes lo tenga). */
 $out_of_range = array();
 for ($i = 0; $i < 500; $i++) {
 	$entry = schedule_for(array('cron_random' => 'true', 'cron_schedule' => 'annually'));
@@ -106,13 +106,13 @@ for ($i = 0; $i < 500; $i++) {
 check('random annually: month/dom/hour/minute within valid ranges over 500 draws (dom 1..28)',
 	$out_of_range === array(), implode(' ', array_slice(array_unique($out_of_range), 0, 10)));
 
-/* Previous behavior of the non-random paths is unchanged. */
+/* El comportamiento anterior de las rutas no aleatorias no cambia. */
 $entry = schedule_for(array('cron_schedule' => 'daily'));
 check('fixed daily: event=daily with command', $entry === array('command' => $command, 'event' => 'daily'), var_export($entry, true));
 check('never: nothing scheduled', schedule_for(array('cron_schedule' => 'never')) === null);
 check('missing schedule defaults to never', schedule_for(array()) === null);
 $entry = schedule_for(array('cron_schedule' => 'custom', 'cron_minute' => '5', 'cron_hour' => '2'));
-/* edit_crontab() drops any entry without 'command' ("no command? No cron!"), so custom must keep it. */
+/* edit_crontab() descarta cualquier entrada sin 'command' ("no command? No cron!"), así que custom debe conservarlo. */
 check('custom: command preserved with explicit minute/hour, rest *',
 	$entry === array('command' => $command, 'minute' => '5', 'dom' => '*', 'dow' => '*', 'hour' => '2', 'month' => '*'), var_export($entry, true));
 

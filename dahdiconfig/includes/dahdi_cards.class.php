@@ -2,7 +2,7 @@
 /**
 * DAHDI CARDS
 *
-* This class contains all the functions necessary to manage DAHDi hardware.
+* Esta clase contiene todas las funciones necesarias para administrar el hardware DAHDi.
 */
 class dahdi_cards {
 	public $original_global = array();
@@ -10,11 +10,11 @@ class dahdi_cards {
 	public $original_system = array();
 	public $systemsettings_conf = '';
 	public $has_echo_can = false;
-	private $analog_ports = array();	// stores all analog port info
+	private $analog_ports = array();	// almacena la información de todos los puertos analógicos
 	private $systemsettings = array(
 		'tone_region' => 'us'
 	);
-	private $modprobe = array(		// modprobe array of values
+	private $modprobe = array(		// arreglo de valores de modprobe
 		'module_name'=>'wctdm24xxp',
 		'opermode_checkbox'=>FALSE,
 		'opermode'=>'USA',
@@ -42,7 +42,7 @@ class dahdi_cards {
 		'defaultlinemode_checkbox' => FALSE,
 		'defaultlinemode' => 'T1'
 	);
-	private $globalsettings = array(		// global array of values
+	private $globalsettings = array(		// arreglo global de valores
 		'language'=>'en',
 		'busydetect'=>'yes',
 		'busycount'=>'10',
@@ -61,38 +61,38 @@ class dahdi_cards {
 		'rxgain'=>'0.0',
 		'txgain'=>'0.0'
 	);
-	private $configured_hdwr = array(); 	// The hardware already configured
+	private $configured_hdwr = array(); 	// El hardware ya configurado
 	private $channels = array();
 	private $chan_dahdi_conf;		// /etc/asterisk/chan_dahdi_additional.conf
-	private $dahdi_scan;			// The output of a DAHDi scan
-	private $detected_hdwr = array();	// Existing hardware on the sys
-	private $drivers_list = array(); // List of available drivers
-	private $echocans = array(		// List of possible echo cancellers
+	private $dahdi_scan;			// La salida de un escaneo de DAHDi
+	private $detected_hdwr = array();	// Hardware existente en el sistema
+	private $drivers_list = array(); // Lista de drivers disponibles
+	private $echocans = array(		// Lista de posibles cancelaciones de eco
 		'mg2'=>0,
 		'kb1'=>1,
 		'sec'=>2,
 		'sec2'=>3,
 		'hpec'=>4
 	);
-	private $error_msg = '';		// The latest error message
+	private $error_msg = '';		// El último mensaje de error
 	private $fxo_ports = array();
 	private $fxs_ports = array();
-	private $groups = array();		// DAHDi Groups
+	private $groups = array();		// Grupos de DAHDi
 	private $hardware = array();
-	private $has_analog_hdwr = FALSE;	// If the sys has analog hardware
-	private $has_vpm = FALSE;		// If the sys has echo can
-	private $has_digital_hdwr = FALSE;	// If the sys has digital hardware
-	private $has_gsm_hdwr = FALSE;	// If the sys has digital hardware
-	private $hdwr_changes = FALSE;		// If hardware has changed since last configure
-	private $module_name = 'wctdm24xxp';	// The module used
-	private $ports_signalling = array(	// The ports signalling
+	private $has_analog_hdwr = FALSE;	// Si el sistema tiene hardware analógico
+	private $has_vpm = FALSE;		// Si el sistema tiene cancelación de eco
+	private $has_digital_hdwr = FALSE;	// Si el sistema tiene hardware digital
+	private $has_gsm_hdwr = FALSE;	// Si el sistema tiene hardware digital
+	private $hdwr_changes = FALSE;		// Si el hardware ha cambiado desde la última configuración
+	private $module_name = 'wctdm24xxp';	// El módulo usado
+	private $ports_signalling = array(	// La señalización de los puertos
 		'ls' => array(),
 		'ks' => array()
 	);
-	private $spancount = array();		// Per location
-	private $spans = array();		// The current spans
+	private $spancount = array();		// Por ubicación
+	private $spans = array();		// Los spans actuales
 	private $system_conf;			// /etc/dahdi/system.conf
-	private $header;    //config file header
+	private $header;    //encabezado del archivo de configuración
 	public $modules = array();
 
 	/**
@@ -128,7 +128,7 @@ class dahdi_cards {
 		global $db;
 		$nt =& notifications::create($db);
 		foreach($check as $list) {
-			// Without DAHDI installed the files do not exist: nothing to own.
+			// Sin DAHDI instalado los archivos no existen: no hay nada que asignar.
 			if (!file_exists($list)) {
 				continue;
 			}
@@ -142,7 +142,7 @@ class dahdi_cards {
 			}
 		}
 
-		//Read Avalible Active modules
+		//Lee los módulos activos disponibles
 		if(file_exists($amp_conf['DAHDIMODULESLOC'])) {
 			$handle = fopen($amp_conf['DAHDIMODULESLOC'], "r");
 			while (($buffer = fgets($handle, 4096)) !== false) {
@@ -199,7 +199,7 @@ class dahdi_cards {
 	/**
 	 * Calc Bchan Fxx
 	 *
-	 * Calculates the bchan and fxx strings for a given span
+	 * Calcula las cadenas bchan y fxx para un span dado
 	 */
 	public function calc_bchan_fxx($num,$signalling=NULL,$startchan=NULL,$usedchans=NULL) {
 		$span = $this->spans[$num];
@@ -250,8 +250,8 @@ class dahdi_cards {
 	/**
 	 * Detect Hardware Changes
 	 *
-	 * Compare the known hardware with the current sys hardware and report
-	 * if there are any changes
+	 * Compara el hardware conocido con el hardware actual del sistema e informa
+	 * si hay cambios
 	 *
 	 * @access public
 	 * @return bool
@@ -307,7 +307,7 @@ class dahdi_cards {
 	/**
 	 * Get Advanced
 	 *
-	 * Get an advanced parameter
+	 * Obtiene un parámetro avanzado
 	 */
 	public function get_globalsettings($param) {
 		return isset($this->globalsettings[$param]) ? $this->globalsettings[$param] : '';
@@ -324,7 +324,7 @@ class dahdi_cards {
 	/**
 	 * Get All Advanced
 	 *
-	 * Get all advanced parameters
+	 * Obtiene todos los parámetros avanzados
 	 */
 	public function get_all_globalsettings() {
 		return $this->globalsettings;
@@ -352,7 +352,7 @@ class dahdi_cards {
 	/**
 	 * Get Analog Ports
 	 *
-	 * Get all analog port info
+	 * Obtiene toda la información de los puertos analógicos
 	 */
 	public function get_analog_ports() {
 		return $this->analog_ports;
@@ -361,7 +361,7 @@ class dahdi_cards {
 	/**
 	 * Get Channels
 	 *
-	 * Get the channels array
+	 * Obtiene el arreglo de canales
 	 *
 	 * @access public
 	 * @return array
@@ -373,7 +373,7 @@ class dahdi_cards {
 	/**
 	 * Get Hardware
 	 *
-	 * Get the hardware array
+	 * Obtiene el arreglo de hardware
 	 *
 	 * @access public
 	 * @return array
@@ -385,7 +385,7 @@ class dahdi_cards {
 	/**
 	 * Get FXO Ports
 	 *
-	 * Get the FXO ports
+	 * Obtiene los puertos FXO
 	 *
 	 * @access public
 	 * @return array
@@ -397,7 +397,7 @@ class dahdi_cards {
 	/**
 	 * Get FXS Ports
 	 *
-	 * Get the FXS ports
+	 * Obtiene los puertos FXS
 	 *
 	 * @access public
 	 * @return array
@@ -409,7 +409,7 @@ class dahdi_cards {
 	/**
 	 * Get FX(O|S)LS ports
 	 *
-	 * Get all the FXO and FXS ports with loop start signalling
+	 * Obtiene todos los puertos FXO y FXS con señalización loop start
 	 *
 	 * @access public
 	 * @return array
@@ -421,8 +421,8 @@ class dahdi_cards {
 	/**
 	 * Get Port
 	 *
-	 * Get the Analog Port assoc array that is associated
-	 * with the given port number
+	 * Obtiene el arreglo asociativo del puerto analógico asociado
+	 * al número de puerto dado
 	 */
 	public function get_port($num) {
 		return $this->analog_ports[$num];
@@ -431,7 +431,7 @@ class dahdi_cards {
 	/**
 	 * Get Span Count
 	 *
-	 * Get the span count per location
+	 * Obtiene la cantidad de spans por ubicación
 	 *
 	 * @access public
 	 * @return array
@@ -443,7 +443,7 @@ class dahdi_cards {
 	/**
 	 * Get Spans
 	 *
-	 * Get the digital spans
+	 * Obtiene los spans digitales
 	 *
 	 * @access public
 	 * @return array
@@ -455,7 +455,7 @@ class dahdi_cards {
 	/**
 	 * Get Span
 	 *
-	 * Get a digital span and all its info
+	 * Obtiene un span digital y toda su información
 	 */
 	public function get_span($num) {
 		return $this->spans[$num];
@@ -464,7 +464,7 @@ class dahdi_cards {
 	/**
 	 * Has VPM
 	 *
-	 * Return if the cards have a vpm module
+	 * Devuelve si las tarjetas tienen un módulo vpm
 	 */
 	public function has_vpm() {
 		return $this->has_vpm;
@@ -473,7 +473,7 @@ class dahdi_cards {
 	/**
 	 * Hardware Changes
 	 *
-	 * Return if hdwr has changed or not
+	 * Devuelve si el hardware ha cambiado o no
 	 *
 	 * @access public
 	 * @return bool
@@ -485,7 +485,7 @@ class dahdi_cards {
 	/**
 	 * Load
 	 *
-	 * Load all the information the various locations (database, system.conf, chan_dahdi.conf)
+	 * Carga toda la información de las distintas ubicaciones (base de datos, system.conf, chan_dahdi.conf)
 	 */
 	public function load() {
 		global $db;
@@ -516,7 +516,7 @@ class dahdi_cards {
 	/**
 	 * Read Configured Hardware
 	 *
-	 * Go check out the database and read in the configured hardware
+	 * Consulta la base de datos y lee el hardware configurado
 	 */
 	public function read_configured_hdwr() {
 		global $db;
@@ -543,7 +543,7 @@ class dahdi_cards {
 	/**
 	 * Read DAHDi Advanced
 	 *
-	 * Load all the configuration information in /etc/dahdi/system.conf
+	 * Carga toda la información de configuración de /etc/dahdi/system.conf
 	 */
 	public function read_dahdi_modprobe() {
 		global $db;
@@ -618,7 +618,7 @@ class dahdi_cards {
 	/**
 	 * Read DAHDi Spans
 	 *
-	 * Read in all the dahdi_spans info from the database
+	 * Lee de la base de datos toda la información de dahdi_spans
 	 */
 	public function read_dahdi_spans() {
 		global $db;
@@ -658,12 +658,12 @@ class dahdi_cards {
 	/**
 	 * Read System Conf
 	 *
-	 * Load all the configuration information in /etc/dahdi/system.conf
+	 * Carga toda la información de configuración de /etc/dahdi/system.conf
 	 */
 	public function read_system_conf() {
 		//return false;
 
-		//TODO: neverending loop
+		//TODO: bucle infinito
 		$nomore = false;
 		$ctr = 0;
 		do {
@@ -676,7 +676,7 @@ class dahdi_cards {
 
 			$hasaline = false;
 			foreach ($lines as $line) {
-				// its a comment, like this line
+				// es un comentario, como esta línea
 				if (substr($line,0,1) == '#' || trim($line) == '') {
 					continue;
 				}
@@ -690,7 +690,7 @@ class dahdi_cards {
 				}
 				exec('/usr/sbin/dahdi_genconf system',$output,$return_var);
 				if($return_var != '0') {
-					//If genconf returns an error then we should abort otherwise we will be in a neverending loop
+					//Si genconf devuelve un error debemos abortar; de lo contrario entraremos en un bucle infinito
 					break;
 				}
 			}
@@ -726,7 +726,7 @@ class dahdi_cards {
 					$ls_ports = $ls_ports[1];
 					$this->ports_signalling['ls'] = array_merge($this->ports_signalling['ls'], dahdi_chans2array($ls_ports));
 				break;
-				case 'echoc': //echocanceller
+				case 'echoc': //cancelador de eco
 					$this->has_echo_can = true;
 				break;
 				case 'span=':
@@ -743,13 +743,13 @@ class dahdi_cards {
 			}
 		}
 
-		// write echo can if it doesn't exist, for ABE only ???
+		// escribe echo can si no existe, solo para ABE ???
 	}
 
 	/**
 	 * Read Chan Dahdi Conf
 	 *
-	 * Read from chan_dahdi_additional.conf and get any useful information
+	 * Lee chan_dahdi_additional.conf y obtiene la información útil
 	 */
 	public function read_chan_dahdi_conf() {
 		global $db;
@@ -823,7 +823,7 @@ class dahdi_cards {
 	/**
 	 * Read DAHDi Scan
 	 *
-	 * Read all the information given in the DAHDi Scan script
+	 * Lee toda la información que entrega el script DAHDi Scan
 	 */
 	public function read_dahdi_scan() {
 		if(!file_exists('/usr/sbin/dahdi_scan')) {
@@ -870,7 +870,7 @@ class dahdi_cards {
 			}
 		}
 
-		/* If there is a DAHDI_Dummy then there is no hardware to parse */
+		/* Si hay un DAHDI_Dummy, no hay hardware que analizar */
 		if (isset($cxts)) foreach ($cxts as $cxt) {
 			if ((!array_key_exists('description', $cxt)) || (strpos($cxt['description'],'DAHDI_DUMMY') === false)) {
 				continue;
@@ -957,7 +957,7 @@ class dahdi_cards {
 					break;
 					case 'lbo':
 						switch($val){
-							//TODO: do we localize "feet?"
+							//TODO: ¿localizamos "feet"?
 							case '0 db (CSU)/0-133 feet (DSX-1)':
 								$this->spans[$key]['lbo'] = 0;
 							break;
@@ -997,8 +997,8 @@ class dahdi_cards {
 	/**
 	 * Set Analog Signalling
 	 *
-	 * Take the port number and signalling (ls/ks) and update the
-	 * ports_signalling array
+	 * Toma el número de puerto y la señalización (ls/ks) y actualiza el
+	 * arreglo ports_signalling
 	 */
 	public function set_analog_signalling($num, $port) {
 		$opp = ($port['signalling'] == 'ks') ? 'ls' : 'ks';
@@ -1020,10 +1020,10 @@ class dahdi_cards {
 	/**
 	 * Update DAHDi Advanced
 	 *
-	 * Update the database for dahdi advanced and then update the proper files
+	 * Actualiza la base de datos de dahdi advanced y luego actualiza los archivos correspondientes
 	 *
 	 * @access public
-	 * @param array $params An array of parameters
+	 * @param array $params Un arreglo de parámetros
 	 * @return bool
 	 */
 	public function update_dahdi_modprobe($params) {
@@ -1041,9 +1041,9 @@ class dahdi_cards {
 	public function update_dahdi_modules($params) {
 		global $db;
 
-		//I question if we should write this to the DB....but naw.
-		//We should write it directly to the file because if the user changes things manually we need to know about those changes instantly
-		//We will add the write function here and make them separate functions incase we want to change this in the future though.
+		//Me pregunto si deberíamos escribir esto en la DB... pero no.
+		//Deberíamos escribirlo directamente en el archivo, porque si el usuario cambia cosas manualmente necesitamos conocer esos cambios al instante.
+		//Agregaremos aquí la función de escritura y las haremos funciones separadas por si queremos cambiar esto en el futuro.
 		$this->write_dahdi_modules($params);
 	}
 
@@ -1074,7 +1074,7 @@ class dahdi_cards {
 	/**
 	 * Update Span
 	 *
-	 * Update the span info and write it to the appropriate files
+	 * Actualiza la información del span y la escribe en los archivos correspondientes
 	 */
 	public function update_span($editspan) {
 		$num = $editspan['span'];
@@ -1112,7 +1112,7 @@ class dahdi_cards {
 	/**
 	 * Write Analog Signalling
 	 *
-	 * Take the analog ports and write them to the dahdi_analog table
+	 * Toma los puertos analógicos y los escribe en la tabla dahdi_analog
 	 */
 	public function write_analog_signalling() {
 		global $db;
@@ -1169,7 +1169,7 @@ class dahdi_cards {
 	/**
 	 * Write Detected
 	 *
-	 * Write the detected hardware to the dahdi_configured_locations table
+	 * Escribe el hardware detectado en la tabla dahdi_configured_locations
 	 */
 	public function write_detected() {
 		global $db;
@@ -1181,11 +1181,11 @@ class dahdi_cards {
 		}
 		unset($result);
 
-		//If there is no newly detected hardware
-		//then return false otherwise we will crash out
-		//when we try to add nothing to the db
-		//we have to clear out the configured locations regardless
-		//otherwise our groups are not regenerated
+		//Si no hay hardware recién detectado
+		//devuelve false; de lo contrario fallará
+		//al intentar agregar nada a la db
+		//hay que vaciar las ubicaciones configuradas en cualquier caso
+		//de lo contrario nuestros grupos no se regeneran
 		if(empty($this->detected_hdwr)) {
 			return false;
 		}
@@ -1217,7 +1217,7 @@ class dahdi_cards {
 	/**
 	 * Write Spans
 	 *
-	 * Write the current spans to the database
+	 * Escribe los spans actuales en la base de datos
 	 */
 	public function write_spans() {
 		global $db;
@@ -1262,7 +1262,7 @@ class dahdi_cards {
 	/**
 	 * Write System Conf
 	 *
-	 * Take all the information received and write a new /etc/dahdi/system.conf
+	 * Toma toda la información recibida y escribe un nuevo /etc/dahdi/system.conf
 	 */
 	public function write_system_conf() {
 		$fxx = array();
@@ -1437,10 +1437,10 @@ class dahdi_cards {
 
 		$settings = $settings['order'];
 
-		//because in the function parse_ini harsh marks are depreciated and this file uses them so I skip that function
+		//porque en la función parse_ini las marcas hash están obsoletas y este archivo las usa, se omite esa función
 		$contents = file_get_contents($file);
 
-		//Enable/disable modules already in the file
+		//Habilita/deshabilita los módulos que ya están en el archivo
 		$previous_module = '';
 
 		foreach($settings as $key => $state) {
@@ -1450,22 +1450,22 @@ class dahdi_cards {
 			$type = $key_split[0];
 			switch($type) {
 				case "ud":
-				//see if module exists add it if it doesn't create/add it
+				//verifica si el módulo existe y, si no, lo crea/agrega
 				if(!preg_match('/^#'.$module.'$/m', $contents) && !preg_match('/^'.$module.'$/m', $contents)) {
 					$contents = preg_replace('/'.$previous_module.'/', $previous_module."\n\n# UserDefined\n".$module, $contents);
 				}
-				//no break here as we want to run this next bit on the user defined settings as well
+				//aquí no hay break porque queremos ejecutar esto también sobre los ajustes definidos por el usuario
 				case "sys":
-				//dont allow broken modules to be saved here
+				//no permite guardar aquí módulos defectuosos
 				//exec('modprobe '.$module,$out,$return_var);
 				//$state = ($return_var == '0') ? $state : false;
 				if($state) {
-					//make sure module is enabled, if it is then skip, if not fix it
+					//asegura que el módulo esté habilitado; si ya lo está lo omite, si no lo corrige
 					if(!preg_match('/^'.$module.'$/m', $contents) && preg_match('/^#'.$module.'$/m', $contents)) {
 						$contents = preg_replace('/^#'.$module.'$/m', $module, $contents);
 					}
 				} else {
-					//make sure module is disabled, if it is then skip, if not fix it
+					//asegura que el módulo esté deshabilitado; si ya lo está lo omite, si no lo corrige
 					if(!preg_match('/^#'.$module.'$/m', $contents) && preg_match('/^'.$module.'$/m', $contents)) {
 						$contents = preg_replace('/^'.$module.'$/m', '#'.$module, $contents);
 					}
@@ -1475,27 +1475,27 @@ class dahdi_cards {
 			$previous_module = $module;
 		}
 
-		//Find all UserDefined Modules
+		//Encuentra todos los módulos UserDefined
 		preg_match_all('/# UserDefined\n(.*)\n/',$contents,$matches,PREG_SET_ORDER);
 		foreach($matches as $results) {
 			$mod = str_replace('#', '', trim($results[1]));
-			//If they arent in our inital array as UD then remove them from the file
+			//Si no están en nuestro arreglo inicial como UD, los quita del archivo
 			if(!isset($settings['ud::'.$mod])) {
 				$contents = preg_replace('/# UserDefined\n'.$results[1].'\n/', '', $contents);
 			}
 		}
 
-		//now group and order the comments with the modules. This is going to be weird.
-		//We do it the digium way, we assume the comments for each module are above that module
+		//ahora agrupa y ordena los comentarios con los módulos. Esto va a ser raro.
+		//Lo hacemos a la manera de digium: asumimos que los comentarios de cada módulo están encima de ese módulo
 		$lines = explode("\n",$contents);
 		$groups = array();
 		$i = 0;
 		foreach($lines as $key => $line) {
-			$line = trim($line); //trim away all whitespace surrounding each line
+			$line = trim($line); //recorta todo el espacio en blanco alrededor de cada línea
 
-			//If the line below is completely emtpy
-			//or if our line has no whitespaces and the next line starts with a comment
-			//then we assume we are about to start a new group
+			//Si la línea siguiente está completamente vacía
+			//o si nuestra línea no tiene espacios y la siguiente empieza con un comentario
+			//entonces asumimos que estamos por empezar un nuevo grupo
 			if(empty($line) || (preg_match('/\s/', $line) && preg_match('/^#/', $lines[$key+1])))
 			$i++;
 
@@ -1504,9 +1504,9 @@ class dahdi_cards {
 			}
 		}
 
-		//Assign modules comments and modules to a group with a key with the name of the module.
-		//This is for ordering
-		//Also the way this is done will prevent name clashes. There will never be two modules with the same name in the file
+		//Asigna comentarios de módulos y módulos a un grupo con una clave con el nombre del módulo.
+		//Esto es para ordenar
+		//Además, la forma en que se hace evitará colisiones de nombres. Nunca habrá dos módulos con el mismo nombre en el archivo
 		$i = 0;
 		foreach($groups as $key => $mods) {
 			$lines = explode("\n",$mods);
@@ -1524,7 +1524,7 @@ class dahdi_cards {
 			}
 		}
 
-		//Now order the modules
+		//Ahora ordena los módulos
 		$file_output = '';
 		foreach($settings as $key => $state) {
 			$key_split = explode('::',$key);
@@ -1545,7 +1545,7 @@ class dahdi_cards {
 	/**
 	 * Write Modprobe
 	 *
-	 * Write all the modprob options to modprobe.conf
+	 * Escribe todas las opciones de modprob en modprobe.conf
 	 */
 	public function write_modprobe() {
 		global $amp_conf;

@@ -25,13 +25,13 @@
 
 
 /**
- * Sanitize a name/value before it is written into res_digium_phone*.conf.
- * The file format is line-oriented: a CR/LF in an admin-supplied name or
- * setting would inject a new directive, ';' starts a comment anywhere on a
- * line (Asterisk reads '\;' as a literal semicolon), and '#' or '[' only
- * matter at the start of a line (#include/#exec, a new section). Fold CR/LF
- * to a space, escape ';' and drop a leading '#'/'['. Everything else is data
- * and passes through unchanged, so secrets such as "Pa#ss;123" survive.
+ * Sanea un nombre/valor antes de escribirlo en res_digium_phone*.conf.
+ * El formato del archivo está orientado a líneas: un CR/LF en un nombre o ajuste
+ * suministrado por el administrador inyectaría una nueva directiva, ';' inicia un comentario en cualquier lugar de una
+ * línea (Asterisk lee '\;' como punto y coma literal), y '#' o '[' solo
+ * importan al inicio de una línea (#include/#exec, una nueva sección). Convierte CR/LF
+ * en un espacio, escapa ';' y elimina un '#'/'[' inicial. Todo lo demás son datos
+ * y pasa sin cambios, así que secretos como "Pa#ss;123" sobreviven.
  */
 function res_digium_phone_conf_value($value) {
 	$value = str_replace(array("\r", "\n"), ' ', (string)$value);
@@ -40,7 +40,7 @@ function res_digium_phone_conf_value($value) {
 }
 
 /**
- * generate res_digium_phone_devices.conf file
+ * genera el archivo res_digium_phone_devices.conf
  */
 function res_digium_phone_devices($conf) {
 
@@ -58,18 +58,18 @@ function res_digium_phone_devices($conf) {
 		$doutput[] = "type=phone";
 		$doutput[] = "full_name=".res_digium_phone_conf_value($device['name']);
 
-		/* collect which custom ringtones need to be loaded for this device */
+		/* recopila qué tonos de llamada personalizados deben cargarse para este dispositivo */
 		$ringtones = array();
 
 		$parkext = "";
 		if (function_exists('parking_getconfig')) {
-			// Old and busted parking module
+			// Módulo parking antiguo y obsoleto
 			$parking = parking_getconfig();
 			if ($parking != null && $parking['parkingenabled'] != "" && $parking['parkext'] != "") {
 				$parkext = $parking['parkext'];
 			}
 		} else if (function_exists('parking_get')) {
-			// Fancy new 'park plus' module
+			// Módulo 'park plus' nuevo y sofisticado
 			$parking = parking_get();
 			if ($parking != null && $parking['parkext'] != "") {
 				$parkext = $parking['parkext'];
@@ -126,7 +126,7 @@ function res_digium_phone_devices($conf) {
 				$ringtone = $conf->digium_phones->get_ringtone($val);
 				if ($ringtone != null) {
 					if ($val < 0) {
-						/* Builtin ringtone */
+						/* Tono de llamada integrado */
 						$doutput[] = "active_ringtone=".res_digium_phone_conf_value($ringtone['name']);
 					} else {
 						$ringtones[$ringtone['id']] = true;
@@ -262,7 +262,7 @@ function res_digium_phone_devices($conf) {
 		$output[] = "alert_info=".res_digium_phone_conf_value($alert['alertinfo']);
 		$output[] = "ring_type=".res_digium_phone_conf_value($alert['type']);
 		if ($alert['ringtone_id'] < 0) {
-			/* Builtin ringtone */
+			/* Tono de llamada integrado */
 			$output[] = "ringtone={$alert['ringtone_name']}";
 		} else {
 			$output[] = "ringtone=ringtone-{$alert['ringtone_id']}";

@@ -1,14 +1,14 @@
 <?php
 class featurecode {
-	var $_modulename;	// Module name
-	var $_featurename;	// Feature name
-	var $_description;	// Description (i.e. what the user will see)
-	var $_defaultcode;	// Default code if user doesn't pick one
-	var $_customcode;	// Custom code
-	var $_enabled;		// Enabled/Disabled (0=disabled; 1=enabled; -1=unknown)
-	var $_providedest;		// 1=provide a featurecode destination for this code to modules
-	var $_loaded;		// If this feature code was succesfully loaded from the DB
-	var $_overridecodes;		// Overide defaults from featurecodes.conf
+	var $_modulename;	// Nombre del módulo
+	var $_featurename;	// Nombre de la función
+	var $_description;	// Descripción (es decir, lo que verá el usuario)
+	var $_defaultcode;	// Código por defecto si el usuario no elige uno
+	var $_customcode;	// Código personalizado
+	var $_enabled;		// Habilitado/Deshabilitado (0=deshabilitado; 1=habilitado; -1=desconocido)
+	var $_providedest;		// 1=proporcionar a los módulos un destino de featurecode para este código
+	var $_loaded;		// Si este feature code se cargó correctamente desde la base de datos
+	var $_overridecodes;		// Anular los valores por defecto de featurecodes.conf
 
 	// CONSTRUCTOR
 	function __construct($modulename, $featurename) {
@@ -25,20 +25,20 @@ class featurecode {
 
 		$this->_modulename = $modulename;
 		$this->_featurename = $featurename;
-		$this->_enabled = -1;  // -1 means not initialised
-		$this->_providedest = 0;  // no destination by default
+		$this->_enabled = -1;  // -1 significa no inicializado
+		$this->_providedest = 0;  // sin destino por defecto
 		$this->_loaded = false;
 	}
 
-	// HAS BEEN INIT'D ????
+	// ¿YA SE INICIALIZÓ? ????
 	function isReady() {
 		return (!($this->_enabled == -1));
 	}
 	
-	// INIT FUNCTION -- READS FROM DATABASE IF THERE BASICALLY
-	// $opt = 0 -- called by user code (i.e. outside this class)
-	// $opt = 1 -- called automatically by this class
-	// $opt = 2 -- called by user code, run even if called once already
+	// FUNCIÓN DE INICIALIZACIÓN -- LEE DE LA BASE DE DATOS SI HAY DATOS
+	// $opt = 0 -- llamado por código de usuario (es decir, fuera de esta clase)
+	// $opt = 1 -- llamado automáticamente por esta clase
+	// $opt = 2 -- llamado por código de usuario, se ejecuta aunque ya se haya llamado una vez
 	function init($opt = 0) {
 		if ($this->isReady()) {
 			if ($opt < 2)
@@ -50,7 +50,7 @@ class featurecode {
 		$s .= "WHERE modulename = ".sql_formattext($this->_modulename)." AND featurename = ".sql_formattext($this->_featurename)." ";
 		
 		$res = sql($s, "getRow");
-		if (is_array($res)) { // found something, read it
+		if (is_array($res)) { // se encontró algo, leerlo
 			$this->_description = $res[0];
 			if (isset($this->_overridecodes[$this->_modulename][$this->_featurename]) && trim($this->_overridecodes[$this->_modulename][$this->_featurename]) != '') {
 				$this->_defaultcode = $this->_overridecodes[$this->_modulename][$this->_featurename];
@@ -75,11 +75,11 @@ class featurecode {
 		}
 	}
 	
-	// UPDATE FUNCTION -- WRITES CURRENT STUFF BACK TO DATABASE
+	// FUNCIÓN DE ACTUALIZACIÓN -- ESCRIBE LOS DATOS ACTUALES DE VUELTA A LA BASE DE DATOS
 	function update() {
 		global $amp_conf;
 		if ($this->_enabled == -1) {
-			// not explicitly set, old default was to enable by default, we will preserve that behaviour
+			// no se estableció explícitamente; el valor por defecto antiguo era habilitar por defecto, y conservaremos ese comportamiento
 			$this->_enabled = 1;
 		}
 
@@ -106,7 +106,7 @@ class featurecode {
 		return true;
 	}
 	
-	// SET DESCRIPTION
+	// ESTABLECER DESCRIPCIÓN
 	function setDescription($description) {
 		if (!$this->isReady())
 			$this->init(1);
@@ -118,7 +118,7 @@ class featurecode {
 		}
 	}
 	
-	// GET DESCRIPTION
+	// OBTENER DESCRIPCIÓN
 	function getDescription() {
 		if (!$this->isReady())
 			$this->init(1);
@@ -128,7 +128,7 @@ class featurecode {
 		return ($desc != '' ? $desc : $this->_featurename);
 	}
 	
-	// SET DEFAULT CODE
+	// ESTABLECER CÓDIGO POR DEFECTO
 	function setDefault($defaultcode, $defaultenabled = true) {
 		if (!$this->isReady())
 			$this->init(1);
@@ -149,7 +149,7 @@ class featurecode {
 
 	}
 	
-	// GET DEFAULT CODE
+	// OBTENER CÓDIGO POR DEFECTO
 	function getDefault() {
 		if (!$this->isReady())
 			$this->init(1);
@@ -159,7 +159,7 @@ class featurecode {
 		return $def;
 	}
 	
-	// SET CUSTOM CODE
+	// ESTABLECER CÓDIGO PERSONALIZADO
 	function setCode($customcode) {
 		if (!$this->isReady())
 			$this->init(1);
@@ -171,8 +171,8 @@ class featurecode {
 		}
 	}
 	
-	// GET FEATURE CODE -- DEFAULT OR CUSTOM IF SET
-	//                     RETURN '' IF NOT AVAILABLE
+	// OBTENER FEATURE CODE -- POR DEFECTO O PERSONALIZADO SI SE ESTABLECIÓ;
+	//                     DEVUELVE '' SI NO ESTÁ DISPONIBLE
 	function getCode() {
 		if (!$this->isReady())
 			$this->init(1);
@@ -183,7 +183,7 @@ class featurecode {
 		return ($curcode == '' ? $defcode : $curcode);
 	}
 	
-	// GET FEATURE CODE ONLY IF ENABLED
+	// OBTENER FEATURE CODE SOLO SI ESTÁ HABILITADO
 	function getCodeActive() {
 		if ($this->isEnabled()) {
 			return $this->getCode();
@@ -192,7 +192,7 @@ class featurecode {
 		}
 	}
 	
-	// SET ENABLED
+	// ESTABLECER HABILITADO
 	function setEnabled($b = true) {
 		if (!$this->isReady())
 			$this->init(1);
@@ -200,7 +200,7 @@ class featurecode {
 		$this->_enabled = ($b ? 1 : 0);
 	}
 	
-	// GET ENABLED
+	// OBTENER HABILITADO
 	function isEnabled() {
 		if (!$this->isReady())
 			$this->init(1);
@@ -208,7 +208,7 @@ class featurecode {
 		return ($this->_enabled == 1);
 	}
 
-	// SET to provide destinatinos
+	// ESTABLECER para proporcionar destinos
 	function setProvideDest($b = true) {
 		if (!$this->isReady())
 			$this->init(1);
@@ -216,7 +216,7 @@ class featurecode {
 		$this->_providedest = ($b ? 1 : 0);
 	}
 	
-	// GET status if providing providedests
+	// OBTENER el estado de si se proporcionan providedests
 	function isProvideDest() {
 		if (!$this->isReady())
 			$this->init(1);

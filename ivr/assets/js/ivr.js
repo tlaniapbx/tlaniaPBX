@@ -1,6 +1,6 @@
 $('body').on('click','input[type=submit]',function(){
-    //remove the last blank field so that it isnt subject to validation, assuming it wasnt set
-    //called from .click() as that is fired before validation
+    //quitar el último campo en blanco para que no se someta a validación, suponiendo que no fue establecido
+    //llamado desde .click() ya que se dispara antes de la validación
     last = $('#ivr_entries > tbody:last').find('tr:last');
     if(last.find('input[name="entries[ext][]"]').val() == ''
         && last.find('.destdropdown').val() == ''){
@@ -13,7 +13,7 @@ $('body').on('click','.delete_entrie',function() {
 });
 
 $('body').on('submit','form[name=frm_ivr]',function(){
-    //set timeout/invalid destination, removing hidden field if there is no valus being set
+    //establecer el destino timeout/invalid, quitando el campo oculto si no se está estableciendo ningún valor
     if ($('#invalid_loops').val() != 'disabled') {
         if($('[name=gotoinvalid]').val()!='') {
             invalid = $('#'+$('[name=gotoinvalid]').val()).val()
@@ -32,7 +32,7 @@ $('body').on('submit','form[name=frm_ivr]',function(){
         $('#timeout_destination').remove()
     }
 
-    //set goto fileds for destinations
+    //establecer los campos goto de los destinos
     $('[name^=goto]').each(function(){
         num = $(this).attr('name').replace('goto', '');
         if(num=='invalid') return;
@@ -42,19 +42,19 @@ $('body').on('submit','form[name=frm_ivr]',function(){
         //console.log(num, dest, $(this).parent().find('input[name="entries[goto][]"]').val())
     })
 
-    //set ret_ivr checkboxes to SOMETHING so that they get sent back
+    //establecer las casillas ret_ivr en ALGO para que se envíen de vuelta
     $('[name="entries[ivr_ret][]"]').not(':checked').each(function(){
         $(this).prop('checked', true).val('uncheked')
     })
 
-    //disable dests so that they dont get posted
+    //deshabilitar los destinos para que no se envíen por POST
     $('.destdropdown, .destdropdown2').attr("disabled", "disabled");
 
     setTimeout(restore_form_elemens, 100);    
 });
 
 
-// Add IVR Entries - Special Clone to work with Chosen
+// Agregar entradas de IVR - Clon especial para funcionar con Chosen
 jQuery(function($){ 
     $('body').on('click', '#add_entrie', function(event) {
         event.preventDefault();
@@ -72,7 +72,7 @@ jQuery(function($){
                 $(el).attr('name',curname); 
                 $(el).data('id',nextid).attr('data-id',nextid).attr('id',curname).removeClass('gotoDESTID').addClass('goto'+nextid);
             })
-        bind_dests_double_selects(); // bind events before chosen on cloned element
+        bind_dests_double_selects(); // enlazar eventos antes de chosen en el elemento clonado
         $('.destdropdown:not(".haschosen")').addClass('haschosen').chosen({disable_search: false, inherit_select_classes: true, width: '100%'});
         $('.destdropdown2:not(".haschosen")').addClass('haschosen').chosen({disable_search: true, inherit_select_classes: true, width: '100%'});
     });
@@ -80,14 +80,14 @@ jQuery(function($){
 
 up.compiler('.content', function(element,data) {
 
-    //on load, hide elements that may need to be hidden
+    //al cargar, ocultar los elementos que puedan necesitar ocultarse
     invalid_elements();
     timeout_elements();
 
-    //show/hide invalid elements on change
+    //mostrar/ocultar los elementos inválidos al cambiar
     $('#invalid_loops').on('change', invalid_elements)
 
-    //show/hide timeout elements on change
+    //mostrar/ocultar los elementos de timeout al cambiar
     $('#timeout_loops').on('change', timeout_elements)
 });
 
@@ -100,7 +100,7 @@ function restore_form_elemens() {
     timeout_elements();
 }
 
-//always disable hidden elements so that they dont trigger validation
+//deshabilitar siempre los elementos ocultos para que no disparen la validación
 function invalid_elements() {
     var invalid_elements = $('#invalid_retry_recording, #invalid_recording, #invalid_append_announce, #invalid_ivr_ret, [name=gotoinvalid]');
     var invalid_element_tr = invalid_elements.parent().parent();
@@ -122,7 +122,7 @@ function invalid_elements() {
     }
 }
 
-//always disable hidden elements so that they dont trigger validation
+//deshabilitar siempre los elementos ocultos para que no disparen la validación
 function timeout_elements() {
     var timeout_elements = $('#timeout_retry_recording, #timeout_recording, #timeout_append_announce, #timeout_ivr_ret, [name=gototimeout]');
     var timeout_element_tr = timeout_elements.parent().parent();

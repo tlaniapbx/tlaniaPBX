@@ -19,9 +19,9 @@ if($ast_ge_16) {
 
 isset($_REQUEST['editnumber'])?$editnumber = $_REQUEST['editnumber']:$editnumber='';
 
-$dispnum = "blacklist"; //used for switch on config.php
+$dispnum = "blacklist"; //usado para el switch en config.php
     
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 
 if(isset($_REQUEST['action'])) {
     switch ($action) {
@@ -74,7 +74,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 $myaction='add';
 
 if ($extdisplay) {
-    // load
+    // cargar
     if(isset($numberedit[$extdisplay])) {
         $description = $numberedit[$extdisplay];
         $number = $extdisplay;
@@ -184,5 +184,5 @@ echo "</h2>";
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

@@ -40,7 +40,7 @@ foreach ($get_vars as $k => $v) {
 	$var[$k] = isset($_REQUEST[$k]) ? $_REQUEST[$k] : $v;
 }
 
-//set action to delete if delete was pressed instead of submit
+//establece la acción a delete si se presionó delete en lugar de submit
 if ($var['submit'] == __('Delete') && $var['action'] == 'save') {
 	$var['action'] = 'delete';
 } elseif($var['submit'] == __('Run now') && $var['action'] == 'save') {
@@ -49,15 +49,15 @@ if ($var['submit'] == __('Delete') && $var['action'] == 'save') {
 
 if($var['action']=='') { $var['action']='edit'; }
 
-//action actions
+//acciones de la acción
 switch ($var['action']) {
 	case 'ajax_save':
-		//clear all buffers, we dont want to return any html
+		//limpia todos los buffers, no queremos devolver nada de html
 		while (ob_get_level()) {
 			ob_end_clean();
 		}
 		$var['id'] = backup_put_backup($var);
-		exit();//no need to do anything else, get out
+		exit();//no hace falta hacer nada más, salir
 	case 'save':
         $var['id'] = backup_put_backup($var);
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
@@ -71,11 +71,11 @@ switch ($var['action']) {
 		$var['id'] = backup_del_backup($var['id']);
 		break;
 	case 'run':
-		//dont stop untill were all done
-		//backup will compelte EVEN IS USER NAVIGATES AWAY FROM PAGE!!
+		//no detenerse hasta que terminemos todo
+		//¡el backup se completará AUNQUE EL USUARIO NAVEGUE FUERA DE LA PÁGINA!
 		ignore_user_abort(true);
 
-		//clear all buffers, those will interfere with the stream
+		//limpia todos los buffers, interferirían con el stream
 		while (ob_get_level()) {
 			ob_end_clean();
 		}
@@ -86,17 +86,17 @@ switch ($var['action']) {
 		$cmd = $amp_conf['AMPBIN'] . '/backup.php --id='
 				. escapeshellcmd($var['id']) . ' 2>&1';
 
-		//start running backup
+		//inicia la ejecución del backup
 		$run = popen($cmd, 'r');
 		while (($msg = fgets($run)) !== false) {
 			//dbug('backup', $msg);
-			//send results back to the user
+			//envía los resultados al usuario
 			backup_log($msg);
 		}
 
 		pclose($run);
 
-		//send messgae to browser that were done
+		//envía un mensaje al navegador de que terminamos
 		backup_log('END');
 
 		exit();
@@ -104,11 +104,11 @@ switch ($var['action']) {
 }
 
 //rnav
-//this needs to be he so that we can display rnav's reflecting any actions in the 'action actions' switch statement
+//esto debe estar aquí para poder mostrar el rnav reflejando cualquier acción del switch 'action actions'
 $var['backup'] = backup_get_backup('all');
 echo load_view(dirname(__FILE__) . '/views/rnav/backup.php', $var);
 
-//view action
+//acción de vista
 switch ($var['action']) {
 	case 'edit':
 	case 'save':

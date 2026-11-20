@@ -1,14 +1,14 @@
 <?php
 
 class extensions {
-	/** The config
-	 * array(section=>array(extension=>array( array('basetag'=>basetag,'tag'=>tag,'addpri'=>addpri,'cmd'=>cmd) )))
+	/** La configuración
+	 * array(sección=>array(extensión=>array( array('basetag'=>basetag,'tag'=>tag,'addpri'=>addpri,'cmd'=>cmd) )))
 	 * ( $_exts[$section][$extension][$priority] )
 	 */
 	var $_exts;
 	
-	/** Hints 
-	 * special cases of priorities
+	/** Hints:
+	 * casos especiales de prioridades
 	 */
 	var $_hints;
 	
@@ -25,21 +25,21 @@ class extensions {
 	var $_switches;
 	var $_exec;
 	
-	/** The filename to write this configuration to
+	/** El nombre de archivo en el que se escribirá esta configuración
 	*/
 	function get_filename() {
 		return "extensions_additional.conf";
 	}
 	
-	/** Add an entry to the extensions file
-	* @param $section    The section to be added to
-	* @param $extension  The extension used
-	* @param $tag        A tag to use (to reference with basetag), use false or '' if none
-	* @param $command    The command to execute
-	* @param $basetag    The tag to base this on. Only used in conjunction with $addpriority
-	*                    priority. Defaults to false.
-	* @param $addpriority  Finds the priority of the tag called $basetag, and adds this 
-	*			value to it to use as the priority for this command.
+	/** Agregar una entrada al archivo de extensiones
+	* @param $section La sección a la que se agrega
+	* @param $extension La extensión usada
+	* @param $tag Una etiqueta a usar (para referenciar con basetag); usar false o '' si no hay
+	* @param $command El comando a ejecutar
+	* @param $basetag La etiqueta en la que basarse. Solo se usa junto con la prioridad
+	*                    $addpriority. Por defecto es false.
+	* @param $addpriority Busca la prioridad de la etiqueta llamada $basetag y le suma
+	*			este valor para usarlo como prioridad de este comando.
 	* @return 
 	*/
 	function add($section, $extension, $tag, $command, $basetag = false, $addpriority = false) {
@@ -58,13 +58,13 @@ class extensions {
 		}
 		
 		if (empty($basetag)) {
-			// no basetag, we need to make one
+			// no hay basetag, hay que crear una
 			
 			if (empty($this->_exts[$section][$extension])) {
-				// first entry, use 1
+				// primera entrada, usar 1
 				$basetag = '1';
 			} else {
-				// anything else just n
+				// cualquier otra, simplemente n
 				$basetag = 'n';
 			}
 		}
@@ -79,18 +79,18 @@ class extensions {
 		$this->_exts[$section][$extension][] = $new;
 	}
 	
-	/** Sort sections, extensions and priorities alphabetically
+	/** Ordenar secciones, extensiones y prioridades alfabéticamente
 	 */
 	function sort() {
 		foreach (array_keys($this->_exts) as $section) {
 			foreach (array_keys($this->_exts[$section]) as $extension) {
-				// sort priorities
+				// ordenar prioridades
 				ksort($this->_exts[$section][$extension]);
 			}
-			// sort extensions
+			// ordenar extensiones
 			ksort($this->_exts[$section]);
 		}
-		// sort sections
+		// ordenar secciones
 		ksort($this->_exts);
 		
 		$this->_sorted = true;
@@ -146,19 +146,19 @@ class extensions {
 		return isset($this->_exts[$section]);
 	}
 
-	/* This function allows new priorities to be injected into already generated dialplan
-	*  usage: $ext->splice($context, $exten, $priority_number, new ext_goto('1','s','ext-did'));
-	*         if $priority is not numeric, it will interpret it as a tag and try to inject 
-	*         the command just prior to  the first instruction it finds with the specified tag
-	*         if it can't find the tag, it will inject it after the last instruction
+	/* Esta función permite inyectar nuevas prioridades en un dialplan ya generado
+	*  uso: $ext->splice($context, $exten, $priority_number, new ext_goto('1','s','ext-did'));
+	*         si $priority no es numérico, lo interpretará como una etiqueta e intentará inyectar
+	*         el comando justo antes de la primera instrucción que encuentre con la etiqueta especificada;
+	*         si no encuentra la etiqueta, lo inyectará después de la última instrucción
 	*/
 	function splice($section, $extension, $priority, $command, $new_tag="", $offset=0, $fixmultiplelabels=false)  {
 
 		$extension = ' ' . $extension . ' ';
 
-		// if the priority is a tag, then we look for the real priority to insert it before that
-		// tag. If the tag does not exists, then we put it at the very end which may not be
-		// desired but it puts it somewhere
+		// si la prioridad es una etiqueta, buscamos la prioridad real para insertarlo antes de esa etiqueta. Si
+		// la etiqueta no existe, lo ponemos al final del todo, lo que quizá no sea deseable,
+		// pero lo pone en algún lugar
 		//
 		if (!$this->is_priority(trim($priority))) {
 			$new_priority = false;
@@ -187,7 +187,7 @@ class extensions {
 			if (!isset($this->_exts[$section][$extension][0])) {
 				die_issabelpbx("died in splice $section $extension");
 			}
-			// we'll be defining a new pri "1", so change existing "1" to "n"
+			// vamos a definir una nueva pri "1", así que cambiar la "1" existente a "n"
 			$this->_exts[$section][$extension][0]['basetag'] = 'n';
 		} else {
 			$basetag = 'n';
@@ -199,16 +199,16 @@ class extensions {
 			'cmd' => $command
 		);
 
-		/* This will remove the tag value if entry is being added after an existing tag as
-		*  if we do not do this then asterisk will jump to the last label
+		/* Esto eliminará el valor de la etiqueta si la entrada se agrega después de una
+		*  etiqueta existente; si no lo hacemos, asterisk saltará a la última etiqueta
 		*/
 		if($fixmultiplelabels && $offset > 0 && $new_tag == $label && $new_priority && isset($this->_exts[$section][$extension])){
 			$newcommand['new_tag']='';
 		}
 
-		/* This will fix an issue with having multiple entrypoint labels by the same name,
-		*  asterisk by default seems to pick the last one. This will remove all labels by
-		*  the same name so that the new entry will go in at the top correctly
+		/* Esto corrige un problema con varias etiquetas de entrada con el mismo nombre:
+		*  asterisk por defecto parece elegir la última. Esto eliminará todas las etiquetas con el
+		*  mismo nombre para que la entrada nueva quede correctamente al inicio
 		*/
 		if($fixmultiplelabels && $offset <= 0 && $new_tag == $label && isset($this->_exts[$section][$extension]))
 		{
@@ -218,8 +218,8 @@ class extensions {
 			}
 		}
 
-		/* This little routine from http://ca.php.net/array_splice overcomes 
-		*  problems that array_splice has with multidmentional arrays
+		/* Esta pequeña rutina de http://ca.php.net/array_splice supera los
+		*  problemas que tiene array_splice con arrays multidimensionales
 		*/
 		$array = isset($this->_exts[$section][$extension]) ? $this->_exts[$section][$extension] : array();
 		$ky = $priority;
@@ -240,25 +240,25 @@ class extensions {
 			$n++; 
 		} 
 
-		// apply our newly modified array
+		// aplicar nuestro array recién modificado
 		//echo "Splicing [$section] $extension\n";
 		$this->_exts[$section][$extension] = $array;		
 
 		//print_r($this->_exts[$section][$extension]);
 	}
 
-	/* This function allows dial plan to be replaced.  This is most useful for modules that
-	*  would like to hook into other modules and modify dialplan.
-	*  usage: $ext->replace($context, $exten, $priority_number, new ext_goto('1','s','ext-did'));
-	*         if $priority is not numeric, it will interpret it as a tag 
+	/* Esta función permite reemplazar el dialplan. Es muy útil para módulos que
+	*  quieren engancharse a otros módulos y modificar el dialplan.
+	*  uso: $ext->replace($context, $exten, $priority_number, new ext_goto('1','s','ext-did'));
+	*         si $priority no es numérico, lo interpretará como una etiqueta
 	*/
 	function replace($section, $extension, $priority, $command) {
 
 		$extension = ' ' . $extension . ' ';
 
-		// if the priority is a tag, then we look for the real priority to replace it with
-		// If the tag does not exists, then we put it at the very end which may not be
-		// desired but it puts it somewhere
+		// si la prioridad es una etiqueta, buscamos la prioridad real para reemplazarla. Si la etiqueta
+		// no existe, lo ponemos al final del todo, lo que quizá no sea deseable,
+		// pero lo pone en algún lugar
 		//
 		if (!$this->is_priority(trim($priority))) {
 			$existing_priority = false;
@@ -284,19 +284,19 @@ class extensions {
 
 	}
 	
-	/* This function allows dial plan to be removed.  This is most useful 
-	 * for modules that
-	 *  would like to hook into other modules and delete dialplan.
-	 *  usage: $ext->remove($context, $exten, $priority_number);
-	 *         if $priority is not numeric, it will interpret it as a tag
+	/* Esta función permite eliminar dialplan. Es muy útil para
+	 * módulos que
+	 *  quieren engancharse a otros módulos y borrar dialplan.
+	 *  uso: $ext->remove($context, $exten, $priority_number);
+	 *         si $priority no es numérico, lo interpretará como una etiqueta
 	 */
 	function remove($section, $extension, $priority) {
 
 		$extension = ' ' . $extension . ' ';
 
-		// if the priority is a tag, then we look for the real priority to 
-		//replace it with If the tag does not exists, then we put it at the very 
-		//end which may not be desired but it puts it somewhere
+		// si la prioridad es una etiqueta, buscamos la prioridad real para reemplazarla.
+		//Si la etiqueta no existe, lo ponemos al final del todo, lo que
+		//quizá no sea deseable, pero lo pone en algún lugar
 		if (!$this->is_priority(trim($priority))) {
 			$existing_priority = false;
 			$count = 0;
@@ -331,28 +331,28 @@ class extensions {
 		}
   }
 
-	/** Make every macro-* context safe to enter with Gosub().
+	/** Hacer que cada contexto macro-* sea seguro para entrar con Gosub().
 	 *
-	 * Asterisk 21+ has no app_macro, so macro-* contexts are entered with
-	 * Gosub(macro-NAME,s,1(args)) (see ext_macro). Falling off the end of an
-	 * extension returned to the caller under Macro() but hangs the channel up
-	 * under Gosub(), so append a Return() to every extension of a macro-*
-	 * context whose last generated priority is not already an unconditional
-	 * exit (Return, Hangup, Goto). The h extension is skipped: a Return() there
-	 * would resume the caller's dialplan on a channel that already hung up.
+	 * Asterisk 21+ no tiene app_macro, por lo que los contextos macro-*
+	 * se entran con Gosub(macro-NAME,s,1(args)) (ver ext_macro). Salirse del final de una
+	 * extensión devolvía al llamador bajo Macro(), pero cuelga el canal bajo Gosub(),
+	 * así que se agrega un Return() a cada extensión de un
+	 * contexto macro-* cuya última prioridad generada no sea ya un incondicional
+	 * salida (Return, Hangup, Goto). La extensión h se omite: un Return() allí
+	 * reanudaría el dialplan del llamador en un canal que ya colgó.
 	 *
-	 * A hangup inside a Gosub only runs the h extension of the current context,
-	 * while a hangup inside Macro() also ran the caller's h. A macro-* context
-	 * without its own h gets one that pops the frame and jumps to the caller's
-	 * h, so cleanup such as macro-hangupcall still runs. It unwinds only while
-	 * the channel is in that macro-* context itself: an h found through a
-	 * static include runs with ${CONTEXT} set to the including context and
-	 * must not pop a frame it does not own. Entered by Goto outside any Gosub,
-	 * STACK_PEEK is empty and nothing is popped; entered by Goto from inside a
-	 * frame, that frame is unwound to its caller's h, as a nested Macro() did.
-	 * Dial U()/b() handler subroutines never run h (Asterisk pops them as an
-	 * "Abnormal exit" on hangup).
-	 * Idempotent: a second call finds the Return() and h already in place.
+	 * Un hangup dentro de un Gosub solo ejecuta la extensión h del contexto actual, mientras
+	 * que un hangup dentro de Macro() también ejecutaba la h del llamador. A un contexto
+	 * macro-* sin h propia se le da una que saca el frame y salta a
+	 * la h del llamador, de modo que la limpieza, como macro-hangupcall, siga ejecutándose. Solo se
+	 * desenrolla mientras el canal esté en ese propio contexto macro-*: una h encontrada mediante
+	 * un include estático se ejecuta con ${CONTEXT} igual al contexto que incluye y no
+	 * debe sacar un frame que no le pertenece. Si se entra por Goto fuera de
+	 * cualquier Gosub, STACK_PEEK está vacío y no se saca nada; si se entra por Goto
+	 * desde dentro de un frame, ese frame se desenrolla hasta la h de su llamador,
+	 * como hacía un Macro() anidado. Las subrutinas manejadoras de Dial U()/b() nunca ejecutan h
+	 * (Asterisk las saca como "Abnormal exit"
+	 * al colgar). Idempotente: una segunda llamada encuentra ya colocados el Return() y la h.
 	 */
 	function addMacroReturns() {
 		if (!is_array($this->_exts)) {
@@ -389,21 +389,21 @@ class extensions {
 					'basetag' => 'n',
 					'tag' => '',
 					'addpri' => false,
-					'cmd' => new ext_return('${GOSUB_RETVAL}'), // keep GOSUB_RETVAL as Macro did
+					'cmd' => new ext_return('${GOSUB_RETVAL}'), // mantener GOSUB_RETVAL como lo hacía Macro
 				);
 			}
 		}
 	}
 
-	/** Generate the file
-	* @return A string containing the extensions.conf file
+	/** Generar el archivo
+	* @return Una cadena que contiene el archivo extensions.conf
 	*/
 	function generateConf() {
 		$output = "";
 
 		$this->addMacroReturns();
 		
-		/* sorting is not necessary anymore
+		/* ya no hace falta ordenar
 		if (!$this->_sorted) {
 			$this->sort();
 		}
@@ -411,7 +411,7 @@ class extensions {
 		
 		//var_dump($this->_exts);
 		
-		//take care of globals first
+		//ocuparse primero de las globales
 		if(isset($this->_globals) && is_array($this->_globals)){
 			$output .= "[globals]\n";
 			foreach (array_keys($this->_globals) as $global) {
@@ -421,17 +421,17 @@ class extensions {
 			$output .= "\n;end of [globals]\n\n";
 		}
 		
-		//now the rest of the contexts
+		//ahora el resto de los contextos
 		if(is_array($this->_exts)){
 			foreach (array_keys($this->_exts) as $section) {
         $comment = isset($this->_section_comment[$section]) ? ' ; '.$this->_section_comment[$section] : '';
 				$output .= "[$section]$comment\n";
 				
-				//automatically include a -custom context unless no_custom is true
+				//incluir automáticamente un contexto -custom a menos que no_custom sea true
         if (!$this->_disable_custom_contexts && (!isset($this->_section_no_custom[$section]) || $this->_section_no_custom[$section] == false)) {
 				  $output .= "include => {$section}-custom\n";
         }
-				//add requested includes for this context
+				//agregar los includes solicitados para este contexto
 				if (isset($this->_includes[$section])) {
 					foreach ($this->_includes[$section] as $include) {
 						$output .= "include => ".$include['include'] . ($include['comment'] != ''?' ; '.$include['comment']:'') . "\n";
@@ -443,15 +443,15 @@ class extensions {
 					}
 				}
 
-				//add requested #exec scripts for this context
+				//agregar los scripts #exec solicitados para este contexto
 				if (isset($this->_exec[$section])) {
 					foreach ($this->_exec[$section] as $include) {
 						$output .= "#exec ".$include."\n";
 					}
 				}
 
-        // probably a better way to do this. But ... if an extension happens to be the pri 1 extension, and then
-        // it outputs false (e.g. noop_trace), we need a pri 1 extension as the next one.
+        // probablemente hay una mejor forma de hacerlo. Pero... si una extensión resulta ser la extensión de pri 1 y
+        // luego devuelve false (p. ej. noop_trace), necesitamos una extensión de pri 1 como la siguiente.
         //
         $last_base_tag = false;
 				foreach (array_keys($this->_exts[$section]) as $extension) {
@@ -492,13 +492,13 @@ class extensions {
 		return $output;
 	}
 
-	/** Generate the file
-	* @return A string containing the extensions.conf file
+	/** Generar el archivo
+	* @return Una cadena que contiene el archivo extensions.conf
 	*/
 	function generateOldConf() {
 		$output = "";
 		
-		/* sorting is not necessary anymore
+		/* ya no hace falta ordenar
 		if (!$this->_sorted) {
 			$this->sort();
 		}
@@ -556,11 +556,11 @@ class extensions {
 		return $output;
 	}
 
-	/** Checks if a value used for a goto is empty
-	 * Basically the same as php's empty() function, except considers 0 to be
-	 * non-empty.
+	/** Comprueba si un valor usado para un goto está
+	 * vacío. Básicamente igual que la función empty() de php, salvo que considera que 0 no
+	 * está vacío.
 	 * 
-	 * This function can be called statically
+	 * Esta función se puede llamar estáticamente
 	 */
 	static function gotoEmpty($value) {
 		return ($value === "" || $value === null || $value === false);
@@ -702,7 +702,7 @@ class ext_gotoiftime extends extension {
 	var $condition;
 	function __construct($condition, $true_priority) {
 	    global $version;
-		//change from '|' to ','
+		//cambiar de '|' a ','
 		$this->condition = str_replace("|", ",", $condition);
 		$this->true_priority = $true_priority;
 	}
@@ -814,7 +814,7 @@ class ext_setvar {
 		return "Set(".$this->var."=".$this->value.")";
 	}
 }
-class ext_set extends ext_setvar {} // alias, SetVar was renamed to Set in ast 1.2
+class ext_set extends ext_setvar {} // alias, SetVar se renombró a Set en ast 1.2
 
 class ext_setglobalvar {
 	var $var;
@@ -839,9 +839,9 @@ class ext_sipaddheader {
 		$this->value = $value;
 	}
 	
-	// SIPAddHeader() is chan_sip only (gone in Asterisk 21+): store the header in the
-	// inherited SIPHEADERS hash; core's func-apply-sipheaders adds it on the outbound
-	// channel (PJSIP_HEADER, or SIPAddHeader when chan_sip is loaded).
+	// SIPAddHeader() es solo de chan_sip (desaparecido en Asterisk 21+): guardar el encabezado
+	// en el hash SIPHEADERS heredado; func-apply-sipheaders de core lo agrega en
+	// el canal saliente (PJSIP_HEADER, o SIPAddHeader cuando chan_sip está cargado).
 	function output() {
 		return "Set(HASH(__SIPHEADERS,".$this->header.")=".$this->value.")";
 	}
@@ -868,7 +868,7 @@ class ext_alertinfo {
 		$this->value = $value;
 	}
 	
-	// Same mechanism as ext_sipaddheader (no chan_sip SIPAddHeader on Asterisk 21+)
+	// Mismo mecanismo que ext_sipaddheader (no hay SIPAddHeader de chan_sip en Asterisk 21+)
 	function output() {
 		return "Set(HASH(__SIPHEADERS,Alert-Info)=".$this->value.")";
 	}
@@ -906,7 +906,7 @@ class ext_resetcdr extends extension {
 	}
 }
 
-// NoCDR() was removed in Asterisk 21; CDR_PROP(disable) replaces it (Asterisk 12+)
+// NoCDR() fue eliminado en Asterisk 21; CDR_PROP(disable) lo reemplaza (Asterisk 12+)
 class ext_nocdr extends extension {
 	function output() {
 		return "Set(CDR_PROP(disable)=1)";
@@ -945,12 +945,12 @@ class ext_privacymanager extends extension {
 	}
 }
 
-/* Asterisk 21+ removed app_macro: a "macro" is now the context macro-NAME
- * entered with Gosub(), keeping the macro-* context names so splices and
- * custom contexts keep working. ${ARGn} keep their meaning; the caller's
- * extension/context (former MACRO_EXTEN/MACRO_CONTEXT) is ${STACK_PEEK(1,e,1)}
- * and ${STACK_PEEK(1,c,1)}. Callers may pass "name,arg1,..." as one string,
- * as Macro() accepted; it is split on the first comma.
+/* Asterisk 21+ eliminó app_macro: un "macro" es ahora el contexto macro-NAME
+ * al que se entra con Gosub(), conservando los nombres de contexto
+ * macro-* para que los splices y contextos custom sigan funcionando. ${ARGn}
+ * mantienen su significado; la extensión/contexto del llamador (antes MACRO_EXTEN/MACRO_CONTEXT) es ${STACK_PEEK(1,e,1)} y
+ * ${STACK_PEEK(1,c,1)}. Los llamadores pueden pasar "name,arg1,..." como una sola cadena, como
+ * aceptaba Macro(); se divide en la primera coma.
  */
 class ext_macro extends extension {
 	var $macro;
@@ -974,7 +974,7 @@ class ext_macro extends extension {
 	}
 }
 
-//      The app_false argument only works with asterisk 1.6
+//      El argumento app_false solo funciona con asterisk 1.6
 //
 class ext_execif {
 	var $expr;
@@ -989,8 +989,8 @@ class ext_execif {
 		list($this->app_false, $this->data_false) = self::modernApp($app_false, $data_false);
 	}
 
-	/* Map applications removed from Asterisk 21+ to their replacements, so
-	 * ExecIf() callers in any module never emit an unknown application.
+	/* Mapear las aplicaciones eliminadas en Asterisk 21+ a sus reemplazos, para que
+	 * los llamadores de ExecIf() en cualquier módulo nunca emitan una aplicación desconocida.
 	 */
 	static function modernApp($app, $data) {
 		switch (strtolower(trim((string) $app))) {
@@ -1069,12 +1069,12 @@ class ext_queue extends extension {
 	var $rule;
 	var $position;
 	
-	// Asterisk >= 21: Queue(queuename,options,URL,announceoverride,timeout,AGI,gosub,rule,position)
-	// Asterisk <= 20: Queue(queuename,options,URL,announceoverride,timeout,AGI,macro,gosub,rule,position)
-	// macro-* contexts are Gosub subroutines (see ext_macro), so a macro passed
-	// here always runs as the gosub macro-NAME when no gosub is given; before 21
-	// the macro slot is kept empty so the later arguments do not shift. An
-	// unknown Asterisk version uses the >= 21 order.
+	// Asterisk >= 21: Queue(queuename,options,URL,announceoverride,timeout,AGI,gosub,rule,position) Asterisk <= 20: Queue(queuename,options,URL,announceoverride,timeout,AGI,macro,gosub,rule,position). Los contextos macro-* son subrutinas
+	// Gosub (ver ext_macro), por lo que un macro pasado aquí siempre se ejecuta como
+	// el gosub macro-NAME cuando no se da gosub; antes de
+	// 21 el espacio de macro se deja vacío para que los
+	// argumentos posteriores no se desplacen. Una versión desconocida de Asterisk
+	// usa el orden de >= 21.
 	function __construct($queuename, $options, $optionalurl, $announceoverride, $timeout, $agi='', $macro='', $gosub='', $rule='', $position='') {
 		$this->queuename = $queuename;
 		$this->options = $options;
@@ -1091,8 +1091,8 @@ class ext_queue extends extension {
 	function output() {
 		global $version;
 
-		// TODO: test blank: for some reason the Queue cmd takes an empty last param (timeout) as being 0
-		// when really we want unlimited
+		// TODO: probar en blanco: por alguna razón el comando Queue toma un último parámetro vacío (timeout) como 0
+		// cuando en realidad queremos ilimitado
 		$macro_slot = (!empty($version) && version_compare($version, '21', 'lt')) ? ',' : '';
 		return "Queue(" 
 			. $this->queuename . ","
@@ -1180,11 +1180,11 @@ class ext_userevent extends extension {
 	}
 }
 
-// macro-* contexts are entered with Gosub() (see ext_macro), so exit with Return()
+// los contextos macro-* se entran con Gosub() (ver ext_macro), así que salir con Return()
 class ext_macroexit extends extension {
 	function output() {
-		// MacroExit() left GOSUB_RETVAL untouched; Return() overwrites it with its
-		// argument, so pass the current value through (blkvm-* set it before exiting).
+		// MacroExit() dejaba GOSUB_RETVAL intacto; Return() lo sobrescribe con su argumento, así
+		// que pasar el valor actual (blkvm-* lo establecen antes de salir).
 		$retval = ($this->data !== '' && $this->data !== null) ? $this->data : '${GOSUB_RETVAL}';
 		return "Return(".$retval.")";
 	}
@@ -1219,8 +1219,8 @@ class ext_read {
 	var $filename;
 	var $maxdigits;
 	var $option;
-	var $attempts; // added in ast 1.2
-	var $timeout;  // added in ast 1.2
+	var $attempts; // agregado en ast 1.2
+	var $timeout;  // agregado en ast 1.2
 	
 	function __construct($astvar, $filename='', $maxdigits='', $option='', $attempts ='', $timeout ='') {
 		$this->astvar = $astvar;
@@ -1264,31 +1264,31 @@ class ext_meetme {
 		$this->options = $options;
 		$this->pin = $pin ? $pin : ',';
 		
-		//use confbridge if requested, pruning meetme only options
+		//usar confbridge si se solicita, eliminando las opciones exclusivas de meetme
 		switch ($amp_conf['ASTCONFAPP']) {
 			case 'app_confbridge':
 				$this->app = 'ConfBridge';
 			
-				//remove invalid options
+				//quitar opciones inválidas
 				$meetme_only = array('b', 'C', 'd', 'D', 
 									'e', 'E', 'F', 'i', 
 									'I', 'l', 'o', 'P', 
 									'r', 's', 't', 'T', 
 									'x', 'X');
 									
-				//find asterisk variables in $this->options, if any
-				//TODO: if possible, the search AND he replace should be done in one regex
+				//buscar variables de asterisk en $this->options, si las hay. TODO:
+				//si es posible, la búsqueda Y el reemplazo deberían hacerse en una sola regex
 				if (preg_match_all('/\$|}/', $this->options, $matches, PREG_OFFSET_CAPTURE)) {
 					$matches = $matches[0];
-					//build a range of start and endpoints of any asterisk variables
+					//construir un rango de puntos de inicio y fin de cualquier variable de asterisk
 					for($i = 0; $i < count($matches); $i += 2) {
 						if ($matches[$i][0] == '$') {
 							$range[] = array( $matches[$i][1], $matches[$i + 1][1]);
 						}
 					}
 					
-					//loop through each charachter in $this->options. If its not in the
-					//range of asterisk variables $range, replace its charachter it its in $meetme_only
+					//recorrer cada carácter de $this->options. Si no está en el
+					//rango de variables de asterisk $range, reemplazar su carácter si está en $meetme_only
 					$str_array = str_split($this->options);
 					for ($i = 0; $i < count($str_array); $i++) {
 						if (!$this->in_ast_var_range($i, $range)) {
@@ -1296,7 +1296,7 @@ class ext_meetme {
 						}
 					}
 					$this->options = implode($str_array);
-				} else {//no variables, just do a normal repalce
+				} else {//sin variables, simplemente hacer un reemplazo normal
 					$this->options = str_replace($meetme_only, '', $this->options);
 				}
 
@@ -1316,13 +1316,13 @@ class ext_meetme {
 	
 	/**
 	 * @pram int
-	 * @pram array - multi dimensional with ranges
+	 * @pram array - multidimensional con rangos
 	 * i.e. array(
 	 *	array(4 => 6),
 	 *  array(8 => 9)
 	 * )
 	 *
-	 * @return true if $pos is not in range
+	 * @return true si $pos no está en el rango
 	 */
 	function in_ast_var_range($pos, $range) {
 		foreach ($range as $r) {
@@ -1379,7 +1379,7 @@ class ext_agi extends extension {
 }
 class ext_dbdel extends extension {
         function output() {
-            global $version; // Asterisk Version
+            global $version; // Versión de Asterisk
             if (version_compare($version, "1.4", "ge")) {
                 return 'Noop(Deleting: '.$this->data.' ${DB_DELETE('.$this->data.')})';
                 }
@@ -1426,7 +1426,7 @@ class ext_vm extends extension {
 }
 class ext_vmexists extends extension {
 	function output() {
-		global $version; // Asterisk Version
+		global $version; // Versión de Asterisk
 		if (version_compare($version, "11", ">=")) {
 			return 'Set(VMBOXEXISTSSTATUS=${IF(${VM_INFO('.$this->data.',exists)}?SUCCESS:FAILED)})';
 		} elseif (version_compare($version, "1.6", ">=")) {
@@ -1443,10 +1443,10 @@ class ext_saydigits extends extension {
 }
 class ext_sayunixtime extends extension {
 	function output() {
-		global $version; // Asterisk Version
+		global $version; // Versión de Asterisk
 		if (version_compare($version, "1.6", ">=")) {
-			// SayUnixTime in 1.6 and greater does NOT require slashes. If they're 
-			// supplied, strip them out.
+			// SayUnixTime en 1.6 y posteriores NO requiere barras. Si
+			// se proporcionan, quitarlas.
 			$fixed = str_replace("\\", "", $this->data);
 			return "SayUnixTime($fixed)";
 		} else {
@@ -1459,12 +1459,12 @@ class ext_echo extends extension {
 		return "Echo(".$this->data.")";
 	}
 }
-// Thanks to agillis for the suggestion of the nvfaxdetect option
+// Gracias a agillis por la sugerencia de la opción nvfaxdetect
 class ext_nvfaxdetect extends extension {
 	function output() {
-	global $version; // Asterisk Version
+	global $version; // Versión de Asterisk
 	    if (version_compare($version, "1.6", "ge")) {
-		// change from '|' to ','
+		// cambiar de '|' a ','
 		$astdelimeter = str_replace("|", ",", $this->data);
 		return "NVFaxDetect($astdelimeter)";
 		}
@@ -1751,7 +1751,7 @@ class ext_tryexec extends extensions {
    }
 }
 
-// Speech recognition applications
+// Aplicaciones de reconocimiento de voz
 class ext_speechcreate extends extension {
 	var $engine;
 	
@@ -1866,9 +1866,9 @@ class ext_speechdestroy extends extension {
 	}
 }
 
-// optionally call this before a ext_speechbackground and if the speech engine recognizes
-// DTMF, it will stop recognizing speech after $digits digits and return the recognized
-// DTMF in ${SPEECH_TEXT(0)}
+// opcionalmente llamar a esto antes de ext_speechbackground; si el motor de voz reconoce
+// DTMF, dejará de reconocer voz después de $digits dígitos y devolverá el
+// DTMF reconocido en ${SPEECH_TEXT(0)}
 class ext_speechdtmfmaxdigits  extends extension { 
 	var $digits;
 	function __construct($digits)  {
@@ -1880,10 +1880,10 @@ class ext_speechdtmfmaxdigits  extends extension {
 	}
 }
 
-// optionally call this before ext_speechbackground and the speech engine will consider this
-// a terminator to dtmf entry.  It should be noted that despite a lack of documentation, # is
-// set by default for this behavior, so if you need to recognize # in a speech/dtmf application
-// You need to set this to some other terminator.
+// opcionalmente llamar a esto antes de ext_speechbackground y el motor de voz lo considerará un
+// terminador de la entrada DTMF. Cabe señalar que, a pesar de la falta de documentación, #
+// está establecido por defecto para este comportamiento, así que si necesita reconocer # en una aplicación
+// de voz/dtmf debe establecer esto a otro terminador.
 class ext_speechdtmfterminator  extends extension {
         var $terminator;
         function __construct($terminator)  {
@@ -1932,7 +1932,7 @@ class ext_log extends extension {
 	}
 }
 
-/* example usage
+/* ejemplo de uso
 $ext = new extensions;
 
 

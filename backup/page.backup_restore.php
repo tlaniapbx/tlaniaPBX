@@ -16,17 +16,17 @@ foreach ($get_vars as $k => $v) {
 	$var[$k] = isset($_REQUEST[$k]) ? $_REQUEST[$k] : $v;
 }
 
-//set action to delete if delete was pressed instead of submit
+//establece la acción a delete si se presionó delete en lugar de submit
 if ($var['submit'] == __('Download') && $var['action'] == 'backup_list') {
 	$var['action'] = 'download';
 }
 
-//set action to view if only id is set
+//establece la acción a view si solo se estableció el id
 if ($var['action'] == '' && $var['id']) {
 	$var['action'] = 'browseserver';
 }
 
-//action actions
+//acciones de la acción
 switch ($var['action']) {
 	case 'download':
 		$var['restore_path'] = backup_restore_locate_file($var['id'], $var['restore_path']);
@@ -35,7 +35,7 @@ switch ($var['action']) {
 		break;
 	case 'upload':
 
-		//make sure our file was uploaded
+		//asegura que se haya subido nuestro archivo
 		if (!is_uploaded_file($_FILES['upload']['tmp_name'])) {
 			$var['action'] = '';
             $_SESSION['msg']=base64_encode(__('Error uploading file!'));
@@ -45,7 +45,7 @@ switch ($var['action']) {
 			break;
 		}
 		
-		//ensure uploaded file is a valid tar file
+		//asegura que el archivo subido sea un tar válido
 		exec(ipbx_which('tar') . ' -tf ' . escapeshellarg($_FILES['upload']['tmp_name']), $array, $ret_code);
 		if ($ret_code !== 0) {
             $var['action'] = '';
@@ -72,14 +72,14 @@ switch ($var['action']) {
 		exit;
 		break;
 	case 'backup_list':
-		//prepare file + ensure that its local
+		//prepara el archivo y asegura que sea local
 		if(!isset($_SESSION['backup_restore_path'])) {
 			$var['restore_path'] = backup_restore_locate_file($var['id'], $var['restore_path']);
 			
 			/*
-			 * being that this is an absolute file path 
-			 * and being that we arent going to be sanitizing/sanity checking this path anymore
-			 * store it in the session so that the user cant manipulate it
+			 * dado que esta es una ruta de archivo absoluta
+			 * y dado que ya no vamos a sanear ni verificar esta ruta
+			 * se guarda en la sesión para que el usuario no pueda manipularla
 			 */
 			$_SESSION['backup_restore_path'] = $var['restore_path'];
 		}
@@ -87,11 +87,11 @@ switch ($var['action']) {
 	case 'restore':
 	case 'restore_post':
 	case 'restore_get':
-		//dont clear $_SESSION['backup_restore_path'] which happnes every action
-		//that doesnt have a case here
+		//no limpia $_SESSION['backup_restore_path'], lo que ocurre en cada acción
+		//que no tenga un case aquí
 		break;
 	default:
-		//if backup_restore_path is already set, we probobly dont want that any more. delete it
+		//si backup_restore_path ya está establecido, probablemente ya no lo queremos. Lo elimina
 		if (isset($_SESSION['backup_restore_path'])) {
 			unset($_SESSION['backup_restore_path']);
 		}
@@ -103,7 +103,7 @@ $var['servers'] = backup_get_server('all');
 echo load_view(dirname(__FILE__) . '/views/rnav/restore.php', $var);;
 
 
-//view actions
+//acciones de vista
 switch ($var['action']) {
 	case 'browseserver':
 		echo load_view(dirname(__FILE__) . '/views/restore/browseserver.php', $var);
@@ -113,8 +113,8 @@ switch ($var['action']) {
 		$var['servers'] = backup_get_server('all');
 		$var['templates'] = backup_get_template('all_detailed');
 		
-		//transalate variables
-		//TODO: make this anonymous once we require php 5.3
+		//traduce las variables
+		//TODO: hacer esto anónimo cuando requiramos php 5.3
 		function callback(&$var) {
 			$var = backup___($var);
 		}
@@ -122,19 +122,19 @@ switch ($var['action']) {
 		array_walk_recursive($var['templates'], 'callback');
 		
 		if (is_array($_SESSION['backup_restore_path'])) {
-			//TODO: if $var['restore_path'] is an array, that means it contains an error + error
-			// message. Do something with the error meesage
+			//TODO: si $var['restore_path'] es un arreglo, significa que contiene un error + mensaje
+			// de error. Hacer algo con el mensaje de error
 			echo __('Invalid backup for or undefined error');
 			break;
 		}
 		
-		//try to get a manifest, and continue if we did
+		//intenta obtener un manifiesto y continúa si se obtuvo
 		if ($var['manifest'] = backup_get_manifest_tarball($_SESSION['backup_restore_path'])) {
 			echo load_view(dirname(__FILE__) . '/views/restore/backup_list.php', $var);
 			break;
 		}
 		
-		//we didnt get a manifest. Maybe this is a legacy backup?
+		//no obtuvimos un manifiesto. ¿Quizá es un backup legacy?
 		$var['restore_path']	= backup_migrate_legacy($_SESSION['backup_restore_path']);
 		$var['manifest']		= backup_get_manifest_tarball($var['restore_path']);
 		if ($var['restore_path'] && $var['manifest']) {
@@ -143,7 +143,7 @@ switch ($var['action']) {
 			break;
 		}
 		
-		//still here? oops, something is really broken
+		//¿sigue aquí? Vaya, algo está realmente roto
 		echo __('Invalid backup for or undefined error');
 
 		dbug($_SESSION['backup_restore_path'], $var);
@@ -152,7 +152,7 @@ switch ($var['action']) {
 		while (ob_get_level()) {
 			ob_end_clean();
         }
-        session_write_close(); // if session is locked, we cannot updated it
+        session_write_close(); // si la sesión está bloqueada, no podemos actualizarla
         session_start();
         $_SESSION['backup_restore_data'] = $var['restore'];
         session_write_close();
@@ -161,16 +161,16 @@ switch ($var['action']) {
 	case 'restore':
 	case 'restore_get':
 		
-		//if action is restore_get, get restore data from session
+		//si la acción es restore_get, obtiene los datos de restauración de la sesión
 		$restore = $var['action'] == 'restore_get' && isset($_SESSION['backup_restore_data']) 
 					? $_SESSION['backup_restore_data']
 					: $var['restore'];
 
-		//dont stop until were all done 
-        //restore will compelte EVEN IS USER NAVIGATES AWAY FROM PAGE!! 
+		//no detenerse hasta que terminemos todo
+        //¡la restauración se completará AUNQUE EL USUARIO NAVEGUE FUERA DE LA PÁGINA!
         ignore_user_abort(true); 
  
-        //clear all buffers, those will interfere with the stream 
+        //limpia todos los buffers, interferirían con el stream
         while (ob_get_level()) { 
             ob_end_clean(); 
         } 
@@ -183,17 +183,17 @@ switch ($var['action']) {
                 . base64_encode(serialize($restore))
                 . ' 2>&1';
         
-        //start running backup
+        //inicia la ejecución del backup
         $run = popen($cmd, 'r');
         while (($msg = fgets($run)) !== false) {
             //dbug('backup', $msg);
-            //send results back to the user
+            //envía los resultados al usuario
             backup_log($msg);
         }
 
         pclose($run);
   
-        //send messgae to browser that were done
+        //envía un mensaje al navegador de que terminamos
         backup_log('END');
         exit();	
 		break;

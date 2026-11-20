@@ -31,19 +31,19 @@ Script version: 0.0.2
 /*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***/
 
 
-// include IssabelPBX bootstrap, requires IssabelPBX 2.9+
+// incluir el bootstrap de IssabelPBX, requiere IssabelPBX 2.9+
 if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) { 
       include_once('/etc/asterisk/issabelpbx.conf'); 
 }
 
 If ($argc == 1) {
-	// send to asterisk log line saying insufficient arguments
+	// enviar al log de asterisk una línea indicando argumentos insuficientes
 	exit;
 }
 
 
-$id = $argv[1];  //trunkbalance ID passed as argument
-$action = isset($argv[2]) ? $argv[2] : '';  //optional action passed as argument
+$id = $argv[1];  //ID de trunkbalance pasado como argumento
+$action = isset($argv[2]) ? $argv[2] : '';  //acción opcional pasada como argumento
 
 
 $tb = trunkbalance_get($id);
@@ -80,7 +80,7 @@ if (is_array($tb)) {
 	}
 }
 
-// if changes to the trunk are required, they get written here
+// si se requieren cambios en el trunk, se escriben aquí
 if ($tbchange) {
 	trunkbalance_edit($id,$tb);
 	// send to asterisk log that balanced trunk $id status has changed 

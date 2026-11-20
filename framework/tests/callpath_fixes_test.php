@@ -1,17 +1,17 @@
 <?php
 /*
- * Regression assertions for the Phase-4 call-path audit fixes (11 findings
- * + 2 E_ALL guards) across ivr, queues, findmefollow, paging, voicemail,
- * ringgroups and framework extensions.class.php, plus the F4-B wave:
- * parameterized SQL in ivr/findmefollow/paging, the FOLLOWME_AUTO_CREATE
- * guard inside findmefollow_configpageinit, and the queue member iface
- * safe-by-construction pins (input constrained in queues/page.queues.php).
+ * Aserciones de regresión de las correcciones de la auditoría de ruta de llamadas de la Fase 4 (11 hallazgos
+ * + 2 guardas E_ALL) en ivr, queues, findmefollow, paging, voicemail,
+ * ringgroups y extensions.class.php del framework, más la oleada F4-B:
+ * SQL parametrizado en ivr/findmefollow/paging, la guarda FOLLOWME_AUTO_CREATE
+ * dentro de findmefollow_configpageinit, y los pines de seguridad por construcción
+ * de la interfaz de miembros de cola (entrada restringida en queues/page.queues.php).
  *
- * Most fixes sit inside dialplan/AGI generation paths that need a full
- * IssabelPBX bootstrap (DB, AMI, astdb), so they are pinned at source
- * level with the exact fixed strings; every piece that CAN run standalone
- * (ext_meetme option pruning, voicemail_get_title) is loaded and
- * exercised directly.
+ * La mayoría de las correcciones están dentro de rutas de generación de dialplan/AGI que necesitan un
+ * arranque completo de IssabelPBX (BD, AMI, astdb), así que se fijan a nivel de código fuente
+ * con las cadenas corregidas exactas; cada pieza que SÍ puede ejecutarse de forma independiente
+ * (poda de opciones de ext_meetme, voicemail_get_title) se carga y
+ * se ejercita directamente.
  *
  * Usage: php framework/tests/callpath_fixes_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any fails.
@@ -39,8 +39,8 @@ function check($name, $ok, $detail = '') {
 
 $root = dirname(__DIR__, 2);
 
-/* chr() shorthands so escaped-string needles stay unambiguous */
-$bs = chr(92); // backslash
+/* atajos de chr() para que las agujas de cadenas escapadas no sean ambiguas */
+$bs = chr(92); // barra invertida
 $sq = chr(39); // single quote
 
 function src($rel) {
@@ -66,7 +66,7 @@ function func_src($rel, $func) {
 	return $end === false ? null : substr($src, $m[0][1], $end - $m[0][1] + 2);
 }
 
-/* first file under $dir containing $needle, or null */
+/* primer archivo bajo $dir que contiene $needle, o null */
 function dir_file_contains($dir, $needle) {
 	$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
 	foreach ($it as $f) {
@@ -78,14 +78,14 @@ function dir_file_contains($dir, $needle) {
 	return null;
 }
 
-/* ---- f1: ivr UPDATE table typo ---- */
+/* ---- f1: error tipográfico de tabla en UPDATE de ivr ---- */
 $ivr = src('ivr/functions.inc.php');
 check('f1: zero "ivr_entires" instances anywhere in the ivr module tree',
 	dir_file_contains($root.'/ivr', 'ivr_entires') === null);
 check('f1: ivr_change_destination UPDATE targets ivr_entries',
 	strpos($ivr, 'UPDATE ivr_entries SET dest = ?') !== false);
 
-/* ---- f2: queues cron in_array argument order ---- */
+/* ---- f2: orden de argumentos de in_array en cron de queues ---- */
 $cron = src('queues/functions.inc/cron.php');
 check('f2: reversed in_array() (array as needle, string as haystack) gone',
 	strpos($cron, 'in_array(array('.$sq.'annually'.$sq.', '.$sq.'monthly'.$sq.'), $q['.$sq.'cron_schedule'.$sq.'])') === false);
@@ -103,34 +103,34 @@ check('f2 (behavior): weekly gets a dow, monthly/annually do not',
 	&& in_array('monthly', array('annually', 'monthly')) === true
 	&& in_array('annually', array('annually', 'monthly')) === true);
 
-/* ---- f3: findmefollow GotoIf label ---- */
+/* ---- f3: etiqueta GotoIf de findmefollow ---- */
 $fmf = src('findmefollow/functions.inc.php');
 check('f3: malformed GotoIf label "$[${PRIORITY}+2])}" gone',
 	strpos($fmf, '$[${PRIORITY}+2])}') === false);
 check('f3: exact GotoIf label "$[${PRIORITY}+2]" present',
 	strpos($fmf, $sq.'$[${PRIORITY}+2]'.$sq) !== false);
 
-/* ---- f4: paging page.agi PJSIP spy branch ---- */
+/* ---- f4: rama de espionaje PJSIP de page.agi de paging ---- */
 $agi = src('paging/agi-bin/page.agi');
 check('f4: SPAGE branch accepts pjsip tech',
 	strpos($agi, '$tech = strtolower($type[0])') !== false
 	&& strpos($agi, "== 'pjsip'") !== false);
 check('f4: PJSIP endpoint existence check done in-AGI (no AMI)',
 	strpos($agi, "agi_get_var('PJSIP_ENDPOINT(") !== false);
-// Asterisk 24.0.0: PJSIP_ENDPOINT(600) logs "Cannot call PJSIP_ENDPOINT with an
-// empty field name" and returns '', so the existence check needs a field
+// Asterisk 24.0.0: PJSIP_ENDPOINT(600) registra "Cannot call PJSIP_ENDPOINT with an
+// empty field name" y devuelve '', así que la comprobación de existencia necesita un campo
 check('f4: PJSIP_ENDPOINT() is called with a field (aors), not the bare name',
 	strpos($agi, 'agi_get_var(\'PJSIP_ENDPOINT(\' . $type[1] . \',aors)\')') !== false);
 check('f4: non-sip/non-pjsip techs are still skipped',
 	strpos($agi, "\$tech != 'sip'") !== false);
 
-/* ---- f5: findmefollow fmf-toggle hints for pjsip ---- */
+/* ---- f5: hints de fmf-toggle de findmefollow para pjsip ---- */
 check('f5: fmf-toggle hints generated for sip/iax2/pjsip devices',
 	strpos($fmf, "\$device['tech'] == 'pjsip'") !== false);
 check('f5: the full tech condition matches the queues hint pattern',
 	strpos($fmf, "\$device['tech'] == 'sip' || \$device['tech'] == 'iax2' || \$device['tech'] == 'pjsip'") !== false);
 
-/* ---- f6: queue_conf member display names escaped AND assigned ---- */
+/* ---- f6: nombres para mostrar de miembros de queue_conf escapados Y asignados ---- */
 $qconf = src('queues/functions.inc/queue_conf.php');
 $f6_assigned = '$name = str_replace(' . $sq . ',' . $sq . ',' . $sq . $bs . ',' . $sq . ',$name);';
 $assigned_count = substr_count($qconf, $f6_assigned);
@@ -140,7 +140,7 @@ $qconf_stripped = str_replace($f6_assigned, '', $qconf);
 check('f6: no discarded (unassigned) comma escape left in queue_conf',
 	strpos($qconf_stripped, substr($f6_assigned, 8)) === false);
 
-/* ---- f7: queues dialplan qregex escape assigned ---- */
+/* ---- f7: escape de qregex del dialplan de queues asignado ---- */
 $qdp = src('queues/functions.inc/dialplan.php');
 $f7_assigned = '$qregex = str_replace('.$sq.';'.$sq.','.$sq.$bs.';'.$sq.',$qregex);';
 check('f7: "$qregex = str_replace(...)" assigned',
@@ -149,7 +149,7 @@ $qdp_stripped = str_replace($f7_assigned, '', $qdp);
 check('f7: no discarded (unassigned) qregex escape left in dialplan.php',
 	strpos($qdp_stripped, substr($f7_assigned, 10)) === false);
 
-/* ---- f8: voicemail IMAP guard ---- */
+/* ---- f8: guarda IMAP de voicemail ---- */
 $vm = src('voicemail/functions.inc.php');
 check('f8: duplicated "$imapuser" condition gone',
 	strpos($vm, 'if ($imapuser!='.$sq.$sq.' && $imapuser!='.$sq.$sq.')') === false);
@@ -158,7 +158,7 @@ check('f8: guard tests the IMAP password before writing it',
 check('f8: $imappassword defaulted like $imapuser (no undefined variable)',
 	strpos($vm, '$imappassword = isset($imappassword) ? $imappassword : '.$sq.$sq.';') !== false);
 
-/* ---- f9: voicemail_get_title dead switch deleted ---- */
+/* ---- f9: switch muerto de voicemail_get_title eliminado ---- */
 $vt = func_src('voicemail/functions.inc.php', 'voicemail_get_title');
 check('f9: voicemail_get_title found in source', $vt !== null);
 if ($vt !== null) {
@@ -169,7 +169,7 @@ if ($vt !== null) {
 		&& strpos($vt, 'return $title;') !== false);
 }
 
-/* ---- f10: ivr parameterized queries ---- */
+/* ---- f10: consultas parametrizadas de ivr ---- */
 $gd = func_src('ivr/functions.inc.php', 'ivr_get_details');
 check('f10: ivr_get_details found in source', $gd !== null);
 if ($gd !== null) {
@@ -197,7 +197,7 @@ if ($cd !== null) {
 		&& strpos($cd, 'getAll($sql, $params, DB_FETCHMODE_ASSOC)') !== false);
 }
 
-/* ---- f11: ext_meetme confbridge option pruning ---- */
+/* ---- f11: poda de opciones confbridge de ext_meetme ---- */
 if (!function_exists('__')) {
 	function __($msgid) {
 		return $msgid;
@@ -220,13 +220,13 @@ $m3 = new ext_meetme('999', 'abc');
 check('f11 (helper): app_meetme options untouched (previous behavior)',
 	$m3->output() === 'MeetMe(999,abc,,)', 'got: '.$m3->output());
 
-/* ---- f9 helper: voicemail_get_title callable for every action ---- */
+/* ---- f9 ayudante: voicemail_get_title invocable para cada acción ---- */
 require $root.'/voicemail/functions.inc.php';
 check('f9 (helper): voicemail_get_title returns the h2 title for every action',
 	voicemail_get_title('tz', 'default', '100') === '<h2>Voicemail Administration</h2>'
 	&& voicemail_get_title('bsettings') === '<h2>Voicemail Administration</h2>');
 
-/* ---- f12/f13: E_ALL isset guards ---- */
+/* ---- f12/f13: guardas isset de E_ALL ---- */
 check('f12: FOLLOWME_AUTO_CREATE read through an isset guard',
 	strpos($fmf, "isset(\$amp_conf['FOLLOWME_AUTO_CREATE']) && \$amp_conf['FOLLOWME_AUTO_CREATE']") !== false);
 check('f12: unguarded top-level raw read gone (the include-time one)',
@@ -237,7 +237,7 @@ check('f13: EXTENSION_LIST_RINGGROUPS read through an isset guard',
 check('f13: unguarded raw read gone',
 	strpos($rg, 'if ($amp_conf['.$sq.'EXTENSION_LIST_RINGGROUPS'.$sq.']) {') === false);
 
-/* ---- F4-B: parameterize the adjacent SQL interpolation sites ---- */
+/* ---- F4-B: parametrizar los sitios adyacentes de interpolación SQL ---- */
 
 $icd = func_src('ivr/functions.inc.php', 'ivr_change_destination');
 check('f4b: ivr_change_destination found in source', $icd !== null);
@@ -333,7 +333,7 @@ if ($pgc !== null) {
 		&& strpos($pgc, 'die_issabelpbx(') !== false);
 }
 
-/* queue member iface: safe-by-construction (constrained at input), pinned */
+/* interfaz de miembro de cola: segura por construcción (restringida en la entrada), fijada */
 $qpage = src('queues/page.queues.php');
 check('f4b: queue member input stripped to digits/#/*/, at intake',
 	strpos($qpage, 'preg_replace("/[^0-9#'.$bs.',*]/", "", $members[$key])') !== false);
@@ -347,7 +347,7 @@ check('f4b: Local member context is the fixed from-queue literal',
 check('f4b: queue_conf still emits the stored member iface verbatim',
 	strpos($qconf, '"member=".$member."\n"') !== false);
 
-/* ---- F4-B helpers: capture SQL + bound params through a stub $db ---- */
+/* ---- ayudantes F4-B: capturar SQL + parámetros enlazados mediante un $db de prueba ---- */
 if (!defined('DB_FETCHMODE_ASSOC')) {
 	define('DB_FETCHMODE_ASSOC', 2);
 }
@@ -439,12 +439,12 @@ check('f4b (helper): findmefollow_destinations binds $extdisplay and still retur
 	&& $db->queries[0] === array('getOne', 'SELECT grpnum FROM findmefollow WHERE grpnum = ?', array('204'))
 	&& $fmf_dests === array(array('destination' => 'ext-findmefollow,FM204,1', 'description' => 'Force Follow Me')));
 
-/* ---- F4-C: last escapeSimple SQL sites moved to binding ---- */
+/* ---- F4-C: los últimos sitios SQL con escapeSimple pasan a enlace de parámetros ---- */
 $paging_src = src('paging/functions.inc.php');
 check('f4c: paging_get_devs no longer interpolates page_number', strpos($paging_src, "page_number='" . chr(36) . "grp'") === false);
 check('f4c: paging_get_devs binds the group parameter', strpos($paging_src, 'page_number=?') !== false);
 $fmf_get = func_src('findmefollow/functions.inc.php', 'findmefollow_get');
-// escapeSimple stays allowed ONLY for ASTDB (AMI database_put) values, never for SQL
+// escapeSimple sigue permitido SOLO para valores de ASTDB (database_put de AMI), nunca para SQL
 check('f4c: findmefollow_get binds grpnum at both SQL queries (no $db->escapeSimple interpolation)', $fmf_get !== null && strpos($fmf_get, '$db->escapeSimple') === false && strpos($fmf_get, 'WHERE grpnum = ?') !== false && strpos($fmf_get, '`extension` = ?') !== false);
 check('f4c: findmefollow_get fails loudly on DB errors', $fmf_get !== null && strpos($fmf_get, 'die_issabelpbx') !== false);
 check('no unexpected PHP diagnostics during the test', $php_messages === 0);

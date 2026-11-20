@@ -5,7 +5,7 @@ $html .= heading(__('Restore'), 2);
 $html .= form_open($_SERVER['REQUEST_URI'], array('id' => 'files_browes_frm', 'class'=>'mx-2'));
 $html .= form_hidden('action', 'restore');
 $table = new CI_Table;
-//files
+//archivos
 
 
 $template_list = '<ul id="templates" class="sortable">';
@@ -29,7 +29,7 @@ $files .= '</script>';
 $files .= '<div id="backup_files_container"><div id="backup_files">';
 $files .= '</div></div>';
 
-//databases
+//bases de datos
 if ($manifest['fpbx_db'] || $manifest['astdb']) {
 	$files .= br(2);
 	$files .= ipbx_label(__('PBX Settings'), __('Restore all setting stored in the database'));

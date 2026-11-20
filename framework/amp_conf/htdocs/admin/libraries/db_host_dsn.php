@@ -1,19 +1,19 @@
 <?php
 /*
- * Database host/DSN helpers shared by libraries/db_connect.php (AMPDB, loaded
- * before bootstrap.php has parsed amportal.conf), bootstrap.php ($cdrdb),
- * backup/bin/restore.php and the cdr module. Function definitions only, safe
- * to require_once from anywhere.
+ * Helpers de host/DSN de base de datos compartidos por libraries/db_connect.php
+ * (AMPDB, cargado antes de que bootstrap.php analice amportal.conf), bootstrap.php ($cdrdb),
+ * backup/bin/restore.php y el módulo cdr. Solo definiciones de funciones, seguro para
+ * require_once desde cualquier lugar.
  */
 
 if (!function_exists('issabelpbx_db_host_dsn')) {
     /**
-     * Split a database host setting (CDRDBHOST, AMPDBHOST) into PEAR DB array
-     * DSN keys. Accepted forms, as the string DSN form PEAR DB parsed:
-     * "unix(/path/to/socket)", "[ipv6]:port", "[ipv6]", "host:port" and a
-     * plain host (an unbracketed IPv6 address is a plain host). A port found
-     * in the value is returned as an int; callers let an explicit port
-     * setting override it.
+     * Divide un ajuste de host de base de datos (CDRDBHOST, AMPDBHOST) en claves DSN
+     * en array de PEAR DB. Formas aceptadas, como la forma DSN en
+     * cadena que analizaba PEAR DB: "unix(/path/to/socket)", "[ipv6]:port", "[ipv6]", "host:port" y un host simple
+     * (una dirección IPv6 sin corchetes es un host simple). Un puerto encontrado en el
+     * valor se devuelve como int; los llamadores dejan que un ajuste de
+     * puerto explícito lo anule.
      */
     function issabelpbx_db_host_dsn($host) {
         $host = (string) $host;
@@ -36,9 +36,9 @@ if (!function_exists('issabelpbx_db_host_dsn')) {
 
 if (!function_exists('issabelpbx_cdrdb_dsn')) {
     /**
-     * PEAR DB array DSN for the CDR database ($cdrdb): each CDRDB* setting
-     * falls back to its AMPDB* counterpart; an explicit CDRDBPORT wins over a
-     * port given in the host value.
+     * DSN en array de PEAR DB para la base de datos CDR ($cdrdb): cada
+     * ajuste CDRDB* recurre a su equivalente AMPDB*; un CDRDBPORT explícito gana sobre un puerto
+     * dado en el valor del host.
      */
     function issabelpbx_cdrdb_dsn($amp_conf) {
         $dsn = array(
@@ -49,8 +49,8 @@ if (!function_exists('issabelpbx_cdrdb_dsn')) {
             'port'     => !empty($amp_conf['CDRDBPORT']) ? $amp_conf['CDRDBPORT'] : '3306',
             'database' => !empty($amp_conf['CDRDBNAME']) ? $amp_conf['CDRDBNAME'] : 'asteriskcdrdb',
         );
-        // Only the mysqli PEAR DB driver is shipped; "mysql" (the usual CDRDBTYPE /
-        // AMPDBENGINE value) names a driver that does not exist.
+        // Solo se incluye el driver mysqli de PEAR DB; "mysql" (el valor habitual
+        // de CDRDBTYPE / AMPDBENGINE) nombra un driver que no existe.
         if ($dsn['phptype'] == 'mysql') {
             $dsn['phptype'] = 'mysqli';
         }

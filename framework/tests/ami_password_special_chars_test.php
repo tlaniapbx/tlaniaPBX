@@ -1,19 +1,19 @@
 <?php
 /*
- * The AMI user/password (AMPMGRUSER/AMPMGRPASS) and other secrets with
- * special characters, end to end:
- *  1. set_conf_values() refuses (stores and applies nothing) an AMPMGRPASS or
- *     AMPMGRUSER with ';', CR or LF: manager.conf would get another secret
- *     than the database. initial_settings.csv carries the same rule as the
- *     validation regex of both settings.
- *  2. amportal_generate() -> amportal.conf -> every reader gives the value
- *     back exactly: issabelpbx_engine's load_amportal_conf (run in bash),
- *     apply_conf.sh's loader and each issabelpbx_amportal_setting() copy of
- *     the AGIs (backslashes, quotes, blanks, $ & ! # ' and UTF-8).
- *  3. phpagi.conf written by phpagiconf_gen_conf() is read back by phpagi's
- *     AGI_AsteriskManager with the exact secret and user.
- *  4. issabelpbx-mysql-lookup.php: a channel value substituted outside a
- *     quoted SQL string becomes a quoted literal, never SQL code.
+ * El usuario/contraseña de AMI (AMPMGRUSER/AMPMGRPASS) y otros secretos con
+ * caracteres especiales, de extremo a extremo:
+ *  1. set_conf_values() rechaza (no guarda ni aplica nada) un AMPMGRPASS o
+ *     AMPMGRUSER con ';', CR o LF: manager.conf tendría un secreto distinto
+ *     al de la base de datos. initial_settings.csv lleva la misma regla como
+ *     expresión regular de validación de ambos ajustes.
+ *  2. amportal_generate() -> amportal.conf -> todo lector devuelve el valor
+ *     exactamente: load_amportal_conf de issabelpbx_engine (ejecutado en bash),
+ *     el cargador de apply_conf.sh y cada copia de issabelpbx_amportal_setting() de
+ *     los AGI (barras invertidas, comillas, espacios, $ & ! # ' y UTF-8).
+ *  3. phpagi.conf escrito por phpagiconf_gen_conf() es leído de vuelta por el
+ *     AGI_AsteriskManager de phpagi con el secreto y el usuario exactos.
+ *  4. issabelpbx-mysql-lookup.php: un valor de canal sustituido fuera de una
+ *     cadena SQL entrecomillada se convierte en un literal entrecomillado, nunca en código SQL.
  *
  * Usage: php framework/tests/ami_password_special_chars_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -38,7 +38,7 @@ $fw = $repo.'/framework';
 $tmp = rtrim(sys_get_temp_dir(), '/').'/ami_password_test.'.getmypid().'.'.mt_rand();
 mkdir($tmp, 0700);
 
-/* run a command (argv array, no shell), return array(exit, stdout, stderr) */
+/* ejecuta un comando (arreglo argv, sin shell), devuelve array(exit, stdout, stderr) */
 function run(array $cmd) {
 	$p = @proc_open($cmd, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes);
 	if ($p === false) {
@@ -59,7 +59,7 @@ $passwords = array(
 	'a\\ b', '\\', 'x\\', '\\"', "t\tab", '${HOME}', '$(id)', '`id`', 'a=b', '#start', 'plain',
 );
 
-/* ---- issabelpbx_conf with stubs (no database) ---------------------------- */
+/* ---- issabelpbx_conf con stubs (sin base de datos) ---------------------------- */
 
 $ami_calls = array();
 $amp_conf = array();
@@ -95,7 +95,7 @@ function make_conf(array $values) {
 	return $c;
 }
 
-/* ---- 1. settings layer refuses ; CR LF ----------------------------------- */
+/* ---- 1. la capa de ajustes rechaza ; CR LF ----------------------------------- */
 
 foreach (array('AMPMGRPASS', 'AMPMGRUSER') as $k) {
 	$re = isset($csv[$k]) ? $csv[$k][3] : '';
@@ -110,7 +110,7 @@ foreach (array('AMPMGRPASS', 'AMPMGRUSER') as $k) {
 
 	foreach (array("a;b", "a\nb", "a\rb") as $bad) {
 		$c = make_conf(array('AMPMGRPASS' => 'amp111', 'AMPMGRUSER' => 'admin'));
-		$c->db_conf_store[$k]['options'] = ''; // an install whose row predates the regex
+		$c->db_conf_store[$k]['options'] = ''; // una instalación cuya fila es anterior a la expresión regular
 		$amp_conf = array($k => 'before');
 		$ami_calls = array();
 		$GLOBALS['amp_conf'] = $amp_conf;
@@ -133,7 +133,7 @@ foreach (array('AMPMGRPASS', 'AMPMGRUSER') as $k) {
 		show(array($cnt, $c->db_conf_store[$k]['value'], $ami_calls)));
 }
 
-/* ---- 2. amportal.conf round trip ----------------------------------------- */
+/* ---- 2. ida y vuelta de amportal.conf ----------------------------------------- */
 
 $engine = $fw.'/amp_conf/bin/issabelpbx_engine';
 $apply = $fw.'/apply_conf.sh';
@@ -171,9 +171,9 @@ foreach ($readers as $i => $f) {
 		'echo base64_encode(issabelpbx_amportal_setting("AMPMGRPASS", $argv[1]));'."\n");
 }
 
-/* The other amportal.conf readers must decode the same escapes: install_amp's
- * install_parse_amportal_conf() (it reads AMPDBPASS & co. at install time), the
- * tts AGI's parse_amportal_conf() and retrieve_parse_amportal_conf.pl. */
+/* Los demás lectores de amportal.conf deben decodificar las mismas secuencias de escape: el
+ * install_parse_amportal_conf() de install_amp (lee AMPDBPASS y demás al instalar), el
+ * parse_amportal_conf() del AGI de tts y retrieve_parse_amportal_conf.pl. */
 $ia_src = (string) @file_get_contents($fw.'/install_amp');
 $ia_fns = '';
 foreach (array('install_amportal_unescape', 'install_parse_amportal_conf') as $fn) {
@@ -198,7 +198,7 @@ file_put_contents("$tmp/perl_reader.pl", 'require "'.$perl_lib.'"; use MIME::Bas
 
 foreach ($passwords as $n => $pw) {
 	$c = make_conf(array('AMPMGRPASS' => $pw));
-	$c->conf['AMPDBUSER'] = 'asteriskuser'; // a bootstrapped (not stored) setting
+	$c->conf['AMPDBUSER'] = 'asteriskuser'; // un ajuste inicializado (no almacenado)
 	$file = "$tmp/amportal$n.conf";
 	file_put_contents($file, $c->amportal_generate(true));
 	$label = show($pw);
@@ -206,7 +206,7 @@ foreach ($passwords as $n => $pw) {
 	list($rc, $out) = run(array('bash', "$tmp/engine.sh", $file));
 	check("$label: issabelpbx_engine load_amportal_conf reads it back", $rc === 0 && $out === $pw, show($out));
 
-	if (strpos($pw, ';') === false) { // apply_conf.sh stops at ';' (refused for the AMI anyway)
+	if (strpos($pw, ';') === false) { // apply_conf.sh se detiene en ';' (rechazado de todos modos para AMI)
 		list($rc, $out) = run(array('bash', "$tmp/apply.sh", $file));
 		check("$label: apply_conf.sh loader reads it back", $rc === 0 && $out === $pw, show($out));
 	}
@@ -219,7 +219,7 @@ foreach ($passwords as $n => $pw) {
 		}
 	}
 	check("$label: every issabelpbx_amportal_setting() copy reads it back", empty($got), show($got));
-	if (strpos($pw, ';') === false && strpos($pw, '#') === false) { // these readers stop at ';' (and the tts/perl ones at '#')
+	if (strpos($pw, ';') === false && strpos($pw, '#') === false) { // estos lectores se detienen en ';' (y los de tts/perl en '#')
 		list($rc, $out) = run(array(PHP_BINARY, "$tmp/install_amp_reader.php", $file));
 		check("$label: install_amp install_parse_amportal_conf reads it back", base64_decode($out) === $pw, show(base64_decode($out)));
 		list($rc, $out) = run(array(PHP_BINARY, "$tmp/tts_reader.php", $file));
@@ -259,7 +259,7 @@ foreach ($passwords as $n => $pw) {
 	try {
 		@phpagiconf_gen_conf($dir);
 	} catch (Throwable $e) {
-		// the old writer ignored $dir and could not open /etc/asterisk here
+		// el escritor antiguo ignoraba $dir y no podía abrir /etc/asterisk aquí
 	}
 	$ok = is_file("$dir/phpagi.conf");
 	$am = $ok ? new AGI_AsteriskManager("$dir/phpagi.conf") : null;
@@ -271,7 +271,7 @@ foreach ($passwords as $n => $pw) {
 		show(array($ok, $secret, $user)));
 }
 
-/* ---- 4. mysql lookup placeholders ---------------------------------------- */
+/* ---- 4. marcadores de posición de mysql lookup ---------------------------------------- */
 
 require_once $fw.'/amp_conf/agi-bin/issabelpbx-mysql-lookup.php';
 $hostile = "1 OR 1=1 -- '\"`\n";
@@ -297,7 +297,7 @@ foreach ($cases as $case) {
 	check('mysql lookup: '.$case[0], $q === $case[2], show($q));
 }
 
-/* ---- cleanup ---------------------------------------------------------------- */
+/* ---- limpieza ---------------------------------------------------------------- */
 
 exec('rm -rf '.escapeshellarg($tmp));
 check('no PHP warnings or notices', empty($messages), implode("\n  ", $messages));

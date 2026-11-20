@@ -8,7 +8,7 @@ class vmxObject {
 
     var $exten;
 
-    // contstructor
+    // constructor
     function __construct($myexten) {
         $this->exten = $myexten;
     }
@@ -141,7 +141,7 @@ class vmxObject {
 function voicemail_get_config($engine) {
     $modulename = 'voicemail';
     
-    // This generates the dialplan
+    // Esto genera el dialplan
     global $ext;  
     switch($engine) {
         case "asterisk":
@@ -163,13 +163,13 @@ function voicemail_get_config($engine) {
                 }
             }
 
-            // Temporary Kludge Until we remove these as globals out of VMX Locater and Other Places
-            // However, if we remove these, we MUST make some changes to the dialplan currently commented
-            // in the vmx locater code in core
+            // Parche temporal hasta que quitemos estos como globales de VMX Locater y otros lugares
+            // Sin embargo, si los quitamos, DEBEMOS hacer algunos cambios en el dialplan actualmente comentado
+            // en el código de vmx locater en core
             $settings = voicemail_admin_get();
             foreach ($settings as $k => $v) {
                 $ext->addGlobal($k, $v);
-                // Never echo credentials to the console or issabelpbx.log; the global keeps the real value.
+                // Nunca mostrar credenciales en la consola ni en issabelpbx.log; el global conserva el valor real.
                 $shown = preg_match('/PASS|SECRET/i', $k) ? '********' : $v;
                 out(sprintf(__("Added to globals: %s"),"$k = $shown"));
             }
@@ -189,7 +189,7 @@ function voicemail_directdialvoicemail($c) {
             if($vm != "novm") {
                 $context = 'ext-local';
                 $exten_num = $exten['extension'];
-                // This usually gets called from macro-exten-vm but if follow-me destination need to go this route
+                // Normalmente se invoca desde macro-exten-vm, pero si el destino de follow-me debe ir por esta ruta
                 $ext->add($context, $c.$exten_num, '', new ext_macro('vm',$vm.',DIRECTDIAL,${IVR_RETVM}'));
                 $ext->add($context, $c.$exten_num, '', new ext_goto('1','vmret'));
 
@@ -207,9 +207,9 @@ function voicemail_myvoicemail($c) {
     global $ext;
     global $core_conf;
 
-    $id = "app-vmmain"; // The context to be included
+    $id = "app-vmmain"; // El contexto a incluir
 
-    $ext->addInclude('from-internal-additional', $id, _dgettext('voicemail','Voicemail')); // Add the include from from-internal
+    $ext->addInclude('from-internal-additional', $id, _dgettext('voicemail','Voicemail')); // Agregar el include desde from-internal
 
     $ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
     $ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
@@ -226,9 +226,9 @@ function voicemail_myvoicemail($c) {
     $ext->add($id, $c, 'playret', new ext_playback('beep&you-will-be-transfered-menu&silence/1'));
     $ext->add($id, $c, '', new ext_goto('1','return','${IVR_CONTEXT}'));
 
-    // Now add to sip_general_addtional.conf, only when chan_sip exists (it is gone in Asterisk 21+).
-    // When AMI is down during config generation, fall back to the Asterisk version so the
-    // setting is not silently dropped on chan_sip systems.
+    // Ahora agregar a sip_general_addtional.conf, solo cuando existe chan_sip (ya no existe en Asterisk 21+).
+    // Cuando AMI no está disponible durante la generación de configuración, recurrir a la versión de Asterisk para que el
+    // ajuste no se descarte silenciosamente en sistemas con chan_sip.
     //
     global $astman;
     if (function_exists('core_chan_sip_available')) {
@@ -252,9 +252,9 @@ function voicemail_myvoicemail($c) {
 function voicemail_dialvoicemail($c) {
     global $ext,$amp_conf,$astman;
 
-    $id = "app-dialvm"; // The context to be included
+    $id = "app-dialvm"; // El contexto a incluir
 
-    $ext->addInclude('from-internal-additional', $id, _dgettext('voicemail','Dial Voicemail')); // Add the include from from-internal
+    $ext->addInclude('from-internal-additional', $id, _dgettext('voicemail','Dial Voicemail')); // Agregar el include desde from-internal
 
     $ext->add($id, $c, '', new ext_macro('user-callerid'));
     $ext->add($id, $c, '', new ext_answer(''));
@@ -281,7 +281,7 @@ function voicemail_dialvoicemail($c) {
     $ext->add($id, $c, 'playret', new ext_playback('beep&you-will-be-transfered-menu&silence/1'));
     $ext->add($id, $c, '', new ext_goto('1','return','${IVR_CONTEXT}'));
 
-    //res_mwi_blf allows you to subscribe to voicemail hints, the following code generates the dialplan for doing so
+    //res_mwi_blf permite suscribirse a los hints de voicemail; el siguiente código genera el dialplan para hacerlo
         $resmwiblf_check = $astman->send_request('Command', array('Command' => 'module show like res_mwi_blf'));
         $resmwiblf_module = preg_match('/[1-9] modules loaded/', $resmwiblf_check['data']);
         
@@ -300,14 +300,14 @@ function voicemail_dialvoicemail($c) {
                 }
         $c = '_dvm.';
         } else {
-        // Note that with this one, it has paramters. So we have to add '_' to the start and '.' to the end
-            // of $c
+        // Nótese que este tiene parámetros. Así que hay que agregar '_' al inicio y '.' al final
+            // de $c
         $c = "_$c.";
     }
     
     $ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
     $ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
-    // How long is the command? We need to strip that off the front
+    // ¿Qué longitud tiene el comando? Hay que quitarlo del frente
     $clen = strlen($c)-2;
     $ext->add($id, $c, '', new ext_macro('get-vmcontext','${EXTEN:'.$clen.'}')); 
     $ext->add($id, $c, '', new ext_vmmain('${EXTEN:'.$clen.'}@${VMCONTEXT}')); // n,VoiceMailMain(${VMCONTEXT})
@@ -324,17 +324,17 @@ function voicemail_configpageinit($pagename) {
     $extension = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
     $tech_hardware = isset($_REQUEST['tech_hardware'])?$_REQUEST['tech_hardware']:null;
 
-       // We only want to hook 'users' or 'extensions' pages. 
+       // Solo queremos enganchar las páginas 'users' o 'extensions'. 
     if ($pagename != 'users' && $pagename != 'extensions')  {
         return true; 
     }
 
     if ($tech_hardware != null || $extdisplay != '' || $pagename == 'users') {
-        // JS function needed for checking voicemail = Enabled
+        // Función JS necesaria para comprobar voicemail = Enabled
         $js = 'return (theForm.vm.value == "enabled");';
         $currentcomponent->addjsfunc('isVoiceMailEnabled(value,theForm)',$js);
 
-        // JS for verifying an empty password is OK
+        // JS para verificar que una contraseña vacía esté bien
         $msg = _dgettext('voicemail','Voicemail is enabled but the Voicemail Password field is empty.  Are you sure you wish to continue?');
         $js = 'if(theForm.vmpwd.value.match(/^[0-9A-D\*#]*$/i)) {return true;}else{return false;}';
         $js = 'if (theForm.vmpwd.value == "") { if(confirm("'.$msg.'")) { return true } else { return false; }} else { '.$js.' };';
@@ -433,18 +433,18 @@ function voicemail_configpageinit($pagename) {
         $currentcomponent->addjsfunc('vmx_disable_fields(notused)', $js);
     }
 
-    // On a 'new' user, 'tech_hardware' is set, and there's no extension. Hook into the page. 
+    // En un usuario 'nuevo', 'tech_hardware' está definido y no hay extensión. Enganchar la página. 
     if ($tech_hardware != null ) { 
         voicemail_applyhooks(); 
     } elseif ($action=="add") { 
-    // We don't need to display anything on an 'add', but we do need to handle returned data. 
-        // ** WARNING **
-        // Mailbox must be processed before adding / deleting users, therefore $sortorder = 1
+    // No necesitamos mostrar nada en un 'add', pero sí procesar los datos devueltos. 
+        // ** ADVERTENCIA **
+        // El buzón debe procesarse antes de agregar/eliminar usuarios, por lo tanto $sortorder = 1
         //
-        // More hacky-ness from components, since this is called first, we need to determine if
-        // it there is a conclict indpenendent from the user component so we know if we should
-        // redisplay the or not. While we are at it, we won't add the process function if there
-        // is a conflict
+        // Más chapucería de components: como esto se invoca primero, hay que determinar si
+        // hay un conflicto independiente del componente de usuario para saber si debemos
+        // volver a mostrar o no. Ya que estamos, no agregaremos la función process si hay
+        // un conflicto
         //
         if ($_REQUEST['display'] == 'users') {
             $usage_arr = framework_check_extension_usage($_REQUEST['extension']);
@@ -457,7 +457,7 @@ function voicemail_configpageinit($pagename) {
             $currentcomponent->addprocessfunc('voicemail_configprocess', 1);
         }
     } elseif ($extdisplay != '' || $pagename == 'users') { 
-    // We're now viewing an extension, so we need to display _and_ process. 
+    // Ahora se está viendo una extensión, así que hay que mostrar _y_ procesar. 
         voicemail_applyhooks(); 
         $currentcomponent->addprocessfunc('voicemail_configprocess', 1);
     } 
@@ -466,27 +466,27 @@ function voicemail_configpageinit($pagename) {
 function voicemail_applyhooks() {
     global $currentcomponent;
 
-    // Setup two option lists we need
-    // Enable / Disable list
+    // Configurar dos listas de opciones que necesitamos
+    // Lista Enable / Disable
     $currentcomponent->addoptlistitem('vmena', 'enabled', __('Enabled'));
     $currentcomponent->addoptlistitem('vmena', 'disabled', __('Disabled'));
     $currentcomponent->setoptlistopts('vmena', 'sort', false);
-    // Enable / Disable vmx list
+    // Lista Enable / Disable de vmx
     $currentcomponent->addoptlistitem('vmxena', '', __('Disabled'));
     $currentcomponent->addoptlistitem('vmxena', 'checked', __('Enabled'));
     $currentcomponent->setoptlistopts('vmxena', 'sort', false);
-    // Yes / No Radio button list
+    // Lista de botones de radio Yes / No
     $currentcomponent->addoptlistitem('vmyn', 'yes', __('yes'));
     $currentcomponent->addoptlistitem('vmyn', 'no', __('no'));
     $currentcomponent->setoptlistopts('vmyn', 'sort', false);
 
-    // Add the 'proces' function
+    // Agregar la función 'process'
     $currentcomponent->addguifunc('voicemail_configpageload');
 }
 
 /**
- * Mailbox options with the four shown on the extension page (attach, saycid,
- * envelope, delete) defaulting to 'no' when voicemail.conf does not set them.
+ * Opciones del buzón con las cuatro que se muestran en la página de la extensión (attach, saycid,
+ * envelope, delete), con valor 'no' por defecto cuando voicemail.conf no las establece.
  */
 function voicemail_vmops_defaults($vmoptions) {
     $defaults = array('attach' => 'no', 'saycid' => 'no', 'envelope' => 'no', 'delete' => 'no');
@@ -497,7 +497,7 @@ function voicemail_configpageload() {
     global $currentcomponent;
     global $amp_conf;
 
-    // Init vars from $_REQUEST[]
+    // Inicializar variables desde $_REQUEST[]
     $action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $ext = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     $extn = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
@@ -535,7 +535,7 @@ function voicemail_configpageload() {
             unset($vmxobj);
         }
 
-        //loop through all options
+        //recorrer todas las opciones
         $options="";
         if ( isset($vmoptions) && is_array($vmoptions) ) {
             $alloptions = array_keys($vmoptions);
@@ -545,7 +545,7 @@ function voicemail_configpageload() {
                         $options .= $option.'='.$vmoptions[$option].'|';
                 }
                 $options = rtrim($options,'|');
-                // remove the = sign if there are no options set
+                // quitar el signo = si no hay opciones establecidas
                 $options = rtrim($options,'=');
                 
             }
@@ -732,12 +732,12 @@ function voicemail_draw_vmxgui($extdisplay, $disable) {
 }
 
 function voicemail_configprocess() {
-    //create vars from the request
+    //crear variables a partir del request
     extract($_REQUEST);
     $action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     
-    //if submitting form, update database
+    //si se envía el formulario, actualizar la base de datos
     switch ($action) {
         case "add":
             if (!isset($GLOBALS['abort']) || $GLOBALS['abort'] !== true) {
@@ -751,7 +751,7 @@ function voicemail_configprocess() {
             }
         break;
         case "del":
-            // call remove before del, it needs to know context info
+            // llamar a remove antes de del, necesita conocer la información de contexto
             //
             voicemail_mailbox_remove($extdisplay);
             voicemail_mailbox_del($extdisplay);
@@ -807,7 +807,7 @@ function voicemail_mailbox_remove($mbox) {
                 $nt =& notifications::create($db);
                 $nt->add_error('voicemail', 'MBOXREMOVE', $text, $etext, '', true, true);
                 //
-                // TODO: this does not work but we should give some sort of feedback that id did not work
+                // TODO: esto no funciona pero deberíamos dar algún tipo de retroalimentación de que falló
                 //
                 // echo "<script>javascript:alert('$text\n".__("See notification panel for details")."')</script>";
             }
@@ -834,7 +834,7 @@ function voicemail_mailbox_del($mbox) {
 function voicemail_mailbox_add($mbox, $mboxoptsarray) {
     global $astman;
 
-    //check if VM box already exists
+    //comprobar si el buzón VM ya existe
     if ( voicemail_mailbox_get($mbox) != null ) {
         trigger_error("Voicemail mailbox '$mbox' already exists, call to voicemail_mailbox_add failed");
         die_issabelpbx('voicemail_mailbox_add failed: the voicemail mailbox already exists');
@@ -845,12 +845,12 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
     
     if ($vm != 'disabled')
     { 
-        // a client that omits optional fields (options, email, pager) must not
-        // trigger undefined-variable warnings or str_replace() on null
+        // un cliente que omite campos opcionales (options, email, pager) no debe
+        // provocar advertencias de variables no definidas ni str_replace() sobre null
         foreach (array('options', 'email', 'pager') as $vmfield) {
             if (!isset($$vmfield)) $$vmfield = '';
         }
-        // need to check if there are any options entered in the text field
+        // hay que comprobar si se ingresó alguna opción en el campo de texto
         if ($options!=''){
             $options = explode("|",$options);
             foreach($options as $option) {
@@ -866,7 +866,7 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
             $vmoptions['imapuser'] = $imapuser; 
             $vmoptions['imappassword'] = $imappassword; 
         } 
-        // the GUI posts each as "key=yes|no"; a client that omits one gets "no"
+        // la GUI envía cada una como "key=yes|no"; un cliente que omite una recibe "no"
         foreach (array('attach', 'saycid', 'envelope', 'delete') as $vmkey) {
             $vmval = isset($$vmkey) ? (string) $$vmkey : '';
             if (preg_match('/^'.$vmkey.'=(yes|no)$/', $vmval, $vmm)) {
@@ -889,9 +889,9 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
 
     $vmxobj = new vmxObject($extension);
 
-    // Operator extension can be set even without VmX enabled so that it can be
-    // used as an alternate way to provide an operator extension for a user
-    // without VmX enabled.
+    // La extensión de operador puede establecerse incluso sin VmX habilitado, para que pueda
+    // usarse como una forma alternativa de proporcionar una extensión de operador a un usuario
+    // sin VmX habilitado.
     //
     if (isset($vmx_option_0_system_default) && $vmx_option_0_system_default != '') {
         $vmxobj->setMenuOpt("",0,'unavail');
@@ -948,8 +948,8 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
 }
 
 function voicemail_check_correct_voicemailconf() {
-    // Asterisk install can write a voicemail.conf file with sample data, we want to replace that with 
-    // issabelPBX .template file instead
+    // La instalación de Asterisk puede escribir un voicemail.conf con datos de ejemplo; queremos reemplazarlo por 
+    // el archivo .template de issabelPBX
     global $amp_conf;
 
     $vmtemplate = rtrim($amp_conf["ASTETCDIR"],"/")."/voicemail.conf.template";
@@ -967,10 +967,10 @@ function voicemail_check_correct_voicemailconf() {
 function voicemail_saveVoicemail($vmconf) {
     global $amp_conf;
 
-    // just in case someone tries to be sneaky and not call getVoicemail() first..
+    // por si alguien intenta ser astuto y no llama primero a getVoicemail()..
     if ($vmconf == null) die_issabelpbx('Error: Trying to write null Voicemail file! I refuse to contiune!');
     
-    // yes, this is hardcoded.. is this a bad thing?
+    // sí, esto está fijo en el código.. ¿es algo malo?
     write_voicemailconf(rtrim($amp_conf["ASTETCDIR"],"/")."/voicemail.conf", $vmconf, $section);
 }
 
@@ -982,14 +982,14 @@ function voicemail_getVoicemail() {
 
     voicemail_check_correct_voicemailconf();
 
-    // yes, this is hardcoded.. is this a bad thing?
+    // sí, esto está fijo en el código.. ¿es algo malo?
     parse_voicemailconf(rtrim($amp_conf["ASTETCDIR"],"/")."/voicemail.conf", $vmconf, $section);
 
     return $vmconf;
 }
 
 //----------------------------------------------------------------------------------------------------------
-// Merged from vmadmin module
+// Fusionado del módulo vmadmin
 //
 
 function voicemail_get_title($action, $context="", $account="") {
@@ -1010,7 +1010,7 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
 
     voicemail_check_correct_voicemailconf();
 
-    /* Ensure we get the most up-to-date voicemail.conf data. */
+    /* Asegurar que obtengamos los datos más actualizados de voicemail.conf. */
     if ($action != 'dialplan') {
         $vmconf = voicemail_getVoicemail();
     } else {
@@ -1019,22 +1019,22 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
     if ($vmconf !== null) {
         switch ($action) {
             case "tz":
-                /* First update all zonemessages opts that are already in vmconf */
+                /* Primero actualizar todas las opciones de zonemessages que ya están en vmconf */
                 foreach ($vmconf["zonemessages"] as $key => $val) {
                     $id = "tz__$key";
                     $vmconf["zonemessages"][$key]    = isset($args[$id])?$args[$id]:$vmconf["zonemessages"][$key];
-                    /* Bad to have empty fields in vmconf. */
-                    /* And remove deleted fields, too.     */
+                    /* Es malo tener campos vacíos en vmconf. */
+                    /* Y eliminar también los campos borrados.     */
                     if (empty($vmconf["zonemessages"][$key]) || ($args["tzdel__$key"] == "true")) {
                         unset($vmconf["zonemessages"][$key]);
                     }
                 }
-                    /* Add new field, if one was specified */
+                    /* Agregar el campo nuevo, si se especificó uno */
                     if (!empty($args["tznew_name"]) && !empty($args["tznew_def"])) {
                         $vmconf["zonemessages"][$args["tznew_name"]] = $args["tznew_def"];
                     }
                     unset($args[$id]);
-                /* Next record any new zonemessages opts that were on the page but not already in vmconf. */
+                /* A continuación registrar las opciones nuevas de zonemessages que estaban en la página pero aún no en vmconf. */
                 foreach ($tz_settings as $key) {
                     $id = "tz__$key";
                     if (isset($args[$id]) && !empty($args[$id])) {
@@ -1044,7 +1044,7 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
                 break;
             case "settings":
                 if (empty($extension) && $action == "settings") {
-                    /* First update all general opts that are already in vmconf */
+                    /* Primero actualizar todas las opciones generales que ya están en vmconf */
                     foreach ($vmconf["general"] as $key => $val) {
                         $id = "gen__$key";
                         if(isset($args[$id])) {
@@ -1055,14 +1055,14 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
                             }
                         }
                         $vmconf["general"][$key] = isset($args[$id])?$args[$id]:$vmconf["general"][$key];
-                        /* Bad to have empty fields in vmconf. */
-                        /* also make sure no boolean undefined fields left in there */
+                        /* Es malo tener campos vacíos en vmconf. */
+                        /* también asegurar que no queden campos booleanos sin definir */
                         if (empty($vmconf["general"][$key]) || $vmconf["general"][$key] == 'undefined' && $gen_settings[$key]['type'] == 'flag') {
                             unset($vmconf["general"][$key]);
                         }
                         unset($args[$id]);
                     }
-                    /* Next record any new general opts that were on the page but not already in vmconf. */
+                    /* A continuación registrar las opciones generales nuevas que estaban en la página pero aún no en vmconf. */
                     foreach ($gen_settings as $key => $descrip) {
                         $id = "gen__$key";
                         if (isset($args[$id]) && !empty($args[$id])) {
@@ -1070,13 +1070,13 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
                         }
                     }
                 } else if (!empty($extension)) {
-                    global $acct_settings;            /* We need this to know the type for each option (text value or flag) */
-                    /* Delete user's old settings. */
+                    global $acct_settings;            /* Necesitamos esto para conocer el tipo de cada opción (valor de texto o flag) */
+                    /* Eliminar los ajustes antiguos del usuario. */
                     voicemail_mailbox_del($extension);
-                    /* Prepare values for user's new settings.               */
-                    /* Each Voicemail account has a line in voicemail.conf like this: */
+                    /* Preparar los valores de los nuevos ajustes del usuario.               */
+                    /* Cada cuenta de Voicemail tiene una línea en voicemail.conf así: */
                     /* extension => password,name,email,pager,options          */
-                    /* Take care of password, name, email and pager.                  */
+                    /* Encargarse de contraseña, nombre, email y pager.                  */
                     $pwd = isset($args["acct__pwd"])?$args["acct__pwd"]:"";
                     unset($args["acct__pwd"]);
                     if (isset($args["acct__name"]) && $args["acct__name"] != "") {
@@ -1091,7 +1091,7 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
                     $pager = isset($args["acct__pager"])?$args["acct__pager"]:"";
                     unset($args["acct__pager"]);
 
-                    /* Now handle the options. */
+                    /* Ahora manejar las opciones. */
                     $options = array();
                     foreach ($acct_settings as $key => $descrip) {
                         $id = "acct__$key";
@@ -1099,9 +1099,9 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
                             $options[$key] = $args[$id];
                         }
                     }
-                    /* Remove call me num from options - that is set in ast db */
+                    /* Quitar el número call me de las opciones - eso se establece en la ast db */
                     unset($options["callmenum"]);
-                    /* New account values to vmconf */
+                    /* Valores de la cuenta nueva en vmconf */
                     $vmconf[$context][$extension] = array(
                                         "mailbox"    => $extension,
                                         "pwd"         => $pwd,
@@ -1111,22 +1111,22 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
                                         "options"     => $options
                                          );
                     $callmenum = (isset($args["acct__callmenum"]) && !empty($args["acct__callmenum"]))?$args["acct__callmenum"]:$extension;
-                    // Save call me num.
+                    // Guardar el número call me.
                     $cmd = "database put AMPUSER $extension/callmenum $callmenum";
                     $astman->send_request("Command", array("Command" => $cmd));
                 }
                 break;
             case "bsettings":
                 if (!empty($extension)) {
-                    /* Get user's old settings, since we are only replacing the basic settings. */
+                    /* Obtener los ajustes antiguos del usuario, ya que solo estamos reemplazando los ajustes básicos. */
                     $vmbox = voicemail_mailbox_get($extension);
-                    /* Delete user's old settings. */
+                    /* Eliminar los ajustes antiguos del usuario. */
                     voicemail_mailbox_del($extension);
 
-                    /* Prepare values for user's new BASIC settings.          */
-                    /* Each Voicemail account has a line in voicemail.conf like this: */
+                    /* Preparar los valores de los nuevos ajustes BÁSICOS del usuario.          */
+                    /* Cada cuenta de Voicemail tiene una línea en voicemail.conf así: */
                     /* extension => password,name,email,pager,options          */
-                    /* Take care of password, name, email and pager.                  */
+                    /* Encargarse de contraseña, nombre, email y pager.                  */
                     $pwd = isset($args["acct__pwd"])?$args["acct__pwd"]:"";
                     unset($args["acct__pwd"]);
                     if (isset($args["acct__name"]) && $args["acct__name"] != "") {
@@ -1141,9 +1141,9 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
                     $pager = isset($args["acct__pager"])?$args["acct__pager"]:"";
                     unset($args["acct__pager"]);
 
-                    /* THESE ARE COMING FROM THE USER'S OLD SETTINGS.                     */
-                    $options = $vmbox["options"];    /* An array */
-                    /* Update the four options listed on the "bsettings" page as needed. */
+                    /* ESTOS PROVIENEN DE LOS AJUSTES ANTIGUOS DEL USUARIO.                     */
+                    $options = $vmbox["options"];    /* Un arreglo */
+                    /* Actualizar las cuatro opciones listadas en la página "bsettings" según sea necesario. */
                     $basic_opts_list = array("attach", "saycid", "envelope", "delete");
                     foreach ($basic_opts_list as $basic_opt) {
                         $id = "acct__" . $basic_opt;
@@ -1153,9 +1153,9 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
                             unset($options[$basic_opt]);
                         }
                     }
-                    /* Remove call me num from options - that is set in ast db. Should not be here anyway, since options are coming from the old settings... */
+                    /* Quitar el número call me de las opciones - eso se establece en la ast db. No debería estar aquí de todos modos, ya que las opciones vienen de los ajustes antiguos... */
                     unset($options["callmenum"]);
-                    /* New account values to vmconf */
+                    /* Valores de la cuenta nueva en vmconf */
                     $vmconf[$context][$extension] = array(
                                         "mailbox"    => $extension,
                                         "pwd"         => $pwd,
@@ -1165,7 +1165,7 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
                                         "options"     => $options
                                          );
                     $callmenum = (isset($args["acct__callmenum"]) && !empty($args["acct__callmenum"]))?$args["acct__callmenum"]:$extension;
-                    // Save call me num.
+                    // Guardar el número call me.
                     $cmd = "database put AMPUSER $extension/callmenum $callmenum";
                     $astman->send_request("Command", array("Command" => $cmd));
                 }
@@ -1177,10 +1177,10 @@ function voicemail_update_settings($action, $context="", $extension="", $args=nu
         $astman->send_request("Command", array("Command" => "reload app_voicemail.so"));
         return true;
 
-        // Special Case dialplan since no voicemail.conf related configs
+        // Caso especial del dialplan, ya que no hay configuraciones relacionadas con voicemail.conf
     } else if ($action == 'dialplan') {
 
-        // defaults need to be set for checkboxes unless we change them to radio buttons
+        // hay que establecer valores predeterminados para las casillas a menos que las cambiemos a botones de radio
         //
         $cb = array('VM_OPTS', 'VMX_OPTS_LOOP', 'VMX_OPTS_DOVM');
         foreach ($cb as $cbs) {
@@ -1221,7 +1221,7 @@ function voicemail_admin_update($args) {
     $compiled = $db->prepare('REPLACE INTO `voicemail_admin` (`variable`, `value`) VALUES (?, ?)');
     $result = $db->executeMultiple($compiled,$update_arr);
     if(DB::IsError($result)) {
-        //LOG ERROR HERE
+        //REGISTRAR ERROR AQUÍ
         dbug("FAILED ON INSERT TO voicemail_admin");
         return false;
     }
@@ -1237,8 +1237,8 @@ function voicemail_admin_get($setting = false) {
     $sql = "SELECT * FROM `voicemail_admin`";
     $res = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 
-    // This shouldn't happen but some install_amp installs, at least during development, can
-    // result in this, better to avoid crashes in the install_amp log
+    // Esto no debería ocurrir, pero algunas instalaciones de install_amp, al menos durante el desarrollo, pueden
+    // producirlo; es mejor evitar fallos en el log de install_amp
     //
     if(DB::IsError($res)) {
         $res = array();
@@ -1254,7 +1254,7 @@ function voicemail_get_settings($vmconf, $action, $extension="") {
     $settings = array();
     switch ($action) {
         case "dialplan":
-            // DEFAULTS:
+            // VALORES PREDETERMINADOS:
             $settings['VM_OPTS'] = '';
             $settings['VM_DDTYPE'] = 'b';
             $settings['VM_GAIN'] = '12';
@@ -1266,7 +1266,7 @@ function voicemail_get_settings($vmconf, $action, $extension="") {
             $settings['VMX_LOOPS'] = '1';
 
             $vmsettings = voicemail_admin_get();
-            // replace defaults with any values present in the DB
+            // reemplazar los valores predeterminados con los valores presentes en la BD
             foreach ($vmsettings as $k => $v) {
                 $settings[$k] = $vmsettings[$k];
             }
@@ -1280,8 +1280,8 @@ function voicemail_get_settings($vmconf, $action, $extension="") {
             break;
         case "bsettings":
         case "settings":
-            /* Settings can apply to system-wide settings OR to account-specific settings.                */
-            /* Specifying a context and extension indicates account-specific settings are being requested. */
+            /* Los ajustes pueden aplicar a todo el sistema O a una cuenta específica.                */
+            /* Especificar un contexto y una extensión indica que se piden ajustes específicos de cuenta. */
             if (!empty($extension)) {
                 $vmbox = voicemail_mailbox_get($extension);
                 if ($vmbox !== null) {
@@ -1303,7 +1303,7 @@ function voicemail_get_settings($vmconf, $action, $extension="") {
                     $settings[$key] = $val;
                 }
 
-                /* Get Call Me number */
+                /* Obtener el número Call Me */
                 global $astman;
                 $cmd         = "database get AMPUSER $extension/callmenum";
                 $callmenum     = "";
@@ -1321,7 +1321,7 @@ function voicemail_get_settings($vmconf, $action, $extension="") {
                     }
                 }
                 $settings["callmenum"] = $callmenum;
-                /* End - Call Me number obtained */
+                /* Fin - número Call Me obtenido */
             } else {
                 if (is_array($vmconf) && is_array($vmconf["general"])) {
                     $settings = $vmconf["general"];
@@ -1431,7 +1431,7 @@ function voicemail_del_greeting_files($vmail_root, $context="", $exten="", $name
     
     if (is_dir($path)) {
         if ($abandoned) {
-            /* First handle abandoned greetings.  Delete abandoned greetings that are at least a day old. */
+            /* Primero manejar los saludos abandonados.  Eliminar los saludos abandonados con al menos un día de antigüedad. */
             $ab_names       = voicemail_get_ab_greetings("greet", $ab_name_cmd);
             $ab_temps        = voicemail_get_ab_greetings("temp", $ab_temp_cmd);
             $ab_busys        = voicemail_get_ab_greetings("busy", $ab_busy_cmd);
@@ -1523,41 +1523,41 @@ function voicemail_get_usage($vmail_root,$vmail_info, $scope, &$acts_total, &$ac
     }
 }
 function voicemail_file_usage($path, &$inmsg_cnt, &$othmsg_cnt, &$greet_cnt, &$unavail_cnt, &$busy_cnt, &$temp_cnt, &$abandoned_cnt, $acct_flag=false) {
-    if ($acct_flag) { /* account-specific; account included in path passed in */
-        # greetings, all
+    if ($acct_flag) { /* específico de cuenta; la cuenta se incluye en la ruta pasada */
+        # saludos, todos
         $greet_cmd    = "$path/greet.*";
         $unavail_cmd     = "$path/unavail.*";
         $busy_cmd    = "$path/busy.*";
         $temp_cmd    = "$path/temp.*";
     
-        # abandoned greetings
+        # saludos abandonados
         $agreet_cmd    = "$path/greet.tmp.*";
         $aunavail_cmd    = "$path/unavail.tmp.*";
         $abusy_cmd    = "$path/busy.tmp.*";
         $atemp_cmd    = "$path/temp.tmp.*";
 
-        # inbox messages
+        # mensajes de la bandeja de entrada
         $inmsg_cmd    = "$path/INBOX/msg*.txt";
 
-        # all messages
+        # todos los mensajes
         $allmsg_cmd    = "$path/*/msg*.txt";
-    } else { /* system-wide */
-        # greetings, all
+    } else { /* todo el sistema */
+        # saludos, todos
         $greet_cmd    = "$path/*/greet.*";
         $unavail_cmd     = "$path/*/unavail.*";
         $busy_cmd    = "$path/*/busy.*";
         $temp_cmd    = "$path/*/temp.*";
     
-        # abandoned greetings
+        # saludos abandonados
         $agreet_cmd    = "$path/*/greet.tmp.*";
         $aunavail_cmd    = "$path/*/unavail.tmp.*";
         $abusy_cmd    = "$path/*/busy.tmp.*";
         $atemp_cmd    = "$path/*/temp.tmp.*";
 
-        # inbox messages
+        # mensajes de la bandeja de entrada
         $inmsg_cmd    = "$path/*/INBOX/msg*.txt";
 
-        # all messages
+        # todos los mensajes
         $allmsg_cmd    = "$path/*/*/msg*.txt";
     }
 
@@ -1590,11 +1590,11 @@ function voicemail_strip_exten_from_greet_path($greet_path) {
     return $exten;
 }
 function voicemail_count_greetings($greeting, $path) {
-    /* get a list of all greeting files */
+    /* obtener una lista de todos los archivos de saludo */
     $file_list = voicemail_get_greetings($greeting, $path);
     $greet_list = array();
-    /* greeting can be in multiple formats, making file count greater than greeting */
-    /* count, so make array with one entry for each extension that has the greeting */
+    /* un saludo puede estar en varios formatos, lo que hace que el número de archivos sea mayor que el número de saludos */
+    /* de saludos, así que crear un arreglo con una entrada por cada extensión que tiene el saludo */
     foreach ($file_list as $greeting_file) {
         $greet_list[voicemail_strip_exten_from_greet_path($greeting_file)] = true;
     }
@@ -1605,7 +1605,7 @@ function voicemail_get_greetings($greeting, $path) {
     $greet_list = array();
     
     foreach (glob($path) as $filename) {
-        /* filter out abandoned greeting recordings */
+        /* filtrar las grabaciones de saludos abandonados */
         $pat = "/.*" . $greeting . "\.tmp\..+/";
         if (!preg_match($pat, $filename))
             $greet_list[] = $filename;
@@ -1616,8 +1616,8 @@ function voicemail_count_ab_greetings($greeting, $cmd) {
     
     $file_list = voicemail_get_ab_greetings($greeting, $cmd);
     $greet_list = array();
-    /* greeting can be in multiple formats, making file count greater than greeting */
-    /* count, so make array with one entry for each extension that has the greeting */
+    /* un saludo puede estar en varios formatos, lo que hace que el número de archivos sea mayor que el número de saludos */
+    /* de saludos, así que crear un arreglo con una entrada por cada extensión que tiene el saludo */
     foreach ($file_list as $greeting_file) {
         $greet_list[voicemail_strip_exten_from_greet_path($greeting_file)] = true;
     }
@@ -1636,8 +1636,8 @@ function voicemail_count_msg($path) {
     $results = array();
     $msg_cnt = 0;
     
-    /* Message can be recorded in multiple formats, but there is always one text */
-    /* file for each message, so count the text files. */
+    /* Un mensaje puede grabarse en varios formatos, pero siempre hay un archivo de texto */
+    /* por cada mensaje, así que contar los archivos de texto. */
     foreach (glob($path) as $r) {
         if (preg_match("/.+\/msg[0-9][0-9][0-9][0-9]\.txt\/{0,1}/", $r)) {
             $msg_cnt++;

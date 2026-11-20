@@ -4,14 +4,14 @@
 //	Copyright 2006-2014 Schmooze Com Inc.
 //
 
-/* --------WARNING---------
+/* --------ADVERTENCIA---------
  * 
- * This script is auto-copied from an included module and will get overwritten.
- * If you modify it, you must change it to read only, in the agi-bin directory,
- * to keep it from getting changed.
+ * Este script se copia automáticamente desde un módulo incluido y será sobrescrito.
+ * Si lo modifica, debe cambiarlo a solo lectura, en el directorio agi-bin,
+ * para evitar que se modifique.
  */
 
-// set to 1 to say "zed" instead of "zee"
+// establecer en 1 para decir "zed" en lugar de "zee"
 define("SAY_ZED",0);
 
 /******************************************************************************/
@@ -23,9 +23,9 @@ define("DIR_FIRST", 1);
 define("DIR_ANY", 2);
 
 define("NUM_DIGITS", 3);
-define("MAX_REPEAT", 2); // how many times can we repeat the menu before hanging up?
+define("MAX_REPEAT", 2); // ¿cuántas veces se puede repetir el menú antes de colgar?
 
-// ordinal values of digits
+// valores ordinales de los dígitos
 define("D_0",48);
 define("D_1",49);
 define("D_2",50);
@@ -94,13 +94,13 @@ function phonebook_list() {
 
 }
 
-/** Play a bunch of files, optionally accepting input and looping
- * @param $files		The file/files to play (for multiple files, pass array)
- * @param $escape_digits	The DTMF tones that can be pressed & returned, ie, "123*"
- * @param $timeout		The timeout waiting for a digit, or 0 to not wait at all.
- * @param $max_digits		Maximum number of digits to get. **NOT IMPLEMENTED YET.. 1 only**
- * @param $loop			False for no loop, or an integer >0 being the number of times to loop. 
- * @param $loopreturn		Value to return when the loop expires
+/** Reproduce varios archivos, opcionalmente aceptando entrada y en bucle
+ * @param $files		El archivo/archivos a reproducir (para varios archivos, pasar un arreglo)
+ * @param $escape_digits	Los tonos DTMF que se pueden presionar y devolver, p. ej. "123*"
+ * @param $timeout		El timeout de espera de un dígito, o 0 para no esperar en absoluto.
+ * @param $max_digits		Cantidad máxima de dígitos a obtener. **AÚN NO IMPLEMENTADO.. solo 1**
+ * @param $loop			False para no hacer bucle, o un entero >0 con la cantidad de veces a repetir.
+ * @param $loopreturn		Valor a devolver cuando el bucle expira
 */
 function stream_multiple($files, $escape_digits = "", $timeout = 0, $max_digits = 1, $loop = false, $loopreturn = 0) {
 	global $agi;
@@ -116,13 +116,13 @@ function stream_multiple($files, $escape_digits = "", $timeout = 0, $max_digits 
 			$r = $agi->stream_file($file, $escape_digits);
 			$agi->conlog("stream_multiple: $file returned ".$r["result"]);
 			switch ($r["result"]) {
-				case 0: // they did nothing
+				case 0: // no hicieron nada
 				break;
-				case -1: // they hungup
+				case -1: // colgaron
 					$agi->verbose("remote user hungup");
 					return -1;
 				break;
-				default: // they pressed a key
+				default: // presionaron una tecla
 					return $r["result"];
 				break;
 			}
@@ -131,8 +131,8 @@ function stream_multiple($files, $escape_digits = "", $timeout = 0, $max_digits 
 		if ($timeout > 0) {
 			$r = $agi->wait_for_digit($timeout);
 			if (($r["result"] != 0) || (!$loop)) {
-				// return only if the reult is not 0 (timeout)
-				// or we're not doing a loop
+				// devuelve solo si el resultado no es 0 (timeout)
+				// o si no estamos haciendo un bucle
 				return $r["result"];
 			}
 		}
@@ -145,7 +145,7 @@ function stream_multiple($files, $escape_digits = "", $timeout = 0, $max_digits 
 	return 0;
 }
 
-/** If $file.(wav|WAV|gsm|GSM) exists
+/** Si existe $file.(wav|WAV|gsm|GSM)
  */
 function sound_file_exists($file) {
 	global $agi;
@@ -256,32 +256,32 @@ function do_directory($type, &$directory, $say_exten, $operator) {
 		$r = $agi->get_data($intro, 4000, NUM_DIGITS);
 		
 		if (($r["result"] == "0") && $operator) {
-			// operator
+			// operador
 			$agi->verbose("Dropping to operator");
-			// switch to o,1 in the current context
+			// cambia a o,1 en el contexto actual
 			$agi->set_extension("o");
 			$agi->set_priority("1");
-			// exiting application immediately!
+			// saliendo de la aplicación de inmediato!
 			exit(0);
 		}
 		$digits = $r["result"];
 		
-		usleep(500); // pause a bit, so digit presses get cleared
+		usleep(500); // pausa un momento para que se limpien las pulsaciones de dígitos
 		
 		if ($digits !== "") {
-			// they entered SOMETHING, reset our loop
+			// ingresaron ALGO, reinicia nuestro bucle
 			$loop = 0;
 		}
 		
 		$i = 0;
 		$digit = false;
 		if (isset($directory[$digits]) && isset($directory[$digits][$i])) {
-			$loop = 0; // reset loop counter
+			$loop = 0; // reinicia el contador del bucle
 			do {
 				$match = & $directory[$digits][$i];
 				
 				sleep(1);
-				//TODO: check if festival is available, say the name that way
+				//TODO: verificar si festival está disponible y decir el nombre así
 				$digit = say_alpha($match["name"],$escape_digits);
 				
 				if (!$digit) {
@@ -289,7 +289,7 @@ function do_directory($type, &$directory, $say_exten, $operator) {
 				}
 				
 				switch ($digit) {
-					case D_1: // dial this
+					case D_1: // marcar esto
 						if ($say_exten) {
 							$agi->stream_file("try-extension");
 							$agi->say_digits($match["number"]);
@@ -299,27 +299,27 @@ function do_directory($type, &$directory, $say_exten, $operator) {
 						$agi->set_variable('dialnumber', $match['number']);
 						exit(0);
 					break;
-					case D_STAR: // not correct
+					case D_STAR: // incorrecto
 						$i += 1;
 					break;
-					case D_0: // operator
+					case D_0: // operador
 						if ($operator) {
 							$agi->verbose("Dropping to operator");
-							// switch to o,1 in the current context
+							// cambia a o,1 en el contexto actual
 							$agi->set_extension("o");
 							$agi->set_priority("1");
-							// exiting application immediately!
+							// saliendo de la aplicación de inmediato!
 							exit(0);
 						}
 					break;
-					case -1: // hungup
+					case -1: // colgaron
 						$agi->conlog("User hungup");
 						exit(1);
 					break;
-					case 0: // no response
+					case 0: // sin respuesta
 						$loop++;
 					break;
-					case -2: // loop timed out
+					case -2: // el bucle expiró
 						$agi->stream_file("goodbye");
 						$agi->hangup();
 						exit(0);
@@ -334,30 +334,30 @@ function do_directory($type, &$directory, $say_exten, $operator) {
 			
 			if (!isset($directory[$digits][$i])) {
 				$agi->stream_file("dir-nomore");
-				$loop = 0; // reset our loop counter so it doesn't hangup
+				$loop = 0; // reinicia nuestro contador del bucle para que no cuelgue
 			}
 		} else if (!empty($digits) || ($digits === "0")) {
-			// strict type checking as they may have entered "0" (string) which is empty()
+			// verificación estricta de tipos, ya que pueden haber ingresado "0" (cadena), que es empty()
 			$agi->stream_file("dir-nomatch");
-		} // else, we timed out
+		} // de lo contrario, se agotó el tiempo
 		
 		$loop++;
 	}
 }
 
 if (!function_exists('issabelpbx_amportal_setting')) {
-	/* Read one setting from amportal.conf the way issabelpbx_engine's
-	 * load_amportal_conf does (amportal_generate writes it, rewritten by
-	 * retrieve_conf on every reload): KEY=value lines (an "export " prefix
-	 * and blanks around "=" accepted), the last one wins; a value inside one
-	 * matching pair of double or single quotes is taken literally, otherwise
-	 * unescaped blanks at its end are dropped and every "\c" is read as "c"
-	 * (amportal_generate writes "\\", "\ " and a leading "\"" or "\'").
-	 * AMPDBPASS and AMPMGRPASS are not dialplan globals: Asterisk would print
-	 * them in the full log. Returns '' when the file or the key is missing,
-	 * or the value is empty, and then reports it once per key and file on
-	 * stderr (the Asterisk log for an AGI), naming the key and the file,
-	 * never a value. */
+	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
+	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
+	 * alrededor de "="), gana la última; un valor dentro de un único
+	 * par de comillas dobles o simples se toma literalmente; de lo contrario
+	 * se descartan los espacios sin escapar al final y cada "\c" se lee como "c"
+	 * (amportal_generate escribe "\\", "\ " y un "\"" o "\'" inicial).
+	 * AMPDBPASS y AMPMGRPASS no son globales del dialplan: Asterisk las imprimiría
+	 * en el log completo. Devuelve '' cuando falta el archivo o la clave,
+	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
+	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
+	 * nunca un valor. */
 	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
@@ -430,11 +430,11 @@ foreach ($phonebook as $number=>$name) {
 	$names = explode(' ',$name);
 		
 	switch ($dir_type) {
-		case DIR_FIRST: // first name only
+		case DIR_FIRST: // solo el nombre
 			$digits = string_to_digits($names[0]);
 			$directory[$digits][] = array("number"=>$number, "name"=>$name);
 		break;
-		case DIR_ANY: // all names
+		case DIR_ANY: // todos los nombres
 			foreach ($names as $temp) {
 				$digits = string_to_digits($temp);
 				$directory[$digits][] = array("number"=>$number, "name"=>$name);

@@ -1,15 +1,15 @@
 #!/usr/bin/php -q
 <?php
 {
-	// Wakeconfirm AKA ANNOY
-	// Version 1.0
+	// Wakeconfirm, también conocido como ANNOY
+	// Versión 1.0
 
-	// all user settings come from the file wake.inc which is shared by both agi files
+	// todas las configuraciones de usuario vienen del archivo wake.inc, compartido por ambos archivos agi
 	require 'wake.inc.php';
 
 	GLOBAL	$stdin, $stdout, $stdlog, $result, $parm_debug_on, $parm_test_mode;
     
-	// These setting are on the WIKI pages http://www.voip-info.org
+	// Estas configuraciones están en las páginas del WIKI http://www.voip-info.org
 	ob_implicit_flush(false);
 	set_time_limit(30);
 	error_reporting(0);
@@ -17,8 +17,8 @@
 	$stdin = fopen( 'php://stdin', 'r' );
 	$stdout = fopen( 'php://stdout', 'w' );
 
-	// You will see a whole bunch of this its for development or if you change anything and
-	// want to write to a log file in the TMP directory
+	// Verá muchas de estas; es para desarrollo o por si cambia algo y
+	// quiere escribir en un archivo de registro en el directorio TMP
 	if ($parm_debug_on)
 	{
 		$stdlog = fopen( $parm_error_log, 'w' );
@@ -26,7 +26,7 @@
 	}
 
 
-	// ASTERISK * Sends in a bunch of variables, This accepts them and puts them in an array
+	// ASTERISK * envía un montón de variables; esto las acepta y las pone en un arreglo
 	// http://www.voip-info.org/tiki-index.php?page=Asterisk%20AGI%20php
 	while ( !feof($stdin) ) 
 	{
@@ -35,7 +35,7 @@
 		if ($parm_debug_on)
 			fputs( $stdlog, $temp );
 
-		// Strip off any new-line characters
+		// Quitar cualquier carácter de nueva línea
 		$temp = str_replace( "\n", "", $temp );
 
 		$s = explode( ":", $temp );
@@ -47,10 +47,10 @@
 	} 
 
 
-	// There are two ways to contact a phone, by its channel or by its local 
-	// extension number.  This next session will extract both sides
+	// Hay dos formas de contactar un teléfono: por su canal o por su 
+	// número de extensión local. Esta siguiente sesión extraerá ambos lados
     
-	// split the Channel  SIP/11-3ef4  or Zap/4-1 into is components
+	// dividir el Channel  SIP/11-3ef4  o Zap/4-1 en sus componentes
 	$channel = $agivar['agi_channel'];
 	if (preg_match('.^([a-zA-Z]+)/([0-9]+)([0-9a-zA-Z-]*).', $channel, $match) )
 	{
@@ -60,34 +60,34 @@
 
 
 
-	// Go Split the Caller ID into its components
+	// Dividir el Caller ID en sus componentes
 	$callerid = $agivar['agi_extension'];
 
-	// First look for the Extension in <####> 
+	// Primero buscar la extensión en <####> 
 	if (preg_match('/<([ 0-9]+)>/', $callerid, $match) )
 	{
 		$cidn = trim($match[1]);
 	}
-	else	// Did not find the <##...> look for the first number in the string to use as CID
+	else	// No se encontró <##...>; buscar el primer número en la cadena para usarlo como CID
 	{
 		if (preg_match('/([0-9]+)/', $callerid, $match) )
 		{
 			$cidn = trim($match[1]);
 		}
 		else
-			$cidn = -1;		// I'm saying an error no caller id # found
+			$cidn = -1;		// Se avisa de un error: no se encontró el # de caller id
 	}
     
 
 	//=========================================================================
-	// This is where we interact with the caller.  Answer the phone and so on
+	// Aquí es donde interactuamos con quien llama. Contestar el teléfono, etc.
 	//=========================================================================
 
 
 	$rc = execute_agi( "ANSWER ");
 
-	sleep(1);	// Wait for the channel to get created and RTP packets to be sent
-					// On my system the welcome you would only hear 'elcome'  So I paused for 1 second
+	sleep(1);	// Esperar a que se cree el canal y se envíen los paquetes RTP
+					// En mi sistema, en la bienvenida solo se escucharía 'elcome'. Por eso hice una pausa de 1 segundo
 
     
 
@@ -97,11 +97,11 @@
 	if ( !$rc['result'] )
 		$rc = execute_agi( "STREAM FILE this-is-yr-wakeup-call \"\" ");
 
-	// initialize a counter so the while loop will eventually expire
+	// inicializar un contador para que el bucle while eventualmente expire
 	$lgcount = 0;
 
-	// Start prompting them if they want to snooze or turn off the wake up
-	while ( !$rc['result'] && $lgcount < 15)   // set hard limit of 15 repeats
+	// Empezar a preguntarles si quieren posponer o apagar la llamada de despertador
+	while ( !$rc['result'] && $lgcount < 15)   // establecer un límite fijo de 15 repeticiones
 	{
 		if ( !$rc['result'] )
 			$rc = execute_agi( "STREAM FILE to-cancel-wakeup \"1234\" ");
@@ -139,11 +139,11 @@
 		{
 			if ( $rc['result'] == 49 || $rc['result'] == 50 || $rc['result'] == 51 || $rc['result'] == 52 )
 			{
-				; // Do nothing correct input
+				; // No hacer nada, entrada correcta
 			}
 			else
 			{
-				// This was just for fun, if they press something other than 1, 2, 3, or 4
+				// Esto era solo por diversión, si pulsan algo distinto de 1, 2, 3 o 4
 				$rc['result'] = 0;
 				$rc = execute_agi( "STREAM FILE im-sorry \"\" ");
 				$rc = execute_agi( "STREAM FILE you-dialed-wrong-number \"\" ");
@@ -153,12 +153,12 @@
 
 			}
 		}
-		$lgcount++;   // increment counter so loop will give up eventually
+		$lgcount++;   // incrementar el contador para que el bucle eventualmente se rinda
 	}
 
 	switch( $rc['result'] )
 	{
-	case '49':	// Pressed 1  - This is to cancel the wakeup call
+	case '49':	// Pulsó 1: cancelar la llamada de despertador
 		{
 				execute_agi( "EXEC background \"wakeup-call-cancelled\" ");
 				execute_agi( "EXEC wait \"1\" ");
@@ -168,7 +168,7 @@
 		}
 		break;
 
-	case '50':		// Pressed 2 - Snooze for 5 minutes
+	case '50':		// Pulsó 2: posponer 5 minutos
 		{
 			$time_wakeup = time( );
 			$time_wakeup += 300;
@@ -183,7 +183,7 @@
 		}
 		break;
 
-	case '51':		// Pressed 3 - Snooze for 10 minutes
+	case '51':		// Pulsó 3: posponer 10 minutos
 		{
 			$time_wakeup = time( );
 			$time_wakeup += 600;
@@ -198,7 +198,7 @@
 		}
 		break;
 
-	case '52':		// Pressed 4 - Snooze for 15 minutes
+	case '52':		// Pulsó 4: posponer 15 minutos
 		{
 			$time_wakeup = time( );
 			$time_wakeup += 900;
@@ -220,7 +220,7 @@ $rc = execute_agi( "STREAM FILE goodbye \"\" ");
 }
 
 // ----------------------------------------------
-// This will say military time in AM/PM format
+// Esto dirá la hora militar en formato AM/PM
 // ----------------------------------------------
 function say_wakeup( $wtime )
 {
@@ -288,8 +288,8 @@ function say_wakeup( $wtime )
 
 
 //--------------------------------------------------
-// This function will send out the command and get 
-//	the response back
+// Esta función enviará el comando y obtendrá 
+//	la respuesta
 //--------------------------------------------------
 function execute_agi( $command )
 {

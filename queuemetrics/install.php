@@ -26,12 +26,12 @@ if(!DB::IsError($check)) {
 	outn(__("creating queuemetrics...ok"));
 }
 
-// sysadmin migration
+// migración de sysadmin
 outn(__("checking for ivr_logging field..."));
 $sql = "SELECT `keyword` FROM `queuemetrics_options` where `keyword` = 'ivr_logging'";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if($db->IsError($check) || empty($check)) {
-        // add new field
+        // agrega un campo nuevo
         $sql = "INSERT INTO `queuemetrics_options` (`keyword`, value) VALUES ('ivr_logging', '0');";
         $result = $db->query($sql);
         if($db->IsError($result)) {

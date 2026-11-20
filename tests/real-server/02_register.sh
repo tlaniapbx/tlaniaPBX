@@ -1,6 +1,6 @@
 #!/bin/bash
-# T4: PJSIP registration with digest auth for 7901-7903, 7907 and rejection of a wrong password
-# (401 again, pjsip_distributor "Failed to authenticate" line, no contact added).
+# T4: registro PJSIP con autenticación digest para 7901-7903, 7907 y rechazo de una contraseña incorrecta
+# (401 de nuevo, línea "Failed to authenticate" de pjsip_distributor, sin contacto añadido).
 . ./lib.sh
 LOG0=$(logmark)
 for e in 7901 7902 7903 7907; do rc=$(sreg $e); has_contact "$e/sip:$e@127.0.0.1:$(sport $e)"; check "REG $e digest auth (rc=$rc)" "$([ $rc = 0 ] && has_contact "$e/sip:$e@127.0.0.1:$(sport $e)" && echo 0 || echo 1)" "$(tail -3 $W/reg_$e.log | tr '\n' ' ')"; done

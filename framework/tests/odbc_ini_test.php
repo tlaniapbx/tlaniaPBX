@@ -1,11 +1,11 @@
 <?php
 /*
- * Deterministic test for install_odbc_ini() (libissabelpbx.install.php):
- * result strings, file modes, and the in-place fallback used when the
- * directory of odbc.ini is not writable but the file itself is.
+ * Prueba determinista de install_odbc_ini() (libissabelpbx.install.php):
+ * cadenas de resultado, modos de archivo y el respaldo in situ usado cuando el
+ * directorio de odbc.ini no es escribible pero el archivo sí.
  *
  * Usage: php framework/tests/odbc_ini_test.php
- * Run it as a regular user (root ignores directory permissions).
+ * Ejecútela como usuario normal (root ignora los permisos de directorio).
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
  */
 
@@ -41,7 +41,7 @@ check("missing file: added, mode 640", $r === 'added' && mode("$dir/new.ini") ==
 $r = install_odbc_ini($conf, "$dir/new.ini");
 check("second run: unchanged", $r === 'unchanged', $r);
 
-// read-only directory, writable existing file (unixODBC ships it 0644)
+// directorio de solo lectura, archivo existente escribible (unixODBC lo entrega con 0644)
 file_put_contents("$dir/ro.ini", "[custom]\nDriver = x\n");
 chmod("$dir/ro.ini", 0664);
 chmod($dir, 0500);
@@ -57,7 +57,7 @@ check("in place: no temporary file left", count(glob("$dir/.*.ini.*")) === 0);
 $r = install_odbc_ini($conf, "$dir/ro.ini");
 check("in place: second run unchanged", $r === 'unchanged', $r);
 
-// read-only directory, missing file / read-only file: nothing can be written
+// directorio de solo lectura, archivo faltante / archivo de solo lectura: no se puede escribir nada
 $r = install_odbc_ini($conf, "$dir/absent.ini");
 check("read-only dir, missing file: error", $r === 'error' && !file_exists("$dir/absent.ini"), $r);
 chmod($dir, 0700);
@@ -67,9 +67,9 @@ chmod($dir, 0500);
 $r = install_odbc_ini($conf, "$dir/locked.ini");
 check("read-only dir, read-only file: error, file untouched", $r === 'error' && file_get_contents("$dir/locked.ini") === '', $r);
 
-// in-place rewrite failure: the original content is written back. A failing
-// write cannot be provoked through the filesystem as a regular user, so the
-// helper install_odbc_ini() uses is called with failing writers.
+// fallo de reescritura in situ: se vuelve a escribir el contenido original. Un
+// fallo de escritura no puede provocarse mediante el sistema de archivos como usuario normal, así que el
+// ayudante que usa install_odbc_ini() se invoca con escritores que fallan.
 chmod($dir, 0700);
 $original = "[custom]\nDriver = x\n";
 $new = $original."\n[asterisk]\nDriver = y\n";
@@ -91,13 +91,13 @@ foreach ($writers as $label => $writer) {
 	check("in place, $label: original content restored", file_get_contents("$dir/fail.ini") === $original,
 		var_export(file_get_contents("$dir/fail.ini"), true));
 }
-// a write that fails at open changes nothing: no restore, no "restore failed"
-// (the file is read-only here, so an attempted restore would fail and say so)
+// una escritura que falla al abrir no cambia nada: sin restauración, sin "restore failed"
+// (el archivo es de solo lectura aquí, así que un intento de restauración fallaría y lo diría)
 file_put_contents("$dir/fail.ini", $original);
 chmod("$dir/fail.ini", 0444);
 ob_start();
 $ok = install_odbc_ini_write_in_place("$dir/fail.ini", $new, $original, function ($file, $content) {
-	return false; // e.g. fopen() refused
+	return false; // p. ej. fopen() rechazado
 });
 $said = ob_get_clean();
 chmod("$dir/fail.ini", 0644);

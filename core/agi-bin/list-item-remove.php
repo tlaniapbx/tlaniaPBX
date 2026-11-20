@@ -2,21 +2,21 @@
 <?php
 
 /*
-Removes an item from a character delimited list.
+Elimina un elemento de una lista delimitada por un carácter.
 
-Usage: list-item-remove.php list item varname [listseparator]
+Uso: list-item-remove.php list item varname [listseparator]
 
-list: The list of strings separated by a character (example: 1&2&3)
-item: The value of the item to remove
-varname: The variable to return the new list in
-listseparator: The separator.  This defaults to "&" if it is not specified.
+list: la lista de cadenas separadas por un carácter (ejemplo: 1&2&3)
+item: el valor del elemento a eliminar
+varname: la variable en la que se devuelve la nueva lista
+listseparator: el separador. Por defecto es "&" si no se especifica.
 */
 
 /* --------WARNING---------
  * 
- * This script is auto-copied from an included module and will get overwritten.
- * If you modify it, you must change it to write only, in the agi-bin directory,
- * to keep it from getting changed.
+ * Este script se copia automáticamente desde un módulo incluido y será sobrescrito.
+ * Si lo modifica, debe cambiarlo a solo escritura, en el directorio agi-bin,
+ * para evitar que se modifique.
  */
 
 include("phpagi.php");

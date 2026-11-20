@@ -11,7 +11,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 //GNU General Public License for more details.
 
-$dispnum = 'customcontextsadmin'; //used for switch on config.php
+$dispnum = 'customcontextsadmin'; //usado para el switch en config.php
 
 //isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
 

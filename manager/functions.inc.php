@@ -7,7 +7,7 @@ class manager_conf {
 
 	var $_managers = array();
 
-	// return the filename to write
+	// devuelve el nombre de archivo a escribir
 	function get_filename() {
 		return "manager_additional.conf";
 	}
@@ -18,7 +18,7 @@ class manager_conf {
 		$this->_managers[$name]['read'] = $read;
 		$this->_managers[$name]['write'] = $write;
 	}
-	// return the output that goes in the file
+	// devuelve la salida que va en el archivo
 	function generateConf() {
 		$output = "";
 		foreach ($this->_managers as $name => $settings) {
@@ -63,12 +63,12 @@ function manager_get_config($engine) {
 	}
 }
 
-// Escape a manager field (name, secret, deny, permit) for HTML output
+// Escapar un campo del manager (name, secret, deny, permit) para la salida HTML
 function manager_html_escape($p_value) {
 	return htmlspecialchars($p_value, ENT_QUOTES);
 }
 
-// Get the manager list
+// Obtener la lista de managers
 function manager_list() {
 	global $db;
 	$sql = "SELECT name, secret FROM manager ORDER BY name";
@@ -79,7 +79,7 @@ function manager_list() {
 	return $res;
 }
 
-// Get manager infos
+// Obtener la información del manager
 function manager_get($p_name) {
 	global $db;
 	$sql = "SELECT name,secret,deny,permit,`read`,`write` FROM manager WHERE name = ?";
@@ -87,7 +87,7 @@ function manager_get($p_name) {
 	return $res;
 }
 
-// Used to set the correct values for the html checkboxes
+// Usado para establecer los valores correctos de las casillas html
 function manager_format_out($p_tab) {
 	$res['name'] = $p_tab['name'];
 	$res['secret'] = $p_tab['secret'];
@@ -107,7 +107,7 @@ function manager_format_out($p_tab) {
 	return $res;
 }
 
-// Delete a manager
+// Eliminar un manager
 function manager_del($p_name) {
 	global $db;
 	$results = $db->query('DELETE FROM manager WHERE name = ?', array($p_name));
@@ -135,7 +135,7 @@ function manager_format_in($p_tab) {
 	if (isset($p_tab['ruser']))
 		$res['read'] .= "user,";
 
-  // Added for 1.6+
+  // Agregado para 1.6+
 	if (isset($p_tab['rconfig']))
 		$res['read'] .= "config,";
 	if (isset($p_tab['rdtmf']))
@@ -167,7 +167,7 @@ function manager_format_in($p_tab) {
 	if (isset($p_tab['wuser']))
 		$res['write'] .= "user,";
 
-  // Added for 1.6+
+  // Agregado para 1.6+
 	if (isset($p_tab['wconfig']))
 		$res['write'] .= "config,";
 	if (isset($p_tab['wdtmf']))
@@ -189,7 +189,7 @@ function manager_format_in($p_tab) {
 	return $res;
 }
 
-// Add a manager
+// Agregar un manager
 function manager_add($p_name, $p_secret, $p_deny, $p_permit, $p_read, $p_write) {
 	global $db,$amp_conf;
 	$managers = manager_list();
@@ -215,8 +215,8 @@ function manager_add($p_name, $p_secret, $p_deny, $p_permit, $p_read, $p_write) 
 }
 
 
-// Asterisk API Module hooking
-// Input:
+// Enganche del módulo de API de Asterisk
+// Entrada:
 //   $p_manager = default selected user
 //   $dummy = unused
 // $viewing_itemid, $target_menuid
@@ -231,7 +231,7 @@ function manager_hook_phpagiconf($viewing_itemid, $target_menuid) {
 			if(DB::IsError($res)) {
 				return null;
 			}
-			// getRow() returns null while phpagiconf has no row yet
+			// getRow() devuelve null mientras phpagiconf aún no tiene fila
 			if (is_array($res) && isset($res['asman_user'])) {
 				$selectedmanager = $res['asman_user'];
 			}

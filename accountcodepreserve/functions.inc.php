@@ -17,20 +17,20 @@ function accountcodepreserve_hookGet_config($engine) {
 	switch($engine) {
 		case "asterisk":
 
-      /* set the inheritable channel variable to the callee's accountcode if there is one. Then it will be available in any outbound
-         trunk calls replacing the code of the user who is making the call. This way a CF situation results in the CF user's account code.
-         With typical calls, the callee will be ARG2 of macro-exten-vm so if coming from there, use that. Otherwise it will be the
-         EXTEN that called this macro (such as a followme) so we use the caller extension from the Gosub stack (STACK_PEEK); the
-         callee ARG2 of macro-exten-vm is read from its frame with LOCAL_PEEK since Gosub masks it.
+      /* establece la variable de canal heredable con el accountcode del destinatario, si existe. Así estará disponible en cualquier llamada
+         saliente por troncal, reemplazando el código del usuario que realiza la llamada. De este modo, en un caso de CF el resultado es el accountcode del usuario CF.
+         En llamadas típicas, el destinatario será ARG2 de macro-exten-vm, así que si viene de ahí se usa ese valor. De lo contrario será la
+         EXTEN que llamó a esta macro (por ejemplo un followme), por lo que se usa la extensión llamante de la pila de Gosub (STACK_PEEK); el
+         ARG2 del destinatario en macro-exten-vm se lee de su frame con LOCAL_PEEK, ya que Gosub lo enmascara.
        */
 			$priority = 'report2';
       $ext->splice('macro-user-callerid', 's', $priority,new ext_execif('$["${CALLEE_ACCOUNCODE}" = ""]', 'Set', '__CALLEE_ACCOUNCODE=${DB(AMPUSER/${IF($["${STACK_PEEK(1,c,1)}"="macro-exten-vm"]?${LOCAL_PEEK(1,ARG2)}:${STACK_PEEK(1,e,1)})}/accountcode)}'));
 
-      /* check and set the account code in every route (so we don't have to do it in every trunk in case there are fail-over trunks
+      /* comprueba y establece el accountcode en cada ruta (para no tener que hacerlo en cada troncal en caso de troncales de failover)
        */
       if (function_exists('core_routing_getroutepatternsbyid')) {
 
-        // 2.8+ schema version
+        // versión de esquema 2.8+
         //
         $routes = core_routing_list();
         foreach ($routes as $route) {
@@ -44,16 +44,16 @@ function accountcodepreserve_hookGet_config($engine) {
         }
       } else {
 
-        // 2.7- schema version
+        // versión de esquema 2.7-
         //
         $route_list = core_routing_getroutenames();
         foreach($route_list as $route) {
           $context = 'outrt-'.$route[0];
           $patterns = core_routing_getroutepatterns($route[0]);
           foreach($patterns as $rt) {
-            //strip the pipe out as that's what we use for the dialplan extension
+            //quita el pipe, ya que es lo que usamos como extensión del dialplan
             $extension = str_replace('|','',$rt);
-            // If there are any wildcards in there, add a _ to the start
+            // Si hay comodines, agrega un _ al inicio
             if (preg_match("/\.|z|x|\[|\]/i", $extension)) { 
               $extension = "_".$extension;
             }
@@ -62,14 +62,14 @@ function accountcodepreserve_hookGet_config($engine) {
         }
       }
 
-      /* Now lookup each device that has an account code set and create the AMPUSER/user/accountcode key for that user based on the
-         first device that we see associated with them. If multiple devices point to the same user, the code used will only be one of them.
+      /* Ahora busca cada dispositivo que tenga un accountcode y crea la clave AMPUSER/user/accountcode para ese usuario según el
+         primer dispositivo que veamos asociado a él. Si varios dispositivos apuntan al mismo usuario, el código usado será solo uno de ellos.
 
-         TODO: note this is fine for extension mode assuming there is always a 1-to-1 mapping of device/user. For deviceanduser mode
-               it would be necessary to have accountcodes stored with the user and not with the device. And then macro-user-callerid
-               would need to set the account code for each user on all calls, just like it does with the language module. (Meaning
-               a need to splice a new field into the user. This would not be hard to do, basically an almost exact cut-and-paste of
-               the language module code that handles the user gui hook for the language in extensions/users.
+         TODO: esto funciona para el modo extension, suponiendo que siempre hay una relación 1 a 1 entre dispositivo y usuario. Para el modo
+               deviceanduser sería necesario guardar los accountcodes en el usuario y no en el dispositivo. Y entonces macro-user-callerid
+               tendría que establecer el accountcode de cada usuario en todas las llamadas, tal como lo hace el módulo de idioma. (Lo que implica
+               agregar un nuevo campo al usuario. No sería difícil: casi un copiar y pegar del código del módulo de idioma
+               que maneja el gui hook del usuario para el idioma en extensions/users.
        */
       $account_codes = array();
       $devices = core_devices_list('all','full',true);

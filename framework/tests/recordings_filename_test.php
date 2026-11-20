@@ -1,18 +1,18 @@
 <?php
 /*
- * Regression test for recordings filename handling (R3 of the 2026-11-16 review).
+ * Prueba de regresión del manejo de nombres de archivo de recordings (R3 de la revisión del 2026-11-16).
  *
- *  - recordings_safe_filename() must keep non-ASCII letters: Issabel is used
- *    mostly in Spanish, and a recording named "Menú" was saved on disk as
- *    custom/Menú.wav but looked up as custom/Men.wav ("Can not read file!").
- *  - The macro-systemrecording re-record path removes the old versions with
- *    System(rm ...). Its FILTER() set dropped '/' (custom/welcome became
- *    customwelcome, so the old audio survived) and, because Asterisk reads a
- *    trailing '-' as an unfinished range, '-' as well. The set now starts
- *    with '-', keeps '/' and UTF-8 bytes (\x80-\xff), the argument is
- *    double-quoted for the shell, and a '..' in the name skips the rm.
- *    (FILTER behavior with this set verified on Asterisk 24.0.0: hostile
- *    "$(id)`id`\"'|&>\" are removed, "custom/Ñu principal-1" is kept.)
+ *  - recordings_safe_filename() debe conservar las letras no ASCII: Issabel se usa
+ *    sobre todo en español, y una grabación llamada "Menú" se guardaba en disco como
+ *    custom/Menú.wav pero se buscaba como custom/Men.wav ("Can not read file!").
+ *  - La ruta de re-grabación de macro-systemrecording elimina las versiones antiguas con
+ *    System(rm ...). Su conjunto FILTER() omitía '/' (custom/welcome se volvía
+ *    customwelcome, así que el audio antiguo sobrevivía) y, como Asterisk lee un
+ *    '-' final como un rango sin terminar, también '-'. El conjunto ahora empieza
+ *    con '-', conserva '/' y los bytes UTF-8 (\x80-\xff), el argumento va
+ *    entre comillas dobles para el shell, y un '..' en el nombre omite el rm.
+ *    (Comportamiento de FILTER con este conjunto verificado en Asterisk 24.0.0: los
+ *    "$(id)`id`\"'|&>\" hostiles se eliminan, "custom/Ñu principal-1" se conserva.)
  *
  * Usage: php -d error_reporting=-1 framework/tests/recordings_filename_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -68,7 +68,7 @@ if (function_exists('recordings_safe_filename')) {
 	check('invalid UTF-8 does not empty the name', $got === 'custom/badbyte', var_export($got, true));
 }
 
-/* Generated re-record removal line. */
+/* Línea generada de eliminación por re-grabación. */
 check("re-record rm keeps '/', '-' and UTF-8 bytes (FILTER set starts with '-')",
 	strpos($src, '${FILTER(-A-Za-z0-9 ._/\\x80-\\xff,${RECFILE})}') !== false);
 check('re-record rm argument is double-quoted for the shell, glob outside the quotes',

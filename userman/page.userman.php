@@ -1,6 +1,6 @@
 <?php
 $userman = setup_userman();
-//pre-boostrap styles
+//estilos previos al bootstrap
 if(version_compare(getVersion(), '12.0', '<')) { ?>
 	<style>
 		.alert {

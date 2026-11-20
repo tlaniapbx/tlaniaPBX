@@ -32,10 +32,10 @@ $sql = "SELECT `used_by` FROM pinsets WHERE used_by != ''";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(!DB::IsError($check)) {
 	outn(__("migrating.."));
-  /* We need to now migrate from from the old format of dispname_id where the only supported dispname
-     so far has been "routing" and the "id" used was the imperfect nnn-name. As it truns out, it was
-     possible to have the same route name perfiously so we will try to detect that. This was really ugly
-     so if we can't find stuff we will simply report errors and let the user go back and fix things.
+  /* Ahora hay que migrar del formato antiguo dispname_id, donde el único dispname soportado
+     hasta ahora era "routing" y el "id" usado era el imperfecto nnn-name. Resulta que
+     era posible tener el mismo nombre de ruta repetido, así que se intentará detectarlo. Esto era realmente feo,
+     así que si no encontramos algo, simplemente se reportarán errores y se dejará que el usuario regrese a corregirlo.
    */
   $sql = "SELECT * FROM pinsets";
   $pinsets = $db->getAll($sql, DB_FETCHMODE_ASSOC);
@@ -43,9 +43,9 @@ if(!DB::IsError($check)) {
     out(__("unknown error fetching table data"));
     out(__("migration aborted"));
   } else {
-    /* If there are any rows then lets get our route information. We will force this module to depend on
-     * the new core, so we can count on the APIs being available. If there are indentical names, then
-     * oh well...
+    /* Si hay filas, obtengamos la información de la ruta. Forzaremos a este módulo a depender de
+     * el nuevo core, así que podemos contar con que las APIs estén disponibles. Si hay nombres idénticos,
+     * qué le vamos a hacer...
      */
     if (count($pinsets)) {
       $routes = core_routing_list();
@@ -59,7 +59,7 @@ if(!DB::IsError($check)) {
       $used_by = explode(',',$pinset['used_by']);
       foreach ($used_by as $target) {
         $parts = explode('_',$target,2);
-        // there should only be routing but just in case...
+        // solo debería haber routing, pero por si acaso...
         $dispname = $parts[0];
         if ($dispname == 'routing') {
           $lookup = substr($parts[1],4);
@@ -76,7 +76,7 @@ if(!DB::IsError($check)) {
         }
       }
     }
-    // We new have all the indices, so lets save them
+    // Ya tenemos todos los índices, así que guardémoslos
     //
     $compiled = $db->prepare('INSERT INTO `pinset_usage` (`pinsets_id`, `dispname`, `foreign_id`) values (?,?,?)');
     $result = $db->executeMultiple($compiled,$pinset_usage);

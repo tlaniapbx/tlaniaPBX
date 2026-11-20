@@ -4,18 +4,18 @@
 /********************************************************************************************************************/
 /* issabelpbxlib.install.php
  *
- * These are used by install_amp and the framework install script to run updates
+ * Estos los usan install_amp y el script de instalación de framework para ejecutar actualizaciones
  *
- * These variables are required to be defined outside of this library. The purpose
- * of this is to allow the library to be used by both install_amp as well as the
- * framework which would potentially be accessing these from different locations.
+ * Estas variables deben definirse fuera de esta biblioteca. El propósito
+ * es permitir que la biblioteca la usen tanto install_amp
+ * como framework, que potencialmente accederían a ellas desde ubicaciones distintas.
  *
- * Examples:
+ * Ejemplos:
  *
  * UPGRADE_DIR     dirname(__FILE__)."/upgrades"
  * MODULE_DIR      dirname(__FILE__)."/amp_conf/htdocs/admin/modules/"
  *
- * or (in framework for instance)
+ * o (en framework, por ejemplo)
  *
  * MODULE_DIR      dirname(__FILE__)."/htdocs/admin/modules/"
  *
@@ -25,11 +25,11 @@
 
 function upgrade_all($version) {
 
-    // **** Read upgrades/ directory
+    // **** Leer el directorio upgrades/
 
     outn("Checking for upgrades..");
 
-    // read versions list from upgrades/
+    // leer la lista de versiones desde upgrades/
     $versions = array();
     $dir = opendir(UPGRADE_DIR);
     while ($file = readdir($dir)) {
@@ -39,34 +39,34 @@ function upgrade_all($version) {
     }
     closedir($dir);
 
-    // callback to use php's version_compare() to sort
+    // callback para usar version_compare() de php para ordenar
     usort($versions, "version_compare_issabel");
 
 
-    // find versions that are higher than the current version
+    // encontrar versiones superiores a la versión actual
     $starting_version = false;
     foreach ($versions as $check_version) {
-        if (version_compare_issabel($check_version, $version) > 0) { // if check_version < version
+        if (version_compare_issabel($check_version, $version) > 0) { // si check_version < version
             $starting_version = $check_version;
             break;
         }
     }
 
-    // run all upgrades from the list of higher versions
+    // ejecutar todas las actualizaciones de la lista de versiones superiores
     if ($starting_version) {
         $pos = array_search($starting_version, $versions);
-        $upgrades = array_slice($versions, $pos); // grab the list of versions, starting at $starting_version
+        $upgrades = array_slice($versions, $pos); // obtener la lista de versiones, empezando en $starting_version
         out(count($upgrades)." found");
         run_upgrade($upgrades);
 
-        /* Set the base version of key modules, currently core and framework, to the
-         * Version packaged with this tarball, if any. The expectation is that the
-         * packaging scripts will make these module version numbers the same as the
-         * release plus a '.0' which can be incremented for bug fixes delivered through
-         * the online system between main releases.
+        /* Establecer la versión base de los módulos clave, actualmente core y framework, a la
+         * versión empaquetada con este tarball, si la hay. Se espera que los scripts
+         * de empaquetado hagan que los números de versión de estos módulos sean iguales
+         * a la versión publicada más un '.0', que puede incrementarse para correcciones entregadas por el
+         * sistema en línea entre las versiones principales.
          *
-         * added if function_exists because if this is being run from framework there is no
-         * need to reset the base version.
+         * se agregó con function_exists porque, si esto se ejecuta desde framework, no hace
+         * falta restablecer la versión base.
          */
         if (function_exists('set_base_version')) {
             set_base_version();
@@ -79,11 +79,11 @@ function upgrade_all($version) {
 }
 
 //----------------------------------
-// dependencies for upgrade_all
+// dependencias para upgrade_all
 
 
-/** Invoke upgrades
- * @param $versions array    The version upgrade scripts to run
+/** Invocar las actualizaciones
+ * @param $versions array Los scripts de actualización de versión a ejecutar
  */
 function run_upgrade($versions) {
     global $dryrun;
@@ -98,7 +98,7 @@ function run_upgrade($versions) {
     }
 }
 
-//get the version number
+//obtener el número de versión
 function install_getversion() {
     global $db;
     $sql = "SELECT value FROM admin WHERE variable = 'version'";
@@ -109,13 +109,13 @@ function install_getversion() {
     return $results[0][0];
 }
 
-/** Modules the package added after install_amp's $base_modules list, by
- *  batch. install_amp installs each batch once: with the base modules on a new
- *  install, and on the first upgrade by an install_amp that knows the batch
- *  (recorded in admin.pkg_modules_batch), so a module the admin deleted later
- *  is not brought back. motif and digium_phones are not listed: Asterisk 24
- *  has no chan_motif/res_xmpp, and res_digium_phone is a closed binary the
- *  package does not ship; both stay installable by hand.
+/** Módulos que el paquete agregó después de la lista $base_modules de install_amp,
+ *  por lote. install_amp instala cada lote una vez: con los módulos base en una
+ *  instalación nueva, y en la primera actualización hecha por un install_amp que conozca
+ *  el lote (registrado en admin.pkg_modules_batch), de modo que un módulo que el administrador eliminó
+ *  después no se vuelva a traer. motif y digium_phones no están en la
+ *  lista: Asterisk 24 no tiene chan_motif/res_xmpp, y res_digium_phone es un binario cerrado que
+ *  el paquete no incluye; ambos siguen siendo instalables a mano.
  */
 function install_added_module_batches() {
     return array(
@@ -125,8 +125,8 @@ function install_added_module_batches() {
     );
 }
 
-/** array(modules of the batches newer than $done, batch number to record).
- *  $done is the stored admin.pkg_modules_batch value (false when unset). */
+/** array(módulos de los lotes más nuevos que $done, número de lote a registrar).
+ *  $done es el valor almacenado de admin.pkg_modules_batch (false cuando no está establecido). */
 function install_pending_added_modules($done) {
     $done = (int)$done;
     $modules = array();
@@ -140,7 +140,7 @@ function install_pending_added_modules($done) {
     return array($modules, $last);
 }
 
-//set the version number
+//establecer el número de versión
 function setversion($version) {
     global $db;
     $sql = "UPDATE admin SET value = '".$version."' WHERE variable = 'version'";
@@ -151,7 +151,7 @@ function setversion($version) {
     }
 }
 
-/** Install a particular version
+/** Instalar una versión particular
  */
 function install_upgrade($version) {
     global $db;
@@ -161,7 +161,7 @@ function install_upgrade($version) {
     $db_engine = $amp_conf["AMPDBENGINE"];
 
     if (is_dir(UPGRADE_DIR."/".$version)) {
-        // sql scripts first
+        // primero los scripts sql
         $dir = opendir(UPGRADE_DIR."/".$version);
         while ($file = readdir($dir)) {
             if (($file[0] != ".") && is_file(UPGRADE_DIR."/".$version."/".$file)) {
@@ -175,12 +175,12 @@ function install_upgrade($version) {
             }
         }
 
-        // now non sql scripts
+        // ahora los scripts que no son sql
         $dir = opendir(UPGRADE_DIR."/".$version);
         while ($file = readdir($dir)) {
             if (($file[0] != ".") && is_file(UPGRADE_DIR."/".$version."/".$file)) {
                 if ((strtolower(substr($file,-4)) == ".sql") || (strtolower(substr($file,-7)) == ".sqlite")) {
-                    // sql scripts were dealt with first
+                    // los scripts sql se trataron primero
                 } else if (strtolower(substr($file,-4)) == ".php") {
                     out("-> Running PHP script ".UPGRADE_DIR."/".$version."/".$file);
                     if (!$dryrun) {
@@ -203,23 +203,23 @@ function install_upgrade($version) {
 
 
 function checkDiff($file1, $file2) {
-    // diff, ignore whitespace and be quiet; $file2 (the installed copy) is in
-    // a directory the asterisk user controls, so diff runs as that user
+    // diff, ignorar espacios en blanco y en silencio; $file2 (la copia instalada) está en un
+    // directorio que controla el usuario asterisk, así que diff se ejecuta como ese usuario
     $output = array();
     $retVal = install_read_as_user(array('diff', '-wq', '--', $file2, $file1), 'exec', $output);
     return ($retVal != 0);
 }
 
 /**
- * Run a command that only reads files in directories the install user
- * controls (diff, grep): through install_run_as_user() when the installer
- * runs as root, so a symlink, FIFO or device planted there is opened with that
- * user's rights and never root's; directly otherwise (non-root installs, like
- * install_file_ops()). The command is bounded by timeout(1) ($seconds), so a
- * FIFO cannot hang the installer. Same $mode, $output and return value as
- * install_run_as_user() (124: timed out, 126: refused, nothing ran).
+ * Ejecutar un comando que solo lee archivos en directorios que controla el usuario
+ * de instalación (diff, grep): mediante install_run_as_user() cuando el instalador se ejecuta como root, de
+ * modo que un enlace simbólico, FIFO o dispositivo plantado allí se abra con los derechos
+ * de ese usuario y nunca con los de root; directamente en caso contrario (instalaciones
+ * no root, como install_file_ops()). El comando está acotado por timeout(1) ($seconds), de modo que
+ * un FIFO no pueda colgar el instalador. Mismos $mode, $output y valor de retorno
+ * que install_run_as_user() (124: se agotó el tiempo, 126: rechazado, no se ejecutó nada).
  *
- * @return int the exit status of the command
+ * @return int el estado de salida del comando
  */
 function install_read_as_user(array $argv, $mode = 'exec', &$output = null, $seconds = 60) {
     $argv = array_merge(array('timeout', (string) (int) $seconds), $argv);
@@ -242,17 +242,17 @@ function install_read_as_user(array $argv, $mode = 'exec', &$output = null, $sec
 }
 
 /**
- * Shell command that runs $argv as $user (the unprivileged asterisk user),
- * the way run_as_asterisk does in amportal and issabelpbx_engine: runuser
- * drops root, setsid detaches the command from root's controlling terminal
- * (no TIOCSTI into root's tty) and -w returns its exit status. Every argument
- * is passed literally (escapeshellarg). install_amp runs as root and the
- * tools in AMPBIN, module install.php files and the PHP bootstrap they load
- * are writable by the asterisk user, so they must never run as root.
+ * Comando de shell que ejecuta $argv como $user (el usuario asterisk sin privilegios),
+ * como lo hace run_as_asterisk en amportal e issabelpbx_engine: runuser abandona root, setsid separa
+ * el comando de la terminal de control de root (sin TIOCSTI en la
+ * tty de root) y -w devuelve su estado de salida. Cada argumento se pasa
+ * literalmente (escapeshellarg). install_amp se ejecuta como root y las herramientas de AMPBIN, los
+ * archivos install.php de los módulos y el bootstrap PHP que cargan son escribibles
+ * por el usuario asterisk, por lo que nunca deben ejecutarse como root.
  *
- * @param string $user  user name; refused (false) unless it is a plain name
- * @param array  $argv  command and arguments
- * @return string|false the command line, or false when $user is not usable
+ * @param string $user nombre de usuario; se rechaza (false) a menos que sea un nombre simple
+ * @param array $argv comando y argumentos
+ * @return string|false la línea de comandos, o false cuando $user no es utilizable
  */
 function install_as_user_command($user, array $argv) {
     if (!is_string($user) || !preg_match('/^[A-Za-z_][A-Za-z0-9_.-]*\$?$/', $user) || !count($argv)) {
@@ -266,13 +266,13 @@ function install_as_user_command($user, array $argv) {
 }
 
 /**
- * Run $argv as the install user ($runas_uid, set by root on the install_amp
- * command line, default asterisk) through install_as_user_command(). $mode is
- * 'exec' (output collected in $output), 'system' or 'passthru'. The user must
- * exist and have a uid and primary gid other than 0; otherwise nothing runs
- * and 126 is returned, like run_as_asterisk.
+ * Ejecutar $argv como el usuario de instalación ($runas_uid, establecido por root en la
+ * línea de comandos de install_amp, por defecto asterisk) mediante install_as_user_command(). $mode es 'exec' (salida
+ * recogida en $output), 'system' o 'passthru'. El usuario debe existir y tener un
+ * uid y un gid primario distintos de 0; de lo contrario no se
+ * ejecuta nada y se devuelve 126, como run_as_asterisk.
  *
- * @return int the exit status of the command
+ * @return int el estado de salida del comando
  */
 function install_run_as_user(array $argv, $mode = 'exec', &$output = null) {
     $cmd = install_user_command_checked($argv);
@@ -294,9 +294,9 @@ function install_run_as_user(array $argv, $mode = 'exec', &$output = null) {
 }
 
 /**
- * The install_as_user_command() line for $argv as the install user ($runas_uid,
- * default asterisk), or false (recorded as an install error) when that user
- * does not exist or has uid/gid 0.
+ * La línea install_as_user_command() para $argv como el usuario de instalación ($runas_uid, por defecto
+ * asterisk), o false (registrado como un error de instalación) cuando ese usuario no
+ * existe o tiene uid/gid 0.
  *
  * @return string|false
  */
@@ -313,10 +313,10 @@ function install_user_command_checked(array $argv) {
 }
 
 /**
- * install_run_as_user() with $input on the command's standard input; its
- * standard output and error are returned in $output (one string).
+ * install_run_as_user() con $input en la entrada estándar del comando; su salida estándar
+ * y de error se devuelven en $output (una sola cadena).
  *
- * @return int the exit status of the command (126: refused, nothing ran)
+ * @return int el estado de salida del comando (126: rechazado, no se ejecutó nada)
  */
 function install_run_as_user_stdin(array $argv, $input, &$output = null) {
     $output = '';
@@ -328,7 +328,7 @@ function install_run_as_user_stdin(array $argv, $input, &$output = null) {
     if (!is_resource($proc)) {
         return 127;
     }
-    // the command reads all of its input before it writes anything
+    // el comando lee toda su entrada antes de escribir nada
     $len = strlen($input);
     for ($off = 0; $off < $len; $off += $n) {
         $n = @fwrite($pipes[0], substr($input, $off, 65536));
@@ -342,7 +342,7 @@ function install_run_as_user_stdin(array $argv, $input, &$output = null) {
     return proc_close($proc);
 }
 
-/** Print a line through install_amp's out() when there is one. */
+/** Imprimir una línea mediante out() de install_amp cuando exista. */
 function install_say($msg) {
     if (function_exists('out')) {
         out($msg);
@@ -352,8 +352,8 @@ function install_say($msg) {
 }
 
 /**
- * Report an install error: printed now as "ERROR: ...", and kept so that
- * install_finish() reports it again and makes install_amp exit 1.
+ * Informar un error de instalación: se imprime ahora como "ERROR: ...", y se guarda para
+ * que install_finish() lo informe de nuevo y haga que install_amp termine con 1.
  */
 function install_error($msg) {
     global $install_errors;
@@ -364,7 +364,7 @@ function install_error($msg) {
     install_say("ERROR: ".$msg);
 }
 
-/** End of install_amp: list the recorded errors and exit 1 when there is any. */
+/** Fin de install_amp: listar los errores registrados y terminar con 1 si hay alguno. */
 function install_finish() {
     global $install_errors;
     if (!empty($install_errors)) {
@@ -377,13 +377,13 @@ function install_finish() {
 }
 
 /**
- * Run an install step as the install user (install_run_as_user) and record a
- * non-zero exit status as an install error naming $what. Returns the status.
+ * Ejecutar un paso de instalación como el usuario de instalación (install_run_as_user) y registrar un estado de
+ * salida distinto de cero como un error de instalación que nombra $what. Devuelve el estado.
  */
 function install_step(array $argv, $what, $mode = 'exec', &$output = null) {
     $output = array();
     $retval = install_run_as_user($argv, $mode, $output);
-    // 126 (refused drop) is already recorded by install_user_command_checked()
+    // 126 (abandono de privilegios rechazado) ya lo registra install_user_command_checked()
     if ($retval != 0 && $retval != 126) {
         install_error("$what failed (exit $retval)");
         foreach ((array) $output as $line) {
@@ -395,45 +395,45 @@ function install_step(array $argv, $what, $mode = 'exec', &$output = null) {
     return $retval;
 }
 
-/** True when this process runs as root. */
+/** True cuando este proceso se ejecuta como root. */
 function install_is_root() {
     return function_exists('posix_geteuid') && posix_geteuid() === 0;
 }
 
 /*
- * File operations in directories the asterisk user controls.
+ * Operaciones de archivos en directorios que controla el usuario asterisk.
  *
- * AMPWEBROOT, AMPBIN, ASTETCDIR, ASTVARLIBDIR ... are owned by the asterisk
- * user and their paths come from asterisk-writable settings (amportal.conf,
- * asterisk.conf). A write by root there follows whatever symlink that user
- * planted (onto /etc/shadow, /etc/profile.d, ...). install_file_ops() runs a
- * list of operations as the install user when the caller is root (in one
- * PHP process started through install_run_as_user_stdin(), from this
- * root-owned file), and in-process otherwise (the framework module installer
- * already runs as asterisk). The operations never write through a symlink at
- * the destination: files are written to a new temporary file (O_EXCL) and
- * renamed over it, which replaces a link instead of following it.
+ * AMPWEBROOT, AMPBIN, ASTETCDIR, ASTVARLIBDIR ... son propiedad del usuario asterisk y sus rutas
+ * vienen de ajustes escribibles por asterisk (amportal.conf, asterisk.conf). Una escritura de root
+ * allí sigue cualquier enlace simbólico que ese usuario haya plantado (hacia /etc/shadow, /etc/profile.d,
+ * ...). install_file_ops() ejecuta una lista de operaciones como el usuario de instalación cuando
+ * quien llama es root (en un solo proceso PHP iniciado mediante install_run_as_user_stdin(),
+ * desde este archivo propiedad de root), y en el propio proceso en
+ * caso contrario (el instalador del módulo framework ya se ejecuta como asterisk). Las
+ * operaciones nunca escriben a través de un enlace simbólico en el destino: los
+ * archivos se escriben en un nuevo archivo temporal (O_EXCL) y se renombran
+ * sobre él, lo que reemplaza un enlace en lugar de seguirlo.
  *
- * Operations (arrays):
- *   mkdir   path, mode (int), recursive (bool)
- *   copy    src, dst, mode (int|null: keep the existing file's mode),
- *           backup (string|null: rename an existing dst to dst.backup first)
- *   symlink target, dst (replaces dst)
- *   write   dst, data (base64), mode (int|null)
- *   read    path; the result (base64) is in results[index]
- *   md5     path; results[index] is the md5 of a regular file, else 'none'
- * Returns array('errors' => list of messages, 'results' => array,
- * 'failed' => indices of the operations that failed).
+ * Operaciones (arrays): mkdir
+ *   path, mode (int), recursive (bool) copy src,
+ *   dst, mode (int|null: conservar el modo del archivo existente), backup
+ *           (string|null: renombrar primero un dst existente a dst.backup) symlink target,
+ *   dst (reemplaza dst) write dst,
+ *   data (base64), mode (int|null) read path; el
+ *   resultado (base64) está en results[index] md5 path; results[index]
+ *   es el md5 de un archivo regular, o 'none' en caso
+ * contrario. Devuelve array('errors' => lista de mensajes, 'results' => array,
+ * 'failed' => índices de las operaciones que fallaron).
  */
 /**
- * Root side of install_file_ops(): when the first missing component of $dir
- * sits in a directory that only root can write (root-owned, not group or
- * world writable, not a symlink), create that single directory as root and
- * lchown it to the install user. Deeper levels are left to the worker.
- * Anything else (existing dir, asterisk-writable parent) is left alone.
- * Returns null, or an error message when the directory was created but could
- * not be handed to the install user (it is then removed again: a root-owned
- * directory there would make every later write into it fail silently).
+ * Lado root de install_file_ops(): cuando el primer componente faltante de $dir está en un
+ * directorio que solo root puede escribir (propiedad de root, sin escritura de grupo
+ * ni de todos, no un enlace simbólico), crear ese único directorio como root y
+ * hacer lchown al usuario de instalación. Los niveles más profundos se dejan al
+ * worker. Cualquier otro caso (directorio existente, padre escribible por asterisk) se deja intacto.
+ * Devuelve null, o un mensaje de error cuando el directorio se creó pero no
+ * se pudo entregar al usuario de instalación (entonces se elimina de nuevo: un directorio
+ * propiedad de root allí haría fallar en silencio toda escritura posterior en él).
  */
 function install_root_prepare_parent($dir) {
     global $runas_uid, $runas_gid;
@@ -443,7 +443,7 @@ function install_root_prepare_parent($dir) {
         return null;
     }
     $done[$dir] = true;
-    // find the first missing component
+    // encontrar el primer componente faltante
     $missing = $dir;
     $parent = dirname($missing);
     while (!file_exists($parent) && !is_link($parent) && $parent !== '/') {
@@ -457,10 +457,10 @@ function install_root_prepare_parent($dir) {
     $st = @lstat($parent);
     if ($st === false || is_link($parent) || !is_dir($parent)
         || $st['uid'] !== 0 || ($st['mode'] & 0022) !== 0) {
-        return null; // not a root-only directory: the worker decides
+        return null; // no es un directorio exclusivo de root: lo decide el worker
     }
     if (!@mkdir($missing, 0755)) {
-        return null; // the worker reports what it cannot create
+        return null; // el worker informa lo que no puede crear
     }
     $user = isset($runas_uid) && $runas_uid !== '' ? $runas_uid : 'asterisk';
     $group = isset($runas_gid) && $runas_gid !== '' ? $runas_gid : $user;
@@ -482,11 +482,11 @@ function install_file_ops(array $ops) {
     if (!install_is_root()) {
         return install_apply_file_ops($ops);
     }
-    // the asterisk worker cannot create the first missing directory under a
-    // root-only parent (e.g. /var/www/html, reset to root:root 755 by
-    // systemd-tmpfiles at every boot): root creates just that one level and
-    // hands it to the install user; it cannot be swapped because asterisk
-    // cannot write the parent
+    // el worker asterisk no puede crear el primer directorio faltante bajo un
+    // padre exclusivo de root (p. ej. /var/www/html, restablecido a root:root 755 por
+    // systemd-tmpfiles en cada arranque): root crea solo ese nivel y lo entrega
+    // al usuario de instalación; no se puede intercambiar porque asterisk no puede
+    // escribir en el padre
     $prep_errors = array();
     foreach ($ops as $op) {
         foreach (array('path', 'dst') as $k) {
@@ -505,11 +505,11 @@ function install_file_ops(array $ops) {
             'results' => array(), 'failed' => $all);
     }
     $php = PHP_BINARY != '' ? PHP_BINARY : 'php';
-    // no -n: shared extensions (json on some PHP builds) come from the
-    // root-owned php.ini/php.d; only the prepend/append hooks are cleared
+    // sin -n: las extensiones compartidas (json en algunos builds de PHP)
+    // vienen del php.ini/php.d propiedad de root; solo se limpian los hooks prepend/append
     $rc = install_run_as_user_stdin(array($php, '-d', 'auto_prepend_file=', '-d', 'auto_append_file=', '-d', 'display_errors=stderr', '-r',
         'require $argv[1]; exit(install_file_ops_worker());', __FILE__), $input, $output);
-    // the worker's output is untrusted (it runs as the asterisk user): JSON only
+    // la salida del worker no es de confianza (se ejecuta como el usuario asterisk): solo JSON
     $result = null;
     $other = array();
     foreach (explode("\n", $output) as $line) {
@@ -531,8 +531,8 @@ function install_file_ops(array $ops) {
     if (!isset($result['results']) || !is_array($result['results'])) {
         $result['results'] = array();
     }
-    // which operations failed: indices from the worker, every one when it
-    // reported errors without a usable list
+    // qué operaciones fallaron: los índices del worker, todos si informó
+    // errores sin una lista utilizable
     $failed = array();
     if (isset($result['failed']) && is_array($result['failed'])) {
         foreach ($result['failed'] as $i) {
@@ -552,7 +552,7 @@ function install_file_ops_mark() {
     return 'IPBX-FILE-OPS-RESULT ';
 }
 
-/** Entry point of the file operation worker: JSON operations on stdin. */
+/** Punto de entrada del worker de operaciones de archivos: operaciones JSON por stdin. */
 function install_file_ops_worker() {
     $ops = json_decode((string) stream_get_contents(STDIN), true);
     if (is_array($ops)) {
@@ -564,7 +564,7 @@ function install_file_ops_worker() {
     return count($result['errors']) ? 1 : 0;
 }
 
-/** Run file operations in this process (see install_file_ops()). */
+/** Ejecutar las operaciones de archivos en este proceso (ver install_file_ops()). */
 function install_apply_file_ops(array $ops) {
     $errors = array();
     $results = array();
@@ -582,7 +582,7 @@ function install_apply_file_ops(array $ops) {
     return array('errors' => $errors, 'results' => $results, 'failed' => $failed);
 }
 
-/** One file operation; returns null or an error message. */
+/** Una operación de archivo; devuelve null o un mensaje de error. */
 function install_apply_file_op(array $op, &$result) {
     $kind = isset($op['op']) ? $op['op'] : '';
     $mode = isset($op['mode']) ? (int) $op['mode'] : null;
@@ -638,7 +638,7 @@ function install_apply_file_op(array $op, &$result) {
         $result = base64_encode($data);
         return null;
     case 'md5':
-        // regular files only (never a link, FIFO or device); null otherwise
+        // solo archivos regulares (nunca un enlace, FIFO o dispositivo); null en caso contrario
         $path = (string) $op['path'];
         clearstatcache(true, $path);
         $st = @lstat($path);
@@ -650,11 +650,11 @@ function install_apply_file_op(array $op, &$result) {
 }
 
 /**
- * Write a new $dst: $fill($handle) writes the content into a new temporary
- * file next to it (created with O_EXCL, never an existing file or link),
- * which is then renamed over $dst. A symlink at $dst is replaced, not
- * followed. $mode null keeps the mode of an existing regular file (0666 minus
- * the umask for a new one). Returns null or an error message.
+ * Escribir un nuevo $dst: $fill($handle) escribe el contenido en un nuevo archivo temporal junto
+ * a él (creado con O_EXCL, nunca un archivo o enlace existente), que luego
+ * se renombra sobre $dst. Un enlace simbólico en $dst se reemplaza, no se
+ * sigue. $mode null conserva el modo de un archivo regular existente (0666 menos la
+ * umask para uno nuevo). Devuelve null o un mensaje de error.
  */
 function install_replace_file($dst, $fill, $mode = null) {
     clearstatcache(true, $dst);
@@ -680,7 +680,7 @@ function install_replace_file($dst, $fill, $mode = null) {
     return null;
 }
 
-/** Write $data to $path as the install user (see install_file_ops()). */
+/** Escribir $data en $path como el usuario de instalación (ver install_file_ops()). */
 function install_write_file_as_user($path, $data, $mode = null) {
     $r = install_file_ops(array(array('op' => 'write', 'dst' => $path, 'data' => base64_encode($data), 'mode' => $mode)));
     foreach ($r['errors'] as $err) {
@@ -689,7 +689,7 @@ function install_write_file_as_user($path, $data, $mode = null) {
     return !count($r['errors']);
 }
 
-/** Read $path as the install user; false (error recorded) when it cannot. */
+/** Leer $path como el usuario de instalación; false (error registrado) cuando no se puede. */
 function install_read_file_as_user($path) {
     $r = install_file_ops(array(array('op' => 'read', 'path' => $path)));
     foreach ($r['errors'] as $err) {
@@ -702,10 +702,10 @@ function install_read_file_as_user($path) {
 }
 
 /**
- * Run the operations recursive_copy() queued. Those whose destination is a
- * root-only system sbin directory (amportal into AMPSBIN) run here as root;
- * all others go through install_file_ops(). Errors are recorded (at most 20
- * printed one by one). Returns the number of failed operations.
+ * Ejecutar las operaciones que puso en cola recursive_copy(). Aquellas cuyo destino es un
+ * directorio sbin del sistema exclusivo de root (amportal en AMPSBIN) se ejecutan aquí como root;
+ * todas las demás pasan por install_file_ops(). Los errores se registran (se imprimen como
+ * máximo 20, una por una). Devuelve el número de operaciones fallidas.
  */
 function install_run_file_queue(array $queue) {
     $user_ops = array();
@@ -738,14 +738,14 @@ function install_run_file_queue(array $queue) {
 }
 
 /**
- * Add the destinations of the failed operations of $ops (install_file_ops()
- * result $r) to $install_file_queue_failed (path => true).
+ * Agregar los destinos de las operaciones fallidas de $ops (resultado
+ * $r de install_file_ops()) a $install_file_queue_failed (path => true).
  */
 function install_file_queue_note_failed(array $ops, array $r) {
     global $install_file_queue_failed;
     $failed = isset($r['failed']) && is_array($r['failed']) ? $r['failed'] : array();
     if (!count($failed) && count($r['errors'])) {
-        $failed = array_keys($ops); // no detail: every one may have failed
+        $failed = array_keys($ops); // sin detalle: puede que hayan fallado todas
     }
     foreach ($failed as $i) {
         if (!isset($ops[$i])) {
@@ -760,12 +760,12 @@ function install_file_queue_note_failed(array $ops, array $r) {
 }
 
 /**
- * The md5 map to save after the configuration files were copied: the newly
- * shipped md5 ($new, path => md5) of each file, except where the copy to its
- * destination ($dst_of, path => destination) failed: the destination still
- * holds what the previous install shipped, so its previous entry ($prev) is
- * kept (none when there was none). Saving only what really landed keeps the
- * next upgrade from taking the copied files for locally modified ones.
+ * El mapa de md5 a guardar después de copiar los archivos de configuración:
+ * el md5 recién distribuido ($new, path => md5) de cada archivo, salvo donde
+ * falló la copia a su destino ($dst_of, path => destino): el destino sigue
+ * conteniendo lo que distribuyó la instalación anterior, así que se conserva su entrada previa
+ * ($prev) (ninguna si no había). Guardar solo lo que realmente se copió evita
+ * que la próxima actualización tome los archivos copiados por archivos modificados localmente.
  */
 function install_config_md5_merge(array $new, $prev, array $dst_of, array $failed) {
     $map = array();
@@ -782,10 +782,10 @@ function install_config_md5_merge(array $new, $prev, array $dst_of, array $faile
 }
 
 /**
- * The real path of $dir when it is a system sbin directory that only root can
- * change (every component root-owned, not group/world writable), else false.
- * Only there does root itself write (amportal); AMPSBIN comes from the
- * asterisk-writable amportal.conf, hence the fixed list.
+ * La ruta real de $dir cuando es un directorio sbin del sistema que solo
+ * root puede cambiar (todos los componentes propiedad de root, sin escritura de grupo/todos),
+ * o false en caso contrario. Solo allí escribe root mismo (amportal); AMPSBIN viene
+ * de amportal.conf, escribible por asterisk, de ahí la lista fija.
  */
 function install_root_sbin_dir($dir) {
     $real = realpath($dir);
@@ -804,8 +804,8 @@ function install_root_sbin_dir($dir) {
 }
 
 /**
- * chown -R a directory amp_mkdir_root() created to the IssabelPBX user:
- * never through a shell, and never following symlinks.
+ * chown -R a un directorio que creó amp_mkdir_root() hacia el usuario de IssabelPBX:
+ * nunca mediante un shell y nunca siguiendo enlaces simbólicos.
  */
 function amp_mkdir_chown($directory) {
     global $runas_uid, $runas_gid;
@@ -813,14 +813,14 @@ function amp_mkdir_chown($directory) {
 }
 
 /**
- * Create a directory whose path comes from settings the asterisk user
- * controls (asterisk.conf, amportal.conf): as that user when running as root
- * (install_file_ops), so it is created only where that user could create it
- * and is owned by it. Returns false (error recorded) when it fails.
+ * Crear un directorio cuya ruta viene de ajustes que controla el
+ * usuario asterisk (asterisk.conf, amportal.conf): como ese usuario cuando se ejecuta como root
+ * (install_file_ops), de modo que se cree solo donde ese usuario podría crearlo
+ * y sea propiedad suya. Devuelve false (error registrado) cuando falla.
  */
 function amp_mkdir($directory, $mode = "0755", $recursive = false) {
     debug("mkdir ".$directory.", ".$mode);
-    sscanf($mode, "%o", $modenum); //assumes all inputs are octal
+    sscanf($mode, "%o", $modenum); //asume que todas las entradas son octales
     $r = install_file_ops(array(array('op' => 'mkdir', 'path' => $directory, 'mode' => $modenum, 'recursive' => (bool) $recursive)));
     foreach ($r['errors'] as $err) {
         install_error($err);
@@ -829,9 +829,9 @@ function amp_mkdir($directory, $mode = "0755", $recursive = false) {
 }
 
 /**
- * Create a directory root typed in the interactive install_amp questions
- * (AMPWEBROOT, AMPBIN, AMPSBIN): as root, then chown -R to the IssabelPBX
- * user unless $chown is false (AMPSBIN stays root's).
+ * Crear un directorio que root escribió en las preguntas interactivas de install_amp (AMPWEBROOT,
+ * AMPBIN, AMPSBIN): como root, luego chown -R al usuario de IssabelPBX a menos
+ * que $chown sea false (AMPSBIN sigue siendo de root).
  */
 function amp_mkdir_root($directory, $mode = "0755", $chown = true) {
     debug("mkdir ".$directory.", ".$mode);
@@ -844,13 +844,13 @@ function amp_mkdir_root($directory, $mode = "0755", $chown = true) {
 }
 
 /**
- * Recursive Read Links
+ * Lectura recursiva de enlaces
  *
- * This function is used to recursively read symlink until we reach a real directory
+ * Esta función se usa para leer recursivamente un enlace simbólico hasta llegar a un directorio real
  *
  * @author Bryan Walters <bryan.walters@schmoozecom.com>
- * @params string $source - The original file we are replacing
- * @returns array of the original source we read in and the real directory for it
+ * @params string $source - El archivo original que estamos reemplazando
+ * @returns array con la fuente original que leímos y el directorio real correspondiente
  */
 function recursive_readlink($source){
     $dir = dirname($source);
@@ -885,14 +885,14 @@ function recursive_readlink($source){
 }
 
 /**
- * Substitute Read Links
+ * Sustitución de enlaces leídos
  *
- * This function is used to substitute symlinks, to real directories where information is stored
+ * Esta función se usa para sustituir enlaces simbólicos por los directorios reales donde se almacena la información
  *
  * @author Bryan Walters <bryan.walters@schmoozecom.com>
- * @params string $source - The original file we are replacing
- * @params array $links - A list of possible replacements
- * @return string of the real file path to the given source
+ * @params string $source - El archivo original que estamos reemplazando
+ * @params array $links - Una lista de posibles reemplazos
+ * @return string con la ruta real del archivo de la fuente dada
  */
 function substitute_readlinks($source,$links) {
     foreach ($links as $key => $value) {
@@ -903,14 +903,14 @@ function substitute_readlinks($source,$links) {
     }
 }
 
-/** Recursively copy a directory
+/** Copiar un directorio de forma recursiva
  *
- * The destinations are in directories the asterisk user controls (and come
- * from its settings): the copies, links and directories are queued and run
- * by install_run_file_queue() through install_file_ops() once the top-level
- * call has walked the whole tree, so as root they are made as that user and
- * a symlink planted at a destination is replaced, never written through.
- * Returns array(number of files, number copied, number of failed operations).
+ * Los destinos están en directorios que controla el usuario asterisk (y vienen de
+ * sus ajustes): las copias, enlaces y directorios se ponen en cola y los
+ * ejecuta install_run_file_queue() mediante install_file_ops() una vez que la llamada de nivel superior recorrió
+ * todo el árbol, de modo que como root se hacen como ese usuario y
+ * un enlace simbólico plantado en un destino se reemplaza, nunca se escribe
+ * a través de él. Devuelve array(número de archivos, número copiados, número de operaciones fallidas).
  */
 function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") {
     global $dryrun;
@@ -930,7 +930,7 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
     $moh_subdir = isset($amp_conf['MOHDIR']) ? trim(trim($amp_conf['MOHDIR']),'/') : 'mohmp3';
     $as_root = install_is_root();
 
-    // total # files, # actually copied
+    // total de archivos, # realmente copiados
     $num_files = $num_copied = 0;
 
     if ($dirsource && ($dirsource[0] != "/")) $dirsource = "/".$dirsource;
@@ -941,12 +941,12 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
         if (($file!=".") && ($file!="..") && ($file != "CVS") && ($file != ".svn") && (!preg_match("/\.git/",$file))) {
             $source = $dirsourceparent.$dirsource."/".$file;
             $is_dir = is_dir($source);
-            // a directory is mapped with a trailing '/', so a top-level
-            // "htdocs" maps to AMPWEBROOT like the files below it do
+            // un directorio se mapea con una '/' final, de modo que un "htdocs" de
+            // nivel superior se mapea a AMPWEBROOT como lo hacen los archivos de abajo
             $destination =  $dirdest.$dirsource."/".$file.($is_dir ? "/" : "");
 
             if ($dirsource == "" && $file == "moh" && !$install_moh) {
-                // skip to the next dir
+                // saltar al siguiente directorio
                 continue;
             }
 
@@ -961,14 +961,14 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                 $pos = strpos($destination,"/agi-bin");
                 $destination=substr(str_replace("/agi-bin",trim($asterisk_conf["astagidir"]),$destination),(int)$pos);
                 $pos = 0;
-                // amp_conf/sounds too: unmapped it went to /sounds
+                // amp_conf/sounds también: sin mapear iba a /sounds
                 if(basename($dirsourceparent)=='framework' || basename($dirsourceparent)=='amp_conf') {
                     $pos = strpos($destination,"/sounds");
                     $destination=substr(str_replace("/sounds",trim($asterisk_conf["astdatadir"])."/sounds",$destination),(int)$pos);
                     $pos = 0;
                 }
             }
-            // the following are configurable in asterisk.conf
+            // los siguientes son configurables en asterisk.conf
             $destination=str_replace("/astetc",trim($asterisk_conf["astetcdir"]),$destination);
             $destination=str_replace("/astvarlib",trim($asterisk_conf["astvarlibdir"]),$destination);
             $destination=str_replace("/moh",trim($asterisk_conf["astdatadir"])."/$moh_subdir",$destination);
@@ -976,7 +976,7 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                 $destination = rtrim($destination, "/");
             }
 
-            // if this is a directory, ensure destination exists
+            // si es un directorio, asegurar que el destino exista
             if ($is_dir) {
                 if (!is_dir($destination)) {
                     if ((!$dryrun) && ($destination != "")) {
@@ -992,27 +992,27 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                 $install_new = false;
 
                 if ($config_file && preg_match('/_custom\.conf$/', $file)) {
-                    // the admin's own file: never written
+                    // el archivo propio del administrador: nunca se escribe
                     debug("not touching ".$destination);
                     continue;
                 }
-                // retrieve_conf output (*_additional.conf) and files core
-                // regenerates (indications.conf) are not admin config
+                // la salida de retrieve_conf (*_additional.conf) y los archivos que
+                // core regenera (indications.conf) no son configuración del administrador
                 if ($config_file && !preg_match('/_additional\.conf$/', $file) && $file !== 'indications.conf') {
-                    // configuration (not regenerated by retrieve_conf)
+                    // configuración (no regenerada por retrieve_conf)
                     $overwrite = install_config_overwrite($source, $destination, $md5_source, $md5sums, $install_new);
                 } elseif ($check_md5s && !is_link($destination) && file_exists($destination) && isset($md5sums[$md5_source])
                     && ($dst_md5 = install_file_md5_as_user($destination)) !== null && $dst_md5 != $md5sums[$md5_source]) {
-                    // a link at the destination is replaced without reading it;
-                    // the destination is read as the install user (asterisk
-                    // owns the directory: a link or FIFO swapped in is never
-                    // opened by root), and what is not a regular file (no md5)
-                    // is simply replaced
-                    // double check using diff utility (and ignoring whitespace)
-                    // This is a somewhat edge case (eg, the file doesn't match
-                    // it's md5 sum from the previous version, but no substantial
-                    // changes exist compared to the current version), but it
-                    // prevents a useless prompt to the user.
+                    // un enlace en el destino se reemplaza sin leerlo;
+                    // el destino se lee como el usuario de instalación (asterisk
+                    // es dueño del directorio: un enlace o FIFO intercambiado nunca
+                    // lo abre root), y lo que no es un archivo regular
+                    // (sin md5) simplemente se
+                    // reemplaza; verificar de nuevo usando la utilidad diff (e ignorando espacios
+                    // en blanco). Este es un caso algo extremo (p. ej.,
+                    // el archivo no coincide con su suma md5 de la versión
+                    // anterior, pero no existen cambios sustanciales respecto a la versión actual),
+                    // pero evita un aviso inútil al usuario.
                     if (checkDiff($source, $destination)) {
                         $overwrite = ask_overwrite($source, $destination);
                     } else {
@@ -1023,8 +1023,8 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                     $overwrite = true;
                 }
 
-                // These are modified by apply_conf.sh, there may be others that fit in this category also. This keeps these from
-                // being symlinked and then developers inadvertently checking in the changes when they should not have.
+                // Estos los modifica apply_conf.sh; puede haber otros que encajen en esta categoría. Esto evita que se
+                // enlacen simbólicamente y que luego los desarrolladores confirmen por descuido los cambios cuando no deberían.
                 //
                 $never_symlink = array("manager.conf", "vm_email.inc");
 
@@ -1033,12 +1033,12 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                     debug(($make_links ? "link" : "copy")." ".$source." -> ".$destination);
                     if (!$dryrun) {
                         $op = array('dst' => $destination);
-                        // root itself writes only into a root-only system
-                        // sbin directory (amportal), everything else as the
-                        // asterisk user
-                        // only amp_conf/sbin/amportal, and only into the real
-                        // AMPSBIN: an asterisk-owned dir symlinked to
-                        // /usr/local/sbin must not get root-owned tools
+                        // root mismo escribe solo en un directorio sbin del
+                        // sistema exclusivo de root (amportal); todo lo demás, como
+                        // el usuario
+                        // asterisk. Solo amp_conf/sbin/amportal, y solo en el AMPSBIN real: un
+                        // directorio propiedad de asterisk con enlace simbólico a
+                        // /usr/local/sbin no debe recibir herramientas propiedad de root
                         $root_dir = false;
                         if ($as_root && preg_match('#(^|/)amp_conf/sbin/amportal$#', $source)) {
                             global $amp_conf;
@@ -1063,8 +1063,8 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                             $op['op'] = 'copy';
                             $op['src'] = $source;
                             $op['mode'] = (preg_match("/\/bin/",$source) || preg_match("/\/sbin/",$source)) ? 0755 : null;
-                            // no .old_<date> backups: a configuration file
-                            // the admin changed is kept (.ipbxnew next to it)
+                            // sin copias .old_<date>: se conserva un archivo de
+                            // configuración que el administrador cambió (.ipbxnew a su lado)
                         }
                         $install_copy_queue[] = $op;
                         $num_copied++;
@@ -1072,8 +1072,8 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
                 } else {
                     debug("not overwriting ".$destination);
                     if ($install_new && !$dryrun) {
-                        // the new shipped version next to the kept file,
-                        // one .ipbxnew replaced at each upgrade
+                        // la nueva versión distribuida junto al archivo conservado;
+                        // un .ipbxnew se reemplaza en cada actualización
                         $install_copy_queue[] = array('op' => 'copy', 'src' => $source, 'dst' => $destination.'.ipbxnew', 'mode' => null);
                     }
                 }
@@ -1099,23 +1099,23 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
 }
 
 /**
- * Overwrite decision for a configuration file shipped in amp_conf/astetc,
- * like RPM %config(noreplace) (every rpm -U re-runs install_amp):
- *  - no destination (fresh install, or removed): written;
- *  - destination equal to the new shipped version: nothing to do;
- *  - destination equal to the version the previous install shipped
- *    ($install_config_md5_prev, the map install_config_md5_save() wrote; the
- *    legacy upgrades/<version>.md5 in $md5sums otherwise): updated;
- *  - otherwise (firstboot, the GUI or the admin changed it, or no record
- *    exists): kept, and when the shipped version changed, $install_new is
- *    set so the caller writes it next to it as <file>.ipbxnew; the file is
- *    listed in $install_config_kept (path => whether a .ipbxnew is written).
- * --force-overwrite ($check_md5s false) and a link at the destination (it is
- * replaced, never read) keep the plain overwrite. The new shipped md5 is
- * recorded in $install_config_md5_new either way. The destination lives in
- * an asterisk-owned directory: it is read as that user (install_file_ops).
+ * Decisión de sobrescritura para un archivo de configuración distribuido en amp_conf/astetc, como
+ * %config(noreplace) del RPM (cada rpm -U vuelve a ejecutar install_amp):
+ *  - sin destino (instalación nueva, o eliminado): se escribe;
+ *  - destino igual a la nueva versión distribuida: no hay nada que hacer;
+ *  - destino igual a la versión que distribuyó
+ *    la instalación anterior ($install_config_md5_prev, el mapa que escribió install_config_md5_save(); el
+ *    upgrades/<version>.md5 heredado en $md5sums en caso contrario): se actualiza;
+ *  - en caso contrario (firstboot, la GUI o el administrador lo cambió,
+ *    o no existe registro): se conserva, y cuando la versión distribuida
+ *    cambió se establece $install_new para que quien llama la escriba junto a
+ *    él como <file>.ipbxnew; el archivo se lista en $install_config_kept (path => si
+ * se escribe un .ipbxnew). --force-overwrite ($check_md5s false) y un enlace en el
+ * destino (se reemplaza, nunca se lee) mantienen la sobrescritura simple. El nuevo
+ * md5 distribuido se registra en $install_config_md5_new en ambos casos. El destino vive
+ * en un directorio propiedad de asterisk: se lee como ese usuario (install_file_ops).
  *
- * @return bool true to write the shipped file over the destination
+ * @return bool true para escribir el archivo distribuido sobre el destino
  */
 function install_config_overwrite($source, $destination, $md5_source, $md5sums, &$install_new) {
     global $check_md5s, $install_config_md5_prev, $install_config_md5_new, $install_config_kept, $install_config_fresh;
@@ -1149,12 +1149,12 @@ function install_config_overwrite($source, $destination, $md5_source, $md5sums, 
     if ($dst_md5 !== null && $prev !== null && $dst_md5 === $prev) {
         return true;
     }
-    // fresh install (empty IssabelPBX DB): what is there with no record was
-    // left by the Asterisk package (sample configs), not by an admin
+    // instalación nueva (BD de IssabelPBX vacía): lo que hay sin registro lo
+    // dejó el paquete de Asterisk (configs de ejemplo), no un administrador
     if ($prev === null && !empty($install_config_fresh)) {
         return true;
     }
-    // changed locally (or unknown): keep it
+    // cambiado localmente (o desconocido): conservarlo
     $install_new = ($prev === null || $prev !== $src_md5);
     if (!is_array($install_config_kept)) {
         $install_config_kept = array();
@@ -1164,9 +1164,9 @@ function install_config_overwrite($source, $destination, $md5_source, $md5sums, 
 }
 
 /**
- * md5 of a regular file in a directory the asterisk user controls, read as
- * that user when the caller is root; null when it is not a regular file or
- * cannot be read.
+ * md5 de un archivo regular en un directorio que controla el usuario asterisk, leído como
+ * ese usuario cuando quien llama es root; null cuando no es un archivo regular o no
+ * se puede leer.
  */
 function install_file_md5_as_user($path) {
     $r = install_file_ops(array(array('op' => 'md5', 'path' => $path)));
@@ -1178,9 +1178,9 @@ function install_file_md5_as_user($path) {
 }
 
 /**
- * Write the md5 map of the shipped configuration files (read back with
- * read_md5_file() at the next install). $file is in the root-owned source
- * tree (upgrades/), so root writes it directly. Returns false on failure.
+ * Escribir el mapa de md5 de los archivos de configuración distribuidos (se lee de
+ * vuelta con read_md5_file() en la próxima instalación). $file está en el árbol de código
+ * fuente propiedad de root (upgrades/), así que root lo escribe directamente. Devuelve false si falla.
  */
 function install_config_md5_save($file, array $map) {
     ksort($map);
@@ -1192,8 +1192,8 @@ function install_config_md5_save($file, array $map) {
     }
     $tmp = $file.'.tmp';
     @unlink($tmp);
-    // 0644 whatever root's umask: install_modules copies the framework tree,
-    // this file included, as the asterisk user (it holds only md5s)
+    // 0644 sea cual sea la umask de root: install_modules copia el árbol de
+    // framework, incluido este archivo, como el usuario asterisk (solo contiene md5)
     if (@file_put_contents($tmp, $data) !== strlen($data) || !@chmod($tmp, 0644) || !@rename($tmp, $file)) {
         @unlink($tmp);
         return false;
@@ -1202,8 +1202,8 @@ function install_config_md5_save($file, array $map) {
 }
 
 /**
- * install_step() with $input on the command's standard input instead of in
- * its arguments (secrets must not show in ps). Returns the exit status.
+ * install_step() con $input en la entrada estándar del comando en lugar de en sus
+ * argumentos (los secretos no deben verse en ps). Devuelve el estado de salida.
  */
 function install_step_stdin(array $argv, $input, $what) {
     $output = '';
@@ -1219,7 +1219,7 @@ function install_step_stdin(array $argv, $input, $what) {
     return $retval;
 }
 
-/** Set AMPMGRPASS as the install user, the password on stdin (not argv). */
+/** Establecer AMPMGRPASS como el usuario de instalación, con la contraseña por stdin (no por argv). */
 function install_set_manager_password($ampbin, $password) {
     return install_step_stdin(array($ampbin."/issabelpbx_setting", 'AMPMGRPASS', '-'), $password."\n", "issabelpbx_setting AMPMGRPASS");
 }
@@ -1236,8 +1236,8 @@ function read_md5_file($filename) {
     return $md5;
 }
 
-/** Include a .php file
- * This is a function just to keep a separate context
+/** Incluir un archivo .php.
+ * Esto es una función solo para mantener un contexto separado
  */
 function run_included($file) {
     global $db;
@@ -1252,7 +1252,7 @@ function install_sqlupdate( $version, $file )
     global $dryrun;
 
     out("-> Running SQL script ".UPGRADE_DIR."/".$version."/".$file);
-    // run sql script
+    // ejecutar script sql
     $fd = fopen(UPGRADE_DIR."/".$version."/".$file, "r");
     $data = "";
     while (!feof($fd)) {
@@ -1274,34 +1274,34 @@ function install_sqlupdate( $version, $file )
 }
 
 /********************************************************************************************************************/
-/*                          ISSABELPBX SETTINGS (AMPORTAL.CONF) DEFINED HERE                                           */
+/*                          AJUSTES DE ISSABELPBX (AMPORTAL.CONF) DEFINIDOS AQUÍ                                           */
 /********************************************************************************************************************/
 //
-// TODO: find a good way to extract the required localization strings for the tools to pickup
+// TODO: encontrar una buena forma de extraer las cadenas de localización requeridas para que las recojan las herramientas
 //
 // issabelpbx_settings_init()
-// this is where we initialize all the issabelpbx_settings (amportal.conf). This will be run with install_amp and every
-// time we run the framework installer, so new settings can be added here that are framework wide. It may make send to
-// break this out separately but for now we'll keep it here since this is already part of the infrastructure that is
-// used by both install_amp and the framework install/upgrade script.
+// aquí es donde inicializamos todos los issabelpbx_settings (amportal.conf). Esto se ejecutará con install_amp y cada vez que ejecutemos el
+// instalador de framework, así que aquí se pueden agregar ajustes nuevos que valen para todo el framework. Podría
+// tener sentido separarlo, pero por ahora lo dejamos aquí, ya que esto ya es parte de la infraestructura
+// que usan tanto install_amp como el script de instalación/actualización de framework.
 //
-// The following mysql query exports the csv file:
+// La siguiente consulta mysql exporta el archivo csv:
 //
 // select category,keyword,value,options,name,description,emptyok,level,readonly,type from issabelpbx_settings where module ='' order by category,keyword INTO OUTFILE '/tmp/settings.csv' FIELDS ENCLOSED BY '"' TERMINATED BY ',' ESCAPED BY '"' LINES TERMINATED BY '\n';
 //
 function issabelpbx_settings_init($commit_to_db = false) {
     global $amp_conf;
 
-    // install_amp runs as root: load the classes from this (root-owned)
-    // source tree, never from AMPWEBROOT, which the asterisk user can write
-    // and whose path comes from the asterisk-writable amportal.conf
+    // install_amp se ejecuta como root: cargar las clases desde este árbol de
+    // código fuente (propiedad de root), nunca desde AMPWEBROOT, que el usuario asterisk
+    // puede escribir y cuya ruta viene de amportal.conf, escribible por asterisk
     if (!class_exists('issabelpbx_conf')) {
         include_once (__DIR__.'/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
     }
 
     $issabelpbx_conf =& issabelpbx_conf::create();
 
-    // explicit escape: omitting it is deprecated on PHP 8.4+ (same parsing as before)
+    // escape explícito: omitirlo está obsoleto en PHP 8.4+ (mismo análisis que antes)
     $csv = array_map(function ($l) { return str_getcsv($l, ',', '"', '\\'); }, file('initial_settings.csv'));
 
     foreach($csv as $val) {
@@ -1326,11 +1326,11 @@ function issabelpbx_settings_init($commit_to_db = false) {
     }
 
 
-    // The following settings are used in various modules prior to 2.9. If they are found in amportal.conf then we
-    // retain their values until the individual modules are updated and their install scripts run where a full
-    // configuration (descriptions, defaults, etc.) will be provided and maintained. This provides just enough to
-    // carry the setting through the migration since most upgrades will run framework or install_amp followed by the
-    // module install scripts.
+    // Los siguientes ajustes se usan en varios módulos anteriores a 2.9. Si se encuentran en amportal.conf, conservamos sus valores
+    // hasta que se actualicen los módulos individuales y se ejecuten sus scripts de instalación, donde se proporcionará y
+    // mantendrá una configuración completa (descripciones, valores por defecto, etc.). Esto da lo justo para llevar el ajuste a través
+    // de la migración, ya que la mayoría de las actualizaciones ejecutarán framework o install_amp seguidos de los scripts de
+    // instalación de los módulos.
     //
     $module_migrate['AMPPLAYKEY'] = CONF_TYPE_TEXT;
     $module_migrate['AMPBACKUPEMAILFROM'] = CONF_TYPE_TEXT;
@@ -1355,7 +1355,7 @@ function issabelpbx_settings_init($commit_to_db = false) {
         if (isset($amp_conf[$setting])  && !$issabelpbx_conf->conf_setting_exists($setting)) {
             $val = $amp_conf[$setting];
 
-            // since this came from a conf file, change any 'false' that will otherwise turn to true
+            // como esto vino de un archivo conf, cambiar cualquier 'false' que de otro modo se convertiría en true
             //
             if ($type == CONF_TYPE_BOOL) switch (strtolower($val)) {
 case 'false':
@@ -1374,8 +1374,8 @@ case 'off':
         $issabelpbx_conf->commit_conf_settings();
     }
 
-    //Make sure we don't set the value again because we dont need to do that
-    //also to prevent against loops
+    //Asegurar que no se establezca el valor de nuevo porque no hace falta,
+    //y también para evitar bucles
     if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK') && file_exists(__DIR__.'/amp_conf/htdocs/admin/libraries/cronmanager.class.php')) {
         if(!class_exists('cronmanager')) {
             include(__DIR__.'/amp_conf/htdocs/admin/libraries/cronmanager.class.php');
@@ -1389,30 +1389,30 @@ case 'off':
 
 }
 
-/** Make sure /etc/odbc.ini defines the unixODBC DSNs that res_odbc.conf points
- *  at: core generates res_odbc_additional.conf with the connections "asterisk"
- *  (dsn "asterisk") and "asteriskcdrdb" (dsn "MySQL-asteriskcdrdb"), which feed
- *  cdr_adaptive_odbc, cel_odbc and func_odbc.
+/** Asegurar que /etc/odbc.ini defina los DSN de unixODBC a
+ *  los que apunta res_odbc.conf: core genera res_odbc_additional.conf con las
+ *  conexiones "asterisk" (dsn "asterisk") y "asteriskcdrdb" (dsn "MySQL-asteriskcdrdb"), que
+ *  alimentan cdr_adaptive_odbc, cel_odbc y func_odbc.
  *
- *  Idempotent: DSN sections already present in the file are never touched, only
- *  the missing ones are appended. No credentials are written here (res_odbc
- *  passes username/password itself), but sites may add them by hand: a new file
- *  is created 0640 root:<asterisk group>; an existing file keeps its owner,
- *  group and mode. The file is only touched when DSNs are missing, and then it
- *  is replaced atomically (temporary file in the same directory + rename), or
- *  rewritten in place when the directory is not writable but the file is.
+ *  Idempotente: las secciones DSN ya presentes en el archivo nunca se tocan, solo se
+ *  agregan las que faltan. Aquí no se escriben credenciales (res_odbc pasa usuario/contraseña
+ *  por sí mismo), pero los sitios pueden agregarlas a mano: un archivo nuevo se
+ *  crea 0640 root:<grupo asterisk>; un archivo existente conserva su propietario, grupo y modo.
+ *  El archivo solo se toca cuando faltan DSN, y entonces se reemplaza de
+ *  forma atómica (archivo temporal en el mismo directorio + rename), o se reescribe
+ *  en el lugar cuando el directorio no es escribible pero el archivo sí.
  *
- *  Returns 'added' when DSNs were written, 'unchanged' when nothing was
- *  missing, 'error' when the file could not be read or written.
+ *  Devuelve 'added' cuando se escribieron DSN, 'unchanged' cuando no faltaba nada,
+ *  'error' cuando no se pudo leer o escribir el archivo.
  */
 /**
- * Rewrite $file in place with $new (no temporary file possible: its directory
- * is not writable) and verify it by reading it back. On a failed or short
- * write the $original content is written back, so a full disk does not leave
- * a truncated odbc.ini; when the file still holds $original (the write failed
- * before changing it) nothing is restored. $write($file, $content) returns true on a complete
- * write; it defaults to file_put_contents() with LOCK_EX (tests inject one).
- * Returns true when $file now holds $new.
+ * Reescribir $file en el lugar con $new (no es posible un archivo temporal:
+ * su directorio no es escribible) y verificarlo leyéndolo de vuelta. Ante una escritura
+ * fallida o corta se vuelve a escribir el contenido $original, de modo que
+ * un disco lleno no deje un odbc.ini truncado; cuando el archivo aún contiene $original
+ * (la escritura falló antes de cambiarlo) no se restaura nada. $write($file, $content) devuelve true si la
+ * escritura fue completa; por defecto es file_put_contents() con LOCK_EX (los tests inyectan uno).
+ * Devuelve true cuando $file ahora contiene $new.
  */
 function install_odbc_ini_write_in_place($file, $new, $original, $write = null) {
     if ($write === null) {
@@ -1424,7 +1424,7 @@ function install_odbc_ini_write_in_place($file, $new, $original, $write = null) 
         return true;
     }
     if (@file_get_contents($file) === $original) {
-        return false; // nothing was written (e.g. it could not be opened): no restore
+        return false; // no se escribió nada (p. ej. no se pudo abrir): sin restauración
     }
     if (!(@file_put_contents($file, $original, LOCK_EX) === strlen($original)
         && @file_get_contents($file) === $original)) {
@@ -1440,8 +1440,8 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
         'MySQL-asteriskcdrdb' => !empty($amp_conf['CDRDBNAME']) ? $amp_conf['CDRDBNAME'] : 'asteriskcdrdb',
     );
 
-    // MariaDB Connector/ODBC (mariadb-connector-odbc); fall back to the
-    // driver name unixODBC's stock odbcinst.ini registers for it.
+    // MariaDB Connector/ODBC (mariadb-connector-odbc); recurrir al nombre de driver que
+    // registra para él el odbcinst.ini estándar de unixODBC.
     $driver = 'MariaDB';
     foreach (array('/usr/lib64/libmaodbc.so', '/usr/lib/libmaodbc.so', '/usr/lib64/mariadb/libmaodbc.so') as $lib) {
         if (file_exists($lib)) {
@@ -1459,7 +1459,7 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
         }
     }
 
-    // write through a symlink to its target, rename() would replace the link
+    // escribir a través de un enlace simbólico hacia su destino; rename() reemplazaría el enlace
     if (is_link($file)) {
         $target = realpath($file);
         if ($target === false) {
@@ -1498,8 +1498,8 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
     $euid = function_exists('posix_geteuid') ? posix_geteuid() : -1;
     if ($exists) {
         clearstatcache(true, $file);
-        // unixODBC ships it 0644: drop group write and the world bits, keep
-        // it readable by the asterisk group (res_odbc reads it as that user)
+        // unixODBC lo distribuye 0644: quitar la escritura de grupo y los bits de
+        // todos, mantenerlo legible por el grupo asterisk (res_odbc lo lee como ese usuario)
         $mode = fileperms($file) & 07750 | 0040;
         $uid = fileowner($file);
         $gid = filegroup($file);
@@ -1509,7 +1509,7 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
             $gid = 'asterisk';
         }
     } else {
-        // credentials may be added here by hand: never world readable
+        // se pueden agregar credenciales aquí a mano: nunca legible por todos
         $mode = 0640;
         $uid = 'root';
         $gid = !empty($amp_conf['AMPASTERISKGROUP']) ? $amp_conf['AMPASTERISKGROUP'] : 'asterisk';
@@ -1519,7 +1519,7 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
     $fh = @fopen($tmp, 'x');
     $ok = $fh !== false;
     if ($ok) {
-        // restrict before any (possibly sensitive) existing content is copied
+        // restringir antes de copiar cualquier contenido existente (posiblemente sensible)
         $ok = chmod($tmp, 0600)
             && fwrite($fh, $new) === strlen($new)
             && fflush($fh);
@@ -1532,8 +1532,8 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
             @unlink($tmp);
         }
     } elseif ($exists && is_writable($file)) {
-        // the directory is not writable (no temporary file possible) but
-        // the file is: rewrite it in place, restricting its mode first
+        // el directorio no es escribible (no es posible un archivo temporal) pero
+        // el archivo sí: reescribirlo en el lugar, restringiendo primero su modo
         $ok = @chmod($file, $mode);
         if ($ok && $euid === 0) {
             $ok = chown($file, $uid) && chgrp($file, $gid);

@@ -11,7 +11,7 @@ function phonebook_list() {
 	if ($astman) {
 		$list = $astman->database_show();
 		foreach ($list as $k => $v) {
-			if (isset($v)) { // Somehow, a 'null' value is leaking into astdb.
+			if (isset($v)) { // De alguna manera se está filtrando un valor 'null' hacia astdb.
 				if (substr($k, 1, 7) == 'cidname')
 					$numbers['foo'.substr($k, 9)]['name'] = $v ;
 				if (substr($k, 1, 13) == 'sysspeeddials')
@@ -23,8 +23,8 @@ function phonebook_list() {
 			foreach ($numbers as $key => $row) {
 				$names[$key]  = strtolower($row['name']);
 			}
-			// Array multisort renumber keys if they are numeric, (casting doesn't work), that's why I added 'foo' in front of the key
-			// Quite ugly, I know... should recode it
+			// Array multisort renumera las claves si son numéricas (el cast no funciona); por eso se agregó 'foo' delante de la clave
+			// Bastante feo, lo sé... habría que reescribirlo
 			array_multisort($names, SORT_ASC, SORT_STRING, $numbers);
 			foreach ($numbers as $key => $value) {
 				$retnumbers[substr($key, 3)] = $value;
@@ -70,9 +70,9 @@ function phonebook_add($number, $name, $speeddial, $gensd){
 		return false;
 
 	if ($astman) {
-		// Was the user a twonk and didn't specify a speeddial?
-		// Should we really automatically generate a speeddial ? definatly only when gensd is checked
-		// If yes I think we should start from 99 going down and leave easier speeddials to users 
+		// ¿El usuario no especificó un speeddial por descuido?
+		// ¿Realmente deberíamos generar un speeddial automáticamente? Definitivamente solo cuando gensd esté marcado
+		// Si es así, creo que deberíamos empezar desde 99 hacia abajo y dejar los speeddials más fáciles para los usuarios 
 
 		if ($gensd == "yes"){
       if (empty($speeddial)) { 
@@ -94,7 +94,7 @@ function phonebook_add($number, $name, $speeddial, $gensd){
 }
 
 
-// TODO: ensures post vars is valid
+// TODO: asegura que las variables post sean válidas
 function phonebook_chk($post){
 	return true;
 }
@@ -129,16 +129,16 @@ function phonebook_fgetcsvfromline ($line, $columnCount, $delimiterChar = ';', $
 
     $regExp = "/^";
     for ($i = 0; $i < $columnCount; $i++) {
-        $regExp .= '('.$enclosureChar.'?)(.*)\\'.(2*$i + 1).$delimiterChar; // construct the regular expression
+        $regExp .= '('.$enclosureChar.'?)(.*)\\'.(2*$i + 1).$delimiterChar; // construir la expresión regular
     }
-    $regExp = substr($regExp, 0, (strlen($regExp) - strlen($delimiterChar)))."/"; // format the regular expression
+    $regExp = substr($regExp, 0, (strlen($regExp) - strlen($delimiterChar)))."/"; // dar formato a la expresión regular
 
     if (preg_match($regExp, $line, $matches)) {
         $result = array();
         for ($i = 1; $i < count($matches)/2; $i++) {
             if (strlen($matches[2*$i]) < 1)
               $matches[2*$i] = "";
-            $result[$i] = $matches[2*$i]; // get only the fields but not the delimiters
+            $result[$i] = $matches[2*$i]; // obtener solo los campos, no los delimitadores
         }
         return $result;
     }

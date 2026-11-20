@@ -8,11 +8,11 @@
 
 /* --------WARNING---------
  * 
- * This script is automatically copied from $ASTMODULES/core/agi-bin and will be 
- * overwritten any time you do any module changes. To avoid this, either set this
- * file to READ ONLY (chmod a-w enumlookup.agi) or alter the file in core.
- * It's probably better to submit any changes or enhancements to the issabelpbx tracker
- * and they'll be rolled into core!
+ * Este script se copia automáticamente desde $ASTMODULES/core/agi-bin y será 
+ * sobrescrito cada vez que haga cambios en los módulos. Para evitarlo, ponga este
+ * archivo en SOLO LECTURA (chmod a-w enumlookup.agi) o modifique el archivo en core.
+ * Probablemente sea mejor enviar cualquier cambio o mejora al tracker de issabelpbx
+ * ¡y se incorporarán a core!
  *
  * --------WARNING---------
 */
@@ -28,15 +28,15 @@ $lookup = get_var( $AGI, "DIAL_NUMBER" );
 if ($var != 127) { 
     $diginstalled = 'true';
     }
-// Are we going to use Google's DNS for ENUM? If not use standard DNS.
-// Note, for this to work you need to set USEGOOGLEDNSFORENUM = TRUE in amportal.conf
+// ¿Vamos a usar el DNS de Google para ENUM? Si no, usar DNS estándar.
+// Nota: para que funcione hay que establecer USEGOOGLEDNSFORENUM = TRUE en amportal.conf
 $usegdns = get_var( $AGI, "ENUMUSEGOOGLEDNS" );
 
-// Go through the ENUM providers and look for the number.
+// Recorrer los proveedores ENUM y buscar el número.
 foreach ($enums as $enum) {
-// If we are using Google DNS, do not use php dns_get_record
+// Si usamos DNS de Google, no usar php dns_get_record
         if ($usegdns != "TRUE") {
-        // Are we using php5 and can use get_dns_record?
+        // ¿Usamos php5 y podemos usar get_dns_record?
           if (function_exists("dns_get_record")) {
                   $arr = get_php5($lookup, $enum);
                 } else {
@@ -142,7 +142,7 @@ function get_php5($lookup, $enum) {
 }
 
 
-// helper functions
+// funciones auxiliares
 function get_var( $agi, $value)
 {
 	$r = $agi->get_variable( $value );

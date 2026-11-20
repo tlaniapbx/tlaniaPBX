@@ -24,13 +24,13 @@
  */
 
 /**
- * A firmware configuration file that comes with a tarball.
+ * Un archivo de configuración de firmware que viene con un tarball.
  */
 class digium_phones_firmware_conf {
 
 	/**
 	 * Constructor
-	 * @param string @path Full path to the firmware config file to load
+	 * @param string @path Ruta completa al archivo de configuración de firmware a cargar
 	 */
 	public function __construct($path) {
 		$this->path = $path;
@@ -41,26 +41,26 @@ class digium_phones_firmware_conf {
 	}
 
 	/**
-	 * Get the directory location of the conf file
-	 * @return string The path to the conf file
+	 * Obtiene la ubicación del directorio del archivo conf
+	 * @return string La ruta al archivo conf
 	 */
 	public function get_directory() {
 		return dirname($this->path);
 	}
 
 	/**
-	 * Get the last version read from the file.
-	 * @return string The version of the config file.
+	 * Obtiene la última versión leída del archivo.
+	 * @return string La versión del archivo de configuración.
 	 */
 	public function get_version() {
 		return $this->version;
 	}
 
 	/**
-	 * Add firmware for some digium phone type
-	 * @param string $phone_type The model of phone the firmware is for
-	 * @param string $version The version of firmware
-	 * @param string $file The name of the firmware file
+	 * Agrega firmware para algún tipo de teléfono digium
+	 * @param string $phone_type El modelo de teléfono al que corresponde el firmware
+	 * @param string $version La versión del firmware
+	 * @param string $file El nombre del archivo de firmware
 	 */
 	public function add_firmware($phone_type, $version, $file) {
 		if (in_array($phone_type, $this->contexts)) {
@@ -74,16 +74,16 @@ class digium_phones_firmware_conf {
 	}
 
 	/**
-	 * Get the conf file contexts
-	 * @return string The file contexts
+	 * Obtiene los contextos del archivo conf
+	 * @return string Los contextos del archivo
 	 */
 	public function get_contexts() {
 		return $this->contexts;
 	}
 
 	/**
-	 * Synchronize the current contexts to disk
-	 * @return boolean True on success, false on error
+	 * Sincroniza los contextos actuales con el disco
+	 * @return boolean True si tuvo éxito, false en caso de error
 	 */
 	public function synchronize() {
 		if (count($this->contexts) != 0) {

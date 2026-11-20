@@ -24,19 +24,19 @@
  */
 
 /**
- * A firmware object. This controls the name of the actual firmware
- * file, which Digium phone model it applies to, and associates it with
- * a package.
+ * Un objeto de firmware. Controla el nombre del archivo de firmware real,
+ * a qué modelo de teléfono Digium se aplica y lo asocia con
+ * un paquete.
  */
 class digium_phones_firmware {
 
 	/**
 	 * Constructor
-	 * @param string $name The name of the firmware
-	 * @param string $file_path Full path to the firmware file
-	 * @param string $phone_model The type of Digium phone this firmware applies to
-	 * @param string $uid Unique identifier for the firmware. If '' or null, one will be generated.
-	 * @param string $package_id Unique identifier for the package this firmware belongs to.
+	 * @param string $name El nombre del firmware
+	 * @param string $file_path Ruta completa al archivo de firmware
+	 * @param string $phone_model El tipo de teléfono Digium al que se aplica este firmware
+	 * @param string $uid Identificador único del firmware. Si es '' o null, se generará uno.
+	 * @param string $package_id Identificador único del paquete al que pertenece este firmware.
 	 */
 	public function __construct($file_name, $phone_model, $uid, $package_id) {
 		if ($uid === '' or $uid === NULL) {

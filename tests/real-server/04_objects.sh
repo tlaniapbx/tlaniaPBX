@@ -1,16 +1,16 @@
 #!/bin/bash
-# Stage 4: every GUITEST object through the issabelPBX GUI forms: ring group 7910, queue 7920,
-# conference 7930, announcement, IVR, time group + time condition, call flow control (day/night),
-# misc destination, custom destination, DISA, callback, vmblast 7960, set CallerID, paging 7950,
-# follow-me 7905 (and ring group 7911 → 7905), misc applications 7941-7949 (entry points), inbound route DID 7977, blacklist,
-# outbound route GUITEST-OUT (only $PSTN_NUMBER, via $TRUNK, first in order).
-# Known product defect worked around here: IVR entries with "Return to IVR" off fail on MariaDB
-# strict mode (ivr/functions.inc.php:708 inserts '' into ivr_ret tinyint) -> entries[ivr_ret][]=0.
+# Etapa 4: cada objeto GUITEST mediante los formularios de la GUI de issabelPBX: grupo de timbre 7910, cola 7920,
+# conferencia 7930, anuncio, IVR, grupo horario + condición horaria, control de flujo de llamadas (día/noche),
+# destino misceláneo, destino personalizado, DISA, callback, vmblast 7960, set CallerID, paging 7950,
+# follow-me 7905 (y grupo de timbre 7911 → 7905), aplicaciones misceláneas 7941-7949 (puntos de entrada), ruta entrante DID 7977, lista negra,
+# ruta saliente GUITEST-OUT (solo $PSTN_NUMBER, mediante $TRUNK, primera en el orden).
+# Defecto conocido del producto sorteado aquí: las entradas de IVR con "Return to IVR" desactivado fallan en MariaDB
+# en modo estricto (ivr/functions.inc.php:708 inserta '' en ivr_ret tinyint) -> entries[ivr_ret][]=0.
 . ./lib.sh
 EXT="from-did-direct,7902,1"; EXT3="from-did-direct,7903,1"; HUP="app-blackhole,hangup,1"
 row() { echo "  db: $(mx "$1" | tr '\n' ' ' | cut -c1-200)"; }
 mk() { local label=$1; shift; local code; code=$(gpost "$@"); echo "$label HTTP $code $(grep -o 'class="[^"]*error[^"]*"[^<]*<[^>]*>[^<]*' $W/last.html | head -1 | cut -c1-150)"; }
-# preflight: GUITEST numbers free of foreign data
+# preflight: los números GUITEST están libres de datos ajenos
 for id in 7910 7911 7920 7930 7941 7942 7943 7944 7945 7946 7947 7948 7949 7950 7960 7977; do
   n=$(mx "SELECT (SELECT COUNT(*) FROM ringgroups WHERE grpnum='$id' AND description NOT LIKE 'GUITEST%')+(SELECT COUNT(*) FROM queues_config WHERE extension='$id' AND descr NOT LIKE 'GUITEST%')+(SELECT COUNT(*) FROM meetme WHERE exten='$id' AND description NOT LIKE 'GUITEST%')+(SELECT COUNT(*) FROM miscapps WHERE ext='$id' AND description NOT LIKE 'GUITEST%')+(SELECT COUNT(*) FROM users WHERE extension='$id')")
   [ "$n" = 0 ] || { echo "ABORT: $id in use"; exit 2; }
@@ -48,10 +48,10 @@ SC=$(mx "SELECT cid_id FROM setcid WHERE description='GUITEST SETCID'"); row "SE
 row "SELECT page_number,ext FROM paging_groups WHERE page_number=7950"
 mk FOLLOWME "display=findmefollow&extdisplay=GRP-7905" mainform account=7905 grplist=$'7905\n7903' strategy=ringallv2 grptime=20 pre_ring=0 $(dest 0 core0 $EXT3) action=addGRP
 row "SELECT grpnum,strategy,grplist,postdest FROM findmefollow WHERE grpnum=7905"
-# ring group whose only member is 7905# (dialled through from-internal, so its follow-me runs): its Alert-Info must survive the Local FMPR/FMGL hops
+# grupo de timbre cuyo único miembro es 7905# (marcado a través de from-internal, así que corre su follow-me): su Alert-Info debe sobrevivir a los saltos Local FMPR/FMGL
 [ -z "$(mx "SELECT 1 FROM ringgroups WHERE grpnum='7911'")" ] && mk RG2 "display=ringgroups" mainform account=7911 description="GUITEST RG FM" grplist='7905#' strategy=ringall grptime=15 alertinfo='<http://127.0.0.1/guitest>;info=guitest-fm' $(dest 0 core_032059588d9d2d4bb67c6abeccbb6b51 $HUP)
 row "SELECT grpnum,grplist,alertinfo FROM ringgroups WHERE grpnum=7911"
-# --- misc applications 7941-7949 as dial-in entry points
+# --- aplicaciones misceláneas 7941-7949 como puntos de entrada de marcado
 f=$(gform "display=miscapps")
 declare -A MA=( [7941]="announcement|GUITEST ANN" [7942]="ivr|GUITEST IVR" [7943]="timeconditions|GUITEST TC" [7944]="setcid|GUITEST SETCID" [7945]="customdests|GUITEST CD" [7946]="miscdests|GUITEST MD" [7947]="disa|GUITEST DISA" [7948]="callback|GUITEST CB" [7949]="daynight|GUITEST DN" )
 for e in 7941 7942 7943 7944 7945 7946 7947 7948 7949; do
@@ -62,7 +62,7 @@ for e in 7941 7942 7943 7944 7945 7946 7947 7948 7949; do
   echo "miscapp $e -> ${d##*=} HTTP $code"
 done
 mx "SELECT m.miscapps_id,m.ext,m.dest,f.enabled FROM miscapps m LEFT JOIN featurecodes f ON f.featurename=CONCAT('miscapp_',m.miscapps_id) WHERE m.description LIKE 'GUITEST%'"
-# --- inbound route, blacklist, outbound route; Apply Config; generated dialplan
+# --- ruta entrante, lista negra, ruta saliente; Apply Config; dialplan generado
 if [ -z "$(mx "SELECT 1 FROM incoming WHERE extension='7977'")" ]; then
   f=$(gform "display=did"); d=$(dpick $f 0 extensions "GUITEST 7902")
   code=$(gpost "display=did" mainform extension=7977 cidnum= description="GUITEST DID" $d action=addIncoming); echo "DID HTTP $code"
@@ -83,10 +83,10 @@ for c in "7910@ext-group" "7920@ext-queues" "7930@ext-meetme" "7950@ext-paging" 
   n=$(ast "dialplan show $c" | grep -c "^ *\[\?'\?\|=>"); echo "$c: $(ast "dialplan show $c" | grep -m2 -E "=>|^ +[0-9]" | tr -s ' ' | cut -c1-110 | tr '\n' ' ')"; done
 ast "dialplan show $PSTN_NUMBER@outbound-allroutes" | grep -E "outrt|Include" | head -3; ast "dialplan show outrt-$RID" | grep -E "$PSTN_NUMBER|Gosub|dialout" | head -3
 ast "queue show 7920" | head -4; ast "database show DAYNIGHT"
-# Dashboard AJAX refresh (quietmode info=info): JSON, not an empty answer from a PHP fatal
+# Actualización AJAX del dashboard (quietmode info=info): JSON, no una respuesta vacía por un fatal de PHP
 gget "type=tool&display=index&quietmode=1&info=info" $W/dash_info.json
 check "DASHBOARD AJAX info: JSON with procinfo/sysinfo/syslog" "$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if all(k in d for k in ("procinfo","sysinfo","syslog")) else 1)' $W/dash_info.json 2>/dev/null && echo 0 || echo 1)" "$(head -c 120 $W/dash_info.json)"
-# Follow-me page in the server language (es: "Modificar %s %S" made sprintf throw on PHP 8)
+# Página de follow-me en el idioma del servidor (es: "Modificar %s %S" hacía que sprintf lanzara excepción en PHP 8)
 gget "display=findmefollow&extdisplay=GRP-7905" $W/fm_page.html
 check "FOLLOW-ME page renders its form in the server language" "$(grep -q 'mainform' $W/fm_page.html && echo 0 || echo 1)" "$(wc -c < $W/fm_page.html) bytes"
 echo "RESUMEN PASS=$PASSED FAIL=$FAILED"

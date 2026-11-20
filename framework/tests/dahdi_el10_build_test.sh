@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 #
-# Fresh-extract EL10 build verification for the DAHDI Linux 3.4.0 patch
-# series (patches/dahdi-3.4.0-modern-kernels).
+# Verificación de compilación EL10 desde extracción limpia para la serie de parches
+# de DAHDI Linux 3.4.0 (patches/dahdi-3.4.0-modern-kernels).
 #
-# Spawns a throwaway AlmaLinux 10 container with the EL10 kernel-devel
-# headers, extracts the pristine upstream tarball, applies the full
-# series in order, and builds the modules. This is the same evidence the
-# modernization pipeline accepts for TD-13: exit 0 plus generated .ko
-# files (the .ko are NOT loaded here -- build-only check).
+# Lanza un contenedor AlmaLinux 10 desechable con los headers de kernel-devel de EL10,
+# extrae el tarball original sin modificar, aplica toda la
+# serie en orden y compila los módulos. Es la misma evidencia que acepta el
+# pipeline de modernización para TD-13: salida 0 más archivos .ko
+# generados (los .ko NO se cargan aquí: solo se verifica la compilación).
 #
 # Usage: bash framework/tests/dahdi_el10_build_test.sh
-# Needs: docker (uses sudo automatically when required), network access
-# for the container's dnf install.
+# Requiere: docker (usa sudo automáticamente cuando hace falta), acceso a la red
+# para el dnf install del contenedor.
 # Prints one PASS/FAIL line per assertion; exits 1 when any fails.
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -42,13 +42,13 @@ trap cleanup EXIT
 
 tmp=$(mktemp -d)
 
-# Locate a working docker client (sudo fallback per workspace convention).
+# Localiza un cliente docker que funcione (con sudo como respaldo según la convención del workspace).
 DOCKER=${DOCKER:-docker}
 if ! $DOCKER info >/dev/null 2>&1; then
 	if sudo -n docker info >/dev/null 2>&1; then
 		DOCKER="sudo docker"
 	else
-		DOCKER="docker" # keep the original error message below
+		DOCKER="docker" # conservar el mensaje de error original de abajo
 	fi
 fi
 $DOCKER info >/dev/null 2>&1
@@ -61,7 +61,7 @@ check "series file present ($patches_dir/series)" $?
 check "upstream tarball present ($tarball)" $?
 [ $failures -gt 0 ] && exit 1
 
-# The tarball checksum is pinned in the series dir; verify when possible.
+# El checksum del tarball está fijado en el directorio de la serie; se verifica cuando es posible.
 if command -v sha256sum >/dev/null 2>&1; then
 	want=$(awk '$2 ~ /dahdi-linux-3.4.0.tar.gz$/ {print $1}' "$patches_dir/SHA256SUMS")
 	got=$(sha256sum "$tarball" | awk '{print $1}')
@@ -69,7 +69,7 @@ if command -v sha256sum >/dev/null 2>&1; then
 	check "tarball sha256 matches SHA256SUMS" $? "want=$want got=$got"
 fi
 
-# Every patch referenced by the series must exist.
+# Todo parche referenciado por la serie debe existir.
 missing=""
 while read -r p; do
 	[ -z "$p" ] && continue
@@ -78,7 +78,7 @@ done < "$patches_dir/series"
 [ -z "$missing" ]
 check "all patches referenced by series exist" $? "missing:$missing"
 
-# Throwaway build container (mounts are read-only).
+# Contenedor de compilación desechable (los montajes son de solo lectura).
 $DOCKER run -d --name "$cname" \
 	-v "$(cd "$(dirname "$tarball")" && pwd)":/assets:ro \
 	-v "$patches_dir":/repo-patches:ro \
@@ -90,8 +90,8 @@ $DOCKER exec "$cname" sh -c \
 	'dnf install -y kernel-devel make gcc patch tar gzip wget elfutils-libelf-devel >/dev/null 2>&1'
 check "kernel-devel + toolchain installed" $?
 
-# Fresh extract -> apply full series -> make modules, all inside the
-# container. Distinct exit codes map to distinct failures below.
+# Extracción limpia -> aplicar toda la serie -> make modules, todo dentro del
+# contenedor. Códigos de salida distintos corresponden a fallos distintos más abajo.
 cat > "$tmp/build.sh" <<'EOS'
 set -u
 ksrc_dir=$(ls /usr/src/kernels 2>/dev/null | head -1)

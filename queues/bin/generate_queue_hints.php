@@ -1,6 +1,6 @@
 #!/usr/bin/php -q
 <?php
-//include bootstrap
+//incluir bootstrap
 $restrict_mods = array('queues' => true);
 $bootstrap_settings['issabelpbx_auth'] = false;
 if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
@@ -64,7 +64,7 @@ if ($queue_toggle_code == '') {
 	exit(0);
 }
 
-// generate device hash
+// generar hash de dispositivos
 //
 $var = $astman->database_show('DEVICE');
 foreach ($var as $key => $value) {
@@ -72,9 +72,9 @@ foreach ($var as $key => $value) {
 	$dev_hash[$myvar[1]][$myvar[2]] = $value;
 }
 
-// extract the static members in the form of Local/nnn@from-queue/n or similar
-// determine the queue member 'nnn', and add this queue to them if not
-// already there.
+// extraer los miembros estáticos con la forma Local/nnn@from-queue/n o similar
+// determinar el miembro de cola 'nnn' y agregarle esta cola si aún
+// no la tiene.
 //
 $qmr = queues_get_static_members();
 foreach ($qmr as $q => $qmg) {
@@ -89,7 +89,7 @@ foreach ($qmr as $q => $qmg) {
 	}
 }
 
-/* hash looks like this
+/* el hash se ve así
  * [89222] => Array
  *         (
  *           [default_user] => 89222
@@ -116,7 +116,7 @@ foreach ($dev_hash as $id => $device) {
 
 //---------------------------------------------------------------------
 
-// Set the hint for a user based on the devices in their AMPUSER object
+// Establecer el hint de un usuario según los dispositivos en su objeto AMPUSER
 //
 function generate_queue_hints_set_login_hint($device, $queues) {
 	global $queue_toggle_code;
@@ -129,7 +129,7 @@ function generate_queue_hints_set_login_hint($device, $queues) {
 }
 
 
-// Get the list of current devices for this user
+// Obtener la lista de dispositivos actuales de este usuario
 //
 function generate_queue_hints_get_devices($user) {
 	global $astman;

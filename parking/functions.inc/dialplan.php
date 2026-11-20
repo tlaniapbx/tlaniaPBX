@@ -1,20 +1,20 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-/*     Generates dialplan for "parking" components
-    We call this with retrieve_conf
+/*     Genera el dialplan de los componentes de "parking"
+    Lo invocamos con retrieve_conf
 */
 
 /** parking_get_config
- * Short dialplan generation for this module
- * Long dialplan generation as well as population of conf_classes etc
- * that this module is responsible for.
+ * Short generación del dialplan de este módulo
+ * Long generación del dialplan así como poblado de conf_classes, etc.
+ * de los que este módulo es responsable.
  */
 
 function parking_get_config($engine) {
     global $db;
     global $amp_conf;
-    global $ext;  // is this the best way to pass this?
+    global $ext;  // ¿es esta la mejor forma de pasar esto?
     global $asterisk_conf;
     global $core_conf;
     global $version;
@@ -22,7 +22,7 @@ function parking_get_config($engine) {
     switch($engine) {
     case "asterisk":
 
-        // Some contexts used throughout:
+        // Algunos contextos usados en todas partes:
         //
         $por = 'park-orphan-routing';
         $ph  = 'park-hints';
@@ -40,13 +40,13 @@ function parking_get_config($engine) {
             $parkfetch_code = $fcc->getCodeActive();
             unset($fcc);
 
-            // Need to setup featurecode.conf configuration for the parking lot:
+            // Hay que configurar featurecode.conf para el lote de parking:
             //
-            $parkpos1    = (int)$lot['parkpos'];    // PHP 8: '' + n is a TypeError
+            $parkpos1    = (int)$lot['parkpos'];    // PHP 8: '' + n es un TypeError
             $parkpos2    = $parkpos1 + (int)$lot['numslots'] - 1;
 
-            // A bit confusing, park_context is when we call to park which seems to want 'default' from various testing
-            // hint_context is basically the actual context thus what we set in config file and what we point hints at
+            // Un poco confuso: park_context es cuando llamamos para estacionar, y por varias pruebas parece querer 'default'
+            // hint_context es básicamente el contexto real, es decir, lo que fijamos en el archivo de configuración y a lo que apuntan los hints
             //
             $park_context = 'default';
 
@@ -71,7 +71,7 @@ function parking_get_config($engine) {
                     $core_conf->addParkingGeneralSection($lotname,'context', $hint_context);
                     $core_conf->addParkingGeneralSection($lotname,'parkext_exclusive', 'yes');
                     $core_conf->addParkingGeneralSection($lotname,'parkingtime', $lot['parkingtime']);
-                    $core_conf->addParkingGeneralSection($lotname,'comebacktoorigin', 'no'); //Set this to no as we can manage our own internal comebacktoorigin
+                    $core_conf->addParkingGeneralSection($lotname,'comebacktoorigin', 'no'); //Poner esto en no, ya que podemos gestionar nuestro propio comebacktoorigin interno
                     $core_conf->addParkingGeneralSection($lotname,'parkedplay', $lot['parkedplay']);
                     $core_conf->addParkingGeneralSection($lotname,'courtesytone', 'beep');
                     $core_conf->addParkingGeneralSection($lotname,'parkedcalltransfers', $lot['parkedcalltransfers']);
@@ -86,7 +86,7 @@ function parking_get_config($engine) {
                     $core_conf->addParkingGeneral('context', $hint_context);
                     $core_conf->addParkingGeneral('parkext_exclusive', 'yes');
                     $core_conf->addParkingGeneral('parkingtime', $lot['parkingtime']);
-                    $core_conf->addParkingGeneral('comebacktoorigin', 'no'); //Set this to no as we can manage our own internal comebacktoorigin
+                    $core_conf->addParkingGeneral('comebacktoorigin', 'no'); //Poner esto en no, ya que podemos gestionar nuestro propio comebacktoorigin interno
                     $core_conf->addParkingGeneral('parkedplay', $lot['parkedplay']);
                     $core_conf->addParkingGeneral('courtesytone', 'beep');
                     $core_conf->addParkingGeneral('parkedcalltransfers', $lot['parkedcalltransfers']);
@@ -103,7 +103,7 @@ function parking_get_config($engine) {
                     $core_conf->addFeatureGeneralSection($lotname,'context', $hint_context);
                     $core_conf->addFeatureGeneralSection($lotname,'parkext_exclusive', 'yes');
                     $core_conf->addFeatureGeneralSection($lotname,'parkingtime', $lot['parkingtime']);
-                    $core_conf->addFeatureGeneralSection($lotname,'comebacktoorigin', 'no'); //Set this to no as we can manage our own internal comebacktoorigin
+                    $core_conf->addFeatureGeneralSection($lotname,'comebacktoorigin', 'no'); //Poner esto en no, ya que podemos gestionar nuestro propio comebacktoorigin interno
                     $core_conf->addFeatureGeneralSection($lotname,'parkedplay', $lot['parkedplay']);
                     $core_conf->addFeatureGeneralSection($lotname,'courtesytone', 'beep');
                     $core_conf->addFeatureGeneralSection($lotname,'parkedcalltransfers', $lot['parkedcalltransfers']);
@@ -118,7 +118,7 @@ function parking_get_config($engine) {
                     $core_conf->addFeatureGeneral('context', $hint_context);
                     $core_conf->addFeatureGeneral('parkext_exclusive', 'yes');
                     $core_conf->addFeatureGeneral('parkingtime', $lot['parkingtime']);
-                    $core_conf->addFeatureGeneral('comebacktoorigin', 'no'); //Set this to no as we can manage our own internal comebacktoorigin
+                    $core_conf->addFeatureGeneral('comebacktoorigin', 'no'); //Poner esto en no, ya que podemos gestionar nuestro propio comebacktoorigin interno
                     $core_conf->addFeatureGeneral('parkedplay', $lot['parkedplay']);
                     $core_conf->addFeatureGeneral('courtesytone', 'beep');
                     $core_conf->addFeatureGeneral('parkedcalltransfers', $lot['parkedcalltransfers']);
@@ -131,15 +131,15 @@ function parking_get_config($engine) {
             $ext->addInclude('from-internal-additional', $ph, _dgettext('parking','Park Hints'));
             $ext->addInclude($ph, $hint_context, $lot['name']);
 
-            // Each lot needs a routing table to handle orphaned calls in the event
-            // that the call were to timeout if they were routed to return to
-            // originator, we route them to the ${PLOT} previously set
+            // Cada lote necesita una tabla de enrutamiento para manejar llamadas huérfanas en caso
+            // de que la llamada expire; si estaban enrutadas para volver al
+            // originador, las enrutamos al ${PLOT} establecido previamente
     
             if ($lot['comebacktoorigin'] == 'yes') {
 
-                // If they haven't provided a destination then we need to make a context to
-                // handle orphaned calls, we'll require destinations but this is a stop gap
-                // to be nice to cusotmers and broken systems.
+                // Si no proporcionaron un destino, hay que crear un contexto para
+                // manejar las llamadas huérfanas; exigiremos destinos, pero esto es una solución provisional
+                // para ser amables con los clientes y los sistemas defectuosos.
                 //
                 if (!$lot['dest']) {
                     $ext->add($por, $lot['parkext'], '', new ext_noop('ERROR: No Alternate Destination Available for Orphaned Call'));
@@ -150,13 +150,13 @@ function parking_get_config($engine) {
                 }
             }
 
-            // Setup the specific items to do in the park-return-routing context for each lot, we will deal
-            // with the per slot routing to this extension in the per slot loop below
+            // Configurar los elementos específicos del contexto park-return-routing para cada lote; trataremos
+            // el enrutamiento por ranura hacia esta extensión en el bucle por ranura de abajo
             //
             parking_generate_sub_return_routing($lot, $pd, $parkpos1, $parkpos2);
 
-            // Now we have to create the hints and the specific parking slots for picking up the calls since 
-            // we do not use the dynamic generated ParkedCall() 
+            // Ahora hay que crear los hints y las ranuras de parking específicas para recoger las llamadas, ya que 
+            // no usamos el ParkedCall() generado dinámicamente 
             // 
             $hv_all = '';
             for ($slot = $parkpos1; $slot <= $parkpos2; $slot++) {
@@ -201,7 +201,7 @@ function parking_get_config($engine) {
 function parking_generate_sub_park_user() {
     global $db;
     global $amp_conf;
-    global $ext;  // is this the best way to pass this?
+    global $ext;  // ¿es esta la mejor forma de pasar esto?
     global $asterisk_conf;
     global $version;
 
@@ -230,7 +230,7 @@ function parking_generate_sub_park_user() {
 function parking_generate_sub_return_routing($lot, $pd) {
     global $ext;
 
-    $parkpos1    = (int)$lot['parkpos'];    // PHP 8: '' + n is a TypeError
+    $parkpos1    = (int)$lot['parkpos'];    // PHP 8: '' + n es un TypeError
     $parkpos2    = $parkpos1 + (int)$lot['numslots'] - 1;
 
     $prr = 'park-return-routing';
@@ -238,12 +238,12 @@ function parking_generate_sub_return_routing($lot, $pd) {
 
     $ext->add($prr, $pexten, '', new ext_set('PLOT',$pexten));
     if ($lot['alertinfo']) {
-        // SIPRemoveHeader/SIPAddHeader were chan_sip only: override the header in the SIPHEADERS hash
-        // that core's func-apply-sipheaders pre-dial handler applies (PJSIP_HEADER) on the dialed channel
+        // SIPRemoveHeader/SIPAddHeader eran solo de chan_sip: sobrescribir la cabecera en el hash SIPHEADERS
+        // que el manejador pre-dial func-apply-sipheaders de core aplica (PJSIP_HEADER) en el canal marcado
         $ext->add($prr, $pexten, '', new ext_set('HASH(__SIPHEADERS,Alert-Info)', str_replace(';', '\;', $lot['alertinfo'])));
     }
 
-    // Prepend options are parkingslot they were parked on, or the extension number or user name of the user who parked them
+    // Las opciones de Prepend son la ranura de parking donde fueron estacionadas, o el número de extensión o el nombre de usuario de quien las estacionó
     //
     switch ($lot['autocidpp']) {
     case 'slot':
@@ -271,14 +271,14 @@ function parking_generate_sub_return_routing($lot, $pd) {
         $ext->add($prr, $pexten, '', new ext_playback($parkingannmsg));
     }
 
-    // If comeback to origin is set then send the call back to the parking target
-    // This is our workaround so that we can send Alert-Info and Prepend on a comeback to origin request
-    // The default method in Asterisk will not let us send or setup alert-info or prepend anything
+    // Si comeback to origin está activado, enviar la llamada de vuelta al destino del parking
+    // Esta es nuestra solución para poder enviar Alert-Info y Prepend en una solicitud de comeback to origin
+    // El método predeterminado de Asterisk no nos permite enviar ni configurar alert-info ni prepend
     if ($lot['comebacktoorigin'] == 'yes') {
         $ext->add($prr, $pexten, '', new ext_goto($pd . ',${PARK_TARGET},1'));
     }
     
-    // If comback to origin wasn't set or if we have already tried that.
+    // Si comeback to origin no estaba activado o si ya lo intentamos.
     if (!$lot['dest']) {
         $ext->add($prr, $pexten, '', new ext_noop('ERROR: No Alternate Destination Available for Orphaned Call'));
         $ext->add($prr, $pexten, '', new ext_playback('sorry&an-error-has-occured'));
@@ -287,7 +287,7 @@ function parking_generate_sub_return_routing($lot, $pd) {
         $ext->add($prr, $pexten, '', new ext_goto($lot['dest'] ? $lot['dest'] : $pd . ',${PARK_TARGET},1'));
     }
 
-    // Route park-return-routing from slot to PARK_TARGET:
+    // Enrutar park-return-routing desde la ranura hacia PARK_TARGET:
     for ($slot = $parkpos1; $slot <= $parkpos2; $slot++) {
         $ext->add($prr, $slot, '', new ext_goto('1', $pexten));
     }
@@ -298,9 +298,9 @@ function parking_generate_parked_call() {
     global $version;
 
     // macro-parked-call
-    // pickup a parked call from a specified slot
+    // recoger una llamada estacionada desde una ranura especificada
     //
-    // NOTE: consider changing this to a subroutine
+    // NOTE: considerar cambiar esto a una subrutina
     //
     $pc = 'macro-parked-call';
     $exten = 's';
@@ -308,7 +308,7 @@ function parking_generate_parked_call() {
     $ast_le_11 = version_compare($version,'11','le');
 
     //
-    // Determine from parked channel if we were previously recording and if so keep doing so
+    // Determinar desde el canal estacionado si se estaba grabando previamente y, de ser así, seguir haciéndolo
     //
     if ($ast_ge_13) {
         $ext->add($pc, $exten, '', new ext_agi('parkfetch.agi,${ARG1},${ARG2}'));
@@ -323,7 +323,7 @@ function parking_generate_parked_call() {
     $ext->add($pc, $exten, '', new ext_mixmonitor('${MIXMON_DIR}${YEAR}/${MONTH}/${DAY}/${CALLFILENAME}.${MIXMON_FORMAT}','a','${MIXMON_POST}'));
     $ext->add($pc, $exten, 'next', new ext_set('CCSS_SETUP','TRUE'));
     $ext->add($pc, $exten, '', new ext_macro('user-callerid'));
-    $ext->add($pc, $exten, '', new ext_gotoif('$["${ARG1}" = "" | ${DIALPLAN_EXISTS(${IF($["${ARG2}" = "default"]?parkedcalls:${ARG3})},${ARG1},1)} = 1]','pcall')); //fails here when ${ARG2} defined in ext_parkedcall
+    $ext->add($pc, $exten, '', new ext_gotoif('$["${ARG1}" = "" | ${DIALPLAN_EXISTS(${IF($["${ARG2}" = "default"]?parkedcalls:${ARG3})},${ARG1},1)} = 1]','pcall')); //falla aquí cuando ${ARG2} está definido en ext_parkedcall
     $ext->add($pc, $exten, '', new ext_resetcdr(''));
     $ext->add($pc, $exten, '', new ext_set('CDR_PROP(disable)', '1'));
     $ext->add($pc, $exten, '', new ext_wait('1'));
@@ -333,7 +333,7 @@ function parking_generate_parked_call() {
     $ext->add($pc, $exten, '', new ext_hangup(''));
     $ext->add($pc, $exten, 'pcall', new ext_noop('User: ${CALLERID(all)} attempting to pick up Parked Call Slot ${ARG1}'));
 
-    // ParkedCalls can't handle picking up the default lot as 'parkedcalls' context, it wants 'default'
+    // ParkedCalls no puede manejar la recogida del lote predeterminado como contexto 'parkedcalls', quiere 'default'
     //
     if ($ast_ge_13) {
         $ext->add($pc, $exten, '', new ext_parkedcall('${ARG2},${ARG1}'));
@@ -349,8 +349,8 @@ function parking_generate_parkedcallstimeout() {
 
     $ast_le_11 = version_compare($version,'11','le');
     // parkedcallstimeout:
-    // All timedout parked calls come here regardless of the lot, we thus use this context to route the call to their properly
-    // configured destination or back to the originator through a routing table based on the slot that returned the call
+    // Todas las llamadas estacionadas con timeout llegan aquí sin importar el lote, por lo que usamos este contexto para enrutar la llamada a su destino
+    // configurado correctamente o de vuelta al originador mediante una tabla de enrutamiento basada en la ranura que devolvió la llamada
     //
     $pc = 'parkedcallstimeout';
     $exten = '_[0-9a-zA-Z*#].';
@@ -368,10 +368,10 @@ function parking_generate_parkedcallstimeout() {
 function parking_generate_park_dial($pd, $por) {
     global $ext;
     // park-dial
-    // This is a special context where calls are routed if they are being sent back to the parker. The parking application dynamically
-    // inserts extensions into this context in the form of TECH_DEVICEID but if a call were to fail either from a timeout or otherwise
-    // then it will move on to priority 2 ... so we need to catch that and then route the call to the park-orphan-routing context to
-    // determine where their final destinaition lies.
+    // Este es un contexto especial donde se enrutan las llamadas que se devuelven a quien estacionó. La aplicación de parking inserta dinámicamente
+    // extensiones en este contexto con la forma TECH_DEVICEID, pero si una llamada fallara por timeout o por otra causa
+    // pasará a la prioridad 2 ... así que hay que capturarlo y luego enrutar la llamada al contexto park-orphan-routing para
+    // determinar dónde está su destino final.
     //
 
     foreach (array('t', '_[0-9a-zA-Z*#].') as $exten) {

@@ -1,25 +1,25 @@
 <?php
 /*
- * Regression test for the defects found walking and saving the 60 default
- * modules on AlmaLinux 10 (PHP 8.5, MariaDB 11.8 with its default
- * STRICT_TRANS_TABLES sql_mode, Asterisk 24):
+ * Prueba de regresión de los defectos hallados al recorrer y guardar los 60 módulos
+ * por defecto en AlmaLinux 10 (PHP 8.5, MariaDB 11.8 con su sql_mode por defecto
+ * STRICT_TRANS_TABLES, Asterisk 24):
  *
- *  - callback: an empty "Delay Before Callback" (the form's default) was
- *    inserted as '' into the INT column sleep; strict MariaDB rejects it and
- *    the add/edit died with "Incorrect integer value".
- *  - hotelwakeup: an empty or malformed datetime-local value reached
- *    mktime('') -> PHP 8 TypeError (HTTP 500) instead of the "insufficient
- *    data" message.
- *  - parking: a lot with an empty/non-numeric parkpos made
- *    "$parkpos1 + $lot['numslots']" throw a TypeError in the extension
- *    registry and the dialplan generator, aborting retrieve_conf (Apply
- *    Config) for the whole system.
- *  - queues: queues_additional.conf kept eventwhencalled/eventmemberstatus
- *    (removed in Asterisk 12) and monitor-type (removed in Asterisk 21);
- *    app_queue logs "Unknown keyword" for each one on every reload.
+ *  - callback: un "Delay Before Callback" vacío (el valor por defecto del formulario) se
+ *    insertaba como '' en la columna INT sleep; MariaDB en modo estricto lo rechaza y
+ *    el alta/edición moría con "Incorrect integer value".
+ *  - hotelwakeup: un valor datetime-local vacío o mal formado llegaba a
+ *    mktime('') -> TypeError de PHP 8 (HTTP 500) en lugar del mensaje "insufficient
+ *    data".
+ *  - parking: un lote con parkpos vacío/no numérico hacía que
+ *    "$parkpos1 + $lot['numslots']" lanzara un TypeError en el registro de
+ *    extensiones y en el generador de dialplan, abortando retrieve_conf (Apply
+ *    Config) en todo el sistema.
+ *  - queues: queues_additional.conf conservaba eventwhencalled/eventmemberstatus
+ *    (eliminados en Asterisk 12) y monitor-type (eliminado en Asterisk 21);
+ *    app_queue registra "Unknown keyword" por cada uno en cada recarga.
  *
- * Every case runs in its own child process under E_ALL. Set BACKLOG_ROOT to
- * run it against another checkout.
+ * Cada caso se ejecuta en su propio proceso hijo bajo E_ALL. Defina BACKLOG_ROOT para
+ * ejecutarla contra otra copia del código.
  *
  * Usage: php framework/tests/default_modules_strict_php85_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -67,7 +67,7 @@ function __($s) { return $s; }
 function _dgettext($d, $s) { return $s; }
 register_shutdown_function(function () { echo "CASE DONE\n"; });
 
-/* Generic dialplan application stubs: new ext_xxx(...) records its args. */
+/* Stubs genéricos de aplicaciones de dialplan: new ext_xxx(...) registra sus argumentos. */
 spl_autoload_register(function ($cls) {
 	if (strpos($cls, 'ext_') === 0) {
 		eval("class $cls { public \$args; function __construct() { \$this->args = func_get_args(); } }");
@@ -81,14 +81,14 @@ class StubExt {
 switch ($case) {
 
 case 'callback':
-	/* PEAR DB stub that rejects '' for the INT column sleep like strict MariaDB */
+	/* Stub de PEAR DB que rechaza '' para la columna INT sleep como MariaDB en modo estricto */
 	class DB { static function IsError($r) { return $r instanceof DBErr; } }
 	class DBErr { function getDebugInfo() { return 'Incorrect integer value'; } }
 	class StubDB {
 		public $params = array();
 		function query($sql, $params = array()) {
 			$this->params[] = $params;
-			$sleep = $params[4];   // sleep is the 5th placeholder in INSERT and UPDATE
+			$sleep = $params[4];   // sleep es el 5.º marcador de posición en INSERT y UPDATE
 			return ($sleep === '' || !is_numeric($sleep)) ? new DBErr() : true;
 		}
 		function insert_id() { return 7; }

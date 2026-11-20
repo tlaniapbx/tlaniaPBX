@@ -1,29 +1,29 @@
 <?php
-// This is a global to be used by gettabindex()
+// Esto es una variable global que usa gettabindex()
 //
 $_guielement_tabindex = 1;
 $_guielement_formfields = 0;
 
 class component {
-    var $_compname; // Component name (e.g. users, devices, etc.)
-    var $_type; // Type name of this component ( e.g. setup, tool etc.)
+    var $_compname; // Nombre del componente (p. ej. users, devices, etc.)
+    var $_type; // Nombre del tipo de este componente (p. ej. setup, tool, etc.)
     
-    var $_guielems_top; // Array of guielements
-    var $_guielems_middle; // Array of guielements
-    var $_guielems_bottom; // Array of guielements
+    var $_guielems_top; // Array de guielements
+    var $_guielems_middle; // Array de guielements
+    var $_guielems_bottom; // Array de guielements
     
-    var $_jsfuncs; // Array of JavaScript functions
-    var $_guifuncs; // Array of gui functions
-    var $_processfuncs; // Array of process functions
+    var $_jsfuncs; // Array de funciones JavaScript
+    var $_guifuncs; // Array de funciones gui
+    var $_processfuncs; // Array de funciones process
 
     var $_sorted_guielems;
     var $_sorted_jsfuncs;
     var $_sorted_guifuncs;
     var $_sorted_processfuncs;
     
-    var $_lists; // Array of lists
+    var $_lists; // Array de listas
     
-    var $_opts; //array of configurable options
+    var $_opts; //array de opciones configurables
 
     var $_delete_disabled = false;
 
@@ -37,7 +37,7 @@ class component {
         $this->_sorted_guifuncs = true;
         $this->_sorted_processfuncs = true;
         
-        //set section to hidden if requested by user
+        //establecer la sección como oculta si el usuario lo solicita
         $user_hidden = isset($_COOKIE['guielToggle']) ? json_decode($_COOKIE['guielToggle']) : array();
         foreach($user_hidden as $k => $v) {
             list($page, $section) = explode('#', $k);
@@ -52,9 +52,9 @@ class component {
     }
 
     /*
-     * Toggle open state
-     * true = open, false = closed
-     * wont over write a users settings
+     * Alternar el estado abierto:
+     * true = abierto, false =
+     * cerrado; no sobrescribe los ajustes del usuario
      */
     function sectionToggle($section, $state = false) {
         $section = preg_replace('/[^A-Za-z]/', '' ,$section);
@@ -64,7 +64,7 @@ class component {
     }
     
     function addguielem($section, $guielem, $sortorder = 5, $placement = null) {
-        // Note that placement is only used in 'middle', eg, a named module
+        // Tenga en cuenta que placement solo se usa en 'middle', p. ej. un módulo con nombre
         if ( $sortorder < 0 || $sortorder > 9 ) {
             trigger_error('$sortorder must be between 0 and 9 in component->addguielem()');
             return;
@@ -178,9 +178,9 @@ class component {
             trigger_error("list $listname already exists");
         }
         
-        // does this list need sorting ?
+        // ¿esta lista necesita ordenarse?
         $this->_lists[$listname]['sort'] = $sort;
-        // nothing really, but an array will be here after addlistitem
+        // realmente nada, pero aquí habrá un array después de addlistitem
         $this->_lists[$listname]['array'] = array();
     }
     
@@ -189,23 +189,23 @@ class component {
     }
     
     function addoptlistitem($listname, $value, $text, $uselang = true) {
-        // must add the list before using it
+        // se debe agregar la lista antes de usarla
         if ( !isset($this->_lists[$listname]) ) {
             $this->addoptlist($listname);
         }
 
-        // add the item
+        // agregar el elemento
         $this->_lists[$listname]['array'][] = array('text' => $text, 'value' => $value);
     }
     
     function getoptlist($listname) {
         if ( isset($this->_lists[$listname]['array']) ) {
-            // sort the array by text
+            // ordenar el array por texto
             if ( $this->_lists[$listname]['sort'] ) {
                 asort($this->_lists[$listname]['array']);
             }
 
-            // and return it!
+            // ¡y devolverlo!
             return $this->_lists[$listname]['array'];
         } else {
             trigger_error("'$listname' does not exist in component->getoptlist()");
@@ -221,7 +221,7 @@ class component {
             trigger_error("array $arrayname already exists");
         }
         
-        // nothing really, but an array will be here after addlistitem
+        // realmente nada, pero aquí habrá un array después de addlistitem
         $this->_lists[$arrayname] = array();
     }
     
@@ -252,11 +252,11 @@ class component {
     }
     
     function sortguielems() {
-        // sort top gui elements
+        // ordenar los elementos gui superiores
         if ( is_array($this->_guielems_top) )
             ksort($this->_guielems_top);
         
-        // sort middle gui elements
+        // ordenar los elementos gui intermedios
         if ( is_array($this->_guielems_middle) ) {
             foreach ( array_keys($this->_guielems_middle) as $section ) {
                 ksort($this->_guielems_middle[$section]);
@@ -264,7 +264,7 @@ class component {
             ksort($this->_guielems_middle);
         }
                 
-        // sort bottom gui elements
+        // ordenar los elementos gui inferiores
         if ( is_array($this->_guielems_top) )
             ksort($this->_guielems_top);
         
@@ -273,7 +273,7 @@ class component {
     }
     
     function sortjsfuncts() {
-        // sort js funcs
+        // ordenar las funciones js
         if ( is_array($this->_jsfuncs) ) {
             foreach ( array_keys($this->_jsfuncs) as $function ) {
                 ksort($this->_jsfuncs[$function]);
@@ -285,7 +285,7 @@ class component {
     }
 
     function sortguifuncs() {
-        // sort process functions
+        // ordenar las funciones process
         if ( is_array($this->_guifuncs) ) {
             ksort($this->_guifuncs);
         }
@@ -294,7 +294,7 @@ class component {
     }
 
     function sortprocessfuncs() {
-        // sort process functions
+        // ordenar las funciones process
         if ( is_array($this->_processfuncs) ) {
             ksort($this->_processfuncs);
         }
@@ -311,28 +311,28 @@ class component {
             $this->sortguielems();
 
 
-        // Start of form
+        // Inicio del formulario
 
         $form_action = isset($this->_opts['form_action']) ? $this->_opts['form_action'] : $_SERVER['PHP_SELF'];
         $htmlout .= "<form class=\"popover-form checksubmit\" data-target=\"$formname\" name=\"$formname\" id=\"$formname\" action=\"".$form_action."\" method=\"post\" onsubmit=\"return ".$formname."_onsubmit(this);\">\n";
         $htmlout .= "<input type=\"hidden\" name=\"display\" value=\"$this->_compname\" />\n";
         $htmlout .= "<input type=\"hidden\" name=\"type\" value=\"$this->_type\" />\n\n";
 
-        // Start of table
+        // Inicio de la tabla
         $htmlout .= "<table class='table is-borderless is-narrow'><!-- start of table $formname -->\n";
 
         $mitabindex = 0;
         $autofocus  = 1;
 
-        // Gui Elements / JavaScript validation
-        // Top
+        // Elementos Gui / validación JavaScript, parte
+        // superior
         if ( is_array($this->_guielems_top) ) {
             $hasoutput = true;
             foreach ( array_keys($this->_guielems_top) as $sortorder ) {
                 foreach ( array_keys($this->_guielems_top[$sortorder]) as $idx ) {
                     $elem    = $this->_guielems_top[$sortorder][$idx];
                     $tmphtml = $elem->generatehtml();
-                    // replace every {tabindex} with incremental value
+                    // reemplazar cada {tabindex} por un valor incremental
                     do {
                         $pos = strpos($tmphtml, '{tabindex}');
                         if ($pos !== false) {
@@ -346,14 +346,14 @@ class component {
             }
         }
 
-        // Middle
+        // Parte intermedia
         if ( is_array($this->_guielems_middle) ) {
             $hasoutput = true;
             for ($placement = 0; $placement < 10; $placement++) {
                 foreach ( array_keys($this->_guielems_middle) as $section ) {
                     if ($this->_guielems_middle[$section]['placement'] !== $placement)
                         continue;
-                    // Header for $section                
+                    // Encabezado de $section
                     $htmlout .= "\t<tr class=\"guielToggle\" data-toggle_class=\"".preg_replace('/[^A-Za-z]/', '' ,$section)."\">\n";
                     $htmlout .= "\t\t<td colspan=\"2\">";
                     if ($section) {
@@ -369,7 +369,7 @@ class component {
                     $htmlout .= "</td>\n";
                     $htmlout .= "\t</tr>\n";
                     
-                    // Elements
+                    // Elementos
                     foreach ( array_keys($this->_guielems_middle[$section]) as $sortorder ) {
                         if ($sortorder == 'placement') 
                             continue;
@@ -377,7 +377,7 @@ class component {
                             $elem = $this->_guielems_middle[$section][$sortorder][$idx];
                             $tmphtml = $elem->generatehtml(preg_replace('/[^A-Za-z]/', '' ,$section));
 
-                            // replace every {tabindex} with incremental value
+                            // reemplazar cada {tabindex} por un valor incremental
                             do {
                                 $pos = strpos($tmphtml, '{tabindex}');
                                 if ($pos !== false) {
@@ -398,7 +398,7 @@ class component {
                     }
                 }
             }
-            // Spacer before bottom
+            // Espaciador antes de la parte inferior
             if ( is_array($this->_guielems_bottom) ) {
                 $htmlout .= "\t<tr>\n";
                 $htmlout .= "\t\t<td colspan=\"2\">";
@@ -407,14 +407,14 @@ class component {
             }
         }
 
-        // Bottom
+        // Parte inferior
         if ( is_array($this->_guielems_bottom) ) {
             $hasoutput = true;
             foreach ( array_keys($this->_guielems_bottom) as $sortorder ) {
                 foreach ( array_keys($this->_guielems_bottom[$sortorder]) as $idx ) {
                     $elem = $this->_guielems_bottom[$sortorder][$idx];
                     $tmphtml = $elem->generatehtml();
-                    // replace every {tabindex} with incremental value
+                    // reemplazar cada {tabindex} por un valor incremental
                     do {
                         $pos = strpos($tmphtml, '{tabindex}');
                         if ($pos !== false) {
@@ -428,21 +428,21 @@ class component {
             }
         }
         
-        // End of table
+        // Fin de la tabla
 
         $htmlout .= "</table><!-- end of table $formname -->\n\n";
 
-        // End of form
+        // Fin del formulario
         $htmlout .= "\n</form>\n\n";
 
         if ( !$this->_sorted_jsfuncs )
             $this->sortjsfuncts();
 
-        // JS functions should be global, not fragment specific, put before content div (unpoly.js)
+        // Las funciones JS deben ser globales, no específicas del fragmento; ponerlas antes del div de contenido (unpoly.js)
         $htmlout .= "<script>\n";
         if ( is_array($this->_jsfuncs) ) {
             foreach ( array_keys($this->_jsfuncs) as $function ) {
-                // Functions
+                // Funciones
                 $htmlout .= "function ".$formname."_$function {\n";
                 foreach ( array_keys($this->_jsfuncs[$function]) as $sortorder ) {
                     foreach ( array_keys($this->_jsfuncs[$function][$sortorder]) as $idx ) {
@@ -460,13 +460,13 @@ class component {
         $htmlout .= js_display_confirmation_toasts();
         $htmlout .= "</script>\n";
 
-        $htmlout .= "</div> <!-- end 'content' div -->\n"; // end div content   
+        $htmlout .= "</div> <!-- end 'content' div -->\n"; // fin del div de contenido
 
-        // Don't put a submit button if there were not form fields generated
+        // No poner un botón de envío si no se generaron campos de formulario
         //
         if (guielement::getformfields()) {
             $tmphtml = form_action_bar($itemid,$formname,$this->_delete_disabled);
-            // replace every {tabindex} with incremental value
+            // reemplazar cada {tabindex} por un valor incremental
             do {
                 $pos = strpos($tmphtml, '{tabindex}');
                 if ($pos !== false) {
@@ -529,12 +529,12 @@ class guielement {
     
     function __construct($elemname, $html = '', $javascript = '') {
         global $CC;
-        // name that will be the id tag
+        // nombre que será la etiqueta id
         $this->_elemname = $elemname;
 
-        // normally the $html will be the actual page output, obviously here in the base class it's meaningless
-        // this does mean, of course, this constructor MUST be called before any child class constructor code
-        // otherwise $html will be blanked out
+        // normalmente $html será la salida real de la página; obviamente aquí, en la clase base, no tiene sentido.
+        // Esto implica, claro, que este constructor DEBE llamarse antes de cualquier código de constructor de clases hijas; de
+        // lo contrario $html quedará en blanco
         $this->_html = $html;
         $this->_javascript = $javascript;
         
@@ -567,20 +567,20 @@ class guielement {
     }
 }
 
-// Hidden field
-// Odd ball this one as neither guiinput or guitext !
+// Campo oculto. Este
+// es un caso raro, ya que no es ni guiinput ni guitext.
 /**
  * 
- * @param $table bool if this element is in a table or not, Default is true.
+ * @param $table bool si este elemento está en una tabla o no. Por defecto es true.
 */
 class gui_hidden extends guielement {
     function __construct($elemname, $currentvalue = '', $table=true) {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         guielement::__construct($elemname, '', '');
         
         $this->_html = "<input type=\"hidden\" name=\"$this->_elemname\" id=\"$this->_elemname\" value=\"" . htmlentities((string)$currentvalue) . "\">";
         
-        // make it a new row
+        // convertirlo en una fila nueva
         if($table) {
             $this->_html = "\t<tr class='is-hidden'>\n\t\t<td colspan=2>" . $this->_html . "</td>\n\t</tr>\n";
         }
@@ -589,7 +589,7 @@ class gui_hidden extends guielement {
 
 /*
 ************************************************************
-** guiinput is the base class of all form fields          **
+** guiinput es la clase base de todos los campos de formulario **
 ************************************************************
 */
 
@@ -606,25 +606,25 @@ class guiinput extends guielement {
     
     function __construct($elemname, $currentvalue = '', $prompttext = '', $helptext = '', $jsvalidation = '', $failvalidationmsg = '', $canbeempty = true, $jsvalidationtest='') {
 
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         guielement::__construct($elemname, '', '');
         
-        // current valid of the field
+        // valor actual del campo
         $this->currentvalue = $currentvalue;
-        // this will appear on the left column
+        // esto aparecerá en la columna izquierda
         $this->prompttext = $prompttext;
-        // tooltip over prompttext (optional)
+        // tooltip sobre prompttext (opcional)
         $this->helptext = $helptext;
-        // JavaScript validation field on the element
+        // campo de validación JavaScript sobre el elemento
         $this->jsvalidation = $jsvalidation;
-        // JavaScript validation test
+        // prueba de validación JavaScript
         $this->jsvalidationtest = $jsvalidationtest;
-        // Msg to use if above validation fails (forced to use gettext language stuff)
+        // Mensaje a usar si falla la validación anterior (se fuerza el uso de gettext)
         $this->failvalidationmsg = $failvalidationmsg;
-        // Can this field be empty ?
+        // ¿Puede estar vacío este campo?
         $this->canbeempty = $canbeempty;
         
-        // this will be the html that makes up the input element
+        // este será el html que compone el elemento de entrada
         $this->html_input = '';
         guielement::incrementfields();
     }
@@ -656,12 +656,12 @@ class guiinput extends guielement {
     }
     
     function generatehtml($section='') {
-        // this effectivly creates the template using the prompttext and html_input
-        // we would expect the $html_input to be set by the child class
+        // esto crea efectivamente la plantilla usando prompttext y html_input;
+        // se espera que la clase hija establezca $html_input
         
         $output = '';
         
-        // start new row
+        // iniciar nueva fila
         if ($section) {
             $mysec = preg_replace('/[^A-Za-z]/', '' ,$section);
             $output .= '<tr class="' . $section . '" '
@@ -673,7 +673,7 @@ class guiinput extends guielement {
             $output .= "\t<tr>\n";
         }
 
-        // prompt in first column
+        // prompt en la primera columna
         $output .= "\t\t<td>";
         if ($this->helptext != '') {
             $output .= ipbx_label($this->prompttext,$this->helptext);
@@ -682,23 +682,23 @@ class guiinput extends guielement {
         }
         $output .= "</td>\n";
 
-        // actual input in second row
+        // entrada real en la segunda columna
         $extraclass = (preg_match("/js-copybtn/",$this->html_input))?"class=\"is-flex\"":"";
         $output .= "\t\t<td $extraclass>";
         $output .= $this->html_input;
         $output .= "</td>\n";
         
-        // end this row
+        // terminar esta fila
         $output .= "\t</tr>\n";
         
         return $output;
     }
 }
 
-// Textbox
+// Cuadro de texto
 class gui_textbox extends guiinput {
     function __construct($elemname, $currentvalue = '', $prompttext = '', $helptext = '', $jsvalidation = '', $failvalidationmsg = '', $canbeempty = true, $maxchars = 0, $disable=false, $extraclass='input w100') {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         $jsvalidationtest='';
         parent::__construct($elemname, $currentvalue, $prompttext, $helptext, $jsvalidation, $failvalidationmsg, $canbeempty, $jsvalidationtest);
                 $html_input_extra = '';
@@ -713,10 +713,10 @@ class gui_textbox extends guiinput {
     }
 }
 
-// Textbox with Enable/Disable Check after
+// Cuadro de texto con casilla de habilitar/deshabilitar al final
 class gui_textbox_check extends gui_textbox {
     function __construct($elemname, $currentvalue = '', $prompttext = '', $helptext = '', $jsvalidation = '', $failvalidationmsg = '', $canbeempty = true, $maxchars = 0, $disable=false, $label='Enable', $disabled_value='DEFAULT', $check_enables='true') {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         if ($disable) {
             $currentvalue = $disabled_value;
         }
@@ -732,10 +732,10 @@ class gui_textbox_check extends gui_textbox {
     }
 }
 
-// Password
+// Contraseña
 class gui_password extends guiinput {
     function __construct($elemname, $currentvalue = '', $prompttext = '', $helptext = '', $jsvalidation = '', $failvalidationmsg = '', $canbeempty = true, $maxchars = 0, $disable=false) {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         $parent_class = get_parent_class($this);
         parent::__construct($elemname, $currentvalue, $prompttext, $helptext, $jsvalidation, $failvalidationmsg, $canbeempty);
         
@@ -745,7 +745,7 @@ class gui_password extends guiinput {
     }
 }
 
-// Select box
+// Cuadro de selección
 class gui_selectbox extends guiinput {
     function __construct($elemname, $valarray, $currentvalue = '', $prompttext = '', $helptext = '', $canbeempty = true, $onchange = '', $disable=false, $class='componentSelect') {
         if (!is_array($valarray)) {
@@ -753,26 +753,26 @@ class gui_selectbox extends guiinput {
             return;
         }
         
-        // currently no validation fucntions availble for select boxes
-        // using the normal $canbeempty to flag if a blank option is provided
+        // actualmente no hay funciones de validación disponibles para los cuadros de selección;
+        // se usa el $canbeempty normal para indicar si se ofrece una opción en blanco
         $parent_class = get_parent_class($this);
         parent::__construct($elemname, $currentvalue, $prompttext, $helptext);
 
         $this->html_input = $this->buildselectbox($valarray, $currentvalue, $canbeempty, $onchange, $disable, $class);
     }
     
-    // Build select box
+    // Construir el cuadro de selección
     function buildselectbox($valarray, $currentvalue, $canbeempty, $onchange, $disable, $class) {
         $output = '';
         $onchange = ($onchange != '') ? " onchange=\"$onchange\"" : '';
         
         $disable_state = $disable ? 'disabled="disabled"':'';
         $output .= "\n\t\t\t<select name=\"$this->_elemname\" id=\"$this->_elemname\" class=\"$class\" tabindex=\"{tabindex}\" $disable_state $onchange >\n";
-        // include blank option if required
+        // incluir opción en blanco si hace falta
         if ($canbeempty)
             $output .= "<option value=\"\">&nbsp;</option>";            
 
-        // build the options
+        // construir las opciones
         foreach ($valarray as $item) {
             $itemvalue = (isset($item['value']) ? $item['value'] : '');
             $itemtext = (isset($item['text']) ? $item['text'] : '');
@@ -857,14 +857,14 @@ class gui_drawselects extends guiinput {
         
         $this->html_input=drawselects($dest, $index, false, false, $nodest_msg, $required);
 
-        //attach a value to this element, so that we can find its value
+        //asociar un valor a este elemento para poder encontrar su valor
         $this->html_input.="<input type=hidden name='$elemname' id='$elemname' value='goto".$index."'/>\n";
     }    
 }
 
 class gui_textarea extends guiinput {
     function __construct($elemname, $currentvalue = '', $prompttext = '', $helptext = '', $jsvalidation = '', $failvalidationmsg = '', $canbeempty = true, $maxchars = 0) {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         $parent_class = get_parent_class($this);
         parent::__construct($elemname, $currentvalue, $prompttext, $helptext, $jsvalidation, $failvalidationmsg, $canbeempty);
         
@@ -880,7 +880,7 @@ class gui_textarea extends guiinput {
 
 /*
 ************************************************************
-** guitext is the base class of all text fields (e.g. h1) **
+** guitext es la clase base de todos los campos de texto (p. ej. h1) **
 ************************************************************
 */
 
@@ -888,19 +888,19 @@ class guitext extends guielement {
     var $html_text;
 
     function __construct($elemname, $html_text = '') {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         guielement::__construct($elemname, '', '');
         
         $this->html_text = $html_text;
     }
     
     function generatehtml($section = '') {
-        // this effectivly creates the template using the html_text
-        // we would expect the $html_text to be set by the child class
+        // esto crea efectivamente la plantilla usando html_text;
+        // se espera que la clase hija establezca $html_text
         
         $output = '';
         
-        // start new row
+        // iniciar nueva fila
         if ($section) {
             $mysec = preg_replace('/[^A-Za-z]/', '' ,$section);
             $output .= '<tr class="' . $section . '" '
@@ -913,35 +913,35 @@ class guitext extends guielement {
         }
         
 
-        // actual input in second row
+        // entrada real en la segunda columna
         $output .= "\t\t<td colspan=\"2\">";
         $output .= $this->html_text;
         $output .= "</td>\n";
         
-        // end this row
+        // terminar esta fila
         $output .= "\t</tr>\n";
         
         return $output;
     }    
 }
 
-// Label -- just text basically!
+// Etiqueta: básicamente solo texto
 class gui_label extends guitext {
     function __construct($elemname, $text, $uselang = true, $extraclass='') {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         $parent_class = get_parent_class($this);
         parent::__construct($elemname, $text);
         
-        // nothing really needed here as it's just whatever text was passed
-        // but suppose we should do something with the element name
+        // aquí no hace falta nada realmente, ya que es solo el texto que se
+        // pasó, pero supongo que deberíamos hacer algo con el nombre del elemento
         $this->html_text = "<span class='box $extraclass' id=\"$this->_elemname\">$text</span>";
     }
 }
 
-// Main page header
+// Encabezado principal de la página
 class gui_pageheading extends guitext {
     function __construct($elemname, $text, $uselang = true, $help='') {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         $parent_class = get_parent_class($this);
         parent::__construct($elemname, $text);
 
@@ -954,10 +954,10 @@ class gui_pageheading extends guitext {
     }
 }
 
-// Second level / sub header
+// Encabezado de segundo nivel / subencabezado
 class gui_subheading extends guitext {
     function __construct($elemname, $text, $uselang = true) {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         $parent_class = get_parent_class($this);
         parent::__construct($elemname, $text);
 
@@ -966,25 +966,25 @@ class gui_subheading extends guitext {
     }
 }
 
-// URL / Link
+// URL / Enlace
 class gui_link extends guitext {
     function __construct($elemname, $text, $url, $uselang = true) {
         
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         $parent_class = get_parent_class($this);
         parent::__construct($elemname, $text);
 
-        // A tag
+        // Etiqueta A
         $this->html_text = "<a class='button is-rounded is-small' href=\"$url\" id=\"$this->_elemname\">$text</a>";
     }
 }
 class gui_link_label extends guitext {
     function __construct($elemname, $text, $tooltip, $uselang = true) {
-        // call parent class contructor
+        // llamar al constructor de la clase padre
         $parent_class = get_parent_class($this);
         parent::__construct($elemname, $text);
 
-        // A tag
+        // Etiqueta A
         $this->html_text = "<div class='tag is-success is-light'><a href='#' id='".$this->_elemname."' class='info'>$text:<span>$tooltip</span></a></div>";
 
     }

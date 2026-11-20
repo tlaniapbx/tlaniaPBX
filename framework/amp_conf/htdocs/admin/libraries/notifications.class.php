@@ -1,6 +1,6 @@
 <?php
 /**
-* IssabelPBX Notifications
+* Notificaciones de IssabelPBX
 *
 * @package IssabelPBX
 */
@@ -13,7 +13,7 @@ define("NOTIFICATION_TYPE_WARNING" , 500);
 define("NOTIFICATION_TYPE_NOTICE",   600);
 
 /**
-* IssabelPBX Notifications Class
+* Clase de notificaciones de IssabelPBX
 *
 * @package IssabelPBX
 */
@@ -24,10 +24,10 @@ class notifications{
 	var $_db;
 		
 	/** 
-	* Create the Notification Class statically while checking to make sure the class hasn't already been loaded
+	* Crear la clase Notification de forma estática, comprobando que la clase no se haya cargado ya
 	*
-	* @param object Database Object
-	* @return object Notification object
+	* @param object Objeto de base de datos
+	* @return object Objeto Notification
 	*/
 	public static function &create(&$db) {
 		static $obj;
@@ -38,20 +38,20 @@ class notifications{
 	}
 
 	/** 
-	* Create the Notification Class
+	* Crear la clase Notification
 	*
-	* @param object Database Object
+	* @param object Objeto de base de datos
 	*/
 	function __construct(&$db) {
 		$this->_db =& $db;
 	}
 
     /**
-    * Check to see if Notification Already exists
+    * Comprobar si la notificación ya existe
     * 
-    * @param string $module Raw name of the module requesting
-    * @param string $id ID of the notification
-    * @return int Returns the number of notifications per module & id
+    * @param string $module Nombre raw del módulo que lo solicita
+    * @param string $id ID de la notificación
+    * @return int Devuelve el número de notificaciones por módulo e id
     */
       function exists($module, $id) {
         $count = sql("SELECT count(*) FROM notifications WHERE `module` = '$module' AND `id` = '$id'", 'getOne');
@@ -59,96 +59,96 @@ class notifications{
       }
 
     /**
-      * Add a Critical Notification Message
+      * Agregar un mensaje de notificación crítica
       * 
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
-      * @param string $display_text The text that will be displayed as the subject/header of the message
-      * @param string $extended_text The extended text of the notification when it is expanded
-      * @param string $link The link that is set to the notification
-      * @param bool $reset Reset notification on module update
-      * @param bool $candelete If the notification can be deleted by the user on the notifications display page
-      * @return int Returns the number of notifications per module & id
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
+      * @param string $display_text El texto que se mostrará como asunto/encabezado del mensaje
+      * @param string $extended_text El texto extendido de la notificación cuando se expande
+      * @param string $link El enlace asociado a la notificación
+      * @param bool $reset Restablecer la notificación al actualizar el módulo
+      * @param bool $candelete Si el usuario puede eliminar la notificación en la página de notificaciones
+      * @return int Devuelve el número de notificaciones por módulo e id
       */
 	function add_critical($module, $id, $display_text, $extended_text="", $link="", $reset=true, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_CRITICAL, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
         $this->_issabelpbx_log(IPBX_LOG_CRITICAL, $module, $id, $display_text, $extended_text);
 	}
 	/**
-      * Add a Security Notification Message
+      * Agregar un mensaje de notificación de seguridad
       * 
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
-      * @param string $display_text The text that will be displayed as the subject/header of the message
-      * @param string $extended_text The extended text of the notification when it is expanded
-      * @param string $link The link that is set to the notification
-      * @param bool $reset Reset notification on module update
-      * @param bool $candelete If the notification can be deleted by the user on the notifications display page
-      * @return int Returns the number of notifications per module & id
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
+      * @param string $display_text El texto que se mostrará como asunto/encabezado del mensaje
+      * @param string $extended_text El texto extendido de la notificación cuando se expande
+      * @param string $link El enlace asociado a la notificación
+      * @param bool $reset Restablecer la notificación al actualizar el módulo
+      * @param bool $candelete Si el usuario puede eliminar la notificación en la página de notificaciones
+      * @return int Devuelve el número de notificaciones por módulo e id
       */
 	function add_security($module, $id, $display_text, $extended_text="", $link="", $reset=true, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_SECURITY, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
         $this->_issabelpbx_log(IPBX_LOG_SECURITY, $module, $id, $display_text, $extended_text);
 	}
 	/**
-      * Add an Update Notification Message
+      * Agregar un mensaje de notificación de actualización
       * 
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
-      * @param string $display_text The text that will be displayed as the subject/header of the message
-      * @param string $extended_text The extended text of the notification when it is expanded
-      * @param string $link The link that is set to the notification
-      * @param bool $reset Reset notification on module update
-      * @param bool $candelete If the notification can be deleted by the user on the notifications display page
-      * @return int Returns the number of notifications per module & id
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
+      * @param string $display_text El texto que se mostrará como asunto/encabezado del mensaje
+      * @param string $extended_text El texto extendido de la notificación cuando se expande
+      * @param string $link El enlace asociado a la notificación
+      * @param bool $reset Restablecer la notificación al actualizar el módulo
+      * @param bool $candelete Si el usuario puede eliminar la notificación en la página de notificaciones
+      * @return int Devuelve el número de notificaciones por módulo e id
       */
 	function add_update($module, $id, $display_text, $extended_text="", $link="", $reset=false, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_UPDATE, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
         $this->_issabelpbx_log(IPBX_LOG_UPDATE, $module, $id, $display_text, $extended_text);
 	}
 	/**
-      * Add an Error Notification Message
+      * Agregar un mensaje de notificación de error
       * 
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
-      * @param string $display_text The text that will be displayed as the subject/header of the message
-      * @param string $extended_text The extended text of the notification when it is expanded
-      * @param string $link The link that is set to the notification
-      * @param bool $reset Reset notification on module update
-      * @param bool $candelete If the notification can be deleted by the user on the notifications display page
-      * @return int Returns the number of notifications per module & id
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
+      * @param string $display_text El texto que se mostrará como asunto/encabezado del mensaje
+      * @param string $extended_text El texto extendido de la notificación cuando se expande
+      * @param string $link El enlace asociado a la notificación
+      * @param bool $reset Restablecer la notificación al actualizar el módulo
+      * @param bool $candelete Si el usuario puede eliminar la notificación en la página de notificaciones
+      * @return int Devuelve el número de notificaciones por módulo e id
       */
 	function add_error($module, $id, $display_text, $extended_text="", $link="", $reset=false, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_ERROR, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
         $this->_issabelpbx_log(IPBX_LOG_ERROR, $module, $id, $display_text, $extended_text);
 	}
 	/**
-      * Add a Warning Notification Message
+      * Agregar un mensaje de notificación de advertencia
       * 
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
-      * @param string $display_text The text that will be displayed as the subject/header of the message
-      * @param string $extended_text The extended text of the notification when it is expanded
-      * @param string $link The link that is set to the notification
-      * @param bool $reset Reset notification on module update
-      * @param bool $candelete If the notification can be deleted by the user on the notifications display page
-      * @return int Returns the number of notifications per module & id
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
+      * @param string $display_text El texto que se mostrará como asunto/encabezado del mensaje
+      * @param string $extended_text El texto extendido de la notificación cuando se expande
+      * @param string $link El enlace asociado a la notificación
+      * @param bool $reset Restablecer la notificación al actualizar el módulo
+      * @param bool $candelete Si el usuario puede eliminar la notificación en la página de notificaciones
+      * @return int Devuelve el número de notificaciones por módulo e id
       */
 	function add_warning($module, $id, $display_text, $extended_text="", $link="", $reset=false, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_WARNING, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
         $this->_issabelpbx_log(IPBX_LOG_WARNING, $module, $id, $display_text, $extended_text);
 	}
 	/**
-      * Add a Notice Notification Message
+      * Agregar un mensaje de notificación de aviso
       * 
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
-      * @param string $display_text The text that will be displayed as the subject/header of the message
-      * @param string $extended_text The extended text of the notification when it is expanded
-      * @param string $link The link that is set to the notification
-      * @param bool $reset Reset notification on module update
-      * @param bool $candelete If the notification can be deleted by the user on the notifications display page
-      * @return int Returns the number of notifications per module & id
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
+      * @param string $display_text El texto que se mostrará como asunto/encabezado del mensaje
+      * @param string $extended_text El texto extendido de la notificación cuando se expande
+      * @param string $link El enlace asociado a la notificación
+      * @param bool $reset Restablecer la notificación al actualizar el módulo
+      * @param bool $candelete Si el usuario puede eliminar la notificación en la página de notificaciones
+      * @return int Devuelve el número de notificaciones por módulo e id
       */
 	function add_notice($module, $id, $display_text, $extended_text="", $link="", $reset=false, $candelete=true) {
 		$this->_add_type(NOTIFICATION_TYPE_NOTICE, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
@@ -156,64 +156,64 @@ class notifications{
 	}
 
     /**
-      * List all Critical Messages
+      * Listar todos los mensajes críticos
       * 
-      * @param bool $show_reset Show resettable messages
-      * @return array Returns the list of Messages
+      * @param bool $show_reset Mostrar los mensajes que se pueden restablecer
+      * @return array Devuelve la lista de mensajes
       */
 	function list_critical($show_reset=false) {
 		return $this->_list(NOTIFICATION_TYPE_CRITICAL, $show_reset);
 	}
 	/**
-      * List all Security Messages
+      * Listar todos los mensajes de seguridad
       * 
-      * @param bool $show_reset Show resettable messages
-      * @return array Returns the list of Messages
+      * @param bool $show_reset Mostrar los mensajes que se pueden restablecer
+      * @return array Devuelve la lista de mensajes
       */
 	function list_security($show_reset=false) {
 		return $this->_list(NOTIFICATION_TYPE_SECURITY, $show_reset);
 	}
 	/**
-      * List all Update Messages
+      * Listar todos los mensajes de actualización
       * 
-      * @param bool $show_reset Show resettable messages
-      * @return array Returns the list of Messages
+      * @param bool $show_reset Mostrar los mensajes que se pueden restablecer
+      * @return array Devuelve la lista de mensajes
       */
 	function list_update($show_reset=false) {
 		return $this->_list(NOTIFICATION_TYPE_UPDATE, $show_reset);
 	}
 	/**
-      * List all Error Messages
+      * Listar todos los mensajes de error
       * 
-      * @param bool $show_reset Show resettable messages
-      * @return array Returns the list of Messages
+      * @param bool $show_reset Mostrar los mensajes que se pueden restablecer
+      * @return array Devuelve la lista de mensajes
       */
 	function list_error($show_reset=false) {
 		return $this->_list(NOTIFICATION_TYPE_ERROR, $show_reset);
 	}
 	/**
-      * List all Warning Messages
+      * Listar todos los mensajes de advertencia
       * 
-      * @param bool $show_reset Show resettable messages
-      * @return array Returns the list of Messages
+      * @param bool $show_reset Mostrar los mensajes que se pueden restablecer
+      * @return array Devuelve la lista de mensajes
       */
 	function list_warning($show_reset=false) {
 		return $this->_list(NOTIFICATION_TYPE_WARNING, $show_reset);
 	}
 	/**
-      * List all Notice Messages
+      * Listar todos los mensajes de aviso
       * 
-      * @param bool $show_reset Show resettable messages
-      * @return array Returns the list of Messages
+      * @param bool $show_reset Mostrar los mensajes que se pueden restablecer
+      * @return array Devuelve la lista de mensajes
       */
 	function list_notice($show_reset=false) {
 		return $this->_list(NOTIFICATION_TYPE_NOTICE, $show_reset);
 	}
 	/**
-      * List all Messages
+      * Listar todos los mensajes
       * 
-      * @param bool $show_reset Show resettable messages
-      * @return array Returns the list of Messages
+      * @param bool $show_reset Mostrar los mensajes que se pueden restablecer
+      * @return array Devuelve la lista de mensajes
       */
 	function list_all($show_reset=false) {
 		return $this->_list("", $show_reset);
@@ -221,10 +221,10 @@ class notifications{
 
 
     /**
-      * Reset the status (hidden/shown) notifications of module & id
+      * Restablecer el estado (oculta/visible) de las notificaciones del módulo y el id
       * 
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
       */
 	function reset($module, $id) {
 		$module        = q($module);
@@ -234,9 +234,9 @@ class notifications{
 		sql($sql);
 	}
     /**
-      * Forcefully Delete notifications of all specified level
+      * Eliminar a la fuerza las notificaciones de todos los niveles especificados
       * 
-      * @param NOTIFICAION LEVEL or blank for ALL levels
+      * @param NOTIFICAION LEVEL o vacío para TODOS los niveles
       */
 	function delete_level($level="") {
 
@@ -249,10 +249,10 @@ class notifications{
 	}
 
     /**
-      * Forcefully Delete notifications of module & id
+      * Eliminar a la fuerza las notificaciones del módulo y el id
       * 
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
       */
 	function delete($module, $id) {
 		$module        = q($module);
@@ -263,10 +263,10 @@ class notifications{
 	}
 
     /**
-      * Delete notifications of module & id if it is allowed by `candelete`
+      * Eliminar las notificaciones del módulo y el id si lo permite `candelete`
       * 
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
       */
 	function safe_delete($module, $id) {
 		$module        = q($module);
@@ -277,11 +277,11 @@ class notifications{
 	}
 
     /**
-		 * Ignore all future notifications for this type and delete
-		 * if there are currently any
+		 * Ignorar todas las notificaciones futuras de este tipo y eliminar
+		 * las que haya actualmente
 		 * 
-		 * @param string $module Raw name of the module requesting
-		 * @param string $id ID of the notification
+		 * @param string $module Nombre raw del módulo que lo solicita
+		 * @param string $id ID de la notificación
 		 */
 	function ignore_forever($module, $id) {
 
@@ -310,12 +310,12 @@ class notifications{
 	}
 
     /**
-		 * Start paying attention to this notification type again
+		 * Volver a prestar atención a este tipo de notificación
 		 * 
-		 * Undoes the effect of method ignore_forever
+		 * Deshace el efecto del método ignore_forever
 		 * 
-		 * @param string $module Raw name of the module requesting
-		 * @param string $id ID of the notification
+		 * @param string $module Nombre raw del módulo que lo solicita
+		 * @param string $id ID de la notificación
 		 */
 	function undo_ignore_forever($module, $id) {
 
@@ -326,21 +326,21 @@ class notifications{
 	}
 
 
-	/* Internal functions
+	/* Funciones internas
 	 */
 
  	/**
-       * Add a Notification Message
+       * Agregar un mensaje de notificación
        * 
-       * @param const $level Notification Level
-       * @param string $module Raw name of the module requesting
-       * @param string $id ID of the notification
-       * @param string $display_text The text that will be displayed as the subject/header of the message
-       * @param string $extended_text The extended text of the notification when it is expanded
-       * @param string $link The link that is set to the notification
-       * @param bool $reset Reset notification on module update
-       * @param bool $candelete If the notification can be deleted by the user on the notifications display page
-       * @return int Returns the number of notifications per module & id
+       * @param const $level Nivel de notificación
+       * @param string $module Nombre raw del módulo que lo solicita
+       * @param string $id ID de la notificación
+       * @param string $display_text El texto que se mostrará como asunto/encabezado del mensaje
+       * @param string $extended_text El texto extendido de la notificación cuando se expande
+       * @param string $link El enlace asociado a la notificación
+       * @param bool $reset Restablecer la notificación al actualizar el módulo
+       * @param bool $candelete Si el usuario puede eliminar la notificación en la página de notificaciones
+       * @return int Devuelve el número de notificaciones por módulo e id
        * @ignore 
        */
 	function _add_type($level, $module, $id, $display_text, $extended_text="", $link="", $reset=false, $candelete=false) {
@@ -361,14 +361,14 @@ class notifications{
 				break;
 			}
 		}
-		// Found an existing row - check if anything changed or if we are suppose to reset it
+		// Se encontró una fila existente: comprobar si algo cambió o si se supone que debemos restablecerla
 		//
 		$candelete = $candelete ? 1 : 0;
 		if ($existing_row) {
 
 			if (($reset && $existing_row['reset'] == 1) || $existing_row['level'] != $level || $existing_row['display_text'] != $display_text || $existing_row['extended_text'] != $extended_text || $existing_row['link'] != $link || $existing_row['candelete'] == $candelete) {
 
-				// If $reset is set to the special case of PASSIVE then the updates will not change it's value in an update
+				// Si $reset tiene el caso especial PASSIVE, las actualizaciones no cambiarán su valor en un update
 				//
 				$reset_value = ($reset == 'PASSIVE') ? $existing_row['reset'] : 0;
 
@@ -391,12 +391,12 @@ class notifications{
 				";
 				sql($sql);
 
-				// TODO: I should really just add this to the internal cache, but really
-				//       how often does this get called that if is a big deal.
+				// TODO: realmente debería agregar esto a la caché interna, pero ¿con qué
+				//       frecuencia se llama esto como para que sea un problema?
 				$this->not_loaded = true;
 			}
 		} else {
-			// No existing row so insert this new one
+			// No hay fila existente, así que insertar esta nueva
 			//
 			$now           = time();
 			$module        = q($module);
@@ -412,18 +412,18 @@ class notifications{
 			";
 			sql($sql);
 
-			// TODO: I should really just add this to the internal cache, but really
-			//       how often does this get called that if is a big deal.
+			// TODO: realmente debería agregar esto a la caché interna, pero ¿con qué
+			//       frecuencia se llama esto como para que sea un problema?
 			$this->not_loaded = true;
 		}
 	}
 
 	/**
-      * List Messages by Level
+      * Listar mensajes por nivel
       * 
-      * @param const $level Notification Level to show (can be blank for all)
-      * @param bool $show_reset Show resettable messages
-      * @return array Returns the list of Messages
+      * @param const $level Nivel de notificación a mostrar (puede estar vacío para todos)
+      * @param bool $show_reset Mostrar los mensajes que se pueden restablecer
+      * @return array Devuelve la lista de mensajes
       * @ignore
       */
 	function _list($level, $show_reset=false) {
@@ -457,12 +457,12 @@ class notifications{
 	}
 
 	/**
-      * IssabelPBX Logging
+      * Registro (logging) de IssabelPBX
       * 
-      * @param const $level Notification Level to show (can be blank for all)
-      * @param string $module Raw name of the module requesting
-      * @param string $id ID of the notification
-      * @param string $display_text The text that will be displayed as the subject/header of the message
+      * @param const $level Nivel de notificación a mostrar (puede estar vacío para todos)
+      * @param string $module Nombre raw del módulo que lo solicita
+      * @param string $id ID de la notificación
+      * @param string $display_text El texto que se mostrará como asunto/encabezado del mensaje
       * @ignore
       */
   function _issabelpbx_log($level, $module, $id, $display_text, $extended_text=null) {
@@ -475,9 +475,9 @@ class notifications{
 		}
 	}
 	/** 
-	* Returns the number of active notifications
+	* Devuelve el número de notificaciones activas
 	*
-	* @return int Number of active Notifications
+	* @return int Número de notificaciones activas
 	*/
 	function get_num_active() {
 		$sql = "SELECT COUNT(id) FROM notifications WHERE reset = 0";

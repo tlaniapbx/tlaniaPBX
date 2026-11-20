@@ -4,11 +4,11 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	Copyright 2013 Schmooze Com Inc.
 //
 
-// returns a associative arrays with keys 'destination' and 'description'
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
 function miscdests_destinations() {
 	$results = miscdests_list();
 
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	if (isset($results)) {
 		foreach($results as $result){
 				$extens[] = array('destination' => 'ext-miscdests,'.$result['0'].',1', 'description' => $result['1']);
@@ -43,11 +43,11 @@ function miscdests_getdestinfo($dest) {
 	}
 }
 
-/* 	Generates dialplan for conferences
-	We call this with retrieve_conf
+/* 	Genera el dialplan de miscapps
+	Lo llamamos con retrieve_conf
 */
 function miscdests_get_config($engine) {
-	global $ext;  // is this the best way to pass this?
+	global $ext;  // ¿es esta la mejor forma de pasar esto?
 
 	switch($engine) {
 		case "asterisk":
@@ -63,10 +63,10 @@ function miscdests_get_config($engine) {
 					$miscdescription = $miscdest['description'];
 					$miscdialdest = $miscdest['destdial'];
 
-					// exchange {mod:fc} for the relevent feature codes in $miscdialdest
+					// reemplazar {mod:fc} por los feature codes relevantes en $miscdialdest
 					$miscdialdest = preg_replace_callback($fctemplate, "miscdests_lookupfc", $miscdialdest);
 
-					// write out the dialplan details
+					// escribir los detalles del dialplan
 					$ext->add($contextname, $miscid, '', new ext_noop('MiscDest: '.$miscdescription));
 					$ext->add($contextname, $miscid, '', new ext_goto('from-internal,'.$miscdialdest.',1', ''));
 					

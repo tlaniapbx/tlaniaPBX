@@ -27,12 +27,12 @@ function timeconditions_getdestinfo($dest) {
     }
 }
 
-// returns a associative arrays with keys 'destination' and 'description'
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
 function timeconditions_destinations() {
-    //get the list of timeconditions
+    //obtener la lista de timeconditions
     $results = timeconditions_list(true);
 
-    // return an associative array with destination and description
+    // devolver un arreglo asociativo con destino y descripción
     if (isset($results)) {
         foreach($results as $result){
             $extens[] = array('destination' => 'timeconditions,'.$result['timeconditions_id'].',1', 'description' => $result['displayname']);
@@ -43,19 +43,19 @@ function timeconditions_destinations() {
     }
 }
 
-/* Characters allowed in a phone number handed to a System() command: digits
-   and the dialable symbols. The schedtc.php System() call below applies the
-   same whitelist at dialplan runtime through FILTER(). */
+/* Caracteres permitidos en un número de teléfono entregado a un comando System(): dígitos
+   y los símbolos marcables. La llamada System() de schedtc.php más abajo aplica la
+   misma lista blanca en tiempo de ejecución del dialplan mediante FILTER(). */
 function timeconditions_safe_number($value) {
     return preg_replace('/[^0-9+*#]/', '', (string)$value);
 }
 
 /*
-Generates dialplan for time conditions
-We call this with retrieve_conf
+Genera el dialplan de las condiciones de tiempo
+Lo invocamos con retrieve_conf
 */
 function timeconditions_get_config($engine) {
-    global $ext;  // is this the best way to pass this?
+    global $ext;  // ¿es esta la mejor forma de pasar esto?
     global $conferences_conf;
     global $amp_conf;
 
@@ -77,8 +77,8 @@ function timeconditions_get_config($engine) {
             }
 
             foreach($timelist as $item) {
-                // add dialplan
-                // note we don't need to add 2nd optional option of true, gotoiftime will convert '|' to ',' for 1.6+
+                // agregar dialplan
+                // nótese que no hace falta agregar la 2.ª opción opcional true; gotoiftime convertirá '|' en ',' para 1.6+
                 $times = timeconditions_timegroups_get_times($item['time']);
                 $time_id = $item['timeconditions_id'];
 
@@ -125,10 +125,10 @@ function timeconditions_get_config($engine) {
                     $ext->add($fc_context, $c, '', new ext_macro('toggle-tc', $time_id));
                     $ext->add($fc_context, $c, '', new ext_hangup());
 
-                    // If using hints then we want to keep the current, if not, then we only need to update if it is
-                    // currently overridden
+                    // Si se usan hints queremos conservar el actual; si no, solo hay que actualizar si está
+                    // actualmente anulado
                     //
-                    // If there are no times then this is purely manual and does not need to be updated
+                    // Si no hay horarios esto es puramente manual y no necesita actualizarse
                     //
                     if ($amp_conf['TCMAINT'] && is_array($times) && count($times)) {
                         $need_maint = true;
@@ -201,12 +201,12 @@ function timeconditions_get_config($engine) {
 
             if ($amp_conf['TCMAINT']) {
 
-                // If we didn't have any maintenance to do, then don't reschedule the call file
+                // Si no hubo mantenimiento que hacer, no reprogramar el archivo de llamada
                 //
                 if ($need_maint) {
-                    // CALLERID(number) is caller-controlled: keep it to the
-                    // timeconditions_safe_number() whitelist before schedtc.php
-                    // runs through System()
+                    // CALLERID(number) lo controla el llamante: limitarlo a la
+                    // lista blanca de timeconditions_safe_number() antes de que schedtc.php
+                    // se ejecute mediante System()
                     $ext->add($maint_context, 's', '', new ext_system($amp_conf['ASTVARLIBDIR']."/bin/schedtc.php $interval ".$amp_conf['ASTSPOOLDIR'].'/outgoing ${FILTER(0-9+*#,${CALLERID(number)})}'));
                 }
                 $ext->add($maint_context, 's', '', new ext_answer());
@@ -216,7 +216,7 @@ function timeconditions_get_config($engine) {
             if ($got_code_autoreset) {
                 $ext->add($fc_context, 'h', '', new ext_hangup());
 
-                $ext->addInclude('from-internal-additional', $fc_context, _dgettext('timeconditions','Time Conditions')); // Add the include from from-internal
+                $ext->addInclude('from-internal-additional', $fc_context, _dgettext('timeconditions','Time Conditions')); // Agregar el include desde from-internal
                 $m_context = 'macro-toggle-tc';
 
                 $ext->add($m_context, 's', '', new ext_setvar('INDEXES', '${ARG1}'));
@@ -257,12 +257,12 @@ function timeconditions_get_config($engine) {
             }
             if ($need_maint) {
                     /* 
-                    Now we have to make sure there is an active call file and if not kick one off.
-                    Enabling the feature code will also do this, but this makes sure that if you
-                    are using hints, that the hints are kept up. (Thus if not using hints, this is not
-                    run until a feature code requires it).
+                    Ahora hay que asegurar que haya un archivo de llamada activo y, si no, lanzar uno.
+                    Habilitar el feature code también lo hace, pero esto asegura que si
+                    se usan hints, los hints se mantengan. (Así, si no se usan hints, esto no se
+                    ejecuta hasta que un feature code lo requiere).
 
-                    If need_maint is false, then we don't have any updating to do so don't start
+                    Si need_maint es false, no hay nada que actualizar, así que no iniciar
                     */
                 if ($amp_conf['USEDEVSTATE'] && $amp_conf['TCMAINT']) {
                     $cf_0 = $amp_conf['ASTSPOOLDIR'].'/outgoing/schedtc.0.call';
@@ -332,9 +332,9 @@ function timeconditions_list($getall=false) {
     $results = sql("SELECT * FROM timeconditions ORDER BY priority ASC","getAll",DB_FETCHMODE_ASSOC);
     if(is_array($results)){
         foreach($results as $result){
-            // check to see if we have a dept match for the current AMP User.
+            // comprobar si hay una coincidencia de departamento para el usuario AMP actual.
             if ($getall || checkDept($result['deptname'])){
-                // return this item's dialplan destination, and the description
+                // devolver el destino del dialplan de este elemento y la descripción
                 $allowed[] = $result;
             }
         }
@@ -348,7 +348,7 @@ function timeconditions_list($getall=false) {
 
 function timeconditions_get($id){
     global $astman;
-    //get all the variables for the timecondition
+    //obtener todas las variables de la timecondition
     $results = sql("SELECT * FROM timeconditions WHERE timeconditions_id = '$id'","getRow",DB_FETCHMODE_ASSOC);
 
     $fcc = new featurecode('timeconditions', 'toggle-mode-'.$id);
@@ -372,7 +372,7 @@ function timeconditions_get($id){
 function timeconditions_del($id){
     global $astman,$amp_conf;
 
-    // remove all feature codes from the one deleted and anything above
+    // eliminar todos los feature codes del eliminado y de todo lo que esté por encima
     $results = sql("SELECT timeconditions_id FROM timeconditions WHERE timeconditions_id>=\"$id\"","getAll",DB_FETCHMODE_ASSOC);
     if(is_array($results)){
         foreach($results as $result){
@@ -386,13 +386,13 @@ function timeconditions_del($id){
         }
     }
 
-    // remove actual db entry
+    // eliminar la entrada real de la bd
     $results = sql("DELETE FROM timeconditions WHERE timeconditions_id = \"$id\"","query");
 
-    // reindex after deletion on DB entry 
+    // reindexar tras eliminar la entrada de la BD 
     $results = sql("UPDATE timeconditions SET timeconditions_id=timeconditions_id-1 WHERE timeconditions_id>\"$id\"","query");
 
-    // recreate feature codes
+    // recrear los feature codes
     $autoincrement=1;
     $results = sql("SELECT timeconditions_id,displayname FROM timeconditions","getAll",DB_FETCHMODE_ASSOC);
     if(is_array($results)){
@@ -409,7 +409,7 @@ function timeconditions_del($id){
             timeconditions_create_fc($id, $name);
         }
     }
-    // set autoincrement
+    // establecer autoincrement
     if(preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
         $autoincrement--;
         $results = sql("UPDATE sqlite_sequence SET seq=$autoincrement WHERE name='timeconditions'");
@@ -418,10 +418,10 @@ function timeconditions_del($id){
     }
 }
 
-//obsolete handled in timegroups module
+//obsoleto, manejado en el módulo timegroups
 function timeconditions_get_time( $hour_start, $minute_start, $hour_finish, $minute_finish, $wday_start, $wday_finish, $mday_start, $mday_finish, $month_start, $month_finish) {
 
-    //----- Time Hour Interval proccess ----
+    //----- Proceso del intervalo de hora ----
     //
     if ($minute_start == '-') {
         $time_minute_start = "*";
@@ -449,7 +449,7 @@ function timeconditions_get_time( $hour_start, $minute_start, $hour_finish, $min
         $time_hour = $time_hour_start . '-' . $time_hour_finish;
     }
 
-    //----- Time Week Day Interval proccess -----
+    //----- Proceso del intervalo de día de la semana -----
     //
     if ($wday_start == '-') {
         $time_wday_start = '*';
@@ -467,7 +467,7 @@ function timeconditions_get_time( $hour_start, $minute_start, $hour_finish, $min
         $time_wday = $time_wday_start . '-' . $time_wday_finish;
     }
 
-    //----- Time Month Day Interval proccess -----
+    //----- Proceso del intervalo de día del mes -----
     //
     if ($mday_start == '-') {
         $time_mday_start = '*';
@@ -485,7 +485,7 @@ function timeconditions_get_time( $hour_start, $minute_start, $hour_finish, $min
         $time_mday = $time_mday_start . '-' . $time_mday_finish;
     }
 
-    //----- Time Month Interval proccess -----
+    //----- Proceso del intervalo de mes -----
     //
     if ($month_start == '-') {
         $time_month_start = '*';
@@ -660,32 +660,32 @@ function timeconditions_timegroups_list_usage($timegroup_id) {
 }
 
 /*
-The following functions are available to other modules.
+Las siguientes funciones están disponibles para otros módulos.
 
-function timeconditions_timegroups_add_group($description,$times=null) return the inserted id
-    expects an array of times, each an associative array
+function timeconditions_timegroups_add_group($description,$times=null) devuelve el id insertado
+    espera un arreglo de horarios, cada uno un arreglo asociativo
     Array ( [0] => Array ( [hour_start] => - [minute_start] => - [hour_finish] => -
     [minute_finish] => - [wday_start] => - [wday_finish] => - [mday_start] => -
     [mday_finish] => - [month_start] => - [month_finish] => - ) )
 
-function timeconditions_timegroups_add_group_timestrings($description,$times=null) return the inserted id
-    alternative to above. expects an array of time strings instead of associative array of hours minutes etc.
+function timeconditions_timegroups_add_group_timestrings($description,$times=null) devuelve el id insertado
+    alternativa a la anterior. espera un arreglo de cadenas de tiempo en lugar de un arreglo asociativo de horas, minutos, etc.
 
 function timeconditions_timegroups_list_groups()
-    returns an array of id and descriptions for any time groups defined by the user
-    the array contains inidces 0 and 1 for the rnav and associative value and text for select boxes
+    devuelve un arreglo de id y descripciones de los grupos de tiempo definidos por el usuario
+    el arreglo contiene los índices 0 y 1 para el rnav y valor y texto asociativos para los select
 
 function timeconditions_timegroups_get_times($timegroup)
-    returns an array of id and time string of the users time selections for the selected timegroup
+    devuelve un arreglo de id y cadena de tiempo de las selecciones de horario del usuario para el timegroup seleccionado
 
 function timeconditions_timegroups_buildtime( $hour_start, $minute_start, $hour_finish, $minute_finish, $wday_start, $wday_finish, $mday_start, $mday_finish, $month_start, $month_finish)
-    should never be needed by another module, as this module should be the only place creating the time string, as it returns the string to other modules.
+    nunca debería ser necesaria en otro módulo, ya que este módulo debe ser el único lugar que crea la cadena de tiempo, pues devuelve la cadena a otros módulos.
 
 function timeconditions_timegroups_drawtimeselects($name, $time, $displayname)
-    should never be needed by another module, as this module should be the only place drawing the time selects
+    nunca debería ser necesaria en otro módulo, ya que este módulo debe ser el único lugar que dibuja los select de tiempo
  */
 
-//lists any time groups defined by the user
+//lista los grupos de tiempo definidos por el usuario
 function timeconditions_timegroups_list_groups() {
     global $db;
     $tmparray = array();
@@ -703,10 +703,10 @@ function timeconditions_timegroups_list_groups() {
 
 //---------------------------------------------
 
-//timegroups page helper
-//we are using gui styles so there is very little on the page
-//the timegroups page is used to create time string
-//to be used by other modules for gotoif or includes or IFTIME func
+//auxiliar de la página timegroups
+//usamos estilos gui, por lo que hay muy poco en la página
+//la página timegroups se usa para crear la cadena de tiempo
+//que usarán otros módulos para gotoif, includes o la función IFTIME
 function timeconditions_timegroups_configpageinit($dispnum) {
     global $currentcomponent;
 
@@ -718,7 +718,7 @@ function timeconditions_timegroups_configpageinit($dispnum) {
     }
 }
 
-//actually render the timegroups page
+//renderizar realmente la página timegroups
 function timeconditions_timegroups_configpageload() {
     global $currentcomponent;
 
@@ -732,7 +732,7 @@ function timeconditions_timegroups_configpageload() {
         $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Time Group").": $extdisplay".__(" deleted!"), false), 0);
         unset($extdisplay);
     }
-    //need to get page name/type dynamically
+    //hay que obtener el nombre/tipo de página dinámicamente
     $query = ($_SERVER['QUERY_STRING'])?$_SERVER['QUERY_STRING']:'type=setup&display=timegroups&extdisplay='.$extdisplay;
     $delURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=del';
     $info = '';
@@ -792,7 +792,7 @@ function timeconditions_timegroups_configpageload() {
     $currentcomponent->addguielem('_top', new gui_hidden('action', ($extdisplay ? 'edit' : 'add')));
 }
 
-//handle timegroups page submit button
+//manejar el botón de envío de la página timegroups
 function timeconditions_timegroups_configprocess() {
     $action= isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $timegroup= isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
@@ -826,7 +826,7 @@ function timeconditions_timegroups_configprocess() {
     }
 }
 
-//these are the users time selections for the current timegroup
+//estas son las selecciones de horario del usuario para el timegroup actual
 function timeconditions_timegroups_get_times($timegroup, $convert=false) {
     global $db, $version;
     $tmparray = array();
@@ -858,7 +858,7 @@ function timeconditions_timegroups_get_times($timegroup, $convert=false) {
     return $tmparray;
 }
 
-//retrieve a single timegroup for the timegroups page
+//recuperar un solo timegroup para la página timegroups
 function timeconditions_timegroups_get_group($timegroup) {
     global $db;
 
@@ -871,8 +871,8 @@ function timeconditions_timegroups_get_group($timegroup) {
     return $tmparray;
 }
 
-//add a new timegroup for timegroups page
-//expects an array of times, each an associative array
+//agregar un nuevo timegroup para la página timegroups
+//espera un arreglo de horarios, cada uno un arreglo asociativo
 //Array ( [0] => Array ( [hour_start] => - [minute_start] => - [hour_finish] => -
 //[minute_finish] => - [wday_start] => - [wday_finish] => - [mday_start] => -
 //[mday_finish] => - [month_start] => - [month_finish] => - ) )
@@ -902,7 +902,7 @@ function timeconditions_timegroups_add_group_timestrings($description,$timestrin
     return $timegroup;
 }
 
-//delete a single timegroup from the timegroups page
+//eliminar un solo timegroup desde la página timegroups
 function timeconditions_timegroups_del_group($timegroup) {
     global $db;
 
@@ -913,7 +913,7 @@ function timeconditions_timegroups_del_group($timegroup) {
     needreload();
 }
 
-//update a single timegroup from the timegroups page
+//actualizar un solo timegroup desde la página timegroups
 function timeconditions_timegroups_edit_group($timegroup,$description) {
     global $db;
 
@@ -922,7 +922,7 @@ function timeconditions_timegroups_edit_group($timegroup,$description) {
     needreload();
 }
 
-//update the timegroup_detail under a single timegroup from the timegroups page
+//actualizar el timegroup_detail de un solo timegroup desde la página timegroups
 function timeconditions_timegroups_edit_times($timegroup,$times) {
     global $db;
     $sql = "delete from timegroups_details where timegroupid = $timegroup";
@@ -938,7 +938,7 @@ function timeconditions_timegroups_edit_times($timegroup,$times) {
     needreload();
 }
 
-//update the timegroup_detail under a single timegroup
+//actualizar el timegroup_detail de un solo timegroup
 function timeconditions_timegroups_edit_timestrings($timegroup,$timestrings) {
     global $db;
 
@@ -960,11 +960,11 @@ function timeconditions_timegroups_drawgroupselect($elemname, $currentvalue = ''
     $onchange = ($onchange != '') ? " onchange=\"$onchange\"" : '';
 
     $output .= "\n\t\t\t<select class='componentSelect100' name=\"$elemname\" tabindex=\"".++$tabindex."\" id=\"$elemname\"$onchange>\n";
-    // include blank option if required
+    // incluir opción en blanco si hace falta
     if ($canbeempty) {
         $output .= '<option value="">'.($default_option == '' ? __("--Select a Group--") : $default_option).'</option>';
     }
-    // build the options
+    // construir las opciones
     $valarray = timeconditions_timegroups_list_groups();
     foreach ($valarray as $item) {
         $itemvalue = (isset($item['value']) ? $item['value'] : '');
@@ -977,13 +977,13 @@ function timeconditions_timegroups_drawgroupselect($elemname, $currentvalue = ''
     return $output;
 }
 
-//---------------------------------stolen from time conditions and heavily modified------------------------------------------
+//---------------------------------tomado de time conditions y muy modificado------------------------------------------
 
 function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
     global $currentcomponent;
 
     $html = '';
-    // ----- Load Time Pattern Variables -----
+    // ----- Cargar variables del patrón de tiempo -----
     if (isset($time)) {
         list($time_hour, $time_wday, $time_mday, $time_month) = explode('|', $time);
     } else {
@@ -996,12 +996,12 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
     $html = $html.'<tr>';
     $html = $html.'<td>'.__("Time to start").'</td>';
     $html = $html.'<td>';
-    // Hour could be *, hh:mm, hh:mm-hhmm
+    // Hour puede ser *, hh:mm, hh:mm-hhmm
     if ( $time_hour === '*' ) {
         $hour_start = $hour_finish = '-';
         $minute_start = $minute_finish = '-';
     } else {
-        list($hour_start_string, $hour_finish_string) = array_pad(explode('-', $time_hour), 2, null);   // a single value has no '-'
+        list($hour_start_string, $hour_finish_string) = array_pad(explode('-', $time_hour), 2, null);   // un valor único no tiene '-'
         if ($hour_start_string === '*') {
             $hour_start_string = $hour_finish_string;
         }
@@ -1084,9 +1084,9 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
     $html = $html.'</tr>';
     $html = $html.'<tr>';
 
-    // WDay could be *, day, day1-day2
+    // WDay puede ser *, día, día1-día2
     if ( $time_wday != '*' ) {
-        list($wday_start, $wday_finish) = array_pad(explode('-', $time_wday), 2, null);   // a single day has no '-'
+        list($wday_start, $wday_finish) = array_pad(explode('-', $time_wday), 2, null);   // un solo día no tiene '-'
         if ($wday_start === '*') {
             $wday_start = $wday_finish;
         }
@@ -1228,7 +1228,7 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
     $html = $html.'<tr>';
     $html = $html.'<td>'.__("Month Day start").'</td>';
 
-    // MDay could be *, day, day1-day2
+    // MDay puede ser *, día, día1-día2
     if ( $time_mday != '*' ) {
         list($mday_start, $mday_finish) = array_pad(explode('-', $time_mday), 2, null);
         if ($mday_start === '*') {
@@ -1282,7 +1282,7 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
     $html = $html.'<tr>';
     $html = $html.'<td>'.__("Month start").'</td>';
 
-    // Month could be *, month, month1-month2
+    // Month puede ser *, mes, mes1-mes2
     if ( $time_month != '*' ) {
         list($month_start, $month_finish) = array_pad(explode('-', $time_month), 2, null);
         if ($month_start === '*') {
@@ -1499,7 +1499,7 @@ function timeconditions_timegroups_drawtimeselects($name, $time, $displayname) {
 
 function timeconditions_timegroups_buildtime( $hour_start, $minute_start, $hour_finish, $minute_finish, $wday_start, $wday_finish, $mday_start, $mday_finish, $month_start, $month_finish) {
 
-    //----- Time Hour Interval proccess ----
+    //----- Proceso del intervalo de hora ----
     //
     if ($minute_start == '-') {
         $time_minute_start = "00";
@@ -1531,7 +1531,7 @@ function timeconditions_timegroups_buildtime( $hour_start, $minute_start, $hour_
         $time_hour = $time_hour_start . '-' . $time_hour_finish;
     }
 
-    //----- Time Week Day Interval proccess -----
+    //----- Proceso del intervalo de día de la semana -----
     //
     if ($wday_start == '-') {
         $time_wday_start = '*';
@@ -1555,7 +1555,7 @@ function timeconditions_timegroups_buildtime( $hour_start, $minute_start, $hour_
         $time_wday = $time_wday_start . '-' . $time_wday_finish;
     }
 
-    //----- Time Month Day Interval proccess -----
+    //----- Proceso del intervalo de día del mes -----
     //
     if ($mday_start == '-') {
         $time_mday_start = '*';
@@ -1579,7 +1579,7 @@ function timeconditions_timegroups_buildtime( $hour_start, $minute_start, $hour_
         $time_mday = $time_mday_start . '-' . $time_mday_finish;
     }
 
-    //----- Time Month Interval proccess -----
+    //----- Proceso del intervalo de mes -----
     //
     if ($month_start == '-') {
         $time_month_start = '*';
@@ -1606,7 +1606,7 @@ function timeconditions_timegroups_buildtime( $hour_start, $minute_start, $hour_
     return $time;
 }
 
-//---------------------------end stolen from timeconditions-------------------------------------
+//---------------------------fin de lo tomado de timeconditions-------------------------------------
 
 function get_http_response_code($url) {
     $headers = get_headers($url);

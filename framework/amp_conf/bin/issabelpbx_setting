@@ -1,7 +1,7 @@
 #!/usr/bin/php -q
 <?php 
 /*
-// Command-line issabelpbx_setting script
+// Script de línea de comandos issabelpbx_setting
 *
 * (c) 2011 Philippe Lindheimer
 * 
@@ -34,20 +34,20 @@ if ($argc != 3) {
 }
 
 $keyword = $argv[1];
-// "-": the value comes from stdin (secrets must not show in ps); read after
-// the re-exec below, which passes stdin on
+// "-": el valor viene de stdin (los secretos no deben verse en ps); se lee
+// después del re-exec de abajo, que pasa stdin
 $value_from_stdin = ($argv[2] === '-');
 $value = $argv[2];
 
 $issabelpbx_conf =& issabelpbx_conf::create();
 
-/* This may not work everywhere but first pass giving it a try. We
- * check our user, if running as root and not explicitly sudo-ed
- * then we change to the configured user and exec ourselves. Now either
- * way SUDO_COMMAND should be set so we will continue. This is done
- * since checks for modes like amportal.conf being writeable are based
- * on the user running. None of this would matter if cripple mode was
- * not an issue.
+/* Esto puede no funcionar en todas partes, pero es un primer
+ * intento. Comprobamos nuestro usuario; si se ejecuta como root y no explícitamente
+ * con sudo, cambiamos al usuario configurado y nos ejecutamos con exec. De
+ * cualquier forma SUDO_COMMAND debería estar establecido y continuaremos. Esto se hace
+ * porque las comprobaciones de modos, como que amportal.conf sea escribible, dependen del usuario
+ * que ejecuta. Nada de esto importaría si el modo cripple no fuera
+ * un problema.
  */
 $user = trim((string) shell_exec("whoami"));
 $sudo_command = trim(getenv('SUDO_COMMAND'));
@@ -79,7 +79,7 @@ if (!$issabelpbx_conf->conf_setting_exists($keyword)) {
   exit(10);
 }
 
-// Never echo (or log, out() logs too) secrets such as AMPMGRPASS/AMPDBPASS
+// Nunca mostrar (ni registrar, out() también registra) secretos como AMPMGRPASS/AMPDBPASS
 $is_secret = (bool) preg_match('/PASS|SECRET/i', $keyword);
 $shown_value = $is_secret ? '********' : $value;
 
@@ -93,8 +93,8 @@ if ($cur_value == $value) {
 
 $issabelpbx_conf->set_conf_values(array($keyword => trim($value)),false,true);
 $status = $issabelpbx_conf->get_last_update_status();
-// Settings with side effects (e.g. AMPMGRPASS) update other settings from
-// set_conf_values(), which resets the status hash: no entry means no rejection.
+// Los ajustes con efectos secundarios (p. ej. AMPMGRPASS) actualizan otros ajustes desde
+// set_conf_values(), que reinicia el hash de estado: sin entrada significa sin rechazo.
 $key_status = isset($status[$keyword]) ? $status[$keyword] : array('orig_value' => $value, 'saved_value' => $value, 'msg' => '');
 if ($key_status['orig_value'] != $key_status['saved_value']) {
   out(_("Invalid Value:") . ' ' . $shown_value);

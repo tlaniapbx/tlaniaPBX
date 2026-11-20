@@ -6,12 +6,12 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $tabindex = 0;
 isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
 
-//the item we are currently displaying
+//el elemento que se muestra actualmente
 isset($_REQUEST['extdisplay'])?$itemid=$_REQUEST['extdisplay']:$itemid='';
 
-$dispnum = "callback"; //used for switch on config.php
+$dispnum = "callback"; //usado para el switch en config.php
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 if(isset($_POST['action'])) {
     switch ($action) {
         case "add":
@@ -41,7 +41,7 @@ if(isset($_POST['action'])) {
     }
 }
 
-//get list of callbacks
+//obtener la lista de callbacks
 $rnavitems = array();
 $callbacks = callback_list() ?: array();
 foreach ($callbacks as $callback) {
@@ -68,7 +68,7 @@ $helptext = __("A callback will hang up on the caller and then call them back, d
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 if ($itemid) {
-    //get details for this time condition
+    //obtener los detalles de esta condición de tiempo
     $thisItem = callback_get($itemid);
 }
 
@@ -76,7 +76,7 @@ echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Callback').': '.htmlspe
 
 if ($itemid) {
 
-    // show usage list
+    // mostrar la lista de uso
     $usage_list = framework_display_destination_usage(callback_getdest($extdisplay));
     if (!empty($usage_list)) {
         echo ipbx_usage_info($usage_list['text'],$usage_list['tooltip']);
@@ -108,7 +108,7 @@ if ($itemid) {
     <tr><td colspan="2"><br><h5><?php echo __("Destination after Callback")?></h5></td></tr>
 
 <?php 
-//draw goto selects
+//dibujar los selects de goto
 if (isset($thisItem)) {
     echo drawselects($thisItem['destination'],0);
 } else { 
@@ -145,5 +145,5 @@ function edit_onsubmit(theForm) {
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

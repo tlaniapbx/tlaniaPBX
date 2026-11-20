@@ -1,19 +1,19 @@
 <?php
 /*
- * Regression test for the TD-11 dead-code removal in extensions.class.php:
- * the ext_deadagi, ext_mysql_* (x5), ext_meetmeadmin and ext_sipremoveheader
- * classes were deleted after a zero-caller audit; DeadAGI() (removed in
- * Asterisk 23) and MYSQL() (removed in Asterisk 20) must never come back as
- * dialplan emitters, while ext_meetme, ext_execif::modernApp() and the
- * Gosub-based macro emission must stay intact (conferences and the whole
- * dialplan engine depend on them).
+ * Prueba de regresión de la eliminación de código muerto TD-11 en extensions.class.php:
+ * las clases ext_deadagi, ext_mysql_* (x5), ext_meetmeadmin y ext_sipremoveheader
+ * se eliminaron tras una auditoría de cero llamadores; DeadAGI() (eliminado en
+ * Asterisk 23) y MYSQL() (eliminado en Asterisk 20) nunca deben volver como
+ * emisores de dialplan, mientras que ext_meetme, ext_execif::modernApp() y la
+ * emisión de macros basada en Gosub deben permanecer intactos (las conferencias y todo el
+ * motor de dialplan dependen de ellos).
  *
- * The phpagi SIPAddHeader helper is NOT removed: it stays as the chan_sip-only
- * legacy API. TD-30 moved the live callers (core/agi-bin/dialparties.agi, and
- * directory/agi-bin/directory.agi through set_alertinfo()) onto
- * set_sipheader()/HASH(__SIPHEADERS), so no live caller remains, but both
- * phpagi copies must keep the helper; this test pins that (the
- * "(live caller: ...)" check labels below are pre-TD-30 wording).
+ * El ayudante SIPAddHeader de phpagi NO se elimina: permanece como la API heredada
+ * exclusiva de chan_sip. TD-30 movió a los llamadores activos (core/agi-bin/dialparties.agi, y
+ * directory/agi-bin/directory.agi mediante set_alertinfo()) a
+ * set_sipheader()/HASH(__SIPHEADERS), así que no queda ningún llamador activo, pero ambas
+ * copias de phpagi deben conservar el ayudante; esta prueba lo fija (las
+ * etiquetas de verificación "(live caller: ...)" de abajo son texto anterior a TD-30).
  *
  * Usage: php framework/tests/dead_api_removal_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -38,7 +38,7 @@ if ($ext === false || $ext === '') {
 	exit(1);
 }
 
-/* 1. Removed class declarations must be gone from extensions.class.php. */
+/* 1. Las declaraciones de clase eliminadas deben haber desaparecido de extensions.class.php. */
 $removedClasses = array(
 	'ext_deadagi',
 	'ext_mysql_connect',
@@ -57,13 +57,13 @@ foreach ($removedClasses as $class) {
 		&& strpos($ext, 'class '.$class."\t") === false);
 }
 
-/* 2. Hostile-token scan: no DeadAGI( or MYSQL( emission anywhere in the file. */
+/* 2. Escaneo de tokens hostiles: ninguna emisión de DeadAGI( o MYSQL( en todo el archivo. */
 check('no DeadAGI( emission left in extensions.class.php', strpos($ext, 'DeadAGI(') === false);
 check('no MYSQL( emission left in extensions.class.php', strpos($ext, 'MYSQL(') === false);
 check('no lowercase deadagi reference left', stripos($ext, 'deadagi') === false);
 check('no ext_mysql_ reference left', strpos($ext, 'ext_mysql_') === false);
 
-/* 3. Preservation spot checks: the live emitters must be intact. */
+/* 3. Comprobaciones puntuales de preservación: los emisores activos deben estar intactos. */
 check('class ext_meetme is still declared (conferences depends on it)',
 	strpos($ext, 'class ext_meetme ') !== false);
 check("ext_meetme still selects ConfBridge (ASTCONFAPP=app_confbridge)",
@@ -81,7 +81,7 @@ check('macro emission still Gosub-based (Gosub(macro-...',
 check('generateConf() still appends Return()',
 	strpos($ext, 'Return()') !== false);
 
-/* 4. phpagi SIPAddHeader helper must stay: chan_sip-only legacy API (TD-30). */
+/* 4. El ayudante SIPAddHeader de phpagi debe permanecer: API heredada exclusiva de chan_sip (TD-30). */
 foreach (array(
 	__DIR__.'/../amp_conf/agi-bin/phpagi.php' => 'framework/amp_conf/agi-bin/phpagi.php',
 	dirname(dirname(__DIR__)).'/superfecta/agi/phpagi.php' => 'superfecta/agi/phpagi.php',

@@ -10,7 +10,7 @@ if(!isset($_REQUEST['action']) && $extdisplay=='') {
     $action='add';
 }
 
-// Determine default path to music directory, old default was mohmp3, now settable
+// Determinar la ruta predeterminada del directorio de música; el valor antiguo era mohmp3, ahora es configurable
 $path_to_moh_dir = $amp_conf['ASTDATADIR'].'/'.$amp_conf['MOHDIR'];
 
 global $display;
@@ -21,9 +21,9 @@ $display='music';
 global $amp_conf;
 
 if ($extdisplay == "default") {
-    $path_to_dir = $path_to_moh_dir; //path to directory u want to read.
+    $path_to_dir = $path_to_moh_dir; //ruta al directorio que se quiere leer.
 } else {
-    $path_to_dir = $path_to_moh_dir."/$extdisplay"; //path to directory u want to read.
+    $path_to_dir = $path_to_moh_dir."/$extdisplay"; //ruta al directorio que se quiere leer.
 }
 
 switch ($action) {
@@ -108,7 +108,7 @@ switch ($action) {
         break;
     case "addedfile":
 
-        // Check to see if the upload failed for some reason
+        // Verificar si la carga falló por alguna razón
         if (isset($_FILES['mohfile']['name']) && !is_uploaded_file($_FILES['mohfile']['tmp_name'])) {
             if (strlen($_FILES['mohfile']['name']) == 0) {
                 $msg = __("Error Processing")."! ".__("No file provided")." ".__("Please select a file to upload");
@@ -124,8 +124,8 @@ switch ($action) {
 
         if (isset($_FILES['mohfile']['tmp_name']) && is_uploaded_file($_FILES['mohfile']['tmp_name'])) {
             //echo $_FILES['mohfile']['name']." uploaded OK";
-            // The uploaded name is attacker-influenced data: validate it before
-            // any use and build every destination path from the validated name.
+            // El nombre subido son datos influenciables por un atacante: validarlo antes de
+            // cualquier uso y construir cada ruta de destino a partir del nombre validado.
             $mohfilename = music_validate_filename($_FILES['mohfile']['name']);
             if ($mohfilename === false) {
                 $msg = __("Invalid file name").": ".htmlentities(is_string($_FILES['mohfile']['name'])?$_FILES['mohfile']['name']:'');
@@ -202,17 +202,17 @@ function build_list() {
     global $path_to_dir;
     $pattern = '';
     $handle=opendir($path_to_dir) ;
-    $extensions = array('mp3','MP3','wav','WAV'); // list of extensions to match
+    $extensions = array('mp3','MP3','wav','WAV'); // lista de extensiones a comparar
 
-    //generate the pattern to look for.
+    //generar el patrón a buscar.
     $pattern = '/(\.'.implode('|\.',$extensions).')$/i';
 
-    //store file names that match pattern in an array
+    //guardar en un arreglo los nombres de archivo que coinciden con el patrón
     $i = 0;
     while (($file = readdir($handle))!==false) {
         if ($file != "." && $file != "..") {
             if(preg_match($pattern,$file)) {
-                $file_array[$i] = $file; //pattern is matched store it in file_array.
+                $file_array[$i] = $file; //el patrón coincide; guardarlo en file_array.
                 $i++;
             }
         }
@@ -224,7 +224,7 @@ function build_list() {
 
 function draw_list($file_array, $path_to_dir, $extdisplay) {
     global $display;
-    //list existing mp3s and provide delete buttons
+    //listar los mp3 existentes y ofrecer botones de eliminación
     if ($file_array) {
         echo "<tr><td colspan=2><h5>".__('Music Files')."</h5></td></tr>";
         echo "<tr><td colspan=2>";
@@ -248,9 +248,9 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
 
     $output = 0;
     $returncode = 0;
-    // Defense in depth: re-validate the file name before it is used in any
-    // path or command. Every dynamic argument below is additionally quoted
-    // with escapeshellarg().
+    // Defensa en profundidad: volver a validar el nombre de archivo antes de usarlo en cualquier
+    // ruta o comando. Cada argumento dinámico de abajo se entrecomilla además
+    // con escapeshellarg().
     $mohfile = music_validate_filename($mohfile);
     if ($mohfile === false) {
         return __("Invalid file name");
@@ -260,13 +260,13 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
         if($onlywav) {
             $newname = substr($mohfile,0,strrpos($mohfile,"."));
 
-            // If we are dealing with an MP3, we need to decode it to a wav file. mpg123 -w writes the converted output to $origmohfile.wav
+            // Si se trata de un MP3, hay que decodificarlo a un archivo wav. mpg123 -w escribe la salida convertida en $origmohfile.wav
             if (strtoupper(substr($origmohfile,-4)) == '.MP3') {
                 $mpg123cmd = "mpg123 -w ".escapeshellarg(substr($origmohfile,0,strrpos($origmohfile,".")).".wav")." ".escapeshellarg($origmohfile)." 2>&1 ";
                 exec($mpg123cmd, $output, $returncode);
             }
             $newmohfile = $path_to_dir."/wav_".$newname.".wav";
-            //We need to take the output of mpg123 to use in the sox conversion. If we used $origmohfile directly then we would be bypassing mpg123. The mpg123 might not be needed on some systems if we had the sox version with mp3 compiled in. The standard rpmforge sox rpm does not have mp3 included.
+            //Hay que tomar la salida de mpg123 para usarla en la conversión de sox. Si se usara $origmohfile directamente, se omitiría mpg123. Quizás mpg123 no haga falta en algunos sistemas si se tuviera la versión de sox con mp3 compilado. El rpm estándar de sox de rpmforge no incluye mp3.
             //$soxcmd = "sox \"".$origmohfile."\"";
             $source_file = substr($origmohfile,0,strrpos($origmohfile,".")).".wav";
             $soxcmd = "sox ".escapeshellarg($source_file);
@@ -278,15 +278,15 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
             exec($soxcmd.$soxresample."2>&1", $output, $returncode);
 
             if ($returncode != 0) {
-                // try it again without the resample in case the input sample rate was the same
+                // intentarlo de nuevo sin el remuestreo por si la tasa de muestreo de entrada era la misma
                 //
                 $output = array();
                 $returncode = 0;
                 // $newmohfile is built from a validated name inside the MoH
-                // directory, so a plain unlink of that one file is enough
+                // directorio, por lo que basta con un unlink simple de ese archivo
                 @unlink($newmohfile);
                 exec($soxcmd."2>&1", $output, $returncode);
-                // if sox prints no warnings, then despite the return code we will assume it is good
+                // si sox no imprime advertencias, se asume que está bien a pesar del código de retorno
                 if (empty($output)) {
                     if (copy($source_file,$newmohfile)) {
                         $returncode = 0;
@@ -315,7 +315,7 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
             $soxresample = "rate -ql ";
             exec($soxcmd.$soxresample."2>&1", $output, $returncode);
             if ($returncode != 0) {
-                // try it again without the resample in case the input sample rate was the same
+                // intentarlo de nuevo sin el remuestreo por si la tasa de muestreo de entrada era la misma
                 //
                 @unlink($newmohfile);
                 exec($soxcmd."2>&1", $output, $returncode);
@@ -328,8 +328,8 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
     }
     @unlink($origmohfile);
     if ($amp_conf['AMPMPG123']) {
-        // If this started as an mp3, we converted it to a wav and then transcoded it from there,
-        // so we have two "original" files to delete
+        // Si esto empezó como un mp3, se convirtió a wav y luego se transcodificó desde ahí,
+        // por lo que hay dos archivos "originales" por eliminar
         //
         if (strpos($origmohfile,'.mp3') | strpos($origmohfile,'.MP3') !== false)  {
             @unlink(substr($origmohfile,0,strrpos($origmohfile,".")).".wav");
@@ -489,7 +489,7 @@ function editstream_onsubmit(theForm) {
 <?php echo form_action_bar($extdisplay); ?>
 
 <?php
-    } else { // normal moh dir
+    } else { // directorio moh normal
 ?>
 
     <form id="mainform" enctype="multipart/form-data" name="upload" method="POST">
@@ -572,10 +572,10 @@ function editstream_onsubmit(theForm) {
 
     <?php
 
-        //build the array of files
+        //construir el arreglo de archivos
         $file_array = build_list();
         $numf = count($file_array);
-    } // normal moh dir
+    } // directorio moh normal
 
 
 

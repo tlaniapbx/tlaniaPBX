@@ -7,7 +7,7 @@ if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc
         include_once('/etc/asterisk/issabelpbx.conf');
 }
 
-//ensure the queues module is avalible before continuing
+//asegurar que el módulo queues esté disponible antes de continuar
 $mod_info = module_getinfo('queues', MODULE_STATUS_ENABLED);
 
 if (!isset($mod_info['queues'])) {
@@ -17,7 +17,7 @@ if (!isset($mod_info['queues'])) {
 
 /**
  * OPTIONS
- * id - if we have an id, it's the queue id, so go ahead and reset the queue stats
+ * id - si tenemos un id, es el id de la cola, así que se reinician las estadísticas de la cola
  */
 
 $getopt = (function_exists('_getopt') ? '_' : '') . 'getopt';

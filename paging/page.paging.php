@@ -30,7 +30,7 @@ if ($vars['Submit'] == __('Delete')) {
 	$_REQUEST['action'] = 'delete';
 }
 
-//action actions
+//procesar las acciones
 switch ($vars['action']) {
 	case 'delete':
         paging_del($vars['extdisplay']);
@@ -40,8 +40,8 @@ switch ($vars['action']) {
         $_SESSION['msgtstamp']=time();
         redirect_standard();
 	case 'submit':
-		//TODO: issue, we are deleting and adding at the same time so remeber later to check
-		//      if we are deleting a destination
+		//TODO: problema, se elimina y se agrega a la vez, así que recordar luego comprobar
+		//      si se está eliminando un destino
 		$usage_arr = array();
 		if ($vars['pagegrp'] != $vars['pagenbr']) {
 			$usage_arr = framework_check_extension_usage($vars['pagenbr']);
@@ -50,7 +50,7 @@ switch ($vars['action']) {
 			$vars['conflict_url'] = framework_display_extension_usage_alert($usage_arr);
 			break;
 		} else {
-			//limit saved devices to PAGINGMAXPARTICIPANTS
+			//limitar los dispositivos guardados a PAGINGMAXPARTICIPANTS
 			if (isset($amp_conf['PAGINGMAXPARTICIPANTS']) 
 				&& $amp_conf['PAGINGMAXPARTICIPANTS']
 			) {
@@ -99,19 +99,19 @@ switch ($vars['action']) {
 			$a = 'A(beep)';
 		}
 
-		//if doptions is already set
+		//si doptions ya está definido
 		if (isset($def['DOPTIONS'])) {
 			preg_match('/A\((.+?)\)/', $def['DOPTIONS'], $m);
 
-			//if we already have an A() options, strip it out & replace it
+			//si ya tenemos una opción A(), quitarla y reemplazarla
 			if (isset($m[0])) {
 				$d = str_replace($m[0], $a, $def['DOPTIONS']);
-			//otherwise, append it to whats already there
+			//de lo contrario, agregarla a lo que ya hay
 			} else {
 				$d = $def['DOPTIONS'] . $a;
 			}
-		//if we dont have doptions, and the annoucement isnt 'beep'
-		//(i.e. the defualt), set d
+		//si no tenemos doptions y el anuncio no es 'beep'
+		//(es decir, el predeterminado), establecer d
 		} elseif ($vars['announce'] != 'beep') {
 				$d = $a;
 		}
@@ -127,7 +127,7 @@ switch ($vars['action']) {
 $vars['groups'] = paging_list();
 echo load_view(dirname(__FILE__) . '/views/rnav.php', $vars);
 
-//view actions
+//acciones de vista
 switch ($vars['action']) {
 	case '':
 	case 'add':
@@ -162,28 +162,28 @@ switch ($vars['action']) {
 		break;
 	case 'settings':
 	case 'save_settings':
-		//build recordings list
+		//construir la lista de grabaciones
 		$vars['rec_list']['none'] = __('None');
 		$vars['rec_list']['beep'] = __('Default');
 		
 		if (!function_exists('recordings_list')) {
 			$announce = 'default';
 		} else {
-			//build recordings list
+			//construir la lista de grabaciones
 			foreach (recordings_list() as $rec) {
 				$vars['rec_list'][$rec['id']] = $rec['displayname'];
 			}
 
-			//get paging defaults
+			//obtener los valores predeterminados de paging
 			$def = paging_get_autoanswer_defaults(true);
-			$vars['announce'] = 'beep';//defaults to beep!
+			$vars['announce'] = 'beep';//¡por defecto es beep!
 			
 			if (isset($def['DOPTIONS'])) {
 				preg_match('/A\((.*?)\)/', $def['DOPTIONS'], $m);
-				//blank file? That would be 'none'
+				//¿archivo en blanco? Eso sería 'none'
 				if (isset($m[0]) && (!isset($m[1]) || !$m[1])) {
 					$vars['announce'] = 'none';
-				//otherwise, get the ID of the system recording
+				//de lo contrario, obtener el ID de la grabación del sistema
 				} elseif(isset($m[0], $m[1])) {
 					foreach (recordings_list() as $raw) {
 						if ($raw['filename'] == $m[1]) {

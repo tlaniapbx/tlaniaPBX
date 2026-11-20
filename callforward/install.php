@@ -1,7 +1,7 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-//for translation only
+//solo para traducción
 if (false) {
 __("Call Forward");
 __("Call Forward All Activate");
@@ -15,7 +15,7 @@ __("Call Forward No Answer/Unavailable Deactivate");
 __("Call Forward Toggle");
 }
 
-// Unconditional Call Forwarding
+// Desvío incondicional de llamadas
 $fcc = new featurecode('callforward', 'cfon');
 $fcc->setDescription(__('Call Forward All Activate'));
 $fcc->setDefault('*72');
@@ -40,7 +40,7 @@ $fcc->setDefault('*74');
 $fcc->update();
 unset($fcc);
 
-// Call Forward on Busy
+// Desvío de llamadas por ocupado
 $fcc = new featurecode('callforward', 'cfbon');
 $fcc->setDescription(__('Call Forward Busy Activate'));
 $fcc->setDefault('*90');
@@ -65,7 +65,7 @@ $fcc->setDefault('*92');
 $fcc->update();
 unset($fcc);
 
-// Call Forward on No Answer/Unavailable (i.e. phone not registered)
+// Desvío de llamadas por no respuesta/no disponible (es decir, teléfono no registrado)
 $fcc = new featurecode('callforward', 'cfuon');
 $fcc->setDescription(__('Call Forward No Answer/Unavailable Activate'));
 $fcc->setDefault('*52');

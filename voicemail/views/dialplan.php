@@ -1,4 +1,4 @@
-<?php $tabindex = isset($tabindex) ? $tabindex : 0;   // show_view() does not pass it ?>
+<?php $tabindex = isset($tabindex) ? $tabindex : 0;   // show_view() no lo pasa ?>
 <table class='table is-borderless is-narrow'>
 	<tr>
 		<td colspan='2'>

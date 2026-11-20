@@ -25,5 +25,5 @@ foreach ($sql as $q) {
     }
 }
 
-// We do not want to catch errors if the field already exist
+// No queremos capturar errores si el campo ya existe
 $db->query('alter table setcid add variables text;');

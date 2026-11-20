@@ -13,17 +13,17 @@ require_once(dirname(__FILE__) . '/amp_conf/htdocs/admin/libraries/php-upgrade.f
 require_once(dirname(__FILE__) . '/amp_conf/htdocs/admin/libraries/sql.functions.php');
 require_once(dirname(__FILE__) . '/amp_conf/htdocs/admin/libraries/utility.functions.php');
 
-# constants
+# constantes
 define("AMP_CONF",      "/etc/amportal.conf");
 define("ASTERISK_CONF", "/etc/asterisk/asterisk.conf");
 define("UPGRADE_DIR",   dirname(__FILE__)."/upgrades");
 define("MODULE_DIR",    dirname(__FILE__)."/amp_conf/htdocs/admin/modules/");
-// root-owned copies of issabelpbx_engine and gen_amp_conf.php (amportal runs
-// only these); everything in AMPBIN and AMPWEBROOT is writable by the
-// asterisk user and runs as that user (install_run_as_user)
+// copias propiedad de root de issabelpbx_engine y gen_amp_conf.php (amportal solo ejecuta estas);
+// todo lo que está en AMPBIN y AMPWEBROOT es escribible por el
+// usuario asterisk y se ejecuta como ese usuario (install_run_as_user)
 define("IPBX_LIBEXEC",  "/usr/libexec/issabelpbx");
 
-# semi constants
+# semi constantes
 $webroot       = "/var/www/html";
 $ampsbin_dir   = "/usr/sbin";
 $ampbin_dir    = "/var/lib/asterisk/bin";
@@ -84,9 +84,9 @@ function randomPass($length) {
 }
 
 function install_amportal_unescape($value) {
-    // same decoding as issabelpbx_engine's load_amportal_conf and every
-    // issabelpbx_amportal_setting() copy: surrounding quotes are stripped,
-    // otherwise trailing blanks go (an escaped one stays) and \c becomes c
+    // misma decodificación que load_amportal_conf de issabelpbx_engine y cada copia de issabelpbx_amportal_setting():
+    // se quitan las comillas envolventes; de lo contrario se descartan los
+    // espacios finales (uno escapado se conserva) y \c se convierte en c
     $value = ltrim(rtrim($value, "\r\n"));
     $q = substr($value, 0, 1);
     if (strlen($value) >= 2 && ($q === '"' || $q === "'") && substr($value, -1) === $q) {
@@ -103,10 +103,10 @@ function install_amportal_unescape($value) {
 function install_parse_amportal_conf($filename) {
     $file = file($filename);
     foreach ($file as $line) {
-        // the key is a setting name: a greedy [^;#]* swallowed values containing '='
+        // la clave es un nombre de ajuste: un [^;#]* codicioso se tragaba valores que contenían '='
         if (preg_match("/^\s*([A-Za-z0-9_]+)\s*=\s*([^;\n]*)/",$line,$matches)) {
             $matches[2] = install_amportal_unescape($matches[2]);
-            // TODO: force booleans into 0/1 this should be ok given the limited number of configuration values
+            // TODO: forzar los booleanos a 0/1; debería estar bien dado el número limitado de valores de configuración
             //
             switch (trim(strtolower($matches[2]))) {
             case 'false':
@@ -128,7 +128,7 @@ function install_parse_amportal_conf($filename) {
         }
     }
 
-    // use same defaults as function.inc.php
+    // usar los mismos valores por defecto que function.inc.php
     if ( !isset($conf["AMPDBENGINE"]) || ($conf["AMPDBENGINE"] == "")) {
         $conf["AMPDBENGINE"] = "mysql";
     }
@@ -160,8 +160,8 @@ function install_parse_asterisk_conf($filename) {
         $conf[ $matches[1] ] = $matches[2];
         }
     }
-    // Now set defaults if not set (although asterisk should fail if not set but at least
-    // it will get the setup somewhat right
+    // Ahora establecer valores por defecto si no están establecidos (aunque asterisk debería fallar si no están
+    // establecidos, al menos así configurará algo bien
     //
     if (!isset($asterisk_conf['astetcdir']))    { $asterisk_conf['astetcdir']    = "/etc/asterisk"; }
     if (!isset($asterisk_conf['astmoddir']))    { $asterisk_conf['astmoddir']    = "/usr/lib/asterisk/modules"; }
@@ -177,25 +177,25 @@ function install_parse_asterisk_conf($filename) {
 
 function write_amportal_conf($filename, $conf) {
     $file = file($filename);
-    // parse through the file
+    // recorrer el archivo
     foreach (array_keys($file) as $key) {
         if (preg_match("/^\s*([a-zA-Z0-9]+)\s*=\s*(.*)\s*([;#].*)?/",$file[$key],$matches)) {
-        // this is an option=value line
+        // esta es una línea opción=valor
         if (isset($conf[ $matches[1] ])) {
-            // rewrite the line, if we have this in $conf
+            // reescribir la línea, si la tenemos en $conf
             $file[$key] = $matches[1]."=".$conf[ $matches[1] ]."\n";
-            // unset it so we know what's new
+            // desestablecerlo para saber qué es nuevo
             unset($conf[ $matches[1] ]);
         }
         }
     }
 
-    // add new entries
+    // agregar entradas nuevas
     foreach ($conf as $key=>$val) {
         $file[] = $key."=".$val."\n";
     }
 
-    // write the file
+    // escribir el archivo
     if (!$fd = fopen($filename, "w")) {
         fatal("Could not open ".$filename." for writing");
     }
@@ -210,8 +210,8 @@ function ask_overwrite($file1, $file2) {
         outn("Overwrite (y=yes/a=all/n=no/d=diff/s=shell/x=exit)? ");
         $key = fgets(STDIN,1024);
         if ($key === false) {
-            // no answer can come (stdin at its end, e.g. the RPM %post):
-            // asking again would loop forever; keep the installed file
+            // no puede llegar ninguna respuesta (stdin llegó a su fin, p. ej. el %post
+            // del RPM): preguntar de nuevo haría un bucle infinito; conservar el archivo instalado
             out("WARNING: no answer (end of input): keeping ".$file2."; run install_amp --force-overwrite to replace it");
             return false;
         }
@@ -221,9 +221,9 @@ function ask_overwrite($file1, $file2) {
         case "n": return false;
         case "d":
             out("");
-            // w = ignore whitespace, u = unified
-            // the installed copy is in an asterisk-owned directory: read it
-            // as that user (install_read_as_user), never as root
+            // w = ignorar espacios en blanco,
+            // u = unificado; la copia instalada está en un directorio propiedad de
+            // asterisk: leerla como ese usuario (install_read_as_user), nunca como root
             install_read_as_user(array('diff', '-wu', '--', $file2, $file1), 'passthru');
             break;
         case "s":
@@ -238,9 +238,9 @@ function ask_overwrite($file1, $file2) {
                 if ($pid == -1) {
                     out("[ERROR] cannot fork");
                 } else if ($pid) {
-                    // parent
+                    // padre
                     pcntl_waitpid($pid, $status);
-                    // we wait till the child exits/dies/whatever
+                    // esperamos hasta que el hijo salga/muera/lo que sea
                 } else {
                     pcntl_exec($shell, array(), $_ENV);
                 }
@@ -262,7 +262,7 @@ function ask_overwrite($file1, $file2) {
     } while(1);
 }
 
-/** Write AMP-generated configuration files
+/** Escribir los archivos de configuración generados por AMP
  */
 function generate_configs() {
     global $amp_conf;
@@ -273,16 +273,16 @@ function generate_configs() {
     out("Generating Configurations.conf, (if Asterisk is not running, you will get an error");
     out("In case of error, start Asterisk and hit the red bar in the GUI to generate the Configurations.conf files");
     if (!$dryrun)
-        // added --run-install to make it work like it has been working since retrieve_conf changed to not run module install scripts by default
+        // se agregó --run-install para que funcione como ha funcionado desde que retrieve_conf cambió para no ejecutar por defecto los scripts de instalación de módulos
 
         //
-        // TODO: Should check if Asterisk is running and/or try to start it.
+        // TODO: debería comprobar si Asterisk está en ejecución y/o intentar iniciarlo.
         //
         install_run_as_user(array_merge(array(trim($amp_conf["AMPBIN"])."/retrieve_conf", '--run-install', '--skip-registry-checks'), $debug ? array('--debug') : array()), 'passthru');
 }
 
 
-/** Collect AMP settings
+/** Recopilar los ajustes de AMP
  */
 function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $dbname = 'asterisk', $dbengine = 'mysqli') {
     global $webroot;
@@ -304,7 +304,7 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
     out("Creating new $filename");
 
     if ($scripted == true) {
-        # Scripted install. Everything should have been set for us, don't ask questions.
+        # Instalación por script. Todo debería habérsenos establecido, no hacer preguntas.
         out("Scripted install. Accepting command line params.");
         $amp_conf["AMPDBUSER"] = $asterisk_user;
         $amp_conf["AMPDBPASS"] = $database_pass;
@@ -355,8 +355,8 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
     if (preg_match('/^$/',$key)) $amp_conf["AMPMGRUSER"] = "admin";
     else $amp_conf["AMPMGRUSER"] = $key;
 
-    // default to the random password generated at startup, never the
-    // widely known amp111
+    // usar por defecto la contraseña aleatoria generada al inicio, nunca la
+    // ampliamente conocida amp111
     outn("Enter a PASSWORD to connect to the Asterisk Manager interface:\n [".$manager_pass."] ");
     $key = trim(fgets(STDIN,1024));
     if (preg_match('/^$/',$key)) $amp_conf["AMPMGRPASS"] = $manager_pass;
@@ -430,24 +430,24 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
         }
     } while(1);
 
-    // write amportal.conf
+    // escribir amportal.conf
     write_amportal_conf($filename, $amp_conf);
     outn(AMP_CONF." written");
 
-    // the database grant and the AMI password set later use these globals:
-    // keep them equal to what was just written to amportal.conf
+    // la concesión de privilegios de la base de datos y la contraseña de AMI que se establecen
+    // después usan estos globales: mantenerlos iguales a lo que se acaba de escribir en amportal.conf
     $manager_pass = $amp_conf["AMPMGRPASS"];
     $database_pass = $amp_conf["AMPDBPASS"];
 }
 
-/** Set base of packaged modules to the versions packaged in the tarball since they are
- *  getting overwritten with the tarball from anything that may have been updated online.
+/** Establecer la base de módulos empaquetados a las versiones empaquetadas en el tarball, ya que
+ *  se están sobrescribiendo con el tarball respecto a cualquier cosa que se haya actualizado en línea.
  *
  */
 function set_base_version() {
     global $dryrun;
 
-    // read modules list from MODULE_DIR
+    // leer la lista de módulos de MODULE_DIR
     //
     $included_modules = array();
     $dir = opendir(MODULE_DIR);
@@ -468,11 +468,11 @@ function set_base_version() {
     }
 }
 
-/** Install the root-owned copies of issabelpbx_engine and gen_amp_conf.php
- *  that amportal runs (as root and as the asterisk user) in $dir. The
- *  issabelPBX package installs the same files there; this keeps installs run
- *  from a source tree working. The AMPBIN copies are writable by the asterisk
- *  user and are never run by root. Returns false when a copy failed.
+/** Instalar en $dir las copias propiedad de root de issabelpbx_engine y gen_amp_conf.php que
+ *  ejecuta amportal (como root y como el usuario asterisk). El paquete issabelPBX
+ *  instala los mismos archivos allí; esto mantiene funcionando las instalaciones ejecutadas desde un
+ *  árbol de código fuente. Las copias de AMPBIN son escribibles por el usuario
+ *  asterisk y root nunca las ejecuta. Devuelve false cuando falló una copia.
  */
 function install_root_libexec($dir) {
     $ok = true;
@@ -490,7 +490,7 @@ function install_root_libexec($dir) {
             chmod($dst, 0755);
             continue;
         }
-        // copy next to the target, then rename over it (never half a file)
+        // copiar junto al destino y luego renombrar sobre él (nunca medio archivo)
         $tmp = $dst.'.new';
         if (copy($src, $tmp) && chown($tmp, 0) && chgrp($tmp, 0) && chmod($tmp, 0755) && rename($tmp, $dst)) {
             outn("$dst..");
@@ -507,17 +507,17 @@ function compile_gettext() {
     global $amp_conf;
     outn("Compiling gettext language files");
     $webroot = !empty($amp_conf['AMPWEBROOT']) ? $amp_conf['AMPWEBROOT'] : '/var/www/html';
-    // the .po/.mo files are in the asterisk-owned web root: find (which does
-    // not follow symlinks) and msgfmt run as that user, the path as an argument
+    // los archivos .po/.mo están en el web root propiedad de asterisk: find (que no
+    // sigue enlaces simbólicos) y msgfmt se ejecutan como ese usuario, con la ruta como argumento
     $rc = install_step(array('find', $webroot.'/admin', '-name', '*.po', '-exec', 'sh', '-c',
         'POFILE="$1"; MOFILE="${POFILE%.po}.mo"; msgfmt "$POFILE" -o "$MOFILE" || :', 'sh', '{}', ';'),
         'compiling the gettext language files', 'system');
     out($rc ? "..FAILED" : "..OK");
 }
 
-/** Install all modules packaged with the install. We use the force flag because the
- *  the assumption is that the dependencies are met and the package is able to have
- *  the modules installed.
+/** Instalar todos los módulos empaquetados con la instalación. Usamos la bandera force porque
+ *  se asume que las dependencias se cumplen y que el paquete puede
+ *  tener los módulos instalados.
  */
 function install_modules() {
     global $dryrun;
@@ -528,7 +528,7 @@ function install_modules() {
     $directories = glob($amp_conf['AMPWEBROOT'].'/admin/modules/*', GLOB_ONLYDIR);
     $numDirectories = count($directories);
 
-    // Check if its an upgrade
+    // Comprobar si es una actualización
     $installed_modules = array();
     if(is_dir($amp_conf['AMPWEBROOT'].'/admin/modules/framework') && $numDirectories>10) {
         out($amp_conf['AMPWEBROOT']."/admin/modules/framework exists with many other modules, assume upgrading instead of installing, number of directories $numDirectories");
@@ -540,20 +540,20 @@ function install_modules() {
         }
         closedir($dir);
 
-        // Use particular order to reinstall existing modules
+        // Usar un orden particular para reinstalar los módulos existentes
         $elementsToRemove = array('framework', 'core', 'recordings', 'timeconditions', 'announcement');
         $filteredArray = array_diff($installed_modules, $elementsToRemove);
         $base_modules = array_merge($elementsToRemove, $filteredArray);
         out(print_r($base_modules,1));
 
     } else {
-        // Or a new installation
+        // O una instalación nueva
 
         $base_modules = array('framework','core','recordings','timeconditions','announcement','asterisk-cli','asteriskinfo','blacklist','callback','callforward','callrecording','callwaiting','cdr','cidlookup','conferences','customappsreg','customcontexts','dashboard','daynight','disa','donotdisturb','dynamicfeatures','dynroute','extensionsettings','featurecodeadmin','findmefollow','iaxsettings','ivr','languages','logfiles','manager','managersettings','miscapps','miscdests','music','outroutemsg','paging','parking','pinsets','queueprio','queues','ringgroups','setcid','sipsettings','tts','voicemail','weakpasswords','writequeuelog','printextensions','extensionsettings','trunkbalance','dialplaninjection','vmblast','hotelwakeup','bosssecretary','phonebook','speeddial','infoservices','backup','bulkextensions','bulkdids');
     }
 
-    // modules the package added after the lists above: each batch once, so
-    // upgrades get them too but a module the admin deleted stays deleted
+    // módulos que el paquete agregó después de las listas de arriba: cada lote una vez, para
+    // que las actualizaciones también los reciban, pero un módulo que el administrador eliminó siga eliminado
     global $db;
     $added_done = $db->getOne("SELECT value FROM admin WHERE variable = 'pkg_modules_batch'");
     if (DB::IsError($added_done)) {
@@ -564,8 +564,8 @@ function install_modules() {
 
     $SOURCEDIR = dirname(__FILE__)."/../";
 
-    // the packaged modules are copied into the web root as the asterisk
-    // user (recursive_copy, amp_mkdir: install_file_ops) ...
+    // los módulos empaquetados se copian al web root como
+    // el usuario asterisk (recursive_copy, amp_mkdir: install_file_ops) ...
     $copied = array();
     foreach($base_modules as $module) {
         if(is_dir($SOURCEDIR.$module)) {
@@ -578,13 +578,13 @@ function install_modules() {
             $copied[] = $module;
         }
     }
-    // ... the root-owned engine fixes the ownership of what older installs
-    // left there, so their install.php scripts can update them ...
+    // ... el engine propiedad de root corrige la propiedad de lo que dejaron
+    // allí instalaciones anteriores, para que sus scripts install.php puedan actualizarlos ...
     if (!$dryrun && count($copied)) {
         install_engine_chown();
     }
-    // ... and module_admin, which runs those install.php scripts and the PHP
-    // bootstrap from the asterisk-writable web root, runs as that user
+    // ... y module_admin, que ejecuta esos scripts install.php y el bootstrap PHP desde
+    // el web root escribible por asterisk, se ejecuta como ese usuario
     foreach($copied as $module) {
         out("installing $module module...");
         $output=array();
@@ -601,7 +601,7 @@ function install_modules() {
         }
     }
 
-    // read modules list from MODULE_DIR
+    // leer la lista de módulos de MODULE_DIR
     //
     $included_modules = array();
     $dir = opendir(MODULE_DIR);
@@ -624,9 +624,9 @@ function install_modules() {
         foreach ($included_modules as $id => $up_module) {
             outn("Checking $up_module.. ");
             if (!$dryrun) {
-                // if $keep_checking then check dependencies first and skip if not met
-                // otherwise we will install anyhow even if some dependencies are not met
-                // since it is included. (TODO: should we not?)
+                // si $keep_checking, comprobar primero las dependencias y omitir si no se cumplen
+                // de lo contrario instalaremos de todos modos aunque no se cumplan algunas
+                // dependencias, ya que está incluido. (TODO: ¿no deberíamos?)
                 //
                 if ($keep_checking) {
                     $output = array();
@@ -637,9 +637,9 @@ function install_modules() {
                         continue;
                     }
                 }
-                // Framework modules cannot be enabled, only installed.
+                // Los módulos de framework no se pueden habilitar, solo instalar.
                 //
-                // a failure is recorded (install_step): install_amp exits 1
+                // se registra un fallo (install_step): install_amp termina con 1
                 switch ($up_module) {
                 case 'framework':
                 case 'fw_ari':
@@ -649,9 +649,9 @@ function install_modules() {
                 default:
                     $retval = install_step(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'install', $up_module), "module_admin install $up_module", 'system');
                     if ($retval == 0) {
-                        // -f install already enables a new module: module_admin
-                        // then fails with "is already enabled" (exit 2), which is
-                        // the wanted state; any other failure is an install error
+                        // -f install ya habilita un módulo nuevo: module_admin falla
+                        // entonces con "is already enabled" (exit 2), que es el
+                        // estado deseado; cualquier otro fallo es un error de instalación
                         $output = array();
                         $retval = install_run_as_user(array($amp_conf['AMPBIN']."/module_admin", '--no-warnings', '-f', 'enable', $up_module), 'exec', $output);
                         $retval = install_module_enable_status($retval, $output, $up_module);
@@ -673,17 +673,17 @@ function install_modules() {
             }
         }
     }
-    // module_admin used to fix ownership itself when it ran as root
-    // (setPerms); as the asterisk user it cannot, so root does it once here
+    // module_admin solía corregir la propiedad por sí mismo cuando se ejecutaba como root
+    // (setPerms); como usuario asterisk no puede, así que root lo hace una vez aquí
     if (!$dryrun) {
         install_engine_chown();
     }
 }
 
-/** Exit status of "module_admin -f enable $module" run after "-f install":
- *  module_admin exits 2 for every error, so the one outcome that means the
- *  module is enabled (its only error is "Module $module is already enabled")
- *  is turned into 0. Any other status or error is returned unchanged.
+/** Estado de salida de "module_admin -f enable $module" ejecutado después de "-f install": module_admin
+ *  termina con 2 para todo error, así que el único resultado que significa
+ *  que el módulo está habilitado (su único error es "Module $module is already enabled")
+ *  se convierte en 0. Cualquier otro estado o error se devuelve sin cambios.
  */
 function install_module_enable_status($retval, array $output, $module) {
     if ((int) $retval !== 2) {
@@ -701,9 +701,9 @@ function install_module_enable_status($retval, array $output, $module) {
     return $retval;
 }
 
-/** Run "issabelpbx_engine chown" (chown_asterisk) as root from the
- *  root-owned copy in IPBX_LIBEXEC, never AMPSBIN/amportal or AMPBIN: their
- *  paths come from the asterisk-writable amportal.conf. Returns its status.
+/** Ejecutar "issabelpbx_engine chown" (chown_asterisk) como root desde la copia
+ *  propiedad de root en IPBX_LIBEXEC, nunca AMPSBIN/amportal ni AMPBIN: sus rutas
+ *  vienen de amportal.conf, que es escribible por asterisk. Devuelve su estado.
  */
 function install_engine_chown() {
     $output = array();
@@ -717,9 +717,9 @@ function install_engine_chown() {
     return $retval;
 }
 
-/** Set the module version number to the packaged version and enable
- *  module must require not install.php or install.sql script
- *  this is primarily to package core and framework with IssabelPBX tarballs
+/** Establecer el número de versión del módulo a la versión empaquetada y
+ *  habilitarlo; el módulo no debe requerir script install.php ni install.sql;
+ *  esto es principalmente para empaquetar core y framework con los tarballs de IssabelPBX
  *
  */
 function set_module_version($module) {
@@ -728,9 +728,9 @@ function set_module_version($module) {
     $module_dir = MODULE_DIR;
     $file_path = $module_dir.$module."/module.xml";
     if (file_exists($file_path)) {
-        // TODO: this is bad, there are other version tags (depends on) but this
-        //       is equivalnet to what publish.pl does, so it expects this to be
-        //       at the top.
+        // TODO: esto es malo, hay otras etiquetas de versión (depends on), pero esto es
+        //       equivalente a lo que hace publish.pl, por lo que espera que esto esté
+        //       al principio.
         //
         $module_xml = file_get_contents($file_path);
         if (preg_match('/<version>(.+)<\/version>/', $module_xml, $matches)) {
@@ -742,9 +742,9 @@ function set_module_version($module) {
         return  "not packaged, no updating needed";
     }
 
-    // If we didn't return above, then we found the package as part of the install
-    // tarball and want to update the version info since this might be overwriting
-    // an existing install that has a newer version.
+    // Si no retornamos arriba, encontramos el paquete como parte del tarball de instalación
+    // y queremos actualizar la información de versión, ya que esto podría estar sobrescribiendo una
+    // instalación existente que tiene una versión más nueva.
     //
     $sql = "SELECT version FROM modules WHERE modulename = '$module'";
     $result = $db->getCol($sql);
@@ -753,16 +753,16 @@ function set_module_version($module) {
     }
     $sql = "";
     if (count($result) == 0) {
-        // insert but disable as we have to first run install scripts which come later
+        // insertar pero deshabilitado, ya que primero hay que ejecutar los scripts de instalación, que vienen después
         $sql = "INSERT INTO modules (modulename, version, enabled) VALUES ('$module', '$version', 0)";
     } else if ($result[0] != $version) {
         if (version_compare_issabel($version, $result[0], "gt")) {
-            // if new version is greater than old, then we disable the module and it will get enabled next when installed
+            // si la versión nueva es mayor que la antigua, deshabilitamos el módulo y se habilitará a continuación al instalarse
             //
             $sql = "UPDATE modules SET version = '$version', enabled = 0 WHERE modulename = '$module'";
         } else {
-            // if new version is equal to or less than old, then we leave it in the enable/disable state it was in but just
-            // reset the version number.
+            // si la versión nueva es igual o menor que la antigua, lo dejamos en el estado habilitado/deshabilitado en que estaba, solo
+            // restablecemos el número de versión.
             //
             $sql = "UPDATE modules SET version = '$version' WHERE modulename = '$module'";
         }
@@ -786,28 +786,28 @@ function installampimport_mysql_dump($file,$db=NULL) {
 
     $dir = dirname(__FILE__);
     if(file_exists($dir.'/SQL/'.$file)) {
-        // Temporary variable, used to store current query
+        // Variable temporal, usada para guardar la consulta actual
         $templine = '';
-        // Read in entire file
+        // Leer el archivo completo
         $lines = file($dir.'/SQL/'.$file);
-        // Loop through each line
+        // Recorrer cada línea
         foreach ($lines as $line)
         {
-            // Skip it if it's a comment
+            // Omitirla si es un comentario
             if (substr($line, 0, 2) == '--' || $line == '')
                 continue;
 
-            // Add this line to the current segment
+            // Agregar esta línea al segmento actual
             $templine .= $line;
-            // If it has a semicolon at the end, it's the end of the query
+            // Si tiene un punto y coma al final, es el fin de la consulta
             if (substr(trim($line), -1, 1) == ';')
             {
-                // Perform the query
+                // Ejecutar la consulta
                 $result = $db->query($templine);
                 if(DB::IsError($result)) {
                     fatal("Error performing query: ". $templine . " Message:".$result->getMessage());
                 }
-                // Reset temp variable to empty
+                // Restablecer la variable temporal a vacío
                 $templine = '';
             }
         }
@@ -816,13 +816,13 @@ function installampimport_mysql_dump($file,$db=NULL) {
 
 function change_ami_password($sNewPassword, $file = "/etc/asterisk/manager.conf") {
 
-    // ';' starts a comment in manager.conf (Asterisk would truncate the secret
-    // there) and a line break would end the secret line: refuse both.
+    // ';' inicia un comentario en manager.conf (Asterisk truncaría el secret allí) y
+    // un salto de línea terminaría la línea del secret: rechazar ambos.
     if (strpbrk((string)$sNewPassword, ";\r\n") !== false) {
         fatal("The AMI password (AMPMGRPASS) must not contain ';' or line breaks: Asterisk reads ';' as the start of a comment in manager.conf. Choose another password; manager.conf was not changed");
     }
-    // manager.conf is in the asterisk-owned ASTETCDIR: read and written as
-    // that user, so a symlink planted there is neither read nor written by root
+    // manager.conf está en ASTETCDIR, propiedad de asterisk: se lee y escribe como ese
+    // usuario, así que root no lee ni escribe un enlace simbólico plantado allí
     $raw = install_read_file_as_user($file);
     if ($raw === false) {
         install_error("$file not read: the admin AMI password was not set");
@@ -850,9 +850,9 @@ function insert_admin_user($user,$pass) {
     $db->query($query,$params);
 }
 
-// PEAR DB array DSN. The string form "mysqli://user:pass@host/db" is parsed as a
-// URL, so a password containing @ : / ? or # broke the connection. An optional
-// ":port" suffix on the host is still honoured, as the string form did.
+// DSN en array de PEAR DB. La forma de cadena "mysqli://user:pass@host/db" se analiza como una URL, por
+// lo que una contraseña que contenga @ : / ? o # rompía la conexión. Un
+// sufijo opcional ":port" en el host se sigue respetando, como hacía la forma de cadena.
 function install_mysql_dsn($dbengine, $user, $pass, $host, $database = false) {
     $dsn = array(
         'phptype'  => $dbengine,
@@ -876,14 +876,14 @@ function grant_mysql() {
 
     if($dbengine!="mysql" && $dbengine!="mysqli") { return; }
     out("Granting MySQL permissions to asteriskuser");
-    // the password is a SQL string literal: escape quotes and backslashes
+    // la contraseña es un literal de cadena SQL: escapar comillas y barras invertidas
     $grant_pass = $db->escapeSimple($database_pass);
     $query = "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER, CREATE TEMPORARY TABLES, LOCK TABLES ON `asteriskcdrdb`.* TO 'asteriskuser'@'localhost' IDENTIFIED BY '$grant_pass'";
     $res = $db->query($query);
 
     if(DB::IsError($res)) {
         out("FAILED");
-        // the error is on $res; its user/debug info holds the GRANT query, so mask the password
+        // el error está en $res; su información de usuario/depuración contiene la consulta GRANT, así que enmascarar la contraseña
         echo 'Standard Message: ' . $res->getMessage() . "\n";
         echo 'Standard Code: ' . $res->getCode() . "\n";
         echo 'DBMS/User Message: ' . str_replace($grant_pass, '***', $res->getUserInfo()) . "\n";
@@ -895,7 +895,7 @@ function grant_mysql() {
     $res = $db->query($query);
     if(DB::IsError($res)) {
         out("FAILED");
-        // the error is on $res; its user/debug info holds the GRANT query, so mask the password
+        // el error está en $res; su información de usuario/depuración contiene la consulta GRANT, así que enmascarar la contraseña
         echo 'Standard Message: ' . $res->getMessage() . "\n";
         echo 'Standard Code: ' . $res->getCode() . "\n";
         echo 'DBMS/User Message: ' . str_replace($grant_pass, '***', $res->getUserInfo()) . "\n";
@@ -910,7 +910,7 @@ function grant_mysql() {
 /********************************************************************************************************************/
 
 //
-// TODO: will this work, basically using bootstrap once installed if using to upgrade, etc?
+// TODO: ¿funcionará esto, básicamente usando bootstrap una vez instalado si se usa para actualizar, etc.?
 /*
 $bootstrap_settings['skip_astman']) = true;
 $bootstrap_settings['issabelpbx_auth'] = false;
@@ -920,13 +920,13 @@ if (@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/
 } else if (@include_once('/etc/asterisk/issabelpbx.conf')) {
   out(_("IssabelPBX already installed, bootstrapping"));
 } else {
-  // all the initialization here instead
+  // toda la inicialización aquí en su lugar
 }
  */
 
-// **** Make sure we have STDIN etc
+// **** Asegurar que tenemos STDIN etc.
 
-// from  ben-php dot net at efros dot com   at  php.net/install.unix.commandline
+// de ben-php dot net at efros dot com en php.net/install.unix.commandline
 if (version_compare(phpversion(),'4.3.0','<') || !defined("STDIN")) {
     define('STDIN',fopen("php://stdin","r"));
     define('STDOUT',fopen("php://stdout","r"));
@@ -934,10 +934,10 @@ if (version_compare(phpversion(),'4.3.0','<') || !defined("STDIN")) {
     register_shutdown_function(function () { fclose(STDIN); fclose(STDOUT); fclose(STDERR); return true; });
 }
 
-// **** Make sure we have PEAR's DB.php, and include it
+// **** Asegurar que tenemos DB.php de PEAR e incluirlo
 
-// PEAR DB is vendored with the framework (EL10 has no php-pear-DB package);
-// prepend it so it is used instead of any system copy.
+// PEAR DB se incluye vendorizado con el framework (EL10 no tiene el paquete php-pear-DB);
+// anteponerlo para que se use en lugar de cualquier copia del sistema.
 set_include_path(dirname(__FILE__).'/amp_conf/htdocs/admin/libraries/pear' . PATH_SEPARATOR . get_include_path());
 outn("Checking for PEAR DB..");
 if (! @ include_once('DB.php')) {
@@ -946,7 +946,7 @@ if (! @ include_once('DB.php')) {
 }
 out("OK");
 
-// **** Make sure we have PEAR's GetOpts.php, and include it
+// **** Asegurar que tenemos GetOpts.php de PEAR e incluirlo
 
 outn("Checking for PEAR Console::Getopt..");
 if (! @ include("Console/Getopt.php")) {
@@ -955,7 +955,7 @@ if (! @ include("Console/Getopt.php")) {
 }
 out("OK");
 
-// **** Parse out command-line options
+// **** Analizar las opciones de línea de comandos
 $shortopts = "h?u:p:";
 $longopts = array(
     "asteriskip=",
@@ -1001,7 +1001,7 @@ $longopts = array(
 
 $args = Console_Getopt::getopt(Console_Getopt::readPHPArgv(), $shortopts, $longopts);
 if (is_object($args)) {
-    // assume it's PEAR_ERROR
+    // se asume que es PEAR_ERROR
     out($args->message);
     exit(255);
 }
@@ -1023,19 +1023,19 @@ $set_issabelpbx_settings = false;
 $installamp_clean = false;
 $uninstallamp = false;
 $installdb = false;
-$install_config_fresh = false; // set when the IssabelPBX DB is empty (fresh install)
+$install_config_fresh = false; // se establece cuando la BD de IssabelPBX está vacía (instalación nueva)
 $createinstalldb = false;
 $language = "";
 
-//initialize variables to avoid php notices
+//inicializar variables para evitar avisos de php
 $dbhost = null;
 $dbname = 'asterisk';
 $dbengine = 'mysqli';
 $dbfile = '/etc/asterisk/sqldata.db';
 $new_username = null;
 $new_password = null;
-// the RPM %post passes the MariaDB root password in the environment, not
-// on the command line, so it does not show in ps; --dbpass still wins
+// el %post del RPM pasa la contraseña root de MariaDB en el entorno, no en
+// la línea de comandos, para que no se vea en ps; --dbpass sigue ganando
 if (($env_dbpass = getenv('IPBX_INSTALL_DBPASS')) !== false && $env_dbpass !== '') {
     $new_password = $env_dbpass;
 }
@@ -1295,7 +1295,7 @@ if($installamp_clean || $uninstallamp) {
         foreach($files as $file) {
             if(file_exists($oldampconf['AMPBIN'].'/'.$file)) {
                 outn("Removing ".$oldampconf['AMPBIN']."/".$file.".....");
-                // AMPBIN is asterisk's (and its path comes from amportal.conf)
+                // AMPBIN es de asterisk (y su ruta viene de amportal.conf)
                 out(install_step(array('rm', '-f', '--', $oldampconf['AMPBIN'].'/'.$file), "removing ".$oldampconf['AMPBIN']."/".$file) ? "FAILED" : "Done!");
             }
         }
@@ -1313,7 +1313,7 @@ if($installamp_clean || $uninstallamp) {
         case "yes":
         default:
         outn("Removing ".$oldampconf['AMPWEBROOT']."/admin......");
-        // as the asterisk user: AMPWEBROOT comes from amportal.conf
+        // como el usuario asterisk: AMPWEBROOT viene de amportal.conf
         out(install_step(array('rm', '-Rf', '--', $oldampconf['AMPWEBROOT'].'/admin'), "removing ".$oldampconf['AMPWEBROOT']."/admin") ? "FAILED" : "Done!");
         break;
         }
@@ -1330,7 +1330,7 @@ if($installamp_clean || $uninstallamp) {
         default:
         outn("Erasing Database...");
         $datasource = install_mysql_dsn('mysqli', $oldampconf["AMPDBUSER"], $oldampconf["AMPDBPASS"], $oldampconf["AMPDBHOST"], $oldampconf["AMPDBNAME"]);
-        $cleandb = DB::connect($datasource); // attempt connection
+        $cleandb = DB::connect($datasource); // intentar la conexión
 
         if(DB::IsError($cleandb)) {
             out("FAILED");
@@ -1366,7 +1366,7 @@ if($installamp_clean || $uninstallamp) {
         default:
         outn("Erasing Database...");
         $datasource = install_mysql_dsn('mysqli', $u_username, $u_password, $u_host);
-        $cleandb = DB::connect($datasource); // attempt connection
+        $cleandb = DB::connect($datasource); // intentar la conexión
 
         if(DB::IsError($cleandb)) {
             out("FAILED");
@@ -1388,14 +1388,14 @@ if($installamp_clean || $uninstallamp) {
         }
     }
     if($uninstallamp) {
-        install_finish(); // exits 1 when an uninstall step failed
+        install_finish(); // termina con 1 cuando falló un paso de desinstalación
         die("Successfully Uninstalled IssabelPBX\n");
     }
 }
 
-// **** Look for user = root
+// **** Buscar user = root
 
-// TODO: if we bootstrap, do this first before even trying. Also, is their a problem boostraping as user root???
+// TODO: si hacemos bootstrap, hacer esto primero antes de siquiera intentarlo. Además, ¿hay algún problema en hacer bootstrap como usuario root???
 //
 outn("Checking user..");
 //$current_user=(isset($_ENV["USER"]) ? $_ENV["USER"] : exec('whoami',$output));
@@ -1408,7 +1408,7 @@ if ($current_user != "root"){
 out("OK");
 
 
-// TODO: if we bootstrap, do this first before even trying.
+// TODO: si hacemos bootstrap, hacer esto primero antes de siquiera intentarlo.
 //
 outn("Checking if Asterisk is running..");
 exec("pidof asterisk", $pid_val, $ret);
@@ -1418,10 +1418,10 @@ if ($ret) {
 }
 out("running with PID: ".$pid_val[0]."..OK");
 
-// **** Check for amportal.conf, create if necessary
+// **** Comprobar amportal.conf, crearlo si hace falta
 
-// TODO: Check if issabelpbx_settings has been setup, if so then we don't even want to mess with amportal.conf, that
-//       should only be first time install.
+// TODO: comprobar si issabelpbx_settings se ha configurado; si es así, ni siquiera queremos tocar amportal.conf, eso solo debería
+//       ser en la primera instalación.
 //
 out("Checking for ".AMP_CONF."..");
 
@@ -1453,10 +1453,10 @@ if (!file_exists(AMP_CONF)) {
     $database_pass= $amp_conf['AMPDBPASS'];
 }
 
-// TODO: if we boostrapped I think we can count on ALL of these being set but maybe it's
-//       fine to do a sanity check?
+// TODO: si hicimos bootstrap creo que podemos contar con que TODOS estos estén establecidos, pero quizá esté bien
+//       hacer una comprobación de cordura.
 //
-// Ensure our "critical" variables are set.  We absolutely need these to copy in files.
+// Asegurar que nuestras variables "críticas" estén establecidas. Las necesitamos absolutamente para copiar archivos.
 
 if (!array_key_exists("AMPWEBROOT",$amp_conf)) {
     out("Adding AMPWEBROOT option to amportal.conf - using AMP default");
@@ -1479,7 +1479,7 @@ if (!array_key_exists("AMPDBNAME",$amp_conf)) {
     $amp_conf["AMPDBNAME"] = "asterisk";
 }
 
-// TODO: if we boostrapped do we ignore these? (Can they even be set?)
+// TODO: si hicimos bootstrap, ¿ignoramos estos? (¿Siquiera se pueden establecer?)
 //
 
 if (isset($dbhost)) {
@@ -1496,24 +1496,24 @@ if(isset($dbfile)) {
     $amp_conf["AMPDBFILE"] = $dbfile;
 }
 
-// If they pre-set this in their amportal.conf or this is an upgrade, we should honor it as well
+// Si lo preestablecieron en su amportal.conf o esto es una actualización, deberíamos respetarlo también
 //
-// TODO: if we boostrap, then this value could be normalized (1/0 I think?)
+// TODO: si hacemos bootstrap, este valor podría normalizarse (¿1/0 creo?)
 //
-// write amportal.conf
-// TODO: if we boostrapped we don't want to write amportal.conf, or do we? e.g. if we are running out of the file vs. the
-//       database then we probably want to write, though there should be a issabelpbx_conf class to use that does that and knows
-//       how to make that decsion as well as what to write?
+// escribir amportal.conf. TODO:
+// si hicimos bootstrap no queremos escribir amportal.conf, ¿o sí? p. ej. si ejecutamos desde el archivo en lugar
+//       de la base de datos, probablemente queremos escribir, aunque debería haber una clase issabelpbx_conf que haga eso y
+//       sepa tomar esa decisión, así como qué escribir.
 //
 write_amportal_conf(AMP_CONF, $amp_conf);
 
-// **** Check for amportal.conf, create if necessary
+// **** Comprobar amportal.conf, crearlo si hace falta
 
 outn("Checking for ".ASTERISK_CONF."..");
 if (!file_exists(ASTERISK_CONF)) {
     out(ASTERISK_CONF." does not exist, copying default");
-    // /etc/asterisk is the asterisk user's: copied as that user, so a
-    // dangling symlink planted there is replaced, not followed by root
+    // /etc/asterisk es del usuario asterisk: se copia como ese usuario, así que
+    // un enlace simbólico colgante plantado allí se reemplaza, no lo sigue root
     $r = install_file_ops(array(array('op' => 'copy', 'src' => __DIR__.'/asterisk.conf', 'dst' => ASTERISK_CONF, 'mode' => null)));
     foreach ($r['errors'] as $err) {
         install_error($err);
@@ -1521,9 +1521,9 @@ if (!file_exists(ASTERISK_CONF)) {
 }
 out("OK");
 
-// **** read asterisk.conf
+// **** leer asterisk.conf
 
-// TODO: if we boostrapped don't do this
+// TODO: si hicimos bootstrap, no hacer esto
 //
 outn("Reading ".ASTERISK_CONF."..");
 $asterisk_conf = install_parse_asterisk_conf(ASTERISK_CONF);
@@ -1532,7 +1532,7 @@ if (count($asterisk_conf) == 0) {
 }
 out("OK");
 
-/* TODO: if we boostrapped this should have been done but doesn't hurt?
+/* TODO: si hicimos bootstrap, esto debería haberse hecho, pero ¿no hace daño?
  */
 if (isset($asterisk_conf['astetcdir']))    { $amp_conf['ASTETCDIR']    = $asterisk_conf['astetcdir']; }
 if (isset($asterisk_conf['astmoddir']))    { $amp_conf['ASTMODDIR']    = $asterisk_conf['astmoddir']; }
@@ -1547,45 +1547,45 @@ if (!isset($pbx_engine)) { $pbx_engine='asterisk'; }
 out("Using $pbx_engine as PBX Engine");
 $amp_conf["AMPENGINE"]=$pbx_engine;
 
-// TODO: I guess we have new variables set, of course see note above if we boostrapped. Probably
-//       this one stays?
+// TODO: supongo que tenemos variables nuevas establecidas; por supuesto, ver la nota de arriba si hicimos bootstrap. ¿Probablemente
+//       esta se queda?
 //
 write_amportal_conf(AMP_CONF, $amp_conf);
 
 
-// **** Write asterisk version to ASTETCDIR/version
+// **** Escribir la versión de asterisk en ASTETCDIR/version
 
-// TODO: does anything use this? What's the point? (other than we need the version for below)
+// TODO: ¿algo usa esto? ¿Cuál es el punto? (aparte de que necesitamos la versión más abajo)
 //
 $tmpoutput = '';
 $tmpout = exec("asterisk -V", $tmpoutput, $exitcode);
 if ($exitcode != 0) {
     fatal("Error executing asterisk: be sure Asterisk is installed and in the path");
 }
-// ASTETCDIR is the asterisk user's (and comes from asterisk.conf): written,
-// read-only, as that user, never through a symlink planted there
+// ASTETCDIR es del usuario asterisk (y viene de asterisk.conf): se escribe y se lee, solo,
+// como ese usuario, nunca a través de un enlace simbólico plantado allí
 if (!install_write_file_as_user($amp_conf['ASTETCDIR'].'/version', $tmpout, 0444)) {
     fatal('Cannot write '.$amp_conf['ASTETCDIR'].'/version');
 }
 
 
-// normally this would be the contents of ASTETCDIR/version, but this is for simplicity, as we just read it above
+// normalmente esto sería el contenido de ASTETCDIR/version, pero esto es por simplicidad, ya que lo acabamos de leer arriba
 $verinfo = $tmpout;
 
-// **** Check asterisk version
-//  Set the 'engine' to be 'asterisk14' if using asterisk 1.4, otherwise
-//  'asterisk'
+// **** Comprobar la versión de
+//  asterisk. Establecer el 'engine' en 'asterisk14' si se usa asterisk 1.4; de lo
+//  contrario 'asterisk'
 outn("Checking for Asterisk version..");
 if ((preg_match('/^Asterisk (\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) ||
     (preg_match('/^Asterisk SVN-(\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) ||
     (preg_match('/^Asterisk certified\/(\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches))) {
-    // The generated dialplan needs Asterisk 13 or newer: CDR_PROP(disable)
-    // exists since 12 and PJSIP is the only SIP channel driver configured.
+    // El dialplan generado necesita Asterisk 13 o más nuevo: CDR_PROP(disable) existe desde
+    // 12 y PJSIP es el único controlador de canal SIP configurado.
     if (version_compare($matches[1], "13", "lt")) {
         fatal("Asterisk 13 to 24 is required for this version of IssabelPBX (the dialplan uses CDR_PROP() and PJSIP). Detected version is: ".$matches[1]);
     }
-    // Asterisk 21+ no longer ships app_macro/chan_sip; the generated dialplan
-    // uses Gosub and PJSIP. Versions newer than the last tested LTS are refused.
+    // Asterisk 21+ ya no incluye app_macro/chan_sip; el dialplan generado usa Gosub y
+    // PJSIP. Se rechazan las versiones más nuevas que la última LTS probada.
     if (version_compare($matches[1], "25", "ge")) {
         fatal("Asterisk 13 to 24 is required for this version of IssabelPBX (newer releases are not tested yet). Detected version is: ".$matches[1]);
     }
@@ -1593,7 +1593,7 @@ if ((preg_match('/^Asterisk (\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) ||
     $asterisk_version = $matches[1];
 
 } elseif (preg_match('/^Asterisk ([ABC]\.\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) {
-    // Business Edition A/B/C are based on Asterisk 1.2/1.4
+    // Las ediciones Business A/B/C se basan en Asterisk 1.2/1.4
     fatal("Asterisk 13 to 24 is required for this version of IssabelPBX; Asterisk Business Edition is not supported. Detected version is: ".$matches[1]);
 
 } elseif ($asterisk_version = preg_match('/^Asterisk SVN.+/', $verinfo)) {
@@ -1614,24 +1614,24 @@ if ((preg_match('/^Asterisk (\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) ||
     fatal("Could not determine asterisk version (got: \"".$verinfo."\" please report this)");
 }
 
-// **** Make sure selinux isn't enabled
+// **** Asegurar que selinux no esté habilitado
 
 outn("Checking for selinux..");
 $tmpoutput = array();
 $tmpout = exec("getenforce 2>/dev/null", $tmpoutput, $sereturn);
 if (isset($tmpoutput[0]) && strtolower($tmpoutput[0]) === "enabled") {
-    // this method seems better because disabled and permissive are the same
-    // if a user installs and realizes selinux is running the other method
-    // requires a reboot to get selinuxenabled to work after editing the  selinux config
-    // this will allow you to use setenforce 0 which turns selinux into permissive mode which
-    // doesnt enforce, it just warns.
+    // este método parece mejor porque disabled y permissive son lo mismo; si
+    // un usuario instala y se da cuenta de que selinux está
+    // en ejecución, el otro método requiere un reinicio para que selinuxenabled funcione tras editar
+    // la configuración de selinux; esto permitirá usar setenforce 0, que pone selinux en modo permissive,
+    // que no aplica, solo advierte.
     fatal("selinux is ENABLED. This is not supported. Please disable selinux before using IssabelPBX");
 }
 out("OK");
 
-// **** Connect to database
+// **** Conectar a la base de datos
 
-// TODO: if we bootstrapped, we are already connected and this can all be skipped
+// TODO: si hicimos bootstrap, ya estamos conectados y todo esto se puede omitir
 //
 outn("Connecting to database..");
 
@@ -1644,8 +1644,8 @@ if ($dbengine != "sqlite3" && $dbengine != "rqlite") {
 }
 $db_name = $amp_conf["AMPDBNAME"];
 
-// we still support older configurations,  and fall back
-// into mysql when no other engine is defined
+// todavía soportamos configuraciones antiguas, y recurrimos a mysql
+// cuando no se define otro engine
 if ($dbengine == "")
 {
     $dbengine = "mysql";
@@ -1666,7 +1666,7 @@ case "mysql":
 
     out("Connecting as: ".$dbengine."://".$new_username.":***@".$db_host);
 
-    $db = DB::connect($datasource); // attempt connection
+    $db = DB::connect($datasource); // intentar la conexión
     if (DB::isError($db)) {
         fatal("Could not connect to database with supplied credentials (user: $new_username): ".$db->getMessage());
     }
@@ -1694,7 +1694,7 @@ case "mysql":
 
     out("Reconnecting as ".$dbengine."://".$db_user.":***@".$db_host."/".$db_name." with asterisk user ");
 
-    $db = DB::connect($datasource); // attempt connection
+    $db = DB::connect($datasource); // intentar la conexión
     $db->query('SET NAMES utf8mb4');
     break;
 
@@ -1814,11 +1814,11 @@ if($installdb) {
     outn("Checking state of IssabelPBX DB...");
     if(!is_array($db->tableInfo('notifications'))) {
         outn("IssabelPBX DB is empty, inserting standard rows...");
-        // a fresh install: shipped configs replace whatever the Asterisk
-        // package left in ASTETCDIR (install_config_overwrite)
+        // una instalación nueva: las configuraciones incluidas reemplazan lo que el
+        // paquete de Asterisk haya dejado en ASTETCDIR (install_config_overwrite)
         $install_config_fresh = true;
         installampimport_mysql_dump('newinstall.sql');
-        // asteriskcdrdb.cdr schema (filled by cdr_adaptive_odbc; cdr_mysql no longer exists)
+        // esquema de asteriskcdrdb.cdr (lo llena cdr_adaptive_odbc; cdr_mysql ya no existe)
         installampimport_mysql_dump('cdr_mysql_table.sql',$dbcdr);
         installampimport_mysql_dump('cel_table.sql',$dbcdr);
         out("Done!");
@@ -1828,7 +1828,7 @@ if($installdb) {
     }
 }
 
-// **** Read DB for version info
+// **** Leer la BD para la información de versión
 
 if (!isset($version)) {
     outn("Checking current version of AMP..");
@@ -1851,25 +1851,25 @@ if (!isset($version)) {
     }
 }
 
-// Check if issabelpbx_settings is there and has been initialized
-// if it has anything less than about 5 settings in it (and that
-// is probably quite low) then something is wrong so assume it
-// is not there.
+// Comprobar si issabelpbx_settings existe y se ha inicializado; si tiene
+// menos de unos 5 ajustes (y eso probablemente es
+// muy poco), algo está mal, así que asumir que
+// no existe.
 //
 $sql = "SELECT count(*) FROM issabelpbx_settings";
 $num_settings = $db->getOne($sql);
 $force_amportal_conf = DB::IsError($num_settings) || $num_settings < 5;
 
-// **** Copy files
+// **** Copiar archivos
 
 if ($install_files)
 {
     outn("Installing new IssabelPBX files..");
     $check_md5s = !$force_overwrite;
     $md5sums = read_md5_file(UPGRADE_DIR."/".$version.".md5");
-    // configuration files behave like RPM %config(noreplace): the md5s of
-    // what the previous install shipped tell a changed file from an
-    // unmodified one (install_config_overwrite)
+    // los archivos de configuración se comportan como %config(noreplace) del RPM: los
+    // md5 de lo que envió la instalación anterior permiten distinguir un
+    // archivo cambiado de uno sin modificar (install_config_overwrite)
     $install_config_md5_file = UPGRADE_DIR."/installed-config.md5";
     $install_config_md5_prev = read_md5_file($install_config_md5_file);
     $install_config_md5_new = array();
@@ -1877,8 +1877,8 @@ if ($install_files)
     $install_config_kept = array();
     $install_file_queue_failed = array();
     list($num_files, $num_copied, $num_failed) = recursive_copy("amp_conf", "", $md5sums);
-    // after a partial failure (already reported as errors) only the files
-    // that were really copied get their new md5; the others keep the old one
+    // tras un fallo parcial (ya informado como errores) solo los archivos que
+    // realmente se copiaron obtienen su nuevo md5; los demás conservan el antiguo
     $install_config_md5_save_map = $num_failed
         ? install_config_md5_merge($install_config_md5_new, $install_config_md5_prev, $install_config_md5_dst, $install_file_queue_failed)
         : $install_config_md5_new;
@@ -1892,10 +1892,10 @@ if ($install_files)
             out("  ".$kept.($new ? " (new version: ".$kept.".ipbxnew)" : ""));
         }
     }
-    // the source tree stays root's: no asterisk-owned or world-writable
-    // directory in it (root reads module.xml files from MODULE_DIR). Older
-    // installs gave this directory (and a 0777 _cache) to asterisk: back to
-    // root, the parent first so the child cannot be swapped meanwhile.
+    // el árbol de código fuente sigue siendo de root: ningún directorio propiedad de
+    // asterisk o escribible por todos en él (root lee los archivos module.xml de MODULE_DIR). Las
+    // instalaciones antiguas le daban este directorio (y un _cache 0777) a asterisk: devolverlo a
+    // root, primero el padre para que el hijo no pueda intercambiarse mientras tanto.
     foreach (array('', '/_cache') as $sub) {
         $d = dirname(__FILE__).'/amp_conf/htdocs/admin/modules'.$sub;
         if (is_dir($d) && !is_link($d) && fileowner($d) !== 0) {
@@ -1908,26 +1908,26 @@ if ($install_files)
         @mkdir(dirname(__FILE__).'/amp_conf/htdocs/admin/modules',0755,true);
         if(!is_dir(dirname(__FILE__).'/amp_conf/htdocs/admin/modules')) {
             install_error("We were not able to create the local modules directory, which is important");
-            install_finish(); // die() would exit 0
+            install_finish(); // die() terminaría con 0
 
         }
     }
-    // the web modules directory is created by (and owned by) the asterisk user
+    // el directorio de módulos web lo crea (y es propiedad de) el usuario asterisk
     if(!is_dir($amp_conf['AMPWEBROOT'].'/admin/modules/_cache')) {
         amp_mkdir($amp_conf['AMPWEBROOT'].'/admin/modules/_cache',"0777",true);
         if(!is_dir($amp_conf['AMPWEBROOT'].'/admin/modules')) {
             install_error("We were not able to create the web modules directory, which is important");
-            install_finish(); // die() would exit 0
+            install_finish(); // die() terminaría con 0
 
         }
     }
-    // both files live in the asterisk-owned /etc/asterisk: copy them as
-    // asterisk, so a planted symlink cannot make root write anywhere
+    // ambos archivos viven en /etc/asterisk, propiedad de asterisk: copiarlos como asterisk, para que
+    // un enlace simbólico plantado no pueda hacer que root escriba en cualquier lugar
     if (!is_file("/etc/asterisk/voicemail.conf")) {
         install_step(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template', '/etc/asterisk/voicemail.conf'), "copy of voicemail.conf.template to voicemail.conf");
     } else {
-        // read as the asterisk user (a link or FIFO there is never opened by
-        // root); -D skip ignores a FIFO or device; 1 = no vm_email line
+        // leer como el usuario asterisk (root nunca abre un enlace o FIFO allí); -D
+        // skip ignora un FIFO o dispositivo; 1 = no hay línea vm_email
         $output = array();
         $return = install_read_as_user(array('grep', '-q', '-D', 'skip', '-e', 'vm_email', '--', '/etc/asterisk/voicemail.conf'), 'exec', $output);
         if($return==1) {
@@ -1944,17 +1944,17 @@ if ($install_files)
 if (!$dryrun) {
     $asteriskuser = isset($amp_conf['AMPASTERISKUSER']) && $amp_conf['AMPASTERISKUSER'] ? $amp_conf['AMPASTERISKUSER'] : 'asterisk';
 
-    // amportal (root) runs only these copies, never the AMPBIN ones
+    // amportal (root) ejecuta solo estas copias, nunca las de AMPBIN
     $ipbx_libexec = IPBX_LIBEXEC;
     if (!install_root_libexec($ipbx_libexec)) {
-        // amportal refuses to run without these copies: stop here, loudly
+        // amportal se niega a ejecutarse sin estas copias: detenerse aquí, de forma ruidosa
         fatal("could not install the root-owned engine in $ipbx_libexec");
     }
 
-    // AMPSBIN and AMPBIN come from the asterisk-writable amportal.conf: no
-    // shell, and chmod (which follows symlinks) never runs as root on a file
-    // the asterisk user can replace: root chmods only in a root-only system
-    // sbin directory (install_root_sbin_dir), AMPBIN as the asterisk user
+    // AMPSBIN y AMPBIN vienen de amportal.conf, escribible por asterisk: sin shell, y
+    // chmod (que sigue enlaces simbólicos) nunca se ejecuta como root sobre un archivo
+    // que el usuario asterisk puede reemplazar: root solo hace chmod en un directorio
+    // sbin del sistema exclusivo de root (install_root_sbin_dir), AMPBIN como el usuario asterisk
     $sbin_dir = install_root_sbin_dir($amp_conf["AMPSBIN"]);
     foreach (array('amportal', 'fpbx') as $name) {
         $path = $sbin_dir.'/'.$name;
@@ -1968,8 +1968,8 @@ if (!$dryrun) {
     foreach (array('issabelpbx_engine', 'issabelpbx_setting', 'gen_amp_conf.php', 'retrieve_conf', 'module_admin') as $name) {
         $path = $amp_conf["AMPBIN"]."/".$name;
         if (file_exists($path)) {
-            // recursive_copy made them 0755 as the asterisk user; a
-            // root-owned file is left alone (root never chmods there)
+            // recursive_copy los dejó en 0755 como el usuario asterisk; un archivo
+            // propiedad de root se deja intacto (root nunca hace chmod allí)
             if (fileowner($path) !== 0) {
                 install_step(array('chmod', '755', $path), "chmod 755 $path");
             }
@@ -1981,12 +1981,12 @@ if (!$dryrun) {
 
     out("done");
 
-    // Ensure UIDs are set correctly before any chowns happen
-    // Note - issabelpbx_engine must be used the first time to ensure that issabelpbx.conf exists.
-    // Before issabelpbx_settings_init() (new install: empty issabelpbx_settings)
-    // the settings do not exist yet and issabelpbx_setting exits 10: their
-    // values come from amportal.conf and the defaults then, so only the
-    // engine call (for issabelpbx.conf) runs and no failure is expected.
+    // Asegurar que los UID estén correctamente establecidos antes de
+    // que ocurra cualquier chown. Nota: issabelpbx_engine debe usarse la primera vez para asegurar que exista
+    // issabelpbx.conf. Antes de issabelpbx_settings_init() (instalación nueva: issabelpbx_settings vacío) los ajustes aún no existen
+    // e issabelpbx_setting termina con 10: sus valores salen entonces de amportal.conf
+    // y los valores por defecto, así que solo se ejecuta la
+    // llamada al engine (para issabelpbx.conf) y no se espera ningún fallo.
     $engine_out = array();
     exec(escapeshellarg($ipbx_libexec."/issabelpbx_engine")." admin issabelpbx_setting AMPASTERISKWEBGROUP ".escapeshellarg($runas_gid)." 2>&1", $engine_out, $retval);
     if ($force_amportal_conf) {
@@ -1998,7 +1998,7 @@ if (!$dryrun) {
                 out("  ".$line);
             }
         }
-        // issabelpbx_setting loads the asterisk-writable bootstrap: as that user
+        // issabelpbx_setting carga el bootstrap escribible por asterisk: como ese usuario
         $ipbx_setting = $amp_conf["AMPBIN"]."/issabelpbx_setting";
         foreach (array('AMPASTERISKWEBUSER' => $runas_uid, 'AMPASTERISKGROUP' => $runas_gid,
             'AMPASTERISKUSER' => $runas_uid, 'AMPDEVGROUP' => $runas_gid,
@@ -2006,10 +2006,10 @@ if (!$dryrun) {
             install_step(array($ipbx_setting, $setting, $value), "issabelpbx_setting $setting");
         }
     }
-    // edit conf file passwords and then
-    // reload manager in asterisk if it is running:
-    // apply_conf.sh rewrites ASTETCDIR/manager.conf and loads the PHP
-    // bootstrap from AMPWEBROOT (both the asterisk user's): it runs as that user
+    // editar las contraseñas del archivo
+    // conf y luego recargar manager en asterisk si
+    // está en ejecución: apply_conf.sh reescribe ASTETCDIR/manager.conf y carga el bootstrap
+    // PHP desde AMPWEBROOT (ambos del usuario asterisk): se ejecuta como ese usuario
     //
     if (file_exists(dirname(__FILE__)."/apply_conf.sh")) {
         out("apply username/password changes to conf files:");
@@ -2032,29 +2032,29 @@ if (!$dryrun) {
         out("done with apply_conf.sh");
     }
 
-    /* As of Asterisk 1.4.16 or there about, a missing #include file will make the reload fail. So
-       we need to make sure that we have such for everything that is in our configs. We will simply
-     look for the #include statements and touch the files vs. trying to inventory everything we may
-     need and then forgetting something.
+    /* Desde Asterisk 1.4.16 aproximadamente, un archivo #include faltante hace fallar la recarga. Por eso
+       debemos asegurar que existan todos los de nuestras configuraciones. Simplemente buscaremos las sentencias #include
+     y haremos touch de los archivos, en lugar de intentar inventariar todo lo que podamos
+     necesitar y luego olvidar algo.
      */
 
     outn("creating missing #include files..");
     $include_err = false;
-    // grep runs as the asterisk user: a *.conf there may be a planted symlink
+    // grep se ejecuta como el usuario asterisk: un *.conf allí puede ser un enlace simbólico plantado
     $include_out = array();
     $include_confs = glob(rtrim($amp_conf['ASTETCDIR'], '/')."/*.conf");
     $retcode = 0;
     if ($include_confs) {
         $retcode = install_run_as_user(array_merge(array('grep', '-H', '-e', '#include', '--'), $include_confs), 'exec', $include_out);
     }
-    // 1: no #include anywhere
+    // 1: no hay #include en ninguna parte
     if ($retcode > 1) {
         out("Error code $retcode: trying to search for missing #include files");
         $include_err = true;
     }
 
     foreach($include_out as $file) {
-        // what sed 's/;.*//; s/#include//' did
+        // lo que hacía sed 's/;.*//; s/#include//'
         $file = preg_replace('/#include/', '', preg_replace('/;.*/', '', $file), 1);
         if (trim($file) == '') {
             continue;
@@ -2071,7 +2071,7 @@ if (!$dryrun) {
         if(preg_match("/\*/",$target)) { continue; }
 
         if (!file_exists($target)) {
-            // $target comes from asterisk-writable files: an argument, never shell
+            // $target viene de archivos escribibles por asterisk: un argumento, nunca shell
             $touch_out = array();
             $retcode = install_run_as_user(array('touch', '--', $target), 'exec', $touch_out);
             if ($retcode != 0) {
@@ -2087,29 +2087,29 @@ if (!$dryrun) {
     change_ami_password($manager_pass);
     insert_admin_user($admin_user,$admin_pass);
 
-    // reload manager in asterisk if it was running:
+    // recargar manager en asterisk si estaba en ejecución:
     //
     if (version_compare($asterisk_version,'1.4','ge')) {
         system("asterisk -rx 'module reload manager'");
     } else {
-        system("asterisk -rx 'reload manager'"); //1.2 syntax
+        system("asterisk -rx 'reload manager'"); //sintaxis de 1.2
     }
 }
 out("OK");
 
-// **** Create spool directories for monitor and fax
+// **** Crear los directorios de spool para monitor y fax
 if (!is_dir($amp_conf["ASTSPOOLDIR"]."/monitor"))
     amp_mkdir($amp_conf["ASTSPOOLDIR"]."/monitor","0766",true);
 if (!is_dir($amp_conf["ASTSPOOLDIR"]."/fax"))
     amp_mkdir($amp_conf["ASTSPOOLDIR"]."/fax","0766",true);
 
-// **** unixODBC DSNs used by res_odbc (CDR/CEL to asteriskcdrdb, func_odbc)
+// **** DSN de unixODBC usados por res_odbc (CDR/CEL hacia asteriskcdrdb, func_odbc)
 if (($dbengine == "mysqli" || $dbengine == "mysql") && !$dryrun) {
     outn("Checking ODBC DSNs in /etc/odbc.ini..");
     $odbc_result = install_odbc_ini($amp_conf);
     if ($odbc_result == 'added') {
         out("added");
-        // res_odbc gave up on the missing DSNs at load time: reconnect
+        // res_odbc se rindió con los DSN faltantes al cargar: reconectar
         exec("pgrep -x asterisk", $odbc_pgrep, $odbc_ret);
         if ($odbc_ret == 0) {
             foreach (array('res_odbc.so', 'cdr_adaptive_odbc.so', 'cel_odbc.so') as $odbc_mod) {
@@ -2119,20 +2119,20 @@ if (($dbengine == "mysqli" || $dbengine == "mysql") && !$dryrun) {
     } elseif ($odbc_result == 'unchanged') {
         out("OK");
     } else {
-        // install_odbc_ini() already printed why
+        // install_odbc_ini() ya imprimió el motivo
         out("[WARNING] /etc/odbc.ini was not updated: fix it and rerun install_amp, CDR/CEL will not reach the database");
     }
 }
 
-//Check to make sure database is installed
+//Comprobar que la base de datos esté instalada
 $sql = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '".$amp_conf["AMPDBNAME"]."'";
 if(!$db->getOne($sql)) {
     fatal('The '. $amp_conf["AMPDBNAME"] . ' ' . $amp_conf["AMPDBENGINE"] . ' database appears empty, try running with the "--cleaninstall --installdb" commands or install the database manually');
 }
-// **** Set permissions all files
+// **** Establecer permisos en todos los archivos
 
-// tell amportal/issabelpbx_engine to use amportal.conf and not bootstrap
-// if issabelpbx_settings has not been setup yet or you will get an error.
+// decirle a amportal/issabelpbx_engine que use amportal.conf y no bootstrap si
+// issabelpbx_settings aún no se ha configurado, o se producirá un error.
 //
 if ($install_files)
 {
@@ -2149,11 +2149,11 @@ if ($install_files)
     out("OK");
 }
 
-// Run through all the upgrade scripts starting at the specified version
+// Recorrer todos los scripts de actualización empezando en la versión especificada
 //
 upgrade_all($version);
 
-// Save $amp_conf variables so we can set the configured values
+// Guardar las variables $amp_conf para poder establecer los valores configurados
 if (($set_issabelpbx_settings && $force_amportal_conf) || (!file_exists('/etc/redhat-release')))  {
     $amp_conf_file = $amp_conf;
 }
@@ -2162,12 +2162,12 @@ issabelpbx_settings_init(true);
 out("..OK");
 
 outn("Setting manager password..");
-// the password goes on stdin: an argument would show in ps
+// la contraseña va por stdin: un argumento se vería en ps
 out(install_set_manager_password($amp_conf["AMPBIN"], $manager_pass) ? "..FAILED" : "..OK");
 
 
-/* /tmp/ipbx.lang (written by issabel-change-language as root) is trusted only
-   as a root-owned regular file nobody else can write: /tmp is world-writable */
+/* /tmp/ipbx.lang (escrito por issabel-change-language como root) solo es de confianza como archivo normal
+   propiedad de root que nadie más puede escribir: /tmp es escribible por todos */
 function ipbx_lang_file_trusted($f) {
     clearstatcache();
     return is_file($f) && !is_link($f) && fileowner($f) === 0 && (fileperms($f) & 0022) === 0;
@@ -2191,8 +2191,8 @@ if($language!="") {
     }
 }
 
-// TODO: if file is $force_amportal_conf let's go set any settings in issabelpbx_settings,
-//       question is, should we do this further up???
+// TODO: si el archivo es $force_amportal_conf, vamos a establecer cualquier ajuste en issabelpbx_settings; la
+//       pregunta es: ¿deberíamos hacer esto más arriba???
 //
 if (($set_issabelpbx_settings && $force_amportal_conf) || (!file_exists('/etc/redhat-release'))) {
     out("Setting issabelpbx settings from " . AMP_CONF);
@@ -2206,8 +2206,8 @@ if (($set_issabelpbx_settings && $force_amportal_conf) || (!file_exists('/etc/re
         }
     }
 } else {
-    //We are here mainly because of bug #6159
-    //Meaning they are installing this on CentOS manually so the above checks fail
+    //Estamos aquí principalmente por el bug #6159.
+    //Significa que lo están instalando en CentOS manualmente, así que las comprobaciones de arriba fallan
     global $webroot;
     if(isset($webroot) && !empty($webroot) && ($webroot != $amp_conf['AMPWEBROOT'])) {
         $issabelpbx_conf =& issabelpbx_conf::create();
@@ -2222,15 +2222,15 @@ if (($set_issabelpbx_settings && $force_amportal_conf) || (!file_exists('/etc/re
     }
 }
 
-// **** Generate AMP configs
+// **** Generar las configuraciones de AMP
 out("Generating AMP configs..");
 generate_configs();
 out("Generating AMP configs..OK");
 
 $version = install_getversion();
 
-// Now force an install for all modules that are packaged with the tarball
-// directory.
+// Ahora forzar una instalación de todos los módulos que están empaquetados con el directorio
+// del tarball.
 //
 if ($module_install && !$update_links) {
     install_modules();
@@ -2240,8 +2240,8 @@ if ($module_install && !$update_links) {
 }
 
 if($update_links) {
-    //copy framework into installed folder if it doesnt already exist
-    // as the asterisk user: the web root is its directory
+    //copiar framework a la carpeta instalada si aún no existe, como
+    // el usuario asterisk: el web root es su directorio
     $r = install_file_ops(array(
         array('op' => 'mkdir', 'path' => $amp_conf['AMPWEBROOT'].'/admin/modules/framework', 'mode' => 0755, 'recursive' => false),
         array('op' => 'copy', 'src' => __DIR__.'/module.xml', 'dst' => $amp_conf['AMPWEBROOT'].'/admin/modules/framework/module.xml', 'mode' => null),
@@ -2260,7 +2260,7 @@ if($install_moh) {
     install_engine_chown();
 }
 
-// **** Set reload flag for AMP admin
+// **** Establecer la marca de recarga para el admin de AMP
 needreload();
 
 if ($amp_conf["AMPWEBADDRESS"])
@@ -2286,7 +2286,7 @@ if($final_restart) {
     out("*************************************************************************",false);
 }
 
-// exit 1 when a step failed (install_error), after everything else ran
+// termina con 1 cuando falló un paso (install_error), después de ejecutar todo lo demás
 install_finish();
 
 // vim: set ts=4 sw=4 : //

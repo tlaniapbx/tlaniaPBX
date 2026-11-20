@@ -1,28 +1,28 @@
 <?php
 /*
- * Regression assertions for the tier-3 page-audit fixes in the phpagiconf and
- * asternicivr modules:
+ * Aserciones de regresión de las correcciones de auditoría de páginas de nivel 3 en los módulos phpagiconf y
+ * asternicivr:
  *
- *   H1  phpagiconf: GUI save wiped the stored AMI credentials because the form
- *       never sent an asmanager value (preg_split('#/#','') -> asman_user /
- *       asman_secret written as '', then phpagi.conf regenerated with empty
- *       AMI credentials). Fixed by (a) restoring username/secret form fields
- *       and (b) making phpagiconf_update() keep the stored values whenever the
- *       incoming combined string is empty or partial.
- *   M2  phpagiconf: unquoted $p_id / $p_asman_port interpolation in the CRUD
- *       moved to ? placeholders + IsError handling (F4-A/F4-B pattern).
- *   H3  asternicivr: page.asternic.php called asternicivr_get_details(), a
- *       function deleted upstream together with the asternicivr_options table
- *       when the setting moved to Advanced Settings (IVR_REGISTER_OPTIONS_
- *       ASTERNIC) -> PHP 8 fatal on ?display=asternic. The dead form (whose
- *       save processor is equally gone) is replaced by an explicit escaped
- *       admin notice + return.
- *   L4  phpagiconf page: form_action_bar($extdisplay) on an unset variable ->
- *       $extdisplay ?? ''; asternic REQUEST_URI echo removed with the form.
+ *   H1  phpagiconf: el guardado desde la GUI borraba las credenciales AMI almacenadas porque el formulario
+ *       nunca enviaba un valor asmanager (preg_split('#/#','') -> asman_user /
+ *       asman_secret escritos como '', y luego phpagi.conf se regeneraba con credenciales
+ *       AMI vacías). Corregido (a) restaurando los campos de formulario usuario/secreto
+ *       y (b) haciendo que phpagiconf_update() conserve los valores almacenados siempre que
+ *       la cadena combinada entrante esté vacía o sea parcial.
+ *   M2  phpagiconf: interpolación sin entrecomillar de $p_id / $p_asman_port en el CRUD
+ *       movida a marcadores ? + manejo de IsError (patrón F4-A/F4-B).
+ *   H3  asternicivr: page.asternic.php llamaba a asternicivr_get_details(), una
+ *       función eliminada en upstream junto con la tabla asternicivr_options
+ *       cuando el ajuste pasó a Advanced Settings (IVR_REGISTER_OPTIONS_
+ *       ASTERNIC) -> fatal de PHP 8 en ?display=asternic. El formulario muerto (cuyo
+ *       procesador de guardado también desapareció) se reemplaza por un aviso
+ *       de administrador explícito y escapado + return.
+ *   L4  página de phpagiconf: form_action_bar($extdisplay) sobre una variable sin definir ->
+ *       $extdisplay ?? ''; se eliminó el echo de REQUEST_URI de asternic junto con el formulario.
  *
- * The pages need a full IssabelPBX bootstrap, so the fixed shapes are pinned
- * at source level; the phpagiconf CRUD itself is loaded with a stub DB and
- * exercised directly (keep-stored merge, ? binding, add() defaults).
+ * Las páginas necesitan un bootstrap completo de IssabelPBX, así que las formas corregidas se fijan
+ * a nivel de código fuente; el CRUD de phpagiconf se carga con una BD simulada y
+ * se ejercita directamente (fusión que conserva lo almacenado, enlace con ?, valores por defecto de add()).
  *
  * Usage: php framework/tests/tier_wave_pages_fixes_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any fails.
@@ -73,7 +73,7 @@ function func_src($rel, $func) {
 	return $end === false ? null : substr($src, $m[0][1], $end - $m[0][1] + 2);
 }
 
-/* ---- H3: asternicivr page no longer calls the deleted getter ---- */
+/* ---- H3: la página de asternicivr ya no llama al getter eliminado ---- */
 $ast = src('asternicivr/page.asternic.php');
 check('h3: page.asternic.php has no asternicivr_get_details() call left',
 	strpos($ast, 'asternicivr_get_details') === false);
@@ -84,11 +84,11 @@ check('h3: page degrades to an explicit admin notice and returns',
 check('h3: auth guard still the first statement of the page',
 	strpos($ast, "if (!defined('ISSABELPBX_IS_AUTH'))") !== false
 	&& strpos($ast, 'asternicivr_get_details') === false);
-/* L4b: the dead form went away with its unescaped REQUEST_URI echo */
+/* L4b: el formulario muerto desapareció junto con su echo de REQUEST_URI sin escapar */
 check('l4: no unescaped $_SERVER[\'REQUEST_URI\'] echo remains in the page',
 	strpos($ast, '$_SERVER[\'REQUEST_URI\']') === false);
 
-/* ---- H1: phpagiconf form carries the AMI username/secret fields ---- */
+/* ---- H1: el formulario de phpagiconf incluye los campos de usuario/secreto de AMI ---- */
 $page = src('phpagiconf/page.phpagiconf.php');
 check('h1: form has the restored asman_user input',
 	strpos($page, 'name="asman_user"') !== false);
@@ -98,7 +98,7 @@ check('h1: page folds the form fields into the combined asmanager value',
 	strpos($page, "if (\$asmanager === '' && (\$asman_user !== '' || \$asman_secret !== ''))") !== false
 	&& strpos($page, "\$asmanager = \$asman_user.'/'.\$asman_secret;") !== false);
 
-/* ---- H1b: phpagiconf_update never wipes stored AMI credentials ---- */
+/* ---- H1b: phpagiconf_update nunca borra las credenciales AMI almacenadas ---- */
 $upd = func_src('phpagiconf/functions.inc.php', 'phpagiconf_update');
 check('h1b: phpagiconf_update found in source', $upd !== null);
 if ($upd !== null) {
@@ -112,7 +112,7 @@ if ($upd !== null) {
 		&& strpos($upd, '$current[\'asman_secret\']') !== false);
 }
 
-/* ---- M2: phpagiconf CRUD fully parameterized ---- */
+/* ---- M2: CRUD de phpagiconf totalmente parametrizado ---- */
 check('m2: update binds asman_port and phpagiid with ? placeholders',
 	$upd !== null
 	&& strpos($upd, 'asman_port = ?') !== false
@@ -138,11 +138,11 @@ check('m2: both CRUD helpers go through $db->query with IsError handling',
 	&& strpos($upd, '$db->query(') !== false && strpos($upd, 'IsError') !== false && strpos($upd, 'die_issabelpbx') !== false
 	&& strpos($add, '$db->query(') !== false && strpos($add, 'IsError') !== false && strpos($add, 'die_issabelpbx') !== false);
 
-/* ---- L4a: phpagiconf page defaults $extdisplay ---- */
+/* ---- L4a: la página de phpagiconf define un valor por defecto para $extdisplay ---- */
 check('l4: form_action_bar receives a defaulted $extdisplay',
 	strpos($page, 'form_action_bar($extdisplay ?? \'\')') !== false);
 
-/* ---- behavior: exercise the CRUD through a stub DB ---- */
+/* ---- comportamiento: ejercitar el CRUD mediante una BD simulada ---- */
 class twp_stub_db {
 	public $queries = array();
 	public $row = array('asman_user' => 'storeduser', 'asman_secret' => 'storedsecret');
@@ -160,7 +160,7 @@ require $root.'/phpagiconf/functions.inc.php';
 
 $update_sql = 'UPDATE phpagiconf SET `debug` = ?, error_handler = ?, err_email = ?, hostname = ?, tempdir = ?, festival_text2wave = ?, asman_server = ?, asman_port = ?, asman_user = ?, asman_secret = ?, cepstral_swift = ?, cepstral_voice = ?, setuid = ?, basedir = ? WHERE phpagiid = ?';
 
-/* column order of the bound params array (indexes 8/9 = asman_user/secret, 14 = id) */
+/* orden de columnas del arreglo de parámetros enlazados (índices 8/9 = asman_user/secret, 14 = id) */
 $db->queries = array();
 phpagiconf_update(1, 0, 1, 'a@b.c', 'host', '/tmp', '/usr/bin/text2wave', 'localhost', 5038, '', '/opt/swift/bin/swift', 'David', 0, '/var/lib/asterisk/agi-bin/');
 check('b1: empty asmanager keeps the stored AMI credentials (no wipe)',
@@ -207,9 +207,9 @@ check('b6: add() with combined "user/secret" splits (limit 2) and binds both par
 	count($db->queries) === 1
 	&& $db->queries[0][2][8] === 'plainuser' && $db->queries[0][2][9] === 'nopass');
 
-/* R9 (2026-11-16 review): every phpagiconf input value is HTML-escaped
- * (DB values after extract(), or the request when no row exists), and the
- * AMI secret is a password field instead of clear text. */
+/* R9 (revisión del 2026-11-16): cada valor de input de phpagiconf se escapa a HTML
+ * (valores de BD tras extract(), o la petición cuando no existe fila), y el
+ * secreto AMI es un campo de contraseña en lugar de texto claro. */
 $pg = file_get_contents($root.'/phpagiconf/page.phpagiconf.php');
 check('R9: no raw value="<?php echo $var ?>" left in phpagiconf',
 	!preg_match('/value="<\?php echo \$\w+;?\s*\?>"/', $pg));

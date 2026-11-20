@@ -5,13 +5,13 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //    Copyright 2013 Schmooze Com Inc.
 //
 
-/* paging_init - Is run every time the page is loaded, checks
-   to make sure that the database is current and loaded, if not,
-   it propogates it. I expect that extra code will go here to 
-   check for version upgrades, etc, of the paging database, to
-   allow for easy upgrades. */
+/* paging_init - Se ejecuta cada vez que se carga la página, comprueba
+   que la base de datos esté actualizada y cargada; si no,
+   la puebla. Espero que aquí vaya código adicional para 
+   comprobar actualizaciones de versión, etc., de la base de datos de paging, para
+   facilitar las actualizaciones. */
 
-//    Generates dialplan for paging  - is called from retrieve_conf
+//    Genera el dialplan de paging - se invoca desde retrieve_conf
 
 function paging_get_config($engine) {
     global $db, $ext, $chan_dahdi, $version, $amp_conf, $conferences_conf;
@@ -20,24 +20,24 @@ function paging_get_config($engine) {
             $ast_ge_14 = version_compare($version, "1.4", "ge");
             $ast_ge_10 = version_compare($version, '10', 'ge');
 
-            // setup for intercom
+            // configuración para intercom
             $fcc = new featurecode('paging', 'intercom-prefix');
             $intercom_code = $fcc->getCodeActive();
             unset($fcc);
 
-            // Since these are going down channel local, set ALERT_INFO and SIPADDHEADER which will be set in dialparties.agi
-            // no point in even setting the headers here they will get lost in channel local
+            // Como esto va por channel local, establecer ALERT_INFO y SIPADDHEADER, que se fijarán en dialparties.agi
+            // no tiene sentido ni establecer aquí las cabeceras, se perderán en channel local
             //
 
-            /* Set these up once here and in intercom so that autoanswer macro does not have
-             * to go through this for every single extension which causes a lot of extra overhead
-             * with big page groups
+            /* Configurar esto una vez aquí y en intercom para que la macro autoanswer no tenga
+             * que pasar por esto en cada extensión, lo que causa mucha sobrecarga
+             * con grupos de paging grandes
              */
 
             $has_answermacro = false;
 
-            // Header values only: func-set-sipheader stores them in HASH(__SIPHEADERS,<name>)
-            // and func-apply-sipheaders adds the header name itself.
+            // Solo valores de cabecera: func-set-sipheader los guarda en HASH(__SIPHEADERS,<name>)
+            // y func-apply-sipheaders agrega el nombre de la cabecera.
             $alertinfo = 'Ring Answer';
             $callinfo  = '<uri>\;answer-after=0';
             $sipuri    = 'intercom=true';
@@ -94,7 +94,7 @@ function paging_get_config($engine) {
                 $ext->add($context, $code, '', new ext_gotoif('$["${DEVICES}" = "" ]', 'end'));
                 $ext->add($context, $code, '', new ext_setvar('LOOPCNT', '${FIELDQTY(DEVICES,&)}'));
 
-                /* Set these up so that macro-autoanswer doesn't have to
+                /* Configurar esto para que macro-autoanswer no tenga que
                  */
                 $ext->add($context, $code, '', new ext_setvar('_SIPURI', ''));
                 if (trim($alertinfo) != "") {
@@ -121,7 +121,7 @@ function paging_get_config($engine) {
                 $ext->add($context, $code, '', new ext_gotoif('$[${LOOPCNT} > 1 ]', 'pagemode'));
                 $ext->add($context, $code, '', new ext_macro('autoanswer','${DEVICES}'));
 
-                // ChanIsAvail option 'j' (priority jumping) is gone; branch on AVAILORIGCHAN instead
+                // la opción 'j' de ChanIsAvail (salto de prioridad) ya no existe; ramificar con AVAILORIGCHAN
                 $ext->add($context, $code, 'check', new ext_chanisavail('${DIAL}', 's'));
                 $ext->add($context, $code, '', new ext_gotoif('$["${AVAILORIGCHAN}" = ""]', 'end'));
                 $ext->add($context, $code, '', new ext_noop_trace('AVAILCHAN: ${AVAILCHAN}, AVAILORIGCHAN: ${AVAILORIGCHAN}, AVAILSTATUS: ${AVAILSTATUS}',5));
@@ -265,38 +265,38 @@ function paging_get_config($engine) {
                 $ext->add($context, $offcode, '', new ext_macro('hangupcall'));
             }
 
-            /* Create macro-autoanswer that will try to intelligently set the
-               required parameters to handle paging. Eventually it will use
-                 known device information.
+            /* Crear macro-autoanswer, que intentará establecer de forma inteligente los
+               parámetros requeridos para manejar el paging. Eventualmente usará
+                 la información conocida del dispositivo.
 
-                This macro does the following:
+                Esta macro hace lo siguiente:
 
-                Input:  IssabelPBX Device number to be called requiring autoanswer
-                Output: ${DIAL} Channel Variable with the dial string to be called
-                        Appropriate SIP headers added
-                                Other special requirements that may be custom for this device
+                Entrada:  número de dispositivo de IssabelPBX a llamar que requiere autoanswer
+                Salida: variable de canal ${DIAL} con la cadena de marcación a llamar
+                        Cabeceras SIP apropiadas agregadas
+                                Otros requisitos especiales que pueden ser personalizados para este dispositivo
 
-                1. Set ${DIAL} to the device's dial string
-                2. If there is a device specific macro defined in the DEVICE's object
-                   (DEVICE/<devicenum>/autoanswer/macro) then execute that macro and end
-                3. Try to identify endpoints by their useragents that may need known
-                   changes and make those changes. These are generated from the
-                     paging_autoanswer table so users can extend them, if any are present
-                5. Set the variables and end unless a useragent specific ANSWERMACRO is
-                   defined in which case call it and end.
+                1. Establecer ${DIAL} con la cadena de marcación del dispositivo
+                2. Si hay una macro específica del dispositivo definida en el objeto DEVICE
+                   (DEVICE/<devicenum>/autoanswer/macro), ejecutar esa macro y terminar
+                3. Intentar identificar por su useragent los endpoints que puedan necesitar
+                   cambios conocidos y hacer esos cambios. Se generan a partir de la
+                     tabla paging_autoanswer para que los usuarios puedan ampliarlos, si hay alguno
+                5. Establecer las variables y terminar, salvo que haya un ANSWERMACRO específico del
+                   useragent, en cuyo caso se llama y se termina.
 
-                This macro is called for intercoming and paging to try and enable the
-                target device to auto-answer. Devices with special needs can be handled
-                with the device specific macro. For example, if you have a device that
-                can not auto-answer except by specifically configuring a line key on
-                the device that always answers, you could use a device specific macro
-                to change the dialstring. If you had a set of such devices, you could
-                standardize on the device numbers (e.g. nnnn for normal calls and 2nnnn
-                for auto-answer calls). You could then create a general purpose macro
-                to modify the dial string accordingly. Provisioning tools will be able
-                to take advantage of setting and creating such an ability.
-                If you have a set of devices that can be identified with a SIP useragent
-                then you can use a general macro without setting info in each device.
+                Esta macro se invoca para intercom y paging para intentar habilitar el
+                auto-answer del dispositivo destino. Los dispositivos con necesidades especiales se pueden manejar
+                con la macro específica del dispositivo. Por ejemplo, si tiene un dispositivo que
+                no puede hacer auto-answer salvo configurando específicamente una tecla de línea en
+                el dispositivo que siempre contesta, podría usar una macro específica del dispositivo
+                para cambiar la cadena de marcación. Si tuviera un conjunto de tales dispositivos, podría
+                estandarizar los números de dispositivo (p. ej. nnnn para llamadas normales y 2nnnn
+                para llamadas con auto-answer). Luego podría crear una macro de propósito general
+                para modificar la cadena de marcación en consecuencia. Las herramientas de aprovisionamiento podrán
+                aprovechar la posibilidad de establecer y crear tal capacidad.
+                Si tiene un conjunto de dispositivos que se pueden identificar con un useragent SIP
+                puede usar una macro general sin definir información en cada dispositivo.
              */
 
             $autoanswer_arr = paging_get_autoanswer_useragents();
@@ -304,20 +304,20 @@ function paging_get_config($engine) {
             $macro = 'macro-autoanswer';
             $ext->add($macro, "s", '', new ext_setvar('DIAL', '${DB(DEVICE/${ARG1}/dial)}'));
 
-            // If we are in DAHDI compat mode, then we need to substitute DAHDI for ZAP
+            // Si estamos en modo de compatibilidad DAHDI, hay que sustituir ZAP por DAHDI
             if ($chan_dahdi) {
                 $ext->add($macro, "s", '', new ext_execif('$["${DIAL:0:3}" = "ZAP"]', 'Set','DIAL=DAHDI${DIAL:3}'));
             }
             $ext->add($macro, "s", '', new ext_gotoif('$["${DB(DEVICE/${ARG1}/autoanswer/macro)}" != "" ]', 'macro'));
 
-            // If there are no phone specific auto-answer vars, then we don't care what the phone is below
+            // Si no hay variables de auto-answer específicas del teléfono, no importa qué teléfono sea más abajo
             //
             if (!empty($autoanswer_arr)) {
-                // SIPPEER() was chan_sip only. With PJSIP the user agent belongs to the registered
-                // contact: read the first contact of the AOR (named like the device) and its user_agent.
+                // SIPPEER() era solo de chan_sip. Con PJSIP el user agent pertenece al contacto
+                // registrado: leer el primer contacto del AOR (con el nombre del dispositivo) y su user_agent.
                 $ext->add($macro, "s", '', new ext_setvar('phone', ''));
-                // chan_sip devices (Asterisk <= 20 with chan_sip loaded) keep the SIPPEER() lookup.
-                // Decided when the dialplan is generated: SIPPEER() does not exist without chan_sip.
+                // los dispositivos chan_sip (Asterisk <= 20 con chan_sip cargado) conservan la consulta SIPPEER().
+                // Se decide al generar el dialplan: SIPPEER() no existe sin chan_sip.
                 $chan_sip_ok = function_exists('core_chan_sip_available') ? core_chan_sip_available()
                     : (isset($version) && version_compare($version, '21', 'lt'));
                 if ($chan_sip_ok) {
@@ -331,13 +331,13 @@ function paging_get_config($engine) {
                 $ext->add($macro, "s", '', new ext_setvar('phone', '${PJSIP_CONTACT(${CUT(PAGE_UA_CONTACTS,\\,,1)},user_agent)}'));
                 $ext->add($macro, "s", 'uadone', new ext_noop('phone user agent: ${phone}'));
             }
-            // We used to set all the variables here (ALERTINFO, CALLINFO, etc. That has been moved to each
-            // paging group and the intercom main macro, since it was redundant for every phone causing a lot
-            // of overhead with large page groups.
+            // Antes se establecían aquí todas las variables (ALERTINFO, CALLINFO, etc.). Eso se movió a cada
+            // grupo de paging y a la macro principal de intercom, ya que era redundante para cada teléfono y causaba mucha sobrecarga
+            // con grupos de paging grandes.
             //
 
-            // Defaults are setup, now make specific adjustments for detected phones
-            // These come from the SQL table as well where installations can make customizations
+            // Los valores predeterminados están listos, ahora hacer ajustes específicos para los teléfonos detectados
+            // Estos también provienen de la tabla SQL, donde las instalaciones pueden hacer personalizaciones
             //
             foreach ($autoanswer_arr as $autosetting) {
                 $useragent   = trim($autosetting['useragent']);
@@ -351,7 +351,7 @@ function paging_get_config($engine) {
                 switch (ltrim($autovar,'_')) {
                     case 'ANSWERMACRO':
                         $has_answermacro = true;
-                        // fall through - no break on purpose
+                        // continúa al siguiente caso (fall through), sin break a propósito
                     case 'ALERTINFO':
                     case 'CALLINFO':
                     case 'SIPURI':
@@ -366,7 +366,7 @@ function paging_get_config($engine) {
                 }
             }
 
-            // Now any adjustments have been made, set the headers and done
+            // Ya hechos los ajustes, establecer las cabeceras y terminar
             //
             if ($has_answermacro) {
                 $ext->add($macro, "s", '', new ext_gotoif('$["${ANSWERMACRO}" != ""]','macro2'));
@@ -374,10 +374,10 @@ function paging_get_config($engine) {
             $ext->add($macro, "s", '', new ext_gosubif('$["${ALERT_INFO}"!="" & "${HASH(SIPHEADERS,Alert-Info)}"=""]', 'func-set-sipheader,s,1', false, 'Alert-Info,${ALERT_INFO}', false));
             $ext->add($macro, "s", '', new ext_gosubif('$["${CALLINFO}"!="" & "${HASH(SIPHEADERS,Call-Info)}"=""]', 'func-set-sipheader,s,1',false,'Call-Info,${CALLINFO}', false));
             $ext->add($macro, "s", '', new ext_execif('$["${SIPURI}" != ""]', 'Set','__SIP_URI_OPTIONS=${SIPURI}'));
-            // Macro() returned to the caller at the end of a macro; with the
-            // Gosub port the labelled branches below (placed with a priority
-            // gap) were reached by falling through, which hung up the page
-            // leg. Each path now returns explicitly.
+            // Macro() regresaba al llamante al final de una macro; con el
+            // port a Gosub, las ramas etiquetadas de abajo (colocadas con un
+            // salto de prioridad) se alcanzaban por caída directa, lo que colgaba la
+            // pierna del paging. Ahora cada ruta retorna explícitamente.
             $ext->add($macro, "s", '', new ext_return());
             $ext->add($macro, "s", 'macro', new ext_macro('${DB(DEVICE/${ARG1}/autoanswer/macro)}','${ARG1}'), 'n',2);
             $ext->add($macro, "s", '', new ext_return());
@@ -387,7 +387,7 @@ function paging_get_config($engine) {
             }
 
 
-            // Macro to apply SIP Headers to channel.
+            // Macro para aplicar las cabeceras SIP al canal.
             //   function ext_gosubif($condition, $true_priority, $false_priority = false, $true_args = '', $false_args = '') {
             //
             $ext->add("autoanswer", "s", '', new ext_gosubif('$["${ARG1}" != ""]', 'func-set-sipheader,s,1', false, 'Alert-Info,${ARG1}'));
@@ -395,8 +395,8 @@ function paging_get_config($engine) {
             $ext->add("autoanswer", "s", '', new ext_gosub('func-apply-sipheaders,s,1'));
             $ext->add("autoanswer", "s", '', new ext_return());
 
-            //auto answer stuff
-            //set autoanswer variables
+            //cosas de auto answer
+            //establecer las variables de autoanswer
             if (!empty($custom_vars)) {
                 foreach ($custom_vars as $key => $value) {
                     $ext->add($apppaging, '_AUTOASWER.', '', new ext_setvar('_'.ltrim($key,'_'), $value));
@@ -405,7 +405,7 @@ function paging_get_config($engine) {
                 $ext->add($apppaging, '_AUTOASWER.', '', new ext_return());
             }
 
-            // Setup Variables before AGI script
+            // Configurar variables antes del script AGI
             //
             $ext->add($apppaging, 'ssetup', '', new ext_set('_SIPURI', ''));
             if (isset($alertinfo) && trim($alertinfo) != "") {
@@ -431,9 +431,9 @@ function paging_get_config($engine) {
             $ext->add($apppaging, 'ssetup', '', new ext_set('PAGE_CONF', '${EPOCH}${RAND(100,999)}'));
             $ext->add($apppaging, 'ssetup', '', new ext_return());
                 
-            // Normal page version (now used for Force also)
-            // If we had any custom_vars then call the AUTOASWER subroutine first, otherwise go
-            // straight to macro-autoanswer
+            // Versión normal del paging (ahora también usada para Force)
+            // Si había custom_vars, invocar primero la subrutina AUTOASWER; de lo contrario ir
+            // directo a macro-autoanswer
             if (!empty($custom_vars)) {
                 $ext->add($apppaging, "_PAGE.", 'SKIPCHECK', new ext_gosub('AUTOASWER${EXTEN:4},1'));
             } else {
@@ -442,30 +442,30 @@ function paging_get_config($engine) {
             $ext->add($apppaging, "_PAGE.", '', new ext_dial('${DIAL}','${DTIME},${DOPTIONS}b(autoanswer^s^1(${ALERTINFO},${CALLINFO}))'));
             $ext->add($apppaging, "_PAGE.", 'skipself', new ext_hangup());
 
-            // Try ChanSpy Version
+            // Probar la versión ChanSpy
             $ext->add($apppaging, "_SPAGE.", 'chanspy', new ext_chanspy('${SP_DEVICE}-','qW'));
             $ext->add($apppaging, "_SPAGE.", '', new ext_hangup());
 
             $apppagegroups = 'app-pagegroups';
-            // Now get a list of all the paging groups...
+            // Ahora obtener una lista de todos los grupos de paging...
             $sql = "SELECT page_group, force_page, duplex FROM paging_config";
             $paging_groups = $db->getAll($sql, DB_FETCHMODE_ASSOC);
             
             if (!$paging_groups) {
-                break;//no need to continue if we dont have any pagegroups
+                break;//no hace falta continuar si no tenemos grupos de paging
             }
 
-            // If Asterisk 10 and app_confbridge:
+            // Si es Asterisk 10 y app_confbridge:
             //
-            // Common to admin:
-            //  d: dynamically addd conf
-            //  o: talker optimization (don't mix non-talkers)
-            //  q: quiet mode no enter/leave sounds
-            //  x: close conf when last marked user exits
+            // Común a admin:
+            //  d: conferencia agregada dinámicamente
+            //  o: optimización de hablantes (no mezclar a los que no hablan)
+            //  q: modo silencioso, sin sonidos de entrada/salida
+            //  x: cerrar la conferencia cuando sale el último usuario marcado
             //
-            // Not in Admin:
+            // No en Admin:
             //  1: ???
-            //  s: present menu
+            //  s: presentar menú
 
             if ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && $ast_ge_10 
                 && isset($conferences_conf) && is_a($conferences_conf, "conferences_conf")) {
@@ -505,22 +505,22 @@ function paging_get_config($engine) {
                     die_issabelpbx($all_exts->getDebugInfo());
                 }
                     
-                // Create the paging context that is used in the paging application for each phone to auto-answer
-                //add ext-paging with goto's to our app-paging context and a hint for the page
+                // Crear el contexto de paging usado en la aplicación de paging para que cada teléfono haga auto-answer
+                //agregar ext-paging con gotos a nuestro contexto app-paging y un hint para el paging
                 $extpaging = 'ext-paging';
                 $ext->add($extpaging, $grp, '', new ext_goto($apppagegroups . ',' . $grp . ',1'));
                 $ext->addInclude('from-internal-noxfer-additional',$extpaging, _dgettext('paging','Paging and Intercom'));
                 $ext->addHint($extpaging, $grp, 'Custom:PAGE' . $grp);
                     
-                //app-page dialplan
+                //dialplan de app-page
                     
                 $ext->add($apppagegroups, $grp, '', new ext_macro('user-callerid'));
                 $ext->add($apppagegroups, $grp, '', new ext_set('_PAGEGROUP', $grp));
                     
-                //if page group it in use, goto to busy
+                //si el grupo de paging está en uso, ir a busy
                 $ext->add($apppagegroups, $grp, 'busy-check', new ext_gotoif('$[${TRYLOCK(apppagegroups'. $grp .')}]', '', 'busy'));
                     
-                //set blf to in use
+                //poner el blf en uso
                 $ext->add($apppagegroups, $grp, 'devstate', new ext_setvar('DEVICE_STATE(Custom:PAGE' . $grp .')', 'INUSE'));
                     
                 $ext->add($apppagegroups, $grp, '', new ext_answer(''));
@@ -534,33 +534,33 @@ function paging_get_config($engine) {
                 }
                 $ext->add($apppagegroups, $grp, 'agi', new ext_agi('page.agi'));            
 
-                //we cant use originate from the dialplan as the dialplan command is not asynchronous
-                //we would like to though...
-                //this code here as a sign of hope -MB
+                //no podemos usar originate desde el dialplan porque el comando de dialplan no es asíncrono
+                //nos gustaría poder hacerlo...
+                //este código está aquí como señal de esperanza -MB
                 /*foreach ($page_members as $member) {
                         $ext->add($apppagegroups, $grp, 'page', new ext_originate($member,'app','meetme', '${PAGE_CONF}\,${PAGE_CONF_OPTS}'));
                 }*/                    
-                // TODO this is the master so set appropriate
-                //      This is what everyone else has: 1doqsx
-                //      Common:
-                //        d: dynamically addd conf
-                //        o: talker optimization (don't mix non-talkers)
-                //        q: quiet mode no enter/leave sounds
-                //        x: close conf when last marked user exits
-                //      Added:
-                //          w: W() wait until marked user enters conf
-                //          A: Set marked mode
-                //          G: G() Play an intro announcemend in conference
-                //      Removed:
+                // TODO este es el maestro, así que establecer lo apropiado
+                //      Esto es lo que tienen todos los demás: 1doqsx
+                //      Común:
+                //        d: conferencia agregada dinámicamente
+                //        o: optimización de hablantes (no mezclar a los que no hablan)
+                //        q: modo silencioso, sin sonidos de entrada/salida
+                //        x: cerrar la conferencia cuando sale el último usuario marcado
+                //      Agregado:
+                //          w: W() esperar hasta que entre un usuario marcado a la conferencia
+                //          A: establecer modo marcado
+                //          G: G() reproducir un anuncio de introducción en la conferencia
+                //      Eliminado:
                 //        1: ???
-                //        s: present menu
+                //        s: presentar menú
                 //
                 //
                 if ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && $ast_ge_10) { 
                     $ext->add($apppagegroups, $grp, '', new ext_set('CONFBRIDGE(user,template)', $pud));
                     $ext->add($apppagegroups, $grp, '', new ext_set('CONFBRIDGE(user,admin)', 'yes'));
                     $ext->add($apppagegroups, $grp, '', new ext_set('CONFBRIDGE(user,marked)', 'yes'));
-                    // TODO: should I have no menu?
+                    // TODO: ¿debería no tener menú?
                     $ext->add($apppagegroups, $grp, 'page', new ext_meetme('${PAGE_CONF}',',','admin_menu'));
                 } else {
                     $ext->add($apppagegroups, $grp, 'page', new ext_meetme('${PAGE_CONF}', 'dqwxAG'));
@@ -575,18 +575,18 @@ function paging_get_config($engine) {
             $ext->add($apppagegroups, 'h', '', 
                 new ext_execif('$[${ISNULL(${PAGE${PAGEGROUP}BUSY})}]', 'Set', 'DEVICE_STATE(Custom:PAGE${PAGEGROUP})=NOT_INUSE'));
             
-            //page playback
+            //reproducción del paging
             $c = 'app-page-stream';
             $ext->add($c, 's', '', new ext_wait(1));
             $ext->add($c, 's', '', new ext_answer());
 
-            // TODO: PAGE_CONF_OPTS reset in agi script so just use proper context if 10+confbridge no mute
-            // x: close conf when last marked user exits
-            // q: quiet mode no enter/leave sounds
+            // TODO: PAGE_CONF_OPTS se restablece en el script agi, así que usar simplemente el contexto adecuado si es 10+confbridge sin mute
+            // x: cerrar la conferencia cuando sale el último usuario marcado
+            // q: modo silencioso, sin sonidos de entrada/salida
             //
-            // TODO: Ideally what we want is to mark the stream and wait for that, if no stream then no wait for makred user. However
-            //       it seems like to end a conference you have to have the kick after last marked user since there doesn't have to be
-            //       an admin as far as I can tell.
+            // TODO: Idealmente lo que queremos es marcar el stream y esperar eso; si no hay stream, no esperar al usuario marcado. Sin embargo,
+            //       parece que para terminar una conferencia hay que hacer kick después del último usuario marcado, ya que no tiene que haber
+            //       un admin, hasta donde puedo ver.
             //
             //
             if ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && $ast_ge_10) { 
@@ -602,10 +602,10 @@ function paging_get_config($engine) {
     }
 }
 
-// This is the hook for 'destinations'
+// Este es el hook para 'destinations'
 function paging_destinations() {
     $results = paging_list();
-    // return an associative array with destination and description
+    // devolver un arreglo asociativo con destino y descripción
         $extens = array();
     if (isset($results)) {
         foreach($results as $result){
@@ -623,13 +623,13 @@ function paging_getdest($exten) {
 }
 
 /**
- * Return the value of a SIP header setting without its "Name:" prefix.
+ * Devuelve el valor de un ajuste de cabecera SIP sin su prefijo "Name:".
  *
- * paging_autoanswer rows historically store full header lines such as
- * "Alert-Info: Ring Answer" (the chan_sip SIPAddHeader form). The headers are
- * now set through HASH(__SIPHEADERS,<name>) and func-apply-sipheaders, which
- * adds the header name itself, so the prefix must not reach the dialplan.
- * Stored rows are left untouched; the prefix is removed at generation time.
+ * Las filas de paging_autoanswer históricamente guardan líneas de cabecera completas como
+ * "Alert-Info: Ring Answer" (la forma SIPAddHeader de chan_sip). Las cabeceras
+ * ahora se establecen mediante HASH(__SIPHEADERS,<name>) y func-apply-sipheaders, que
+ * agrega el nombre de la cabecera, por lo que el prefijo no debe llegar al dialplan.
+ * Las filas almacenadas no se tocan; el prefijo se quita al generar.
  */
 function paging_header_value($name, $setting) {
     $setting = trim((string)$setting);
@@ -751,7 +751,7 @@ function paging_get_devs($grp) {
 function paging_get_pagingconfig($grp) {
     global $db;
 
-    // Just in case someone's trying to be smart with a SQL injection.
+    // Por si alguien intenta pasarse de listo con una inyección SQL.
     $grp = $db->escapeSimple($grp); 
 
     $sql = "SELECT * FROM paging_config WHERE page_group='$grp'";
@@ -772,16 +772,16 @@ function paging_get_pagingconfig($grp) {
 function paging_modify($oldxtn, $xtn, $plist, $force_page, $duplex, $description='', $default_group=0) {
     global $db;
 
-    // Just in case someone's trying to be smart with a SQL injection.
+    // Por si alguien intenta pasarse de listo con una inyección SQL.
     $xtn = $db->escapeSimple($xtn);
 
-    // Delete it if it's there.
+    // Eliminarlo si existe.
     paging_del($oldxtn);
 
-    // Now add it all back in.
+    // Ahora agregarlo todo de nuevo.
     paging_add($xtn, $plist, $force_page, $duplex, $description, $default_group);
 
-    // Aaad we need a reload.
+    // Y necesitamos una recarga.
     needreload();
 
 }
@@ -809,8 +809,8 @@ function paging_del($xtn) {
 function paging_add($xtn, $plist, $force_page, $duplex, $description, $default_group) {
     global $db;
 
-    // $plist contains a string of extensions, with \n as a seperator. 
-    // Split that up first.
+    // $plist contiene una cadena de extensiones, con \n como separador. 
+    // Dividirla primero.
     if (is_array($plist)) {
         $xtns = $plist;
     } else {
@@ -818,7 +818,7 @@ function paging_add($xtn, $plist, $force_page, $duplex, $description, $default_g
     }
     foreach (array_keys($xtns) as $val) {
         $val = $db->escapeSimple(trim($xtns[$val]));
-        // Sanity check input.
+        // Comprobar la validez de la entrada.
         
         $sql = "INSERT INTO paging_groups(page_number, ext) VALUES ('$xtn', '$val')";
         $db->query($sql);
@@ -868,7 +868,7 @@ function paging_configpageinit($pagename) {
     $extension = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
     $tech_hardware = isset($_REQUEST['tech_hardware'])?$_REQUEST['tech_hardware']:null;
 
-    // We only want to hook 'devices' or 'extensions' pages.
+    // Solo queremos enganchar las páginas 'devices' o 'extensions'.
     if ($pagename != 'devices' && $pagename != 'extensions') {
         return true;
     }
@@ -877,10 +877,10 @@ function paging_configpageinit($pagename) {
         paging_applyhooks();
         $currentcomponent->addprocessfunc('paging_configprocess', 8);
     } elseif ($action=="add") {
-        // We don't need to display anything on an 'add', but we do need to handle returned data.
+        // No necesitamos mostrar nada en un 'add', pero sí procesar los datos devueltos.
         $currentcomponent->addprocessfunc('paging_configprocess', 8);
     } elseif ($extdisplay != '') {
-        // We're now viewing an extension, so we need to display _and_ process.
+        // Ahora se está viendo una extensión, así que hay que mostrar _y_ procesar.
         paging_applyhooks();
         $currentcomponent->addprocessfunc('paging_configprocess', 8);
     }
@@ -889,8 +889,8 @@ function paging_configpageinit($pagename) {
 function paging_applyhooks() {
     global $currentcomponent;
 
-    // Add the 'process' function - this gets called when the page is loaded, to hook into 
-    // displaying stuff on the page.
+    // Agregar la función 'process': se invoca cuando se carga la página, para engancharse a
+    // la visualización de contenido en la página.
     $currentcomponent->addoptlistitem('page_group', '0', __("Exclude"));
     $currentcomponent->addoptlistitem('page_group', '1', __("Include"));
     $currentcomponent->setoptlistopts('page_group', 'sort', false);
@@ -900,16 +900,16 @@ function paging_applyhooks() {
 
 /*
 */
-// This is called before the page is actually displayed, so we can use addguielem().
+// Se invoca antes de mostrar realmente la página, por lo que podemos usar addguielem().
 function paging_configpageload() {
     global $currentcomponent;
 
-    // Init vars from $_REQUEST[]
+    // Inicializar variables desde $_REQUEST[]
     $action = isset($_REQUEST['action']) ? $_REQUEST['action']:null;
     $extdisplay = isset($_REQUEST['extdisplay']) ? $_REQUEST['extdisplay']:null;
     $tech_hardware = isset($_REQUEST['tech_hardware']) ? $_REQUEST['tech_hardware']:'';
     
-    // Don't display this stuff it it's on a 'This xtn has been deleted' page.
+    // No mostrar esto si está en una página de 'Esta extensión ha sido eliminada'.
     if ($action != 'del' && $tech_hardware != 'virtual') {
 
         $default_group = sql("SELECT value FROM `admin` WHERE variable = 'default_page_grp'", "getOne");
@@ -924,7 +924,7 @@ function paging_configpageload() {
 function paging_configprocess() {
     global $db;
 
-    //create vars from the request
+    //crear variables a partir del request
     //
     $action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $ext = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;

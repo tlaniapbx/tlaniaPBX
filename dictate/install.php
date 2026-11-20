@@ -1,20 +1,20 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//for translation only
+//solo para traducción
 if (false) {
 __("Dictation");
 __("Perform dictation");
 __("Email completed dictation");
 }
 
-// Register Feature Code - Perform Dictation
+// Registra el Feature Code - Realizar dictado
 $fcc = new featurecode('dictate', 'dodictate');
 $fcc->setDescription('Perform dictation');
 $fcc->setDefault('*34');
 $fcc->update();
 unset($fcc);
 
-// Email dictation to user
+// Enviar el dictado por email al usuario
 $fcc = new featurecode('dictate', 'senddictate');
 $fcc->setDescription('Email completed dictation');
 $fcc->setDefault('*35');

@@ -13,20 +13,20 @@ function queuemetrics_hookGet_config($engine) {
             $ivr_logging = queuemetrics_get_details('ivr_logging');
             if ($ivr_logging['value'] == 'true') {
 
-                //get all ivrs
+                //obtiene todos los ivrs
                 $ivrlist = ivr_get_details(); 
                 if(is_array($ivrlist)) {
 
                     foreach($ivrlist as $item) {
-                        //splice into ivr to set the ivr selection var and append if already defined
+                        //inserta en el ivr para establecer la variable de selección del ivr y agrega al valor si ya está definido
                         $context = 'ivr-'.$item['id'];
 
-                        //get ivr selection
+                        //obtiene la selección del ivr
                         $ivrentrieslist = ivr_get_entries($item['id']);
                         if (is_array($ivrentrieslist)) {
 
                             foreach($ivrentrieslist as $selection) {
-                                //splice into ivr selection
+                                //inserta en la selección del ivr
                                 $ext->splice($context, $selection['selection'], 'ivrsel-'.$selection['selection'], new ext_setvar("IVRSELECTION", '${EXTEN}|${IVR_CONTEXT}'));
                                 $ext->splice($context, $selection['selection'], 'ivrsel-'.$selection['selection'], new ext_queuelog('NONE','${UNIQUEID}','NONE','INFO', 'IVRAPPEND|${IVRSELECTION}'));
                             }
@@ -51,11 +51,11 @@ function queuemetrics_configpageinit($pagename) {
         }
 }
 
-//process received arguments
+//procesa los argumentos recibidos
 function queuemetrics_configprocess(){
         if (isset($_REQUEST['display']) && $_REQUEST['display'] == 'queuemetrics'){
                 
-        //get variables 
+        //obtiene las variables
         $get_var = array('ivr_logging');
         
         foreach($get_var as $var){

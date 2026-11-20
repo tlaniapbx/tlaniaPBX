@@ -3,7 +3,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /**
  * @file
- * plays recording file
+ * reproduce el archivo de grabación
  */
 
 if (isset($_REQUEST['recording'])) {
@@ -17,12 +17,12 @@ if (isset($_REQUEST['recording'])) {
   $opath = $_REQUEST['recording'];
   $path = $crypt->decrypt($opath,$REC_CRYPT_PASSWORD);
 
-  // Gather relevent info about file
+  // Reunir la información relevante del archivo
   $size = filesize($path);
   $name = basename($path);
   $extension = strtolower(substr(strrchr($name,"."),1));
 
-  // This will set the Content-Type to the appropriate setting for the file
+  // Esto establece el Content-Type según corresponda al archivo
   $ctype ='';
   switch( $extension ) {
     case "mp3": $ctype="audio/mpeg"; break;
@@ -33,11 +33,11 @@ if (isset($_REQUEST['recording'])) {
     case "sln": $ctype="audio/x-sln"; break;
     case "alaw": $ctype="audio/x-alaw"; break;
 
-    // not downloadable
+    // no descargable
     default: die_issabelpbx("<b>404 File not found! foo</b>"); break ;
   }
 
-  // need to check if file is mislabeled or a liar.
+  // hay que comprobar si el archivo está mal etiquetado o miente.
   $fp=fopen($path, "rb");
   if ($size && $ctype && $fp) {
     header("Pragma: public");

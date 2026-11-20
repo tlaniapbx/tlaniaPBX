@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
-# Deterministic test for the dahdiconfig engine hook (I104):
-#  - the package installs it root-owned into /usr/libexec/issabelpbx, the
-#    only directory the engine sources hooks from as root;
-#  - as root, DAHDIEXEC (an asterisk-writable setting) runs only when it and
-#    the directories above it are root-owned and not writable by others;
-#  - as root, only /etc/dahdi/system.conf is given to asterisk, with chown -h;
-#    /etc/dahdi/modules, modprobe.d/dahdi.conf and wanpipe stay root's;
-#  - without the module's settings (module not installed) the hook does
-#    nothing; as a normal user DAHDIEXEC still runs as before.
-# Root is simulated with unshare -r; chown is a stub that logs its argv.
+# Prueba determinista del hook del motor de dahdiconfig (I104):
+#  - el paquete lo instala con propietario root en /usr/libexec/issabelpbx, el
+#    único directorio desde el que el motor carga hooks como root;
+#  - como root, DAHDIEXEC (un ajuste escribible por asterisk) se ejecuta solo cuando él y
+#    los directorios que lo contienen son de root y no escribibles por otros;
+#  - como root, solo /etc/dahdi/system.conf se entrega a asterisk, con chown -h;
+#    /etc/dahdi/modules, modprobe.d/dahdi.conf y wanpipe siguen siendo de root;
+#  - sin los ajustes del módulo (módulo no instalado) el hook no
+#    hace nada; como usuario normal DAHDIEXEC se ejecuta como antes.
+# Root se simula con unshare -r; chown es un stub que registra su argv.
 #
 # Usage: bash framework/tests/dahdiconfig_hook_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -31,20 +31,20 @@ check() { # name, condition result (0 = ok), detail
 	fi
 }
 
-# --- spec ---------------------------------------------------------------------
+# --- especificación ---------------------------------------------------------------------
 grep -qE '^install -m 0755 dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig %\{buildroot\}%\{_libexecdir\}/issabelpbx/issabelpbx_engine_hook_dahdiconfig$' "$spec" &&
 	grep -qxF '%attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig' "$spec"
 check "spec: hook installed root:root 0755 into %{_libexecdir}/issabelpbx and listed in %files" $?
 
-# --- hook behaviour -------------------------------------------------------------
+# --- comportamiento del hook -------------------------------------------------------------
 stub="$tmp/stub"; mkdir -p "$stub"
 printf '#!/bin/sh\nprintf "%%s\\n" "chown $*" >>"$STUBLOG"\n' > "$stub/chown"
 chmod +x "$stub/chown"
 printf '#!/bin/sh\necho "EXEC-RAN $1"\n' > "$tmp/dahdi"
 touch "$tmp/system.conf" "$tmp/modules" "$tmp/modprobe.conf"
 
-# Already root (CI containers, a root shell): root cases run as is and the
-# normal-user cases drop to nobody, so the scratch tree must be readable.
+# Ya es root (contenedores de CI, un shell de root): los casos de root se ejecutan tal cual y los
+# casos de usuario normal pasan a nobody, así que el árbol temporal debe ser legible.
 if [ "$(id -u)" = 0 ]; then
 	as_root=""
 	as_user="setpriv --reuid=65534 --regid=65534 --clear-groups"
@@ -54,7 +54,7 @@ else
 	as_user=""
 fi
 
-# run_hook <as_root:0|1> <command passed to the hook> <shell code> [VAR=value ...]
+# run_hook <as_root:0|1> <comando pasado al hook> <código shell> [VAR=valor ...]
 run_hook() {
 	local root=$1 cmd=$2 body=$3
 	shift 3
@@ -66,24 +66,24 @@ run_hook() {
 	fi
 }
 
-# group-writable DAHDIEXEC: root refuses it
+# DAHDIEXEC escribible por el grupo: root lo rechaza
 chmod 0775 "$tmp/dahdi"
 out=$(run_hook 1 stop stop_asterisk_hook_dahdiconfig DAHDIEXEC="$tmp/dahdi")
 [[ $out != *EXEC-RAN* ]] && [[ $out == *"not running DAHDIEXEC"* ]]
 check "root: group-writable DAHDIEXEC is not run" $? "$out"
-# 0755 file but in a world-writable directory chain (/tmp): refused as well
+# archivo 0755 pero en una cadena de directorios escribible por todos (/tmp): también se rechaza
 chmod 0755 "$tmp/dahdi"
 out=$(run_hook 1 stop stop_asterisk_hook_dahdiconfig DAHDIEXEC="$tmp/dahdi")
 [[ $out != *EXEC-RAN* ]]
 check "root: DAHDIEXEC under a directory others can write is not run" $? "$out"
-# root runs the path the trust check resolved, never DAHDIEXEC itself: a
-# symlink asterisk swaps after the check must not change what root runs
+# root ejecuta la ruta que resolvió la comprobación de confianza, nunca el propio DAHDIEXEC: un
+# enlace simbólico que asterisk cambie tras la comprobación no debe alterar lo que ejecuta root
 printf '#!/bin/sh\necho "SWAPPED-RAN $1"\n' > "$tmp/swapped"; chmod 0755 "$tmp/swapped"
 ln -sfn "$tmp/swapped" "$tmp/link"
 out=$(run_hook 1 stop "dahdiconfig_trusted_path() { echo \"$tmp/dahdi\"; }; stop_asterisk_hook_dahdiconfig" DAHDIEXEC="$tmp/link")
 [[ $out == *"EXEC-RAN stop"* ]] && [[ $out != *SWAPPED-RAN* ]]
 check "root: runs the resolved trusted path, not the DAHDIEXEC symlink" $? "$out"
-# normal user: runs as before (its own rights)
+# usuario normal: se ejecuta como antes (con sus propios permisos)
 out=$(run_hook 0 stop stop_asterisk_hook_dahdiconfig DAHDIEXEC="$tmp/dahdi")
 [[ $out == *"EXEC-RAN stop"* ]]
 check "normal user: DAHDIEXEC stop still runs" $? "$out"
@@ -91,7 +91,7 @@ out=$(run_hook 0 start true DAHDIEXEC="$tmp/dahdi")
 [[ $out == *"EXEC-RAN start"* ]]
 check "normal user: sourcing with 'start' still starts DAHDI" $? "$out"
 
-# chown as root
+# chown como root
 rm -f "$tmp/chown.log"
 out=$(run_hook 1 chown chown_asterisk_hook_dahdiconfig DAHDIEXEC="$tmp/dahdi" DAHDISYSTEMLOC="$tmp/system.conf" DAHDIMODULESLOC="$tmp/modules" DAHDIMODPROBELOC="$tmp/modprobe.conf")
 log=$(cat "$tmp/chown.log" 2>/dev/null)
@@ -99,7 +99,7 @@ log=$(cat "$tmp/chown.log" 2>/dev/null)
 check "root chown: only system.conf, with -h (modules/modprobe.d/wanpipe stay root's)" $? "log: $log
   $out"
 
-# module not installed (no DAHDI settings): nothing happens
+# módulo no instalado (sin ajustes de DAHDI): no ocurre nada
 rm -f "$tmp/chown.log"
 out=$(run_hook 1 start 'stop_asterisk_hook_dahdiconfig; chown_asterisk_hook_dahdiconfig' DAHDISYSTEMLOC="$tmp/system.conf")
 [ -z "$out" ] && [ ! -e "$tmp/chown.log" ]

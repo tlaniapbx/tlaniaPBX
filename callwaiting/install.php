@@ -4,21 +4,21 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //  Copyright (C) 2005 mheydon1973
 //	Copyright 2013 Schmooze Com Inc.
 //
-//for translation only
+//solo para traducción
 if (false) {
 __("Call Waiting");
 __("Call Waiting - Activate");
 __("Call Waiting - Deactivate");
 }
 
-// Register FeatureCode - Activate
+// Registrar el FeatureCode - Activar
 $fcc = new featurecode('callwaiting', 'cwon');
 $fcc->setDescription('Call Waiting - Activate');
 $fcc->setDefault('*70');
 $fcc->update();
 unset($fcc);
 
-// Register FeatureCode - Deactivate
+// Registrar el FeatureCode - Desactivar
 $fcc = new featurecode('callwaiting', 'cwoff');
 $fcc->setDescription('Call Waiting - Deactivate');
 $fcc->setDefault('*71');

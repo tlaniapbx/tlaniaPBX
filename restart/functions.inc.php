@@ -5,7 +5,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	Copyright 2013 Schmooze Com Inc.
 //
 
-//Both of these are used for switch on config.php
+//Ambos se usan para el switch de config.php
 
 function restart_get_config($engine) {
 	global $db;
@@ -48,7 +48,7 @@ function restart_get_devices($grp) {
 }
 
 /**
- * Technology (pjsip, sip, iax2, ...) of a device, lower case, '' if unknown.
+ * Tecnología (pjsip, sip, iax2, ...) de un dispositivo, en minúsculas, '' si se desconoce.
  */
 function restart_device_tech($device) {
 	global $db;
@@ -60,7 +60,7 @@ function restart_device_tech($device) {
 }
 
 /**
- * Whether chan_sip is loaded (it does not exist on Asterisk 21+).
+ * Indica si chan_sip está cargado (no existe en Asterisk 21+).
  */
 function restart_chan_sip_loaded() {
 	global $astman;
@@ -72,8 +72,8 @@ function restart_chan_sip_loaded() {
 }
 
 /**
- * User agent of the registered contacts of a PJSIP endpoint. res_pjsip keeps
- * them in AstDB as /registrar/contact/<aor>;@<hash> => JSON with user_agent.
+ * User agent de los contactos registrados de un endpoint PJSIP. res_pjsip los guarda
+ * en AstDB como /registrar/contact/<aor>;@<hash> => JSON con user_agent.
  */
 function restart_pjsip_useragent($device) {
 	global $astman;
@@ -164,7 +164,7 @@ function sip_notify($event,$device)  {
 	global $astman;
 
 	if (restart_device_tech($device) == 'pjsip') {
-		// PJSIPNotify sends the NOTIFY without a pjsip_notify.conf entry
+		// PJSIPNotify envía el NOTIFY sin una entrada en pjsip_notify.conf
 		$events = array(
 			'aastra-check-cfg'     => 'check-sync',
 			'grandstream-check-cfg' => 'check-sync',
@@ -188,6 +188,6 @@ function sip_notify($event,$device)  {
 	$command = 'sip notify '.$event;
 	$command .= ' '.$device;
 
-	// Send command
+	// Envía el comando
 	$res = $astman->Command($command);
 }

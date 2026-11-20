@@ -6,26 +6,26 @@
 
 /* --------WARNING---------
  * 
- * This script is auto-copied from an included module and will get overwritten.
- * If you modify it, you must change it to write only, in the agi-bin directory,
- * to keep it from getting changed.
+ * Este script se copia automáticamente desde un módulo incluido y será sobrescrito.
+ * Si lo modifica, debe cambiarlo a solo escritura, en el directorio agi-bin,
+ * para evitar que se modifique.
  */
 
 require_once "phpagi.php";
 
 if (!function_exists('issabelpbx_amportal_setting')) {
-	/* Read one setting from amportal.conf the way issabelpbx_engine's
-	 * load_amportal_conf does (amportal_generate writes it, rewritten by
-	 * retrieve_conf on every reload): KEY=value lines (an "export " prefix
-	 * and blanks around "=" accepted), the last one wins; a value inside one
-	 * matching pair of double or single quotes is taken literally, otherwise
-	 * unescaped blanks at its end are dropped and every "\c" is read as "c"
-	 * (amportal_generate writes "\\", "\ " and a leading "\"" or "\'").
-	 * AMPDBPASS and AMPMGRPASS are not dialplan globals: Asterisk would print
-	 * them in the full log. Returns '' when the file or the key is missing,
-	 * or the value is empty, and then reports it once per key and file on
-	 * stderr (the Asterisk log for an AGI), naming the key and the file,
-	 * never a value. */
+	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
+	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
+	 * alrededor de "="), gana la última; un valor dentro de un único
+	 * par de comillas dobles o simples se toma literalmente; de lo contrario
+	 * se descartan los espacios sin escapar al final y cada "\c" se lee como "c"
+	 * (amportal_generate escribe "\\", "\ " y un "\"" o "\'" inicial).
+	 * AMPDBPASS y AMPMGRPASS no son globales del dialplan: Asterisk las imprimiría
+	 * en el log completo. Devuelve '' cuando falta el archivo o la clave,
+	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
+	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
+	 * nunca un valor. */
 	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
@@ -60,15 +60,15 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 	}
 }
 
-$ext      = array();    // Hash that will contain our list of extensions to call
-$ext_hunt = array();    // Hash that will contain our list of extensions to call used by huntgroup
-$screen   = false;      // Initialize screen variable
-$dsarray  = array();    // This will hold all the dial strings, used to check for duplicate extensions
+$ext      = array();    // Hash que contendrá nuestra lista de extensiones a llamar
+$ext_hunt = array();    // Hash que contendrá nuestra lista de extensiones a llamar usada por huntgroup
+$screen   = false;      // Inicializar la variable de pantalla
+$dsarray  = array();    // Esto contendrá todas las cadenas de marcación, usadas para comprobar extensiones duplicadas
 
 $AGI = new AGI();
 debug("Starting New Dialparties.agi", 1);
 
-// Get required channels variables that used to come from amportal.conf
+// Obtener las variables de canal requeridas que antes venían de amportal.conf
 $cwinusebusy = get_var( $AGI, "CWINUSEBUSY" );
 $ast_version = get_var( $AGI, "ASTVERSION" );
 $chan_dahdi  = get_var( $AGI, "ASTCHANDAHDI" );
@@ -81,7 +81,7 @@ $cfignore    = strtoupper(trim($cfignore));
 
 $ast_ge_16   = version_compare($ast_version, "1.6", "ge");
 $has_extension_state = (get_var( $AGI, "HAS_EXTENSION_STATE" ) || $ast_ge_16);
-// If we are 1.6 then we have the EXTENSION_STATE() function and don't need to use the manager
+// Si es 1.6 tenemos la función EXTENSION_STATE() y no hace falta usar el manager
 //
 if (!$has_extension_state) {
   require_once "phpagi-asmanager.php";
@@ -93,7 +93,7 @@ if (!$has_extension_state) {
     }
 }
 
-// Caller ID info is stored in $request in AGI class, passed from Asterisk
+// La información de Caller ID se guarda en $request en la clase AGI, pasada desde Asterisk
 $cidnum = $AGI->request['agi_callerid'];
 $cidname = $AGI->request['agi_calleridname'];
 debug("Caller ID name is '$cidname' number is '$cidnum'", 1);
@@ -110,11 +110,11 @@ if ($queue_wait != '') {
     }
 }
 
-// From this point forward, Set KEEPCID in the channel so subsequent calls, CF, etc. retain the incoming
-// CID that get sent down channel local.
+// A partir de este punto, establecer KEEPCID en el canal para que las llamadas posteriores, CF, etc. conserven el
+// CID entrante que se envía por channel local.
 $AGI->set_variable('__KEEPCID','TRUE');
 
-// Set to '' in case it was previously set
+// Establecer en '' por si antes estaba establecido
 //
 $AGI->set_variable('DIALSTATUS_CW','');                        
 
@@ -123,11 +123,11 @@ $dialopts    = get_var( $AGI, "ARG2" );
 $rgmethod    = get_var( $AGI, "RingGroupMethod" );
 $rgmethod = trim($rgmethod);
 
-// ALERT_INFO / SIPADDHEADER are stored in the inherited SIPHEADERS hash
-// (set_alertinfo()/set_sipheader() in phpagi.php) instead of the chan_sip-only
-// SIPAddHeader; func-apply-sipheaders, appended to the dialopts below, emits
-// them on the dialed channels with PJSIP_HEADER, or SIPAddHeader when chan_sip
-// is loaded.
+// ALERT_INFO / SIPADDHEADER se guardan en el hash SIPHEADERS heredado
+// (set_alertinfo()/set_sipheader() en phpagi.php) en lugar del
+// SIPAddHeader exclusivo de chan_sip; func-apply-sipheaders, agregado a las dialopts de abajo, los emite
+// en los canales marcados con PJSIP_HEADER, o con SIPAddHeader cuando chan_sip
+// está cargado.
 $alertinfo = get_var( $AGI, "ALERT_INFO" );
 if ($alertinfo) {
     debug("Setting Alert-Info:  $alertinfo", 4);
@@ -141,7 +141,7 @@ if ($sippheader) {
     $AGI->set_sipheader($fields[0], $fields[1]);
 }
 
-// Follow-Me is only one setting PR_DIALSTATUS so don't bother fetching if not a followme
+// Follow-Me solo establece PR_DIALSTATUS, así que no molestarse en obtenerlo si no es un followme
 $fmgrp  = get_var( $AGI, "FMGRP" );
 if ($fmgrp != '') {
   $pr_dialstatus    = get_var( $AGI, "PR_DIALSTATUS" );
@@ -164,12 +164,12 @@ if (empty($timer)) {
 if (empty($dialopts)) {    
     $dialopts    = "";
 }
-// The SIP headers set above live in the inherited SIPHEADERS hash; the
-// macro-dial Dial(${ds}) that rings the devices has no pre-dial hook of its
-// own, so pack func-apply-sipheaders into the options built into ${ds} the
-// same way U(macro-auto-blkvm) is appended below. It runs on each dialed
-// channel and emits the hash entries (PJSIP_HEADER, or SIPAddHeader when
-// chan_sip is loaded); guarded so a b() already in the options is not doubled.
+// Las cabeceras SIP establecidas arriba viven en el hash SIPHEADERS heredado; el
+// Dial(${ds}) de macro-dial que hace sonar los dispositivos no tiene un hook pre-dial propio,
+// así que empaquetar func-apply-sipheaders en las opciones construidas en ${ds}
+// igual que se agrega U(macro-auto-blkvm) más abajo. Se ejecuta en cada canal
+// marcado y emite las entradas del hash (PJSIP_HEADER, o SIPAddHeader cuando
+// chan_sip está cargado); protegido para que un b() que ya esté en las opciones no se duplique.
 if (strpos($dialopts,"b(func-apply-sipheaders") === false) {
     $dialopts .= "b(func-apply-sipheaders^s^1)";
     debug("Adding b(func-apply-sipheaders^s^1) to dialopts: $dialopts",4);
@@ -179,8 +179,8 @@ if (empty($rgmethod)) {
 }
 debug("Methodology of ring is  '$rgmethod'", 1);
 
-// reset the ringgroup method to its fundamental algorithm and pull out if
-// master mode.
+// restablecer el método del ringgroup a su algoritmo fundamental y salir si es
+// modo master.
 
 $recall_mastermode=$rgmethod;
 
@@ -203,31 +203,31 @@ switch ($rgmethod) {
         break;
     default:
         $mastermode    = 0;
-        $pr_dialstatus = ""; // not relevant if not mastermode, clear it so dnd doesn't propagate, and other
+        $pr_dialstatus = ""; // no es relevante si no es mastermode, limpiarlo para que dnd no se propague, y otros
 }
 
-// Clear it now so subsequent transfers don't honor it any longer
-// unless it's a ringallv2 in which case it is going to get through
-// another level of local channels
+// Limpiarlo ahora para que las transferencias posteriores ya no lo respeten
+// salvo que sea un ringallv2, en cuyo caso va a pasar por
+// otro nivel de canales locales
 //
 if ($cwignore && $rgmethod != "ringallv2") {
     $AGI->set_variable('__CWIGNORE',"");
 }
 
-// call confirmation only works with ringall and ringall-prim. The javascripts in ringgroups
-// and follow-me should enforce this. If that has been overridden then force ringall.
-// Keep this code after the matermode check above, since they will at least get mastermode
-// if they set a -prim mode in one of the others
+// la confirmación de llamada solo funciona con ringall y ringall-prim. Los javascripts de ringgroups
+// y follow-me deberían hacerlo cumplir. Si se anuló, forzar ringall.
+// Mantener este código después de la comprobación de matermode de arriba, ya que al menos obtendrán mastermode
+// si establecen un modo -prim en alguno de los otros
 //
 if ( ($use_confirmation != "FALSE") && ($rgmethod != "ringall") && ($rgmethod != "ringallv2") && ($rgmethod != "hunt") ) {
     debug("Unsupported RingMethod: '$rgmethod' resetting to ringall", 1);
     $rgmethod    = "ringall";
 }
 
-// Start with Arg Count set to 3 as two args are used
+// Empezar con el conteo de argumentos en 3 porque se usan dos argumentos
 $arg_cnt = 3;
 while($arg = get_var($AGI,"ARG". $arg_cnt)) {
-    // not sure why, dialparties will get stuck in a loop if noresponse
+    // no sé por qué, dialparties se quedará en un bucle si hay noresponse
     if ($arg == '-') {
         debug("get_variable got a \"noresponse\"!  Exiting",3);
         exit($arg_cnt);
@@ -240,18 +240,18 @@ while($arg = get_var($AGI,"ARG". $arg_cnt)) {
     $arg_cnt++;
 }
 
-// FollowMe Preparation for Pre-Ring:
+// Preparación de FollowMe para Pre-Ring:
 //
-// If the primary extension is in the ringgroup list, then it should be rung
-// during both the pre-ring time and the list time, so it's real prering time
-// is the entire time. If it is not in the list, then it should only ring
-// for the pre-ring time. This section determines the times and then adds it
-// to the list if not already there, so that the dialstring is computed
-// appropriately. This section also makes sure that the primary extension
-// is at the top of the list.
+// Si la extensión primaria está en la lista del ringgroup, debe sonar
+// tanto durante el tiempo de pre-ring como durante el tiempo de la lista, por lo que su tiempo real de prering
+// es todo el tiempo. Si no está en la lista, solo debe sonar
+// durante el tiempo de pre-ring. Esta sección determina los tiempos y luego la agrega
+// a la lista si aún no está, para que la cadena de marcación se calcule
+// adecuadamente. Esta sección también asegura que la extensión primaria
+// esté al principio de la lista.
 //
-// Notes before I forget. The primary may have been in the list and screwed
-// above. So ... do I need to move this up, probably.
+// Notas antes de que se me olvide. La primaria pudo haber estado en la lista y arruinado
+// lo de arriba. Entonces ... ¿necesito subir esto? probablemente.
 //
 if ($rgmethod == "ringallv2" && $fmgrp != "") {
 
@@ -282,17 +282,17 @@ if ($rgmethod == "ringallv2" && $fmgrp != "") {
     }
     debug("ringallv2 ring times: REALPRERING: $fmgrp_realprering, PRERING: $fmgrp_prering",4);
 }
-$already_screened = get_var( $AGI, "SCREEN" ); // If this is the second pass through dialparties.agi, we don't want to double-screen the caller
+$already_screened = get_var( $AGI, "SCREEN" ); // Si es la segunda pasada por dialparties.agi, no queremos filtrar dos veces al llamante
 $from_outside     = get_var( $AGI, "FROM_DID" );
-// If this isn't a ring group, check to see if the user has call screening on
-// Only screen calls if the primary extension is called, or it's follow-me is called, not ring groups
+// Si no es un ring group, comprobar si el usuario tiene call screening activado
+// Solo filtrar llamadas si se llama a la extensión primaria o a su follow-me, no a los ring groups
 if(($from_outside != '') && isset($ext[0]) && ($rgmethod == "none" || $fmgrp == $ext[0]) && !$already_screened && !($nodest != '' && $fmgrp != $nodest)) {
     $screen_call = $AGI->database_get('AMPUSER', $ext[0]."/screen");
     $screen_call = $screen_call['data'];
     if (strlen($screen_call)) {
-        if($screen_call == 'nomemory' && $cidnum != '')  { // This can't go in the dialplan because macro-dial can get called multiple times
-            // Do a security check, allow only alphanumeric callerid numbers, otherwise code could be injected in a cidnum field
-            // that could result in an arbitrary command being executed in this remove operation.
+        if($screen_call == 'nomemory' && $cidnum != '')  { // Esto no puede ir en el dialplan porque macro-dial puede invocarse varias veces
+            // Hacer una comprobación de seguridad, permitir solo números de callerid alfanuméricos; de lo contrario podría inyectarse código en un campo cidnum
+            // y ejecutarse un comando arbitrario en esta operación de eliminación.
       if (!preg_match('/[^ a-zA-Z\d]/',$cidnum)) {
         $astdatadir     = get_var( $AGI, "ASTDATADIR" );
                 exec("rm -f $astdatadir/sounds/priv-callerintros/$cidnum.*");
@@ -306,23 +306,23 @@ if(($from_outside != '') && isset($ext[0]) && ($rgmethod == "none" || $fmgrp == 
         debug("Extension $k has call screening off", 4);
     }
 }
-// IF THE FIRST EXTENSION HAVE CALL FORWARD ENABLED (put in logic) then we don't do master mode
-// which means we reset the flag here after detecting that and just say we are not in master
-// mode and all is well. That means the loop below needs to be modified to detect the first
-// extension and do this if the case.
+// SI LA PRIMERA EXTENSIÓN TIENE CALL FORWARD HABILITADO (poner lógica) entonces no hacemos master mode,
+// lo que significa que aquí restablecemos la bandera tras detectarlo y simplemente decimos que no estamos en master
+// mode y todo está bien. Eso implica que el bucle de abajo debe modificarse para detectar la primera
+// extensión y hacer esto si es el caso.
 
 $count = 0;
 foreach ($ext as $k) {
     $cf = $AGI->database_get('CF',$k);
     $cf = $cf['data'];
     //
-    // TODO: If ringgoup tells us to ignore CF then don't do this
+    // TODO: si el ringgoup nos dice que ignoremos CF, no hacer esto
     //
     if (strlen($cf)) {
-    // Check for call forwarding first
-    // If call forward is enabled, we use chan_local
-    // Hacky. We should be using an associative array, shouldn't we?
-    // More hacks: ignore CF if caller is the extension this extension is forwarded to.
+    // Comprobar primero el reenvío de llamadas
+    // Si el reenvío de llamadas está habilitado, usamos chan_local
+    // Chapucero. Deberíamos usar un arreglo asociativo, ¿no?
+    // Más chapucerías: ignorar CF si el llamante es la extensión a la que se reenvía esta extensión.
     if (!isset($realcalleridnum)) {
       $realcalleridnum  = get_var( $AGI, "REALCALLERIDNUM" );
     }
@@ -341,7 +341,7 @@ foreach ($ext as $k) {
           if ($k == $cf) {
               debug("Loop detected, extension $k cf is ignored", 1);
           } else {
-            // append a hash sign so we can send out on chan_local below unless cfingore is set
+            // agregar un signo de numeral para poder enviar por chan_local más abajo, salvo que cfingore esté establecido
             if ($cfignore) {
                 unset($ext[$count]);
                 debug("Extension $k has call forward set to $cf", 1);
@@ -349,15 +349,15 @@ foreach ($ext as $k) {
             } else {
                 $ext[$count] = $cf.'#';  
                 debug("Extension $k has call forward set to $cf", 1);
-                    // This only really needs to be set if we are setting Diversion Headers, but it's not worth the hassle of
-                    // checking the amportal.conf settings here and there is no harm done in setting it other than minor overhead
+                    // Esto solo hace falta establecerlo si establecemos cabeceras Diversion, pero no vale la pena el trabajo de
+                    // comprobar aquí y allá los ajustes de amportal.conf, y no hay daño en establecerlo salvo una sobrecarga menor
                     //
-          // Set DIVERSION_REASON only when rmethod is none, otherwise it's a ringgroup/findmefollow and
-          // if we want to set diversion headers they should be set by the group.
+          // Establecer DIVERSION_REASON solo cuando rmethod es none; de lo contrario es un ringgroup/findmefollow y
+          // si queremos establecer cabeceras de diversion las debe establecer el grupo.
           // 
-          // For CF timer, we change the timer value if rgmethod is none meaning a single extension is being called.
-          // CFB and CFU are handled in macro-exten-vm for single extensions. (And this script is being phased out in
-          // favor of macro-dial-one for single extensions when function EXTENSION_STATE is available).
+          // Para el temporizador de CF, cambiamos el valor del temporizador si rgmethod es none, lo que significa que se llama a una sola extensión.
+          // CFB y CFU se manejan en macro-exten-vm para extensiones individuales. (Y este script se está eliminando
+          // en favor de macro-dial-one para extensiones individuales cuando la función EXTENSION_STATE está disponible).
           //
           if ($rgmethod == "none") {
             $AGI->set_variable('__DIVERSION_REASON','unconditional');
@@ -370,12 +370,12 @@ foreach ($ext as $k) {
           }
             }
   
-            // if this is the primary extension and CF enabled, then cancel mastermode
-            // whether it is or not, no need to check.
+            // si esta es la extensión primaria y CF está habilitado, cancelar mastermode
+            // sea o no, no hace falta comprobar.
             //
             if ($count == 0) {
                 $mastermode = 0;
-                $pr_dialstatus = ""; // not relevant if not mastermode, clear it so dnd doesn't propagate, and other
+                $pr_dialstatus = ""; // no es relevante si no es mastermode, limpiarlo para que dnd no se propague, y otros
                 debug("Primary ext is CF so disabling mastermode if it was set", 4);
             }
           }
@@ -387,25 +387,25 @@ foreach ($ext as $k) {
     $count++;
 }
 
-// IF DND AND we process it as a DND (no CF enabled) then we need to some how flag that ALL THE REST
-// should now be ignored and not processed if in master mode (and this primary). Do this by setting some
-// sort of flag that says master mode DND so skip everything else below (set them all to "").
+// SI DND Y lo procesamos como DND (sin CF habilitado) entonces de alguna manera hay que marcar que TODO LO DEMÁS
+// ahora debe ignorarse y no procesarse si es master mode (y esta es la primaria). Hacerlo estableciendo algún
+// tipo de bandera que diga master mode DND, así que omitir todo lo demás de abajo (ponerlos todos en "").
 //
 
-// Hacky.
+// Chapucero.
 $count = 0;
 $skipremaining = 0;
-// Now check for DND
+// Ahora comprobar DND
 foreach ( $ext as $k ) {
     if ( (substr($k,-1)!='#') ) {
-        // no point in doing if cf is enabled
+        // no tiene sentido hacerlo si cf está habilitado
         $dnd = $AGI->database_get('DND',$k);
         $dnd = $dnd['data'];
         if (strlen($dnd) || $pr_dialstatus == "BUSY") {
             debug("Extension $k has do not disturb enabled, or followme pre-ring returned busy", 2);
             unset($ext[$count]);
             $AGI->set_variable('DIALSTATUS','BUSY');                        
-            // if this is primary set skipremaining and figure out if needed below
+            // si esta es la primaria, establecer skipremaining y determinar abajo si hace falta
             //
             if ($count == 0 && $mastermode) {
                 $skipremaining = 1;
@@ -422,29 +422,29 @@ foreach ( $ext as $k ) {
     $count++;
 }
 
-// Main calling loop
+// Bucle principal de llamadas
 //
 $ds = '';
 foreach ( $ext as $k ) {
-    // mastermode description:
+    // descripción de mastermode:
     //
-    // if mastermode is set then the first extension will be examined and mastermode will be reset so that the others
-    // are left alone. If the remaining extensions are not to be tried, skipremaining will be set to 1 thus skipping them
+    // si mastermode está establecido se examinará la primera extensión y mastermode se restablecerá para que las otras
+    // queden intactas. Si no se debe intentar con las extensiones restantes, skipremaining se pondrá en 1 omitiéndolas
     //
-    // if cf unconditional was already detected on the primary, then mastermode will have been reset at this point
-    // since that will negate the mastermode concpet.
+    // si ya se detectó cf incondicional en la primaria, mastermode se habrá restablecido en este punto
+    // ya que eso anula el concepto de mastermode.
     //
-    // if dnd was set on the primary then skipremaining will already be set resulting in a completly blanked out list
-    // since dnd on the primary means don't bother me on any. It will only have been set if in mastermode
+    // si dnd estaba establecido en la primaria, skipremaining ya estará establecido, lo que resulta en una lista completamente en blanco
+    // ya que dnd en la primaria significa no molestar en ninguna. Solo se habrá establecido si está en mastermode
 
-    // Don't bother checking these if we will be blanking the extnum anyhow
+    // No molestarse en comprobar esto si de todos modos vamos a dejar extnum en blanco
     if ($skipremaining == 0) {
         $extnum    = $k;
 
-        // CWIGNORE is sent down the channel when all extensions should be treated as if they do not have
-        // call waiting enabled. This is used primarily by Queue type setups (sometimes Ring Groups) when
-        // you want to assure that calls go on to the next agent if the current one is on the phone instead
-        // of ringing their line constantly.
+        // CWIGNORE se envía por el canal cuando todas las extensiones deben tratarse como si no tuvieran
+        // call waiting habilitado. Se usa principalmente en configuraciones tipo Queue (a veces Ring Groups) cuando
+        // se quiere asegurar que las llamadas pasen al siguiente agente si el actual está en el teléfono en lugar
+        // de hacer sonar su línea constantemente.
         //
         if ($cwignore) {
             $exthascw  = 0;
@@ -460,60 +460,60 @@ foreach ( $ext as $k ) {
         $extcfu    = $extcfu['data'];
          $exthascfu = (strlen($extcfu) > 0) ? 1 : 0;
     
-        // Dump details in level 4
+        // Volcar detalles en el nivel 4
         debug("extnum $extnum has:  cw: $exthascw; hascfb: $exthascfb [$extcfb] hascfu: $exthascfu [$extcfu]",4);
 
-        // check if mastermode and then reset here. If mastermode, this will be the first extension so
-        // the state is checked and a decision is made as to what to do. We have gotten all the cf variables
-        // above. If CF unconditional was set, we never get here because we alread reset mastermode. If DND
-        // were set then we never get here becasue didprimary was set
+        // comprobar si es mastermode y luego restablecerlo aquí. Si es mastermode, esta será la primera extensión, por lo que
+        // se comprueba el estado y se decide qué hacer. Ya obtuvimos todas las variables cf
+        // arriba. Si CF incondicional estaba establecido, nunca llegamos aquí porque ya restablecimos mastermode. Si DND
+        // estaba establecido, nunca llegamos aquí porque didprimary estaba establecido
         if ($mastermode == 1) {
             $mastermode = 0;
             $extstate = is_ext_avail($extnum);
             debug("Extension $extnum has ExtensionState: $extstate",1);
 
             if ( ($exthascw == 1) && ($extstate != 0) && ($extstate != 4)) {
-                // process this one extension but the remaining should be skipped since there is cw and
-                // the extension is occupied. This will try this extension but not the others.
+                // procesar esta extensión pero omitir las restantes, ya que hay cw y
+                // la extensión está ocupada. Esto intentará esta extensión pero no las otras.
                 $skipremaining = 1;
                 debug("In mastermode with cw enabled so $extnum will be tried and others skipped",4);
             } elseif ( ($exthascw == 0) && ($extstate != 0) && ($extstate != 4)) {
-                // no cw, ext is busy. So if cfb is set, it will forward there and if not, it will be
-                // ignored as normal behavior. In either case, we skip the remaining numbers.
+                // sin cw, la ext está ocupada. Así que si cfb está establecido, reenviará allí y si no, se
+                // ignorará como comportamiento normal. En cualquier caso, omitimos los números restantes.
                 $skipremaining = 1;
                 debug("In mastermode with cw disabled so $extnum will be processed in case cfb set",4);
             }
-            // All other cases should act like normal. Unavailable, not busy, ringing, etc.
-            // should not be effected
+            // Todos los demás casos deben actuar con normalidad. No disponible, no ocupado, sonando, etc.
+            // no deben verse afectados
         }
-    } // end if ($skipremaining == 0)
-    // $skipremaining == 1 so clear the extension
+    } // fin de if ($skipremaining == 0)
+    // $skipremaining == 1, así que limpiar la extensión
     else {
-        // skip this loop since $skipremaining = 1 which is only the case in mastermode meaning the remaining code below will skip
-        // this and remaining extensions
+        // omitir este bucle porque $skipremaining = 1, lo cual solo ocurre en mastermode, lo que significa que el código restante de abajo omitirá
+        // esta y las extensiones restantes
         continue;
     }
 
-    // if CF is not in use and $skipremaining is not set otherwise $extnum has been cleared and nothing to do
+    // si CF no está en uso y $skipremaining no está establecido; de lo contrario $extnum se ha limpiado y no hay nada que hacer
     //
     if ( (substr($k,-1)!='#')) {
-        // CW is not in use or CFB is in use on this extension, then we need to check!
+        // CW no está en uso o CFB está en uso en esta extensión, ¡entonces hay que comprobar!
         if ( ($exthascw == 0) || ($exthascfb == 1) || ($exthascfu == 1) ) {
-            // get ExtensionState: 0-idle; 1-busy; 4-unavail; 8-ringing <--- these are unconfirmed
+            // obtener ExtensionState: 0-idle; 1-busy; 4-unavail; 8-ringing <--- estos no están confirmados
             $extstate = is_ext_avail($extnum);
             debug("Extension $extnum has ExtensionState: $extstate",1);
     
-            // Ext has CFU and is Unavailable
+            // La ext tiene CFU y no está disponible
             if ( ($exthascfu == 1) && ($extstate == 4) ) {
-                // If part of a ring group, then just do what CF does, otherwise needs to
-                // drop back to dialplan with NOANSWER
+                // Si es parte de un ring group, simplemente hacer lo que hace CF; de lo contrario hay que
+                // volver al dialplan con NOANSWER
 
                 //
-                // If cfignore is set, then we don't honor any CF settings
+                // Si cfignore está establecido, no respetamos ningún ajuste de CF
                 //
                 if ($rgmethod != '' && $rgmethod != 'none' && !$cfignore) {
                     debug("Extension $extnum has call forward on no answer set and is unavailable and is part of a Ring Group forwarding to '$extcfu'",1);
-                    $extnum = $extcfu . '#';   # same method as the normal cf, i.e. send to Local
+                    $extnum = $extcfu . '#';   # mismo método que el cf normal, es decir, enviar a Local
                 } else {
                     debug("Extension $extnum has call forward on no answer set and is unavailable",1);
                     $extnum = '';
@@ -521,24 +521,24 @@ foreach ( $ext as $k ) {
                 }
             } elseif ( ($exthascw == 0) || ($exthascfb == 1) ) {
                 debug("Checking CW and CFB status for extension $extnum",3);
-                // extension in use
+                // extensión en uso
                 if ($extstate > 0 && $extstate != 4) {
                     debug("Extension $extnum is not available to be called", 1);
-                    // extension in use
+                    // extensión en uso
 
-                    // don't honor any CF settings when $cfignore is set
+                    // no respetar ningún ajuste de CF cuando $cfignore está establecido
                     //
                     if ($exthascfb == 1 && !$cfignore && $exthascw == 0) {
-                        if ($rgmethod == 'none') {  // Calling an extension only, let macro-dial deal with cfb
+                        if ($rgmethod == 'none') {  // Se llama solo a una extensión, dejar que macro-dial maneje cfb
                             debug("Extension $extnum has call forward on busy set to $extcfb, dropping to macro-dial",1);
                             $extnum = '';
                             $AGI->set_variable('DIALSTATUS','BUSY');
                             $AGI->set_variable('__DIVERSION_REASON','user-busy');
                         }else{
                             debug("Extension $extnum has call forward on busy set to $extcfb",1);
-                            $extnum = $extcfb . '#';   # same method as the normal cf, i.e. send to Local
+                            $extnum = $extcfb . '#';   # mismo método que el cf normal, es decir, enviar a Local
                         }
-                    // CW not in use
+                    // CW no está en uso
                     } elseif ($exthascw == 0) {
                         debug("Extension $extnum has call waiting disabled",1);
                         $extnum = '';
@@ -548,7 +548,7 @@ foreach ( $ext as $k ) {
                         debug("Extension $extnum has call waiting enabled",1);
                     }
                 }
-            // -1 means couldn't read status usually due to missing HINT
+            // -1 significa que no se pudo leer el estado, normalmente por falta de HINT
             } elseif ($extstate < 0) {
                 debug("ExtensionState for $extnum could not be read...assuming ok",3);
             } else {
@@ -560,12 +560,12 @@ foreach ( $ext as $k ) {
                 $AGI->set_variable('DIALSTATUS_CW','BUSY');                        
                 debug("Extension $extnum has call waiting enabled with state: $extstate",1);
             }
-        // get ExtensionState: 0-idle; 1-busy; 4-unavail; 8-ringing <--- these are unconfirmed
+        // obtener ExtensionState: 0-idle; 1-busy; 4-unavail; 8-ringing <--- estos no están confirmados
         } elseif ( ($exthascw == 1) && ($rgmethod == 'firstnotonphone') ) {
             $extstate = is_ext_avail($extnum);
             debug("Extension $extnum has ExtensionState: $extstate",1);
-            // CW in use - but blocked for hunt
-      // treat as on phone if already ringing, on hold, etc.
+            // CW en uso - pero bloqueado para hunt
+      // tratar como en el teléfono si ya está sonando, en espera, etc.
       if ($extstate != 0) {
               debug("Extension $extnum has call waiting enabled but blocked for hunt",1);
               $extnum = '';
@@ -574,7 +574,7 @@ foreach ( $ext as $k ) {
         } elseif ($rgmethod == 'firstavailable') {
             $extstate = is_ext_avail($extnum);
             debug("Extension $extnum has ExtensionState: $extstate",1);
-      // if phone is not available don't bother putting it in hunt group or it will fail since not busy
+      // si el teléfono no está disponible no molestarse en ponerlo en el hunt group o fallará porque no está ocupado
       if ($extstate == 4) {
               debug("Extension $extnum is unavailable so don't include in firstavailable hunt",1);
               $extnum = '';
@@ -584,19 +584,19 @@ foreach ( $ext as $k ) {
     }
     
     if ($extnum != '') {
-        // Still got an extension to be called?
-        // check if we already have a dial string for this extension
-        // if so, ignore it as it's pointless ringing it twice !
+        // ¿Todavía hay una extensión por llamar?
+        // comprobar si ya tenemos una cadena de marcación para esta extensión
+        // si es así, ignorarla porque no tiene sentido hacerla sonar dos veces
         $realext = str_replace("#", "", $extnum);
         if ( isset($dsarray[$realext]) ) {
             debug("Extension '$realext' already in the dialstring, ignoring duplicate",1);
         } else {
-            $dsarray[$realext] = 1;  // could be dial string i suppose but currently only using for duplicate check
+            $dsarray[$realext] = 1;  // podría ser una cadena de marcación, supongo, pero por ahora solo se usa para comprobar duplicados
             $extds = get_dial_string( $AGI, $extnum, $use_confirmation, $ringgroup_index);
             if (strlen($extds)) {
                  $ds .= $extds . '&';
             }
-            // Update Caller ID for calltrace application
+            // Actualizar el Caller ID para la aplicación calltrace
             if ((substr($k,-1)!='#') && (($rgmethod != "hunt") && ($rgmethod != "memoryhunt") && ($rgmethod != "firstavailable") && ($rgmethod != "firstnotonphone")) ) {
                 if ( isset($cidnum) && is_numeric($cidnum) ) {
                     $rc = $AGI->database_put('CALLTRACE', $k, $cidnum);
@@ -606,16 +606,16 @@ foreach ( $ext as $k ) {
                         debug("Failed to DbSet CALLTRACE/$k to $cidnum ({$rc['result']})", 1);
                     }
                 } else {
-                    // We don't care about retval, this key may not exist
+                    // No nos importa el retval, esta clave puede no existir
                     $AGI->database_del('CALLTRACE', $k);
                     debug("DbDel CALLTRACE/$k - Caller ID is not defined", 3);
                 }
             } else {
-                $ext_hunt[$k]=$extds; // Need to have the extension HASH set with technology for hunt group ring 
+                $ext_hunt[$k]=$extds; // Hay que tener el HASH de la extensión establecido con la tecnología para el timbrado del hunt group 
             }
         }
     }
-} // end foreach ( $ext as $k )
+} // fin de foreach ( $ext as $k )
 
 $dial_filtered = implode('-',array_keys($dsarray));
 $AGI->set_variable('FILTERED_DIAL',$dial_filtered);
@@ -625,18 +625,18 @@ $dshunt        = '';
 $loops        = 0;
 $myhuntmember    = "";
 
-/** Here we setup the Channel Variables that are used to do the dialing, in all cases you will have:
- *  ${HuntMembers} set to the number of phones to ring
- *  ${HuntMemberN} set to the dial pattern that should be dialed. (N is 0, 1, 2 etc.)
+/** Aquí establecemos las variables de canal usadas para marcar; en todos los casos tendrá:
+ *  ${HuntMembers} establecido con el número de teléfonos a hacer sonar
+ *  ${HuntMemberN} establecido con el patrón de marcación que debe marcarse. (N es 0, 1, 2, etc.)
  */
 if (($rgmethod == "hunt") || ($rgmethod == "memoryhunt") || ($rgmethod == "firstavailable") || ($rgmethod == "firstnotonphone")) {
     if ($cidnum) {
         $AGI->set_variable('CALLTRACE_HUNT',$cidnum);
     }
     foreach ($extarray as $k ) {
-        // we loop through the original array to get the extensions in order of importance
+        // recorremos el arreglo original para obtener las extensiones en orden de importancia
         if (isset($ext_hunt[$k]) && $ext_hunt[$k]) {
-            //If the original array is included in the extension hash then set variables
+            //Si el arreglo original está incluido en el hash de extensiones, establecer las variables
             $myhuntmember="HuntMember"."$loops";
             if (($rgmethod == "hunt") || ($rgmethod == "firstavailable") || ($rgmethod == "firstnotonphone")) {
                 $AGI->set_variable($myhuntmember,$ext_hunt[$k]);
@@ -656,7 +656,7 @@ if (($rgmethod == "hunt") || ($rgmethod == "memoryhunt") || ($rgmethod == "first
 $ds = chop($ds," &");
 
 if ($nodest != '' && $use_confirmation == 'FALSE') {
-    // Asterisk 21+ has no Dial M(): the macro-* contexts run with Dial U() (Gosub)
+    // Asterisk 21+ no tiene Dial M(): los contextos macro-* se ejecutan con Dial U() (Gosub)
     if (strpos($dialopts,"U(macro-auto-blkvm)") !== false ||
         strpos($dialopts,"U(macro-auto-confirm") !== false ||
         strpos($dialopts,"U(macro-confirm") !== false) {
@@ -667,28 +667,28 @@ if ($nodest != '' && $use_confirmation == 'FALSE') {
     }
 }
 
-// FollowMe Changes:
+// Cambios de FollowMe:
 //
-// We need to determine if the generated dialstring can be dialed as is. This will be the case if there are no
-// or is only a single extension to dial. 
+// Necesitamos determinar si la cadena de marcación generada puede marcarse tal cual. Será el caso si no hay
+// extensiones o solo hay una extensión a marcar. 
 //
-// First, unset any blank fields so we know how many extensions there are to call.
+// Primero, quitar los campos en blanco para saber cuántas extensiones hay que llamar.
 //
-// If mastermode (skipremaining == 1) was triggered then we just set the ringtime to what the primary extension
-// should ring for and let this dialstring go.
+// Si se activó mastermode (skipremaining == 1), simplemente establecemos el tiempo de timbrado al que debe sonar
+// la extensión primaria y dejamos pasar esta cadena de marcación.
 //
-// If there is only one extension in the list, then we need to determine how long to ring it (depending on if it
-// was the primary or another extension, then let the generated dialstring ring it.
+// Si solo hay una extensión en la lista, hay que determinar cuánto tiempo hacerla sonar (según si
+// era la primaria u otra extensión) y luego dejar que la cadena de marcación generada la haga sonar.
 //
-// Otherwise, we need to re-create the dialstring to be processed by our special dialplan that will ring the
-// primary extension and hold the group list for the required delay. Also - if we are in a call confirmation mode
-// then we need to reset the call confirm variables with one level of inheritance so that they remain in the new
-// channels but don't get further propogated after that. We also clear it for the remainder of this instance since
-// we are not yet triggering further actions until the next call.
+// De lo contrario, hay que recrear la cadena de marcación para que la procese nuestro dialplan especial, que hará sonar la
+// extensión primaria y retendrá la lista del grupo durante la demora requerida. Además, si estamos en un modo de confirmación de llamada
+// hay que restablecer las variables de confirmación de llamada con un nivel de herencia para que permanezcan en los nuevos
+// canales pero no se propaguen más allá. También lo limpiamos para el resto de esta instancia ya que
+// aún no activamos más acciones hasta la próxima llamada.
 //
-// Notes: $fmgrp_primaryremoved is set to 1 if the primary has been removed from the list so we know that it was dnd-ed.
-//        this only matters in non-prim mode, where we need to know if the remaining list contains the primary extension
-//        or not.
+// Notas: $fmgrp_primaryremoved es 1 si la primaria se quitó de la lista, para saber que tenía dnd.
+//        esto solo importa en el modo no-prim, donde necesitamos saber si la lista restante contiene la extensión primaria
+//        o no.
 //
 if ($rgmethod == 'ringallv2') {
     $count = 0;
@@ -704,7 +704,7 @@ if ($rgmethod == 'ringallv2') {
     } elseif (count($ext) == 1 && $fmgrp_primaryremoved == 1) {
         $timer = $fmgrp_grptime;
     } elseif (count($ext) == 1) {
-        $timer = $fmgrp_totalprering; // not sure what would trigger this ?
+        $timer = $fmgrp_totalprering; // ¿no sé qué activaría esto?
     } else {
         $timer = $fmgrp_totalprering; 
         $ds = "Local/FMPR-".array_shift($ext)."@from-internal&Local/FMGL-".implode('-',$ext)."@from-internal";
@@ -729,7 +729,7 @@ if ($rgmethod == 'ringallv2') {
 }
 
 if ($nodest != '' && $use_confirmation == 'FALSE') {
-    // Asterisk 21+ has no Dial M(): the macro-* contexts run with Dial U() (Gosub)
+    // Asterisk 21+ no tiene Dial M(): los contextos macro-* se ejecutan con Dial U() (Gosub)
     if (strpos($dialopts,"U(macro-auto-blkvm)") !== false ||
         strpos($dialopts,"U(macro-auto-confirm") !== false ||
         strpos($dialopts,"U(macro-confirm") !== false) {
@@ -743,7 +743,7 @@ if ($nodest != '' && $use_confirmation == 'FALSE') {
 if (!strlen($ds)) {
     $AGI->noop('');
 } else {
-    // Asterisk 1.6 uses , instead of | and 1.4 can't recieve a , in the ds.
+    // Asterisk 1.6 usa , en lugar de | y 1.4 no puede recibir una , en el ds.
     //
     if ($ast_ge_16) {
         $ds_seperator = ',';
@@ -756,10 +756,10 @@ if (!strlen($ds)) {
         if ($timer) {
             $ds .= $timer;
         }
-        $ds .= $ds_seperator . $dialopts; // pound to transfer, provide ringing
+        $ds .= $ds_seperator . $dialopts; // numeral para transferir, proporcionar timbrado
         $AGI->set_variable('ds',$ds);
         $AGI->set_variable("HuntMembers",$loops);
-        $AGI->set_priority("huntdial"); // dial command was at priority 20 where dialplan handles calling a ringgroup with strategy of "hunt" or "MemoryHunt"
+        $AGI->set_priority("huntdial"); // el comando dial estaba en la prioridad 20, donde el dialplan maneja la llamada a un ringgroup con estrategia "hunt" o "MemoryHunt"
     } else {
         $ds .= $ds_seperator;
         if ($timer) {
@@ -768,7 +768,7 @@ if (!strlen($ds)) {
                 $AGI->set_variable('__RT',$timer);
             }
         }
-        $ds .= $ds_seperator . $dialopts; // pound to transfer, provide ringing
+        $ds .= $ds_seperator . $dialopts; // numeral para transferir, proporcionar timbrado
         if ($screen) {
             $ds .= "p";
         }
@@ -781,11 +781,11 @@ if (!strlen($ds)) {
             }
         }
         $AGI->set_variable('ds',$ds);
-        $AGI->set_priority("normdial"); // dial command was at priority 10
+        $AGI->set_priority("normdial"); // el comando dial estaba en la prioridad 10
     }
 }
 
-// sanity check make sure dialstatus is set to something
+// comprobación de validez: asegurar que dialstatus esté establecido en algo
 //
 if (! $ds) {
     $dialstatus  = get_var( $AGI, "DIALSTATUS" );
@@ -802,7 +802,7 @@ if (!$has_extension_state) {
 // EOF dialparties.agi
 exit( 0 );
 
-// helper functions
+// funciones auxiliares
 function get_var( $agi, $value) {
     $r = $agi->get_variable( $value );
 
@@ -818,12 +818,12 @@ function get_dial_string( $agi, $extnum, $use_confirmation, $ringgroup_index ) {
     $dialstring = '';
 
     if (strpos($extnum,'#') != 0) {
-        // "#" used to identify external numbers in forwards and callgroups
-        // If using call confirmation, need to put the # back into the new dialstring
-        // we then place all external calls (denoted with a # at the end) through
-        // the [grps] extension for the RINGGROUP_INDEX that was called. This
-        // triggers the call confirmation macro along with the required messages
-        // that were set.
+        // "#" usado para identificar números externos en reenvíos y callgroups
+        // Si se usa confirmación de llamada, hay que poner el # de vuelta en la nueva cadena de marcación
+        // luego colocamos todas las llamadas externas (denotadas con un # al final) por
+        // la extensión [grps] del RINGGROUP_INDEX que se llamó. Esto
+        // dispara la macro de confirmación de llamada junto con los mensajes requeridos
+        // que se establecieron.
         //
         $extnum = str_replace("#", "", $extnum);
         if (trim($use_confirmation) == "FALSE") {
@@ -837,7 +837,7 @@ function get_dial_string( $agi, $extnum, $use_confirmation, $ringgroup_index ) {
         $device = $agi->database_get('AMPUSER',$device_str);
         $device = $device['data'];
 
-        // a user can be logged into multipe devices, append the dial string for each        
+        // un usuario puede estar conectado a varios dispositivos, agregar la cadena de marcación de cada uno        
         $device_array = preg_split( '/&/', $device );
         foreach ($device_array as $adevice) {
             if (trim($use_confirmation) == "FALSE") {

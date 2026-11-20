@@ -1,7 +1,7 @@
 <?php
 
 
-// Return Array() of 'enabled' features for a specific module
+// Devuelve un Array() de las funciones 'enabled' de un módulo específico
 function featurecodes_getModuleFeatures($modulename) {
 	$s = "SELECT featurename, description ";
 	$s .= "FROM featurecodes ";
@@ -36,7 +36,7 @@ function featurecodes_getAllFeaturesDetailed($sort_module=true) {
 		$modules = module_getinfo(false, MODULE_STATUS_ENABLED);
 		foreach ($results as $key => $item) {
 
-			// get the module display name
+			// obtener el nombre para mostrar del módulo
 			$results[$key]['moduledescription'] = (!empty($modules[ $item['modulename'] ]['name']) ? $modules[ $item['modulename'] ]['name'] : ucfirst($item['modulename']));
 			if (isset($overridecodes[$item['modulename']][$item['featurename']]) && trim($overridecodes[$item['modulename']][$item['featurename']]) != '') {
 				$results[$key]['defaultcode'] = $overridecodes[$item['modulename']][$item['featurename']];
@@ -49,7 +49,7 @@ function featurecodes_getAllFeaturesDetailed($sort_module=true) {
 	}
 }
 
-// removes all features for a specific module
+// elimina todas las funciones de un módulo específico
 function featurecodes_delModuleFeatures($modulename) {
        $s = "DELETE ";
        $s .= "FROM featurecodes ";

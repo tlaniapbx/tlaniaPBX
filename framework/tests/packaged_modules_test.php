@@ -1,19 +1,19 @@
 <?php
 /*
- * TD-55: the modules install_amp adds to the 60 of $base_modules.
+ * TD-55: los módulos que install_amp añade a los 60 de $base_modules.
  *
- *  - install_added_module_batches() names modules that exist in the package
- *    (a directory with a module.xml), never motif or digium_phones (nothing
- *    to drive them on Asterisk 24: chan_motif/res_xmpp are gone and
- *    res_digium_phone is a closed binary the RPM does not ship).
- *  - install_pending_added_modules($done) gives every batch newer than the
- *    one recorded in admin.pkg_modules_batch: all on a new install or the
- *    first upgrade, nothing once recorded (a deleted module stays deleted).
- *  - Each of those modules with a page, and motif/digium_phones, declares an
- *    <embedcategory>: the Issabel login bridge (pbx issabel_issabelpbx_auth.php)
- *    grants only pages of modules that have one, the rest answer "not found".
- *  - fax: retrieve_conf read $default_address[0] from a missing fax_details
- *    row and install.php indexed $detection_type with an empty answer.
+ *  - install_added_module_batches() nombra módulos que existen en el paquete
+ *    (un directorio con un module.xml), nunca motif ni digium_phones (no hay nada
+ *    que los maneje en Asterisk 24: chan_motif/res_xmpp ya no existen y
+ *    res_digium_phone es un binario cerrado que el RPM no incluye).
+ *  - install_pending_added_modules($done) entrega todo lote más nuevo que
+ *    el registrado en admin.pkg_modules_batch: todos en una instalación nueva o en la
+ *    primera actualización, ninguno una vez registrado (un módulo eliminado sigue eliminado).
+ *  - Cada uno de esos módulos con página, y motif/digium_phones, declara un
+ *    <embedcategory>: el puente de login de Issabel (pbx issabel_issabelpbx_auth.php)
+ *    concede solo páginas de módulos que tienen uno, el resto responde "not found".
+ *  - fax: retrieve_conf leía $default_address[0] de una fila fax_details
+ *    inexistente e install.php indexaba $detection_type con una respuesta vacía.
  *
  * Usage: php framework/tests/packaged_modules_test.php  (exit 1 on failure)
  */
@@ -27,7 +27,7 @@ function check($name, $ok, $detail = '') {
     if (!$ok) $fails++;
 }
 
-// 1. the batches
+// 1. los lotes
 check('install_added_module_batches() exists', function_exists('install_added_module_batches'));
 $batches = function_exists('install_added_module_batches') ? install_added_module_batches() : array();
 $added = array();
@@ -48,7 +48,7 @@ foreach (array('motif', 'digium_phones') as $m) {
     check("$m is not installed by default", !in_array($m, $added, true));
 }
 
-// every module.xml directory is either installed by default or named optional
+// cada directorio de module.xml se instala por defecto o se nombra como opcional
 $src = file_get_contents($root.'/framework/install_amp');
 preg_match('/\$base_modules = array\(([^)]*)\);/', $src, $mm);
 $base = isset($mm[1]) ? array_map(function ($s) { return trim($s, " '\n"); }, explode(',', $mm[1])) : array();
@@ -59,7 +59,7 @@ foreach (glob($root.'/*/module.xml') as $f) {
         in_array($m, $base, true) || in_array($m, $added, true) || in_array($m, array('motif', 'digium_phones'), true));
 }
 
-// 2. which batches run
+// 2. qué lotes se ejecutan
 check('install_pending_added_modules() exists', function_exists('install_pending_added_modules'));
 if (function_exists('install_pending_added_modules')) {
     $last = max(array_keys($batches));
@@ -74,7 +74,7 @@ if (function_exists('install_pending_added_modules')) {
     }
 }
 
-// install_amp uses them and records the batch
+// install_amp los usa y registra el lote
 check('install_amp merges the pending modules', strpos($src, 'install_pending_added_modules(') !== false);
 check('install_amp records admin.pkg_modules_batch', strpos($src, "'pkg_modules_batch'") !== false);
 check('pkg_modules_batch fits admin.variable varchar(20)', strlen('pkg_modules_batch') <= 20);

@@ -7,7 +7,7 @@ if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc
 	include_once('/etc/asterisk/issabelpbx.conf');
 }
 
-//ensure the backup modules is avalible before continuing
+//asegura que el módulo de backup esté disponible antes de continuar
 $mod_info = module_getinfo('backup', MODULE_STATUS_ENABLED);
 
 if (!isset($mod_info['backup'])) {
@@ -15,11 +15,11 @@ if (!isset($mod_info['backup'])) {
 	exit(1);
 }
 /**
- * OPTIONS
- * opts - if we have opts, run the backup from it, passing the file back when finisehed
- * id - if we have an id. If we do, just run a "regular" backup, using the id for options
- *    and pulling all other data from the database
- * astdb - tools for handeling the astdb
+ * OPCIONES
+ * opts - si hay opts, ejecuta el backup a partir de ellas, devolviendo el archivo al terminar
+ * id - si hay un id, ejecuta un backup "regular" usando el id para las opciones
+ *    y obteniendo el resto de los datos de la base de datos
+ * astdb - herramientas para manejar la astdb
  */
 
 $getopt = (function_exists('_getopt') ? '_' : '') . 'getopt';
@@ -34,13 +34,13 @@ if($lang!='') {
     $result_textdomain = modgettext::textdomain($module);
 }
 
-//if the id option was passed
+//si se pasó la opción id
 if (isset($vars['id']) && $vars['id']) {
-	//bu = backup settings
-	//s= servers
-	//b= backup object
+	//bu = configuración del backup
+	//s = servidores
+	//b = objeto de backup
 	if ($bu = backup_get_backup($vars['id'])) {
-		//dont run if no storage servers were found
+		//no ejecutar si no se encontraron servidores de almacenamiento
 		if (!isset($bu['storage_servers']) || count($bu['storage_servers']) < 1) {
 			backup_log(__('No storage servers found! Aborting.'));
 			exit();
@@ -51,7 +51,7 @@ if (isset($vars['id']) && $vars['id']) {
 		backup_clear_log();
 		$b->init();
 		if ($b->b['bu_server'] == "0") {
-			//get lock to prevent backups from being run cuncurently
+			//obtiene un lock para evitar que los backups se ejecuten de forma concurrente
 			while (!$b->acquire_lock()) {
 				backup_log(__('waiting for lock...'));
 				sleep(10);
@@ -71,14 +71,14 @@ if (isset($vars['id']) && $vars['id']) {
 
 			backup_log(__('Creating backup...'));
 			$b->create_backup_file();
-		} else {//run backup remotly
+		} else {//ejecuta el backup de forma remota
 			$opts = array(
 					'bu'	=> $bu,
 					's'		=> $s,
 					'b'		=> $b
 			);
 
-			//dont run if there are no items to backup
+			//no ejecutar si no hay elementos para respaldar
 			if (!$opts['bu']['items']) {
 				backup_log(__('No items in backup set. Aborting.'));
 				exit();
@@ -122,9 +122,9 @@ if (isset($vars['id']) && $vars['id']) {
 
 			if ($status !== 0) {
 
-				//read out the first 10 lines of the file
-				//use the 'old fashtion' way of reading a file, as it
-				//guarenties that we dont load more than 1 line at a time
+				//lee las primeras 10 líneas del archivo
+				//usa la forma "antigua" de leer un archivo, ya que
+				//garantiza que no se cargue más de una línea a la vez
 				$file = fopen($b->b['_tmpfile'], 'r');
 				$linecount = 0;
 				backup_log(__('File verification failed. '));
@@ -151,7 +151,7 @@ if (isset($vars['id']) && $vars['id']) {
 		backup_log(__('Running post-backup hooks...'));
 		$b->run_hooks('post-backup');
 
-		if ($b->b['bu_server'] == "0") { //local backup? We are done
+		if ($b->b['bu_server'] == "0") { //¿backup local? Terminamos
 			if ($b->b['error'] !== false) {
 				backup_log(__('Backup completed with errors!'));
 			} else {
@@ -169,7 +169,7 @@ if (isset($vars['id']) && $vars['id']) {
 					$restore['files'] = $files;
 				}
 
-				//check if we have a cdr to restore
+				//comprueba si hay un cdr que restaurar
 				if ($b->b['manifest']['fpbx_cdrdb'] != '') {
 					$restore['cdr'] = true;
 				}
@@ -184,13 +184,13 @@ if (isset($vars['id']) && $vars['id']) {
 			backup_log(__('Running post-backup hooks...'));
 			$b->run_hooks('post-backup');
 
-			//disable registered trunks if requested
+			//deshabilita las troncales registradas si se solicitó
 			if ($b->b['disabletrunks'] == 'true' && function_exists('core_trunks_disable')) {
-				//disables registered trunks
+				//deshabilita las troncales registradas
 				core_trunks_disable('reg', true);
 			}
 
-			//apply configs if requested
+			//aplica las configuraciones si se solicitó
 			if ($b->b['applyconfigs'] == 'true') {
 				do_reload(true);
 			}
@@ -202,15 +202,15 @@ if (isset($vars['id']) && $vars['id']) {
 			}
 		}
 
-	} else { //invalid backup
+	} else { //backup inválido
 		backup_log('backup id ' . $vars['id'] . ' not found!');
 	}
 	if(is_object($b) && method_exists($b,'emailCheck')){
 		$b->emailCheck();
 	}
-//if the opts option was passed, used for remote backup (warm spare)
+//si se pasó la opción opts, usada para el backup remoto (warm spare)
 } elseif(isset($vars['opts']) && $vars['opts']) {
-	//r = remote options
+	//r = opciones remotas
 	if(!$r = unserialize(base64_decode($vars['opts']))) {
 		echo 'invalid opts';
 		exit(1);

@@ -1,6 +1,6 @@
 <?php
 /**
- * Core Dial Pattern CSV Export
+ * Exportación CSV de patrones de marcación de Core
  */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
@@ -12,28 +12,28 @@ $header = array();
 global $db;
 switch($display) {
     case "routing":
-        //Setup Column headers.
+        //Configurar los encabezados de columna.
         $header[0] = array("prepend", "prefix", "match pattern" , "callerid");
         
-        //Get route name
+        //Obtener el nombre de la ruta
         $sql = "SELECT name FROM outbound_routes WHERE `route_id` = '".$db->escapeSimple($extdisplay)."'";
         $name = sql($sql,'getOne');
         if(isset($name) && !empty($name)) {
-            //Get all dial patterns for this route
+            //Obtener todos los patrones de marcación de esta ruta
             $sql = "SELECT prepend_digits, match_pattern_prefix, match_pattern_pass, match_cid  FROM outbound_route_patterns WHERE `route_id` = '".$db->escapeSimple($extdisplay)."'";
             $csvdata = sql($sql,'getAll');
         }
         break;
     case "trunks":
         $extdisplay = str_replace('OUT_','',$extdisplay);
-        //Setup Column headers.
+        //Configurar los encabezados de columna.
         $header[0] = array("prepend", "prefix", "match pattern");
         
-        //Get trunk name
+        //Obtener el nombre del troncal
         $sql = "SELECT name FROM trunks WHERE `trunkid` = '".$db->escapeSimple($extdisplay)."'";
         $name = sql($sql,'getOne');
         if(isset($name) && !empty($name)) {
-            //Get all dial patterns for this trunk
+            //Obtener todos los patrones de marcación de este troncal
             $sql = "SELECT prepend_digits, match_pattern_prefix, match_pattern_pass  FROM trunk_dialpatterns WHERE `trunkid` = '".$db->escapeSimple($extdisplay)."'";
             $csvdata = sql($sql,'getAll');
         }
@@ -41,18 +41,18 @@ switch($display) {
 }
 
 if(!empty($header) && !empty($csvdata)) {
-    $final_data = array_merge($header,$csvdata); //Merge headers and data
+    $final_data = array_merge($header,$csvdata); //Combinar encabezados y datos
 
-    header("Content-type: text/csv"); //Declare to browser this is a CSV file
-    header('Content-Disposition: attachment; filename="'.$name.'_'.$display.'_dial_patterns.csv"'); //Tell the browser it's an attachment (meaning don't display it)
-    header("Cache-Control: no-cache, must-revalidate"); //No caching HTML 1.1 uhh who uses that!?
-    header("Expires: Sat, 26 Jul 1997 05:00:00 GMT"); //No Caching set date to past.....
+    header("Content-type: text/csv"); //Declarar al navegador que es un archivo CSV
+    header('Content-Disposition: attachment; filename="'.$name.'_'.$display.'_dial_patterns.csv"'); //Indicar al navegador que es un adjunto (es decir, que no lo muestre)
+    header("Cache-Control: no-cache, must-revalidate"); //Sin caché HTML 1.1, ¡¿quién usa eso?!
+    header("Expires: Sat, 26 Jul 1997 05:00:00 GMT"); //Sin caché: establecer la fecha en el pasado.....
 
-    $outstream = fopen("php://output",'w'); //Set PHP output to stream
+    $outstream = fopen("php://output",'w'); //Establecer la salida de PHP como flujo (stream)
 
     foreach ($final_data as $fields) {
-        fputcsv($outstream, $fields, ',', '"', '\\'); //Stream each line out
+        fputcsv($outstream, $fields, ',', '"', '\\'); //Enviar cada línea al stream
     }
 
-    fclose($outstream); //Close stream
+    fclose($outstream); //Cerrar el stream
 }

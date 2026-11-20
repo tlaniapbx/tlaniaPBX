@@ -15,9 +15,9 @@ isset($_REQUEST['gensd'])?$gensd = $_REQUEST['gensd']:$gensd='';
 
 isset($_REQUEST['editnumber'])?$editnumber = $_REQUEST['editnumber']:$editnumber='';
 
-$dispnum = "phonebook"; //used for switch on config.php
+$dispnum = "phonebook"; //usado para el switch en config.php
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 
 if(isset($_REQUEST['action'])) {
 	switch ($action) {
@@ -50,11 +50,11 @@ if(isset($_REQUEST['action'])) {
 			phonebook_empty();
 		break;
 		case "import":
-			$i = 0; // imported lines
+			$i = 0; // líneas importadas
             if(is_uploaded_file($_FILES['csv']['tmp_name'])) {
                 $lines = file($_FILES['csv']['tmp_name']);
 				if (is_array($lines))	{
-                    $n = count($lines); // total lines
+                    $n = count($lines); // total de líneas
                     foreach($lines as $line) {
 						$fields = phonebook_fgetcsvfromline($line, 3);
                         $fields = array_map('trim', $fields);
@@ -73,7 +73,7 @@ if(isset($_REQUEST['action'])) {
 					redirect_standard();
 				}
 			} else
-				$n = 0; // total lines if no file
+				$n = 0; // total de líneas si no hay archivo
     break;
 		case "export":
 			header('Content-Type: text/csv');
@@ -87,7 +87,7 @@ if(isset($_REQUEST['action'])) {
 }
 $rnavitems = array();
 $numbers = phonebook_list();
-// entries imported from CSV are stored htmlentities()-encoded, form entries raw: decode, then escape exactly once
+// las entradas importadas desde CSV se guardan codificadas con htmlentities(), las del formulario sin codificar: decodificar y luego escapar exactamente una vez
 $pbesc = function ($v) { return htmlspecialchars(html_entity_decode((string)$v, ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8'); };
 foreach ($numbers as $num=>$values) {
     $rnavitems[]=array(trim($num),$pbesc($values['name'].' '.$num),$pbesc($values['speeddial']),'');
@@ -103,7 +103,7 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
 
 
 if ($extdisplay) {
-    // load
+    // cargar
     $name  = $numbers[$extdisplay]['name'];
     $sdial = $numbers[$extdisplay]['speeddial'];
 } else {
@@ -222,5 +222,5 @@ const fileInput = document.querySelector("input[type=file]");
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

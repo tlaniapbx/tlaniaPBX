@@ -5,34 +5,34 @@
 //
 
 /* 
- * Bootstrap Settings:
+ * Ajustes de bootstrap:
  *
  * bootstrap_settings['skip_astman']           - legacy $skip_astman, default false
  *
- * bootstrap_settings['astman_config']         - default null, config arguemnt when creating new Astman
- * bootstrap_settings['astman_options']        - default array(), config options creating new Astman
+ * bootstrap_settings['astman_config']: por defecto null, argumento de configuración al crear un nuevo Astman;
+ * bootstrap_settings['astman_options']: por defecto array(), opciones de configuración al crear un nuevo Astman
  *                                               e.g. array('cachemode' => true), see astman documentation
- * bootstrap_settings['astman_events']         - default 'off' used when connecting, Astman defaults to 'on'
+ * bootstrap_settings['astman_events']         - por defecto 'off' al conectar; Astman usa 'on' por defecto
  *
- * bootstrap_settings['issabelpbx_error_handler'] - false don't set it, true use default, named use what is passed
+ * bootstrap_settings['issabelpbx_error_handler'] - false no establecerlo, true usar el valor por defecto, un nombre usa lo que se pase
  *
  * bootstrap_settings['issabelpbx_auth']          - true (default) - authorize, false - bypass authentication
  *
- * $restrict_mods: false means include all modules functions.inc.php, true skip all modules
- *                 array of hashes means each module where there is a hash
+ * $restrict_mods: false significa incluir los functions.inc.php de todos los módulos, true omite todos los módulos
+ *                 un array de hashes significa cada módulo donde hay un hash
  *                 e.g. $restrict_mods = array('core' => true, 'dashboard' => true)
  *
- * Settings that are set by bootstrap to indicate the results of what was setup and not:
+ * Ajustes que establece bootstrap para indicar los resultados de lo que se configuró y lo que no:
  *
  * $bootstrap_settings['framework_functions_included'] = true/false;
  * $bootstrap_settings['amportal_conf_initialized'] = true/false;
  * $bootstrap_settings['astman_connected'] = false/false;
- * $bootstrap_settings['function_modules_included'] = true/false true if one or more were included, false if all were skipped;
+ * $bootstrap_settings['function_modules_included'] = true/false: true si se incluyeron uno o más, false si se omitieron todos;
  */
 
-// we should never re-run this file, something is wrong if we do.
+// nunca deberíamos volver a ejecutar este archivo; algo va mal si lo hacemos.
 //
-//enable error reporting and start benchmarking
+//habilitar el reporte de errores e iniciar el benchmarking
 error_reporting(E_ALL); 
 require_once(dirname(__FILE__) . '/libraries/gettextinc.php');
 date_default_timezone_set(@date_default_timezone_get());
@@ -67,13 +67,13 @@ $bootstrap_settings['cdrdb'] = isset($bootstrap_settings['cdrdb']) ? $bootstrap_
 $restrict_mods = isset($restrict_mods) ? $restrict_mods : false;
 
           
-// include base functions
+// incluir las funciones base
 require_once($dirname . '/libraries/utility.functions.php'); 
 $bootstrap_settings['framework_functions_included'] = false; 
 require_once($dirname . '/functions.inc.php'); 
 $bootstrap_settings['framework_functions_included'] = true; 
           
-//now that its been included, use our own error handler as it tends to be much more verbose. 
+//ahora que se incluyó, usar nuestro propio manejador de errores, ya que suele ser mucho más detallado.
 if ($bootstrap_settings['issabelpbx_error_handler']) {
   $error_handler = $bootstrap_settings['issabelpbx_error_handler'] === true ? 'issabelpbx_error_handler' : $bootstrap_settings['issabelpbx_error_handler'];
   if (function_exists($error_handler)) {
@@ -81,13 +81,13 @@ if ($bootstrap_settings['issabelpbx_error_handler']) {
   }
 }
 
-// bootstrap.php should always be called from issabelpbx.conf so 
-// database conifguration already included, connect to database:
+// bootstrap.php siempre debe llamarse desde issabelpbx.conf, por lo que la configuración de la
+// base de datos ya está incluida; conectar a la base de datos:
 //
 require_once($dirname . '/libraries/db_host_dsn.php');
-require_once($dirname . '/libraries/db_connect.php'); //PEAR must be installed
+require_once($dirname . '/libraries/db_connect.php'); //PEAR debe estar instalado
 
-// get settings
+// obtener los ajustes
 $issabelpbx_conf =& issabelpbx_conf::create();
 
 $bootstrap_settings['amportal_conf_initialized'] = false;
@@ -95,7 +95,7 @@ $amp_conf = $issabelpbx_conf->parse_amportal_conf("/etc/amportal.conf",$amp_conf
 $asterisk_conf = $issabelpbx_conf->get_asterisk_conf();
 $bootstrap_settings['amportal_conf_initialized'] = true;
 
-//connect to cdrdb if requestes
+//conectar a cdrdb si se solicita
 if ($bootstrap_settings['cdrdb']) {
     $cdrdb = DB::connect(issabelpbx_cdrdb_dsn($amp_conf));
 }
@@ -104,14 +104,14 @@ $bootstrap_settings['astman_connected'] = false;
 if (!$bootstrap_settings['skip_astman']) {
     require_once($dirname . '/libraries/php-asmanager.php');
     $astman = new AGI_AsteriskManager($bootstrap_settings['astman_config'], $bootstrap_settings['astman_options']);
-    // attempt to connect to asterisk manager proxy
+    // intentar conectar al proxy del asterisk manager
     if (!$amp_conf["ASTMANAGERPROXYPORT"] || !$res = $astman->connect($amp_conf["ASTMANAGERHOST"] . ":" . $amp_conf["ASTMANAGERPROXYPORT"], $amp_conf["AMPMGRUSER"] , $amp_conf["AMPMGRPASS"], $bootstrap_settings['astman_events'])) {
-        // attempt to connect directly to asterisk, if no proxy or if proxy failed
+        // intentar conectar directamente a asterisk, si no hay proxy o si el proxy falló
         $i=0;
         do {
             $i++; 
             if (!$res = $astman->connect($amp_conf["ASTMANAGERHOST"] . ":" . $amp_conf["ASTMANAGERPORT"], $amp_conf["AMPMGRUSER"] , $amp_conf["AMPMGRPASS"], $bootstrap_settings['astman_events'])) {
-                // couldn't connect at all
+                // no se pudo conectar en absoluto
                 sleep(2);
             } else {
                 $bootstrap_settings['astman_connected'] = true;
@@ -121,7 +121,7 @@ if (!$bootstrap_settings['skip_astman']) {
 
         if($i<10) {
             unset( $astman );
-            // Never log AMPMGRPASS: user and host:port are enough to diagnose.
+            // Nunca registrar AMPMGRPASS: el usuario y host:port bastan para diagnosticar.
             issabelpbx_log(IPBX_LOG_CRITICAL,"Connection attempt to AMI failed: ".$amp_conf["ASTMANAGERHOST"].":".$amp_conf["ASTMANAGERPORT"]." user ".$amp_conf["AMPMGRUSER"]);
         }
     }
@@ -129,11 +129,11 @@ if (!$bootstrap_settings['skip_astman']) {
     $bootstrap_settings['astman_connected'] = true;
 }
 
-//include gui functions + auth if nesesarry
-// If set to issabelpbx_auth but we are in a cli mode, then don't bother authenticating either way.
-// TODO: is it ever possible through an apache or httplite configuration to run a web launched php script
-//       as 'cli' ? Also, from a security perspective, should we just require this always be set to false
-//       if we want to bypass authentication and not try to be automatic about it?
+//incluir las funciones de la GUI +
+// auth si es necesario. Si se establece issabelpbx_auth pero estamos en modo cli, no molestarse en autenticar de
+// ninguna forma. TODO: ¿es posible alguna vez, mediante una configuración de apache o httplite, ejecutar como 'cli' un
+//       script php lanzado por web? Además, desde la perspectiva de seguridad, ¿deberíamos exigir que esto siempre esté en
+//       false si queremos omitir la autenticación y no intentar ser automáticos al respecto?
 //
 if (!$bootstrap_settings['issabelpbx_auth'] || (php_sapi_name() == 'cli')) {
     if (!defined('ISSABELPBX_IS_AUTH')) {
@@ -143,7 +143,7 @@ if (!$bootstrap_settings['issabelpbx_auth'] || (php_sapi_name() == 'cli')) {
     require($dirname . '/libraries/gui_auth.php');
     frameworkPasswordCheck();
 }
-if (!isset($no_auth) && !defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }//we should never need this, just another line of defence
+if (!isset($no_auth) && !defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }//nunca deberíamos necesitar esto, solo es otra línea de defensa
 
 if($restrict_mods != false) {
     bootstrap_include_hooks('pre_module_load', 'all_mods');
@@ -151,9 +151,9 @@ if($restrict_mods != false) {
 }
 
 $restrict_mods_local = $restrict_mods;
-//I'm pretty sure if this is == true then there is no need to even pull all 
-//the module info as we are going down a path such as an ajax path that this 
-//is just overhead. (We'll know soon enough if this is too restrcitive).
+//Estoy bastante seguro de que si esto es == true no hace falta ni siquiera obtener
+//toda la información de los módulos, ya que vamos por una ruta como la de
+//ajax en la que esto es solo sobrecarga. (Pronto sabremos si esto es demasiado restrictivo).
 if ($restrict_mods_local !== true) {
     $isauth = !isset($no_auth);
     $active_modules = module_getinfo(false, MODULE_STATUS_ENABLED);
@@ -162,15 +162,15 @@ if ($restrict_mods_local !== true) {
     if(is_array($active_modules)){
         $force_autoload = false;
         foreach($active_modules as $key => $module) {
-            //check if this module was was excluded
+            //comprobar si este módulo fue excluido
             $is_selected = is_array($restrict_mods_local) 
                 && isset($restrict_mods_local[$key]);
 
-            //get file path
+            //obtener la ruta del archivo
             $file = $modpath . $key .'/functions.inc.php';
             $file_exists = is_file($file);
             
-            //check authentication, skip this module if we dont have auth
+            //comprobar la autenticación, omitir este módulo si no tenemos autorización
             $needs_auth = isset($module['requires_auth']) 
                 && $module['requires_auth'] == 'false'
                 ? false : true;
@@ -178,9 +178,9 @@ if ($restrict_mods_local !== true) {
                 continue;
             }
 
-            // Zend appears to break class auto-loading. Therefore, if we 
-            //detect there is a module that requires Zend 
-            // we will include all the potential classes at this point.
+            // Zend parece romper la carga automática de clases. Por lo
+            //tanto, si detectamos que hay un módulo que
+            // requiere Zend, incluiremos todas las clases potenciales en este punto.
             $needs_zend = isset($module['depends']['phpcomponent']) 
                 && stristr($module['depends']['phpcomponent'], 'zend');
             if (!$force_autoload && $needs_zend) {
@@ -188,17 +188,17 @@ if ($restrict_mods_local !== true) {
                 $force_autoload = true;
             }
 
-            //actualy load module
+            //cargar realmente el módulo
             if ((!$restrict_mods_local || $is_selected) && $file_exists) {
                 bootstrap_include_hooks('pre_module_load', $key);
                 require_once($file);
                 bootstrap_include_hooks('post_module_load', $key);
             } 
-            //create an array of module sections to display
-            //stored as [items][$type][$category][$name] = $displayvalue
+            //crear un array de secciones de
+            //módulos a mostrar, almacenado como [items][$type][$category][$name] = $displayvalue
             if (isset($module['items']) && is_array($module['items'])) {
-                //if asterisk isnt running, mark moduels that depend on 
-                //asterisk as disbaled
+                //si asterisk no está en ejecución, marcar como deshabilitados los módulos
+                //que dependen de asterisk
                 foreach($module['items'] as $itemKey => $item) {
                     $needs_edb = isset($item['needsenginedb']) 
                             && strtolower($item['needsenginedb']) == 'yes';

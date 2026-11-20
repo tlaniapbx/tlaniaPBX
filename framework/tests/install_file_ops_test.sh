@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 #
-# Deterministic test for the installer's file writes into directories the
-# asterisk user controls (AMPWEBROOT, AMPBIN, ASTETCDIR, ASTVARLIBDIR ...):
-#  - recursive_copy, amp_mkdir, the ASTETCDIR/version file and manager.conf
-#    go through install_file_ops(), which runs them as the asterisk user when
-#    the caller is root and never writes through a symlink planted at the
-#    destination (temporary file + rename replaces the link itself);
-#  - the old-version upgrade scripts load issabelpbx_conf.class.php from the
-#    root-owned source tree, never from AMPWEBROOT;
-#  - failing issabelpbx_setting / module_admin / cp steps and refused
-#    privilege drops are reported as ERROR and make install_amp exit 1.
-# Root is simulated with unshare -r (uid 0 in a user namespace, where the
-# drop to another user cannot happen): the write must then fail, not land
-# outside the destination.
+# Prueba determinista de las escrituras de archivos del instalador en directorios que el
+# usuario asterisk controla (AMPWEBROOT, AMPBIN, ASTETCDIR, ASTVARLIBDIR ...):
+#  - recursive_copy, amp_mkdir, el archivo ASTETCDIR/version y manager.conf
+#    pasan por install_file_ops(), que los ejecuta como el usuario asterisk cuando
+#    quien llama es root y nunca escribe a través de un enlace simbólico plantado en el
+#    destino (el archivo temporal + rename reemplaza el propio enlace);
+#  - los scripts de actualización de versiones antiguas cargan issabelpbx_conf.class.php desde el
+#    árbol fuente propiedad de root, nunca desde AMPWEBROOT;
+#  - los pasos fallidos de issabelpbx_setting / module_admin / cp y los cambios de
+#    privilegios rechazados se informan como ERROR y hacen que install_amp termine con 1.
+# Root se simula con unshare -r (uid 0 en un espacio de nombres de usuario, donde el
+# cambio a otro usuario no puede ocurrir): la escritura debe fallar entonces, no caer
+# fuera del destino.
 #
 # Usage: bash framework/tests/install_file_ops_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -34,12 +34,12 @@ check() { # name, condition result (0 = ok), detail
 	fi
 }
 
-# PHP code without comment-only lines
+# código PHP sin líneas que sean solo comentarios
 code=$(grep -vE '^[[:space:]]*(//|\*|/\*)' "$installamp")
 libcode=$(grep -vE '^[[:space:]]*(//|\*|/\*)' "$lib")
 
-# php_copy <src> <dst> [make_links]: recursive_copy src -> dst, prints the
-# return value; run as the calling user (or as root under unshare -r)
+# php_copy <origen> <destino> [make_links]: recursive_copy origen -> destino, imprime el
+# valor devuelto; se ejecuta como el usuario que llama (o como root bajo unshare -r)
 php_copy='
 	$runas_uid = "nobody"; $runas_gid = "nobody";
 	function out($m) { echo "out: $m\n"; } function outn($m) { echo "out: $m"; } function debug($m) {}
@@ -53,8 +53,8 @@ php_copy='
 	echo "copied=".$r[1]." errors=".count(isset($install_errors) ? $install_errors : array())."\n";
 '
 
-# --- recursive_copy never writes through a planted symlink -------------------
-mk_tree() { # dir: source tree, destination with planted links, outside victims
+# --- recursive_copy nunca escribe a través de un enlace simbólico plantado -------------------
+mk_tree() { # dir: árbol de origen, destino con enlaces plantados, víctimas externas
 	mkdir -p "$1/src/sub" "$1/dst/sub" "$1/outside"
 	echo new-a > "$1/src/a.txt"
 	echo new-b > "$1/src/sub/b.conf"
@@ -73,17 +73,17 @@ check "recursive_copy: the planted link is replaced by the copied file" $? "$(ls
 ! ls "$t/dst/sub/" | grep -q '\.old_' && [ "$(cat "$t/dst/sub/b.conf")" = new-b ]
 check "recursive_copy: an existing .conf (not ASTETCDIR config) is replaced, no .old_<date> backup" $? "$(ls -l "$t/dst/sub")"
 
-# --make-links (dev installs): links still made, planted ones replaced
+# --make-links (instalaciones de desarrollo): los enlaces se siguen creando, los plantados se reemplazan
 t="$tmp/links"; mk_tree "$t"
 out=$(cd "$t" && php -r "$php_copy" "$lib" "src" "$t/dst" 1 2>&1)
-# (links point at dirname(libissabelpbx.install.php)/<source>, as install_amp
-# runs from its own directory)
+# (los enlaces apuntan a dirname(libissabelpbx.install.php)/<origen>, ya que install_amp
+# se ejecuta desde su propio directorio)
 [ "$(cat "$t/outside/a")" = victim-a ] && [ -L "$t/dst/a.txt" ] &&
 	[ "$(readlink "$t/dst/a.txt")" = "$(cd "$here/.." && pwd -P)/src/a.txt" ]
 check "recursive_copy --make-links: links to the source tree, planted link replaced" $? "$out
   $(ls -l "$t/dst")"
 
-# as root (user namespace): the copy runs as another user or not at all
+# como root (espacio de nombres de usuario): la copia se ejecuta como otro usuario o no se ejecuta
 if unshare -r true 2>/dev/null; then
 	t="$tmp/root"; mk_tree "$t"
 	out=$(unshare -r php -r "$php_copy" "$lib" "$t/src" "$t/dst" 2>&1)
@@ -92,7 +92,7 @@ if unshare -r true 2>/dev/null; then
   outside/a: $(cat "$t/outside/a")"
 	[[ $out == *ERROR* && $out != *errors=0* ]]
 	check "recursive_copy as root: a failed drop is reported as ERROR and counted" $? "$out"
-	# amp_mkdir as root: created by the drop helper, so not under a link
+	# amp_mkdir como root: lo crea el ayudante de cambio de privilegios, así que no queda bajo un enlace
 	mkdir -p "$tmp/mk/outside"; ln -s "$tmp/mk/outside" "$tmp/mk/link"
 	out=$(unshare -r php -r '
 		$runas_uid = "nobody"; $runas_gid = "nobody";
@@ -106,7 +106,7 @@ else
 	echo "SKIP: unshare -r not available (root probes)"
 fi
 
-# --- the drop helper itself --------------------------------------------------
+# --- el propio ayudante de cambio de privilegios --------------------------------------------------
 printf '%s\n' "$libcode" | grep -q "function install_file_ops(array \$ops)" &&
 	printf '%s\n' "$libcode" | grep -qF 'install_run_as_user_stdin('
 check "lib: install_file_ops() runs the operations through the privilege drop as root" $?
@@ -123,7 +123,7 @@ cap=$(sed -n '/^function change_ami_password(/,/^}$/p' "$installamp")
 	printf '%s\n' "$cap" | grep -q 'install_read_file_as_user(' &&
 	printf '%s\n' "$cap" | grep -q 'install_write_file_as_user('
 check "install_amp: manager.conf read and written through the drop helper" $? "$cap"
-# live: change_ami_password on a manager.conf that is a planted symlink
+# en vivo: change_ami_password sobre un manager.conf que es un enlace simbólico plantado
 mkdir -p "$tmp/mgr"
 printf '[general]\nenabled = yes\n[admin]\nsecret = old\n' > "$tmp/mgr/victim"
 ln -s "$tmp/mgr/victim" "$tmp/mgr/manager.conf"
@@ -145,13 +145,13 @@ cg=$(sed -n '/^function compile_gettext(/,/^}$/p' "$installamp")
 ! printf '%s\n' "$cg" | grep -qE 'sudo|system\(' && printf '%s\n' "$cg" | grep -qE "install_(run_as_user|step)\(array\('find'"
 check "compile_gettext: find/msgfmt run through install_run_as_user, no sudo string" $? "$cg"
 
-# --- apply_conf.sh / #include scan as the asterisk user ----------------------
+# --- apply_conf.sh / escaneo de #include como el usuario asterisk -------------------------
 ! printf '%s\n' "$code" | grep -qE 'exec\(dirname\(__FILE__\)\."/apply_conf.sh'
 check "install_amp: apply_conf.sh (it loads the AMPWEBROOT bootstrap) not run as root" $?
 ! printf '%s\n' "$code" | grep -qE 'exec\("grep .#include'
 check "install_amp: the #include scan does not read ASTETCDIR as root" $?
 
-# --- upgrades from < 2.12.0.0 ------------------------------------------------
+# --- actualizaciones desde < 2.12.0.0 ------------------------------------------------
 bad=$(grep -nE "(include|require)(_once)? ?\(? ?\\\$amp_conf\['AMPWEBROOT'\]" "$here"/../upgrades/*/*.php)
 [ -z "$bad" ]
 check "upgrades: no include from AMPWEBROOT" $? "$bad"
@@ -165,7 +165,7 @@ done
 	grep -q 'install_write_file_as_user(' "$here/../upgrades/2.10.1/migration.php"
 check "upgrades/2.10.1: manager.conf written through the drop helper" $?
 
-# --- return codes --------------------------------------------------------------
+# --- códigos de retorno --------------------------------------------------------------
 out=$(php -r '
 	function out($m) { echo "out: $m\n"; } function outn($m) { echo "out: $m"; }
 	require $argv[1];
@@ -187,10 +187,10 @@ check "lib: install_step reports a failing step as ERROR and records it" $? "$ou
 n=$(printf '%s\n' "$code" | grep -cE "install_step\(array\(\\\$ipbx_setting, \\\$setting, \\\$value\)|install_set_manager_password\(\\\$amp_conf\[\"AMPBIN\"\], \\\$manager_pass\)")
 [ "$n" -eq 2 ]
 check "install_amp: issabelpbx_setting calls checked (install_step)" $? "found $n"
-loop=$(sed -n '/^function install_modules() {$/,/^}$/p' "$installamp" | sed -n '/Framework modules cannot be enabled/,/unset(\$included_modules/p')
-# install goes through install_step (2 sites); enable reads module_admin's
-# output so "Module X is already enabled" (exit 2 after -f install) is not a
-# failure: install_run_as_user + install_module_enable_status + install_error
+loop=$(sed -n '/^function install_modules() {$/,/^}$/p' "$installamp" | sed -n '/Los módulos de framework no se pueden habilitar/,/unset(\$included_modules/p')
+# la instalación pasa por install_step (2 sitios); enable lee la salida de
+# module_admin para que "Module X is already enabled" (salida 2 tras -f install) no sea un
+# fallo: install_run_as_user + install_module_enable_status + install_error
 n=$(printf '%s\n' "$loop" | grep -c 'install_step(array($amp_conf\[.AMPBIN.\]\."/module_admin", .--no-warnings., .-f., .install.')
 en=$(printf '%s\n' "$loop" | grep -c "install_run_as_user(array(\$amp_conf\['AMPBIN'\]\.\"/module_admin\", '--no-warnings', '-f', 'enable'")
 printf '%s\n' "$loop" | grep -q 'install_module_enable_status(' && printf '%s\n' "$loop" | grep -q 'install_error("module_admin enable' \
@@ -213,19 +213,19 @@ out=$(php -r '
 [ $rc -eq 1 ] && [[ $out == *"1 error"* && $out != *"not reached"* ]]
 check "lib: install_finish exits 1 and lists the errors when any was recorded" $? "rc=$rc $out"
 
-# --- root writes only amportal, only into the real AMPSBIN (T22v verifier N1)
+# --- root escribe solo amportal, solo en el AMPSBIN real (T22v verificador N1)
 grep -qF "if (\$as_root && preg_match('#(^|/)amp_conf/sbin/amportal\$#', \$source)) {" "$lib" &&
 	grep -qF 'if ($root_dir !== false && $root_dir !== $real_sbin) {' "$lib"
 check "recursive_copy: the root write path is limited to amportal into the real AMPSBIN" $?
 ! grep -qE 'die\("We were not able to create the (local|web) modules directory' "$here/../install_amp"
 check "install_amp: module dir failures go through install_error/install_finish (no exit-0 die)" $?
 
-# --- fresh install: root creates only the first dir under a root-only parent
+# --- instalación nueva: root crea solo el primer directorio bajo un padre exclusivo de root
 if unshare -r true 2>/dev/null; then
 	pp=$(mktemp -d)
 	mkdir "$pp/rootonly" "$pp/shared"; chmod 0755 "$pp/rootonly"; chmod 0777 "$pp/shared"
 	mkdir "$pp/real"; ln -s "$pp/real" "$pp/link"
-	# uid/gid 0 of the namespace (the test user): the hand-over succeeds
+	# uid/gid 0 del espacio de nombres (el usuario de la prueba): la transferencia tiene éxito
 	unshare -r php -r '
 		$runas_uid = 0; $runas_gid = 0;
 		function out($m) {} function outn($m) {} function debug($m) {}

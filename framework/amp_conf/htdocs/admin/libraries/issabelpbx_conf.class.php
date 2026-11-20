@@ -1,23 +1,23 @@
 <?php /* $Id */
-/** issabelpbx_conf class
- * This class represents the evolution of $amp_conf settings that
- * were originally parsed from the amportal.conf table. It is an
- * integral part of the bootstrap ability of IssabelPBX which now relies
- * on a very short issabelpbx.conf bootstrap file containing the database
- * credentials and some basic path information necessary to get
- * started.
+/** Clase issabelpbx_conf. Esta clase
+ * representa la evolución de los ajustes de $amp_conf que originalmente
+ * se analizaban de la tabla amportal.conf. Es una parte integral de
+ * la capacidad de bootstrap de IssabelPBX, que ahora depende de un
+ * archivo de bootstrap issabelpbx.conf muy corto que contiene las credenciales de la
+ * base de datos y alguna información básica de rutas necesaria para
+ * comenzar.
  *
- * The class is used to help many of the advanced and detailed
- * configuration paramters that can tweak all sorts of behavior in
- * IssabelPBX as well as critical settings like directory path locations
- * and credentials for the Asterisk manager.
+ * La clase se usa para ayudar con muchos de los
+ * parámetros de configuración avanzados y detallados que pueden ajustar todo tipo
+ * de comportamientos en IssabelPBX, así como ajustes críticos como las ubicaciones de
+ * directorios y las credenciales del Asterisk manager.
  *
- * These settings can be viewed and changed by the Advanced Settings
- * page in IssabelPBX Core.
+ * Estos ajustes se pueden ver y cambiar en la página de Advanced
+ * Settings de IssabelPBX Core.
  */
 /**
- * configuration types, constant should be used here
- * and in all calling functions.
+ * tipos de configuración; aquí y en todas las funciones que
+ * llaman se debe usar la constante.
  */
 define("CONF_TYPE_BOOL",   'bool');
 define("CONF_TYPE_TEXT",   'text');
@@ -26,8 +26,8 @@ define("CONF_TYPE_INT",    'int');
 define("CONF_TYPE_SELECT", 'select');
 define("CONF_TYPE_FSELECT",'fselect');
 
-// For translation (need to be in english in the DB, translated when pulled out
-// TODO: is there a better place to put these like in install script?
+// Para traducción (deben estar en inglés en la BD y traducirse al sacarlas). TODO:
+// ¿hay un lugar mejor para ponerlas, como en el script de instalación?
 //
 if (false) {
   __('No Description Provided');
@@ -35,9 +35,9 @@ if (false) {
 }
 
 class issabelpbx_conf {
-  /** $legacy_conf_defaults are used by parse_amprotal_conf to
-   * assure that a system being migrated has all the expected $amp_conf
-   * settings defined as the code expects them to be there.
+  /** $legacy_conf_defaults los usa parse_amprotal_conf para
+   * asegurar que un sistema que se migra tenga definidos todos los ajustes esperados
+   * de $amp_conf, ya que el código espera que estén ahí.
    */
   var $legacy_conf_defaults = array(
   'AMPDBENGINE'    => array(CONF_TYPE_SELECT, 'mysql'),
@@ -96,81 +96,81 @@ class issabelpbx_conf {
   'AMPENABLEDEVELDEBUG' => array(CONF_TYPE_BOOL, false),
   'DISABLECUSTOMCONTEXTS' => array(CONF_TYPE_BOOL, false),
 
-  // Time Conditions (2.9 New)
+  // Time Conditions (nuevo en 2.9)
   'TCINTERVAL'     => array(CONF_TYPE_INT, '60'),
   'TCMAINT'        => array(CONF_TYPE_BOOL, true),
 
   // Queues
   'USEQUEUESTATE'  => array(CONF_TYPE_BOOL, false),
 
-  // Day Night (2.9 New)
+  // Day Night (nuevo en 2.9)
   'DAYNIGHTTCHOOK' => array(CONF_TYPE_BOOL, false),
 
   // Music
   'AMPMPG123'      => array(CONF_TYPE_BOOL, true),
   );
 
-  /** $db_conf_store is the resident internal store for settings
-   * and is backed by the issabelpbx_settings SQL table.
+  /** $db_conf_store es el almacén interno residente de ajustes
+   * y está respaldada por la tabla SQL issabelpbx_settings.
    *
-   * hashed on keyword and fields include:
+   * indexado por keyword; los campos incluyen:
    *
-   *                [keyword]     Setting
-   *                [value]       Value
-   *                [defaultval]  Default value
-   *                [type]        Type of setting, used defines above
-   *                [name]        Friendly Short Description
-   *                [description] Long description for tooltip
-   *                [category]    Category description of setting
-   *                [module]      Module setting belongs to, optional
-   *                [level]       Level of setting
-   *                [options]     select options, or validation options
-   *                [emptyok]     boolean if value can be blank
-   *                [readonly]    boolean for readonly
-   *                [hidden]      boolean for hidden fields
-   *                [sortorder]   'primary' sort key for presentation
+   *                [keyword] Ajuste [value]
+   *                Valor [defaultval] Valor
+   *                por defecto [type] Tipo
+   *                de ajuste, usa los defines de arriba
+   *                [name] Descripción corta amigable [description] Descripción
+   *                larga para el tooltip [category] Descripción de
+   *                la categoría del ajuste [module] Módulo al
+   *                que pertenece el ajuste, opcional [level] Nivel
+   *                del ajuste [options] opciones
+   *                de select, u opciones de validación [emptyok] booleano
+   *                si el valor puede estar en blanco
+   *                [readonly] booleano de solo lectura
+   *                [hidden] booleano para campos ocultos [sortorder]
+   *                clave de orden 'primary' para la presentación
    */
   var $db_conf_store;
 
-  /** simple key => value store for settings. Also augmented with boostrap settings
-   * if provided which are not included in db_conf_store.
+  /** almacén simple clave => valor de ajustes. También se aumenta con los ajustes de
+   * bootstrap, si se proporcionan, que no están incluidos en db_conf_store.
    */
   var $conf = array();
 
-  /** legacy $asterisk_conf that we need to obsolete
+  /** $asterisk_conf heredado que debemos volver obsoleto
    */
   var $asterisk_conf = array();
 
-  /** This will be set with any update/define to provide feedback that can be optionally
-   * used inside or outside of the class. The structure should be:
-   * $last_update_status[$keyword]['validated']   true/false
+  /** Esto se establecerá con cualquier update/define para dar información que puede usarse opcionalmente
+   * dentro o fuera de la clase. La estructura debe ser:
+   * $last_update_status[$keyword]['validated'] true/false
    * $last_update_status[$keyword]['saved']       true/false
-   * $last_update_status[$keyword]['orig_value']  value submitted
-   * $last_update_status[$keyword]['saved_value'] value submitted
-   * $last_update_status[$keyword]['msg']         error message
+   * $last_update_status[$keyword]['orig_value'] valor enviado
+   * $last_update_status[$keyword]['saved_value'] valor enviado
+   * $last_update_status[$keyword]['msg'] mensaje de error
    */
   var $last_update_status;
 
-  /** Internal reference pointer to the internal $last_update_status[$keyword]
-   * e.g. $this->_last_update_status =& $last_update_status[$keyword];
+  /** Puntero de referencia interno a $last_update_status[$keyword] interno
+   * p. ej. $this->_last_update_status =& $last_update_status[$keyword];
    */
   var $_last_update_status;
 
-  // TODO: move to static var in method?
-  /** internal tracker used by parse_amportal_conf
+  // TODO: ¿mover a una variable estática
+  /** en el método? rastreador interno usado por parse_amportal_conf
    */
   var $parsed_from_db = false;
 
-  /** status of the amportal.conf file passed in and if it can be written to
+  /** estado del archivo amportal.conf pasado y si se puede escribir en él
    */
   var $amportal_canwrite;
 
 
-  /** All access to this class should be done using the static method create
-   * so a single copy is created and used throughout.
+  /** Todo acceso a esta clase debe hacerse mediante el método estático create, para que se
+   * cree y se use una sola copia en todo el sistema.
    *
-   * @return obj  returns an object to a new or the current instance of
-   *              a issabelpbx_conf class.
+   * @return obj devuelve un objeto de una instancia nueva o la actual
+   *              de una clase issabelpbx_conf.
    */
   static function &create() {
     static $obj;
@@ -181,28 +181,28 @@ class issabelpbx_conf {
     return $obj;
   }
 
-  /** php4 constructor
+  /** constructor de php4
    */
   function issabelpbx_conf() {
     $this->__construct();
   }
 
-  /** issabelpbx_conf constructor
-   * The class when initialized is filled populated from the SQL store
-   * along with some level of validation in case corrupted data has
-   * been put into the store form outside sources. It does not write back
-   * upon detecting corrupted data though.
+  /** constructor de issabelpbx_conf. La
+   * clase, al inicializarse, se puebla desde el almacén SQL con
+   * cierto nivel de validación por si se colocaron datos corruptos
+   * en el almacén desde fuentes externas. Sin embargo, no escribe
+   * de vuelta al detectar datos corruptos.
    *
-   * Along with populating the db_conf_store hash, it also populates the
-   * key => value conf hash by reference so that changes to db_conf_store
-   * will be reflected. (Since $amp_conf should be assigned as a reference
-   * to the conf hash).
+   * Junto con poblar el hash db_conf_store, también puebla por referencia
+   * el hash conf clave => valor para que los cambios en
+   * db_conf_store se reflejen. (Ya que $amp_conf debe asignarse como referencia
+   * al hash conf).
    */
   function __construct() {
     global $db;
 
     if(!is_array($db->tableInfo('issabelpbx_settings'))) {
-       // table does not exist, create it
+       // la tabla no existe, crearla
        $sql = "CREATE TABLE `issabelpbx_settings` (
           `keyword` varchar(50) NOT NULL DEFAULT '',
           `value` varchar(255) DEFAULT NULL,
@@ -222,7 +222,7 @@ class issabelpbx_conf {
         ) ";
         $res = $db->query($sql);
 
-        // populate the settings table with sensible defaults
+        // poblar la tabla de ajustes con valores por defecto sensatos
         if(is_readable('/var/www/html/admin/modules/framework/SQL/upgradefromfpbx.db')) {
             $lines = file('/var/www/html/admin/modules/framework/SQL/upgradefromfpbx.db');
             foreach($lines as $line) {
@@ -249,12 +249,12 @@ class issabelpbx_conf {
 
       $this->db_conf_store[$setting['keyword']] = $setting;
       $this->db_conf_store[$setting['keyword']]['modified'] = false;
-      // setup the conf array also
-      // note the reference assignment, if it's actually the authoritative source
+      // configurar el array conf;
+      // note también la asignación por referencia, si realmente es la fuente autoritativa
       $this->conf[$setting['keyword']] =& $this->db_conf_store[$setting['keyword']]['value'];
 
-      // The assumption is that the database settings were validated on input. We are not going to throw errors when
-      // reading them back but the last_update_status array is available for debugging purposes to review.
+      // Se asume que los ajustes de la base de datos se validaron al ingresar. No lanzaremos errores
+      // al leerlos de vuelta, pero el array last_update_status está disponible con fines de depuración para revisarlo.
       //
       if (!$setting['emptyok'] && $setting['value'] == '') {
         $this->db_conf_store[$setting['keyword']]['value'] = $this->_prepare_conf_value($setting['defaultval'], $setting['type'], $setting['emptyok'], $setting['options']);
@@ -265,58 +265,58 @@ class issabelpbx_conf {
     unset($db_raw);
   }
 
-  /** This method returns a copy of the conf hash that is equivalent to the $amp_conf configuration
-   * hash that is used throughout IssabelPBX for many settings. The method will determine if it needs to
-   * parse the passed $filename to get authoritative information about the settings or if the
-   * information stored in the database is authoritative. The database is deemed to be the authority
-   * if the passed file is writeable, unless the $file_is_authority is set to true in which case it
-   * will force the file to be used as the correct information. In the event that the $filename is the
-   * authority, its values will be written back to the database.
+  /** Este método devuelve una copia del hash conf equivalente al hash de configuración $amp_conf que
+   * se usa en todo IssabelPBX para muchos ajustes. El método determinará si necesita analizar el $filename
+   * pasado para obtener información autoritativa sobre los ajustes o si la información almacenada en la
+   * base de datos es la autoritativa. Se considera que la base de datos es la
+   * autoridad si el archivo pasado es escribible, a menos que $file_is_authority sea true, en cuyo caso
+   * forzará el uso del archivo como la información correcta. Si $filename es la autoridad, sus
+   * valores se escribirán de vuelta a la base de datos.
    *
-   * When it does read from the supplied amportal.conf file, it will also make sure that all the values
-   * from the $legacy_conf_defaults are present and if not, it will set those values. It will also scan
-   * the asterisk.conf file and set the corresponding values as well. This is done because there is an
-   * expectation throughout IssabelPBX that these legacy values are set and available since they used to
-   * be present through a similar default array.
+   * Cuando sí lee del archivo amportal.conf suministrado, también se asegurará de que todos los
+   * valores de $legacy_conf_defaults estén presentes y, si no, los establecerá. También analizará el archivo
+   * asterisk.conf y establecerá los valores correspondientes. Esto se hace porque en todo IssabelPBX se
+   * espera que estos valores heredados estén establecidos y disponibles, ya que antes estaban presentes
+   * mediante un array por defecto similar.
    *
-   * There is also an optional $bootstrap_conf array that can be passed in. This is used by IssabelPBX to
-   * supply the values found in the $amp_conf bootstrap array that is configured in /etc/issabelpbx.conf
-   * typically. These values are added to the $conf hash which is what is returned and otherwise used
-   * for $amp_conf. This is done so that IssabelPBX has access to these database credentials which it needs
-   * to configure and pass on in places like retrieve_conf when generating dialplan where some of these
-   * credentials are provided so that dialplan code such as AGI scripts can have access to these.
+   * También hay un array opcional $bootstrap_conf que se puede pasar. IssabelPBX lo usa para suministrar los
+   * valores del array bootstrap $amp_conf, configurado normalmente en /etc/issabelpbx.conf. Estos valores se agregan al hash
+   * $conf, que es el que se devuelve y se usa en el resto del código
+   * para $amp_conf. Esto se hace para que IssabelPBX tenga acceso a estas credenciales de base de datos que necesita
+   * para configurar y pasar en lugares como retrieve_conf al generar el dialplan, donde se proporcionan algunas de
+   * estas credenciales para que el código del dialplan, como los scripts AGI, pueda acceder a ellas.
    *
-   * @param string  The filename, amportal.conf, to potentially parse.
-   * @param array   The bootstrapped array of credentials, opptional
-   * @param bool    Can force the use of the file as authority if set true
-   * @return array  returns the hash which is used for $amp_conf.
+   * @param string El nombre de archivo, amportal.conf, a analizar potencialmente.
+   * @param array El array de credenciales de bootstrap, opcional
+   * @param bool Puede forzar el uso del archivo como autoridad si es true
+   * @return array devuelve el hash que se usa para $amp_conf.
    */
   function parse_amportal_conf($filename, $bootstrap_conf = array(), $file_is_authority=false) {
       global $db;
 
-      // if we have loaded for the db, then just return what we already have
+      // si ya cargamos desde la bd, simplemente devolver lo que ya tenemos
       if ($this->parsed_from_db && !$file_is_authority) {
           return $this->conf;
       }
 
-      /* defaults
-       * This defines defaults and formatting to assure consistency across the system so that
-       * components don't have to keep being 'gun shy' about these variables.
+      /* valores por
+       * defecto: esto define valores por defecto y formato para asegurar consistencia en todo el sistema, de
+       * modo que los componentes no tengan que andar con miedo con estas variables.
        *
-       * we will read these settings out of the db, but only when $filename is writeable
-       * otherwise, we read the $filename
+       * leeremos estos ajustes de la bd, pero solo cuando $filename sea escribible;
+       * de lo contrario, leemos $filename
        */
-      // If conf file is not writable, then we use it as the master so parse it.
+      // Si el archivo conf no es escribible, lo usamos como maestro, así que analizarlo.
       if (!is_writable($filename) || $file_is_authority) {
           $file = file($filename);
           if (is_array($file)) {
               $write_back = false;
               foreach ($file as $line) {
                   if (preg_match("/^\s*([a-zA-Z0-9_]+)=([a-zA-Z0-9 .&-@=_!<>\"\']+)\s*$/",$line,$matches)) {
-                      // overrite anything that was initialized from the db with the conf file authoritative source
-                      // if different from the db value then let's write it back to the db
-                      // TODO: massage any data we read from the conf file with _preapre_conf_value since it is
-                      //       written back to the DB here if different from the DB.
+                      // sobrescribir cualquier cosa inicializada desde la bd con la fuente autoritativa del archivo conf; si es diferente
+                      // del valor de la bd, escribirlo de vuelta a la bd. TODO:
+                      // procesar cualquier dato que leamos del archivo conf con _preapre_conf_value, ya que aquí se escribe de
+                      //       vuelta a la BD si es diferente de la BD.
                       //
                       if (!isset($this->conf[$matches[1]]) || $this->conf[$matches[1]] != $matches[2]) {
                           if (isset($this->db_conf_store[$matches[1]])) {
@@ -337,36 +337,36 @@ class issabelpbx_conf {
           } else {
               die_issabelpbx(sprintf(__("Missing or unreadable config file [%s]...cannot continue"), $filename));
           }
-          // Need to handle transitionary period where modules are adding new settings. So once we parsed the file
-          // we still go read from the database and add anything that isn't there from the conf file.
+          // Hay que manejar el período de transición en que los módulos agregan nuevos ajustes. Así que, una vez analizado el archivo,
+          // igualmente leemos de la base de datos y agregamos lo que no esté allí desde el archivo conf.
           //
       } else {
           $this->amportal_canwrite = true;
           $this->parsed_from_db = true;
       }
-      // If boostrap_conf settings are passed in, add them to the class
+      // Si se pasan ajustes de boostrap_conf, agregarlos a la clase
       //
-      // TODO: Make a method that can do this as well (and maybe use here) so parse_amportal_conf isn't the
-      //       only way to do this.
+      // TODO: hacer un método que también pueda hacer esto (y quizá usarlo aquí) para que parse_amportal_conf no sea la
+      //       única forma de hacerlo.
       foreach ($bootstrap_conf as $key => $value) {
           if (!isset($this->conf[$key])) {
               $this->conf[$key] = $value;
           }
       }
 
-      // We set defaults above from the database so anything that needed a default
-      // and had one available was set there. The only conflict here is if we did
-      // not specify emptyok and yet the legacy ones do have a default.
+      // Establecimos valores por defecto arriba desde la base de datos, así que todo lo que
+      // necesitaba uno y tenía uno disponible se estableció allí. El único conflicto es si no
+      // especificamos emptyok y, sin embargo, los heredados sí tienen un valor por defecto.
       //
-      // it looks like the only ones that don't accept an empty but set variable are directories
+      // parece que los únicos que no aceptan un valor vacío pero establecido son los directorios
       //
-      // set defaults
-      // TODO: change this to use _prepare_conf_value ?
-      // TODO: beware that these are all free-form entered (e.g. booleans) need pre-conditioning if from conf file
+      // establecer valores
+      // por defecto. TODO: ¿cambiar esto para usar _prepare_conf_value? TODO: tener
+      // cuidado, ya que todos estos se ingresan de forma libre (p. ej. booleanos) y necesitan preacondicionamiento si vienen del archivo conf
       foreach ($this->legacy_conf_defaults as $key=>$arr) {
 
           switch ($arr[0]) {
-              // for type dir, make sure there is no trailing '/' to keep consistent everwhere
+              // para el tipo dir, asegurar que no haya '/' final para mantener la consistencia en todas partes
               //
           case CONF_TYPE_DIR:
               if (!isset($this->conf[$key]) || trim($this->conf[$key]) == '') {
@@ -375,8 +375,8 @@ class issabelpbx_conf {
                   $this->conf[$key] = rtrim($this->conf[$key],'/');
               }
               break;
-              // booleans:
-              // "yes", "true", "on", true, 1 (case-insensitive) will be treated as true, everything else is false
+              // booleanos: "yes",
+              // "true", "on", true, 1 (sin distinguir mayúsculas) se tratarán como true, todo lo demás es false
               //
           case CONF_TYPE_BOOL:
               if (!isset($this->conf[$key])) {
@@ -415,8 +415,8 @@ class issabelpbx_conf {
           }
       }
 
-      // Now that we parsed asterisk.conf, we need to make sure $amp_conf is consistent
-      // so just set it to what we found, since this is what asterisk will use anyhow.
+      // Ahora que analizamos asterisk.conf, hay que asegurar que $amp_conf sea consistente, así que simplemente se
+      // establece a lo que encontramos, ya que es lo que asterisk usará de todos modos.
       //
       foreach ($convert as $ast_conf_key => $amp_conf_key) {
           if (isset($this->conf[$ast_conf_key])) {
@@ -427,14 +427,14 @@ class issabelpbx_conf {
       return $this->conf;
   }
 
-  /** Generate an amportal.conf file from the db_conf_store settings loaded.
+  /** Generar un archivo amportal.conf a partir de los ajustes cargados en db_conf_store.
    *
-   * @param bool    true if a verbose file should be written that includes some documentation.
-   * @return string returns the amportal.conf text that can be written out to a file.
+   * @param bool true si se debe escribir un archivo detallado que incluya algo de documentación.
+   * @return string devuelve el texto de amportal.conf que se puede escribir en un archivo.
    */
   function amportal_generate($verbose=true) {
-      // purposely lcoalized the '---------' lines, if someone translates this, theymay want to keep it 'neat'
-      // Only localize text, not special characters, and dont add the end ";" as localized text can be of any length
+      // se localizaron a propósito las líneas '---------'; si alguien traduce esto, quizá quiera mantenerlo 'ordenado'. Solo localizar
+      // texto, no caracteres especiales, y no agregar el ";" final, ya que el texto localizado puede tener cualquier longitud
       $conf_string  = "#;--------------------------------------------------------------------------------\n";
       $conf_string .= "#; ";
       $conf_string .= __("Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications to");
@@ -449,7 +449,7 @@ class issabelpbx_conf {
       $conf_string .=  "\n#;--------------------------------------------------------------------------------\n\n\n\n";
       $comments = '';
 
-      // Note, No localization of the name field, this is a conf file! DON'T MESS WITH THIS!
+      // Nota: no se localiza el campo name, ¡esto es un archivo conf! NO TOCAR ESTO.
       $category = '';
       foreach ($this->conf as $keyword => $value) {
           if ($this->conf_setting_exists($keyword)) {
@@ -488,17 +488,17 @@ class issabelpbx_conf {
       return $conf_string;
   }
 
-  /** Escape one amportal.conf value so that its readers get it back exactly:
-   * load_amportal_conf (issabelpbx_engine, amportal), apply_conf.sh and the
-   * issabelpbx_amportal_setting() copies in the AGIs read "\c" as "c" and
-   * strip one matching pair of surrounding quotes. A backslash is written
-   * "\\", a blank "\ " or "\<tab>" (also keeps leading/trailing blanks) and a
-   * leading quote "\"" or "\'". Values without these characters are written
-   * unchanged.
+  /** Escapar un valor de amportal.conf para que sus lectores lo recuperen
+   * exactamente: load_amportal_conf (issabelpbx_engine, amportal), apply_conf.sh y las copias de issabelpbx_amportal_setting() en los
+   * AGI leen "\c" como "c" y quitan un par de comillas
+   * envolventes. Una barra invertida se escribe "\\", un espacio en blanco
+   * "\ " o "\<tab>" (también conserva los espacios iniciales/finales) y una comilla
+   * inicial "\"" o "\'". Los valores sin estos caracteres se escriben
+   * sin cambios.
    *
-   * @param string  the value
+   * @param string el valor
    *
-   * @return string the escaped value
+   * @return string el valor escapado
    */
   function amportal_escape_value($value) {
       $value = str_replace(array('\\', ' ', "\t"), array('\\\\', '\\ ', "\\\t"), (string) $value);
@@ -509,21 +509,21 @@ class issabelpbx_conf {
   }
 
 
-  /** Returns the detrmined status of if the amportal.conf file used to
-   * start up this session is writable. You must have called the
-   * parse_amportal_conf() for this setting to have meaning.
+  /** Devuelve el estado determinado de si el archivo amportal.conf usado
+   * para iniciar esta sesión es escribible. Debe haber llamado
+   * a parse_amportal_conf() para que este ajuste tenga significado.
    *
-   * @return bool   whether or not amortal.conf is writable if parse_amportal_conf()
-   *                was previously called.
+   * @return bool si amportal.conf es escribible o no, si antes se
+   *                llamó a parse_amportal_conf().
    */
   function amportal_canwrite() {
     return $this->amportal_canwrite;
   }
 
-  /** Reset all the db_conf_store settings to their defaults and
-   * optionally commit them back to the database.
+  /** Restablecer todos los ajustes de db_conf_store a sus valores por defecto y
+   * opcionalmente confirmarlos de vuelta a la base de datos.
    *
-   * @param bool    Resets all the settings to their default values.
+   * @param bool Restablece todos los ajustes a sus valores por defecto.
    */
   function reset_all_conf_settings($commit=false) {
     $update_arr = array();
@@ -535,19 +535,19 @@ class issabelpbx_conf {
     }
   }
 
-  /** Returns the the hash that is used in various parts of IssabelPBX as $asterisk_conf. This hash and its
-   * use should be deprecated and removed from IssabelPBX as all the information is available in the main
-   * $conf array as it has been in $amp_conf.
+  /** Devuelve el hash que se usa en varias partes de IssabelPBX como $asterisk_conf. Este hash y su uso
+   * deberían quedar obsoletos y eliminarse de IssabelPBX, ya que toda la información está disponible en el principal
+   * array $conf como ha estado en $amp_conf.
    *
-   * @return array  returns the hash which is used for $asterisk_conf.
+   * @return array devuelve el hash que se usa para $asterisk_conf.
    */
   function get_asterisk_conf() {
       return $this->asterisk_conf;
   }
 
-  /** Returns a hash of the full $db_conf_store, getter for that object.
+  /** Devuelve un hash del $db_conf_store completo, getter de ese objeto.
    *
-   * @return array   a copy of the db_conf_store
+   * @return array una copia de db_conf_store
    */
   function get_conf_settings() {
         $db_conf_store = $this->db_conf_store;
@@ -559,28 +559,28 @@ class issabelpbx_conf {
     return $db_conf_store;
   }
 
-  /** Determines if a setting exists in the configuration database.
+  /** Determina si un ajuste existe en la base de datos de configuración.
    *
-   * @return bool   True if the setting exists.
+   * @return bool True si el ajuste existe.
    */
   function conf_setting_exists($keyword) {
     return isset($this->db_conf_store[$keyword]);
   }
 
-  /** Get's the current value of a configuration setting from the database store.
+  /** Obtiene el valor actual de un ajuste de configuración del almacén de la base de datos.
    *
-   * @param string  The setting to fetch.
-   * @param boolean Optional forces the actual database variable to be fetched
-   * @return mixed  returns the value of the setting, or boolean false if the
-   *                setting does not exist. Since configuration booleans are
-   *                returned as '0' and '1', they can be differentiated by a
-   *                true boolean false (use === operator) if a setting does
-   *                not exist.
+   * @param string El ajuste a obtener.
+   * @param boolean Opcional: fuerza a obtener la variable real de la base de datos
+   * @return mixed devuelve el valor del ajuste, o false (booleano) si el
+   *                ajuste no existe. Como los booleanos de configuración se devuelven
+   *                como '0' y '1', se pueden diferenciar de un false
+   *                booleano verdadero (usar el operador ===) si un ajuste
+   *                no existe.
    */
   function get_conf_setting($keyword, $passthru=false) {
         if ($passthru) {
-            // This is a special case situation, do I need to confirm if the setting
-            // actually exists so I can return a boolean false if not?
+            // Este es un caso especial, ¿necesito confirmar si el ajuste realmente
+            // existe para poder devolver false (booleano) si no?
             //
             global $db;
             $sql = "SELECT `value` FROM issabelpbx_settings WHERE `keyword` = '$keyword'";
@@ -596,14 +596,14 @@ class issabelpbx_conf {
         }
   }
 
-  /** Get's the default value of a configuration setting from the database store.
+  /** Obtiene el valor por defecto de un ajuste de configuración del almacén de la base de datos.
    *
-   * @param string  The setting to fetch.
-   * @return mixed  returns the default of the setting, or boolean false if the
-   *                setting does not exist. Since configuration booleans are
-   *                returned as '0' and '1', they can be differentiated by a
-   *                true boolean false (use === operator) if a setting does
-   *                not exist.
+   * @param string El ajuste a obtener.
+   * @return mixed devuelve el valor por defecto del ajuste, o false (booleano) si
+   *                el ajuste no existe. Como los booleanos de configuración se
+   *                devuelven como '0' y '1', se pueden diferenciar de un
+   *                false booleano verdadero (usar el operador ===) si un ajuste
+   *                no existe.
    */
   function get_conf_default_setting($keyword) {
     if (isset($this->db_conf_store[$keyword])) {
@@ -613,13 +613,13 @@ class issabelpbx_conf {
     }
   }
 
-  /** Reset all conf settings specified int the passed in array to their defaults.
+  /** Restablecer a sus valores por defecto todos los ajustes de configuración especificados en el array pasado.
    *
-   * @param array   An array of the settings that should be reset.
-   * @param array   Boolean set to true if the db_conf_store should be commited to
-   *                the database after reseting it.
-   * @return int    returns the number of settings that differed from the current
-   *                values.
+   * @param array Un array de los ajustes que deben restablecerse.
+   * @param array Booleano en true si db_conf_store debe confirmarse en la base
+   *                de datos después de restablecerlo.
+   * @return int devuelve el número de ajustes que diferían de los valores
+   *                actuales.
    */
   function reset_conf_settings($settings, $commit=false) {
     $update_arr = array();
@@ -629,16 +629,16 @@ class issabelpbx_conf {
     return $this->set_conf_values($update_arr,$commit,true);
   }
 
-  /** Set's configuration store values with an option to commit and an option to
-   * override readonly settings.
+  /** Establece valores del almacén de configuración, con una opción para confirmar y una opción para
+   * anular los ajustes de solo lectura.
    *
-   * @param array   A hash of key/value settings to update.
-   * @param bool    Boolean set to true if the db_conf_store should be commited to
-   *                the database after reseting it.
-   * @param bool    Boolean set to true if readonly settings should be allowed
-   *                to be changed.
-   * @return int    returns the number of settings that differed from the current
-   *                values and are marked dirty unless written out.
+   * @param array Un hash de ajustes clave/valor a actualizar.
+   * @param bool Booleano en true si db_conf_store debe confirmarse en la base
+   *                de datos después de restablecerlo.
+   * @param bool Booleano en true si se permite cambiar los ajustes de
+   *                solo lectura.
+   * @return int devuelve el número de ajustes que diferían de los valores actuales y
+   *                quedan marcados como sucios a menos que se escriban.
    */
   function set_conf_values($update_arr, $commit=false, $override_readonly=false) {
         global $amp_conf;
@@ -658,11 +658,11 @@ class issabelpbx_conf {
       $this->last_update_status[$keyword]['msg'] = '';
       $this->_last_update_status =& $this->last_update_status[$keyword];
 
-      // The AMI user and password go to manager.conf, where ';' starts a
-      // comment and a line break ends the line: Asterisk would read another
-      // user or secret than the one stored and every AMI login would fail.
-      // Refused (nothing stored or applied) whatever validation regex an
-      // older issabelpbx_settings row carries.
+      // El usuario y la contraseña de AMI van a manager.conf, donde ';' inicia
+      // un comentario y un salto de línea termina la línea: Asterisk leería otro
+      // usuario o secret distinto del almacenado y todo login AMI fallaría. Se rechaza (no
+      // se almacena ni se aplica nada) sea cual sea la regex de
+      // validación que lleve una fila antigua de issabelpbx_settings.
       if (($keyword == 'AMPMGRUSER' || $keyword == 'AMPMGRPASS') && preg_match('/[;\r\n]/', (string) $value)) {
         $this->_last_update_status['saved_value'] = null;
         $this->_last_update_status['msg'] = __("Invalid value: ';' and line breaks are not allowed (';' starts a comment in manager.conf)");
@@ -671,16 +671,16 @@ class issabelpbx_conf {
 
       $prep_value = $this->_prepare_conf_value($value, $this->db_conf_store[$keyword]['type'], $this->db_conf_store[$keyword]['emptyok'], $this->db_conf_store[$keyword]['options']);
       if (!$this->_last_update_status['saved']) {
-        // rejected by validation (e.g. its regex): not stored, so neither
-        // $amp_conf nor the dependent files (manager.conf) change
+        // rechazado por la validación (p. ej. su regex): no se almacena, por lo tanto tampoco
+        // $amp_conf ni los archivos dependientes (manager.conf) cambian
         continue;
       }
 
-      // If we reported saved then even if we didn't validate, we still were able to rectify
-      // it into something and therefore will use it. For example, if we set an integer out of
-      // range then we will still save the value. If the calling function wants to be strict
-      // they can not supply the commit flag and check the validation status and not save/commit
-      // the value based on their own decision criteria.
+      // Si se informó como guardado, aunque no se haya validado, igualmente se pudo rectificar
+      // en algo y por lo tanto se usará. Por ejemplo, si establecemos un entero
+      // fuera de rango, igualmente se guardará el valor. Si la función que llama quiere
+      // ser estricta, puede no proporcionar la marca commit y comprobar el estado de validación y
+      // no guardar/confirmar el valor según sus propios criterios.
       //
       if ($this->_last_update_status['saved']
         && $prep_value != $this->db_conf_store[$keyword]['value']
@@ -692,10 +692,10 @@ class issabelpbx_conf {
         $cnt++;
       }
 
-            // Make sure it get's update in amp_conf
+            // Asegurar que se actualice en amp_conf
             //
             $amp_conf[$keyword] = $prep_value;
-            // Process some specific keywords that require further actions
+            // Procesar algunas palabras clave específicas que requieren acciones adicionales
             //
             $this->_setting_change_special($keyword, $prep_value);
 
@@ -706,50 +706,50 @@ class issabelpbx_conf {
     return $cnt;
   }
 
-  /** Get's the results of the last update and can be used to get errors,
-   * values if settings were altered from validation, etc.
+  /** Obtiene los resultados de la última actualización y se puede usar para obtener
+   * errores, valores si los ajustes fueron alterados por la validación, etc.
    *
-   * @return array  returns the last_update_status hash
+   * @return array devuelve el hash last_update_status
    */
   function get_last_update_status() {
     return $this->last_update_status;
   }
 
-  // TODO should I remove (or ignore) need for value. Or should I provide the option
-  //      of setting the current and default values different as there are some migration
-  //      scenarios that would support this?
-  /** used to insert or update an existing setting such as in an install
-   * script. $vars will include some required fields and we are strict
-   * with a die_freebpx() if they are missing.
+  // TODO: ¿debería eliminar (o ignorar) la necesidad de value? ¿O debería ofrecer la
+  //      opción de establecer valores actual y por defecto diferentes, ya que hay algunos
+  //      escenarios de migración que lo admitirían?
+  /** Se usa para insertar o actualizar un ajuste existente, como en
+   * un script de instalación. $vars incluirá algunos campos obligatorios y
+   * somos estrictos con un die_freebpx() si faltan.
    *
-   * the value parameter will not be altered in memory or in the database if
-   * the setting has already been defined, but most of the other settings can
-   * be changed with the exception of the type setting which must be the same
-   * once created, or you must remove the setting entirely if the type is to
-   * be changed.
+   * el parámetro value no se alterará en memoria ni en la base de datos
+   * si el ajuste ya fue definido, pero la mayoría de los demás ajustes se
+   * pueden cambiar, con la excepción del ajuste type, que debe ser el mismo una vez
+   * creado, o hay que eliminar el ajuste por completo si se va a cambiar
+   * el tipo.
    *
-   * @param string  the setting keyword
-   * @param array   a parameter array with all the settings
-   *                [value]       required, value of the setting
-   *                [name]        required, Friendly Short Description
-   *                [level]       optional, default 0, level of setting
-   *                [description] required, long description for tooltip
-   *                [type]        required, type of setting
-   *                [options]     conditional, required for selects, optional
-   *                              for others. For INT a 2 place array
-   *                              indicates the allowed range, for others
-   *                              it is a REGEX validation, for BOOL, nothing
-   *                [emptyok]     optional, default true, if setting can be blank
-   *                [defaultval]  required and same as value
-   *                [readonly]    optional, default false, if readonly
-   *                [hidden]      optional, default false, if hidden
-   *                [category]    required, category of the setting
-   *                [module]      optional, module name that owns the setting
-   *                              and if the setting should only exist when
-   *                              the module is installed. If set, uninstalling
-   *                              the module will automatically remove this.
-   *                [sortorder]   'primary' sort order key for presentation
-   * @param bool    set to true if a commit back to the database should be done
+   * @param string la keyword del ajuste
+   * @param array un array de parámetros con todos
+   *                los ajustes [value] obligatorio, valor del ajuste
+   *                [name] obligatorio, descripción corta amigable [level] opcional, por
+   *                defecto 0, nivel del ajuste [description] obligatorio, descripción
+   *                larga para el tooltip [type] obligatorio, tipo de
+   *                ajuste [options] condicional, obligatorio para selects,
+   *                opcional para otros. Para INT un array de 2
+   *                              posiciones indica el rango permitido,
+   *                              para otros es una validación REGEX,
+   *                              para BOOL, nada [emptyok] opcional, por defecto
+   *                true, si el ajuste puede estar en blanco [defaultval]
+   *                obligatorio e igual a value [readonly]
+   *                opcional, por defecto false, si es de solo
+   *                lectura [hidden] opcional, por defecto false, si está
+   *                oculto [category] obligatorio, categoría del ajuste [module]
+   *                opcional, nombre del módulo que posee el ajuste y
+   *                              si el ajuste solo debe existir
+   *                              cuando el módulo esté instalado. Si se
+   *                              establece, desinstalar el módulo lo eliminará
+   *                automáticamente. [sortorder] clave de orden 'primary' para la presentación
+   * @param bool true si se debe confirmar de vuelta a la base de datos
    */
   function define_conf_setting($keyword,$vars,$commit=false) {
     global $amp_conf;
@@ -768,21 +768,21 @@ class issabelpbx_conf {
         'value' => '',
         'name' => '',
         'level' => 0,
-        'description' => 'No Description Provided', // Don't gettext this
+        'description' => 'No Description Provided', // No aplicar gettext a esto
         'type' => '',
         'options' => '',
         'defaultval' => '',
         'readonly' => 0,
         'hidden' => 0,
-        'category' => 'Undefined Category', // Don't gettext this
+        'category' => 'Undefined Category', // No aplicar gettext a esto
         'module' => '',
         'emptyok' => 1,
         'sortorder' => 0,
-        'modified' => false, // set to false to compare against existing array
+        'modified' => false, // establecer en false para comparar con el array existente
       );
-    // Got to have a type and value, if no type, _prepared_conf_value will throw an error
+    // Debe tener tipo y valor; si no hay tipo, _prepared_conf_value lanzará un error
     $new_setting = !isset($this->db_conf_store[$keyword]);
-    // If not a new setting, default appropriate values that have not been set for us
+    // Si no es un ajuste nuevo, asignar por defecto los valores apropiados que no se hayan establecido
     //
     if (!$new_setting) {
       if (!isset($vars['defaultval'])) {
@@ -886,13 +886,13 @@ class issabelpbx_conf {
       $attributes['name'] = $attributes['keyword'];
     }
 
-    // validate even if already set, catches coding errors early even though we don't use it
+    // validar aunque ya esté establecido, para detectar errores de código pronto aunque no lo usemos
     $value = $this->_prepare_conf_value($vars['value'], $vars['type'] ,$attributes['emptyok'], $attributes['options']);
     $attributes['value'] = $new_setting ? $value : $this->db_conf_store[$keyword];
     $attributes['defaultval'] = $this->_prepare_conf_value($vars['defaultval'], $vars['type'] ,$attributes['emptyok'], $attributes['options']);
 
-    // Let's be really stict here, if anything violated validation, we fail!
-    // This method is only called to define new settings, this catches programming errors early on.
+    // Seamos realmente estrictos aquí: si algo violó la validación, fallamos. Este método
+    // solo se llama para definir ajustes nuevos, esto detecta errores de programación desde el principio.
     //
     if (!$this->_last_update_status['validated']) {
       die_issabelpbx(
@@ -922,10 +922,10 @@ class issabelpbx_conf {
     }
   }
 
-  /** Removes a set of settings from the db_conf_store, used in functions like
-   * uninstall scripts if settings are no longer needed.
+  /** Elimina un conjunto de ajustes de db_conf_store; se usa en funciones como los
+   * scripts de desinstalación si los ajustes ya no hacen falta.
    *
-   * @param  array  array of settings to be removed
+   * @param array array de ajustes a eliminar
    */
   function remove_conf_settings($settings) {
     global $db,$amp_conf;
@@ -939,7 +939,7 @@ class issabelpbx_conf {
       if (isset($this->conf[$setting])) {
         unset($this->conf[$setting]);
       }
-      //for legacy sakes
+      //por compatibilidad con lo heredado
       if (isset($amp_conf[$setting])) {
         unset($amp_conf[$setting]);
       }
@@ -951,21 +951,21 @@ class issabelpbx_conf {
     }
   }
 
-  /** Exact same as remove_conf_setting() method, either can be
-   * used since they both detect a single or multiple settings.
+  /** Exactamente igual que el método remove_conf_setting(); se puede usar
+   * cualquiera, ya que ambos detectan uno o varios ajustes.
    *
-   * @param  array  array of settings to be removed
+   * @param array array de ajustes a eliminar
    */
   function remove_conf_setting($setting) {
     return $this->remove_conf_settings($setting);
   }
 
-  // TODO: modify to remove in memory settings also
+  // TODO: modificar para eliminar también los ajustes en memoria
   //
-  /** Remove all settings with the indicated module ownership, used
-   * during functions like uninstalling modules.
+  /** Elimina todos los ajustes con la propiedad de módulo indicada; se
+   * usa en funciones como la desinstalación de módulos.
    *
-   * @param  array  array of settings to be removed
+   * @param array array de ajustes a eliminar
    */
   function remove_module_settings($module) {
     global $db;
@@ -976,9 +976,9 @@ class issabelpbx_conf {
     }
   }
 
-  /** Commit back to database all in memory settings that have been marked as modified.
+  /** Confirmar de vuelta a la base de datos todos los ajustes en memoria que se hayan marcado como modificados.
    *
-   * @return int    The number of modified settings it committed back.
+   * @return int El número de ajustes modificados que se confirmaron.
    */
   function commit_conf_settings() {
     global $db;
@@ -990,7 +990,7 @@ class issabelpbx_conf {
       if (!$atrib['modified']) {
         continue;
       }
-      //TODO: confirm that prepare with ? does an escapeSimple() or equiv, the docs say so
+      //TODO: confirmar que prepare con ? hace un escapeSimple() o equivalente; la documentación dice que sí
       $update_array[] = array(
         $keyword,
         $atrib['value'],
@@ -1025,22 +1025,22 @@ class issabelpbx_conf {
 
   /**
    *
-   * PRIVATE METHODS (not using php private so this remains compatible with php4
+   * MÉTODOS PRIVADOS (sin usar private de php para que siga siendo compatible con php4)
    *
    */
 
-  /** prepares a value to be inserted into the configuration settings using the
-   * type information and any provided validation rules. Integers that are out
-   * of range will be set to the lowest or highest values. Validation issues
-   * are recorded and can be examined with the get_last_update_status() method.
+  /** prepara un valor para insertarlo en los ajustes de configuración usando la información
+   * de tipo y las reglas de validación proporcionadas. Los enteros fuera de
+   * rango se establecerán en el valor más bajo o más alto. Los
+   * problemas de validación se registran y se pueden examinar con el método get_last_update_status().
    *
-   * @param mixed   integer, string or boolean to be prepared
-   * @param type    the type being validated
-   * @param bool    emptyok attribute of this setting
-   * @param mixed   options string or array used for validating the type
+   * @param mixed entero, cadena o booleano a preparar
+   * @param type el tipo que se valida
+   * @param bool atributo emptyok de este ajuste
+   * @param mixed cadena o array de opciones usado para validar el tipo
    *
-   * @return string value to be inserted into the store
-   *                last_update_status is updated with any relevant issues
+   * @return string valor a insertar en el
+   *                almacén; last_update_status se actualiza con los problemas relevantes
    */
   function _prepare_conf_value($value, $type, $emptyok, $options = false) {
     switch ($type) {
@@ -1062,7 +1062,7 @@ class issabelpbx_conf {
         $this->_last_update_status['saved_value'] = $ret;
         $this->_last_update_status['saved'] = false;
         //
-        // NOTE: returning from function early!
+        // NOTA: se retorna de la función antes de tiempo.
         return $ret;
       }
       break;
@@ -1081,15 +1081,15 @@ class issabelpbx_conf {
         $this->_last_update_status['saved_value'] = $ret;
         $this->_last_update_status['saved'] = false;
         //
-        // NOTE: returning from function early!
+        // NOTA: se retorna de la función antes de tiempo.
         return $ret;
       }
       break;
 
     case CONF_TYPE_DIR:
-      // we don't consider trailing '/' in a directory an error for validation purposes
+      // no consideramos un error de validación una '/' final en un directorio
       $value = rtrim($value,'/');
-      // NOTE: fallthrough to CONF_TYPE_TEXT, NO break on purpose!
+      // NOTA: continúa en CONF_TYPE_TEXT, SIN break a propósito.
       //       |
       //       |
       //       V
@@ -1108,7 +1108,7 @@ class issabelpbx_conf {
           $this->_last_update_status['saved_value'] = $ret;
           $this->_last_update_status['saved'] = false;
           //
-          // NOTE: returning from function early!
+          // NOTA: se retorna de la función antes de tiempo.
           return $ret;
         }
       } else {
@@ -1152,13 +1152,13 @@ class issabelpbx_conf {
     return $ret;
   }
 
-    /** Deal with corner case Settings that change and need further actions
+    /** Tratar los casos especiales de ajustes que cambian y requieren acciones adicionales
      *
-     * Some settings require further actions when they change. Any time we set, reset,
-     * etc the settings we should call this function.
+     * Algunos ajustes requieren acciones adicionales cuando cambian. Cada vez que establezcamos, restablezcamos, etc.
+     * los ajustes, deberíamos llamar a esta función.
      *
-     * @param string $keyword the setting that needs to be addressed
-     * @param string $value the new value for the setting that was just changed
+     * @param string $keyword el ajuste que se debe atender
+     * @param string $value el nuevo valor del ajuste que acaba de cambiar
      *
      * @return null
      */
@@ -1179,14 +1179,14 @@ class issabelpbx_conf {
     }
 }
 
-/** DEPRECATED: $amp_conf provided by bootstrap or use issabelpbx_conf class.
- * this must be in a if (!function_exists('parse_amportal_conf')) because during
- * upgrading from 2.8 to 2.9, the old functions.inc.php is currently loaded
- * and calls functions which include this.
+/** OBSOLETO: usar $amp_conf proporcionado por bootstrap o la clase issabelpbx_conf.
+ * Esto debe estar en un if (!function_exists('parse_amportal_conf')) porque al actualizar de
+ * 2.8 a 2.9 el antiguo functions.inc.php está cargado actualmente y
+ * llama a funciones que incluyen esto.
  *
- * @param string  filename of amportal.conf to pass to parse_amportal_conf method
+ * @param string nombre de archivo de amportal.conf a pasar al método parse_amportal_conf
  *
- * @return array  $amp_conf array
+ * @return array array $amp_conf
  */
 if (!function_exists('parse_amportal_conf')) {
   function parse_amportal_conf($conf) {

@@ -26,7 +26,7 @@
 require_once dirname(__FILE__).'/digium_phones_firmware_manager.php';
 
 /**
- * main class for handling digium_phones configuration
+ * clase principal para manejar la configuración de digium_phones
  */
 class digium_phones {
 	public $extensions_settings = array();
@@ -41,7 +41,7 @@ class digium_phones {
 	/**
 	 * Load
 	 *
-	 * Load all the information from the database
+	 * Carga toda la información desde la base de datos
 	 */
 	public function load() {
 		global $db;
@@ -82,7 +82,7 @@ class digium_phones {
 	private $locales = NULL;
 	private $firmware_manager = NULL;
 
-	private $error_msg = '';		// The latest error message
+	private $error_msg = '';		// El último mensaje de error
 
 	private $dpma_version = '';
 
@@ -141,7 +141,7 @@ class digium_phones {
 	/**
 	 * Get general
 	 *
-	 * Get a general parameter
+	 * Obtiene un parámetro general
 	 */
 	 public function get_general($param) {
 		return $this->general[$param];
@@ -150,7 +150,7 @@ class digium_phones {
 	/**
 	 * Get All general
 	 *
-	 * Get all general parameters
+	 * Obtiene todos los parámetros generales
 	 */
 	 public function get_all_general() {
 		return $this->general;
@@ -159,7 +159,7 @@ class digium_phones {
 	/**
 	 * Get devices
 	 *
-	 * Get the devices
+	 * Obtiene los dispositivos
 	 *
 	 * @access public
 	 * @return array
@@ -171,7 +171,7 @@ class digium_phones {
 	/**
 	 * Get device
 	 * 
-	 * Get a device and all its info
+	 * Obtiene un dispositivo y toda su información
 	 */
 	public function get_device($deviceid) {
 		return $this->devices[$deviceid];
@@ -180,7 +180,7 @@ class digium_phones {
 	/**
 	 * Get extension settings
 	 *
-	 * Get the extension settings
+	 * Obtiene los ajustes de la extensión
 	 *
 	 * @access public
 	 * @return array
@@ -192,7 +192,7 @@ class digium_phones {
 	/**
 	 * Get extension settings
 	 * 
-	 * Get an extension and all its settings
+	 * Obtiene una extensión y todos sus ajustes
 	 */
 	public function get_extension_settings($extension) {
 		return $this->extension_settings[$extension];
@@ -201,7 +201,7 @@ class digium_phones {
 	/**
 	 * Get phonebooks
 	 *
-	 * Get the phonebooks
+	 * Obtiene las agendas telefónicas
 	 *
 	 * @access public
 	 * @return array
@@ -216,7 +216,7 @@ class digium_phones {
 	/**
 	 * Get phonebook
 	 * 
-	 * Get a phonebook and all its extensions
+	 * Obtiene una agenda telefónica y todas sus extensiones
 	 */
 	public function get_phonebook($id) {
 		return $this->phonebooks[$id];
@@ -225,7 +225,7 @@ class digium_phones {
 	/**
 	 * Get queues
 	 *
-	 * Get the queues
+	 * Obtiene las colas
 	 *
 	 * @access public
 	 * @return array
@@ -237,7 +237,7 @@ class digium_phones {
 	/**
 	 * Get queue
 	 * 
-	 * Get a queue and all its settings
+	 * Obtiene una cola y todos sus ajustes
 	 */
 	public function get_queue($id) {
 		return $this->queues[$id];
@@ -246,7 +246,7 @@ class digium_phones {
 	/**
 	 * Get statuses
 	 *
-	 * Get the statuses
+	 * Obtiene los estados
 	 *
 	 * @access public
 	 * @return array
@@ -258,7 +258,7 @@ class digium_phones {
 	/**
 	 * Get status
 	 * 
-	 * Get a status and all its settings and entries
+	 * Obtiene un estado y todos sus ajustes y entradas
 	 */
 	public function get_status($id) {
 		return $this->statuses[$id];
@@ -267,7 +267,7 @@ class digium_phones {
 	/**
 	 * Get customapps
 	 *
-	 * Get the customapps
+	 * Obtiene las customapps
 	 *
 	 * @access public
 	 * @return array
@@ -279,7 +279,7 @@ class digium_phones {
 	/**
 	 * Get customapp
 	 * 
-	 * Get a customapp and all its settings
+	 * Obtiene una customapp y todos sus ajustes
 	 */
 	public function get_customapp($id) {
 		return $this->customapps[$id];
@@ -288,7 +288,7 @@ class digium_phones {
 	/**
 	 * Get networks
 	 *
-	 * Get the networks
+	 * Obtiene las redes
 	 *
 	 * @access public
 	 * @return array
@@ -300,7 +300,7 @@ class digium_phones {
 	/**
 	 * Get network
 	 * 
-	 * Get a network and all its settings
+	 * Obtiene una red y todos sus ajustes
 	 */
 	public function get_network($id) {
 		return $this->networks[$id];
@@ -309,7 +309,7 @@ class digium_phones {
 	/**
 	 * Get external lines
 	 *
-	 * Get the external lines
+	 * Obtiene las líneas externas
 	 *
 	 * @access public
 	 * @return array
@@ -321,7 +321,7 @@ class digium_phones {
 	/**
 	 * Get external line
 	 *
-	 * Get an external line and all its settings
+	 * Obtiene una línea externa y todos sus ajustes
 	 */
 	public function get_externalline($id) {
 		return $this->externallines[$id];
@@ -330,7 +330,7 @@ class digium_phones {
 	/**
 	 * Get logos
 	 *
-	 * Get the logos
+	 * Obtiene los logos
 	 *
 	 * @access public
 	 * @return array
@@ -342,7 +342,7 @@ class digium_phones {
 	/**
 	 * Get logo
 	 * 
-	 * Get a logo and all its settings
+	 * Obtiene un logo y todos sus ajustes
 	 */
 	public function get_logo($id) {
 		return $this->logos[$id];
@@ -352,7 +352,7 @@ class digium_phones {
 	 *
 	 * Get alerts
 	 *
-	 * Get the alerts
+	 * Obtiene las alertas
 	 */
 	public function get_alerts() {
 		return $this->alerts;
@@ -361,7 +361,7 @@ class digium_phones {
 	/**
 	 * Get alert
 	 * 
-	 * Get an alert
+	 * Obtiene una alerta
 	 */
 	public function get_alert($id) {
 		return $this->alerts[$id];
@@ -371,7 +371,7 @@ class digium_phones {
 	 *
 	 * Get all ringtones
 	 *
-	 * Get a list of built-in and user defined ringtones
+	 * Obtiene una lista de tonos de llamada integrados y definidos por el usuario
 	 */
 	public function get_ringtones() {
 		return $this->ringtones;
@@ -380,14 +380,14 @@ class digium_phones {
 	/**
 	 * Get ringtone
 	 * 
-	 * Get a ringtone
+	 * Obtiene un tono de llamada
 	 */
 	public function get_ringtone($id) {
 		return $this->ringtones[$id];
 	}
 
 	/**
-	 * Read Digium Phones general section
+	 * Lee la sección general de Digium Phones
 	 */
 	public function read_general() {
 		global $db;
@@ -402,7 +402,7 @@ class digium_phones {
 
 		foreach($results as $result) {
 			if ($result['keyword'] == 'mdns_address' && $result['val'] == '') {
-				// We don't have an mDNS address set.  Default it to the address the user connected to.
+				// No hay una dirección mDNS establecida. Se usa por defecto la dirección a la que se conectó el usuario.
 				if (isset($_SERVER['SERVER_ADDR'])) {
 					$result['val'] = $_SERVER['SERVER_ADDR'];
 					$this->update_general(array('mdns_address'=>$_SERVER['SERVER_ADDR']));
@@ -413,10 +413,10 @@ class digium_phones {
 	}
 
 	/**
-	 * Update Digium Phones general section
+	 * Actualiza la sección general de Digium Phones
 	 *
 	 * @access public
-	 * @param array $params An array of parameters
+	 * @param array $params Un arreglo de parámetros
 	 * @return bool
 	 */
 	public function update_general($params) {
@@ -447,7 +447,7 @@ class digium_phones {
 		$devices = array();
 		$this->devices = array();
 		
-		// Get all devices.
+		// Obtiene todos los dispositivos.
 		$sql = "SELECT id as deviceid, name FROM digium_phones_devices ORDER BY id";
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
@@ -473,7 +473,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get settings on devices.
+		// Obtiene los ajustes de los dispositivos.
 		$sql = "SELECT ds.id as deviceid, dss.keyword, dss.val FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_device_settings AS dss ON (ds.id = dss.deviceid) ";
 		$sql = $sql . "ORDER BY ds.id ";
@@ -495,7 +495,7 @@ class digium_phones {
 		}
 
 
-		// Get lines on devices.
+		// Obtiene las líneas de los dispositivos.
 		$sql = "SELECT ds.id as deviceid, ls.id as lineid, ls.extension FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_lines AS ls ON (ds.id = ls.deviceid) ";
 		$sql = $sql . "ORDER BY ds.id, ls.id ";
@@ -521,7 +521,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get settings on lines.
+		// Obtiene los ajustes de las líneas.
 		$sql = "SELECT ds.id as deviceid, ls.id as lineid, ls.extension, lss.keyword, lss.val FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_lines AS ls ON (ds.id = ls.deviceid) ";
 		$sql = $sql . "  LEFT JOIN digium_phones_extension_settings AS lss ON (ls.extension = lss.extension) ";
@@ -547,7 +547,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get phonebooks on devices.
+		// Obtiene las agendas telefónicas de los dispositivos.
 		$sql = "SELECT dps.id, ds.id as deviceid, dps.phonebookid FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_device_phonebooks AS dps ON (ds.id = dps.deviceid) ";
 		$sql = $sql . "  LEFT JOIN digium_phones_phonebooks AS ps ON (dps.phonebookid = ps.id) ";
@@ -571,7 +571,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get networks on devices.
+		// Obtiene las redes de los dispositivos.
 		$sql = "SELECT dns.id, ds.id as deviceid, dns.networkid FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_device_networks AS dns ON (ds.id = dns.deviceid) ";
 		$sql = $sql . "  LEFT JOIN digium_phones_networks AS ns ON (dns.networkid = ns.id) ";
@@ -599,7 +599,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get external lines on devices.
+		// Obtiene las líneas externas de los dispositivos.
 		$sql = "SELECT dels.id, ds.id as deviceid, dels.externallineid FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_device_externallines AS dels ON (ds.id = dels.deviceid) ";
 		$sql = $sql . "  LEFT JOIN digium_phones_externallines AS ns ON (dels.externallineid = ns.id) ";
@@ -623,7 +623,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get logos on devices.
+		// Obtiene los logos de los dispositivos.
 		$sql = "SELECT dls.id, ds.id as deviceid, dls.logoid FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_device_logos AS dls ON (ds.id = dls.deviceid) ";
 		$sql = $sql . "  LEFT JOIN digium_phones_logos AS ls ON (dls.logoid = ls.id) ";
@@ -647,7 +647,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get alerts on devices.
+		// Obtiene las alertas de los dispositivos.
 		$sql = "SELECT das.id, ds.id as deviceid, das.alertid FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_device_alerts AS das ON (ds.id = das.deviceid) ";
 		$sql = $sql . "  LEFT JOIN digium_phones_alerts AS alerts ON (das.alertid = alerts.id) ";
@@ -671,7 +671,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get ringtones on devices.
+		// Obtiene los tonos de llamada de los dispositivos.
 		$sql = "SELECT das.id, ds.id as deviceid, das.ringtoneid FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_device_ringtones AS das ON (ds.id = das.deviceid) ";
 		$sql = $sql . "  LEFT JOIN digium_phones_ringtones AS ringtones ON (das.ringtoneid = ringtones.id) ";
@@ -695,7 +695,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get statuses on devices.
+		// Obtiene los estados de los dispositivos.
 		$sql = "SELECT dss.id, ds.id as deviceid, dss.statusid FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_device_statuses AS dss ON (ds.id = dss.deviceid) ";
 		$sql = $sql . "  LEFT JOIN digium_phones_statuses AS statuses ON (dss.statusid = statuses.id) ";
@@ -719,7 +719,7 @@ class digium_phones {
 			$devices[$row['deviceid']] = $d;
 		}
 
-		// Get customapps on devices.
+		// Obtiene las customapps de los dispositivos.
 		$sql = "SELECT dcs.id, ds.id as deviceid, dcs.customappid FROM digium_phones_devices AS ds ";
 		$sql = $sql . "  LEFT JOIN digium_phones_device_customapps AS dcs ON (ds.id = dcs.deviceid) ";
 		$sql = $sql . "  LEFT JOIN digium_phones_customapps AS customapps ON (dcs.customappid = customapps.id) ";
@@ -756,10 +756,10 @@ class digium_phones {
 	}
 
 	/**
-	 * Update Digium Phones device
+	 * Actualiza el dispositivo de Digium Phones
 	 *
 	 * @access public
-	 * @param array $device The device to update.
+	 * @param array $device El dispositivo a actualizar.
 	 * @return bool
 	 */
 	public function update_device($device) {
@@ -884,7 +884,7 @@ class digium_phones {
 			$lineid = $device['lines'][0]['extension'];
 		}
 		if ($lineid && $deviceid != $lineid) {
-			// can we reassign the deviceid to match without a conflict?
+			// ¿podemos reasignar el deviceid para que coincida sin conflicto?
 			$sql = "SELECT * FROM digium_phones_devices WHERE id=\"{$db->escapeSimple($lineid)}\"";
 			$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 			if (DB::IsError($results)) {
@@ -892,13 +892,13 @@ class digium_phones {
 				return false;
 			}
 			if (!$results) {
-				// yes, $lineid does not exist, use it
+				// sí, $lineid no existe, lo usamos
 				$deviceid = $lineid;
 				$device['id'] = $deviceid;
 			}
 		}
 
-		// Devices
+		// Dispositivos
 		$sql = "INSERT INTO digium_phones_devices (id, name) VALUES(\"{$db->escapeSimple($device['id'])}\", \"{$db->escapeSimple($device['name'])}\")";
 		$result = $db->query($sql);
 		if (DB::IsError($result)) {
@@ -923,7 +923,7 @@ class digium_phones {
 
 		$this->devices[$deviceid] = $device;
 
-		// Device settings
+		// Ajustes del dispositivo
 		$devicesettings = array();
 		if (!empty($device['settings'])) foreach ($device['settings'] as $key=>$val) {
 			if ($val != '') {
@@ -932,7 +932,7 @@ class digium_phones {
 		}
 
 		if (count($devicesettings) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_device_settings (deviceid, keyword, val) VALUES (" . implode('),(', $devicesettings) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -942,14 +942,14 @@ class digium_phones {
 			unset($result);
 		}
 
-		// Lines
+		// Líneas
 		$lines = array();
 		if (!empty($device['lines'])) foreach ($device['lines'] as $lineid=>$line) {
 			$lines[] = '\''.$db->escapeSimple($lineid).'\',\''.$db->escapeSimple($deviceid).'\',\''.$db->escapeSimple($line['extension']).'\'';
 		}
 
 		if (count($lines) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_lines (id, deviceid, extension) VALUES (" . implode('),(', $lines) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -959,14 +959,14 @@ class digium_phones {
 			unset($result);
 		}
 
-		// Device phonebooks
+		// Agendas telefónicas del dispositivo
 		$phonebooks = array();
 		if (!empty($device['phonebooks'])) foreach ($device['phonebooks'] as $phonebookentryid=>$phonebook) {
 			$phonebooks[] = '\''.$db->escapeSimple($phonebookentryid).'\',\''.$db->escapeSimple($deviceid).'\',\''.$db->escapeSimple($phonebook['phonebookid']).'\'';
 		}
 
 		if (count($phonebooks) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_device_phonebooks (id, deviceid, phonebookid) VALUES (" . implode('),(', $phonebooks) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -976,14 +976,14 @@ class digium_phones {
 			unset($result);
 		}
 
-		// Device networks
+		// Redes del dispositivo
 		$networks = array();
 		if (!empty($device['networks'])) foreach ($device['networks'] as $networkentryid=>$network) {
 			$networks[] = '\''.$db->escapeSimple($networkentryid).'\',\''.$db->escapeSimple($deviceid).'\',\''.$db->escapeSimple($network['networkid']).'\'';
 		}
 
 		if (count($networks) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_device_networks (id, deviceid, networkid) VALUES (" . implode('),(', $networks) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -993,14 +993,14 @@ class digium_phones {
 			unset($result);
 		}
 
-		// Device external lines
+		// Líneas externas del dispositivo
 		$externallines = array();
 		if (!empty($device['externallines'])) foreach ($device['externallines'] as $externallineentryid=>$externalline) {
 			$externallines[] = '\''.$db->escapeSimple($externallineentryid).'\',\''.$db->escapeSimple($deviceid).'\',\''.$db->escapeSimple($externalline['externallineid']).'\'';
 		}
 
 		if (count($externallines) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_device_externallines (id, deviceid, externallineid) VALUES (" . implode('),(', $externallines) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1010,14 +1010,14 @@ class digium_phones {
 			unset($result);
 		}
 
-		// Device logos
+		// Logos del dispositivo
 		$logos = array();
 		if (!empty($device['logos'])) foreach ($device['logos'] as $logoentryid=>$logo) {
 			$logos[] = '\''.$db->escapeSimple($logoentryid).'\',\''.$db->escapeSimple($deviceid).'\',\''.$db->escapeSimple($logo['logoid']).'\'';
 		}
 
 		if (count($logos) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_device_logos (id, deviceid, logoid) VALUES (" . implode('),(', $logos) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1027,14 +1027,14 @@ class digium_phones {
 			unset($result);
 		}
 
-		// Device alerts
+		// Alertas del dispositivo
 		$alerts = array();
 		if (!empty($device['alerts'])) foreach ($device['alerts'] as $alertentryid=>$alert) {
 			$alerts[] = '\''.$db->escapeSimple($alertentryid).'\',\''.$db->escapeSimple($deviceid).'\',\''.$db->escapeSimple($alert['alertid']).'\'';
 		}
 
 		if (count($alerts) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_device_alerts (id, deviceid, alertid) VALUES (" . implode('),(', $alerts) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1044,14 +1044,14 @@ class digium_phones {
 			unset($result);
 		}
 
-		// Device ringtones
+		// Tonos de llamada del dispositivo
 		$ringtones = array();
 		if (!empty($device['ringtones'])) foreach ($device['ringtones'] as $ringtoneentryid=>$ringtone) {
 			$ringtones[] = '\''.$db->escapeSimple($ringtoneentryid).'\',\''.$db->escapeSimple($deviceid).'\',\''.$db->escapeSimple($ringtone['ringtoneid']).'\'';
 		}
 
 		if (count($ringtones) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_device_ringtones (id, deviceid, ringtoneid) VALUES (" . implode('),(', $ringtones) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1061,14 +1061,14 @@ class digium_phones {
 			unset($result);
 		}
 
-		// Device statuses
+		// Estados del dispositivo
 		$statuses = array();
 		if (!empty($device['statuses'])) foreach ($device['statuses'] as $statusentryid=>$status) {
 			$statuses[] = '\''.$db->escapeSimple($statusentryid).'\',\''.$db->escapeSimple($deviceid).'\',\''.$db->escapeSimple($status['statusid']).'\'';
 		}
 
 		if (count($statuses) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_device_statuses (id, deviceid, statusid) VALUES (" . implode('),(', $statuses) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1078,14 +1078,14 @@ class digium_phones {
 			unset($result);
 		}
 
-		// Device customapps
+		// Customapps del dispositivo
 		$customapps = array();
 		if (!empty($device['customapps'])) foreach ($device['customapps'] as $customappentryid=>$customapp) {
 			$customapps[] = '\''.$db->escapeSimple($customappentryid).'\',\''.$db->escapeSimple($deviceid).'\',\''.$db->escapeSimple($customapp['customappid']).'\'';
 		}
 
 		if (count($customapps) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_device_customapps (id, deviceid, customappid) VALUES (" . implode('),(', $customapps) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1104,7 +1104,7 @@ class digium_phones {
 		$extension_settings = array();
 		$this->extension_settings = array();
 
-		// Get extension settings;
+		// Obtiene los ajustes de la extensión;
 		$sql = "SELECT extension, keyword, val FROM digium_phones_extension_settings ";
 		$sql = $sql . "ORDER BY extension, keyword";
 
@@ -1147,7 +1147,7 @@ class digium_phones {
 		}
 
 		if (count($linesettings) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_extension_settings (extension, keyword, val) VALUES (" . implode('),(', $linesettings) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1161,7 +1161,7 @@ class digium_phones {
 	}
 
 	/**
-	 * Read in all the phonebook info from the database
+	 * Lee toda la información de las agendas telefónicas desde la base de datos
 	 */
 	public function read_phonebooks() {
 		global $db;
@@ -1257,7 +1257,7 @@ class digium_phones {
 
 		$phonebookid = $phonebook['id'];
 
-		// Phonebooks
+		// Agendas telefónicas
 		$sql = "INSERT INTO digium_phones_phonebooks (id, name) VALUES(\"{$db->escapeSimple($phonebook['id'])}\", \"{$db->escapeSimple($phonebook['name'])}\")";
 		$result = $db->query($sql);
 		if (DB::IsError($result)) {
@@ -1282,7 +1282,7 @@ class digium_phones {
 
 		$this->phonebooks[$phonebookid] = $phonebook;
 
-		// Phonebook entries
+		// Entradas de la agenda telefónica
 		$entries = array();
 		$settings = array();
 		$newid = 0;
@@ -1303,7 +1303,7 @@ class digium_phones {
 		}
 
 		if (count($entries) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_phonebook_entries (id, phonebookid, extension) VALUES (" . implode('),(', $entries) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1417,7 +1417,7 @@ class digium_phones {
 	}
 
 	/**
-	 * Initialize the firmware
+	 * Inicializa el firmware
 	 */
 	public function read_firmware() {
 		if ($this->firmware_manager === NULL) {
@@ -1427,7 +1427,7 @@ class digium_phones {
 	}
 
 	/**
-	 * Returns the firmware manager
+	 * Devuelve el administrador de firmware
 	 */
 	public function get_firmware_manager() {
 		if ($this->firmware_manager === NULL) {
@@ -1480,8 +1480,8 @@ class digium_phones {
 		$this->voicemail_translations[$locale] = array();
 		foreach ($results as $row) {
 			if ($row['keyword'] === 'IGNOREME') {
-				// An ignored locale should never be returned as valid for the purposes
-				// of voicemail translation tables
+				// Un idioma ignorado nunca debe devolverse como válido para los fines
+				// de las tablas de traducción del voicemail
 				unset($results);
 				unset($this->voicemail_translations[$locale]);
 				return NULL;
@@ -1570,7 +1570,7 @@ class digium_phones {
 	}
 
 	/**
-	 * Read in all the queue info from the database
+	 * Lee toda la información de las colas desde la base de datos
 	 */
 	public function read_queues() {
 		global $db;
@@ -1678,7 +1678,7 @@ class digium_phones {
 		}
 
 		if (count($entries) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_queues (queueid, deviceid, permission) VALUES (" . implode('),(', $entries) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1794,7 +1794,7 @@ class digium_phones {
 
 		$statusid = $status['id'];
 
-		// Statuses
+		// Estados
 		$sql = "INSERT INTO digium_phones_statuses (id, name) VALUES(\"{$db->escapeSimple($status['id'])}\", \"{$db->escapeSimple($status['name'])}\")";
 		$result = $db->query($sql);
 		if (DB::IsError($result)) {
@@ -1819,7 +1819,7 @@ class digium_phones {
 
 		$this->statuses[$statusid] = $status;
 
-		// Status settings
+		// Ajustes del estado
 		$statussettings = array();
 		foreach ($status['settings'] as $key=>$val) {
 			if ($val != '') {
@@ -1828,7 +1828,7 @@ class digium_phones {
 		}
 
 		if (count($statussettings) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_status_settings (statusid, keyword, val) VALUES (" . implode('),(', $statussettings) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1849,7 +1849,7 @@ class digium_phones {
 		}
 
 		if (count($entries) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_status_entries (id, statusid, text) VALUES (" . implode('),(', $entries) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -1944,7 +1944,7 @@ class digium_phones {
 
 		$customappid = $customapp['id'];
 
-		// Custom Applications
+		// Aplicaciones personalizadas
 		$sql = "INSERT INTO digium_phones_customapps (id, name) VALUES(\"{$db->escapeSimple($customapp['id'])}\", \"{$db->escapeSimple($customapp['name'])}\")";
 		$result = $db->query($sql);
 		if (DB::IsError($result)) {
@@ -1969,7 +1969,7 @@ class digium_phones {
 
 		$this->customapps[$customappid] = $customapp;
 
-		// Custom Application settings
+		// Ajustes de la aplicación personalizada
 		$customappsettings = array();
 		foreach ($customapp['settings'] as $key=>$val) {
 			if ($val != '') {
@@ -1978,7 +1978,7 @@ class digium_phones {
 		}
 
 		if (count($customappsettings) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_customapp_settings (customappid, keyword, val) VALUES (" . implode('),(', $customappsettings) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -2030,7 +2030,7 @@ class digium_phones {
 				$n['settings']['registration_port'] = $this->get_general('mdns_port');
 			}
 			if (($n['settings']['file_url_prefix'] ?? '') == '' || 
-				// also update deprecated path
+				// actualiza también la ruta obsoleta
 				strstr($n['settings']['file_url_prefix'], '/admin/modules/digium_phones/firmware_package/')) {
 				$n['settings']['file_url_prefix'] = digium_phones_get_http_path('http://' . $this->get_general('mdns_address'));
 			}
@@ -2101,7 +2101,7 @@ class digium_phones {
 
 		$networkid = $network['id'];
 
-		// networks
+		// redes
 		$sql = "INSERT INTO digium_phones_networks (id, name) VALUES(\"{$db->escapeSimple($network['id'])}\", \"{$db->escapeSimple($network['name'])}\")";
 		$result = $db->query($sql);
 		if (DB::IsError($result)) {
@@ -2126,7 +2126,7 @@ class digium_phones {
 
 		$this->networks[$networkid] = $network;
 
-		// Network settings
+		// Ajustes de la red
 		$networksettings = array();
 		foreach ($network['settings'] as $key=>$val) {
 			if ($val != '') {
@@ -2135,7 +2135,7 @@ class digium_phones {
 		}
 
 		if (count($networksettings) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_network_settings (networkid, keyword, val) VALUES (" . implode('),(', $networksettings) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -2222,7 +2222,7 @@ class digium_phones {
 
 		$externallineid = $externalline['id'];
 
-		// external lines
+		// líneas externas
 		$sql = "INSERT INTO digium_phones_externallines (id, name) VALUES(\"{$db->escapeSimple($externalline['id'])}\", \"{$db->escapeSimple($externalline['name'])}\")";
 		$result = $db->query($sql);
 		if (DB::IsError($result)) {
@@ -2247,7 +2247,7 @@ class digium_phones {
 
 		$this->externallines[$externallineid] = $externalline;
 
-		// externalline settings
+		// ajustes de la línea externa
 		$externalline_settings = array();
 		foreach ($externalline['settings'] as $key=>$val) {
 			if ($val != '') {
@@ -2256,7 +2256,7 @@ class digium_phones {
 		}
 
 		if (count($externalline_settings) > 0) {
-			/* Multiple INSERT */
+			/* INSERT múltiple */
 			$sql = "INSERT INTO digium_phones_externalline_settings (externallineid, keyword, val) VALUES (" . implode('),(', $externalline_settings) . ")";
 			$result = $db->query($sql);
 			if (DB::IsError($result)) {
@@ -2304,7 +2304,7 @@ class digium_phones {
 		}
 		unset($result);
 
-		// logo is moved to ASTETCDIR/digium_phones in digium_phones/views/digium_phones_logos.php
+		// el logo se mueve a ASTETCDIR/digium_phones en digium_phones/views/digium_phones_logos.php
 
 		needreload();
 	}
@@ -2320,7 +2320,7 @@ class digium_phones {
 		}
 		unset($result);
 
-		// logo is moved to ASTETCDIR/digium_phones in digium_phones/views/digium_phones_logos.php
+		// el logo se mueve a ASTETCDIR/digium_phones en digium_phones/views/digium_phones_logos.php
 
 		needreload();
 	}
@@ -2329,7 +2329,7 @@ class digium_phones {
 		global $amp_conf;
 		global $db;
 
-		// remove from db
+		// elimina de la db
 		$sql = "DELETE FROM digium_phones_logos WHERE id = \"{$db->escapeSimple($logo_id)}\"";
 		$result = $db->query($sql);
 		if (DB::IsError($result)) {
@@ -2338,7 +2338,7 @@ class digium_phones {
 		}
 		unset($result);
 
-		// remove from disk
+		// elimina del disco
 		unlink($amp_conf['ASTETCDIR']."/digium_phones/user_image_{$db->escapeSimple($logo_id)}.png");
 
 		needreload();

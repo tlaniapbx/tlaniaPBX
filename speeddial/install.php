@@ -1,13 +1,13 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//for translation only
+//solo para traducción
 if (false) {
 __("Speed Dial Functions");
 __("Speeddial prefix");
 __("Set user speed dial");
 }
 
-// Enable phonebook directory as a feature code
+// Habilitar el directorio de phonebook como feature code
 $fcc = new featurecode('speeddial', 'callspeeddial');
 $fcc->setDescription('Speeddial prefix');
 $fcc->setDefault('*0');

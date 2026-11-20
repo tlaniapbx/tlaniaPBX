@@ -20,7 +20,7 @@ $tsql = "SELECT * FROM `sipsettings` limit 1";
 $check = $db->getRow($tsql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
 	out(__("none, creating table"));
-	// table does not exist, create it
+	// la tabla no existe, crearla
 	sql($sql);
 
 
@@ -42,7 +42,7 @@ if(DB::IsError($check)) {
     array('opus'    ,'4','13'),
     );
 
-	// Now insert minimal codec rows
+	// Ahora insertar las filas mínimas de códecs
 	$compiled = $db->prepare("INSERT INTO sipsettings (keyword, data, seq, type) values (?,?,?,'1')");
 	$result = $db->executeMultiple($compiled,$sip_settings);
 	if(DB::IsError($result)) {
@@ -68,12 +68,12 @@ CREATE TABLE IF NOT EXISTS `pjsipsettings` (
 )
 END;
 
-// new installs only: an existing bindport row is never changed
+// solo instalaciones nuevas: una fila bindport existente nunca se modifica
 if (function_exists('core_pjsip_default_bindport')) {
 	$sipsettings_pjsip_bindport = core_pjsip_default_bindport();
 } else {
-	// core not loaded: the rule of core_chan_sip_available() and
-	// core_pjsip_default_bindport(): 5066 while chan_sip may hold 5060
+	// core no cargado: la regla de core_chan_sip_available() y
+	// core_pjsip_default_bindport(): 5066 mientras chan_sip pueda ocupar el 5060
 	global $astman;
 	$sipsettings_engine = function_exists('engine_getinfo') ? engine_getinfo() : array();
 	$sipsettings_astver = isset($sipsettings_engine['version']) ? $sipsettings_engine['version'] : '';
@@ -86,7 +86,7 @@ if (function_exists('core_pjsip_default_bindport')) {
 	}
 	$sipsettings_pjsip_bindport = $sipsettings_chan_sip ? '5066' : '5060';
 }
-// TLS: the SIP standard 5061 (opened by the Issabel firewall) unless chan_sip may hold it
+// TLS: el 5061 estándar de SIP (abierto por el firewall de Issabel) salvo que chan_sip pueda ocuparlo
 $sipsettings_pjsip_tlsbindport = (isset($sipsettings_chan_sip) ? $sipsettings_chan_sip
 	: (function_exists('core_chan_sip_available') && core_chan_sip_available())) ? '5067' : '5061';
 
@@ -95,7 +95,7 @@ $tsql = "SELECT * FROM `pjsipsettings` limit 1";
 $check = $db->getRow($tsql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
 	out(__("none, creating table"));
-	// table does not exist, create it
+	// la tabla no existe, crearla
 	sql($sql);
 
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('bindport','".$sipsettings_pjsip_bindport."',1)");
@@ -109,25 +109,25 @@ if(DB::IsError($check)) {
 out(__("Check for pjsipsettings values.."));
 $sql = "SELECT data FROM pjsipsettings WHERE keyword = 'bindport'";
 $PJbindport = sql($sql,'getOne');
-// a stored '0' is a value: only a missing row (null) is added
+// un '0' guardado es un valor: solo se agrega una fila faltante (null)
 if ($PJbindport === null || $PJbindport === false) {
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('bindport','".$sipsettings_pjsip_bindport."',1)");
 	out(__("Add bindport.."));
 }
 $sql = "SELECT data FROM pjsipsettings WHERE keyword = 'tlsbindport'";
 $PJtlsbindport = sql($sql,'getOne');
-// a stored '0' is a value: only a missing row (null) is added
+// un '0' guardado es un valor: solo se agrega una fila faltante (null)
 if ($PJtlsbindport === null || $PJtlsbindport === false) {
 	sql("INSERT INTO pjsipsettings (keyword,data,seq) values ('tlsbindport','".$sipsettings_pjsip_tlsbindport."',1)");
 	out(__("Add tlsbindport.."));
 } elseif ($PJtlsbindport === '5067' && $sipsettings_pjsip_tlsbindport === '5061') {
-	// the old default, kept off 5061 for chan_sip, which no longer exists here
+	// el valor predeterminado antiguo, mantenido fuera del 5061 para chan_sip, que ya no existe aquí
 	sql("UPDATE pjsipsettings SET data = '5061' WHERE keyword = 'tlsbindport'");
 	out(__("tlsbindport 5067 (old default) moved to 5061.."));
 }
-// The certificate used to be seeded as 'certtfile' (typo), which neither the
-// transport generator nor the settings page read: a fresh install had no
-// TLS transport. Rename a legacy row (keeping its path) or seed 'certfile'.
+// El certificado solía sembrarse como 'certtfile' (error tipográfico), que ni el
+// generador de transportes ni la página de configuración leían: una instalación nueva no tenía
+// transporte TLS. Renombrar una fila heredada (conservando su ruta) o sembrar 'certfile'.
 $PJcertfile = sql("SELECT data FROM pjsipsettings WHERE keyword = 'certfile'", 'getOne');
 $PJcerttfile = sql("SELECT data FROM pjsipsettings WHERE keyword = 'certtfile'", 'getOne');
 if ($PJcertfile === null || $PJcertfile === false) {
@@ -141,8 +141,8 @@ if ($PJcertfile === null || $PJcertfile === false) {
 } elseif ($PJcerttfile !== null && $PJcerttfile !== false) {
 	sql("DELETE FROM pjsipsettings WHERE keyword = 'certtfile'");
 }
-// pjproject's default TLS method is refused by OpenSSL 3 (EL10): seed the
-// value the settings page shows as its default
+// el método TLS predeterminado de pjproject es rechazado por OpenSSL 3 (EL10): sembrar el
+// valor que la página de configuración muestra como predeterminado
 $PJmethod = sql("SELECT data FROM pjsipsettings WHERE keyword = 'method'", 'getOne');
 if ($PJmethod === null || $PJmethod === false || $PJmethod === '') {
 	if ($PJmethod === '') {
@@ -198,5 +198,5 @@ if (!$rtpend) {
  	sql("REPLACE INTO sipsettings (keyword, data, seq, type) values ('rtpend','$rtpend','1','0')");
 }
 
-// One way or another we've converted so we remove the interim variable from admin
+// De una forma u otra ya se convirtió, así que se quita la variable provisional de admin
 sql("DELETE FROM admin WHERE variable IN ('RTPSTART', 'RTPEND')");

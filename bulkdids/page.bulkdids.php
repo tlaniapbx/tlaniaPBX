@@ -15,8 +15,8 @@ function bulkdids_fatal($text)  {
     return "\t".$clean."\n";
 }
 
-// $change is used as a flag whether or not a reload is needed. If no changes
-// are made, no reload will be prompted.
+// $change se usa como indicador de si se necesita o no una recarga. Si no
+// se hacen cambios, no se solicitará recargar.
 $change = false;
 $output = "";
 
@@ -67,7 +67,7 @@ if ($csv_type == "output") {
                 continue;
             }
 
-            // If this is the first row then we need to check each field listed (these are the headings)
+            // Si es la primera fila, hay que revisar cada campo listado (son los encabezados)
             if ($i==0) {
                 for ($j=0; $j<count($aInfo); $j++) {
                     $aKeys = array_keys($aFields);
@@ -128,7 +128,7 @@ if ($csv_type == "output") {
             if ($aFields["delay_answer"][0]) {
                 $vars["delay_answer"] = trim($aInfo[$aFields["delay_answer"][1]]);
             }
-            // If privacyman is enabled then check pmmaxretries and pmminlength
+            // Si privacyman está habilitado, revisar pmmaxretries y pmminlength
             if ($aFields["privacyman"][0]) {
                 $vars["privacyman"] = trim($aInfo[$aFields["privacyman"][1]]);
 
@@ -188,13 +188,13 @@ if ($csv_type == "output") {
 //                    $output .= "<br />";
                     $output .= sprintf(__("Row %s: Added: %s"),$k,$vars['extension'])."<br>";
                 }
-                // Add Language
+                // Agregar idioma
                 if (isset($vars["langcode"]) && $bulkdids_lang_exists == TRUE) {
                     languages_incoming_update($vars["langcode"],$vars["extension"],$vars["cidnum"]);
                 }
-                // Add CID Lookup Source if it exists, if not, just skip adding it
+                // Agregar la fuente de CID Lookup si existe; si no, omitirla
                 if (isset($vars["cidlookup"]) && $bulkdids_cidlookup_exists == TRUE) {
-                    // Is there a cidlookup defined for the supplied index?
+                    // ¿Hay un cidlookup definido para el índice indicado?
                     if (cidlookup_get($vars["cidlookup"])) {
                         cidlookup_did_add($vars["cidlookup"],$vars["extension"],$vars["cidnum"]);
                     } else {
@@ -202,13 +202,13 @@ if ($csv_type == "output") {
                         $output .= sprintf(__("Warning: Row %s: %s CID Lookup NOT added, index %s does not exist"),$k,$vars['extension'],$vars['cidlookup'])."<br>";
                     }
                 }
-                //Add inbound fax information
+                //Agregar información de fax entrante
                 if (isset($vars["faxdetect"]) && $vars["faxdetect"] == "yes" && $bulkdids_fax_exists == TRUE) {
                     fax_save_incoming($vars["cidnum"],$vars["extension"],true,$vars["faxdetectiontype"],$vars["faxdetectiontime"],$vars["faxdestination"],null);
                 }
                 ob_end_flush();
 
-                // begin status output for this row
+                // iniciar la salida de estado para esta fila
                 $change = true;
                 break;
             case "edit":
@@ -220,11 +220,11 @@ if ($csv_type == "output") {
                         $output .= sprintf(__("Error: %s %s (see error above)."),$vars['extension'],$vars['description'])."<br>";
                     }
                     else  {
-                        // Edit Language
+                        // Editar idioma
                         if (isset($vars["langcode"]) && $bulkdids_lang_exists == TRUE) {
                             languages_incoming_update($vars["langcode"],$vars["extension"],$vars["cidnum"]);
                         }
-                        // Edit CID Lookup Source if it exists, if not, just skip adding it
+                        // Editar la fuente de CID Lookup si existe; si no, omitirla
                         if (isset($vars["cidlookup"]) && $bulkdids_cidlookup_exists == TRUE) {
                             if (cidlookup_get($vars["cidlookup"])) {
                                 cidlookup_did_del($vars["extension"],$vars["cidnum"]);
@@ -253,11 +253,11 @@ if ($csv_type == "output") {
                     core_did_del($vars["extension"],$vars["cidnum"]);
                     $change = true;
                 }
-                // Delete Language
+                // Eliminar idioma
                 if (isset($vars["langcode"]) && $bulkdids_lang_exists == TRUE) {
                     languages_incoming_delete($vars["extension"],$vars["cidnum"]);
                 }
-                // Delete CID Lookup Source
+                // Eliminar la fuente de CID Lookup
                 if (isset($vars["cidlookup"]) && $bulkdids_cidlookup_exists == TRUE) {
                     cidlookup_did_del($vars["extension"],$vars["cidnum"]);
                 }
@@ -274,7 +274,7 @@ if ($csv_type == "output") {
             if ($change) {
                 needreload();
             }
-        } // while loop
+        } // fin del bucle while
     }
     $output.=__("Finished")."<br>";
     print $output;

@@ -7,7 +7,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 function speeddial_get_config($engine) {
         $modulename = 'speeddial';
 
-        // This generates the dialplan
+        // Esto genera el dialplan
         global $ext;
         switch($engine) {
 		case "asterisk":
@@ -26,7 +26,7 @@ function speeddial_get_config($engine) {
 			}
 
 			// [macro-speeddial-lookup]
-			// arg1 is speed dial location,  arg2 (optional) is user caller ID
+			// arg1 es la ubicación de marcación rápida, arg2 (opcional) es el caller ID del usuario
 			$ext->add('macro-speeddial-lookup', 's', '', new ext_gotoif('$["${ARG2}"=""]]','lookupsys'));
 			$ext->add('macro-speeddial-lookup', 's', '', new ext_set('SPEEDDIALNUMBER',''));
 			$ext->add('macro-speeddial-lookup', 's', 'lookupuser', new ext_dbget('SPEEDDIALNUMBER','AMPUSER/${ARG2}/speeddials/${ARG1}'));
@@ -56,18 +56,18 @@ function speeddial_get_config($engine) {
 				$ext->add('app-speeddial', $setcode, '', new ext_goto(1, 's', 'app-speeddial-set'));
 			}
 
-			// for i18n playback in multiple languages
+			// para reproducción i18n en varios idiomas
 		
 			$ext->add('app-speeddial-set', 'lang-playback', '', new ext_gosubif('$[${DIALPLAN_EXISTS('.'app-speeddial-set'.',${CHANNEL(language)})}]', 'app-speeddial-set'.',${CHANNEL(language)},${ARG1}', 'app-speeddial-set'.',en,${ARG1}'));
 			$ext->add('app-speeddial-set', 'lang-playback', '', new ext_return());
 
 			$ext->add('app-speeddial-set', 's', '', new ext_macro('user-callerid',''));
-			// "enter speed dial location number"
+			// "enter speed dial location number" (indicación de voz: ingrese el número de ubicación de marcación rápida)
 			$ext->add('app-speeddial-set', 's', 'setloc', new ext_read('newlocation','speed-enterlocation'));
 			$ext->add('app-speeddial-set', 's', 'lookup', new ext_macro('speeddial-lookup','${newlocation},${AMPUSER}'));
 			$ext->add('app-speeddial-set', 's', '', new ext_gotoif('$["${SPEEDDIALNUMBER}"!=""]', 'conflicts'));
 
-			// "enter phone number"
+			// "enter phone number" (indicación de voz: ingrese el número de teléfono)
 			$ext->add('app-speeddial-set', 's', 'setnum', new ext_read('newnum','speed-enternumber'));
 
 			$ext->add('app-speeddial-set', 's', 'success', new ext_dbput('AMPUSER/${AMPUSER}/speeddials/${newlocation}','${newnum}'));
@@ -86,7 +86,7 @@ function speeddial_get_config($engine) {
 
 			$ext->add('app-speeddial-set', 't', '', new ext_congestion(''));
 
-		        $lang = 'en'; // English
+		        $lang = 'en'; // Inglés
 			$ext->add('app-speeddial-set', $lang, 'hook_0', new ext_playback('speed-dial'));
 			$ext->add('app-speeddial-set', $lang, '', new ext_saydigits('${newlocation}'));
 			$ext->add('app-speeddial-set', $lang, '', new ext_playback('is-set-to'));
@@ -102,7 +102,7 @@ function speeddial_get_config($engine) {
 			$ext->add('app-speeddial-set', $lang, '', new ext_playback('is-set-to'));
 			$ext->add('app-speeddial-set', $lang, '', new ext_saydigits('${SPEEDDIALNUMBER}'));
 			$ext->add('app-speeddial-set', $lang, '', new ext_return());
-		        $lang = 'ja'; // Japanese
+		        $lang = 'ja'; // Japonés
 			$ext->add('app-speeddial-set', $lang, 'hook_0', new ext_playback('speed-dial'));
 			$ext->add('app-speeddial-set', $lang, '', new ext_saydigits('${newlocation}'));
 			$ext->add('app-speeddial-set', $lang, '', new ext_playback('jp-wo'));

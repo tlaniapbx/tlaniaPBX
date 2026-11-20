@@ -51,7 +51,7 @@ drawListMenu($rnavitems, $type, $display, $extdisplay);
 <?php
 
 if ($extdisplay) {
-    // load
+    // cargar
     $row = dynamicfeatures_get($extdisplay);
     
     $name        = $row['name'];
@@ -131,7 +131,7 @@ echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Dynamic Feature').': '.
 function checkDynamicFeature(theForm) {
     var msgInvalidDescription = "<?php echo __('Invalid name specified'); ?>";
 
-    // form validation
+    // validación del formulario
     defaultEmptyOK = false;    
     if (isEmpty(theForm.name.value))
         return warnInvalid(theForm.name, msgInvalidDescription);
@@ -141,5 +141,5 @@ function checkDynamicFeature(theForm) {
 }
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

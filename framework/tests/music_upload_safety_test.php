@@ -1,11 +1,11 @@
 <?php
 /*
- * Regression tests for the MoH upload filename safety fix (SEC-2, CWE-78 + CWE-22):
- * music_validate_filename() in music/functions.inc.php must reject uploaded file
- * names carrying path traversal, shell metacharacters, control characters or
- * excessive length, and must accept ordinary MoH audio names. page.music.php
- * uses the validated result to build every destination path and every
- * escapeshellarg()-quoted exec() argument.
+ * Pruebas de regresión de la corrección de seguridad del nombre de archivo en la subida de MoH (SEC-2, CWE-78 + CWE-22):
+ * music_validate_filename() en music/functions.inc.php debe rechazar nombres de archivo
+ * subidos que lleven recorrido de rutas, metacaracteres de shell, caracteres de control o
+ * longitud excesiva, y debe aceptar nombres ordinarios de audio de MoH. page.music.php
+ * usa el resultado validado para construir cada ruta de destino y cada
+ * argumento de exec() entrecomillado con escapeshellarg().
  *
  * Usage: php framework/tests/music_upload_safety_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -33,9 +33,9 @@ if (!function_exists('music_validate_filename')) {
 }
 
 /*
- * Rejected: path traversal and separators.
- * Choice pinned here: a name containing a path separator is rejected outright,
- * not silently stripped to its basename.
+ * Rechazado: recorrido de rutas y separadores.
+ * Decisión fijada aquí: un nombre que contiene un separador de ruta se rechaza de plano,
+ * no se recorta silenciosamente a su basename.
  */
 $rejected = array(
 	'../../etc/passwd' => 'unix traversal',
@@ -50,46 +50,46 @@ foreach ($rejected as $bad => $why) {
 	check("reject $why (".json_encode($bad).')', $r === false, 'returned '.var_export($r, true));
 }
 
-/* Rejected: shell metacharacters and other command-injection payloads. */
+/* Rechazado: metacaracteres de shell y otras cargas de inyección de comandos. */
 $rejected_meta = array('a;id', '$(id)', '`id`', 'x&id.wav', 'a|b.wav', 'a b\'c.wav', 'a"b".wav', 'a*b.wav');
 foreach ($rejected_meta as $bad) {
 	$r = music_validate_filename($bad);
 	check('reject shell metacharacters ('.json_encode($bad).')', $r === false, 'returned '.var_export($r, true));
 }
 
-/* Rejected: control characters and empty/blank names. */
+/* Rechazado: caracteres de control y nombres vacíos/en blanco. */
 $rejected_ctl = array("a\nb", "a\rb", "a\tb", '', '   ');
 foreach ($rejected_ctl as $bad) {
 	$r = music_validate_filename($bad);
 	check('reject control/blank name ('.json_encode($bad).')', $r === false, 'returned '.var_export($r, true));
 }
 
-/* Rejected: length. The cap is 100 characters total. */
+/* Rechazado: longitud. El límite es de 100 caracteres en total. */
 check('reject 300-char name', music_validate_filename(str_repeat('a', 300).'.wav') === false);
 check('reject 300-char name (no extension)', music_validate_filename(str_repeat('a', 300)) === false);
 check('reject 101-char name', music_validate_filename(str_repeat('a', 96).'.wavx') === false);
 
-/* Rejected: non-string input (forged multipart array name, null). */
+/* Rechazado: entrada que no es cadena (nombre de arreglo multipart falsificado, null). */
 check('reject array name', music_validate_filename(array('a.wav')) === false);
 check('reject null name', music_validate_filename(null) === false);
 
 /*
- * Accepted: ordinary MoH audio names, returned unchanged.
- * Choice pinned here: spaces ARE allowed by the whitelist.
+ * Aceptado: nombres ordinarios de audio de MoH, devueltos sin cambios.
+ * Decisión fijada aquí: los espacios SÍ están permitidos por la lista blanca.
  */
 $accepted = array(
 	'jazz_loop.wav',
 	'Jazz Loop 01.wav',
 	'100-Mix.MP3',
 	'a',
-	str_repeat('b', 96).'.wav', // exactly at the 100-character cap
+	str_repeat('b', 96).'.wav', // exactamente en el límite de 100 caracteres
 );
 foreach ($accepted as $good) {
 	$r = music_validate_filename($good);
 	check('accept ('.json_encode($good).')', $r === $good, 'returned '.var_export($r, true));
 }
 
-/* Accepted results must be free of separators and shell metacharacters. */
+/* Los resultados aceptados deben estar libres de separadores y metacaracteres de shell. */
 $r = music_validate_filename('Jazz Loop 01.wav');
 check('accepted name has no separators or shell metacharacters',
 	strpbrk((string)$r, "/\\\"'`;&|<>()\n\r\t\0") === false);

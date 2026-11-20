@@ -13,7 +13,7 @@
 <?php
 dialplaninjection_updatedb();
 
-//bring db up to date on install/upgrade
+//poner la base de datos al día en la instalación/actualización
 function dialplaninjection_updatedb() {
 	global $db;
 	$sql = "ALTER IGNORE TABLE `dialplaninjection_dialplaninjections` CHANGE `exten` `exten` VARCHAR( 100 ) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL;";
@@ -26,7 +26,7 @@ function dialplaninjection_updatedb() {
 	$db->query($sql);
 	$sql = "ALTER TABLE `dialplaninjection_commands_list` ADD UNIQUE (`description`)";
 	$db->query($sql);
-//remove this one after one version
+//quitar esto después de una versión
 	$sql = "TRUNCATE TABLE `dialplaninjection_commands_list`;";
 	$db->query($sql);
 $sql = "INSERT IGNORE INTO `dialplaninjection_commands_list` (description, command, info, url) VALUES ('AbsoluteTimeout', 'AbsoluteTimeout(seconds)','Set absolute maximum time of call','http://www.voip-info.org/wiki/index.php?page=Asterisk+cmd+AbsoluteTimeout');";  $db->query($sql);

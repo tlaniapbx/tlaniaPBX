@@ -5,11 +5,11 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //    Copyright 2018 Issabel Foundation.
 //    Copyright 2013 Schmooze Com Inc.
 //
-// Use hookGet_config so that everyone (like core) will have written their
-// SIP settings and then we can remove any that we are going to override
+// Usar hookGet_config para que todos (como core) hayan escrito sus
+// configuraciones de SIP y luego se puedan quitar las que se van a sobrescribir
 //
 
-/* Field Values for type field */
+/* Valores de campo para el campo type */
 define('SIP_NORMAL','0');
 define('SIP_CODEC','1');
 define('SIP_VIDEO_CODEC','2');
@@ -18,7 +18,7 @@ define('SIP_CUSTOM','9');
 class sipsettings_validate {
     var $errors = array();
 
-    /* checks if value is an integer */
+    /* verifica si el valor es un entero */
     function is_int($value, $item, $message, $negative=false) {
         $value = trim($value);
         if ($value != '' && $negative) {
@@ -34,7 +34,7 @@ class sipsettings_validate {
         return $value;
     }
 
-    /* checks if value is valid port between 1024 - 6 65535 */
+    /* verifica si el valor es un puerto válido entre 1024 y 65535 */
     function is_ip_port($value, $item, $message) {
         $value = trim($value);
         if ($value != '' && (!ctype_digit($value) || $value < 1024 || $value > 65535)) {
@@ -43,7 +43,7 @@ class sipsettings_validate {
         return $value;
     }
 
-    /* checks if value is valid ip format */
+    /* verifica si el valor tiene un formato de ip válido */
     function is_ip($value, $item, $message, $ipv6_ok=false) {
         $value = trim($value);
         if ($value != '' && !preg_match('|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$|',$value,$matches)) {
@@ -57,7 +57,7 @@ class sipsettings_validate {
         return $value;
     }
 
-    /* checks if value is valid ip netmask format */
+    /* verifica si el valor tiene un formato de máscara de red ip válido */
     function is_netmask($value, $item, $message) {
         $value = trim($value);
         if ($value != '' && !(preg_match('|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$|',$value,$matches) || (ctype_digit($value) && $value >= 0 && $value <= 24))) {
@@ -66,7 +66,7 @@ class sipsettings_validate {
         return $value;
     }
 
-    /* checks if value is valid alpha numeric format */
+    /* verifica si el valor tiene un formato alfanumérico válido */
     function is_alphanumeric($value, $item, $message) {
         $value = trim($value);
         if ($value != '' && !preg_match("/^\s*([a-zA-Z0-9.&\-@_!<>!\"\']+)\s*$/",$value,$matches)) {
@@ -75,7 +75,7 @@ class sipsettings_validate {
         return $value;
     }
 
-    /* trigger a validation error to be appended to this class */
+    /* dispara un error de validación para agregarlo a esta clase */
     function log_error($value, $item, $message) {
         $this->errors[] = array('id' => $item, 'value' => $value, 'message' => $message);
         return $value;
@@ -84,7 +84,7 @@ class sipsettings_validate {
 
 function sipsettings_hookGet_config($engine) {
     global $core_conf;
-    global $ext;  // is this the best way to pass this?
+    global $ext;  // ¿es esta la mejor forma de pasar esto?
     $sip_settings=array();
 
     switch($engine) {
@@ -92,11 +92,11 @@ function sipsettings_hookGet_config($engine) {
         if (isset($core_conf) && is_a($core_conf, "core_conf")) {
             $raw_settings = sipsettings_get(true);
 
-        /* TODO: This is example concept code
+        /* TODO: Este es código de concepto de ejemplo
 
-           The only real conflicts are codecs (mainly cause
-           it will look ugly. So we should strip those but
-           leave the rest. If we overrite it, oh well
+           Los únicos conflictos reales son los códecs (principalmente porque
+           se verá feo). Así que deberíamos quitarlos pero
+           dejar el resto. Si lo sobrescribimos, qué le vamos a hacer
 
          */
             $idx = 0;
@@ -107,7 +107,7 @@ function sipsettings_hookGet_config($engine) {
                     unset($core_conf->_sip_general[$idx]);
                     break;
                 default:
-                    // do nothing
+                    // no hacer nada
                 }
                 $idx++;
             }
@@ -130,12 +130,12 @@ function sipsettings_hookGet_config($engine) {
                     $sip_settings[] = array($var['keyword'], $var['data']);
                     break;
                 default:
-                    // Error should be above
+                    // El error debería estar arriba
                 }
             }
             unset($raw_settings);
 
-            /* Codecs First */
+            /* Primero los códecs */
             $core_conf->addSipGeneral('disallow','all');
             asort($codecs);
             foreach ($codecs as $codec => $enabled) {
@@ -157,7 +157,7 @@ function sipsettings_hookGet_config($engine) {
             }
             unset($video_codecs);
 
-            /* next figure out what we need to write out (deal with things like nat combos, etc. */
+            /* a continuación determinar qué hay que escribir (manejar cosas como combinaciones de nat, etc. */
 
             $nat_mode = isset($interim_settings['nat_mode'])?$interim_settings['nat_mode']:'';
             $jbenable = isset($interim_settings['jbenable'])?$interim_settings['jbenable']:'';
@@ -223,7 +223,7 @@ function sipsettings_hookGet_config($engine) {
                             $sip_settings[] = array('localnet', $network);
                         }
                     } else if (substr($key,0,8) == "netmask_") {
-                        // do nothing, handled above
+                        // no hacer nada, ya se maneja arriba
                     } else {
                         $sip_settings[] = array($key, $value);
                     }
@@ -247,7 +247,7 @@ function pjsipsettings_get($raw=false) {
     $sql = "SELECT `keyword`, `data`, `type`, `seq` FROM `pjsipsettings` WHERE keyword<>'codecs' ORDER BY `type`, `seq`";
     $raw_settings = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 
-    // Pull this out of admin table where it is special cased because of migration from General Settings
+    // Sacar esto de la tabla admin, donde es un caso especial por la migración desde General Settings
     //
     $sql = "SELECT `variable` keyword, `value` data FROM `admin` WHERE `variable` = 'ALLOW_SIP_ANON'";
     $sip_anon = sql($sql,"getRow",DB_FETCHMODE_ASSOC);
@@ -257,12 +257,12 @@ function pjsipsettings_get($raw=false) {
         $raw_settings[] = $sip_anon;
     }
 
-    /* Just give the SQL table if more convenient (such as in hookGet_config */
+    /* Dar solo la tabla SQL si es más conveniente (como en hookGet_config */
     if ($raw) {
         return $raw_settings;
     }
 
-    /* Initialize first, then replace with DB, to make sure we have defaults */
+    /* Inicializar primero y luego reemplazar con la BD, para asegurar que haya valores predeterminados */
 
     $pjsip_settings['nat']               = 'no';
     $pjsip_settings['nat_mode']          = 'externip';
@@ -334,7 +334,7 @@ function pjsipsettings_get($raw=false) {
 
  
         default:
-            // Error should be above
+            // El error debería estar arriba
         }
     }
     unset($raw_settings);
@@ -347,7 +347,7 @@ function sipsettings_get($raw=false) {
     $sql = "SELECT `keyword`, `data`, `type`, `seq` FROM `sipsettings` ORDER BY `type`, `seq`";
     $raw_settings = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 
-    // Pull this out of admin table where it is special cased because of migration from General Settings
+    // Sacar esto de la tabla admin, donde es un caso especial por la migración desde General Settings
     //
     $sql = "SELECT `variable` keyword, `value` data FROM `admin` WHERE `variable` = 'ALLOW_SIP_ANON'";
     $sip_anon = sql($sql,"getRow",DB_FETCHMODE_ASSOC);
@@ -357,12 +357,12 @@ function sipsettings_get($raw=false) {
         $raw_settings[] = $sip_anon;
     }
 
-    /* Just give the SQL table if more convenient (such as in hookGet_config */
+    /* Dar solo la tabla SQL si es más conveniente (como en hookGet_config */
     if ($raw) {
         return $raw_settings;
     }
 
-    /* Initialize first, then replace with DB, to make sure we have defaults */
+    /* Inicializar primero y luego reemplazar con la BD, para asegurar que haya valores predeterminados */
 
     $sip_settings['nat']               = 'yes';
     $sip_settings['nat_mode']          = 'externip';
@@ -477,7 +477,7 @@ function sipsettings_get($raw=false) {
             break;
 
         default:
-            // Error should be above
+            // El error debería estar arriba
         }
     }
     unset($raw_settings);
@@ -485,12 +485,12 @@ function sipsettings_get($raw=false) {
     return $sip_settings;
 }
 
-// Add a sipsettings
+// Agregar un sipsettings
 function sipsettings_edit($sip_settings) {
     global $db;
     global $amp_conf;
     $save_settings = array();
-    $save_to_admin = array(); // Used only by ALLOW_SIP_ANON for now
+    $save_to_admin = array(); // Usado solo por ALLOW_SIP_ANON por ahora
     $vd = new  sipsettings_validate();
 
     $codecs = $sip_settings['codecs'];
@@ -498,7 +498,7 @@ function sipsettings_edit($sip_settings) {
     unset($sip_settings['codecs']);
     unset($sip_settings['video_codecs']);
 
-    // TODO: this is where I will build validation before saving
+    // TODO: aquí es donde se construirá la validación antes de guardar
     //
     $bindport='';
     $integer_msg = __("%s must be a non-negative integer");
@@ -523,7 +523,7 @@ function sipsettings_edit($sip_settings) {
             break;
 
         case 'rtpholdtimeout':
-            // validation: must be > $sip_settings['rtptimeout'] (and of course a proper number)
+            // validación: debe ser > $sip_settings['rtptimeout'] (y por supuesto un número válido)
             //$vd->log_error();
             if ($val < $sip_settings['rtptimeout']) {
                 $msg = __("rtpholdtimeout must be higher than rtptimeout");
@@ -619,12 +619,12 @@ function sipsettings_edit($sip_settings) {
             break;
         default:
             if (substr($key,0,9) == "localnet_") {
-                // ip validate this and store
+                // validar la ip de esto y guardarlo
                 $seq = substr($key,9);
                 $msg = __("Localnet setting must be an IP address");
                 $save_settings[] = array($key,$db->escapeSimple($vd->is_ip($val,$key,$msg)),(42+$seq),SIP_NORMAL);
             } else if (substr($key,0,8) == "netmask_") {
-                // ip validate this and store
+                // validar la ip de esto y guardarlo
                 $seq = substr($key,8);
                 $msg = __("Localnet netmask must be formatted properly (e.g. 255.255.255.0 or 24)");
                 $save_settings[] = array($key,$db->escapeSimple($vd->is_netmask($val,$key,$msg)),$seq,SIP_NORMAL);
@@ -632,14 +632,14 @@ function sipsettings_edit($sip_settings) {
                 $seq = substr($key,15);
                 $save_settings[] = array($db->escapeSimple($val),$db->escapeSimple($sip_settings["sip_custom_val_$seq"]),($seq),SIP_CUSTOM);
             } else if (substr($key,0,15) == "sip_custom_val_") {
-                // skip it, we will seek it out when we see the sip_custom_key
+                // omitirlo, se buscará cuando se vea el sip_custom_key
             } else {
                 $save_settings[] = array($key,$val,'0',SIP_NORMAL);
             }
         }
     }
 
-    /* if there were any validation errors, we will return them and not proceed with saving */
+    /* si hubo errores de validación, se devolverán y no se procederá a guardar */
     if (count($vd->errors)) {
         return $vd->errors;
     } else {
@@ -652,9 +652,9 @@ function sipsettings_edit($sip_settings) {
             $save_settings[] = array($db->escapeSimple($key),$db->escapeSimple($val),$seq++,SIP_VIDEO_CODEC);
         }
 
-        // TODO: normally don't like doing delete/insert but otherwise we would have do update for each
-        //       individual setting and then an insert if there was nothing to update. So this is cleaner
-        //       this time around.
+        // TODO: normalmente no me gusta hacer delete/insert, pero de lo contrario habría que hacer un update por cada
+        //       configuración individual y luego un insert si no había nada que actualizar. Así es más limpio
+        //       esta vez.
         //
 
         sql("DELETE FROM `sipsettings` WHERE 1");
@@ -695,13 +695,13 @@ function pjsipsettings_edit($pjsip_settings) {
     global $db;
     global $amp_conf;
     $save_settings = array();
-    $save_to_admin = array(); // Used only by ALLOW_SIP_ANON for now
+    $save_to_admin = array(); // Usado solo por ALLOW_SIP_ANON por ahora
     $vd = new  sipsettings_validate();
 
     $codecs = $pjsip_settings['codecs'];
-    $video_codecs = array(); // the PJSIP page has no video codec list
+    $video_codecs = array(); // la página PJSIP no tiene lista de códecs de video
 
-    // TODO: this is where I will build validation before saving
+    // TODO: aquí es donde se construirá la validación antes de guardar
     //
     $integer_msg = __("%s must be a non-negative integer");
     foreach ($pjsip_settings as $key => $val) {
@@ -718,7 +718,7 @@ function pjsipsettings_edit($pjsip_settings) {
             break;
 
         case 'rtpholdtimeout':
-            // validation: must be > $pjsip_settings['rtptimeout'] (and of course a proper number)
+            // validación: debe ser > $pjsip_settings['rtptimeout'] (y por supuesto un número válido)
             //$vd->log_error();
             if ($val < $pjsip_settings['rtptimeout']) {
                 $msg = __("rtpholdtimeout must be higher than rtptimeout");
@@ -788,12 +788,12 @@ function pjsipsettings_edit($pjsip_settings) {
             break;
         default:
             if (substr($key,0,9) == "localnet_") {
-                // ip validate this and store
+                // validar la ip de esto y guardarlo
                 $seq = substr($key,9);
                 $msg = __("Localnet setting must be an IP address");
                 $save_settings[] = array($key,$db->escapeSimple($vd->is_ip($val,$key,$msg)),(42+$seq),SIP_NORMAL);
             } else if (substr($key,0,8) == "netmask_") {
-                // ip validate this and store
+                // validar la ip de esto y guardarlo
                 $seq = substr($key,8);
                 $msg = __("Localnet netmask must be formatted properly (e.g. 255.255.255.0 or 24)");
                 $save_settings[] = array($key,$db->escapeSimple($vd->is_netmask($val,$key,$msg)),$seq,SIP_NORMAL);
@@ -801,14 +801,14 @@ function pjsipsettings_edit($pjsip_settings) {
                 $seq = substr($key,15);
                 $save_settings[] = array($db->escapeSimple($val),$db->escapeSimple($pjsip_settings["sip_custom_val_$seq"]),($seq),SIP_CUSTOM);
             } else if (substr($key,0,15) == "sip_custom_val_") {
-                // skip it, we will seek it out when we see the sip_custom_key
+                // omitirlo, se buscará cuando se vea el sip_custom_key
             } else {
                 $save_settings[] = array($key,$val,'0',SIP_NORMAL);
             }
         }
     }
 
-    /* if there were any validation errors, we will return them and not proceed with saving */
+    /* si hubo errores de validación, se devolverán y no se procederá a guardar */
     if (count($vd->errors)) {
         file_put_contents("/tmp/pjsip.log","hay errores\n",FILE_APPEND);
         file_put_contents("/tmp/pjsip.log",print_r($vd->errors,1)."\n",FILE_APPEND);
@@ -824,9 +824,9 @@ function pjsipsettings_edit($pjsip_settings) {
         }
 
         file_put_contents("/tmp/pjsip.log","no hay errores\n",FILE_APPEND);
-        // TODO: normally don't like doing delete/insert but otherwise we would have do update for each
-        //       individual setting and then an insert if there was nothing to update. So this is cleaner
-        //       this time around.
+        // TODO: normalmente no me gusta hacer delete/insert, pero de lo contrario habría que hacer un update por cada
+        //       configuración individual y luego un insert si no había nada que actualizar. Así es más limpio
+        //       esta vez.
         //
         sql("DELETE FROM `pjsipsettings` WHERE 1");
         $compiled = $db->prepare('INSERT INTO `pjsipsettings` (`keyword`, `data`, `seq`, `type`) VALUES (?,?,?,?)');

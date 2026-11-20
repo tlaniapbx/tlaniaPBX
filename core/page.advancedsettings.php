@@ -10,7 +10,7 @@ if($var['action'] === 'setkey') {
     header("Content-type: application/json");
     $keyword = $var['keyword'];
     if ($issabelpbx_conf->conf_setting_exists($keyword)) {
-        //special cron manager detections
+        //detecciones especiales del gestor de cron
         if($keyword == 'CRONMAN_UPDATES_CHECK') {
             $cm =& cronmanager::create($db);
             if($var['value']) {
@@ -93,7 +93,7 @@ echo '<div class="notification is-warning"><p>'.__("<b>IMPORTANT:</b> Use extrem
 
 $conf                    = $issabelpbx_conf->get_conf_settings();
 
-$display_level            = 10; // TO confusing with multiple levels $conf['AS_DISPLAY_DETAIL_LEVEL']['value'];
+$display_level            = 10; // DEMASIADO confuso con múltiples niveles $conf['AS_DISPLAY_DETAIL_LEVEL']['value'];
 $display_hidden            = $conf['AS_DISPLAY_HIDDEN_SETTINGS']['value'];
 $display_readonly        = $conf['AS_DISPLAY_READONLY_SETTINGS']['value'];
 $display_friendly_name    = $conf['AS_DISPLAY_FRIENDLY_NAME']['value'];
@@ -212,7 +212,7 @@ foreach ($conf as $c){
     echo '</div>';
 }
 
-// Provide enough padding at the bottom (<br />) so that the tooltip from the last setting does not get cut off.
+// Proporcionar suficiente relleno al final (<br />) para que el tooltip del último ajuste no se corte.
 ?>
 <br /><br /> <br />
 <div id='action-bar' class=''>

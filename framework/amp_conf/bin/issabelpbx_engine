@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 
-# Visual formating variables
-# use like: ${b}text$bx - ${b} starts bold, $bx end it, etc.
-# you must use echo -e for formating to be valid
+# Variables de formato visual. Uso:
+# ${b}texto$bx - ${b} inicia negrita, $bx la termina, etc. Debe usar
+# echo -e para que el formato sea válido
 b="\033[1m"
 bx="\033[0m"
 u="\e[4m"
 ux="\e[0m"
 
-ROOT_UID=0	 # root uid is 0
-E_NOTROOT=67 # Non-root exit error
+ROOT_UID=0	 # el uid de root es 0
+E_NOTROOT=67 # Error de salida por no ser root
 
 echo
-# check to see if we are root
+# comprobar si somos root
 if [ "$UID" -ne "$ROOT_UID" ]
 then
 	echo "Sorry, you must be root to run this script."
@@ -20,7 +20,7 @@ then
 	exit $E_NOTROOT
 fi
 
-# function to eventually get issabelpbx.conf to /etc 
+# función para eventualmente llevar issabelpbx.conf a /etc
 move_issabelpbxconf() {
 	if [ -e /etc/asterisk/issabelpbx.conf -a ! -e /etc/issabelpbx.conf ]; then
 		echo moving /etc/asterisk/issabelpbx.conf to /etc/issabelpbx.conf
@@ -34,7 +34,7 @@ move_issabelpbxconf() {
 	fi
 }
 
-# define issabelpbx config file if not already set
+# definir el archivo de configuración de issabelpbx si aún no está establecido
 if [ -z "$ISSABELPBX_CONF" ]; then
 	if [ -e "/etc/issabelpbx.conf" ]; then
 		ISSABELPBX_CONF="/etc/issabelpbx.conf"
@@ -47,7 +47,7 @@ if [ -z "$ISSABELPBX_CONF" ]; then
 fi
 
 
-# Set some defaults which can be re-defined from the config file/db
+# Establecer algunos valores por defecto que pueden redefinirse desde el archivo de configuración o la bd
 AMPDEVUSER=asterisk
 AMPDEVGROUP=asterisk
 AMPASTERISKUSER=${AMPASTERISKUSER:-asterisk}
@@ -60,7 +60,7 @@ IPBXDBUGFILE=/var/log/asterisk/issabelpbx_debug
 ASTSTOPTIMEOUT=120
 ASTSTOPPOLLINT=2
 
-# Print $1 as the body of a PHP single-quoted string (escape \ and ').
+# Imprimir $1 como el cuerpo de una cadena PHP entre comillas simples (escapar \ y ').
 php_single_quoted() {
 	local v=${1//\\/\\\\}
 	printf '%s' "${v//\'/\\\'}"
@@ -68,8 +68,8 @@ php_single_quoted() {
 
 write_issabelpbxconf() {
 	if [ ! -e $ISSABELPBX_CONF  ]; then
-		# values come from the asterisk-writable amportal.conf and the file is
-		# PHP that root later includes: never paste them unescaped
+		# los valores vienen de amportal.conf, escribible por asterisk, y el archivo es
+		# PHP que root incluirá después: nunca pegarlos sin escapar
 		cat > $ISSABELPBX_CONF <<-EOF
 		<?php
 		\$amp_conf['AMPDBUSER']	= '$(php_single_quoted "$AMPDBUSER")';
@@ -93,24 +93,24 @@ write_issabelpbxconf() {
 	fi
 }
 
-# Load the KEY=value settings of an amportal.conf file ($1) as data. The file
-# is writable by the asterisk user, so root never sources or evaluates it:
-# each value is assigned literally (printf -v) to a global exported variable.
-# Accepted lines: the amportal_generate format (unquoted value, spaces escaped
-# as "\ ", any "\c" read as "c") and hand-edited forms: leading blanks, an
-# "export " prefix, blanks around "=", a value inside one matching pair of
-# double or single quotes (kept literally, nothing expanded), CRLF line ends.
-# Blank lines and lines starting with "#" or ";" are comments. The last
-# occurrence of a name wins. Names that are not shell identifiers are
-# reported on stderr and skipped; names that would change how the root shell
-# runs are skipped silently (_acp_deny is the same list as the regex in
-# gen_amp_conf.php; framework/tests/amportal_conf_parse_test.sh checks it).
-# With more arguments, only those names are loaded.
-# Returns 1, with an error on stderr, when the file cannot be read.
-# Settings root takes from IssabelPBX (gen_amp_conf output or amportal.conf),
-# both under the asterisk user's control: only these names are ever set in
-# the root shell. AMP* and AST* are the IssabelPBX settings the scripts use;
-# the rest are read by the engine or the dahdiconfig hook.
+# Cargar como datos los ajustes KEY=value de un archivo amportal.conf ($1). El archivo es
+# escribible por el usuario asterisk, por lo que root nunca lo ejecuta con source
+# ni lo evalúa: cada valor se asigna literalmente (printf -v) a una variable global
+# exportada. Líneas aceptadas: el formato de amportal_generate (valor sin comillas, espacios escapados como "\
+# ", cualquier "\c" se lee como "c") y formas editadas a mano: espacios iniciales,
+# un prefijo "export ", espacios alrededor de "=", un valor dentro de un
+# par de comillas dobles o simples (se conserva literalmente, sin expandir nada), fines de línea
+# CRLF. Las líneas en blanco y las que empiezan con "#" o ";"
+# son comentarios. Gana la última aparición de un nombre. Los nombres que
+# no son identificadores de shell se informan por stderr y se omiten; los nombres
+# que cambiarían cómo se ejecuta el shell de root se omiten en silencio
+# (_acp_deny es la misma lista que la regex de gen_amp_conf.php; framework/tests/amportal_conf_parse_test.sh la comprueba). Con
+# más argumentos, solo se cargan esos nombres. Devuelve 1,
+# con un error por stderr, cuando no se puede leer el archivo. Ajustes
+# que root toma de IssabelPBX (salida de gen_amp_conf o amportal.conf), ambos bajo el control
+# del usuario asterisk: solo estos nombres se establecen alguna vez en el shell
+# de root. AMP* y AST* son los ajustes de IssabelPBX que usan los scripts;
+# el resto los lee el engine o el hook de dahdiconfig.
 ipbx_setting_name_allowed() {
 	case $1 in
 		AMP*|AST*) [[ $1 =~ ^[A-Z][A-Z0-9_]*$ ]] ;;
@@ -121,8 +121,8 @@ ipbx_setting_name_allowed() {
 
 load_amportal_conf() {
 	local _acp_file=$1 _acp_line _acp_key _acp_val _acp_out _acp_n=0 _acp_q _acp_name _acp_ok
-	# every loaded value is exported: cap each one and their sum, so a huge
-	# amportal.conf cannot make later execs fail ("Argument list too long")
+	# cada valor cargado se exporta: limitar cada uno y su suma, para que
+	# un amportal.conf enorme no pueda hacer fallar execs posteriores ("Argument list too long")
 	local _acp_max=8192 _acp_left=262144
 	local _acp_deny='PATH|IFS|ENV|BASH_ENV|BASHOPTS|SHELLOPTS|BASH_XTRACEFD|BASH_LOADABLES_PATH|POSIXLY_CORRECT|CDPATH|GLOBIGNORE|PS4|PROMPT_COMMAND|HOME|SHELL|TMPDIR|PYTHONPATH|PYTHONSTARTUP|PERL5LIB|PERL5OPT|NODE_OPTIONS|PHPRC|PHP_INI_SCAN_DIR|GCONV_PATH|OPENSSL_CONF|PYTHONHOME|PERL5DB|RUBYOPT|NODE_PATH|FUNCNEST|BASH_COMPAT|BASH_ARGV0|EXECIGNORE|TMOUT|HISTFILE|LD_.*|BASH_FUNC_.*'
 	local _acp_re='^(export[[:space:]]+)?([^=]*)=(.*)$'
@@ -164,11 +164,11 @@ load_amportal_conf() {
 			_acp_val=${_acp_val:1:${#_acp_val}-2}
 		elif [[ ( $_acp_q == '"' && $_acp_val =~ ^\"([^\"]*)\"[[:space:]]+# ) ||
 			( $_acp_q == "'" && $_acp_val =~ ^\'([^\']*)\'[[:space:]]+# ) ]]; then
-			# KEY="value" # note: a comment after the closing quote (as sourcing did)
+			# KEY="value" # note: un comentario después de la comilla de cierre (como hacía source)
 			_acp_val=${BASH_REMATCH[1]}
 		else
-			# drop trailing blanks that are not escaped, then unescape "\c"
-			# (constant number of expansions: long values must not be slow)
+			# quitar los espacios finales que no estén escapados y luego deshacer el escape
+			# de "\c" (número constante de expansiones: los valores largos no deben ser lentos)
 			[[ $_acp_val =~ ^(.*[^[:space:]])?([[:space:]]*)$ ]]
 			_acp_val=${BASH_REMATCH[1]}
 			_acp_out=${BASH_REMATCH[2]}
@@ -189,13 +189,13 @@ load_amportal_conf() {
 	return 0
 }
 
-# Run a command as the unprivileged asterisk user (AMPASTERISKUSER, default
-# asterisk). Used for code root must not run: the tools in AMPBIN and the PHP
-# in /etc/issabelpbx.conf and AMPWEBROOT are writable by that user. The name
-# comes from settings that user can change, so a value that is not a plain
-# user name, is unknown or resolves to uid 0 is refused (exit 126, nothing
-# run). runuser keeps the environment; su -s /bin/sh is used without it.
-# The command runs in its own session (setsid), detached from root's terminal.
+# Ejecutar un comando como el usuario asterisk sin privilegios (AMPASTERISKUSER, por defecto asterisk). Se usa
+# para código que root no debe ejecutar: las herramientas de AMPBIN y el PHP de
+# /etc/issabelpbx.conf y AMPWEBROOT son escribibles por ese usuario. El nombre viene de ajustes que ese
+# usuario puede cambiar, por lo que se rechaza un valor que no sea un nombre
+# de usuario simple, que sea desconocido o que resuelva a uid 0 (exit 126,
+# no se ejecuta nada). runuser conserva el entorno; su -s /bin/sh se usa sin él.
+# El comando se ejecuta en su propia sesión (setsid), separado de la terminal de root.
 run_as_asterisk() {
 	local _raa_user=${AMPASTERISKUSER:-asterisk} _raa_uid=
 	if [[ $_raa_user =~ ^[A-Za-z_][A-Za-z0-9_.-]*\$?$ ]]; then
@@ -205,8 +205,8 @@ run_as_asterisk() {
 		echo "ERROR: will not run $1 as '$_raa_user' (unknown user, uid/gid 0 or not a user name)" >&2
 		return 126
 	fi
-	# AMPASTERISKUSER comes from settings asterisk controls: it must be the
-	# account that owns /etc/amportal.conf (or "asterisk" before it exists)
+	# AMPASTERISKUSER viene de ajustes que controla asterisk: debe ser la
+	# cuenta propietaria de /etc/amportal.conf (o "asterisk" antes de que exista)
 	if [ -e /etc/amportal.conf ]; then
 		if [ "$(stat -c %u /etc/amportal.conf)" != "$_raa_uid" ]; then
 			echo "ERROR: will not run $1 as '$_raa_user': /etc/amportal.conf belongs to another user" >&2
@@ -216,9 +216,9 @@ run_as_asterisk() {
 		echo "ERROR: will not run $1 as '$_raa_user' without /etc/amportal.conf" >&2
 		return 126
 	fi
-	# setsid: a new session without root's controlling terminal, so the
-	# asterisk process cannot push input into root's tty (TIOCSTI) or get its
-	# job-control signals; -w waits for the command and returns its status
+	# setsid: una nueva sesión sin la terminal de control de root, para que
+	# el proceso asterisk no pueda inyectar entrada en la tty de root (TIOCSTI) ni recibir
+	# sus señales de control de trabajos; -w espera al comando y devuelve su estado
 	if ! command -v setsid >/dev/null 2>&1; then
 		echo "ERROR: will not run $1 as '$_raa_user': setsid (util-linux) is missing" >&2
 		return 126
@@ -230,13 +230,13 @@ run_as_asterisk() {
 	fi
 }
 
-# Load the settings printed by gen_amp_conf.php, run as the command "$@"
-# (e.g. run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) from "/".
-# Its output is evaluated only when the command exits 0, ends with the end
-# marker and every other line is `export NAME=value` with a value of TRUE,
-# FALSE or single-quoted literals (escapeshellarg, newlines as $'\n'): a PHP
-# notice or die() text on stdout is never run as shell code. Returns 1, with
-# an error on stderr naming the script (the last argument), otherwise.
+# Cargar los ajustes que imprime gen_amp_conf.php, ejecutado como el comando "$@" (p. ej.
+# run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) desde "/". Su salida solo se evalúa cuando el comando termina
+# con 0, acaba con la marca de fin y cada otra línea es
+# `export NAME=value` con un valor TRUE, FALSE o literales entre comillas simples (escapeshellarg,
+# saltos de línea como $'\n'): un aviso de PHP o el texto de un
+# die() en stdout nunca se ejecuta como código shell. En caso contrario devuelve 1,
+# con un error por stderr que nombra el script (el último argumento).
 load_amp_conf_settings() {
 	local _gac_out _gac_rc _gac_body _gac_line _gac_n=0 _gac_name=${!#}
 	local _gac_q="'"
@@ -261,7 +261,7 @@ load_amp_conf_settings() {
 			return 1
 		fi
 	done <<<"$_gac_body"
-	# every line is one validated assignment: set only allowed names
+	# cada línea es una asignación validada: establecer solo los nombres permitidos
 	while IFS= read -r _gac_line; do
 		[ -z "$_gac_line" ] && continue
 		_gac_n=${_gac_line#export }
@@ -270,24 +270,24 @@ load_amp_conf_settings() {
 	done <<<"$_gac_body"
 }
 
-# get settings from db/config file
+# obtener los ajustes de la bd o del archivo de configuración
 if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then
-	# get the path of this file to call the gen_amp_conf.php script which will
-	# generate all the amp_conf variables that can be exported
+	# obtener la ruta de este archivo para llamar al script gen_amp_conf.php, que
+	# generará todas las variables de amp_conf que se pueden exportar
 	#
 	progdir=`dirname $0`
 	sv_pwd=$PWD
         cd "$progdir" || exit 1
         gen_path=$PWD
         cd "$sv_pwd" || exit 1
-	# it includes PHP the asterisk user can write (/etc/issabelpbx.conf,
-	# AMPWEBROOT): run it as that user; when the output cannot be trusted,
-	# fall back to amportal.conf
+	# incluye PHP que el usuario asterisk puede escribir (/etc/issabelpbx.conf, AMPWEBROOT):
+	# ejecutarlo como ese usuario; cuando no se pueda confiar en la
+	# salida, recurrir a amportal.conf
 	if ! load_amp_conf_settings run_as_asterisk "$gen_path/gen_amp_conf.php"; then
 		echo "Falling back to the settings in /etc/amportal.conf" >&2
 		load_amportal_conf /etc/amportal.conf
 	fi
-elif [ -e "/etc/amportal.conf" ]; then # Check if file exists, if it dose read it and then write out /etc/issabelpbx.conf
+elif [ -e "/etc/amportal.conf" ]; then # Comprobar si el archivo existe; si existe, leerlo y luego escribir /etc/issabelpbx.conf
 	load_amportal_conf /etc/amportal.conf
 	write_issabelpbxconf
 else 
@@ -297,11 +297,11 @@ else
 	exit;
 fi
 
-# never taken from the settings: root runs it
+# nunca se toma de los ajustes: lo ejecuta root
 PIDOF=pidof
 
-# amportal is installed by the issabelPBX package; a copy dropped in AMPBIN
-# (writable by the asterisk user) is never moved into AMPSBIN by root
+# amportal lo instala el paquete issabelPBX; una copia dejada en AMPBIN
+# (escribible por el usuario asterisk) nunca la mueve root a AMPSBIN
 if [ -e "$AMPBIN/amportal" ]; then
 	echo "ignoring $AMPBIN/amportal: amportal is updated by the issabelPBX package"
 fi
@@ -334,17 +334,17 @@ fi
 
 ############ issabelpbx_engine_hooks #########################
 #
-# Look for any file in THIS directory (the root-owned /usr/libexec/issabelpbx
-# when run by amportal) that is of the format of
+# Buscar cualquier archivo en ESTE directorio (el /usr/libexec/issabelpbx propiedad de root
+# cuando lo ejecuta amportal) con el formato
 #
 # issabelpbx_engine_hook_*
 #
-# If we find it then source it. That file should provide any required
-# code that may need to be initialized and then functions that are
-# called by call_hook below
+# Si lo encontramos, hacerle source. Ese archivo debe proporcionar cualquier código
+# necesario que haya que inicializar y luego las funciones que
+# llama call_hook más abajo
 #
-# Hooks that modules copy to AMPBIN are writable by the asterisk user and are
-# not sourced by root: install them as root in this directory to enable them.
+# Los hooks que los módulos copian a AMPBIN son escribibles por el usuario asterisk
+# y root no les hace source: instálelos como root en este directorio para habilitarlos.
 #
 ##########################################################
 
@@ -352,17 +352,17 @@ CURDIR="$( cd -P "$( dirname "$0" )" && pwd )"
 for VAR in "$CURDIR"/issabelpbx_engine_hook_*
 do
 	[ -f "$VAR" ] || continue
-	# as root, only source hooks that root owns and nobody else can write
-	# (the AMPBIN copy of this engine may still be run by root)
+	# como root, hacer source solo de los hooks que son propiedad de root y que nadie más
+	# puede escribir (la copia de este engine en AMPBIN aún puede ser ejecutada por root)
 	if [ "$(id -u)" -eq 0 ] && [ -z "$(find "$VAR" -maxdepth 0 -user root ! -perm /022 2>/dev/null)" ]; then
 		echo "not loading $VAR: not owned by root or writable by others" >&2
 		continue
 	fi
 	. "$VAR"
 done
-# The notice is for a person running amportal: modules such as dahdiconfig
-# ship their hook in AMPBIN, so it would otherwise be printed on every
-# non-interactive run (retrieve_conf, cron, the GUI) and fill their logs.
+# El aviso es para una persona que ejecuta amportal: módulos como dahdiconfig distribuyen
+# su hook en AMPBIN, por lo que de otro modo se imprimiría
+# en cada ejecución no interactiva (retrieve_conf, cron, la GUI) y llenaría sus logs.
 if [ -t 2 ] && [ -n "$AMPBIN" ] && [ "$(cd -P "$AMPBIN" 2>/dev/null && pwd)" != "$CURDIR" ]; then
 	for VAR in "$AMPBIN"/issabelpbx_engine_hook_*; do
 		[ -e "$VAR" ] || continue
@@ -374,11 +374,11 @@ fi
 
 # call_hook
 #
-# takes as argument the name of a function and checks if there are any hooks declared
-# in the form of NAME_hook_* and if so will execute those. This is used in conjunction
-# with the various operaitonal built in commands  such as start, stop, restart, etc.
-# for functions such as a module that may need a daemon started and stopped when Asterisk
-# is started and stopped, such as FOP with op_server.pl
+# recibe como argumento el nombre de una función y comprueba si hay
+# hooks declarados con la forma NAME_hook_*; si los hay, los ejecutará. Se usa
+# junto con los diversos comandos operativos integrados como start, stop, restart, etc.
+# para funciones como un módulo que puede necesitar un demonio iniciado y detenido cuando Asterisk
+# se inicia y se detiene, como FOP con op_server.pl
 #
 call_hook() {
 
@@ -400,17 +400,17 @@ call_hook() {
 	return ${RETCODE}
 }
 
-# chown_asterisk hands IssabelPBX files to the asterisk user. The directories
-# come from settings that user can change (gen_amp_conf output or
-# amportal.conf), so root only acts on a path whose real path (symlinks
-# resolved) is one of the IssabelPBX directories below or inside one of them;
-# any other path is skipped with a warning (ASTETCDIR=/etc must never hand
-# /etc to asterisk). These are the parents of the defaults the settings use:
-# ASTETCDIR, ASTVARLIBDIR (AMPBIN, ASTAGIDIR, ASTDATADIR), ASTDATADIR as
-# packaged (/usr/share/asterisk), ASTSPOOLDIR, ASTLOGDIR, ASTRUNDIR
-# (/var/run is /run), AMPWEBROOT (/var/www/html: below /var/www, never
-# /var/www itself), the PHP session directory and the default IPBXDBUGFILE.
-# Prints the real path; returns 1 otherwise.
+# chown_asterisk entrega los archivos de IssabelPBX al usuario asterisk. Los directorios vienen de
+# ajustes que ese usuario puede cambiar (salida de gen_amp_conf o amportal.conf),
+# por lo que root solo actúa sobre una ruta cuya ruta real
+# (con los enlaces simbólicos resueltos) sea uno de los directorios de IssabelPBX de
+# abajo o esté dentro de alguno; cualquier otra ruta se omite con
+# una advertencia (ASTETCDIR=/etc nunca debe entregar /etc a asterisk). Estos son los padres
+# de los valores por defecto que usan los ajustes: ASTETCDIR, ASTVARLIBDIR (AMPBIN,
+# ASTAGIDIR, ASTDATADIR), ASTDATADIR tal como está empaquetado (/usr/share/asterisk), ASTSPOOLDIR, ASTLOGDIR, ASTRUNDIR
+# (/var/run es /run), AMPWEBROOT (/var/www/html: debajo de /var/www, nunca /var/www en sí),
+# el directorio de sesiones de PHP y el IPBXDBUGFILE por defecto. Imprime la
+# ruta real; en caso contrario devuelve 1.
 ipbx_owned_path() {
 	local _iop_real
 	if [ -z "$1" ] || ! _iop_real=$(readlink -f -- "$1") || [ -z "$_iop_real" ]; then
@@ -437,16 +437,16 @@ ipbx_owned_path() {
 	esac
 }
 
-# A user or group name from settings, used as chown's owner: a plain name or
-# a number, never something chown would read as another argument or a path.
+# Un nombre de usuario o grupo de los ajustes, usado como propietario de chown: un nombre
+# simple o un número, nunca algo que chown leería como otro argumento o una ruta.
 ipbx_owner_name_ok() {
 	[[ $1 =~ ^([A-Za-z_][A-Za-z0-9_.-]*\$?|[0-9]+)$ ]]
 }
 
-# cd into $1, a real path from ipbx_owned_path, and check that the directory
-# entered is that path (getcwd of the kernel, not $PWD): a middle directory
-# asterisk owns may have been swapped for a symlink since it was resolved.
-# Once inside, later swaps of the names above cannot move the cwd.
+# cd a $1, una ruta real de ipbx_owned_path, y comprobar que el directorio al que
+# se entró es esa ruta (getcwd del kernel, no $PWD): un directorio intermedio propiedad de
+# asterisk pudo haberse cambiado por un enlace simbólico desde que se resolvió. Una vez dentro,
+# los intercambios posteriores de los nombres de arriba no pueden mover el cwd.
 ipbx_cd_real() {
 	if CDPATH= cd -P -- "$1" >/dev/null 2>&1 && [ "$(env pwd -P)" = "$1" ]; then
 		return 0
@@ -455,11 +455,11 @@ ipbx_cd_real() {
 	return 1
 }
 
-# chown -R owner path, path through ipbx_owned_path. The walk starts from the
-# directory itself (cwd, "."), never by its name again, so a component
-# swapped after the check cannot lead it elsewhere; -R never follows the
-# symlinks it meets (-P: the links themselves change). Only directories
-# (the callers pass directories): anything else is skipped with a warning.
+# chown -R propietario ruta, la ruta mediante ipbx_owned_path. El recorrido empieza desde el propio
+# directorio (cwd, "."), nunca por su nombre otra vez, de modo que un
+# componente intercambiado después de la comprobación no pueda llevarlo a otro lado; -R
+# nunca sigue los enlaces simbólicos que encuentra (-P: cambian los enlaces mismos). Solo
+# directorios (los llamadores pasan directorios): cualquier otra cosa se omite con una advertencia.
 ipbx_chown_r() {
 	local _icr_path
 	_icr_path=$(ipbx_owned_path "$2") || return 0
@@ -469,16 +469,16 @@ ipbx_chown_r() {
 	)
 }
 
-# chmod -R mode path, path through ipbx_owned_path (chmod -R skips symlinks)
+# chmod -R modo ruta, la ruta mediante ipbx_owned_path (chmod -R omite los enlaces simbólicos)
 ipbx_chmod_r() {
 	local _icm_path
 	_icm_path=$(ipbx_owned_path "$2") || return 0
-	# chmod -R follows a symlink named on the command line: run it as the
-	# owner of the tree (just chowned), so a swapped path cannot reach /etc
+	# chmod -R sigue un enlace simbólico nombrado en la línea de comandos: ejecutarlo como el propietario
+	# del árbol (recién entregado con chown), para que una ruta intercambiada no pueda llegar a /etc
 	run_as_asterisk chmod -R -- "$1" "$_icm_path"
 }
 
-# chown owner of one path (not recursive), never the target of a symlink
+# chown del propietario de una ruta (no recursivo), nunca el destino de un enlace simbólico
 ipbx_chown_h() {
 	local _ich_path
 	_ich_path=$(ipbx_owned_path "$2") || return 0
@@ -499,7 +499,7 @@ chown_asterisk() {
 	local _ca_webown="$AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP"
 	local _ca_dev="$AMPDEVUSER:$AMPDEVGROUP"
 
-	# fixed paths in root-owned /etc (ISSABELPBX_CONF is not a setting)
+	# rutas fijas en /etc propiedad de root (ISSABELPBX_CONF no es un ajuste)
 	chown -h -- "$_ca_webown" /etc/amportal.conf
 	chown -h -- "$_ca_webown" "$ISSABELPBX_CONF"
 	[ -L /etc/amportal.conf ] || chmod 660 /etc/amportal.conf
@@ -532,23 +532,23 @@ chown_asterisk() {
 		ipbx_chown_r "$_ca_ast" "$ASTAGIDIR"
 	fi
 
-	# Mode changes on single files the asterisk user now owns run as that
-	# user: chmod follows symlinks, and these paths are in its directories.
+	# Los cambios de modo en archivos individuales que ahora son propiedad del usuario asterisk se
+	# ejecutan como ese usuario: chmod sigue enlaces simbólicos, y estas rutas están en sus directorios.
 	if [ "$ASTAGIDIR" != "" ]; then
 		run_as_asterisk find "$ASTAGIDIR/" -maxdepth 1 -type f -exec chmod u+x {} +
 	else
 		run_as_asterisk chmod u+x "$ASTVARLIBDIR/agi-bin"
 	fi
-	#ssh keys need to be 0600
+	#las claves ssh deben ser 0600
 	[ -f "$ASTVARLIBDIR/.ssh/id_rsa" ] && run_as_asterisk chmod 0600 "$ASTVARLIBDIR/.ssh/id_rsa"
-	# make sure MOHDIR folder has x permission
+	# asegurar que la carpeta MOHDIR tenga permiso x
 	if [ "$MOHDIR" != "" ]; then
 		run_as_asterisk chmod u+x "$ASTVARLIBDIR/$MOHDIR"
 	fi
 
 	[ -e /dev/tty9 ] && chown "$AMPASTERISKUSER" /dev/tty9
 
-	# Ensure that various hardware devices are owned correctly.
+	# Asegurar que varios dispositivos de hardware tengan el propietario correcto.
 	[ -e /dev/zap ] && chown -R -- "$_ca_dev" /dev/zap
 	[ -e /dev/dahdi ] && chown -R -- "$_ca_dev" /dev/dahdi
 	[ -e /dev/capi20 ] && chown -R -- "$_ca_dev" /dev/capi20
@@ -556,27 +556,27 @@ chown_asterisk() {
 	[ -e /dev/mISDN ] && chown -R -- "$_ca_dev" /dev/mISDN
 	[ -e /dev/dsp ] && chown -R -- "$_ca_dev" /dev/dsp
 	
-	# If hardware directories exists, owen them correctly so that modules can create the configs
+	# Si existen directorios de hardware, asignarles el propietario correcto para que los módulos puedan crear las configuraciones
 	[ -e /etc/dahdi ] && chown -R -- "$_ca_webown" /etc/dahdi
 	[ -e /etc/wanpipe ] && chown -R -- "$_ca_webown" /etc/wanpipe
 
-	# If there is an odbc.ini file make sure we can modify it
+	# Si hay un archivo odbc.ini, asegurar que podamos modificarlo
 	[ -e /etc/odbc.ini ] && chown -h -- "$_ca_webown" /etc/odbc.ini
 
-	# Ensure PHP session directory is owned by asterisk web user.
+	# Asegurar que el directorio de sesiones de PHP sea propiedad del usuario web asterisk.
 	SESSDIR=`php -r "echo ini_get('session.save_path');"`
 	[ ! "$SESSDIR" ] && SESSDIR=/var/lib/php/session
-	# If it's not a directory AND it's not a link, recreate it.
+	# Si no es un directorio Y no es un enlace, recrearlo.
 	if [ ! -d "$SESSDIR" -a ! -h "$SESSDIR" ]; then
 		mv "$SESSDIR" "$SESSDIR.$$"
 		mkdir "$SESSDIR"
 	fi
 	ipbx_chown_r "$_ca_webown" "$SESSDIR"
 
-	# Make sure that everything in AMPWEBROOT is owned by asterisk.
-	# Edit: No. Don't chown EVERYTHING. Takes too long. Chown
-	# the directory itself, and the first level directories (-h: a symlink
-	# there changes, never its target).
+	# Asegurar que todo en AMPWEBROOT sea propiedad de asterisk. Edición: No.
+	# No hacer chown de TODO. Tarda demasiado. Hacer chown del
+	# propio directorio y de los directorios de primer nivel (-h: un enlace
+	# simbólico allí cambia, nunca su destino).
 	if _ca_web=$(ipbx_owned_path "$AMPWEBROOT"); then
 		chown -h -- "$_ca_webown" "$_ca_web"
 		for _ca_child in "$_ca_web"/*; do
@@ -585,15 +585,15 @@ chown_asterisk() {
 		done
 	fi
 
-	# Fix PIAF immutable files
+	# Corregir archivos inmutables de PIAF
 	#chattr -i $AMPWEBROOT/*  2>&1 >/dev/null
 
 	echo Permissions OK
 	call_hook chown_asterisk || true
 }
 
-# find -L follows every symlink it meets: run it as the asterisk user, so a
-# link planted in these directories never lets root delete files elsewhere.
+# find -L sigue todos los enlaces simbólicos que encuentra: ejecutarlo como el usuario asterisk, para que
+# un enlace plantado en estos directorios nunca permita a root borrar archivos en otro lugar.
 remove_dangling_links() {
 	local d
 	echo Removing any dangling symlinks
@@ -606,12 +606,12 @@ remove_dangling_links() {
 }
 
 check_asterisk() {
-# check to see if asterisk is running
-# Note, this isn't fool-proof.  If safe_asterisk is constantly restarting a dying asterisk,
-# then there is a chance pidof will return non zero.  We call this twice to reduce chances of this happening
+# comprobar si asterisk está en ejecución. Nota:
+# esto no es infalible. Si safe_asterisk reinicia constantemente un asterisk que se está muriendo, existe la posibilidad
+# de que pidof devuelva distinto de cero. Llamamos a esto dos veces para reducir las posibilidades de que esto ocurra
 pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
-	# pidof prints nothing when asterisk is not running (the old test,
-	# == "0" and != "", could never be true, so a failed start went unnoticed)
+	# pidof no imprime nada cuando asterisk no está en ejecución (la prueba anterior, ==
+	# "0" y != "", nunca podía ser verdadera, por lo que un inicio fallido pasaba desapercibido)
 	if [ -z "$pid_length" ] || [ "$pid_length" = "0" ]
 		then
 				killall -9 safe_asterisk
@@ -626,10 +626,10 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 	call_hook check_asterisk || true
 }
 
-# True when systemd is running and knows an asterisk.service unit, wherever
-# it lives (/usr/lib/systemd/system, /etc/systemd/system, a drop-in, ...).
-# In that case systemd owns the Asterisk process and safe_asterisk must never
-# start a second instance.
+# Verdadero cuando systemd está en ejecución y conoce una unidad asterisk.service,
+# esté donde esté (/usr/lib/systemd/system, /etc/systemd/system, un drop-in, ...). En ese
+# caso systemd es dueño del proceso Asterisk y safe_asterisk nunca debe
+# iniciar una segunda instancia.
 asterisk_systemd_unit() {
 	command -v systemctl >/dev/null 2>&1 || return 1
 	[ -d /run/systemd/system ] || return 1
@@ -637,7 +637,7 @@ asterisk_systemd_unit() {
 }
 
 run_asterisk() {
-# check to see if asterisk is running
+# comprobar si asterisk está en ejecución
 echo
 echo "STARTING ASTERISK"
 pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
@@ -667,12 +667,12 @@ pid_length=`$PIDOF asterisk|awk '{print length($0)}'`
 	call_hook run_asterisk || true
 }
 
-# A unit that systemd restarts after a clean exit (Restart=always or
-# on-success) would bring Asterisk back up between "core stop gracefully" and
-# "systemctl stop": such a unit is stopped through systemctl only.
+# Una unidad que systemd reinicia tras una salida limpia (Restart=always
+# u on-success) volvería a levantar Asterisk entre "core stop gracefully" y
+# "systemctl stop": una unidad así se detiene solo mediante systemctl.
 asterisk_unit_restarts_on_clean_exit() {
 	asterisk_systemd_unit || return 1
-	# "Restart=<value>"; --value needs systemd >= 230
+	# "Restart=<value>"; --value necesita systemd >= 230
 	local unit_restart
 	unit_restart=$(systemctl show -p Restart asterisk.service 2>/dev/null)
 	case "${unit_restart#Restart=}" in
@@ -686,13 +686,13 @@ asterisk_running() {
 	[ "$pid_length" != "0" -a "$pid_length" != "" ]
 }
 
-# Wait up to $1 seconds (polling every $2) for Asterisk to exit.
-# Returns 0 once it is gone, 1 on timeout.
+# Esperar hasta $1 segundos (sondeando cada $2) a que Asterisk termine. Devuelve 0 una vez
+# que se fue, 1 si se agota el tiempo.
 wait_asterisk_stop() {
 	time_to_wait=$1
 	poll_interval=$2
-	# Empty or non-numeric settings (hand-edited amportal.conf) must not turn
-	# this into an endless loop.
+	# Los ajustes vacíos o no numéricos (amportal.conf editado a mano) no deben convertir esto
+	# en un bucle sin fin.
 	case "$time_to_wait" in ''|*[!0-9]*) time_to_wait=120 ;; esac
 	case "$poll_interval" in ''|*[!0-9]*|0) poll_interval=2 ;; esac
 	while [ $time_to_wait -gt 0 ];
@@ -713,11 +713,11 @@ stop_asterisk() {
 echo
 echo "STOPPING ASTERISK"
 if asterisk_running && asterisk_unit_restarts_on_clean_exit; then
-	# no graceful wait here: systemd would restart Asterisk once it exits
+	# aquí no hay espera ordenada: systemd reiniciaría Asterisk en cuanto termine
 	echo "asterisk.service restarts on a clean exit, stopping it through systemd (active calls are dropped)"
 elif asterisk_running; then
-	# Graceful first, also under systemd: a plain "systemctl stop" sends
-	# SIGTERM, which drops every active call at once.
+	# Primero de forma ordenada, también bajo systemd: un simple "systemctl stop" envía
+	# SIGTERM, que corta todas las llamadas activas de golpe.
 	echo "Waiting for Asterisk to Stop Gracefully..."
 	/usr/sbin/asterisk -rx "core stop gracefully" 2>&1 >/dev/null | grep -v "No such command"
 	/usr/sbin/asterisk -rx "stop gracefully" 2>&1 >/dev/null | grep -v -E "No such command|deprecated|Unable to connect to remote"
@@ -730,8 +730,8 @@ elif asterisk_running; then
 			/usr/sbin/asterisk -rx "stop now" 2>&1 >/dev/null | grep -v -E "No such command|deprecated|Unable to connect to remote"
 			if asterisk_running && ! wait_asterisk_stop 20 1; then
 				if asterisk_systemd_unit; then
-					# systemctl stop below escalates to SIGKILL on its own
-					# TimeoutStopSec; killing behind systemd's back is not needed.
+					# systemctl stop de abajo escala a SIGKILL por sí
+					# solo con TimeoutStopSec; no hace falta matar a espaldas de systemd.
 					:
 				else
 					echo "Asterisk has still not stopped, killing Asterisk processes"
@@ -743,8 +743,8 @@ elif asterisk_running; then
 	fi
 fi
 if asterisk_systemd_unit; then
-	# Keep the unit state consistent with the process state (and stop it if
-	# the graceful attempts above did not).
+	# Mantener el estado de la unidad consistente con el estado del proceso (y detenerla si
+	# los intentos ordenados de arriba no lo hicieron).
 	if ! systemctl stop asterisk.service; then
 		echo "[FATAL] systemctl stop asterisk.service failed, see 'systemctl status asterisk.service'"
 		exit 1
@@ -800,8 +800,8 @@ case "$1" in
 	kill)
 		kill_amp
 	;;
-	#Added some admin/dev oriented options:
-	#see usage in help text below
+	#Se agregaron algunas opciones orientadas a admin/desarrollo: ver el uso
+	#en el texto de ayuda de abajo
 	admin|a)
 		case $2 in
 			reload|r)
@@ -834,9 +834,9 @@ case "$1" in
 				run_as_asterisk "$AMPBIN/issabelpbx_setting" AUTHTYPE none
 			;;
 			externalip|extip)
-				# the service only answers plain HTTP (no HTTPS endpoint): print only
-				# an address-shaped token, never the raw reply; curl first (wget is
-				# not in a minimal EL10 install)
+				# el servicio solo responde HTTP plano (sin endpoint HTTPS): imprimir solo un token
+				# con forma de dirección, nunca la respuesta cruda; primero curl (wget no está
+				# en una instalación mínima de EL10)
 				extip_url='http://myip.issabel.org:5060/whatismyip.php'
 				extip=$( { curl -fsS -m 10 "$extip_url" 2>/dev/null || wget -q -T 10 -O - "$extip_url" 2>/dev/null; } \
 					| sed 's/<[^>]*>//g' | grep -Eo '([0-9]{1,3}\.){3}[0-9]{1,3}|[0-9A-Fa-f]*:[0-9A-Fa-f:]+' | head -n 1)
@@ -855,7 +855,7 @@ case "$1" in
 				if [ -f '/var/log/httpd/error_log' ]; then
 					httpd_error='/var/log/httpd/error_log'
 				fi 
-				#enable dbug in case its disabled
+				#habilitar dbug por si está deshabilitado
 				run_as_asterisk "$AMPBIN/issabelpbx_setting" IPBXDBUGDISABLE 0
 				tail -f "$IPBXDBUGFILE" ${httpd_error:+"$httpd_error"}
 			;;
@@ -863,8 +863,8 @@ case "$1" in
 				run_as_asterisk mysql -u"$AMPDBUSER" -D"$AMPDBNAME" -p"$AMPDBPASS"
 			;;
 			unlock|u)
-				# as the asterisk user: it includes issabelpbx.conf and the
-				# PHP session files belong to that user
+				# como el usuario asterisk: incluye issabelpbx.conf y los archivos de
+				# sesión de PHP pertenecen a ese usuario
 				run_as_asterisk php -r '
 				$bootstrap_settings["issabelpbx_auth"] = false;
 				$bootstrap_settings["skip_astman"] = true;
@@ -890,7 +890,7 @@ case "$1" in
 			;;
 		*)
 
-#formating variables defined at top of file
+#variables de formato definidas al inicio del archivo
 echo -e "                         $b $u IPBX admin options menu$ux$bx
 
 

@@ -5,7 +5,7 @@ global $_item_sort;
 $out = '';
 $out .= '<div id="header">';
 $out .= '<nav class="navbar has-shadow is-dark is-fixed-top" aria-label="main navigation">';
-//left hand logo
+//logo del lado izquierdo
 $out .= '<div class="navbar-brand">'
 	. "<a class='navbar-item' href='".$amp_conf['BRAND_IMAGE_ISSABELPBX_LINK_LEFT']."'>";
 
@@ -24,7 +24,7 @@ $out .= '<a role="button" class="navbar-burger" aria-label="menu" aria-expanded=
 $out .= '  <div id="mainnavbar" class="navbar-menu">
     <div class="navbar-start">';
 
-// If issabelpbx_menu.conf exists then use it to define/redefine categories
+// Si issabelpbx_menu.conf existe, usarlo para definir/redefinir categorías
 //
 if ($amp_conf['USE_ISSABELPBX_MENU_CONF']) {
     $fd = $amp_conf['ASTETCDIR'].'/issabelpbx_menu.conf';
@@ -39,7 +39,7 @@ if ($amp_conf['USE_ISSABELPBX_MENU_CONF']) {
                         $ipbx_menu[$menuitem][$key] = htmlspecialchars($value);
                         break;
                     case 'type':
-                        // this is really deprecated but ???
+                        // esto realmente está obsoleto, pero ???
                         if (strtolower($value)=='setup' || strtolower($value)=='tool') {
                             $ipbx_menu[$menuitem][$key] = strtolower($value);
                         }
@@ -50,7 +50,7 @@ if ($amp_conf['USE_ISSABELPBX_MENU_CONF']) {
                         }
                         break;
                     case 'remove':
-                        // parse_ini_file sets all forms of yes/true to 1 and no/false to nothing
+                        // parse_ini_file establece todas las formas de yes/true en 1 y no/false en nada
                         if ($value == '1') {
                             unset($ipbx_menu[$menuitem]);
                         }
@@ -65,10 +65,10 @@ if ($amp_conf['USE_ISSABELPBX_MENU_CONF']) {
 }
 
 
-// TODO: these categories are not localizable
+// TODO: estas categorías no son localizables
 //
 $menu = array();
-if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf not defined
+if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf no definido
     if (empty($favorites)) foreach ($ipbx_menu as $mod => $deets) {
         switch(strtolower($deets['category'])) {
         case 'admin':
@@ -90,9 +90,9 @@ if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf n
     }
 
     $count = 0;
-    // $menu is empty for an unauthenticated user: uksort()/implode() need arrays.
+    // $menu está vacío para un usuario no autenticado: uksort()/implode() necesitan arrays.
     $mods = array();
-    foreach($menu as $t => $cat) { //catagories
+    foreach($menu as $t => $cat) { //categorías
         if (count($cat) == 1) {
             if (isset($cat[0]['hidden']) && $cat[0]['hidden'] == 'true') {
                 continue;
@@ -103,7 +103,7 @@ if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf n
 	        $mods[$t] = '<a class="navbar-item" href="' . $href . '" ' . $target .'>'.modgettext::_(ucwords($cat[0]['name']),$cat[0]['module']['rawname']) . '</a>';
             continue;
         }
-        // $t is a heading so can't be isolated to a module, translation must come from amp
+        // $t es un encabezado, por lo que no se puede aislar a un módulo; la traducción debe venir de amp
 	    //$mods[$t] = '<div class="navbar-item has-dropdown is-hoverable"><a class="navbar-link">'. __(ucwords($t)) .'</a>';
 	    $mods[$t] = '<button class="navbar-item has-dropdown is-hoverable"><a class="navbar-link">'. __(ucwords($t)) .'</a>';
 
@@ -124,13 +124,13 @@ if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf n
 
         $items = array();
         $_item_sort = array();
-        foreach ($cat as $c => $mod) { //modules
+        foreach ($cat as $c => $mod) { //módulos
             if (isset($mod['hidden']) && $mod['hidden'] == 'true') {
                 continue;
             }
             $classes = array();
 
-            //build defualt module url
+            //construir la url de módulo por defecto
             $href = isset($mod['href'])
                 ? $mod['href']
                 : "config.php?display=" . $mod['display'];
@@ -138,17 +138,17 @@ if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf n
             $target = isset($mod['target'])
                 ? ' target="' . $mod['target'] . '" '  : '';
 
-            //highlight currently in-use module
+            //resaltar el módulo actualmente en uso
             if ($display == $mod['display']) {
                 $classes[] = 'is-active';
             }
 
-            //highlight disabled modules
+            //resaltar los módulos deshabilitados
             if (isset($mod['disabled']) && $mod['disabled']) {
                 $classes[] = 'is-disabled';
             }
 
-	        // try the module's translation domain first
+	        // probar primero el dominio de traducción del módulo
 	        $trans_name = modgettext::_(ucwords($mod['name']), $mod['module']['rawname']);
             $items[$trans_name] = $scroll_div_open.'<a href="' . $href . '"'
                 . $target
@@ -234,13 +234,13 @@ $out .= '</div></div></div></div>';
 
 $out .= '</nav>';
 
-$out .= '</div>';//header
+$out .= '</div>';//encabezado
 
 $out .= '<div id="page_body">';
 
 echo $out;
 
-// key sort but keep Favorites on the far left, Other on the far right
+// ordenar por clave pero mantener Favorites en el extremo izquierdo y Other en el extremo derecho
 //
 function _menu_sort($a, $b) {
     $a = strtolower($a);

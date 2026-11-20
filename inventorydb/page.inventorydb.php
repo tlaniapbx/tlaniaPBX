@@ -1,5 +1,5 @@
 <?php
-//inventoryDB 1.0.0 written by Richard Neese 2006-05-24
+//inventoryDB 1.0.0 escrito por Richard Neese 2006-05-24
 //Copyright (C) 2006 Richard Neese (r.neese@gmail.com)
 //
 //This program is free software; you can redistribute it and/or
@@ -12,12 +12,12 @@
 //MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 //GNU General Public License for more details.
 
-//Set all the vars so there arent a ton of errors in the httpd error_log
+//Establece todas las variables para que no haya un montón de errores en el error_log de httpd
 
-// every value echoed into the page (request, DB) goes through $esc
+// todo valor que se imprime en la página (request, DB) pasa por $esc
 $esc = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
 $display = isset($_REQUEST['display'])?$_REQUEST['display']:'inventorydb';
-// config.php includes the page without a $tabindex in scope
+// config.php incluye la página sin un $tabindex en el ámbito
 $tabindex = isset($tabindex) ? (int)$tabindex : 0;
 $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
 $type = isset($_REQUEST['type'])?$_REQUEST['type']:'tool';
@@ -67,7 +67,7 @@ switch($action) {
 		$pbxbox='';
 		$extrainfo='';
 		//needreload();
-		//right now... not writing config files... don't need to reload
+		//por ahora... no se escriben archivos de configuración... no hace falta recargar
 		redirect_standard();
 	break;
 	case "del":
@@ -86,11 +86,11 @@ switch($action) {
 </div>
 <div class="rnav">
 <?php
-// Dirty fix for localization
+// Arreglo rápido para la localización
 __("Add");
 $inventorys=inventorydb_list();
 $inventorys = array_map(function ($r) use ($esc) {
-	$r[2] = $esc($r[0]);	// drawListMenu() prints the label unescaped
+	$r[2] = $esc($r[0]);	// drawListMenu() imprime la etiqueta sin escapar
 	$r[1] = $esc($r[1]);
 	return $r;
 }, (array)$inventorys);
@@ -114,7 +114,7 @@ else if(!isset($extdisplay)) {
 else {
 	$delURL = $_SERVER['PHP_SELF']."?".$_SERVER['QUERY_STRING']."&action=del&extdisplay=$extdisplay";
 
-	//If we have some data, load it up... this means we are editing.
+	//Si tenemos algunos datos, los carga... esto significa que estamos editando.
 	if($extdisplay!=""){
 		$inventoryInfo=inventorydb_get($extdisplay);
 		$empnum=$inventoryInfo['empnum'] ?? '';
@@ -162,7 +162,7 @@ echo "<tr><td colspan=2><h5>";
 echo ($extdisplay ? __('Edit inventory') : __('Add inventory'));
 echo "</h5></td></tr>\n";
 
-//empnum
+//número de empleado
 $employee = __("Employee #");
 $employeehelp = __("Employee Number");
 echo "<tr ";
@@ -174,7 +174,7 @@ echo "</td><td>\n";
 echo "<input name=\"empnum\" value=\"".$esc($empnum)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//empname
+//nombre del empleado
 $employeename = __("Employee Name");
 $employeenamehelp = __("The Name for the Employee");
 echo "<tr><td>\n";
@@ -185,7 +185,7 @@ echo "<td>";
 echo "<input type=text name=\"empname\" value=\"".$esc($empname)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//building
+//edificio
 $buildingloc = __("Building Located");
 $buildinglochelp = __("Building where the phone is located");
 echo "<tr><td>\n";
@@ -195,7 +195,7 @@ echo "</td><td>\n";
 echo "<input name=\"building\" value=\"".$esc($building)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//floor
+//piso
 $floorno = __("Floor #");
 $floornohelp = __("Floor # phone is on"); 
 echo "<tr><td>\n";
@@ -205,7 +205,7 @@ echo "</td><td>\n";
 echo "<input name=\"floor\" value=\"".$esc($floor)."\" tabindex=".++$tabindex.">\n";
 echo "</td><tr>\n";
 
-//room
+//sala
 $roomno = __("Room #");
 $roomnohelp = __("Room phone is in");
 echo "<tr><td>\n";
@@ -215,7 +215,7 @@ echo "</td><td>\n";
 echo "<input name=\"room\" value=\"".$esc($room)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//section
+//sección
 $sectionno = __("Floor Section #");
 $sectionnohelp = __("Floor Section # the phone is in");
 echo "<tr><td>\n";
@@ -225,7 +225,7 @@ echo "</td><td>\n";
 echo "<input name=\"section\" value=\"".$esc($section)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//cubicle
+//cubículo
 $cubicleno = __("Cubicle #");
 $cubiclenohelp = __("Cubicle phone is in");
 echo "<tr><td>\n";
@@ -235,7 +235,7 @@ echo "</td><td>\n";
 echo "<input name=\"cubicle\" value=\"".$esc($cubicle)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//desk
+//escritorio
 $deskno = __("Desk #");
 $desknohelp = __("Desk Number phone is on");
 echo "<tr><td>\n";
@@ -255,7 +255,7 @@ echo "</td><td>\n";
 echo "<input name=\"exten\" value=\"".$esc($exten)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//phusername
+//usuario del teléfono
 $phuser = __("Phone UserName");
 $phuserhelp = __("Phone Admin Username");
 echo "<tr><td>\n";
@@ -265,7 +265,7 @@ echo "</td><td>\n";
 echo "<input name=\"phusername\" value=\"".$esc($phusername)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//phpassword
+//contraseña del teléfono
 $phpass = __("Phone Password");
 $phpasshelp = __(" Phone Admin Password");
 echo "<tr><td>\n";
@@ -285,7 +285,7 @@ echo "</td><td>\n";
 echo "<input name=\"mac\" value=\"".$esc($mac)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//Serial
+//Serie
 $serialno = __("Serial #");
 $serialnohelp = __("Serial Number of the phone");
 echo "<tr><td>\n";
@@ -295,7 +295,7 @@ echo "</td><td>\n";
 echo "<input name=\"serial\" value=\"".$esc($serial)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//Device
+//Dispositivo
 $phdevice = __("Phone/Device");
 $phdevicehelp = __("Device, example... Linksys PAP-2, Sipura");
 echo "<tr><td>\n";
@@ -305,7 +305,7 @@ echo "</td><td>\n";
 echo "<input type=text name=\"device\" value=\"".$esc($device)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//DistDate
+//Fecha de distribución
 $dateinst = __("Distributed Date");
 $dateinsthelp = __("Distribution Date");
 echo "<tr><td>\n";
@@ -335,7 +335,7 @@ echo "</td><td>\n";
 echo "<input type=text name=\"pbxbox\" value=\"".$esc($pbxbox)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
-//extrainfo
+//información adicional
 $extra = __("Extra Info");
 $extrahelp = __("Extra Information");
 echo "<tr><td>\n";

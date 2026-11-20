@@ -5,7 +5,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	Copyright 2013 Schmooze Com Inc.
 //
 
-//Both of these are used for switch on config.php
+//Ambos se usan para el switch en config.php
 $display = isset($_REQUEST['display'])?$_REQUEST['display']:'weakpasswords';
 
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
@@ -27,8 +27,8 @@ $email = isset($_REQUEST['email'])?$_REQUEST['email']:'';
 	} else  {
 		echo "<tr><td colspan=4>".__("No weak secrets detected on this system.")."</td></tr>";
 	}
-	// implementation of module hook
-    // object was initialized in config.php
+	// implementación del hook del módulo
+    // el objeto se inicializó en config.php
     echo process_tabindex($module_hook->hookHtml,$tabindex);
 ?>
 	</table>

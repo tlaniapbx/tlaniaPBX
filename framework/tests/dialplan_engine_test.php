@@ -1,8 +1,8 @@
 <?php
 /*
- * Deterministic tests for the dialplan engine (extensions.class.php):
- * Macro -> Gosub conversion, Return() handling, the synthesized h unwinding,
- * ExecIf() application mapping and the Queue() argument order.
+ * Pruebas deterministas del motor de dialplan (extensions.class.php):
+ * conversión de Macro -> Gosub, manejo de Return(), el desenrollado h sintetizado,
+ * el mapeo de aplicación de ExecIf() y el orden de argumentos de Queue().
  *
  * Usage: php -d error_reporting=-1 framework/tests/dialplan_engine_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -29,7 +29,7 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* Lines "exten => <ext>,..." of one generated context. */
+/* Líneas "exten => <ext>,..." de un contexto generado. */
 function context_lines($conf, $section) {
 	$lines = array();
 	$in = false;
@@ -80,7 +80,7 @@ check('ext_macroexit() keeps GOSUB_RETVAL', $m->output() === 'Return(${GOSUB_RET
 $m = new ext_macroexit('X');
 check("ext_macroexit('X') returns X", $m->output() === 'Return(X)', $m->output());
 
-/* ---- ext_execif application mapping ---- */
+/* ---- mapeo de aplicación de ext_execif ---- */
 $cases = array(
 	array(array('$[1]', 'Macro', 'foo,a,b'), 'ExecIf($[1]?Gosub(macro-foo,s,1(a,b)))'),
 	array(array('$[1]', 'MacroExit'), 'ExecIf($[1]?Return())'),
@@ -96,7 +96,7 @@ foreach ($cases as $c) {
 	check('ext_execif '.$c[0][1].(isset($c[0][3]) ? '/'.$c[0][3] : ''), $e->output() === $c[1], $e->output());
 }
 
-/* ---- ext_queue argument order ---- */
+/* ---- orden de argumentos de ext_queue ---- */
 $queue_args = array('400', 't', '', 'ann', '30', 'agi', '', '${QGOSUB}', '${QRULE}', '${QPOSITION}');
 $r = new ReflectionClass('ext_queue');
 $q = $r->newInstanceArgs($queue_args);
@@ -116,7 +116,7 @@ $version = '20.10.0';
 check('ext_queue Asterisk 20 macro runs as gosub in the gosub slot', $qm->output() === 'Queue(400,t,,,30,,,macro-qmac,,)', $qm->output());
 $version = '24.0.0';
 
-/* ---- generateConf: auto Return, h unwinding, idempotence ---- */
+/* ---- generateConf: Return automático, desenrollado h, idempotencia ---- */
 $ext = new extensions();
 $ext->add('macro-a', 's', '', new ext_noop('a'));
 $ext->add('macro-a', 's', '', new ext_dial('PJSIP/1', '20,U(macro-x^1)'));
@@ -162,8 +162,8 @@ check('synthesized h pops the frame and jumps to the caller h',
 	in_array('h,n,StackPop()', $ha, true) && in_array('h,n,Goto(${GOSUB_H_CONTEXT},h,1)', $ha, true), implode(' | ', $ha));
 check('synthesized h checks that the caller h exists',
 	strpos(implode("\n", $ha), '${DIALPLAN_EXISTS(${GOSUB_H_CONTEXT},h,1)}') !== false, implode(' | ', $ha));
-// A macro-* context reached through a static include (CONTEXT is the including
-// context) or a Goto must not unwind a Gosub frame it does not own.
+// Un contexto macro-* alcanzado mediante un include estático (CONTEXT es el contexto
+// que incluye) o un Goto no debe desenrollar un marco Gosub que no le pertenece.
 check('synthesized h unwinds only when running in its own macro context',
 	isset($ha[0]) && $ha[0] === 'h,1,GotoIf($["${CONTEXT}" != "macro-a"]?noparent)', isset($ha[0]) ? $ha[0] : '');
 $pos_guard = (isset($ha[0]) && strpos($ha[0], '${CONTEXT}') !== false) ? 0 : -1;
@@ -172,8 +172,8 @@ check('context guard runs before StackPop', $pos_guard === 0 && $pos_pop !== fal
 $hd = exten_lines($o1, 'macro-blkvm-check', 'h');
 check('context guard names its own context', isset($hd[0]) && $hd[0] === 'h,1,GotoIf($["${CONTEXT}" != "macro-blkvm-check"]?noparent)',
 	isset($hd[0]) ? $hd[0] : '');
-// The guard can jump to noparent before GOSUB_H_CONTEXT is set (it may hold a
-// stale value from an earlier frame), so the NoOp names ${CONTEXT} instead.
+// La guarda puede saltar a noparent antes de que se asigne GOSUB_H_CONTEXT (puede contener un
+// valor obsoleto de un marco anterior), así que el NoOp nombra ${CONTEXT} en su lugar.
 $noparent = end($ha);
 check('noparent NoOp names the current context, not a stale GOSUB_H_CONTEXT',
 	$noparent === 'h,n(noparent),Noop(No parent h extension for ${CONTEXT})', (string)$noparent);

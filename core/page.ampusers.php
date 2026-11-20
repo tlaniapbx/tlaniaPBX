@@ -11,7 +11,7 @@ $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 $tech = isset($_REQUEST['tech'])?$_REQUEST['tech']:'';
 
 $tabindex = 0;
-// populate some global variables from the request string
+// poblar algunas variables globales desde la cadena de la solicitud
 $set_globals = array("username","password","extension_high","extension_low","deptname");
 foreach ($set_globals as $var) {
     if (isset($_REQUEST[$var])) {
@@ -20,12 +20,12 @@ foreach ($set_globals as $var) {
 }
 $form_password_sha1 = stripslashes(isset($_REQUEST['password_sha1'])?$_REQUEST['password_sha1']:'');
 
-//Search ALL active modules while generating admin access list
+//Buscar en TODOS los módulos activos al generar la lista de acceso de administración
 $active_modules = module_getinfo(false, MODULE_STATUS_ENABLED);
 
 if(is_array($active_modules)){
     foreach($active_modules as $key => $module) {
-        //create an array of module sections to display
+        //crear un arreglo de secciones de módulos a mostrar
         if (isset($module['items']) && is_array($module['items'])) {
             foreach($module['items'] as $itemKey => $item) {
                 $listKey = (!empty($item['display']) ? $item['display'] : $itemKey);
@@ -36,7 +36,7 @@ if(is_array($active_modules)){
     }
 }
 
-// extensions vs device/users ... module_list setting
+// extensions vs device/users ... ajuste de module_list
 if (isset($amp_conf["AMPEXTENSIONS"]) && ($amp_conf["AMPEXTENSIONS"] == "deviceanduser")) {
        unset($module_list["extensions"]);
 } else {
@@ -44,10 +44,10 @@ if (isset($amp_conf["AMPEXTENSIONS"]) && ($amp_conf["AMPEXTENSIONS"] == "devicea
        unset($module_list["users"]);
 }
 
-// no more adding the APPLY Changes bar to module list because array_multisort messes up integer array keys
+// ya no se agrega la barra Apply Changes a la lista de módulos porque array_multisort estropea las claves enteras del arreglo
 // $module_list['99'] = array('category' => NULL, 'name' => __("Apply Changes Bar"));
 
-// changed from $module_name to $admin_module_name because the former is used by framework
+// cambiado de $module_name a $admin_module_name porque el primero lo usa el framework
 foreach ($module_list as $key => $row) {
     $module_category[$key] = $row['category'];
     //$admin_module_name[$key] = $row['name'];
@@ -60,16 +60,16 @@ if (isset($_REQUEST["sections"])) {
     if (is_array($_REQUEST["sections"])) {
         $sections = $_REQUEST["sections"];
     } else {
-        //TODO do we even need this??
+        //TODO ¿realmente necesitamos esto??
         $sections = explode(";",$_REQUEST["sections"]);
     }
 }
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 switch ($action) {
     case "addampuser":
         core_ampusers_add($username, $password, $extension_low, $extension_high, $deptname, $sections);
-        //indicate 'need reload' link in footer.php
+        //indicar el enlace 'need reload' en footer.php
         needreload();
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
         $_SESSION['msgtype']='success';
@@ -77,17 +77,17 @@ switch ($action) {
         redirect_standard();
     break;
     case "editampuser":
-        // Check to make sure the hidden var is sane, and that they haven't changed the password field
+        // Comprobar que la variable oculta sea válida y que no hayan cambiado el campo de contraseña
         if (strlen($form_password_sha1)==40 && $password == "******") {
-            // Password unchanged
+            // Contraseña sin cambios
             core_ampusers_del($extdisplay);
             core_ampusers_add($username, $form_password_sha1, $extension_low, $extension_high, $deptname, $sections);
         } elseif ($password != "******") {
-            // Password has been changed
+            // La contraseña ha cambiado
             core_ampusers_del($extdisplay);
             core_ampusers_add($username, $password, $extension_low, $extension_high, $deptname, $sections);
         }
-        //indicate 'need reload' link in footer.php
+        //indicar el enlace 'need reload' en footer.php
         needreload();
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
         $_SESSION['msgtype']='success';
@@ -96,9 +96,9 @@ switch ($action) {
     break;
     case "delete":
         core_ampusers_del($extdisplay);
-        //indicate 'need reload' link in footer.php
+        //indicar el enlace 'need reload' en footer.php
         needreload();
-        $extdisplay = ""; // go "add" screen
+        $extdisplay = ""; // ir a la pantalla "add"
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been deleted'));
         $_SESSION['msgtype']='warning';
         $_SESSION['msgtstamp']=time();
@@ -119,7 +119,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <ul>
     <li><a <?php  echo ($extdisplay=='' ? 'class="current"':'') ?> href="config.php?display=<?php echo urlencode($display)?>"><?php echo __("Add User")?></a></li>
 <?php
-//get existing trunk info
+//obtener la información existente del troncal
 $tresults = core_ampusers_list();
 
 foreach ($tresults as $tresult) {
@@ -146,7 +146,7 @@ foreach ($tresults as $tresult) {
         $myaction = 'editampuser';        
 
     } else {
-        // set defaults
+        // establecer valores predeterminados
         $username = "";
         $password = "";
         $deptname = "";
@@ -238,17 +238,17 @@ foreach ($tresults as $tresult) {
     }
     echo "</optgroup>\n";
 
-    // Apply Changes Bar
+    // Barra Apply Changes
     echo "<option value=\"99\"";
     if (in_array("99", $sections)) echo " SELECTED";
     echo ">".__("Apply Changes Bar")."</option>\n";
 
-    // Apply Changes Bar
+    // Barra Apply Changes
     echo "<option value=\"999\"";
     if (in_array("999", $sections)) echo " SELECTED";
     echo ">".(($amp_conf['AMPEXTENSIONS'] == 'deviceanduser')?__("Add Device"):__("Add Extension"))."</option>\n";
 
-    // All Sections
+    // Todas las secciones
     echo "<option value=\"*\"";
     if (in_array("*", $sections)) echo " SELECTED";
     echo ">".__("ALL SECTIONS")."</option>\n";
@@ -281,5 +281,5 @@ function checkAmpUser(theForm) {
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegurarse de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

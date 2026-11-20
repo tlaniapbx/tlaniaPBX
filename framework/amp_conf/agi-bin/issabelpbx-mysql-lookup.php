@@ -1,46 +1,46 @@
 #!/usr/bin/env php
 <?php
 /*
- * MySQL lookup for the cidlookup and dynroute modules.
+ * Consulta MySQL para los módulos cidlookup y dynroute.
  *
- * Replaces the MYSQL() dialplan application (app_mysql, from asterisk-addons,
- * removed in Asterisk 21). Called from the generated dialplan as
+ * Reemplaza la aplicación MYSQL() del dialplan (app_mysql, de asterisk-addons, eliminada en
+ * Asterisk 21). Se invoca desde el dialplan generado como
  *
  *   AGI(issabelpbx-mysql-lookup.php,<cidlookup|dynroute>,<source id>,<target>)
  *
- * It reads the source row (host, user, password, database, query) by id from
- * the asterisk database, so the source credentials never appear in the
- * dialplan or in the Asterisk full log. Placeholders the modules support
- * ([NUMBER]; for dynroute also [INPUT], [DID] and [NAME]) and any ${...} or
- * $[...] expression in the query are read from the channel and SQL-escaped
- * before the query runs. The first column of the first row is stored in
- * <target> and fetchid is set to 1; with no row, or on any error, only
- * fetchid=0 is set, one line is logged (never a password) and the call goes
- * on. Escaping protects quoted values ('[NUMBER]'); an unquoted placeholder
- * in a query is still the administrator's responsibility.
+ * Lee la fila de origen (host, usuario, contraseña, base de datos, consulta) por id desde
+ * la base de datos asterisk, de modo que las credenciales del origen nunca aparecen
+ * en el dialplan ni en el log completo de Asterisk. Los marcadores que admiten
+ * los módulos ([NUMBER]; en dynroute también [INPUT], [DID] y [NAME]) y cualquier expresión ${...} o
+ * $[...] de la consulta se leen del canal y se escapan para SQL
+ * antes de ejecutar la consulta. La primera columna de la primera fila se
+ * guarda en <target> y fetchid se establece en 1; sin fila, o ante
+ * cualquier error, solo se establece fetchid=0, se registra una línea (nunca una contraseña)
+ * y la llamada continúa. El escape protege los valores entre comillas ('[NUMBER]'); un marcador
+ * sin comillas en una consulta sigue siendo responsabilidad del administrador.
  *
- * The script does not load /etc/issabelpbx.conf (the full bootstrap) nor
- * phpagi: it reads the asterisk DB credentials from /etc/amportal.conf and
- * speaks the few AGI commands it needs itself (phpagi's response parser
- * drops '=' and repeated spaces from returned values).
+ * El script no carga /etc/issabelpbx.conf (el bootstrap completo) ni phpagi: lee las credenciales
+ * de la base de datos asterisk de /etc/amportal.conf y habla por sí mismo
+ * los pocos comandos AGI que necesita (el analizador de respuestas de phpagi elimina
+ * '=' y los espacios repetidos de los valores devueltos).
  *
- * Requiring this file only defines functions; the lookup runs when it is the
- * executed script.
+ * Al requerir este archivo solo se definen funciones; la consulta se ejecuta cuando es
+ * el script ejecutado.
  */
 
 if (!function_exists('issabelpbx_amportal_setting')) {
-	/* Read one setting from amportal.conf the way issabelpbx_engine's
-	 * load_amportal_conf does (amportal_generate writes it, rewritten by
-	 * retrieve_conf on every reload): KEY=value lines (an "export " prefix
-	 * and blanks around "=" accepted), the last one wins; a value inside one
-	 * matching pair of double or single quotes is taken literally, otherwise
-	 * unescaped blanks at its end are dropped and every "\c" is read as "c"
-	 * (amportal_generate writes "\\", "\ " and a leading "\"" or "\'").
-	 * AMPDBPASS and AMPMGRPASS are not dialplan globals: Asterisk would print
-	 * them in the full log. Returns '' when the file or the key is missing,
-	 * or the value is empty, and then reports it once per key and file on
-	 * stderr (the Asterisk log for an AGI), naming the key and the file,
-	 * never a value. */
+	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
+	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
+	 * alrededor de "="), gana la última; un valor dentro de un único
+	 * par de comillas dobles o simples se toma literalmente; de lo contrario
+	 * se descartan los espacios sin escapar al final y cada "\c" se lee como "c"
+	 * (amportal_generate escribe "\\", "\ " y un "\"" o "\'" inicial).
+	 * AMPDBPASS y AMPMGRPASS no son globales del dialplan: Asterisk las imprimiría
+	 * en el log completo. Devuelve '' cuando falta el archivo o la clave,
+	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
+	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
+	 * nunca un valor. */
 	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
@@ -76,8 +76,8 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 }
 
 /**
- * Lookup sources: module => table, id column and the target variables the
- * module's dialplan may ask for.
+ * Orígenes de consulta: módulo => tabla, columna id y las variables destino que
+ * el dialplan del módulo puede solicitar.
  */
 function issabelpbx_mysql_lookup_sources() {
 	return array(
@@ -87,9 +87,9 @@ function issabelpbx_mysql_lookup_sources() {
 }
 
 /**
- * Turn the module placeholders of a stored query into channel expressions,
- * exactly as the modules did for MYSQL(): [NUMBER] for both; [INPUT], [DID]
- * and any other [NAME] (as ${DYNROUTE_NAME}) for dynroute.
+ * Convierte los marcadores de módulo de una consulta almacenada en expresiones de
+ * canal, exactamente como lo hacían los módulos para MYSQL(): [NUMBER] para ambos; [INPUT],
+ * [DID] y cualquier otro [NAME] (como ${DYNROUTE_NAME}) para dynroute.
  */
 function issabelpbx_mysql_lookup_template($module, $query) {
 	$query = str_replace('[NUMBER]', '${CALLERID(num)}', (string) $query);
@@ -102,18 +102,18 @@ function issabelpbx_mysql_lookup_template($module, $query) {
 }
 
 /**
- * Replace every ${...} and $[...] expression of $template (nesting of the
- * same bracket counted, as Asterisk does) with its value from $resolve().
- * An unterminated expression and a lone "$" are kept literally.
+ * Reemplaza cada expresión ${...} y $[...] de $template (contando el anidamiento del mismo
+ * tipo de corchete, como hace Asterisk) por su valor obtenido de $resolve().
+ * Una expresión sin terminar y un "$" suelto se conservan literalmente.
  *
- * A value is always SQL data, never SQL code: inside a quoted string of the
- * query ('[NUMBER]', as the stored queries are written) it becomes
- * $escape(value); anywhere else it becomes the quoted literal
- * '$escape(value)', so an unquoted placeholder (phone=[NUMBER]) cannot be
- * turned into SQL by the caller ID; inside a `quoted identifier` the value
- * has its backticks doubled; inside a comment ("#", "-- " or a block
- * comment other than the executable "/*!" and "/*+" forms) it is dropped. Strings follow MySQL: '' and "" are doubled quotes, \ escapes
- * the next character.
+ * Un valor es siempre dato SQL, nunca código SQL: dentro de una cadena entre comillas
+ * de la consulta ('[NUMBER]', tal como se escriben las consultas almacenadas) se convierte en
+ * $escape(value); en cualquier otro lugar se convierte en el literal entre comillas
+ * '$escape(value)', de modo que un marcador sin comillas (phone=[NUMBER]) no pueda convertirse en SQL
+ * mediante el caller ID; dentro de un `identificador entre comillas` el valor tiene
+ * sus acentos graves duplicados; dentro de un comentario ("#", "-- " o un
+ * comentario de bloque distinto de las formas ejecutables "/*!" y "/*+") se descarta. Las cadenas siguen a MySQL: '' y "" son comillas duplicadas, \
+ * escapa el carácter siguiente.
  */
 function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
 	$out = '';
@@ -139,7 +139,7 @@ function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
 				$token = substr($template, $i, $j - $i);
 				$i = $j;
 				if ($ctx === '#' || $ctx === '*') {
-					continue; // a comment: the value would not be used
+					continue; // un comentario: el valor no se usaría
 				}
 				$value = (string) call_user_func($resolve, $token);
 				if ($ctx === "'" || $ctx === '"') {
@@ -163,7 +163,7 @@ function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
 				$ctx = '#';
 			} elseif ($c === '/' && $next === '*' && !($i + 1 < $len && ($template[$i + 1] === '!' || $template[$i + 1] === '+'))) {
 				$ctx = '*';
-				$out .= $next; // "/*/" does not close the comment
+				$out .= $next; // "/*/" no cierra el comentario
 				$i++;
 			}
 			break;
@@ -171,11 +171,11 @@ function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
 		case '"':
 		case '`':
 			if ($c === '\\' && $ctx !== '`' && $next !== '' && $next !== '$') {
-				$out .= $next; // escaped character (a "$" may start a placeholder)
+				$out .= $next; // carácter escapado (un "$" puede iniciar un marcador)
 				$i++;
 			} elseif ($c === $ctx) {
 				if ($next === $ctx) {
-					$out .= $next; // doubled quote
+					$out .= $next; // comilla duplicada
 					$i++;
 				} else {
 					$ctx = '';
@@ -200,8 +200,8 @@ function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
 }
 
 /**
- * Connection keys (host, port, socket) for a host setting, with the forms
- * issabelpbx_db_host_dsn() accepts: unix(/socket), [ipv6]:port, host:port.
+ * Claves de conexión (host, port, socket) para un valor de
+ * host, con las formas que acepta issabelpbx_db_host_dsn(): unix(/socket), [ipv6]:port, host:port.
  */
 function issabelpbx_mysql_lookup_host($host) {
 	$host = trim((string) $host);
@@ -214,8 +214,8 @@ function issabelpbx_mysql_lookup_host($host) {
 }
 
 /**
- * Connection parameters of the asterisk database from amportal.conf, or an
- * error string. Also loads db_host_dsn.php from AMPWEBROOT.
+ * Parámetros de conexión de la base de datos asterisk desde amportal.conf, o
+ * una cadena de error. También carga db_host_dsn.php desde AMPWEBROOT.
  */
 function issabelpbx_mysql_lookup_asterisk_db($conf_file) {
 	$engine = issabelpbx_amportal_setting('AMPDBENGINE', $conf_file);
@@ -245,7 +245,7 @@ function issabelpbx_mysql_lookup_asterisk_db($conf_file) {
 }
 
 /**
- * The source row of $module with id $id (mysqli-like $link), or an error.
+ * La fila de origen de $module con id $id ($link tipo mysqli), o un error.
  */
 function issabelpbx_mysql_lookup_load_source($link, $module, $id) {
 	$sources = issabelpbx_mysql_lookup_sources();
@@ -260,7 +260,7 @@ function issabelpbx_mysql_lookup_load_source($link, $module, $id) {
 }
 
 /**
- * Connection parameters of the source database stored in $row.
+ * Parámetros de conexión de la base de datos de origen almacenada en $row.
  */
 function issabelpbx_mysql_lookup_source_db($row) {
 	return issabelpbx_mysql_lookup_host($row['mysql_host']) + array(
@@ -272,7 +272,7 @@ function issabelpbx_mysql_lookup_source_db($row) {
 }
 
 /**
- * Open a mysqli connection (3 s connect timeout), or return an error string.
+ * Abre una conexión mysqli (timeout de conexión de 3 s), o devuelve una cadena de error.
  */
 function issabelpbx_mysql_lookup_connect($p) {
 	if (!function_exists('mysqli_init')) {
@@ -298,8 +298,8 @@ function issabelpbx_mysql_lookup_connect($p) {
 }
 
 /**
- * The lookup itself. Returns an error string, or null when it ran (whether
- * a row was found or not). Sets $target and fetchid=1 on a row.
+ * La consulta en sí. Devuelve una cadena de error, o null cuando se ejecutó (se
+ * haya encontrado una fila o no). Establece $target y fetchid=1 si hay fila.
  */
 function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect) {
 	$sources = issabelpbx_mysql_lookup_sources();
@@ -345,9 +345,9 @@ function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect
 	$query = issabelpbx_mysql_lookup_build_query(
 		issabelpbx_mysql_lookup_template($module, $row['mysql_query']),
 		function ($token) use ($agi, &$undecodable) {
-			// read the value base64-encoded: the AGI reply is one line and
-			// is not escaped, so a value with a newline or ")" would
-			// desynchronise the protocol
+			// leer el valor codificado en base64: la respuesta AGI es una sola línea y
+			// no se escapa, por lo que un valor con un salto de
+			// línea o ")" desincronizaría el protocolo
 			$b64 = $agi->get_full_variable('${BASE64_ENCODE('.$token.')}');
 			$value = base64_decode((string) $b64, true);
 			if ($value === false) {
@@ -361,7 +361,7 @@ function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect
 		array($link, 'real_escape_string')
 	);
 	if ($undecodable !== null) {
-		// never query with a value that was not really read: no result
+		// nunca consultar con un valor que no se leyó realmente: sin resultado
 		$link->close();
 		return 'the AGI reply for '.preg_replace('/[^\x20-\x7e]/', '?', $undecodable).' is not valid base64: no lookup, no result';
 	}
@@ -384,7 +384,7 @@ function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect
 }
 
 /**
- * Entry point: fetchid=0 first, then the lookup; one log line on error.
+ * Punto de entrada: primero fetchid=0, luego la consulta; una línea de log en caso de error.
  */
 function issabelpbx_mysql_lookup_run(array $args, $agi, $conf_file = '/etc/amportal.conf', $connect = 'issabelpbx_mysql_lookup_connect') {
 	$agi->set_variable('fetchid', '0');
@@ -396,7 +396,7 @@ function issabelpbx_mysql_lookup_run(array $args, $agi, $conf_file = '/etc/ampor
 }
 
 /**
- * The AGI commands the lookup needs, over stdin/stdout.
+ * Los comandos AGI que necesita la consulta, por stdin/stdout.
  */
 class IssabelpbxMysqlLookupAgi {
 	private $in;
@@ -422,7 +422,7 @@ class IssabelpbxMysqlLookupAgi {
 		return '"'.str_replace(array('\\', '"', "\r", "\n"), array('\\\\', '\\"', ' ', ' '), (string) $s).'"';
 	}
 
-	/* Send one command; returns array(result, data) or null on a broken pipe. */
+	/* Envía un comando; devuelve array(result, data) o null si la tubería se rompió. */
 	private function command($cmd) {
 		if (@fwrite($this->out, $cmd."\n") === false) {
 			return null;

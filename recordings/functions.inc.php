@@ -3,25 +3,25 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
-// Source and Destination Dirctories for recording
-global $recordings_astsnd_path; // PHP5 needs extra convincing of a global
+// Directorios de origen y destino de las grabaciones
+global $recordings_astsnd_path; // PHP5 necesita más convencimiento con un global
 global $amp_conf;
 $recordings_save_path = $amp_conf['ASTSPOOLDIR']."/tmp/";
 $recordings_astsnd_path = isset($asterisk_conf['astdatadir'])?$asterisk_conf['astdatadir']:'/var/lib/asterisk';
 $recordings_astsnd_path .= "/sounds/";
 
-/* Filename stored in the recordings table and interpolated by the
-   macro-systemrecording dialplan, including the System() command that
-   removes old versions of a recording: keep filename characters plus the
-   '/' (sound-file subdirectories) and '&' (compound recordings) the
-   module legitimately stores, and drop path traversal ('..') and
-   leading/trailing slashes so the value can only address files under the
-   sounds directory. recordings_add() and recordings_set_file() store only
-   sanitized filenames, and the System() line filters ${RECFILE} again. */
+/* Nombre de archivo guardado en la tabla recordings e interpolado por el
+   dialplan de macro-systemrecording, incluido el comando System() que
+   elimina versiones antiguas de una grabación: conservar los caracteres de nombre de archivo más
+   '/' (subdirectorios de archivos de sonido) y '&' (grabaciones compuestas) que el
+   módulo almacena legítimamente, y descartar el path traversal ('..') y
+   las barras iniciales/finales para que el valor solo pueda direccionar archivos dentro del
+   directorio de sonidos. recordings_add() y recordings_set_file() almacenan solo
+   nombres de archivo saneados, y la línea System() vuelve a filtrar ${RECFILE}. */
 function recordings_safe_filename($value) {
 	$value = (string)$value;
-	// keep non-ASCII letters (Menú, Atención): the file on disk keeps them,
-	// so the stored name must match it; invalid UTF-8 bytes are dropped
+	// conservar las letras no ASCII (Menú, Atención): el archivo en disco las conserva,
+	// así que el nombre almacenado debe coincidir; los bytes UTF-8 inválidos se descartan
 	$value = mb_convert_encoding($value, 'UTF-8', 'UTF-8');
 	$value = preg_replace('/[^\p{L}\p{N} .\/_&\-]/u', '', $value);
 	$value = str_replace('..', '', $value);
@@ -29,7 +29,7 @@ function recordings_safe_filename($value) {
 }
 
 function recordings_get_config($engine) {
-	global $ext;  // is this the best way to pass this?
+	global $ext;  // ¿es esta la mejor forma de pasar esto?
 	global $recordings_save_path;
 	global $version;
 
@@ -41,7 +41,7 @@ function recordings_get_config($engine) {
 	
 	switch($engine) {
 		case "asterisk":
-			// FeatureCodes for save / check
+			// FeatureCodes para guardar / comprobar
 			$fcc = new featurecode($modulename, 'record_save');
 			$fc_save = $fcc->getCodeActive();
 			unset($fcc);
@@ -51,7 +51,7 @@ function recordings_get_config($engine) {
 			unset($fcc);
 
 			if ($fc_save != '' || $fc_check != '') {
-				$ext->addInclude('from-internal-additional', 'app-recordings', _dgettext('recordings','Recordings')); // Add the include from from-internal
+				$ext->addInclude('from-internal-additional', 'app-recordings', _dgettext('recordings','Recordings')); // Agregar el include desde from-internal
 				
 				if ($fc_save != '') {
 					$ext->add($appcontext, $fc_save, '', new ext_macro('user-callerid'));
@@ -66,12 +66,12 @@ function recordings_get_config($engine) {
 				}
 			}
 
-			// Now generate the Feature Codes to edit recordings
+			// Ahora generar los Feature Codes para editar grabaciones
 			//
 			$recordings = recordings_list();
 			foreach ($recordings as $item) {
 
-				// Get the feature code, and do a sanity check if it is not suppose to be active and delete it
+				// Obtener el feature code y hacer una comprobación de validez por si no debe estar activo y eliminarlo
 				//
 				if ($item['fcode'] != 0) {
 					$fcc = new featurecode($modulename, 'edit-recording-'.$item['id']);
@@ -81,11 +81,11 @@ function recordings_get_config($engine) {
 					$fcc = new featurecode('recordings', 'edit-recording-'.$item['id']);
 					$fcc->delete();
 					unset($fcc);	
-					continue; // loop back to foreach
+					continue; // volver al foreach
 				}
 
 				if ($fcode != '') {
-					// Do a sanity check, there should be no compound files
+					// Hacer una comprobación de validez, no debería haber archivos compuestos
 					//
 					if (strpos($item['filename'], '&') === false && trim($item['filename']) != '') {
 						$fcode_pass = (trim($item['fcode_pass']) != '') ? ','.$item['fcode_pass'] : '';
@@ -97,10 +97,10 @@ function recordings_get_config($engine) {
 				}
 			}
 
-			// moved from modules/core to modules/recordings
-			// since it really belongs here and not there
-			// also provides direct access to $recordings_save_path
-			// which removes a hard-coded value in the macro
+			// movido de modules/core a modules/recordings
+			// ya que realmente pertenece aquí y no allá
+			// también proporciona acceso directo a $recordings_save_path
+			// lo que elimina un valor fijo en la macro
 
 			$context = 'macro-systemrecording';
 			
@@ -110,23 +110,23 @@ function recordings_get_config($engine) {
 			
 			$exten = 'dorecord';
 			
-			// Delete all versions of the current sound file (does not consider languages though
-			// otherwise you might have some versions that are not re-recorded
+			// Eliminar todas las versiones del archivo de sonido actual (aunque no considera los idiomas,
+			// de lo contrario podrían quedar versiones que no se vuelvan a grabar
 			//
-			// If we get here from *77 then we don't have ARG2, so just skip the remove, otherwise we have two paths
+			// Si llegamos aquí desde *77 no tenemos ARG2, así que simplemente omitir el borrado; de lo contrario tenemos dos rutas
 			$ext->add($context, $exten, '', new ext_gotoif('$["${ARG2}" = ""]','skipremove'));
-			// RECFILE here is the recordings-table filename from ${ARG2}.
-			// FILTER keeps only filename characters: '-' goes first because
-			// Asterisk reads a trailing '-' as an unfinished range, '/' keeps
-			// sound subdirectories (custom/...) and \x80-\xff keeps UTF-8 names.
-			// No shell metacharacter survives, the path is double-quoted for
-			// the spaces, and a '..' skips the rm instead of escaping sounds/.
+			// RECFILE aquí es el nombre de archivo de la tabla recordings proveniente de ${ARG2}.
+			// FILTER conserva solo los caracteres de nombre de archivo: '-' va primero porque
+			// Asterisk interpreta un '-' final como un rango sin terminar, '/' conserva los
+			// subdirectorios de sonidos (custom/...) y \x80-\xff conserva los nombres UTF-8.
+			// No sobrevive ningún metacaracter de shell, la ruta va entre comillas dobles por
+			// los espacios, y un '..' omite el rm en lugar de escapar de sounds/.
 			$ext->add($context, $exten, '', new ext_setvar('RECRM', '${FILTER(-A-Za-z0-9 ._/\x80-\xff,${RECFILE})}'));
 			$ext->add($context, $exten, '', new ext_gotoif('$[${REGEX("[.][.]" ${RECRM})}]', 'skipremove'));
 			$ext->add($context, $exten, '', new ext_system('rm "${ASTDATADIR}/sounds/${RECRM}".*'));
 			if ($ast_ge_16) {
-				// Added in Asterisk 1.6: "If the user hangs up during a recording, all data is lost".
-				// Third option - k: Keep recorded file upon hangup.
+				// Agregado en Asterisk 1.6: "If the user hangs up during a recording, all data is lost".
+				// Tercera opción - k: conservar el archivo grabado al colgar.
 				$ext->add($context, $exten, 'skipremove', new ext_record('${RECFILE}.wav,,,k'));
 			} else {
 				$ext->add($context, $exten, 'skipremove', new ext_record('${RECFILE}.wav'));
@@ -177,7 +177,7 @@ function recordings_get_or_create_id($fn, $module) {
 	if ($id != null) {
 		return $id;
 	} else {
-		// Create the id, name it the file name or if multi-part ...
+		// Crear el id, nombrarlo con el nombre de archivo o, si son varias partes ...
 		//
 		$dname = explode('&',$fn);
 		$displayname = 'auto-created: ';
@@ -185,11 +185,11 @@ function recordings_get_or_create_id($fn, $module) {
 		$description = sprintf(__("Missing Sound file auto-created from migration of %s module"),$module);
 		recordings_add($displayname, $fn, $description='');
 
-		// get the id we just created
+		// obtener el id que acabamos de crear
 		//
 		$id = recordings_get_id($fn);
 
-		// Notify of issue
+		// Notificar el problema
 		//
 		$nt =& notifications::create($db);
 		$text = sprintf(__("Non-Existent Recording in module %s"),$module);
@@ -197,7 +197,7 @@ function recordings_get_or_create_id($fn, $module) {
 		$nt->add_error('recordings', 'NEWREC-'.$id, $text, $extext, '', true, true);
 		unset($nt);
 
-		// return the id just created
+		// devolver el id recién creado
 		return $id;
 	}
 }
@@ -237,7 +237,7 @@ function recordings_list($compound=true) {
 	$sql = "SELECT * FROM recordings where displayname <> '__invalid' ORDER BY displayname";
 	$full_list = sql($sql,'getAll',DB_FETCHMODE_ASSOC);
 
-	// Make array backward compatible, put first 4 columns as numeric
+	// Hacer el arreglo retrocompatible, poniendo las primeras 4 columnas como numéricas
 	$count = 0;
 	foreach($full_list as $item) {
 		$full_list[$count][0] = $item['id'];
@@ -268,8 +268,8 @@ function recordings_add($displayname, $filename, $description='') {
 
 	$filename = recordings_safe_filename($filename);
 
-	// Check to make sure we can actually read the file if it has an extension (if it doesn't, 
-	// it was put here by system recordings, so we know it's there.
+	// Comprobar que realmente podemos leer el archivo si tiene extensión (si no la tiene,
+	// lo puso aquí system recordings, así que sabemos que está.
 	if (preg_match("/\.(au|g723|g723sf|g726-\d\d|g729|gsm|h263|ilbc|mp3|ogg|pcm|[au]law|[au]l|mu|sln|raw|vox|WAV|wav|wav49)$/", $filename)) {
 		if (!is_readable($recordings_astsnd_path.$filename)) {
 			print "<p>Unable to add ".$recordings_astsnd_path.$filename." - Can not read file!</p>";
@@ -292,22 +292,22 @@ function recordings_update($id, $rname, $descr, $request, $fcode=0, $fcode_pass=
 	global $db;
 	global $asterisk_conf;
 
-	// Update the descriptive fields
+	// Actualizar los campos descriptivos
 	$fcode_pass = preg_replace("/[^0-9*]/" ,"", trim($fcode_pass));
 	$results = sql("UPDATE recordings SET displayname = '".$db->escapeSimple($rname)."', description = '".$db->escapeSimple($descr)."', fcode='".(int)$fcode."', fcode_pass='".$db->escapeSimple((string)$fcode_pass)."' WHERE id = '".(int)$id."'");
 	
-	// Build the file list from request
+	// Construir la lista de archivos desde el request
         $astsnd = isset($asterisk_conf['astvarlibdir'])?$asterisk_conf['astvarlibdir']:'/var/lib/asterisk';
         $astsnd .= "/sounds/";
 	$recordings = Array();
 
-	// Set the file names from the submitted page, sysrec[N]
-	// We don't set if feature code was selected, we use what was already there
-	// because the fields will have been disabled and won't be accessible in the
-	// $request array anyhow
+	// Establecer los nombres de archivo desde la página enviada, sysrec[N]
+	// No se establece si se seleccionó feature code, se usa lo que ya había
+	// porque los campos estarán deshabilitados y no serán accesibles en el
+	// arreglo $request de todos modos
 	//
 	if ($fcode != 1) {
-		// delete the feature code if it existed
+		// eliminar el feature code si existía
 		//
 		$fcc = new featurecode('recordings', 'edit-recording-'.$id);
 		$fcc->delete();
@@ -315,17 +315,17 @@ function recordings_update($id, $rname, $descr, $request, $fcode=0, $fcode_pass=
 		foreach ($request as $key => $val) {
 			$res = strpos($key, 'sysrec');
 			if ($res !== false) {
-				// strip out any relative paths, since this is coming from a URL
+				// quitar cualquier ruta relativa, ya que esto viene de una URL
 				$val = recordings_safe_filename($val);
 
 				$recordings[substr($key,6)]=$val;
 			}
 		}
 
-		// Stick the filename in the database
+		// Poner el nombre de archivo en la base de datos
 		recordings_set_file($id, implode('&', $recordings));
 	} else {
-		// Add the feature code if it is needed
+		// Agregar el feature code si hace falta
 		//
 		$fcc = new featurecode('recordings', 'edit-recording-'.$id);
 		$fcc->setDescription("Edit Recording: $rname");
@@ -335,10 +335,10 @@ function recordings_update($id, $rname, $descr, $request, $fcode=0, $fcode_pass=
 		unset($fcc);	
 	}
 
-	// In request there are also various actions (possibly) 
-	// up[N] - Move file id N up one place
-	// down[N] - Move fid N down one place
-	// del[N] - Delete fid N
+	// En el request también hay varias acciones (posiblemente) 
+	// up[N] - mover el archivo con id N una posición hacia arriba
+	// down[N] - mover el fid N una posición hacia abajo
+	// del[N] - eliminar el fid N
 	
 	foreach ($request as $key => $val) {
 		if (strpos($key,"_") == 0) {
@@ -364,7 +364,7 @@ function recordings_update($id, $rname, $descr, $request, $fcode=0, $fcode_pass=
 
 function recordings_move_file_up($id, $src) {
 	$files = recordings_get_file($id);
-	if ($src === 0 || $src < 0) { return false; } // Should never happen, up shouldn't appear whten fid=0
+	if ($src === 0 || $src < 0) { return false; } // Nunca debería ocurrir, up no debería aparecer cuando fid=0
 	$tmparr = explode('&', $files);
 	$tmp = $tmparr[$src-1];
 	$tmparr[$src-1] = $tmparr[$src];
@@ -395,7 +395,7 @@ function recordings_delete_file($id, $src) {
 function recordings_del($id) {
 	$results = sql("DELETE FROM recordings WHERE id = '".(int)$id."'");
 
-	// delete the feature code if it existed
+	// eliminar el feature code si existía
 	$fcc = new featurecode('recordings', 'edit-recording-'.$id);
 	$fcc->delete();
 	unset($fcc);	
@@ -403,8 +403,8 @@ function recordings_del($id) {
 
 function recordings_set_file($id, $filename) {
 	global $db;
-	// Strip off any dangling &'s on the end and store only whitelisted
-	// filename characters (recordings_safe_filename drops traversal too)
+	// Quitar los & sobrantes al final y almacenar solo los caracteres
+	// de nombre de archivo en lista blanca (recordings_safe_filename también descarta el traversal)
 	$filename = rtrim(recordings_safe_filename($filename), '&');
 	$results = sql("UPDATE recordings SET filename = '".$db->escapeSimple($filename)."' WHERE id = '".(int)$id."'");
 }
@@ -418,7 +418,7 @@ function recordings_readdir($snddir) {
 		$files[$ptr] = substr($fnam, strlen($snddir)+1);
 		$ptr++;
 	}
-	// Strip off every possible file extension
+	// Quitar toda posible extensión de archivo
 	$flist = preg_replace("/\.(au|g723|g723sf|g726-\d\d|g729|gsm|h263|ilbc|mp3|ogg|pcm|[au]law|[au]l|mu|sln|raw|vox|WAV|wav|wav49)$/", "", $files);
 	sort($flist);
 	return array_unique($flist);

@@ -8,10 +8,10 @@ class average_rate_calculator {
 	var $_values;
 	
 	/** Constructor 
-	 * @param   array	A reference to an array to use for storage. This will be populated with key/value pairs that store the time/value, respectively.
-	 * 			Because it is passed by reference, it can be stored externally in a session or database, allowing persistant use of this object
-	 *			across page loads.
-	 * @param  int	The maximum age of values to store, in seconds
+	 * @param   array	Una referencia a un arreglo para almacenamiento. Se llenará con pares clave/valor que guardan el tiempo/valor, respectivamente.
+	 * 			Como se pasa por referencia, puede almacenarse externamente en una sesión o base de datos, lo que permite el uso persistente de este objeto
+	 *			entre cargas de página.
+	 * @param  int	La antigüedad máxima de los valores a guardar, en segundos
 	 */
 	function __construct(&$storage_array, $max_age) {
 		$this->_max_age = $max_age;
@@ -20,16 +20,16 @@ class average_rate_calculator {
 		}
 		$this->_values =& $storage_array;
 	}
-	/** Adds a value to the array
-	 * @param  float	The value to add
-	 * @param  int	The timestamp to use for this value, defaults to now
+	/** Agrega un valor al arreglo
+	 * @param  float	El valor a agregar
+	 * @param  int	La marca de tiempo a usar para este valor; por omisión, ahora
 	 */
 	function add($value, $timestamp=null) {
 		if (!$timestamp) $timestamp = time();
 		$this->_values[$timestamp] = $value;
 	}
-	/** Calculate the average per second value 
-	 * @return  The average value, as a rate per second
+	/** Calcula el valor promedio por segundo 
+	 * @return  El valor promedio, como tasa por segundo
 	 */
 	function average() {
 		$this->_clean();
@@ -44,14 +44,14 @@ class average_rate_calculator {
 			$last_time = $time;
 			$last_val = $val;
 		}
-		// return the average of all our averages
+		// devolver el promedio de todos nuestros promedios
 		if ($count = count($avgs)) {
 			return array_sum($avgs) / $count;
 		} else {
 			return 'unknown';
 		}
 	}
-	/** Clean old values out of the array
+	/** Limpia los valores antiguos del arreglo
 	 */
 	function _clean() {
 		$too_old = time() - $this->_max_age;

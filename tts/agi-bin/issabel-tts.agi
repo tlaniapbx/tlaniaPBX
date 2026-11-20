@@ -195,11 +195,11 @@ if ( !file_exists($wavefile) ) {
             break;
 
         case 'custom':
-            // The text can carry ${...} that Asterisk expanded at call time
-            // (e.g. the caller's name), so both placeholders are shell-quoted
-            // and substituted literally (preg_replace would expand $1 in the
-            // text). Quotes a template already put around a placeholder are
-            // dropped first so the value is not quoted twice.
+            // El texto puede llevar ${...} que Asterisk expandió en el momento de la llamada
+            // (p. ej. el nombre de quien llama), por lo que ambos marcadores de posición se entrecomillan para shell
+            // y se sustituyen literalmente (preg_replace expandiría $1 en el
+            // texto). Las comillas que una plantilla ya puso alrededor de un marcador
+            // se descartan primero para que el valor no quede entrecomillado dos veces.
             $finalcmd = preg_replace('/([\'"])\{(TEXT|OUTPUTFILE)\}\1/', '{$2}', $cmd);
             $finalcmd = str_replace('{TEXT}', escapeshellarg($text), $finalcmd);
             $finalcmd = str_replace('{OUTPUTFILE}', escapeshellarg("$soundsdir/$engine-tts-$hash"), $finalcmd);
@@ -219,7 +219,7 @@ if(file_exists($tmpwavefile)) {
 }
 
 if(file_exists($wavefile)) {
-    // Adding a wait because the first time the wave file is generated, it was not played
+    // Se agrega una espera porque la primera vez que se genera el archivo wave, no se reproducía
     if($gui==0) {
         $AGI->wait_for_digit(1000);
         debug("Streaming the generated wave.", 1);
@@ -238,9 +238,9 @@ if(file_exists($wavefile)) {
 if($gui==0) debug("TTS AGI end", 1);
 
 function tts_amportal_unescape($value) {
-    // same decoding as issabelpbx_engine's load_amportal_conf and every
-    // issabelpbx_amportal_setting() copy: surrounding quotes are stripped,
-    // otherwise trailing blanks go (an escaped one stays) and \c becomes c
+    // misma decodificación que load_amportal_conf de issabelpbx_engine y cada
+    // copia de issabelpbx_amportal_setting(): se quitan las comillas envolventes,
+    // de lo contrario se descartan los blancos finales (uno escapado se conserva) y \c se convierte en c
     $value = ltrim(rtrim($value, "\r\n"));
     $q = substr($value, 0, 1);
     if (strlen($value) >= 2 && ($q === '"' || $q === "'") && substr($value, -1) === $q) {

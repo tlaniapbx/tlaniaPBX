@@ -77,7 +77,7 @@ sql($sql);
 $sql = "SELECT enable_dtmf_input FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `enable_dtmf_input` VARCHAR(8);";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -86,7 +86,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT timeout FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `timeout` INT;";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -95,7 +95,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT announcement_id FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `announcement_id` INT(11);";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -104,7 +104,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT chan_var_name FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `chan_var_name` VARCHAR(255);";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -113,7 +113,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT chan_var_name_res FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `chan_var_name_res` VARCHAR(255);";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -122,7 +122,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT odbc_func FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `odbc_func` VARCHAR(100);";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -131,7 +131,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT odbc_query FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `odbc_query` TEXT;";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -140,7 +140,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT default_dest FROM dynroute_dests";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute_dests ADD COLUMN `default_dest` CHAR(1) default 'n';";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -152,7 +152,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT url_query FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `url_query` TEXT;";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -161,7 +161,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT agi_query FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `agi_query` TEXT;";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -170,7 +170,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT agi_var_name_res FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `agi_var_name_res` VARCHAR(255);";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -179,7 +179,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT astvar_query FROM dynroute";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new field
+        // agregar nuevo campo
         $sql = "ALTER TABLE dynroute ADD COLUMN `astvar_query` TEXT;";
         $result = $db->query($sql);
         if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }

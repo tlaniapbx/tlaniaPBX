@@ -2,7 +2,7 @@
 global $astman;
 $table = new CI_Table;
 $table->set_template(array('table_open' => '<table class="table is-striped is-narrow notfixed IVREntries" id="ivr_entries">'));
-//build header
+//construir encabezado
 $h = array();
 foreach($headers as $mod => $header) {
 	$h += $header;
@@ -20,7 +20,7 @@ $count = 0;
 foreach ($entries as $e) {
 	$count++;
 
-	//add ext to dial
+	//agregar extensión a marcar
 	$row[] = form_input(
 				array(
 					'name'			=> 'entries[ext][]',
@@ -31,7 +31,7 @@ foreach ($entries as $e) {
                 '','class="input"'
 			);
 	
-	//add destination. The last one gets a different count so that we can manipualte it on the page
+	//agregar destino. El último recibe un conteo distinto para poder manipularlo en la página
 	if ($count == count($entries)) {
 		$row[] = drawselects($e['dest'], 'DESTID', false, false) . form_hidden('entries[goto][]', '');
 	} else {
@@ -39,7 +39,7 @@ foreach ($entries as $e) {
 	}
 	
 	
-	//return to ivr
+	//volver al ivr
 	$row[] = ipbx_label(form_switch('entries[ivr_ret][]', '1', ($e['ivr_ret'] == 1)), 
 			__('Check this box to have this option return to a parent IVR if it was called '
 			. 'from a parent IVR. If not, it will go to the chosen destination.<br><br>'
@@ -61,7 +61,7 @@ foreach ($entries as $e) {
     }
     $row[] = '<button type="button" class="delete_entrie button is-small is-danger has-tooltip-right" data-tooltip="'.__('Delete').'"><span class="icon is-small""><i class="fa fa-trash"></i></span></button>';
 		
-	//add module hooks	
+	//agregar hooks de módulos	
 	if (isset($e['hooks']) && $e['hooks']) {
 		foreach ($e['hooks'] as $module => $hooks) {
 			foreach ($hooks as $h) {

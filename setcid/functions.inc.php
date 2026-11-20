@@ -9,7 +9,7 @@ function setcid_get_config($engine) {
     global $ext;
     switch ($engine) {
         case 'asterisk':
-            //Below removed in ISSABELPBX-6740, Please reference before adding it back
+            //Lo de abajo se quitó en ISSABELPBX-6740; consultar antes de volver a agregarlo
             //$ext->addInclude('from-internal-additional', 'app-setcid');
             foreach (setcid_list() as $row) {
                     $ext->add('app-setcid',$row['cid_id'], '', new ext_noop('('.$row['description'].') Changing cid to '.$row['cid_name'].' <'. $row['cid_num'].'>'));
@@ -18,8 +18,8 @@ function setcid_get_config($engine) {
 
                     $vars = explode(",",$row['variables']);
                     foreach($vars as $setvar) {
-                        // no variables: explode() gives one '' entry, which made
-                        // an undefined-key warning and a useless Set(=)
+                        // sin variables: explode() da una entrada '', lo que hacía
+                        // una advertencia de clave no definida y un Set(=) inútil
                         if (trim($setvar) === '') {
                             continue;
                         }
@@ -33,12 +33,12 @@ function setcid_get_config($engine) {
     }
 }
 
-/**  Get a list of all cid
+/**  Obtiene una lista de todos los cid
  */
 function setcid_list() {
     global $db;
 
-    // check if variables field is on db, if not create it
+    // verificar si el campo variables está en la bd; si no, crearlo
     $sql = "SELECT `variables` FROM setcid";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if(DB::IsError($check)) {
@@ -58,12 +58,12 @@ function setcid_destinations() {
     global $module_page;
     $extens = array();
 
-    // it makes no sense to point at another callerid (and it can be an infinite loop)
+    // no tiene sentido apuntar a otro callerid (y puede ser un bucle infinito)
     if ($module_page == 'setcid') {
         return false;
     }
 
-    // return an associative array with destination and description
+    // devuelve un arreglo asociativo con el destino y la descripción
     foreach (setcid_list() as $row) {
         $extens[] = array('destination' => 'app-setcid,' . $row['cid_id'] . ',1', 'description' => $row['description']);
     }
@@ -122,7 +122,7 @@ function setcid_edit($cid_id, $description, $cid_name, $cid_num, $dest, $variabl
 
 
 //----------------------------------------------------------------------------
-// Dynamic Destination Registry and Recordings Registry Functions
+// Funciones del Registro de Destinos Dinámicos y del Registro de Grabaciones
 
 function setcid_check_destinations($dest=true) {
     global $active_modules;

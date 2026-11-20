@@ -1,7 +1,7 @@
 <?php /* $Id:$ */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-/* Determines how many columns per row for the codecs and formats the table */
+/* Determina cuántas columnas por fila para los códecs y da formato a la tabla */
 $cols_per_row   = 4;
 $width          = (100.0 / $cols_per_row);
 $tabindex       = 0;
@@ -53,7 +53,7 @@ $codecs = array(
     'silk24'   => '',
     );
 
-// With the new sorting, the vars should come to us in the sorted order so just use that
+// Con el nuevo ordenamiento, las variables deberían llegar ya ordenadas, así que usarlas tal cual
 //
 $pri = 1;
 foreach (array_keys($post_codec) as $codec) {
@@ -61,7 +61,7 @@ foreach (array_keys($post_codec) as $codec) {
 }
 $pjsip_settings['codecs']=$codecs;
 
-// QaD fix for localization, xgettext does not pickup the localization string in the code
+// Arreglo rápido y sucio para la localización: xgettext no recoge la cadena de localización en el código
 $add_field = __("Add Field");
 $auto_configure = __("Auto Configure");
 $add_local_network_field = __("Add Local Network Field");
@@ -118,7 +118,7 @@ $submit_changes = __("Submit Changes");
 
 $error_displays=array();
 switch ($action) {
-  case "edit":  //just delete and re-add
+  case "edit":  //simplemente eliminar y volver a agregar
     if (($errors = pjsipsettings_edit($pjsip_settings)) !== true) {
         $error_displays = process_errors($errors);
     } else {
@@ -129,7 +129,7 @@ switch ($action) {
     }
   break;
   default:
-    /* only get them if first time load, if they pressed submit, use values from POST */
+    /* obtenerlas solo en la primera carga; si pulsaron enviar, usar los valores del POST */
     $pjsip_settings = pjsipsettings_get();
 }
 
@@ -149,20 +149,20 @@ $error_displays = array_merge($error_displays,pjsipsettings_check_custom_files()
 
 <?php
 
-  /* We massaged these above or they came from sipsettings_get() if this is not
-   * from and edit. So extract them after sorting out the codec sub arrays.
+  /* Los procesamos arriba o vinieron de sipsettings_get() si esto no es
+   * de una edición. Así que extraerlos después de ordenar los subarreglos de códecs.
    */
   $codecs = $pjsip_settings['codecs'];
   unset($pjsip_settings['codecs']);
   uasort($codecs, 'cmp');
 
-  // sipsettings_get() stores no TLS method until one is saved; default it so the
-  // TLS method select below has a value on the first GET.
+  // sipsettings_get() no guarda ningún método TLS hasta que se guarda uno; darle un valor predeterminado para que el
+  // select del método TLS de abajo tenga un valor en el primer GET.
   if (!isset($pjsip_settings['method'])) {
     $pjsip_settings['method'] = 'tlsv1_2';
   }
 
-  /* EXTRACT THE VARIABLE HERE - MAKE SURE THEY ARE ALL MASSAGED ABOVE */
+  /* EXTRAER LA VARIABLE AQUÍ - ASEGURARSE DE QUE TODAS SE PROCESARON ARRIBA */
   extract($pjsip_settings);
 
 ?>
@@ -171,7 +171,7 @@ $error_displays = array_merge($error_displays,pjsipsettings_check_custom_files()
   <table class="table is-narrow is-borderless">
 
 <?php
-  /* if there were erros on the submit then create error box */
+  /* si hubo errores al enviar, crear el cuadro de errores */
   /*
   if (!empty($error_displays)) {
 ?>
@@ -291,7 +291,7 @@ END;
     $var_localnet = "localnet_$idx";
     $var_netmask = "netmask_$idx";
   }
-  $tabindex += 40; // make room for dynamic insertion of new fields so we can add tabindexes
+  $tabindex += 40; // dejar espacio para la inserción dinámica de nuevos campos y poder agregar tabindexes
 ?>
   <tr class="nat-settings" id="auto-configure-buttons">
     <td></td>
@@ -461,7 +461,7 @@ $tt = __("Asterisk: bindaddr. The IP address to bind to and listen for calls on 
 </form>
 <script>
 $(function(){
-  /* On click ajax to pbx and determine external network and localnet settings */
+  /* Al hacer clic, ajax al pbx para determinar la configuración de red externa y localnet */
   $.ajaxSetup({
     timeout:10000
   });
@@ -476,8 +476,8 @@ $(function(){
           $('.netmask').attr("value","");
           $('.localnet').attr("value","");
           $('#externip_val').attr("value",data.externip);
-          /*  Iterate through each localnet:netmask pair. Put them into any fields on the form
-           *  until we have no more, than create new ones
+          /*  Recorrer cada par localnet:netmask. Ponerlos en los campos del formulario
+           *  hasta que no queden más, luego crear nuevos
 					 */
           var fields = $(".localnet").length;
           var cnt = 0;
@@ -501,17 +501,17 @@ $(function(){
     return false;
   });
 
-  /* Add a Local Network / Mask textbox */
+  /* Agregar una casilla de texto Local Network / Mask */
   $("#localnet-add").on('click',function(){
     addLocalnet("","");
   });
 
-  /* Add a Custom Var / Val textbox */
+  /* Agregar una casilla de texto Custom Var / Val */
   $("#sip-custom-add").on('click',function(){
     addCustomField("","");
   });
 
-  /* Initialize Nat GUI and respond to radio button presses */
+  /* Inicializar la GUI de Nat y responder a las pulsaciones de los botones de opción */
   if (document.getElementById("nat_mode2").checked) {
     $(".externip").hide();
   } else if (document.getElementById("nat_mode1").checked) {
@@ -532,7 +532,7 @@ $(function(){
   });
 
 <?php
-  /* this will insert the addClass jquery calls to all id's in error */
+  /* esto insertará las llamadas jquery addClass para todos los id con error */
   if (!empty($error_displays)) {
     foreach ($error_displays as $js_disp) {
       echo "  ".$js_disp['js'];
@@ -543,7 +543,7 @@ $(function(){
 
 var theForm = document.editSip;
 
-/* Insert a localnet/netmask pair of text boxes */
+/* Insertar un par de casillas de texto localnet/netmask */
 function addLocalnet(localnet, netmask) {
   var idx = $(".localnet").length;
   var idxp = idx - 1;
@@ -562,7 +562,7 @@ function addLocalnet(localnet, netmask) {
   ');
 }
 
-/* Insert a sip_setting/sip_value pair of text boxes */
+/* Insertar un par de casillas de texto sip_setting/sip_value */
 function addCustomField(key, val) {
   var idx = $(".sip-custom").length;
   var idxp = idx - 1;
@@ -586,7 +586,7 @@ function addCustomField(key, val) {
 <?php echo form_action_bar(''); ?>
 <?php		
 
-/********** UTILITY FUNCTIONS **********/
+/********** FUNCIONES DE UTILIDAD **********/
 
 function process_errors($errors) {
   foreach($errors as $error) {
@@ -607,9 +607,9 @@ function pjsipsettings_check_custom_files() {
   foreach ($custom_files as $file) {
     if (file_exists($file)) {
       $sip_conf = @parse_ini_file($file,true);
-      $main = true; // 1 is sip.conf, after that don't care
+      $main = true; // 1 es sip.conf, después de eso no importa
       foreach ($sip_conf as $section => $item) {
-        // If setting is an array, then it is a subsection
+        // Si la configuración es un arreglo, entonces es una subsección
         //
         if (!is_array($item)) {
           $msg =  sprintf(__("Settings in %s may override these. Those settings should be removed."),"<b>$file</b>");

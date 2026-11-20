@@ -20,11 +20,11 @@ out(__("Installing Trunk Balance"));
 global $db;
 global $amp_conf;
 
-// set auto increment depending on engine
+// establecer el auto increment según el motor
 $autoincrement=(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) ? "AUTOINCREMENT":"AUTO_INCREMENT";
 
-// list of column definitions for this module. Add/remove from list as necessary and table(s) will be built
-// automatically by the code that follows
+// lista de definiciones de columnas de este módulo. Agregue/quite de la lista según sea necesario y la(s) tabla(s) se construirán
+// automáticamente con el código que sigue
 $tablename = "trunkbalance";
 $cols['desttrunk_id'] = "INTEGER default '0'";
 $cols['disabled'] = "varchar(50) default NULL";
@@ -50,7 +50,7 @@ $cols['url'] = "varchar(250) default NULL";
 $cols['url_timeout'] = "INTEGER default '10'";
 $cols['regex'] = "varchar(250) default NULL";
 
-// create the table and populate with the key auto increment column
+// crear la tabla y poblarla con la columna clave auto increment
 $sql = "CREATE TABLE IF NOT EXISTS `$tablename` (
 	trunkbalance_id INTEGER NOT NULL PRIMARY KEY $autoincrement)";
 $check = $db->query($sql);
@@ -58,14 +58,14 @@ if (DB::IsError($check)) {
         die_issabelpbx( "Can not create `$tablename` table: " . $check->getMessage() .  "\n");
 }
 
-//check to see that columns are defined properly
+//verificar que las columnas estén definidas correctamente
 $curret_cols = array();
 $sql = "DESC `$tablename`";
 $res = $db->query($sql);
 while($row = $res->fetchRow()) {
 	if(array_key_exists($row[0],$cols))  {
 		$curret_cols[] = $row[0];
-		//make sure column has the latest definition
+		//asegurarse de que la columna tenga la definición más reciente
 		$sql = "ALTER TABLE `$tablename` MODIFY ".$row[0]." ".$cols[$row[0]];
 		$check = $db->query($sql);
 		if (DB::IsError($check)) {
@@ -85,7 +85,7 @@ while($row = $res->fetchRow()) {
 	}*/
 }
 
-//add any missing columns that are not already in the table
+//agregar las columnas faltantes que aún no estén en la tabla
 foreach($cols as $key=>$val) {
 	if(!in_array($key,$curret_cols))
 	{
@@ -100,5 +100,5 @@ foreach($cols as $key=>$val) {
 	}
 }
 
-// no default values for this module
+// sin valores predeterminados para este módulo
 ?>

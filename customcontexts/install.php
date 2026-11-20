@@ -29,7 +29,7 @@ if (! function_exists("outn")) {
 	}
 }
 
-// TODO: returning false will fail the install with #4345 checked in
+// TODO: devolver false hará fallar la instalación con #4345 incluido
 //
 if (!function_exists('timeconditions_timegroups_add_group_timestrings')) {
   out(__('Time Conditions Module required and not present .. aborting install'));
@@ -117,14 +117,14 @@ foreach ($sql as $dengine=>$q){
 if($amp_conf['AMPDBENGINE']=='mysql' || $amp_conf['AMPDBENGINE']=='mysqli') {
     $sql = "ALTER TABLE customcontexts_includes ADD index sort(sort)";
 } else {
-    // for sqlite3/rqlite
+    // para sqlite3/rqlite
     $sql = "CREATE INDEX sort ON customcontexts_includes(sort)";
 }
 $db->query($sql);
 
 customcontexts_updatedb();
 
-//bring db up to date on install/upgrade
+//poner la base de datos al día en la instalación/actualización
 function customcontexts_updatedb() {
 	global $db;
 	$sql = "ALTER TABLE `customcontexts_includes` ADD `timegroupid` INT NULL AFTER `include` ;";

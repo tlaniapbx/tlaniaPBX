@@ -11,11 +11,11 @@ $sip_unsupported = !core_chan_sip_available();
 foreach($extens as $idx=>$data) {
     $midev = core_devices_get($data[0]);
     $midev_tech = isset($midev['tech']) ? $midev['tech'] : '';
-    // drawListMenu() prints the label unescaped
+    // drawListMenu() imprime la etiqueta sin escapar
     $esc_tech = htmlspecialchars((string)$midev_tech, ENT_QUOTES, 'UTF-8');
     $esc_ext  = htmlspecialchars((string)$data[0], ENT_QUOTES, 'UTF-8');
     $esc_name = htmlspecialchars((string)$data[1], ENT_QUOTES, 'UTF-8');
-    // stored chan_sip devices are kept but flagged when chan_sip is not available
+    // los dispositivos chan_sip almacenados se conservan pero se marcan cuando chan_sip no está disponible
     if ($sip_unsupported && $midev_tech == 'sip') {
         $rnaventries[]=array($data[0],$esc_name,'<span class="tag is-danger tagfixed" title="'.__("Unsupported: chan_sip is not available").'">'.$esc_tech.'</span> '.$esc_ext);
     } else {
@@ -26,10 +26,10 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 ?>
 <div class='content'>
 <?php
-// If this is a popOver, we need to set it so the selection of device type does not result
-// in the popover closing because config.php thinks it was the process function. Maybe
-// the better way to do this would be to log an error or put some proper mechanism in place
-// since this is a bit of a kludge
+// Si esto es un popOver, hay que configurarlo para que la selección del tipo de dispositivo no provoque
+// el cierre del popover porque config.php cree que fue la función de proceso. Quizá
+// lo mejor sería registrar un error o poner algún mecanismo adecuado
+// ya que esto es un poco chapucero
 //
 if (!empty($_REQUEST['fw_popover']) && empty($_REQUEST['tech_hardware'])) {
 ?>

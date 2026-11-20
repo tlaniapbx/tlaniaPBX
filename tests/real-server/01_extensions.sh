@@ -1,16 +1,16 @@
 #!/bin/bash
-# T4/T5 stage 1: GUITEST extensions 7901-7903 and 7905-7907 created through the issabelPBX GUI form
-# (display=extensions, Issabel admin session from web.sh). Secrets are random, kept in the
-# 0600 file $T45/secrets and injected into the POST body from that file, never through argv.
-#   7901/7902 voicemail (7901 records internal calls), 7903/7907 plain,
-#   7905 transport-tls + SDES SRTP, 7906 "PJSIP WebRTC" device (WSS, DTLS).
-# 7904 is left alone: it is the lab's physical phone (PHONE_EXT, not a GUITEST user).
+# T4/T5 etapa 1: extensiones GUITEST 7901-7903 y 7905-7907 creadas mediante el formulario de la GUI de issabelPBX
+# (display=extensions, sesión de admin de Issabel desde web.sh). Los secretos son aleatorios, se guardan en el
+# archivo 0600 $T45/secrets y se inyectan en el cuerpo del POST desde ese archivo, nunca por argv.
+#   7901/7902 con buzón de voz (7901 graba llamadas internas), 7903/7907 simples,
+#   7905 transport-tls + SRTP SDES, 7906 dispositivo "PJSIP WebRTC" (WSS, DTLS).
+# 7904 se deja intacta: es el teléfono físico del laboratorio (PHONE_EXT, no un usuario GUITEST).
 . ./lib.sh
 touch $SEC; chmod 600 $SEC
 for n in 7901 7902 7903 7905 7906 7907; do grep -q "^$n=" $SEC || echo "$n=Gt$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')" >> $SEC; done
 n=$(mx "SELECT COUNT(*) FROM users WHERE extension BETWEEN '7900' AND '7999' AND name NOT LIKE 'GUITEST%' AND extension <> '$PHONE_EXT'")
 [ "$n" = 0 ] || { echo "ABORT: foreign 79xx users"; exit 2; }
-mkext() { # ext hardware [form overrides...]
+mkext() { # ext hardware [anulaciones del formulario...]
     local e=$1 hw=$2; shift 2
     [ -n "$(mx "SELECT 1 FROM users WHERE extension='$e'")" ] && { echo "exists $e"; return; }
     local Q="display=extensions&tech_hardware=$hw"

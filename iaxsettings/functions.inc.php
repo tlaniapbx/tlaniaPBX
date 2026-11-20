@@ -5,11 +5,11 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	Copyright 2013 Schmooze Com Inc.
 //
 
-// Use hookGet_config so that everyone (like core) will have written their
-// IAX settings and then we can remove any that we are going to override
+// Usar hookGet_config para que todos (como core) hayan escrito sus
+// configuraciones de IAX y luego se puedan quitar las que se van a sobrescribir
 //
 
-/* Field Values for type field */
+/* Valores de campo para el campo type */
 define('IAX_NORMAL','0');
 define('IAX_CODEC','1');
 define('IAX_VIDEO_CODEC','2');
@@ -18,7 +18,7 @@ define('IAX_CUSTOM','9');
 class iaxsettings_validate {
   var $errors = array();
 
-  /* checks if value is an integer */
+  /* verifica si el valor es un entero */
   function is_int($value, $item, $message, $negative=false) {
     $value = trim($value);
     if ($value != '' && $negative) {
@@ -34,7 +34,7 @@ class iaxsettings_validate {
     return $value;
   }
 
-  /* checks if value is valid port between 1024 - 6 65535 */
+  /* verifica si el valor es un puerto válido entre 1024 y 65535 */
   function is_ip_port($value, $item, $message) {
     $value = trim($value);
     if ($value != '' && (!ctype_digit($value) || $value < 1024 || $value > 65535)) {
@@ -43,7 +43,7 @@ class iaxsettings_validate {
     return $value;
   }
 
-  /* checks if value is valid ip format */
+  /* verifica si el valor tiene un formato de ip válido */
   function is_ip($value, $item, $message) {
     $value = trim($value);
     if ($value != '' && !preg_match('|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$|',$value,$matches)) {
@@ -52,7 +52,7 @@ class iaxsettings_validate {
     return $value;
   }
 
-  /* checks if value is valid ip netmask format */
+  /* verifica si el valor tiene un formato de máscara de red ip válido */
   function is_netmask($value, $item, $message) {
     $value = trim($value);
     if ($value != '' && !(preg_match('|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$|',$value,$matches) || (ctype_digit($value) && $value >= 0 && $value <= 24))) {
@@ -61,7 +61,7 @@ class iaxsettings_validate {
     return $value;
   }
 
-  /* checks if value is valid alpha numeric format */
+  /* verifica si el valor tiene un formato alfanumérico válido */
   function is_alphanumeric($value, $item, $message) {
     $value = trim($value);
 	  if ($value != '' && !preg_match("/^\s*([a-zA-Z0-9.&\-@_!<>!\"\']+)\s*$/",$value,$matches)) {
@@ -70,7 +70,7 @@ class iaxsettings_validate {
     return $value;
   }
 
-  /* trigger a validation error to be appended to this class */
+  /* dispara un error de validación para agregarlo a esta clase */
   function log_error($value, $item, $message) {
     $this->errors[] = array('id' => $item, 'value' => $value, 'message' => $message);
     return $value;
@@ -85,11 +85,11 @@ function iaxsettings_hookGet_config($engine) {
       if (isset($core_conf) && is_a($core_conf, "core_conf")) {
         $raw_settings = iaxsettings_get(true);
 
-        /* TODO: This is example concept code
+        /* TODO: Este es código de concepto de ejemplo
 
-           The only real conflicts are codecs (mainly cause
-           it will look ugly. So we should strip those but
-           leave the rest. If we overrite it, oh well
+           Los únicos conflictos reales son los códecs (principalmente porque
+           se verá feo). Así que deberíamos quitarlos pero
+           dejar el resto. Si lo sobrescribimos, qué le vamos a hacer
 
 				 */
         $idx = 0;
@@ -100,7 +100,7 @@ function iaxsettings_hookGet_config($engine) {
               unset($core_conf->_iax_general[$idx]);
             break;
           default:
-            // do nothing
+            // no hacer nada
           }
           $idx++;
         }
@@ -123,12 +123,12 @@ function iaxsettings_hookGet_config($engine) {
               $iax_settings[] = array($var['keyword'], $var['data']);
             break;
           default:
-            // Error should be above
+            // El error debería estar arriba
           }
         }
         unset($raw_settings);
 
-        /* Codecs First */
+        /* Primero los códecs */
         $core_conf->addIaxGeneral('disallow','all');
         asort($codecs);
         foreach ($codecs as $codec => $enabled) {
@@ -148,7 +148,7 @@ function iaxsettings_hookGet_config($engine) {
         }
         unset($video_codecs);
 
-        /* next figure out what we need to write out (deal with things like nat combos, etc. */
+        /* a continuación determinar qué hay que escribir (manejar cosas como combinaciones de nat, etc. */
 
         $jitterbuffer = isset($interim_settings['jitterbuffer']) && $interim_settings['jitterbuffer'] 
 						? $interim_settings['jitterbuffer'] : '';
@@ -204,12 +204,12 @@ function iaxsettings_get($raw=false) {
   $sql = "SELECT `keyword`, `data`, `type`, `seq` FROM `iaxsettings` ORDER BY `type`, `seq`";
   $raw_settings = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 
-  /* Just give the SQL table if more convenient (such as in hookGet_config */
+  /* Dar solo la tabla SQL si es más conveniente (como en hookGet_config */
   if ($raw) {
     return $raw_settings;
   }
 
-  /* Initialize first, then replace with DB, to make sure we have defaults */
+  /* Inicializar primero y luego reemplazar con la BD, para asegurar que haya valores predeterminados */
 
   $iax_settings['codecs']            =  array(
     'ulaw'     => '1',
@@ -277,7 +277,7 @@ function iaxsettings_get($raw=false) {
       break;
 
     default:
-      // Error should be above
+      // El error debería estar arriba
     }
   }
   unset($raw_settings);
@@ -285,7 +285,7 @@ function iaxsettings_get($raw=false) {
   return $iax_settings;
 }
 
-// Add a iaxsettings
+// Agregar un iaxsettings
 function iaxsettings_edit($iax_settings) {
   global $db;
   $save_settings = array();
@@ -356,14 +356,14 @@ function iaxsettings_edit($iax_settings) {
         $seq = substr($key,15);
         $save_settings[] = array($db->escapeSimple($val),$db->escapeSimple($iax_settings["iax_custom_val_$seq"]),($seq),IAX_CUSTOM); 
       } else if (substr($key,0,15) == "iax_custom_val_") {
-        // skip it, we will seek it out when we see the iax_custom_key
+        // omitirlo, se buscará cuando se vea el iax_custom_key
       } else {
         $save_settings[] = array($key,$val,'0',IAX_NORMAL);
       }
     }
   }
 
-  /* if there were any validation errors, we will return them and not proceed with saving */
+  /* si hubo errores de validación, se devolverán y no se procederá a guardar */
   if (count($vd->errors)) {
     return $vd->errors;
   } else {
@@ -376,9 +376,9 @@ function iaxsettings_edit($iax_settings) {
       $save_settings[] = array($db->escapeSimple($key),$db->escapeSimple($val),$seq++,IAX_VIDEO_CODEC); 
     }
 
-    // TODO: normally don't like doing delete/insert but otherwise we would have do update for each
-    //       individual setting and then an insert if there was nothing to update. So this is cleaner
-    //       this time around.
+    // TODO: normalmente no me gusta hacer delete/insert, pero de lo contrario habría que hacer un update por cada
+    //       configuración individual y luego un insert si no había nada que actualizar. Así es más limpio
+    //       esta vez.
 	  //
     sql("DELETE FROM `iaxsettings` WHERE 1");
     $compiled = $db->prepare('INSERT INTO `iaxsettings` (`keyword`, `data`, `seq`, `type`) VALUES (?,?,?,?)');

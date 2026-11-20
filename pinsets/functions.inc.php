@@ -3,15 +3,15 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
-// a class for generating passwdfile
+// una clase para generar el passwdfile
 class pinsets_conf {
-	// return an array of filenames to write
-	// files named like pinset_N
+	// devuelve un arreglo con los nombres de archivo a escribir
+	// archivos con nombre como pinset_N
 	var $_pinsets = array();
 
 	private static $obj;
 
-	// IssabelPBX magic ::create() call
+	// Llamada mágica ::create() de IssabelPBX
 	public static function create() {
 		if (!isset(self::$obj))
 			self::$obj = new pinsets_conf();
@@ -35,7 +35,7 @@ class pinsets_conf {
 		$this->_pinsets[$setid] = $pins;
 	}
 
-	// return the output that goes in each of the files
+	// devuelve la salida que va en cada uno de los archivos
 	function generateConf($file) {
 		$setid = ltrim($file,'pinset_');
 		$output = $this->_pinsets[$setid];
@@ -43,11 +43,11 @@ class pinsets_conf {
 	}
 }
 
-/* 	Generates passwd files for pinsets
-	We call this with retrieve_conf
+/* 	Genera los archivos passwd para pinsets
+	Lo llamamos con retrieve_conf
  */
 function pinsets_get_config($engine) {
-	global $ext;  // is this the best way to pass this?
+	global $ext;  // ¿es esta la mejor forma de pasar esto?
 	global $asterisk_conf;
 
 	$pinsets_conf = pinsets_conf::create();
@@ -55,15 +55,15 @@ function pinsets_get_config($engine) {
 	$allpinsets = pinsets_list(true);
 	if(is_array($allpinsets)) {
 		foreach($allpinsets as $item) {
-			// write our own pin list files
+			// escribir nuestros propios archivos de lista de pines
 			$pinsets_conf->addPinsets($item['pinsets_id'],$item['passwords']);
 		}
 
-		// write out a macro that handles the authenticate
+		// escribir un macro que maneja la autenticación
 		$ext->add('macro-pinsets', 's', '', new ext_gotoif('${ARG2} = 1','cdr,1'));
 		$ext->add('macro-pinsets', 's', '', new ext_execif('$["${DB(AMPUSER/${AMPUSER}/pinless)}" != "NOPASSWD"]', 'Authenticate',$asterisk_conf['astetcdir'].'/pinset_${ARG1}'));
 		$ext->add('macro-pinsets', 's', '', new ext_execif('$["${DB(AMPUSER/${AMPUSER}/pinless)}" != "NOPASSWD"]', 'ResetCDR'));
-		// authenticate with the CDR option (a)
+		// autenticar con la opción de CDR (a)
 		$ext->add('macro-pinsets', 'cdr', '', new ext_execif('$["${DB(AMPUSER/${AMPUSER}/pinless)}" != "NOPASSWD"]', 'Authenticate',$asterisk_conf['astetcdir'].'/pinset_${ARG1},a'));
 		$ext->add('macro-pinsets', 'cdr', '', new ext_execif('$["${DB(AMPUSER/${AMPUSER}/pinless)}" != "NOPASSWD"]', 'ResetCDR'));
 	}
@@ -95,14 +95,14 @@ function pinsets_list_usage($dispname=true) {
   return sql($sql,'getAll',DB_FETCHMODE_ASSOC);
 }
 
-//get the existing meetme extensions
+//obtener las extensiones meetme existentes
 function pinsets_list($getAll=false) {
 	$results = sql("SELECT * FROM pinsets","getAll",DB_FETCHMODE_ASSOC);
 	if(is_array($results)){
 		foreach($results as $result){
-			// check to see if we have a dept match for the current AMP User.
+			// verificar si hay una coincidencia de departamento para el usuario AMP actual.
 			if ($getAll || checkDept($result['deptname'])){
-				// return this item's dialplan destination, and the description
+				// devolver el destino de dialplan de este elemento y la descripción
 				$allowed[] = $result;
 			}
 		}
@@ -150,7 +150,7 @@ function pinsets_edit($id,$post){
 	$results = sql("UPDATE pinsets SET description = \"$description\", passwords = \"$passwords\", addtocdr = \"$addtocdr\", deptname = \"$deptname\" WHERE pinsets_id = \"$id\"");
 }
 
-// clean and remove duplicates
+// limpiar y eliminar duplicados
 function pinsets_clean($passwords) {
 
 	$passwords = explode("\n",$passwords);
@@ -160,17 +160,17 @@ function pinsets_clean($passwords) {
 	}
 
 	foreach (array_keys($passwords) as $key) {
-		//trim it
+		//recortar
 		$passwords[$key] = trim($passwords[$key]);
 
-		// remove invalid chars
+		// quitar los caracteres inválidos
 		$passwords[$key] = preg_replace("/[^0-9#*]/", "", $passwords[$key]);
 
-		// remove blanks
+		// quitar los espacios en blanco
 		if ($passwords[$key] == "") unset($passwords[$key]);
 	}
 
-	// check for duplicates, and re-sequence
+	// verificar duplicados y volver a secuenciar
 	$passwords = array_values(array_unique($passwords));
 
 	if (is_array($passwords))
@@ -179,12 +179,12 @@ function pinsets_clean($passwords) {
 		return "";
 }
 
-// ensures post vars is valid
+// asegura que las variables post sean válidas
 function pinsets_chk($post){
 	return true;
 }
 
-//removes a pinset from a route and shifts priority for all outbound routing pinsets
+//quita un pinset de una ruta y desplaza la prioridad de todos los pinsets de rutas salientes
 function pinsets_adjustroute($route_id,$action,$routepinset='') {
   global $db;
   $dispname = 'routing';
@@ -197,8 +197,8 @@ function pinsets_adjustroute($route_id,$action,$routepinset='') {
     break;
   case 'addroute':
     if ($routepinset != '') {
-      // we don't have the route_id yet, it hasn't been inserted yet :(, put it in the session
-      // and when returned it will be available on the redirect_standard
+      // aún no tenemos el route_id, todavía no se ha insertado :(, guardarlo en la sesión
+      // y cuando regrese estará disponible en redirect_standard
       $_SESSION['pinsetsAddRoute'] = $routepinset;
     }
     break;
@@ -217,18 +217,18 @@ function pinsets_adjustroute($route_id,$action,$routepinset='') {
   }
 }
 
-// provide hook for routing
+// proveer hook para el enrutamiento
 function pinsets_hook_core($viewing_itemid, $target_menuid) {
   global $db;
 
 	switch ($target_menuid) {
 		case 'routing':
-			//create a selection of available pinsets
+			//crear una selección de pinsets disponibles
 			$pinsets = pinsets_list();
       if ($viewing_itemid == '') {
         $selected_pinset = '';
       } else {
-        // if this is set, we just added it so get it out of the session
+        // si esto está establecido, se acaba de agregar, así que sacarlo de la sesión
         if (isset($_SESSION['pinsetsAddRoute']) && $_SESSION['pinsetsAddRoute'] != '') {
           $selected_pinset = $_SESSION['pinsetsAddRoute'];
         } else {
@@ -267,12 +267,12 @@ function pinsets_hook_core($viewing_itemid, $target_menuid) {
 
 function pinsets_hookProcess_core($viewing_itemid, $request) {
 
-	// Record any hook selections made by target modules
-	// We'll add these to the pinset's "used_by" column in the format <targetmodule>_<viewing_itemid>
-	// multiple targets could select a single pinset, so we'll comma delimiter them
+	// Registrar las selecciones de hook hechas por los módulos destino
+	// Los agregaremos a la columna "used_by" del pinset con el formato <targetmodule>_<viewing_itemid>
+	// varios destinos podrían seleccionar un solo pinset, así que se separan con coma
 
-	// this is really a crappy way to store things.
-	// Any module that is hooked by pinsets when submitted will result in all the "used_by" fields being re-written
+	// esta es realmente una pésima forma de guardar las cosas.
+	// Cualquier módulo enganchado por pinsets al enviarse hará que se reescriban todos los campos "used_by"
 	switch ($request['display']) {
   case 'routing':
     $action = (isset($request['action']))?$request['action']:null;

@@ -14,7 +14,7 @@ if (isset($_COOKIE['lang'])) {
 } else {
     $printlang="en";
 }
-//html head
+//head del html
 $html = '';
 $html .= '<!DOCTYPE html>';
 
@@ -58,17 +58,17 @@ $html.= '
 
 $html .= '<link href="assets/css/chosen.css" rel="stylesheet" type="text/css"/>';
 
-//add the popover.css stylesheet if we are displaying a popover to override mainstyle.css styling
+//agregar la hoja de estilos popover.css si se muestra un popover, para anular el estilo de mainstyle.css
 if ($use_popover_css) {
 	$popover_css = $amp_conf['BRAND_CSS_ALT_POPOVER'] ? $amp_conf['BRAND_CSS_ALT_POPOVER'] : 'assets/css/popover.css';
 	$html .= '<link href="' . $popover_css.$version_tag . '" rel="stylesheet" type="text/css"/>';
 }
 
-//include rtl stylesheet if using a rtl langauge
+//incluir la hoja de estilos rtl si se usa un idioma rtl
 if (isset($_COOKIE['lang']) && in_array($_COOKIE['lang'], array('he_IL'))) {
 	$html .= '<link href="assets/css/mainstyle-rtl.css" rel="stylesheet" type="text/css" />';
 }
-// Insert a custom CSS sheet if specified (this can change what is in the main CSS)
+// Insertar una hoja CSS personalizada si se especifica (esto puede cambiar lo que hay en el CSS principal)
 if ($amp_conf['BRAND_CSS_CUSTOM']) {
 	$html .= '<link href="' . $amp_conf['BRAND_CSS_CUSTOM'] 
 			. $version_tag . '" rel="stylesheet" type="text/css"/>';
@@ -77,7 +77,7 @@ if ($amp_conf['BRAND_CSS_CUSTOM']) {
 $html .= '<script src="assets/js/sweetalert2.min.js"></script>';
 $html .= '<link rel="stylesheet" href="assets/css/sweetalert2.min.css" type="text/css"/>';
 
-//it seems extremely difficult to put jquery in the footer with the other scripts
+//parece extremadamente difícil poner jquery en el pie de página con los demás scripts
 if ($amp_conf['USE_GOOGLE_CDN_JS']) {
 	$html .= '<script src="//ajax.googleapis.com/ajax/libs/jquery/' . $amp_conf['JQUERY_VER'] . '/jquery.min.js"></script>';
 	$html .= '<script>window.jQuery || document.write(\'<script src="assets/js/jquery-' . $amp_conf['JQUERY_VER'] . '.min.js"><\/script>\')</script>';
@@ -93,12 +93,12 @@ $html .= '<script src="assets/js/jquery.dirty.js"></script>';
 $html .= '<link rel="stylesheet" href="assets/css/unpoly.min.css" type="text/css"/>';
 $html .= '</head>';
 
-//open body
+//abrir body
 $html .= '<body>';
 
-$html .= '<div id="page">';//open page
+$html .= '<div id="page">';//abrir page
 
-//add script warning
+//agregar advertencia de script
 $html .= '<noscript><div class="attention">'
 		. __('WARNING: Javascript is disabled in your browser. '
 		. 'The IssabelPBX administration interface requires Javascript to run properly. '

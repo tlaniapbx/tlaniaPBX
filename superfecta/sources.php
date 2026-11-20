@@ -3,16 +3,16 @@
 define("UPDATE_SERVER", "https://raw.github.com/tm1000/Caller-ID-Superfecta/v3.x/sources/");
 define("ROOT_PATH", dirname(__FILE__) . '/');
 
-//fix in the future
+//corregir en el futuro
 $version = preg_replace('/(alpha|beta)/i', '.0.', $module_info['module']['version']);
 preg_match('/^(\d\.(:?\d*)\.(:?\d*))/i', $version, $matches);
 $major_version = $matches[1];
 
-//Get the enabled sources from this scheme
+//Obtiene las fuentes habilitadas de este esquema
 $sql = "SELECT value FROM superfectaconfig WHERE source='$scheme' AND field='sources'";
 $enabled_sources = explode(',', (string)$db->getOne($sql));
 
-//get a list of the files that are on this local server
+//obtiene una lista de los archivos que hay en este servidor local
 $tpl_sources = array();
 $i = 0;
 foreach (glob(ROOT_PATH . "sources/source-*.module") as $filename) {
@@ -46,7 +46,7 @@ foreach (glob(ROOT_PATH . "sources/source-*.module") as $filename) {
             $tpl_sources[$j]['description'] = isset($this_source_class->description) ? preg_replace('/(<a>|<\/a>)/i', '', $this_source_class->description) : 'N/A';
             $tpl_sources[$j]['show_link'] = isset($this_source_class->source_param) ? TRUE : FALSE;
             
-            //Simplify please
+            //Simplificar, por favor
             if (in_array($this_source_name, $enabled_sources)) {
                 if ($enabled_sources[0] != $this_source_name) {
                     $tpl_sources[$j]['showup'] = TRUE;

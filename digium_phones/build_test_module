@@ -1,5 +1,5 @@
 #!/bin/bash
-# build test version of module for manual installation
+# compila una versión de prueba del módulo para instalación manual
 set -e
 [ ! -f module.xml ] && echo "ERROR: module.xml not found!" && exit 1
 MODNAME=$(xmllint --shell module.xml <<<"cat /module/rawname/text()" |grep -v "^/")

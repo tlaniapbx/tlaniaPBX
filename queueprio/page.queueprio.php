@@ -55,7 +55,7 @@ $helptext = __("Queue Priority allows you to set a caller's priority in a queue.
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 if ($extdisplay) {
-	// load
+	// cargar
 	$row = queueprio_get($extdisplay);
 	
 	$description    = $row['description'];
@@ -100,7 +100,7 @@ if ($extdisplay != '') {
 	<tr><td colspan="2"><br><h5><?php echo __("Destination")?></h5></td></tr>
 
 <?php 
-//draw goto selects
+//dibujar los selects de goto
 echo drawselects($dest,0);
 ?>
 			
@@ -112,10 +112,10 @@ echo drawselects($dest,0);
 function checkQueuePriority(theForm) {
 	var msgInvalidDescription = "<?php echo __('Invalid description specified'); ?>";
 
-	// set up the Destination stuff
+	// configurar lo relacionado con los destinos
 	//setDestinations(theForm, '_post_dest');
 
-	// form validation
+	// validación del formulario
 	defaultEmptyOK = false;	
 	if (isEmpty(theForm.description.value))
 		return warnInvalid(theForm.description, msgInvalidDescription);
@@ -128,5 +128,5 @@ function checkQueuePriority(theForm) {
 }
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

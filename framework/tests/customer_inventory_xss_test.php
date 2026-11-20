@@ -1,14 +1,14 @@
 <?php
 /*
- * XSS regression test for the customerdb and inventorydb pages (R6 of the
- * 2026-11-16 review). SEC-17 escaped only the name inside the <h2>; the
- * same <h2> still echoed $extdisplay raw (MySQL coerces "1<script>" to 1,
- * so the record loads), and every value="..." input, the hidden extdisplay
- * field, the <option> lists and the right-nav labels were raw.
+ * Prueba de regresión XSS para las páginas de customerdb e inventorydb (R6 de la
+ * revisión del 2026-11-16). SEC-17 escapó solo el nombre dentro del <h2>; el
+ * mismo <h2> aún imprimía $extdisplay sin escapar (MySQL convierte "1<script>" en 1,
+ * así que el registro carga), y cada input value="...", el campo oculto extdisplay,
+ * las listas <option> y las etiquetas de la navegación derecha iban sin escapar.
  *
- * Each page is rendered for real with stubbed module/framework functions:
- * every stored field and the request's extdisplay carry an HTML payload,
- * and the output must never contain it unescaped.
+ * Cada página se renderiza de verdad con funciones de módulo/framework simuladas:
+ * cada campo almacenado y el extdisplay de la petición llevan una carga HTML,
+ * y la salida nunca debe contenerla sin escapar.
  *
  * Usage: php -d error_reporting=-1 framework/tests/customer_inventory_xss_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -28,7 +28,7 @@ $page = isset($argv[1]) ? $argv[1] : null;
 $payload = '"><script>alert(1)</script>';
 
 if ($page === null) {
-	/* Parent: render each page in a child process (both define globals). */
+	/* Padre: renderiza cada página en un proceso hijo (ambas definen globales). */
 	foreach (array('customerdb', 'inventorydb') as $mod) {
 		$out = shell_exec(escapeshellarg(PHP_BINARY).' -d error_reporting=-1 '
 			.escapeshellarg(__FILE__).' '.$mod.' 2>&1');
@@ -46,7 +46,7 @@ if ($page === null) {
 	exit($failures ? 1 : 0);
 }
 
-/* Child: stubs, then include the page. */
+/* Hijo: stubs, y luego incluye la página. */
 define('ISSABELPBX_IS_AUTH', true);
 function __($s) { return $s; }
 function _dgettext($d, $s) { return $s; }

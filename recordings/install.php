@@ -1,6 +1,6 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//for translation only
+//solo para traducción
 if (false) {
 __("Recordings");
 __("Save Recording");
@@ -28,7 +28,7 @@ $fcc->setDefault('*99');
 $fcc->update();
 unset($fcc);
 
-// Make sure table exists
+// Asegurar que la tabla exista
 if (preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	$sql = "CREATE TABLE IF NOT EXISTS recordings ( 
 		`id` integer NOT NULL PRIMARY KEY AUTOINCREMENT, 
@@ -48,7 +48,7 @@ if(DB::IsError($result)) {
         die_issabelpbx($result->getDebugInfo());
 }
 
-// load up any recordings that might be in the directory
+// cargar las grabaciones que pudiera haber en el directorio
 $recordings_directory = $recordings_astsnd_path."custom/";
 
 if (!file_exists($recordings_directory)) { 
@@ -66,7 +66,7 @@ if (!isset($results['filename'])) {
 	$dh = opendir($recordings_directory);
 	while (false !== ($file = readdir($dh))) { // http://au3.php.net/readdir 
 		if ($file[0] != "." && $file != "CVS" && $file != "svn" && !is_dir("$recordings_directory/$file")) {
-			// Ignore the suffix..
+			// Ignorar el sufijo..
       $fname = str_replace(array('.wav','.gsm'), array('',''), $file);
 			if (recordings_get_id("custom/$fname") == null)
 				recordings_add($fname, "custom/$file");
@@ -76,12 +76,12 @@ if (!isset($results['filename'])) {
 
 global $db;
 
-// Upgrade to recordings 3.0
-// Change filename from VARCHAR(80) to BLOB
-// Upgrade to recordings 3.0
-// Change filename from VARCHAR(80) to BLOB
-// no need to add this if we are on sqlite, since the initial tables will
-// include the correct columns already.
+// Actualización a recordings 3.0
+// Cambiar filename de VARCHAR(80) a BLOB
+// Actualización a recordings 3.0
+// Cambiar filename de VARCHAR(80) a BLOB
+// no es necesario agregar esto en sqlite, ya que las tablas iniciales
+// ya incluyen las columnas correctas.
 if (!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	$sql = 'ALTER TABLE recordings CHANGE filename filename BLOB';
 	$result = $db->query($sql);
@@ -90,12 +90,12 @@ if (!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	}
  }
 
-	// Version 2.5 upgrade
+	// Actualización de la versión 2.5
 	outn(__("checking for fcode field.."));
 	$sql = "SELECT `fcode` FROM recordings";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar campo nuevo
 		$sql = "ALTER TABLE recordings ADD `fcode` TINYINT( 1 ) DEFAULT 0 ;";
 		$result = $db->query($sql);
 		if(DB::IsError($result)) {
@@ -109,7 +109,7 @@ if (!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	$sql = "SELECT `fcode_pass` FROM recordings";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar campo nuevo
 		$sql = "ALTER TABLE recordings ADD `fcode_pass` VARCHAR( 20 ) NULL ;";
 		$result = $db->query($sql);
 		if(DB::IsError($result)) {

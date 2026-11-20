@@ -1,9 +1,9 @@
 <?php
 /*
- * Deterministic test for the voicemail mailbox options shown on the
- * extension page: attach/saycid/envelope/delete default to 'no' when the
- * mailbox options miss them (voicemail/functions.inc.php), instead of
- * undefined $vmops_* variables.
+ * Prueba determinista de las opciones de buzón de voz mostradas en la
+ * página de extensión: attach/saycid/envelope/delete toman por defecto 'no' cuando las
+ * opciones del buzón no las incluyen (voicemail/functions.inc.php), en lugar de
+ * variables $vmops_* sin definir.
  *
  * Usage: php -d error_reporting=-1 framework/tests/voicemail_vmops_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -41,7 +41,7 @@ if (function_exists('voicemail_vmops_defaults')) {
 		$o['attach'] === 'no' && $o['saycid'] === 'no' && $o['envelope'] === 'no' && $o['delete'] === 'no', var_export($o, true));
 }
 
-// the page extracts the options through the defaults
+// la página extrae las opciones mediante los valores por defecto
 $src = file_get_contents($file);
 preg_match('/function voicemail_configpageload\(\) \{.*?\n\}/s', $src, $m);
 $body = isset($m[0]) ? $m[0] : '';

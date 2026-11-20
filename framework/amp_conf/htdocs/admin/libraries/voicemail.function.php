@@ -1,8 +1,8 @@
 <?php
 
 
-/** Recursively read voicemail.conf (and any included files)
- * This function is called by getVoicemailConf()
+/** Leer recursivamente voicemail.conf (y cualquier archivo incluido).
+ * Esta función la llama getVoicemailConf()
  */
 function parse_voicemailconf($filename, &$vmconf, &$section) {
 	if (is_null($vmconf)) {
@@ -16,8 +16,8 @@ function parse_voicemailconf($filename, &$vmconf, &$section) {
 		$fd = fopen($filename, "r");
 		while ($line = fgets($fd, 1024)) {
 			if (preg_match("/^\s*(\d+)\s*=>\s*([0-9A-D\*#]*),(.*),(.*),(.*),(.*)\s*([;#].*)?/i",$line,$matches)) {
-				// "mailbox=>password,name,email,pager,options"
-				// this is a voicemail line	
+				// "mailbox=>password,name,email,pager,options" esta es una
+				// línea de voicemail
 				$vmconf[$section][ $matches[1] ] = array("mailbox"=>$matches[1],
 									"pwd"=>$matches[2],
 									"name"=>$matches[3],
@@ -26,7 +26,7 @@ function parse_voicemailconf($filename, &$vmconf, &$section) {
 									"options"=>array(),
 									);
 								
-				// parse options
+				// analizar opciones
 				//output($matches);
 				foreach (explode("|",$matches[6]) as $opt) {
 					$temp = explode("=",$opt);
@@ -37,24 +37,24 @@ function parse_voicemailconf($filename, &$vmconf, &$section) {
 					}
 				}
 			} else if (preg_match('/^(?:\s*)#include(?:\s+)["\']{0,1}([^"\']*)["\']{0,1}(\s*[;#].*)?$/',$line,$matches)) {
-				// include another file
+				// incluir otro archivo
 				
 				if ($matches[1][0] == "/") {
-					// absolute path
+					// ruta absoluta
 					$filename = trim($matches[1]);
 				} else {
-					// relative path
+					// ruta relativa
 					$filename =  dirname($filename)."/".trim($matches[1]);
 				}
 				
 				parse_voicemailconf($filename, $vmconf, $section);
 				
 			} else if (preg_match("/^\s*\[(.+)\]/",$line,$matches)) {
-				// section name
+				// nombre de la sección
 				$section = strtolower($matches[1]);
 			} else if (preg_match("/^\s*([a-zA-Z0-9-_]+)\s*=\s*(.*?)\s*([;#].*)?$/",$line,$matches)) {
-				// name = value
-				// option line
+				// línea de opción
+				// nombre = valor
 				$vmconf[$section][ $matches[1] ] = $matches[2];
 			}
 		}
@@ -62,11 +62,11 @@ function parse_voicemailconf($filename, &$vmconf, &$section) {
 	}
 }
 
-/** Write the voicemail.conf file
- * This is called by saveVoicemail()
- * It's important to make a copy of $vmconf before passing it. Since this is a recursive function, has to
- * pass by reference. At the same time, it removes entries as it writes them to the file, so if you don't have
- * a copy, by the time it's done $vmconf will be empty.
+/** Escribir el archivo voicemail.conf. Esto
+ * lo llama saveVoicemail(). Es importante
+ * hacer una copia de $vmconf antes de pasarlo. Como esta es una función recursiva, debe pasarse por
+ * referencia. Al mismo tiempo, elimina entradas a medida que las escribe en el archivo, así que si no
+ * tiene una copia, para cuando termine $vmconf estará vacío.
 */
 function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 	global $amp_conf;
@@ -76,8 +76,8 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 	
 	$output = array();
 		
-	// if the file does not, copy if from the template.
-	// TODO: is this logical?
+	// si el archivo no existe, copiarlo desde la plantilla.
+	// TODO: ¿es esto lógico?
 	if (!file_exists($filename)) {
 		if (!copy( rtrim($amp_conf["ASTETCDIR"],"/")."/voicemail.conf.template", $filename )){
 			return;
@@ -87,20 +87,20 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 		$fd = fopen($filename, "r");
 		while ($line = fgets($fd, 1024)) {
 			if (preg_match("/^(\s*)(\d+)(\s*)=>(\s*)(\d*),(.*),(.*),(.*),(.*)(\s*[;#].*)?$/",$line,$matches)) {
-				// "mailbox=>password,name,email,pager,options"
-				// this is a voicemail line
+				// "mailbox=>password,name,email,pager,options" esta es una línea
+				// de voicemail
 				//DEBUG echo "\nmailbox";
 				
-				// make sure we have something as a comment
+				// asegurar que tengamos algo como comentario
 				if (!isset($matches[10])) {
 					$matches[10] = "";
 				}
 				
-				// $matches[1] [3] and [4] are to preserve indents/whitespace, we add these back in
+				// $matches[1] [3] y [4] sirven para preservar indentación/espacios en blanco; los agregamos de nuevo
 				
 				if (isset($vmconf[$section][ $matches[2] ])) {	
-					// we have this one loaded
-					// repopulate from our version
+					// tenemos este cargado;
+					// repoblar desde nuestra versión
 					$temp = & $vmconf[$section][ $matches[2] ];
 					
 					$options = array();
@@ -110,29 +110,29 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 					
 					$output[] = $matches[1].$temp["mailbox"].$matches[3]."=>".$matches[4].$temp["pwd"].",".$temp["name"].",".$temp["email"].",".$temp["pager"].",". implode("|",$options).$matches[10];
 					
-					// remove this one from $vmconf
+					// quitar este de $vmconf
 					unset($vmconf[$section][ $matches[2] ]);
 				} else {
-					// we don't know about this mailbox, so it must be deleted
-					// (and hopefully not JUST added since we did read_voiceamilconf)
+					// no conocemos este mailbox, así que debe eliminarse (y esperemos
+					// que no se haya agregado justo ahora, ya que hicimos read_voiceamilconf)
 					
-					// do nothing
+					// no hacer nada
 				}
 				
 			} else if (preg_match('/^(\s*)#include(\s+)["\']{0,1}([^"\']*)["\']{0,1}(\s*[;#].*)?$/',$line,$matches)) {
-				// include another file
+				// incluir otro archivo
 				//DEBUG echo "\ninclude ".$matches[3]."<blockquote>";
 				
-				// make sure we have something as a comment
+				// asegurar que tengamos algo como comentario
 				if (!isset($matches[4])) {
 					$matches[4] = "";
 				}
 				
 				if ($matches[3][0] == "/") {
-					// absolute path
+					// ruta absoluta
 					$include_filename = trim($matches[3]);
 				} else {
-					// relative path
+					// ruta relativa
 					$include_filename =  dirname($filename)."/".trim($matches[3]);
 				}
 				
@@ -142,23 +142,23 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 				//DEBUG echo "</blockquote>";
 				
 			} else if (preg_match("/^(\s*)\[(.+)\](\s*[;#].*)?$/",$line,$matches)) {
-				// section name
+				// nombre de la sección
 				//DEBUG echo "\nsection";
 				
-				// make sure we have something as a comment
+				// asegurar que tengamos algo como comentario
 				if (!isset($matches[3])) {
 					$matches[3] = "";
 				}
 				
-				// check if this is the first run (section is null)
+				// comprobar si es la primera ejecución (la sección es null)
 				if ($section !== null) {
-					// we need to add any new entries here, before the section changes
+					// necesitamos agregar aquí las entradas nuevas, antes de que cambie la sección
 					//DEBUG echo "<blockquote><i>";
 					//DEBUG var_dump($vmconf[$section]);
-					if (isset($vmconf[$section])){  //need this, or we get an error if we unset the last items in this section - should probably automatically remove the section/context from voicemail.conf
+					if (isset($vmconf[$section])){  //se necesita esto, o recibimos un error si quitamos los últimos elementos de esta sección; probablemente se debería eliminar automáticamente la sección/contexto de voicemail.conf
 						foreach ($vmconf[$section] as $key=>$value) {
 							if (is_array($value)) {
-								// mailbox line
+								// línea de mailbox
 								
 								$temp = & $vmconf[$section][ $key ];
 								
@@ -169,15 +169,15 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 								
 								$output[] = $temp["mailbox"]." => ".$temp["pwd"].",".$temp["name"].",".$temp["email"].",".$temp["pager"].",". implode("|",$options);
 								
-								// remove this one from $vmconf
+								// quitar este de $vmconf
 								unset($vmconf[$section][ $key ]);
 								
 							} else {
-								// option line
+								// línea de opción
 								
 								$output[] = $key."=".$vmconf[$section][ $key ];
 								
-								// remove this one from $vmconf
+								// quitar este de $vmconf
 								unset($vmconf[$section][ $key ]);
 							}
 						}
@@ -187,15 +187,15 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 				
 				$section = strtolower($matches[2]);
 				$output[] = $matches[1]."[".$section."]".$matches[3];
-				$existing_sections[] = $section; //remember that this section exists
+				$existing_sections[] = $section; //recordar que esta sección existe
 
 			} else if (preg_match("/^(\s*)([a-zA-Z0-9-_]+)(\s*)=(\s*)(.*?)(\s*[;#].*)?$/",$line,$matches)) {
-				// name = value
-				// option line
+				// línea de opción
+				// nombre = valor
 				//DEBUG echo "\noption line";
 				
 				
-				// make sure we have something as a comment
+				// asegurar que tengamos algo como comentario
 				if (!isset($matches[6])) {
 					$matches[6] = "";
 				}
@@ -203,29 +203,29 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 				if (isset($vmconf[$section][ $matches[2] ])) {
 					$output[] = $matches[1].$matches[2].$matches[3]."=".$matches[4].$vmconf[$section][ $matches[2] ].$matches[6];
 					
-					// remove this one from $vmconf
+					// quitar este de $vmconf
 					unset($vmconf[$section][ $matches[2] ]);
 				} 
-				// else it's been deleted, so we don't write it in
+				// de lo contrario fue eliminado, así que no lo escribimos
 				
 			} else {
-				// unknown other line -- probably a comment or whitespace
+				// otra línea desconocida -- probablemente un comentario o espacio en blanco
 				//DEBUG echo "\nother: ".$line;
 				
-				$output[] = str_replace(array("\n","\r"),"",$line); // str_replace so we don't double-space
+				$output[] = str_replace(array("\n","\r"),"",$line); // str_replace para no duplicar el espaciado
 			}
 		}
 		
 		if (($iteration == 0) && (is_array($vmconf))) {
-			// we need to add any new entries here, since it's the end of the file
+			// necesitamos agregar aquí las entradas nuevas, ya que es el final del archivo
 			//DEBUG echo "END OF FILE!! <blockquote><i>";
 			//DEBUG var_dump($vmconf);
 			foreach (array_keys($vmconf) as $section) {
-				if (!in_array($section,$existing_sections))  // If this is a new section, write the context label
+				if (!in_array($section,$existing_sections))  // Si es una sección nueva, escribir la etiqueta del contexto
 					$output[] = "[".$section."]";
 				foreach ($vmconf[$section] as $key=>$value) {
 					if (is_array($value)) {
-						// mailbox line
+						// línea de mailbox
 						
 						$temp = & $vmconf[$section][ $key ];
 						
@@ -236,15 +236,15 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 						
 						$output[] = $temp["mailbox"]." => ".$temp["pwd"].",".$temp["name"].",".$temp["email"].",".$temp["pager"].",". implode("|",$options);
 						
-						// remove this one from $vmconf
+						// quitar este de $vmconf
 						unset($vmconf[$section][ $key ]);
 						
 					} else {
-						// option line
+						// línea de opción
 						
 						$output[] = $key."=".$vmconf[$section][ $key ];
 						
-						// remove this one from $vmconf
+						// quitar este de $vmconf
 						unset($vmconf[$section][$key ]);
 					}
 				}
@@ -259,7 +259,7 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 		//DEBUG echo implode("\n",$output);
 		//DEBUG echo "\n-----------\n";
 		
-		// write this file back out
+		// escribir este archivo de vuelta
 		
 		if ($fd = fopen($filename, "w")) {
 			fwrite($fd, implode("\n",$output)."\n");

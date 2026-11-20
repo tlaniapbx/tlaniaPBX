@@ -18,7 +18,7 @@ if ($scheme == 'ALL|ALL') {
     $sn = explode("_", $scheme, 2);
 }
 
-//Remove leading +1-9 on numbers.
+//Quita el +1-9 inicial de los números.
 $agi->request['agi_callerid'] = trim(preg_replace('/^\+[1-9]/', '', $agi->request['agi_callerid']));
 $agi->request['agi_calleridname'] = trim(preg_replace('/^\+[1-9]/', '', $agi->request['agi_calleridname']));
 
@@ -31,23 +31,23 @@ $agi->verbose("CID Superfecta: The CID name passed from Asterisk is: " . $agi->r
 
 $trunk_info = base64_encode(serialize($agi->request));
 
-chdir($base_dir . '/sources'); //I don't think this is needed
+chdir($base_dir . '/sources'); //No creo que esto haga falta
 
 if (!preg_match('/\D/i', $agi->request['agi_callerid'])) {
     $agi->verbose("CID Superfecta: Executing Scheme..");
-    //Uncomment below when debugging.
+    //Descomentar lo de abajo al depurar.
     //$agi->verbose('CID Superfecta: EXEC SCRIPT: /usr/bin/php ' . $base_dir . '/includes/callerid.php -s ' . $sn[1] . ' -t ' . $trunk_info);
 
     $descriptorspec = array(
-        0 => array("pipe", "r"), // stdin is a pipe that the child will read from
-        1 => array("pipe", "w"), // stdout is a pipe that the child will write to
-        2 => array("file", "/tmp/error-output.txt", "a") // stderr is a file to write to
+        0 => array("pipe", "r"), // stdin es un pipe del que leerá el proceso hijo
+        1 => array("pipe", "w"), // stdout es un pipe en el que escribirá el proceso hijo
+        2 => array("file", "/tmp/error-output.txt", "a") // stderr es un archivo en el que escribir
     );
 
     $process = proc_open('/usr/bin/php ' . escapeshellarg($base_dir . '/includes/callerid.php') . ' -s ' . escapeshellarg($sn[1]) . ' -t ' . escapeshellarg($trunk_info), $descriptorspec, $pipes, $base_dir, NULL);
-    // proc_open() returns false when it cannot start the child (e.g. the
-    // stderr log above is not writable); PHP 8 makes proc_get_status(false)
-    // a TypeError that kills the AGI, PHP 7 only warned and skipped the loop.
+    // proc_open() devuelve false cuando no puede iniciar el hijo (p. ej. el
+    // log de stderr de arriba no es escribible); PHP 8 convierte proc_get_status(false) en
+    // un TypeError que mata el AGI, PHP 7 solo avisaba y omitía el bucle.
     $status = is_resource($process) ? proc_get_status($process) : array('running' => false);
 
     while (is_resource($process) && $status['running']) {
@@ -58,8 +58,8 @@ if (!preg_match('/\D/i', $agi->request['agi_callerid'])) {
                 $agi->verbose("CID Superfecta: " . $data['message']);
             } elseif (isset($data['success'])) {
                 if ($data['success']) {
-                    // Display issues on phones and CDR with special characters
-					// convert CNAM to UTF-8 to fix
+                    // Problemas de visualización en teléfonos y CDR con caracteres especiales
+					// convierte CNAM a UTF-8 para corregirlo
 					if (function_exists('mb_convert_encoding')) {
 						$agi->verbose("Converting result to UTF-8");
 						$data['cid'] = mb_convert_encoding($data['cid'], "UTF-8");

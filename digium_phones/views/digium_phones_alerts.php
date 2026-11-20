@@ -20,7 +20,7 @@ function edit_alert_clicked(id)
 {
 	$('#divaddalert').slideUp('fast');
 
-	if ('undefined' == typeof id) { // cancel button
+	if ('undefined' == typeof id) { // botón cancelar
 		$('#diveditalert').slideUp('fast');
 	} else {
 		$('#diveditalert').slideDown('fast');
@@ -46,7 +46,7 @@ function createHiddenInput(parentId, name, value)
 }
 function checkIsFilled(name, submit) {
 	var x = $('#' + name).val();
-        x = x.replace(/^\s+/,""); // strip leading spaces
+        x = x.replace(/^\s+/,""); // quita los espacios iniciales
 
         if (x.length > 0) {
                 $('#' + submit).removeAttr("disabled");
@@ -54,7 +54,7 @@ function checkIsFilled(name, submit) {
         } else {
                 $('#' + submit).attr('disabled', 'disabled');
                 $('#' + submit).attr("style", "opacity: 0.5");
-        } // in case a field is filled then erased
+        } // por si un campo se llena y luego se borra
 }
 
 function handleAlertTypeChange(select_name, hide_control_name) {
@@ -75,7 +75,7 @@ function handleAlertTypeChange(select_name, hide_control_name) {
 <th style="border-style:inset; border-width:1px; "><a href="#" class="info">Actions<span>"Edit" provides additional editing control over a selected Alert. "Delete" removes the specified Alert.</span></a></th>
 </tr>
 <?php
-// we need or global $alerts above
+// necesitamos nuestro global $alerts de arriba
 if (empty($alerts)) {
 	?><tr><td colspan="4">No custom alerts configured.</td></tr><?php
 }

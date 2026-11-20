@@ -18,12 +18,12 @@ function outroutemsg_get_config($engine) {
 	switch($engine) {
 		case "asterisk":
 
-			/* here we add macro-outisbusy with the following actions:
-			 * if ( EMERGENCYROUTE=YES ):
-			 * 	choose Emergency Message over everything else, ANSWER CALL
-			 * if ( INTRACOMPANYROUTE=YES ):
-			 * 	choose Intracompany Message over default
-			 * Use default
+			/* aquí se agrega macro-outisbusy con las siguientes acciones:
+			 * si ( EMERGENCYROUTE=YES ):
+			 * 	elegir el mensaje de emergencia sobre todo lo demás, CONTESTAR LA LLAMADA
+			 * si ( INTRACOMPANYROUTE=YES ):
+			 * 	elegir el mensaje intracompañía sobre el predeterminado
+			 * Usar el predeterminado
 			 */
 
 		$contextname = 'macro-outisbusy';
@@ -125,7 +125,7 @@ function outroutemsg_add($default_msg_id, $intracompany_msg_id, $emergency_msg_i
 	$no_answer_msg_id    = $db->escapeSimple($no_answer_msg_id);
 	$invalidnmbr_msg_id  = $db->escapeSimple($invalidnmbr_msg_id);
 	
-	// in future will do in a outroutemsg_del but not needed for now
+	// en el futuro se hará en un outroutemsg_del, pero por ahora no hace falta
 	//
 	$sql = "DELETE FROM outroutemsg WHERE `keyword` IN  ('default_msg_id', 'intracompany_msg_id', 'emergency_msg_id', 'no_answer_msg_id', 'invalidnmbr_msg_id', 'unallocated_msg_id')";
 	$result = $db->query($sql);

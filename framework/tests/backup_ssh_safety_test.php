@@ -1,14 +1,14 @@
 <?php
 /*
- * Shell-safety regression test for the backup module's ssh commands
- * (R1/R8 of the 2026-11-16 review).
+ * Prueba de regresión de seguridad de shell para los comandos ssh del módulo backup
+ * (R1/R8 de la revisión del 2026-11-16).
  *
- * ssh joins every argument after the host with spaces and hands the result
- * to the REMOTE shell, so a remote command must be quoted twice: once for
- * the remote shell (each path) and once for the local shell (the whole
- * remote command). backup_ssh_command() builds that string; this test runs
- * it against a fake ssh that behaves like the real one (re-joins the args
- * and runs them with sh -c), so both shells really parse hostile input.
+ * ssh une todos los argumentos tras el host con espacios y entrega el resultado
+ * al shell REMOTO, así que un comando remoto debe entrecomillarse dos veces: una para
+ * el shell remoto (cada ruta) y otra para el shell local (el comando
+ * remoto completo). backup_ssh_command() construye esa cadena; esta prueba la ejecuta
+ * contra un ssh falso que se comporta como el real (reúne los argumentos
+ * y los ejecuta con sh -c), de modo que ambos shells analizan realmente entrada hostil.
  *
  * Usage: php -d error_reporting=-1 framework/tests/backup_ssh_safety_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -37,8 +37,8 @@ register_shutdown_function(function () use ($tmp) {
 	exec('rm -rf '.escapeshellarg($tmp));
 });
 
-/* Fake ssh: drop -o/-i/-p options and the host, then do what sshd does
- * with the rest: join with spaces and run through the remote shell. */
+/* ssh falso: descarta las opciones -o/-i/-p y el host, y luego hace lo que hace sshd
+ * con el resto: unir con espacios y ejecutar mediante el shell remoto. */
 $fake_ssh = "$tmp/ssh";
 file_put_contents($fake_ssh, <<<'SH'
 #!/bin/sh
@@ -61,7 +61,7 @@ function ipbx_which($cmd) {
 $src = file_get_contents(__DIR__.'/../../backup/functions.inc.php');
 check('backup_ssh_command() is defined in backup/functions.inc.php',
 	strpos($src, 'function backup_ssh_command(') !== false);
-/* Load only the helper: the module file also pulls classes that need the full framework. */
+/* Cargar solo el ayudante: el archivo del módulo también incluye clases que necesitan el framework completo. */
 if (preg_match('/function backup_ssh_command\(.*?\n}\n/s', $src, $m)) {
 	eval($m[0]);
 }
@@ -86,7 +86,7 @@ if (function_exists('backup_ssh_command')) {
 			is_dir("$tmp/remote/$path"), $cmd);
 	}
 
-	/* A legitimate path with spaces and quotes survives both shells intact. */
+	/* Una ruta legítima con espacios y comillas sobrevive intacta a ambos shells. */
 	$legit = "$tmp/remote/Backups Daily/O'Brien";
 	exec(backup_ssh_command('/k', 'u', 'h', '22', 'mkdir -p '.escapeshellarg($legit)), $o, $rc);
 	check('legit path with space and quote created as-is', is_dir($legit) && $rc === 0);
@@ -94,19 +94,19 @@ if (function_exists('backup_ssh_command')) {
 	exec(backup_ssh_command('/k', 'u', 'h', '22', 'ls -1 '.escapeshellarg("$tmp/remote/Backups Daily")), $ls, $rc);
 	check('ls through the helper returns the remote entry', $ls === array("O'Brien"), var_export($ls, true));
 
-	/* key/port/user@host are quoted for the local shell. */
+	/* clave/puerto/usuario@host se entrecomillan para el shell local. */
 	$cmd = backup_ssh_command("/k'ey", '22', 'h', 'u', 'true');
 	check('key with a quote stays one local argument', strpos($cmd, escapeshellarg("/k'ey")) !== false, $cmd);
 }
 
-/* Every ssh call site in the module goes through the helper. */
+/* Todo punto de llamada ssh del módulo pasa por el ayudante. */
 foreach (array('functions.inc/restore.php', 'functions.inc/class.backup.php') as $f) {
 	$code = file_get_contents(__DIR__.'/../../backup/'.$f);
 	check("$f builds no raw ssh command", !preg_match("/\\\$cmd\\[\\]\\s*=\\s*(ipbx_which\\('ssh'\\)|'ssh')/", $code));
 	check("$f uses backup_ssh_command()", strpos($code, 'backup_ssh_command(') !== false);
 }
 
-/* restore.php: archive and member names from the request/manifest are shell-quoted. */
+/* restore.php: los nombres de archivo y de miembros de la petición/manifiesto se entrecomillan para el shell. */
 $restore = file_get_contents(__DIR__.'/../../backup/bin/restore.php');
 check('bin/restore.php: no unquoted $vars[\'restore\'] in a command',
 	!preg_match("/\\\$cmd\\[\\]\\s*=\\s*\\\$vars\\['restore'\\]/", $restore));

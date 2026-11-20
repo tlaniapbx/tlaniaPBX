@@ -6,7 +6,7 @@ global $amp_conf;
 
 $autoincrement=(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) ? "AUTOINCREMENT":"AUTO_INCREMENT";
 
-// create the tables
+// crear las tablas
 $sql = "CREATE TABLE IF NOT EXISTS cidlookup (
 	cidlookup_id INTEGER NOT NULL PRIMARY KEY $autoincrement,
 	description varchar(50) NOT NULL,
@@ -38,8 +38,8 @@ if (DB::IsError($check)) {
 	return false;
 } else {
 
-	// Install a default OpenCNAM Caller ID lookup source, if we're installing this
-    // module for the very first time.
+	// Instalar una fuente de búsqueda de Caller ID OpenCNAM predeterminada, si se instala este
+    // módulo por primera vez.
     /*
 	outn(__("Installing OpenCNAM CallerID Lookup Sources..."));
 	$sql = "INSERT INTO cidlookup (description, sourcetype, setvariable) VALUES ('OpenCNAM', 'opencnam', 'cidname')";
@@ -69,11 +69,11 @@ if (DB::IsError($check)) {
         die_issabelpbx( "Can not create `cidlookup_incomming` table: " . $check->getMessage() .  "\n");
 }
 
-// first update
+// primera actualización
 $sql = "SELECT cache FROM cidlookup";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if (DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
 	$sql = "ALTER TABLE cidlookup ADD cache INTEGER NOT NULL DEFAULT 0;";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
@@ -84,7 +84,7 @@ if (DB::IsError($check)) {
 $sql = "SELECT setvariable FROM cidlookup";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if (DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
 	$sql = "ALTER TABLE cidlookup ADD setvariable VARCHAR(20) not null default 'cidname';";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
@@ -103,7 +103,7 @@ if (!DB::IsError($check)) {
  		out(__("FATAL: failed to transform old routes: ").$results->getMessage());
 	} else {
 		out(__("OK"));
-		// ALTER...DROP is not supported by sqlite3.  This table was setup properly in the CREATE anyway
+		// sqlite3 no soporta ALTER...DROP. De todos modos esta tabla se configuró correctamente en el CREATE
 		if($amp_conf["AMPDBENGINE"] != "sqlite3")  {
 			outn(__("Removing deprecated channel field from incoming.."));
 			$sql = "ALTER TABLE cidlookup_incoming DROP channel";
@@ -119,9 +119,9 @@ if (!DB::IsError($check)) {
 	out(__("Not Needed"));
 }
 
-// This field had been wrongfully added to incoming quite some time ago
-// this should maybe be added to core as well.
-// NOTE: ALTER / DROP isn't supported in SQLite3 prior to 3.1.3.
+// Este campo se había agregado por error a incoming hace bastante tiempo
+// quizás esto también debería agregarse a core.
+// NOTE: ALTER / DROP no está soportado en SQLite3 anterior a 3.1.3.
 outn(__("Checking for cidlookup field in core's incoming table.."));
 $sql = "ALTER TABLE incoming DROP cidlookup";
 $results = $db->query($sql);
@@ -131,15 +131,15 @@ if (DB::IsError($results)) {
 	out(__("removed"));
 }
 
-// Add the new opencnam_account_sid and opencnam_auth_token columns
-// if they do not already exist. This makes backwards compatibiility work
-// as OpenCNAM support was not included in the cidlookup module prior to
+// Agregar las nuevas columnas opencnam_account_sid y opencnam_auth_token
+// si aún no existen. Esto hace que funcione la compatibilidad hacia atrás,
+// ya que el soporte de OpenCNAM no estaba incluido en el módulo cidlookup antes de
 // 2.10.0.2.
 $sql='describe cidlookup';
 $fields=$db->getAssoc($sql);
 if (!array_key_exists('opencnam_account_sid',$fields) && !array_key_exists('opencnam_auth_token',$fields)) {
 
-	// NOTE: ALTER / DROP isn't supported in SQLite3 prior to 3.1.3.
+	// NOTE: ALTER / DROP no está soportado en SQLite3 anterior a 3.1.3.
 	outn(__("Adding opencnam account columns to the cidlookup table..."));
 	$sql = "ALTER TABLE cidlookup ADD opencnam_account_sid VARCHAR(34) DEFAULT NULL";
 	$results = $db->query($sql);
@@ -169,12 +169,12 @@ if (!array_key_exists('opencnam_account_sid',$fields) && !array_key_exists('open
 
 	$total = count($sources);
 	for($i = 0;$i < $total;$i++) {
-		//If we are in a pro-tier then skip the fix
+		//Si estamos en el nivel pro, omitir la corrección
 		if(!empty($sources[$i]['opencnam_account_sid'])) {
 			continue;
 		}
 
-		//don't delete the last remaining line!
+		//¡no eliminar la última línea restante!
 		if($i != ($total - 1)) {
 			$sql = "DELETE FROM cidlookup WHERE cidlookup_id=".$sources[$i]['cidlookup_id'];
 			sql($sql);

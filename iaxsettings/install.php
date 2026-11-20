@@ -20,7 +20,7 @@ $tsql = "SELECT * FROM `iaxsettings` limit 1";
 $check = $db->getRow($tsql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
 	out(__("none, creating table"));
-	// table does not exist, create it
+	// la tabla no existe, crearla
 	sql($sql);
 
 	outn(__("populating default codecs.."));
@@ -40,7 +40,7 @@ if(DB::IsError($check)) {
     array('g722'    ,'' ,'12'),
     );
 
-	// Now insert minimal codec rows
+	// Ahora insertar las filas mínimas de códecs
 	$compiled = $db->prepare("INSERT INTO iaxsettings (keyword, data, seq, type) values (?,?,?,'1')");
 	$result = $db->executeMultiple($compiled,$sip_settings);
 	if(DB::IsError($result)) {

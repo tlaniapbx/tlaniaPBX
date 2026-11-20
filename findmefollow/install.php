@@ -1,6 +1,6 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//for translation only
+//solo para traducción
 if (false) {
 __("Findme Follow Toggle");
 }
@@ -34,7 +34,7 @@ if(DB::IsError($check)) {
 	die_issabelpbx("Can not create annoucment table");
 }
 
-//TODO: Also need to create all the states if enabled
+//TODO: También hay que crear todos los estados si está habilitado
 
 $fcc = new featurecode('findmefollow', 'fmf_toggle');
 $fcc->setDescription('Findme Follow Toggle'); 
@@ -42,23 +42,23 @@ $fcc->setDefault('*21');
 $fcc->update();
 unset($fcc);
 
-// Adding support for a pre_ring before follow-me group
+// Agregando soporte para un pre_ring antes del grupo follow-me
 $sql = "SELECT pre_ring FROM findmefollow";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
     $sql = "ALTER TABLE findmefollow ADD pre_ring SMALLINT( 6 ) NOT NULL DEFAULT 0 ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
 }
-// If there is no needsconf then this is a really old upgrade. We create the 2 old fields
-// here  and then the migration code below will change them as needed but will work properly
-// since it now has the fields it is expecting
+// Si no hay needsconf, esto es una actualización muy antigua. Se crean los 2 campos antiguos
+// aquí y luego el código de migración de abajo los cambiará según sea necesario y funcionará correctamente
+// ya que ahora tiene los campos que espera
 //
 $sql = "SELECT needsconf FROM findmefollow";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
     $sql = "ALTER TABLE findmefollow ADD remotealert VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -71,23 +71,23 @@ if(DB::IsError($check)) {
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
 }
-// Version 2.1 upgrade. Add support for ${DIALOPTS} override, playing MOH
+// Actualización a la versión 2.1. Agregar soporte para reemplazo de ${DIALOPTS}, reproducir MOH
 $sql = "SELECT ringing FROM findmefollow";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
     $sql = "ALTER TABLE findmefollow ADD ringing VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
 }
-// increase size for older installs, ignore sqlite3, doesn't support ALTER...CHANGE syntax, table created properly above
+// aumentar el tamaño en instalaciones antiguas; se ignora sqlite3, que no soporta la sintaxis ALTER...CHANGE, la tabla se creó correctamente arriba
 if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 	$db->query("ALTER TABLE findmefollow CHANGE dring dring VARCHAR( 255 ) NULL");
 }
 $results = array();
 $sql = "SELECT grpnum, postdest FROM findmefollow";
 $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
-if (!DB::IsError($results)) { // error - table must not be there
+if (!DB::IsError($results)) { // error: la tabla no debe existir
 	foreach ($results as $result) {
 		$old_dest  = $result['postdest'];
 		$grpnum    = $result['grpnum'];
@@ -103,18 +103,18 @@ if (!DB::IsError($results)) { // error - table must not be there
 	}
 }
 
-// this function builds the AMPUSER/<grpnum>/followme tree for each user who has a group number
-// it's purpose is to convert after an upgrade
+// esta función construye el árbol AMPUSER/<grpnum>/followme para cada usuario que tiene un número de grupo
+// su propósito es convertir después de una actualización
 
 
-// TODO, is this needed...?
-// is this global...? what if we include this files
-// from a function...?
+// TODO, ¿se necesita esto...?
+// ¿es global...? ¿qué pasa si se incluye este archivo
+// desde una función...?
 
 $sql = "SELECT * FROM findmefollow";
 $userresults = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 	
-//add details to astdb
+//agregar detalles a astdb
 if ($astman) {
 	foreach($userresults as $usr) {
 		extract($usr);
@@ -132,8 +132,8 @@ if ($astman) {
 	echo __("Cannot connect to Asterisk Manager as user ").$amp_conf["AMPMGRUSER"];
 }
 
-// Version 2.4.13 change (#1961)
-// Ignore sqlite3, doesn't support ALTER...CHANGE syntax, table created properly above
+// Cambio de la versión 2.4.13 (#1961)
+// Ignorar sqlite3, no soporta la sintaxis ALTER...CHANGE; la tabla se creó correctamente arriba
 if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 	$sql = "ALTER TABLE `findmefollow` CHANGE `grpnum` `grpnum` VARCHAR( 20 ) NOT NULL";
 	$results = $db->query($sql);
@@ -143,15 +143,15 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 	}
 }
 
-// Version 2.5 migrate to recording ids
+// Versión 2.5: migrar a ids de grabaciones
 //
-// Do not do upgrades for sqlite3.  Assume full support begins in 2.5 and our CREATE syntax is correct
+// No hacer actualizaciones para sqlite3. Se asume que el soporte completo comienza en 2.5 y que nuestra sintaxis CREATE es correcta
 if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 	outn(__("Checking if recordings need migration.."));
 	$sql = "SELECT annmsg_id FROM findmefollow";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		//  Add recording_id field
+		//  Agregar el campo recording_id
 		//
 		out(__("migrating"));	
 		outn(__("adding annmsg_id field.."));
@@ -182,7 +182,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 				out(__("ok"));
 			}
 
-		// Get all the valudes and replace them with recording_id
+		// Obtener todos los valores y reemplazarlos por recording_id
 		//
 		outn(__("migrate annmsg to ids.."));
  	 $sql = "SELECT `grpnum`, `annmsg` FROM `findmefollow`";
@@ -262,7 +262,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 		}
 		out(sprintf(__("migrated %s entries"),$count));
 
-		// Now remove the old recording field replaced by new id field
+		// Ahora eliminar el campo recording anterior, reemplazado por el nuevo campo id
 		//
 		outn(__("dropping annmsg field.."));
   	$sql = "ALTER TABLE `findmefollow` DROP `annmsg`";

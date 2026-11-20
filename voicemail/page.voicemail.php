@@ -6,23 +6,23 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $display_data = array();
 
-/* All extensions. */
+/* Todas las extensiones. */
 $extens     = core_users_list();
-/* All voicemail.conf settings. */
+/* Todos los ajustes de voicemail.conf. */
 $uservm     = voicemail_getVoicemail();
-/* VMAIL info - needed for rnav menu and other page content. */
+/* Información de VMAIL: necesaria para el menú rnav y otro contenido de la página. */
 $vmail_info["activated_info"]   = array();
 $vmail_info["bycontext"]        = array();
 $vmail_info["unactivated_info"] = array();
 $vmail_info["disabled_list"]    = array();
 $vmail_info["contexts"]         = array();
-$vmail_info["contexts"]         = array_keys($uservm);        /* All voicemail contexts. */
+$vmail_info["contexts"]         = array_keys($uservm);        /* Todos los contextos de voicemail. */
 
 $extdisplay = isset($_REQUEST["extdisplay"])?$_REQUEST["extdisplay"]:"";
 $type       = (isset($_REQUEST["type"]) && $_REQUEST["type"] != "")?$_REQUEST["type"]:"setup";
 $display    = (isset($_REQUEST["display"]) && $_REQUEST["display"] != "")?$_REQUEST["display"]:"voicemail";
 
-/* Activated mailboxes are those which have a subdirectory on disk. */
+/* Los buzones activados son los que tienen un subdirectorio en disco. */
 global $amp_conf;
 
 $vmail_root = "/" . trim($amp_conf["ASTSPOOLDIR"] , "/") . "/voicemail";
@@ -33,7 +33,7 @@ $unsortrnaventries = array();
 if (isset($extens) && is_array($extens)) {
     foreach ($extens as $key => $exten) {
         $vmbox = null;
-        /* Voicemail is enabled for this extension when it is associated with a Voicemail context. */
+        /* Voicemail está habilitado para esta extensión cuando está asociada a un contexto de Voicemail. */
         foreach ($vmail_info["contexts"] as $vmcontext) {
             if (isset($uservm[$vmcontext][$exten[0]])) {
                 $vmbox["context"] = $vmcontext;
@@ -41,7 +41,7 @@ if (isset($extens) && is_array($extens)) {
             }
         }
 
-        /* FOR RNAV MENU */
+        /* PARA EL MENÚ RNAV */
         $name = $exten[1];
         $c = "";
         $c = isset($vmbox["context"])?$vmbox["context"]:"";
@@ -58,10 +58,10 @@ if (isset($extens) && is_array($extens)) {
             $context = ' ['.$c.']';
             $group = 'active';
         } else {
-            /* Voicemail is disabled for this extension. */
+            /* Voicemail está deshabilitado para esta extensión. */
             $vmail_info["disabled_list"][] = $exten[0];
             $group = 'disabled';
-            /* Distinguish between "extensions" and "deviceanduser" modes. */
+            /* Distinguir entre los modos "extensions" y "deviceanduser". */
             $context = '';
             $extraclass = 'voicemail-disabled';
             if (isset($amp_conf["AMPEXTENSIONS"]) && ($amp_conf["AMPEXTENSIONS"] == "extensions")) {
@@ -81,10 +81,10 @@ foreach($unsortrnaventries as $group=>$item) {
 }
 
 
-/* End VMAIL info processing. */
+/* Fin del procesamiento de la información de VMAIL. */
 
-/* Settings options */
-$dlen = 800;    /* default max length on text entry */
+/* Opciones de ajustes */
+$dlen = 800;    /* longitud máxima predeterminada en la entrada de texto */
 $gen_settings = array(        "adsifdn"             => array("ver" => 1.2, "len" => 4, "type" => "char", "default" => ""),
                 "adsisec"             => array("ver" => 1.2, "len" => 4, "type" => "char", "default" => ""),
                 "adsiver"             => array("ver" => 1.2, "len" => $dlen, "type" => "num", "default" => ""),
@@ -318,9 +318,9 @@ $tooltips = array("tz"         => array("name"                 => __("Timezone d
                      )
          );
 
-/* End settings options */
+/* Fin de las opciones de ajustes */
 
-/* Data needed to display correct page. */
+/* Datos necesarios para mostrar la página correcta. */
 $type       = (isset($_REQUEST["type"]) && $_REQUEST["type"] != "")?$_REQUEST["type"]:"setup";
 $display    = (isset($_REQUEST["display"]) && $_REQUEST["display"] != "")?$_REQUEST["display"]:"voicemail";
 $action     = isset($_REQUEST["action"])?$_REQUEST["action"]:"";
@@ -344,32 +344,32 @@ if (isset($_REQUEST["extdisplay"])) {
         } else if (isset($vmail_info["unactivated_info"][$extension])) {
             $context = $vmail_info["unactivated_info"][$extension];
         } else {
-            // Force Voicemail to "system" mode by clearing context and extension values
+            // Forzar Voicemail al modo "system" borrando los valores de contexto y extensión
             $context   = "";
             $extension = "";
         }
 } else {
-    // System mode
+    // Modo system
     $context   = "";
     $extension = "";
 }
 
-/* Special handling for action specified by form submission. */
+/* Tratamiento especial de la acción especificada al enviar el formulario. */
 if ($action == "Go") {
-    /* This is for viewing a particular context's usage. */
+    /* Esto es para ver el uso de un contexto en particular. */
     $action = "usage";
-    /* Clear extension */
+    /* Borrar la extensión */
     $extension = "";
 } else if ($action == __("Submit")) {
-    /* "Submit" is for performing some kind of update to settings (for page type of general, account OR timezone settings) OR to the files on disk. */
-    /* page_type can be settings, account, tz or usage. */
+    /* "Submit" sirve para realizar algún tipo de actualización de ajustes (para el tipo de página general, cuenta O ajustes de zona horaria) O de los archivos en disco. */
+    /* page_type puede ser settings, account, tz o usage. */
     $action = (isset($_REQUEST["page_type"]) && !empty($_REQUEST["page_type"]))?$_REQUEST["page_type"]:"";;
     $need_update = true;
 } else {
     $need_update = false;
 }
 
-/* If no action specified, default to a view of the entire system's usage. */
+/* Si no se especifica acción, mostrar por defecto el uso de todo el sistema. */
 if (empty($action)) {
     $context     = "";
     $extension   = "";
@@ -393,9 +393,9 @@ show_view(dirname(__FILE__).'/views/header.php',array(
     'title' =>$title,
         )
 );
-//Do we really need to say "UPDATE COMPLETED??"
+//¿Realmente hace falta decir "UPDATE COMPLETED??"
 if ($need_update && $action != 'usage') {
-    /* set args */
+    /* establecer argumentos */
     $args = array();
     if (voicemail_update_settings($action, $context, $extension, $_REQUEST)) {
         $url = "config.php?type=$type&display=$display&action=$action&extdisplay=$extension&updated=true";
@@ -415,21 +415,21 @@ if ($need_update && $action != 'usage') {
 
 switch ($action) {
     case "tz":
-        /* get tz settings */
+        /* obtener los ajustes de tz */
         $settings = voicemail_get_settings($uservm, $action, $extension);
         $settings = (is_array($settings) && !empty($settings)) ? $settings : array();
         show_view(dirname(__FILE__).'/views/tz.php',array('settings' => $settings, 'tooltips' => $tooltips));
         break;
     case "dialplan":
-        // TODO: may wan to look at making this table driven but for now ...
+        // TODO: quizá convenga hacer esto basado en tablas, pero por ahora ...
         $settings = voicemail_get_settings($uservm, $action, $extension);
-        // Direct Dial Mode
+        // Modo de marcación directa
         $direct_dial_opts = array(
             'u' => __("Unavailable"),
             'b' => __("Busy"),
             's' => __("No Message")
         );
-        // Voicemail Gain
+        // Ganancia de voicemail
         $voicemail_gain_opts = array(
             '' => __("None"),
             '3' => __("3 db"),
@@ -460,7 +460,7 @@ switch ($action) {
     case "bsettings":
     case "settings":
         $output = '';
-        /* get settings */
+        /* obtener los ajustes */
         $settings = voicemail_get_settings($uservm, $action, $extension);
                 $ksettings = array_keys($settings);
                 $display_gen_settings=array();
@@ -469,7 +469,7 @@ switch ($action) {
                         $display_gen_settings[$key]=$data;
                     } 
                 }
-        /* Get Asterisk version. */
+        /* Obtener la versión de Asterisk. */
         $ast_info = engine_getinfo();
         $version = $ast_info["version"];
         $text_size = 40;
@@ -485,10 +485,10 @@ switch ($action) {
 
         $display_name_row = "";
         if ($action == "bsettings") {
-            /* Display account name */
+            /* Mostrar el nombre de la cuenta */
             $display_name = isset($settings["name"])?$settings["name"]:__("No name defined; this is configured from the Extensions or Users page.");
             $display_name_row = "<tr><td><a href='#' class='info'>" . __("Name") . "<span>" . $tooltips["account"]["name"] . "</span></a></td><td> " . $display_name . "</td></tr>";
-            # Override display settings, so only the basic account settings appear.
+            # Anular los ajustes de visualización, para que solo aparezcan los ajustes básicos de la cuenta.
             unset($display_settings);
             $basic_settings["pwd"]         = isset($settings["pwd"])?$settings["pwd"]:"";
             $basic_settings["email"]     = isset($settings["email"])?$settings["email"]:"";
@@ -529,7 +529,7 @@ switch ($action) {
                 unset($settings[$key]);
                 $opt_name = ($action == "bsettings")?$opt_headings[$key]:$key;
                 $output .= "<tr><td><a href='#' class='info'>$opt_name<span>$tooltip</span></a></td>";
-                /* check box or not */
+                /* casilla marcada o no */
                 if ($descrip["type"] == "flag") {
                     switch ($val) {
                         case "yes":
@@ -560,12 +560,12 @@ switch ($action) {
             }
             unset($id);
         }
-        /* Any additional setting? */
-        unset($settings["enabled"]);    # ignore this value; we will not enable/disable from Voicemail
+        /* ¿Algún ajuste adicional? */
+        unset($settings["enabled"]);    # ignorar este valor; no habilitaremos/deshabilitaremos desde Voicemail
         if (is_array($settings) && !empty($settings)) {
             foreach ($settings as $key => $val) {
                 $id = $id_prefix . "__" . $key;
-                # no tooltip available
+                # no hay tooltip disponible
                 $output .= "<tr><td>$key</td>";
                 $output .= "<td><input size='$text_size' type='text' name='$id' id='$id' tabindex='1' value=\"".htmlentities($val)."\" /></td></tr>";
             }
@@ -583,8 +583,8 @@ switch ($action) {
         echo $output;
         break;
     case "usage":
-        /* Usage information and options available for system-wide,
-           and individual account views.
+        /* Información de uso y opciones disponibles para las vistas de todo el sistema
+           y de cada cuenta individual.
         */
         $scope = voicemail_get_scope($extension);
         if ($need_update) {
@@ -641,7 +641,7 @@ switch ($action) {
             $version = !empty($version) ? $version : '';
             $settings = !empty($settings) ? $settings : '';
             show_view(dirname(__FILE__).'/views/settings.php',array('action' => $action, 'extension' => $extension, 'version' => $version, 'settings' => $settings, 'tooltips' => $tooltips, 'display_settings' => $acct_settings, 'display_tips' => $tooltips["account"], 'id_prefix' => 'acct'));
-            /* Get timestamps, if applicable */
+            /* Obtener las marcas de tiempo, si corresponde */
             $vals['ts'] = voicemail_get_greeting_timestamps($vmail_root,$name, $unavail, $busy, $temp, $context, $extension);
             $vals['name_ts'] = ($vals['ts']["name"] > 0) ? $vals['ts']["name"] : '0';
             $vals['unavail_ts'] = ($vals['ts']["unavail"] > 0) ? $vals['ts']["unavail"] : '0';

@@ -1,17 +1,17 @@
 <?php
 /*
- * Deferred-fix batch (2026-11-16):
- *  - cidlookup and dynroute sent the stored MySQL password back in the edit
- *    form; now the field is empty and a blank submit keeps the stored value.
- *  - core: a variable of the globals table never won over the amportal.conf
- *    default (array_key_exists() on a list of names).
- *  - install_amp: "module_admin -f enable" after "-f install" exits 2 with
- *    "is already enabled", which made install_amp exit 1.
- *  - sipsettings install: a stored bindport '0' was taken as missing, and
- *    the fallback bindport (core not loaded) ignored core's 5066/5060 rule.
- *  - two .po files had no header (msgfmt: charset conversion fails).
+ * Lote de correcciones diferidas (2026-11-16):
+ *  - cidlookup y dynroute devolvían la contraseña MySQL almacenada en el formulario
+ *    de edición; ahora el campo queda vacío y un envío en blanco conserva el valor almacenado.
+ *  - core: una variable de la tabla globals nunca prevalecía sobre el valor por defecto de
+ *    amportal.conf (array_key_exists() sobre una lista de nombres).
+ *  - install_amp: "module_admin -f enable" tras "-f install" termina con 2 y
+ *    "is already enabled", lo que hacía que install_amp terminara con 1.
+ *  - instalación de sipsettings: un bindport '0' almacenado se tomaba como ausente, y
+ *    el bindport de respaldo (core no cargado) ignoraba la regla 5066/5060 de core.
+ *  - dos archivos .po no tenían cabecera (msgfmt: falla la conversión de charset).
  *
- * Every case runs in its own PHP process (stubs differ per module).
+ * Cada caso se ejecuta en su propio proceso PHP (los stubs difieren por módulo).
  * Usage: php -d error_reporting=-1 framework/tests/deferred_batch_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
  */
@@ -35,7 +35,7 @@ if ($mode !== '') {
 	});
 }
 
-/* ---- shared stubs for the module cases ---------------------------------- */
+/* ---- stubs compartidos para los casos de módulos ---------------------------------- */
 if ($mode !== '' && $mode !== 'install_amp') {
 	if (!defined('ISSABELPBX_IS_AUTH')) {
 		define('ISSABELPBX_IS_AUTH', true);
@@ -112,7 +112,7 @@ if ($mode === 'cidlookup_view') {
 	include $repo.'/cidlookup/views/main.html.php';
 	$html = ob_get_clean();
 	stored_password_hidden($html, $secret, 'cidlookup edit form');
-	// the HTTP source password had the same leak (type="text" with the stored value)
+	// la contraseña de la fuente HTTP tenía la misma fuga (type="text" con el valor almacenado)
 	$thisItem['sourcetype'] = 'http';
 	$thisItem['http_password'] = $secret.'H';
 	ob_start();
@@ -216,7 +216,7 @@ if ($mode === 'core_globals') {
 	if (function_exists('core_add_table_globals')) {
 		$ext = new extensions();
 		$left = core_add_table_globals($ext, $rows, $names);
-		// the amportal.conf pass of core_do_get_config()
+		// el paso de amportal.conf de core_do_get_config()
 		foreach ($left as $g) {
 			if (isset($amp_conf[$g])) {
 				$v = $amp_conf[$g];
@@ -238,7 +238,7 @@ if ($mode === 'core_globals') {
 
 if ($mode === 'sipsettings') {
 	$astman = null;
-	$db->row = array('keyword' => 'bindport');   // tables exist
+	$db->row = array('keyword' => 'bindport');   // las tablas existen
 	$sql_results = array(
 		"/keyword = 'bindport'/" => '0',
 		"/keyword = 'tlsbindport'/" => null,
@@ -251,10 +251,10 @@ if ($mode === 'sipsettings') {
 	child_report();
 }
 
-/* TLS seeding (transport_scenarios.sh, 2026-11-17): install seeded the
- * certificate under the misspelled keyword `certtfile`, which the generator
- * and the settings page never read, and seeded no TLS `method`, so a fresh
- * install had no working TLS transport. */
+/* Siembra TLS (transport_scenarios.sh, 2026-11-17): la instalación sembraba el
+ * certificado bajo la palabra clave mal escrita `certtfile`, que el generador
+ * y la página de ajustes nunca leían, y no sembraba ningún `method` TLS, así que una
+ * instalación nueva no tenía un transporte TLS funcional. */
 if ($mode === 'sipsettings_tls_legacy') {
 	$astman = null;
 	$db->row = array('keyword' => 'bindport');
@@ -290,7 +290,7 @@ if ($mode === 'sipsettings_tls_fresh') {
 }
 
 if (strpos($mode, 'sip_fallback_') === 0) {
-	// core not loaded: the fallback follows core_pjsip_default_bindport()
+	// core no cargado: el respaldo sigue a core_pjsip_default_bindport()
 	global $test_astver, $test_loaded;
 	list(, , $test_astver, $test_loaded) = explode('_', $mode) + array(3 => '');
 	function engine_getinfo() {
@@ -310,7 +310,7 @@ if (strpos($mode, 'sip_fallback_') === 0) {
 }
 
 if ($mode === 'install_amp') {
-	// install_module_enable_status() is extracted from install_amp (a script)
+	// install_module_enable_status() se extrae de install_amp (un script)
 	$src = file_get_contents($repo.'/framework/install_amp');
 	$ok = preg_match('/^function install_module_enable_status\(.*?^\}\n/ms', $src, $m) === 1;
 	check('install_amp defines install_module_enable_status()', $ok);
@@ -341,7 +341,7 @@ if ($mode !== '') {
 	exit(2);
 }
 
-/* ---- parent: run every case in its own process -------------------------- */
+/* ---- padre: ejecutar cada caso en su propio proceso -------------------------- */
 $php = escapeshellarg(PHP_BINARY).' -d error_reporting=-1 -d display_errors=1 '.escapeshellarg(__FILE__);
 foreach (array('cidlookup_view', 'cidlookup_save', 'dynroute_view', 'dynroute_save', 'core_globals', 'sipsettings', 'sipsettings_tls_legacy', 'sipsettings_tls_fresh', 'install_amp') as $case) {
 	$out = array();
@@ -358,10 +358,10 @@ foreach (array('cidlookup_view', 'cidlookup_save', 'dynroute_view', 'dynroute_sa
 }
 
 $fallback = array(
-	'sip_fallback_24.0.0_' => '5060',        // Asterisk 21+: no chan_sip
-	'sip_fallback_20.5.0_sip' => '5066',     // chan_sip loaded holds 5060
-	'sip_fallback_20.5.0_nosip' => '5060',   // chan_sip not loaded
-	'sip_fallback_none_' => '5066',          // unknown: core assumes chan_sip
+	'sip_fallback_24.0.0_' => '5060',        // Asterisk 21+: sin chan_sip
+	'sip_fallback_20.5.0_sip' => '5066',     // chan_sip cargado ocupa 5060
+	'sip_fallback_20.5.0_nosip' => '5060',   // chan_sip no cargado
+	'sip_fallback_none_' => '5066',          // desconocido: core asume chan_sip
 );
 foreach ($fallback as $case => $want) {
 	$out = array();

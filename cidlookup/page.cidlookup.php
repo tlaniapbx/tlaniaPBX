@@ -1,7 +1,7 @@
 <?php /* $Id */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-//Get Future Module information (This is only used for a few things right now)
+//Obtener información de módulos futuros (por ahora solo se usa para unas pocas cosas)
 $root = dirname(__FILE__);
 $cid_modules = array();
 foreach (glob($root."/modules/*",GLOB_ONLYDIR) as $filename) {
@@ -13,12 +13,12 @@ isset($_REQUEST['extdisplay']) ? ($itemid = $_REQUEST['extdisplay']) : $itemid='
 
 $tabindex = 0;
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 if(isset($_REQUEST['action'])) {
 	switch ($action) {
 		case "add":
 			if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-				break; // a GET with action=add must not create an empty source
+				break; // un GET con action=add no debe crear una fuente vacía
 			}
 			cidlookup_add($_REQUEST);
 			needreload();
@@ -46,7 +46,7 @@ if(isset($_REQUEST['action'])) {
 	}
 }
 
-//get list of CallerID lookup sources
+//obtener la lista de fuentes de búsqueda de CallerID
 $cidsources = cidlookup_list();
 
 if ($action != 'delete') {

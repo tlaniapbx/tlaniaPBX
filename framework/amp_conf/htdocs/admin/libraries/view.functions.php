@@ -5,12 +5,12 @@ function frameworkPasswordCheck() {
 
     $nt = notifications::create($db);
 
-    // Moved most of the other checks to retrieve_conf to avoid running every page load. These have been left
-    // here becuase both of these settings could be affected differently in the php apache related settings vs.
-    // what retrieve_conf would see running the CLI version of php
+    // Se movieron la mayoría de las demás comprobaciones a retrieve_conf para evitar ejecutarlas en cada carga de página. Estas se
+    // dejaron aquí porque ambos ajustes podrían verse afectados de forma diferente en los ajustes de php relacionados con apache respecto
+    // a lo que retrieve_conf vería al ejecutar la versión CLI de php
     //
 
-    // Check and increase php memory_limit if needed and if allowed on the system
+    // Comprobar y aumentar el memory_limit de php si hace falta y si el sistema lo permite
     //
     $current_memory_limit = rtrim(ini_get('memory_limit'),'M');
     $proper_memory_limit = '100';
@@ -26,7 +26,7 @@ function frameworkPasswordCheck() {
 
 }
 
-// setup locale
+// configurar locale
 function set_language() {
     global $issabelpbx_conf;
 //    if (extension_loaded('gettext')) {
@@ -70,22 +70,22 @@ function fileRequestHandler($handler, $module = false, $file = false){
 
     switch ($handler) {
     case 'reload':
-        // AJAX handler for reload event
+        // Manejador AJAX para el evento de recarga
         $response = do_reload();
         header("Content-type: application/json");
         echo json_encode($response);
         break;
     case 'file':
-        /** Handler to pass-through file requests
-         * Looks for "module" and "file" variables, strips .. and only allows normal filename characters.
-         * Accepts only files of the type listed in $allowed_exts below, and sends the corresponding mime-type,
-         * and always interprets files through the PHP interpreter. (Most of?) the issabelpbx environment is available,
-         * including $db and $astman, and the user is authenticated.
+        /** Manejador para pasar peticiones de archivos.
+         * Busca las variables "module" y "file", elimina .. y solo permite caracteres normales de nombre de archivo.
+         * Acepta solo los archivos de los tipos listados en $allowed_exts más abajo, envía el tipo mime correspondiente
+         * y siempre interpreta los archivos con el intérprete de PHP. (¿La mayor parte de?) el entorno de issabelpbx está
+         * disponible, incluidos $db y $astman, y el usuario está autenticado.
          */
         if (!$module || !$file) {
             die_issabelpbx("unknown");
         }
-        //TODO: this could probably be more efficient
+        //TODO: esto probablemente podría ser más eficiente
         $module = str_replace('..','.', preg_replace('/[^a-zA-Z0-9-\_\.]/','',$module));
         $file = str_replace('..','.', preg_replace('/[^a-zA-Z0-9-\_\.]/','',$file));
 
@@ -109,10 +109,10 @@ function fileRequestHandler($handler, $module = false, $file = false){
 
                 foreach($paths as $fullpath) { 
                     if (file_exists($fullpath)) {
-                        // file exists, and is allowed extension
+                        // el archivo existe y es una extensión permitida
 
-                        // image, css, js types - set Expires to 24hrs in advance so the client does
-                        // not keep checking for them. Replace from header.php
+                        // tipos imagen, css, js: establecer Expires con 24 horas de anticipación para
+                        // que el cliente no siga comprobándolos. Reemplazar desde header.php
                         if (!$amp_conf['DEVEL']) {
                             header('Expires: '.gmdate('D, d M Y H:i:s', time() + 86400).' GMT', true);
                             header('Cache-Control: max-age=86400, public, must-revalidate',true);
@@ -130,17 +130,17 @@ function fileRequestHandler($handler, $module = false, $file = false){
         die_issabelpbx("../view/not allowed");
         break;
     case 'api':
-        // Any functions you want to access using the api handler, needs to be added to the array below
-        // NOTE: If you add any functions to this, check to make sure we don't have to do some
-        //       safety check on the arg to avoid an indirect inejection
-        // Re: ISSABELPBX-7117
+        // Cualquier función a la que se quiera acceder mediante el manejador api debe agregarse al array
+        // de abajo. NOTA: si agrega alguna función aquí, compruebe que no haga falta alguna
+        //       comprobación de seguridad sobre el argumento para evitar una inyección
+        // indirecta. Re: ISSABELPBX-7117
         $allowed_functions = array(
             'framework_get_conflict_url_helper' => 'framework_get_conflict_url_helper',
         );
 
         $function_key = $_REQUEST['function'];
 
-        //ISSABELPBX-7117 - Allow certain php functions and verify we have auth prior
+        //ISSABELPBX-7117 - Permitir ciertas funciones php y verificar que tengamos autenticación antes
         if (!isset($allowed_functions[$function_key]) || !defined('ISSABELPBX_IS_AUTH')) {
             die_issabelpbx("../view/not allowed");
         }
@@ -149,7 +149,7 @@ function fileRequestHandler($handler, $module = false, $file = false){
 
             $args = isset($_REQUEST['args'])?$_REQUEST['args']:'';
 
-            //currently works for one arg functions, eventually need to clean this up to except more args
+            //actualmente funciona para funciones de un argumento; eventualmente hay que limpiar esto para aceptar más args
             $result = call_user_func($allowed_functions[$function_key], $args);
 
             $jr = json_encode($result);
@@ -164,14 +164,14 @@ function fileRequestHandler($handler, $module = false, $file = false){
 }
 
 /**
- * Load View
+ * Cargar vista
  *
- * This function is used to load a "view" file. It has two parameters:
+ * Esta función se usa para cargar un archivo de "vista". Tiene dos parámetros:
  *
- * 1. The name of the "view" file to be included.
- * 2. An associative array of data to be extracted for use in the view.
+ * 1. El nombre del archivo de "vista" a incluir.
+ * 2. Un array asociativo de datos a extraer para usar en la vista.
  *
- * NOTE: you cannot use the variable $view_filename_protected in your views!
+ * NOTA: ¡no se puede usar la variable $view_filename_protected en sus vistas!
  *
  * @param    string
  * @param    array
@@ -180,45 +180,45 @@ function fileRequestHandler($handler, $module = false, $file = false){
  */
 function load_view($view_filename_protected, $vars = array()) {
 
-    //return false if we cant find the file or if we cant open it
+    //devolver false si no encontramos el archivo o no podemos abrirlo
     if (!$view_filename_protected || !file_exists($view_filename_protected) || !is_readable($view_filename_protected) ) {
         dbug('load_view failed to load view for inclusion:', $view_filename_protected);
         return false;
     }
 
-    // Import the view variables to local namespace
+    // Importar las variables de la vista al espacio de nombres local
     extract( (array) $vars, EXTR_SKIP);
 
-    // Capture the view output
+    // Capturar la salida de la vista
     ob_start();
 
-    // Load the view within the current scope
+    // Cargar la vista dentro del ámbito actual
     include($view_filename_protected);
 
-    // Get the captured output
+    // Obtener la salida capturada
     $buffer = ob_get_contents();
 
-    //Flush & close the buffer
+    //Vaciar y cerrar el búfer
     ob_end_clean();
 
-    // close session to prevent session locking on ill systems
+    // cerrar la sesión para evitar el bloqueo de sesión en sistemas problemáticos
     session_write_close();
 
-    //Return captured output
+    //Devolver la salida capturada
     return $buffer;
 }
 
 /**
- * Show View
+ * Mostrar vista
  *
- * This function is used to show a "view" file. It has two parameters:
+ * Esta función se usa para mostrar un archivo de "vista". Tiene dos parámetros:
  *
- * 1. The name of the "view" file to be included.
- * 2. An associative array of data to be extracted for use in the view.
+ * 1. El nombre del archivo de "vista" a incluir.
+ * 2. Un array asociativo de datos a extraer para usar en la vista.
  *
- * This simply echos the output of load_view() if not false.
+ * Esto simplemente hace echo de la salida de load_view() si no es false.
  *
- * NOTE: you cannot use the variable $view_filename_protected in your views!
+ * NOTA: ¡no se puede usar la variable $view_filename_protected en sus vistas!
  *
  * @param    string
  * @param    array
@@ -232,20 +232,20 @@ function show_view($view_filename_protected, $vars = array()) {
     }
 }
 
-/** Abort all output, and redirect the browser's location.
+/** Abortar toda la salida y redirigir la ubicación del navegador.
  *
- * Useful for returning to the user to a GET location immediately after doing
- * a successful POST operation. This avoids the "this page was sent via POST, resubmit?"
- * message in the users browser, and also overwrites the POST page as a location in
- * the browser's URL history (eg, they can't press the back button and end up re-submitting
- * the page).
+ * Útil para devolver al usuario a una ubicación GET inmediatamente después de una
+ * operación POST exitosa. Esto evita el mensaje "esta página se envió por POST, ¿reenviar?" en
+ * el navegador del usuario, y también sobrescribe la página POST como ubicación en el historial
+ * de URL del navegador (p. ej., no pueden presionar el botón atrás y terminar reenviando
+ * la página).
  *
- * @param string   The url to go to
- * @param bool     If execution should stop after the function. Defaults to true
+ * @param string La url a la que ir
+ * @param bool Si la ejecución debe detenerse después de la función. Por defecto true
  */
 function redirect($url, $stop_processing = true) {
-    // TODO: If I don't call ob_end_clean() then is output buffering still on? Do I need to run it off still?
-    //       (note ob_end_flush() results in the same php NOTICE so not sure how to turn it off. (?ob_implicit_flush(true)?)
+    // TODO: si no llamo a ob_end_clean(), ¿sigue activo el output buffering? ¿Todavía necesito desactivarlo?
+    //       (nota: ob_end_flush() produce el mismo NOTICE de php, así que no sé cómo desactivarlo. (¿?ob_implicit_flush(true)?)
     //
     if (!empty($res)) {
         @ob_end_clean();
@@ -254,34 +254,34 @@ function redirect($url, $stop_processing = true) {
     if ($stop_processing) exit;
 }
 
-/** Abort all output, and redirect the browser's location using standard
- * IssabelPBX user interface variables. By default, will take POST/GET variables
- * 'type' and 'display' and pass them along in the URL.
- * Also accepts a variable number of parameters, each being the name of a variable
- * to pass on.
+/** Abortar toda la salida y redirigir la ubicación del navegador usando las variables
+ * estándar de la interfaz de usuario de IssabelPBX. Por defecto tomará las variables POST/GET
+ * 'type' y 'display' y las pasará en la URL.
+ * También acepta un número variable de parámetros, cada uno con el nombre de una variable
+ * a pasar.
  *
- * For example, calling redirect_standard('extdisplay','test'); will take $_REQUEST['type'],
- * $_REQUEST['display'], $_REQUEST['extdisplay'], and $_REQUEST['test'],
- * and if any are present, use them to build a GET string (eg, "config.php?type=setup&
- * display=somemodule&extdisplay=53&test=yes", which is then passed to redirect() to send the browser
- * there.
+ * Por ejemplo, llamar a redirect_standard('extdisplay','test'); tomará $_REQUEST['type'],
+ * $_REQUEST['display'], $_REQUEST['extdisplay'] y $_REQUEST['test'],
+ * y, si hay alguna presente, la usará para construir una cadena GET
+ * (p. ej., "config.php?type=setup& display=somemodule&extdisplay=53&test=yes", que luego se pasa a redirect() para enviar al navegador
+ * allí.
  *
- * redirect_standard_continue does exactly the same thing but does NOT abort processing. This
- * is used when you wish to do a redirect but there is a possibility of other hooks still needing
- * to continue processing. Note that this is used in core when in 'extensions' mode, as both the
- * users and devices modules need to hook into it together.
+ * redirect_standard_continue hace exactamente lo mismo pero NO aborta el procesamiento. Se usa cuando se desea
+ * hacer una redirección pero existe la posibilidad de que otros hooks aún necesiten continuar el procesamiento.
+ * Tenga en cuenta que esto se usa en core en modo 'extensions', ya que tanto los
+ * módulos users como devices necesitan engancharse a él juntos.
  *
- * @param string  (optional, variable number) The name of a variable from $_REQUEST to
- *                pass on to a GET URL.
+ * @param string (opcional, número variable) El nombre de una variable de $_REQUEST a pasar
+ *                a una URL GET.
  *
  */
-function redirect_standard( /* Note. Read the next line. Variable No of Params */ ) {
+function redirect_standard( /* Nota. Leer la línea siguiente. Número variable de parámetros */ ) {
     $args = func_get_Args();
     $url = _redirect_standard_helper($args);
     redirect($url);
 }
 
-function redirect_standard_continue( /* Note. Read the next line. Varaible No of Params */ ) {
+function redirect_standard_continue( /* Nota. Leer la línea siguiente. Número variable de parámetros */ ) {
     $args = func_get_Args();
     $url = _redirect_standard_helper($args);
     redirect($url, false);
@@ -291,8 +291,8 @@ function _redirect_standard_helper($args) {
     global $module_name, $fw_popover_process;
     $getdest = $module_name . '_getdest';
 
-    // if processing a popOver postback and the module has not explicitly set the destination, try to
-    // derive it here. This keeps most modules from having to do an explicit call to set_dest()
+    // si se procesa un postback de popOver y el módulo no ha establecido explícitamente el destino, intentar derivarlo
+    // aquí. Esto evita que la mayoría de los módulos tengan que hacer una llamada explícita a set_dest()
     //
     if ($fw_popover_process && !empty($args) && !fwmsg::is_dest_set() && $module_name && function_exists($getdest)) {
         foreach (array_intersect($args, array('extdisplay', 'id', 'account','itemid','extension')) as $arg) {
@@ -333,7 +333,7 @@ function framework_include_css() {
         $mod_version_tag    .= $this_time_append;
     }
 
-    // DEPECRATED but still supported for a while, the assets directory is the new preferred mode
+    // OBSOLETO pero aún soportado por un tiempo; el directorio assets es el nuevo modo preferido
     if (is_file('modules/' . $module_name . '/' . $module_name . '.css')) {
         $html .= '<link href="' . $_SERVER['PHP_SELF']
             . '?handler=file&amp;module=' . $module_name
@@ -351,8 +351,8 @@ function framework_include_css() {
     }
 
 
-    // Check assets/css and then assets/css/page_name for any css files which will have been symlinked to
-    // assets/module_name/css/*
+    // Comprobar assets/css y luego assets/css/page_name en busca de archivos css que se habrán enlazado
+    // simbólicamente a assets/module_name/css/*
     $css_dir = 'modules/' . $module_name . '/assets/css';
     if (is_dir($css_dir)) {
         $d = opendir($css_dir);
@@ -417,8 +417,8 @@ function framework_include_js($module_name, $module_page) {
             . $mod_version_tag . '"></script>';
     }
 
-    // Check assets/js and then assets/js/page_name for any js files which will have been symlinked to
-    // assets/module_name/js/*
+    // Comprobar assets/js y luego assets/js/page_name en busca de archivos js que se habrán enlazado
+    // simbólicamente a assets/module_name/js/*
     //
     $js_dir = 'modules/' . $module_name . '/assets/js';
     if (is_dir($js_dir)) {
@@ -444,9 +444,9 @@ function framework_include_js($module_name, $module_page) {
         }
     }
 
-    // DEPCRETATED but still supported:
-    // Note - include all the module js files first, then the page specific files,
-    //in case a page specific file requires a module level file
+    // OBSOLETO pero aún soportado: Nota - incluir
+    // primero todos los archivos js del módulo, luego los archivos específicos de la página, por si
+    //un archivo específico de la página requiere uno a nivel de módulo
     $js_dir = "modules/$module_name/js";
     if (is_dir($js_dir)) {
         $file_list = scandir($js_dir);
@@ -489,7 +489,7 @@ function framework_include_js($module_name, $module_page) {
 function framework_server_name() {
     global $amp_conf;
     if ($amp_conf['SERVERINTITLE']) {
-        // set the servername
+        // establecer el servername
         $server_hostname                     = '';
         if (isset($_SESSION['session_hostname'])){
             $server_hostname = $_SESSION['session_hostname'];
@@ -512,8 +512,8 @@ function framework_server_name() {
 
 function framework_add_amp_admin($username, $password, $extension_low = '', $extension_high = '', $deptname = '', $sections = array('*')) {
     global $db;
-    //hash password its less than that 40 chars or has anything besides
-    //a-f and 0-9 (hexadecimal). This isnt foolproof, but its the best we can do
+    //aplicar hash a la contraseña si tiene menos de 40 caracteres o tiene algo
+    //además de a-f y 0-9 (hexadecimal). Esto no es infalible, pero es lo mejor que podemos hacer
     $password = preg_match('/^[a-f0-9]{40}$/', $password)
         ? $password
         : sha1($password);
@@ -553,16 +553,16 @@ function framework_obe_intialize_validate($username, $password, $confirm_passwor
 }
 
 /**
- * Create admin user & email address
+ * Crear usuario admin y dirección de correo
  *
  */
 function framework_obe_intialize_admin($username, $password, $confirm_password, $email, $confirm_email) {
     $issabelpbx_conf =& issabelpbx_conf::create();
 
-    //create admin user
+    //crear usuario admin
     framework_add_amp_admin($username, $password);
 
-    //set ari password
+    //establecer la contraseña de ari
     if ($issabelpbx_conf->conf_setting_exists('ARI_ADMIN_USERNAME')
         && $issabelpbx_conf->conf_setting_exists('ARI_ADMIN_PASSWORD')
     ) {
@@ -578,7 +578,7 @@ function framework_obe_intialize_admin($username, $password, $confirm_password, 
         $nt->delete('issabelpbx', 'NEWMODS');
     }
 
-    //set email address
+    //establecer la dirección de correo
     $cm =& cronmanager::create($db);
     $cm->save_email($email);
 }

@@ -24,7 +24,7 @@ class core_conf {
     var $_manager_general    = array();
     var $dev_user_map;
 
-    // map the actual vmcontext and user devicename if the device is fixed
+    // asignar el vmcontext real y el nombre de dispositivo de usuario si el dispositivo es fijo
     private function map_dev_user($account, $keyword, $data) {
         global $amp_conf;
 
@@ -40,7 +40,7 @@ class core_conf {
                 case 'mailbox':
                     if ((empty($this->dev_user_map[$account]['vmcontext']) || $this->dev_user_map[$account]['vmcontext'] == 'novm')
                         && strtolower($data) == "$account" . "@device" && $amp_conf['DEVICE_REMOVE_MAILBOX']) {
-                        // they have no vm so don't put a mailbox=line
+                        // no tienen vm, así que no poner la línea mailbox=
                         return "";
                     } elseif (strtolower($data) == "$account" . "@device"
                         && !empty($this->dev_user_map[$account]['vmcontext']) &&
@@ -57,7 +57,7 @@ class core_conf {
         return $output;
     }
 
-    // return an array of filenames to write
+    // devolver un arreglo de nombres de archivo a escribir
     function get_filename() {
         global $chan_dahdi;
 
@@ -85,13 +85,13 @@ class core_conf {
         return $files;
     }
 
-    // return the output that goes in each of the files
+    // devolver la salida que va en cada uno de los archivos
     function generateConf($file) {
         global $version;
         global $amp_conf;
 
-        // chan_sip is not available (removed in Asterisk 21+): overwrite its files with a stub
-        // so no stale chan_sip configuration is left behind. Stored SIP rows are kept untouched.
+        // chan_sip no está disponible (eliminado en Asterisk 21+): sobrescribir sus archivos con un stub
+        // para no dejar configuración obsoleta de chan_sip. Las filas SIP almacenadas se conservan intactas.
         switch ($file) {
             case 'sip_general_additional.conf':
             case 'sip_additional.conf':
@@ -164,11 +164,11 @@ class core_conf {
         }
     }
 
-    // If sipsetting isn't there this will try to set the rtp.conf value
+    // Si sipsetting no está, esto intentará establecer el valor de rtp.conf
     //
     function setDefaultRtp() {
-        // if we have sipsettings then we don't need to do anything
-        // it will be done there
+        // si tenemos sipsettings no hace falta hacer nada
+        // se hará allí
         if (function_exists('sipsettings_hookGet_config')) {
             return true;
         }
@@ -216,8 +216,8 @@ class core_conf {
         $output .= "bindaddr=".$issabelpbx_conf->get_conf_setting('HTTPBINDADDRESS')."\n";
         $output .= "bindport=".$issabelpbx_conf->get_conf_setting('HTTPBINDPORT')."\n";
         $output .= "prefix=".$issabelpbx_conf->get_conf_setting('HTTPPREFIX')."\n";
-        // Enable TLS only when the certificate and key exist: otherwise Asterisk's
-        // tcptls logs an ERROR on every reload and the TLS listener fails anyway.
+        // Habilitar TLS solo cuando existan el certificado y la clave: de lo contrario el
+        // tcptls de Asterisk registra un ERROR en cada recarga y el listener TLS falla de todos modos.
         $https_cert = $issabelpbx_conf->get_conf_setting('HTTPSCERTFILE');
         $https_key  = $issabelpbx_conf->get_conf_setting('HTTPSPRIVATEKEY');
         $https_ok   = $issabelpbx_conf->get_conf_setting('HTTPSENABLED')
@@ -395,9 +395,9 @@ class core_conf {
         global $ext;
         $this->_applicationmap[] = array('key' => $key, 'value' => $value);
         //
-        // Now add it to the DYNAMIC_FEATURES
-        // TODO: one caveat, if we ever want to make such an application conditional, we will have to change
-        // this as for now it makes it for everyone.
+        // Ahora agregarlo a DYNAMIC_FEATURES
+        // TODO: una salvedad: si alguna vez queremos hacer condicional una aplicación así, habrá que cambiar
+        // esto, ya que por ahora lo aplica para todos.
         //
         if ($add_to_dynamic_features) {
             $ext->_globals['DYNAMIC_FEATURES'] = empty($ext->_globals['DYNAMIC_FEATURES']) ? $key : $ext->_globals['DYNAMIC_FEATURES'] . '#' . $key;
@@ -493,11 +493,11 @@ class core_conf {
                $tls_method = $value;
             } else
             if($kw=='certtfile') {
-                // older installs seeded the certificate under this typo
+                // instalaciones antiguas sembraban el certificado bajo este nombre con errata
                 $legacy_cert = trim($result['data']);
             } else
             if($kw=='certfile') {
-                // keep the path's case (only keywords and flags are case-insensitive)
+                // conservar las mayúsculas/minúsculas de la ruta (solo las palabras clave y las banderas no distinguen)
                 $cert_file=trim($result['data']);
             } else
             if(substr($kw,0,8)=="localnet") {
@@ -535,17 +535,17 @@ class core_conf {
             $priv_key_file = $cert_file;
         } else {
             $cert_file     = '/etc/asterisk/keys/asterisk.pem';
-            // the combined pem holds the key too when no separate .key exists
+            // el pem combinado también contiene la clave cuando no existe un .key separado
             $priv_key_file = file_exists('/etc/asterisk/keys/asterisk.key') ? '/etc/asterisk/keys/asterisk.key' : $cert_file;
         }
-        // pjproject's default method is refused by OpenSSL 3 (EL10, "no
-        // protocols available"): default to the settings page's tlsv1_2
+        // el método predeterminado de pjproject es rechazado por OpenSSL 3 (EL10, "no
+        // protocols available"): usar por defecto el tlsv1_2 de la página de ajustes
         $output3[]="method=".($tls_method<>'' ? $tls_method : 'tlsv1_2');
         $output3[]="cert_file=$cert_file";
         $output3[]="priv_key_file=$priv_key_file";
 
-        // Only define the TLS transport when its CA list, certificate and key exist;
-        // res_pjsip logs an error on every reload for a transport it cannot load.
+        // Definir el transporte TLS solo cuando existan su lista de CA, certificado y clave;
+        // res_pjsip registra un error en cada recarga por un transporte que no puede cargar.
         $tls_enabled = file_exists($certlistfile) && file_exists($cert_file) && file_exists($priv_key_file);
 
         $output1[]="bind=$bindaddr:$bindport";
@@ -646,7 +646,7 @@ class core_conf {
         }
 
         $output='';
-        // allow guest - anonymous
+        // permitir invitado - anónimo
         $output.= implode("\n",$output0);
         $output.= "\n";
 
@@ -876,7 +876,7 @@ class core_conf {
         }
 
 
-        //trunks
+        //troncales
 
         $username = array();
         $server   = array();
@@ -1001,10 +1001,10 @@ class core_conf {
            }
         }
 
-        // host[:port] to dial: the trunk form's "SIP Server Port" (keyword
-        // port) used to be ignored, so every PJSIP trunk was dialed on 5060.
-        // A port already written into the server field wins; 5060 and
-        // non-numeric values leave the server as is; bare IPv6 gets brackets.
+        // host[:puerto] a marcar: el "SIP Server Port" del formulario del troncal (palabra clave
+        // port) antes se ignoraba, así que todo troncal PJSIP se marcaba por 5060.
+        // Un puerto ya escrito en el campo del servidor tiene prioridad; 5060 y
+        // los valores no numéricos dejan el servidor como está; las IPv6 sin corchetes reciben corchetes.
         $server_hostport = function ($id) use ($server, $port) {
             $host = isset($server[$id]) ? trim($server[$id]) : '';
             $p = isset($port[$id]) ? $port[$id] : '';
@@ -1025,7 +1025,7 @@ class core_conf {
             foreach($data as $key=>$val) {
                 if($key=='contact') {
                     if($registration[$id]=='receive') {
-                        $val=''; // we do not want contact in aor  
+                        $val=''; // no queremos contact en aor  
                     } else {
                         $val = str_replace('#SERVER#', $server_hostport($id), $val);
                         if($authentication[$id]=='outbound') {
@@ -1083,8 +1083,8 @@ class core_conf {
                 }
             }
             if(trim($thismatch)=="") {
-                // no server and no match (a device that registers to us):
-                // an empty identify is refused by Asterisk, leave it out
+                // sin servidor y sin coincidencia (un dispositivo que se registra con nosotros):
+                // Asterisk rechaza un identify vacío, omitirlo
                 array_splice($output_identify, -3);
                 continue;
             }
@@ -1121,10 +1121,10 @@ class core_conf {
             $output_endpoint[]="type=endpoint";
             $output_endpoint[]="aors=$id";
             $output_endpoint[]="disallow=all";
-            // a trunk that does not authenticate inbound requests must only be
-            // matched by its identify (IP): with the global identifier order
-            // ip,username,anonymous an INVITE from any address carrying
-            // From: <trunk name> was otherwise accepted into the trunk context
+            // un troncal que no autentica solicitudes entrantes solo debe
+            // coincidir por su identify (IP): con el orden global de identificadores
+            // ip,username,anonymous, un INVITE desde cualquier dirección con
+            // From: <nombre del troncal> de otro modo se aceptaba en el contexto del troncal
             $inauth = $authentication[$id] ?? '';
             if ($inauth !== 'inbound' && $inauth !== 'both') {
                 $output_endpoint[]="identify_by=ip";
@@ -1161,7 +1161,7 @@ class core_conf {
         $additional = "";
         $output = "";
 
-        // Asterisk 1.4 requires call-limit be set for hints to work properly
+        // Asterisk 1.4 requiere que call-limit esté establecido para que los hints funcionen correctamente
         //
         if (version_compare($ast_version, "1.6.1", "ge")) {
             $call_limit = "callcounter=yes\n";
@@ -1180,7 +1180,7 @@ class core_conf {
             $faxdetect = "";
             $ver16 = false;
         }
-        // TODO: Temporary Kludge until CCSS is fixed
+        // TODO: parche temporal hasta que se corrija CCSS
         //
         if (function_exists('campon_get_config') && version_compare($ast_version, "1.8", "ge")) {
             $cc_monitor_policy = "cc_monitor_policy=generic\n";
@@ -1236,7 +1236,7 @@ class core_conf {
                die($results2_pre->getMessage());
             }
 
-            // Move all 'disallow=all' and 'deny' to the top to avoid errors
+            // Mover todos los 'disallow=all' y 'deny' al principio para evitar errores
             //
             $results2 = array();
             foreach ($results2_pre as $element) {
@@ -1262,7 +1262,7 @@ class core_conf {
                     switch (strtolower($result2['keyword'])) {
                         case 'context':
                             $context = $option;
-                            //fall-through
+                            //continúa al siguiente caso (fall-through)
                         default:
                             $output .= $result2['keyword']."=".$result2['data']."\n";
                     }
@@ -1288,7 +1288,7 @@ class core_conf {
                             break;
                         case 'context':
                             $context = $result2['data'];
-                            //fall-through
+                            //continúa al siguiente caso (fall-through)
                         default:
                             $output .= $result2['keyword']."=".$result2['data']."\n";
                     }
@@ -1311,8 +1311,8 @@ class core_conf {
                 case 'tr-user-':
                     if ($context == '') {
                         $tn = substr($id, 8);
-                        // this is a 'user' trunk, we need to get the name of the corresponding 'peer'
-                        // trunk so we can set the context appropriately for the group count
+                        // este es un troncal 'user', hay que obtener el nombre del troncal 'peer' correspondiente
+                        // para poder establecer el contexto adecuadamente para el conteo de grupo
                         //
                         $td = core_trunks_getDetails($tn);
                         if (isset($td['channelid'])) {
@@ -1428,7 +1428,7 @@ class core_conf {
                 die($results2_pre->getMessage());
             }
 
-            // Move all 'disallow=all' and 'deny=' to the top to avoid errors
+            // Mover todos los 'disallow=all' y 'deny=' al principio para evitar errores
             //
             $results2 = array();
             foreach ($results2_pre as $element) {
@@ -1454,7 +1454,7 @@ class core_conf {
                     switch (strtolower($result2['keyword'])) {
                         case 'context':
                             $context = $result2['data'];
-                            //fall-through
+                            //continúa al siguiente caso (fall-through)
                         default:
                             $output .= $result2['keyword']."=".$result2['data']."\n";
                     }
@@ -1487,7 +1487,7 @@ class core_conf {
                             break;
                         case 'context':
                             $context = $option;
-                            //fall-through
+                            //continúa al siguiente caso (fall-through)
                         default:
                             $output .= $result2['keyword']."=".$result2['data']."\n";
                     }
@@ -1502,8 +1502,8 @@ class core_conf {
                 case 'tr-user-':
                     if ($context == '') {
                         $tn = substr($id, 8);
-                        // this is a 'user' trunk, we need to get the name of the corresponding 'peer'
-                        // trunk so we can set the context appropriately for the group count
+                        // este es un troncal 'user', hay que obtener el nombre del troncal 'peer' correspondiente
+                        // para poder establecer el contexto adecuadamente para el conteo de grupo
                         //
                         $td = core_trunks_getDetails($tn);
                         if (isset($td['channelid'])) {
@@ -1552,8 +1552,8 @@ class core_conf {
         $additional = "";
         $output = '';
 
-        // The legacy 'zap' table no longer exists on current installs: skip it
-        // instead of running a query that fails (and raises a PEAR error) on every reload.
+        // La tabla heredada 'zap' ya no existe en las instalaciones actuales: omitirla
+        // en lugar de ejecutar una consulta que falla (y genera un error PEAR) en cada recarga.
         if ($table_name == 'zap') {
             $zap_table = $db->getOne("SHOW TABLES LIKE 'zap'");
             if (!DB::IsError($zap_table) && empty($zap_table)) {
@@ -1597,7 +1597,7 @@ class core_conf {
                         $zapchannel = $result2['data'];
                         break;
 
-                    // These are not zapata.conf variables so keep out of file
+                    // Estas no son variables de zapata.conf, así que mantenerlas fuera del archivo
                     case 'dial':
                         break;
                     case 'callerid':
@@ -1621,36 +1621,36 @@ class core_conf {
 }
 
 /**
- * Default UDP bind port of the PJSIP transport when none is stored.
- * chan_sip historically held 5060, so PJSIP used 5066; without chan_sip
- * (Asterisk 21+, or not loaded) PJSIP takes the standard 5060. A port
- * already stored in pjsipsettings always wins over this default.
+ * Puerto UDP predeterminado de enlace del transporte PJSIP cuando no hay ninguno almacenado.
+ * chan_sip históricamente ocupaba el 5060, por lo que PJSIP usaba el 5066; sin chan_sip
+ * (Asterisk 21+, o no cargado) PJSIP toma el 5060 estándar. Un puerto
+ * ya almacenado en pjsipsettings siempre prevalece sobre este valor predeterminado.
  *
- * @param bool $force re-check chan_sip instead of the cached answer
- * @return string '5060' or '5066'
+ * @param bool $force volver a comprobar chan_sip en lugar de la respuesta en caché
+ * @return string '5060' o '5066'
  */
 function core_pjsip_default_bindport($force = false) {
     return core_chan_sip_available($force) ? '5066' : '5060';
 }
 
 /**
- * Default PJSIP TLS port: 5061 (the SIP standard, and the port the Issabel
- * firewall opens for SIP-TLS) unless chan_sip may hold it, then 5067.
+ * Puerto TLS de PJSIP predeterminado: 5061 (el estándar SIP, y el puerto que el firewall de Issabel
+ * abre para SIP-TLS) salvo que chan_sip pueda ocuparlo, en cuyo caso 5067.
  */
 function core_pjsip_default_tlsbindport($force = false) {
     return core_chan_sip_available($force) ? '5067' : '5061';
 }
 
 /**
- * Whether chan_sip (device/trunk tech "sip") can be used.
+ * Si chan_sip (tecnología "sip" de dispositivo/troncal) puede usarse.
  *
- * Asterisk 21 removed chan_sip, so PJSIP is the only SIP technology there.
- * Below 21 the module must also be loaded (modules.conf may noload it); this
- * is checked through the manager when it is connected. With no engine version
- * and no manager connection the legacy behaviour (available) is kept.
- * The answer is cached for the request.
+ * Asterisk 21 eliminó chan_sip, por lo que PJSIP es la única tecnología SIP allí.
+ * Por debajo de 21 el módulo además debe estar cargado (modules.conf puede tener noload); esto
+ * se comprueba mediante el manager cuando está conectado. Sin versión del motor
+ * ni conexión al manager se mantiene el comportamiento heredado (disponible).
+ * La respuesta se guarda en caché durante la solicitud.
  *
- * @param bool $force re-evaluate instead of using the cached answer
+ * @param bool $force volver a evaluar en lugar de usar la respuesta en caché
  * @return bool
  */
 function core_chan_sip_available($force = false) {
@@ -1673,14 +1673,14 @@ function core_chan_sip_available($force = false) {
 }
 
 /**
- * Drop the chan_sip parts (SIP/...) of an &-separated dial or hint string
- * when chan_sip is not available, so stored SIP devices produce no hint or
- * dial target Asterisk cannot use. The stored data is not touched.
- * With chan_sip available the string is returned unchanged.
+ * Descartar las partes chan_sip (SIP/...) de una cadena de marcación o hint separada por &
+ * cuando chan_sip no está disponible, para que los dispositivos SIP almacenados no produzcan hints ni
+ * destinos de marcación que Asterisk no pueda usar. Los datos almacenados no se tocan.
+ * Con chan_sip disponible la cadena se devuelve sin cambios.
  *
- * @param string $dialstring e.g. "SIP/1001&PJSIP/1001"
- * @param bool|null $sip_available override core_chan_sip_available()
- * @return string the remaining parts joined with &, '' when none is left
+ * @param string $dialstring p. ej. "SIP/1001&PJSIP/1001"
+ * @param bool|null $sip_available anula core_chan_sip_available()
+ * @return string las partes restantes unidas con &, '' cuando no queda ninguna
  */
 function core_dial_without_sip($dialstring, $sip_available = null) {
     if ($sip_available === null) {
@@ -1699,14 +1699,14 @@ function core_dial_without_sip($dialstring, $sip_available = null) {
 }
 
 /**
- * Scan custom dialplan files for macro code that no longer works now that
- * macro-* contexts are entered with Gosub() (Asterisk 21+ has no app_macro):
- * calls to Macro()/MacroIf()/MacroExclusive()/MacroExit(), and extensions of
- * macro-* contexts whose last priority is not Return, Hangup or Goto (they
- * hang the call up instead of returning to the caller). Read only.
+ * Analizar los archivos de dialplan personalizados en busca de código de macro que ya no funciona ahora que
+ * los contextos macro-* se ingresan con Gosub() (Asterisk 21+ no tiene app_macro):
+ * llamadas a Macro()/MacroIf()/MacroExclusive()/MacroExit(), y extensiones de
+ * contextos macro-* cuya última prioridad no es Return, Hangup ni Goto (cuelgan
+ * la llamada en lugar de regresar al llamante). Solo lectura.
  *
- * @param array $files paths of the files to scan
- * @return array of findings, each array('file' => basename, 'line' => int, 'problem' => string)
+ * @param array $files rutas de los archivos a analizar
+ * @return array de hallazgos, cada uno array('file' => basename, 'line' => int, 'problem' => string)
  */
 function core_custom_macro_scan($files) {
     $findings = array();
@@ -1723,7 +1723,7 @@ function core_custom_macro_scan($files) {
         $current_exten = '';
         $last = array(); // "context|exten" => array(line, app)
         foreach ($lines as $idx => $raw) {
-            // strip comments, keeping escaped semicolons
+            // quitar comentarios, conservando los punto y coma escapados
             $line = trim(preg_replace('/(?<!\\\\);.*$/', '', $raw));
             if ($line === '') {
                 continue;
@@ -1774,11 +1774,11 @@ function core_custom_macro_scan($files) {
 }
 
 /**
- * Raise (or clear) one warning notification listing the custom macro code
- * found by core_custom_macro_scan() in the *_custom.conf files and
- * extensions_override_issabelpbx.conf. Never edits the files.
+ * Emitir (o limpiar) una notificación de advertencia que lista el código de macro personalizado
+ * encontrado por core_custom_macro_scan() en los archivos *_custom.conf y
+ * extensions_override_issabelpbx.conf. Nunca edita los archivos.
  *
- * @return array the findings
+ * @return array los hallazgos
  */
 function core_check_custom_macros() {
     global $db, $amp_conf;
@@ -1824,11 +1824,11 @@ function core_destination_popovers() {
     return $ret;
 }
 
-// The destinations this module provides
-// returns a associative arrays with keys 'destination' and 'description'
+// Los destinos que provee este módulo
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
 function core_destinations() {
     global $amp_conf;
-    //static destinations
+    //destinos estáticos
     $extens = array();
     //$td = textdomain();
     textdomain("amp");
@@ -1842,16 +1842,16 @@ function core_destinations() {
     $extens[] = array('destination' => 'app-blackhole,ring,1', 'description' => __("Play ringtones to caller until they hangup"), 'category' => $category, 'id' => $ds_id);
     //textdomain($td);
 
-    //get the list of meetmes
+    //obtener la lista de meetmes
     $results = core_users_list();
 
     if (isset($results) && function_exists('voicemail_getVoicemail')) {
-        //get voicemail
+        //obtener voicemail
         $uservm = voicemail_getVoicemail();
         $vmcontexts = array_keys($uservm);
         foreach ($results as $thisext) {
             $extnum = $thisext[0];
-            // search vm contexts for this extensions mailbox
+            // buscar en los contextos vm el buzón de esta extensión
             foreach ($vmcontexts as $vmcontext) {
                 if(isset($uservm[$vmcontext][$extnum])){
                     //$vmname = $uservm[$vmcontext][$extnum]['name'];
@@ -1862,8 +1862,8 @@ function core_destinations() {
         }
     }
 
-    // return an associative array with destination and description
-    // core provides both users and voicemail boxes as destinations
+    // devolver un arreglo asociativo con destino y descripción
+    // core provee tanto usuarios como buzones de voicemail como destinos
     if (isset($results)) {
         $cat_id = ($amp_conf['AMPEXTENSIONS'] == "deviceanduser")?'users':'extensions';
         $cat    = ($amp_conf['AMPEXTENSIONS'] == "deviceanduser")?'Users':'Extensions';
@@ -1916,7 +1916,7 @@ function core_getdestinfo($dest) {
     global $amp_conf;
     global $active_modules;
 
-    // Check for Extension Number Destinations
+    // Comprobar los destinos de números de extensión
     //
     if (substr(trim($dest),0,16) == 'from-did-direct,') {
         $exten = explode(',',$dest);
@@ -1948,7 +1948,7 @@ function core_getdestinfo($dest) {
 
         }
 
-    // Check for voicemail box destinations
+    // Comprobar los destinos de buzones de voicemail
     //
     } else if (substr(trim($dest),0,12) == 'ext-local,vm') {
         $exten = explode(',',$dest);
@@ -1969,7 +1969,7 @@ function core_getdestinfo($dest) {
                      'edit_url' => "config.php?type=setup&display=$display&extdisplay=".urlencode($exten)."&skip=0",
         );
 
-    // Check for blackhole Termination Destinations
+    // Comprobar los destinos de terminación blackhole
     //
     } else if (substr(trim($dest),0,14) == 'app-blackhole,') {
         $exten = explode(',',$dest);
@@ -2005,43 +2005,43 @@ function core_getdestinfo($dest) {
             return array();
         }
 
-    // None of the above, so not one of ours
+    // Ninguno de los anteriores, así que no es nuestro
     //
     } else {
         return false;
     }
 }
-/* amp_conf settings exported as dialplan [globals] for AGI scripts and the
- * dialplan, unless the globals table defines them. Passwords are never
- * exported: Asterisk prints every global with its value in the full log on
- * each reload. AGI scripts that need AMPDBPASS/AMPMGRPASS read them from
- * /etc/amportal.conf (see issabelpbx_amportal_setting() in core/agi-bin/dialparties.agi).
+/* ajustes de amp_conf exportados como [globals] del dialplan para scripts AGI y el
+ * dialplan, salvo que la tabla globals los defina. Las contraseñas nunca se
+ * exportan: Asterisk imprime cada global con su valor en el log completo en
+ * cada recarga. Los scripts AGI que necesitan AMPDBPASS/AMPMGRPASS los leen de
+ * /etc/amportal.conf (ver issabelpbx_amportal_setting() en core/agi-bin/dialparties.agi).
  */
 /**
- * Add the rows of the globals table to the dialplan and return the
- * amportal.conf names in $amp_conf_globals that are still to be added:
- * a variable present in the table wins over the amportal.conf default
- * ($amp_conf_globals is a list of names). RINGTIMER is stored as
- * RINGTIMER_DEFAULT (ticket 5477) and does not remove anything.
+ * Agregar las filas de la tabla globals al dialplan y devolver los
+ * nombres de amportal.conf en $amp_conf_globals que aún faltan por agregar:
+ * una variable presente en la tabla prevalece sobre el valor predeterminado de amportal.conf
+ * ($amp_conf_globals es una lista de nombres). RINGTIMER se almacena como
+ * RINGTIMER_DEFAULT (ticket 5477) y no elimina nada.
  *
  * @param extensions $ext
- * @param array $globals rows with 'variable' and 'value'
- * @param array $amp_conf_globals list of setting names
- * @return array the names of $amp_conf_globals not set by the table
+ * @param array $globals filas con 'variable' y 'value'
+ * @param array $amp_conf_globals lista de nombres de ajustes
+ * @return array los nombres de $amp_conf_globals no establecidos por la tabla
  */
 function core_add_table_globals($ext, $globals, $amp_conf_globals) {
     foreach ((array) $globals as $global) {
         $value = $global['value'];
 
-        // Ticket # 5477 Create a default value that can't be polluted
+        // Ticket # 5477 Crear un valor predeterminado que no se pueda contaminar
         if ($global['variable'] == 'RINGTIMER') {
             $ext->addGlobal('RINGTIMER_DEFAULT', $value);
             continue;
         }
         $ext->addGlobal($global['variable'],$value);
 
-        // the sql table takes precedence: drop the name from the list so
-        // the amportal.conf value does not overwrite it
+        // la tabla sql tiene precedencia: quitar el nombre de la lista para que
+        // el valor de amportal.conf no lo sobrescriba
         if (in_array($global['variable'], $amp_conf_globals, true)) {
             foreach (array_keys($amp_conf_globals, $global['variable'], true) as $index) {
                 unset($amp_conf_globals[$index]);
@@ -2069,7 +2069,7 @@ function core_amp_conf_globals() {
         "AMPDBUSER",
         "AMPDBFILE",
 
-        // Used to be globals migrated to issabelpbx_conf
+        // Antes eran globales migrados a issabelpbx_conf
         "VMX_CONTEXT",
         "VMX_PRI",
         "VMX_TIMEDEST_CONTEXT",
@@ -2079,17 +2079,17 @@ function core_amp_conf_globals() {
         "VMX_LOOPDEST_EXT",
         "VMX_LOOPDEST_PRI",
     );
-    // a secret added to the list above by mistake is still never exported
+    // un secreto agregado por error a la lista de arriba igualmente nunca se exporta
     return array_values(preg_grep('/PASS|SECRET/i', $names, PREG_GREP_INVERT));
 }
 
 /*     
-    Generates dialplan for "core" components (extensions & inbound routing)
-    We call this with retrieve_conf
+    Genera el dialplan de los componentes de "core" (extensiones y rutas entrantes)
+    Lo invocamos con retrieve_conf
 */
 function core_do_get_config($engine) {
-    global $ext;  // is this the best way to pass this?
-    global $version;  // this is not the best way to pass this, this should be passetd together with $engine
+    global $ext;  // ¿es esta la mejor forma de pasar esto?
+    global $version;  // esta no es la mejor forma de pasar esto, debería pasarse junto con $engine
     global $engineinfo;
     global $amp_conf;
     global $core_conf;
@@ -2113,7 +2113,7 @@ function core_do_get_config($engine) {
         }
     }
 
-    // Warn (never edit) about custom macro-* code that relies on Macro() semantics.
+    // Advertir (sin editar nunca) sobre código macro-* personalizado que depende de la semántica de Macro().
     core_check_custom_macros();
 
     switch($engine) {
@@ -2127,8 +2127,8 @@ function core_do_get_config($engine) {
             $ast_ge_18 = version_compare($version, '18', 'ge');
 
             if (isset($core_conf) && is_a($core_conf, "core_conf")) {
-                // Asterisk 14 replaced 'pooling'/'limit' by 'max_connections'.
-                // The DSNs 'asterisk' and 'MySQL-asteriskcdrdb' must exist in /etc/odbc.ini.
+                // Asterisk 14 reemplazó 'pooling'/'limit' por 'max_connections'.
+                // Los DSN 'asterisk' y 'MySQL-asteriskcdrdb' deben existir en /etc/odbc.ini.
                 $odbc_pool = version_compare($version, '14', 'ge')
                     ? array('max_connections' => '1')
                     : array('pooling' => 'no', 'limit' => '1');
@@ -2150,7 +2150,7 @@ function core_do_get_config($engine) {
                 $core_conf->addResOdbc($section, array('password' => $amp_conf['AMPDBPASS']));
             }
 
-            // Now add to sip_general_addtional.conf
+            // Ahora agregar a sip_general_addtional.conf
             //
             if (isset($core_conf) && is_a($core_conf, "core_conf")) {
                 $core_conf->setDefaultRtp();
@@ -2163,9 +2163,9 @@ function core_do_get_config($engine) {
                 $core_conf->addSipGeneral('notifyringing','yes');
                 if ($ast_ge_14) {
                     $core_conf->addSipGeneral('notifyhold','yes');
-                    $core_conf->addSipGeneral('tos_sip','cs3');    // Recommended setting from doc/ip-tos.txt
-                    $core_conf->addSipGeneral('tos_audio','ef');   // Recommended setting from doc/ip-tos.txt
-                    $core_conf->addSipGeneral('tos_video','af41'); // Recommended setting from doc/ip-tos.txt
+                    $core_conf->addSipGeneral('tos_sip','cs3');    // Ajuste recomendado de doc/ip-tos.txt
+                    $core_conf->addSipGeneral('tos_audio','ef');   // Ajuste recomendado de doc/ip-tos.txt
+                    $core_conf->addSipGeneral('tos_video','af41'); // Ajuste recomendado de doc/ip-tos.txt
                     $core_conf->addSipGeneral('alwaysauthreject','yes');
                     $core_conf->addSipGeneral('allowguest','no');
                     if ($ast_lt_161) {
@@ -2182,7 +2182,7 @@ function core_do_get_config($engine) {
                 $core_conf->addIaxGeneral('allow','gsm');
                 $core_conf->addIaxGeneral('mailboxdetail','yes');
                 if ($ast_ge_14) {
-                    $core_conf->addIaxGeneral('tos','ef'); // Recommended setting from doc/ip-tos.txt
+                    $core_conf->addIaxGeneral('tos','ef'); // Ajuste recomendado de doc/ip-tos.txt
                 }
 
                 $fcc = new featurecode($modulename, 'blindxfer');
@@ -2200,12 +2200,12 @@ function core_do_get_config($engine) {
                 unset($fcc);
                 // $automon = $amp_conf['AUTOMIXMON'] && !$ast_lt_16 ? 'automixmon' : 'automon';
                 if ($code != '') {
-                    // was this for automixmon
+                    // ¿era esto para automixmon?
                     // $core_conf->addFeatureMap($automon,$code);
                     $core_conf->addApplicationMap('apprecord', $code . ',caller,Macro,one-touch-record', true);
 
-                    /* At this point we are not using hints since we have not found a good way to be always
-                     * consistent on both sides of the channel
+                    /* Por ahora no usamos hints, ya que no hemos encontrado una buena forma de ser siempre
+                     * consistentes en ambos lados del canal
                      *
                      * $ext->addInclude('from-internal-additional', 'device-hints');
                      * $device_list = core_devices_list("all", 'full', true);
@@ -2254,9 +2254,9 @@ function core_do_get_config($engine) {
             $fc_pickup = $fcc->getCodeActive();
             unset($fcc);
 
-            // Log on / off -- all in one context
+            // Log on / off -- todo en un solo contexto
             if ($fc_userlogoff != '' || $fc_userlogon != '') {
-                $ext->addInclude('from-internal-additional', 'app-userlogonoff', _dgettext('amp','User Logon Logoff')); // Add the include from from-internal
+                $ext->addInclude('from-internal-additional', 'app-userlogonoff', _dgettext('amp','User Logon Logoff')); // Agregar el include desde from-internal
 
                 if ($fc_userlogoff != '') {
                     $ext->add('app-userlogonoff', $fc_userlogoff, '', new ext_macro('user-logoff'));
@@ -2274,8 +2274,8 @@ function core_do_get_config($engine) {
                 }
             }
 
-            // sip header functions
-            $c = 'func-set-sipheader'; // Context
+            // funciones de cabeceras sip
+            $c = 'func-set-sipheader'; // Contexto
             $e = 's'; // Exten
 
             $ext->add($c,$e,'', new \ext_noop('Sip Add Header function called. Adding ${ARG1} = ${ARG2}'));
@@ -2283,7 +2283,7 @@ function core_do_get_config($engine) {
             $ext->add($c,$e,'', new \ext_return());
 
             /*
-            * Apply a SIP Header to the call that's about to be made
+            * Aplicar una cabecera SIP a la llamada que está a punto de hacerse
             */
 
             $c = 'func-apply-sipheaders';
@@ -2311,29 +2311,29 @@ function core_do_get_config($engine) {
 
 
 
-            /* This needs to be before outbound-routes since they can have a wild-card in them
+            /* Esto debe ir antes de outbound-routes, ya que pueden contener un comodín
              *
               ;------------------------------------------------------------------------
               ; [ext-local-confirm]
               ;------------------------------------------------------------------------
-              ; If call confirm is being used in a ringgroup, then calls that do not require confirmation are sent
-              ; to this extension instead of straight to the device.
+              ; Si se usa confirmación de llamada en un ringgroup, las llamadas que no requieren confirmación se envían
+              ; a esta extensión en lugar de directamente al dispositivo.
               ;
-              ; The sole purpose of sending them here is to make sure we run macro-auto-confirm (Dial U()) if this
-              ; extension answers the line. This takes care of clearing the database key that is used to inform
-              ; other potential late comers that the extension has been answered by someone else.
+              ; El único propósito de enviarlas aquí es asegurar que se ejecute macro-auto-confirm (Dial U()) si esta
+              ; extensión contesta la línea. Esto se encarga de limpiar la clave de la base de datos que se usa para informar a
+              ; otros posibles rezagados que la extensión ya fue contestada por otra persona.
               ;
-              ; ALERT_INFO is deprecated in Asterisk 1.4 but still used throughout the IssabelPBX dialplan and
-              ; usually set by dialparties.agi. This allows inheritance. Since no dialparties.agi here, set the
-              ; header if it is set.
+              ; ALERT_INFO está obsoleto en Asterisk 1.4 pero aún se usa en todo el dialplan de IssabelPBX y
+              ; normalmente lo establece dialparties.agi. Esto permite la herencia. Como aquí no hay dialparties.agi, establecer la
+              ; cabecera si está establecida.
               ;
               ;------------------------------------------------------------------------
             */
             $context = 'ext-local-confirm';
-            $ext->addInclude('from-internal-additional', $context); // Add the include from from-internal
+            $ext->addInclude('from-internal-additional', $context); // Agregar el include desde from-internal
             $exten = '_LC-.';
             $ext->add($context, $exten, '', new ext_noop_trace('IN '.$context.' with - RT: ${RT}, RG_IDX: ${RG_IDX}'));
-            //dont allow inbound callers to transfer around inside the system
+            //no permitir que los llamantes entrantes transfieran dentro del sistema
             $ext->add($context, $exten, '', new ext_execif('$["${DIRECTION}" = "INBOUND"]', 'Set', 'DIAL_OPTIONS=${STRREPLACE(DIAL_OPTIONS,T)}'));
             $ext->add($context, $exten,'', new ext_set('THISDIAL', '${DB(DEVICE/${EXTEN:3}/dial)}'));
             $ext->add($context, $exten,'', new ext_gotoif('$["${THISDIAL:0:5}"!="PJSIP"]', 'dial'));
@@ -2341,19 +2341,19 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten,'', new ext_set('THISDIAL', '${PJSIP_DIAL_CONTACTS(${EXTEN:3})}'));
             $ext->add($context, $exten, 'dial', new ext_dial('${THISDIAL}', '${RT},${DIAL_OPTIONS}U(macro-auto-confirm^${RG_IDX})b(func-apply-sipheaders^s^1)'));
 
-            /* This needs to be before outbound-routes since they can have a wild-card in them
+            /* Esto debe ir antes de outbound-routes, ya que pueden contener un comodín
              *
               ;------------------------------------------------------------------------
               ; [findmefollow-ringallv2]
               ;------------------------------------------------------------------------
-              ; This context, to be included in from-internal, implements the PreRing part of findmefollow
-              ; as well as the GroupRing part. It also communicates between the two so that if DND is set
-              ; on the primary extension, and mastermode is enabled, then the other extensions will not ring
+              ; Este contexto, para incluirse en from-internal, implementa la parte PreRing de findmefollow
+              ; así como la parte GroupRing. También se comunica entre ambas para que, si DND está establecido
+              ; en la extensión primaria y mastermode está habilitado, las demás extensiones no suenen
               ;
               ;------------------------------------------------------------------------
              */
             $context = 'findmefollow-ringallv2';
-            $ext->addInclude('from-internal-additional', $context, _dgettext('amp','Findme Follow Ringall')); // Add the include from from-internal
+            $ext->addInclude('from-internal-additional', $context, _dgettext('amp','Findme Follow Ringall')); // Agregar el include desde from-internal
             $exten = '_FMPR-.';
 
             $fm_dnd = $amp_conf['AST_FUNC_SHARED'] ? 'SHARED(FM_DND,${FMUNIQUE})' : 'DB(FM/DND/${FMGRP}/${FMUNIQUE})';
@@ -2396,15 +2396,15 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_hangup(''));
 
 
-            // Call pickup using app_pickup - Note that '**xtn' is hard-coded into the GXPs and SNOMs as a number to dial
-            // when a user pushes a flashing BLF.
+            // Call pickup usando app_pickup - Nótese que '**xtn' está fijo en los GXP y SNOM como número a marcar
+            // cuando un usuario presiona un BLF parpadeante.
             //
-            // We need to add ringgoups to this so that if an extension is part of a ringgroup, we can try to pickup that
-            // extension by trying the ringgoup which is what the pickup application is going to respond to.
+            // Necesitamos agregar ringgoups a esto para que, si una extensión es parte de un ringgroup, podamos intentar recoger esa
+            // extensión intentando con el ringgoup, que es a lo que responderá la aplicación pickup.
             //
-            // NOTICE: this may be confusing, we check if this is a BRI build of Asterisk and use dpickup instead of pickup
-            //         if it is. So we simply assign the varaible $ext_pickup which one it is, and use that variable when
-            //         creating all the extnesions below. So those are "$ext_pickup" on purpose!
+            // AVISO: esto puede ser confuso: comprobamos si es una compilación BRI de Asterisk y usamos dpickup en lugar de pickup
+            //         si lo es. Así que simplemente asignamos a la variable $ext_pickup cuál es, y usamos esa variable al
+            //         crear todas las extensiones de abajo. ¡Por eso son "$ext_pickup" a propósito!
             //
             if ($fc_pickup != '' && $ast_ge_14) {
                 $ext->addInclude('from-internal-additional', 'app-pickup', _dgettext('amp','Call Pickup'));
@@ -2431,9 +2431,9 @@ function core_do_get_config($engine) {
                     $ext->add('app-pickup', "_{$fc_pickup}{$intercom_code}.", '', new $ext_pickup($picklist));
                     $ext->add('app-pickup', "_{$fc_pickup}{$intercom_code}.", '', new ext_hangup(''));
                 }
-                // In order to do call pickup in ringgroups, we will need to try the ringgoup number
-                // when doing call pickup for that ringgoup so we must see who is a member of what ringgroup
-                // and then generate the dialplan
+                // Para hacer call pickup en ringgroups, necesitaremos intentar con el número del ringgoup
+                // al hacer call pickup de ese ringgoup, por lo que debemos ver quién es miembro de qué ringgroup
+                // y luego generar el dialplan
                 //
                 $rg_members = array();
                 if (function_exists('ringgroups_list')) {
@@ -2449,9 +2449,9 @@ function core_do_get_config($engine) {
                         }
                     }
                 }
-                // Now we have a hash of extensions and what ringgoups they are members of
-                // so we need to generate the callpickup dialplan for these specific extensions
-                // to try the ringgoup.
+                // Ahora tenemos un hash de extensiones y de qué ringgoups son miembros
+                // así que hay que generar el dialplan de callpickup para estas extensiones específicas
+                // para intentar con el ringgoup.
                 foreach ($rg_members as $exten => $grps) {
                     $picklist  = $exten;
                     $picklist .= '&'.$exten.'@PICKUPMARK';
@@ -2505,9 +2505,9 @@ function core_do_get_config($engine) {
                     $ext->add('app-pickup', "_{$fc_pickup}{$intercom_code}.", '', new $ext_pickup('FMPR-${EXTEN:'.strlen($fc_pickup.$intercom_code).'}@from-did-direct'));
                 }
                 $ext->add('app-pickup', "_$fc_pickup.", '', new ext_hangup(''));
-                // In order to do call pickup in ringgroups, we will need to try the ringgoup number
-                // when doing call pickup for that ringgoup so we must see who is a member of what ringgroup
-                // and then generate the dialplan
+                // Para hacer call pickup en ringgroups, necesitaremos intentar con el número del ringgoup
+                // al hacer call pickup de ese ringgoup, por lo que debemos ver quién es miembro de qué ringgroup
+                // y luego generar el dialplan
                 //
                 $rg_members = array();
                 if (function_exists('ringgroups_list')) {
@@ -2523,9 +2523,9 @@ function core_do_get_config($engine) {
                         }
                     }
                 }
-                // Now we have a hash of extensions and what ringgoups they are members of
-                // so we need to generate the callpickup dialplan for these specific extensions
-                // to try the ringgoup.
+                // Ahora tenemos un hash de extensiones y de qué ringgoups son miembros
+                // así que hay que generar el dialplan de callpickup para estas extensiones específicas
+                // para intentar con el ringgoup.
                 foreach ($rg_members as $exten => $grps) {
                     $ext->add('app-pickup', "$fc_pickup".$exten, '', new $ext_pickup($exten));
                     $ext->add('app-pickup', "$fc_pickup".$exten, '', new $ext_pickup($exten.'@ext-local'));
@@ -2548,9 +2548,9 @@ function core_do_get_config($engine) {
             }
 
 
-            // macro-outisbusy: the Outbound Route Messages module generates its own
-            // version; only provide the default one when that module is not enabled,
-            // so the context is never defined twice.
+            // macro-outisbusy: el módulo Outbound Route Messages genera su propia
+            // versión; solo proporcionar la predeterminada cuando ese módulo no esté habilitado,
+            // para que el contexto nunca se defina dos veces.
             $outroutemsg_info = module_getinfo('outroutemsg', MODULE_STATUS_ENABLED);
             if (!isset($outroutemsg_info['outroutemsg']) || $outroutemsg_info['outroutemsg']['status'] !== MODULE_STATUS_ENABLED) {
                 $ext->add('macro-outisbusy', 's', '', new ext_progress());
@@ -2562,14 +2562,14 @@ function core_do_get_config($engine) {
 
             // zap barge
             if ($fc_zapbarge != '') {
-                $ext->addInclude('from-internal-additional', 'app-zapbarge', _dgettext('amp','Zap Barge')); // Add the include from from-internal
+                $ext->addInclude('from-internal-additional', 'app-zapbarge', _dgettext('amp','Zap Barge')); // Agregar el include desde from-internal
 
                 $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_macro('user-callerid'));
                 $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_setvar('GROUP()','${CALLERID(number)}'));
                 $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_answer(''));
                 $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_wait(1));
-                // DAHDIBarge was removed in Asterisk 21: barge in with ChanSpy(DAHDI,B)
-                // (the caller dials the DAHDI channel number followed by #)
+                // DAHDIBarge se eliminó en Asterisk 21: intervenir con ChanSpy(DAHDI,B)
+                // (el llamante marca el número del canal DAHDI seguido de #)
                 if ($astman && $astman->connected() && !$astman->app_exists('DAHDIBarge') && !$astman->app_exists('ZapBarge')) {
                     $ext->add('app-zapbarge', $fc_zapbarge, '', new ext_chanspy('DAHDI', 'B'));
                 } else {
@@ -2580,7 +2580,7 @@ function core_do_get_config($engine) {
 
             // chan spy
             if ($fc_chanspy != '') {
-                $ext->addInclude('from-internal-additional', 'app-chanspy', _dgettext('amp','Spy Calls')); // Add the include from from-internal
+                $ext->addInclude('from-internal-additional', 'app-chanspy', _dgettext('amp','Spy Calls')); // Agregar el include desde from-internal
                 $ext->add('app-chanspy', $fc_chanspy, '', new ext_macro('user-callerid'));
                 $ext->add('app-chanspy', $fc_chanspy, '', new ext_answer(''));
                 $ext->add('app-chanspy', $fc_chanspy, '', new ext_wait(1));
@@ -2611,9 +2611,9 @@ function core_do_get_config($engine) {
 
             }
 
-            // Simulate External call. (ext-test)
+            // Simular llamada externa. (ext-test)
             if ($fc_simu_pstn != '') {
-                $ext->addInclude('from-internal-additional', 'ext-test', _dgettext('amp','Test')); // Add the include from from-internal
+                $ext->addInclude('from-internal-additional', 'ext-test', _dgettext('amp','Test')); // Agregar el include desde from-internal
                 $ext->add('ext-test', $fc_simu_pstn, '', new ext_macro('user-callerid'));
 
                 if (ctype_digit($fc_simu_pstn)) {
@@ -2624,11 +2624,11 @@ function core_do_get_config($engine) {
                 $ext->add('ext-test', 'h', '', new ext_macro('hangupcall'));
             }
 
-            $ext->addInclude('ext-did', 'ext-did-0001'); // Add the include from from-internal
-            $ext->addInclude('ext-did', 'ext-did-0002'); // Add the include from from-internal
+            $ext->addInclude('ext-did', 'ext-did-0001'); // Agregar el include desde from-internal
+            $ext->addInclude('ext-did', 'ext-did-0002'); // Agregar el include desde from-internal
             $ext->add('ext-did', 'foo','', new ext_noop('bar'));
 
-            /* inbound routing extensions */
+            /* extensiones de entrada */
             $didlist = core_did_list();
             if(is_array($didlist)){
                 $catchall = false;
@@ -2640,10 +2640,10 @@ function core_do_get_config($engine) {
                     $exten = trim($item['extension']);
                     $cidnum = trim($item['cidnum']);
 
-                    // If the user put in just a cid number for routing, we add _. pattern to catch
-                    // all DIDs with that CID number. Asterisk will complain about _. being dangerous
-                    // but we don't want to limit this to just numberic as someone may be trying to
-                    // route a non-numeric did
+                    // Si el usuario puso solo un número cid para el enrutamiento, agregamos el patrón _. para capturar
+                    // todos los DID con ese número CID. Asterisk se quejará de que _. es peligroso
+                    // pero no queremos limitar esto solo a numéricos, ya que alguien podría estar intentando
+                    // enrutar un did no numérico
                     //
                     $cidroute = false;
                     if ($cidnum != '' && $exten == '') {
@@ -2658,7 +2658,7 @@ function core_do_get_config($engine) {
                     $context = ($pricid) ? "ext-did-0001":"ext-did-0002";
 
                     $exten = (($exten == "")?"s":$exten);
-                    $exten = $exten.(($cidnum == "")?"":"/".$cidnum); //if a CID num is defined, add it
+                    $exten = $exten.(($cidnum == "")?"":"/".$cidnum); //si se define un num CID, agregarlo
 
                     $ext->add($context, $exten, '', new ext_setvar('__DIRECTION',($amp_conf['INBOUND_NOTRANS'] ? 'INBOUND' : '')));
 
@@ -2674,24 +2674,24 @@ function core_do_get_config($engine) {
                             $ext->add($context, $exten, '', new ext_setvar('__FROM_DID','${EXTEN}'));
                         }
                     }
-                    // always set CallerID name
+                    // establecer siempre el nombre del CallerID
                     $ext->add($context, $exten, '', new ext_set('CDR(did)','${FROM_DID}'));
                     $ext->add($context, $exten, '', new ext_execif('$[ "${CALLERID(name)}" = "" ] ','Set','CALLERID(name)=${CALLERID(num)}'));
 
-                    // if VQA present and configured call it
+                    // si hay VQA presente y configurado, llamarlo
                     if ($amp_conf['AST_APP_VQA'] && $amp_conf['DITECH_VQA_INBOUND']) {
                         $ext->add($context, $exten, '', new ext_vqa($amp_conf['DITECH_VQA_INBOUND']));
                     }
 
-                    // Always set __MOHCLASS and moh.
+                    // Establecer siempre __MOHCLASS y moh.
                     if (empty($item['mohclass'])) {
-                        // Should never happen
+                        // No debería ocurrir
                         $item['mohclass'] = "default";
                     }
                     $ext->add($context, $exten, '', new ext_setmusiconhold($item['mohclass']));
                     $ext->add($context, $exten, '', new ext_setvar('__MOHCLASS',$item['mohclass']));
 
-                    // If we require RINGING, signal it as soon as we enter.
+                    // Si requerimos RINGING, señalizarlo apenas entremos.
                     if ($item['ringing'] === "CHECKED") {
                         $ext->add($context, $exten, '', new ext_ringing(''));
                     }
@@ -2700,7 +2700,7 @@ function core_do_get_config($engine) {
                     }
 
                     if ($exten == "s") {
-                        //if the exten is s, then also make a catchall for undefined DIDs
+                        //si la exten es s, crear también un catchall para los DID no definidos
                         $catchaccount = "_.".(empty($cidnum)?"":"/".$cidnum);
                         if ($catchaccount =="_." && ! $catchall) {
                             $catchall = true;
@@ -2712,10 +2712,10 @@ function core_do_get_config($engine) {
                     if ($item['privacyman'] == "1") {
                         $ext->add($context, $exten, '', new ext_macro('privacy-mgr',$item['pmmaxretries'].','.$item['pmminlength']));
                     } else {
-                        // if privacymanager is used, this is not necessary as it will not let blocked/anonymous calls through
-                        // otherwise, we need to save the caller presence to set it properly if we forward the call back out the pbx
-                        // note - the indirect table could go away as of 1.4.20 where it is fixed so that SetCallerPres can take
-                        // the raw format.
+                        // si se usa privacymanager esto no es necesario, ya que no dejará pasar llamadas bloqueadas/anónimas
+                        // de lo contrario, hay que guardar la presentación del llamante para establecerla correctamente si reenviamos la llamada hacia afuera de la pbx
+                        // nota: la tabla indirect podría desaparecer a partir de 1.4.20, donde se corrigió para que SetCallerPres pueda tomar
+                        // el formato crudo.
                         //
                         if ($ast_lt_16) {
                             $ext->add($context, $exten, '', new ext_setvar('__CALLINGPRES_SV','${CALLINGPRES_${CALLINGPRES}}'));
@@ -2736,15 +2736,15 @@ function core_do_get_config($engine) {
                         $ext->add($context, $exten, '', new ext_gosub('1','s','sub-prepend-cid', $item['grppre']));
                     }
 
-                    //the goto destination
-                    // destination field in 'incoming' database is backwards from what ext_goto expects
+                    //el destino goto
+                    // el campo destination en la base de datos 'incoming' está al revés de lo que espera ext_goto
                     $goto_context = strtok($item['destination'],',');
                     $goto_exten = strtok(',');
                     $goto_pri = strtok(',');
                     $ext->add($context, $exten, 'dest-ext', new ext_goto($goto_pri,$goto_exten,$goto_context));
 
                 }
-                // If there's not a catchall, make one with an error message
+                // Si no hay un catchall, crear uno con un mensaje de error
                 if (!$catchall) {
                     $ext->add($catchall_context, 's', '', new ext_noop("No DID or CID Match"));
                     $ext->add($catchall_context, 's', 'a2', new ext_answer(''));
@@ -2760,12 +2760,12 @@ function core_do_get_config($engine) {
 
             }
 
-            // Now create macro-from-zaptel-nnn or macro-from-dahdi-nnn for each defined channel to route it to the DID routing
-            // Send it to from-trunk so it is handled as other dids would be handled.
+            // Ahora crear macro-from-zaptel-nnn o macro-from-dahdi-nnn para cada canal definido, para enrutarlo al enrutamiento DID
+            // Enviarlo a from-trunk para que se maneje como se manejarían otros dids.
             //
-            // to this point we have both zap and dahdi configuration options. At generation though they can't co-exists. If compatibility
-            // mode then it's still from-zaptel, otherwise it is which ever is present. We cant use ast_with_dahdi() (chan_dadi) because
-            // it is for detection with compatibility mode. We need to actually determine if chan_dahdi is present or not at this point
+            // hasta este punto tenemos opciones de configuración tanto de zap como de dahdi. Pero al generar no pueden coexistir. Si es modo de compatibilidad
+            // entonces sigue siendo from-zaptel; de lo contrario es el que esté presente. No podemos usar ast_with_dahdi() (chan_dadi) porque
+            // es para detección con el modo de compatibilidad. Necesitamos determinar realmente si chan_dahdi está presente o no en este punto
             //
             if (!isset($chan_dahdi_loaded)) {
                 if (isset($astman) && $astman->connected()) {
@@ -2782,11 +2782,11 @@ function core_do_get_config($engine) {
                 $ext->add($this_context, 's', '', new ext_goto('1',$did,'from-trunk'));
             }
 
-            /* user extensions */
+            /* extensiones de usuario */
             $ext->addInclude('from-internal-additional','ext-local',_dgettext('amp','Extensions'));
 
-            // If running in Dynamic mode, this will insert the hints through an Asterisk #exec call.
-            // which require "execincludes=yes" to be set in the [options] section of asterisk.conf
+            // Si se ejecuta en modo Dynamic, esto insertará los hints mediante una llamada #exec de Asterisk.
+            // que requiere que "execincludes=yes" esté establecido en la sección [options] de asterisk.conf
             //
 
             $fcc = new featurecode('paging', 'intercom-prefix');
@@ -2801,7 +2801,7 @@ function core_do_get_config($engine) {
 
             $campon_toggle = ($campon_toggle == '') ? 'nocampon' : $campon_toggle;
 
-            // Pass the code so agi scripts like user_login_logout know to generate hints
+            // Pasar el código para que scripts agi como user_login_logout sepan generar hints
             //
             $ext->addGlobal('INTERCOMCODE',$intercom_code);
 
@@ -2844,7 +2844,7 @@ function core_do_get_config($engine) {
                     }
 
                     if($vm != "novm") {
-                        // This usually gets called from macro-exten-vm but if follow-me destination need to go this route
+                        // Normalmente se invoca desde macro-exten-vm, pero si el destino de follow-me debe ir por esta ruta
                         $ext->add('ext-local', $exten['extension'], '', new ext_macro('vm',$vm.',${DIALSTATUS},${IVR_RETVM}'));
                         $ext->add('ext-local', $exten['extension'], '', new ext_goto('1','vmret'));
                         $ext->add('ext-local', 'vmb'.$exten['extension'], '', new ext_macro('vm',$vm.',BUSY,${IVR_RETVM}'));
@@ -2854,12 +2854,12 @@ function core_do_get_config($engine) {
                         $ext->add('ext-local', 'vms'.$exten['extension'], '', new ext_macro('vm',$vm.',NOMESSAGE,${IVR_RETVM}'));
                         $ext->add('ext-local', 'vms'.$exten['extension'], '', new ext_goto('1','vmret'));
                     } else {
-                        // If we return from teh macro, it means we are suppose to return to the IVR
+                        // Si regresamos de la macro, significa que se supone que debemos regresar al IVR
                         //
                         $ext->add('ext-local', $exten['extension'], '', new ext_goto('1','return','${IVR_CONTEXT}'));
                     }
 
-                    // Create the hints if running in normal mode
+                    // Crear los hints si se ejecuta en modo normal
                     //
                     if (!$amp_conf['DYNAMICHINTS']) {
                         $hint = core_hint_get($exten['extension']);
@@ -2877,9 +2877,9 @@ function core_do_get_config($engine) {
                     if ($exten['sipname']) {
                         $ext->add('ext-local', $exten['sipname'], '', new ext_goto('1',$item[0],'from-internal'));
                     }
-                    // Now make a special context for the IVR inclusions of local extension dialing so that
-                    // when people use the Queues breakout ability, and break out to someone's extensions, voicemail
-                    // works.
+                    // Ahora crear un contexto especial para las inclusiones del IVR de marcación de extensiones locales, para que
+                    // cuando la gente use la capacidad de breakout de Queues y salga hacia la extensión de alguien, el voicemail
+                    // funcione.
                     //
                     $ivr_context = 'from-did-direct-ivr';
                     $ext->add($ivr_context, $exten['extension'],'', new ext_macro('blkvm-clr'));
@@ -2894,9 +2894,9 @@ function core_do_get_config($engine) {
                 $ext->add('ext-local', 'h', '', new ext_macro('hangupcall'));
             }
 
-            /* Create the from-trunk-tech-chanelid context that can be used for inbound group counting
-             * Create the DUNDI macros for DUNDI trunks
-             * Create the ext-trunk context for direct trunk dialing TODO: should this be its own module?
+            /* Crear el contexto from-trunk-tech-chanelid que puede usarse para el conteo de grupos entrantes
+             * Crear las macros DUNDI para los troncales DUNDI
+             * Crear el contexto ext-trunk para la marcación directa de troncales TODO: ¿debería ser su propio módulo?
              */
             $trunklist = core_trunks_listbyid();
             if (is_array($trunklist) && count($trunklist)) {
@@ -2911,8 +2911,8 @@ function core_do_get_config($engine) {
                     if (trim($trunkprops['disabled']) == 'on') {
                         continue;
                     }
-                    // A stored chan_sip trunk has no usable channel without chan_sip: generate
-                    // no SIP/ dial target for it (the trunk row is kept untouched).
+                    // Un troncal chan_sip almacenado no tiene un canal utilizable sin chan_sip: no generar
+                    // destino SIP/ para él (la fila del troncal se conserva intacta).
                     if (strtolower($trunkprops['tech']) == 'sip' && !core_chan_sip_available()) {
                         continue;
                     }
@@ -2941,21 +2941,21 @@ function core_do_get_config($engine) {
                             }
                             $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_set('DIAL_NUMBER','${FROM_DID}'));
                             $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_gosubif('$["${PREFIX_TRUNK_'.$trunkprops['trunkid'].'}" != ""]','sub-flp-'.$trunkprops['trunkid'].',s,1'));
-                            $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM is the final dial number
+                            $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM es el número final a marcar
                             $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_macro('dundi-${DIAL_TRUNK}','${OUTNUM}'));
                             $ext->add($tcontext,$trunkprops['trunkid'],'hangit',new ext_hangup());
                             break;
 
                         case 'iax':
                             $trunkprops['tech'] = 'iax2';
-                            // fall-through
+                            // continúa al siguiente caso (fall-through)
                         case 'iax2':
                         case 'pjsip':
                         case 'sip':
                             $trunkcontext  = "from-trunk-".$trunkprops['tech']."-".$trunkprops['channelid'];
                             $ext->add($trunkcontext, '_.', '', new ext_set('GROUP()',$trunkgroup));
                             $ext->add($trunkcontext, '_.', '', new ext_goto('1','${EXTEN}','from-trunk'));
-                            // fall-through
+                            // continúa al siguiente caso (fall-through)
                         case 'zap':
                         case 'dahdi':
                             $ext->add($tcontext, $trunkprops['trunkid'], '', new ext_set('TDIAL_STRING',strtoupper($trunkprops['tech']).'/'.$trunkprops['channelid']));
@@ -2964,7 +2964,7 @@ function core_do_get_config($engine) {
                             $generate_texten = true;
                             break;
 
-                          // TODO we don't have the OUTNUM until later so fix this...
+                          // TODO: no tenemos el OUTNUM hasta más adelante, así que corregir esto...
                         case 'custom':
                             $dial_string = str_replace('$OUTNUM$','${SS}{OUTNUM}',$trunkprops['channelid']);
                             $ext->add($tcontext, $trunkprops['trunkid'], '', new ext_set('SS','$'));
@@ -2975,7 +2975,7 @@ function core_do_get_config($engine) {
                             break;
 
                         case 'enum':
-                            // Not Supported
+                            // No soportado
                             break;
                         default:
                     }
@@ -2996,10 +2996,10 @@ function core_do_get_config($engine) {
                     }
                     $ext->add($tcontext,$tcustom,'',new ext_set('DIAL_NUMBER','${FROM_DID}'));
                     $ext->add($tcontext,$tcustom,'',new ext_gosubif('$["${PREFIX_TRUNK_${DIAL_TRUNK}}" != ""]','sub-flp-${DIAL_TRUNK},s,1'));
-                    $ext->add($tcontext,$tcustom,'',new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM is the final dial number
+                    $ext->add($tcontext,$tcustom,'',new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM es el número final a marcar
 
-                    // Address Security Vulnerability in many earlier versions of Asterisk from an external source tranmitting a
-                    // malicious CID that can cause overflows in the Asterisk code.
+                    // Abordar una vulnerabilidad de seguridad en muchas versiones anteriores de Asterisk, desde una fuente externa que transmite un
+                    // CID malicioso que puede causar desbordamientos en el código de Asterisk.
                     //
                     $ext->add($tcontext, $tcustom, '', new ext_set('CALLERID(number)','${CALLERID(number):0:40}'));
                     $ext->add($tcontext, $tcustom, '', new ext_set('CALLERID(name)','${CALLERID(name):0:40}'));
@@ -3024,12 +3024,12 @@ function core_do_get_config($engine) {
                     }
                     $ext->add($tcontext,$texten,'',new ext_set('DIAL_NUMBER','${FROM_DID}'));
                     $ext->add($tcontext,$texten,'',new ext_gosubif('$["${PREFIX_TRUNK_${DIAL_TRUNK}}" != ""]','sub-flp-${DIAL_TRUNK},s,1'));
-                    $ext->add($tcontext,$texten,'',new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM is the final dial number
+                    $ext->add($tcontext,$texten,'',new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM es el número final a marcar
 
                     $ext->add($tcontext,$texten,'',new ext_set('DIAL_TRUNK_OPTIONS', '${IF($["${DB_EXISTS(TRUNK/${DIAL_TRUNK}/dialopts)}" = "1"]?${DB_RESULT}:${TRUNK_OPTIONS})}'));
                     $ext->add($tcontext,$texten,'',new ext_dial('${TDIAL_STRING}/${OUTNUM}', '${TRUNK_RING_TIMER},${DIAL_TRUNK_OPTIONS}'));
-                    // Address Security Vulnerability in many earlier versions of Asterisk from an external source tranmitting a
-                    // malicious CID that can cause overflows in the Asterisk code.
+                    // Abordar una vulnerabilidad de seguridad en muchas versiones anteriores de Asterisk, desde una fuente externa que transmite un
+                    // CID malicioso que puede causar desbordamientos en el código de Asterisk.
                     //
                     $ext->add($tcontext, $texten, '', new ext_set('CALLERID(number)','${CALLERID(number):0:40}'));
                     $ext->add($tcontext, $texten, '', new ext_set('CALLERID(name)','${CALLERID(name):0:40}'));
@@ -3039,12 +3039,12 @@ function core_do_get_config($engine) {
             }
 
 
-            /* dialplan globals */
-            // modules should NOT use the globals table to store anything!
-            // modules should use $ext->addGlobal("testvar","testval"); in their module_get_config() function instead
-            // I'm cheating for core functionality - do as I say, not as I do ;-)
+            /* globals del dialplan */
+            // ¡los módulos NO deben usar la tabla globals para almacenar nada!
+            // los módulos deben usar $ext->addGlobal("testvar","testval"); en su función module_get_config() en su lugar
+            // Estoy haciendo trampa para la funcionalidad core: haz lo que digo, no lo que hago ;-)
 
-            // Auto add these globals to give access to agi scripts and other needs, unless defined in the global table.
+            // Agregar automáticamente estos globals para dar acceso a scripts agi y otras necesidades, salvo que estén definidos en la tabla globals.
             //
             $amp_conf_globals = core_amp_conf_globals();
 
@@ -3058,18 +3058,18 @@ function core_do_get_config($engine) {
                         $value = ($value) ? 'true':'false';
                     }
                     $ext->addGlobal($global, $value);
-                    // never echo credentials: out() also writes issabelpbx.log
+                    // nunca mostrar credenciales: out() también escribe en issabelpbx.log
                     $shown = preg_match('/PASS|SECRET/i', $global) ? '********' : $value;
                     out(sprintf(__("Added to globals: %s"),"$global = $shown"));
                 }
             }
 
-      // Put the MIXMON_DIR, it needs a trailing / so is special cased here
+      // Poner MIXMON_DIR; necesita una / final, así que se trata como caso especial aquí
       $mixmon_dir = $amp_conf['MIXMON_DIR'] != '' ? $amp_conf['MIXMON_DIR'].'/' : '';
             $ext->addGlobal('MIXMON_DIR', $mixmon_dir);
             out(sprintf(__("Added to globals: %s"),"MIXMON_DIR = $mixmon_dir"));
 
-            // Add some globals that are used by the dialplan
+            // Agregar algunos globals que usa el dialplan
             //
             $add_globals = array(
                 'MIXMON_POST' => 'MIXMON_POST',
@@ -3088,17 +3088,17 @@ function core_do_get_config($engine) {
             }
             unset($add_globals);
 
-            // Put the asterisk version in a global for agi etc.
+            // Poner la versión de asterisk en un global para agi, etc.
             $ext->addGlobal('ASTVERSION', $version);
-            // Put the use of chan_dahdi in a global for dialparties
+            // Poner el uso de chan_dahdi en un global para dialparties
             $ext->addGlobal('ASTCHANDAHDI', $chan_dahdi ? '1' : '0');
-            // Create constant NULL in globals
+            // Crear la constante NULL en globals
             $ext->addGlobal('NULL', '""');
 
-            // Create CallingPresTable to deal with difference that ${CALINGPRES} returns vs. what
-            // SetCallerPres() accepts. This is a workaround that gets resolved in 1.6 where
-            // function CALLINGPRES() is consistent.
-            // This should be fixed in 1.4.20 but for now we keep it in until 1.6
+            // Crear CallingPresTable para manejar la diferencia entre lo que ${CALINGPRES} devuelve y lo que
+            // acepta SetCallerPres(). Esta es una solución alternativa que se resuelve en 1.6, donde la
+            // función CALLINGPRES() es consistente.
+            // Esto debería corregirse en 1.4.20, pero por ahora lo mantenemos hasta 1.6
             //
             if ($ast_lt_16) {
                 $ext->addGlobal('CALLINGPRES_0', 'allowed_not_screened');
@@ -3114,8 +3114,8 @@ function core_do_get_config($engine) {
 
             // ALLOW_SIP_ANON:
             //
-            // This is normally handled in the SIP Settings Module but if that module is not
-            // installed as an interim we will handle it here.
+            // Esto normalmente lo maneja el módulo SIP Settings, pero si ese módulo no está
+            // instalado, lo manejamos aquí como solución provisional.
             //
             if (!function_exists('sipsettings_get')) {
                 $var = 'ALLOW_SIP_ANON';
@@ -3127,9 +3127,9 @@ function core_do_get_config($engine) {
                 out("Core set $var because Sip Settings Module not enabled");
             }
 
-            // Now let's create the required globals for the trunks so outbound routes work. These used to
-            // be stored in the globals table but are not generated by retrieve conf and pulled from the
-            // trunks table
+            // Ahora crear los globals requeridos para los troncales para que funcionen las rutas de salida. Antes se
+            // almacenaban en la tabla globals, pero no los genera retrieve conf y se toman de la
+            // tabla trunks
             //
             $sqlstr = "
                 SELECT `trunkid`, `tech`, `outcid`, `keepcid`, `maxchans`, `failscript`, `dialoutprefix`, `channelid`, `disabled`
@@ -3138,8 +3138,8 @@ function core_do_get_config($engine) {
             $trunks = sql($sqlstr,"getAll",DB_FETCHMODE_ASSOC);
       $trunk_hash = core_trunks_list_dialrules();
 
-      // $has_keepcid_cnum is used when macro-outbound-callerid is generated to determine if we need to insert the
-      // final execif() statement so it is important to be set before then and here
+      // $has_keepcid_cnum se usa cuando se genera macro-outbound-callerid para determinar si hay que insertar la
+      // sentencia execif() final, por lo que es importante establecerlo antes de eso y aquí
       //
       $has_keepcid_cnum = false;
             foreach ($trunks as $trunk) {
@@ -3153,8 +3153,8 @@ function core_do_get_config($engine) {
                 if ($tech == 'CUSTOM') {
                     $ext->addGlobal('OUT_'.$tid, 'AMP:'.$trunk['channelid']);
                 } elseif ($tech == 'SIP' && !core_chan_sip_available()) {
-                    // chan_sip trunk without chan_sip: no SIP/ dial string; OUTDISABLE_<id>=on below
-                    // makes macro-dialout-trunk skip it so the route fails over to its next trunk.
+                    // troncal chan_sip sin chan_sip: sin cadena de marcación SIP/; OUTDISABLE_<id>=on más abajo
+                    // hace que macro-dialout-trunk lo omita, para que la ruta pase a su siguiente troncal.
                     $ext->addGlobal('OUT_'.$tid, '');
                 } else {
                     $ext->addGlobal('OUT_'.$tid, $tech."/".$trunk['channelid']);
@@ -3170,10 +3170,10 @@ function core_do_get_config($engine) {
           $has_keepcid_cnum = true;
         }
 
-        // Generate PREFIX_TRUNK_$tid even if 0 since globals will persist and cause crashes
+        // Generar PREFIX_TRUNK_$tid aunque sea 0, ya que los globals persisten y causarían fallos
         if (isset($trunk_hash[$tid]) && count($trunk_hash)) {
           $patterns = $trunk_hash[$tid];
-          // First, generate the global referencing how many there are
+          // Primero, generar el global que referencia cuántos hay
                     $ext->addGlobal("PREFIX_TRUNK_$tid",count($patterns));
 
           $context = 'sub-flp-'.$tid;
@@ -3185,10 +3185,10 @@ function core_do_get_config($engine) {
 
             $regex_base = $pattern['match_pattern_prefix'].$pattern['match_pattern_pass'];
 
-              // convert asterisk pattern matching into perl regular expression
-            //  - two steps, use $ in place of +
-            //  - next replace $ with +
-            // if you don't do this, the str_replace() walks over itself
+              // convertir el pattern matching de asterisk en una expresión regular perl
+            //  - dos pasos, usar $ en lugar de +
+            //  - luego reemplazar $ por +
+            // si no se hace esto, str_replace() se pisa a sí mismo
               $regex_intermediate = str_replace(
                     array(
                         'X',
@@ -3229,11 +3229,11 @@ function core_do_get_config($engine) {
             }
 
 /*
-; ARG1: type
+; ARG1: tipo
 ;       exten, out, rg, q, conf
 ; ARG2: called_exten
-; ARG3: action (if we know it)
-;       always, never (note dontcare only applies to extensions, group, etc. must specify yes/no)
+; ARG3: acción (si la conocemos)
+;       always, never (nótese que dontcare solo aplica a extensiones, los grupos, etc. deben especificar yes/no)
 ;
  */
       $context = 'sub-record-cancel';
@@ -3304,20 +3304,20 @@ function core_do_get_config($engine) {
       $ext->add($context, $exten, '', new ext_noop_trace('Recording Check ${EXTEN} ${ARG2}'));
       $ext->add($context, $exten, '', new ext_gotoif('$["${REC_POLICY_MODE}"!=""]','callee'));
       $ext->add($context, $exten, '', new ext_set('__REC_POLICY_MODE','${IF($[${LEN(${FROM_DID})}]?${DB(AMPUSER/${ARG2}/recording/in/external)}:${DB(AMPUSER/${ARG2}/recording/in/internal)})}'));
-      /* TODO: this appears to be a bug, ARG3 should never be set. This may be in here because of on-demand recording,
-       *       testing will have to tell. If it needs to be in here it probably was suppose to be REC_POLICY_MODE and
-       *       that should be tried. For now remove and do some testing to flush it out.
+      /* TODO: esto parece ser un error, ARG3 nunca debería estar establecido. Puede estar aquí por la grabación bajo demanda,
+       *       las pruebas lo dirán. Si necesita estar aquí, probablemente se suponía que fuera REC_POLICY_MODE y
+       *       eso debería probarse. Por ahora quitarlo y hacer algunas pruebas para depurarlo.
        *
       $ext->add($context, $exten, '', new ext_execif('$[!${LEN(${ARG3})}]','Return'));
        */
 
-      /* If callee doesn't care, then go to caller to make decision
-       * Otherwise, if caller doesn't care, the go to callee to make decision
-       * Otherwise, if relative priorities are equal, use the global REC_POLICY
-       * Otherwise, use whomever has a higher priority
+      /* Si al callee no le importa, ir al caller para decidir
+       * De lo contrario, si al caller no le importa, ir al callee para decidir
+       * De lo contrario, si las prioridades relativas son iguales, usar el REC_POLICY global
+       * De lo contrario, usar quien tenga mayor prioridad
        */
       $ext->add($context, $exten, '', new ext_gotoif('$["${REC_POLICY_MODE}"="dontcare"]', 'caller'));
-      // If FROM_DID is set it's external so it's always the callee policy that rules
+      // Si FROM_DID está establecido es externo, por lo que siempre manda la política del callee
       $ext->add($context, $exten, '', new ext_gotoif('$["${DB(AMPUSER/${FROMEXTEN}/recording/out/internal)}"="dontcare" | "${FROM_DID}"!=""]', 'callee'));
 
       $ext->add($context, $exten, '', new ext_execif('$[${LEN(${DB(AMPUSER/${FROMEXTEN}/recording/priority)})}]','Set','CALLER_PRI=${DB(AMPUSER/${FROMEXTEN}/recording/priority)}','Set','CALLER_PRI=0'));
@@ -3330,8 +3330,8 @@ function core_do_get_config($engine) {
       $ext->add($context, $exten, '', new ext_gosubif('$["${REC_POLICY_MODE}"="always"]','record,1',false,'${EXTEN},${ARG2},${FROMEXTEN}'));
       $ext->add($context, $exten, '', new ext_return(''));
 
-      // For confernecing we will set the variables (since the actual meetme does the recording) in case an option were to exist to do on-demand recording
-      // of the conference which doesn't currenly seem like it is supported but might.
+      // Para conferencing estableceremos las variables (ya que el meetme real hace la grabación) por si existiera una opción para grabar bajo demanda
+      // la conferencia, lo cual actualmente no parece estar soportado pero podría.
       //
       $exten = 'conf';
       $ext->add($context, $exten, '', new ext_noop_trace('Recording Check ${EXTEN} ${ARG2}'));
@@ -3353,7 +3353,7 @@ function core_do_get_config($engine) {
       $ext->add($context, $exten, '', new ext_set('CDR(recordingfile)','${CALLFILENAME}.${MON_FMT}'));
       $ext->add($context, $exten, '', new ext_return(''));
 
-      /* Queue Recording Section */
+      /* Sección de grabación de colas */
       $exten = 'recq';
       $ext->add($context, $exten, '', new ext_noop_trace('Setting up recording: ${ARG1}, ${ARG2}, ${ARG3}'));
       if (version_compare($amp_conf['ASTVERSION'],'11','le')) {
@@ -3372,8 +3372,8 @@ function core_do_get_config($engine) {
           $ext->add($context, $exten, '', new ext_execif('$[!${CONFBRIDGE_INFO(parties,${ARG2})}]','Set','DB(RECCONF/${ARG2})=${CALLFILENAME}'));
           $ext->add($context, $exten, '', new ext_set('CONFBRIDGE(bridge,record_file)','${MIXMON_DIR}${YEAR}/${MONTH}/${DAY}/${CALLFILENAME}.${MON_FMT}'));
       } else {
-          // Conferencing must set the path to MIXMON_DIR explicitly since unlike other parts of Asterisk
-          // Meetme does not default to the defined monitor directory.
+          // Conferencing debe establecer explícitamente la ruta a MIXMON_DIR ya que, a diferencia de otras partes de Asterisk,
+          // Meetme no usa por defecto el directorio de monitor definido.
           //
           $ext->add($context, $exten, '', new ext_set('__CALLFILENAME','${IF($[${MEETME_INFO(parties,${ARG2})}]?${DB(RECCONF/${ARG2})}:${ARG1}-${ARG2}-${ARG3}-${TIMESTR}-${UNIQUEID})}'));
           $ext->add($context, $exten, '', new ext_execif('$[!${MEETME_INFO(parties,${ARG2})}]','Set','DB(RECCONF/${ARG2})=${CALLFILENAME}'));
@@ -3404,7 +3404,7 @@ function core_do_get_config($engine) {
       $ext->add($context, $exten, '', new ext_macroexit());
 
       /* macro-prepend-cid */
-      // prepend a cid and if set to replace previous prepends, do so, otherwise stack them
+      // anteponer un cid y, si está configurado para reemplazar los prepends anteriores, hacerlo; de lo contrario apilarlos
       // MACRO DEPRECATION
       $mcontext = 'macro-prepend-cid';
       $exten = 's';
@@ -3420,7 +3420,7 @@ function core_do_get_config($engine) {
       $ext->add($mcontext, $exten, '', new ext_set('CALLERID(name)','${RGPREFIX}${CALLERID(name)}'));
 
       /* sub-prepend-cid */
-      // prepend a cid and if set to replace previous prepends, do so, otherwise stack them
+      // anteponer un cid y, si está configurado para reemplazar los prepends anteriores, hacerlo; de lo contrario apilarlos
       //
       $mcontext = 'sub-prepend-cid';
       $exten = 's';
@@ -3438,14 +3438,14 @@ function core_do_get_config($engine) {
       $ext->add($mcontext, $exten, '', new ext_return(''));
 
 
-            /* outbound routes */
+            /* rutas de salida */
 
             $ext->addInclude('from-internal-additional','outbound-allroutes');
             //$ext->add('outbound-allroutes', '_!', '', new ext_macro('user-callerid,SKIPTTL'));
       $ext->add('outbound-allroutes', 'foo', '', new ext_noop('bar'));
       $routes = core_routing_list();
       $trunk_table = core_trunks_listbyid();
-            $trunk_type_needed = array(); // track which macros need to be generated
+            $trunk_type_needed = array(); // rastrear qué macros necesitan generarse
       $delim = $ast_lt_16 ? '|' : ',';
       foreach ($routes as $route) {
         $add_extra_pri1 = array();
@@ -3470,16 +3470,16 @@ function core_do_get_config($engine) {
         $trunks = core_routing_getroutetrunksbyid($route['route_id']);
 
         foreach ($patterns as $pattern) {
-          // returns:
+          // devuelve:
           // array('prepend_digits' => $pattern['prepend_digits'], 'dial_pattern' => $exten, 'offset' => $pos);
           //
           $fpattern = core_routing_formatpattern($pattern);
           $exten = $fpattern['dial_pattern'];
           $offset = $fpattern['offset'] == 0 ? '':':'.$fpattern['offset'];
 
-          // This will not get called, but it fixes some things like custom-context or other possible custom uses of these
-          // generated contexts that don't have an 'outbound-allroutes' wrapper around them, of course in those cases the
-          // CID part of the dialplan will not get executed
+          // Esto no se invocará, pero corrige algunas cosas como custom-context u otros posibles usos personalizados de estos
+          // contextos generados que no tienen un envoltorio 'outbound-allroutes'; por supuesto, en esos casos la
+          // parte de CID del dialplan no se ejecutará
           if (!isset($add_extra_pri1[$fpattern['base_pattern']])) {
             if ($route['intracompany_route'] != '') {
               $ext->add($context, $fpattern['base_pattern'], '', new ext_macro('user-callerid,LIMIT'));
@@ -3500,12 +3500,12 @@ function core_do_get_config($engine) {
                         $ext->add($context, $exten, '', new ext_set("ROUTE_CIDSAVE",'${CALLERID(all)}'));
                     }
 
-                    // Conditionally Add Divesion Header if the call was diverted
+                    // Agregar condicionalmente la cabecera Diversion si la llamada fue desviada
                     if ($amp_conf['DIVERSIONHEADER']) {
                         $ext->add($context, $exten, '', new ext_gosubif('$[${LEN(${FROM_DID})}>0 & "${FROM_DID}"!="s"]','sub-diversion-header,s,1'));
                     }
 
-          // if VQA present and configured call it
+          // si hay VQA presente y configurado, llamarlo
           if ($amp_conf['AST_APP_VQA'] && $amp_conf['DITECH_VQA_OUTBOUND']) {
                         $ext->add($context, $exten, '', new ext_vqa($amp_conf['DITECH_VQA_OUTBOUND']));
           }
@@ -3557,9 +3557,9 @@ function core_do_get_config($engine) {
             }
           }
                     if ($route['dest']) {
-                        // Put back the saved CID since each trunk attempt screws with it and set KEEPCID since this is
-                        // a form of forwarding at this point. We could use REALCALLERIDNUM but that doesn't preserve CNAM
-                        // which may be wiped out and we may want it.
+                        // Restaurar el CID guardado, ya que cada intento de troncal lo altera, y establecer KEEPCID ya que esto es
+                        // una forma de reenvío en este punto. Podríamos usar REALCALLERIDNUM, pero eso no preserva CNAM,
+                        // que puede haberse borrado y podríamos quererlo.
                         //
                         $ext->add($context, $exten, '', new ext_noop_trace('All trunks failed calling ${EXTEN}, going to destination'));
                         $ext->add($context, $exten, '', new ext_set('CALLERID(all)','${ROUTE_CIDSAVE}'));
@@ -3575,14 +3575,14 @@ function core_do_get_config($engine) {
 
             general_generate_indications();
 
-            // "blackhole" destinations
+            // destinos "blackhole"
             $ext->add('app-blackhole', 'hangup', '', new ext_noop('Blackhole Dest: Hangup'));
             $ext->add('app-blackhole', 'hangup', '', new ext_hangup());
 
             $ext->add('app-blackhole', 'zapateller', '', new ext_noop('Blackhole Dest: Play SIT Tone'));
             $ext->add('app-blackhole', 'zapateller', '', new ext_answer());
             $ext->add('app-blackhole', 'zapateller', '', new ext_zapateller());
-            // Should hangup ?
+            // ¿Debería colgar?
             // $ext->add('app-blackhole', 'zapateller', '', new ext_hangup());
 
             $ext->add('app-blackhole', 'musiconhold', '', new ext_noop('Blackhole Dest: Put caller on hold forever'));
@@ -3639,12 +3639,12 @@ function core_do_get_config($engine) {
                     $ext->add($context, $exten, '', new ext_return(''));
                 }
 
-                // Don't display anything if presencestate is unknown (Coding bug)
+                // No mostrar nada si presencestate es desconocido (error de codificación)
                 $exten = '_state-.';
                 $ext->add($context, $exten, '', new ext_setvar('PRESENCESTATE_DISPLAY', ''));
                 $ext->add($context, $exten, '', new ext_return(''));
 
-                // Don't display anything if presencestate is empty (not set).
+                // No mostrar nada si presencestate está vacío (no establecido).
                 $exten = 'state-';
                 $ext->add($context, $exten, '', new ext_setvar('PRESENCESTATE_DISPLAY', ''));
                 $ext->add($context, $exten, '', new ext_return(''));
@@ -3655,11 +3655,11 @@ function core_do_get_config($engine) {
             ; [macro-confirm]
             ;------------------------------------------------------------------------
             ; CONTEXT:      macro-confirm
-            ; PURPOSE:      added default message if none supplied
+            ; PURPOSE:      se agregó un mensaje predeterminado si no se suministra ninguno
             ;
-            ; Follom-Me and Ringgroups provide an option to supply a message to be
-            ; played as part of the confirmation. These changes have added a default
-            ; message if none is supplied.
+            ; Follow-Me y Ringgroups ofrecen una opción para suministrar un mensaje que se
+            ; reproduce como parte de la confirmación. Estos cambios agregaron un mensaje
+            ; predeterminado si no se suministra ninguno.
             ;
             ;------------------------------------------------------------------------
             */
@@ -3744,8 +3744,8 @@ function core_do_get_config($engine) {
             ;------------------------------------------------------------------------
             ; [macro-auto-confirm]
             ;------------------------------------------------------------------------
-            ; This macro is called from ext-local-confirm to auto-confirm a call so that other extensions
-            ; are aware that the call has been answered.
+            ; Esta macro se invoca desde ext-local-confirm para auto-confirmar una llamada de modo que las demás extensiones
+            ; sepan que la llamada fue contestada.
             ;
             ;------------------------------------------------------------------------
             */
@@ -3760,7 +3760,7 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_dbdel('RG/${ARG1}/${UNIQCHAN}'));
             $ext->add($context, $exten, '', new ext_noop_trace('DIALEDPEERNUMBER: ${DIALEDPEERNUMBER} CID: ${CALLERID(all)}'));
             if ($amp_conf['AST_FUNC_MASTER_CHANNEL'] && $amp_conf['AST_FUNC_CONNECTEDLINE']) {
-                // Check that it is numeric so we don't pollute it with odd dialplan stuff like FMGL-blah from followme
+                // Comprobar que sea numérico para no contaminarlo con cosas raras del dialplan como FMGL-blah de followme
                 $ext->add($context, $exten, '', new ext_execif('$[!${REGEX("[^0-9]" ${DIALEDPEERNUMBER})} && "${DB(AMPUSER/${AMPUSER}/cidname)}" != ""]', 'Set', 'MASTER_CHANNEL(CONNECTEDLINE(num))=${DIALEDPEERNUMBER}'));
                 $ext->add($context, $exten, '', new ext_execif('$[!${REGEX("[^0-9]" ${DIALEDPEERNUMBER})} && "${DB(AMPUSER/${AMPUSER}/cidname)}" != ""]', 'Set', 'MASTER_CHANNEL(CONNECTEDLINE(name))=${DB(AMPUSER/${DIALEDPEERNUMBER}/cidname)}'));
             }
@@ -3769,9 +3769,9 @@ function core_do_get_config($engine) {
             ;------------------------------------------------------------------------
             ; [macro-auto-blkvm]
             ;------------------------------------------------------------------------
-            ; This macro is called for any extension dialed form a queue, ringgroup
-            ; or followme, so that the answering extension can clear the voicemail block
-            ; override allow subsequent transfers to properly operate.
+            ; Esta macro se invoca para cualquier extensión marcada desde una cola, ringgroup
+            ; o followme, para que la extensión que contesta pueda limpiar el bloqueo de voicemail
+            ; y permitir que las transferencias posteriores funcionen correctamente.
             ;
             ;------------------------------------------------------------------------
             */
@@ -3785,7 +3785,7 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_macro('blkvm-clr'));
             $ext->add($context, $exten, '', new ext_noop_trace('DIALEDPEERNUMBER: ${DIALEDPEERNUMBER} CID: ${CALLERID(all)}'));
             if ($amp_conf['AST_FUNC_MASTER_CHANNEL'] && $amp_conf['AST_FUNC_CONNECTEDLINE']) {
-                // Check that it is numeric so we don't pollute it with odd dialplan stuff like FMGL-blah from followme
+                // Comprobar que sea numérico para no contaminarlo con cosas raras del dialplan como FMGL-blah de followme
                 $ext->add($context, $exten, '', new ext_execif('$[!${REGEX("[^0-9]" ${DIALEDPEERNUMBER})} && "${DB(AMPUSER/${AMPUSER}/cidname)}" != ""]', 'Set', 'MASTER_CHANNEL(CONNECTEDLINE(num))=${DIALEDPEERNUMBER}'));
                 $ext->add($context, $exten, '', new ext_execif('$[!${REGEX("[^0-9]" ${DIALEDPEERNUMBER})} && "${DB(AMPUSER/${AMPUSER}/cidname)}" != ""]', 'Set', 'MASTER_CHANNEL(CONNECTEDLINE(name))=${DB(AMPUSER/${DIALEDPEERNUMBER}/cidname)}'));
             }
@@ -3794,12 +3794,12 @@ function core_do_get_config($engine) {
             ;------------------------------------------------------------------------
             ; [sub-pincheck]
             ;------------------------------------------------------------------------
-            ; This subroutine checks the pincode and then resets the CDR from that point
-            ; if the pincode passes. This way the billsec and duration fields are set
-            ; properly for pin dialing.
+            ; Esta subrutina comprueba el pincode y luego restablece el CDR desde ese punto
+            ; si el pincode es válido. Así los campos billsec y duration se establecen
+            ; correctamente para la marcación con pin.
             ;
-            ; ${ARG3} is the pincode if this was called, used by dialout-trunk, dialout-enum
-            ; and dialout-dundi
+            ; ${ARG3} es el pincode si se llamó así, usado por dialout-trunk, dialout-enum
+            ; y dialout-dundi
             ;
             ;------------------------------------------------------------------------
             */
@@ -3809,26 +3809,26 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_resetcdr(''));
             $ext->add($context, $exten, '', new ext_return(''));
 
-            // Subroutine to add diversion header with reason code "no-answer" unless provided differently elsewhere in the dialplan to indicate
-            // the reason for the diversion (e.g. CFB could set it to busy)
+            // Subrutina para agregar la cabecera Diversion con el código de razón "no-answer", salvo que se indique otra cosa en otra parte del dialplan, para indicar
+            // el motivo del desvío (p. ej. CFB podría establecerlo en busy)
             //
             if ($amp_conf['DIVERSIONHEADER']) {
                 $context = 'sub-diversion-header';
                 $exten = 's';
                 $ext->add($context, $exten, '', new ext_set('DIVERSION_REASON', '${IF($[${LEN(${DIVERSION_REASON})}=0]?no-answer:${DIVERSION_REASON})}'));
-                // Stored in the SIPHEADERS hash; func-apply-sipheaders adds it on the outbound channel (PJSIP_HEADER, or SIPAddHeader when chan_sip is loaded)
+                // Se guarda en el hash SIPHEADERS; func-apply-sipheaders lo agrega en el canal de salida (PJSIP_HEADER, o SIPAddHeader cuando chan_sip está cargado)
                 $ext->add($context, $exten, '', new ext_set('HASH(__SIPHEADERS,Diversion)', '<tel:${FROM_DID}>\;reason=${DIVERSION_REASON}\;screen=no\;privacy=off'));
                 $ext->add($context, $exten, '', new ext_return(''));
             }
 
             /*
-             * dialout using a trunk, using pattern matching (don't strip any prefix)
-             * arg1 = trunk number, arg2 = number, arg3 = route password
+             * marcar usando un troncal, con pattern matching (sin quitar ningún prefijo)
+             * arg1 = número de troncal, arg2 = número, arg3 = contraseña de la ruta
              *
-             * MODIFIED (PL)
+             * MODIFICADO (PL)
              *
-             * Modified both Dial() commands to include the new TRUNK_OPTIONS from the general
-             * screen of AMP
+             * Se modificaron ambos comandos Dial() para incluir los nuevos TRUNK_OPTIONS de la pantalla
+             * general de AMP
              */
             if (function_exists('outroutemsg_get')) {
                 $trunkreportmsg_ids = outroutemsg_get();
@@ -3838,11 +3838,11 @@ function core_do_get_config($engine) {
                 $trunkreportmsg_ids = array('no_answer_msg_id' => -1, 'invalidnmbr_msg_id' => -1);
             }
 
-            // Since rarely used only generate this dialplan if are using this feature
+            // Como se usa poco, generar este dialplan solo si se usa esta función
             //
             $generate_trunk_monitor_failure = false;
             foreach ($trunk_table as $tid => $tdetails) {
-                // assign and if true no need to continue
+                // asignar y, si es verdadero, no hace falta continuar
                 if ($generate_trunk_monitor_failure = $generate_trunk_monitor_failure || $tdetails['failscript']) {
                     break;
                 }
@@ -3855,26 +3855,26 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_execif('$["${DIRECTION}" = "INBOUND"]', 'Set', 'DIAL_OPTIONS=${STRREPLACE(DIAL_OPTIONS,T)}'));
             $ext->add($context, $exten, '', new ext_gosubif('$[$["${ARG3}" != ""] & $["${DB(AMPUSER/${AMPUSER}/pinless)}" != "NOPASSWD"]]','sub-pincheck,s,1'));
             $ext->add($context, $exten, '', new ext_gotoif('$["x${OUTDISABLE_${DIAL_TRUNK}}" = "xon"]', 'disabletrunk,1'));
-            $ext->add($context, $exten, '', new ext_set('DIAL_NUMBER', '${ARG2}')); // fixlocalprefix depends on this
-            $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK_OPTIONS', '${DIAL_OPTIONS}')); // will be reset to TRUNK_OPTIONS if not intra-company
+            $ext->add($context, $exten, '', new ext_set('DIAL_NUMBER', '${ARG2}')); // fixlocalprefix depende de esto
+            $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK_OPTIONS', '${DIAL_OPTIONS}')); // se restablecerá a TRUNK_OPTIONS si no es intra-company
             $ext->add($context, $exten, '', new ext_set('OUTBOUND_GROUP', 'OUT_${DIAL_TRUNK}'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${OUTMAXCHANS_${DIAL_TRUNK}}foo" = "foo"]', 'nomax'));
             $ext->add($context, $exten, '', new ext_gotoif('$[ ${GROUP_COUNT(OUT_${DIAL_TRUNK})} >= ${OUTMAXCHANS_${DIAL_TRUNK}} ]', 'chanfull'));
-            $ext->add($context, $exten, 'nomax', new ext_gotoif('$["${INTRACOMPANYROUTE}" = "YES"]', 'skipoutcid'));  // Set to YES if treated like internal
+            $ext->add($context, $exten, 'nomax', new ext_gotoif('$["${INTRACOMPANYROUTE}" = "YES"]', 'skipoutcid'));  // Establecer en YES si se trata como interno
             $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK_OPTIONS', '${IF($["${DB_EXISTS(TRUNK/${DIAL_TRUNK}/dialopts)}" = "1"]?${DB_RESULT}:${TRUNK_OPTIONS})}'));
             $ext->add($context, $exten, '', new ext_macro('outbound-callerid', '${DIAL_TRUNK}'));
-            $ext->add($context, $exten, 'skipoutcid', new ext_gosubif('$["${PREFIX_TRUNK_${DIAL_TRUNK}}" != ""]','sub-flp-${DIAL_TRUNK},s,1'));  // this sets DIAL_NUMBER to the proper dial string for this trunk
-            $ext->add($context, $exten, '', new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM is the final dial number
-            $ext->add($context, $exten, '', new ext_set('custom', '${CUT(OUT_${DIAL_TRUNK},:,1)}'));  // Custom trunks are prefixed with "AMP:"
+            $ext->add($context, $exten, 'skipoutcid', new ext_gosubif('$["${PREFIX_TRUNK_${DIAL_TRUNK}}" != ""]','sub-flp-${DIAL_TRUNK},s,1'));  // esto establece DIAL_NUMBER con la cadena de marcación adecuada para este troncal
+            $ext->add($context, $exten, '', new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM es el número final a marcar
+            $ext->add($context, $exten, '', new ext_set('custom', '${CUT(OUT_${DIAL_TRUNK},:,1)}'));  // Los troncales personalizados llevan el prefijo "AMP:"
 
-            // Back to normal processing, whether intracompany or not.
-            // But add the macro-setmusic if we don't want music on this outbound call
-            // if FORCE_CONFIRM then that macro will set any necessary MOHCLASS, and we will also call the confirm macro
+            // Volver al procesamiento normal, sea intracompany o no.
+            // Pero agregar macro-setmusic si no queremos música en esta llamada de salida
+            // si FORCE_CONFIRM, esa macro establecerá cualquier MOHCLASS necesario y también llamaremos a la macro de confirmación
             $ext->add($context, $exten, '', new ext_execif('$["${MOHCLASS}"!="default" & "${MOHCLASS}"!="" & "${FORCE_CONFIRM}"="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=U(macro-setmusic^${MOHCLASS})${DIAL_TRUNK_OPTIONS}'));
             $ext->add($context, $exten, '', new ext_execif('$["${FORCE_CONFIRM}"!="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=${DIAL_TRUNK_OPTIONS}U(macro-confirm)'));
 
-            // This macro call will always be blank and is provided as a hook for customization required prior to making a call
-            // such as adding SIP header information or other requirements. All the channel variables from above are present
+            // Esta llamada de macro siempre estará en blanco y se ofrece como hook para la personalización requerida antes de hacer una llamada,
+            // como agregar información de cabeceras SIP u otros requisitos. Todas las variables de canal de arriba están presentes
 
             $ext->add($context, $exten, 'gocall', new ext_macro('dialout-trunk-predial-hook'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${PREDIAL_HOOK_RET}" = "BYPASS"]', 'bypass,1'));
@@ -3891,15 +3891,15 @@ function core_do_get_config($engine) {
 
             $ext->add($context, $exten, '', new ext_set('DIALSTR', '${OUT_${DIAL_TRUNK}}/${OUTNUM}')); 
             $ext->add($context, $exten, '', new ext_gosubif('$["${DIALSTR:0:5}" = "PJSIP"]','pjsipdial,1'));
-            $ext->add($context, $exten, '', new ext_dial('${DIALSTR}', '${TRUNK_RING_TIMER},${DIAL_TRUNK_OPTIONS}b(func-apply-sipheaders^s^1)'));  // Regular Trunk Dial
+            $ext->add($context, $exten, '', new ext_dial('${DIALSTR}', '${TRUNK_RING_TIMER},${DIAL_TRUNK_OPTIONS}b(func-apply-sipheaders^s^1)'));  // Marcación regular por troncal
             $ext->add($context, $exten, '', new ext_noop('Dial failed for some reason with DIALSTATUS = ${DIALSTATUS} and HANGUPCAUSE = ${HANGUPCAUSE}'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${ARG4}" = "on"]','continue,1', 's-${DIALSTATUS},1'));
 
             $ext->add($context, $exten, 'customtrunk', new ext_set('pre_num', '${CUT(OUT_${DIAL_TRUNK},$,1)}'));
-            $ext->add($context, $exten, '', new ext_set('the_num', '${CUT(OUT_${DIAL_TRUNK},$,2)}'));  // this is where we expect to find string OUTNUM
+            $ext->add($context, $exten, '', new ext_set('the_num', '${CUT(OUT_${DIAL_TRUNK},$,2)}'));  // aquí esperamos encontrar la cadena OUTNUM
             $ext->add($context, $exten, '', new ext_set('post_num', '${CUT(OUT_${DIAL_TRUNK},$,3)}'));
-            $ext->add($context, $exten, '', new ext_gotoif('$["${the_num}" = "OUTNUM"]', 'outnum', 'skipoutnum'));  // if we didn't find "OUTNUM", then skip to Dial
-            $ext->add($context, $exten, 'outnum', new ext_set('the_num', '${OUTNUM}'));  // replace "OUTNUM" with the actual number to dial
+            $ext->add($context, $exten, '', new ext_gotoif('$["${the_num}" = "OUTNUM"]', 'outnum', 'skipoutnum'));  // si no encontramos "OUTNUM", saltar a Dial
+            $ext->add($context, $exten, 'outnum', new ext_set('the_num', '${OUTNUM}'));  // reemplazar "OUTNUM" por el número real a marcar
             $ext->add($context, $exten, 'skipoutnum', new ext_dial('${pre_num:4}${the_num}${post_num}', '${TRUNK_RING_TIMER},${DIAL_TRUNK_OPTIONS}b(func-apply-sipheaders^s^1)'));
             $ext->add($context, $exten, '', new ext_noop('Dial failed for some reason with DIALSTATUS = ${DIALSTATUS} and HANGUPCAUSE = ${HANGUPCAUSE}'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${ARG4}" = "on"]','continue,1', 's-${DIALSTATUS},1'));
@@ -3914,15 +3914,15 @@ function core_do_get_config($engine) {
 
             $exten = 's-BUSY';
             /*
-            * HANGUPCAUSE 17 = Busy, or SIP 486 Busy everywhere
+            * HANGUPCAUSE 17 = Ocupado, o SIP 486 Busy everywhere
             */
             $ext->add($context, $exten, '', new ext_noop('Dial failed due to trunk reporting BUSY - giving up'));
             $ext->add($context, $exten, '', new ext_playtones('busy'));
             $ext->add($context, $exten, '', new ext_busy(20));
 
             /*
-            * There are reported bugs in Asterisk Blind Trasfers that result in Dial() returning and continuing
-            * execution with a status of ANSWER. So we hangup at this point
+            * Hay errores reportados en las transferencias ciegas de Asterisk que hacen que Dial() regrese y continúe
+            * la ejecución con estado ANSWER. Así que colgamos en este punto
             */
             $exten = 's-ANSWER';
             $ext->add($context, $exten, '', new ext_noop('Call successfully answered - Hanging up now'));
@@ -3930,8 +3930,8 @@ function core_do_get_config($engine) {
 
             $exten = 's-NOANSWER';
             /*
-            * HANGUPCAUSE 18 = No User Responding, or SIP 408 Request Timeout
-            * HANGUPCAUSE 19 = No Answer From The User, or SIP 480 Temporarily unavailable, SIP 483 To many hops
+            * HANGUPCAUSE 18 = Ningún usuario responde, o SIP 408 Request Timeout
+            * HANGUPCAUSE 19 = Sin respuesta del usuario, o SIP 480 Temporarily unavailable, SIP 483 Too many hops
             */
             $ext->add($context, $exten, '', new ext_noop('Dial failed due to trunk reporting NOANSWER - giving up'));
             $ext->add($context, $exten, '', new ext_progress());
@@ -3951,7 +3951,7 @@ function core_do_get_config($engine) {
 
             $exten = 's-INVALIDNMBR';
             /*
-            * HANGUPCAUSE 28 = Address Incomplete, or SIP 484 Address Incomplete
+            * HANGUPCAUSE 28 = Dirección incompleta, o SIP 484 Address Incomplete
             */
             $ext->add($context, $exten, '', new ext_noop('Dial failed due to trunk reporting Address Incomplete - giving up'));
             $ext->add($context, $exten, '', new ext_progress());
@@ -3998,7 +3998,7 @@ function core_do_get_config($engine) {
             $ext->add($context, 'bypass', '', new ext_noop('TRUNK: ${OUT_${DIAL_TRUNK}} BYPASSING because dialout-trunk-predial-hook'));
 
             $ext->add($context, 'h', '', new ext_macro('hangupcall'));
-            } // if trunk_type_needed
+            } // si trunk_type_needed
 
 
             $context = 'macro-dialout-dundi';
@@ -4006,29 +4006,29 @@ function core_do_get_config($engine) {
             $exten = 's';
 
             /*
-             * Dialout Dundi Trunk
+             * Troncal Dundi de salida (Dialout)
              */
             $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK', '${ARG1}'));
             $ext->add($context, $exten, '', new ext_gosubif('$[$["${ARG3}" != ""] & $["${DB(AMPUSER/${AMPUSER}/pinless)}" != "NOPASSWD"]]','sub-pincheck,s,1'));
             $ext->add($context, $exten, '', new ext_gotoif('$["x${OUTDISABLE_${DIAL_TRUNK}}" = "xon"]', 'disabletrunk,1'));
-            $ext->add($context, $exten, '', new ext_set('DIAL_NUMBER', '${ARG2}')); // fixlocalprefix depends on this
-            $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK_OPTIONS', '${DIAL_OPTIONS}')); // will be reset to TRUNK_OPTIONS if not intra-company
+            $ext->add($context, $exten, '', new ext_set('DIAL_NUMBER', '${ARG2}')); // fixlocalprefix depende de esto
+            $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK_OPTIONS', '${DIAL_OPTIONS}')); // se restablecerá a TRUNK_OPTIONS si no es intra-company
             $ext->add($context, $exten, '', new ext_set('OUTBOUND_GROUP', 'OUT_${DIAL_TRUNK}'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${OUTMAXCHANS_${DIAL_TRUNK}}foo" = "foo"]', 'nomax'));
             $ext->add($context, $exten, '', new ext_gotoif('$[ ${GROUP_COUNT(OUT_${DIAL_TRUNK})} >= ${OUTMAXCHANS_${DIAL_TRUNK}} ]', 'chanfull'));
-            $ext->add($context, $exten, 'nomax', new ext_gotoif('$["${INTRACOMPANYROUTE}" = "YES"]', 'skipoutcid'));  // Set to YES if treated like internal
+            $ext->add($context, $exten, 'nomax', new ext_gotoif('$["${INTRACOMPANYROUTE}" = "YES"]', 'skipoutcid'));  // Establecer en YES si se trata como interno
             $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK_OPTIONS', '${IF($["${DB_EXISTS(TRUNK/${DIAL_TRUNK}/dialopts)}" = "1"]?${DB_RESULT}:${TRUNK_OPTIONS})}'));
             $ext->add($context, $exten, '', new ext_macro('outbound-callerid', '${DIAL_TRUNK}'));
-            $ext->add($context, $exten, 'skipoutcid', new ext_gosubif('$["${PREFIX_TRUNK_${DIAL_TRUNK}}" != ""]','sub-flp-${DIAL_TRUNK},s,1'));  // manipulate DIAL_NUMBER
-            $ext->add($context, $exten, '', new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM is the final dial number
+            $ext->add($context, $exten, 'skipoutcid', new ext_gosubif('$["${PREFIX_TRUNK_${DIAL_TRUNK}}" != ""]','sub-flp-${DIAL_TRUNK},s,1'));  // manipular DIAL_NUMBER
+            $ext->add($context, $exten, '', new ext_set('OUTNUM', '${OUTPREFIX_${DIAL_TRUNK}}${DIAL_NUMBER}'));  // OUTNUM es el número final a marcar
 
-            // Back to normal processing, whether intracompany or not.
-            // But add the macro-setmusic if we don't want music on this outbound call
+            // Volver al procesamiento normal, sea intracompany o no.
+            // Pero agregar macro-setmusic si no queremos música en esta llamada de salida
             $ext->add($context, $exten, '', new ext_execif('$["${MOHCLASS}"!="default" & "${MOHCLASS}"!="" & "${FORCE_CONFIRM}"="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=U(macro-setmusic^${MOHCLASS})${DIAL_TRUNK_OPTIONS}'));
             $ext->add($context, $exten, '', new ext_execif('$["${FORCE_CONFIRM}"!="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=${DIAL_TRUNK_OPTIONS}U(macro-confirm)'));
 
-            // This macro call will always be blank and is provided as a hook for customization required prior to making a call
-            // such as adding SIP header information or other requirements. All the channel variables from above are present
+            // Esta llamada de macro siempre estará en blanco y se ofrece como hook para la personalización requerida antes de hacer una llamada,
+            // como agregar información de cabeceras SIP u otros requisitos. Todas las variables de canal de arriba están presentes
 
             $ext->add($context, $exten, 'gocall', new ext_macro('dialout-dundi-predial-hook'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${PREDIAL_HOOK_RET}" = "BYPASS"]', 'bypass,1'));
@@ -4046,15 +4046,15 @@ function core_do_get_config($engine) {
 
             $exten = 's-BUSY';
             /*
-            * HANGUPCAUSE 17 = Busy, or SIP 486 Busy everywhere
+            * HANGUPCAUSE 17 = Ocupado, o SIP 486 Busy everywhere
             */
             $ext->add($context, $exten, '', new ext_noop('Dial failed due to trunk reporting BUSY - giving up'));
             $ext->add($context, $exten, '', new ext_playtones('busy'));
             $ext->add($context, $exten, '', new ext_busy(20));
 
             /*
-            * There are reported bugs in Asterisk Blind Trasfers that result in Dial() returning and continuing
-            * execution with a status of ANSWER. So we hangup at this point
+            * Hay errores reportados en las transferencias ciegas de Asterisk que hacen que Dial() regrese y continúe
+            * la ejecución con estado ANSWER. Así que colgamos en este punto
             */
             $exten = 's-ANSWER';
             $ext->add($context, $exten, '', new ext_noop('Call successfully answered - Hanging up now'));
@@ -4062,8 +4062,8 @@ function core_do_get_config($engine) {
 
             $exten = 's-NOANSWER';
             /*
-            * HANGUPCAUSE 18 = No User Responding, or SIP 408 Request Timeout
-            * HANGUPCAUSE 19 = No Answer From The User, or SIP 480 Temporarily unavailable, SIP 483 To many hops
+            * HANGUPCAUSE 18 = Ningún usuario responde, o SIP 408 Request Timeout
+            * HANGUPCAUSE 19 = Sin respuesta del usuario, o SIP 480 Temporarily unavailable, SIP 483 Too many hops
             */
             $ext->add($context, $exten, '', new ext_noop('Dial failed due to trunk reporting NOANSWER - giving up'));
             $ext->add($context, $exten, '', new ext_progress());
@@ -4083,7 +4083,7 @@ function core_do_get_config($engine) {
 
             $exten = 's-INVALIDNMBR';
             /*
-            * HANGUPCAUSE 28 = Address Incomplete, or SIP 484 Address Incomplete
+            * HANGUPCAUSE 28 = Dirección incompleta, o SIP 484 Address Incomplete
             */
             $ext->add($context, $exten, '', new ext_noop('Dial failed due to trunk reporting Address Incomplete - giving up'));
             $ext->add($context, $exten, '', new ext_progress());
@@ -4130,22 +4130,22 @@ function core_do_get_config($engine) {
             $ext->add($context, 'bypass', '', new ext_noop('TRUNK: ${OUT_${DIAL_TRUNK}} BYPASSING because dialout-dundi-predial-hook'));
 
             $ext->add($context, 'h', '', new ext_macro('hangupcall'));
-            } // if trunk_type_needed
+            } // si trunk_type_needed
 
 
             /*
                 ;-------------------------------------------------------------------------------
                 ; macro-privacy-mgr:
                 ;
-                ; Privacy Manager Macro makes sure that any calls that don't pass the privacy manager are presented
-                ; with congestion since there have been observed cases of the call continuing if not stopped with a
-                ; congestion, and this provides a slightly more friendly 'sorry' message in case the user is
-                ; legitimately trying to be cooperative.
+                ; La macro Privacy Manager se asegura de que cualquier llamada que no pase el privacy manager reciba
+                ; congestión, ya que se han observado casos en que la llamada continúa si no se detiene con una
+                ; congestión, y esto proporciona un mensaje de 'lo sentimos' algo más amable por si el usuario
+                ; está intentando cooperar legítimamente.
                 ;
-                ; Note: the following options are configurable in privacy.conf:
+                ; Nota: las siguientes opciones son configurables en privacy.conf:
                 ;
-                ;    maxretries = 3 ; default value, number of retries before failing
-                ;    minlength = 10 ; default value, number of digits to be accepted as valid CID
+                ;    maxretries = 3 ; valor predeterminado, número de reintentos antes de fallar
+                ;    minlength = 10 ; valor predeterminado, número de dígitos aceptados como CID válido
                 ;
                 ;-------------------------------------------------------------------------------
              */
@@ -4168,11 +4168,11 @@ function core_do_get_config($engine) {
             $ext->add($context, 'h', '', new ext_hangup());
 
             /*
-             * sets the CallerID of the device to that of the logged in user
+             * establece el CallerID del dispositivo con el del usuario conectado
              *
-             * ${AMPUSER} is set upon return to the real user despite any aliasing that may
-             * have been set as a result of the AMPUSER/<nnn>/cidnum field. This is used by
-             * features like DND, CF, etc. to set the proper structure on aliased instructions
+             * ${AMPUSER} se establece al regresar con el usuario real a pesar de cualquier alias que pueda
+             * haberse establecido como resultado del campo AMPUSER/<nnn>/cidnum. Esto lo usan
+             * funciones como DND, CF, etc. para establecer la estructura adecuada en instrucciones con alias
              */
             $context = 'macro-user-callerid';
             $exten = 's';
@@ -4180,11 +4180,11 @@ function core_do_get_config($engine) {
             //$ext->add($context, $exten, '', new ext_noop('user-callerid: ${CALLERID(name)} ${CALLERID(number)}'));
 
             $ext->add($context, $exten, '', new ext_set('TOUCH_MONITOR','${UNIQUEID}'));
-            // make sure AMPUSER is set if it doesn't get set below
+            // asegurar que AMPUSER esté establecido si no se establece más abajo
             $ext->add($context, $exten, '', new ext_set('AMPUSER', '${IF($["${AMPUSER}" = ""]?${CALLERID(number)}:${AMPUSER})}'));
 
             if ($amp_conf['QUEUES_LOG_TRANSFERS'] !== false) {
-                // Log TRANSFER in queue_log if a BLINDTRANSFER is detected from a queue call
+                // Registrar TRANSFER en queue_log si se detecta un BLINDTRANSFER desde una llamada de cola
                 $ext->add($context, $exten, '', new ext_gotoif('$["${BLINDTRANSFER}" != "" & "${FROMQ}" != ""]', 'trq'));
                 $ext->add($context, $exten, '', new ext_gotoif('$["x" = "x"]', 'resume'));
                 $ext->add($context, $exten, 'trq', new ext_gotoif('$["x${NODEST}" = "x"]', 'resume'));
@@ -4200,18 +4200,18 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_execif('$["${REALCALLERIDNUM:1:2}" = ""]', 'Set', 'REALCALLERIDNUM=${CALLERID(number)}'));
             $ext->add($context, $exten, '', new ext_set('AMPUSER', '${DB(DEVICE/${REALCALLERIDNUM}/user)}'));
 
-            // Device & User: If they're not signed in, then they can't do anything.
+            // Dispositivo y usuario: si no han iniciado sesión, no pueden hacer nada.
             $ext->add($context, $exten, '', new ext_gotoif('$["${AMPUSER}" = "none"]', 'limit'));
 
             $ext->add($context, $exten, '', new ext_set('AMPUSERCIDNAME', '${DB(AMPUSER/${AMPUSER}/cidname)}'));
             $ext->add($context, $exten, '', new ext_gotoif('$["${AMPUSERCIDNAME:1:2}" = ""]', 'report'));
 
-            // user may masquerade as a different user internally, so set the internal cid as indicated
-            // but keep the REALCALLERID which is used to determine their true identify and lookup info
-            // during outbound calls.
+            // el usuario puede hacerse pasar por otro usuario internamente, así que establecer el cid interno según se indica
+            // pero conservar REALCALLERID, que se usa para determinar su identidad real y buscar información
+            // durante las llamadas de salida.
             $ext->add($context, $exten, '', new ext_set('AMPUSERCID', '${IF($["${ARG2}" != "EXTERNAL" & "${DB_EXISTS(AMPUSER/${AMPUSER}/cidnum)}" = "1"]?${DB_RESULT}:${AMPUSER})}'));
 
-            // If there is a defined dialopts then use it, otherwise use the global default
+            // Si hay dialopts definidos, usarlos; de lo contrario usar el valor global predeterminado
             //
             $ext->add($context, $exten, '', new ext_set('__DIAL_OPTIONS', '${IF($["${DB_EXISTS(AMPUSER/${AMPUSER}/dialopts)}" = "1"]?${DB_RESULT}:${DIAL_OPTIONS})}'));
 
@@ -4221,14 +4221,14 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_gotoif('$["${ARG1}"="LIMIT" & ${LEN(${AMPUSER})} & "${DB(AMPUSER/${AMPUSER}/concurrency_limit)}">"0" & "${GROUP_COUNT(${AMPUSER}@concurrency_limit)}">="${DB(AMPUSER/${AMPUSER}/concurrency_limit)}"]', 'limit'));
             $ext->add($context, $exten, '', new ext_execif('$["${ARG1}"="LIMIT" & ${LEN(${AMPUSER})}]', 'Set', 'GROUP(concurrency_limit)=${AMPUSER}'));
             /*
-             * This is where to splice in things like setting the language based on a user's astdb setting,
-             * or where you might set the CID account code based on a user instead of the device settings.
+             * Aquí es donde se intercalan cosas como establecer el idioma según el ajuste astdb de un usuario,
+             * o donde se podría establecer el código de cuenta del CID según un usuario en lugar de los ajustes del dispositivo.
              */
 
             $ext->add($context, $exten, 'report', new ext_gotoif('$[ "${ARG1}" = "SKIPTTL" | "${ARG1}" = "LIMIT" ]', 'continue'));
             $ext->add($context, $exten, 'report2', new ext_set('__TTL', '${IF($["foo${TTL}" = "foo"]?64:$[ ${TTL} - 1 ])}'));
             $ext->add($context, $exten, '', new ext_gotoif('$[ ${TTL} > 0 ]', 'continue'));
-            $ext->add($context, $exten, '', new ext_wait('${RINGTIMER}'));  // wait for a while, to give it a chance to be picked up by voicemail
+            $ext->add($context, $exten, '', new ext_wait('${RINGTIMER}'));  // esperar un rato para dar oportunidad a que lo recoja el voicemail
             $ext->add($context, $exten, '', new ext_answer());
             $ext->add($context, $exten, '', new ext_wait('1'));
             $ext->add($context, $exten, '', new ext_playback('im-sorry&an-error-has-occured&with&call-forwarding'));
@@ -4239,15 +4239,15 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_macro('hangupcall'));
             $ext->add($context, $exten, '', new ext_congestion(20));
 
-            // Address Security Vulnerability in many earlier versions of Asterisk from an external source tranmitting a
-            // malicious CID that can cause overflows in the Asterisk code.
+            // Abordar una vulnerabilidad de seguridad en muchas versiones anteriores de Asterisk, desde una fuente externa que transmite un
+            // CID malicioso que puede causar desbordamientos en el código de Asterisk.
             //
             $ext->add($context, $exten, 'continue', new ext_set('CALLERID(number)','${CALLERID(number):0:40}'));
             $ext->add($context, $exten, '', new ext_set('CALLERID(name)','${CALLERID(name):0:40}'));
             $ext->add($context, $exten, '', new ext_set('CDR(cnum)','${CALLERID(num)}'));
             $ext->add($context, $exten, '', new ext_set('CDR(cnam)','${CALLERID(name)}'));
-            // CHANNEL(language) does not get inherited (which seems like an Asterisk bug as musicclass does)
-            // so if whe have MASTER_CHANNEL() available to us let's rectify that
+            // CHANNEL(language) no se hereda (lo que parece un error de Asterisk, ya que musicclass sí)
+            // así que si tenemos MASTER_CHANNEL() disponible, corrijámoslo
             //
             if ($amp_conf['AST_FUNC_MASTER_CHANNEL']) {
                 $ext->add($context, $exten, '', new ext_set('CHANNEL(language)', '${MASTER_CHANNEL(CHANNEL(language))}'));
@@ -4256,14 +4256,14 @@ function core_do_get_config($engine) {
             $ext->add($context, 'h', '', new ext_macro('hangupcall'));
 
             /*
-             * arg1 = trunk number, arg2 = number
+             * arg1 = número de troncal, arg2 = número
              *
-             * Re-written to use enumlookup.agi
+             * Reescrito para usar enumlookup.agi
              */
 
-            // Is this the best place to put it in?
-            // Check if we are using Google DNS for ENUM-lookups,
-            // enable it as a global variable so we can use it in the agi
+            // ¿Es este el mejor lugar para ponerlo?
+            // Comprobar si usamos Google DNS para las búsquedas ENUM,
+            // habilitarlo como variable global para poder usarlo en el agi
             if($amp_conf['USEGOOGLEDNSFORENUM']) {
                 $ext->addGlobal('ENUMUSEGOOGLEDNS', 'TRUE');
             }
@@ -4280,11 +4280,11 @@ function core_do_get_config($engine) {
                 $ext->add($context, $exten, '', new ext_gotoif('$[ ${GROUP_COUNT(OUT_${ARG1})} >= ${OUTMAXCHANS_${ARG1}} ]', 'nochans'));
                 $ext->add($context, $exten, 'nomax', new ext_set('DIAL_NUMBER', '${ARG2}'));
                 $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK', '${ARG1}'));
-                $ext->add($context, $exten, '', new ext_gotoif('$["${INTRACOMPANYROUTE}" = "YES"]', 'skipoutcid'));  // Set to YES if treated like internal
-                $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK_OPTIONS', '${DIAL_OPTIONS}')); // will be reset to TRUNK_OPTIONS if not intra-company
+                $ext->add($context, $exten, '', new ext_gotoif('$["${INTRACOMPANYROUTE}" = "YES"]', 'skipoutcid'));  // Establecer en YES si se trata como interno
+                $ext->add($context, $exten, '', new ext_set('DIAL_TRUNK_OPTIONS', '${DIAL_OPTIONS}')); // se restablecerá a TRUNK_OPTIONS si no es intra-company
                 $ext->add($context, $exten, '', new ext_macro('outbound-callerid', '${DIAL_TRUNK}'));
-                $ext->add($context, $exten, 'skipoutcid', new ext_gosubif('$["${PREFIX_TRUNK_${DIAL_TRUNK}}" != ""]','sub-flp-${DIAL_TRUNK},s,1'));  // manimpulate DIAL_NUMBER
-                //  Replacement for asterisk's ENUMLOOKUP function
+                $ext->add($context, $exten, 'skipoutcid', new ext_gosubif('$["${PREFIX_TRUNK_${DIAL_TRUNK}}" != ""]','sub-flp-${DIAL_TRUNK},s,1'));  // manipular DIAL_NUMBER
+                //  Reemplazo de la función ENUMLOOKUP de asterisk
                 $ext->add($context, $exten, '', new ext_agi('enumlookup.agi'));
 
                 if ($amp_conf['AST_FUNC_CONNECTEDLINE'] && $amp_conf['OUTBOUND_DIAL_UPDATE']) {
@@ -4294,33 +4294,33 @@ function core_do_get_config($engine) {
                     $ext->add($context, $exten, '', new ext_execif('$["${DB(AMPUSER/${AMPUSER}/cidname)}" != ""]','Set','CONNECTEDLINE(name,i)=CID:${CALLERID(number)}'));
                 }
 
-                // Now we have the variable DIALARR set to a list of URI's that can be called, in order of priority
-                // Loop through them trying them in order.
+                // Ahora tenemos la variable DIALARR con una lista de URI que se pueden llamar, en orden de prioridad
+                // Recorrerlas intentándolas en orden.
                 $ext->add($context, $exten, 'dialloop', new ext_gotoif('$["foo${DIALARR}"="foo"]', 's-${DIALSTATUS},1'));
                 $ext->add($context, $exten, '', new ext_execif('$["${MOHCLASS}"!="default" & "${MOHCLASS}"!="" & "${FORCE_CONFIRM}"="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=U(macro-setmusic^${MOHCLASS})${DIAL_TRUNK_OPTIONS}'));
                 $ext->add($context, $exten, '', new ext_execif('$["${FORCE_CONFIRM}"!="" ]', 'Set', 'DIAL_TRUNK_OPTIONS=U(macro-confirm)${DIAL_TRUNK_OPTIONS}'));
                 $ext->add($context, $exten, '', new ext_set('TRYDIAL', '${CUT(DIALARR,%,1)}'));
                 $ext->add($context, $exten, '', new ext_set('DIALARR', '${CUT(DIALARR,%,2-)}'));
                 $ext->add($context, $exten, '', new ext_dial('${TRYDIAL}', '${DIAL_TRUNK_OPTIONS}'));
-                // Now, if we're still here, that means the Dial failed for some reason.
-                // If it's CONGESTION or CHANUNAVAIL we want to try again on a different
-                // different channel. If there's no more left, the dialloop tag will exit.
+                // Ahora, si seguimos aquí, significa que el Dial falló por alguna razón.
+                // Si es CONGESTION o CHANUNAVAIL queremos intentar de nuevo en otro
+                // canal diferente. Si no queda ninguno, la etiqueta dialloop saldrá.
                 $ext->add($context, $exten, '', new ext_gotoif('$[ $[ "${DIALSTATUS}" = "CHANUNAVAIL" ] | $[ "${DIALSTATUS}" = "CONGESTION" ] ]', 'dialloop'));
                 $ext->add($context, $exten, '', new ext_gotoif('$["${ARG4}" = "on"]','continue,1', 's-${DIALSTATUS},1'));
-                // Here are the exit points for the macro.
+                // Aquí están los puntos de salida de la macro.
                 $ext->add($context, $exten, 'nochans', new ext_noop('max channels used up'));
 
                 $exten = 's-BUSY';
                 /*
-                * HANGUPCAUSE 17 = Busy, or SIP 486 Busy everywhere
+                * HANGUPCAUSE 17 = Ocupado, o SIP 486 Busy everywhere
                 */
                 $ext->add($context, $exten, '', new ext_noop('Dial failed due to trunk reporting BUSY - giving up'));
                 $ext->add($context, $exten, '', new ext_playtones('busy'));
                 $ext->add($context, $exten, '', new ext_busy(20));
 
                 /*
-                * There are reported bugs in Asterisk Blind Trasfers that result in Dial() returning and continuing
-                * execution with a status of ANSWER. So we hangup at this point
+                * Hay errores reportados en las transferencias ciegas de Asterisk que hacen que Dial() regrese y continúe
+                * la ejecución con estado ANSWER. Así que colgamos en este punto
                 */
                 $exten = 's-ANSWER';
                 $ext->add($context, $exten, '', new ext_noop('Call successfully answered - Hanging up now'));
@@ -4328,8 +4328,8 @@ function core_do_get_config($engine) {
 
                 $exten = 's-NOANSWER';
                 /*
-                * HANGUPCAUSE 18 = No User Responding, or SIP 408 Request Timeout
-                * HANGUPCAUSE 19 = No Answer From The User, or SIP 480 Temporarily unavailable, SIP 483 To many hops
+                * HANGUPCAUSE 18 = Ningún usuario responde, o SIP 408 Request Timeout
+                * HANGUPCAUSE 19 = Sin respuesta del usuario, o SIP 480 Temporarily unavailable, SIP 483 Too many hops
                 */
                 $ext->add($context, $exten, '', new ext_noop('Dial failed due to trunk reporting NOANSWER - giving up'));
                 $ext->add($context, $exten, '', new ext_progress());
@@ -4349,7 +4349,7 @@ function core_do_get_config($engine) {
 
                 $exten = 's-INVALIDNMBR';
                 /*
-                * HANGUPCAUSE 28 = Address Incomplete, or SIP 484 Address Incomplete
+                * HANGUPCAUSE 28 = Dirección incompleta, o SIP 484 Address Incomplete
                 */
                 $ext->add($context, $exten, '', new ext_noop('Dial failed due to trunk reporting Address Incomplete - giving up'));
                 $ext->add($context, $exten, '', new ext_progress());
@@ -4396,20 +4396,20 @@ function core_do_get_config($engine) {
                 $ext->add($context, 'bypass', '', new ext_noop('TRUNK: ${OUT_${DIAL_TRUNK}} BYPASSING because dialout-trunk-predial-hook'));
 
                 $ext->add($context, 'h', '', new ext_macro('hangupcall'));
-            } // if trunk_type_needed
+            } // si trunk_type_needed
 
 
             /*
-             * overrides CallerID out trunks
-             * arg1 is trunk
-             * macro-user-callerid should be called _before_ using this macro
+             * anula los troncales de CallerID de salida
+             * arg1 es el troncal
+             * macro-user-callerid debe llamarse _antes_ de usar esta macro
              */
 
             $context = 'macro-outbound-callerid';
             $exten = 's';
 
-            // If we modified the caller presence, set it back. This allows anonymous calls to be internally prepended but keep
-            // their status if forwarded back out. Not doing this can result in the trunk CID being displayed vs. 'blocked call'
+            // Si modificamos la presentación del llamante, restablecerla. Esto permite que las llamadas anónimas se les anteponga internamente pero conserven
+            // su estado si se reenvían hacia afuera. No hacerlo puede resultar en que se muestre el CID del troncal en lugar de 'blocked call'
             //
             if ($ast_lt_16) {
                 $ext->add($context, $exten, '', new ext_execif('$["${CALLINGPRES_SV}" != ""]', 'Set', 'CALLERID(pres)=${CALLINGPRES_SV}'));
@@ -4421,39 +4421,39 @@ function core_do_get_config($engine) {
                 }
             }
 
-            // Keep the original CallerID number, for failover to the next trunk.
+            // Conservar el número CallerID original, para el failover al siguiente troncal.
 
             $ext->add($context, $exten, '', new ext_execif('$["${REALCALLERIDNUM:1:2}" = ""]', 'Set', 'REALCALLERIDNUM=${CALLERID(number)}'));
-            // If this came through a ringgroup or CF, then we want to retain original CID unless
-            // OUTKEEPCID_${trunknum} is set.
-            // Save then CIDNAME while it is still intact in case we end up sending out this same CID
-            $ext->add($context, $exten, 'start', new ext_gotoif('$[ $["${REALCALLERIDNUM}" = ""] | $["${KEEPCID}" != "TRUE"] | $["${OUTKEEPCID_${ARG1}}" = "on"] ]', 'normcid'));  // Set to TRUE if coming from ringgroups, CF, etc.
+            // Si esto pasó por un ringgroup o CF, queremos conservar el CID original salvo que
+            // OUTKEEPCID_${trunknum} esté establecido.
+            // Guardar entonces el CIDNAME mientras esté intacto, por si terminamos enviando este mismo CID
+            $ext->add($context, $exten, 'start', new ext_gotoif('$[ $["${REALCALLERIDNUM}" = ""] | $["${KEEPCID}" != "TRUE"] | $["${OUTKEEPCID_${ARG1}}" = "on"] ]', 'normcid'));  // Establecer en TRUE si viene de ringgroups, CF, etc.
             $ext->add($context, $exten, '', new ext_set('USEROUTCID', '${REALCALLERIDNUM}'));
             //$ext->add($context, $exten, '', new ext_set('REALCALLERIDNAME', '${CALLERID(name)}'));
 
-            // We now have to make sure the CID is valid. If we find an AMPUSER with the same CID, we assume it is an internal
-            // call (would be quite a conincidence if not) and go through the normal processing to get that CID. If a device
-            // is set for this CID, then it must be internal
-            // If we end up using USEROUTCID at the end, it may still be the REALCALLERIDNUM we saved above. That is determined
-            // if the two are equal, AND there is no CALLERID(name) present since it has been removed by the CALLERID(all)=${USEROUTCID}
-            // setting. If this is the case, then we put the orignal name back in to send out. Although the CNAME is not honored by most
-            // carriers, there are cases where it is so this preserves that information to be used by those carriers who do honor it.
+            // Ahora hay que asegurar que el CID sea válido. Si encontramos un AMPUSER con el mismo CID, asumimos que es una llamada
+            // interna (sería una gran coincidencia si no) y pasamos por el procesamiento normal para obtener ese CID. Si hay un dispositivo
+            // establecido para este CID, entonces debe ser interna
+            // Si terminamos usando USEROUTCID al final, aún puede ser el REALCALLERIDNUM que guardamos arriba. Eso se determina
+            // si ambos son iguales Y no hay CALLERID(name) presente, ya que fue eliminado por el ajuste CALLERID(all)=${USEROUTCID}.
+            // Si es así, volvemos a poner el nombre original para enviarlo. Aunque la mayoría de los carriers no respeta el CNAME,
+            // hay casos en que sí, por lo que esto preserva esa información para los carriers que sí lo respetan.
             $ext->add($context, $exten, '', new ext_gotoif('$["foo${DB(AMPUSER/${REALCALLERIDNUM}/device)}" = "foo"]', 'bypass'));
 
             $ext->add($context, $exten, 'normcid', new ext_set('USEROUTCID', '${DB(AMPUSER/${AMPUSER}/outboundcid)}'));
             $ext->add($context, $exten, 'bypass', new ext_set('EMERGENCYCID', '${DB(DEVICE/${REALCALLERIDNUM}/emergency_cid)}'));
             $ext->add($context, $exten, '', new ext_set('TRUNKOUTCID', '${OUTCID_${ARG1}}'));
-            $ext->add($context, $exten, '', new ext_gotoif('$["${EMERGENCYROUTE:1:2}" = "" | "${EMERGENCYCID:1:2}" = ""]', 'trunkcid'));  // check EMERGENCY ROUTE
-            $ext->add($context, $exten, '', new ext_set('CALLERID(all)', '${EMERGENCYCID}'));  // emergency cid for device
+            $ext->add($context, $exten, '', new ext_gotoif('$["${EMERGENCYROUTE:1:2}" = "" | "${EMERGENCYCID:1:2}" = ""]', 'trunkcid'));  // comprobar RUTA DE EMERGENCIA
+            $ext->add($context, $exten, '', new ext_set('CALLERID(all)', '${EMERGENCYCID}'));  // cid de emergencia del dispositivo
             $ext->add($context, $exten, '', new ext_set('CDR(outbound_cnum)','${CALLERID(num)}'));
             $ext->add($context, $exten, '', new ext_set('CDR(outbound_cnam)','${CALLERID(name)}'));
             $ext->add($context, $exten, 'exit', new ext_macroexit());
 
 
             $ext->add($context, $exten, 'trunkcid', new ext_execif('$[${LEN(${TRUNKOUTCID})} != 0]', 'Set', 'CALLERID(all)=${TRUNKOUTCID}'));
-            $ext->add($context, $exten, 'usercid', new ext_execif('$[${LEN(${USEROUTCID})} != 0]', 'Set', 'CALLERID(all)=${USEROUTCID}'));  // check CID override for extension
-            /* TRUNKCIDOVERRIDE is used by followme and can be used by other functions. It forces the specified CID except for the case of
-             * an Emergency CID on an Emergency Route
+            $ext->add($context, $exten, 'usercid', new ext_execif('$[${LEN(${USEROUTCID})} != 0]', 'Set', 'CALLERID(all)=${USEROUTCID}'));  // comprobar la anulación de CID de la extensión
+            /* TRUNKCIDOVERRIDE lo usa followme y pueden usarlo otras funciones. Fuerza el CID especificado excepto en el caso de
+             * un CID de emergencia en una ruta de emergencia
              */
             $ext->add($context, $exten, '', new ext_execif('$[${LEN(${TRUNKCIDOVERRIDE})} != 0 | ${LEN(${FORCEDOUTCID_${ARG1}})} != 0]', 'Set', 'CALLERID(all)=${IF($[${LEN(${FORCEDOUTCID_${ARG1}})}=0]?${TRUNKCIDOVERRIDE}:${FORCEDOUTCID_${ARG1}})}'));
             if ($ast_lt_16) {
@@ -4465,7 +4465,7 @@ function core_do_get_config($engine) {
                   $ext->add($context, $exten, 'hidecid', new ext_execif('$["${CALLERID(name)}"="hidden"]', 'Set', 'CALLERPRES()=prohib_passed_screen'));
                 }
             }
-            // $has_keepcid_cnum is checked and set when the globals are being generated above
+            // $has_keepcid_cnum se comprueba y establece cuando se generan los globals arriba
             //
             if ($has_keepcid_cnum || $amp_conf['BLOCK_OUTBOUND_TRUNK_CNAM']) {
                 if ($amp_conf['BLOCK_OUTBOUND_TRUNK_CNAM']) {
@@ -4478,7 +4478,7 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_set('CDR(outbound_cnam)','${CALLERID(name)}'));
 
 
-            // Combined from-zpatel / from-dahdi and all macros now from-dahdi-channum
+            // Combinado from-zpatel / from-dahdi y todas las macros ahora from-dahdi-channum
             //
             $ext->addInclude('from-zaptel', 'from-dahdi', _dgettext('amp','From DAHDI'));
             $ext->add('from-zaptel', 'foo','', new ext_noop('bar'));
@@ -4491,7 +4491,7 @@ function core_do_get_config($engine) {
 
             $exten = 's';
             $ext->add($context, $exten, '', new ext_noop('Entering from-dahdi with DID == ${DID}'));
-            // Some trunks _require_ a RINGING be sent before an Answer.
+            // Algunos troncales _requieren_ que se envíe un RINGING antes de un Answer.
             $ext->add($context, $exten, '', new ext_ringing());
             // If ($did == "") { $did = "s"; }
             $ext->add($context, $exten, '', new ext_set('DID', '${IF($["${DID}"= ""]?s:${DID})}'));
@@ -4499,14 +4499,14 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_gotoif('$["${CHANNEL:0:5}"="DAHDI"]', 'dahdiok', 'checkzap'));
             $ext->add($context, $exten, 'checkzap', new ext_gotoif('$["${CHANNEL:0:3}"="Zap"]', 'zapok', 'neither'));
             $ext->add($context, $exten, 'neither', new ext_goto('1', '${DID}', 'from-pstn'));
-            // If there's no ext-did,s,1, that means there's not a no did/no cid route. Hangup.
+            // Si no hay ext-did,s,1, significa que no hay una ruta sin did/sin cid. Colgar.
             $ext->add($context, $exten, '', new ext_macro('hangupcall', 'dummy'));
 
             $ext->add($context, $exten, 'dahdiok', new ext_noop('Is a DAHDi Channel'));
             $ext->add($context, $exten, '', new ext_set('CHAN', '${CHANNEL:6}'));
             $ext->add($context, $exten, '', new ext_set('CHAN', '${CUT(CHAN,-,1)}'));
             $ext->add($context, $exten, '', new ext_gosubif('$[${DIALPLAN_EXISTS(macro-from-dahdi-${CHAN},s,1)}]', 'macro-from-dahdi-${CHAN},s,1', false, '${DID},1'));
-            // If nothing there, then treat it as a DID
+            // Si no hay nada, tratarlo como un DID
             $ext->add($context, $exten, '', new ext_noop('Returned from macro-from-dahdi-${CHAN}'));
             $ext->add($context, $exten, '', new ext_goto(1, '${DID}', 'from-pstn'));
 
@@ -4518,8 +4518,8 @@ function core_do_get_config($engine) {
             $ext->add($context, $exten, '', new ext_goto(1, '${DID}', 'from-pstn'));
 
             /*
-            * vm-callme context plays voicemail over telephone for web click-to-call
-            * MSG and MBOX are channel variables that must be set when originating the call
+            * el contexto vm-callme reproduce el voicemail por teléfono para el click-to-call web
+            * MSG y MBOX son variables de canal que deben establecerse al originar la llamada
             */
 
             $context = 'vm-callme';
@@ -4545,37 +4545,37 @@ function core_do_get_config($engine) {
 
             $ext->add($context, 'h', '', new ext_hangup());
 
-            /* end vm-callme context  */
+            /* fin del contexto vm-callme  */
 
 
             /*
              ;------------------------------------------------------------------------
              ; [macro-dial-confirm]
              ;------------------------------------------------------------------------
-             ; This has now been incorporated into dialparties. It still only works with ringall
-             ; and ringall-prim strategies. Have not investigated why it doesn't work with
-             ; hunt and memory hunt.
+             ; Esto ahora se incorporó a dialparties. Aún solo funciona con las estrategias ringall
+             ; y ringall-prim. No se ha investigado por qué no funciona con
+             ; hunt y memory hunt.
              ;
              ;------------------------------------------------------------------------
              [macro-dial-confirm]
-             ; This was written to make it easy to use macro-dial-confirm instead of macro-dial in generated dialplans.
-             ; This takes the same parameters, with an additional parameter of the ring group Number
-             ; ARG1 is the timeout
-             ; ARG2 is the DIAL_OPTIONS
-             ; ARG3 is a list of xtns to call - 203-222-240-123123123#-211
-             ; ARG4 is the ring group number
+             ; Esto se escribió para facilitar el uso de macro-dial-confirm en lugar de macro-dial en los dialplans generados.
+             ; Recibe los mismos parámetros, con un parámetro adicional: el número del ring group
+             ; ARG1 es el timeout
+             ; ARG2 son los DIAL_OPTIONS
+             ; ARG3 es una lista de extensiones a llamar - 203-222-240-123123123#-211
+             ; ARG4 es el número del ring group
             */
 
             $mcontext = 'macro-dial-confirm';
             $exten = 's';
 
-            // set to ringing so confirm macro can keep from passing the channel during confirmation if
-            // someone beat them to it.
+            // establecer en ringing para que la macro de confirmación evite pasar el canal durante la confirmación si
+            // alguien se les adelantó.
             //
             $ext->add($mcontext, $exten, '', new ext_set('DB(RG/${ARG4}/${CHANNEL})','RINGING'));
             $ext->add($mcontext, $exten, '', new ext_set('__UNIQCHAN','${CHANNEL}'));
 
-            // Tell dialparites to place the call through the [grps] context
+            // Indicar a dialparites que coloque la llamada a través del contexto [grps]
             //
             $ext->add($mcontext, $exten, '', new ext_set('USE_CONFIRMATION','TRUE'));
             $ext->add($mcontext, $exten, '', new ext_set('RINGGROUP_INDEX','${ARG4}'));
@@ -4592,7 +4592,7 @@ function core_do_get_config($engine) {
         ; [macro-setmusic]
         ;------------------------------------------------------------------------
         ; CONTEXT:      macro-setmusic
-        ; PURPOSE:      to turn off moh on routes where it is not desired
+        ; PURPOSE:      desactivar moh en las rutas donde no se desea
         ;
         ;------------------------------------------------------------------------
         [macro-setmusic]
@@ -4611,10 +4611,10 @@ function core_do_get_config($engine) {
         ;------------------------------------------------------------------------
         ; [block-cf]
         ;------------------------------------------------------------------------
-        ; This context is set as a target with FORWARD_CONTEXT when Call Forwarding is set to be
-        ; ignored in a ringgroup or other features that may take advantage of this. Server side
-        ; CF is done in dialparties.agi but if a client device forwards a call, it will be caught
-        ; and blocked here.
+        ; Este contexto se establece como destino con FORWARD_CONTEXT cuando se configura ignorar Call Forwarding
+        ; en un ringgroup u otras funciones que puedan aprovecharlo. El CF del lado
+        ; del servidor se hace en dialparties.agi, pero si un dispositivo cliente reenvía una llamada, se detectará
+        ; y se bloqueará aquí.
         ;------------------------------------------------------------------------
         [block-cf]
         exten => _X.,1,Noop(Blocking callforward to ${EXTEN} because CF is blocked)
@@ -4638,144 +4638,144 @@ function core_do_get_config($engine) {
                         ; [macro-vm]
                         ;------------------------------------------------------------------------
                         ; CONTEXT:      macro-vm
-                        ; PURPOSE:      call voicemail system and extend with personal ivr
+                        ; PURPOSE:      llamar al sistema de voicemail y ampliarlo con un ivr personal
                         ;
-                        ; Under normal use, this macro will call the voicemail system with the extension and
-                        ; desired greeting mode of busy, unavailable or as specified with direct voicemail
-                        ; calls (usually unavailable) when entered from destinations.
+                        ; En uso normal, esta macro llamará al sistema de voicemail con la extensión y el
+                        ; modo de saludo deseado (busy, unavailable o el especificado en las llamadas
+                        ; directas a voicemail, normalmente unavailable) cuando se entra desde los destinos.
                         ;
-                        ; The voicemail system's two greetings have been 'hijacked' as follows to extend the
-                        ; system by giving the option of a private 'ivr' for each voicemail user. The following
-                        ; applies to both the busy and unavailable modes of voicemail and can be applied to one
-                        ; or both, and differently.
+                        ; Los dos saludos del sistema de voicemail se han 'secuestrado' como sigue para ampliar el
+                        ; sistema, dando la opción de un 'ivr' privado para cada usuario de voicemail. Lo siguiente
+                        ; aplica tanto al modo busy como al unavailable del voicemail y puede aplicarse a uno
+                        ; o a ambos, y de forma diferente.
                         ;
-                        ; Global Defaults:
+                        ; Valores predeterminados globales:
                         ;
-                        ; The following are default values, used in both busy and unavail modes if no specific
-                        ; values are specified.
+                        ; Los siguientes son valores predeterminados, usados en ambos modos busy y unavail si no se
+                        ; especifican valores concretos.
                         ;
                         ; VMX_REPEAT
-                        ;                                       The number of times to repeat the users message if no option is pressed.
+                        ;                                       El número de veces que se repite el mensaje del usuario si no se presiona ninguna opción.
                         ; VMX_TIMEOUT
-                        ;                                       The timeout to wait after playing message before repeating or giving up.
+                        ;                                       El tiempo de espera tras reproducir el mensaje antes de repetir o desistir.
                         ; VMX_LOOPS
-                        ;                                       The number of times it should replay the message and check for an option when
-                        ;                                       an invalid option is pressed.
+                        ;                                       El número de veces que debe reproducir de nuevo el mensaje y comprobar una opción cuando
+                        ;                                       se presiona una opción inválida.
                         ;
                         ; VMX_OPTS_DOVM
-                        ;                                       Default voicemail option to use if vm is chosen as an option. No options will
-                        ;                                       cause Allison's generic message, 's' will go straight to beep.
+                        ;                                       Opción de voicemail predeterminada si se elige vm como opción. Sin opciones
+                        ;                                       se reproduce el mensaje genérico de Allison; 's' va directo al beep.
                         ; VMX_OPTS_TIMEOUT
-                        ;                                       Default voicemail option to use if it times out with no options. No options will
-                        ;                                       cause Allison's generic message, 's' will go straight to beep.
-                        ;                                       IF THE USER PRESSES # - it will look like a timeout as well since no option will
-                        ;                                       be presented. If the user wishes to enable a mode where a caller can press #
-                        ;                                       during their message and it goes straight to voicemail with only a 'beep' then
-                        ;                                       this should be set to 's'.
+                        ;                                       Opción de voicemail predeterminada si expira sin opciones. Sin opciones
+                        ;                                       se reproduce el mensaje genérico de Allison; 's' va directo al beep.
+                        ;                                       SI EL USUARIO PRESIONA # - también parecerá un timeout, ya que no se presentará
+                        ;                                       ninguna opción. Si el usuario desea habilitar un modo en que el llamante pueda presionar #
+                        ;                                       durante su mensaje y vaya directo al voicemail solo con un 'beep', entonces
+                        ;                                       esto debe establecerse en 's'.
                         ; VMX_OPTS_LOOP
-                        ;                                       Default voicemail option to use if to many wrong options occur. No options will
-                        ;                                       cause Allison's generic message, 's' will go straight to beep.
+                        ;                                       Opción de voicemail predeterminada si ocurren demasiadas opciones erróneas. Sin opciones
+                        ;                                       se reproduce el mensaje genérico de Allison; 's' va directo al beep.
                         ;
                         ; VMX_CONTEXT
-                        ;                                       Default context for user destinations if not supplied in the user's settings
+                        ;                                       Contexto predeterminado para los destinos del usuario si no se indica en los ajustes del usuario
                         ; VMX_PRI
-                        ;                                       Default priority for user destinations if not supplied in the user's settings
+                        ;                                       Prioridad predeterminada para los destinos del usuario si no se indica en los ajustes del usuario
                         ;
                         ; VMX_TIMEDEST_CONTEXT
-                        ;                                       Default context for timeout destination if not supplied in the user's settings
+                        ;                                       Contexto predeterminado para el destino de timeout si no se indica en los ajustes del usuario
                         ; VMX_TIMEDEST_EXT
-                        ;                                       Default extension for timeout destination if not supplied in the user's settings
+                        ;                                       Extensión predeterminada para el destino de timeout si no se indica en los ajustes del usuario
                         ; VMX_TIMEDEST_PRI
-                        ;                                       Default priority for timeout destination if not supplied in the user's settings
+                        ;                                       Prioridad predeterminada para el destino de timeout si no se indica en los ajustes del usuario
                         ;
                         ; VMX_LOOPDEST_CONTEXT
-                        ;                                       Default context for loops  destination if not supplied in the user's settings
+                        ;                                       Contexto predeterminado para el destino de bucles si no se indica en los ajustes del usuario
                         ; VMX_LOOPDEST_EXT
-                        ;                                       Default extension for loops  destination if not supplied in the user's settings
+                        ;                                       Extensión predeterminada para el destino de bucles si no se indica en los ajustes del usuario
                         ; VMX_LOOPDEST_PRI
-                        ;                                       Default priority for loops  destination if not supplied in the user's settings
+                        ;                                       Prioridad predeterminada para el destino de bucles si no se indica en los ajustes del usuario
                         ;
                         ;
-                        ; The AMPUSER database variable has been extended with a 'vmx' tree (vm-extension). A
-                        ; duplicate set is included for both unavail and busy. You could choose for to have an
-                        ; ivr when unavail is taken, but not with busy - or a different once with busy.
-                        ; The full list is below, each specific entry is futher described:
+                        ; La variable de base de datos AMPUSER se ha ampliado con un árbol 'vmx' (vm-extension). Se incluye un
+                        ; conjunto duplicado para unavail y busy. Se puede elegir tener un
+                        ; ivr cuando se toma unavail, pero no con busy - o uno diferente con busy.
+                        ; La lista completa está abajo; cada entrada se describe con más detalle:
                         ;
-                        ; state:                Whether teh current mode is enabled or disabled. Anything but 'enabled' is
-                        ;                                               treated as disabled.
-                        ; repeat:               This is the number of times that the users message should be played after the
-                        ;                                               timeout if the user has not entered anything. It is just a variable to the
-                        ;                                               Read() function which will do the repeating.
-                        ; timeout:      This is how long to wait after the message has been read for a response from
-                        ;                                               the user. A caller can enter a digit any time during the playback.
-                        ; loops:                This is the number of loops that the system will allow a caller to retry if
-                        ;                                               they enter a bad menu choice, before going to the loop failover destination
-                        ; vmxopts:      This is the vm options to send to the voicemail command used when a specific
-                        ;                                               voicemail destination is chosen (inidcated by 'dovm' in the ext field). This is
-                        ;                                               typically either set to 's' or left blank. When set to 's' there will be no
-                        ;                                               message played when entering the voicemail, just a beep. When blank, you will
-                        ;                                               have Allison's generic message played. It is not typical to play the greetings
-                        ;                                               since they have been 'hijacked' for these IVR's and from a caller's perspecitive
-                        ;                                               this system appears interconnected with the voicemail so instructions can be
-                        ;                                               left there.
-                        ; timedest: The three variables: ext, context and pri are the goto destination if the caller
-                        ;                                               enters no options and it timesout. None have to be set and a system default
-                        ;                                               will be used. If just ext is set, then defaults will be used for context and
+                        ; state:                Si el modo actual está habilitado o deshabilitado. Todo lo que no sea 'enabled' se
+                        ;                                               trata como deshabilitado.
+                        ; repeat:               Es el número de veces que se debe reproducir el mensaje del usuario después del
+                        ;                                               timeout si el usuario no ha ingresado nada. Es solo una variable para la
+                        ;                                               función Read(), que hará la repetición.
+                        ; timeout:      Es cuánto esperar, tras leer el mensaje, una respuesta de
+                        ;                                               el usuario. Un llamante puede ingresar un dígito en cualquier momento durante la reproducción.
+                        ; loops:                Es el número de bucles que el sistema permitirá a un llamante reintentar si
+                        ;                                               ingresa una opción de menú incorrecta, antes de ir al destino de failover de bucles
+                        ; vmxopts:      Son las opciones de vm a enviar al comando de voicemail usado cuando se elige un
+                        ;                                               destino específico de voicemail (indicado por 'dovm' en el campo ext). Normalmente
+                        ;                                               se establece en 's' o se deja en blanco. Cuando es 's' no se reproduce ningún
+                        ;                                               mensaje al entrar al voicemail, solo un beep. En blanco, se
+                        ;                                               reproduce el mensaje genérico de Allison. No es habitual reproducir los saludos
+                        ;                                               ya que han sido 'secuestrados' para estos IVR y, desde la perspectiva del llamante,
+                        ;                                               este sistema parece interconectado con el voicemail, por lo que se pueden dejar
+                        ;                                               instrucciones allí.
+                        ; timedest: Las tres variables: ext, context y pri son el destino goto si el llamante
+                        ;                                               no ingresa opciones y expira. No hace falta establecer ninguna y se usará un valor
+                        ;                                               predeterminado del sistema. Si solo se establece ext, se usarán valores predeterminados para context y
                         ;                                               pri, etc.
-                        ; loopdest:     This is identical to timedest but used if the caller exceeds the maximum invalid
-                        ;                                               menu choices.
-                        ; [0-9*]:               The user can specify up to 11 ivr options, all as single digits from 0-9 or *. The
-                        ;                                               # key can not be used since it is used as a terminator key for the Read command
-                        ;                                               and will never be returned. A minimum of the ext must be specified for each valid
-                        ;                                               option and as above, the context and priority can also be specified if the default
-                        ;                                               is not to be used.
-                        ;                                               Option '0' takes on a special meaning. Since a user is able to break out of the
-                        ;                                               voicemail command once entering it with a 0, if specified, the 0 destination will
-                        ;                                               be used.
-                        ;                                               Option '*' can also be used to breakout. It is undecided at this point whether
-                        ;                                               providing that option will be used as well. (probably should).
+                        ; loopdest:     Es idéntico a timedest pero se usa si el llamante excede el máximo de opciones de
+                        ;                                               menú inválidas.
+                        ; [0-9*]:               El usuario puede especificar hasta 11 opciones de ivr, todas como dígitos únicos de 0-9 o *. La
+                        ;                                               tecla # no puede usarse porque es la tecla terminadora del comando Read
+                        ;                                               y nunca se devolverá. Para cada opción válida debe especificarse como mínimo la ext
+                        ;                                               y, como arriba, también pueden especificarse el contexto y la prioridad si no
+                        ;                                               se van a usar los valores predeterminados.
+                        ;                                               La opción '0' tiene un significado especial. Como un usuario puede salir del
+                        ;                                               comando de voicemail al ingresarlo con un 0, si se especifica, se usará el
+                        ;                                               destino 0.
+                        ;                                               La opción '*' también puede usarse para salir. Aún no se ha decidido si
+                        ;                                               también se usará esa opción. (probablemente debería).
                         ;
                         ;
                         ; /AMPUSER/<ext>/vmx/[busy|unavail]/state:                                                              enabled|disabled
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/repeat:                                                             n (times to repeat message)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/timeout:                                                    n (timeout to wait for digit)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/loops:                                                              n (loop returies for invalid entries)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/vmxopts/dovm:                                       vmoptions (if ext is dovm)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/vmxopts/timeout:                    vmoptions (if timeout)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/vmxopts/loops:                              vmoptions (if loops)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/timedest/ext:                                       extension (if timeout)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/timedest/context:                   context (if timeout)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/timedest/pri:                                       priority (if timeout)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/loopdest/ext:                                       extension (if too many failures)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/loopdest/context:                   context (if too many failures)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/loopdest/pri:                                       priority (if too many failures)
-                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/[0-9*]/ext:                                         extension (dovm for vm access)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/repeat:                                                             n (veces que se repite el mensaje)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/timeout:                                                    n (timeout de espera de un dígito)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/loops:                                                              n (reintentos de bucle por entradas inválidas)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/vmxopts/dovm:                                       vmoptions (si ext es dovm)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/vmxopts/timeout:                    vmoptions (si timeout)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/vmxopts/loops:                              vmoptions (si loops)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/timedest/ext:                                       extension (si timeout)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/timedest/context:                   context (si timeout)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/timedest/pri:                                       priority (si timeout)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/loopdest/ext:                                       extension (si hay demasiados fallos)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/loopdest/context:                   context (si hay demasiados fallos)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/loopdest/pri:                                       priority (si hay demasiados fallos)
+                        ; /AMPUSER/<ext>/vmx/[busy|unavail]/[0-9*]/ext:                                         extension (dovm para acceder al vm)
                         ; /AMPUSER/<ext>/vmx/[busy|unavail]/[0-9*]/context:                             context
                         ; /AMPUSER/<ext>/vmx/[busy|unavail]/[0-9*]/pri:                                         priority
                         ;------------------------------------------------------------------------
 
             */
-            // ARG1 - extension
+            // ARG1 - extensión
             // ARG2 - DIRECTDIAL/BUSY
-            // ARG3 - RETURN makes macro return, otherwise hangup
+            // ARG3 - RETURN hace que la macro regrese; de lo contrario cuelga
             //
             $ext->add('macro-vm', 's', '', new ext_macro('user-callerid', 'SKIPTTL'));
             $ext->add('macro-vm','s', '', new ext_setvar("VMGAIN", '${IF($["foo${VM_GAIN}"!="foo"]?"g(${VM_GAIN})": )}'));
 
-            // If blkvm-check is set TRUE, then someone told us to block calls from going to
-            // voicemail. This variable is reset by the answering channel so subsequent
-            // transfers will properly function.
+            // Si blkvm-check está establecido en TRUE, alguien nos indicó bloquear las llamadas para que no vayan al
+            // voicemail. Esta variable la restablece el canal que contesta para que las
+            // transferencias posteriores funcionen correctamente.
             //
             $ext->add('macro-vm','s', '', new ext_macro('blkvm-check'));
             $ext->add('macro-vm','s', '', new ext_gotoif('$["${GOSUB_RETVAL}" != "TRUE"]','vmx,1'));
 
-            // we didn't branch so block this from voicemail
+            // no ramificamos, así que bloquear esto del voicemail
             //
             $ext->add('macro-vm','s', '', new ext_noop_trace('CAME FROM: ${NODEST} - Blocking VM macro-blkvm-check returned TRUE'));
             $ext->add('macro-vm','s', '', new ext_hangup(''));
 
-            // If vmx not enabled for the current mode,then jump to normal voicemail behavior
-            // also - if not message (no-msg) is requested, straight to voicemail
+            // Si vmx no está habilitado para el modo actual, saltar al comportamiento normal del voicemail
+            // además - si se solicita no mensaje (no-msg), ir directo al voicemail
             //
 
             $ext->add('macro-vm','vmx', '', new ext_setvar("MEXTEN", '${ARG1}'));
@@ -4783,11 +4783,11 @@ function core_do_get_config($engine) {
             $ext->add('macro-vm','vmx', '', new ext_setvar("RETVM", '${ARG3}'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("MODE", '${IF($["${MMODE}"="BUSY"]?busy:unavail)}'));
 
-      // If this use has individual option set for playing standardized message, then override the global option
-      // but only if the vmx state is 'enabled'
+      // Si este usuario tiene una opción individual establecida para reproducir el mensaje estandarizado, anular la opción global
+      // pero solo si el estado de vmx es 'enabled'
             //
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${DB(AMPUSER/${MEXTEN}/vmx/${MODE}/state)}" != "enabled"]','chknomsg'));
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/vmxopts/timeout)}" = "0"]','chknomsg'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VM_OPTS", '${DB_RESULT}'));
              */
@@ -4798,10 +4798,10 @@ function core_do_get_config($engine) {
             $ext->add('macro-vm','vmx', 'notdirect', new ext_NoOp('Checking if ext ${MEXTEN} is enabled: ${DB(AMPUSER/${MEXTEN}/vmx/${MODE}/state)}'));
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${DB(AMPUSER/${MEXTEN}/vmx/${MODE}/state)}" != "enabled"]','s-${MMODE},1'));
 
-            // If the required voicemail file does not exist, then abort and go to normal voicemail behavior
+            // Si el archivo de voicemail requerido no existe, abortar e ir al comportamiento normal del voicemail
             //
-            // If 1.4 or above, use the STAT function to check for the file. Prior to 1.4, use the AGI script since the System() command tried
-            // in the past had errors.
+            // Si es 1.4 o superior, usar la función STAT para comprobar el archivo. Antes de 1.4, usar el script AGI porque el comando System() que se intentó
+            // en el pasado tuvo errores.
             //
             $ext->add('macro-vm', 'vmx', '', new ext_macro('get-vmcontext', '${MEXTEN}'));
             //$ext->add('macro-vm', 'vmx', '', new ext_trysystem('/bin/ls ${ASTSPOOLDIR}/voicemail/${VMCONTEXT}/${MEXTEN}/${MODE}.[wW][aA][vV]'));
@@ -4816,51 +4816,51 @@ function core_do_get_config($engine) {
             }
 
             $ext->add('macro-vm','vmx', '', new ext_setvar("LOOPCOUNT", '0'));
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/repeat)}" = "0"]','vmxtime'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_REPEAT", '${DB_RESULT}'));
              */
             $ext->add('macro-vm','vmx', '', new ext_set('VMX_REPEAT', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/repeat)}" = "1"]?${DB_RESULT}:${VMX_REPEAT})}'));
 
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', 'vmxtime', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/timeout)}" = "0"]','vmxloops'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_TIMEOUT", '${DB_RESULT}'));
              */
             $ext->add('macro-vm','vmx', 'vmxtime', new ext_set('VMX_TIMEOUT', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/timeout)}" = "1"]?${DB_RESULT}:${VMX_TIMEOUT})}'));
 
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', 'vmxloops', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/loops)}" = "0"]','vmxanswer'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_LOOPS", '${DB_RESULT}'));
              */
             $ext->add('macro-vm','vmx', 'vmxloops', new ext_set('VMX_LOOPS', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/loops)}" = "1"]?${DB_RESULT}:${VMX_LOOPS})}'));
             $ext->add('macro-vm','vmx','vmxanswer',new ext_answer(''));
 
-            // Now play the users voicemail recording as the basis for their ivr, the Read command will repeat as needed and if it timesout
-            // then we go to the timeout. Otherwise handle invalid options by looping until the limit until a valid option is played.
+            // Ahora reproducir la grabación de voicemail del usuario como base de su ivr; el comando Read repetirá según haga falta y si expira
+            // vamos al timeout. De lo contrario manejar las opciones inválidas haciendo bucle hasta el límite, hasta que se reproduzca una opción válida.
             //
             $ext->add('macro-vm','vmx','loopstart',new ext_read('ACTION', '${ASTSPOOLDIR}/voicemail/${VMCONTEXT}/${MEXTEN}/${MODE}', 1, 'skip', '${VMX_REPEAT}', '${VMX_TIMEOUT}'));
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${EXISTS(${ACTION})}" = "1"]','checkopt'));
 
-            // If we are here we timed out, go to the required destination
+            // Si estamos aquí expiró el tiempo, ir al destino requerido
             //
             $ext->add('macro-vm','vmx', 'noopt', new ext_NoOp('Timeout: going to timeout dest'));
-            // this is always set, if not it will default to no options
+            // esto siempre se establece; si no, por defecto es sin opciones
             $ext->add('macro-vm','vmx', '', new ext_set('VMX_OPTS', '${DB(AMPUSER/${MEXTEN}/vmx/${MODE}/vmxopts/timeout)}'));
 
-            // TODO should we just go do the other sets and skip the complexity, will have to if we remove the globals since they will be gonein dotime
+            // TODO: ¿deberíamos simplemente hacer los otros sets y omitir la complejidad? Habrá que hacerlo si quitamos los globals, ya que se habrán ido en dotime
             $ext->add('macro-vm','vmx', 'chktime', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/timedest/ext)}" = "0"]','dotime'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_TIMEDEST_EXT",'${DB_RESULT}'));
-            /* this is the alternative if re the above TODO
+            /* esta es la alternativa si se hace lo del TODO anterior
             $ext->add('macro-vm','vmx', 'chktime', new ext_set('VMX_TIMEDEST_EXT', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/timedest/ext)}" = "1"]?${DB_RESULT}:${VMX_TIMEDEST_EXT})}'));
              */
 
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/timedest/context)}" = "0"]','timepri'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_TIMEDEST_CONTEXT",'${DB_RESULT}'));
              */
             $ext->add('macro-vm','vmx', '', new ext_set('VMX_TIMEDEST_CONTEXT', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/timedest/context)}" = "1"]?${DB_RESULT}:${VMX_TIMEDEST_CONTEXT})}'));
 
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', 'timepri', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/timedest/pri)}" = "0"]','dotime'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_TIMEDEST_PRI",'${DB_RESULT}'));
              */
@@ -4868,43 +4868,43 @@ function core_do_get_config($engine) {
 
             $ext->add('macro-vm','vmx','dotime',new ext_goto('${VMX_TIMEDEST_PRI}', '${VMX_TIMEDEST_EXT}', '${VMX_TIMEDEST_CONTEXT}'));
 
-            // We got an option, check if the option is defined, or one of the system defaults
+            // Recibimos una opción; comprobar si la opción está definida o es uno de los valores predeterminados del sistema
             //
             $ext->add('macro-vm','vmx', 'checkopt', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/${ACTION}/ext)}" = "1"]','doopt'));
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${ACTION}" = "0"]','o,1'));
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${ACTION}" = "*"]','adef,1'));
 
-            // Got invalid option loop until the max
+            // Opción inválida: hacer bucle hasta el máximo
             //
             $ext->add('macro-vm','vmx', '', new ext_setvar("LOOPCOUNT",'$[${LOOPCOUNT} + 1]'));
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$[${LOOPCOUNT} > ${VMX_LOOPS}]','toomany'));
             $ext->add('macro-vm','vmx','',new ext_playback('pm-invalid-option&please-try-again'));
             $ext->add('macro-vm','vmx','',new ext_goto('loopstart'));
 
-            // tomany: to many invalid options, go to the specified destination
+            // tomany: demasiadas opciones inválidas, ir al destino especificado
             //
             $ext->add('macro-vm','vmx', 'toomany', new ext_NoOp('Too Many invalid entries, got to invalid dest'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_OPTS",'${VMX_OPTS_LOOP}'));
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/vmxopts/loops)}" = "0"]','chkloop'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_OPTS",'${DB_RESULT}'));
              */
             $ext->add('macro-vm','vmx', '', new ext_set('VMX_OPTS', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/vmxopts/loops)}" = "1"]?${DB_RESULT}:${VMX_OPTS})}'));
 
-            // TODO: same as above, if we just set them then we don't depend on the globals at doloop
+            // TODO: igual que arriba; si simplemente los establecemos no dependemos de los globals en doloop
             $ext->add('macro-vm','vmx', 'chkloop', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/loopdest/ext)}" = "0"]','doloop'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_LOOPDEST_EXT",'${DB_RESULT}'));
-            /* this would go with the above TODO
+            /* esto iría junto con el TODO anterior
             $ext->add('macro-vm','vmx', 'chkloop', new ext_set('VMX_LOOPDEST_EXT', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/loopdest/ext)}" = "1"]?${DB_RESULT}:${VMX_LOOPDEST_EXT})}'));
              */
 
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/loopdest/context)}" = "0"]','looppri'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_LOOPDEST_CONTEXT",'${DB_RESULT}'));
              */
             $ext->add('macro-vm','vmx', '', new ext_set('VMX_LOOPDEST_CONTEXT', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/loopdest/context)}" = "1"]?${DB_RESULT}:${VMX_LOOPDEST_CONTEXT})}'));
 
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', 'looppri', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/loopdest/pri)}" = "0"]','doloop'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_LOOPDEST_PRI",'${DB_RESULT}'));
              */
@@ -4912,15 +4912,15 @@ function core_do_get_config($engine) {
 
             $ext->add('macro-vm','vmx','doloop',new ext_goto('${VMX_LOOPDEST_PRI}','${VMX_LOOPDEST_EXT}','${VMX_LOOPDEST_CONTEXT}'));
 
-            // doopt: execute the valid option that was chosen
+            // doopt: ejecutar la opción válida que se eligió
             //
             $ext->add('macro-vm','vmx', 'doopt', new ext_NoOp('Got a valid option: ${DB_RESULT}'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_EXT",'${DB_RESULT}'));
 
-            // Special case, if this option was to go to voicemail, set options and go
+            // Caso especial: si esta opción era ir a voicemail, establecer opciones e ir
             //
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${VMX_EXT}" != "dovm"]','getdest'));
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', 'vmxopts', new ext_setvar("VMX_OPTS",'${VMX_OPTS_DOVM}'));
             $ext->add('macro-vm','vmx', '', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/vmxopts/dovm)}" = "0"]','vmxdovm'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_OPTS",'${DB_RESULT}'));
@@ -4929,16 +4929,16 @@ function core_do_get_config($engine) {
 
             $ext->add('macro-vm','vmx','vmxdovm',new ext_goto('1','dovm'));
 
-            // General case, setup the goto destination and go there (no error checking, its up to the GUI's to assure
-            // reasonable values
+            // Caso general: configurar el destino goto e ir allí (sin comprobación de errores; corresponde a las GUI asegurar
+            // valores razonables
             //
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', 'getdest', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/${ACTION}/context)}" = "0"]','vmxpri'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_CONTEXT",'${DB_RESULT}'));
              */
             $ext->add('macro-vm','vmx', 'getdest', new ext_set('VMX_CONTEXT', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/${ACTION}/context)}" = "1"]?${DB_RESULT}:${VMX_CONTEXT})}'));
 
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','vmx', 'vmxpri', new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/${ACTION}/pri)}" = "0"]','vmxgoto'));
             $ext->add('macro-vm','vmx', '', new ext_setvar("VMX_PRI",'${DB_RESULT}'));
              */
@@ -4946,17 +4946,17 @@ function core_do_get_config($engine) {
 
             $ext->add('macro-vm','vmx','vmxgoto',new ext_goto('${VMX_PRI}','${VMX_EXT}','${VMX_CONTEXT}'));
 
-            // If the required voicemail file is not present, then revert to normal voicemail
-            // behavior treating as if it was not set
+            // Si el archivo de voicemail requerido no está presente, volver al comportamiento normal del voicemail
+            // tratándolo como si no estuviera establecido
             //
             $ext->add('macro-vm','vmx', 'nofile', new ext_NoOp('File for mode: ${MODE} does not exist, SYSTEMSTATUS: ${SYSTEMSTATUS}, going to normal voicemail'));
             $ext->add('macro-vm','vmx','',new ext_goto('1','s-${MMODE}'));
             $ext->add('macro-vm','vmx', 'tmpgreet', new ext_NoOp('Temporary Greeting Detected, going to normal voicemail'));
             $ext->add('macro-vm','vmx','',new ext_goto('1','s-${MMODE}'));
 
-            // Drop into voicemail either as a direct destination (in which case VMX_OPTS might be set to something) or
-            // if the user timed out or broke out of the loop then VMX_OPTS is always cleared such that an Allison
-            // message is played and the caller know's what is going on.
+            // Pasar al voicemail ya sea como destino directo (en cuyo caso VMX_OPTS podría estar establecido a algo) o
+            // si el usuario expiró o salió del bucle, VMX_OPTS siempre se limpia de modo que se reproduzca un mensaje de
+            // Allison y el llamante sepa lo que está pasando.
             //
             $ext->add('macro-vm','dovm', '', new ext_NoOp('VMX Timeout - go to voicemail'));
             $ext->add('macro-vm','dovm', '',new ext_vm('${MEXTEN}@${VMCONTEXT},${VMX_OPTS}${VMGAIN}'));
@@ -4981,21 +4981,21 @@ function core_do_get_config($engine) {
             $ext->add('macro-vm','_s-.','',new ext_vm('${MEXTEN}@${VMCONTEXT},${VM_OPTS}u${VMGAIN}'));
             $ext->add('macro-vm','_s-.','',new ext_goto('1','exit-${VMSTATUS}'));
 
-            // If the user has a 0 option defined, use that for operator zero-out from within voicemail
-            // as well to keep it consistant with the menu structure
+            // Si el usuario tiene definida una opción 0, usarla para salir a operador desde dentro del voicemail
+            // además, para mantenerlo consistente con la estructura de menú
             //
             $ext->add('macro-vm','o','',new ext_playback('one-moment-please'));
             $ext->add('macro-vm','o','',new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/0/ext)}" = "0"]','doopdef'));
             $ext->add('macro-vm','o','',new ext_setvar("VMX_OPDEST_EXT",'${DB_RESULT}'));
 
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','o','',new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/0/context)}" = "1"]','opcontext'));
             $ext->add('macro-vm','o','',new ext_setvar("DB_RESULT",'${VMX_CONTEXT}'));
             $ext->add('macro-vm','o','opcontext',new ext_setvar("VMX_OPDEST_CONTEXT",'${DB_RESULT}'));
              */
             $ext->add('macro-vm','o', 'opcontext', new ext_set('VMX_OPDEST_CONTEXT', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/0/context)}" = "1"]?${DB_RESULT}:${VMX_CONTEXT})}'));
 
-            /* Replaced
+            /* Reemplazado
             $ext->add('macro-vm','o','',new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/0/pri)}" = "1"]','oppri'));
             $ext->add('macro-vm','o','',new ext_setvar("DB_RESULT",'${VMX_PRI}'));
             $ext->add('macro-vm','o','oppri',new ext_setvar("VMX_OPDEST_PRI",'${DB_RESULT}'));
@@ -5010,20 +5010,20 @@ function core_do_get_config($engine) {
             $ext->add('macro-vm','o','nodid',new ext_dial('Local/s@from-pstn',''));
             $ext->add('macro-vm','o','',new ext_macro('hangupcall'));
 
-            // If the user has a * option defined, use that for the * out from within voicemail
-            // as well to keep it consistant with the menu structure
+            // Si el usuario tiene definida una opción *, usarla para el * desde dentro del voicemail
+            // además, para mantenerlo consistente con la estructura de menú
             //
             $ext->add('macro-vm','a','',new ext_macro('get-vmcontext','${MEXTEN}'));
             $ext->add('macro-vm','a','',new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/*/ext)}" = "0"]','adef,1'));
             $ext->add('macro-vm','a','',new ext_setvar("VMX_ADEST_EXT",'${DB_RESULT}'));
 
-            // Replaced
+            // Reemplazado
             //$ext->add('macro-vm','a','',new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/*/context)}" = "1"]','acontext'));
             //$ext->add('macro-vm','a','',new ext_setvar("DB_RESULT",'${VMX_CONTEXT}'));
             //$ext->add('macro-vm','a','acontext',new ext_setvar("VMX_ADEST_CONTEXT",'${DB_RESULT}'));
             $ext->add('macro-vm','a','acontext', new ext_set('VMX_ADEST_CONTEXT', '${IF($["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/*/context)}" = "1"]?${DB_RESULT}:${VMX_CONTEXT})}'));
 
-            // Replaced
+            // Reemplazado
             //$ext->add('macro-vm','a','',new ext_gotoif('$["${DB_EXISTS(AMPUSER/${MEXTEN}/vmx/${MODE}/*/pri)}" = "1"]','apri'));
             //$ext->add('macro-vm','a','',new ext_setvar("DB_RESULT",'${VMX_PRI}'));
             //$ext->add('macro-vm','a','apri',new ext_setvar("VMX_ADEST_PRI",'${DB_RESULT}'));
@@ -5048,14 +5048,14 @@ function core_do_get_config($engine) {
             $ext->add('macro-vm','exit-RETURN','',new ext_noop('Returning From Voicemail because macro'));
             $ext->add('macro-vm','t','',new ext_hangup(''));
 
-            /* end macro-vm  */
+            /* fin de macro-vm  */
 
       /*
        * ARG1: VMBOX
        * ARG2: EXTTOCALL
-       * ARG3: If NOANSWER dest exists 1, otherwise 0
-       * ARG4: If BUSY dest exists 1, otherwise 0
-       * ARG5: If CHANUNAVAIL dest exists 1, otherwise 0
+       * ARG3: 1 si existe destino NOANSWER; de lo contrario 0
+       * ARG4: 1 si existe destino BUSY; de lo contrario 0
+       * ARG5: 1 si existe destino CHANUNAVAIL; de lo contrario 0
        */
       $mcontext = 'macro-exten-vm';
       $exten = 's';
@@ -5067,13 +5067,13 @@ function core_do_get_config($engine) {
             $ext->add($mcontext,$exten,'', new ext_set("RT", '${IF($["${ARG1}"!="novm" | "${DB(CFU/${EXTTOCALL})}"!="" | "${DB(CFB/${EXTTOCALL})}"!="" | "${ARG3}"="1" | "${ARG4}"="1" | "${ARG5}"="1"]?${RINGTIMER}:)}'));
             $ext->add($mcontext,$exten,'checkrecord', new ext_gosub('1','s','sub-record-check','exten,${EXTTOCALL},'));
 
-      // If paging module is not present, then what happens?
-      // TODO: test with no paging module
+      // Si el módulo paging no está presente, ¿qué pasa?
+      // TODO: probar sin el módulo paging
             $fcc = new featurecode('paging', 'intercom-prefix');
             $intercom_code = $fcc->getCodeActive();
             unset($fcc);
 
-      // I think it is adequate that if AMPUSER is blank, it's not internal (don't think FROM_DID has to be checked though I don't think it hurts)
+      // Creo que basta con que, si AMPUSER está en blanco, no es interna (no creo que haya que comprobar FROM_DID, aunque no creo que dañe)
       $macrodial = 'macrodial';
       if ($intercom_code != '') {
         if ($amp_conf['AST_FUNC_EXTENSION_STATE']) {
@@ -5097,9 +5097,9 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_set("INTERCOM_RETURN", ''));
         $ext->add($mcontext,$exten,'', new ext_set("INTERCOM_EXT_DOPTIONS", ''));
 
-        // If it was a blind transfer and there was a previous auto-answer, then we cleanup all the auto-answer headers left in the channel
-        // It won't be from this call because we don't ever intercom in a blind transfer scenario (hmm unless it was blind transfered to a
-        // specific intercom code but in that case, they won't have been able to subsequently transfered the call
+        // Si fue una transferencia ciega y había un auto-answer previo, limpiamos todas las cabeceras de auto-answer que quedaron en el canal
+        // No serán de esta llamada porque nunca hacemos intercom en un escenario de transferencia ciega (a menos que se haya transferido en ciego a un
+        // código de intercom específico, pero en ese caso no habrán podido transferir luego la llamada
         //
         $ext->add($mcontext,$exten,$macrodial, new ext_gosubif('$["${INTERCOM_CALL}"="TRUE" & ${LEN(${BLINDTRANSFER})}]','clrheader,1'));
         $macrodial = '';
@@ -5142,21 +5142,21 @@ function core_do_get_config($engine) {
             if ($amp_conf['DIVERSIONHEADER']) $ext->add($mcontext,$exten,'', new ext_set('__DIVERSION_REASON', ''));
             $ext->add($mcontext,$exten,'', new ext_return(''));
 
-      // If we are here it was determined that there had been intercom sip headers left over in the channel. If 1.6.2+ then we can use
-      // the SIPRemoveHeader() option to remove the specific headers. We are trying to be careful not to remove similar headers that
-      // may be used for 'distinctive ring' type reasons from elsewhere in the dialplan. Thus only if we detected the intercom situation
-      // do we do it here.
+      // Si estamos aquí, se determinó que habían quedado cabeceras sip de intercom en el canal. Si es 1.6.2+ podemos usar
+      // la opción SIPRemoveHeader() para quitar las cabeceras específicas. Intentamos tener cuidado de no quitar cabeceras similares que
+      // puedan usarse por razones de tipo 'distinctive ring' desde otras partes del dialplan. Por eso solo si detectamos la situación de intercom
+      // lo hacemos aquí.
       //
-      // If we are pre 1.6.2 then some experimentation on 1.4.X has shown that we are able to clear the SIPADDHEADERnn channel variables
-      // that result from setting the headers so we start from 1 (the first) and iterate up until we find one. In some weird situations
-      // if a header had been removed, we could miss out since it is not possible to detect the existence of a blank channel variable
+      // Si es anterior a 1.6.2, la experimentación en 1.4.X ha mostrado que podemos limpiar las variables de canal SIPADDHEADERnn
+      // que resultan de establecer las cabeceras, así que empezamos en 1 (la primera) e iteramos hacia arriba hasta encontrar una. En algunas situaciones raras
+      // si se había quitado una cabecera, podríamos pasarla por alto ya que no es posible detectar la existencia de una variable de canal en blanco
       //
       if ($intercom_code != '') {
         $exten = 'clrheader';
         $ext->add($mcontext, $exten, '', new ext_execif('$[${LEN(${SIPURI})}&"${SIPURI}"="${SIP_URI_OPTIONS}"]', 'Set','SIP_URI_OPTIONS='));
         if ($ast_ge_162) {
-          // Mark the intercom headers as "unset" in the SIPHEADERS hash (header name = text before ':');
-          // func-apply-sipheaders then skips/removes them for PJSIP (and chan_sip when loaded).
+          // Marcar las cabeceras de intercom como "unset" en el hash SIPHEADERS (nombre de cabecera = texto antes de ':');
+          // func-apply-sipheaders las omite/elimina entonces para PJSIP (y chan_sip cuando está cargado).
           $ext->add($mcontext, $exten, '', new ext_execif('$[${LEN(${ALERTINFO})}]', 'Set','HASH(__SIPHEADERS,${CUT(ALERTINFO,:,1)})=unset'));
           $ext->add($mcontext, $exten, '', new ext_execif('$[${LEN(${CALLINFO})}]', 'Set','HASH(__SIPHEADERS,${CUT(CALLINFO,:,1)})=unset'));
         } else {
@@ -5194,14 +5194,14 @@ function core_do_get_config($engine) {
       ;------------------------------------------------------------------------
       ; [macro-simple-dial]
       ;------------------------------------------------------------------------
-      ; This macro was derived from macro-exten-vm, which is what is normally used to
-      ; ring an extension. It has been simplified and designed to never go to voicemail
-      ; and always return regardless of the DIALSTATUS for any incomplete call.
+      ; Esta macro se derivó de macro-exten-vm, que es la que normalmente se usa para
+      ; hacer sonar una extensión. Se ha simplificado y diseñado para nunca ir al voicemail
+      ; y siempre regresar, sea cual sea el DIALSTATUS, ante cualquier llamada incompleta.
       ;
-      ; It's current primary purpose is to allow findmefollow ring an extension prior
-      ; to trying the follow-me ringgroup that is provided.
+      ; Su propósito principal actual es permitir que findmefollow haga sonar una extensión antes
+      ; de intentar el ringgroup de follow-me que se proporciona.
       ;
-      ; Ring an extension, if the extension is busy or there is no answer, return
+      ; Hacer sonar una extensión; si la extensión está ocupada o no hay respuesta, regresar
       ; ARGS: $EXTENSION, $RINGTIME
       ;------------------------------------------------------------------------
       */
@@ -5225,14 +5225,14 @@ function core_do_get_config($engine) {
             $ext->add($mcontext,$exten,'',new ext_goto('1','s-${DIALSTATUS}'));
 
       /*
-      ; Try the Call Forward on No Answer / Unavailable number.
-      ; We want to try CFU if set, but we want the same ring timer as was set to our call (or do we want the
-      ; system ringtimer? - probably not). Then if no answer there (assuming it doesn't drop into their vm or
-      ; something we return, which will have the net effect of returning to the followme setup.)
+      ; Intentar el número de Call Forward on No Answer / Unavailable.
+      ; Queremos intentar CFU si está establecido, pero con el mismo temporizador de timbrado que se estableció para nuestra llamada (¿o queremos el
+      ; ringtimer del sistema? - probablemente no). Luego, si no hay respuesta allí (suponiendo que no cae en su vm ni
+      ; algo así), regresamos, lo que tiene el efecto neto de volver a la configuración de followme.)
       ;
-      ; want to avoid going to other follow-me settings here. So check if the CFUEXT is a user and if it is
-      ; then direct it straight to ext-local (to avoid getting intercepted by findmefollow) otherwise send it
-      ; to from-internal since it may be an outside line.
+      ; queremos evitar ir a otros ajustes de follow-me aquí. Así que comprobar si CFUEXT es un usuario y, si lo es,
+      ; dirigirlo directo a ext-local (para evitar que lo intercepte findmefollow); de lo contrario enviarlo
+      ; a from-internal, ya que puede ser una línea externa.
       ;
       */
       $exten = 'docfu';
@@ -5252,8 +5252,8 @@ function core_do_get_config($engine) {
             $ext->add($mcontext,$exten,'', new ext_return(''));
 
       /*
-      ; In all cases of no connection, come here and simply return, since the calling dialplan will
-      ; decide what to do next
+      ; En todos los casos de no conexión, llegar aquí y simplemente regresar, ya que el dialplan llamante
+      ; decidirá qué hacer a continuación
       */
       $exten = '_s-.';
             $ext->add($mcontext,$exten,'', new ext_noop('Extension is reporting ${EXTEN}'));
@@ -5266,37 +5266,37 @@ function core_do_get_config($engine) {
        * macro-blkvm-clr
        * macro-blkvm-check
        *
-       * These macros are used to tell the voicemail system if it should answer a call or kill the call.
-       * They are also used by modules like findmefollow and ringgroups to determine if a destination
-       * if noanswer should be pursued, or if they should just end because they were called by a higher
-       * level module who's destination should be honored. (Thus if vm should be blocked, so should
-       * such destinations.
+       * Estas macros se usan para indicar al sistema de voicemail si debe contestar una llamada o terminarla.
+       * También las usan módulos como findmefollow y ringgroups para determinar si se debe seguir un destino
+       * de noanswer, o si deben terminar porque los llamó un módulo de nivel superior
+       * cuyo destino debe respetarse. (Así, si el vm debe bloquearse, también esos
+       * destinos.)
        *
-       * In the past, it was necessary to create and track unique AstDB variables to track this since
-       * it is necessary for a call that is answered, for example a queue memeber who answers a queue
-       * call, to clr the block so that subsequent transfers to voicemail or user extensions which might
-       * hit voicemail could succeed and the nature of Asterisk inheritable variable did not allow
-       * this. This also meant that these needed to be cleaned up when the master channel who 'started
-       * it all' ended, which is attempted in macro-hangupcall. There are still cases where cleanup
-       * does not happen which can result in an accumulation of these.
+       * En el pasado era necesario crear y rastrear variables AstDB únicas para esto, ya que
+       * es necesario que una llamada contestada, por ejemplo un miembro de cola que contesta una llamada
+       * de cola, limpie el bloqueo para que las transferencias posteriores a voicemail o a extensiones de usuario que podrían
+       * llegar al voicemail puedan tener éxito, y la naturaleza de las variables heredables de Asterisk no permitía
+       * esto. Eso también significaba que había que limpiarlas cuando terminaba el canal maestro que 'empezó
+       * todo', lo cual se intenta en macro-hangupcall. Todavía hay casos en que la limpieza
+       * no ocurre, lo que puede resultar en una acumulación de estas.
        *
-       * With the advent of the SHARED() channel variable starting in 1.6, we can achieve the same
-       * thing with such a SHARED() channel variable which should be more efficient since it does not
-       * hit the DB, but more importantly, there is no cleanup because the variable will die with the
-       * owner channel.
+       * Con la llegada de la variable de canal SHARED() desde 1.6, podemos lograr lo mismo
+       * con una variable de canal SHARED(), que debería ser más eficiente ya que no
+       * accede a la BD, pero lo más importante es que no hay limpieza porque la variable muere con el
+       * canal propietario.
        *
-       * We check if the SHARED function is available and if so, we use that in our macro. If not, we
-       * fall back to the shared DB variable and keep our cleanup code in hangupcall.
+       * Comprobamos si la función SHARED está disponible y, de ser así, la usamos en nuestra macro. Si no,
+       * recurrimos a la variable de BD compartida y mantenemos nuestro código de limpieza en hangupcall.
        *
-       * These macro-blkvm-* contexts are entered with Gosub() (Asterisk 21+ has no Macro()). In the
-       * legacy DB mode the owning extension needed for the unique key is the caller's extension,
-       * ${STACK_PEEK(1,e,1)} (formerly ${MACRO_EXTEN}); results are returned in GOSUB_RETVAL.
+       * Estos contextos macro-blkvm-* se ingresan con Gosub() (Asterisk 21+ no tiene Macro()). En el
+       * modo heredado de BD, la extensión propietaria necesaria para la clave única es la extensión del llamante,
+       * ${STACK_PEEK(1,e,1)} (antes ${MACRO_EXTEN}); los resultados se devuelven en GOSUB_RETVAL.
        */
 
       $exten = 's';
       if ($amp_conf['AST_FUNC_SHARED']) {
 
-        // If it BLKVM_CHANNEL exists, return it's value. If not, then set it and return TRUE
+        // Si BLKVM_CHANNEL existe, devolver su valor. Si no, establecerlo y devolver TRUE
         //
         $mcontext = 'macro-blkvm-setifempty';
         $ext->add($mcontext,$exten,'', new ext_gotoif('$[!${EXISTS(${BLKVM_CHANNEL})}]', 'init'));
@@ -5307,7 +5307,7 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL','TRUE'));
         $ext->add($mcontext,$exten,'', new ext_macroexit(''));
 
-        // If BLKVM_CHANNEL not set or 'reset' is passed, then initialize it to this channel then set and retrun TRUE
+        // Si BLKVM_CHANNEL no está establecido o se pasa 'reset', inicializarlo con este canal, luego establecer y devolver TRUE
         //
         $mcontext = 'macro-blkvm-set';
         $ext->add($mcontext,$exten,'', new ext_execif('$[!${EXISTS(${BLKVM_CHANNEL})} | "{ARG1}" = "reset"]', 'Set','__BLKVM_CHANNEL=${CHANNEL}'));
@@ -5315,25 +5315,25 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL','TRUE'));
         $ext->add($mcontext,$exten,'', new ext_macroexit(''));
 
-        // if clearing, BLKVM_CHANNEL should already exist (if not, we clear our channel's copy)
+        // si se está limpiando, BLKVM_CHANNEL ya debería existir (si no, limpiamos la copia de nuestro canal)
         //
         $mcontext = 'macro-blkvm-clr';
         $ext->add($mcontext,$exten,'', new ext_set('SHARED(BLKVM,${BLKVM_CHANNEL})',''));
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL',''));
         $ext->add($mcontext,$exten,'', new ext_macroexit(''));
 
-        // if checking, BLKVM_CHANNEL should already exist (if not, we check our channel's copy)
-                // CC_RECALL was originally used for CallCompletion but is used elsewhere as well for recall automated
-                // calls that should therefore not go to voicemail, for example a wakeup call
+        // si se está comprobando, BLKVM_CHANNEL ya debería existir (si no, comprobamos la copia de nuestro canal)
+                // CC_RECALL se usaba originalmente para CallCompletion, pero se usa también en otros lugares para llamadas
+                // automatizadas de rellamada que por tanto no deben ir al voicemail, por ejemplo una llamada de despertador
                 //
         $mcontext = 'macro-blkvm-check';
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL','${SHARED(BLKVM,${BLKVM_CHANNEL})}'));
         $ext->add($mcontext,$exten,'', new ext_execif('$["${GOSUB_RETVAL}"="" & "${CC_RECALL}"="1"]', 'Set','GOSUB_RETVAL=TRUE'));
         $ext->add($mcontext,$exten,'', new ext_macroexit(''));
 
-      } else { // NO SHARED()
+      } else { // SIN SHARED()
 
-        // If it BLKVM_OVERRIDE exists, return it's value. If not, then set it and return TRUE
+        // Si BLKVM_OVERRIDE existe, devolver su valor. Si no, establecerlo y devolver TRUE
         //
         $mcontext = 'macro-blkvm-setifempty';
         $ext->add($mcontext,$exten,'', new ext_gotoif('$[!${EXISTS(${BLKVM_OVERRIDE})}]', 'init'));
@@ -5346,7 +5346,7 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL','TRUE'));
         $ext->add($mcontext,$exten,'', new ext_macroexit(''));
 
-        // If BLKVM_OVERRIDE not set or 'reset' is passed, then initialize it to this channel then set and retrun TRUE
+        // Si BLKVM_OVERRIDE no está establecido o se pasa 'reset', inicializarlo con este canal, luego establecer y devolver TRUE
         //
         $mcontext = 'macro-blkvm-set';
         $ext->add($mcontext,$exten,'', new ext_execif('$[!${EXISTS(${BLKVM_OVERRIDE})} | "{ARG1}" = "reset"]', 'Set','__BLKVM_BASE=${STACK_PEEK(1,e,1)}'));
@@ -5355,7 +5355,7 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL','TRUE'));
         $ext->add($mcontext,$exten,'', new ext_macroexit(''));
 
-        // if clearing, BLKVM_OVERRIDE should already exist (if not, it's already cleared anyhow)
+        // si se está limpiando, BLKVM_OVERRIDE ya debería existir (si no, de todos modos ya está limpio)
         //
         $mcontext = 'macro-blkvm-clr';
         $ext->add($mcontext,$exten,'', new ext_gotoif('$[!${EXISTS(${BLKVM_OVERRIDE})}]', 'ret'));
@@ -5363,7 +5363,7 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'ret', new ext_set('GOSUB_RETVAL',''));
         $ext->add($mcontext,$exten,'', new ext_macroexit(''));
 
-        // if checking, BLKVM_OVERRIDE should already exist (if not, '' will be returned)
+        // si se está comprobando, BLKVM_OVERRIDE ya debería existir (si no, se devolverá '')
         //
         $mcontext = 'macro-blkvm-check';
         $ext->add($mcontext,$exten,'', new ext_set('GOSUB_RETVAL','${DB(${BLKVM_OVERRIDE})}'));
@@ -5373,7 +5373,7 @@ function core_do_get_config($engine) {
       $mcontext = 'macro-hangupcall';
       $exten = 's';
       /*
-      ; Cleanup any remaining RG flag
+      ; Limpiar cualquier bandera RG restante
       */
       $skip_label = $amp_conf['AST_FUNC_SHARED'] ? 'theend' : 'skiprg';
             $ext->add($mcontext,$exten,'start', new ext_gotoif('$["${USE_CONFIRMATION}"="" | "${RINGGROUP_INDEX}"="" | "${CHANNEL}"!="${UNIQCHAN}"]',$skip_label));
@@ -5381,13 +5381,13 @@ function core_do_get_config($engine) {
             $ext->add($mcontext,$exten,'delrgi', new ext_dbdel('RG/${RINGGROUP_INDEX}/${CHANNEL}'));
 
       if (!$amp_conf['AST_FUNC_SHARED']) {
-        // only clr it if we were the originating channel
+        // limpiarlo solo si fuimos el canal originador
         //
               $ext->add($mcontext,$exten,'skiprg', new ext_gotoif('$["${BLKVM_BASE}"="" | "BLKVM/${BLKVM_BASE}/${CHANNEL}"!="${BLKVM_OVERRIDE}"]', 'skipblkvm'));
         $ext->add($mcontext,$exten,'', new ext_noop_trace('Cleaning Up Block VM Flag: ${BLKVM_OVERRIDE}'));
         $ext->add($mcontext,$exten,'', new ext_macro('blkvm-clr'));
         /*
-        ; Cleanup any remaining FollowMe DND flags
+        ; Limpiar cualquier bandera DND de FollowMe restante
         */
         $ext->add($mcontext,$exten,'skipblkvm', new ext_gotoif('$["${FMGRP}"="" | "${FMUNIQUE}"="" | "${CHANNEL}"!="${FMUNIQUE}"]','theend'));
         $ext->add($mcontext,$exten,'delfmrgp', new ext_dbdel('FM/DND/${FMGRP}/${CHANNEL}'));
@@ -5395,10 +5395,10 @@ function core_do_get_config($engine) {
         $skip_label = $next_label;
       }
 
-            // Work around Asterisk issue: https://issues.asterisk.org/jira/browse/ASTERISK-19853
+            // Solución alternativa para un problema de Asterisk: https://issues.asterisk.org/jira/browse/ASTERISK-19853
             $ext->add($mcontext, $exten,'theend', new ext_execif('$["${ONETOUCH_RECFILE}"!="" & "${CDR(recordingfile)}"=""]','Set','CDR(recordingfile)=${ONETOUCH_RECFILE}'));
 
-      $ext->add($mcontext, $exten,'', new ext_hangup()); // TODO: once Asterisk issue fixed label as theend
+      $ext->add($mcontext, $exten,'', new ext_hangup()); // TODO: cuando se corrija el problema de Asterisk, etiquetar como theend
       $ext->add($mcontext, $exten,'', new ext_macroexit(''));
       /*
       $ext->add($mcontext, $exten, 'theend', new ext_gosubif('$["${ONETOUCH_REC}"="RECORDING"]', 'macro-one-touch-record,s,sstate', false, '${FROMEXTEN},NOT_INUSE'));
@@ -5407,8 +5407,8 @@ function core_do_get_config($engine) {
       $ext->add($mcontext,$exten,'', new ext_noop_trace('ONETOUCH_REC: ${ONETOUCH_REC}',5));
        */
 
-      /* Now generate a clean DIALEDPEERNUMBER if ugly followme/ringgroup extensions dialplans were engaged
-       * doesn't seem like this is need with some of the NoCDRs() but leave for now and keep an eye on it
+      /* Ahora generar un DIALEDPEERNUMBER limpio si se activaron dialplans feos de extensiones followme/ringgroup
+       * no parece necesario con algunos de los NoCDRs() pero dejarlo por ahora y vigilarlo
        *
       $ext->add($mcontext, $exten, '', new ext_execif('$["${CLEAN_DIALEDPEERNUMBER}"=""]','Set','CLEAN_DIALEDPEERNUMBER=${IF($[${FIELDQTY(DIALEDPEERNUMBER,-)}=1]?${DIALEDPEERNUMBER}:${CUT(CUT(DIALEDPEERNUMBER,-,2),@,1)})}'));
       $ext->add($mcontext, $exten, '', new ext_set('CDR(clean_dst)','${CLEAN_DIALEDPEERNUMBER}'));
@@ -5449,7 +5449,7 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_set('DEXTEN', ''));
         $ext->add($mcontext,$exten,'', new ext_set('DIALSTATUS', 'BUSY'));
         $ext->add($mcontext,$exten,'', new ext_goto('nodial'));
-        //TODO: we know about CWINUSEBUSY at generation time, so change this and above corresponding targets to streamline at generation
+        //TODO: conocemos CWINUSEBUSY al momento de la generación, así que cambiar esto y los destinos correspondientes de arriba para agilizar en la generación
         $ext->add($mcontext,$exten,'cwinusebusy', new ext_gotoif('$["${EXTHASCW}"!="" & "${CWINUSEBUSY}"="true"]','next3','continue'));
         $ext->add($mcontext,$exten,'next3', new ext_execif('$["${EXTENSION_STATE(${DEXTEN})}"!="UNAVAILABLE" & "${EXTENSION_STATE(${DEXTEN})}"!="NOT_INUSE" & "${EXTENSION_STATE(${DEXTEN})}"!="UNKNOWN"]', 'Set', 'DIALSTATUS_CW=BUSY'));
         $ext->add($mcontext,$exten,'continue', new ext_gotoif('$["${DEXTEN}"=""]','nodial'));
@@ -5457,22 +5457,22 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_gotoif('$[${LEN(${DSTRING})}=0]','nodial'));
         $ext->add($mcontext,$exten,'', new ext_gotoif('$["${DEXTEN:-1}"="#"]','skiptrace'));
         $ext->add($mcontext,$exten,'', new ext_gosubif('$[${REGEX("^[\+]?[0-9]+$" ${CALLERID(number)})} = 1]','ctset,1','ctclear,1'));
-        //TODO: do we need to check for anything beyond auto-blkvm in this call path?
+        //TODO: ¿hace falta comprobar algo más allá de auto-blkvm en esta ruta de llamada?
         $ext->add($mcontext,$exten,'skiptrace', new ext_set('D_OPTIONS', '${IF($["${NODEST}"!="" & ${REGEX("(U[(]macro-auto-blkvm[)])" ${ARG2})} != 1]?${ARG2}U(macro-auto-blkvm):${ARG2})}'));
         //$ext->add($mcontext,$exten,'', new ext_execif('$["${ALERT_INFO}"!=""]', 'SIPAddHeader', 'Alert-Info: ${ALERT_INFO}'));
         $ext->add($mcontext,$exten,'', new ext_gosubif('$["${ALERT_INFO}"!="" & "${HASH(SIPHEADERS,Alert-Info)}"=""]', 'func-set-sipheader,s,1',false,'Alert-Info,${ALERT_INFO}',false));
-        //TODO: Do I need to  re-propagage anything from ${SIPADDHEADER} ?
+        //TODO: ¿Hace falta volver a propagar algo de ${SIPADDHEADER}?
         //$ext->add($mcontext,$exten,'', new ext_execif('$["${SIPADDHEADER}"!=""]', 'SIPAddHeader', '${SIPADDHEADER}'));
         $ext->add($mcontext,$exten,'', new ext_execif('$["${MOHCLASS}"!=""]', 'Set', 'CHANNEL(musicclass)=${MOHCLASS}'));
         $ext->add($mcontext,$exten,'', new ext_gosubif('$["${QUEUEWAIT}"!=""]','qwait,1'));
         $ext->add($mcontext,$exten,'', new ext_set('__CWIGNORE', '${CWIGNORE}'));
         $ext->add($mcontext,$exten,'', new ext_set('__KEEPCID', 'TRUE'));
 
-        // Use goto if no timelimit set from CF
+        // Usar goto si no hay timelimit establecido por CF
         $ext->add($mcontext,$exten,'', new ext_gotoif('$["${USEGOTO}"="1"]','usegoto,1'));
 
-        // Once setting CONNECTEDLINE(), add the I option to Dial() so the device doesn't further update the value with the
-        // "device" <devicenum> data from device CID information, don't send an update if the calling party is not an extension it breaks some providers
+        // Una vez establecido CONNECTEDLINE(), agregar la opción I a Dial() para que el dispositivo no actualice más el valor con los
+        // datos "device" <devicenum> de la información de CID del dispositivo; no enviar una actualización si el llamante no es una extensión, porque rompe a algunos proveedores
         //
         if ($amp_conf['AST_FUNC_CONNECTEDLINE']) {
           $ext->add($mcontext,$exten,'', new ext_gotoif('$["${DB(AMPUSER/${EXTTOCALL}/cidname)}" = "" || "${DB(AMPUSER/${AMPUSER}/cidname)}" = ""]','godial'));
@@ -5585,8 +5585,8 @@ function core_do_get_config($engine) {
         $ext->add($mcontext,$exten,'', new ext_return(''));
 
             /*
-             * There are reported bugs in Asterisk Blind Trasfers that result in Dial() returning and continuing
-             * execution with a status of ANSWER. So we hangup at this point
+             * Hay errores reportados en las transferencias ciegas de Asterisk que hacen que Dial() regrese y continúe
+             * la ejecución con estado ANSWER. Así que colgamos en este punto
              */
             $exten = 's-ANSWER';
             $ext->add($context, $exten, '', new ext_noop('Call successfully answered - Hanging up now'));
@@ -5604,8 +5604,8 @@ function core_do_get_config($engine) {
             $ext->add($mcontext,$exten,'', new ext_macro('hangupcall'));
 
             /*
-             * If an endpoint is offline, app_dial returns with CHANUNAVAIL, we deal with this the same way
-             * as we do with NOANSWER
+             * Si un endpoint está fuera de línea, app_dial regresa con CHANUNAVAIL; lo tratamos igual
+             * que NOANSWER
              */
 
             foreach (array('s-CHANUNAVAIL', 's-NOANSWER', 's-BUSY') as $exten) {
@@ -5613,13 +5613,13 @@ function core_do_get_config($engine) {
                 $ext->add($mcontext,$exten,'', new ext_execif('$["${IVR_RETVM}"!="RETURN" | "${IVR_CONTEXT}"=""]','Hangup'));
                 $ext->add($mcontext,$exten,'', new ext_return(''));
             }
-            /* macro-dial-one */
+            /* fin de macro-dial-one */
         }
         break;
     }
 }
 
-/* begin page.ampusers.php functions */
+/* inicio de las funciones de page.ampusers.php */
 
 function core_ampusers_add($username, $password, $extension_low, $extension_high, $deptname, $sections) {
     global $db;
@@ -5634,10 +5634,10 @@ function core_ampusers_add($username, $password, $extension_low, $extension_high
     $sql = "INSERT INTO ampusers (username, password_sha1, extension_low, extension_high, deptname, sections) VALUES (";
     $sql .= "'".$username."',";
     if (strlen($password) == 40) {
-        // It's already a hash
+        // Ya es un hash
         $sql .= "'".$password."',";
     } else {
-        // Hash it.
+        // Aplicar hash.
         $sql .= "'".sha1($password)."',";
     }
     $sql .= "'".$extension_low."',";
@@ -5662,7 +5662,7 @@ function core_ampusers_list() {
     return sql($sql,"getAll");
 }
 
-/* end page.ampusers.php functions */
+/* fin de las funciones de page.ampusers.php */
 
 
 
@@ -5672,7 +5672,7 @@ function core_ampusers_list() {
 
 
 
-/* begin page.did.php functions */
+/* inicio de las funciones de page.did.php */
 
 function core_did_list($order='extension'){
     switch ($order) {
@@ -5712,7 +5712,7 @@ function core_did_edit($old_extension,$old_cidnum, $incoming){
     $extension = $db->escapeSimple($incoming['extension']);
     $cidnum = $db->escapeSimple($incoming['cidnum']);
 
-    // if did or cid changed, then check to make sure that this pair is not already being used.
+    // si el did o el cid cambió, comprobar que este par no esté ya en uso.
     //
     if (($extension != $old_extension) || ($cidnum != $old_cidnum)) {
         $existing=core_did_get($extension,$cidnum);
@@ -5728,14 +5728,14 @@ function core_did_edit($old_extension,$old_cidnum, $incoming){
     return false;
 }
 
-/* Create a new did with values passed into $did_vars and defaults used otherwise
+/* Crear un nuevo did con los valores pasados en $did_vars y los valores predeterminados en lo demás
 */
 function core_did_create_update($did_vars) {
   $did_create['extension'] = isset($did_vars['extension']) ? $did_vars['extension'] : '';
   $did_create['cidnum']    = isset($did_vars['cidnum']) ? $did_vars['cidnum'] : '';
 
   if (count(core_did_get($did_create['extension'], $did_create['$cidnum']))) {
-    return core_did_edit_properties($did_vars); //already exists so just edit properties
+    return core_did_edit_properties($did_vars); //ya existe, así que solo editar las propiedades
   } else {
       $did_create['privacyman']  = isset($did_vars['privacyman'])  ? $did_vars['privacyman']  : '';
       $did_create['pmmaxretries']  = isset($did_vars['pmmaxretries'])  ? $did_vars['pmmaxretries']  : '';
@@ -5754,8 +5754,8 @@ function core_did_create_update($did_vars) {
 }
 
 
-/* Edits the poperties of a did, but not the did or cid nums since those could of course be
-   in conflict
+/* Edita las propiedades de un did, pero no los números did ni cid, ya que podrían, por supuesto,
+   estar en conflicto
 */
 function core_did_edit_properties($did_vars) {
   global $db;
@@ -5789,7 +5789,7 @@ function core_did_edit_properties($did_vars) {
   if ($sql == '') {
     return false;
   }
-  $sql = substr($sql,0,(strlen($sql)-1)); //strip off tailing ','
+  $sql = substr($sql,0,(strlen($sql)-1)); //quitar la ',' final
   $sql_update = "UPDATE `incoming` SET"."$sql WHERE `extension` = '$extension' AND `cidnum` = '$cidnum'";
   return sql($sql_update);
 }
@@ -5797,9 +5797,9 @@ function core_did_edit_properties($did_vars) {
 function core_did_add($incoming,$target=false){
     global $db;
     if($incoming['privacyman']=='') $incoming['privacyman']=0;
-    foreach ($incoming as $key => $val) { ${$key} = $db->escapeSimple($val); } // create variables from request
+    foreach ($incoming as $key => $val) { ${$key} = $db->escapeSimple($val); } // crear variables a partir del request
 
-    // Check to make sure the did is not being used elsewhere
+    // Comprobar que el did no se esté usando en otro lugar
     //
     $existing=core_did_get($extension,$cidnum);
 
@@ -5807,7 +5807,7 @@ function core_did_add($incoming,$target=false){
     if(!isset($pricid)) $pricid='';
 
     if (empty($existing)) {
-        //Strip <> just to be on the safe side otherwise this is not deleteable from the GUI
+        //Quitar <> por seguridad; de lo contrario no se puede eliminar desde la GUI
              $invalidDIDChars = array('<','>');
              $extension = trim(str_replace($invalidDIDChars,"",$extension));
              $cidnum = trim(str_replace($invalidDIDChars,"",$cidnum));
@@ -5822,12 +5822,12 @@ function core_did_add($incoming,$target=false){
     }
 }
 
-/* end page.did.php functions */
+/* fin de las funciones de page.did.php */
 
 
-/* begin page.devices.php functions */
+/* inicio de las funciones de page.devices.php */
 
-//get the existing devices
+//obtener los dispositivos existentes
 function core_devices_list($tech="all",$detail=false,$get_all=false) {
   static $extens;
   static $last_tech, $last_detail, $last_get_all;
@@ -5863,8 +5863,8 @@ function core_devices_list($tech="all",$detail=false,$get_all=false) {
         if ($get_all || checkRange($result['id'])){
 
             $record = array();
-            $record[0] = $result['id'];  // for backwards compatibility
-            $record[1] = $result['description'];  // for backwards compatibility
+            $record[0] = $result['id'];  // por retrocompatibilidad
+            $record[1] = $result['description'];  // por retrocompatibilidad
             foreach ($result as $key => $value) {
                 $record[$key] = $value;
             }
@@ -5882,9 +5882,9 @@ function core_devices_list($tech="all",$detail=false,$get_all=false) {
     return $extens;
 }
 
-// get a mapping of the devices to user description and vmcontext
-// used for fixed devices when generating tech.conf files to
-// override some of the mailbox options or remove them if novm
+// obtener un mapeo de dispositivos a descripción de usuario y vmcontext
+// usado para dispositivos fijos al generar los archivos tech.conf para
+// anular algunas de las opciones de mailbox o quitarlas si no hay vm
 //
 function core_devices_get_user_mappings() {
     static $devices;
@@ -5921,7 +5921,7 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
 
     $display = isset($_REQUEST['display'])?$_REQUEST['display']:'';
 
-    // chan_sip is not available (removed in Asterisk 21+): no new SIP devices; existing ones stay editable
+    // chan_sip no está disponible (eliminado en Asterisk 21+): no hay dispositivos SIP nuevos; los existentes siguen siendo editables
     if (strtolower($tech) == 'sip' && !$editmode && !core_chan_sip_available()) {
         if ($display != 'extensions') {
             echo "<script>javascript:alert('".__("chan_sip is not available on this Asterisk: create a PJSIP device instead")."');</script>";
@@ -5936,7 +5936,7 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
         return false;
     }
 
-    //ensure this id is not already in use
+    //asegurar que este id no esté ya en uso
     $devices = core_devices_list();
     if (is_array($devices)) {
         foreach($devices as $device) {
@@ -5946,14 +5946,14 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
             }
         }
     }
-    //unless defined, $dial is TECH/id
+    //salvo que se defina, $dial es TECH/id
     if ($dial == '') {
-        //zap, dahdi are exceptions
+        //zap y dahdi son excepciones
         if (strtolower($tech) == "zap" || strtolower($tech) == 'dahdi') {
             $thischan = $_REQUEST['devinfo_channel'] != '' ? $_REQUEST['devinfo_channel'] : $_REQUEST['channel'];
             $dial = strtoupper($tech).'/'.$thischan;
     //-------------------------------------------------------------------------------------------------
-    // Added to enable the unsupported misdn module
+    // Agregado para habilitar el módulo misdn no soportado
     //
         } else if (strtolower($tech) == "misdn") {
             $dial = $_REQUEST['devinfo_port'].'/'.($_REQUEST['devinfo_msn'] ? $_REQUEST['devinfo_msn'] : $id);
@@ -5963,7 +5963,7 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
         }
     }
 
-    //check to see if we are requesting a new user
+    //comprobar si se está solicitando un nuevo usuario
     if ($user == "new") {
         $user = $id;
         $jump = true;
@@ -5973,18 +5973,18 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
     if(!empty($emergency_cid)) $emergency_cid = $db->escapeSimple($emergency_cid);
     if(!empty($description)) $description = $db->escapeSimple($description);
 
-    //insert into devices table
+    //insertar en la tabla devices
     $sql="INSERT INTO devices (id,tech,dial,devicetype,user,description,emergency_cid) values (\"$id\",\"$tech\",\"$dial\",\"$devicetype\",\"$user\",\"$description\",\"$emergency_cid\")";
     sql($sql);
 
-    //add details to astdb
+    //agregar detalles a astdb
     if ($astman) {
-        // if adding or editting a fixed device, user property should always be set
+        // si se agrega o edita un dispositivo fijo, la propiedad user siempre debe estar establecida
         if ($devicetype == 'fixed' || !$editmode) {
             $astman->database_put("DEVICE",$id."/user",$user);
         }
-        // If changing from a fixed to an adhoc, the user property should be intialized
-        // to the new default, not remain as the previous fixed user
+        // Si se cambia de fijo a ad hoc, la propiedad user debe inicializarse
+        // con el nuevo valor predeterminado, no quedarse como el usuario fijo anterior
         if ($editmode) {
             $previous_type = $astman->database_get("DEVICE",$id."/type");
             if ($previous_type == 'fixed' && $devicetype == 'adhoc') {
@@ -6019,7 +6019,7 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
         die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
-    // create a voicemail symlink if needed
+    // crear un enlace simbólico de voicemail si hace falta
     $thisUser = core_users_get($user);
     if(isset($thisUser['voicemail']) && ($thisUser['voicemail'] != "novm")) {
         if(empty($thisUser['voicemail'])) {
@@ -6028,17 +6028,17 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
             $vmcontext = $thisUser['voicemail'];
         }
 
-        //voicemail symlink
+        //enlace simbólico de voicemail
         exec("rm -f /var/spool/asterisk/voicemail/device/".$id);
         exec("/bin/ln -s /var/spool/asterisk/voicemail/".$vmcontext."/".$user."/ /var/spool/asterisk/voicemail/device/".$id);
     }
 
     $tech = strtolower($tech);
 
-    //take care of sip/iax/zap config
+    //encargarse de la configuración sip/iax/zap
     $funct = "core_devices_add".$tech;
 
-  // before calling device specifc funcitions, get rid of any bogus fields in the REQUEST array
+  // antes de llamar a funciones específicas del dispositivo, eliminar los campos falsos del arreglo REQUEST
   //
   if (isset($_REQUEST['devinfo_secret_origional'])) {
     unset($_REQUEST['devinfo_secret_origional']);
@@ -6051,7 +6051,7 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
         core_hint_add($user);
     }*/
 
-    //if we are requesting a new user, let's jump to users.php
+    //si se está solicitando un nuevo usuario, saltemos a users.php
     if (isset($jump)) {
         echo("<script language=\"JavaScript\">window.location=\"config.php?display=users&extdisplay={$id}&name={$description}\";</script>");
     }
@@ -6062,21 +6062,21 @@ function core_devices_del($account,$editmode=false){
     global $amp_conf;
     global $astman;
 
-    //get all info about device
+    //obtener toda la información del dispositivo
     $devinfo = core_devices_get($account);
   if (empty($devinfo)) {
     return true;
   }
 
-    //delete details to astdb
+    //eliminar los detalles de astdb
     if ($astman) {
-        // If a user was selected, remove this device from the user
+        // Si se seleccionó un usuario, quitar este dispositivo del usuario
         $deviceuser = $astman->database_get("DEVICE",$account."/user");
         if (isset($deviceuser) && $deviceuser != "none") {
-            // Remove the device record from the user's device list
+            // Quitar el registro del dispositivo de la lista de dispositivos del usuario
             $userdevices = $astman->database_get("AMPUSER",$deviceuser."/device");
 
-            // We need to remove just this user and leave the rest alone
+            // Necesitamos quitar solo este usuario y dejar el resto en paz
             $userdevicesarr = explode("&", $userdevices);
             $userdevicesarr_hash = array_flip($userdevicesarr);
             unset($userdevicesarr_hash[$account]);
@@ -6097,17 +6097,17 @@ function core_devices_del($account,$editmode=false){
             $astman->database_del("DEVICE",$account."/emergency_cid");
         }
 
-        //delete from devices table
+        //eliminar de la tabla devices
         $sql="DELETE FROM devices WHERE id = \"$account\"";
         sql($sql);
 
-        //voicemail symlink
+        //enlace simbólico de voicemail
         exec("rm -f /var/spool/asterisk/voicemail/device/".$account);
     } else {
         die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
-    //take care of sip/iax/zap config
+    //encargarse de la configuración sip/iax/zap
     $tech = strtolower($devinfo['tech']);
     if($tech=='pjsip') { $tech='sip'; }
     $funct = "core_devices_del".$tech;
@@ -6117,14 +6117,14 @@ function core_devices_del($account,$editmode=false){
 }
 
 function core_devices_get($account){
-    //get all the variables for the meetme
+    //obtener todas las variables del meetme
     $sql = "SELECT * FROM devices WHERE id = '$account'";
     $results = sql($sql,"getRow",DB_FETCHMODE_ASSOC);
     if (empty($results)) {
         return array();
     }
 
-    //take care of sip/iax/zap config
+    //encargarse de la configuración sip/iax/zap
     $tech = strtolower($results['tech']);
     if($tech=='pjsip') { $tech='sip'; }
     $funct = "core_devices_get".$tech;
@@ -6138,8 +6138,8 @@ function core_devices_get($account){
     return $results;
 }
 
-// this function rebuilds the astdb based on device table contents
-// used on devices.php if action=resetall
+// esta función reconstruye astdb según el contenido de la tabla devices
+// usada en devices.php si action=resetall
 function core_devices2astdb(){
     global $astman;
     global $amp_conf;
@@ -6147,7 +6147,7 @@ function core_devices2astdb(){
     $sql = "SELECT * FROM devices";
     $devresults = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 
-    //add details to astdb
+    //agregar detalles a astdb
     if ($astman) {
         $astman->database_deltree("DEVICE");
         foreach ($devresults as $dev) {
@@ -6159,7 +6159,7 @@ function core_devices2astdb(){
             if(trim($emergency_cid) != '') {
                 $astman->database_put("DEVICE",$id."/emergency_cid","\"".$emergency_cid."\"");
             }
-            // If a user is selected, add this device to the user
+            // Si se selecciona un usuario, agregar este dispositivo al usuario
             if ($user != "none") {
                 $existingdevices = $astman->database_get("AMPUSER",$user."/device");
                 if (empty($existingdevices)) {
@@ -6175,14 +6175,14 @@ function core_devices2astdb(){
             }
 
 
-            // create a voicemail symlink if needed
+            // crear un enlace simbólico de voicemail si hace falta
             $thisUser = core_users_get($user);
             if(isset($thisUser['voicemail']) && ($thisUser['voicemail'] != "novm")) {
                 if(empty($thisUser['voicemail']))
                     $vmcontext = "default";
                 else
                     $vmcontext = $thisUser['voicemail'];
-                //voicemail symlink
+                //enlace simbólico de voicemail
                 exec("rm -f /var/spool/asterisk/voicemail/device/".$id);
                 exec("/bin/ln -s /var/spool/asterisk/voicemail/".$vmcontext."/".$user."/ /var/spool/asterisk/voicemail/device/".$id);
             }
@@ -6193,8 +6193,8 @@ function core_devices2astdb(){
     }
 }
 
-// this function rebuilds the astdb based on users table contents
-// used on devices.php if action=resetall
+// esta función reconstruye astdb según el contenido de la tabla users
+// usada en devices.php si action=resetall
 function core_users2astdb(){
     global $amp_conf;
     global $astman;
@@ -6203,7 +6203,7 @@ function core_users2astdb(){
     $sql = "SELECT * FROM users";
     $userresults = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 
-    //add details to astdb
+    //agregar detalles a astdb
     if ($astman) {
         foreach($userresults as $usr) {
             extract($usr);
@@ -6220,16 +6220,16 @@ function core_users2astdb(){
         return false;
     }
 
-//    TODO: this was...
+//    TODO: esto era...
 //     return $astman->disconnect();
-//    is "true" the correct value...?
+//    ¿"true" es el valor correcto...?
 }
 
 function core_devices_addpjsip($account) {
     core_devices_addsip($account,'pjsip');
 }
 
-//add to sip table
+//agregar a la tabla sip
 function core_devices_addsip($account,$pjsip='') {
     global $db;
     global $amp_conf;
@@ -6252,16 +6252,16 @@ function core_devices_addsip($account,$pjsip='') {
                     $sipfields[] = array($account,'mailbox',$account.'@device', $flag++);
                 }
             } elseif ($keyword == 'vmexten' && $data == '') {
-                // don't add it
+                // no agregarlo
             } elseif (in_array($keyword, array('dtlscertfile', 'dtlsprivatekey')) && $data == '') {
-                // don't add it
+                // no agregarlo
             } else {
                 $sipfields[] = array($account, $keyword, $data, $flag++);
             }
         }
     }
 
-    if ( !is_array($sipfields) ) { // left for compatibilty....lord knows why !
+    if ( !is_array($sipfields) ) { // dejado por compatibilidad... quién sabe por qué
         $sipfields[] = array($account,'accountcode',(isset($_REQUEST['accountcode'])?$_REQUEST['accountcode']:''),$flag++);
         $sipfields[] = array($account,'secret',(isset($_REQUEST['secret'])?$_REQUEST['secret']:''),$flag++);
         $sipfields[] = array($account,'canreinvite',(isset($_REQUEST['canreinvite'])?$_REQUEST['canreinvite']:$amp_conf['DEVICE_SIP_CANREINVITE']),$flag++);
@@ -6295,7 +6295,7 @@ function core_devices_addsip($account,$pjsip='') {
             $sipfields[] = array($account,'force_avp',(isset($_REQUEST['force_avp'])?$_REQUEST['force_avp']:'no'),$flag++);
             $sipfields[] = array($account,'icesupport',(isset($_REQUEST['icesupport'])?$_REQUEST['icesupport']:'no'),$flag++);
             
-            // 2015-12-16 Alex: fields for dtls support
+            // 2015-12-16 Alex: campos para soporte dtls
             $sipfields[] = array($account,'dtlsenable',(isset($_REQUEST['dtlsenable'])?$_REQUEST['dtlsenable']:'no'),$flag++);
             $sipfields[] = array($account,'dtlsverify',(isset($_REQUEST['dtlsverify'])?$_REQUEST['dtlsverify']:'no'),$flag++);
             $sipfields[] = array($account,'dtlssetup',(isset($_REQUEST['dtlssetup'])?$_REQUEST['dtlssetup']:'actpass'),$flag++);
@@ -6312,7 +6312,7 @@ function core_devices_addsip($account,$pjsip='') {
         }
     }
 
-    // Very bad
+    // Muy malo
     $sipfields[] = array($account,'account',$account,$flag++);
     $sipfields[] = array($account,'callerid',(isset($_REQUEST['description']) && $_REQUEST['description'])?$_REQUEST['description']." <".$account.'>':'device'." <".$account.'>',$flag++);
 
@@ -6345,7 +6345,7 @@ function core_devices_getsip($account) {
     return $results;
 }
 
-//add to iax table
+//agregar a la tabla iax
 function core_devices_addiax2($account) {
     global $db;
     global $amp_conf;
@@ -6364,7 +6364,7 @@ function core_devices_addiax2($account) {
         }
     }
 
-    if ( !is_array($iaxfields) ) { // left for compatibilty....lord knows why !
+    if ( !is_array($iaxfields) ) { // dejado por compatibilidad... quién sabe por qué
         $iaxfields = array(
             array($account,'secret',$db->escapeSimple(($_REQUEST['secret'])?$_REQUEST['secret']:''),$flag++),
             array($account,'transfer',$db->escapeSimple(($_REQUEST['transfer'])?$_REQUEST['transfer']:'yes'),$flag++),
@@ -6384,12 +6384,12 @@ function core_devices_addiax2($account) {
         );
     }
 
-    // Very bad
+    // Muy malo
     $iaxfields[] = array($account,'account',$db->escapeSimple($account),$flag++);
     $iaxfields[] = array($account,'callerid',$db->escapeSimple((isset($_REQUEST['description']) && $_REQUEST['description'] != '')?$_REQUEST['description']." <".$account.'>':'device'." <".$account.'>'),$flag++);
-    // Asterisk treats no CallerID from an IAX device as 'hide CallerID', and ignores the CallerID
-    // set in iax.conf. As we rely on this for pretty much everything, we need to specify the
-    // CallerID as a variable which gets picked up in macro-callerid.
+    // Asterisk trata la falta de CallerID de un dispositivo IAX como 'ocultar CallerID', e ignora el CallerID
+    // establecido en iax.conf. Como dependemos de esto para casi todo, necesitamos especificar el
+    // CallerID como una variable que se recoge en macro-callerid.
     // Ref - http://bugs.digium.com/view.php?id=456
     $iaxfields[] = array($account,'setvar',$db->escapeSimple("REALCALLERIDNUM=$account"),$flag++);
 
@@ -6440,7 +6440,7 @@ function core_devices_addzap($account) {
         }
     }
 
-    if ( !is_array($zapfields) ) { // left for compatibilty....lord knows why !
+    if ( !is_array($zapfields) ) { // dejado por compatibilidad... quién sabe por qué
         $zapfields = array(
             array($account,'context',$db->escapeSimple(($_REQUEST['context'])?$_REQUEST['context']:'from-internal')),
             array($account,'mailbox',$db->escapeSimple(($_REQUEST['mailbox'])?$_REQUEST['mailbox']:$account.'@device')),
@@ -6460,7 +6460,7 @@ function core_devices_addzap($account) {
         );
     }
 
-    // Very bad
+    // Muy malo
     $zapfields[] = array($account,'account',$db->escapeSimple($account));
     $zapfields[] = array($account,'callerid',$db->escapeSimple(($_REQUEST['description'])?$_REQUEST['description']." <".$account.'>':'device'." <".$account.'>'));
 
@@ -6489,7 +6489,7 @@ function core_devices_adddahdi($account) {
         }
     }
 
-    if ( !is_array($dahdifields) ) { // left for compatibilty....lord knows why !
+    if ( !is_array($dahdifields) ) { // dejado por compatibilidad... quién sabe por qué
         $dahdifields = array(
             array($account,'context',$db->escapeSimple(($_REQUEST['context'])?$_REQUEST['context']:'from-internal')),
             array($account,'mailbox',$db->escapeSimple(($_REQUEST['mailbox'])?$_REQUEST['mailbox']:$account.'@device')),
@@ -6509,7 +6509,7 @@ function core_devices_adddahdi($account) {
         );
     }
 
-    // Very bad
+    // Muy malo
     $dahdifields[] = array($account,'account',$db->escapeSimple($account));
     $dahdifields[] = array($account,'callerid',$db->escapeSimple(($_REQUEST['description'])?$_REQUEST['description']." <".$account.'>':'device'." <".$account.'>'));
 
@@ -6559,7 +6559,7 @@ function core_devices_getdahdi($account) {
     }
     return $results;
 }
-/* end page.devices.php functions */
+/* fin de las funciones de page.devices.php */
 
 
 
@@ -6568,9 +6568,9 @@ function core_hint_get($account){
     global $astman;
 
     $chan_dahdi = ast_with_dahdi();
-    // We should always check the AMPUSER in case they logged into a device
-    // but we will fall back to the old methond if $astman not open although
-    // I'm pretty sure everything else will puke anyhow if not running
+    // Siempre deberíamos comprobar AMPUSER por si iniciaron sesión en un dispositivo
+    // pero recurriremos al método antiguo si $astman no está abierto, aunque
+    // estoy bastante seguro de que todo lo demás fallará de todos modos si no está en ejecución
     //
     if ($astman) {
         $device=$astman->database_get("AMPUSER",$account."/device");
@@ -6581,10 +6581,10 @@ function core_hint_get($account){
     }
     $results = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 
-    //create an array of strings
+    //crear un arreglo de cadenas
     if (is_array($results)){
         foreach ($results as $result) {
-            // chan_sip devices give no hint when chan_sip is not available
+            // los dispositivos chan_sip no dan hint cuando chan_sip no está disponible
             $device_dial = core_dial_without_sip($result['dial']);
             if ($device_dial === '') {
                 continue;
@@ -6597,7 +6597,7 @@ function core_hint_get($account){
         }
     }
 
-    //create a string with & delimiter
+    //crear una cadena con delimitador &
     if (isset($dial) && is_array($dial)){
         $hint = implode("&",$dial);
     } else {
@@ -6613,14 +6613,14 @@ function core_hint_get($account){
 
 
 
-/* begin page.users.php functions */
+/* inicio de las funciones de page.users.php */
 
-// get the existing extensions
-// the returned arrays contain [0]:extension [1]:name
+// obtener las extensiones existentes
+// los arreglos devueltos contienen [0]:extensión [1]:nombre
 function core_users_list($get_all=false) {
     $results = sql("SELECT extension,name,voicemail FROM users ORDER BY extension","getAll");
 
-    //only allow extensions that are within administrator's allowed range
+    //permitir solo extensiones que estén dentro del rango permitido del administrador
     foreach($results as $result){
         if ($get_all || checkRange($result[0])){
             $extens[] = array($result[0],$result[1],$result[2]);
@@ -6667,7 +6667,7 @@ function core_check_destinations($dest=true) {
     if (is_array($dest) && empty($dest)) {
         return $destlist;
     }
-  // Check Inbound Routes
+  // Comprobar las rutas entrantes
   //
     $sql = "SELECT extension, cidnum, description, destination FROM incoming ";
     if ($dest !== true) {
@@ -6688,7 +6688,7 @@ function core_check_destinations($dest=true) {
         );
     }
 
-  // Check Extension/User Destinations
+  // Comprobar los destinos de extensión/usuario
   //
     $sql = "SELECT extension, name, busy_dest, noanswer_dest, chanunavail_dest FROM users ";
     if ($dest !== true) {
@@ -6782,7 +6782,7 @@ function core_users_add($vars, $editmode=false) {
         return false;
     }
 
-    //ensure this id is not already in use
+    //asegurar que este id no esté ya en uso
     $extens = core_users_list();
     if(is_array($extens)) {
         foreach($extens as $exten) {
@@ -6802,7 +6802,7 @@ function core_users_add($vars, $editmode=false) {
         $newdidcid = preg_replace("/[^0-9._XxNnZz\[\]\-\+]/" ,"", $newdidcid);
     }
 
-    // Well more ugliness since the javascripts are already in here
+    // Más chapucería, ya que los javascripts ya están aquí
     if ($newdid != '' || $newdidcid != '') {
         $existing = core_did_get($newdid, $newdidcid);
         if (! empty($existing)) {
@@ -6818,7 +6818,7 @@ function core_users_add($vars, $editmode=false) {
     }
 
 
-  // strip the ugly return of the gui radio funciton which comes back as "recording_out_internal=always" for example
+  // quitar el feo retorno de la función de radio de la gui, que vuelve como "recording_out_internal=always", por ejemplo
   //
   if (isset($recording_in_external)) {
     $rec_tmp = explode('=',$recording_in_external,2);
@@ -6851,14 +6851,14 @@ function core_users_add($vars, $editmode=false) {
     $recording_ondemand = 'disabled';
   }
 
-  //escape quotes and any other bad chars:
+  //escapar comillas y cualquier otro carácter malo:
   $outboundcid = isset($outboundcid) ? $db->escapeSimple($outboundcid) : '';
   $outboundcid_db = str_replace('\"','"',$outboundcid);
   $name = isset($name) ? $db->escapeSimple($name) : '';
   $name_db = str_replace('\"','"',$name);
 
-    //if voicemail is enabled, set the box@context to use
-    //havn't checked but why is voicemail needed on users anyway?  Doesn't exactly make it modular !
+    //si voicemail está habilitado, establecer el box@context a usar
+    //no lo he comprobado, pero ¿por qué se necesita voicemail en los usuarios? ¡No lo hace muy modular!
     if ( function_exists('voicemail_mailbox_get') ) {
         $vmbox = voicemail_mailbox_get($extension);
         if ( $vmbox == null ) {
@@ -6868,7 +6868,7 @@ function core_users_add($vars, $editmode=false) {
         }
     }
 
-    // Clean replace any <> with () in display name - should have javascript stopping this but ...
+    // Reemplazar limpiamente cualquier <> por () en el nombre a mostrar - debería haber javascript que lo impida, pero ...
     //
     $name = preg_replace(array('/</','/>/'), array('(',')'), trim($name));
 
@@ -6898,7 +6898,7 @@ function core_users_add($vars, $editmode=false) {
   $sql .= ", $noanswer_cid, $busy_cid, $chanunavail_cid, $noanswer_dest, $busy_dest, $chanunavail_dest)";
     sql($sql);
 
-    //write to astdb
+    //escribir en astdb
     if ($astman) {
         $cid_masquerade = (isset($cid_masquerade) && trim($cid_masquerade) != "")?trim($cid_masquerade):$extension;
         $astman->database_put("AMPUSER",$extension."/password",isset($password)?$password:'');
@@ -6924,7 +6924,7 @@ function core_users_add($vars, $editmode=false) {
         .(isset($recording_priority)?$recording_priority:'10')
         ."\"");
 
-        // If not set then we are using system default so delete the tree all-together
+        // Si no está establecido, usamos el valor predeterminado del sistema, así que eliminar todo el árbol
         //
         if (isset($dialopts)) {
             $astman->database_put("AMPUSER",$extension."/dialopts", $dialopts);
@@ -6977,17 +6977,17 @@ function core_users_add($vars, $editmode=false) {
             $astman->database_del("AMPUSER",$extension."/parkinglot");
         }
 
-        // Moved VmX setup to voicemail module since it is part of voicemail
+        // La configuración de VmX se movió al módulo voicemail, ya que es parte de voicemail
         //
     } else {
         die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
-    // OK - got this far, if they entered a new inbound DID/CID let's deal with it now
-    // remember - in the nice and ugly world of this old code, $vars has been extracted
-    // newdid and newdidcid
+    // OK - hasta aquí, si ingresaron un nuevo DID/CID entrante, ocupémonos de él ahora
+    // recordar: en el agradable y feo mundo de este código antiguo, $vars se ha extraído
+    // newdid y newdidcid
 
-    // Now if $newdid is set we need to add the DID to the routes
+    // Ahora, si $newdid está establecido, hay que agregar el DID a las rutas
     //
     if ($newdid != '' || $newdidcid != '') {
         $did_dest                = 'from-did-direct,'.$extension.',1';
@@ -7011,7 +7011,7 @@ function core_users_get($extension){
     global $db;
     global $amp_conf;
     global $astman;
-    //get all the variables for the meetme
+    //obtener todas las variables del meetme
     $sql = "SELECT * FROM users WHERE extension = '$extension'";
     $results = $db->getRow($sql,DB_FETCHMODE_ASSOC);
     if(DB::IsError($results)) {
@@ -7067,19 +7067,19 @@ function core_users_del($extension, $editmode=false){
     global $amp_conf;
     global $astman;
 
-    //delete from devices table
+    //eliminar de la tabla devices
     $sql="DELETE FROM users WHERE extension = ".q($extension);
     $results = $db->query($sql);
     if(DB::IsError($results)) {
         die_issabelpbx($results->getMessage().$sql);
     }
 
-    //delete details to astdb
+    //eliminar los detalles de astdb
     if($astman)  {
         $astman->database_del("AMPUSER",$extension."/screen");
     }
     if ($astman && !$editmode) {
-        // TODO just change this to delete everything
+        // TODO: simplemente cambiar esto para eliminar todo
         $astman->database_deltree("AMPUSER/".$extension);
     }
 
@@ -7091,9 +7091,9 @@ function core_users_directdid_get($directdid=""){
 }
 
 function core_users_cleanastdb($extension) {
-    // This is called to remove any ASTDB traces of the user after a deletion. Otherwise,
-    // call forwarding, call waiting settings could hang around and bite someone if they
-    // recycle an extension. Is called from page.xtns and page.users.
+    // Esto se invoca para quitar cualquier rastro de ASTDB del usuario tras una eliminación. De lo contrario,
+    // los ajustes de reenvío y de llamada en espera podrían quedar y morder a alguien si
+    // se recicla una extensión. Se invoca desde page.xtns y page.users.
     global $amp_conf;
     global $astman;
 
@@ -7113,7 +7113,7 @@ function core_users_edit($extension, $vars){
     global $amp_conf;
     global $astman;
 
-    //I we are editing, we need to remember existing user<->device mapping, so we can delete and re-add
+    //Si estamos editando, hay que recordar el mapeo usuario<->dispositivo existente para poder eliminar y volver a agregar
     if ($astman) {
         $ud = $astman->database_get("AMPUSER",$extension."/device");
         $current_vmcontext = $astman->database_get("AMPUSER",$extension."/voicemail");
@@ -7123,7 +7123,7 @@ function core_users_edit($extension, $vars){
         die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
-    // clean and check the did to make sure it is not being used by another extension or in did routing
+    // limpiar y comprobar el did para asegurar que no lo use otra extensión o el enrutamiento de did
     //
     $newdid_name = isset($newdid_name) ? $db->escapeSimple($newdid_name) : '';
     $newdid = isset($vars['newdid']) ? $vars['newdid'] : '';
@@ -7134,7 +7134,7 @@ function core_users_edit($extension, $vars){
         $newdidcid = preg_replace("/[^0-9._XxNnZz\[\]\-\+]/" ,"", $newdidcid);
     }
 
-    // Well more ugliness since the javascripts are already in here
+    // Más chapucería, ya que los javascripts ya están aquí
     if ($newdid != '' || $newdidcid != '') {
         $existing = core_did_get($newdid, $newdidcid);
         if (! empty($existing)) {
@@ -7143,13 +7143,13 @@ function core_users_edit($extension, $vars){
         }
     }
 
-    //delete and re-add
+    //eliminar y volver a agregar
     if (core_sipname_check($vars['sipname'],$extension)) {
         core_users_del($extension, true);
         core_users_add($vars, true);
 
-        // If the vmcontext has changed, we need to change all the links. In extension mode, the link
-        // to the current fixed device will get changed, but none others will
+        // Si el vmcontext cambió, hay que cambiar todos los enlaces. En modo extensión, el enlace
+        // al dispositivo fijo actual se cambiará, pero ningún otro
         //
         if ($current_vmcontext != $new_vmcontext) {
             $user_devices = explode('&',$ud);
@@ -7242,15 +7242,15 @@ function core_dahdichandids_get($channel) {
     return sql($sql,"getRow",DB_FETCHMODE_ASSOC);
 }
 
-/* end page.users.php functions */
+/* fin de las funciones de page.users.php */
 
 
 
-/* begin page.trunks.php functions */
+/* inicio de las funciones de page.trunks.php */
 
 /**
- * @pram string; can be a trunk id, all or *, or registered/reg for just trunks that are registered
- * @pram boolean; true disables trunk, false is enables trunk
+ * @pram string; puede ser un id de troncal, all o *, o registered/reg solo para los troncales que están registrados
+ * @pram boolean; true deshabilita el troncal, false lo habilita
  */
 function core_trunks_disable($trunk, $switch) {
     switch ($trunk) {
@@ -7267,14 +7267,14 @@ function core_trunks_disable($trunk, $switch) {
             }
             break;
         case '':
-            return false;//cannot call without a trunk
+            return false;//no se puede llamar sin un troncal
             break;
         default:
             $trunks[] = core_trunks_getDetails($trunk);
             break;
     }
 
-    //return if no trunks!
+    //regresar si no hay troncales
     if (empty($trunks)) {
         return false;
     }
@@ -7307,17 +7307,17 @@ function core_trunks_disable($trunk, $switch) {
     }
 }
 
-// we're adding ,don't require a $trunknum
+// estamos agregando, no se requiere $trunknum
 function core_trunks_add($tech, $channelid, $dialoutprefix, $maxchans, $outcid, $peerdetails, $usercontext, $userconfig, $register, $keepcid, $failtrunk, $disabletrunk, $name="", $provider="", $continue="off", $dialopts=false) {
     global $db;
     $name = trim($name) == "" ? $channelid : $name;
 
-    // find the next available ID
+    // encontrar el siguiente ID disponible
     $trunknum = 1;
 
-    // This is pretty ugle, will fix when we redo trunks and routes with proper uniqueids.
-    // get the list, sort them, then look for a hole and use it, or overflow to the end if
-    // not and use that
+    // Esto es bastante feo, se corregirá cuando rehagamos troncales y rutas con uniqueids adecuados.
+    // obtener la lista, ordenarla, luego buscar un hueco y usarlo, o desbordar al final si
+    // no hay y usar ese
     //
     $trunk_hash = array();
     foreach(core_trunks_list() as $trunk) {
@@ -7340,15 +7340,15 @@ function core_trunks_add($tech, $channelid, $dialoutprefix, $maxchans, $outcid, 
 function core_trunks_del($trunknum, $tech = null) {
     global $db, $astman;
 
-    if ($tech === null) { // in EditTrunk, we get this info anyways
+    if ($tech === null) { // en EditTrunk obtenemos esta información de todos modos
         $tech = core_trunks_getTrunkTech($trunknum);
     }
 
-    // conditionally, delete from iax or sip
+    // condicionalmente, eliminar de iax o sip
     switch (strtolower($tech)) {
         case "iax2":
       $tech = "iax";
-      // fall through
+      // continúa al siguiente caso (fall through)
         case "iax":
         case "sip":
             sql("DELETE FROM `$tech` WHERE `id` IN ('tr-peer-$trunknum', 'tr-user-$trunknum', 'tr-reg-$trunknum')");
@@ -7377,16 +7377,16 @@ function core_trunks_edit($trunknum, $channelid, $dialoutprefix, $maxchans, $out
     core_trunks_backendAdd($trunknum, $tech, $channelid, $dialoutprefix, $maxchans, $outcid, $peerdetails, $usercontext, $userconfig, $register, $keepcid, $failtrunk, $disabletrunk, $name, $provider, $continue, $dialopts);
 }
 
-// just used internally by addTrunk() and editTrunk()
-//obsolete
+// usado solo internamente por addTrunk() y editTrunk()
+//obsoleto
 function core_trunks_backendAdd($trunknum, $tech, $channelid, $dialoutprefix, $maxchans, $outcid, $peerdetails, $usercontext, $userconfig, $register, $keepcid, $failtrunk, $disabletrunk, $name, $provider, $continue, $dialopts=false) {
     global $db, $astman;
 
-    if  (is_null($dialoutprefix)) $dialoutprefix = ""; // can't be NULL
+    if  (is_null($dialoutprefix)) $dialoutprefix = ""; // no puede ser NULL
 
     //echo  "backendAddTrunk($trunknum, $tech, $channelid, $dialoutprefix, $maxchans, $outcid, $peerdetails, $usercontext, $userconfig, $register)";
 
-    // change iax to "iax2" (only spot we actually store iax2, since its used by Dial()..)
+    // cambiar iax a "iax2" (el único lugar donde realmente almacenamos iax2, ya que lo usa Dial()..)
     $techtemp = ((strtolower($tech) == "iax") ? "iax2" : $tech);
     $outval = (($techtemp == "custom") ? "AMP:".$channelid : strtoupper($techtemp).'/'.$channelid);
     unset($techtemp);
@@ -7473,7 +7473,7 @@ function core_trunks_backendAdd($trunknum, $tech, $channelid, $dialoutprefix, $m
     }
 }
 
-//TODO: replace with NEW table
+//TODO: reemplazar con la tabla NUEVA
 //
 function core_trunks_getTrunkTech($trunknum) {
     $tech = sql("SELECT `tech` FROM `trunks` WHERE `trunkid` = $trunknum", "getOne");
@@ -7482,12 +7482,12 @@ function core_trunks_getTrunkTech($trunknum) {
     }
     $tech = strtolower($tech);
     if ($tech == "iax2") {
-         $tech = "iax"; // same thing, here
+         $tech = "iax"; // lo mismo, aquí
     }
     return $tech;
 }
 
-//add trunk info to sip or iax table
+//agregar la información del troncal a la tabla sip o iax
 function core_trunks_addSipOrIax($config,$table,$channelid,$trunknum,$disable_flag=0,$type='peer') {
     global $db;
     switch ($type) {
@@ -7517,7 +7517,7 @@ function core_trunks_addSipOrIax($config,$table,$channelid,$trunknum,$disable_fl
                 $confitem[$key]=$value;
         }
     }
-    // rember 1=disabled so we start at 2 (1 + the first 1)
+    // recordar que 1=deshabilitado, así que empezamos en 2 (1 + el primer 1)
     $seq = 1;
     foreach($confitem as $k=>$v) {
         $seq = ($disable_flag == 1) ? 1 : $seq+1;
@@ -7530,7 +7530,7 @@ function core_trunks_addSipOrIax($config,$table,$channelid,$trunknum,$disable_fl
     }
 }
 
-//get unique trunks
+//obtener troncales únicos
 function core_trunks_getDetails($trunkid='') {
     global $db;
     global $amp_conf;
@@ -7592,7 +7592,7 @@ function core_trunks_listbyid() {
 }
 
 function core_trunks_list($assoc = false) {
-    // TODO: $assoc default to true, eventually..
+    // TODO: $assoc por defecto en true, eventualmente..
 
     global $db;
     global $amp_conf;
@@ -7627,8 +7627,8 @@ function core_trunks_list($assoc = false) {
             $trunkinfo[$trunk[1]] = array(
                 'name' => $name,
                 'tech' => $tech,
-                'globalvar' => $trunk[0], // ick
-                'value' => $trunk[2], // ??  no idea what this is.
+                'globalvar' => $trunk[0], // puaj
+                'value' => $trunk[2], // ??  ni idea de qué es esto.
             );
         }
 
@@ -7666,7 +7666,7 @@ function core_trunks_update_dialrules($trunknum, &$patterns, $delete = false) {
     if ($match_pattern_prefix.$match_pattern_pass == '') {
       continue;
     }
-    // if duplicate prepend, get rid of subsequent since they will never be checked
+    // si hay un prepend duplicado, eliminar los siguientes ya que nunca se comprobarán
     $hash_index = md5($match_pattern_prefix.$match_pattern_pass);
     if (!isset($insert_pattern[$hash_index])) {
       $insert_pattern[$hash_index] = array($match_pattern_prefix, $match_pattern_pass, $prepend_digits, $seq);
@@ -7695,7 +7695,7 @@ function core_trunks_list_dialrules() {
     return $rule_hash;
 }
 
-/* THIS HAS BEEN DEPRECATED BUT WILL REMAIN IN FOR A FEW RELEASES */
+/* ESTO HA SIDO DEPRECADO PERO SE MANTENDRÁ POR ALGUNAS VERSIONES */
 function core_trunks_parse_conf($filename, &$conf, &$section) {
     if (is_null($conf)) {
         $conf = array();
@@ -7708,20 +7708,20 @@ function core_trunks_parse_conf($filename, &$conf, &$section) {
         $fd = fopen($filename, "r");
         while ($line = fgets($fd, 1024)) {
             if (preg_match("/^\s*([a-zA-Z0-9-_]+)\s*=\s*(.*?)\s*([;#].*)?$/",$line,$matches)) {
-                // name = value
-                // option line
+                // nombre = valor
+                // línea de opción
                 $conf[$section][ $matches[1] ] = $matches[2];
             } else if (preg_match("/^\s*\[(.+)\]/",$line,$matches)) {
-                // section name
+                // nombre de sección
                 $section = strtolower($matches[1]);
             } else if (preg_match("/^\s*#include\s+(.*)\s*([;#].*)?/",$line,$matches)) {
-                // include another file
+                // incluir otro archivo
 
                 if ($matches[1][0] == "/") {
-                    // absolute path
+                    // ruta absoluta
                     $filename = $matches[1];
                 } else {
-                    // relative path
+                    // ruta relativa
                     $filename =  dirname($filename)."/".$matches[1];
                 }
 
@@ -7789,7 +7789,7 @@ function core_trunks_getTrunkUserConfig($trunknum) {
     return isset($confdetail)?$confdetail:null;
 }
 
-//get trunk account register string
+//obtener la cadena de registro de la cuenta del troncal
 function core_trunks_getTrunkRegister($trunknum) {
     $tech = core_trunks_getTrunkTech($trunknum);
     if($tech=='pjsip') { $tech='sip'; }
@@ -7819,7 +7819,7 @@ function core_trunks_get_dialrules($trunknum = false) {
 }
 
 
-//get outbound routes for a given trunk
+//obtener las rutas de salida de un troncal dado
 function core_trunks_gettrunkroutes($trunknum) {
   $sql = 'SELECT a.seq, b.name FROM outbound_route_trunks a JOIN outbound_routes b ON a.route_id = b.route_id WHERE trunk_id = '.$trunknum;
   $results = sql( $sql, "getAll" ,DB_FETCHMODE_ASSOC);
@@ -7839,7 +7839,7 @@ function core_trunks_delete_dialrules($trunknum) {
 
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
-// The following APIs have all been removed and will result in crashes with traceback to obtain calling tree information
+// Todas las siguientes APIs han sido eliminadas y provocarán fallos con traceback para obtener información del árbol de llamadas
 
 function core_trunks_addDialRules($trunknum, $dialrules) {
   $trace = debug_backtrace();
@@ -7877,10 +7877,10 @@ function core_trunks_readDialRulesFile() {
 }
 
 
-/* end page.trunks.php functions */
+/* fin de las funciones de page.trunks.php */
 
 
-/* begin page.routing.php functions */
+/* inicio de las funciones de page.routing.php */
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -7940,7 +7940,7 @@ function core_routing_setrouteorder($route_id, $seq) {
     case 'bottom':
         unset($sequence[$key]);
     case 'new':
-        // fallthrough, no break
+        // continúa al siguiente caso, sin break
         $sequence[]=$route_id;
         break;
     case '0':
@@ -8020,25 +8020,25 @@ function core_routing_getroutepatternsbyid($route_id) {
   return $patterns;
 }
 
-/* Utility function to determine required dialpattern and offsets for a specific dialpattern record.
- * Used when generating the dialplan and can be used by other modules that may be splicing into the
- * dialplan such as pinsets or others.
+/* Función utilitaria para determinar el dialpattern y los offsets requeridos para un registro de dialpattern específico.
+ * Se usa al generar el dialplan y pueden usarla otros módulos que se intercalen en el
+ * dialplan, como pinsets u otros.
  */
 function core_routing_formatpattern($pattern) {
   $exten = $pattern['match_pattern_prefix'].$pattern['match_pattern_pass'];
   $cid = $pattern['match_cid'];
   if (!preg_match("/^[0-9*+]+$/",$exten)) {
-    // if # is detected above (as not in the list of acceptable patterns) then _ is appended due to Asterisk
-    // particulars in dealing with #
+    // si se detecta # arriba (por no estar en la lista de patrones aceptables), se agrega _ debido a particularidades
+    // de Asterisk al manejar #
     $exten = "_".$exten;
   }
   if ($cid != '' && !preg_match("/^[0-9*+]+$/",$cid)) {
-    // same comment as above wrt to #
+    // el mismo comentario de arriba respecto a #
     $cid = "_".$cid;
   }
   $full_exten = $cid != '' ? $exten.'/'.$cid : $exten;
-  // ticket #3998: the $pos is incorrect if a range is included such as 9[0-3]|NXX in the prefix.
-  // in this example we end up with EXTEN:6 instead of the correct EXTEN:2
+  // ticket #3998: $pos es incorrecto si se incluye un rango como 9[0-3]|NXX en el prefijo.
+  // en este ejemplo terminamos con EXTEN:6 en lugar del EXTEN:2 correcto
   //
   $pos = strlen(preg_replace('/(\[[^\]]*\])/','X',$pattern['match_pattern_prefix']));
   return array('prepend_digits' => $pattern['prepend_digits'], 'dial_pattern' => $full_exten, 'base_pattern' => $exten, 'offset' => $pos);
@@ -8107,7 +8107,7 @@ function core_routing_addbyid($name, $outcid, $outcid_mode, $password, $emergenc
   core_routing_updatepatterns($route_id, $patterns);
   core_routing_updatetrunks($route_id, $trunks);
   core_routing_setrouteorder($route_id, 'new');
-  // this is lame, should change to do as a single call but for now this expects route_id to be in array for anything but new
+  // esto es pobre, debería cambiarse para hacerse en una sola llamada, pero por ahora espera que route_id esté en el arreglo para todo salvo lo nuevo
   if ($seq != 'new') {
     core_routing_setrouteorder($route_id, $seq);
   }
@@ -8115,9 +8115,9 @@ function core_routing_addbyid($name, $outcid, $outcid_mode, $password, $emergenc
   return ($route_id);
 }
 
-/* TODO: duplicate prepend_patterns is a problem as only one will win. We need to catch this and filter it out. We can silently trap it
-         by hashing without the prepend (since a blank prepend is similar to no prepend) at a minimum and decide if we want to catch
-         this and throw an error...
+/* TODO: los prepend_patterns duplicados son un problema, ya que solo uno ganará. Necesitamos detectarlo y filtrarlo. Podemos atraparlo silenciosamente
+         haciendo hash sin el prepend (ya que un prepend en blanco es similar a ninguno) como mínimo y decidir si queremos detectar
+         esto y lanzar un error...
  */
 function core_routing_updatepatterns($route_id, &$patterns, $delete = false) {
   global $db;
@@ -8171,8 +8171,8 @@ function core_routing_updatetrunks($route_id, &$trunks, $delete = false) {
     }
 }
 
-/* callback to Time Groups Module so it can display usage information
-   of specific groups
+/* callback al módulo Time Groups para que pueda mostrar la información de uso
+   de grupos específicos
  */
 function core_timegroups_usage($group_id) {
 
@@ -8192,7 +8192,7 @@ function core_timegroups_usage($group_id) {
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------------------
-// The following APIs have all been removed and will result in crashes with traceback to obtain calling tree information
+// Todas las siguientes APIs han sido eliminadas y provocarán fallos con traceback para obtener información del árbol de llamadas
 
 function core_routing_getroutenames() {
   $trace = debug_backtrace();
@@ -8271,7 +8271,7 @@ function core_routing_getroutecid($route) {
   die_issabelpbx("function: $function has been deprecated and removed");
 }
 
-/* end of outbound routes */
+/* fin de las rutas de salida */
 
 function core_indications_get($zone=false) {
     global $db;
@@ -8317,17 +8317,17 @@ function general_generate_indications() {
 
     fclose($fd);
 }
-/* end page.routing.php functions */
+/* fin de las funciones de page.routing.php */
 
 
 
-// init registered 'your' config load and config process functions
+// inicializar las funciones registradas de carga y procesamiento de configuración 'suyas'
 function core_users_configpageinit($dispnum) {
     global $currentcomponent;
     global $amp_conf;
 
     if ( $dispnum == 'users' || $dispnum == 'extensions' ) {
-        // Setup option list we need
+        // Configurar la lista de opciones que necesitamos
         $currentcomponent->addoptlistitem('recordoptions', 'Adhoc', __("On Demand"));
         $currentcomponent->addoptlistitem('recordoptions', 'Always', __("Always"));
         $currentcomponent->addoptlistitem('recordoptions', 'Never', __("Never"));
@@ -8378,7 +8378,7 @@ function core_users_configpageinit($dispnum) {
         $currentcomponent->setoptlistopts('cfringtime', 'sort', false);
         $currentcomponent->setoptlistopts('concurrency_limit', 'sort', false);
 
-        // Special CID handling to deal with Private, etc.
+        // Manejo especial de CID para tratar Private, etc.
         //
         $js =
         'var mycid = thiscid.toLowerCase();
@@ -8386,17 +8386,17 @@ function core_users_configpageinit($dispnum) {
         ';
         $currentcomponent->addjsfunc('isValidCID(thiscid)', $js);
 
-        // Add the 'proces' functions
+        // Agregar las funciones 'process'
         $currentcomponent->addguifunc('core_users_configpageload');
-        // Ensure users is called in middle order ($sortorder = 5), this is to allow
-        // other modules to call stuff before / after the processing of users if needed
-        // e.g. Voicemail module needs to create mailbox BEFORE the users as the mailbox
-        // context is needed by the add users function
+        // Asegurar que users se llame en orden medio ($sortorder = 5), para permitir que
+        // otros módulos llamen cosas antes / después del procesamiento de users si hace falta
+        // p. ej. el módulo Voicemail necesita crear el mailbox ANTES que los usuarios, ya que el contexto
+        // del mailbox es necesario para la función de agregar usuarios
         $currentcomponent->addprocessfunc('core_users_configprocess', 5);
     }
 }
 
-// Used below in usort
+// Usado abajo en usort
 function dev_grp($a, $b) {
     if ($a['devicetype'] == $b['devicetype']) {
         return ($a['id'] < $b['id']) ? -1 : 1;
@@ -8410,23 +8410,23 @@ function core_users_configpageload() {
     global $amp_conf;
     global $active_modules;
 
-    // Ensure variables possibly extracted later exist
+    // Asegurar que existan las variables que posiblemente se extraigan después
     $name = $outboundcid = $sipname = $cid_masquerade = $password = '';
     $newdid_name = $newdid = $newdidcid = $call_screen = $pinless = null;
 
-    // Init vars from $_REQUEST[]
+    // Inicializar variables desde $_REQUEST[]
     $display = isset($_REQUEST['display'])?$_REQUEST['display']:null;;
     $action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     $tech_hardware = isset($_REQUEST['tech_hardware'])?$_REQUEST['tech_hardware']:null;
 
-    if ( $action == 'del' ) { // Deleted
+    if ( $action == 'del' ) { // Eliminado
 
         $currentcomponent->addguielem('_top', new gui_subheading('del', $extdisplay.' '.__("deleted"), false));
 
-    } elseif ( $display == 'extensions' && ($extdisplay == '' && $tech_hardware == '') ) { // Adding
+    } elseif ( $display == 'extensions' && ($extdisplay == '' && $tech_hardware == '') ) { // Agregando
 
-        // do nothing as you want the Devices to handle this bit
+        // no hacer nada, ya que se quiere que Devices maneje esta parte
 
     } else {
 
@@ -8466,7 +8466,7 @@ function core_users_configpageload() {
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Add User/Extension")), 0);
         }
 
-        // Setup vars for use in the gui later on
+        // Configurar variables para usar más adelante en la gui
         $fc_logon = featurecodes_getFeatureCode('core', 'userlogon');
         $fc_logoff = featurecodes_getFeatureCode('core', 'userlogoff');
 
@@ -8479,7 +8479,7 @@ function core_users_configpageload() {
         $msgInvalidDIDNum = __("You have entered a non-standard dialpattern for your DID. You can only enter standard dialpatterns. You must use the inbound routing form to enter non-standard patterns");
         $msgInvalidCIDNum = __("Please enter a valid CallerID Number or leave it blank for your Assigned DID/CID pair");
 
-        // This is the actual gui stuff
+        // Esto es la gui propiamente dicha
         $currentcomponent->addguielem('_top', new gui_hidden('action', ($extdisplay ? 'edit' : 'add')));
         $currentcomponent->addguielem('_top', new gui_hidden('extdisplay', $extdisplay));
 
@@ -8495,7 +8495,7 @@ function core_users_configpageload() {
         }
         if ( $display != 'extensions' ) {
             $currentcomponent->addguielem($section, new gui_password('password', $password, __("User Password"), __("A user will enter this password when logging onto a device.").' '.$fc_logon.' '.__("logs into a device.").' '.$fc_logoff.' '.__("logs out of a device."), '!isInteger() && !isWhitespace()', $msgInvalidExtPwd, true));
-            // extra JS function check required for blank password warning -- call last in the onsubmit() function
+            // verificación JS adicional requerida para la advertencia de contraseña en blanco -- llamar al final en la función onsubmit()
             $currentcomponent->addjsfunc('onsubmit()', "\treturn checkBlankUserPwd();\n", 9);
         }
         if ($action == 'add') {
@@ -8532,7 +8532,7 @@ function core_users_configpageload() {
         $currentcomponent->addguielem($section, new gui_textbox('cid_masquerade', $cid_masquerade, __("CID Num Alias"), __("The CID Number to use for internal calls, if different from the extension number. This is used to masquerade as a different user. A common example is a team of support people who would like their internal CallerID to display the general support number (a ringgroup or queue). There will be no effect on external calls."), '!isWhitespace() && !isInteger()', $msgInvalidCidNum, false));
         $currentcomponent->addguielem($section, new gui_textbox('sipname', $sipname, __("SIP Alias"), __("If you want to support direct sip dialing of users internally or through anonymous sip calls, you can supply a friendly name that can be used in addition to the users extension to call them.")));
 
-        // If user mode, list devices associated with this user
+        // Si es modo usuario, listar los dispositivos asociados a este usuario
         //
         if ($display == 'users' && trim($extdisplay != '')) {
             $section = __("User Devices");
@@ -8694,30 +8694,30 @@ function core_users_configpageload() {
 
 function core_users_configprocess() {
 
-    //create vars from the request
+    //crear variables a partir del request
     extract($_REQUEST);
 
-    //make sure we can connect to Asterisk Manager
+    //asegurar que podamos conectarnos a Asterisk Manager
     if (!checkAstMan()) {
         return false;
     }
 
-    //check if the extension is within range for this user
+    //comprobar si la extensión está dentro del rango para este usuario
     if (isset($extension) && !checkRange($extension)){
         echo "<script>javascript:alert('". __("Warning! Extension")." ".$extension." ".__("is not allowed for your account").".');</script>";
         $GLOBALS['abort'] = true;
     } elseif (isset($action) && $action == 'add' && isset($tech) && in_array(strtolower($tech), array('sip', 'webrtc')) && !core_chan_sip_available()) {
-        // chan_sip is not available (removed in Asterisk 21+): do not create the user of a SIP extension
+        // chan_sip no está disponible (eliminado en Asterisk 21+): no crear el usuario de una extensión SIP
         echo "<script>javascript:alert('".__("chan_sip is not available on this Asterisk: create a PJSIP extension instead")."');</script>";
         $GLOBALS['abort'] = true;
     } else {
-        //if submitting form, update database
+        //si se envía el formulario, actualizar la base de datos
         if (!isset($action)) $action = null;
         switch ($action) {
             case "add":
                 if (core_users_add($_REQUEST)) {
-                    // TODO: Check this if it's the same in device and user mode, and in fact we can't support this in that
-                    //       mode at least without fixing the complexities of adding the devices which gets ugly!
+                    // TODO: comprobar si esto es igual en modo device y user, y de hecho no podemos soportar esto en ese
+                    //       modo, al menos sin resolver las complejidades de agregar los dispositivos, que se pone feo!
                     //
                     $this_dest = core_getdest($_REQUEST['extension']);
                     fwmsg::set_dest($this_dest[0]);
@@ -8727,9 +8727,9 @@ function core_users_configprocess() {
                     $_SESSION['msgtstamp']=time();
                     redirect_standard_continue();
                 } else {
-                    // really bad hack - but if core_users_add fails, want to stop core_devices_add
-                    // Comment, this does not help everywhere. Other hooks functions can hook before
-                    // this like voicemail!
+                    // hack muy malo - pero si core_users_add falla, se quiere detener core_devices_add
+                    // Comentario: esto no ayuda en todas partes. Otras funciones de hooks pueden engancharse antes
+                    // que esto, como voicemail!
                     //
                     $GLOBALS['abort'] = true;
                 }
@@ -8755,7 +8755,7 @@ function core_users_configprocess() {
                     $_SESSION['msgtstamp']=time();
                     redirect_standard_continue('extdisplay');
                 } else {
-                    // really bad hack - but if core_users_edit fails, want to stop core_devices_edit
+                    // hack muy malo - pero si core_users_edit falla, se quiere detener core_devices_edit
                     $GLOBALS['abort'] = true;
                 }
             break;
@@ -8771,16 +8771,16 @@ function core_devices_configpageinit($dispnum) {
     $engineinfo = engine_getinfo();
     $astver =  $engineinfo['version'];
     $pjsip_enabled = version_compare($astver, '13.00.00', 'ge');
-    // chan_sip devices can only be created when chan_sip is available (removed in Asterisk 21+)
+    // los dispositivos chan_sip solo pueden crearse cuando chan_sip está disponible (eliminado en Asterisk 21+)
     $sip_deprecated = !core_chan_sip_available();
 
     if ( $dispnum == 'devices' || $dispnum == 'extensions' ) {
 
-        // We don't call: $currentcomponent->addgeneralarray('devtechs') because the first
-        // call to addgeneralarrayitem will initiate the array and this allows other modules
-        // to add a new device type.
+        // No llamamos a: $currentcomponent->addgeneralarray('devtechs') porque la primera
+        // llamada a addgeneralarrayitem iniciará el arreglo y esto permite que otros módulos
+        // agreguen un nuevo tipo de dispositivo.
 
-        // Some errors for the validation bits
+        // Algunos errores para las partes de validación
         $msgInvalidChannel = __("Please enter the channel for this device");
         $msgConfirmSecret = __("You have not entered a Secret for this device, although this is possible it is generally bad practice to not assign a Secret to a device. Are you sure you want to leave the Secret empty?");
         $msgInvalidSecret = __("Please enter a Secret for this device");
@@ -9063,7 +9063,7 @@ function core_devices_configpageinit($dispnum) {
                 $tmparr['icesupport'] = array('value' => 'no', 'tt' => $tt, 'select' => $select, 'level' => 1);
             }
 
-            // 2015-12-16 Alex: fields for dtls support
+            // 2015-12-16 Alex: campos para soporte dtls
             if (version_compare($amp_conf['ASTVERSION'],'11','ge')) {
                 unset($select);
                 $select[] = array('value' => 'no', 'text' => __('No'));
@@ -9130,7 +9130,7 @@ function core_devices_configpageinit($dispnum) {
         $tmparr['permit'] = array('value' => '0.0.0.0/0.0.0.0', 'tt' => $tt, 'level' => 1);
         $currentcomponent->addgeneralarrayitem('devtechs', 'sip', $tmparr);
 
-        // start pjsip, reuse sip settings, remove not used, add new
+        // iniciar pjsip, reutilizar los ajustes sip, quitar los no usados, agregar nuevos
         unset($tmparr['insecure']);
         unset($tmparr['canreinvite']);
         unset($tmparr['port']);
@@ -9268,16 +9268,16 @@ function core_devices_configpageinit($dispnum) {
         $currentcomponent->addgeneralarrayitem('devtechs', 'pjsip', $tmparr);
         unset($tmparr);
 
-        // custom
+        // personalizado
         $tmparr = array();
         $tt = __("How to dial this device. This will be device specific. For example, a custom device which is really a remote SIP URI might be configured such as SIP/joe@somedomain.com");
         $tmparr['dial'] = array('value' => '', 'tt' => $tt, 'level' => 0);
         $currentcomponent->addgeneralarrayitem('devtechs', 'custom', $tmparr);
         unset($tmparr);
 
-        // Devices list
+        // Lista de dispositivos
         if ($_SESSION["AMP_user"]->checkSection('999')) {
-            // either tech may be absent (no chan_sip on Asterisk >= 20, PJSIP disabled)
+            // cualquiera de las tecnologías puede faltar (sin chan_sip en Asterisk >= 20, PJSIP deshabilitado)
             $sip_port = '';
             $pjsip_port = '';
             $pjsip_second = false;
@@ -9330,7 +9330,7 @@ function core_devices_configpageinit($dispnum) {
         $currentcomponent->setoptlistopts('devicelist', 'sort', false);
 
 
-        // Option lists used by the gui
+        // Listas de opciones usadas por la gui
         $currentcomponent->addoptlistitem('devicetypelist', 'fixed', __("Fixed"));
         $currentcomponent->addoptlistitem('devicetypelist', 'adhoc', __("Adhoc"));
         $currentcomponent->setoptlistopts('devicetypelist', 'sort', false);
@@ -9345,7 +9345,7 @@ function core_devices_configpageinit($dispnum) {
         }
         $currentcomponent->setoptlistopts('deviceuserlist', 'sort', false);
 
-        // Add the 'proces' functions
+        // Agregar las funciones 'process'
         $currentcomponent->addguifunc('core_devices_configpageload');
         $currentcomponent->addprocessfunc('core_devices_configprocess');
     }
@@ -9360,18 +9360,18 @@ function core_devices_configpageload() {
         return true;
     }
 
-    // Init vars from $_REQUEST[]
+    // Inicializar variables desde $_REQUEST[]
     $display = isset($_REQUEST['display'])?$_REQUEST['display']:null;;
     $action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
 
-    if ( $action == 'del' ) { // Deleted
+    if ( $action == 'del' ) { // Eliminado
 
         if ( $display != 'extensions' ) {
             $currentcomponent->addguielem('_top', new gui_subheading('del', $extdisplay.' '.__("deleted"), false));
         }
 
-    } elseif ( $extdisplay == '' && $tech_hardware == '' ) { // Adding
+    } elseif ( $extdisplay == '' && $tech_hardware == '' ) { // Agregando
 
         if ( $display != 'extensions') {
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Add Device")), 0);
@@ -9384,7 +9384,7 @@ function core_devices_configpageload() {
     } else {
 
         $deviceInfo = array();
-        if ( $extdisplay ) { // Editing
+        if ( $extdisplay ) { // Editando
 
             $deviceInfo = core_devices_get($extdisplay);
 
@@ -9398,7 +9398,7 @@ function core_devices_configpageload() {
                 $currentcomponent->addguielem('_top', new gui_link('del', $label, $delURL, true, false), 0);
                  */
 
-                if (($deviceInfo['device_user'] ?? null) != 'none') {   // key never set: link always shown, as on PHP 7
+                if (($deviceInfo['device_user'] ?? null) != 'none') {   // clave nunca establecida: el enlace siempre se muestra, como en PHP 7
                     $editURL = $_SERVER['PHP_SELF'].'?display=users&skip=0&extdisplay='.$deviceInfo['user'];
                     $tlabel =  $deviceInfo['devicetype'] == 'adhoc' ? sprintf(__("Edit Default User: %s"),$deviceInfo['user']) : sprintf(__("Edit Fixed User: %s"),$deviceInfo['user']);
                     $label = '<span><img width="16" height="16" border="0" title="'.$tlabel.'" alt="" src="images/user_edit.png"/>&nbsp;'.$tlabel.'</span>';
@@ -9419,7 +9419,7 @@ function core_devices_configpageload() {
             }
         }
 
-        // Ensure they exist before the extract
+        // Asegurar que existan antes del extract
         $devinfo_description = $devinfo_emergency_cid = null;
         $devinfo_devicetype = $devinfo_user = $devinfo_hardware = null;
         $devinfo_tech = null;
@@ -9427,7 +9427,7 @@ function core_devices_configpageload() {
             extract($deviceInfo, EXTR_PREFIX_ALL, 'devinfo');
         }
 
-        // Setup vars for use in the gui later on
+        // Configurar variables para usar más adelante en la gui
         $fc_logon = featurecodes_getFeatureCode('core', 'userlogon');
         $fc_logoff = featurecodes_getFeatureCode('core', 'userlogoff');
 
@@ -9436,15 +9436,15 @@ function core_devices_configpageload() {
         $msgInvalidEmergCID = __("Please enter a valid Emergency CID");
         $msgInvalidExtNum = __("Please enter a valid extension number.");
 
-        // Actual gui
+        // Gui real
         //$currentcomponent->addguielem('_top', new gui_hidden('action', ($extdisplay ? 'edit' : 'add')));
         //$currentcomponent->addguielem('_top', new gui_hidden('extdisplay', $extdisplay));
 
         if ( $display != 'extensions' ) {
             $section = __("Device Info");
-            if ( $extdisplay ) { // Editing
+            if ( $extdisplay ) { // Editando
                 $currentcomponent->addguielem($section, new gui_hidden('deviceid', $extdisplay));
-            } else { // Adding
+            } else { // Agregando
                 $currentcomponent->addguielem($section, new gui_textbox('deviceid', $extdisplay, __("Device ID"), __("Give your device a unique integer ID.  The device will use this ID to authenticate to the system."), '!isInteger()', $msgInvalidDevID, false));
             }
             $currentcomponent->addguielem($section, new gui_textbox('description', $devinfo_description, __("Description"), __("The CallerID name for this device will be set to this description until it is logged into."), '!isAlphanumeric() || isWhitespace()', $msgInvalidDevDesc, false));
@@ -9535,7 +9535,7 @@ function core_devices_configpageload() {
                     $devoptjs = isset($devoptarr['jsvalidation']) ? $devoptarr['jsvalidation'] : '';
                     $devoptfailmsg = isset($devoptarr['failvalidationmsg']) ? $devoptarr['failvalidationmsg'] : '';
 
-                    // We compare the existing secret against what might be in the put to detect changes when validating
+                    // Comparamos el secret existente con lo que pueda haber en el put para detectar cambios al validar
                     if ($devopt == "secret") {
                         $currentcomponent->addguielem($section, new gui_hidden($devopname . "_origional", $devoptcurrent), 4);
                         if ($devoptcurrent == '' && empty($extdisplay)) {
@@ -9543,15 +9543,15 @@ function core_devices_configpageload() {
                         }
                     }
 
-                    if ( $devoptarr['level'] == 0 || $amp_conf['ALWAYS_SHOW_DEVICE_DETAILS'] && $devoptarr['level'] < 2 || $extdisplay != '') { // editing to show advanced as well
-                        // Added optional selectbox to enable the unsupported misdn module
+                    if ( $devoptarr['level'] == 0 || $amp_conf['ALWAYS_SHOW_DEVICE_DETAILS'] && $devoptarr['level'] < 2 || $extdisplay != '') { // al editar, mostrar también las opciones avanzadas
+                        // Se agregó un selectbox opcional para habilitar el módulo misdn no soportado
                         $tooltip = isset($devoptarr['tt']) ? $devoptarr['tt'] : '';
                         if (isset($devoptarr['select'])) {
                             $currentcomponent->addguielem($section, new gui_selectbox($devopname, $devoptarr['select'], $devoptcurrent, $devopt, $tooltip, $devoptjs, $devoptfailmsg), 4);
                         } else {
                             $currentcomponent->addguielem($section, new gui_textbox($devopname, $devoptcurrent, $devopt, $tooltip, $devoptjs, $devoptfailmsg), 4);
                         }
-                    } else { // add so only basic
+                    } else { // agregar para que solo haya lo básico
                         $currentcomponent->addguielem($section, new gui_hidden($devopname, $devoptcurrent), 4);
                     }
                 }
@@ -9565,12 +9565,12 @@ function core_devices_configprocess() {
     if ( !class_exists('agi_asteriskmanager') )
         include 'common/php-asmanager.php';
 
-    //make sure we can connect to Asterisk Manager
+    //asegurar que podamos conectarnos a Asterisk Manager
     if (!checkAstMan()) {
         return false;
     }
 
-    //create vars from the request
+    //crear variables a partir del request
     $tech = $action = null;
     extract($_REQUEST);
 
@@ -9582,17 +9582,17 @@ function core_devices_configprocess() {
     $name = isset($name)?$name:null;
     $action = isset($action)?$action:null;
 
-    // fixed users only in extensions mode
+    // usuarios fijos solo en modo extensions
     if ( $display == 'extensions' ) {
         $devicetype = 'fixed';
         $deviceid = $deviceuser = $extension;
         $description = $name;
     }
 
-    //if submitting form, update database
+    //si se envía el formulario, actualizar la base de datos
     switch ($action) {
         case "add":
-        // really bad hack - but if core_users_add fails, want to stop core_devices_add
+        // hack muy malo - pero si core_users_add falla, se quiere detener core_devices_add
 
         if (!isset($GLOBALS['abort']) || $GLOBALS['abort'] !== true || !$_SESSION["AMP_user"]->checkSection('999')) {
             if (core_devices_add($deviceid,$tech,$devinfo_dial,$devicetype,$deviceuser,$description,$emergency_cid)) {
@@ -9602,8 +9602,8 @@ function core_devices_configprocess() {
                 }
             }
         } else {
-            // This is a bit messy, because by this time, other modules may have added the device but this tries to block
-            // the user who does not have add permission from adding a new extension.
+            // Esto es algo desordenado, porque para este momento otros módulos pueden haber agregado el dispositivo, pero esto intenta impedir
+            // que el usuario sin permiso de agregar agregue una nueva extensión.
             //
             $GLOBALS['abort'] = true;
         }
@@ -9614,8 +9614,8 @@ function core_devices_configprocess() {
             needreload();
             redirect_standard_continue();
         break;
-        case "edit":  //just delete and re-add
-            // really bad hack - but if core_users_edit fails, want to stop core_devices_edit
+        case "edit":  //eliminar y volver a agregar
+            // hack muy malo - pero si core_users_edit falla, se quiere detener core_devices_edit
             if (!isset($GLOBALS['abort']) || $GLOBALS['abort'] !== true) {
                 core_devices_del($extdisplay,true);
                 core_devices_add($deviceid,$tech,$devinfo_dial,$devicetype,$deviceuser,$description,$emergency_cid,true);
@@ -9626,7 +9626,7 @@ function core_devices_configprocess() {
                 redirect_standard_continue('extdisplay');
             }
             break;
-            case "resetall":  //form a url with this option to nuke the AMPUSER & DEVICE trees and start over.
+            case "resetall":  //formar una url con esta opción para eliminar los árboles AMPUSER y DEVICE y empezar de nuevo
                 core_users2astdb();
                 core_devices2astdb();
             break;

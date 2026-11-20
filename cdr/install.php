@@ -4,20 +4,20 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //  Portions Copyright (C) 2011 Mikael Carlsson
 //	Copyright 2013 Schmooze Com Inc.
 //
-// Update cdr database with did field
+// Actualizar la base de datos cdr con el campo did
 //
 global $db;
 global $amp_conf;
 
-// Retrieve database and table name if defined, otherwise use IssabelPBX default
+// Obtener el nombre de la base de datos y la tabla si están definidos; de lo contrario usar el valor predeterminado de IssabelPBX
 $db_name = !empty($amp_conf['CDRDBNAME'])?$amp_conf['CDRDBNAME']:"asteriskcdrdb";
 $db_table_name = !empty($amp_conf['CDRDBTABLENAME'])?$amp_conf['CDRDBTABLENAME']:"cdr";
 
-// if CDRDBHOST and CDRDBTYPE are not empty then we assume an external connection and don't use the default connection
+// si CDRDBHOST y CDRDBTYPE no están vacíos se asume una conexión externa y no se usa la conexión predeterminada
 //
 if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
-	// Only MySQL/MariaDB servers: PEAR DB is vendored with its mysqli driver
-	// alone (no mysql or pgsql driver exists on PHP 8 / in this package).
+	// Solo servidores MySQL/MariaDB: PEAR DB está incluido con su controlador mysqli
+	// únicamente (no existe controlador mysql ni pgsql en PHP 8 / en este paquete).
 	$db_hash = array('mysql' => 'mysqli', 'mysqli' => 'mysqli');
 	$cdr_db_type = strtolower(trim((string)$amp_conf["CDRDBTYPE"]));
 	if (!isset($db_hash[$cdr_db_type])) {
@@ -27,24 +27,24 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 	$db_host = trim((string)$amp_conf["CDRDBHOST"]);
 	$db_user = empty($amp_conf["CDRDBUSER"]) ? $amp_conf["AMPDBUSER"] : $amp_conf["CDRDBUSER"];
 	$db_pass = empty($amp_conf["CDRDBPASS"]) ? $amp_conf["AMPDBPASS"] : $amp_conf["CDRDBPASS"];
-	// Array DSN: the password is passed verbatim (the URL form decodes %xx and
-	// depends on how @ : / ? # are split).
+	// DSN en arreglo: la contraseña se pasa tal cual (la forma URL decodifica %xx y
+	// depende de cómo se separen @ : / ? #).
 	$datasource = array(
 		'phptype'  => $db_type,
 		'username' => $db_user,
 		'password' => $db_pass,
 		'database' => $db_name,
 	);
-	// CDRDBHOST may be "host", "host:port", "[ipv6]", "[ipv6]:port" or
-	// "unix(/path/to/socket)", as in the string DSN form PEAR DB parsed before
-	// (issabelpbx_db_host_dsn() is defined by bootstrap.php)
+	// CDRDBHOST puede ser "host", "host:port", "[ipv6]", "[ipv6]:port" o
+	// "unix(/path/to/socket)", como en la forma de DSN en cadena que PEAR DB analizaba antes
+	// (issabelpbx_db_host_dsn() está definida en bootstrap.php)
 	$datasource = array_merge($datasource, issabelpbx_db_host_dsn($db_host));
-	// a non-numeric CDRDBPORT is ignored (it used to become port 0)
+	// un CDRDBPORT no numérico se ignora (antes se convertía en el puerto 0)
 	if (isset($amp_conf["CDRDBPORT"]) && ctype_digit(trim((string)$amp_conf["CDRDBPORT"]))) {
 		$datasource['port'] = (int) trim((string)$amp_conf["CDRDBPORT"]);
 	}
 	unset($cdr_db_type);
-	$dbcdr = DB::connect($datasource); // attempt connection
+	$dbcdr = DB::connect($datasource); // intentar la conexión
 	if(DB::isError($dbcdr)) {
 		die_issabelpbx($dbcdr->getDebugInfo()); 
 	}
@@ -60,7 +60,7 @@ if (! function_exists("out")) {
 out(__("Checking if field did is present in cdr table.."));
 $sql = "SELECT did FROM $db_name.$db_table_name";
 $confs = $dbcdr->getRow($sql, DB_FETCHMODE_ASSOC);
-if (DB::IsError($confs)) { // no error... Already there
+if (DB::IsError($confs)) { // sin error... ya existe
   out(__("Adding did field to cdr"));
   out(__("This might take a while......"));
   $sql = "ALTER TABLE $db_name.$db_table_name ADD did VARCHAR ( 50 ) NOT NULL DEFAULT ''";
@@ -76,7 +76,7 @@ if (DB::IsError($confs)) { // no error... Already there
 out(__("Checking if field recordingfile is present in cdr table.."));
 $sql = "SELECT recordingfile FROM $db_name.$db_table_name";
 $confs = $dbcdr->getRow($sql, DB_FETCHMODE_ASSOC);
-if (DB::IsError($confs)) { // no error... Already there
+if (DB::IsError($confs)) { // sin error... ya existe
     out(__("Adding recordingfile field to cdr"));
     $sql = "ALTER TABLE $db_name.$db_table_name ADD recordingfile VARCHAR ( 255 ) NOT NULL DEFAULT ''";
     $results = $dbcdr->query($sql);
@@ -95,7 +95,7 @@ foreach($cid_fields as $cf) {
 	out(__("Checking if field $cf is present in cdr table.."));
 	$sql = "SELECT $cf FROM $db_name.$db_table_name";
 	$confs = $dbcdr->getRow($sql, DB_FETCHMODE_ASSOC);
-	if (DB::IsError($confs)) { // no error... Already there
+	if (DB::IsError($confs)) { // sin error... ya existe
     	out(__("Adding $cf field to cdr"));
     	$sql = "ALTER TABLE $db_name.$db_table_name ADD $cf VARCHAR ( 40 ) NOT NULL DEFAULT ''";
     	$results = $dbcdr->query($sql);
@@ -104,8 +104,8 @@ foreach($cid_fields as $cf) {
         	issabelpbx_log(IPBX_LOG_ERROR,"failed to add $cf field to cdr table");
     	} else {
         	out(__("Added field $cf to cdr"));
-					// TODO: put onetime notification about old src field searches and query that could be
-					// done if user wants to get that into cnum field.
+					// TODO: agregar una notificación única sobre las búsquedas antiguas por el campo src y la consulta que se podría
+					// hacer si el usuario quiere llevar eso al campo cnum.
     	}
 	} else {
       	out(__("$cf field already present."));
@@ -155,9 +155,9 @@ if(DB::IsError($check)) {
 	out(__("OK"));
 }
 
-// In a bridge with several channels (paging, conferences) Asterisk writes the
-// list of the other channels to peer, and whole Dial strings to appdata: the
-// old varchar(80)/varchar(240) made strict MariaDB refuse those CEL rows.
+// En un puente con varios canales (paging, conferencias) Asterisk escribe la
+// lista de los otros canales en peer, y cadenas Dial completas en appdata: el
+// los antiguos varchar(80)/varchar(240) hacían que MariaDB en modo estricto rechazara esas filas de CEL.
 foreach (array('peer', 'appdata') as $col) {
 	$len = $dbcdr->getOne("SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = "
 		.$dbcdr->quoteSmart($db_cel_name)." AND TABLE_NAME = ".$dbcdr->quoteSmart($db_cel_table_name)

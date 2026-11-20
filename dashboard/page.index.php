@@ -14,7 +14,7 @@ if (!defined('DASHBOARD_ISSABELPBX_BRAND')) {
 
 $dashboard_debug = false;
 
-$dispnum = 'sysinfo'; //used for switch on config.php
+$dispnum = 'sysinfo'; //usado para el switch en config.php
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 
 $quietmode = isset($_REQUEST['quietmode'])?$_REQUEST['quietmode']:'';
@@ -32,27 +32,27 @@ if (isset($_REQUEST['showall'])) {
 define('BAR_WIDTH_LEFT', 590);
 define('BAR_WIDTH_RIGHT', 240);
 
-// AJAX update intervals (in seconds)
+// Intervalos de actualización AJAX (en segundos)
 if (isset($amp_conf['DASHBOARD_STATS_UPDATE_TIME']) && $amp_conf['DASHBOARD_STATS_UPDATE_TIME'] && ctype_digit($amp_conf['DASHBOARD_STATS_UPDATE_TIME'])) {
     define('STATS_UPDATE_TIME', $amp_conf['DASHBOARD_STATS_UPDATE_TIME']);
 } else {
-    define('STATS_UPDATE_TIME', 6); // update interval for system information
+    define('STATS_UPDATE_TIME', 6); // intervalo de actualización de la información del sistema
 }
 if (isset($amp_conf['DASHBOARD_INFO_UPDATE_TIME']) && $amp_conf['DASHBOARD_INFO_UPDATE_TIME'] && ctype_digit($amp_conf['DASHBOARD_INFO_UPDATE_TIME'])) {
     define('INFO_UPDATE_TIME', $amp_conf['DASHBOARD_INFO_UPDATE_TIME']);
 } else {
-    define('INFO_UPDATE_TIME', 30); // update interval for system uptime information
+    define('INFO_UPDATE_TIME', 30); // intervalo de actualización de la información de uptime del sistema
 }
 /** draw_graph
- *  draw a bar graph
+ *  dibuja una gráfica de barras
  *
- *  $text         Title of text
- *  $real_units   Units to display
- *  $val          Value to graph
- *  $total        Total of graph
- *  $classes      CSS classes to use based on value percent
- *  $show_percent If results should be shown as percent
- *  $total_width  Width of graph
+ *  $text         Título del texto
+ *  $real_units   Unidades a mostrar
+ *  $val          Valor a graficar
+ *  $total        Total de la gráfica
+ *  $classes      Clases CSS a usar según el porcentaje del valor
+ *  $show_percent Si los resultados deben mostrarse como porcentaje
+ *  $total_width  Ancho de la gráfica
  */
 
 function draw_graph($text, $real_units, $val, $total = 100, $classes = null, $show_percent = true, $total_width = 190) {
@@ -150,7 +150,7 @@ function draw_box($text, $value, $total_width = 190) {
 }
 
 function time_string($seconds) {
-    // uptime values arrive as float strings ("18322.89"); % needs an int
+    // los valores de uptime llegan como cadenas flotantes ("18322.89"); % necesita un entero
     $seconds = (int) $seconds;
     if ($seconds == 0) {
         return "0 ".__("minutes");
@@ -188,10 +188,10 @@ function time_string($seconds) {
 }
 
 /**
- * Age (seconds) of the network samples kept for the receive/transmit rates.
- * The rate needs two samples, taken one stats refresh apart: with a fixed
- * 10 s window every refresh interval of 10 s or more (DASHBOARD_STATS_UPDATE_TIME
- * offers 6..600) kept a single sample and the rates always read 0.
+ * Antigüedad (segundos) de las muestras de red conservadas para las tasas de recepción/transmisión.
+ * La tasa necesita dos muestras, tomadas con una actualización de estadísticas de diferencia: con una
+ * ventana fija de 10 s, cada intervalo de actualización de 10 s o más (DASHBOARD_STATS_UPDATE_TIME
+ * ofrece 6..600) conservaba una sola muestra y las tasas siempre marcaban 0.
  */
 function dashboard_net_max_age($refresh) {
     return max(30, 3 * (int)$refresh);
@@ -245,11 +245,11 @@ function show_aststats() {
     $out = '';
 
     $channels = $astinfo->get_channel_totals();
-    // figure out max_calls
+    // determinar max_calls
 
-    // guess at the max calls: number of users
+    // estimar el máximo de llamadas: número de usuarios
     if (!isset($_SESSION["calculated_max_calls"])) {
-        // set max calls to either MAXCALLS in amportal.conf, or the number of users in the system
+        // establecer el máximo de llamadas en MAXCALLS de amportal.conf o en el número de usuarios del sistema
         if (isset($amp_conf['MAXCALLS'])) {
             $_SESSION["calculated_max_calls"] = $amp_conf["MAXCALLS"];
         } else if (function_exists('core_users_list')) {
@@ -258,7 +258,7 @@ function show_aststats() {
             $_SESSION["calculated_max_calls"] = 1;
         }
     }
-    // we currently see more calls than we guessed, increase it
+    // actualmente vemos más llamadas de las estimadas, aumentarlo
     if ($channels['total_calls'] > $_SESSION["calculated_max_calls"]) {
         $_SESSION["calculated_max_calls"] = $channels['total_calls'];
     }
@@ -275,9 +275,9 @@ function show_aststats() {
 
     $out .= "<br/><h4>".sprintf(__("%s Connections"), DASHBOARD_ISSABELPBX_BRAND)."</h4>";
 
-    /* This is generally very bad style, and we should look at adding this to core_devices_list or another core
-     * function. However, since this is in Ajax lite weight code, it is currently the cleanest way to get the sip and iax2
-     * devices in a hash format that we would like to pass to the class
+    /* Esto es en general muy mal estilo y habría que considerar agregarlo a core_devices_list u otra función de core.
+     * Sin embargo, como esto está en código Ajax ligero, actualmente es la forma más limpia de obtener los dispositivos sip e iax2
+     * en un formato hash que queremos pasar a la clase
      */
     $sql = "SELECT `id` FROM `devices` WHERE `tech` IN ('pjsip', 'sip', 'iax2')";
     $devices = $db->getCol($sql);
@@ -343,7 +343,7 @@ function show_procinfo() {
         $out .= draw_status_box(__("Asterisk"), "error", __('Asterisk is not running, this is a critical service!'), BAR_WIDTH_RIGHT);
     }
 
-    // asterisk proxy (optionally)
+    // proxy de asterisk (opcional)
     if ($amp_conf['ASTMANAGERPROXYPORT']) {
         if ($procinfo->check_port($amp_conf['ASTMANAGERPROXYPORT'])) {
             $out .= draw_status_box(__("Manager Proxy"), "ok", __('Asterisk Manager Proxy is running'));
@@ -364,7 +364,7 @@ function show_procinfo() {
         $out .= draw_status_box(__("MySQL"), "ok", __('MySQL Server is running'), BAR_WIDTH_RIGHT);
     }
 
-    // web always runs .. HOWEVER, we can turn it off with dhtml
+    // el web siempre corre .. SIN EMBARGO, se puede apagar con dhtml
     $out .= draw_status_box(__("Web Server"), "ok", __('Web Server is running'), BAR_WIDTH_RIGHT);
 
     // ssh
@@ -382,12 +382,12 @@ function show_syslog(&$md5_checksum) {
     $out = '';
     $checksum = '';
 
-    // The NOTIFICATION_TYPE_* constants live in the notifications class file,
-    // which the autoloader only reads on first use of the class: the quiet
-    // AJAX refresh (info=info/syslog) gets here before anything else used it.
+    // Las constantes NOTIFICATION_TYPE_* viven en el archivo de clase de notificaciones,
+    // que el autoloader solo lee en el primer uso de la clase: la actualización AJAX
+    // silenciosa (info=info/syslog) llega aquí antes de que nada más la haya usado.
     class_exists('notifications');
 
-    // notify_classes are also used as the image names
+    // notify_classes también se usan como nombres de imagen
     $notify_classes = array(
         NOTIFICATION_TYPE_CRITICAL => 'notify_critical',
         NOTIFICATION_TYPE_SECURITY => 'notify_security',
@@ -427,7 +427,7 @@ function show_syslog(&$md5_checksum) {
 
             $printdate = gmdate("Y-m-d H:i:s",$item['timestamp']);
 
-            $checksum .= $item['module'].$item['id']; // checksum, so it is only updated on the page if this has changed
+            $checksum .= $item['module'].$item['id']; // checksum, por lo que solo se actualiza en la página si esto cambió
     
             $domid = "notify_item_".str_replace(' ','_',$item['module']).'_'.str_replace(' ','_',$item['id']);
     
@@ -516,7 +516,7 @@ function do_syslog_delete() {
 define("IN_PHPSYSINFO", "1");
 define("APP_ROOT", dirname(__FILE__).'/phpsysinfo');
 include APP_ROOT."/common_functions.php";
-// only the Linux backend is shipped (the BSD/Darwin ones were removed)
+// solo se incluye el backend de Linux (se eliminaron los de BSD/Darwin)
 include APP_ROOT."/class.Linux.inc.php";
 include dirname(__FILE__)."/class.astinfo.php";
 include dirname(__FILE__)."/class.average_rate_calculator.php";
@@ -557,7 +557,7 @@ if (!$quietmode) {
     var stats_timer = null;
 
     function updateFailed(reqObj, status) {
-        // stop updating
+        // detener la actualización
         clearTimeout(stats_timer);
         stats_timer = null;
         clearTimeout(info_timer);
@@ -588,19 +588,19 @@ if (!$quietmode) {
             success: function(data) {
                 $('#procinfo').html(data.procinfo);
                 $('#sysinfo').html(data.sysinfo);
-                // only update syslog div if the md5 has changed
+                // actualizar el div de syslog solo si cambió el md5
                 if (syslog_md5 != data.syslog_md5) {
                     $('#syslog').html(data.syslog);
                     makeSyslogClickable();
                     syslog_md5 = data.syslog_md5;
                 }
 
-                // webserver is ok
+                // el servidor web está bien
                 webserver_fail = 0;
 
                 scheduleInfoUpdate();
                 if (stats_timer == null) {
-                    // restart stats updates
+                    // reiniciar las actualizaciones de estadísticas
                     scheduleStatsUpdate();
                 }
             },
@@ -652,10 +652,10 @@ if (!$quietmode) {
     <?php
     echo '<div id="sysinfo-left">';
 
-    // regular page
+    // página normal
     echo '<div id="syslog" class="infobox ui-widget-content  ui-corner-all">';
     echo show_syslog($syslog_md5);
-    // syslog_md5 is used by javascript updateInfo() to determine if the syslog div contents have changed
+    // syslog_md5 lo usa el javascript updateInfo() para determinar si cambió el contenido del div de syslog
     echo '<script type="text/javascript"> syslog_md5 = "'.$syslog_md5.'"; </script>';
     //echo "log goes here<br/><br/><br/>";
     echo '</div>';
@@ -690,7 +690,7 @@ if (!$quietmode) {
     }
 
 } else {
-    // Handle AJAX updates
+    // Manejar las actualizaciones AJAX
 
     switch ($info) {
         case "sysstats":
@@ -707,7 +707,7 @@ if (!$quietmode) {
         break;
         case 'syslog':
             echo show_syslog($syslog_md5);
-            // syslog_md5 is used by javascript updateInfo() to determine if the syslog div contents have changed
+            // syslog_md5 lo usa el javascript updateInfo() para determinar si cambió el contenido del div de syslog
             echo '<script type="text/javascript"> syslog_md5 = "'.$syslog_md5.'"; </script>';
         break;
         case 'syslog_ack':

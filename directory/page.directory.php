@@ -1,8 +1,8 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-//check for ajax request and process that immediately 
-if(isset($_REQUEST['ajaxgettr'])){//got ajax request
+//verifica si hay una solicitud ajax y la procesa de inmediato
+if(isset($_REQUEST['ajaxgettr'])){//se recibió una solicitud ajax
   $opts = $opts=explode('|', urldecode($_REQUEST['ajaxgettr']));
 	if($opts[0] == 'all') {
     echo directory_draw_entries_all_users($opts[1]);
@@ -23,7 +23,7 @@ if(isset($_REQUEST['ajaxgettr'])){//got ajax request
 	exit;
 }
 
-//get vars
+//obtiene las variables
 $requestvars = array('extdisplay', 'action', 'entries', 'newentries', 'def_dir', 'Submit');
 foreach ($requestvars as $var){
 	switch($var) {

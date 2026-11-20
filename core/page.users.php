@@ -20,8 +20,8 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <div class='content'>
 
 <?php
-// Javascript functions could be put into the configpageinit function but I personally prefer
-// to code JavaScript in a web page //
+// Las funciones Javascript podrían ponerse en configpageinit, pero personalmente prefiero
+// codificar JavaScript en una página web //
 ?>
 
 <script language="javascript">

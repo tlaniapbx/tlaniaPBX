@@ -5,19 +5,19 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //
 class dashboardError {
 
-	// Array which holds the error messages
+	// Arreglo que contiene los mensajes de error
 	var $arrErrorList 	= array();
-	// current number of errors encountered
+	// número actual de errores encontrados
 	var $errors 		= 0;
 
 	/**
 	*
 	*  addError()
 	*  
-	*  @param	strCommand	string		Command, which cause the Error
-	*  @param	strMessage	string		additional Message, to describe the Error
-	*  @param	intLine		integer		on which line the Error occours
-	*  @param	strFile		string		in which File the Error occours
+	*  @param	strCommand	string		Comando que causó el error
+	*  @param	strMessage	string		mensaje adicional para describir el error
+	*  @param	intLine		integer		en qué línea ocurre el error
+	*  @param	strFile		string		en qué archivo ocurre el error
 	*
 	*  @return	-
 	*
@@ -36,7 +36,7 @@ class dashboardError {
 	*
 	* @param	-
 	*
-	* @return	string		string which contains a HTML table which can be used to echo out the errors
+	* @return	string		cadena con una tabla HTML que se puede usar para mostrar los errores
 	*
 	**/
 	function ErrorsAsHTML() {
@@ -81,7 +81,7 @@ class dashboardError {
 	*
 	* @param	-
 	*
-	* @return	string		string which contains a table which can be used to echo out the errors
+	* @return	string		cadena con una tabla que se puede usar para mostrar los errores
 	*
 	**/
 	function ErrorsAsText() {
@@ -115,8 +115,8 @@ class dashboardError {
 	*
 	* @param	-
 	*
-	* @return 	true	there are errors logged
-	*		false	no errors logged
+	* @return 	true	hay errores registrados
+	*		false	no hay errores registrados
 	*
 	**/
 	function ErrorsExist() {

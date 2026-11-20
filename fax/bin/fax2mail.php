@@ -11,13 +11,13 @@ $var['from']		= sql('SELECT value FROM fax_details WHERE `key` = "sender_address
 $var['from']		= $var['from'] ? $var['from'] : 'fax@issabel.pbx';
 $var['subject']		= '';
 $var 				= array_merge($var, get_opt());
-// options fax2mail may be called without
+// opciones sin las cuales se puede llamar a fax2mail
 $var 				+= array('callerid' => '', 'delete' => '', 'attachformat' => '', 'exten' => '', 'dest' => '', 'status' => '', 'to' => '', 'file' => '');
-$var['callerid']	= $var['callerid'] === true ? '' : $var['callerid'];//prevent callerid from being blank
+$var['callerid']	= $var['callerid'] === true ? '' : $var['callerid'];//evita que el callerid quede en blanco
 $var['keep_file']	= $var['delete'] == 'true' ? false : true;
 $var['attachformat']	= $var['attachformat'] ? $var['attachformat'] : 'pdf';
 
-//double check some of the options
+//verifica de nuevo algunas de las opciones
 foreach ($var as $k => $v) {
 	switch ($k) {
 		case 'file':
@@ -70,7 +70,7 @@ if (isset($var['direction']) && $var['direction'] == 'outgoing') {
 }
 
 
-//build email
+//construye el email
 $email = new CI_Email();
 
 $email->from($var['from']);
@@ -106,17 +106,17 @@ function die_fax($error) {
 }
 
 /**
- * Parses $GLOBALS['argv'] for parameters and assigns them to an array.
+ * Analiza $GLOBALS['argv'] en busca de parámetros y los asigna a un arreglo.
  *
- * Supports:
+ * Soporta:
  * -e
- * -e <value>
- * --long-param
- * --long-param=<value>
- * --long-param <value>
- * <value>
+ * -e <valor>
+ * --parametro-largo
+ * --parametro-largo=<valor>
+ * --parametro-largo <valor>
+ * <valor>
  *
- * @param array $noopt List of parameters without values
+ * @param array $noopt Lista de parámetros sin valores
  */
 function get_opt($noopt = array()) {
 	$result = array();
@@ -133,14 +133,14 @@ function get_opt($noopt = array()) {
 			$pname = substr($p, 1);
 			$value = true;
 			if ($pname !== '' && $pname[0] == '-') {
-				// long-opt (--<param>)
+				// opción larga (--<param>)
 				$pname = substr($pname, 1);
 				if (strpos($p, '=') !== false) {
-					// value specified inline (--<param>=<value>)
+					// valor especificado en línea (--<param>=<valor>)
 					list($pname, $value) = explode('=', substr($p, 2), 2);
 				}
 			}
-			// check if next parameter is a descriptor or a value
+			// verifica si el siguiente parámetro es un descriptor o un valor
 			$nextparm = ($i + 1 < $count) ? (string)$params[$i + 1] : false;
 			if (!in_array($pname, $noopt) && $value === true && $nextparm !== false && ($nextparm === '' || $nextparm[0] != '-')) {
 				$value = $nextparm;
@@ -148,7 +148,7 @@ function get_opt($noopt = array()) {
 			}
 			$result[$pname] = $value;
 		} else {
-			// param doesn't belong to any option
+			// el parámetro no pertenece a ninguna opción
 			$result[] = $p;
 		}
 	}

@@ -4,9 +4,9 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
-// returns a associative arrays with keys 'destination' and 'description'
+// devuelve arreglos asociativos con las claves 'destination' y 'description'
 function pbdirectory_destinations() {
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con destination y description
 	$extens[] = array('destination' => 'app-pbdirectory,pbdirectory,1', 'description' => 'Phonebook Directory');
 	return $extens;
 }
@@ -27,7 +27,7 @@ function pbdirectory_getdestinfo($dest) {
 function pbdirectory_get_config($engine) {
         $modulename = 'pbdirectory';
 
-        // This generates the dialplan
+        // Esto genera el dialplan
         global $ext;
         switch($engine) {
 		case "asterisk":

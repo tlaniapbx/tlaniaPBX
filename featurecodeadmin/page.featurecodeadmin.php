@@ -5,11 +5,11 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //
 
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
-$dispnum = "featurecodeadmin"; //used for switch on config.php
+$dispnum = "featurecodeadmin"; //usado para el switch en config.php
 
 $tabindex = 0;
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 switch ($action) {
   case "save":
   	featurecodeadmin_update($_REQUEST);
@@ -30,10 +30,10 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 			$conflict_url = array();
 			$exten_arr = array();
 			foreach ($featurecodes as $result) {
-				/* if the feature code starts with "In-Call Asterisk" then it is not conflicting with normal feature codes. This would be featuremap and future
-				 * application map type codes. This is a real kludge and instead there should be a category associated with these codes when the feature code
-				 * is created. However, the logic would be the same, thus my willingness to put in such a kludge for now. When the schema changes to add this
-				 * then this can be updated to reflect that
+				/* si el código de función empieza con "In-Call Asterisk", no entra en conflicto con los códigos de función normales. Serían featuremap y futuros
+				 * códigos de tipo application map. Esto es un parche real y en su lugar debería haber una categoría asociada a estos códigos cuando se crea el código de función.
+				 * Sin embargo, la lógica sería la misma, de ahí mi disposición a poner tal parche por ahora. Cuando el esquema cambie para agregar esto,
+				 * se podrá actualizar para reflejarlo
 				 */
 				if (($result['featureenabled'] == 1) && ($result['moduleenabled'] == 1) && substr($result['featuredescription'],0,16) != 'In-Call Asterisk') {
 					$exten_arr[] = ($result['customcode'] != '')?$result['customcode']:$result['defaultcode'];
@@ -46,12 +46,12 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 			}
 			if (!empty($conflict_url)) {
 				$str = __("You have feature code conflicts with extension numbers in other modules. This will result in unexpected and broken behavior.");
-				// json_encode: a translation with an apostrophe must not break out of the JS string
+				// json_encode: una traducción con apóstrofo no debe romper la cadena JS
 				echo "<script>alert(".json_encode($str, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP).")</script>";
       	echo "<h4>".__("Feature Code Conflicts with other Extensions")."</h4>";
       	echo implode('<br .>',$conflict_url);
 
-				// Create hash of conflicting extensions
+				// Crear el hash de extensiones en conflicto
 				//
 				foreach ($usage_arr as $module_name => $details) {
 					foreach (array_keys($details) as $exten_conflict) {
@@ -59,7 +59,7 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 					}
 				}
 
-				// Now check for conflicts within featurecodes page
+				// Ahora verificar conflictos dentro de la página de featurecodes
 				//
 				$unique_exten_arr = array_unique($exten_arr);
 				$feature_conflict_arr = array_diff_assoc($exten_arr, $unique_exten_arr);
@@ -80,13 +80,13 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 	foreach($featurecodes as $item) {
 
 		$moduledesc = isset($item['moduledescription']) ? modgettext::_($item['moduledescription'], $item['modulename']) : null;
-		// just in case the translator put the translation in featurcodes module:
+		// por si el traductor puso la traducción en el módulo featurecodes:
 		if (($moduledesc !== null) && ($moduledesc == $item['moduledescription'])) {
 			$moduledesc = __($moduledesc);
 		}
 
 		$featuredesc = modgettext::_($item['featuredescription'], $item['modulename']);
-		// just in case the translator put the translation in featurcodes module:
+		// por si el traductor puso la traducción en el módulo featurecodes:
 		if ($featuredesc == $item['featuredescription']) {
 			$featuredesc = __($featuredesc);
 		}
@@ -162,7 +162,7 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 	
 	callallusedefaults();
 	
-	// call the onclick function for all the Use Default boxes
+	// llamar a la función onclick de todas las casillas Use Default
 	function callallusedefaults() {
 		for (var i=0; i<theForm.elements.length; i++) {
 			var theFld = theForm.elements[i];
@@ -172,7 +172,7 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 		}
 	}
 		
-	// disabled the custom code box if using default and also puts the default number in the box
+	// deshabilitar la casilla de código personalizado si se usa el predeterminado y poner también el número predeterminado en la casilla
 	function usedefault_onclick(chk) {
 		var featureid = chk.name.substring(11);
 		if (chk.checked) {
@@ -184,7 +184,7 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 		theForm.elements['custom#' + featureid].readOnly = chk.checked;
 	}
 	
-	// form validation
+	// validación del formulario
 	function frmAdmin_onsubmit(theForm) {
         var msgErrorMissingFC = "<?php echo addslashes(__("Please enter a Feature Code or check Use Default for all Enabled Feature Codes")); ?>";
 		var msgErrorDuplicateFC = "<?php echo __("Feature Codes have been duplicated"); ?>";
@@ -194,7 +194,7 @@ $featurecodes = featurecodes_getAllFeaturesDetailed();
 			var theFld = theForm.elements[i];
 			if (theFld.name.substring(0,7) == "custom#") {
 				var featureid = theFld.name.substring(7);
-				// check that every non default has a custom code
+				// verificar que todo valor no predeterminado tenga un código personalizado
 				if (!theForm.elements['usedefault_' + featureid].checked) {
 					defaultEmptyOK = false;
 					if (!isDialDigits(theFld.value))

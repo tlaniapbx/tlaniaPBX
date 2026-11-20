@@ -20,7 +20,7 @@ if(DB::IsError($check)) {
 $results = array();
 $sql = "SELECT miscapps_id, dest FROM miscapps";
 $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
-if (!DB::IsError($results)) { // error - table must not be there
+if (!DB::IsError($results)) { // error: la tabla no debe existir
 	foreach ($results as $result) {
 		$old_dest    = $result['dest'];
 		$miscapps_id = $result['miscapps_id'];

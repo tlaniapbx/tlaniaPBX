@@ -43,13 +43,13 @@ if(DB::IsError($check)) {
 	out(__("already present"));
 }
 
-// Version 2.5 migrate to recording ids
+// Versión 2.5: migrar a ids de grabaciones
 //
 outn(__("Checking if recordings need migration.."));
 $sql = "SELECT joinmsg_id FROM meetme";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	//  Add recording_id field
+	//  Agregar el campo recording_id
 	//
 	out(__("migrating"));
 	outn(__("adding joinmsg_id field.."));
@@ -62,7 +62,7 @@ if(DB::IsError($check)) {
 		out(__("ok"));
 	}
 
-	// Get all the valudes and replace them with joinmsg_id
+	// Obtener todos los valores y reemplazarlos por joinmsg_id
 	//
 	outn(__("migrate to recording ids.."));
   $sql = "SELECT `exten`, `joinmsg` FROM `meetme`";
@@ -90,7 +90,7 @@ if(DB::IsError($check)) {
 	}
 	out(sprintf(__("migrated %s entries"),$count));
 
-	// Now remove the old recording field replaced by new id field
+	// Ahora eliminar el campo recording anterior, reemplazado por el nuevo campo id
 	//
 	outn(__("dropping joinmsg field.."));
   $sql = "ALTER TABLE `meetme` DROP `joinmsg`";
@@ -104,7 +104,7 @@ if(DB::IsError($check)) {
 } else {
 	out(__("already migrated"));
 }
-// Migration for Maximum Participant Count
+// Migración para la cantidad máxima de participantes
 outn(__("Checking for users field.."));
 $sql = "SELECT users FROM meetme";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);

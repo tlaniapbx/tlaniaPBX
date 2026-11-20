@@ -1,11 +1,11 @@
 <?php
 
-/* If displaying popOver, we add a js script to prepare the page such as removing
- * rnav, adding fw_popover_process hidden field, etc. If processing the page
- * we need to get the latest drawselects with thosen goto target if we have it
- * and send it back. This could be more efficient by only getting the options for
- * the target and possibly related categories but the overhead is minimal to get
- * a single copy of the select box structure.
+/* Si se muestra popOver, agregamos un script js para preparar la página, por ejemplo
+ * quitando rnav, agregando el campo oculto fw_popover_process, etc. Si se está procesando la página,
+ * necesitamos obtener el último drawselects con el destino goto elegido si lo tenemos y
+ * enviarlo de vuelta. Esto podría ser más eficiente obteniendo solo las opciones del destino
+ * y posiblemente las categorías relacionadas, pero la sobrecarga es mínima para obtener una sola
+ * copia de la estructura del cuadro de selección.
  */
 $html = '';
 switch($popover_mode) {
@@ -13,11 +13,11 @@ case 'display':
 	$html .= "<script>ispopover=true;</script>";
 	break;
 case 'process':
-	// Before calling drawselects we need to:
-	//  - set the 'environment' like the parent page it is being generated for
-	//  - tell it to dump it's cached internal structures and re-generate them
-	// This is necessary because callback functions that drawselects uses can
-	// generate context dependent results based on the calling module/display page
+	// Antes de llamar a drawselects necesitamos:
+	//  - establecer el 'entorno' como el de la página padre para la que se genera
+	//  - decirle que descarte sus estructuras internas en caché y las
+	// regenere. Esto es necesario porque las funciones callback que usa drawselects pueden
+	// generar resultados que dependen del contexto según el módulo/página display que llama
 	//
 	global $module_name, $module_page;
 	$module_name_bak = $module_name;

@@ -27,16 +27,16 @@ foreach($sql as $s) {
 }
 unset($sql);
 
-// upgrade table if necessary
+// actualizar la tabla si es necesario
 if (!$db->getAll('SHOW COLUMNS FROM logfile_logfiles WHERE FIELD = "security"')) {
 	sql('ALTER TABLE logfile_logfiles ADD COLUMN security varchar(25) null default NULL');
 	sql('UPDATE logfile_logfiles SET security="off"');
 }
 
-//set some defualts
+//establecer algunos valores predeterminados
 $first_install = $db->getOne('SELECT COUNT(*) FROM logfile_settings');
 
-if (!$first_install) { //zero count (aka false) is a new install
+if (!$first_install) { //un conteo cero (es decir, false) es una instalación nueva
 	$sql = 'INSERT INTO logfile_logfiles (name, debug, dtmf, error, fax, notice, verbose, warning, security)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
 	$s = $db->query($sql, array('full', 'on', 'off', 'on', 'off', 'on', 'on', 'on', 'off'));
@@ -45,8 +45,8 @@ if (!$first_install) { //zero count (aka false) is a new install
 	$db->query($sql, array('messages', 'off', 'off', 'on', 'off', 'on', 'off', 'on', 'on'));
 }
 
-// logger.conf used to be in core so let's make sure if there is a linked file it points to
-// us and if not remove the link, retrieve_conf will deal with putting it back.
+// logger.conf solía estar en core, así que hay que asegurar que, si hay un archivo enlazado, apunte a
+// nosotros y, si no, quitar el enlace; retrieve_conf se encargará de volver a ponerlo.
 //
 $lf = $amp_conf['ASTETCDIR'] . '/logger.conf';
 if (file_exists($lf) && is_link($lf)) {

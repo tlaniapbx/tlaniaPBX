@@ -14,7 +14,7 @@ if ($amp_conf['FORCE_JS_CSS_IMG_DOWNLOAD']) {
 $html = '';
 $html .= '</div>';//page_body
 $html .= '<div id="footer">';
-// If displaying footer content, force the <hr /> tag to enforce clear separation of page vs. footer
+// Si se muestra el contenido del pie de página, forzar la etiqueta <hr /> para reforzar la separación clara entre la página y el pie
 if ($footer_content) {
 	$html .= '<hr class="my-0"/>';
 }
@@ -25,10 +25,10 @@ $html .= '</div>'; //footer
 $html .= '</div>'; //page
 
 
-//add javascript
+//agregar javascript
 
-//localized strings and other javascript values that need to be set dynamically
-//TODO: this should be done via callbacks so that all modules can hook in to it
+//cadenas localizadas y otros valores javascript que deben establecerse dinámicamente. TODO: esto
+//debería hacerse mediante callbacks para que todos los módulos puedan engancharse
 $ipbx['conf'] = $amp_conf;
 $clean = array(
 		'AMPASTERISKUSER',
@@ -82,7 +82,7 @@ $ipbx['msg']['framework']['selectoptions'] = __("Select some options");
 $ipbx['msg']['framework']['selectfile'] = __("Please select a file");
 $ipbx['msg']['framework']['confirmreload'] = __("Reloading will apply all configuration changes made in IssabelPBX to your PBX engine and make them active.");
 $ipbx['msg']['framework']['previous'] = __("Previous");
-$ipbx['msg']['framework']['continuemsg'] = __("Continue");//continue is a resorved word!
+$ipbx['msg']['framework']['continuemsg'] = __("Continue");//¡continue es una palabra reservada!
 $ipbx['msg']['framework']['cancel'] = __("Cancel");
 $ipbx['msg']['framework']['retry'] = __("Retry");
 $ipbx['msg']['framework']['update'] = __("Update");
@@ -95,7 +95,7 @@ $ipbx['msg']['framework']['validation']['duplicate'] = __("Extension %s already 
 $ipbx['msg']['framework']['noupdates'] = __("Are you sure you want to disable automatic update notifications? This could leave your system at risk to serious security vulnerabilities. Enabling update notifications will NOT automatically install them but will make sure you are informed as soon as they are available.");
 $ipbx['msg']['framework']['noupemail'] = __("Are you sure you don't want to provide an email address where update notifications will be sent. This email will never be transmitted off the PBX. It is used to send update and security notifications when they are detected.");
 $ipbx['msg']['framework']['invalid_responce'] = __("Error: Did not receive valid response from server");
-$ipbx['msg']['framework']['invalid_response'] = $ipbx['msg']['framework']['invalid_responce']; // TYPO ABOVE
+$ipbx['msg']['framework']['invalid_response'] = $ipbx['msg']['framework']['invalid_responce']; // ERROR TIPOGRÁFICO ARRIBA
 $ipbx['msg']['framework']['validateSingleDestination']['required'] = __('Please select a "Destination"');
 $ipbx['msg']['framework']['validateSingleDestination']['error'] = __('Custom Goto contexts must contain the string "custom-".  ie: custom-app,s,1'); 
 $ipbx['msg']['framework']['weakSecret']['length'] = __("The secret must be at minimum six characters in length.");
@@ -140,19 +140,19 @@ $html .= "\n" . '<script>'
 
  		. '</script>';
 
-// Production versions should include the packed consolidated javascript library but if it
-// is not present (useful for development, then include each individual library below
+// Las versiones de producción deben incluir la biblioteca javascript consolidada empaquetada, pero si
+// no está presente (útil para desarrollo), incluir cada biblioteca individual a continuación
 if ($amp_conf['USE_PACKAGED_JS'] && file_exists("assets/js/pbxlib.js")) {
 	$pbxlibver = '.' . filectime("assets/js/pbxlib.js");
 	$html .= '<script src="assets/js/pbxlib.js' 
 			. $version_tag . $pbxlibver . '"></script>';
 } else {
 	/*
-	 * files below:
-	 * jquery.cookie.js - for setting cookies
-	 * script.legacy.js - issabelpbx library
-	 * jquery.toggleval.3.0.js - similar to html5 form's placeholder. depreciated
-	 * tabber-minimized.js - sed for module admin (hiding content) 
+	 * archivos de
+	 * abajo: jquery.cookie.js - para establecer
+	 * cookies script.legacy.js - biblioteca de issabelpbx
+	 * jquery.toggleval.3.0.js - similar al placeholder de formularios html5. obsoleto tabber-minimized.js -
+	 * se usa en la administración de módulos (ocultar contenido)
 	 */
 	$html .= ' <script src="assets/js/menu.js' . $version_tag . '"></script>'
 		. '<script src="assets/js/jquery.hotkeys.js' . $version_tag . '"></script>'
@@ -192,8 +192,8 @@ if ($amp_conf['BROWSER_STATS']) {
 if (!empty($js_content)) {
 	$html .= $js_content;
 }
-//add IE specifc styling polyfills
-//offer google chrome frame for the richest experience
+//agregar polyfills de estilo específicos de
+//IE; ofrecer google chrome frame para la mejor experiencia
 if(count($php_missing_module)>0) {
     $html.="<script>\n";
     foreach($php_missing_module as $msgerror) {
@@ -208,7 +208,7 @@ if (strpos($_SERVER['HTTP_USER_AGENT'], 'MSIE') !== false) {
 	$html .= '<script src="assets/js/progress-polyfill.min.js"></script>';
 	$html .= '<![endif]-->';
 
-	//offer google chrome frame for the richest experience
+	//ofrecer google chrome frame para la mejor experiencia
 	$html .= <<<END
 	<!--[if IE]>
 		<script src="http://ajax.googleapis.com/ajax/libs/chrome-frame/1/CFInstall.min.js"></script>

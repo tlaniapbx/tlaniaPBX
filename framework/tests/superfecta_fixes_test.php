@@ -1,25 +1,25 @@
 <?php
 /*
- * Regression assertions for the Phase-4 superfecta deep-audit fixes:
+ * Aserciones de regresión de las correcciones de la auditoría profunda de superfecta de la Fase 4:
  *
- *  f1  options-case source-settings SELECT parameterized (was raw
- *      $_REQUEST['scheme']/['source'] interpolation in includes/ajax.inc.php)
- *  f2  save_options REPLACE/DELETE parameterized (was raw $_POST values)
- *  f3  $_REQUEST['source'] validated against the installed source module
- *      files (basename whitelist + file-exists) before require_once/new
- *  f4  superfecta_getConfig(), superfecta_hook_core() and the single/multi
- *      processors bind scheme/source-derived SQL values with ?
- *  f5  exec()/proc_open() sinks escapeshellarg() every dynamic argument
+ *  f1  SELECT de ajustes de fuente del caso options parametrizado (antes interpolaba
+ *      $_REQUEST['scheme']/['source'] sin escapar en includes/ajax.inc.php)
+ *  f2  REPLACE/DELETE de save_options parametrizados (antes valores crudos de $_POST)
+ *  f3  $_REQUEST['source'] validado contra los archivos del módulo de fuente
+ *      instalados (lista blanca de basename + file-exists) antes de require_once/new
+ *  f4  superfecta_getConfig(), superfecta_hook_core() y los procesadores
+ *      single/multi enlazan con ? los valores SQL derivados de scheme/source
+ *  f5  los puntos exec()/proc_open() aplican escapeshellarg() a cada argumento dinámico
  *      (agi/superfecta.agi, processors/superfecta_multi.php)
- *  f6  Send_to_YAC sink whitelist-sanitizes the remote-CNAM-derived payload
- *      AND escapeshellarg()s it (superfecta_base::sanitize_yac_cnam)
- *  f7  update_schemes executes $sql2 (the disabled-scheme order query),
- *      not the disabled-scheme list again
+ *  f6  el punto Send_to_YAC sanea con lista blanca la carga derivada del CNAM remoto
+ *      Y la escapa con escapeshellarg() (superfecta_base::sanitize_yac_cnam)
+ *  f7  update_schemes ejecuta $sql2 (la consulta de orden de esquemas deshabilitados),
+ *      no la lista de esquemas deshabilitados otra vez
  *
- * The pieces that can run standalone (the validators and the whitelist
- * sanitizer from superfecta_base, superfecta_getConfig with a stub DB) are
- * exercised directly; the AGI/processor shell sinks are pinned at source
- * level with the exact fixed strings, like callpath_fixes_test.php.
+ * Las piezas que pueden ejecutarse de forma independiente (los validadores y el
+ * saneador de lista blanca de superfecta_base, superfecta_getConfig con una BD simulada) se
+ * ejercitan directamente; los puntos de shell del AGI/procesador se fijan a nivel
+ * de código fuente con las cadenas corregidas exactas, como callpath_fixes_test.php.
  *
  * Usage: php framework/tests/superfecta_fixes_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any fails.
@@ -48,7 +48,7 @@ function check($name, $ok, $detail = '') {
 $root = dirname(__DIR__, 2);
 
 $sq = chr(39); // single quote
-$dq = chr(34); // double quote
+$dq = chr(34); // comilla doble
 
 function src($rel) {
 	global $root;
@@ -73,9 +73,9 @@ function func_src($rel, $func) {
 	return $end === false ? null : substr($src, $m[0][1], $end - $m[0][1] + 2);
 }
 
-/* extract one top-level switch case block (cases sit in column 0; the
- * inner switch($data['type']) cases are indented, so "\ncase " only
- * matches the outer ones) */
+/* extrae un bloque case de switch de nivel superior (los case están en la columna 0; los
+ * case del switch($data['type']) interno están indentados, así que "\ncase " solo
+ * coincide con los externos) */
 function case_src($rel, $case) {
 	global $dq;
 	$src = src($rel);
@@ -87,7 +87,7 @@ function case_src($rel, $case) {
 	return $end === false ? substr($src, $start) : substr($src, $start, $end - $start);
 }
 
-/* ---- f3: source-name validator (direct behavior) ---- */
+/* ---- f3: validador del nombre de fuente (comportamiento directo) ---- */
 require_once $root.'/superfecta/includes/superfecta_base.php';
 check('f3: validator rejects traversal "../../x"',
 	superfecta_base::valid_source_name('../../x') === false);
@@ -102,7 +102,7 @@ check('f3: validator rejects a well-formed but non-existent source (file must ex
 
 $ajax = src('superfecta/includes/ajax.inc.php');
 
-/* ---- f1/f2: no raw $_REQUEST interpolation left in ajax.inc.php ---- */
+/* ---- f1/f2: ya no queda interpolación cruda de $_REQUEST en ajax.inc.php ---- */
 check('f1/f2: no raw $_REQUEST concat needles remain in ajax.inc.php',
 	strpos($ajax, $sq.'.$'.'_REQUEST') === false);
 
@@ -141,7 +141,7 @@ check('f3: no dynamic include of a raw $_REQUEST source path remains in ajax.inc
 	strpos($ajax, '/sources/source-'.$sq.'.$_REQUEST') === false
 	&& strpos($ajax, 'new $_REQUEST') === false);
 
-/* ---- f7: $sql2 execution bug ---- */
+/* ---- f7: error de ejecución de $sql2 ---- */
 $us = case_src('superfecta/includes/ajax.inc.php', 'update_schemes');
 check('f7: update_schemes case block found', $us !== null);
 if ($us !== null) {
@@ -152,7 +152,7 @@ if ($us !== null) {
 		strpos($us, "UPDATE superfectaconfig SET value=value*-1 WHERE source=") !== false);
 }
 
-/* ---- f4: parameterized SQL in functions.inc.php and processors ---- */
+/* ---- f4: SQL parametrizado en functions.inc.php y los procesadores ---- */
 $gc = func_src('superfecta/functions.inc.php', 'superfecta_getConfig');
 check('f4: superfecta_getConfig found in source', $gc !== null);
 if ($gc !== null) {
@@ -186,8 +186,8 @@ check('f4: multi processor binds BOTH source lookups (run_child + send_results)'
 	&& substr_count($multi, 'getAssoc($sql, false, array(') === 2
 	&& strpos($multi, $dq.' . $this->scheme_name') === false);
 
-/* f4 behavior: superfecta_getConfig binds a hostile scheme instead of
- * interpolating it (stub DB, no bootstrap needed) */
+/* comportamiento de f4: superfecta_getConfig enlaza un scheme hostil en lugar de
+ * interpolarlo (BD simulada, sin necesidad de bootstrap) */
 class superfecta_stub_db {
 	public $queries = array();
 	public function getAll($sql, $params = array(), $fetchmode = null) {
@@ -213,7 +213,7 @@ check('f4 (behavior): superfecta_getConfig still maps field=>value and defaults'
 	&& $sf_conf['SPAM_threshold'] === '3'
 	&& $sf_conf['status'] === 'enabled');
 
-/* ---- f5: exec/proc_open sinks escapeshellarg every dynamic argument ---- */
+/* ---- f5: los puntos exec/proc_open aplican escapeshellarg a cada argumento dinámico ---- */
 $agi = src('superfecta/agi/superfecta.agi');
 check('f5: superfecta.agi proc_open escapeshellargs script path, scheme and trunk info',
 	strpos($agi, 'proc_open('.$sq.'/usr/bin/php '.$sq.' . escapeshellarg($base_dir . '.$sq.'/includes/callerid.php'.$sq.')') !== false
@@ -233,7 +233,7 @@ check('f5: multifecta exec no raw scheme/source/child-id interpolation remains',
 	&& strpos($multi, $sq.' -r '.$sq.' . $data') === false
 	&& strpos($multi, $sq.' -m '.$sq.' . $superfecta_mf_child_id') === false);
 
-/* ---- f6: YAC sink whitelist + escapeshellarg ---- */
+/* ---- f6: lista blanca del punto YAC + escapeshellarg ---- */
 check('f6: sanitize_yac_cnam strips $() command substitution',
 	strpos(superfecta_base::sanitize_yac_cnam('$(reboot)'), '$') === false
 	&& strpos(superfecta_base::sanitize_yac_cnam('$(reboot)'), '(') === false);

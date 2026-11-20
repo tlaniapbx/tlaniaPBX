@@ -1,12 +1,12 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-/* Parking APIs
+/* APIs de parking
  */
 
 /** parking_get
- * Short get parking settings
- * Long get the parking lot settings
+ * Short obtener los ajustes de parking
+ * Long obtener los ajustes del lote de parking
  *
  * @author Philippe Lindheimer
  * @param mixed $id
@@ -29,11 +29,11 @@ function parking_get($id='') {
 }
 
 /** parking_save
- * Short insert or update parking settings
- * Long takes array of settings to update, missing settings will 
- * get default values, if id not present it will insert a new row.
- * Returns the id of the current or newly inserted record or 
- * boolean false upon a failure.
+ * Short insertar o actualizar los ajustes de parking
+ * Long recibe un arreglo de ajustes a actualizar; a los ajustes faltantes se les
+ * asignan valores predeterminados; si no hay id, inserta una fila nueva.
+ * Devuelve el id del registro actual o recién insertado, o
+ * false booleano en caso de fallo.
  *
  * @author Philippe Lindheimer
  * @param array $parms

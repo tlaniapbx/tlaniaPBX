@@ -5,18 +5,18 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //    Copyright 2018 Issabel Foundation
 //
 
-// Use hookGet_config so that everyone (like core) will have written their
-// Manager settings and then we can remove any that we are going to override
+// Usar hookGet_config para que todos (como core) hayan escrito sus
+// configuraciones de Manager y luego se puedan quitar las que se van a sobrescribir
 //
 
-/* Field Values for type field */
+/* Valores de campo para el campo type */
 define('MANAGER_NORMAL','1');
 define('MANAGER_CUSTOM','9');
 
 class managersettings_validate {
   var $errors = array();
 
-  /* checks if value is an integer */
+  /* verifica si el valor es un entero */
   function is_int($value, $item, $message, $negative=false) {
     $value = trim($value);
     if ($value != '' && $negative) {
@@ -32,7 +32,7 @@ class managersettings_validate {
     return $value;
   }
 
-  /* checks if value is valid port between 1024 - 6 65535 */
+  /* verifica si el valor es un puerto válido entre 1024 y 65535 */
   function is_ip_port($value, $item, $message) {
     $value = trim($value);
     if ($value != '' && (!ctype_digit($value) || $value < 1024 || $value > 65535)) {
@@ -41,7 +41,7 @@ class managersettings_validate {
     return $value;
   }
 
-  /* checks if value is valid ip format */
+  /* verifica si el valor tiene un formato de ip válido */
   function is_ip($value, $item, $message) {
     $value = trim($value);
     if ($value != '' && !preg_match('|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$|',$value,$matches)) {
@@ -50,7 +50,7 @@ class managersettings_validate {
     return $value;
   }
 
-  /* checks if value is valid ip netmask format */
+  /* verifica si el valor tiene un formato de máscara de red ip válido */
   function is_netmask($value, $item, $message) {
     $value = trim($value);
     if ($value != '' && !(preg_match('|^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$|',$value,$matches) || (ctype_digit($value) && $value >= 0 && $value <= 24))) {
@@ -59,7 +59,7 @@ class managersettings_validate {
     return $value;
   }
 
-  /* checks if value is valid alpha numeric format */
+  /* verifica si el valor tiene un formato alfanumérico válido */
   function is_alphanumeric($value, $item, $message) {
     $value = trim($value);
       if ($value != '' && !preg_match("/^\s*([a-zA-Z0-9.&\-@_!<>!\"\']+)\s*$/",$value,$matches)) {
@@ -68,7 +68,7 @@ class managersettings_validate {
     return $value;
   }
 
-  /* trigger a validation error to be appended to this class */
+  /* dispara un error de validación para agregarlo a esta clase */
   function log_error($value, $item, $message) {
     $this->errors[] = array('id' => $item, 'value' => $value, 'message' => $message);
     return $value;
@@ -83,11 +83,11 @@ function managersettings_hookGet_config($engine) {
       if (isset($core_conf) && is_a($core_conf, "core_conf")) {
         $raw_settings = managersettings_get(true);
 
-        /* TODO: This is example concept code
+        /* TODO: Este es código de concepto de ejemplo
 
-           The only real conflicts are codecs (mainly cause
-           it will look ugly. So we should strip those but
-           leave the rest. If we overrite it, oh well
+           Los únicos conflictos reales son los códecs (principalmente porque
+           se verá feo). Así que deberíamos quitarlos pero
+           dejar el resto. Si lo sobrescribimos, qué le vamos a hacer
 
                  */
         $idx = 0;
@@ -98,7 +98,7 @@ function managersettings_hookGet_config($engine) {
               unset($core_conf->_manager_general[$idx]);
             break;
           default:
-            // do nothing
+            // no hacer nada
           }
           $idx++;
         }
@@ -113,7 +113,7 @@ function managersettings_hookGet_config($engine) {
               $manager_settings[] = array($var['keyword'], $var['data']);
             break;
           default:
-            // Error should be above
+            // El error debería estar arriba
           }
         }
         unset($raw_settings);
@@ -143,12 +143,12 @@ function managersettings_get($raw=false) {
   $sql = "SELECT `keyword`, `data`, `type`, `seq` FROM `managersettings` ORDER BY `type`, `seq`";
   $raw_settings = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 
-  /* Just give the SQL table if more convenient (such as in hookGet_config */
+  /* Dar solo la tabla SQL si es más conveniente (como en hookGet_config */
   if ($raw) {
     return $raw_settings;
   }
 
-  /* Initialize first, then replace with DB, to make sure we have defaults */
+  /* Inicializar primero y luego reemplazar con la BD, para asegurar que haya valores predeterminados */
 
   $manager_settings['webenabled']       = 'no';
   $manager_settings['displayconnects']  = 'no';
@@ -169,7 +169,7 @@ function managersettings_get($raw=false) {
       break;
 
     default:
-      // Error should be above
+      // El error debería estar arriba
     }
   }
   unset($raw_settings);
@@ -177,11 +177,11 @@ function managersettings_get($raw=false) {
   return $manager_settings;
 }
 
-// Add a managersettings
+// Agregar un managersettings
 function managersettings_edit($manager_settings) {
   global $db;
   $save_settings = array();
-  $codecs = array();       // the manager has no codecs: these stay empty
+  $codecs = array();       // el manager no tiene códecs: estos quedan vacíos
   $video_codecs = array();
   $vd = new  managersettings_validate();
 
@@ -203,14 +203,14 @@ function managersettings_edit($manager_settings) {
         $seq = substr($key,19);
         $save_settings[] = array($db->escapeSimple($val),$db->escapeSimple($manager_settings["manager_custom_val_$seq"]),($seq),MANAGER_CUSTOM); 
       } else if (substr($key,0,19) == "manager_custom_val_") {
-        // skip it, we will seek it out when we see the manager_custom_key
+        // omitirlo, se buscará cuando se vea el manager_custom_key
       } else {
         $save_settings[] = array($key,$val,'0',MANAGER_NORMAL);
       }
     }
   }
 
-  /* if there were any validation errors, we will return them and not proceed with saving */
+  /* si hubo errores de validación, se devolverán y no se procederá a guardar */
   if (count($vd->errors)) {
     return $vd->errors;
   } else {
@@ -223,9 +223,9 @@ function managersettings_edit($manager_settings) {
       $save_settings[] = array($db->escapeSimple($key),$db->escapeSimple($val),$seq++,Manager_VIDEO_CODEC); 
     }
 
-    // TODO: normally don't like doing delete/insert but otherwise we would have do update for each
-    //       individual setting and then an insert if there was nothing to update. So this is cleaner
-    //       this time around.
+    // TODO: normalmente no me gusta hacer delete/insert, pero de lo contrario habría que hacer un update por cada
+    //       configuración individual y luego un insert si no había nada que actualizar. Así es más limpio
+    //       esta vez.
       //
     sql("DELETE FROM `managersettings` WHERE 1");
     $compiled = $db->prepare('INSERT INTO `managersettings` (`keyword`, `data`, `seq`, `type`) VALUES (?,?,?,?)');

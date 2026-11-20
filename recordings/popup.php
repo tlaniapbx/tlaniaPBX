@@ -3,7 +3,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /**
  * @file
- * popup window for playing recording
+ * ventana emergente para reproducir la grabación
  */
 
 include_once("crypt.php");
@@ -35,11 +35,11 @@ include_once("crypt.php");
 
   $path = $crypt->decrypt($_REQUEST['recordingpath'],$REC_CRYPT_PASSWORD).$_REQUEST['recording'];
 
-  // strip ".." from path for security
+  // quitar ".." de la ruta por seguridad
   $path = preg_replace('/\.\./','',$path);
 	$ufile = basename($path);
   
-  // See if the file exists, otherwise check for extensions
+  // Ver si el archivo existe; de lo contrario, probar con extensiones
   if (is_file("$path.wav")) { $path="$path.wav"; }
   elseif (is_file("$path.Wav")) { $path="$path.Wav"; }
   elseif (is_file("$path.WAV")) { $path="$path.WAV"; }

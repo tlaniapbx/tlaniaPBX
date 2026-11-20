@@ -1,16 +1,16 @@
 
 var URL = window.URL || window.webkitURL;
-var gumStream;                         //stream from getUserMedia()
-var rec;                             //Recorder.js object
-var input;                             //MediaStreamAudioSourceNode we'll be recording
+var gumStream;                         //stream de getUserMedia()
+var rec;                             //objeto Recorder.js
+var input;                             //MediaStreamAudioSourceNode que vamos a grabar
 
 
-// shim for AudioContext when it's not avb. 
+// shim de AudioContext cuando no está disponible. 
 var AudioContext = window.AudioContext || window.webkitAudioContext;
-var audioContext //audio context to help us record
+var audioContext //contexto de audio para ayudarnos a grabar
 
 
-//webkitURL is deprecated but nevertheless
+//webkitURL está obsoleto pero de todos modos
 $('#recordButton').on('click', function() { startRecording(); });
 $('#stopButton').on('click', function() { stopRecording(); });
 $('#pauseButton').on('click', function() { pauseRecording(); });
@@ -39,14 +39,14 @@ function startRecording() {
     console.log("recordButton clicked");
 
     /*
-        Simple constraints object, for more advanced audio features see
+        Objeto de restricciones simple; para funciones de audio más avanzadas ver
         https://addpipe.com/blog/audio-constraints-getusermedia/
     */
     
     var constraints = { audio: true, video:false }
 
      /*
-        Disable the record button until we get a success or fail from getUserMedia() 
+        Deshabilitar el botón de grabar hasta obtener éxito o fallo de getUserMedia() 
     */
 
     $('#recordButton').prop('disabled',true);
@@ -54,7 +54,7 @@ function startRecording() {
     $('#pauseButton').prop('disabled',false);
 
     /*
-        We're using the standard promise based getUserMedia() 
+        Usamos el getUserMedia() estándar basado en promesas 
         https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
     */
 
@@ -62,35 +62,35 @@ function startRecording() {
         console.log("getUserMedia() success, stream created, initializing Recorder.js ...");
 
         /*
-            create an audio context after getUserMedia is called
-            sampleRate might change after getUserMedia is called, like it does on macOS when recording through AirPods
-            the sampleRate defaults to the one set in your OS for your playback device
+            crear un contexto de audio después de llamar a getUserMedia
+            el sampleRate puede cambiar después de llamar a getUserMedia, como ocurre en macOS al grabar con AirPods
+            el sampleRate por defecto es el configurado en su SO para su dispositivo de reproducción
 
         */
         audioContext = new AudioContext();
 
-        //update the format 
+        //actualizar el formato 
         document.getElementById("formats").innerHTML=ipbx.msg.framework.format_one_channel+" "+audioContext.sampleRate/1000+"kHz"
 
-        /*  assign to gumStream for later use  */
+        /*  asignar a gumStream para uso posterior  */
         gumStream = stream;
         
-        /* use the stream */
+        /* usar el stream */
         input = audioContext.createMediaStreamSource(stream);
 
         /* 
-            Create the Recorder object and configure to record mono sound (1 channel)
-            Recording 2 channels  will double the file size
+            Crear el objeto Recorder y configurarlo para grabar sonido mono (1 canal)
+            Grabar 2 canales duplicará el tamaño del archivo
         */
         rec = new Recorder(input,{numChannels:1})
 
-        //start the recording process
+        //iniciar el proceso de grabación
         rec.record()
 
         console.log("Recording started");
 
     }).catch(function(err) {
-          //enable the record button if getUserMedia() fails
+          //habilitar el botón de grabar si getUserMedia() falla
         $('#recordButton').prop('disabled',false);
         $('#stopButton').prop('disabled',true);
         $('#pauseButton').prop('disabled',true);
@@ -100,11 +100,11 @@ function startRecording() {
 function pauseRecording(){
     console.log("pauseButton clicked rec.recording=",rec.recording );
     if (rec.recording){
-        //pause
+        //pausa
         rec.stop();
         $('#pauseButton').html(ipbx.msg.framework.resume);
     }else{
-        //resume
+        //reanudar
         rec.record()
         $('#pauseButton').html(ipbx.msg.framework.pause);
 
@@ -114,20 +114,20 @@ function pauseRecording(){
 function stopRecording() {
     console.log("stopButton clicked");
 
-    //disable the stop button, enable the record too allow for new recordings
+    //deshabilitar el botón de detener y habilitar el de grabar para permitir nuevas grabaciones
     $('#recordButton').prop('disabled',false);
     $('#stopButton').prop('disabled',true);
     $('#pauseButton').prop('disabled',true);
-    //reset button just in case the recording is stopped while paused
+    //restablecer el botón por si la grabación se detiene en pausa
     $('#pauseButton').html(ipbx.msg.framework.pause);
     
-    //tell the recorder to stop the recording
+    //indicar al grabador que detenga la grabación
     rec.stop();
 
-    //stop microphone access
+    //detener el acceso al micrófono
     gumStream.getAudioTracks()[0].stop();
 
-    //create the wav blob and pass it on to createDownloadLink
+    //crear el blob wav y pasarlo a createDownloadLink
     rec.exportWAV(createDownloadLink);
 }
 
@@ -138,25 +138,25 @@ function createDownloadLink(blob) {
     var li = document.createElement('li');
     var link = document.createElement('a');
 
-    //name of .wav file to use during upload and download (without extendion)
+    //nombre del archivo .wav a usar durante la subida y la descarga (sin extensión)
     var filename = formatDate();
 
-    //add controls to the <audio> element
+    //agregar controles al elemento <audio>
     au.controls = true;
     au.src = url;
 
-    //save to disk link
+    //enlace para guardar en disco
     link.href = url;
-    link.download = filename+".wav"; //download forces the browser to donwload the file using the  filename
+    link.download = filename+".wav"; //download fuerza al navegador a descargar el archivo usando el nombre de archivo
     link.innerHTML = "Save to disk";
 
-    //add the new audio element to li
+    //agregar el nuevo elemento de audio al li
     li.appendChild(au);
     
-    //add the filename to the li
+    //agregar el nombre de archivo al li
 //    li.appendChild(document.createTextNode(filename+".wav "))
 
-    //add the save to disk link to li
+    //agregar el enlace de guardar en disco al li
     //li.appendChild(link);
  
     var fileid = filename.replace(/[^a-zA-Z0-9]/g,'');  
@@ -165,7 +165,7 @@ function createDownloadLink(blob) {
     name.setAttribute("type", "hidden");
     name.setAttribute("id", fileid);
  
-    //upload link
+    //enlace de subida
     var upload = document.createElement('a');
     upload.href="#";
     upload.innerHTML = ipbx.msg.framework.upload;
@@ -189,7 +189,7 @@ function createDownloadLink(blob) {
     })
 //    li.appendChild(upload)//add the upload link to li
 
-    //add the li element to the ol
+    //agregar el elemento li al ol
     recordingsList.appendChild(li);
     li = document.createElement('li');
     li.appendChild(upload);

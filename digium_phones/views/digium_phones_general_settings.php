@@ -68,7 +68,7 @@ foreach ($locales as $localeT) {
 }
 
 $locale .=	'</select>';
-//hacking as there is no way to add a class to a row using table
+//truco, ya que no hay forma de agregar una clase a una fila usando table
 echo '<table style="border-style: none; border-spacing: 4px;"><tbody>';
 echo '<tr class="guielToggle" data-toggle_class="advanced"><td><h5><span class="guielToggleBut">+ </span>Advanced</h5><hr></td><td>&nbsp;</td></tr>'."\n";
 echo '<tr class="advanced"><td><a href="#" class="info" tabindex="-1">Active Locale:<span>Set the default active locale</span></a></td><td>' . $locale . '</td></tr>'."\n";

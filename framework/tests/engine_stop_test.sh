@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Deterministic test for stop_asterisk() in amp_conf/bin/issabelpbx_engine.
-# The functions are extracted from the script and run against stubs for
-# pidof, asterisk, systemctl, killall and sleep, one scenario per subshell.
+# Prueba determinista de stop_asterisk() en amp_conf/bin/issabelpbx_engine.
+# Las funciones se extraen del script y se ejecutan contra stubs de
+# pidof, asterisk, systemctl, killall y sleep, un escenario por subshell.
 #
 # Usage: bash framework/tests/engine_stop_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -28,16 +28,16 @@ for f in asterisk_systemd_unit asterisk_unit_restarts_on_clean_exit asterisk_run
 	sed -n "/^$f() {\$/,/^}\$/p" "$engine" >>"$funcs"
 done
 
-# run_scenario <name> [ASTSTOPTIMEOUT]: prints "rc=<n> log=<sorted unique log>"
-#   graceful    "core stop gracefully" stops Asterisk
-#   now         only "core stop now" stops it
-#   killable    nothing but killall stops it
-#   unkillable  nothing stops it
-#   sysd        systemd unit (Restart=no), graceful stop works
-#   sysdstuck   systemd unit, only "systemctl stop" stops it
-#   sysdalways  systemd unit with Restart=always, only "systemctl stop" stops it
-#   sysdsuccess systemd unit with Restart=on-success, same as sysdalways
-#   sysdfailure systemd unit with Restart=on-failure, graceful stop works
+# run_scenario <nombre> [ASTSTOPTIMEOUT]: imprime "rc=<n> log=<log único ordenado>"
+#   graceful    "core stop gracefully" detiene Asterisk
+#   now         solo "core stop now" lo detiene
+#   killable    solo killall lo detiene
+#   unkillable  nada lo detiene
+#   sysd        unidad systemd (Restart=no), la detención graceful funciona
+#   sysdstuck   unidad systemd, solo "systemctl stop" lo detiene
+#   sysdalways  unidad systemd con Restart=always, solo "systemctl stop" lo detiene
+#   sysdsuccess unidad systemd con Restart=on-success, igual que sysdalways
+#   sysdfailure unidad systemd con Restart=on-failure, la detención graceful funciona
 run_scenario() {
 	(
 		SC=$1
@@ -52,7 +52,7 @@ run_scenario() {
 		is_sysd() { case "$SC" in sysd*) return 0 ;; esac; return 1; }
 		pidof_stub() { [ "$(cat "$ST")" = running ] && echo 1234; }
 		sleep() { :; }
-		call_hook() { echo "hook $1" >>"$LOG"; return 1; } # no hooks: returns 1
+		call_hook() { echo "hook $1" >>"$LOG"; return 1; } # sin hooks: devuelve 1
 		killall() { echo "killall $*" >>"$LOG"; [ "$SC" = unkillable ] || echo stopped >"$ST"; }
 		systemctl() {
 			echo "systemctl $*" >>"$LOG"
@@ -90,7 +90,7 @@ check "stop_asterisk extracted from issabelpbx_engine" $?
 grep -q '^asterisk_unit_restarts_on_clean_exit() {$' "$funcs"
 check "asterisk_unit_restarts_on_clean_exit defined" $?
 
-expect() { # name, expected substring(s) separated by |, forbidden substring
+expect() { # nombre, subcadena(s) esperada(s) separadas por |, subcadena prohibida
 	local got
 	got=$(run_scenario "$1" "${4-6}")
 	local ok=0 want

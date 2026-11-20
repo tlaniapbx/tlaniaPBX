@@ -12,14 +12,14 @@ class issabelpbx_db extends DB {
 
         if (!is_array($options)) {
             /*
-             * For backwards compatibility.  $options used to be boolean,
-             * indicating whether the connection should be persistent.
+             * Por compatibilidad hacia atrás. $options solía ser booleano,
+             * indicando si la conexión debía ser persistente.
              */
             $options = array('persistent' => $options);
         }
 
         if (isset($options['debug']) && $options['debug'] >= 2) {
-            // expose php errors with sufficient debug level
+            // exponer los errores de php con un nivel de depuración suficiente
             include_once "DB/{$type}.php";
         } else {
             @include_once "DB/{$type}.php";
@@ -27,7 +27,7 @@ class issabelpbx_db extends DB {
 
         $classname = "DB_{$type}";
         if (!class_exists($classname)) {
-            // $dsn may be an array; never show the password
+            // $dsn puede ser un array; nunca mostrar la contraseña
             $tmp = PEAR::raiseError(null, DB_ERROR_NOT_FOUND, null, null,
                                     "Unable to include the DB/{$type}.php"
                                     . " file for '"
@@ -50,7 +50,7 @@ class issabelpbx_db extends DB {
 
         $err = $obj->connect($dsninfo, $obj->getOption('persistent'));
         if (DB::isError($err)) {
-            // never add the password of a string DSN to the error either
+            // tampoco agregar nunca la contraseña de un DSN en cadena al error
             $err->addUserInfo(DB::getDSNString($dsn, true));
             return $err;
         }

@@ -63,7 +63,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <?php
 
 if ($extdisplay) {
-    // load
+    // cargar
     $row = announcement_get($extdisplay);
     
     $description  = $row['description'];
@@ -103,7 +103,7 @@ if ($extdisplay) {
         <td><input type="text" class='input w100' name="description" value="<?php  echo $description; ?>" autofocus tabindex="<?php echo ++$tabindex;?>"></td>
     </tr>
 
-<?php if(function_exists('recordings_list')) { //only include if recordings is enabled ?>
+<?php if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado ?>
 
     <tr>
         <td><a href="#" class="info"><?php echo __("Recording")?><span><?php echo __("Message to be played.<br>To add additional recordings use the \"System Recordings\" MENU to the left")?></span></a></td>
@@ -196,7 +196,7 @@ if(tts_enabled()) {
     </tr>
 
 <?php 
-//draw goto selects
+//dibujar los selects de goto
 echo drawselects($post_dest,0);
 
 ?>
@@ -208,10 +208,10 @@ function checkAnnouncement(theForm) {
 
     var msgInvalidDescription = "<?php echo __('Invalid description specified'); ?>";
 
-    // set up the Destination stuff
+    // configurar lo relacionado con los destinos
     setDestinations(theForm, '_post_dest');
 
-    // form validation
+    // validación del formulario
     defaultEmptyOK = false;    
     if (isEmpty(theForm.description.value)) {
         $.LoadingOverlay('hide');
@@ -245,5 +245,5 @@ checkid();
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

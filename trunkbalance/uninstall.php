@@ -7,7 +7,7 @@ global $db;
 global $amp_conf;
 
 
-// need to remove the trunk created in the 'trunk' table and remove the reference made in the outbound routes.
+// es necesario quitar el trunk creado en la tabla 'trunk' y quitar la referencia hecha en las rutas salientes.
 
 
 $sql = "DROP TABLE IF EXISTS `trunkbalance`";

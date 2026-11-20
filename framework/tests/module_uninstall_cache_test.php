@@ -1,15 +1,15 @@
 <?php
 /*
- * TD-56 regression test (reproduced on Asterisk 24 / PHP 8.5: uninstalling
- * `queues` and running retrieve_conf died).
- *  1. module_uninstall() deleted the module's row but did not invalidate the
- *     cached module list (module_xml mod_serialized), unlike module_install()
- *     and _module_setenabled(): module_getinfo(false, MODULE_STATUS_ENABLED)
- *     still returned the module, so retrieve_conf ran its *_check_extensions()
- *     against dropped tables.
- *  2. die_issabelpbx() formatted every backtrace argument with trim()/
- *     htmlspecialchars(); an array or object argument threw a TypeError on
- *     PHP 8 and hid the real error message.
+ * Prueba de regresión TD-56 (reproducido en Asterisk 24 / PHP 8.5: desinstalar
+ * `queues` y ejecutar retrieve_conf moría).
+ *  1. module_uninstall() eliminaba la fila del módulo pero no invalidaba la
+ *     lista de módulos en caché (module_xml mod_serialized), a diferencia de module_install()
+ *     y _module_setenabled(): module_getinfo(false, MODULE_STATUS_ENABLED)
+ *     seguía devolviendo el módulo, así que retrieve_conf ejecutaba sus *_check_extensions()
+ *     contra tablas eliminadas.
+ *  2. die_issabelpbx() formateaba cada argumento del backtrace con trim()/
+ *     htmlspecialchars(); un argumento arreglo u objeto lanzaba un TypeError en
+ *     PHP 8 y ocultaba el mensaje de error real.
  *
  * Usage: php -d error_reporting=-1 framework/tests/module_uninstall_cache_test.php
  */
@@ -25,7 +25,7 @@ function check($name, $ok, $detail = '') {
 $lib = dirname(__DIR__).'/amp_conf/htdocs/admin/libraries';
 
 if (($argv[1] ?? '') === 'die') {
-	/* child: die_issabelpbx() reached through frames whose args are an array and an object */
+	/* hijo: die_issabelpbx() alcanzado mediante marcos cuyos argumentos son un arreglo y un objeto */
 	$amp_conf = array('DIE_ISSABELPBX_VERBOSE' => false);
 	function __($s) { return $s; }
 	require $lib.'/utility.functions.php';

@@ -1,24 +1,24 @@
 <?php
 /*
- * Deterministic tests for the manager and asterisk-cli security fixes
- * (SEC-4: SQL interpolation + secret reflected into HTML, SEC-5: AMI command
- * injection):
- *  - manager_get()/manager_del() must send the manager name to the DB layer
- *    as a bound parameter (PEAR DB ? placeholders, as manager_add() already
- *    does), never interpolated into the SQL string;
- *  - manager_html_escape() and the phpagiconf hook must HTML-escape the
- *    manager name/secret (ENT_QUOTES) at every echo point;
- *  - the deny/permit inputs in page.manager.php must route the stored values
- *    through manager_html_escape() so they cannot break out of the value=""
- *    attribute (SEC-11);
- *  - cli_sanitize_command()/cli_runcommand() must strip CR/LF so extra AMI
- *    actions cannot be chained through the Command action.
+ * Pruebas deterministas de las correcciones de seguridad de manager y asterisk-cli
+ * (SEC-4: interpolación SQL + secreto reflejado en HTML, SEC-5: inyección de comandos
+ * AMI):
+ *  - manager_get()/manager_del() deben enviar el nombre del manager a la capa de BD
+ *    como parámetro enlazado (marcadores ? de PEAR DB, como ya hace manager_add()),
+ *    nunca interpolado en la cadena SQL;
+ *  - manager_html_escape() y el hook de phpagiconf deben escapar a HTML el
+ *    nombre/secreto del manager (ENT_QUOTES) en cada punto de salida;
+ *  - las entradas deny/permit de page.manager.php deben pasar los valores guardados
+ *    por manager_html_escape() para que no puedan salirse del atributo
+ *    value="" (SEC-11);
+ *  - cli_sanitize_command()/cli_runcommand() deben eliminar CR/LF para que no se puedan
+ *    encadenar acciones AMI adicionales mediante la acción Command.
  *
- * The DB and AMI dependencies are replaced with recorders. The fake db
- * renders ? placeholders exactly like PEAR DB's executeEmulateQuery() /
- * quoteSmart() for string parameters (quotes doubled, wrapped in '...'), so
- * the rendered SQL shows what the database would actually run. No database
- * or Asterisk is needed.
+ * Las dependencias de BD y AMI se sustituyen por registradores. La BD falsa
+ * renderiza los marcadores ? exactamente como executeEmulateQuery() /
+ * quoteSmart() de PEAR DB para parámetros de cadena (comillas duplicadas, envueltos en '...'), de modo que
+ * el SQL renderizado muestra lo que la base de datos ejecutaría realmente. No se necesita
+ * base de datos ni Asterisk.
  *
  * Usage: php -d error_reporting=-1 framework/tests/manager_cli_safety_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -28,7 +28,7 @@ error_reporting(E_ALL);
 
 $libraries = __DIR__.'/../amp_conf/htdocs/admin/libraries';
 set_include_path($libraries.'/pear'.PATH_SEPARATOR.get_include_path());
-require_once 'DB.php'; // vendored PEAR DB: DB::IsError(), DB_FETCHMODE_ASSOC
+require_once 'DB.php'; // PEAR DB incluido: DB::IsError(), DB_FETCHMODE_ASSOC
 
 $php_messages = 0;
 set_error_handler(function ($errno, $errstr, $errfile, $errline) {
@@ -40,8 +40,8 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 if (!function_exists('__')) {
 	function __($s) { return $s; }
 }
-// Test double of the framework sql() helper (libraries/sql.functions.php):
-// unchanged pass-through so manager_del() can be observed through it.
+// Doble de prueba del ayudante sql() del framework (libraries/sql.functions.php):
+// paso directo sin cambios para poder observar manager_del() a través de él.
 if (!function_exists('sql')) {
 	function sql($sql, $type = 'query', $fetchmode = null) {
 		global $db;
@@ -62,11 +62,11 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* Records every query; render() mirrors PEAR DB placeholder quoting. */
+/* Registra cada consulta; render() refleja el entrecomillado de marcadores de PEAR DB. */
 class manager_cli_safety_fake_db {
 	public $queries = array();
-	public $rows = array(); // rows returned to getAll() (manager_list)
-	public $row = array();  // row returned to getRow()
+	public $rows = array(); // filas devueltas a getAll() (manager_list)
+	public $row = array();  // fila devuelta a getRow()
 
 	function quote($value) {
 		return "'".str_replace("'", "''", (string)$value)."'";
@@ -104,7 +104,7 @@ class manager_cli_safety_fake_db {
 	}
 }
 
-/* Records AMI requests; answers like the Command action does. */
+/* Registra las peticiones AMI; responde como lo hace la acción Command. */
 class manager_cli_safety_fake_astman {
 	public $requests = array();
 	function send_request($action, $args) {
@@ -115,7 +115,7 @@ class manager_cli_safety_fake_astman {
 
 $sqli = "x' OR '1'='1";
 
-/* ---- SEC-5: asterisk-cli AMI command injection ---- */
+/* ---- SEC-5: inyección de comandos AMI en asterisk-cli ---- */
 
 check('asterisk-cli defines cli_sanitize_command()',
 	function_exists('cli_sanitize_command'),
@@ -144,7 +144,7 @@ $GLOBALS['astman'] = null;
 check('cli_runcommand without an AMI connection still returns null',
 	cli_runcommand('sip show peers') === null);
 
-/* ---- SEC-4: manager SQL injection ---- */
+/* ---- SEC-4: inyección SQL en manager ---- */
 
 $GLOBALS['db'] = $db = new manager_cli_safety_fake_db();
 
@@ -181,7 +181,7 @@ check('manager_del keeps the legit name unchanged',
 	$params === array('mymanager')
 	&& strpos($db->render($sql, $params), "name = 'mymanager'") !== false, $sql);
 
-/* ---- SEC-4: manager secret/name output escaping ---- */
+/* ---- SEC-4: escape de salida del secreto/nombre de manager ---- */
 
 check('manager defines manager_html_escape()',
 	function_exists('manager_html_escape'),
@@ -209,10 +209,10 @@ check('phpagiconf hook output carries no raw payload markup',
 	strpos($html, '<b>') === false && strpos($html, '<script>') === false
 	&& strpos($html, 's\'"<b>') === false, $html);
 
-/* ---- SEC-11: deny/permit value attribute escaping (page.manager.php) ---- */
+/* ---- SEC-11: escape del atributo value de deny/permit (page.manager.php) ---- */
 
-// Framework helper doubles so page.manager.php can render standalone; the
-// page's own escaping stays observable through the rendered HTML.
+// Dobles de ayudantes del framework para que page.manager.php se renderice de forma independiente; el
+// escape propio de la página sigue siendo observable a través del HTML renderizado.
 if (!function_exists('engine_getinfo')) {
 	function engine_getinfo() { return array('version' => '22.1.0'); }
 }
@@ -240,8 +240,8 @@ if (!function_exists('form_action_bar')) {
 	function form_action_bar($extdisplay) { return ''; }
 }
 
-// Renders page.manager.php for one stored manager row (edit view): the path
-// where DB-stored deny/permit values are reflected into value="" attributes.
+// Renderiza page.manager.php para una fila de manager guardada (vista de edición): la ruta
+// por la que los valores deny/permit almacenados en BD se reflejan en atributos value="".
 function manager_page_render($row) {
 	global $db;
 	$db->rows = array();

@@ -15,7 +15,7 @@ $get_vars = array(
 
 foreach ($get_vars as $k => $v) {
 	$var[$k] = isset($_REQUEST[$k]) ? $_REQUEST[$k] : $v;
-	$$k = $var[$k];//todo: legacy support, needs to GO!
+	$$k = $var[$k];//todo: soporte heredado, ¡debe ELIMINARSE!
 }
 
 $id = $extdisplay;

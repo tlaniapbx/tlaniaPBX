@@ -3,9 +3,9 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $issabelpbx_conf =& issabelpbx_conf::create();
 
-// DASHBOARD_STATS_UPDATE_TIME and DASHBOARD_INFO_UPDATE_TIME are initialized as CONF_TYPE_INT during migration. We need
-// first time after upgrade we need to change to the proper type and set the value as close to what they had it before
-// as we can come up with.
+// DASHBOARD_STATS_UPDATE_TIME y DASHBOARD_INFO_UPDATE_TIME se inicializan como CONF_TYPE_INT durante la migración. Necesitamos
+// la primera vez después de la actualización cambiar al tipo correcto y establecer el valor lo más cercano a lo que tenían antes
+// que se nos ocurra.
 //
 $stats_options = array(6,10,20,30,45,60,120,300,600);
 $info_options = array(15,30,60,120,300,600);

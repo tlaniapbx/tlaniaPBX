@@ -15,7 +15,7 @@ $html .= heading(_dgettext('amp','General Settings'), 5);
 
 $table = new CI_Table;
 
-//name
+//nombre
 $label	= ipbx_label(__('Backup Name'));
 $data 	= array(
 			'name' => 'name', 
@@ -25,7 +25,7 @@ $data 	= array(
 //$immortal ? $data['disabled'] = '' : '';
 $table->add_row($label, form_input($data));
 
-//description
+//descripción
 $label	= ipbx_label(__('Description'), __('Description or notes for this backup'));
 $data 	= array(
 			'name' => 'desc', 
@@ -48,7 +48,7 @@ $table->add_row($label, form_input($data));
 $html .= $table->generate();
 $html .= $table->clear();
 
-//ITEMS
+//ELEMENTOS
 $html .= heading(__('Items'), 5);
 $current = load_view(dirname(__FILE__) . '/../item_table.php', 
 			array('items' => $items, 'immortal' => ''));
@@ -83,7 +83,7 @@ $html .= "</div>";
 
 
 //HOOKS
-//pre backup hook
+//hook previo al backup
 $html .= heading(__('Hooks'), 5);
 $label	= ipbx_label(__('Pre-backup Hook'), __('A script to be run BEFORE a backup is started.'));
 $data 	= array(
@@ -94,7 +94,7 @@ $data 	= array(
 //$immortal ? $data['disabled'] = '' : '';
 $table->add_row($label, form_input($data));
 
-//post backup hook
+//hook posterior al backup
 $label	= ipbx_label(__('Post-backup Hook'), __('A script to be run AFTER a backup is completed.'));
 $data 	= array(
 			'name' => 'postbu_hook', 
@@ -104,7 +104,7 @@ $data 	= array(
 //$immortal ? $data['disabled'] = '' : '';
 $table->add_row($label, form_input($data));
 
-//pre-restore backup hook
+//hook previo a la restauración
 $label	= ipbx_label(__('Pre-restore Hook'), __('A script to be run BEFORE a backup is restored.'));
 $data 	= array(
 			'name' => 'prere_hook', 
@@ -115,7 +115,7 @@ $data 	= array(
 //$immortal ? $data['disabled'] = '' : '';
 $table->add_row($label, form_input($data));
 
-//post-restore backup hook
+//hook posterior a la restauración
 $label	= ipbx_label(__('Post-restore Hook'), __('A script to be run AFTER a backup is restored.'));
 $data 	= array(
 			'name' => 'postre_hook', 
@@ -128,12 +128,12 @@ $html .= $table->generate();
 $html .= $table->clear();
 
 
-//BACKUP Server
+//Servidor de BACKUP
 $html .= heading(__('Backup Server'), 5);
 $data = array();
 
-//hardcode THIS server, as there isnt really any other way of relating to it
-//as its not a local server in that its not filesystem dependant (it depends on the whole issabelpbx/asterisk shebang)
+//fija ESTE servidor, ya que realmente no hay otra forma de referirse a él
+//ya que no es un servidor local, en el sentido de que no depende del sistema de archivos (depende de todo el entorno issabelpbx/asterisk)
 $data[0] = __('This server');
 foreach ($servers as $s) {
 	if ($s['type'] == 'ssh') {
@@ -160,7 +160,7 @@ $label = array('data' => form_label($label, 'restore'), 'class' => 'remote ');
 $data = array('data' => form_checkbox($data), 'class' => 'remote ');
 $table->add_row($label, $data);
 
-//disbale trunks
+//deshabilitar troncales
 $label = ipbx_label(__('Disable Registered Trunks'), 
 		'After a restore, disable any trunks that use registration. This is helpfull to '
 		. 'prevent the Primary and Standby systems from "fighting" for the '
@@ -175,7 +175,7 @@ $label = array('data' => form_label($label, 'disabletrunks'), 'class' => 'remote
 $data = array('data' => form_checkbox($data), 'class' => 'remote restore');
 $table->add_row($label, $data);
 
-//apply configs
+//aplicar configuraciones
 $label = ipbx_label(__('Apply Configs'), 
 		'Equivalence of clicking the red button, will happen automatically after a restore on a Standby system');
 $data = array(
@@ -193,7 +193,7 @@ $html .= $table->generate();
 $html .= $table->clear();
 
 
-//SERVERS
+//SERVIDORES
 $html .= heading(__('Storage Locations'), 5);
 foreach ($storage_servers as $s) {
 	$html .= '<input type="hidden" name="storage_servers[]" value="' . $s . '">';
@@ -248,7 +248,7 @@ $html .= $table->generate();
 $html .= $table->clear();
 */
 
-//SCHEDULE
+//PROGRAMACIÓN
 $html .= heading(__('Backup Schedule'), 5);
 $cron = array(
 	'cron_dom'			=> $cron_dom,
@@ -261,7 +261,7 @@ $cron = array(
 );
 $html .= load_view(dirname(__FILE__) . '/../cron.php', $cron);
 
-//MAINTENANCE
+//MANTENIMIENTO
 $html .= heading(__('Maintenance'), 5);
 $label	= ipbx_label(__('Delete after'), __('Delete this backup after X amount of minutes/hours/days/weeks/months/years. Please note that deletes aren\'t time based and will only happen after a backup was run. Setting the value to 0 will disable any deleting'));
 $data 	= array(
@@ -307,7 +307,7 @@ if ($immortal != 'true') {
                     'class' => 'button is-rounded is-small'
     ));
      */
-	//can only run saved backups
+	//solo se pueden ejecutar backups guardados
 	if ($id) {
 //        $html .= form_button(array('content' => __('Save and Run'), 'id' => 'run_backup', 'class' => 'button is-rounded is-link '));
         $html .= '<button class="button is-link is-light" id="run_backup"><span class="icon is-small is-left"><i class="fa fa-bolt"></i></span><span>'.__('Save and Run').'</span></button>';

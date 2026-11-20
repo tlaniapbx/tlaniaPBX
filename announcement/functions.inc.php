@@ -4,7 +4,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	Copyright 2006-2014 Schmooze Com Inc.
 //
 function announcement_destinations() {
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	$extens = array();
 	foreach (announcement_list() as $row) {
 		$extens[] = array('destination' => 'app-announcement-'.$row['announcement_id'].',s,1', 'description' => $row[1]);
@@ -86,7 +86,7 @@ function announcement_get_config($engine) {
                 } else {
 
                 if ($row['allow_skip'] || $row['repeat_msg']) {
-                    // allow skip
+                    // permitir omitir
                     if ($row['repeat_msg']) {
                         $ext->add('app-announcement-'.$row['announcement_id'], 's', '', new ext_responsetimeout(1));
                     }
@@ -112,7 +112,7 @@ function announcement_get_config($engine) {
 
                 }
 
-                // if repeat_msg enabled then set exten to t to allow for the key to be pressed, otherwise play message and go
+                // si repeat_msg está habilitado, establece la extensión en t para permitir pulsar la tecla; de lo contrario reproduce el mensaje y continúa
                 $exten = $row['repeat_msg'] ? 't':'s';
                 if ($row['return_ivr']) {
                     $ext->add('app-announcement-'.$row['announcement_id'], $exten, '', new ext_gotoif('$["x${IVR_CONTEXT}" = "x"]', $row['post_dest'].':${IVR_CONTEXT},return,1'));
@@ -137,7 +137,7 @@ function announcement_list() {
 		die_issabelpbx($results->getMessage()."<br><br>Error selecting from announcement");	
 	}
 
-	// Make array backward compatible.
+	// Hacer el arreglo compatible hacia atrás.
 	$count = 0;
 	foreach($results as $item) {
 		$results[$count][0] = $item['announcement_id'];
@@ -163,7 +163,7 @@ function announcement_get($announcement_id) {
     if(DB::IsError($row)) {
         die_issabelpbx($row->getMessage()."<br><br>Error selecting row from announcement");    
     }
-    // Added Associative query above but put positional indexes back to maintain backward compatibility
+    // Se agregó la consulta asociativa arriba, pero se restauraron los índices posicionales para mantener la compatibilidad hacia atrás
     //
     $i = 0;
     foreach ($row as $item) {

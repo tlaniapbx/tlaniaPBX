@@ -19,7 +19,7 @@ $brand = !empty($amp_conf['DASHBOARD_ISSABELPBX_BRAND'])?$amp_conf['DASHBOARD_IS
 
 echo "<div class='content'>";
 
-//Check to make sure dahdi is running. Display an error if it's not
+//Verifica que dahdi esté en ejecución. Muestra un error si no lo está
 if(!preg_match('/\d/i',$dahdi_info[1] ?? '')) {
     $type='is-danger';
     $dahdi_message = __("DAHDi Doesn't appear to be running. Click the 'Reload Asterisk Dahdi Module' below");
@@ -27,10 +27,10 @@ if(!preg_match('/\d/i',$dahdi_info[1] ?? '')) {
     $dahdi_info[1] = '';
 }
 
-//Check to make sure we aren't symlinking chan_dahdi.conf like we were in the past as we don't do that anymore.
+//Verifica que no estemos enlazando chan_dahdi.conf con un symlink como se hacía antes, ya que ya no se hace.
 if(!$amp_conf['DAHDIDISABLEWRITE'] && is_link('/etc/asterisk/chan_dahdi.conf') && (readlink('/etc/asterisk/chan_dahdi.conf') == dirname(__FILE__).'/etc/chan_dahdi.conf')) {
     if(!unlink('/etc/asterisk/chan_dahdi.conf')) {
-        //If unlink fails then alert the user
+        //Si unlink falla, avisa al usuario
         $type='is-danger';
         $dahdi_message = sprintf(__('Please Delete the System Generated %s'),"/etc/asterisk/chan_dahdi.conf");
         include('views/dahdi_message_box.php');
@@ -65,7 +65,7 @@ if ($dahdi_cards->hdwr_changes()) {
 </div>
 
 <script type="text/javascript" src="assets/dahdiconfig/js/jquery.form.js"></script>
-  <!-- right side menu -->
+  <!-- menú del lado derecho -->
   <div class="rnav">
     <ul>
       <li style="font-sze:1.2em"><strong><?php echo __('Settings')?></strong></li>
@@ -275,7 +275,7 @@ Swal.fire({
     }
     ?>
 
-    //On Focus of module name element then we save the local storage
+    //Al enfocar el elemento de nombre de módulo se guarda el local storage
     $('#module_name').on('focus',function () {
         storeModProbeSettings();
     }).on('change',function() {
@@ -312,7 +312,7 @@ $('#mwi').on('change',function(evt) {
 </script>
 </div>
 <?php
-//Easy Form Setting method
+//Método de configuración de formulario sencillo
 function set_default($default,$option=NULL,$true='selected') {
     if(isset($option)) {
         return $option == $default ? $true : '';

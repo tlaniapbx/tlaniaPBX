@@ -6,7 +6,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 function infoservices_get_config($engine) {
 	$modulename = 'infoservices';
 	
-	// This generates the dialplan
+	// Esto genera el dialplan
 	global $ext;  
 	switch($engine) {
 		case "asterisk":
@@ -35,18 +35,18 @@ function infoservices_directory($c) {
 	global $ext;
 	global $db;
 
-	$oxtn = $db->getOne("SELECT value from globals where variable='OPERATOR_XTN'");	//this needs to be here!
+	$oxtn = $db->getOne("SELECT value from globals where variable='OPERATOR_XTN'");	//¡esto debe estar aquí!
 
-	$id = "app-directory"; // The context to be included. This must be unique.
+	$id = "app-directory"; // El contexto a incluir. Debe ser único.
 
-	// Start creating the dialplan
-	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Directory')); // Add the include from from-internal
-	// Build the context
+	// Empezar a crear el dialplan
+	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Directory')); // Agregar el include desde from-internal
+	// Construir el contexto
 	$ext->add($id, $c, '', new ext_answer(''));
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,1,Wait(1)
 	$ext->add($id, $c, '', new ext_agi('directory,${DIR-CONTEXT},from-did-direct,${DIRECTORY:0:1}${DIRECTORY_OPTS}'.($oxtn != '' ? 'o' : '') ));
 	$ext->add($id, $c, '', new ext_playback('vm-goodbye')); // $cmd,n,Playback(vm-goodbye)
-	$ext->add($id, $c, '', new ext_hangup('')); // hangup
+	$ext->add($id, $c, '', new ext_hangup('')); // colgar
 	if ($oxtn != '') {
 		$ext->add($id, 'o', '', new ext_goto('from-internal,${OPERATOR_XTN},1')); 
 	} else {
@@ -57,14 +57,14 @@ function infoservices_directory($c) {
 function infoservices_calltrace($c) {
 	global $ext;
 
-	$id = "app-calltrace"; // The context to be included
+	$id = "app-calltrace"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Call Trace')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Call Trace')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_goto('1', 's', 'app-calltrace-perform')); 
 
-	// Create the calltrace application, which we are doing a 'Goto' to above.
-	// I just reset these for ease of copying and pasting. 
+	// Crear la aplicación calltrace, a la que se hace un 'Goto' arriba.
+	// Solo restablecí esto para facilitar copiar y pegar. 
 	$id = 'app-calltrace-perform';
 	$c = 's';
 	$ext->add($id, $c, '', new ext_answer(''));
@@ -94,9 +94,9 @@ function infoservices_calltrace($c) {
 function infoservices_echotest($c) {
 	global $ext;
 
-	$id = "app-echo-test"; // The context to be included
+	$id = "app-echo-test"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Echo Test')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Echo Test')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_macro('user-callerid')); 
@@ -110,15 +110,15 @@ function infoservices_echotest($c) {
 function infoservices_speakingclock($c) {
 	global $ext, $amp_conf;
 
-	// Generate the needed subroutine for the speaking clock and allow for different formats
-	// based on the channel language.
+	// Generar la subrutina necesaria para el reloj parlante y permitir distintos formatos
+	// según el idioma del canal.
 	//
-	// To add another language follow the pattern done for German. You should also be able to use
-	// extensions_custom.conf for this.
+	// Para agregar otro idioma, siga el patrón usado para el alemán. También debería poder usar
+	// extensions_custom.conf para esto.
 	//
 	switch ($amp_conf['TIMEFORMAT']) {
 	case '24 Hour Format':
-		// 24 hr format default if no language provided
+		// formato de 24 h por omisión si no se indica idioma
 		//
 		$sub = "sub-hr24format";
 		$ex = 'i';
@@ -127,7 +127,7 @@ function infoservices_speakingclock($c) {
 		$ext->add($sub, $ex, '', new ext_sayunixtime('${FutureTime},,kM \\\'and\\\' S \\\'seconds\\\''));
 		$ext->add($sub, $ex, '', new ext_return(''));
 
-		// German specific language format
+		// formato específico del idioma alemán
 		$ex = 'de';
 		$ext->add($sub, $ex, '', new ext_playback('at-tone-time-exactly'));
 		$ext->add($sub, $ex, '', new ext_sayunixtime('${FutureTime},,kMS'));
@@ -138,7 +138,7 @@ function infoservices_speakingclock($c) {
 	case '12 Hour Format':
 	default:
 
-		// 12 hr format default if no language provided
+		// formato de 12 h por omisión si no se indica idioma
 		//
 		$sub = "sub-hr12format";
 		$ex = 'i';
@@ -147,7 +147,7 @@ function infoservices_speakingclock($c) {
 		$ext->add($sub, $ex, '', new ext_sayunixtime('${FutureTime},,IM \\\'and\\\' S \\\'seconds\\\' p'));
 		$ext->add($sub, $ex, '', new ext_return(''));
 
-		// German specific language format
+		// formato específico del idioma alemán
 		$ex = 'de';
 		$ext->add($sub, $ex, '', new ext_playback('at-tone-time-exactly'));
 		$ext->add($sub, $ex, '', new ext_sayunixtime('${FutureTime},,IMSp'));
@@ -155,16 +155,16 @@ function infoservices_speakingclock($c) {
 	break;
 	}
 
-	$id = "app-speakingclock"; // The context to be included
+	$id = "app-speakingclock"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Speaking Clock')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Speaking Clock')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_macro('user-callerid')); 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
 	$ext->add($id, $c, '', new ext_setvar('NumLoops','0'));
 	
-	$ext->add($id, $c, 'start', new ext_setvar('FutureTime','$[${EPOCH} + 11]'));  // 10 seconds to try this out
+	$ext->add($id, $c, 'start', new ext_setvar('FutureTime','$[${EPOCH} + 11]'));  // 10 segundos para probarlo
 	$ext->add($id, $c, '', new ext_gosub('1','s',$sub));
 
 	$ext->add($id, $c, 'waitloop', new ext_set('TimeLeft', '$[${FutureTime} - ${EPOCH}]'));
@@ -174,12 +174,12 @@ function infoservices_speakingclock($c) {
 	$ext->add($id, $c, 'playbeep', new ext_playback('beep'));
 	$ext->add($id, $c, '', new ext_wait(5));
 	$ext->add($id, $c, '', new ext_setvar('NumLoops','$[${NumLoops} + 1]'));
-	$ext->add($id, $c, '', new ext_gotoif('$[${NumLoops} < 5]','start')); // 5 is maximum number of times to repeat
+	$ext->add($id, $c, '', new ext_gotoif('$[${NumLoops} < 5]','start')); // 5 es el número máximo de repeticiones
 	$ext->add($id, $c, '', new ext_playback('goodbye'));
 	$ext->add($id, $c, '', new ext_hangup(''));
 
 
-	// 24 hr format default if no language provided
+	// formato de 24 h por omisión si no se indica idioma
 	//
 	$id = "sub-hr24format";
 	$ex = 'en';
@@ -188,14 +188,14 @@ function infoservices_speakingclock($c) {
 	$ext->add($id, $ex, '', new ext_sayunixtime('${FutureTime},,kM \\\'and\\\' S \\\'seconds\\\''));
 	$ext->add($id, $ex, '', new ext_return(''));
 
-	// German specific language format
+	// formato específico del idioma alemán
 	$ex = 'de';
 	$ext->add($id, $ex, '', new ext_playback('at-tone-time-exactly'));
 	$ext->add($id, $ex, '', new ext_sayunixtime('${FutureTime},,kMS'));
 	$ext->add($id, $ex, '', new ext_return(''));
 
 
-	// 12 hr format default if no language provided
+	// formato de 12 h por omisión si no se indica idioma
 	//
 	$id = "sub-hr12format";
 	$ex = 'en';
@@ -204,14 +204,14 @@ function infoservices_speakingclock($c) {
 	$ext->add($id, $ex, '', new ext_sayunixtime('${FutureTime},,IM \\\'and\\\' S \\\'seconds\\\' p'));
 	$ext->add($id, $ex, '', new ext_return(''));
 
-	// German specific language format
+	// formato específico del idioma alemán
 	$ex = 'de';
 	$ext->add($id, $ex, '', new ext_playback('at-tone-time-exactly'));
 	$ext->add($id, $ex, '', new ext_sayunixtime('${FutureTime},,IMSp'));
 	$ext->add($id, $ex, '', new ext_return(''));
 
-	// To add another language follow the pattern done for German. You should also be able to use
-	// extensions_custom.conf for this
+	// Para agregar otro idioma, siga el patrón usado para el alemán. También debería poder usar
+	// extensions_custom.conf para esto
 }
 
 function infoservices_speakextennum($c) {
@@ -219,7 +219,7 @@ function infoservices_speakextennum($c) {
 	
 	$id = "app-speakextennum";
 	
-	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Speak Your Exten Number')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('infoservices','Speak Your Exten Number')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)

@@ -1,7 +1,7 @@
 <?php
 /* $Id:$ */
 
-//used to get module information
+//usado para obtener información del módulo
 function dialplaninjection_getmodulevalue($id) {
     global $db;
     $sql = "select value from dialplaninjection_module where id = '$id'";
@@ -11,14 +11,14 @@ function dialplaninjection_getmodulevalue($id) {
     return isset($results)?$results[0][0]:null;
 }
 
-//used to get module information
+//usado para obtener información del módulo
 function dialplaninjection_setmodulevalue($id,$value) {
     global $db;
     $sql = "update dialplaninjection_module set value = '$value' where id = '$id'";
     $db->query($sql);
 }
 
-//after dialplan is created
+//después de crear el dialplan y dejarlo listo
 function dialplaninjection_hookGet_config($engine) {
     global $db;
     global $ext;
@@ -36,7 +36,7 @@ function dialplaninjection_getinjections() {
     $sql = "select id, description, exten from dialplaninjection_dialplaninjections order by description";
     $results = $db->getAll($sql);
     if(DB::IsError($results))
-        $results = array();   // PHP 8: foreach over null warns
+        $results = array();   // PHP 8: foreach sobre null genera una advertencia
     foreach ($results as $val) {
         $exten = ($val[2])?'('.$val[2].') ':'';
         $tmparray[] = array($val[0], $exten.$val[1]);
@@ -50,20 +50,20 @@ function dialplaninjection_getcommands($injectionid) {
     $sql = "select id, command, sort from dialplaninjection_commands where injectionid = $injectionid order by sort";
     $results = $db->getAll($sql);
     if(DB::IsError($results))
-        $results = array();   // PHP 8: foreach over null warns
+        $results = array();   // PHP 8: foreach sobre null genera una advertencia
     $tmparray = array();
     foreach ($results as $val)
         $tmparray[] = array($val[0], $val[1], $val[2]);
     return $tmparray;
 }
 
-//get line labels for specified injection for destinations
+//obtener las etiquetas de línea de la inyección especificada para los destinos
 function dialplaninjection_getcommandlabels($injectionid) {
     global $db;
     $sql = "SELECT substring(command,2,instr(command,'),')-2) as label FROM dialplaninjection_commands WHERE dialplaninjection_commands.injectionid = $injectionid and substring(command,1,1) = '(' and  substring(command,2,instr(command,'),')-2) <> ''";
     $results = $db->getAll($sql);
     if(DB::IsError($results))
-        $results = array();   // PHP 8: foreach over null warns
+        $results = array();   // PHP 8: foreach sobre null genera una advertencia
     $tmparray = array();
     foreach ($results as $val)
         $tmparray[] = array($val[0]);
@@ -76,14 +76,14 @@ function dialplaninjection_commandtypes() {
     $sql = "select command, description from dialplaninjection_commands_list order by description";
     $results = $db->getAll($sql);
     if(DB::IsError($results))
-        $results = array();   // PHP 8: foreach over null warns
+        $results = array();   // PHP 8: foreach sobre null genera una advertencia
     $tmparray = array();
     foreach ($results as $val)
         $tmparray[] = array($val[0], $val[1]);
     return $tmparray;
 }
 
-//allow reload to get our config
+//permitir que la recarga obtenga nuestra configuración
 //
 function dialplaninjection_get_config($engine) {
     global $ext;
@@ -94,7 +94,7 @@ function dialplaninjection_get_config($engine) {
         $sql = "select id, description, destination, exten from dialplaninjection_dialplaninjections";
         $results = $db->getAll($sql);
         if(DB::IsError($results))
-            $results = array();   // PHP 8: foreach over null warns
+            $results = array();   // PHP 8: foreach sobre null genera una advertencia
         foreach ($results as $val) {
             $injection = $val[0];
 
@@ -103,25 +103,25 @@ function dialplaninjection_get_config($engine) {
             //        $ext->addInclude('dialplaninjections','injection-'.$injection);
             if ($val[3]) {
                 $pattern = trim($val[3]);
-                // remove blanks
+                // quitar los espacios en blanco
                 if ($pattern <> "") {
-                    // remove leading underscores (we do that on backend)
+                    // quitar los guiones bajos iniciales (eso se hace en el backend)
                     if ($pattern[0] == "_") $pattern = substr($pattern,1);
                     if (false !== ($pos = strpos($pattern,"|"))) {
-                        // we have a | meaning to not pass the digits on
-                        // (ie, 9|NXXXXXX should use the pattern _9NXXXXXX but only pass NXXXXXX, not the leading 9)
+                        // tenemos un | que significa no pasar los dígitos
+                        // (es decir, 9|NXXXXXX debe usar el patrón _9NXXXXXX pero pasar solo NXXXXXX, sin el 9 inicial)
 
-                        $pattern = str_replace("|","",$pattern); // remove all |'s
-                        $exten = "EXTEN:".$pos; // chop off leading digit
+                        $pattern = str_replace("|","",$pattern); // quitar todos los |
+                        $exten = "EXTEN:".$pos; // cortar el dígito inicial
                     } else {
-                        // we pass the full dialed number as-is
+                        // pasamos el número marcado completo tal cual
                         $exten = "EXTEN";
                     }
 
                     if (!preg_match("/^[0-9*]+$/",$pattern)) {
-                        // note # is not here, as asterisk doesn't recoginize it as a normal digit, thus it requires _ pattern matching
+                        // nota: # no está aquí, ya que asterisk no lo reconoce como un dígito normal, por lo que requiere coincidencia con patrón _
 
-                        // it's not strictly digits, so it must have patterns, so prepend a _
+                        // no son estrictamente dígitos, así que debe tener patrones; anteponer _
                         $pattern = "_".$pattern;
                     }
                     //                $ext->add('ext-injections', $val[3], '', new ext_goto('1','injection-'.$injection, 'dialplaninjections'));
@@ -161,8 +161,8 @@ function dialplaninjection_get_config($engine) {
     }
 }
 
-// returns a associative arrays with keys 'destination' and 'description'
-// it allows dialplaninjection to be chosen as destinations
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
+// permite elegir dialplaninjection como destinos
 function dialplaninjection_destinations() {
     $injections =  dialplaninjection_getinjections();
     $extens = array();
@@ -183,8 +183,8 @@ function dialplaninjection_destinations() {
 
 //---------------------------------------------
 
-//dialplaninjection page helper
-//we are using gui styles so there is very little on the page
+//auxiliar de la página dialplaninjection
+//usamos estilos de la gui, por lo que hay muy poco en la página
 //
 function dialplaninjection_configpageinit($dispnum) {
     global $currentcomponent;
@@ -201,7 +201,7 @@ function dialplaninjection_configpageinit($dispnum) {
     }
 }
 
-//actually render the dialplaninjection page
+//renderizar realmente la página de dialplaninjection
 function dialplaninjection_configpageload() {
     global $currentcomponent;
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
@@ -215,9 +215,9 @@ function dialplaninjection_configpageload() {
     }
     else
     {
-        //need to get page name/type dynamically
+        //es necesario obtener el nombre/tipo de la página dinámicamente
         $descerr = __('Description must be alpha-numeric and may not be left blank!');
-        //exten should have js function to check range too. - on hold for now because i allow patterns now.
+        //exten también debería tener una función js para verificar el rango; en espera por ahora porque ahora se permiten patrones.
         $extenerr = 'Extension must be a dial pattern!';
         $query = ($_SERVER['QUERY_STRING'])?$_SERVER['QUERY_STRING']:'type=setup&display=dialplaninjection&extdisplay='.$extdisplay;
         $info = '';
@@ -257,7 +257,7 @@ function dialplaninjection_configpageload() {
     $currentcomponent->addguielem('_top', new gui_hidden('action', ($extdisplay ? 'edit' : 'add')));
 }
 
-//handle dialplaninjections page submit button
+//manejar el botón de envío de la página de dialplaninjections
 function dialplaninjection_configprocess() {
     $action= isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $injection= isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
@@ -286,7 +286,7 @@ function dialplaninjection_configprocess() {
     }
 }
 
-//retrieve a single dialplaninjection for the dialplaninjection page
+//recuperar una sola dialplaninjection para la página de dialplaninjection
 function dialplaninjection_get($injection) {
     global $db;
     $sql = "select id, description, destination, exten from dialplaninjection_dialplaninjections where id = $injection";
@@ -298,7 +298,7 @@ function dialplaninjection_get($injection) {
     return $tmparray;
 }
 
-//add a new dialplaninjection for dialplaninjection page
+//agregar una nueva dialplaninjection para la página de dialplaninjection
 function dialplaninjection_add($description, $destination, $exten) {
     global $db;
     $description = addslashes($description);
@@ -307,7 +307,7 @@ function dialplaninjection_add($description, $destination, $exten) {
     needreload();
 }
 
-//delete a single dialplaninjection from the dialplaninjection page
+//eliminar una sola dialplaninjection desde la página de dialplaninjection
 function dialplaninjection_del($injection) {
     global $db;
     $sql = "delete from dialplaninjection_dialplaninjections where id = $injection";
@@ -317,7 +317,7 @@ function dialplaninjection_del($injection) {
     needreload();
 }
 
-//update a single dialplaninjection from the dialplaninjection page
+//actualizar una sola dialplaninjection desde la página de dialplaninjection
 function dialplaninjection_edit($injection,$description,$destination,$exten) {
     global $db;
     $description = addslashes($description);
@@ -327,7 +327,7 @@ function dialplaninjection_edit($injection,$description,$destination,$exten) {
     needreload();
 }
 
-//add a new command for dialplaninjection page
+//agregar un nuevo comando para la página de dialplaninjection
 function dialplaninjection_addcommand($injection,$command) {
     global $db;
     $command= addslashes($command);
@@ -336,7 +336,7 @@ function dialplaninjection_addcommand($injection,$command) {
     needreload();
 }
 
-//update the commands under a single dialplaninjection from the dialplaninjection page
+//actualizar los comandos de una sola dialplaninjection desde la página de dialplaninjection
 function dialplaninjection_editcommands($injection,$commands) {
     global $db;
     $sql = "delete from dialplaninjection_commands where injectionid = $injection;";

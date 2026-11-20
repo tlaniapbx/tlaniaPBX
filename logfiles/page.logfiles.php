@@ -2,7 +2,7 @@
 require_once(dirname(__FILE__) .'/header.php');
 $var['files'] = logfiles_list();
 
-//find 'full' file
+//buscar el archivo 'full'
 foreach ($var['files'] as $k => $v) {
 	if($v == 'full') {
 		$var['full'] = $k;

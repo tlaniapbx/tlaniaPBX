@@ -7,20 +7,20 @@ class moduleHook {
 	function install_hooks($viewing_itemid,$target_module,$target_menuid = '') {
 		global $active_modules;
 
-    /*  Loop though all active modules and find which ones have hooks.
-     *  Then process those hooks. Note we split this into two loops
-     *  because of #4057, if drawselects() is called from within a hook
-     *  it's interaction with the same $active_modules array renders the
-     *  foreach loop done after that module and execution ends.
+    /*  Recorrer todos los módulos activos y encontrar cuáles tienen hooks. Luego
+     *  procesar esos hooks. Nótese que dividimos esto en dos bucles por
+     *  #4057: si se llama a drawselects() desde dentro de un hook,
+     *  su interacción con el mismo array $active_modules hace que el bucle
+     *  foreach termine después de ese módulo y la ejecución acabe.
      */
     $our_hooks = array();
 		foreach($active_modules as $this_module) {
-			// look for requested hooks for $module
-			// ie: findme_hook_extensions()
+			// buscar los hooks solicitados para $module
+			// p. ej.: findme_hook_extensions()
 			$funct = $this_module['rawname'] . '_hook_' . $target_module;
 			if( function_exists( $funct ) ) {
-			  // remember who installed hooks
-			  // we need to know this for processing form vars
+			  // recordar quién instaló hooks; necesitamos
+			  // saberlo para procesar las variables del formulario
 			  $this->arrHooks[] = $this_module['rawname'];
         $our_hooks[$this_module['rawname']] = $funct;
       }
@@ -33,11 +33,11 @@ class moduleHook {
 			modgettext::pop_textdomain();
 		}
 	} 
-	// process the request from the module we hooked
+	// procesar la petición del módulo al que nos enganchamos
 	function process_hooks($viewing_itemid, $target_module, $target_menuid, $request) {
 		if(is_array($this->arrHooks)) {
 			foreach($this->arrHooks as $hookingMod) {
-				// check if there is a processing function
+				// comprobar si hay una función de procesamiento
 				$funct = $hookingMod . '_hookProcess_' . $target_module;
 				if( function_exists( $funct ) ) {
 					$funct($viewing_itemid, $request);

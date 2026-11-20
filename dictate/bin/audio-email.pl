@@ -1,13 +1,13 @@
 #!/usr/bin/perl -w
 
-# Takes a slin (.raw) file, converts it to a user specified format, and emails it to the specified address.
+# Toma un archivo slin (.raw), lo convierte a un formato indicado por el usuario y lo envía por email a la dirección indicada.
 #	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 #	Copyright 2013 Schmooze Com Inc.
 
 use MIME::Base64;
 use Net::SMTP;
 
-# Default paramaters
+# Parámetros por defecto
 my $to = "xrobau\@gmail.com";
 my $from = "dictate\@";
 my $subject = "Audio File has been sent";
@@ -16,7 +16,7 @@ my $attachment = undef;
 my $format = "ogg";
 my $ct = "audio/$format";
 
-# Care about the hostname.
+# Importa el nombre de host.
 my $hostname = `/bin/hostname`;
 chomp ($hostname);
 if ($hostname =~ /localhost/) {
@@ -24,20 +24,20 @@ if ($hostname =~ /localhost/) {
 }
 $from .= $hostname;
 
-# Usage:
+# Uso:
 my $usage="Usage: --file filename [--attachment filename] [--format (gsm|wav|ogg)] [--to email_address] [--from email_address] [--type content/type] [--subject \"Subject Of Email\"]"; 
 
-# Parse command line..
+# Analiza la línea de comandos..
 while (my $cmd = shift @ARGV) {
   chomp $cmd;
-  # My kingdom for a 'switch'
+  # Mi reino por un 'switch'
   if ($cmd eq "--to") {
 	my $tmp = shift @ARGV;
 	$to = $tmp if (defined $tmp);
   } elsif ($cmd eq "--subject") {
 	my $tmp = shift @ARGV;
 	if ($tmp =~ /\^(\")|^(\')/) {
-		# It's a quoted string
+		# Es una cadena entre comillas
 		my $delim = $+;   # $+ is 'last match', which is ' or "
 		$tmp =~ s/\Q$delim\E//; # Strip out ' or "
 		$subject = $tmp;
@@ -49,7 +49,7 @@ while (my $cmd = shift @ARGV) {
 		$subject .= $tmp;
 		}
 	} else {
-		# It's a single word
+		# Es una sola palabra
 		$subject = $tmp;
 	}
   } elsif ($cmd eq "--type") {
@@ -73,18 +73,18 @@ while (my $cmd = shift @ARGV) {
 
 }
 
-# OK. All our variables are set up.
-# Lets make sure that we know about a file...
+# Bien. Todas nuestras variables están listas.
+# Asegurémonos de que sabemos de un archivo...
 die $usage unless $file;
-# and that the file exists...
+# y de que el archivo existe...
 open FILE, $file or die "Error opening $file: $!"; 
-# Oh, did we possibly not specify an attachment name?
+# ¿Oh, quizá no se especificó un nombre de adjunto?
 $attachment = $file unless ($attachment);
 
 my $encoded="";
-# Create the file based on the format the user has specified 
-# SoX 14.4 (EL9/EL10) dropped -2/-s: describe the signed 16-bit slin input
-# with -t raw -b 16 -e signed-integer instead.
+# Crea el archivo según el formato que especificó el usuario
+# SoX 14.4 (EL9/EL10) eliminó -2/-s: se describe la entrada slin de 16 bits con signo
+# con -t raw -b 16 -e signed-integer en su lugar.
 open FILE, "sox -t raw -r 8000 -b 16 -c 1 -e signed-integer $file -t $format - |";
 $buf = "";
 while (read(FILE, $buf, 60*57))  {
@@ -92,12 +92,12 @@ while (read(FILE, $buf, 60*57))  {
 }
 close FILE;
 
-# Now we have the file, we should ensure that there's no paths on the
-# filename.. 
+# Ahora que tenemos el archivo, hay que asegurar que el nombre de
+# archivo no tenga rutas.
 $attachment =~ s/\.\.//g;
 
-# And that's pretty much all the hard work done. Now we just create the
-# headers for the MIME encapsulation: 
+# Y eso es prácticamente todo el trabajo duro. Ahora solo creamos las
+# cabeceras de la encapsulación MIME:
 my $boundary = '------ISSABELPBX_AUDIO_MAIL:'; 
 my $dtime = `date`;
 chomp $dtime;
@@ -105,7 +105,7 @@ my @chrs = ('0' .. '9', 'A' .. 'Z', 'a' .. 'z');
 foreach (0..16) { $boundary .= $chrs[rand (scalar @chrs)]; } 
 
 my $len = length $encoded;
-# message body..
+# cuerpo del mensaje..
 my $msg ="Content-Class: urn:content-classes:message
 Content-Transfer-Encoding: 7bit
 MIME-Version: 1.0
@@ -136,7 +136,7 @@ $encoded
 ";
 
 #print "$msg";
-# Now we just send it.
+# Ahora solo lo enviamos.
 my $smtp = Net::SMTP-> new("127.0.0.1", Debug => 0) or
   die "Net::SMTP::new: $!";
 $smtp-> mail($from);

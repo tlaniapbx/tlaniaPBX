@@ -6,8 +6,8 @@
 <?php
 	$ringtones = $digium_phones->get_ringtones();
 
-	# Remove the built-in ringtones while still using the
-	# built-in get_ringtones() function.
+	# Quita los tonos de llamada integrados y sigue usando la
+	# función integrada get_ringtones().
 	foreach ($ringtones as $i => $a) {
 		if (is_int(abs($i)) && $i < 0) {
 			unset($ringtones[$i]);
@@ -25,7 +25,7 @@ function add_ringtone_clicked() {
 function edit_ringtone_clicked(id) {
 	$('#divaddringtone').slideUp('fast');
 	
-	if ('undefined' == typeof id) { // cancel button
+	if ('undefined' == typeof id) { // botón cancelar
 		$('#diveditringtone').slideUp('fast');
 	} else {
 		$('#diveditringtone').slideDown('fast');
@@ -54,14 +54,14 @@ function createHiddenInput(parentId, name, value) {
 function checkIsFilled(nameArray, submit) {
 	for (var i = 0; i < nameArray.length; i++) {
 		var x = $('#' + nameArray[i]).val();
-		x = x.replace(/^\s+/,""); // strip leading spaces
+		x = x.replace(/^\s+/,""); // quita los espacios iniciales
 
 		if (x.length > 0) {
 			changeOpacity(submit, 'enabled', '1.0');
 		} else {
 			changeOpacity(submit, 'disabled', '0.5');
 			return false;
-		} // in case a field is filled then erased
+		} // por si un campo se llena y luego se borra
 	}
 	return true;
 }
@@ -110,7 +110,7 @@ function checkFields(inputsArray, filesArray, submit) {
 		</tr>
 
 <?php
-// we need or global $ringtones above
+// necesitamos nuestro global $ringtones de arriba
 if (empty($ringtones)) {
 	?><tr><td colspan="4">No custom ringtones configured.</td></tr><?php
 }

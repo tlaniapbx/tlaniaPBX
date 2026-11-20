@@ -5,7 +5,7 @@ up.compiler('.content', function(element,data) {
     copyBtn.addEventListener('click', function(event) {
       var secretText = document.getElementById('devinfo_secret');
       secretText.select();
-      secretText.setSelectionRange(0, 99999); /* For mobile devices */
+      secretText.setSelectionRange(0, 99999); /* Para dispositivos móviles */
 
       try {
         var successful = document.execCommand('copy');

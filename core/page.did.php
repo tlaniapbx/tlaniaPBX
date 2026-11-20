@@ -10,7 +10,7 @@ if(isset($_GET['extdisplay'])) {
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 $extdisplay = isset($_GET['extdisplay'])?urldecode($_GET['extdisplay']):'';
 $old_extdisplay = $extdisplay;
-$dispnum = 'did'; //used for switch on config.php
+$dispnum = 'did'; //usado para el switch en config.php
 $account = isset($_REQUEST['account'])?$_REQUEST['account']:'';
 $goto = isset($_REQUEST['goto0'])?$_REQUEST['goto0']:'';
 $ringing = isset($_REQUEST['ringing'])?$_REQUEST['ringing']:'';
@@ -38,12 +38,12 @@ if (isset($_REQUEST['extension']) && isset($_REQUEST['cidnum'])) {
 }
 
 
-//update db if submiting form
+//actualizar la bd si se envía el formulario
 switch ($action) {
 	case 'addIncoming':
-		//create variables from request
+		//crear variables a partir del request
 		extract($_REQUEST);
-		//add details to the 'incoming' table
+		//agregar detalles a la tabla 'incoming'
 		if (core_did_add($_REQUEST)) {
 			needreload();
             $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
@@ -154,7 +154,7 @@ $toggle_sort = __(" (toggle sort)");
 	<li><a <?php echo ($didfilter=='incoming' ? 'class="current"':'') ?> href="<?php echo ($didfilter=='incoming'?$display_link_current:$display_link).'&didfilter=incoming'?>"><?php echo __("General DIDs").($didfilter=='incoming'?$toggle_sort:"")?></a></li>
 	<li><a <?php echo ($didfilter=='unassigned' ? 'class="current"':'') ?> href="<?php echo ($didfilter=='unassigned'?$display_link_current:$display_link).'&didfilter=unassigned'?>"><?php echo __("Unused DIDs").($didfilter=='unassigned'?$toggle_sort:"")?></a></li><hr>
 <?php 
-//get unique incoming routes
+//obtener las rutas entrantes únicas
 $inroutes = core_did_list($rnavsort);
 switch ($didfilter) {
 	case 'directdid':
@@ -196,7 +196,7 @@ if (isset($inroutes)) {
 <div class='content'>
 <?php 
     if ($extdisplay) {	
-      //create variables for the selected route's settings
+      //crear variables con los ajustes de la ruta seleccionada
       $extarray=explode('/',$extdisplay,2);
       $ininfo=core_did_get($extarray[0],$extarray[1]);
       if (is_array($ininfo) && !empty($ininfo)) {
@@ -228,7 +228,7 @@ if (isset($inroutes)) {
 		  echo "<p><a href=".$delURL.">".$label."</a></p>";
     }*/
 
-		// If this is a direct did, e.g. from-did-direct,nnn,1 then make a link to the extension
+		// Si es un did directo, p. ej. from-did-direct,nnn,1, crear un enlace a la extensión
 		//
 		$did_dest = explode(",", isset($destination) ? (string) $destination : "");
 		if (isset($did_dest[0]) && $did_dest[0] == 'from-did-direct') {
@@ -342,7 +342,7 @@ if (isset($inroutes)) {
 				<select name="pmmaxretries" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
 					<?php
 						for($i=1;$i<11;$i++){
-							if(!isset($pmmaxretries)||$pmmaxretries==''){$pmmaxretries=3;}//set defualts
+							if(!isset($pmmaxretries)||$pmmaxretries==''){$pmmaxretries=3;}//establecer valores predeterminados
 							echo '<option value="'.$i.'"'.($pmmaxretries == $i ? 'SELECTED' : '').' >'.$i.'</option>';
 						}
 					?>
@@ -354,7 +354,7 @@ if (isset($inroutes)) {
 			<td>
 				<select name="pmminlength" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
 					<?php
-						if(!isset($pmminlength)||$pmminlength==''){$pmminlength=10;}//set USA defaults
+						if(!isset($pmminlength)||$pmminlength==''){$pmminlength=10;}//establecer valores predeterminados de EE. UU.
 						for($i=1;$i<16;$i++){
 							echo '<option value="'.$i.'"'.($pmminlength == $i ? 'SELECTED' : '').' >'.$i.'</option>';
 						}
@@ -363,14 +363,14 @@ if (isset($inroutes)) {
 			</td>
 		</tr>	
 <?php
-	// implementation of module hook
-    // object was initialized in config.php
+	// implementación del hook del módulo
+    // el objeto se inicializó en config.php
     echo process_tabindex($module_hook->hookHtml,$tabindex);
 ?>
 		<tr><td colspan="2"><h5><?php echo __("Set Destination")?></h5></td></tr>
 
 <?php 
-//draw goto selects
+//dibujar los selects de destino
 echo drawselects(isset($destination)?$destination:null,0);
 ?>
 		<tr>
@@ -451,5 +451,5 @@ $(function() {
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegurarse de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

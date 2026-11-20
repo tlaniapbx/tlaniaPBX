@@ -4,7 +4,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //  Copyright (C) 2006 Magnus Ullberg (magnus@ullberg.us)
 //	Copyright 2013 Schmooze Com Inc.
 //
-// For translations
+// Para traducciones
 if (false) {
 __("Blacklist a number");
 __("Remove a number from the blacklist");

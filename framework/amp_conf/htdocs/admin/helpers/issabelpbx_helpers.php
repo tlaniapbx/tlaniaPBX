@@ -1,15 +1,15 @@
 <?php
 
 /**
- * short IssabelPBX Label generator
- * long Function  used to generate IssabelPBX 'labels' that can
- * show a help popup when moused over
+ * short Generador de etiquetas de IssabelPBX. long
+ * Función usada para generar 'etiquetas' de IssabelPBX que pueden mostrar una ventana de
+ * ayuda al pasar el ratón por encima
  *
  * @author Moshe Brevda <mbrevda@gmail.com>
  * @param string $text
  * @param string $help
  * @return string
- * @todo change format to take advantage of html's data attribute. No need for spans!
+ * @todo cambiar el formato para aprovechar el atributo data de html. ¡No hacen falta spans!
  *
  * {@source } 
  */
@@ -28,7 +28,7 @@ function ipbx_label($text, $help = '') {
 }
 
 /**
- * Text Input Field With Enable/Disable Checkbox
+ * Campo de texto con casilla de habilitar/deshabilitar
  *
  * @access	public
  * @param	mixed
@@ -70,11 +70,11 @@ function ipbx_form_input_check($data = '', $value = '', $extra = '', $label = 'E
 // ------------------------------------------------------------------------
 
 /*
- * $goto is the current goto destination setting
- * $i is the destination set number (used when drawing multiple destination sets in a single form ie: digital receptionist)
- * ensure that any form that includes this calls the setDestinations() javascript function on submit.
- * ie: if the form name is "edit", and drawselects has been called with $i=2 then use onsubmit="setDestinations(edit,2)"
- * $table specifies if the destinations will be drawn in a new <tr> and <td>
+ * $goto es el ajuste del destino goto actual
+ * $i es el número del conjunto de destinos (se usa al dibujar varios conjuntos de destinos en un solo formulario, p. ej. recepcionista digital)
+ * asegurar que cualquier formulario que incluya esto llame a la función JavaScript setDestinations() al enviarse.
+ * p. ej.: si el nombre del formulario es "edit" y se llamó a drawselects con $i=2, usar onsubmit="setDestinations(edit,2)"
+ * $table especifica si los destinos se dibujarán en un nuevo <tr> y <td>
  * 
  */   
 
@@ -83,7 +83,7 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
     static $drawselects_id_hash;
 
     if(isset($tabindex)) {
-        // has global tabinex, from module not from core
+        // tiene tabinex global, del módulo y no de core
         $tabindexhtml = ' tabindex="' . ++$tabindex . '" ';
     } else {
         $tabindexhtml = ' tabindex="{tabindex}"';
@@ -94,7 +94,7 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
         unset($drawselects_module_hash);
         unset($drawselect_id_hash);
     }
-    //php session last_dest
+    //last_dest de la sesión php
     $fw_popover = isset($fw_popover) ? $fw_popover : FALSE;
 
     $html=$destmod=$errorclass=$errorstyle='';
@@ -105,20 +105,20 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
 
     if ($table) {
         $html.='<tr><td colspan=2>';
-    }//wrap in table tags if requested
+    }//envolver en etiquetas de tabla si se solicita
 
     if(!isset($drawselect_destinations)){ 
         $popover_hash = array();
         $add_a_new = _dgettext('amp','Add new %s &#8230;');
-        //check for module-specific destination functions
+        //comprobar si hay funciones de destino específicas del módulo
         foreach($active_modules as $rawmod => $module){
             $funct = strtolower($rawmod.'_destinations');
             $popover_hash = array();
 
-            //if the modulename_destinations() function exits, run it and display selections for it
+            //si existe la función modulename_destinations(), ejecutarla y mostrar sus selecciones
             if (function_exists($funct)) {
                 modgettext::push_textdomain($rawmod);
-                $destArray = $funct(); //returns an array with 'destination' and 'description', and optionally 'category'
+                $destArray = $funct(); //devuelve un array con 'destination' y 'description', y opcionalmente 'category'
                 modgettext::pop_textdomain();
                 if(is_Array($destArray)) {
                     foreach($destArray as $dest){
@@ -142,8 +142,8 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
                             $drawselects_id_hash[$cat] = $ds_id;
                         }
                     } else if (empty($destArray)) {
-                        // We have popovers in XML, there were no destinations, and no mod_destination_popovers()
-                        // funciton so generate the Add a new selection.
+                        // Hay popovers en XML, no había destinos y no existe la función mod_destination_popovers(), así
+                        // que generar el "Agregar una nueva" selección.
                         //
                         $cat = _dgettext($rawmod,$module['displayname']);
                         $drawselects_module_hash[$cat] = $rawmod;
@@ -154,8 +154,8 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
                         );
                     }
                 }
-                // if we have a popver_hash either from real values or mod_destination_popovers()
-                // then we create the 'Add a new option  
+                // si tenemos un popver_hash, ya sea de valores reales o de mod_destination_popovers(), creamos
+                // la opción 'Agregar una nueva opción'
                 foreach ($popover_hash as $ds_id => $cat) {
                     if (isset($module['popovers'][$ds_id]) && !$fw_popover) {
                         $drawselect_destinations[$cat][99999] = array(
@@ -167,7 +167,7 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
                 }
             }
         }
-        //sort destination alphabetically		
+        //ordenar los destinos alfabéticamente
 
         ksort($drawselect_destinations);
         ksort($drawselects_module_hash);
@@ -175,7 +175,7 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
 
     $ds_array = $drawselect_destinations;
 
-    //set variables as arrays for the rare (impossible?) case where there are none
+    //establecer las variables como arrays para el caso raro (¿imposible?) en que no haya ninguno
     if (!isset($drawselect_destinations)) {
         $drawselect_destinations = array();
     }
@@ -183,7 +183,7 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
         $drawselects_module_hash = array();
     }
 
-    //get the destination module name if we have a $goto, add custom if there is an issue
+    //obtener el nombre del módulo de destino si tenemos un $goto; agregar custom si hay un problema
     if($goto){
         foreach($drawselects_module_hash as $mod => $description){
             foreach($drawselect_destinations[$mod] as $destination){
@@ -192,27 +192,27 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
                 }
             }
         }
-        if($destmod==''){//if we haven't found a match, display error dest
+        if($destmod==''){//si no encontramos coincidencia, mostrar destino de error
             $destmod='Error';
             $drawselect_destinations['Error'][]=array('destination'=>$goto, 'description'=>'Bad Dest: '.$goto, 'class'=>'drawselect_error');
             $drawselects_module_hash['Error']='error';
             $drawselects_id_hash['Error']='error';
         }
-        //Set 'data-last' values for popover return to last saved values
+        //Establecer los valores 'data-last' para que el popover vuelva a los últimos valores guardados
         $data_last_cat = str_replace(' ', '_', $destmod);
         $data_last_dest = $goto;
     } else {
-        //Set 'data-last' values for popover return to nothing because this is a new 'route'
+        //Establecer los valores 'data-last' para que el popover vuelva a vacío porque esta es una 'ruta' nueva
         $data_last_cat = '';
         $data_last_dest = '';
     }
 
-    //draw "parent" select box
+    //dibujar el cuadro de selección "padre"
     $style=' style="'.(($destmod=='Error')?'background-color:red;':'background-color:white;').'"';
     $style='';
     $error_class =($destmod=='Error')?'error':'';
     $html.='<select data-last="'.$data_last_cat.'" name="goto' . $i . '" id="goto' . $i . '" class="destdropdown '.$error_class.'" ' . $style . $tabindexhtml
-        . ($required ? ' required ' : '') //html5 validation
+        . ($required ? ' required ' : '') //validación html5
         . ' data-id="' . $i . '" '
         . '>';
     $html.='<option value="" class="valid-destination">'.$nodest_msg.'</option>';
@@ -230,22 +230,22 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
     $html.='</select> ';
 
     if(isset($tabindex)) {
-        // has global tabinex, from module not from core
+        // tiene tabinex global, del módulo y no de core
         $tabindexhtml = ' tabindex="' . ++$tabindex . '" ';
     } else {
         $tabindexhtml = ' tabindex="{tabindex}"';
     }
-    //draw "children" select boxes
+    //dibujar los cuadros de selección "hijos"
 
     foreach($drawselect_destinations as $cat=>$destination) {
         //        $style=(($cat==$destmod)?'':'display:none;');
         $style='';
         if ($cat == 'Error') {
             $style.=' ' . $errorstyle;
-        }//add error style
+        }//agregar estilo de error
         $style=' style="'.(($cat=='Error')?'background-color:red;':$style).'"';
 
-        // if $fw_popover is set, then we are in a popover so we don't allow another level
+        // si $fw_popover está establecido, estamos en un popover, así que no permitimos otro nivel
         //
         $rawmod = $drawselects_module_hash[$cat];
         $ds_id = $drawselects_id_hash[$cat];
@@ -270,7 +270,7 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
             }
         }
         $class_tag = ' class="destdropdown2 ' . $rawmod . ' goto'.$i;
-        $class_tag .=(($cat==$destmod)?'':' is-hidden '); // hidden class instead of display none
+        $class_tag .=(($cat==$destmod)?'':' is-hidden '); // clase hidden en lugar de display none
         $class_tag .= $rawmod == $ds_id ? '"' : ' ' . $ds_id . '"';
 
 
@@ -296,18 +296,18 @@ function drawselects($goto, $i, $show_custom=false, $table=true, $nodest_msg='',
     }
     if ($table) {
         $html.='</td></tr>';
-    }//wrap in table tags if requested
+    }//envolver en etiquetas de tabla si se solicita
     return $output_array ? $ds_array : $html;
 }
 
-// This function will get the MySQL field size of the specified fieldname
-// It's useful for finding out the limit of certain fields in MySQL so that
-// we can do validation checks on strings to make sure they aren't too long.
-// This will help prevent MySQL from needing to do auto chopping on lengthy strings
-// which causes problems with multibyte characters getting cut off abruptly.
-// The third argument defaultsize is just to futureproof in case someone decides
-// to change things in MySQL in the future that would otherwise just pass null back
-// and cause a bug.
+// Esta función obtiene el tamaño de campo MySQL del nombre de
+// campo indicado. Es útil para conocer el límite de ciertos campos en
+// MySQL y así hacer validaciones de cadenas para asegurar que no
+// sean demasiado largas. Esto ayuda a evitar que MySQL tenga que recortar automáticamente
+// cadenas largas, lo que causa problemas al cortar abruptamente caracteres multibyte.
+// El tercer argumento defaultsize es solo para prevenir el futuro por si alguien
+// decide cambiar cosas en MySQL que de otro modo devolverían null y
+// causarían un error.
 function module_get_field_size($tablename, $fieldname, $defaultsize) {
     global $db;
 
@@ -324,7 +324,7 @@ function module_get_field_size($tablename, $fieldname, $defaultsize) {
 
 function js_display_confirmation_toasts() {
     $out='';
-    if(!isset($_SERVER['HTTP_X_UP_MODE'])) { // is a full page load, not unpoly fragment
+    if(!isset($_SERVER['HTTP_X_UP_MODE'])) { // es una carga de página completa, no un fragmento de unpoly
         if(isset($_SESSION['msg'])) {
             if($_SESSION['msg']!='') {
                 $tstamp = isset($_SESSION['msgtstamp'])?$_SESSION['msgtstamp']:time();
@@ -351,7 +351,7 @@ function form_action_bar($extdisplay, $formname='', $delete_disabled=false, $res
     if($formname!='') { $target = "data-target=\"$formname\""; }
 
     if(isset($tabindex)) {
-        // has global tabinex, from module not from core
+        // tiene tabinex global, del módulo y no de core
         $tabindexhtml = ' tabindex="' . ++$tabindex . '" ';
     } else {
         $tabindexhtml = ' tabindex="{tabindex}" ';

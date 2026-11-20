@@ -1,11 +1,11 @@
 <?php
 /*
- * Deterministic tests for the dialplan globals core exports and for the
- * amportal.conf loader the AGI scripts use instead of the password globals.
+ * Pruebas deterministas de los globales de dialplan que exporta core y del
+ * cargador de amportal.conf que usan los scripts AGI en lugar de los globales de contraseña.
  *
- * Asterisk prints every [globals] variable with its value in the full log on
- * each reload, so AMPDBPASS/AMPMGRPASS must never be dialplan globals. The AGI
- * scripts that need them read /etc/amportal.conf (written by retrieve_conf).
+ * Asterisk imprime cada variable de [globals] con su valor en el log completo en
+ * cada recarga, así que AMPDBPASS/AMPMGRPASS nunca deben ser globales de dialplan. Los scripts
+ * AGI que las necesitan leen /etc/amportal.conf (escrito por retrieve_conf).
  *
  * Usage: php -d error_reporting=-1 framework/tests/core_globals_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -31,7 +31,7 @@ function check($name, $ok, $detail = '') {
 
 $repo = dirname(__DIR__, 2);
 
-/* 1. core exports no password as a dialplan global */
+/* 1. core no exporta ninguna contraseña como global de dialplan */
 define('ISSABELPBX_IS_AUTH', true);
 $version = '24.0.0';
 require $repo.'/framework/amp_conf/htdocs/admin/libraries/utility.functions.php';
@@ -56,7 +56,7 @@ check('core_do_get_config() builds the globals from core_amp_conf_globals()',
 check('core/functions.inc.php names no password setting as a global',
 	!preg_match('/"AMP(DB|MGR)PASS"/', $core));
 
-/* 2. the AGI readers load the passwords from amportal.conf */
+/* 2. los lectores AGI cargan las contraseñas desde amportal.conf */
 $readers = array(
 	'core/agi-bin/dialparties.agi',
 	'directory/agi-bin/directory.lib.php',
@@ -112,9 +112,9 @@ if (function_exists('issabelpbx_amportal_setting')) {
 	check('missing file raises no PHP message', $php_messages === $before);
 }
 
-/* An empty result is reported once per key and file on stderr (the Asterisk
- * log for an AGI), naming the key and the file, never a value. Run in a child
- * process so its stderr can be read. */
+/* Un resultado vacío se informa una vez por clave y archivo en stderr (el log de Asterisk
+ * para un AGI), nombrando la clave y el archivo, nunca un valor. Se ejecuta en un proceso
+ * hijo para poder leer su stderr. */
 if (!empty($blocks) && function_exists('proc_open')) {
 	$script = $tmp.'/loader.php';
 	file_put_contents($script, '<?php '.reset($blocks).'
@@ -152,7 +152,7 @@ echo "MISSINGFILE=[".issabelpbx_amportal_setting("AMPMGRPASS", $conf.".missing")
 unlink($conf);
 rmdir($tmp);
 
-/* 3. nothing in the repo still reads the password globals */
+/* 3. nada en el repositorio sigue leyendo los globales de contraseña */
 $hits = array();
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($repo, FilesystemIterator::SKIP_DOTS));
 foreach ($it as $f) {

@@ -40,7 +40,7 @@ function queues_add(
 		return false;
 	}
 
-	//add to extensions table
+	//agregar a la tabla extensions
 	if (empty($agentannounce_id)) {
 		$agentannounce_id="";
 	}
@@ -55,10 +55,10 @@ function queues_add(
 		array($account,'announce-frequency',($_REQUEST['announcefreq'])?$_REQUEST['announcefreq']:'0',0),
 		array($account,'announce-holdtime',($_REQUEST['announceholdtime'])?$_REQUEST['announceholdtime']:'no',0),
 		array($account,'announce-position',($_REQUEST['announceposition'])?$_REQUEST['announceposition']:'no',0),
-		array($account,'queue-youarenext',($_REQUEST['announceposition']=='no')?'silence/1':'queue-youarenext',0),  //if no, play no sound
-		array($account,'queue-thereare',($_REQUEST['announceposition']=='no')?'silence/1':'queue-thereare',0),  //if no, play no sound
-		array($account,'queue-callswaiting',($_REQUEST['announceposition']=='no')?'silence/1':'queue-callswaiting',0),  //if no, play no sound
-		array($account,'queue-thankyou',($_REQUEST['announceposition']=='no')?'':'queue-thankyou',0),  //if no, play no sound
+		array($account,'queue-youarenext',($_REQUEST['announceposition']=='no')?'silence/1':'queue-youarenext',0),  //si no, reproducir sin sonido
+		array($account,'queue-thereare',($_REQUEST['announceposition']=='no')?'silence/1':'queue-thereare',0),  //si no, reproducir sin sonido
+		array($account,'queue-callswaiting',($_REQUEST['announceposition']=='no')?'silence/1':'queue-callswaiting',0),  //si no, reproducir sin sonido
+		array($account,'queue-thankyou',($_REQUEST['announceposition']=='no')?'':'queue-thankyou',0),  //si no, reproducir sin sonido
 		array($account,'periodic-announce-frequency',($_REQUEST['pannouncefreq'])?$_REQUEST['pannouncefreq']:'0',0),
 		array($account,'monitor-format',($_REQUEST['monitor-format'])?$_REQUEST['monitor-format']:'',0),
 		array($account,'monitor-join','yes',0),
@@ -131,7 +131,7 @@ function queues_add(
 			0);
 	}
 
-	//there can be multiple members
+	//puede haber varios miembros
 	if (isset($members)) {
 		$count = 0;
 		$members = array_unique($members);
@@ -176,7 +176,7 @@ function queues_add(
 	$monitor_type	= isset($monitor_type) ? $monitor_type:'';
 	$monitor_heard	= isset($monitor_heard) ? $monitor_heard:'0';
 	$monitor_spoken	= isset($monitor_spoken) ? $monitor_spoken:'0';
-	// Assumes it has just been deleted
+	// Se asume que acaba de eliminarse
 	$sql = "INSERT INTO queues_config (
 				extension,
 				descr,
@@ -229,7 +229,7 @@ function queues_add(
 				'$monitor_spoken')	";
 	$results = sql($sql);
 
-  // store dynamic member data in astDB
+  // almacenar los datos de miembros dinámicos en astDB
 	if ($astman) {
 		$dynmembers = array_unique($dynmembers);
 		foreach($dynmembers as $member){
@@ -261,7 +261,7 @@ function queues_del($account) {
  		die_issabelpbx($result->getMessage().$sql);
     }
 
-	//remove dynamic memebers from astDB
+	//eliminar los miembros dinámicos de astDB
 	if ($astman) {
 	  $astman->database_deltree('QPENALTY/'.$account);
 	} else {
@@ -269,7 +269,7 @@ function queues_del($account) {
 	}
 }
 
-//get the existing queue extensions
+//obtener las extensiones de cola existentes
 //
 function queues_list($listall=false) {
     global $db;
@@ -323,17 +323,17 @@ function queues_get($account, $queues_conf_only=false) {
     }
 
 	$account = q($account);
-	//get all the variables for the queue
+	//obtener todas las variables de la cola
 	$sql = "SELECT keyword,data FROM queues_details WHERE id = $account";
 	$results = $db->getAssoc($sql);
 	if (empty($results)) {
 		return array();
 	}
 
-	//okay, but there can be multiple member variables ... do another select for them
+	//bien, pero puede haber varias variables de miembros ... hacer otro select para ellas
 	$results['member'] = queues_get_static_members($account);
 
-	//if 'queue-youarenext=queue-youarenext', then assume we want to announce position
+	//si 'queue-youarenext=queue-youarenext', asumir que se quiere anunciar la posición
 	if (!$queues_conf_only) {
 		if(isset($results['queue-youarenext']) && $results['queue-youarenext'] == 'queue-youarenext') {
 			$results['announce-position'] = 'yes';
@@ -342,7 +342,7 @@ function queues_get($account, $queues_conf_only=false) {
 		}
 	}
 
-	//if 'eventmemberstatusoff=Yes', then assume we want to 'eventmemberstatus=no'
+	//si 'eventmemberstatusoff=Yes', asumir que se quiere 'eventmemberstatus=no'
 	if(isset($results['eventmemberstatusoff'])) {
 		if (strtolower($results['eventmemberstatusoff']) == 'yes') {
 			$results['eventmemberstatus'] = 'no';
@@ -384,11 +384,11 @@ function queues_get($account, $queues_conf_only=false) {
 		$results['monitor_heard']   = $config['monitor_heard'];
 		$results['monitor_spoken']   = $config['monitor_spoken'];
 
-		// TODO: why the str_replace?
+		// TODO: ¿por qué el str_replace?
     		//
 		if ($astman) {
 			$account = str_replace("'",'',$account);
-			//get dynamic members priority from astDB
+			//obtener la prioridad de los miembros dinámicos desde astDB
 			$get = $astman->database_show('QPENALTY/'.$account.'/agents');
 			if($get){
 				foreach($get as $key => $value){
@@ -417,7 +417,7 @@ function queues_get($account, $queues_conf_only=false) {
 			$arr = ivr_get_details($config['ivr_id']);
 			if( isset($arr['announcement']) && $arr['announcement'] != '') {
 				$periodic = recordings_get_file($arr['announcement']);
-				// We need to strip off all but the first sound file of any compound sound files
+				// Hay que quitar todos los archivos de sonido de un sonido compuesto salvo el primero
 				$periodic_arr = explode("&", $periodic);
 				$results['periodic-announce'] = $periodic_arr[0];
 			}
@@ -428,7 +428,7 @@ function queues_get($account, $queues_conf_only=false) {
 			$arr = vqplus_callback_get($config['callback_id']);
 			if( isset($arr['announcement']) && $arr['announcement'] != '') {
 				$periodic = recordings_get_file($arr['announcement']);
-				// We need to strip off all but the first sound file of any compound sound files
+				// Hay que quitar todos los archivos de sonido de un sonido compuesto salvo el primero
 				$periodic_arr = explode("&", $periodic);
 				$results['periodic-announce'] = $periodic_arr[0];
 			}

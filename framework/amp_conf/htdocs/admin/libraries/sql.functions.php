@@ -1,14 +1,14 @@
 <?php
-/* queries database using PEAR.
-*  $type can be query, getAll, getRow, getCol, getOne, etc
-*  $fetchmode can be DB_FETCHMODE_ORDERED, DB_FETCHMODE_ASSOC, DB_FETCHMODE_OBJECT
-*  returns array, unless using getOne
+/* consulta la base de datos usando PEAR.
+*  $type puede ser query, getAll, getRow, getCol, getOne, etc.
+*  $fetchmode puede ser DB_FETCHMODE_ORDERED, DB_FETCHMODE_ASSOC, DB_FETCHMODE_OBJECT
+*  devuelve un array, a menos que se use getOne
 */
 function sql($sql,$type="query",$fetchmode=null) {
 	global $db;
 	$results = $db->$type($sql,$fetchmode);
 	
-	/* FUTURE
+	/* FUTURO:
 	switch($type) {
 		case "query":
 			$results = $db->$type($sql);
@@ -27,20 +27,20 @@ function sql($sql,$type="query",$fetchmode=null) {
 	return $results;
 }
 
-/**  Format input so it can be safely used as a literal in a query. 
- * Literals are values such as strings or numbers which get utilized in places
- * like WHERE, SET and VALUES clauses of SQL statements.
- * The format returned depends on the PHP data type of input and the database 
- * type being used. This simply calls PEAR's DB::smartQuote() function
- * @param  mixed  The value to go into the database
- * @return string  A value that can be safely inserted into an SQL query
+/**  Da formato a la entrada para que pueda usarse de forma segura como
+ * literal en una consulta. Los literales son valores como cadenas o números que se usan en
+ * lugares como las cláusulas WHERE, SET y VALUES de las sentencias
+ * SQL. El formato devuelto depende del tipo de dato PHP de la entrada y del tipo
+ * de base de datos usado. Esto simplemente llama a la función DB::smartQuote() de PEAR
+ * @param mixed El valor que irá a la base de datos
+ * @return string Un valor que se puede insertar de forma segura en una consulta SQL
  */
 function q(&$value) {
 	global $db;
 	return $db->quoteSmart($value);
 }
 
-// sql text formatting -- couldn't see that one was available already
+// formato de texto sql -- no vi que ya hubiera uno disponible
 function sql_formattext($txt) {
 	global $db;
 	if (isset($txt)) {
@@ -58,7 +58,7 @@ function execSQL( $file ) {
 	global $db;
 	$data = null;
 	
-	// run sql script
+	// ejecutar script sql
 	$fd = fopen( $file ,"r" );
 	
 	while (!feof($fd)) { 
@@ -75,23 +75,23 @@ function execSQL( $file ) {
 }
 
 /**
- * test if a pear::db object is an error
+ * probar si un objeto pear::db es un error
  * 
  * ====================================
- * THIS FUNCTION IS EXPERIMENTAL
+ * ESTA FUNCIÓN ES EXPERIMENTAL
  * ====================================
  *
- * @pram object - the results of a query
- * @pram mixed function or an array($object, 'method') to call on error
- * @pram int - desired debug level
- * @pram array an array of variables to pass to the action function
+ * @pram object - los resultados de una consulta
+ * @pram mixed función o un array($object, 'method') a llamar en caso de error
+ * @pram int - nivel de depuración deseado
+ * @pram array un array de variables a pasar a la función de acción
  *
- * @returns true if the object is an error and false if the query was successful
+ * @returns true si el objeto es un error y false si la consulta tuvo éxito
  *
  * @example $q = $db->getOne('select foo from bar'); db_e($q);
  * @example $q = $db->getOne('select foo from bar'); 
  * if (db_e($q, '')) {
- *	//do error handling here
+ *	//hacer el manejo de errores aquí
  * }
  */
 function db_e($obj, $action = 'die_issabelpbx', $debug_level = 4, $args = '') {
@@ -116,10 +116,10 @@ function db_e($obj, $action = 'die_issabelpbx', $debug_level = 4, $args = '') {
 					break;
 			}
 			
-			// $action is a callable: a function name or array($object, 'method')
+			// $action es un callable: un nombre de función o array($object, 'method')
 			if (is_array($args)) {
 				$args['error'] = $db_dbug;
-				// PHP 8 treats string keys as named arguments; pass positionally
+				// PHP 8 trata las claves de cadena como argumentos con nombre; pasar de forma posicional
 				call_user_func_array($action, array_values($args));
 			} else {
 				call_user_func($action, $db_dbug);

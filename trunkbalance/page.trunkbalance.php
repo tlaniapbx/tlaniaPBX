@@ -2,17 +2,17 @@
 
 isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
 
-//the item we are currently displaying
+//el elemento que se muestra actualmente
 isset($_REQUEST['extdisplay'])?$extdisplay=$_REQUEST['extdisplay']:$extdisplay='';
 
-// don't know what this line does - lg
-$dispnum = "trunkbalance"; //used for switch on config.php
+// no sé qué hace esta línea - lg
+$dispnum = "trunkbalance"; //usado para el switch en config.php
 
 $tabindex = 0;
 
 
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 if(isset($_POST['action'])) {
 	switch ($action) {
 		case "add":
@@ -42,7 +42,7 @@ if(isset($_POST['action'])) {
 	}
 }
 
-//get list of trunks
+//obtener la lista de trunks
 $rnaventries = array();
 $trunkbalances = trunkbalance_list();
 foreach ($trunkbalances as $trunkbalance) {
@@ -61,13 +61,13 @@ $helptext = __("Each Balanced Trunk is an outbound trunk associated with a set o
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 if ($extdisplay){ 
-	//get details for this source
+	//obtener los detalles de esta fuente
     $thisItem = trunkbalance_get($extdisplay);
 } else {
 	$thisItem = Array( 'description' => null, 'desttrunk_id' => null, 'disabled' => null, 'dp_andor' => null, 'notdp_andor' => null, 'timegroup_id' => null, 'billing_cycle'=>null, 'billing_day'=>null, 'count_inbound'=>null, 'count_unanswered'=>null);
 }
 
-// get current verson of module
+// obtener la versión actual del módulo
 $module_local = trunkbalance_xml2array(__DIR__ . "/module.xml");
 	
 ?>

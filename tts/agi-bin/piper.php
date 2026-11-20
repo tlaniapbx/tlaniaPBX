@@ -39,7 +39,7 @@ function piper_tts($text) {
     $escapedText = escapeshellarg($text);
     $escapedVoice = escapeshellarg($voice);
     
-    // Construct the command
+    // Construir el comando
     $command = sprintf('echo %s | piper --model /usr/local/piper/voices/%s --output_file %s',
         $escapedText,
         $escapedVoice,

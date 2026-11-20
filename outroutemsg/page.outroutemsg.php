@@ -4,14 +4,14 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 define (DEFAULT_MSG, -1);
 define (CONGESTION_TONE, -2);
 
-$dispnum = 'outroutemsg'; //used for switch on config.php
+$dispnum = 'outroutemsg'; //usado para el switch en config.php
 $tabindex = 0;
 
 $action  = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 $type  = isset($_REQUEST['type']) ? $_REQUEST['type'] : 'tool';
 $tresults = recordings_list();
 
-// do if we are submitting a form
+// hacer si se está enviando un formulario
 if($action){
 	$default_msg_id      = isset($_REQUEST['default_msg_id'])      ? trim($_REQUEST['default_msg_id'])      : DEFAULT_MSG;
 	$intracompany_msg_id = isset($_REQUEST['intracompany_msg_id']) ? trim($_REQUEST['intracompany_msg_id']) : DEFAULT_MSG;
@@ -31,7 +31,7 @@ if($action){
 }
 
 
-// get the outroutemsg settings if not a submit
+// obtener la configuración de outroutemsg si no es un envío
 //
 if ($action != 'submit') {
 	$outroutemsg_settings = outroutemsg_get();

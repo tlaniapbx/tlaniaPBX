@@ -3,35 +3,35 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
-/* Email handed to the audio-email.pl System() command: strip it to a
-   conservative charset and only keep it when it is still a valid address,
-   otherwise return an empty string (audio-email.pl then uses its default).
-   The dialplan applies the same whitelist through FILTER(), and
-   dictate_update() stores only sanitized addresses. */
+/* Email entregado al comando System() de audio-email.pl: se reduce a un
+   conjunto de caracteres conservador y solo se conserva si sigue siendo una dirección válida;
+   de lo contrario devuelve una cadena vacía (audio-email.pl usa entonces su valor por defecto).
+   El dialplan aplica la misma lista blanca mediante FILTER(), y
+   dictate_update() guarda solo direcciones saneadas. */
 function dictate_safe_email($value) {
 	$value = preg_replace('/[^A-Za-z0-9._%+\-@]/', '', (string)$value);
 	return filter_var($value, FILTER_VALIDATE_EMAIL) ? $value : '';
 }
 
-/* Name used in the audio-email.pl System() subject: letters, digits, spaces
-   and basic punctuation only, so no shell or dialplan metacharacter
-   survives. The dialplan applies the same whitelist through FILTER(). */
+/* Nombre usado en el asunto de System() de audio-email.pl: solo letras, dígitos, espacios
+   y puntuación básica, de modo que no sobreviva ningún metacarácter de shell ni de dialplan.
+   El dialplan aplica la misma lista blanca mediante FILTER(). */
 function dictate_safe_name($value) {
 	return preg_replace('/[^A-Za-z0-9 .,\-]/', '', (string)$value);
 }
 
-/* Filename the caller typed with Read() and that the System() command
-   hands to audio-email.pl (which runs it through sox): letters, digits,
-   spaces and basic filename punctuation only, so no shell or dialplan
-   metacharacter or path separator survives. The dialplan applies the same
-   whitelist through FILTER(). */
+/* Nombre de archivo que el llamante tecleó con Read() y que el comando System()
+   entrega a audio-email.pl (que lo pasa por sox): solo letras, dígitos,
+   espacios y puntuación básica de nombres de archivo, de modo que no sobreviva ningún
+   metacarácter de shell ni de dialplan ni separador de ruta. El dialplan aplica la misma
+   lista blanca mediante FILTER(). */
 function dictate_safe_filename($value) {
 	return preg_replace('/[^A-Za-z0-9 ._\-]/', '', (string)$value);
 }
 
-/* Format handed to audio-email.pl (gsm|wav|ogg, fed to sox -t): keep
-   lowercase alphanumerics only. dictate_update() stores only sanitized
-   formats and the dialplan applies the same whitelist through FILTER(). */
+/* Formato entregado a audio-email.pl (gsm|wav|ogg, pasado a sox -t): conserva
+   solo alfanuméricos en minúsculas. dictate_update() guarda solo formatos
+   saneados y el dialplan aplica la misma lista blanca mediante FILTER(). */
 function dictate_safe_format($value) {
 	return preg_replace('/[^a-z0-9]/', '', strtolower((string)$value));
 }
@@ -39,7 +39,7 @@ function dictate_safe_format($value) {
 function dictate_get_config($engine) {
 	$modulename = 'dictate';
 	
-	// This generates the dialplan
+	// Esto genera el dialplan
 	global $ext;  
 	global $asterisk_conf;
 	switch($engine) {
@@ -68,9 +68,9 @@ function dictate_dodictate($c) {
 	global $ext;
 	global $asterisk_conf;
 
-	$id = "app-dictate-record"; // The context to be included
+	$id = "app-dictate-record"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id); // Agrega el include desde from-internal
 	$ext->add($id, $c, '', new ext_answer(''));
 	$ext->add($id, $c, '', new ext_macro('user-callerid'));
 	$ext->add($id, $c, '', new ext_NoOp('CallerID is ${AMPUSER}'));
@@ -86,8 +86,8 @@ function dictate_senddictate($c) {
 	global $ext;
 	global $asterisk_conf;
 
-	$id = "app-dictate-send"; // The context to be included
-	$ext->addInclude('from-internal-additional', $id); // Add the include from from-internal
+	$id = "app-dictate-send"; // El contexto a incluir
+	$ext->addInclude('from-internal-additional', $id); // Agrega el include desde from-internal
 	$ext->add($id, $c, '', new ext_answer(''));
 	$ext->add($id, $c, '', new ext_macro('user-callerid'));
 	$ext->add($id, $c, '', new ext_NoOp('CallerID is ${AMPUSER}'));
@@ -100,10 +100,10 @@ function dictate_senddictate($c) {
 	$ext->add($id, $c, '', new ext_setvar('DICTFMT','${DB(AMPUSER/${AMPUSER}/dictate/format)}'));
 	$ext->add($id, $c, '', new ext_setvar('NAME','${DB(AMPUSER/${AMPUSER}/cidname)}'));
 	$ext->add($id, $c, '', new ext_playback('dictation-being-processed'));
-	// DICTFILE is typed by the caller with Read(), DICTFMT/DICTEMAIL/NAME
-	// come from ASTDB (user-set format, email and CID name), so filter them
-	// with the dictate_safe_*() whitelists right where the System()
-	// arguments are built
+	// DICTFILE lo teclea el llamante con Read(); DICTFMT/DICTEMAIL/NAME
+	// vienen de ASTDB (formato, email y nombre CID definidos por el usuario), así que se filtran
+	// con las listas blancas dictate_safe_*() justo donde se construyen
+	// los argumentos de System()
 	$ext->add($id, $c, '', new ext_system($asterisk_conf['astvarlibdir'].'/bin/audio-email.pl --file '.$asterisk_conf['astdatadir'].'/sounds/dictate/${AMPUSER}/${FILTER(A-Za-z0-9 ._-,${DICTFILE})}.raw --attachment dict-${FILTER(A-Za-z0-9 ._-,${DICTFILE})} --format ${FILTER(a-z0-9,${DICTFMT})} --to ${FILTER(-A-Za-z0-9._%+@,${DICTEMAIL})} --subject "Dictation from ${FILTER(-A-Za-z0-9 .\,(),${NAME})} Attached"'));
 	$ext->add($id, $c, '', new ext_playback('dictation-sent'));
 	$ext->add($id, $c, '', new ext_macro('hangupcall'));
@@ -117,18 +117,18 @@ function dictate_configpageinit($pagename) {
 	$extension = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
 	$tech_hardware = isset($_REQUEST['tech_hardware'])?$_REQUEST['tech_hardware']:null;
 
-	// We only want to hook 'users' or 'extensions' pages.
+	// Solo queremos enganchar las páginas 'users' o 'extensions'.
 	if ($pagename != 'users' && $pagename != 'extensions') 
 		return true;
-	// On a 'new' user, 'tech_hardware' is set, and there's no extension. Hook into the page.
+	// En un usuario 'new' tech_hardware está establecido y no hay extensión. Engancha la página.
 	if ($tech_hardware != null || $pagename == 'users') {
 		dictation_applyhooks();
 		$currentcomponent->addprocessfunc('dictate_configprocess', 8);
 	} elseif ($action=="add") {
-		// We don't need to display anything on an 'add', but we do need to handle returned data.
+		// No necesitamos mostrar nada en un 'add', pero sí manejar los datos devueltos.
 		$currentcomponent->addprocessfunc('dictate_configprocess', 8);
 	} elseif ($extdisplay != '') {
-		// We're now viewing an extension, so we need to display _and_ process.
+		// Ahora estamos viendo una extensión, así que hay que mostrar _y_ procesar.
 		dictation_applyhooks();
 		$currentcomponent->addprocessfunc('dictate_configprocess', 8);
 	}
@@ -146,24 +146,24 @@ function dictation_applyhooks() {
 	$currentcomponent->addoptlistitem('dictfmt', 'gsm', 'GSM');
 	$currentcomponent->addoptlistitem('dictfmt', 'wav', 'WAV');
 	$currentcomponent->setoptlistopts('dictfmt', 'sort', false);
-	// Add the 'process' function - this gets called when the page is loaded, to hook into 
-	// displaying stuff on the page.
+	// Agrega la función 'process': se llama cuando se carga la página, para engancharse a
+	// mostrar cosas en la página.
 	$currentcomponent->addguifunc('dictate_configpageload');
 
 }
 
-// This is called before the page is actually displayed, so we can use addguielem().
+// Se llama antes de mostrar la página, así que podemos usar addguielem().
 function dictate_configpageload() {
 	global $currentcomponent;
 
-	// Init vars from $_REQUEST[]
+	// Inicializa las variables desde $_REQUEST[]
 	$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 	$extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
 	
-	// Don't display this stuff it it's on a 'This xtn has been deleted' page.
+	// No mostrar esto si es una página de 'Esta extensión ha sido eliminada'.
 	if ($action != 'del') {
 		$dibox = dictate_get($extdisplay);
-		// Defaults are in dictate_get, if they're not set.
+		// Los valores por defecto están en dictate_get, si no están establecidos.
 		$dodict = $dibox['enabled'];
 		$email = $dibox['email'];
 		$format = $dibox['format'];
@@ -177,7 +177,7 @@ function dictate_configpageload() {
 }
 
 function dictate_configprocess() {
-	//create vars from the request
+	//crea variables a partir del request
 	$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 	$ext = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
 	$extn = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
@@ -203,7 +203,7 @@ function dictate_get($xtn) {
 	global $astman;
 	global $amp_conf;
 
-	// Retrieve the dictation configuraiton from this user from ASTDB
+	// Obtiene de ASTDB la configuración de dictado de este usuario
 	if ($astman) {
     $ena = $astman->database_get("AMPUSER",$xtn."/dictate/enabled");
     $format = $astman->database_get("AMPUSER",$xtn."/dictate/format");
@@ -211,9 +211,9 @@ function dictate_get($xtn) {
 	} else {
 		fatal("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
-	// If it's blank, set it to disabled
+	// Si está en blanco, lo establece como deshabilitado
 	if (!$ena) { $ena = "disabled"; }
-	// Default format is ogg
+	// El formato por defecto es ogg
 	if (!$format) { $format = "ogg"; }
 
 	return array('enabled' => $ena, 'format' => $format, 'email' => $email);
@@ -226,7 +226,7 @@ function dictate_update($ext, $ena, $fmt, $email) {
 	if ($ena === 'disabled') {
 		dictate_del($ext);
 	} else {
-		// Update the settings in ASTDB
+		// Actualiza los ajustes en ASTDB
 	  if ($astman) {
 		  $astman->database_put("AMPUSER",$ext."/dictate/enabled",$ena);
 		  $astman->database_put("AMPUSER",$ext."/dictate/format",dictate_safe_format($fmt));
@@ -241,7 +241,7 @@ function dictate_del($ext) {
 	global $astman;
 	global $amp_conf;
 
-	// Clean up the tree when the user is deleted
+	// Limpia el árbol cuando se elimina el usuario
   if ($astman) {
     $astman->database_deltree("AMPUSER/$ext/dictate");
   } else {

@@ -47,7 +47,7 @@ switch ($action) {
 $rnaventries = array();
 $list   = customappsreg_customdests_list();
 foreach($list as $row) {
-	// description is stored htmlentities()-encoded by this page: decode first so it is escaped exactly once
+	// la descripción se guarda codificada con htmlentities() por esta página: decodificar primero para que se escape exactamente una vez
 	$descr = $row['description'] != '' ? html_entity_decode($row['description'], ENT_QUOTES, 'UTF-8') : '('.$row['custom_dest'].')';
     $rnaventries[] = array($row['custom_dest'],htmlspecialchars((string)$descr, ENT_QUOTES, 'UTF-8'),'','');
 }
@@ -57,7 +57,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <?php
 
 if ($extdisplay != '') {
-	// load
+	// cargar
 	$row = customappsreg_customdests_get($extdisplay);
 	$description = $row['description'];
 	$notes       = $row['notes'];
@@ -165,7 +165,7 @@ function insertDest() {
 		customDest.value = dest;
 	}
 
-	// reset element
+	// restablecer el elemento
 	document.getElementById('insdest').value = '';
 }
 
@@ -174,10 +174,10 @@ function checkCustomDest(theForm) {
 	var msgInvalidCustomDest = "<?php echo __('Invalid Destination, must not be blank, must be formatted as: context,exten,pri'); ?>";
 	var msgInvalidDescription = "<?php echo __('Invalid description specified, must not be blank'); ?>";
 
-	// Make sure the custom dest is in the form "context,exten,pri"
+	// Asegurarse de que el destino personalizado tenga la forma "context,exten,pri"
 	var re = /[^,]+,[^,]+,[^,]+/;
 
-	// form validation
+	// validación del formulario
 	defaultEmptyOK = false;	
 
 	if (isEmpty(theForm.extdisplay.value) || !re.test(theForm.extdisplay.value)) {
@@ -191,5 +191,5 @@ function checkCustomDest(theForm) {
 }
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

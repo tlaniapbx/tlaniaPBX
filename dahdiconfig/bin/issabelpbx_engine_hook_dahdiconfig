@@ -1,29 +1,29 @@
 #!/bin/bash
-# This script is called when the user executes 'amportal start/stop/chown'
+# Este script se llama cuando el usuario ejecuta 'amportal start/stop/chown'
 #
-# The engine sources it as root only from the root-owned package copy in
-# /usr/libexec/issabelpbx. DAHDIEXEC and the other DAHDI* settings come from
-# amportal.conf, which the asterisk user (the web GUI) can change, so as root:
-#  - DAHDIEXEC runs only when it and every directory above it belong to root
-#    and nobody else can write them (dahdiconfig_trusted_path), and runs the resolved path;
-#  - only /etc/dahdi/system.conf is handed to asterisk, with chown -h (a link
-#    there changes the link, never its target). /etc/dahdi/modules (module
-#    names root modprobes), /etc/modprobe.d/dahdi.conf ("install" lines run
-#    commands as root) and /etc/wanpipe/global.conf stay root's: giving them to
-#    the web user would give it root.
+# El motor lo carga (source) como root solo desde la copia del paquete, propiedad de root, en
+# /usr/libexec/issabelpbx. DAHDIEXEC y los demás ajustes DAHDI* vienen de
+# amportal.conf, que el usuario asterisk (la GUI web) puede modificar, así que como root:
+#  - DAHDIEXEC se ejecuta solo cuando él y cada directorio por encima pertenecen a root
+#    y nadie más puede escribirlos (dahdiconfig_trusted_path), y se ejecuta la ruta resuelta;
+#  - solo /etc/dahdi/system.conf se entrega a asterisk, con chown -h (un enlace
+#    ahí cambia el enlace, nunca su destino). /etc/dahdi/modules (nombres de módulos
+#    que root carga con modprobe), /etc/modprobe.d/dahdi.conf (las líneas "install" ejecutan
+#    comandos como root) y /etc/wanpipe/global.conf siguen siendo de root: dárselos a
+#    el usuario web le daría root.
 
-# The package installs this hook whether or not the dahdiconfig module is
-# installed; its settings (DAHDIEXEC ...) exist only while it is. Without them
-# this hook does nothing.
+# El paquete instala este hook esté o no instalado el módulo dahdiconfig;
+# sus ajustes (DAHDIEXEC ...) existen solo mientras lo esté. Sin ellos
+# este hook no hace nada.
 dahdiconfig_enabled() {
     [ -n "$DAHDIEXEC" ]
 }
 
-# Print the resolved path of $1 when root may run it: an existing regular file
-# that, like every directory above it, is owned by root and not writable by
-# group or others. The caller runs that resolved path, never "$1" itself: $1
-# comes from amportal.conf and may be a symlink asterisk can swap between the
-# check and the run.
+# Imprime la ruta resuelta de $1 cuando root puede ejecutarla: un archivo regular existente
+# que, como cada directorio por encima, pertenece a root y no es escribible por
+# grupo ni otros. El llamador ejecuta esa ruta resuelta, nunca "$1" en sí: $1
+# viene de amportal.conf y puede ser un enlace simbólico que asterisk podría cambiar entre la
+# verificación y la ejecución.
 dahdiconfig_trusted_path() {
     local p d
     p=$(readlink -f -- "$1" 2>/dev/null) || return 1
@@ -37,8 +37,8 @@ dahdiconfig_trusted_path() {
     printf '%s\n' "$p"
 }
 
-# Run DAHDIEXEC with $1. As root only its trusted resolved path (see above);
-# a non-root caller runs it with its own rights.
+# Ejecuta DAHDIEXEC con $1. Como root, solo su ruta resuelta de confianza (ver arriba);
+# un llamador que no es root lo ejecuta con sus propios permisos.
 dahdiconfig_run_exec() {
     local p
     if [ "$(id -u)" -ne 0 ]; then
@@ -51,25 +51,25 @@ dahdiconfig_run_exec() {
     fi
 }
 
-#function to start our drivers
+#función para iniciar nuestros drivers
 function dahdiconfig_start_it_up() {
     dahdiconfig_enabled || return 0
     if which wanrouter > /dev/null 2>&1
         then
             echo STARTING WANROUTER FOR SANGOMA CARDS
             exe=$(which wanrouter)
-            #Capture Wanrouter output so that we don't get useless information if wanrouter exits other than 0
+            #Captura la salida de wanrouter para no mostrar información inútil si wanrouter sale con un código distinto de 0
             msg=$("$exe" start 2>&1)
-            #get exit status of command above
+            #obtiene el estado de salida del comando anterior
             status=$?
-            #if exits status was anything but 0 then we don't have wanpipe cards installed, don't display output
+            #si el estado de salida no fue 0, no hay tarjetas wanpipe instaladas; no muestra la salida
             if [ $status -ne 0 ]; then
                 echo No Wanrouter Cards Installed
             else
-                #Display output of the wanrouter
+                #Muestra la salida de wanrouter
                 echo "$msg"
                 echo Wanrouter Started
-                #wanrouter starts dahdi for us so we dont need to continue
+                #wanrouter inicia dahdi por nosotros, así que no hace falta continuar
                 return 0
             fi
     fi
@@ -88,13 +88,13 @@ function dahdiconfig_start_it_up() {
     fi
 }
 
-#Store the command variable outside of the function context
+#Guarda la variable del comando fuera del contexto de la función
 f_command=$1
 
-#This happens AFTER asterisk has been stopped
+#Esto ocurre DESPUÉS de detener asterisk
 function stop_asterisk_hook_dahdiconfig() {
     dahdiconfig_enabled || return 0
-    #look for wanrouter. Echo output to null
+    #busca wanrouter. Envía la salida a null
     if which wanrouter > /dev/null 2>&1
         then
             echo STOPPING WANROUTER FOR SANGOMA CARDS
@@ -117,23 +117,23 @@ function stop_asterisk_hook_dahdiconfig() {
     fi
 }
 
-#This is a hack so we can start BEFORE asterisk starts
+#Esto es un hack para poder iniciar ANTES de que asterisk arranque
 if [ "$1" == "start" ]
     then
         dahdiconfig_start_it_up
 fi
 
-#chown our files to....us
+#hace chown de nuestros archivos a... nosotros
 function chown_asterisk_hook_dahdiconfig() {
     dahdiconfig_enabled || return 0
-    #Check for System.conf
+    #Revisa System.conf
     if [ -n "$DAHDISYSTEMLOC" ] && [ -f "$DAHDISYSTEMLOC" ]
         then
-            #Change permissions regardless (-h: a link itself, never its target)
+            #Cambia los permisos de todos modos (-h: el enlace en sí, nunca su destino)
             chown -h "$AMPASTERISKUSER:$AMPASTERISKGROUP" /etc/dahdi/system.conf
     fi
-    # root-only on purpose, see the top of this file; the notice is for a
-    # person running amportal, not for module_admin/retrieve_conf logs
+    # solo para root a propósito, ver el inicio de este archivo; el aviso es para
+    # una persona que ejecuta amportal, no para los logs de module_admin/retrieve_conf
     if [ "$(id -u)" -ne 0 ] || [ ! -t 2 ]; then
         return 0
     fi

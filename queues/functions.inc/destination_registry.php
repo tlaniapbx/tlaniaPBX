@@ -1,11 +1,11 @@
 <?php
-// The destinations this module provides
-// returns a associative arrays with keys 'destination' and 'description'
+// Los destinos que provee este módulo
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
 function queues_destinations() {
-	//get the list of all exisiting
+	//obtener la lista de todos los existentes
 	$results = queues_list(true);
 	
-	//return an associative array with destination and description
+	//devolver un arreglo asociativo con destino y descripción
 	if (isset($results)) {
 		foreach($results as $result){
 				$extens[] = array('destination' => 'ext-queues,'.$result['0'].',1', 'description' => $result['1'].' &lt;'.$result['0'].'&gt;');

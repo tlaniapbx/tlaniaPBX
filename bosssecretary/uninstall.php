@@ -2,7 +2,7 @@
 
 
 
-// shall delete features codes
+// se eliminarán los códigos de función
 
 $fct = new featurecode('bosssecretary', 'bsc_toggle');
 $fcu = new featurecode('bosssecretary', 'bsc_on');
@@ -18,16 +18,16 @@ unset($fcl);
 unset($fcu);
 unset($fct);
 
-// deleted features codes
+// códigos de función eliminados
 
-// shall delete bosssecretary tree
+// se eliminará el árbol de bosssecretary
 
 global $astman;
 global $amp_conf;
 
 
 
-//add details to astdb
+//agregar detalles a astdb
 if ($astman) {
         $astman->database_deltree("bosssecretary/group");
 } else {
@@ -35,6 +35,6 @@ if ($astman) {
 }
 
 
-// deleted bosssecretary tree
+// árbol de bosssecretary eliminado
 
 ?>

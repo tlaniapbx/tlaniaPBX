@@ -1,7 +1,7 @@
 <?php /* $Id:$ */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-  /* Determines how many columns per row for the codecs and formats the table */
+  /* Determina cuántas columnas por fila para los códecs y da formato a la tabla */
   $cols_per_row   = 4;
   $width          = (100.0 / $cols_per_row);
   $tabindex       = 0;
@@ -29,7 +29,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
     'siren14'  => '',
     );
 
-  // With the new sorting, the vars should come to us in the sorted order so just use that
+  // Con el nuevo ordenamiento, las variables deberían llegar ya ordenadas, así que usarlas tal cual
   //
   $pri = 1;
   foreach (array_keys($post_codec) as $codec) {
@@ -44,7 +44,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
     'h264'  => '',
     );
 
-  // With the new sorting, the vars should come to us in the sorted order so just use that
+  // Con el nuevo ordenamiento, las variables deberían llegar ya ordenadas, así que usarlas tal cual
   //
   $pri = 1;
   foreach (array_keys($post_vcodec) as $vcodec) {
@@ -93,7 +93,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
   }
 
 switch ($action) {
-  case "edit":  //just delete and re-add
+  case "edit":  //simplemente eliminar y volver a agregar
     if (($errors = iaxsettings_edit($iax_settings)) !== true) {
       $error_displays = process_errors($errors);
     } else {
@@ -105,7 +105,7 @@ switch ($action) {
     }
   break;
   default:
-    /* only get them if first time load, if they pressed submit, use values from POST */
+    /* obtenerlas solo en la primera carga; si pulsaron enviar, usar los valores del POST */
     $iax_settings = iaxsettings_get();
 }
 $error_displays = array_merge($error_displays,iaxsettings_check_custom_files());
@@ -117,8 +117,8 @@ $error_displays = array_merge($error_displays,iaxsettings_check_custom_files());
 
 <?php
 
-  /* We massaged these above or they came from iaxsettings_get() if this is not
-   * from and edit. So extract them after sorting out the codec sub arrays.
+  /* Los procesamos arriba o vinieron de iaxsettings_get() si esto no es
+   * de una edición. Así que extraerlos después de ordenar los subarreglos de códecs.
 	 */
   $codecs = $iax_settings['codecs'];
   unset($iax_settings['codecs']);
@@ -128,7 +128,7 @@ $error_displays = array_merge($error_displays,iaxsettings_check_custom_files());
   unset($iax_settings['video_codecs']);
   uasort($video_codecs, 'cmp');
 
-  /* EXTRACT THE VARIABLE HERE - MAKE SURE THEY ARE ALL MASSAGED ABOVE */
+  /* EXTRAER LA VARIABLE AQUÍ - ASEGURARSE DE QUE TODAS SE PROCESARON ARRIBA */
 	//
   extract($iax_settings);
 
@@ -138,7 +138,7 @@ $error_displays = array_merge($error_displays,iaxsettings_check_custom_files());
   <table class='table is-borderless is-narrow'>
 
 <?php
-  /* if there were erros on the submit then create error box */
+  /* si hubo errores al enviar, crear el cuadro de errores */
   if (!empty($error_displays)) {
 ?>
   <tr>
@@ -420,7 +420,7 @@ END;
     $var_iax_custom_key = "iax_custom_key_$idx";
     $var_iax_custom_val = "iax_custom_val_$idx";
   }
-  $tabindex += 60; // make room for dynamic insertion of new fields
+  $tabindex += 60; // dejar espacio para la inserción dinámica de nuevos campos
 ?>
   <tr id="iax-custom-buttons">
     <td></td>
@@ -434,12 +434,12 @@ END;
 <script>
 $(function(){
 
-  /* Add a Custom Var / Val textbox */
+  /* Agregar una casilla de texto Custom Var / Val */
   $("#iax-custom-add").on('click',function(){
     addCustomField("","");
   });
 
-  /* Initialize Video Support settings and show/hide */
+  /* Inicializar la configuración de soporte de video y mostrar/ocultar */
   if (document.getElementById("videosupport1").checked) {
     $(".video-codecs").hide();
   }
@@ -450,7 +450,7 @@ $(function(){
     $(".video-codecs").hide();
   });
 
-  /* Initialize Jitter Buffer settings and show/hide */
+  /* Inicializar la configuración del Jitter Buffer y mostrar/ocultar */
   if (document.getElementById("jitterbuffer1").checked) {
     $(".jitter-buffer").hide();
   }
@@ -461,7 +461,7 @@ $(function(){
     $(".jitter-buffer").hide();
   });
 <?php
-  /* this will insert the addClass jquery calls to all id's in error */
+  /* esto insertará las llamadas jquery addClass para todos los id con error */
   if (!empty($error_displays)) {
     foreach ($error_displays as $js_disp) {
       echo "  ".$js_disp['js'];
@@ -472,7 +472,7 @@ $(function(){
 
 var theForm = document.editIax;
 
-/* Insert a iax_setting/iax_value pair of text boxes */
+/* Insertar un par de casillas de texto iax_setting/iax_value */
 function addCustomField(key, val) {
   var idx = $(".iax-custom").length;
   var idxp = idx - 1;
@@ -497,7 +497,7 @@ function addCustomField(key, val) {
 <?php echo form_action_bar(''); ?>
 <?php		
 
-/********** UTILITY FUNCTIONS **********/
+/********** FUNCIONES DE UTILIDAD **********/
 
 function process_errors($errors) {
   foreach($errors as $error) {
@@ -519,9 +519,9 @@ function iaxsettings_check_custom_files() {
   foreach ($custom_files as $file) {
     if (file_exists($file)) {
       $iax_conf = @parse_ini_file($file,true);
-      $main = true; // 1 is iax.conf, after that don't care
+      $main = true; // 1 es iax.conf, después de eso no importa
       foreach ($iax_conf as $section => $item) {
-        // If setting is an array, then it is a subsection
+        // Si la configuración es un arreglo, entonces es una subsección
         //
         if (!is_array($item)) {
           $msg =  sprintf(__("Settings in %s may override these. Those settings should be removed."),"<b>$file</b>");

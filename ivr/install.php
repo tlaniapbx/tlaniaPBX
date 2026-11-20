@@ -83,18 +83,18 @@ if($db->IsError($res)) {
 
 
 } else {
-    // Now, we need to check for upgrades.
-    // V1.0, old IVR. You shouldn't see this, but check for it anyway, and assume that it's 2.0
-    // V2.0, Original Release
-    // V2.1, added 'directorycontext' to the schema
-    // v2.2, announcement changed to support filenames instead of ID's from recordings table
+    // Ahora hay que comprobar las actualizaciones.
+    // V1.0, IVR antiguo. No debería verse, pero se comprueba de todos modos y se asume que es 2.0
+    // V2.0, versión original
+    // V2.1, se agregó 'directorycontext' al esquema
+    // v2.2, announcement cambió para soportar nombres de archivo en lugar de ID de la tabla recordings
     //
-    if($amp_conf["AMPDBENGINE"] != "sqlite3")  { // As of 2.5 these are all in the sqlite3 schema
-        // Add the col
+    if($amp_conf["AMPDBENGINE"] != "sqlite3")  { // Desde la 2.5 todos estos están en el esquema de sqlite3
+        // Agregar la columna
         $sql = "SELECT dircontext FROM ivr";
         $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
         if($db->IsError($check)) {
-            // add new field
+            // agregar campo nuevo
             $sql = 'ALTER TABLE ivr ADD COLUMN dircontext VARCHAR ( 50 ) DEFAULT "default"';
             $result = $db->query($sql);
             if($db->IsError($result)) {
@@ -103,7 +103,7 @@ if($db->IsError($res)) {
         }
 
         if ($ivr_modcurrentvers !== null && version_compare($ivr_modcurrentvers, "2.2", "<")) {
-            // Change existing records
+            // Cambiar los registros existentes
             $existing = sql("SELECT DISTINCT announcement FROM ivr WHERE displayname <> '__install_done' AND announcement IS NOT NULL", "getAll");
             foreach ($existing as $item) {
                 $recid = $item[0];
@@ -121,11 +121,11 @@ if($db->IsError($res)) {
             }
         }
     }
-    // Version 2.5.7 adds auto-return to IVR
+    // La versión 2.5.7 agrega auto-return al IVR
     $sql = "SELECT ivr_ret FROM ivr_dests";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($check)) {
-        // add new field
+        // agregar campo nuevo
         $sql = "ALTER TABLE ivr_dests ADD ivr_ret TINYINT(1) NOT NULL DEFAULT 0;";
         $result = $db->query($sql);
         if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -134,7 +134,7 @@ if($db->IsError($res)) {
     $results = array();
     $sql = "SELECT ivr_id, selection, dest FROM ivr_dests";
     $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
-    if (!$db->IsError($results)) { // error - table must not be there
+    if (!$db->IsError($results)) { // error: la tabla no debe existir
         foreach ($results as $result) {
             $old_dest  = $result['dest'];
             $ivr_id    = $result['ivr_id'];
@@ -151,11 +151,11 @@ if($db->IsError($res)) {
         }
     }
 
-    // Version 2.5.17 adds improved i and t destination handling
+    // La versión 2.5.17 agrega un manejo mejorado de los destinos i y t
     $sql = "SELECT alt_timeout FROM ivr";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($check)) {
-        // add new field
+        // agregar campo nuevo
         $sql = "ALTER TABLE ivr ADD alt_timeout VARCHAR(8);";
         $result = $db->query($sql);
         if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -163,7 +163,7 @@ if($db->IsError($res)) {
     $sql = "SELECT alt_invalid FROM ivr";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($check)) {
-        // add new field
+        // agregar campo nuevo
         $sql = "ALTER TABLE ivr ADD alt_invalid VARCHAR(8);";
         $result = $db->query($sql);
         if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -171,7 +171,7 @@ if($db->IsError($res)) {
     $sql = "SELECT `loops` FROM ivr";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($check)) {
-        // add new field
+        // agregar campo nuevo
         $sql = "ALTER TABLE ivr ADD `loops` TINYINT(1) NOT NULL DEFAULT 2;";
         $result = $db->query($sql);
         if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -179,13 +179,13 @@ if($db->IsError($res)) {
 
 
 
-    // Version 2.5 migrate to recording ids
+    // Versión 2.5: migrar a ids de grabación
     //
     outn(__("Checking if announcements need migration.."));
     $sql = "SELECT announcement_id FROM ivr";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($check)) {
-        //  Add announcement_id field
+        //  Agregar el campo announcement_id
         //
         out(__("migrating"));
         outn(__("adding announcement_id field.."));
@@ -198,7 +198,7 @@ if($db->IsError($res)) {
             out(__("ok"));
         }
 
-        // Get all the valudes and replace them with announcement_id
+        // Obtener todos los valores y reemplazarlos por announcement_id
         //
         outn(__("migrate to recording ids.."));
         $sql = "SELECT `ivr_id`, `announcement` FROM `ivr`";
@@ -226,7 +226,7 @@ if($db->IsError($res)) {
         }
         out(sprintf(__("migrated %s entries"),$count));
 
-        // Now remove the old recording field replaced by new id field
+        // Ahora eliminar el antiguo campo recording reemplazado por el nuevo campo id
         //
         outn(__("dropping announcement field.."));
         $sql = "ALTER TABLE `ivr` DROP `announcement`";
@@ -241,13 +241,13 @@ if($db->IsError($res)) {
         out(__("already migrated"));
     }
 
-    // Version 2.5.19 add invalid and timeout messages
+    // La versión 2.5.19 agrega mensajes de inválido y timeout
     //
     outn(__("Checking for timeout_id.."));
     $sql = "SELECT timeout_id FROM ivr";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($check)) {
-        //  Add timeout_id field
+        //  Agregar el campo timeout_id
         //
         $sql = "ALTER TABLE ivr ADD timeout_id INTEGER DEFAULT null";
         $result = $db->query($sql);
@@ -264,7 +264,7 @@ if($db->IsError($res)) {
     $sql = "SELECT invalid_id FROM ivr";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($check)) {
-        //  Add invalid_id field
+        //  Agregar el campo invalid_id
         //
         $sql = "ALTER TABLE ivr ADD invalid_id INTEGER DEFAULT null";
         $result = $db->query($sql);
@@ -282,7 +282,7 @@ if($db->IsError($res)) {
     $sql = "SELECT retvm FROM ivr";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($check)) {
-        //  Add retvm field
+        //  Agregar el campo retvm
         //
         $sql = "ALTER TABLE ivr ADD retvm VARCHAR(8);";
         $result = $db->query($sql);
@@ -305,16 +305,16 @@ if($db->IsError($res)) {
         out(__("posting notice about deprecated functionality"));
     }
 
-    //migrate to 2.10 tables
+    //migrar a las tablas de la 2.10
     out('Begining migration 2.10...');
 
-    //this is really superflorous, but the field may be lingering from the 2.5 days, so delete it just in case
+    //esto es realmente superfluo, pero el campo puede quedar de la época de la 2.5, así que se elimina por si acaso
     $check = $db->getRow('SELECT announcement FROM ivr', DB_FETCHMODE_ASSOC);
     if(!$db->IsError($check)) {
         sql("ALTER TABLE `ivr` DROP `announcement`");
     }
     
-     //this was installed perviously, but we perfer to use our old table when migrating
+     //esto se instaló previamente, pero preferimos usar nuestra tabla antigua al migrar
     sql('DROP TABLE ivr_details');
     sql('RENAME TABLE ivr TO ivr_details');
     sql('RENAME TABLE ivr_dests TO ivr_entries');
@@ -345,7 +345,7 @@ if($db->IsError($res)) {
     DROP dircontext');
     
     sql('DELETE FROM ivr_details WHERE name = "__install_done"');
-    //copy loops from invalid to timeout
+    //copiar los bucles de invalid a timeout
     sql('UPDATE ivr_details SET timeout_loops = invalid_loops');
     $ivr = $db->getAll('SELECT * FROM ivr_details', DB_FETCHMODE_ASSOC);
     if($db->IsError($ivr)) {
@@ -367,12 +367,12 @@ if($db->IsError($res)) {
         foreach ($ivr as $my => $i) {
 
             //INVALID
-            //if we have an invalid destination in entires, move it here
+            //si hay un destino inválido en las entradas, moverlo aquí
             if (isset($e[$i['id']]['i']) && $e[$i['id']]['i']) {
                 $ivr[$my]['invalid_destination'] = $e[$i['id']]['i']['dest'];
                 $ivr[$my]['invalid_ivr_ret'] = $e[$i['id']]['i']['ivr_ret'];
 
-                //if there are no invalid loops, set to disabled
+                //si no hay bucles inválidos, deshabilitarlo
                 if ($i['invalid_loops'] < 0) {
                     $ivr[$my]['invalid_loops'] = 'disabled';
                     $ivr[$my]['invalid_retry_recording'] = '';
@@ -380,19 +380,19 @@ if($db->IsError($res)) {
                     $ivr[$my]['invalid_destination'] = '';
                     $ivr[$my]['invalid_ivr_ret'] = '0';
 
-                //if there are zero disabled loops, we dont need a retry recording
+                //si hay cero bucles deshabilitados, no necesitamos una grabación de reintento
                 } elseif ($i['invalid_loops'] === 0) {
                     $ivr[$my]['invalid_retry_recording'] = '';
                     $ivr[$my]['invalid_recording'] = 'default';
 
-                //otherwise, set invalid retry to the save as invalid_recording
+                //de lo contrario, establecer el reintento inválido igual a invalid_recording
                 } elseif ($i['invalid_loops'] > 0) {
                     $ivr[$my]['invalid_retry_recording'] = $i['invalid_recording'];
                     $ivr[$my]['invalid_recording'] = 'default';
                     $ivr[$my]['invalid_ivr_ret'] = '0';
                 }
 
-            //if we DONT have an invalid destination, set everything to disbaled
+            //si NO hay destino inválido, deshabilitar todo
             } else {
                 $ivr[$my]['invalid_loops'] = 'disabled';
                 $ivr[$my]['invalid_retry_recording'] = '';
@@ -401,12 +401,12 @@ if($db->IsError($res)) {
             }
 
             //TIMEOUT
-            //if we have an invalid destination in entires, move it here
+            //si hay un destino inválido en las entradas, moverlo aquí
             if (isset($e[$i['id']]['t']) && $e[$i['id']]['t']) {
                 $ivr[$my]['timeout_destination'] = $e[$i['id']]['t']['dest'];
                 $ivr[$my]['timeout_ivr_ret'] = $e[$i['id']]['t']['ivr_ret'];
 
-                //if there are no timeout loops, set to disabled
+                //si no hay bucles de timeout, deshabilitarlo
                 if ($i['timeout_loops'] < 0) {
                     $ivr[$my]['timeout_loops'] = 'disabled';
                     $ivr[$my]['timeout_retry_recording'] = '';
@@ -414,18 +414,18 @@ if($db->IsError($res)) {
                     $ivr[$my]['timeout_destination'] = '';
                     $ivr[$my]['timeout_ivr_ret'] = '0';
 
-                //if there are zero disabled loops, we dont need a retry recording
+                //si hay cero bucles deshabilitados, no necesitamos una grabación de reintento
                 } elseif ($i['timeout_loops'] === 0) {
                     $ivr[$my]['timeout_retry_recording'] = '';
                     $ivr[$my]['timeout_recording'] = 'default';
                     
-                //otherwise, set timeout retry to the save as invalid_recording
+                //de lo contrario, establecer el reintento de timeout igual a invalid_recording
                 } elseif ($i['timeout_loops'] > 0) {
                     $ivr[$my]['timeout_retry_recording'] = $i['timeout_recording'];
                     $ivr[$my]['timeout_recording'] = 'default';
                 }
 
-            //if we DONT have an timeout destination, set everything to disbaled
+            //si NO hay destino de timeout, deshabilitar todo
             } else {
                 $ivr[$my]['timeout_loops'] = 'disabled';
                 $ivr[$my]['timeout_retry_recording'] = '';
@@ -434,12 +434,12 @@ if($db->IsError($res)) {
                 $ivr[$my]['timeout_ivr_ret'] = '0';
             }
             
-            //direct dial
+            //marcación directa
             if ($i['directdial'] == 'CHECKED') {
                 $ivr[$my]['directdial'] = 'ext-local';
             }
             
-            //remove unneeded array entires
+            //quitar las entradas innecesarias del arreglo
             unset($ivr[$my]['invalid_enabled'], $ivr[$my]['timeout_enabled']);
         }
     }
@@ -456,20 +456,20 @@ if($db->IsError($res)) {
         die_issabelpbx($res->getDebugInfo());
     }
     
-    //remove all legacy t or i dests
+    //quitar todos los destinos t o i heredados
     sql('DELETE FROM ivr_entries WHERE selection IN("t", "i")');
     sql('ALTER TABLE ivr_details DROP invalid_enabled, DROP timeout_enabled');
     
     out('Migration 2.10 done!');
 } 
 
-// Add timeout/invalid_append_announce if not there
+// Agregar timeout/invalid_append_announce si no existen
 //
 outn(__("Checking for timeout_append_announce.."));
 $sql = "SELECT timeout_append_announce FROM ivr_details";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if($db->IsError($check)) {
-    //  Add timeout_append_announce field
+    //  Agregar el campo timeout_append_announce
     //
     $sql = "ALTER TABLE ivr_details ADD timeout_append_announce tinyint(1) NOT NULL DEFAULT '1'";
     $result = $db->query($sql);
@@ -487,7 +487,7 @@ outn(__("Checking for invalid_append_announce.."));
 $sql = "SELECT invalid_append_announce FROM ivr_details";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if($db->IsError($check)) {
-    //  Add invalid_append_announce field
+    //  Agregar el campo invalid_append_announce
     //
     $sql = "ALTER TABLE ivr_details ADD invalid_append_announce tinyint(1) NOT NULL DEFAULT '1'";
     $result = $db->query($sql);
@@ -501,13 +501,13 @@ if($db->IsError($check)) {
     out(__("not needed"));
 }
 
-// Add timeout/invalid_ivr_ret if not there
+// Agregar timeout/invalid_ivr_ret si no existen
 //
 outn(__("Checking for timeout_ivr_ret.."));
 $sql = "SELECT timeout_ivr_ret FROM ivr_details";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if($db->IsError($check)) {
-    //  Add timeout_ivr_ret field
+    //  Agregar el campo timeout_ivr_ret
     //
     $sql = "ALTER TABLE ivr_details ADD timeout_ivr_ret tinyint(1) NOT NULL DEFAULT '0'";
     $result = $db->query($sql);
@@ -525,7 +525,7 @@ outn(__("Checking for invalid_ivr_ret.."));
 $sql = "SELECT invalid_ivr_ret FROM ivr_details";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if($db->IsError($check)) {
-    //  Add invalid_ivr_ret field
+    //  Agregar el campo invalid_ivr_ret
     //
     $sql = "ALTER TABLE ivr_details ADD invalid_ivr_ret tinyint(1) NOT NULL DEFAULT '0'";
     $result = $db->query($sql);
@@ -541,7 +541,7 @@ if($db->IsError($check)) {
 
 
 $issabelpbx_conf =& issabelpbx_conf::create();
-// Config Section
+// Sección de configuración
 $set = array();
 $set['value'] = false;
 $set['defaultval'] =& $set['value'];

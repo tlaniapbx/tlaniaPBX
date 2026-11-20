@@ -8,7 +8,7 @@ $tabindex = 0;
 $display='routing'; 
 $extdisplay=isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
-// Now check if the Copy Route submit button was pressed, in which case we duplicate the route
+// Ahora comprobar si se presionó el botón Copy Route, en cuyo caso se duplica la ruta
 //
 if (isset($_REQUEST['copyroute'])) {
   $action = 'copyroute';
@@ -16,10 +16,10 @@ if (isset($_REQUEST['copyroute'])) {
 
 $repotrunkdirection = isset($_REQUEST['repotrunkdirection'])?$_REQUEST['repotrunkdirection']:'';
 
-//this was effectively the sequence, now it becomes the route_id and the value past will have to change
+//esto era efectivamente la secuencia, ahora pasa a ser el route_id y el valor pasado tendrá que cambiar
 $repotrunkkey = isset($_REQUEST['repotrunkkey'])?$_REQUEST['repotrunkkey']:'0';
 
-// Check if they uploaded a CSV file for their route patterns
+// Comprobar si subieron un archivo CSV para los patrones de su ruta
 //
 if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '') {
   $fh = fopen($_FILES['pattern_file']['tmp_name'], 'r');
@@ -27,7 +27,7 @@ if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '')
     $csv_file = array();
     $index = array();
 
-    // Check first row, ingoring empty rows and get indices setup
+    // Comprobar la primera fila, ignorando las filas vacías, y configurar los índices
     //
     while (($row = fgetcsv($fh, 5000, ",", "\"", "\\")) !== false) {
       if (count($row) == 1 && $row[0] == '') {
@@ -46,7 +46,7 @@ if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '')
           break;
           }
         }
-        // If no headers then assume standard order
+        // Si no hay encabezados, asumir el orden estándar
         if (count($index) == 0) {
           $index['prepend'] = 0;
           $index['prefix'] = 1;
@@ -69,12 +69,12 @@ if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '')
 }
 
 //
-// Use a hash of the value inserted to get rid of duplicates
+// Usar un hash del valor insertado para eliminar duplicados
 $dialpattern_insert = array();
 $p_idx = 0;
 $n_idx = 0;
 
-// If we have a CSV file it replaces any existing patterns
+// Si hay un archivo CSV, reemplaza cualquier patrón existente
 //
 if (!empty($csv_file)) {
   foreach ($csv_file as $row) {
@@ -123,28 +123,28 @@ if (isset($_REQUEST["trunkpriority"])) {
 	if (!$trunkpriority) {
 		$trunkpriority = array();
 	}
-	// delete blank entries and reorder
+	// eliminar entradas en blanco y reordenar
 	if($repotrunkkey=="") $repotrunkkey=0;
 	foreach (array_keys($trunkpriority) as $key) {
 		if ($trunkpriority[$key] == '') {
-			// delete this empty
+			// eliminar esta vacía
 			unset($trunkpriority[$key]);
 			
 		} else if (($key==($repotrunkkey-1)) && ($repotrunkdirection=="up")) {
-			// swap this one with the one before (move up)
+			// intercambiar esta con la anterior (subir)
 			$temptrunk = $trunkpriority[$key];
 			$trunkpriority[ $key ] = $trunkpriority[ $key+1 ];
 			$trunkpriority[ $key+1 ] = $temptrunk;
 			
 		} else if (($key==($repotrunkkey)) && ($repotrunkdirection=="down")) {
-			// swap this one with the one after (move down)
+			// intercambiar esta con la siguiente (bajar)
 			$temptrunk = $trunkpriority[ $key+1 ];
 			$trunkpriority[ $key+1 ] = $trunkpriority[ $key ];
 			$trunkpriority[ $key ] = $temptrunk;
 		}
 	}
 	unset($temptrunk);
-	$trunkpriority = array_unique(array_values($trunkpriority)); // resequence our numbers
+	$trunkpriority = array_unique(array_values($trunkpriority)); // resecuenciar nuestros números
   if ($action == '') {
     $action = "updatetrunks";
   }
@@ -164,7 +164,7 @@ $route_seq = isset($_REQUEST['route_seq']) ? $_REQUEST['route_seq'] : '';
 $goto = isset($_REQUEST['goto0'])?$_REQUEST['goto0']:'';
 $dest = $goto ? $_REQUEST[$goto . '0'] : '';
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 switch ($action) {
 	case 'ajaxroutepos':
 		core_routing_setrouteorder($repotrunkkey, $repotrunkdirection);
@@ -178,11 +178,11 @@ switch ($action) {
     $routename .= "_copy_$extdisplay";
     $extdisplay='';
     $route_seq++;
-  // Fallthrough to addtrunk now...
+  // Continuar ahora con addtrunk...
   //
 	case "addroute":
     $extdisplay = core_routing_addbyid($routename, $outcid, $outcid_mode, $routepass, $emergency, $intracompany, $mohsilence, $time_group_id, $dialpattern_insert, $trunkpriority, $route_seq, $dest);
-    $_REQUEST['extdisplay'] = $extdisplay; //have not idea if this is needed or useful
+    $_REQUEST['extdisplay'] = $extdisplay; //no sé si esto hace falta o es útil
 		needreload();
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
         $_SESSION['msgtype']='success';
@@ -203,10 +203,10 @@ switch ($action) {
 	break;
 	case "delete":
 		core_routing_delbyid($extdisplay);
-		// re-order the routes to make sure that there are no skipped numbers.
-		// example if we have 001-test1, 002-test2, and 003-test3 then delete 002-test2
-		// we do not want to have our routes as 001-test1, 003-test3 we need to reorder them
-		// so we are left with 001-test1, 002-test3
+		// reordenar las rutas para asegurar que no haya números saltados.
+		// ejemplo: si tenemos 001-test1, 002-test2 y 003-test3 y se elimina 002-test2
+		// no queremos que las rutas queden como 001-test1, 003-test3; hay que reordenarlas
+		// para que queden 001-test1, 002-test3
 		needreload();
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been deleted'));
         $_SESSION['msgtype']='warning';
@@ -219,15 +219,15 @@ switch ($action) {
 	case 'populatenpanxx':
     $dialpattern_array = $dialpattern_insert;
 		if (preg_match("/^([2-9]\d\d)-?([2-9]\d\d)$/", $_REQUEST["npanxx"], $matches)) {
-			// first thing we do is grab the exch:
+			// lo primero que hacemos es tomar el exch:
 			$ch = curl_init();
 			curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 			curl_setopt($ch, CURLOPT_URL, "http://www.localcallingguide.com/xmllocalprefix.php?npa=".$matches[1]."&nxx=".$matches[2]);
 			curl_setopt($ch, CURLOPT_USERAGENT, "Mozilla/5.0 (Linux; IssabelPBX Local Trunks Configuration)");
 			$str = curl_exec($ch);
-			unset($ch); // curl_close() is a no-op since PHP 8.0 and deprecated since 8.5
+			unset($ch); // curl_close() no hace nada desde PHP 8.0 y está obsoleto desde 8.5
 
-			// quick 'n dirty - nabbed from PEAR
+			// rápido y sucio - tomado de PEAR
 			require_once($amp_conf['AMPWEBROOT'] . '/admin/modules/core/XML_Parser.php');
 			require_once($amp_conf['AMPWEBROOT'] . '/admin/modules/core/XML_Unserializer.php');
 
@@ -235,11 +235,11 @@ switch ($action) {
 			$xml->unserialize($str);
 			$xmldata = $xml->getUnserializedData();
 
-      $hash_filter = array(); //avoid duplicates
+      $hash_filter = array(); //evitar duplicados
 			if (isset($xmldata['lca-data']['prefix'])) {
-				// we do the loops separately so patterns are grouped together
+				// hacemos los bucles por separado para que los patrones queden agrupados
 				
-				// match 1+NPA+NXX (dropping 1)
+				// coincidir con 1+NPA+NXX (quitando el 1)
 				foreach ($xmldata['lca-data']['prefix'] as $prefix) {
           if (isset($hash_filter['1'.$prefix['npa'].$prefix['nxx']])) {
             continue;
@@ -253,7 +253,7 @@ switch ($action) {
             'match_cid' => '',
           );
 				}
-				// match NPA+NXX
+				// coincidir con NPA+NXX
 				foreach ($xmldata['lca-data']['prefix'] as $prefix) {
           if (isset($hash_filter[$prefix['npa'].$prefix['nxx']])) {
             continue;
@@ -267,7 +267,7 @@ switch ($action) {
             'match_cid' => '',
           );
 				}
-				// match 7-digits
+				// coincidir con 7 dígitos
 				foreach ($xmldata['lca-data']['prefix'] as $prefix) {
           if (isset($hash_filter[$prefix['nxx']])) {
             continue;
@@ -287,7 +287,7 @@ switch ($action) {
 			}
 			
 		} else {
-			// what a horrible error message... :p
+			// qué horrible mensaje de error... :p
 			$errormsg = __("Invalid format for NPA-NXX code (must be format: NXXNXX)");
 		}
 		
@@ -346,7 +346,7 @@ if ($action == 'populatenpanxx') {
 	echo "<h2>".__("Edit Outbound Route")."</h2>";
 } else if ($extdisplay != '') {
 	
-	// load from db
+	// cargar desde la bd
   $route_info = core_routing_get($extdisplay);
   $dialpattern_array = core_routing_getroutepatternsbyid($extdisplay);
   $trunkpriority = core_routing_getroutetrunksbyid($extdisplay);
@@ -370,7 +370,7 @@ if ($action == 'populatenpanxx') {
 	echo "<h2>".__("Add Outbound Route")."</h2>";
 }
 //
-// build trunks associative array
+// construir el arreglo asociativo de troncales
 $trunks = array();
 $trunkstate = array();
 foreach ((core_trunks_listbyid() ?: array()) as $temp) {
@@ -578,7 +578,7 @@ END;
       <input type="button" id="dial-pattern-add" class='button is-small is-rounded' value="<?php echo __("+ Add More Dial Pattern Fields")?>" />
     </td></tr>
 <?php
-  $tabindex += 2000; // make room for dynamic insertion of new fields
+  $tabindex += 2000; // dejar espacio para la inserción dinámica de nuevos campos
 ?>
 		<tr>
 			<td>
@@ -592,7 +592,7 @@ END;
 			
 			function populateLookup() {
 <?php 
-	if (function_exists("curl_init")) { // curl is installed
+	if (function_exists("curl_init")) { // curl está instalado
 ?>				
 				//var npanxx = prompt("What is your areacode + prefix (NPA-NXX)?", document.getElementById('areacode').value);
 				do {
@@ -605,7 +605,7 @@ END;
         clearPatterns();
 				document.getElementById('mainform').submit();
 <?php  
-	} else { // curl is not installed
+	} else { // curl no está instalado
 ?>
 				<?php echo "alert('".__("Error: Cannot continue!\\n\\nPrefix lookup requires cURL support in PHP on the server. Please install or enable cURL support in your PHP installation to use this function. See http://www.php.net/curl for more information.")."')"?>;
 <?php 
@@ -709,14 +709,14 @@ foreach ($trunkpriority as $key=>$trunk) {
 				
 <button type='button' class='button is-small is-danger has-tooltip-right' data-tooltip='<?php echo __('Delete')?>' onclick='deleteTrunk(<?php echo $key ?>)'><span class='icon is-small'><i class='fa fa-trash'></i></span></button>
 
-			<?php   // move up
+			<?php   // subir
 			if ($key > 0) {?>
 				<img src="images/resultset_up.png" onclick="repositionTrunk('<?php echo $key ?>','up')" alt="<?php echo __("Move Up")?>" style="cursor:pointer; float:none; margin-left:0px; margin-bottom:0px;" width="12px" height="12px">
 			<?php  } else { ?>
 				<img src="images/blank.gif" style="float:none; margin-left:0px; margin-bottom:0px;" width="9" height="11">
 			<?php  }
 			
-			// move down
+			// bajar
 			
 			if ($key < ($positions-1)) {?>
 				<img src="images/resultset_down.png" onclick="repositionTrunk('<?php echo $key ?>','down')" alt="<?php echo __("Move Down")?>"  style="cursor:pointer; float:none; margin-left:0px; margin-bottom:0px;" width="12px" height="12px">
@@ -728,10 +728,10 @@ foreach ($trunkpriority as $key=>$trunk) {
 <?php 
 } // foreach
 
-$key += 1; // this will be the next key value
+$key += 1; // este será el siguiente valor de clave
 $name = "";
 
-// display 1 additional box if editing, or one for each trunk (to a max of 3)
+// mostrar 1 casilla adicional si se está editando, o una por cada troncal (hasta un máximo de 3)
 $num_new_boxes = ($extdisplay ? 1 : ((count($trunks) > 3) ? 3 : count($trunks)));
 
 for ($i=0; $i < $num_new_boxes; $i++) {
@@ -754,7 +754,7 @@ for ($i=0; $i < $num_new_boxes; $i++) {
 		</tr>
 <?php 
 	$key++;
-} //for 0..$num_new_boxes ?>
+} //para 0..$num_new_boxes?>
 
     <tr>
       <td colspan="2"><h5><a href=# class="info"><?php echo __("Optional Destination on Congestion")?><span><?php echo __("If all the trunks fail because of Asterisk 'CONGESTION' dialstatus you can optionally go to a destination such as a unique recorded message or anywhere else. This destination will NOT be engaged if the trunk is reporting busy, invalid numbers or anything else that would imply the trunk was able to make an 'intelligent' choice about the number that was dialed. The 'Normal Congestion' behavior is to play the 'All Circuits Busy' recording or other options configured in the Route Congestion Messages module when installed.")?><br></span></a></h5></td>
@@ -937,5 +937,5 @@ function repositionRoute(key,direction){
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegurarse de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

@@ -1,25 +1,25 @@
 <?php
 /*
- * Translations are passed to sprintf()/printf() with the arguments of the
- * English msgid. PHP 7 ignored a bad conversion; PHP 8 throws: an unknown
- * conversion ("%S", "% s" with a stray space...) raises ValueError and a
- * translation asking for more arguments than the msgid supplies raises
- * ArgumentCountError. Either one kills the whole page (findmefollow "Edit %s
- * %s" -> "Modificar %s %S" did, in Spanish).
+ * Las traducciones se pasan a sprintf()/printf() con los argumentos del
+ * msgid en inglés. PHP 7 ignoraba una conversión incorrecta; PHP 8 lanza excepción: una conversión
+ * desconocida ("%S", "% s" con un espacio perdido...) lanza ValueError y una
+ * traducción que pide más argumentos de los que da el msgid lanza
+ * ArgumentCountError. Cualquiera de las dos mata toda la página (findmefollow "Edit %s
+ * %s" -> "Modificar %s %S" lo hizo, en español).
  *
- * For every msgid/msgstr pair whose msgid has a printf conversion, the msgstr
- * must only use valid conversions and must not need more arguments than the
- * msgid. Run: php framework/tests/i18n_printf_test.php   (exit 1 on failure)
+ * Para cada par msgid/msgstr cuyo msgid tiene una conversión printf, el msgstr
+ * solo debe usar conversiones válidas y no debe necesitar más argumentos que el
+ * msgid. Ejecutar: php framework/tests/i18n_printf_test.php   (exit 1 si falla)
  */
 $root = dirname(__DIR__, 2);
 $fails = 0;
 $checked = 0;
 
-// one printf directive: %% or %[argnum$][flags][width][.precision]specifier
+// una directiva printf: %% o %[argnum$][flags][width][.precision]specifier
 const PF_DIRECTIVE = '/%(?:%|(\d+\$)?[-+ 0]*(?:\'.)?\d*(?:\.\d+)?([bcdeEfFgGhHosuxX]))/';
 
-/* Number of arguments the format needs, or NULL when it has a conversion
- * PHP rejects (a '%' not followed by a valid directive). */
+/* Número de argumentos que necesita el formato, o NULL cuando tiene una conversión
+ * que PHP rechaza (un '%' no seguido de una directiva válida). */
 function pf_args_needed($s)
 {
     $needed = 0; $seq = 0;
@@ -37,8 +37,8 @@ function po_unquote($s)
     return stripcslashes(substr($s, 1, -1));
 }
 
-/* msgid => msgstr pairs of a .po file (singular entries; msgid_plural kept
- * as the msgid of each msgstr[n]). */
+/* pares msgid => msgstr de un archivo .po (entradas singulares; msgid_plural se conserva
+ * como el msgid de cada msgstr[n]). */
 function po_pairs($file)
 {
     $pairs = array(); $cur = NULL; $id = ''; $idp = NULL; $strs = array(); $line0 = 0;
@@ -64,8 +64,8 @@ function po_pairs($file)
     return $pairs;
 }
 
-// msgids that look like a format ("100% of" reads as "% o") but are only
-// echoed/logged, never given to sprintf (backup/bin/restore.php)
+// msgids que parecen un formato ("100% of" se lee como "% o") pero solo se
+// imprimen/registran, nunca se pasan a sprintf (backup/bin/restore.php)
 $NOT_PRINTF = array("Processed 100% of CDR's!" => 1, "Processed 100% of Settings'!" => 1, "Processed 100% of Settings!" => 1);
 
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
@@ -75,7 +75,7 @@ foreach ($it as $f) {
     foreach (po_pairs($p) as $pair) {
         list($id, $str, $line) = $pair;
         $idNeeds = pf_args_needed($id);
-        if ($idNeeds === NULL || $idNeeds == 0) continue;   // not a printf format
+        if ($idNeeds === NULL || $idNeeds == 0) continue;   // no es un formato printf
         if (isset($NOT_PRINTF[$id])) continue;
         $checked++;
         $strNeeds = pf_args_needed($str);
@@ -86,7 +86,7 @@ foreach ($it as $f) {
         }
     }
 }
-// the checker itself
+// el propio verificador
 foreach (array(array('Edit %s %s', 2), array('Modificar %s %S', NULL), array('%1$s y %2$s', 2), array('100%% %d', 1), array('50 % s', 1), array('x % y', NULL)) as $c) {
     if (pf_args_needed($c[0]) !== $c[1]) { $fails++; echo 'FAIL: checker on '.json_encode($c[0])."\n"; }
 }

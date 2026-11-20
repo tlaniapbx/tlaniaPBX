@@ -15,7 +15,7 @@ if ($errors) {
 	$html .= ul($errors);
 	$html .= '</div>';
 }
-//username
+//nombre de usuario
 $label = ipbx_label(__('Username'), __('Admin user name'));
 $data = array(
 			'name' => 'username',
@@ -26,7 +26,7 @@ $data = array(
 //$table->add_row($label, form_input($data),'class="input"');
 $table->add_row($label, form_input($data,'','class="input w100"'));
 
-//password
+//contraseña
 $label = ipbx_label(__('Password'), __('Admin password'));
 $data = array(
 			'name' => 'password',
@@ -38,7 +38,7 @@ $data = array(
 
 $table->add_row($label, form_input($data,'','class="input w100"'));
 
-//confirm password
+//confirmar contraseña
 $label = ipbx_label(__('Confirm Password'));
 $data = array(
 			'name' => 'confirm_password',
@@ -50,7 +50,7 @@ $data = array(
 
 $table->add_row($label, form_input($data,'','class="input w100"'));
 
-//email address
+//dirección de correo
 $label = ipbx_label(__('Admin Email address'));
 $data = array(
 			'name' 	=> 'email_address',
@@ -61,7 +61,7 @@ $data = array(
 
 $table->add_row($label, form_input($data,'','class="input"'));
 
-//Confirm email address
+//Confirmar dirección de correo
 $label = ipbx_label(__('Confirm Email address'));
 $data = array(
 			'name' => 'confirm_email',

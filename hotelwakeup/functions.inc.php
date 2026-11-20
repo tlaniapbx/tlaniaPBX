@@ -16,8 +16,8 @@ function checkWakeUpProp($file) {
     return $myresult;
 }
 
-// Locale-style short date (what strftime('%x') used to print; strftime is deprecated in PHP 8.1).
-// Uses the current LC_TIME locale through ext-intl; falls back to ISO Y-m-d without it.
+// Fecha corta estilo locale (lo que imprimía strftime('%x'); strftime está obsoleta desde PHP 8.1).
+// Usa el locale LC_TIME actual mediante ext-intl; sin ella recurre al formato ISO Y-m-d.
 function hotelwakeup_format_date($timestamp) {
     if (extension_loaded('intl') && class_exists('IntlDateFormatter')) {
         $locale = setlocale(LC_TIME, 0);
@@ -34,11 +34,11 @@ function hotelwakeup_format_date($timestamp) {
     return date('Y-m-d', $timestamp);
 }
 
-// this function required to make the feature code work
+// esta función es necesaria para que funcione el feature code
 function hotelwakeup_get_config($engine) {
 	$modulename = 'hotelwakeup';
 
-	// This generates the dialplan
+	// Esto genera el dialplan
 	global $ext;
 	global $asterisk_conf;
 	switch($engine) {
@@ -63,15 +63,15 @@ function hotelwakeup_get_config($engine) {
 	}
 }
 
-// this function required to make the feature code work
+// esta función es necesaria para que funcione el feature code
 function hotelwakeup_hotelwakeup($c) {
 	global $ext;
 	global $asterisk_conf;
 
-	$id = "app-hotelwakeup"; // The context to be included
+	$id = "app-hotelwakeup"; // El contexto a incluir
 	$txtdomain = _textdomain('');
 	modgettext::push_textdomain('hotelwakeup');
-	$ext->addInclude('from-internal-additional', $id, _dgettext('hotelwakeup','Wake Up Calls')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('hotelwakeup','Wake Up Calls')); // Agregar el include desde from-internal
 	$ext->add($id, $c, '', new ext_macro('user-callerid'));
 	$ext->add($id, $c, '', new ext_answer(''));
 	$ext->add($id, $c, '', new ext_wait(1));
@@ -84,7 +84,7 @@ function hotelwakeup_hotelwakeup($c) {
 function hotelwakeup_saveconfig() {
 	global $db;
 
-	# clean up
+	# limpiar
 	$operator_mode = $db->escapeSimple($_POST['operator_mode']);
 	$extensionlength = $db->escapeSimple($_POST['extensionlength']);
 	$operator_extensions = $db->escapeSimple($_POST['operator_extensions']);
@@ -94,7 +94,7 @@ function hotelwakeup_saveconfig() {
 	$calleridtext = $db->escapeSimple($_POST['calleridtext']);
 	$calleridnumber = $db->escapeSimple($_POST['calleridnumber']);
 
-	# Make SQL thing
+	# Preparar la consulta SQL
 	$sql = "UPDATE `hotelwakeup` SET";
 	$sql .= " `maxretries`='{$maxretries}'";
 	$sql .= ", `waittime`='{$waittime}'";
@@ -110,7 +110,7 @@ function hotelwakeup_saveconfig() {
 }
 
 function hotelwakeup_getconfig() {
-// this function gets the values from the wakeup database, and returns them in an associative array
+// esta función obtiene los valores de la base de datos wakeup y los devuelve en un arreglo asociativo
 
 	global $db;
 	$sql = "SELECT * FROM hotelwakeup LIMIT 1";
@@ -124,23 +124,23 @@ function hotelwakeup_getconfig() {
 }
 
 function hotelwakeup_gencallfile($foo) {
-// This function will generate the wakeup call file based on the array provided
+// Esta función generará el archivo de llamada de despertador a partir del arreglo dado
 
-/**** array format ******
+/**** formato del arreglo ******
 array(
-	time  => timestamp value,
-	ext => phone number,
-	maxretries => int value seconds,
-	retrytime => int value seconds,
-	waittime => int value seconds,
-	callerid => in 'name <number>' format,
-	application => value,
-	data => value,
-	tempdir => path to temp directory including trailing slash
-	outdir => path to outgoing directory including trailing slash
-	filename => filename to use for call file
+	time  => valor de marca de tiempo,
+	ext => número de teléfono,
+	maxretries => valor entero en segundos,
+	retrytime => valor entero en segundos,
+	waittime => valor entero en segundos,
+	callerid => en formato 'nombre <número>',
+	application => valor,
+	data => valor,
+	tempdir => ruta al directorio temporal incluyendo la barra final
+	outdir => ruta al directorio saliente incluyendo la barra final
+	filename => nombre de archivo a usar para el archivo de llamada
 )
-**** array format ******/
+**** formato del arreglo ******/
 
     if (!isset($foo['tempdir'])) {
 		$foo['tempdir'] = "/var/spool/asterisk/tmp/";
@@ -155,7 +155,7 @@ array(
 	$tempfile = $foo['tempdir'].$foo['filename'];
 	$outfile = $foo['outdir'].$foo['filename'];
 
-	// Delete any old .call file with the same name as the one we are creating.
+	// Eliminar cualquier archivo .call antiguo con el mismo nombre que el que se está creando.
 	if( file_exists( "$outfile" ) ) {
 		unlink($outfile);
     }
@@ -166,7 +166,7 @@ array(
         }
     }
 
-	// Create up a .call file, write and close
+	// Crear un archivo .call, escribir y cerrar
 	$wuc = fopen( $tempfile, 'w');
 	fputs( $wuc, "channel: Local/".$foo['ext']."@from-internal\n" );
 	fputs( $wuc, "maxretries: ".$foo['maxretries']."\n");
@@ -177,15 +177,15 @@ array(
 	fputs( $wuc, "data: ".$foo['data']."\n");
 	fclose( $wuc );
 
-	// set time of temp file and move to outgoing
+	// establecer la hora del archivo temporal y moverlo a outgoing
 	touch( $tempfile, $foo['time'], $foo['time'] );
     rename( $tempfile, $outfile );
 
     return $foo['time']."-".$foo['ext'];
 }
 
-// compare version numbers of local module.xml and remote module.xml 
-// returns true if a new version is available
+// comparar los números de versión del module.xml local y el module.xml remoto 
+// devuelve true si hay una nueva versión disponible
 function hotelwakeup_vercheck() {
 	$newver = false;
 	if ( function_exists('hotelwakeup_xml2array')){
@@ -199,7 +199,7 @@ function hotelwakeup_vercheck() {
 		}
 	}
 
-//Parse XML file into an array
+//Analizar el archivo XML en un arreglo
 function hotelwakeup_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 	$contents = "";
 	if (!function_exists('xml_parser_create'))
@@ -222,7 +222,7 @@ function hotelwakeup_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 	xml_parse_into_struct($parser, trim($contents), $xml_values);
 	if(!$xml_values)
 	{
-		return; //Hmm...
+		return; //Mmm...
 	}
 	$xml_array = array ();
 	$parents = array ();
@@ -257,7 +257,7 @@ function hotelwakeup_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 				}
 				else
 				{
-					$result['attr'][$attr] = $val; //Set all the attributes in a array called 'attr'
+					$result['attr'][$attr] = $val; //Establecer todos los atributos en un arreglo llamado 'attr'
 				}
 			}
 		}
@@ -333,7 +333,7 @@ function hotelwakeup_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 							$current[$tag][$repeated_tag_index[$tag . '_' . $level] . '_attr'] = $attributes_data;
 						}
 					}
-					$repeated_tag_index[$tag . '_' . $level]++; //0 and 1 index is already taken
+					$repeated_tag_index[$tag . '_' . $level]++; //los índices 0 y 1 ya están ocupados
 				}
 			}
 		}
@@ -347,7 +347,7 @@ function hotelwakeup_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 
 function wuc_match_pattern_all($array, $number){
 
-	// If we did not get an array, it's probably a list. Convert it to an array.
+	// Si no se obtuvo un arreglo, probablemente es una lista. Convertirla en arreglo.
 	if(!is_array($array)){
 		$array =  explode("\n",trim($array));		
 	}
@@ -355,9 +355,9 @@ function wuc_match_pattern_all($array, $number){
 	$match = false;
 	$pattern = false;
 	
-	// Search for a match
+	// Buscar una coincidencia
 	foreach($array as $pattern){
-		// Strip off any leading underscore
+		// Quitar cualquier guion bajo inicial
 		$pattern = (substr($pattern,0,1) == "_")?trim(substr($pattern,1)):trim($pattern);
 		if($match = wuc_match_pattern($pattern,$number)){
 			break;
@@ -367,7 +367,7 @@ function wuc_match_pattern_all($array, $number){
 		}
 	}
 
-	// Return an array with our results
+	// Devolver un arreglo con nuestros resultados
 	return array(
 		'pattern' => $pattern,
 		'number' => $match,
@@ -376,7 +376,7 @@ function wuc_match_pattern_all($array, $number){
 }
 
 /**
-	Parses Asterisk dial patterns and produces a resulting number if the match is successful or false if there is no match.
+	Analiza patrones de marcado de Asterisk y produce un número resultante si la coincidencia es exitosa, o false si no hay coincidencia.
 */
 
 function wuc_match_pattern($pattern, $number)
@@ -395,30 +395,30 @@ function wuc_match_pattern($pattern, $number)
 	$regx_num = "/^\[[0-9]+(\-*[0-9])[0-9]*\]/i";
 	$regx_alp = "/^\[[a-z]+(\-*[a-z])[a-z]*\]/i";
 
-	// Try to build a Regular Expression from the dial pattern
+	// Intentar construir una expresión regular a partir del patrón de marcado
 	$i = 0;
 	while (($i < strlen($pattern)) && (!$error) && ($pattern))
 	{
 		switch(strtolower($p_array[$i]))
 		{
 			case 'x':
-				// Match any number between 0 and 9
+				// Coincide con cualquier número entre 0 y 9
 				$expression .= $tmp."[0-9]";
 				$tmp = "";
 				break;
 			case 'z':
-				// Match any number between 1 and 9
+				// Coincide con cualquier número entre 1 y 9
 				$expression .= $tmp."[1-9]";
 				$tmp = "";
 				break;
 			case 'n':
-				// Match any number between 2 and 9
+				// Coincide con cualquier número entre 2 y 9
 				$expression .= $tmp."[2-9]";
 				$tmp = "";
 				break;
 			case '[':
-				// Find out if what's between the brackets is a valid expression.
-				// If so, add it to the regular expression.
+				// Averiguar si lo que está entre corchetes es una expresión válida.
+				// Si es así, agregarla a la expresión regular.
 				if(preg_match($regx_num,substr($pattern,$i),$matches)
 					||preg_match($regx_alp,substr(strtolower($pattern),$i),$matches))
 				{
@@ -432,7 +432,7 @@ function wuc_match_pattern($pattern, $number)
 				}
 				break;
 			case '.':
-				// Match one or more occurrences of any number
+				// Coincide con una o más ocurrencias de cualquier número
 				if(!$wildcard){
 					$wildcard = true;
 					$expression .= $tmp."[0-9]+";
@@ -442,7 +442,7 @@ function wuc_match_pattern($pattern, $number)
 				}
 				break;
 			case '!':
-				// Match zero or more occurrences of any number
+				// Coincide con cero o más ocurrencias de cualquier número
 				if(!$wildcard){
 					$wildcard = true;
 					$expression .= $tmp."[0-9]*";
@@ -453,8 +453,8 @@ function wuc_match_pattern($pattern, $number)
 				break;
 
 			case '+':
-				// Prepend any numbers before the '+' to the final match
-                                // Store the numbers that will be prepended for later use
+				// Anteponer los números previos al '+' a la coincidencia final
+                                // Guardar los números que se anteponen para usarlos después
 				if(!$wildcard){
 					if($insert){
 						$error = "Cannot have more than one '+'";
@@ -469,12 +469,12 @@ function wuc_match_pattern($pattern, $number)
 				}
 				break;
 			case '|':
-				// Any numbers/expression before the '|' will be stripped
+				// Los números/expresión antes del '|' se eliminarán
 				if(!$wildcard){
 					if($remove){
 						$error = "Cannot have more than one '|'";
 					}else{
-						// Move any existing expression to the "remove" expression
+						// Mover cualquier expresión existente a la expresión de "eliminación"
 						$remove = $tmp."".$expression;
 						$tmp = "";
 						$expression = "";
@@ -484,9 +484,9 @@ function wuc_match_pattern($pattern, $number)
 				}
 				break;
 			default:
-				// If it's not any of the above, is it a number betwen 0 and 9?
-				// If so, store in a temp buffer.  Depending on what comes next
-				// we may use in in an expression, or a prefix, or a removal expression
+				// Si no es ninguno de los anteriores, ¿es un número entre 0 y 9?
+				// Si es así, guardarlo en un búfer temporal. Según lo que venga después
+				// se puede usar en una expresión, un prefijo o una expresión de eliminación
 				if(preg_match("/[0-9]/i",strtoupper($p_array[$i]))){
 					$tmp .= strtoupper($p_array[$i]);
 				}else{
@@ -498,31 +498,31 @@ function wuc_match_pattern($pattern, $number)
 	$expression .= $tmp;
 	$tmp = "";
 	if($error){
-		// If we had any error, report them
+		// Si hubo algún error, reportarlo
 		$match = false;
 		if($debug){print $error." - position $i<br>\n";}
 	}else{
-		// Else try out the regular expressions we built
+		// De lo contrario, probar las expresiones regulares construidas
 		if(isset($remove)){
-			// If we had a removal expression, se if it works
+			// Si había una expresión de eliminación, ver si funciona
 			if(preg_match("/^".$remove."/i",$number,$matches)){
 				$number = substr($number,strlen($matches[0]));
 			}else{
 				$match = false;
 			}
 		}
-		// Check the expression for the rest of the number
+		// Verificar la expresión para el resto del número
 		if(preg_match("/^".$expression."$/i",$number,$matches)){
 			$new_number = $matches[0];
 		}else{
 			$match = false;
 		}
-		// If there was a prefix defined, add it.
+		// Si se definió un prefijo, agregarlo.
 		$new_number = $insert . "" . $new_number;
 		
 	}
 	if(!$match){
-		// If our match failed, return false
+		// Si la coincidencia falló, devolver false
 		$new_number = false;
 	}
 	return $new_number;

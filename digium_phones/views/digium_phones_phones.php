@@ -445,7 +445,7 @@ if (!$easymode) {
 ?>
 </tr>
 <?php
-// get session information for use later
+// obtiene la información de sesión para usarla después
 $response = $astman->send_request('Command',array('Command'=>"digium_phones show sessions"));
 $sessions = null;
 if ($response && array_key_exists('data', $response)) {
@@ -514,13 +514,13 @@ if (!empty($devices)) foreach ($devices as $deviceid=>$device) {
 	</td>
 	<td style="border-style:inset; border-width:1px; white-space: nowrap; ">
 <?php
-	// phone info column
+	// columna de información del teléfono
 	$addr = null;
 	$model = '';
 	$response = null;
-	// XXX When DPMA-273 gets resolved, this needs to be updated accordingly
-	// chan_sip (SIPshowpeer) is gone: read the first registered contact
-	// of the PJSIP AOR through the PJSIP_AOR()/PJSIP_CONTACT() functions.
+	// XXX Cuando se resuelva DPMA-273, esto debe actualizarse en consecuencia
+	// chan_sip (SIPshowpeer) ya no existe: lee el primer contacto registrado
+	// del AOR PJSIP mediante las funciones PJSIP_AOR()/PJSIP_CONTACT().
 	if ($first_internal_line) {
 		$contacts = $astman->send_request('Getvar',array('Variable'=>"PJSIP_AOR({$first_internal_line},contact)"));
 		if (!empty($contacts['Value'])) {
@@ -592,12 +592,12 @@ if (!empty($devices)) foreach ($devices as $deviceid=>$device) {
 			$presence = $response['Value'];
 		}
 	}
-	// user presence column
+	// columna de presencia del usuario
 ?>
 	<td style="border-style:inset; border-width:1px; white-space: nowrap; "><?php echo $presence?></td>
 	<td style="border-style:inset; border-width:1px; white-space: nowrap; ">
 <?php
-	// actions column
+	// columna de acciones
 	if (!$easymode) {
 ?>
 		<input type="button" value="Edit" onClick="parent.location='config.php?type=setup&display=digium_phones&digium_phones_form=phones_edit&device=<?php echo $deviceid?>'">
@@ -610,7 +610,7 @@ if (!empty($devices)) foreach ($devices as $deviceid=>$device) {
 	</td>
 <?php
 	if (!$easymode) {
-		// notes column
+		// columna de notas
 ?>
 	<td style="border-style:inset; border-width:1px; white-space: nowrap; ">
 <?php
@@ -710,7 +710,7 @@ echo '</div>';
 echo '</div>'."\n"; // dragdropFrame
 echo '<div style="clear:both;"></div>'."\n";
 
-//phonebooks
+//agendas telefónicas
 $phonebooks = $digium_phones->get_phonebooks();
 if (!empty($devices['phonebooks'])) foreach($devices['phonebooks'] as $pb){
 	$phonebooksSelected[$pb['phonebookid']] = $pb['phonebookid'];
@@ -752,7 +752,7 @@ $table->add_row(array( 'data' => ipbx_label('Name Format:', 'Sets the name forma
 				<option value="last_first" ' . ($devices['settings']['name_format'] == 'last_first' ? 'selected' : '') . '>LastName, FirstName</option></select>'));
 
 $tz = '<select id="timezone" name="timezone">';
-/* DateTimeZone::listIdentifiers has been in PHP since 2006 */
+/* DateTimeZone::listIdentifiers existe en PHP desde 2006 */
 foreach (DateTimeZone::listIdentifiers() as $tzid) {
 	$tz .= '<option value="'.$tzid.'">'.$tzid.'</option>'."\n";
 }
@@ -764,7 +764,7 @@ $table->add_row(array( 'data' => ipbx_label('Timezone:', 'Sets the timezone to b
 echo $table->generate();
 $table->clear();
 
-//Networks
+//Redes
 foreach ($digium_phones->get_networks() as $network) {
 	$networks[$network['id']] = $network['name'];
 }
@@ -826,7 +826,7 @@ echo '</div>';
 echo '</div>'."\n"; // dragdropFrame
 echo '<div style="clear:both;"></div>'."\n";
 
-//Alerts
+//Alertas
 foreach ($digium_phones->get_alerts() as $data) {
 	$alerts[$data['id']] = $data['name'];
 }
@@ -859,7 +859,7 @@ echo '</div>';
 echo '</div>'."\n"; // dragdropFrame
 echo '<div style="clear:both;"></div>'."\n";
 
-//Ringtones
+//Tonos de llamada
 foreach ($digium_phones->get_ringtones() as $data) {
 	if ($data['id'] > 0 ) {
 		$ringtones[$data['id']] = $data['name'];
@@ -895,7 +895,7 @@ echo '</div>'."\n"; // dragdropFrame
 echo '<div style="clear:both;"></div>'."\n";
 
 if (!function_exists('presencestate_list_get')) {
-	//Statuses
+	//Estados
 	foreach ($digium_phones->get_statuses() as $data) {
 		$statuses[$data['id']] = $data['name'];
 	}
@@ -931,7 +931,7 @@ if (!function_exists('presencestate_list_get')) {
 	echo '<div style="clear:both;"></div>'."\n";
 }
 
-//Custom Apps
+//Aplicaciones personalizadas
 foreach ($digium_phones->get_customapps() as $data) {
 	$customapps[$data['id']] = $data['name'];
 }

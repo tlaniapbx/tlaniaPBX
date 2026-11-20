@@ -1,7 +1,7 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-// Don't bother uninstalling feature codes, now module_uninstall does it
+// No molestarse en desinstalar los códigos de función, ahora module_uninstall lo hace
 
 echo "dropping table paging_overview..";
 $sql = "DROP TABLE IF EXISTS paging_overview";

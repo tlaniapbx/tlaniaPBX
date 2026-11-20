@@ -1,51 +1,51 @@
 <?php
 /*
- * Regression test for the TD-30 migration of the live SIPAddHeader users in
- * the call-routing AGIs onto the HASH(__SIPHEADERS)/func-apply-sipheaders
- * mechanism. SIPAddHeader is a chan_sip-only application (chan_sip was
- * removed in Asterisk 21, target platform is Asterisk 24), so the old AGI
- * calls were silent no-ops on PJSIP: Alert-Info / ring-style headers never
- * reached the outbound INVITE.
+ * Prueba de regresión de la migración TD-30 de los usos activos de SIPAddHeader en
+ * los AGI de enrutamiento de llamadas hacia el mecanismo HASH(__SIPHEADERS)/func-apply-sipheaders.
+ * SIPAddHeader es una aplicación exclusiva de chan_sip (chan_sip se eliminó en
+ * Asterisk 21; la plataforma objetivo es Asterisk 24), por lo que las llamadas
+ * antiguas de los AGI no hacían nada en PJSIP: las cabeceras Alert-Info / de estilo
+ * de timbre nunca llegaban al INVITE saliente.
  *
- * Migrated call sites:
- *   core/agi-bin/dialparties.agi     ALERT_INFO -> set_alertinfo() and
- *                                     SIPADDHEADER -> set_sipheader(); both
- *                                     now store the header in the inherited
- *                                     SIPHEADERS hash, and a guarded
- *                                     b(func-apply-sipheaders^s^1) is
- *                                     appended to the dialopts the AGI packs
- *                                     into ${ds}, because macro-dial's
- *                                     Dial(${ds}) (core/etc/extensions.conf)
- *                                     has no pre-dial hook of its own.
- *   directory/agi-bin/directory.agi  alert_info -> set_alertinfo() (migrated
- *                                     at library level; the call site is
- *                                     unchanged). Its dial path jumps into
- *                                     from-internal, whose generated Dials
+ * Puntos de llamada migrados:
+ *   core/agi-bin/dialparties.agi     ALERT_INFO -> set_alertinfo() y
+ *                                     SIPADDHEADER -> set_sipheader(); ambos
+ *                                     guardan ahora la cabecera en el hash
+ *                                     SIPHEADERS heredado, y se añade un
+ *                                     b(func-apply-sipheaders^s^1) protegido
+ *                                     a las dialopts que el AGI empaqueta
+ *                                     en ${ds}, porque el Dial(${ds}) de
+ *                                     macro-dial (core/etc/extensions.conf)
+ *                                     no tiene un hook previo al Dial propio.
+ *   directory/agi-bin/directory.agi  alert_info -> set_alertinfo() (migrado
+ *                                     a nivel de biblioteca; el punto de llamada
+ *                                     no cambia). Su ruta de marcado salta a
+ *                                     from-internal, cuyos Dial generados
  *                                     (macro-dial-one, macro-dialout-trunk)
- *                                     already carry the pre-dial hook.
- *   framework/amp_conf/agi-bin/phpagi.php + superfecta/agi/phpagi.php (twin):
- *                                     set_sipheader() emits
- *                                     Set(HASH(__SIPHEADERS,<h>)=<v>) via
- *                                     EXEC; set_alertinfo() wraps it; the
- *                                     chan_sip-only exec_sipaddheader() is
- *                                     kept as legacy (pinned by
+ *                                     ya incluyen el hook previo al Dial.
+ *   framework/amp_conf/agi-bin/phpagi.php + superfecta/agi/phpagi.php (gemelos):
+ *                                     set_sipheader() emite
+ *                                     Set(HASH(__SIPHEADERS,<h>)=<v>) mediante
+ *                                     EXEC; set_alertinfo() lo envuelve; la
+ *                                     exec_sipaddheader(), exclusiva de chan_sip,
+ *                                     se conserva como legado (fijada por
  *                                     dead_api_removal_test.php).
  *
- * What this test CAN prove (source level):
- *   - no live call site invokes SIPAddHeader/exec_sipaddheader any more,
- *   - the hash store, the guarded dialopts pre-dial append, and the
- *     generator-side hooks exist,
- *   - chan_sip legacy emissions stay behind core_chan_sip_available() and
- *     the PJSIP emission (Asterisk 24 path) stays ungated.
+ * Lo que esta prueba PUEDE demostrar (a nivel de código fuente):
+ *   - ningún punto de llamada activo invoca ya SIPAddHeader/exec_sipaddheader,
+ *   - existen el almacén en hash, el añadido protegido de dialopts previo al Dial
+ *     y los hooks del lado del generador,
+ *   - las emisiones heredadas de chan_sip siguen tras core_chan_sip_available() y
+ *     la emisión PJSIP (ruta de Asterisk 24) queda sin condición.
  *
- * What this test CANNOT prove without a live PBX (needs lab validation):
- *   - that PJSIP_HEADER actually lands the header on the outbound INVITE and
- *     the phone changes its ring cadence,
- *   - that the __SIPHEADERS two-level inheritance survives every Local
- *     channel hop (ringallv2 FMPR/FMGL legs, ring-group confirmation legs),
- *   - runtime behavior on a chan_sip-loaded system (Asterisk <= 20) where
- *     func-apply-sipheaders falls back to SIPAddHeader,
- *   - AGI EXEC argument quoting/round-trip of header values with spaces.
+ * Lo que esta prueba NO PUEDE demostrar sin una PBX real (requiere validación en laboratorio):
+ *   - que PJSIP_HEADER coloque realmente la cabecera en el INVITE saliente y
+ *     que el teléfono cambie su cadencia de timbre,
+ *   - que la herencia de dos niveles de __SIPHEADERS sobreviva a cada salto de
+ *     canal Local (tramos FMPR/FMGL de ringallv2, tramos de confirmación de grupos de timbre),
+ *   - el comportamiento en tiempo de ejecución en un sistema con chan_sip cargado (Asterisk <= 20), donde
+ *     func-apply-sipheaders recurre a SIPAddHeader,
+ *   - el entrecomillado de argumentos de AGI EXEC / ida y vuelta de valores de cabecera con espacios.
  *
  * Usage: php framework/tests/agi_sipheaders_migration_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -63,8 +63,8 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* Source body of a named function/method (first match, no nested closing
- * brace at the indentation level of the declaration is expected here). */
+/* Cuerpo fuente de una función/método con nombre (primera coincidencia; aquí no se espera una llave
+ * de cierre anidada al nivel de indentación de la declaración). */
 function fn_body($src, $func) {
 	$m = array();
 	if (!preg_match('/function\s+'.$func.'\s*\([^)]*\)\s*\{(.*?)\n[ \t]*\}/s', $src, $m)) {
@@ -75,7 +75,7 @@ function fn_body($src, $func) {
 
 $root = dirname(dirname(__DIR__));
 
-/* 1. phpagi twins: hash-based storage, legacy helper kept. */
+/* 1. gemelos de phpagi: almacenamiento basado en hash, ayudante heredado conservado. */
 foreach (array(
 	__DIR__.'/../amp_conf/agi-bin/phpagi.php' => 'framework/amp_conf/agi-bin/phpagi.php',
 	$root.'/superfecta/agi/phpagi.php' => 'superfecta/agi/phpagi.php',
@@ -105,7 +105,7 @@ foreach (array(
 		$pos !== false && stripos(substr($src, max(0, $pos - 500), 500), 'chan_sip') !== false);
 }
 
-/* 2. dialparties.agi: call sites migrated, pre-dial hook appended. */
+/* 2. dialparties.agi: puntos de llamada migrados, hook previo al Dial añadido. */
 $dp = @file_get_contents($root.'/core/agi-bin/dialparties.agi');
 if ($dp === false) {
 	check('dialparties.agi readable', false, 'cannot read '.$root.'/core/agi-bin/dialparties.agi');
@@ -124,8 +124,8 @@ check('dialparties.agi appends the func-apply-sipheaders pre-dial hook to the di
 check('dialparties.agi guards the append against an already-present b() option (no double application)',
 	strpos($dp, 'strpos($dialopts,"b(func-apply-sipheaders")') !== false);
 
-/* 3. directory.agi: no direct SIPAddHeader path; alert_info goes through the
- *    migrated library helper. */
+/* 3. directory.agi: sin ruta directa a SIPAddHeader; alert_info pasa por el
+ *    ayudante migrado de la biblioteca. */
 $dsrc = @file_get_contents($root.'/directory/agi-bin/directory.agi');
 check('directory.agi readable', $dsrc !== false);
 if ($dsrc !== false) {
@@ -135,8 +135,8 @@ if ($dsrc !== false) {
 		strpos($dsrc, 'set_alertinfo(') !== false);
 }
 
-/* 4. Downstream hook availability and chan_sip gating (static evidence from
- *    the dialplan generator; core/functions.inc.php is not modified). */
+/* 4. Disponibilidad del hook posterior y condicionamiento de chan_sip (evidencia estática del
+ *    generador de dialplan; core/functions.inc.php no se modifica). */
 $core = @file_get_contents($root.'/core/functions.inc.php');
 check('core/functions.inc.php readable', $core !== false);
 if ($core !== false) {
@@ -180,10 +180,10 @@ if ($core !== false) {
 		substr_count($core, 'b(func-apply-sipheaders^s^1)') >= 4);
 }
 
-/* 5. Static macro-dial contract: its Dial(${ds}) lines have no pre-dial hook
- *    of their own, so the dialparties dialopts append is the hook source;
- *    either source alone satisfies the path, and the AGI guard keeps them
- *    from ever doubling up. */
+/* 5. Contrato estático de macro-dial: sus líneas Dial(${ds}) no tienen hook previo al Dial
+ *    propio, así que el añadido de dialopts de dialparties es la fuente del hook;
+ *    cualquiera de las dos fuentes basta para la ruta, y la guarda del AGI evita
+ *    que se dupliquen nunca. */
 $extconf = @file_get_contents($root.'/core/etc/extensions.conf');
 check('core/etc/extensions.conf readable', $extconf !== false);
 if ($extconf !== false) {

@@ -5,22 +5,22 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //
 /* TODO:
  *
- * - Add outbound routes force recording (see pinssets for example similar code
- * - Move Extension Recording sections from core to here and add as hook
- *   see languages for similar code to implement
- * - Move the common macros from core to here
- * - Make functionality in other modules conditional on this stuff being here or if not
- *   overly complex, maybe move some of their functionality into hooks provdied from here
+ * - Agregar forzar grabación en rutas salientes (ver pinssets para un código similar de ejemplo)
+ * - Mover las secciones de Extension Recording de core a aquí y agregarlas como hook
+ *   ver languages para un código similar de implementación
+ * - Mover los macros comunes de core a aquí
+ * - Hacer que la funcionalidad de otros módulos sea condicional a que esto exista o, si no es
+ *   demasiado complejo, quizás mover parte de su funcionalidad a hooks provistos desde aquí
  */
 function callrecording_destinations() {
 	global $module_page;
 
-	// it makes no sense to point at another queueprio (and it can be an infinite loop)
+	// no tiene sentido apuntar a otro queueprio (y puede ser un bucle infinito)
 	if ($module_page == 'callrecording') {
 		return false;
 	}
 
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	foreach (callrecording_list() as $row) {
 		$extens[] = array('destination' => 'ext-callrecording,' . $row['callrecording_id'] . ',1', 'description' => $row['description']);
 	}
@@ -79,7 +79,7 @@ function callrecording_get_config($engine) {
           $ext->add($context, $row['callrecording_id'], '', new ext_gosub('1','s','sub-record-cancel'));
 				  $ext->add($context, $row['callrecording_id'], '', new ext_set('__REC_POLICY_MODE','never'));
         break;
-        default: // allowed
+        default: // permitido
           $ext->add($context, $row['callrecording_id'], '', new ext_execif('$["${REC_POLICY_MODE}"="never"]','Set','__REC_POLICY_MODE='));
         break;
         }
@@ -93,7 +93,7 @@ function callrecording_get_config($engine) {
 function callrecording_dpmode_helper($mode, $context, $extension, $pri='1') {
 	global $ext;
 
-	// These are splices, so they "reverse stack" and will end up in opposite order
+	// Son splices, por lo que "apilan en reversa" y terminan en orden opuesto
 	//
 	switch ($mode) {
 	case 'force':
@@ -106,8 +106,8 @@ function callrecording_dpmode_helper($mode, $context, $extension, $pri='1') {
 		$ext->splice($context, $extension, $pri, new ext_set('__REC_POLICY_MODE','never'));
 		$ext->splice($context, $extension, $pri, new ext_gosub('1','s','sub-record-cancel'));
 	break;
-	default: // allowed
-		// Nothing to do here since it is an inbound route, first thing we hit
+	default: // permitido
+		// Nada que hacer aquí, ya que es una ruta entrante y es lo primero que se ejecuta
 	break;
 	}
 	$ext->splice($context, $extension, $pri, new ext_noop_trace('Call Recording: [' . $mode . '] Event'));
@@ -119,16 +119,16 @@ function callrecording_hookGet_config($engine) {
 	switch($engine) {
 		case "asterisk":
 			
-			// Inbound Routes Forced Recordings
+			// Grabaciones forzadas de rutas entrantes
 			$routes=callrecording_display_get('did');
 			foreach($routes as $current => $route){
-				if($route['extension']=='' && $route['cidnum']){//callerID only
+				if($route['extension']=='' && $route['cidnum']){//solo callerID
 					$extension='s/'.$route['cidnum'];
 					$context=$route['pricid']?'ext-did-0001':'ext-did-0002';
 				}else{
-					if(($route['extension'] && $route['cidnum'])||($route['extension']=='' && $route['cidnum']=='')){//callerid+did / any/any
+					if(($route['extension'] && $route['cidnum'])||($route['extension']=='' && $route['cidnum']=='')){//callerid+did / cualquiera/cualquiera
 						$context='ext-did-0001';
-					}else{//did only
+					}else{//solo did
 						$context='ext-did-0002';
 					}
 					$extension=($route['extension']!=''?$route['extension']:'s').($route['cidnum']==''?'':'/'.$route['cidnum']);
@@ -136,9 +136,9 @@ function callrecording_hookGet_config($engine) {
 				callrecording_dpmode_helper($route['callrecording'], $context, $extension, $pri='1');
 			}
 
-			// Outbound Routes Forced Recordings
+			// Grabaciones forzadas de rutas salientes
 			$routes=callrecording_display_get('routing');
-			// get the place to splice
+			// obtener el lugar donde hacer el splice
 			foreach($routes as $current => $route){
 				$context = 'outrt-'.$route['route_id'];
 				$patterns = core_routing_getroutepatternsbyid($route['route_id']);
@@ -152,7 +152,7 @@ function callrecording_hookGet_config($engine) {
 	}
 }
 
-/**  Get a list of all callrecording
+/**  Obtiene una lista de todos los callrecording
  */
 function callrecording_list() {
 	global $db;
@@ -222,7 +222,7 @@ function callrecording_hook_core($viewing_itemid, $target_menuid){
 		$extdisplay	= isset($_REQUEST['extdisplay'])	? $_REQUEST['extdisplay']	:'';
 		$action		= isset($_REQUEST['action'])		? $_REQUEST['action']		:'';
 		$callrecording	= isset($_REQUEST['callrecording'])		? $_REQUEST['callrecording']		:'';
-		//set $extension,$cidnum if we dont already have them
+		//establecer $extension, $cidnum si aún no los tenemos
 		if(!$extension && !$cidnum){
 			$opts		= explode('/', $extdisplay);
 			$extension	= $opts['0'];
@@ -232,7 +232,7 @@ function callrecording_hook_core($viewing_itemid, $target_menuid){
 			$cidnum		= $cidnum;
 		}
 	
-		//update if we have enough info
+		//actualizar si tenemos información suficiente
 		if($action == 'edtIncoming' || ( $extension != '' || $cidnum != '') && $callrecording != ''){
 			callrecording_display_update('did',$callrecording,$extension,$cidnum);
 		}
@@ -307,8 +307,8 @@ function callrecording_adjustroute($route_id,$action,$callrecording='') {
     break;
   case 'addroute':
     if ($callrecording != '') {
-      // we don't have the route_id yet, it hasn't been inserted yet :(, put it in the session 
-      // and when returned it will be available on the redirect_standard
+      // aún no tenemos el route_id, todavía no se ha insertado :(, guardarlo en la sesión 
+      // y cuando regrese estará disponible en redirect_standard
       $_SESSION['callrecordingAddRoute'] = $callrecording;
     }
     break;
@@ -394,8 +394,8 @@ function callrecording_display_update($display,$recording_code=null,$extension=n
 	};
 }
 
-//NULL is treated as a wildcard here. For example if we pass in a space, we 
-//	only want the one with a space
+//NULL se trata aquí como comodín. Por ejemplo, si pasamos un espacio, solo 
+//	queremos el que tiene un espacio
 function callrecording_display_delete($display,$extension=null,$cidnum=null){
 	global $db;
 	

@@ -1,10 +1,10 @@
 <?php
 /*
- * Deterministic test for the default PJSIP UDP bind port (S11).
- * - core_pjsip_default_bindport() is 5060 when chan_sip is not available
- *   (Asterisk 21+, or chan_sip not loaded) and 5066 otherwise.
- * - Every place that used a hard-coded '5066' default now uses it.
- * Run: php framework/tests/pjsip_port_test.php  (exit 1 on any failure)
+ * Prueba determinista del puerto UDP de enlace por defecto de PJSIP (S11).
+ * - core_pjsip_default_bindport() es 5060 cuando chan_sip no está disponible
+ *   (Asterisk 21+, o chan_sip no cargado) y 5066 en caso contrario.
+ * - Todo lugar que usaba un valor por defecto '5066' fijo ahora lo usa.
+ * Ejecutar: php framework/tests/pjsip_port_test.php  (exit 1 ante cualquier fallo)
  */
 error_reporting(E_ALL);
 $repo = dirname(__DIR__, 2);
@@ -23,7 +23,7 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* engine_getinfo() lives in the framework admin functions: stub it */
+/* engine_getinfo() vive en las funciones de admin del framework: se simula */
 $test_astver = '24.0.0';
 function engine_getinfo($force_read = false) {
 	global $test_astver;
@@ -60,7 +60,7 @@ if (function_exists($fn)) {
 	}
 }
 
-/* the old hard-coded 5066 defaults are gone from generator, install and GUI */
+/* los antiguos valores por defecto 5066 fijos desaparecieron del generador, la instalación y la GUI */
 $old_defaults = array(
 	'core/functions.inc.php' => array("\$bindport_df     = '5066'"),
 	'sipsettings/install.php' => array("values ('bindport','5066',1)"),

@@ -3,13 +3,13 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
-// The destinations this module provides
-// returns a associative arrays with keys 'destination' and 'description'
+// Los destinos que provee este módulo
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
 function ringgroups_destinations() {
-	//get the list of ringgroups
+	//obtener la lista de ringgroups
 	$results = ringgroups_list();
 	
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	if (isset($results)) {
 		foreach($results as $result){
 				$extens[] = array('destination' => 'ext-group,'.$result['grpnum'].',1', 'description' => $result['description'].' <'.$result['grpnum'].'>');
@@ -61,11 +61,11 @@ function ringgroups_recordings_usage($recording_id) {
 	}
 }
 
-/* 	Generates dialplan for ringgroups
-	We call this with retrieve_conf
+/* 	Genera el dialplan de ringgroups
+	Lo llamamos con retrieve_conf
 */
 function ringgroups_get_config($engine) {
-	global $ext;  // is this the best way to pass this?
+	global $ext;  // ¿es esta la mejor forma de pasar esto?
 	global $amp_conf;
 	switch($engine) {
 		case "asterisk":
@@ -94,10 +94,10 @@ function ringgroups_get_config($engine) {
 					$ringing = $grp['ringing'];
 					$recording = $grp['recording'] == '' ? 'dontcare' : $grp['recording'];
 
-					// TODO: this looks potentially problematic given the new per-user DIAL_OPTIONS. Need to further
-					//       evaluate/understand if there are implications. The issue may be that we are trying to
-					//       avoid getting a 'polluted' version of the DIAL_OPTIONS in which case we may need to modify
-					//       macro-user-callerid (where it is set) to preserve the version we should be using.
+					// TODO: esto parece potencialmente problemático dadas las nuevas DIAL_OPTIONS por usuario. Hay que seguir
+					//       evaluando/entendiendo si hay implicaciones. El problema puede ser que intentamos
+					//       evitar obtener una versión 'contaminada' de DIAL_OPTIONS, en cuyo caso quizás haya que modificar
+					//       macro-user-callerid (donde se establece) para preservar la versión que debemos usar.
 					//
 					if($ringing == 'Ring' || empty($ringing) ) {
 						$dialopts = '${DIAL_OPTIONS}';
@@ -108,30 +108,30 @@ function ringgroups_get_config($engine) {
 
 					$ext->add($contextname, $grpnum, '', new ext_macro('user-callerid'));
 
-					// block voicemail until phone is answered at which point a macro should be called on the answering
-					// line to clear this flag so that subsequent transfers can occur, if already set by a the caller
-					// then don't change.
+					// bloquear el buzón de voz hasta que se conteste el teléfono, momento en que debe llamarse a un macro en la línea
+					// que contesta para limpiar esta marca y permitir transferencias posteriores, si ya la estableció el llamante
+					// entonces no cambiar.
 					//
 					$ext->add($contextname, $grpnum, '', new ext_macro('blkvm-setifempty'));
 					$ext->add($contextname, $grpnum, '', new ext_gotoif('$["${GOSUB_RETVAL}" = "TRUE"]', 'skipov'));
 					$ext->add($contextname, $grpnum, '', new ext_macro('blkvm-set','reset'));
 					$ext->add($contextname, $grpnum, '', new ext_setvar('__NODEST', ''));
 
-					// Remember if NODEST was set later, but clear it in case the call is answered so that subsequent
-					// transfers work.
+					// Recordar si NODEST se estableció después, pero limpiarlo por si la llamada se contesta, para que las transferencias posteriores
+					// las transferencias funcionen.
 					//
 					$ext->add($contextname, $grpnum, 'skipov', new ext_setvar('RRNODEST', '${NODEST}'));
 					$ext->add($contextname, $grpnum, 'skipvmblk', new ext_setvar('__NODEST', '${EXTEN}'));
 
 					$ext->add($contextname, $grpnum, '', new ext_gosubif('$[${DB_EXISTS(RINGGROUP/'.$grpnum.'/changecid)} = 1 & "${DB(RINGGROUP/'.$grpnum.'/changecid)}" != "default" & "${DB(RINGGROUP/'.$grpnum.'/changecid)}" != ""]', 'sub-rgsetcid,s,1'));
 					
-					// deal with group CID prefix
+					// manejar el prefijo de CID del grupo
 					if ($grppre != '') {
 						// $ext->add($contextname, $grpnum, '', new ext_macro('prepend-cid', $grppre)); // MACRO DEPRECATION
 						$ext->add($contextname, $grpnum, '', new ext_gosub('1','s','sub-prepend-cid',$grppre));
 					}
 					
-					// Set Alert_Info
+					// Establecer Alert_Info
 					if ($alertinfo != '') {
 						$ext->add($contextname, $grpnum, '', new ext_setvar('__ALERT_INFO', str_replace(';', '\;', $alertinfo)));
 					}
@@ -146,14 +146,14 @@ function ringgroups_get_config($engine) {
 					  $ext->add($contextname, $grpnum, '', new ext_set('__PICKUPMARK','${EXTEN}'));
 					}
 
-					// recording stuff
+					// cosas de grabación
 					//$ext->add($contextname, $grpnum, '', new ext_setvar('RecordMethod','Group'));
 					//$ext->add($contextname, $grpnum, '', new ext_macro('record-enable',$grplist.',${RecordMethod}'));
 
-          //TODO: hardcoded needs to be configurable in the ringgroup
+          //TODO: valor fijo; debe ser configurable en el ringgroup
           $ext->add($contextname, $grpnum, '', new ext_gosub('1','s','sub-record-check',"rg,$grpnum,$recording"));
 
-					// group dial
+					// marcado de grupo
 					$ext->add($contextname, $grpnum, '', new ext_setvar('RingGroupMethod',$strategy));
 					if ($annmsg_id) {
 						$annmsg = recordings_get_file($annmsg_id);
@@ -176,7 +176,7 @@ function ringgroups_get_config($engine) {
 					$ext->add($contextname, $grpnum, '', new ext_setvar('RingGroupMethod',''));
 
 
-					// Now if we were told to skip the destination, do so now. Otherwise reset NODEST and proceed to our destination.
+					// Ahora, si se indicó omitir el destino, hacerlo ahora. De lo contrario restablecer NODEST y continuar al destino.
 					//
 					$ext->add($contextname, $grpnum, '', new ext_gotoif('$["foo${RRNODEST}" != "foo"]', 'nodest'));
 					if ($cwignore != '') {
@@ -185,8 +185,8 @@ function ringgroups_get_config($engine) {
 					if ($cpickup != '') {
 					  $ext->add($contextname, $grpnum, '', new ext_set('__PICKUPMARK',''));
 					}
-					// TODO: Asterisk uses a blank FORWARD_CONTEXT as a literal at the time of this change. A better solution would be
-					//       if it would ignore blank, since it is possible in a customcontext setup you would not want this set to
+					// TODO: Asterisk usa un FORWARD_CONTEXT en blanco como literal al momento de este cambio. Una mejor solución sería
+					//       que ignorara el valor en blanco, ya que en una configuración con customcontext es posible que no se quiera establecer
 					//       from-internal
 					//
 					if ($cfignore != '') {
@@ -196,7 +196,7 @@ function ringgroups_get_config($engine) {
 					$ext->add($contextname, $grpnum, '', new ext_setvar('__NODEST', ''));
 					$ext->add($contextname, $grpnum, '', new ext_macro('blkvm-clr'));
 
-					// where next?
+					// ¿a dónde ir después?
 					if ((isset($postdest) ? $postdest : '') != '') {
 						$ext->add($contextname, $grpnum, '', new ext_goto($postdest));
 					} else {
@@ -204,22 +204,22 @@ function ringgroups_get_config($engine) {
 					}
 					$ext->add($contextname, $grpnum, 'nodest', new ext_noop('SKIPPING DEST, CALL CAME FROM Q/RG: ${RRNODEST}'));
 				}
-				// We need to have a hangup here, if call is ended by the caller during Playback it will end in the
-				// h context and do a proper hangup and clean the blkvm keys if set, see #4671
+				// Aquí necesitamos un hangup: si el llamante termina la llamada durante Playback, terminará en el
+				// contexto h y hará un hangup correcto y limpiará las claves blkvm si están establecidas, ver #4671
 				$ext->add($contextname, 'h', '', new ext_macro('hangupcall'));
         /*
-          ASTDB Settings:
+          Configuraciones de ASTDB:
           RINGGROUP/nnn/changecid default | did | fixed | extern
           RINGGROUP/nnn/fixedcid XXXXXXXX
 
           changecid:
-            default   - works as always, same as if not present
-            fixed     - set to the fixedcid
-            extern    - set to the fixedcid if the call is from the outside only
-            did       - set to the DID that the call came in on or leave alone, treated as foreign
-            forcedid  - set to the DID that the call came in on or leave alone, not treated as foreign
+            default   - funciona como siempre, igual que si no estuviera presente
+            fixed     - se establece al fixedcid
+            extern    - se establece al fixedcid solo si la llamada viene del exterior
+            did       - se establece al DID por el que entró la llamada o se deja como está, tratado como foráneo
+            forcedid  - se establece al DID por el que entró la llamada o se deja como está, no tratado como foráneo
           
-          NODEST      - has the exten num called, hoaky if that goes away but for now use it
+          NODEST      - tiene el número de extensión llamada; es frágil si desaparece, pero por ahora se usa
         */
         if (count($ringlist)) {
           $contextname = 'sub-rgsetcid';
@@ -266,14 +266,14 @@ function ringgroups_add($grpnum,$strategy,$grptime,$grplist,$postdest,$desc,$grp
 			}
 		}
 	}
-	//Random error that can crop up, so we fix it here, this probably happens if something went wrong with announcements.
+	//Error aleatorio que puede aparecer, así que se corrige aquí; probablemente ocurre si algo salió mal con los anuncios.
 	$annmsg_id = (!empty($annmsg_id) && ctype_digit($annmsg_id)) ? $annmsg_id : 0;
 
 	$sql = "INSERT INTO ringgroups (grpnum, strategy, grptime, grppre, grplist, annmsg_id, postdest, description, alertinfo, needsconf, remotealert_id, toolate_id, ringing, cwignore, cfignore, cpickup, recording) VALUES ('".$db->escapeSimple($grpnum)."', '".$db->escapeSimple($strategy)."', ".$db->escapeSimple($grptime).", '".$db->escapeSimple($grppre)."', '".$db->escapeSimple($grplist)."', '".$annmsg_id."', '".$db->escapeSimple($postdest)."', '".$db->escapeSimple($desc)."', '".$db->escapeSimple($alertinfo)."', '$needsconf', ".intval($remotealert_id).", ".intval($toolate_id).", '$ringing', '$cwignore', '$cfignore', '$cpickup', '$recording')";
 	$results = sql($sql);
 
-  // from followme, put these in astdb, should migrate more settings to astdb from sql so that user portal control can be
-  // added. So consider this a start.
+  // de followme, poner esto en astdb; habría que migrar más configuraciones de sql a astdb para poder agregar
+  // control en el portal de usuario. Considérese esto un comienzo.
 	if ($astman) {
 		$astman->database_put("RINGGROUP",$grpnum."/changecid",$changecid);
 	  $fixedcid = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
@@ -394,14 +394,14 @@ function ringgroups_get($grpnum) {
 	}
 	return $results;
 }
-/* Get a list of all extensions that belongs to a ringgroup */
+/* Obtener la lista de todas las extensiones que pertenecen a un ringgroup */
 function ringgroups_get_extensions($grpnum) {
         global $db;
         $results = sql("SELECT grplist FROM ringgroups WHERE grpnum = '".$db->escapeSimple($grpnum)."'","getRow",DB_FETCHMODE_ASSOC);
         return $results;
 }
 
-/* Update the list of extensions for the specific ringgroup */
+/* Actualizar la lista de extensiones de un ringgroup específico */
 function ringgroups_update_extensions($grpnum, $extensions) {
         global $db;
         $sql = 'UPDATE ringgroups SET grplist = "' . $extensions . '" WHERE grpnum = "' . $grpnum . '"';
@@ -409,7 +409,7 @@ function ringgroups_update_extensions($grpnum, $extensions) {
 }
 
 function ringgroups_hook_core($viewing_itemid, $request) {
-// This is empty. Need to be here for the ringgroups_hookProcess_core function to work
+// Esto está vacío. Debe estar aquí para que funcione la función ringgroups_hookProcess_core
 }
 
 function ringgroups_hookProcess_core($viewing_itemid, $request) {
@@ -418,11 +418,11 @@ function ringgroups_hookProcess_core($viewing_itemid, $request) {
                 return;
         switch ($request['action']) {
             case 'del':
-                // Get all ringgroups
+                // Obtener todos los ringgroups
                 $grouplist = ringgroups_list();
                 if(isset($grouplist)) {
                     foreach($grouplist as $list => $group){
-                        // Get the extension list for the ringgroup
+                        // Obtener la lista de extensiones del ringgroup
                         $extensionlist = ringgroups_get_extensions($group['grpnum']);
                         $extensions = explode('-', $extensionlist['grplist']);
                         $key = array_search($viewing_itemid, $extensions);
@@ -441,13 +441,13 @@ if (isset($amp_conf['EXTENSION_LIST_RINGGROUPS']) && $amp_conf['EXTENSION_LIST_R
 
 	function ringgroups_configpageinit($pagename) {
 		global $currentcomponent;
-		// On a 'new' user, 'tech_hardware' is set, and there's no extension.
+		// En un usuario 'nuevo', 'tech_hardware' está establecido y no hay extensión.
 		if (($_REQUEST['display'] == 'users'||$_REQUEST['display'] == 'extensions')&& isset($_REQUEST['extdisplay']) && $_REQUEST['extdisplay'] != '') {
 		$currentcomponent->addprocessfunc('ringgroups_configpageload', 1);
 		}
 	}
 
-	// This is called before the page is actually displayed, so we can use addguielem(). draws hook on the extensions/users page
+	// Esto se llama antes de mostrar realmente la página, así que podemos usar addguielem(). Dibuja el hook en la página de extensions/users
 	function ringgroups_configpageload() {
 		global $currentcomponent;
 		global $display;
@@ -472,5 +472,5 @@ if (isset($amp_conf['EXTENSION_LIST_RINGGROUPS']) && $amp_conf['EXTENSION_LIST_R
 		}
 	}
 
-} // only included if feature enabled
+} // solo se incluye si la función está habilitada
 ?>

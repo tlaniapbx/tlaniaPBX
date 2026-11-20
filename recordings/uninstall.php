@@ -1,10 +1,10 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-// Delete them all even if they should not exist just in case
+// Eliminarlos todos aunque no debieran existir, por si acaso
 //
 
-// Don't bother uninstalling feature codes, now module_uninstall does it
+// No molestarse en desinstalar los códigos de función, ahora module_uninstall lo hace
 
 sql('DROP TABLE IF EXISTS recordings');
 

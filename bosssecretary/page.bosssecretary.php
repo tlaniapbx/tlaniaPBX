@@ -83,7 +83,7 @@ elseif ($action=='showedit' || $action=='showadd') {
         $title  = __('Edit Boss Secretary Group').": ".$params['group_label'];
         $content = bosssecretary_get_form_edit($params);
     } else {
-        //add
+        //agregar
         $title  = __('Add Boss Secretary Group');
         $params['action']=$action;
         $content = bosssecretary_get_form_add($params);

@@ -1,7 +1,7 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-// HELPER FUNCTIONS:
+// FUNCIONES AUXILIARES:
 
 function framework_print_errors($src, $dst, $errors) {
     out("error copying files:");
@@ -16,15 +16,15 @@ function framework_print_errors($src, $dst, $errors) {
 global $amp_conf;
 global $asterisk_conf;
 
-// default php will check local path, or should we add that in?
+// php por defecto comprobará la ruta local, ¿o deberíamos agregarla?
 include "libissabelpbx.install.php";
 
 $debug = false;
 $dryrun = false;
 
-/** verison_compare that works with IssabelPBX version numbers
- *  included here because there are some older versions of functions.inc.php that do not have
- *  it included as it was added during 2.3.0beta1
+/** version_compare que funciona con los números de versión de
+ *  IssabelPBX; incluido aquí porque hay algunas versiones antiguas de functions.inc.php que no lo
+ *  incluyen, ya que se agregó durante 2.3.0beta1
  */
 if (!function_exists('version_compare_issabel')) {
     function version_compare_issabel($version1, $version2, $op = null) {
@@ -39,7 +39,7 @@ if (!function_exists('version_compare_issabel')) {
 }
 
 /*
- * Framework install script
+ * Script de instalación del framework
  */
 
     $base_source = dirname(__FILE__) . "/amp_conf";
@@ -52,7 +52,7 @@ if (!function_exists('version_compare_issabel')) {
     return true;
   }
 
-    // These are required by libissabelpbx.install.php library for upgrade routines
+    // Estos son requeridos por la biblioteca libissabelpbx.install.php para las rutinas de actualización
     //
     define("UPGRADE_DIR", dirname(__FILE__)."/upgrades/");
     define("MODULE_DIR",  $amp_conf['AMPWEBROOT'].'/modules/');
@@ -94,28 +94,28 @@ if (!function_exists('version_compare_issabel')) {
         out(_("done"));
     }
 
-  /*TODO: (Requirment for #4733)
+  /*TODO: (Requisito para #4733)
    *
-   * 1. Update publish.pl to grab a copy of amportal and put it somehwere.
-   * 2. If we have access to do an md5sum on AMPSBIN/amportal do it and
-   *    compare to the local copy.
-   * 3. If the md5sum is different or we couldn't check, put amportal in AMPBIN
-   * 4. If we decided they need a new one, then write out a message that they
-   *    should run amportal to update it.
+   * 1. Actualizar publish.pl para obtener una copia de amportal y ponerla en algún lugar.
+   * 2. Si tenemos acceso para hacer un md5sum de AMPSBIN/amportal, hacerlo y
+   *    compararlo con la copia local.
+   * 3. Si el md5sum es diferente o no pudimos comprobarlo, poner amportal en AMPBIN
+   * 4. Si decidimos que necesitan uno nuevo, escribir un mensaje indicando que
+   *    deben ejecutar amportal para actualizarlo.
    */
 
     if (function_exists('upgrade_all')) {
         upgrade_all(getversion());
-    // We run this each time so that we can add settings if need be
-    // without requiring a major version bump
+    // Ejecutamos esto cada vez para poder agregar ajustes si hace falta
+    // sin requerir un aumento de versión mayor
     //
     issabelpbx_settings_init(true);
     } else {
         out("[ERROR] Function: 'upgrade_all' not present, libissabelpbx.install.php seems not to be installed");
     }
 
-    // We now delete the files, this makes sure that if someone had an unprotected system where they have not enabled
-    // the .htaccess files or otherwise allowed direct access, that these files are not around to possibly cause problems
+    // Ahora eliminamos los archivos; esto asegura que si alguien tenía un sistema desprotegido donde no habilitó los archivos
+    // .htaccess o permitió de otro modo el acceso directo, estos archivos no estén por ahí causando posibles problemas
     //
     out(_("framework file install done, removing packages from module"));
 
@@ -133,8 +133,8 @@ if (!function_exists('version_compare_issabel')) {
         }
     }
 
-    //This seems like a really freaky race condition because we have previously called the out function
-    //But I digress, just reinclude the file
+    //Esto parece una condición de carrera muy rara porque antes ya llamamos a la función out. Pero
+    //divago, simplemente volver a incluir el archivo
     if (!$amp_conf['DISABLE_CSS_AUTOGEN'] && !function_exists('compress_framework_css')) {
         if(!class_exists('compress')) {
             require_once($dirname . '/libraries/compress.class.php');

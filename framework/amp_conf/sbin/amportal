@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-ROOT_UID=0	 # root uid is 0
-E_NOTROOT=67	 # Non-root exit error
-# define issabelpbx config file if not alreaddy set
+ROOT_UID=0	 # el uid de root es 0
+E_NOTROOT=67	 # Error de salida por no ser root
+# definir el archivo de configuración de issabelpbx si aún no está definido
 if [ -z "$ISSABELPBX_CONF" ]; then
 	if [ -e "/etc/issabelpbx.conf" ]; then
 		ISSABELPBX_CONF="/etc/issabelpbx.conf"
@@ -14,7 +14,7 @@ if [ -z "$ISSABELPBX_CONF" ]; then
 fi
 
 echo
-# check to see if we are root
+# comprobar si somos root
 if [ "$UID" -ne "$ROOT_UID" ]
 then
 	echo "Sorry, you must be root to run this script."
@@ -22,29 +22,29 @@ then
 	exit $E_NOTROOT
 fi
 
-# Root-owned copies of issabelpbx_engine and gen_amp_conf.php, installed by
-# the issabelPBX package. The copies in AMPBIN are writable by the asterisk
-# user, so root never runs them. Fixed path: not taken from the environment.
+# Copias propiedad de root de issabelpbx_engine y gen_amp_conf.php, instaladas por el paquete
+# issabelPBX. Las copias en AMPBIN son escribibles por el usuario asterisk, por lo
+# que root nunca las ejecuta. Ruta fija: no se toma del entorno.
 IPBX_LIBEXEC=/usr/libexec/issabelpbx
 
-# Load the KEY=value settings of an amportal.conf file ($1) as data. The file
-# is writable by the asterisk user, so root never sources or evaluates it:
-# each value is assigned literally (printf -v) to a global exported variable.
-# Accepted lines: the amportal_generate format (unquoted value, spaces escaped
-# as "\ ", any "\c" read as "c") and hand-edited forms: leading blanks, an
-# "export " prefix, blanks around "=", a value inside one matching pair of
-# double or single quotes (kept literally, nothing expanded), CRLF line ends.
-# Blank lines and lines starting with "#" or ";" are comments. The last
-# occurrence of a name wins. Names that are not shell identifiers are
-# reported on stderr and skipped; names that would change how the root shell
-# runs are skipped silently (_acp_deny is the same list as the regex in
-# gen_amp_conf.php; framework/tests/amportal_conf_parse_test.sh checks it).
-# With more arguments, only those names are loaded.
-# Returns 1, with an error on stderr, when the file cannot be read.
-# Settings root takes from IssabelPBX (gen_amp_conf output or amportal.conf),
-# both under the asterisk user's control: only these names are ever set in
-# the root shell. AMP* and AST* are the IssabelPBX settings the scripts use;
-# the rest are read by the engine or the dahdiconfig hook.
+# Cargar como datos los ajustes KEY=value de un archivo amportal.conf ($1). El archivo es
+# escribible por el usuario asterisk, por lo que root nunca lo ejecuta con source
+# ni lo evalúa: cada valor se asigna literalmente (printf -v) a una variable global
+# exportada. Líneas aceptadas: el formato de amportal_generate (valor sin comillas, espacios escapados como "\
+# ", cualquier "\c" se lee como "c") y formas editadas a mano: espacios iniciales,
+# un prefijo "export ", espacios alrededor de "=", un valor dentro de un
+# par de comillas dobles o simples (se conserva literalmente, sin expandir nada), fines de línea
+# CRLF. Las líneas en blanco y las que empiezan con "#" o ";"
+# son comentarios. Gana la última aparición de un nombre. Los nombres que
+# no son identificadores de shell se informan por stderr y se omiten; los nombres
+# que cambiarían cómo se ejecuta el shell de root se omiten en silencio
+# (_acp_deny es la misma lista que la regex de gen_amp_conf.php; framework/tests/amportal_conf_parse_test.sh la comprueba). Con
+# más argumentos, solo se cargan esos nombres. Devuelve 1,
+# con un error por stderr, cuando no se puede leer el archivo. Ajustes
+# que root toma de IssabelPBX (salida de gen_amp_conf o amportal.conf), ambos bajo el control
+# del usuario asterisk: solo estos nombres se establecen alguna vez en el shell
+# de root. AMP* y AST* son los ajustes de IssabelPBX que usan los scripts;
+# el resto los lee el engine o el hook de dahdiconfig.
 ipbx_setting_name_allowed() {
 	case $1 in
 		AMP*|AST*) [[ $1 =~ ^[A-Z][A-Z0-9_]*$ ]] ;;
@@ -55,8 +55,8 @@ ipbx_setting_name_allowed() {
 
 load_amportal_conf() {
 	local _acp_file=$1 _acp_line _acp_key _acp_val _acp_out _acp_n=0 _acp_q _acp_name _acp_ok
-	# every loaded value is exported: cap each one and their sum, so a huge
-	# amportal.conf cannot make later execs fail ("Argument list too long")
+	# cada valor cargado se exporta: limitar cada uno y su suma, para que
+	# un amportal.conf enorme no pueda hacer fallar execs posteriores ("Argument list too long")
 	local _acp_max=8192 _acp_left=262144
 	local _acp_deny='PATH|IFS|ENV|BASH_ENV|BASHOPTS|SHELLOPTS|BASH_XTRACEFD|BASH_LOADABLES_PATH|POSIXLY_CORRECT|CDPATH|GLOBIGNORE|PS4|PROMPT_COMMAND|HOME|SHELL|TMPDIR|PYTHONPATH|PYTHONSTARTUP|PERL5LIB|PERL5OPT|NODE_OPTIONS|PHPRC|PHP_INI_SCAN_DIR|GCONV_PATH|OPENSSL_CONF|PYTHONHOME|PERL5DB|RUBYOPT|NODE_PATH|FUNCNEST|BASH_COMPAT|BASH_ARGV0|EXECIGNORE|TMOUT|HISTFILE|LD_.*|BASH_FUNC_.*'
 	local _acp_re='^(export[[:space:]]+)?([^=]*)=(.*)$'
@@ -98,11 +98,11 @@ load_amportal_conf() {
 			_acp_val=${_acp_val:1:${#_acp_val}-2}
 		elif [[ ( $_acp_q == '"' && $_acp_val =~ ^\"([^\"]*)\"[[:space:]]+# ) ||
 			( $_acp_q == "'" && $_acp_val =~ ^\'([^\']*)\'[[:space:]]+# ) ]]; then
-			# KEY="value" # note: a comment after the closing quote (as sourcing did)
+			# KEY="value" # note: un comentario después de la comilla de cierre (como hacía source)
 			_acp_val=${BASH_REMATCH[1]}
 		else
-			# drop trailing blanks that are not escaped, then unescape "\c"
-			# (constant number of expansions: long values must not be slow)
+			# quitar los espacios finales que no estén escapados y luego deshacer el escape
+			# de "\c" (número constante de expansiones: los valores largos no deben ser lentos)
 			[[ $_acp_val =~ ^(.*[^[:space:]])?([[:space:]]*)$ ]]
 			_acp_val=${BASH_REMATCH[1]}
 			_acp_out=${BASH_REMATCH[2]}
@@ -123,7 +123,7 @@ load_amportal_conf() {
 	return 0
 }
 
-# get settings from db/config file
+# obtener los ajustes de la bd o del archivo de configuración
 
 if [ -f /etc/amportal.conf ]; then
 	load_amportal_conf /etc/amportal.conf LANGUAGE AMPASTERISKUSER
@@ -135,13 +135,13 @@ function echotr() {
 TEXTDOMAIN=amp TEXTDOMAINDIR=/var/www/html/admin/i18n LC_ALL=$LANGUAGE.UTF-8 gettext "$1"
 }
 
-# Run a command as the unprivileged asterisk user (AMPASTERISKUSER, default
-# asterisk). Used for code root must not run: the tools in AMPBIN and the PHP
-# in /etc/issabelpbx.conf and AMPWEBROOT are writable by that user. The name
-# comes from settings that user can change, so a value that is not a plain
-# user name, is unknown or resolves to uid 0 is refused (exit 126, nothing
-# run). runuser keeps the environment; su -s /bin/sh is used without it.
-# The command runs in its own session (setsid), detached from root's terminal.
+# Ejecutar un comando como el usuario asterisk sin privilegios (AMPASTERISKUSER, por defecto asterisk). Se usa
+# para código que root no debe ejecutar: las herramientas de AMPBIN y el PHP de
+# /etc/issabelpbx.conf y AMPWEBROOT son escribibles por ese usuario. El nombre viene de ajustes que ese
+# usuario puede cambiar, por lo que se rechaza un valor que no sea un nombre
+# de usuario simple, que sea desconocido o que resuelva a uid 0 (exit 126,
+# no se ejecuta nada). runuser conserva el entorno; su -s /bin/sh se usa sin él.
+# El comando se ejecuta en su propia sesión (setsid), separado de la terminal de root.
 run_as_asterisk() {
 	local _raa_user=${AMPASTERISKUSER:-asterisk} _raa_uid=
 	if [[ $_raa_user =~ ^[A-Za-z_][A-Za-z0-9_.-]*\$?$ ]]; then
@@ -151,8 +151,8 @@ run_as_asterisk() {
 		echo "ERROR: will not run $1 as '$_raa_user' (unknown user, uid/gid 0 or not a user name)" >&2
 		return 126
 	fi
-	# AMPASTERISKUSER comes from settings asterisk controls: it must be the
-	# account that owns /etc/amportal.conf (or "asterisk" before it exists)
+	# AMPASTERISKUSER viene de ajustes que controla asterisk: debe ser la
+	# cuenta propietaria de /etc/amportal.conf (o "asterisk" antes de que exista)
 	if [ -e /etc/amportal.conf ]; then
 		if [ "$(stat -c %u /etc/amportal.conf)" != "$_raa_uid" ]; then
 			echo "ERROR: will not run $1 as '$_raa_user': /etc/amportal.conf belongs to another user" >&2
@@ -162,9 +162,9 @@ run_as_asterisk() {
 		echo "ERROR: will not run $1 as '$_raa_user' without /etc/amportal.conf" >&2
 		return 126
 	fi
-	# setsid: a new session without root's controlling terminal, so the
-	# asterisk process cannot push input into root's tty (TIOCSTI) or get its
-	# job-control signals; -w waits for the command and returns its status
+	# setsid: una nueva sesión sin la terminal de control de root, para que
+	# el proceso asterisk no pueda inyectar entrada en la tty de root (TIOCSTI) ni recibir
+	# sus señales de control de trabajos; -w espera al comando y devuelve su estado
 	if ! command -v setsid >/dev/null 2>&1; then
 		echo "ERROR: will not run $1 as '$_raa_user': setsid (util-linux) is missing" >&2
 		return 126
@@ -176,13 +176,13 @@ run_as_asterisk() {
 	fi
 }
 
-# Load the settings printed by gen_amp_conf.php, run as the command "$@"
-# (e.g. run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) from "/".
-# Its output is evaluated only when the command exits 0, ends with the end
-# marker and every other line is `export NAME=value` with a value of TRUE,
-# FALSE or single-quoted literals (escapeshellarg, newlines as $'\n'): a PHP
-# notice or die() text on stdout is never run as shell code. Returns 1, with
-# an error on stderr naming the script (the last argument), otherwise.
+# Cargar los ajustes que imprime gen_amp_conf.php, ejecutado como el comando "$@" (p. ej.
+# run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) desde "/". Su salida solo se evalúa cuando el comando termina
+# con 0, acaba con la marca de fin y cada otra línea es
+# `export NAME=value` con un valor TRUE, FALSE o literales entre comillas simples (escapeshellarg,
+# saltos de línea como $'\n'): un aviso de PHP o el texto de un
+# die() en stdout nunca se ejecuta como código shell. En caso contrario devuelve 1,
+# con un error por stderr que nombra el script (el último argumento).
 load_amp_conf_settings() {
 	local _gac_out _gac_rc _gac_body _gac_line _gac_n=0 _gac_name=${!#}
 	local _gac_q="'"
@@ -207,7 +207,7 @@ load_amp_conf_settings() {
 			return 1
 		fi
 	done <<<"$_gac_body"
-	# every line is one validated assignment: set only allowed names
+	# cada línea es una asignación validada: establecer solo los nombres permitidos
 	while IFS= read -r _gac_line; do
 		[ -z "$_gac_line" ] && continue
 		_gac_n=${_gac_line#export }
@@ -216,19 +216,19 @@ load_amp_conf_settings() {
 	done <<<"$_gac_body"
 }
 
-if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then        # Check if file exists.
+if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then        # Comprobar si el archivo existe.
 
-	# gen_amp_conf.php includes PHP the asterisk user can write
-	# (/etc/issabelpbx.conf, AMPWEBROOT): run it as that user
+	# gen_amp_conf.php incluye PHP que el usuario asterisk puede
+	# escribir (/etc/issabelpbx.conf, AMPWEBROOT): ejecutarlo como ese usuario
 	if [ -e "$IPBX_LIBEXEC/gen_amp_conf.php" ]; then
 		echotr "Fetching IssabelPBX settings with gen_amp_conf.php.."
 		echo
-		# when the output cannot be trusted, fall back to amportal.conf
+		# cuando no se pueda confiar en la salida, recurrir a amportal.conf
 		if ! load_amp_conf_settings run_as_asterisk "$IPBX_LIBEXEC/gen_amp_conf.php"; then
 			echo "Falling back to the settings in /etc/amportal.conf" >&2
 			load_amportal_conf /etc/amportal.conf
 		fi
-	elif [ -e "/etc/amportal.conf" ]; then # Check if file exists.
+	elif [ -e "/etc/amportal.conf" ]; then # Comprobar si el archivo existe.
 		echotr "Fetching settings from amportal.conf file.."
 		echo
 		load_amportal_conf /etc/amportal.conf
@@ -240,7 +240,7 @@ if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF
 		echo
 		exit;
 	fi
-elif [ -e "/etc/amportal.conf" ]; then # Check if file exists.
+elif [ -e "/etc/amportal.conf" ]; then # Comprobar si el archivo existe.
 	load_amportal_conf /etc/amportal.conf
 else 
 	echo;
@@ -251,7 +251,7 @@ else
 	exit;
 fi
 
-# run the root-owned engine
+# ejecutar el engine propiedad de root
 if [ -x "$IPBX_LIBEXEC/issabelpbx_engine" ]; then
 	"$IPBX_LIBEXEC/issabelpbx_engine" "$@"
 else

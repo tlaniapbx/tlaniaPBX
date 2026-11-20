@@ -1,16 +1,16 @@
 <?php
-//add setting for buffer compression callback
+//agregar un ajuste para el callback de compresión del búfer
 global $amp_conf;
-// install_amp runs this as root: the class from this (root-owned) source
-// tree, never from AMPWEBROOT (asterisk-writable, path from amportal.conf);
-// the framework module installer (asterisk) has it loaded already
+// install_amp ejecuta esto como root: la clase desde este código fuente (propiedad de root)
+// árbol, nunca desde AMPWEBROOT (escribible por asterisk, ruta de amportal.conf);
+// el instalador del módulo framework (asterisk) ya lo tiene cargado
 if (!class_exists('issabelpbx_conf')) {
 	include_once (__DIR__.'/../../amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
 }
 $issabelpbx_conf =& issabelpbx_conf::create();
 
 outn(_("removing deprecated Advanced settings if needed.."));
-//depricated views
+//vistas obsoletas
 //
 $issabelpbx_conf->remove_conf_settings('BRAND_ISSABELPBX_ALT_RIGHT');
 $issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_ISSABELPBX_LINK_RIGHT');
@@ -23,17 +23,17 @@ $issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_SHADOW_SIDE_BACKGROUND');
 $issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_ISSABELPBX_RIGHT');
 $issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_RELOAD_LOADING');
 
-//commit all settings
+//confirmar todos los ajustes
 $issabelpbx_conf->commit_conf_settings();
 out(_("ok"));
 
-/* Check and add if necessary the writetimeout setting to the manager configuration
+/* Comprobar y agregar, si hace falta, el ajuste writetimeout a la configuración de manager
  */
 
-// Read in manager.conf and strip out any #includes to avoid warnings
+// Leer manager.conf y quitar cualquier #include para evitar advertencias
 //
-// ASTETCDIR is the asterisk user's: read and written as that user when
-// install_amp (root) runs this, never through a symlink planted there
+// ASTETCDIR es del usuario asterisk: se lee y escribe como ese usuario cuando
+// install_amp (root) ejecuta esto, nunca a través de un enlace simbólico plantado allí
 $orig_manager = install_read_file_as_user($amp_conf['ASTETCDIR'] . '/manager.conf');
 $orig_manager = $orig_manager === false ? false : preg_split('/(?<=\n)/', $orig_manager, -1, PREG_SPLIT_NO_EMPTY);
 if (is_array($orig_manager) && !empty($orig_manager)) {
@@ -46,14 +46,14 @@ if (is_array($orig_manager) && !empty($orig_manager)) {
 		}
 	}
 
-	// check if we already have writetimeout by parsing as an ini file
+	// comprobar si ya tenemos writetimeout analizando como un archivo ini
 	//
 	$manager_ini = parse_ini_string(implode("", $manager), true);
 	unset($manager);
 	if (!isset($manager_ini[$amp_conf['AMPMGRUSER']]['writetimeout'])) {
 		out(_("writetimeout not present, adding"));
 
-		// add the setting right after the section heading
+		// agregar el ajuste justo después del encabezado de la sección
 		//
 		foreach ($orig_manager as $l) {
 			$new_manager[] = $l;

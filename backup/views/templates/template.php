@@ -15,7 +15,7 @@ $html .= form_hidden('id', $id);
 
 $table = new CI_Table;
 
-//name
+//nombre
 $label	= ipbx_label(__('Template Name'));
 $data 	= array(
 			'name' => 'name', 
@@ -25,7 +25,7 @@ $data 	= array(
 $immortal ? $data['disabled'] = '' : '';
 $table->add_row($label, form_input($data));
 
-//description
+//descripción
 $label	= ipbx_label(__('Description'), __('Description or notes for this server'));
 $data 	= array(
 			'name' => 'desc', 

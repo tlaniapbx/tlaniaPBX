@@ -1,7 +1,7 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-$dispnum = 'asteriskinfo'; //used for switch on config.php
+$dispnum = 'asteriskinfo'; //usado para el switch en config.php
 
 $tabindex = 0;
 
@@ -164,8 +164,8 @@ if (version_compare($astver, '1.8', 'ge')) {
 }
 
 if (version_compare($astver, '1.4', 'ge')) {
-  /* Check for Jabber and GTalk modules only if version > 1.4
-     because they weren't introduced til then. */
+  /* Verificar los módulos Jabber y GTalk solo si la versión es > 1.4
+     porque no existían hasta entonces. */
 
     $jabber_mod_check = $astman->send_request('Command', array('Command' => 'module show like jabber'));
     $gtalk_mod_check = $astman->send_request('Command', array('Command' => 'module show like gtalk'));
@@ -234,12 +234,12 @@ if (version_compare($astver, '12', 'ge')) {
 if ($chan_dahdi){
     $arr_all[$zapteldriverinfo]="dahdi show channels";
 } else {
-    // Zaptel is long gone; "zap show channels" is not a command any more
+    // Zaptel ya no existe; "zap show channels" ya no es un comando
     unset($arr_all[$zapteldriverinfo]);
 }
 
-// only modes still listed (chan_sip/PJSIP sections are dropped above when the
-// module is not loaded) can be displayed
+// solo se pueden mostrar los modos que aún aparecen en la lista (las secciones chan_sip/PJSIP se descartan arriba
+// cuando el módulo no está cargado)
 if (!isset($modes[$extdisplay])) {
     $extdisplay = 'summary';
 }
@@ -464,8 +464,8 @@ function getPeer($peer, $channelType = NULL){
             return $array;
         }
     }
-    // No usable CLI output (e.g. chan_sip/chan_iax2 not loaded on Asterisk 21+):
-    // report zero peers instead of null, the callers index the result.
+    // No hay salida utilizable de la CLI (p. ej. chan_sip/chan_iax2 no cargados en Asterisk 21+):
+    // se informa cero peers en lugar de null, ya que los llamadores indexan el resultado.
     if ($channelType == 'PJSIP') {
         return array('available' => 0, 'unavailable' => 0, 'unknown' => 0);
     }

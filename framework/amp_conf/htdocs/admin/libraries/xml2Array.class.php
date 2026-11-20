@@ -1,19 +1,19 @@
 <?php
 
-/* Usage
-Grab some XML data, either from a file, URL, etc. however you want. Assume storage in $strYourXML;
+/* Uso
+Obtener algunos datos XML, ya sea de un archivo, URL, etc., como se prefiera. Asumir que se guardan en $strYourXML;
 
 $xml = new xml2Array($strYourXML);
-xml array is in $xml->data;
-	This is basically an array version of the XML data (no attributes), striaght-up. If there are
-	multiple items with the same name, they are split into a numeric sub-array, 
-	eg, <items><item test="123">foo</item><item>bar</item></items>
-	becomes: array('item' => array(0=>array('item'=>'foo'), 1=>array('item'=>'foo'))
-attributes are in $xml->attributes;
-	These are stored with xpath type paths, as $xml->attributes['/items/item/0']["test"] == "123"
+el array xml está en $xml->data;
+	Esto es básicamente una versión en array de los datos XML (sin atributos),
+	tal cual. Si hay varios elementos con el mismo nombre, se
+	dividen en un sub-array numérico, p. ej., <items><item test="123">foo</item><item>bar</item></items>
+	se convierte en: array('item' => array(0=>array('item'=>'foo'), 1=>array('item'=>'foo'))
+los atributos están en $xml->attributes;
+	Estos se almacenan con rutas de tipo xpath, como $xml->attributes['/items/item/0']["test"] == "123"
 	
 
-Other way (still works, but not as nice):
+Otra forma (todavía funciona, pero no es tan buena):
 
 $objXML = new xml2Array();
 $arrOutput = $objXML->parse($strYourXML);
@@ -36,7 +36,7 @@ class xml2Array {
 	}
 	
 	function parse($strInputXML) {
-			// nothing to parse (e.g. no remote modules XML): xml_parse() rejects null
+			// nada que analizar (p. ej. no hay XML de módulos remotos): xml_parse() rechaza null
 			if ($strInputXML === null || $strInputXML === false || $strInputXML === '') {
 				return $this->arrOutput;
 			}
@@ -53,7 +53,7 @@ class xml2Array {
 			xml_get_current_line_number($this->resParser)));
 			}
 
-			// xml_parser_free() is a no-op since PHP 8.0 (deprecated in 8.5)
+			// xml_parser_free() no hace nada desde PHP 8.0 (obsoleta en 8.5)
 			$this->resParser = null;
 
 			return $this->arrOutput;
@@ -61,9 +61,9 @@ class xml2Array {
 	function tagOpen($parser, $name, $attrs) {
 		$tag=array("name"=>$name,"attrs"=>$attrs);
 		
-		//prevent buffer overflows of PHP_INT_MAX on array keys
-		//so reset the array keys
-		//http://issues.issabel.org/browse/ISSABELPBX-6411
+		//evitar desbordamientos de búfer de PHP_INT_MAX en las
+		//claves del array, así
+		//que reiniciar las claves del array http://issues.issabel.org/browse/ISSABELPBX-6411
 		$this->arrOutput = array_values($this->arrOutput);
 		array_push($this->arrOutput,$tag);
 	}
@@ -91,16 +91,16 @@ class xml2Array {
 			
 			$multi = false;
 			if (isset($array[ $items[$idx]['name'] ])) {
-				// this child is already set, so we're adding multiple items to an array 
+				// este hijo ya está establecido, así que estamos agregando varios elementos a un array
 				
 				if (!is_array($array[ $items[$idx]['name'] ]) || !isset($array[ $items[$idx]['name'] ][0])) {
-					// hasn't already been made into a numerically-indexed array, so do that now
-					// we're basically moving the current contents of this item into a 1-item array (at the 
-					// original location) so that we can add a second item in the code below
+					// aún no se ha convertido en un array con índice numérico, así que hacerlo
+					// ahora; básicamente movemos el contenido actual de este elemento a un array de 1 elemento (en la
+					// ubicación original) para poder agregar un segundo elemento en el código de abajo
 					$array[ $items[$idx]['name'] ] = array( $array[ $items[$idx]['name'] ] );
 
 					if (isset($attrs[ $path.'/'.$items[$idx]['name'] ])) {
-						// move the attributes to /0
+						// mover los atributos a /0
 						$attrs[ $path.'/'.$items[$idx]['name'].'/0' ] = $attrs[ $path.'/'.$items[$idx]['name'] ];
 						unset($attrs[ $path.'/'.$items[$idx]['name'] ]);
 					}
@@ -144,7 +144,7 @@ class xml2Array {
 }
 
 /*
-	Return a much more manageable assoc array with module data.
+	Devolver un array asociativo mucho más manejable con los datos del módulo.
 */
 class xml2ModuleArray extends xml2Array {
 	function parseModulesXML($strInputXML) {
@@ -152,39 +152,39 @@ class xml2ModuleArray extends xml2Array {
 		if (isset($array['xml'])) {
 			foreach ($array['xml'] as $key=>$module) {
 				if ($key == 'module') {
-					// copy the structure verbatim
+					// copiar la estructura tal cual
 					$modules[ $module['name'] ] = $module;
 				}
 			}
 		}
 		
-		// if you are confused about what's happening below, uncomment this why we do it
+		// si no está claro lo que ocurre abajo, descomente esto para ver por qué lo hacemos
 		// echo "<pre>"; print_r($arrOutput); echo "</pre>";
 		
-		// ignore the regular xml garbage ([0]['children']) & loop through each module
+		// ignorar la basura xml normal ([0]['children']) y recorrer cada módulo
 		if(!is_array($arrOutput[0]['children'])) return false;
 		foreach($arrOutput[0]['children'] as $module) {
 			if(!is_array($module['children'])) return false;
-			// loop through each modules's tags
+			// recorrer las etiquetas de cada módulo
 			foreach($module['children'] as $modTags) {
 					if(isset($modTags['children']) && is_array($modTags['children'])) {
 						${$modTags['name']} = $modTags['children'];
-						// loop if there are children (menuitems and requirements)
+						// recorrer si hay hijos (menuitems y requisitos)
 						foreach($modTags['children'] as $subTag) {
 							$subTags[strtolower($subTag['name'])] = $subTag['tagData'];
 						}
 						${$modTags['name']} = $subTags;
 						unset($subTags);
 					} else {
-						// create a variable for each tag we find
+						// crear una variable para cada etiqueta que encontremos
 						${$modTags['name']} = $modTags['tagData'];
 					}
 
 			}
-			// now build our return array
-			$arrModules[$RAWNAME]['rawname'] = $RAWNAME;    // This has to be set
-			$arrModules[$RAWNAME]['displayName'] = $NAME;    // This has to be set
-			$arrModules[$RAWNAME]['version'] = $VERSION;     // This has to be set
+			// ahora construir nuestro array de retorno
+			$arrModules[$RAWNAME]['rawname'] = $RAWNAME;    // Esto debe establecerse
+			$arrModules[$RAWNAME]['displayName'] = $NAME;    // Esto debe establecerse
+			$arrModules[$RAWNAME]['version'] = $VERSION;     // Esto debe establecerse
 			$arrModules[$RAWNAME]['type'] = isset($TYPE)?$TYPE:'setup';
 			$arrModules[$RAWNAME]['category'] = isset($CATEGORY)?$CATEGORY:'Unknown';
 			$arrModules[$RAWNAME]['info'] = isset($INFO)?$INFO:'http://www.issabel.org/wiki/'.$RAWNAME;
@@ -193,7 +193,7 @@ class xml2ModuleArray extends xml2Array {
 			$arrModules[$RAWNAME]['requirements'] = isset($REQUIREMENTS)?$REQUIREMENTS:null;
 			$arrModules[$RAWNAME]['md5sum'] = isset($MD5SUM)?$MD5SUM:null;
 			//print_r($arrModules);
-			//unset our variables
+			//desestablecer nuestras variables
 			unset($NAME);
 			unset($VERSION);
 			unset($TYPE);

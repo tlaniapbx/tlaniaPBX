@@ -1,1 +1,1 @@
-# see install.php
+# ver install.php

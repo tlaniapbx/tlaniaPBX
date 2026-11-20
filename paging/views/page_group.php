@@ -71,17 +71,17 @@ if ($conflict_url) {
 
 $table->add_row(array('colspan' => 2, 'data' => heading(_dgettext('amp','General Settings'), 5) ));
 
-//extension
+//extensión
 $label = ipbx_label(__('Paging Extension'),
 			__('The number users will dial to page this group'));
 $table->add_row($label, form_input('pagenbr', $extdisplay, 'class="extdisplay input w100"'));
 
-//description
+//descripción
 $label = ipbx_label(__('Group Description'),
 			__('Provide a descriptive title for this Page Group.'));
 $table->add_row($label, form_input('description', $description, 'class="input w100"'));
 
-//device list
+//lista de dispositivos
 $label = ipbx_label(__('Device List'), 
 			__('Devices to page. Please note, paging calls the '
 			. 'actual device (and not the user). Amount of pagable devices is '
@@ -106,7 +106,7 @@ $notselected_dev = form_fieldset(__('Not Selected'), $class . 'id="notselected_d
 $table->add_row($label);
 $table->add_row($selected_dev, $notselected_dev);
 
-//busy ext
+//extensión ocupada
 $help=array();
 $help[] = __('"Skip" will not page any busy extension. All other extensions '
 			. 'will be paged as normal');
@@ -127,7 +127,7 @@ $newradio = ipbx_radio('force_page',array(array('value'=>0,'text'=>__('Skip')),a
 $label    = ipbx_label(__('Busy Extensions'), ul($help));
 $table->add_row( $label, $newradio );
 
-//duplex
+//dúplex
 $label = ipbx_label(__('Duplex'), 
 			__('Paging is typically one way for announcements only. '
 			. 'Checking this will make the paging duplex, allowing all '
@@ -135,7 +135,7 @@ $label = ipbx_label(__('Duplex'),
 			. 'heard by all. This makes it like an "instant conference"'));
 $table->add_row($label, ipbx_yesno_checkbox("duplex",$duplex,false));
 
-//default
+//predeterminado
 $label = ipbx_label(__('Default Page Group'));
 
 $table->add_row($label, ipbx_yesno_checkbox("default_group",$default_group,false));

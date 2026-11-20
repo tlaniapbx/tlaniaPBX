@@ -6,7 +6,7 @@ class cronmanager {
 	var $_db;
 
 	/**
-	 * note: time is the hour time of day a job should run, -1 indicates don't care
+	 * nota: time es la hora del día en que debe ejecutarse un trabajo; -1 indica que no importa
 	 */
 
 	static function &create(&$db) {
@@ -75,8 +75,8 @@ class cronmanager {
 		$nt->delete('core', 'UPDATES_OFF');
 
 		$issabelpbx_conf =& issabelpbx_conf::create();
-		//Make sure we don't set the value again because we dont need to do that
-		//also to prevent against loops
+		//Asegurar que no se establezca el valor de nuevo porque no hace falta,
+		//y también para evitar bucles
 		if(!$issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {
 			$issabelpbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => true),true,true);
 		}
@@ -92,8 +92,8 @@ class cronmanager {
 		$nt->add_notice('core', 'UPDATES_OFF', $text, $extext, '', true, true);
 
 		$issabelpbx_conf =& issabelpbx_conf::create();
-		//Make sure we don't set the value again because we dont need to do that
-		//also to prevent against loops
+		//Asegurar que no se establezca el valor de nuevo porque no hace falta,
+		//y también para evitar bucles
 		if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {
 			$issabelpbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => false),true,true);
 		}
@@ -105,11 +105,11 @@ class cronmanager {
 	}
 
 	/** run_jobs()
-	 *  select all entries that need to be run now and run them, then update the times.
+	 *  seleccionar todas las entradas que deben ejecutarse ahora y ejecutarlas; luego actualizar las horas.
 	 *
-	 *  1. select all entries
-	 *  2. foreach entry, if its paramters indicate it should be run, then run it and
-	 *     update it was run in the time stamp.
+	 *  1. seleccionar todas las entradas
+	 *  2. para cada entrada, si sus parámetros indican que debe ejecutarse, ejecutarla y actualizar en
+	 *     la marca de tiempo que se ejecutó.
 	 */
 	function run_jobs() {
 
@@ -123,25 +123,25 @@ class cronmanager {
 			if ($nexttime <= $now) {
 				if ($job['time'] >= 0 && $job['time'] < 24) {
 					$date_arr = getdate($now);
-					// Now if lasttime is 0, then we want this kicked off at the proper hour
-					// after wich the frequencey will set the pace for same time each night
+					// Ahora, si lasttime es 0, queremos que se lance a la hora adecuada, después
+					// de lo cual la frecuencia marcará el ritmo para la misma hora cada noche
 					//
 					if (($date_arr['hours'] != $job['time']) && !$job['lasttime']) {
 						continue;
 					}
 				}
 			} else {
-				// no need to run job, time is not up yet
+				// no hace falta ejecutar el trabajo, todavía no es la hora
 				continue;
 			}
-			// run the job
+			// ejecutar el trabajo
 			exec($job['command'],$job_out,$ret);
 			if ($ret) {
 				$errors++;
 				$error_arr[] = array($job['command'],$ret);
 
-				// If there where errors, let's print them out in case the script is being debugged or running
-				// from cron which will then put the errors out through the cron system.
+				// Si hubo errores, imprimirlos por si el script se está depurando o se ejecuta desde
+				// cron, que entonces sacará los errores a través del sistema de cron.
 				//
 				foreach ($job_out as $line) {
 					echo $line."\n";

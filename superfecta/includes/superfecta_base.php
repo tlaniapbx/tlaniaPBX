@@ -9,11 +9,11 @@ class superfecta_base {
     protected $cli = FALSE;
     protected $DID = '';
     protected $spam = false;
-    protected $debug = 0; // Default to OFF
+    protected $debug = 0; // Por defecto en OFF
     protected $trunk_info = array();
-    protected $db; //The database
-    protected $astman; //Asterisk Manager Object
-    protected $amp_conf; //Amp Conf array
+    protected $db; //La base de datos
+    protected $astman; //Objeto del Asterisk Manager
+    protected $amp_conf; //Arreglo de Amp Conf
     protected $caller_id = '';
     protected $charsetIA5 = true;
     protected $first_caller_id = '';
@@ -28,14 +28,14 @@ class superfecta_base {
     protected $multifecta_parent_id = false;
     protected $curl_timeout = '3.5';
     protected $spam_count = 0;
-    public $debug_log = array(); //Send all log information here
+    public $debug_log = array(); //Envía aquí toda la información de log
 
-    /* Source names arrive from $_REQUEST (includes/ajax.inc.php) and from
-     * stored scheme parameters, and reach a require_once() path plus a
-     * class instantiation; only accept names that pass a basename
-     * whitelist [A-Za-z0-9_-]+ (no separators) AND match an actually
-     * existing source-<name>.module file (see fax_sanitize_callerid /
-     * music_validate_filename for the whitelist precedent). */
+    /* Los nombres de fuente llegan desde $_REQUEST (includes/ajax.inc.php) y desde
+     * los parámetros de esquema almacenados, y llegan a una ruta de require_once() más una
+     * instanciación de clase; solo se aceptan nombres que pasen una lista blanca de
+     * basename [A-Za-z0-9_-]+ (sin separadores) Y coincidan con un archivo
+     * source-<name>.module realmente existente (ver fax_sanitize_callerid /
+     * music_validate_filename como precedente de la lista blanca). */
     static function valid_source_name($name) {
         if (!is_string($name) || !preg_match('/^[A-Za-z0-9_-]+$/', $name)) {
             return false;
@@ -44,10 +44,10 @@ class superfecta_base {
         return is_file($module_file) ? $name : false;
     }
 
-    /* YAC notification text is remote caller-id derived and ends up on a
-     * shell_exec() command line (sources/source-Send_to_YAC.module);
-     * keep only the display charset [A-Za-z0-9 .:+@_-] and cap the length
-     * before the string is passed to escapeshellarg(). */
+    /* El texto de notificación de YAC deriva del caller-id remoto y termina en la línea de comandos de
+     * shell_exec() (sources/source-Send_to_YAC.module);
+     * conserva solo el conjunto de caracteres de visualización [A-Za-z0-9 .:+@_-] y limita la longitud
+     * antes de pasar la cadena a escapeshellarg(). */
     static function sanitize_yac_cnam($text) {
         return substr(preg_replace('/[^A-Za-z0-9 .:+@_-]/', '', (string)$text), 0, 40);
     }
@@ -174,13 +174,13 @@ class superfecta_base {
 
     function get_caller_id($thenumber, $run_param=array()) {
         $this->DebugPrint("Searching " . str_replace("_", " ", get_class($this)) . " ...");
-        //Is this the best way to do this?
+        //¿Es esta la mejor forma de hacer esto?
         $caller_id = NULL;
         return($caller_id);
     }
 
     function settings() {
-        //Is this the best way to do this?
+        //¿Es esta la mejor forma de hacer esto?
         $settings = array();
         return($settings);
     }
@@ -224,8 +224,8 @@ class superfecta_base {
     }
 
     /**
-      Search an array of area codes against phone number to find one that matches.
-      Return an array with the area code, area name and remaining phone number
+      Busca en un arreglo de códigos de área el que coincide con el número de teléfono.
+      Devuelve un arreglo con el código de área, el nombre del área y el resto del número de teléfono
      */
     function cisf_find_area($area_array, $full_number) {
         $largest_match = 0;
@@ -245,7 +245,7 @@ class superfecta_base {
     }
 
     /**
-      Encode an array for transmission in http request
+      Codifica un arreglo para transmitirlo en una solicitud http
      */
     function cisf_url_encode_array($arr) {
         $string = "";
@@ -257,7 +257,7 @@ class superfecta_base {
     }
 
     /**
-      Returns the content of a URL.
+      Devuelve el contenido de una URL.
      */
     function get_url_contents($url, $post_data=false, $referrer=false, $cookie_file=false, $useragent=false) {
         $crl = curl_init();
@@ -279,8 +279,8 @@ class superfecta_base {
             curl_setopt($crl, CURLOPT_COOKIEFILE, $cookie_file);
         }
         if ($post_data) {
-            curl_setopt($crl, CURLOPT_POST, 1); // set POST method
-            curl_setopt($crl, CURLOPT_POSTFIELDS, $this->cisf_url_encode_array($post_data)); // add POST fields
+            curl_setopt($crl, CURLOPT_POST, 1); // establece el método POST
+            curl_setopt($crl, CURLOPT_POSTFIELDS, $this->cisf_url_encode_array($post_data)); // agrega los campos POST
         }
 
         $ret = trim(curl_exec($crl));
@@ -288,12 +288,12 @@ class superfecta_base {
             $this->DebugPrint(" " . curl_error($crl) . " ");
         }
 
-        //if debug is turned on, return the error number if the page fails.
+        //si la depuración está activada, devuelve el número de error si la página falla.
         if ($ret === false) {
             $ret = '';
         }
-        //something in curl is causing a return of "1" if the page being called is valid, but completely empty.
-        //to get rid of this, I'm doing a nasty hack of just killing results of "1".
+        //algo en curl hace que devuelva "1" si la página llamada es válida pero está completamente vacía.
+        //para evitarlo, hago un truco feo que simplemente descarta los resultados de "1".
         if ($ret == '1') {
             $ret = '';
         }
@@ -307,16 +307,16 @@ class superfecta_base {
     }
 
     /**
-      Match a phone number against an array of patterns
-      return array containing
-      'pattern' = the pattern that matched
-      'number' = the number that matched, after applying rules
-      'status' = true if a valid array was supplied, false if not
+      Compara un número de teléfono con un arreglo de patrones
+      devuelve un arreglo que contiene
+      'pattern' = el patrón que coincidió
+      'number' = el número que coincidió, tras aplicar las reglas
+      'status' = true si se suministró un arreglo válido, false si no
 
      */
     function match_pattern_all($array, $number) {
 
-        // If we did not get an array, it's probably a list. Convert it to an array.
+        // Si no recibimos un arreglo, probablemente es una lista. La convierte en un arreglo.
         if (!is_array($array)) {
             $array = explode("\n", trim($array));
         }
@@ -324,9 +324,9 @@ class superfecta_base {
         $match = false;
         $pattern = false;
 
-        // Search for a match
+        // Busca una coincidencia
         foreach ($array as $pattern) {
-            // Strip off any leading underscore
+            // Quita cualquier guion bajo inicial
             $pattern = (substr($pattern, 0, 1) == "_") ? trim(substr($pattern, 1)) : trim($pattern);
             if ($match = $this->match_pattern($pattern, $number)) {
                 break;
@@ -336,7 +336,7 @@ class superfecta_base {
             }
         }
 
-        // Return an array with our results
+        // Devuelve un arreglo con nuestros resultados
         return array(
             'pattern' => $pattern,
             'number' => $match,
@@ -345,7 +345,7 @@ class superfecta_base {
     }
 
     /**
-      Parses Asterisk dial patterns and produces a resulting number if the match is successful or false if there is no match.
+      Analiza patrones de marcación de Asterisk y produce un número resultante si la coincidencia tiene éxito o false si no hay coincidencia.
      */
     function match_pattern($pattern, $number) {
         $pattern = trim($pattern);
@@ -361,28 +361,28 @@ class superfecta_base {
         $regx_num = "/^\[[0-9]+(\-*[0-9])[0-9]*\]/i";
         $regx_alp = "/^\[[a-z]+(\-*[a-z])[a-z]*\]/i";
 
-        // Try to build a Regular Expression from the dial pattern
+        // Intenta construir una expresión regular a partir del patrón de marcación
         $i = 0;
         while (($i < strlen($pattern)) && (!$error) && ($pattern)) {
             switch (strtolower($p_array[$i])) {
                 case 'x':
-                    // Match any number between 0 and 9
+                    // Coincide con cualquier número entre 0 y 9
                     $expression .= $tmp . "[0-9]";
                     $tmp = "";
                     break;
                 case 'z':
-                    // Match any number between 1 and 9
+                    // Coincide con cualquier número entre 1 y 9
                     $expression .= $tmp . "[1-9]";
                     $tmp = "";
                     break;
                 case 'n':
-                    // Match any number between 2 and 9
+                    // Coincide con cualquier número entre 2 y 9
                     $expression .= $tmp . "[2-9]";
                     $tmp = "";
                     break;
                 case '[':
-                    // Find out if what's between the brackets is a valid expression.
-                    // If so, add it to the regular expression.
+                    // Averigua si lo que hay entre los corchetes es una expresión válida.
+                    // Si es así, la agrega a la expresión regular.
                     if (preg_match($regx_num, substr($pattern, $i), $matches)
                             || preg_match($regx_alp, substr(strtolower($pattern), $i), $matches)) {
                         $expression .= $tmp . "" . $matches[0];
@@ -393,7 +393,7 @@ class superfecta_base {
                     }
                     break;
                 case '.':
-					// Match one or more occurrences of any number
+					// Coincide con una o más ocurrencias de cualquier número
 					if(!$wildcard){
 						$wildcard = true;
 						$expression .= $tmp."[0-9]+";
@@ -403,7 +403,7 @@ class superfecta_base {
 					}
                 break;
                 case '!':
-                    // zero or more occurrences of any number
+                    // cero o más ocurrencias de cualquier número
                     if (!$wildcard) {
                         $wildcard = true;
                         $expression .= $tmp . "[0-9]*";
@@ -413,8 +413,8 @@ class superfecta_base {
                     }
                     break;
                 case '+':
-                    // Prepend any numbers before the '+' to the final match
-                    // Store the numbers that will be prepended for later use
+                    // Antepone al resultado final los números que haya antes del '+'
+                    // Guarda los números que se antepondrán para usarlos después
                     if (!$wildcard) {
                         if ($insert) {
                             $error = "Cannot have more than one '+'";
@@ -429,13 +429,13 @@ class superfecta_base {
                     }
                     break;
                 case '|':
-                    // Any numbers/expression before the '|' will be stripped
+                    // Los números/expresión antes del '|' se eliminarán
 
                     if (!$wildcard) {
                         if ($remove) {
                             $error = "Cannot have more than one '|'";
                         } else {
-                            // Move any existing expression to the "remove" expression
+                            // Mueve cualquier expresión existente a la expresión de "remove"
                             $remove = $tmp . "" . $expression;
                             $tmp = "";
                             $expression = "";
@@ -445,9 +445,9 @@ class superfecta_base {
                     }
                     break;
                 default:
-                    // If it's not any of the above, is it a number betwen 0 and 9?
-                    // If so, store in a temp buffer.  Depending on what comes next
-                    // we may use in in an expression, or a prefix, or a removal expression
+                    // Si no es ninguno de los anteriores, ¿es un número entre 0 y 9?
+                    // Si es así, lo guarda en un búfer temporal. Dependiendo de lo que venga a continuación
+                    // podemos usarlo en una expresión, un prefijo o una expresión de eliminación
                     if (preg_match("/[0-9]/i", strtoupper($p_array[$i]))) {
                         $tmp .= strtoupper($p_array[$i]);
                     } else {
@@ -459,30 +459,30 @@ class superfecta_base {
         $expression .= $tmp;
         $tmp = "";
         if ($error) {
-            // If we had any error, report them
+            // Si hubo algún error, lo reporta
             $match = false;
             $this->DebugPrint($error . " - position $i<br>\n");
         } else {
-            // Else try out the regular expressions we built
+            // Si no, prueba las expresiones regulares que construimos
             if (isset($remove)) {
-                // If we had a removal expression, se if it works
+                // Si teníamos una expresión de eliminación, verifica si funciona
                 if (preg_match("/^" . $remove . "/i", $number, $matches)) {
                     $number = substr($number, strlen($matches[0]));
                 } else {
                     $match = false;
                 }
             }
-            // Check the expression for the rest of the number
+            // Verifica la expresión para el resto del número
             if (preg_match("/^" . $expression . "$/i", $number, $matches)) {
                 $new_number = $matches[0];
             } else {
                 $match = false;
             }
-            // If there was a prefix defined, add it.
+            // Si se definió un prefijo, lo agrega.
             $new_number = $insert . "" . $new_number;
         }
         if (!$match) {
-            // If our match failed, return false
+            // Si nuestra coincidencia falló, devuelve false
             $new_number = false;
         }
         return $new_number;
@@ -499,7 +499,7 @@ class superfecta_base {
         if (!function_exists('mb_detect_encoding')) {
             return false;
         } else {
-            return (mb_detect_encoding($string . "e") == "UTF-8"); // added a character to the string to avoid the mb detect bug
+            return (mb_detect_encoding($string . "e") == "UTF-8"); // se agregó un carácter a la cadena para evitar el bug de detección mb
         }
     }
 
@@ -520,14 +520,14 @@ class superfecta_base {
 
     function IsValidNumber($country, $thenumber, &$rPart1=null, &$rPart2=null, &$rPart3=null) {
         $number_error = false;
-        $thenumber = preg_replace('/[^0-9^\.]/', "", $thenumber); // strip non-digits 
-        // If we did not get an array, it's probably a list. Convert it to an array.
+        $thenumber = preg_replace('/[^0-9^\.]/', "", $thenumber); // quita lo que no sean dígitos
+        // Si no recibimos un arreglo, probablemente es una lista. La convierte en un arreglo.
         if ((!is_array($country)) && strpos($country, ",")) {
             $country = array_map('trim', explode(",", $country));
         }
 
         if (is_array($country)) {
-            // loop through each country in the array.
+            // recorre cada país del arreglo.
             foreach ($country as $region) {
                 if ($this->IsValidNumber($region, $thenumber, $rPart1, $rPart2, $rPart3)) {
                     return true;
@@ -536,13 +536,13 @@ class superfecta_base {
             return false;
         }
 
-        // Process the Country passed as variable.
+        // Procesa el país pasado como variable.
         switch ($country) {
             case "US" :
             case "CA" :
             case "DO" : {
-                    //check for the correct 11 digits in US/CAN phone numbers in international format.
-                    // country code + number
+                    //verifica los 11 dígitos correctos en números de teléfono de EE.UU./Canadá en formato internacional.
+                    // código de país + número
                     if (strlen($thenumber) == 11) {
                         if (substr($thenumber, 0, 1) == 1) {
                             $thenumber = substr($thenumber, 1);
@@ -550,7 +550,7 @@ class superfecta_base {
                             return false;
                         }
                     }
-                    // international dialing prefix + country code + number
+                    // prefijo de marcación internacional + código de país + número
                     if (strlen($thenumber) > 11) {
                         if (substr($thenumber, 0, 3) == '001') {
                             $thenumber = substr($thenumber, 3);
@@ -563,7 +563,7 @@ class superfecta_base {
                         }
                     }
 
-                    // number
+                    // número
                     if (strlen($thenumber) < 10) {
                         return false;
                     }
@@ -578,13 +578,13 @@ class superfecta_base {
                     $nxx = substr($thenumber, 3, 3);
                     $station = substr($thenumber, 6, 4);
 
-                    // Check for Toll-Free numbers
+                    // Verifica números gratuitos (Toll-Free)
                     if ($npa == '800' || $npa == '866' || $npa == '877' || $npa == '888') {
                         $TFnpa = true;
                     }
 
                     if ($country == 'US' && !$number_error) {
-                        // Check for valid US NPA
+                        // Verifica un NPA válido de EE.UU.
                         $npalistUS = array(
                             "201", "202", "203", "205", "206", "207", "208", "209", "210", "212",
                             "213", "214", "215", "216", "217", "218", "219", "224", "225", "228",
@@ -624,7 +624,7 @@ class superfecta_base {
                     }
 
                     if ($country == 'CA' && !$number_error) {
-                        // Check for valid CAN NPA
+                        // Verifica un NPA válido de Canadá
                         $npalistCAN = array(
                             "204", "226", "249", "250", "289", "306", "343", "365", "403", "416", "418", "438", "450",
                             "506", "514", "519", "581", "587", "579", "604", "613", "647", "705", "709",
@@ -636,7 +636,7 @@ class superfecta_base {
                     }
 
                     if ($country == 'DO' && !$number_error) {
-                        // Check for valid DO NPA
+                        // Verifica un NPA válido de DO
                         $validnpaDO = in_array($npa, array("809", "829", "849"));
                     }
 
@@ -644,7 +644,7 @@ class superfecta_base {
                         return false;
                     }
 
-                    // Set the NPA, NXX & Station if passed by reference.
+                    // Establece el NPA, NXX y Station si se pasaron por referencia.
                     if (isset($rPart1)) {
                         $rPart1 = $npa;
                     }
@@ -654,12 +654,12 @@ class superfecta_base {
                     if (isset($rPart3)) {
                         $rPart3 = $station;
                     }
-                } // end US/CA/DO
+                } // fin EE.UU./CA/DO
                 break;
 
             case "UK" : {
-                    //check for the correct 8 ~ 13 digits in UK phone numbers. leading digits before the 44 international code will be ignored.
-                    // check international format
+                    //verifica los 8 ~ 13 dígitos correctos en números de teléfono del Reino Unido. Los dígitos iniciales antes del código internacional 44 se ignoran.
+                    // verifica el formato internacional
                     if (strlen($thenumber) > 10) {
                         if (substr($thenumber, -11, 2) == 44) {
                             $thenumber = substr($thenumber, -11);
@@ -674,7 +674,7 @@ class superfecta_base {
                         }
                     }
 
-                    //check for 11 digits national format.
+                    //verifica los 11 dígitos en formato nacional.
                     if (strlen($thenumber) == 11) {
                         if (substr($thenumber, -11, 1) == 0) {
                             $number_error = false;
@@ -686,16 +686,16 @@ class superfecta_base {
                     }
 
                     if (!$number_error) {
-                        // Initialise $validSTD and $validNGN
+                        // Inicializa $validSTD y $validNGN
                         $validSTD = false;
                         $validNGN = false;
 
-                        // Convert 441xxx to 01xxx if delivered in International Format
+                        // Convierte 441xxx a 01xxx si se entregó en formato internacional
                         $thenumber = (substr($thenumber, 0, 2) == 44) ? "0" . substr($thenumber, 2) : $thenumber;
                         $prefix2 = substr($thenumber, 0, 5);
 
                         if ($prefix2 < 3000) {
-                            // Check for valid UK STD
+                            // Verifica un STD válido del Reino Unido
                             $STD = array(
                                 "01130", "01131", "01132", "01133", "01140", "01141", "01142", "01143", "01150", "01151",
                                 "01158", "01159", "01160", "01161", "01162", "01163", "01170", "01171", "01173", "01179",
@@ -774,7 +774,7 @@ class superfecta_base {
 
                             $validSTD = in_array($prefix2, $STD);
                         } else {
-                            // Check for valid UK NGN
+                            // Verifica un NGN válido del Reino Unido
                             $NGN = array(
                                 "03000", "03001", "03002", "03003", "03004", "03005", "03006", "03007", "03008", "03009",
                                 "03440", "03441", "03442", "03443", "03444", "03445", "03446", "03447", "03448", "03449",
@@ -797,17 +797,17 @@ class superfecta_base {
                             return false;
                         }
                     }
-                } //end UK
+                } //fin Reino Unido
                 break;
 
             case "CH" : {
-                    //check for the correct 11 digits Swiss phone numbers in international format.
+                    //verifica los 11 dígitos correctos en números de teléfono suizos en formato internacional.
                     if (strlen($thenumber) == 10) {
                         if (substr($thenumber, 0, 1) != '0') {
                             $number_error = true;
                         }
                     }
-                    // country code + number
+                    // código de país + número
                     if (strlen($thenumber) == 11) {
                         if (substr($thenumber, 0, 2) == '41') {
                             $thenumber = '0' . substr($thenumber, 2);
@@ -815,7 +815,7 @@ class superfecta_base {
                             $number_error = true;
                         }
                     }
-                    // international dialing prefix + country code + number
+                    // prefijo de marcación internacional + código de país + número
                     if (strlen($thenumber) > 11) {
                         if (substr($thenumber, 0, 4) == '0041') {
                             $thenumber = '0' . substr($thenumber, 4);
@@ -827,15 +827,15 @@ class superfecta_base {
                             }
                         }
                     }
-                    // number
+                    // número
                     if (strlen($thenumber) < 10) {
                         $number_error = true;
                     }
-                } //end CH
+                } //fin CH
                 break;
 
             case "SE": {
-                    // international dialing prefix + country code + number
+                    // prefijo de marcación internacional + código de país + número
                     if (strlen($thenumber) > 8) {
                         if (substr($thenumber, 0, 2) == '46') {
                             $thenumber = '0' . substr($thenumber, 2);
@@ -847,7 +847,7 @@ class superfecta_base {
                             $number_error = true;
                         }
                     }
-                    // number
+                    // número
                     if (strlen($thenumber) < 11) {
                         if (substr($thenumber, 0, 1) == '0') {
                             $number_error = false;
@@ -856,24 +856,24 @@ class superfecta_base {
                         }
                     }
                 }
-                break; // end SE
+                break; // fin SE
 
             case "AU": {
-                    // Validate number
+                    // Valida el número
                     if ($match = $this->match_pattern("0[2356789]XXXXXXXX", $thenumber)) {
-                        // Land line
+                        // Línea fija
                         $num1 = substr($thenumber, 0, 2);
                         $num2 = substr($thenumber, 2, 4);
                         $num3 = substr($thenumber, 6, 4);
                     } elseif ($match = $this->match_pattern("04XXXXXXXX", $thenumber)) {
-                        // Mobile number
+                        // Número móvil
                         $num1 = substr($thenumber, 0, 4);
                         $num2 = substr($thenumber, 4, 3);
                         $num3 = substr($thenumber, 7, 3);
                     } else {
                         return false;
                     }
-                    // Set the number parts if passed by reference.
+                    // Establece las partes del número si se pasó por referencia.
                     if (isset($rPart1)) {
                         $rPart1 = $num1;
                     }
@@ -884,10 +884,10 @@ class superfecta_base {
                         $rPart3 = $num3;
                     }
                 }
-                break; // end AU
+                break; // fin AU
 
             case "IT": {
-                    // Test for Italy
+                    // Prueba para Italia
                     if (strlen($thenumber) > 10) {
                         if (substr($thenumber, 0, 2) == '39') {
                             $thenumber = substr($thenumber, 2);
@@ -900,10 +900,10 @@ class superfecta_base {
                         }
                     }
                 }
-                break; // end IT
+                break; // fin IT
 
             case "AR": {
-                    //  All Argentina area codes must be listed in this arrary - taken from http://www.cnc.gov.ar/infotecnica/numeracion/indicativosinter.asp on December 17, 2010
+                    //   Todos los códigos de área de Argentina deben estar en este arreglo - tomados de http://www.cnc.gov.ar/infotecnica/numeracion/indicativosinter.asp el 17 de diciembre de 2010
                     $npalist = array(
                         "011", "0220", "02202", "0221", "02221", "02223", "02224", "02225", "02226", "02227", "02229",
                         "0223", "02241", "02242", "02243", "02244", "02245", "02246", "02252", "02254", "02255", "02257",
@@ -934,7 +934,7 @@ class superfecta_base {
                         "03856", "03841", "03843", "02964", "02901", "0381", "03862", "03863", "03865", "03867", "03869",
                         "03894", "03891", "03892");
 
-                    // Check for supported npa
+                    // Verifica el npa soportado
                     $validnpa = $this->cisf_find_area($npalist, $thenumber);
                     if ($validnpa === false) {
                         return false;
@@ -942,7 +942,7 @@ class superfecta_base {
                     $areacode = $validnpa['area_code'];
                     $subscriber = $validnpa['number'];
 
-                    // Separate remaining digits into 2-4 or 3-4 or 4-4
+                    // Separa los dígitos restantes en 2-4 o 3-4 o 4-4
                     if (strlen($subscriber) == 6) {
                         $number2 = substr($subscriber, 0, 2);
                         $number3 = substr($subscriber, 2, 4);
@@ -956,7 +956,7 @@ class superfecta_base {
                         return false;
                     }
 
-                    // Set the number parts if passed by reference.
+                    // Establece las partes del número si se pasó por referencia.
                     if (isset($rPart1)) {
                         $rPart1 = $areacode;
                     }
@@ -967,11 +967,11 @@ class superfecta_base {
                         $rPart3 = $number3;
                     }
                 }
-                break; // end AR
+                break; // fin AR
 
             case 'RU': {
-                    //check for the correct 11 digits in RU phone numbers in international format.
-                    // country code + number
+                    //verifica los 11 dígitos correctos en números de teléfono de RU en formato internacional.
+                    // código de país + número
                     if (strlen($thenumber) == 11) {
                         if (substr($thenumber, 0, 1) != 7) {
                             return false;
@@ -982,14 +982,14 @@ class superfecta_base {
                         return false;
                     }
                 }
-                break; // end RU
+                break; // fin RU
 
             default:
                 $this->DebugPrint("Unknown Country Code {$country} passed to IsValidNumber: {$country}");
                 $number_error = true;
                 break;
-        } // end Country switch
-        // Set the corrected number		
+        } // fin del switch de país
+        // Establece el número corregido
         if (!$number_error) {
             $this->trunk_info['callerid'] = $thenumber;
         }
@@ -998,19 +998,19 @@ class superfecta_base {
     }
 
     function html2text($badStr) {
-        //remove PHP if it exists
+        //quita el PHP si existe
         while (substr_count($badStr, '<' . '?') && substr_count($badStr, '?' . '>') && strpos($badStr, '?' . '>', strpos($badStr, '<' . '?')) > strpos($badStr, '<' . '?')) {
             $badStr = substr($badStr, 0, strpos($badStr, '<' . '?')) . substr($badStr, strpos($badStr, '?' . '>', strpos($badStr, '<' . '?')) + 2);
         }
 
-        //remove comments
+        //quita los comentarios
         while (substr_count($badStr, '<!--') && substr_count($badStr, '-->') && strpos($badStr, '-->', strpos($badStr, '<!--')) > strpos($badStr, '<!--')) {
             $badStr = substr($badStr, 0, strpos($badStr, '<!--')) . substr($badStr, strpos($badStr, '-->', strpos($badStr, '<!--')) + 3);
         }
 
-        //now make sure all HTML tags are correctly written (> not in between quotes)
+        //ahora asegura que todas las etiquetas HTML estén bien escritas (> no entre comillas)
         for ($x = 0, $goodStr = '', $is_open_tb = false, $is_open_sq = false, $is_open_dq = false; isset($badStr[$x]) && strlen($chr = $badStr[$x]); $x++) {
-            //take each letter in turn and check if that character is permitted there
+            //toma cada letra por turno y verifica si ese carácter está permitido ahí
             switch ($chr) {
                 case '<':
                     if (!$is_open_tb && strtolower(substr($badStr, $x + 1, 5)) == 'style') {
@@ -1051,10 +1051,10 @@ class superfecta_base {
             $goodStr .= $chr;
         }
 
-        //now that the page is valid (I hope) for strip_tags, strip all unwanted tags
+        //ahora que la página es válida (eso espero) para strip_tags, quita todas las etiquetas no deseadas
         $goodStr = strip_tags($goodStr, '<title><hr><h1><h2><h3><h4><h5><h6><div><p><pre><sup><ul><ol><br><dl><dt><table><caption><tr><li><dd><th><td><a><area><img><form><input><textarea><button><select><option>');
 
-        //strip extra whitespace except between <pre> and <textarea> tags
+        //quita el espacio en blanco extra excepto entre las etiquetas <pre> y <textarea>
         $badStr = preg_split("/<\/?pre[^>]*>/i", $goodStr);
         for ($x = 0; isset($badStr[$x]) && is_string($badStr[$x]); $x++) {
             if ($x % 2) {
@@ -1072,9 +1072,9 @@ class superfecta_base {
             }
         }
         $goodStr = implode('', $badStr);
-        //remove all options from select inputs
+        //quita todas las opciones de los inputs select
         $goodStr = preg_replace("/<option[^>]*>[^<]*/i", '', $goodStr);
-        //replace all tags with their text equivalents
+        //reemplaza todas las etiquetas por sus equivalentes de texto
         $goodStr = preg_replace("/<(\/title|hr)[^>]*>/i", "\n          --------------------\n", $goodStr);
         $goodStr = preg_replace("/<(h|div|p)[^>]*>/i", "\n\n", $goodStr);
         $goodStr = preg_replace("/<sup[^>]*>/i", '^', $goodStr);
@@ -1086,19 +1086,19 @@ class superfecta_base {
         $goodStr = preg_replace("/<img[^>]* alt=(\"([^\"]+)\"|'([^']+)'|([^\"'> ]+))[^>]*>/i", "[IMAGE: $2$3$4] ", $goodStr);
         $goodStr = preg_replace("/<form[^>]* action=(\"([^\"]+)\"|'([^']+)'|([^\"'> ]+))[^>]*>/i", "\n[FORM: $2$3$4] ", $goodStr);
         $goodStr = preg_replace("/<(input|textarea|button|select)[^>]*>/i", "[INPUT] ", $goodStr);
-        //strip all remaining tags (mostly closing tags)
+        //quita todas las etiquetas restantes (sobre todo las de cierre)
         $goodStr = strip_tags($goodStr);
-        //convert HTML entities
+        //convierte las entidades HTML
         $goodStr = strtr($goodStr, array_flip(get_html_translation_table(HTML_ENTITIES)));
         $goodStr = preg_replace_callback("/&#(\d+);/m", function ($m) { $c = mb_chr((int)$m[1], "UTF-8"); return $c === false ? "" : $c; }, $goodStr);
-        //wordwrap
+        //ajuste de línea (wordwrap)
         $goodStr = wordwrap($goodStr);
-        //make sure there are no more than 3 linebreaks in a row and trim whitespace
+        //asegura que no haya más de 3 saltos de línea seguidos y recorta el espacio en blanco
         return preg_replace("/^\n*|\n*$/", '', preg_replace("/[ \t]+(\n|$)/", "$1", preg_replace("/\n(\s*\n){2}/", "\n\n\n", preg_replace("/\r\n?|\f/", "\n", str_replace(chr(160), ' ', $goodStr)))));
     }
 
     /**
-      Parse XML file into an array
+      Analiza un archivo XML a un arreglo
      */
     function xml2array($url, $get_attributes = 1, $priority = 'tag') {
         $contents = "";
@@ -1118,7 +1118,7 @@ class superfecta_base {
         xml_parser_set_option($parser, XML_OPTION_SKIP_WHITE, 1);
         xml_parse_into_struct($parser, trim($contents), $xml_values);
         if (!$xml_values) {
-            return; //Hmm...
+            return; //Mmm...
         }
         $xml_array = array();
         $parents = array();
@@ -1143,7 +1143,7 @@ class superfecta_base {
                     if ($priority == 'tag') {
                         $attributes_data[$attr] = $val;
                     } else {
-                        $result['attr'][$attr] = $val; //Set all the attributes in a array called 'attr'
+                        $result['attr'][$attr] = $val; //Establece todos los atributos en un arreglo llamado 'attr'
                     }
                 }
             }
@@ -1197,7 +1197,7 @@ class superfecta_base {
                                 $current[$tag][$repeated_tag_index[$tag . '_' . $level] . '_attr'] = $attributes_data;
                             }
                         }
-                        $repeated_tag_index[$tag . '_' . $level]++; //0 and 1 index is already taken
+                        $repeated_tag_index[$tag . '_' . $level]++; //el índice 0 y 1 ya están tomados
                     }
                 }
             } else if ($type == 'close') {
@@ -1208,9 +1208,9 @@ class superfecta_base {
     }
 
     /**
-     * Taken from http://www.php.net/manual/en/function.array-search.php#69232
-     * search haystack for needle and return an array of the key path, FALSE otherwise.
-     * if NeedleKey is given, return only for this key mixed ArraySearchRecursive(mixed Needle,array Haystack[,NeedleKey[,bool Strict[,array Path]]])
+     * Tomado de http://www.php.net/manual/en/function.array-search.php#69232
+     * busca haystack por needle y devuelve un arreglo con la ruta de claves, FALSE en caso contrario.
+     * si se da NeedleKey, devuelve solo para esa clave mixed ArraySearchRecursive(mixed Needle,array Haystack[,NeedleKey[,bool Strict[,array Path]]])
      * @author ob (at) babcom (dot) biz
      * @param mixed $Needle
      * @param array $Haystack
@@ -1255,7 +1255,7 @@ class superfecta_base {
     function DebugDump($v, $level=DEBUG_ALL) {
         if ($this->isDebug($level)) {
             foreach ($v as $key => $data) {
-                //Get rid of useless HTML tags!
+                //¡Elimina las etiquetas HTML inútiles!
                 $v[$key] = is_array($data) ? array_map('htmlentities', $data) : htmlentities($data);
             }
             $this->out("<pre>");
@@ -1318,14 +1318,14 @@ class superfecta_base {
         $this->DebugPrint("Search URL={$url}", DEBUG_WARN);
         $value = $this->get_url_contents($url, $PostData);
 
-        //Remove all newlines, carriage returns and tabs from content if needed
+        //Quita todos los saltos de línea, retornos de carro y tabulaciones del contenido si hace falta
         $value = ($strip_trn) ? preg_replace('/[\n\r\t]*/i', '', $value) : $value;
 
         $this->DebugPrint("Returned Content (w/Stripped \\n\\r\\t):<br /><textarea rows='2' cols='20'>" . $value . "</textarea>", DEBUG_ALL);
 
 
         if (is_array($regexp)) {
-            // Look through each pattern to see if we find a match -- take the first match
+            // Recorre cada patrón para ver si hay una coincidencia -- toma la primera
             foreach ($regexp as $pattern) {
                 $this->DebugPrint("Testing pattern=" . htmlentities($pattern), DEBUG_WARN);
                 $result = preg_match($pattern, $value, $match);
@@ -1347,9 +1347,9 @@ class superfecta_base {
         $name = "";
 
         if (isset($match[$index]) && strlen($match[$index])) {
-            //putting this here too just incase we need to remove newlines and such from found elements
+            //poniendo esto aquí también por si hace falta quitar saltos de línea y similares de los elementos encontrados
             $match[$index] = preg_replace('/[\n\r\t]*/i', '', $match[$index]);
-            // Remove any ASCII embedded HEX codes e.g. \x27
+            // Quita cualquier código HEX ASCII incrustado, p. ej. \x27
             $name = $this->StripHexCodes(trim(strip_tags($match[$index])));
         } else {
             $this->DebugPrint("not found");
@@ -1359,8 +1359,8 @@ class superfecta_base {
 
     function FormatNumber($thenumber, $mask) {
         $sResult = $thenumber;
-        $thenumber = preg_replace('/[^0-9^\.]/', "", $thenumber);  // strip non-digits
-        // If mask fits the number after removing other characters
+        $thenumber = preg_replace('/[^0-9^\.]/', "", $thenumber);  // quita lo que no sean dígitos
+        // Si la máscara encaja con el número tras quitar otros caracteres
         if (strlen($thenumber) == strlen(preg_replace('/[^0-9^\.]/', "", $mask))) {
             for ($sResult = "", $m = 0, $n = 0; $m < strlen($mask); $m++) {
                 if (is_numeric(substr($mask, $m, 1))) {
@@ -1374,12 +1374,12 @@ class superfecta_base {
     }
 
     function StripHexCodes($value) {
-        // Search for \x99 pattern - note 4 backslashes translates to '\\' when called
+        // Busca el patrón \x99 - nota: 4 barras invertidas se traducen a '\\' al llamarse
         while (preg_match("/\\\\x([0-9][0-9])/", $value, $match)) {
-            // Fetch HEX value from regex match.
+            // Obtiene el valor HEX de la coincidencia de la regex.
             $hex = $this->ExtractMatch($match);
 
-            // Convert escaped hex to ASCII character  e.g. \x27 to chr(39)
+            // Convierte el hex escapado a un carácter ASCII, p. ej. \x27 a chr(39)
             $value = str_replace("\x{$hex}", chr(hexdec($hex)), $value);
         }
         return $value;

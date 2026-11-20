@@ -1,21 +1,21 @@
 <?php
 /*
- * Stored-XSS regression test for the right-nav labels drawn by drawListMenu().
+ * Prueba de regresión de XSS almacenado para las etiquetas de la navegación derecha dibujadas por drawListMenu().
  *
- * drawListMenu() (framework functions.inc.php) prints "{$result[2]}: {$result[1]}"
- * as HTML on purpose (callers pass markup such as <br /> and <span>), so every
- * caller must escape the data-derived parts of [1] and [2] exactly once where the
- * row is built.
+ * drawListMenu() (functions.inc.php del framework) imprime "{$result[2]}: {$result[1]}"
+ * como HTML a propósito (los llamadores pasan marcado como <br /> y <span>), así que cada
+ * llamador debe escapar una sola vez las partes derivadas de datos de [1] y [2] donde se
+ * construye la fila.
  *
- * Behavioural part: for a set of modules the real row-building code (a whole view
- * file, or the page snippet that ends at the drawListMenu() call) runs in a child
- * process against stubbed data carrying an HTML payload, and the real
- * drawListMenu() source (extracted from the framework) renders it. The rendered
- * labels must show the payload escaped once, never raw, and keep the markup the
- * caller adds on purpose. Phonebook and Custom Destinations store some values
- * htmlentities()-encoded; those must not come out double-escaped.
+ * Parte de comportamiento: para un conjunto de módulos el código real de construcción de filas (un archivo
+ * de vista completo, o el fragmento de página que termina en la llamada a drawListMenu()) se ejecuta en un proceso
+ * hijo con datos simulados que llevan una carga HTML, y el drawListMenu()
+ * real (extraído del framework) la renderiza. Las etiquetas renderizadas
+ * deben mostrar la carga escapada una sola vez, nunca cruda, y conservar el marcado que
+ * el llamador añade a propósito. Phonebook y Custom Destinations guardan algunos valores
+ * codificados con htmlentities(); esos no deben salir con doble escape.
  *
- * Static part: every drawListMenu() caller escapes the rows it builds.
+ * Parte estática: todo llamador de drawListMenu() escapa las filas que construye.
  *
  * Usage: php framework/tests/drawlistmenu_labels_test.php (from the repo root)
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -37,8 +37,8 @@ $payload = '"><script>alert(1)</script>';
 $escaped = '&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;';
 $case    = isset($argv[1]) ? $argv[1] : null;
 
-/* Source of a page from the start of the line holding $marker to the end of the
- * first drawListMenu() line after it. */
+/* Código fuente de una página desde el inicio de la línea que contiene $marker hasta el final de la
+ * primera línea drawListMenu() posterior. */
 function snippet($file, $marker) {
 	$src = file_get_contents($file);
 	$pos = strpos($src, $marker);
@@ -55,7 +55,7 @@ function snippet($file, $marker) {
 }
 
 if ($case === null) {
-	/* ---- Parent ---------------------------------------------------------- */
+	/* ---- Padre ---------------------------------------------------------- */
 	$cases = array(
 		'core_did'       => array('markup' => array("<br />", "<span class='is-size-7'>", "<span class='is-hidden'>")),
 		'core_devices'   => array('markup' => array('<span class="tag is-white tagfixed">')),
@@ -92,12 +92,12 @@ if ($case === null) {
 			implode("\n  ", array_slice(preg_grep('/(Warning|Notice|Deprecated|Fatal error|Parse error):/', explode("\n", $out)), 0, 5)));
 	}
 
-	/* The framework contract stays "labels are HTML" (escaping lives at the callers). */
+	/* El contrato del framework sigue siendo "las etiquetas son HTML" (el escape vive en los llamadores). */
 	$fw = file_get_contents($fwfile);
 	check('framework: drawListMenu() label is printed as given (caller-escaped contract)',
 		strpos($fw, '$label = ($result[2]!="")?"{$result[2]}: {$result[1]}":"{$result[1]}";') !== false);
 
-	/* Static: every caller escapes the rows it builds (the code since the previous call). */
+	/* Estático: todo llamador escapa las filas que construye (el código desde la llamada anterior). */
 	$files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
 	$callers = 0;
 	foreach ($files as $f) {
@@ -125,7 +125,7 @@ if ($case === null) {
 	exit($failures ? 1 : 0);
 }
 
-/* ---- Child: stubs, the real drawListMenu(), then the row-building code ---- */
+/* ---- Hijo: stubs, el drawListMenu() real y luego el código de construcción de filas ---- */
 define('ISSABELPBX_IS_AUTH', true);
 function __($s) { return $s; }
 function _dgettext($d, $s) { return $s; }
@@ -178,7 +178,7 @@ case 'ivr':
 	include "$root/ivr/views/rnav.php";
 	break;
 case 'phonebook':
-	// one entry as saved by the form (raw), one as saved by the CSV import (htmlentities)
+	// una entrada tal como la guarda el formulario (cruda), otra como la guarda la importación CSV (htmlentities)
 	function phonebook_list() {
 		global $P;
 		return array(
@@ -189,7 +189,7 @@ case 'phonebook':
 	eval(snippet("$root/phonebook/page.phonebook.php", '$rnavitems = array();'));
 	break;
 case 'customdests':
-	// the page stores the description htmlentities()-encoded; custom_dest is raw
+	// la página guarda la descripción codificada con htmlentities(); custom_dest es crudo
 	function customappsreg_customdests_list() {
 		global $P;
 		return array(

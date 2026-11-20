@@ -1,15 +1,15 @@
 <?php
 /*
- * CDR report filter regression test: a client could post <field>_mod =
- * asterisk-regexp and send any regexp (for example (a+)+$) to MariaDB RLIKE
- * over the whole CDR table, and the Asterisk pattern converter copied literal
- * characters unescaped and put no limit on the "." (.+) wildcards.
+ * Prueba de regresión del filtro de informes CDR: un cliente podía enviar <campo>_mod =
+ * asterisk-regexp y enviar cualquier expresión regular (por ejemplo (a+)+$) al RLIKE de MariaDB
+ * sobre toda la tabla CDR, y el conversor de patrones de Asterisk copiaba los
+ * caracteres literales sin escapar y no ponía límite a los comodines "." (.+).
  *
- * Runs the real filter-building block of cdr/page.cdr.php (from "Build the
- * filter part of the WHERE clause" to "ORDER BY / sort / group by") with a
- * stubbed $_POST and captures the SQL ($where_sql) and the bound parameters
- * ($where_params). Every regexp is also compiled with PCRE, the regexp
- * library of MariaDB >= 10.0.5.
+ * Ejecuta el bloque real de construcción de filtros de cdr/page.cdr.php (desde "Build the
+ * filter part of the WHERE clause" hasta "ORDER BY / sort / group by") con un
+ * $_POST simulado y captura el SQL ($where_sql) y los parámetros enlazados
+ * ($where_params). Cada expresión regular también se compila con PCRE, la biblioteca de
+ * expresiones regulares de MariaDB >= 10.0.5.
  *
  * Usage: php -d error_reporting=-1 framework/tests/cdr_filter_regex_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -31,12 +31,12 @@ $action = '';
 require __DIR__.'/../../cdr/functions.inc.php';
 
 $page = file_get_contents(__DIR__.'/../../cdr/page.cdr.php');
-$from = strpos($page, '// Build the filter part of the WHERE clause.');
+$from = strpos($page, '// Construir la parte de filtro de la cláusula WHERE.');
 $to = strpos($page, '// ORDER BY / sort / group by');
 check('filter block found in page.cdr.php', $from !== false && $to !== false && $to > $from);
 $cdr_filter_block = substr($page, $from, $to - $from);
 
-// Runs the page block for one request; returns array(sql, params, output).
+// Ejecuta el bloque de la página para una petición; devuelve array(sql, params, output).
 function cdr_filter($post) {
 	global $cdr_filter_block;
 	$_POST = $post;
@@ -56,7 +56,7 @@ function pcre_ok($re) {
 	return @preg_match('/'.$re.'/', '') !== false;
 }
 
-// --- Legit Asterisk patterns become anchored, valid regexps -----------------
+// --- Los patrones legítimos de Asterisk se convierten en expresiones regulares ancladas y válidas -----------------
 $cases = array(
 	'_52XXXXXXXX'  => array('^52'.str_repeat('[0-9]', 8).'$', '5255123456', '525512345'),
 	'_1NXXNXXXXXX' => array('^1[2-9][0-9][0-9][2-9][0-9][0-9][0-9][0-9][0-9][0-9]$', '12125551234', '11125551234'),
@@ -81,14 +81,14 @@ check('several patterns: each one anchored', array_slice($params, 0, 3) === arra
 list($sql, $params) = cdr_filter(array('cnum' => '_[1237-9]XX'));
 check('[1237-9] list is kept', $params === array('^[1237-9][0-9][0-9]$', '^[1237-9][0-9][0-9]$'), var_export($params, true));
 
-// --- A client can not choose RLIKE for free text ---------------------------
+// --- Un cliente no puede elegir RLIKE para texto libre ---------------------------
 foreach (array('cnum', 'dst', 'cnam', 'did', 'userfield', 'accountcode') as $field) {
 	list($sql, $params) = cdr_filter(array($field => '(a+)+$', $field.'_mod' => 'asterisk-regexp'));
 	check("$field: client asterisk-regexp mode with (a+)+\$ is not RLIKE", strpos($sql, 'RLIKE') === false, $sql);
 	check("$field: it falls back to a LIKE begins-with search", strpos($sql, "$field LIKE ?") !== false && $params[0] === '(a+)+$%', $sql.' '.var_export($params, true));
 }
 
-// --- Consecutive wildcards collapse; too many / too long are rejected -------
+// --- Los comodines consecutivos se colapsan; demasiados / demasiado largos se rechazan -------
 list($sql, $params) = cdr_filter(array('cnum' => '_X......'));
 check('consecutive "." collapse into one .+', $params === array('^[0-9].+$', '^[0-9].+$'), var_export($params, true));
 list($sql, $params) = cdr_filter(array('cnum' => '_5.!.X'));
@@ -114,7 +114,7 @@ check('two wildcards are still accepted', $params === array('^1.+2.+3$', '^1.+2.
 list($sql, $params) = cdr_filter(array('cnum' => '_'.str_repeat('X', 40)));
 check('a 40 character pattern is still accepted', count($params) === 2 && strpos($sql, ' AND 1=0') === false, $sql);
 
-// --- Literal characters are escaped -----------------------------------------
+// --- Los caracteres literales se escapan -----------------------------------------
 $literals = array(
 	'_+52X.'  => '^\\+52[0-9].+$',
 	'_5(2)X'  => '^5\\(2\\)[0-9]$',
@@ -132,7 +132,7 @@ foreach ($literals as $pattern => $expected) {
 list($sql, $params) = cdr_filter(array('cnum' => '_+52X.'));
 check('_+52X. matches +525512345', isset($params[0]) && pcre_ok($params[0]) && preg_match('/'.$params[0].'/', '+525512345') === 1);
 
-// --- LIKE modes keep working and escape % and _ -----------------------------
+// --- Los modos LIKE siguen funcionando y escapan % y _ -----------------------------
 $like = array(
 	array(array('cnum' => '5%_1'), 'cnum LIKE ?', '5\\%\\_1%'),
 	array(array('cnam' => 'a_b', 'cnam_mod' => 'contains'), 'cnam LIKE ?', '%a\\_b%'),

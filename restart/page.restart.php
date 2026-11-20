@@ -2,7 +2,7 @@
 /* $Id: */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-//Both of these are used for switch on config.php
+//Ambos se usan para el switch de config.php
 $display = isset($_REQUEST['display'])?$_REQUEST['display']:'restart';
 
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
@@ -63,8 +63,8 @@ switch ($action) {
 	<tr><td><input type="button" class="button is-rounded is-small" name="Button" value="<?php echo __('Select All'); ?>" onclick="selectAll('xtnlist',true)" /></td></tr>
 
 <?php
-			// implementation of module hook
-			// object was initialized in config.php
+			// implementación del hook del módulo
+			// el objeto se inicializó en config.php
 			echo $module_hook->hookHtml;
 ?>
 	
@@ -77,11 +77,11 @@ switch ($action) {
 
 
 	function selectAll(selectBox,selectAll) {
-		// have we been passed an ID
+		// ¿se nos pasó un ID?
 		if (typeof selectBox == "string") {
 			selectBox = document.getElementById(selectBox);
 		}
-		// is the select box a multiple select box?
+		// ¿el cuadro de selección es de selección múltiple?
 		if (selectBox.type == "select-multiple") {
 			for (var i = 0; i < selectBox.options.length; i++) {
 				selectBox.options[i].selected = selectAll;

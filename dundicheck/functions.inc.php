@@ -15,7 +15,7 @@ function dundicheck_check_extensions($exten=true) {
 
 	if ($astman) {
 
-		// Get a list of the DUNDi trunks configured, if none then we just exit
+		// Obtiene la lista de troncales DUNDi configuradas; si no hay ninguna, simplemente sale
 		//
 		$dundimap = array();	
 
@@ -23,7 +23,7 @@ function dundicheck_check_extensions($exten=true) {
 		if (is_array($trunklist)) {
 			foreach ($trunklist as $trunkprops) {
 				if (trim($trunkprops['value']) == 'on') {
-					// value of on is disabled and for zap we don't create a context
+					// un valor de on significa deshabilitado y para zap no creamos un contexto
 					continue;
 				}
 				switch ($trunkprops['tech']) {
@@ -38,7 +38,7 @@ function dundicheck_check_extensions($exten=true) {
 			return array();
 		}
 
-		// Now look through the extensions and lookup to see if DUNDi knows about them
+		// Ahora recorre las extensiones y consulta si DUNDi las conoce
 		//
 		$results = array();
 		foreach ($exten as $num) {
@@ -75,7 +75,7 @@ function dundicheck_lookup($num, $map) {
 				return $parser[0];
 			}
 		}
-		// if sound would have returned so return null
+		// si sound habría devuelto algo, devuelve null
 		return null;
 	}
 }
@@ -89,7 +89,7 @@ function dundicheck_lookup_all($num) {
 	if (is_array($trunklist)) {
 		foreach ($trunklist as $trunkprops) {
 			if (trim($trunkprops['value']) == 'on') {
-				// value of on is disabled and for zap we don't create a context
+				// un valor de on significa deshabilitado y para zap no creamos un contexto
 				continue;
 			}
 			switch ($trunkprops['tech']) {
@@ -109,7 +109,7 @@ function dundicheck_lookup_all($num) {
 				$results[$lookup] = $response['data'];
 			}
 		}
-		// if sound would have returned so return null
+		// si sound habría devuelto algo, devuelve null
 		return $results;
 	}
 }

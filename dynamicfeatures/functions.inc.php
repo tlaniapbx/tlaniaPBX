@@ -9,7 +9,7 @@ function dynamicfeatures_get_config($engine) {
     global $core_conf;
     switch ($engine) {
         case 'asterisk':
-            //    ext->add something
+            //    ext->add algo
             foreach(dynamicfeatures_list() as $row) {
 
                 $name              = $row['name'];

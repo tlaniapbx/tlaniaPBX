@@ -1,18 +1,18 @@
 <?php
 
-/** check if a specific extension is being used, or get a list of all extensions that are being used
- * @param mixed     an array of extension numbers to check against, or if boolean true then return list of all extensions
- * @param array     a hash of module names to search for callbacks, otherwise global $active_modules is used
- * @return array    returns an empty array if exten not in use, or any array with usage info, or of all usage 
- *                  if exten is boolean true
- * @description     Upon passing in an array of extension numbers, this api will query all modules to determine if any
- *                  are using those extension numbers. If so, it will return an array with the usage information
- *                  as described below, otherwise an empty array. If passed boolean true, it will return an array
- *                  of the same format with all extensions on the system that are being used.
+/** comprobar si se está usando una extensión específica u obtener una lista de todas las extensiones en uso
+ * @param mixed un array de números de extensión contra los que comprobar, o, si es el booleano true, devolver la lista de todas las extensiones
+ * @param array un hash de nombres de módulos en los que buscar callbacks; de lo contrario se usa el global $active_modules
+ * @return array devuelve un array vacío si la extensión no está en uso, o un array con información de uso, o de todo el uso
+ *                  si exten es el booleano true
+ * @description Al pasar un array de números de extensión, esta api consultará todos los módulos para determinar si alguno usa
+ *                  esos números. Si es así, devolverá un array con la información de uso como se describe más
+ *                  abajo; de lo contrario, un array vacío. Si se pasa el booleano true, devolverá un array
+ *                  del mismo formato con todas las extensiones del sistema que están en uso.
  *
- *                  $exten_usage[$module][$exten]['description'] // description of the extension
- *                                               ['edit_url']    // a url that could be invoked to edit extension
- *                                               ['status']      // Status: INUSE, RESERVED, RESTRICTED
+ *                  $exten_usage[$module][$exten]['description'] // descripción de la extensión
+ *                                               ['edit_url'] // una url que se podría invocar para editar
+ *                                               la extensión ['status'] // Estado: INUSE, RESERVED, RESTRICTED
  */
 function framework_check_extension_usage($exten=true, $module_hash=false, $report_conflicts=true) {
 	global $active_modules;
@@ -55,30 +55,30 @@ function framework_check_extension_usage($exten=true, $module_hash=false, $repor
 	return $exten_matches;
 }
 
-/** returns a hash of all extensions used on the system
- * @param boolean   Set to true if json should be returned, defaults to false
- * @return mixed    returns a hash of all extensions on system as array or json encoded
- * @description     returns a full extension map where the index is the extension number and the
- *                  value is what extension is using it. If there are duplicates defined, it will
- *                  only show one of the extensions as duplicates is an unacceptable error condition
+/** devuelve un hash de todas las extensiones usadas en el sistema
+ * @param boolean Establecer en true si se debe devolver json; por defecto false
+ * @return mixed devuelve un hash de todas las extensiones del sistema como array o codificado en json
+ * @description devuelve un mapa completo de extensiones donde el índice es el número de extensión y
+ *                  el valor es qué extensión lo usa. Si hay duplicados definidos, solo mostrará
+ *                  una de las extensiones, ya que los duplicados son una condición de error inaceptable
  */
 function framework_get_extmap($json=false) {
 	global $amp_conf;
 	static $extmap = array();
 	$extmap_serialized = '';
 
-	// If aggresive mode, we get it each time
+	// Si es modo agresivo, lo obtenemos cada vez
 	//
 	if (!$amp_conf['AGGRESSIVE_DUPLICATE_CHECK']) {
   	$extmap_serialized = sql("SELECT `data` FROM `module_xml` WHERE `id` = 'extmap_serialized'","getOne");
 	}
-	// Now make sure there was something there
+	// Ahora asegurar que había algo allí
 	//
 	if ($extmap_serialized) {
 		$extmap = unserialize($extmap_serialized);
 	}
-	// At this point in aggresive mode we haven't gotten it, if not aggressive but
-	// not found in the DB then we still don't have it so try again.
+	// En este punto, en modo agresivo no lo hemos obtenido; si no es agresivo pero no se
+	// encontró en la BD, igualmente no lo tenemos, así que intentar de nuevo.
 	//
 	if (!empty($extmap)) {
 		return $json ? json_encode($extmap) : $extmap;
@@ -93,9 +93,9 @@ function framework_get_extmap($json=false) {
 	}
 }
 
-/** creates the extmap and puts it into the db
- * @description     this calculates the extension map and stores it into the database, primarily
- *                  used by retrieve_conf
+/** crea el extmap y lo guarda en la bd
+ * @description esto calcula el mapa de extensiones y lo guarda en la base de datos; se
+ *                  usa principalmente en retrieve_conf
  */
 function framework_set_extmap() {
     global $db;
@@ -110,19 +110,19 @@ function framework_set_extmap() {
     sql("REPLACE INTO `module_xml` (`id`, `time`, `data`) VALUES ('extmap_serialized', '".time()."','".$extmap_serialized."')");
 }
 
-/** check if a specific destination is being used, or get a list of all destinations that are being used
- * @param mixed     an array of destinations to check against, or if boolean true then return list of all destinations in use
- * @param array     a hash of module names to search for callbacks, otherwise global $active_modules is used
- * @return array    returns an empty array if destination not in use, or any array with usage info, or of all usage 
- *                  if dest is boolean true
- * @description     Upon passing in an array of destinations, this api will query all modules to determine if any
- *                  are using that destination. If so, it will return an array with the usage information
- *                  as described below, otherwise an empty array. If passed boolean true, it will return an array
- *                  of the same format with all destinations on the system that are being used.
+/** comprobar si se está usando un destino específico u obtener una lista de todos los destinos en uso
+ * @param mixed un array de destinos contra los que comprobar, o, si es el booleano true, devolver la lista de todos los destinos en uso
+ * @param array un hash de nombres de módulos en los que buscar callbacks; de lo contrario se usa el global $active_modules
+ * @return array devuelve un array vacío si el destino no está en uso, o un array con información de uso, o de todo el uso si
+ *                  dest es el booleano true
+ * @description Al pasar un array de destinos, esta api consultará todos los módulos para determinar si alguno usa ese
+ *                  destino. Si es así, devolverá un array con la información de uso como se describe
+ *                  más abajo; de lo contrario, un array vacío. Si se pasa el booleano true, devolverá un array
+ *                  del mismo formato con todos los destinos del sistema que están en uso.
  *
- *                  $dest_usage[$module][]['dest']        // The destination being used
- *                                        ['description'] // Description of who is using it
- *                                        ['edit_url']    // a url that could be invoked to edit the using entity
+ *                  $dest_usage[$module][]['dest'] // El destino que se está usando
+ *                                        ['description'] // Descripción de quién lo usa ['edit_url'] //
+ *                                        una url que se podría invocar para editar la entidad que lo usa
  *                                               
  */
 function framework_check_destination_usage($dest=true, $module_hash=false) {
@@ -173,17 +173,17 @@ function framework_check_destination_usage($dest=true, $module_hash=false) {
 	return $dest_matches;
 }
 
-/** provide optional alert() box and formatted url info for extension conflicts
- * @param array     an array of extensions that are in conflict obtained from framework_check_extension_usage
- * @param boolean   default false. True if url and descriptions should be split, false to combine (see return)
- * @param boolean   default true. True to echo an alert() box, false to bypass the alert box
- * @return array    returns an array of formatted URLs with descriptions. If $split is true, retuns an array
- *                  of the URLs with each element an array in the format of array('label' => 'description, 'url' => 'a url')
- * @description     This is used upon detecting conflicting extension numbers to provide an optional alert box of the issue
- *                  by a module which should abort the attempt to create the extension. It also returns an array of
- *                  URLs that can be displayed by the module to show the conflicting extension(s) and links to edit
- *                  them or further interogate. The resulting URLs are returned in an array either formatted for immediate
- *                  display or split into a description and the raw URL to provide more fine grained control (or use with guielements).
+/** proporcionar un cuadro alert() opcional e información de url con formato para los conflictos de extensiones
+ * @param array un array de extensiones en conflicto obtenido de framework_check_extension_usage
+ * @param boolean por defecto false. True si la url y las descripciones deben separarse, false para combinarlas (ver return)
+ * @param boolean por defecto true. True para mostrar un cuadro alert(), false para omitirlo
+ * @return array devuelve un array de URLs con formato y descripciones. Si $split es true, devuelve un array
+ *                  de las URLs, con cada elemento un array con el formato array('label' => 'description, 'url' => 'a url')
+ * @description Esto se usa al detectar números de extensión en conflicto para proporcionar un cuadro de alerta opcional del problema por parte
+ *                  de un módulo, que debería abortar el intento de crear la extensión. También devuelve un array de
+ *                  URLs que el módulo puede mostrar para señalar las extensiones en conflicto y los enlaces para editarlas
+ *                  o investigar más. Las URLs resultantes se devuelven en un array, ya sea con formato para mostrarse de inmediato
+ *                  o separadas en una descripción y la URL sin procesar para dar un control más fino (o para usar con guielements).
  */
 function framework_display_extension_usage_alert($usage_arr=array(),$split=false,$alert=true) {
 	$url = array();
@@ -228,12 +228,12 @@ function framework_display_extension_usage_alert($usage_arr=array(),$split=false
 	return($url);
 }
 
-/** check if a specific destination is being used, or get a list of all destinations that are being used
- * @param mixed     an array of destinations to check against
- * @param array     a hash of module names to search for callbacks, otherwise global $active_modules is used
- * @return array    array with a message and tooltip to display usage of this destination
- * @description     This is called to generate a label and tooltip which summarized the usage of this
- *                  destination and a tooltip listing all the places that use it
+/** comprobar si se está usando un destino específico u obtener una lista de todos los destinos en uso
+ * @param mixed un array de destinos contra los que comprobar
+ * @param array un hash de nombres de módulos en los que buscar callbacks; de lo contrario se usa el global $active_modules
+ * @return array array con un mensaje y un tooltip para mostrar el uso de este destino
+ * @description Se llama para generar una etiqueta y un tooltip que resumen el uso de este destino
+ *                  y un tooltip que lista todos los lugares que lo usan
  *
  */
 function framework_display_destination_usage($dest, $module_hash=false) {
@@ -260,14 +260,14 @@ function framework_display_destination_usage($dest, $module_hash=false) {
 	}
 }
 
-/** determines which module a list of destinations belongs to, and if the destination object exists
- * @param mixed     an array of destinations to check against
- * @param array     a hash of module names to search for callbacks, otherwise global $active_modules is used
- * @return array    an array structure with informaiton about the destinations (see code)
- * @description     Mainly used by framework_list_problem_destinations. This function will find the module
- *                  that a destination belongs to and determine if the object still exits. This allow it to
- *                  either obtain the identify, identify it as an object that has been deleted, or identify
- *                  it as an unknown destination, usually a custom destination.
+/** determina a qué módulo pertenece una lista de destinos y si el objeto del destino existe
+ * @param mixed un array de destinos contra los que comprobar
+ * @param array un hash de nombres de módulos en los que buscar callbacks; de lo contrario se usa el global $active_modules
+ * @return array una estructura de array con información sobre los destinos (ver el código)
+ * @description Se usa principalmente en framework_list_problem_destinations. Esta función encontrará el módulo al que pertenece
+ *                  un destino y determinará si el objeto aún existe. Esto permite
+ *                  obtener la identidad, identificarlo como un objeto que fue eliminado, o identificarlo
+ *                  como un destino desconocido, normalmente un destino personalizado.
  *
  */
 function framework_identify_destinations($dest, $module_hash=false) {
@@ -316,15 +316,15 @@ function framework_identify_destinations($dest, $module_hash=false) {
 	return $dest_results;
 }
 
-/** create a comprehensive list of all destinations that are problematic
- * @param array     an array of destinations to check against
- * @param bool      set to true if custome (unknown) destinations should be reported
- * @return array    an array of the destinations that are empty, orphaned or custom
- * @description     This function will scan the entire system and identify destinations
- *                  that are problematic. Either empty, orphaned or an unknow custom
- *                  destinations. An orphaned destination is one that should belong
- *                  to a module but the object it would have pointed to does not exist
- *                  because it was probably deleted.
+/** crear una lista completa de todos los destinos problemáticos
+ * @param array un array de destinos contra los que comprobar
+ * @param bool establecer en true si se deben reportar los destinos personalizados (desconocidos)
+ * @return array un array de los destinos vacíos, huérfanos o personalizados
+ * @description Esta función escaneará todo el sistema e identificará los destinos
+ *                  problemáticos: vacíos, huérfanos o personalizados desconocidos. Un destino huérfano
+ *                  es el que debería pertenecer a un módulo
+ *                  pero el objeto al que habría apuntado no existe,
+ *                  probablemente porque fue eliminado.
  */
 function framework_list_problem_destinations($module_hash=false, $ignore_custom=false) {
 	global $active_modules;
@@ -376,7 +376,7 @@ function framework_list_problem_destinations($module_hash=false, $ignore_custom=
 						                        );
 
 					}
-					break; // there is only one set per array
+					break; // solo hay un conjunto por array
 				}
 			} else {
 				echo "ERROR?\n";
@@ -387,7 +387,7 @@ function framework_list_problem_destinations($module_hash=false, $ignore_custom=
 	return $problem_dests;
 }
 
-/** sort the hash based on the inner key
+/** ordenar el hash según la clave interna
  */
 function _framework_sort_exten($a, $b) {
 	$a_key = array_keys($a);
@@ -401,13 +401,13 @@ function _framework_sort_exten($a, $b) {
 	}
 }
 
-/** create a comprehensive list of all extensions conflicts
- * @return array    an array of the destinations that are empty, orphaned or custom
- * @description     This returns an array structure with information about all
- *                  extension numbers that are in conflict. This means the same number
- *                  is being used by 2 or more modules and the results will be ambiguous
- *                  which one will be ignored when dialed. See the code for the
- *                  structure of the retured array.
+/** crear una lista completa de todos los conflictos de extensiones
+ * @return array un array de los destinos vacíos, huérfanos o personalizados
+ * @description Devuelve una estructura de array con información de todos los números
+ *                  de extensión en conflicto. Esto significa que el mismo número lo
+ *                  usan 2 o más módulos y el resultado será ambiguo respecto
+ *                  a cuál se ignorará al marcar. Ver el código para
+ *                  la estructura del array devuelto.
  */
 function framework_list_extension_conflicts($module_hash=false) {
 	global $active_modules;
@@ -418,12 +418,12 @@ function framework_list_extension_conflicts($module_hash=false) {
 
 	$exten_list = framework_check_extension_usage(true,$module_hash);
 
-	/** Bookkeeping hashes
- 	*  full_hash[]     will contain the first extension encountered
- 	*  conflict_hash[] will contain any subsequent extensions if conflicts
+	/** Hashes de
+ 	*  contabilidad: full_hash[] contendrá la primera extensión encontrada,
+ 	*  conflict_hash[] contendrá las extensiones posteriores si hay conflictos
  	*
- 	*  If there are conflicts, the full set is what is in conflict_hash + the
- 	*  first extension encoutnered in full_hash[]
+ 	*  Si hay conflictos, el conjunto completo es lo que hay en conflict_hash
+ 	*  + la primera extensión encontrada en full_hash[]
  	*/
 	$full_hash = array();
 	$conflict_hash = array();
@@ -438,7 +438,7 @@ function framework_list_extension_conflicts($module_hash=false) {
 		}
 	}
 
-	// extract conflicting remaining extension from full_hash but needs to be unique
+	// extraer la extensión restante en conflicto de full_hash, pero debe ser única
 	//
 	if (!empty($conflict_hash)) {
 		$other_conflicts = array();
@@ -455,13 +455,13 @@ function framework_list_extension_conflicts($module_hash=false) {
 	}
 }
 
-/** check if a specific destination is being used, or get a list of all destinations that are being used
- * @param string    the old destination that is being changed
- * @param string    the new destination that is replacing the old
- * @param array     a hash of module names to search for callbacks, otherwise global $active_modules is used
- * @return integer  returns the number of records that were updated
- * @description     has each module replace their destination information with another one, used if you are
- *                  assigning a new number to something such as a conference room that may be used as a destination
+/** comprobar si se está usando un destino específico u obtener una lista de todos los destinos en uso
+ * @param string el destino antiguo que se está cambiando
+ * @param string el destino nuevo que reemplaza al antiguo
+ * @param array un hash de nombres de módulos en los que buscar callbacks; de lo contrario se usa el global $active_modules
+ * @return integer devuelve el número de registros que se actualizaron
+ * @description hace que cada módulo reemplace su información de destino con otra; se usa si se asigna
+ *                  un número nuevo a algo como una sala de conferencias que pueda usarse como destino
  *                                               
  */
 function framework_change_destination($old_dest, $new_dest, $module_hash=false) {
@@ -488,14 +488,14 @@ function framework_change_destination($old_dest, $new_dest, $module_hash=false) 
 }
 
 /**
- * Search through all active modules for a function that ends in $func.
- * Pass it $opts and return whatever is returned in to an array with the
- * retuning module name as the key
- * Takes:
- * @func variable	the function name that we are searching for. The module name
- * 					will be appened to this
- * @opts mixed		a variable or array that will be passed to the function being 
- * 					called , if its found
+ * Buscar en todos los módulos activos una función que termine en $func. Pasarle
+ * $opts y devolver lo que devuelva en un array con el nombre
+ * del módulo que devuelve como clave
+ * Recibe:
+ * @func variable el nombre de la función que buscamos. El nombre del módulo
+ * 					se agregará a este
+ * @opts mixed una variable o array que se pasará a la función
+ * 					llamada, si se encuentra
  *
  */
 function mod_func_iterator($func, &$opts = '') {
@@ -513,9 +513,9 @@ function mod_func_iterator($func, &$opts = '') {
 }
 
 /**
- * returns a list of URLs that represent a conflict with the past in extension or null if none
- * @param string  extension number to check for conflicts
- * @return mixed  returns a string with one or more URLs to the conflicting extesion(s) or null
+ * devuelve una lista de URLs que representan un conflicto con la extensión pasada o null si no hay ninguna
+ * @param string número de extensión para comprobar conflictos
+ * @return mixed devuelve una cadena con una o más URLs a las extensiones en conflicto o null
  */
 function framework_get_conflict_url_helper($account) {
 

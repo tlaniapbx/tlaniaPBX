@@ -4,7 +4,7 @@ function backup_del_backup($id) {
 	global $db;
 	$data = backup_get_backup($id);
 
-	//dont delete if deleting has been blocked
+	//no eliminar si la eliminación ha sido bloqueada
 	if ($data['immortal'] == 'true') {
 		return $id;
 	}
@@ -21,7 +21,7 @@ function backup_del_backup($id) {
 		die_issabelpbx($ret->getDebugInfo());
 	}
 
-	//set backup cron
+	//establece el cron del backup
 	backup_set_backup_cron();
 
 	return '';
@@ -30,8 +30,8 @@ function backup_del_backup($id) {
 function backup_get_backup($id = '') {
 	global $db;
 
-	//return a blank if no id was set, all servers if 'all' was passed
-	//otherwise, a specifc server
+	//devuelve vacío si no se estableció id, todos los servidores si se pasó 'all'
+	//de lo contrario, un servidor específico
 
 	switch ($id) {
 		case '':
@@ -71,17 +71,17 @@ function backup_get_backup($id = '') {
 		case 'all_detailed':
 			$ret = sql('SELECT * FROM backup ORDER BY name', 'getAll', DB_FETCHMODE_ASSOC);
 			$backups = array();
-			//set index to server id for easy retrieval
+			//establece el índice al id del servidor para recuperarlo fácilmente
 			foreach ($ret as $s) {
-				//set index to  id for easy retrieval
+				//establece el índice al id para recuperarlo fácilmente
 				$backups[$s['id']] = $s;
 
-				//default name in one is missing
+				//nombre por defecto si falta alguno
 				if (!$backups[$s['id']]['name']) {
 					$backups[$s['id']]['name'] = __('Backup') . ' ' . $s['id'];
 				}
 
-				//add details if requested
+				//agrega los detalles si se solicitó
 				if ($id == 'all_detailed') {
 					$backups[$s['id']] = backup_get_backup($s['id']);
 				}
@@ -95,12 +95,12 @@ function backup_get_backup($id = '') {
 				die_issabelpbx($ret->getDebugInfo());
 			}
 
-			//return a blank set if an invalid id was entered
+			//devuelve un conjunto vacío si se ingresó un id inválido
 			if (!$ret) {
 				return false;
 			}
 
-			//get details
+			//obtiene los detalles
 			$ret = $ret[0];
 			$sql = 'SELECT `key`, `index`, value FROM backup_details WHERE backup_id = ? ORDER BY `index`';
 			$ret1 = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
@@ -122,22 +122,22 @@ function backup_get_backup($id = '') {
 				}
 			}
 
-			//explode cron items
+			//separa los elementos del cron
 			$ret['cron_minute']	= isset($ret['cron_minute'])	? explode(',', $ret['cron_minute'])	: array();
 			$ret['cron_dom']	= isset($ret['cron_dom'])		? explode(',', $ret['cron_dom'])	: array();
 			$ret['cron_dow']	= isset($ret['cron_dow'])		? explode(',', $ret['cron_dow'])	: array();
 			$ret['cron_hour']	= isset($ret['cron_hour'])		? explode(',', $ret['cron_hour'])	: array();
 			$ret['cron_month']	= isset($ret['cron_month'])		? explode(',', $ret['cron_month'])	: array();
 
-			//default a name
+			//asigna un nombre por defecto
 			$ret['name'] = $ret['name'] ? $ret['name'] : 'Backup ' . $ret['id'];
 
-			//ensure bool's are initialized
+			//asegura que los booleanos estén inicializados
 			$ret['restore']			= isset($ret['restore'])		? $ret['restore'] : false;
 			$ret['applyconfigs']	= isset($ret['applyconfigs'])	? $ret['applyconfigs'] : false;
 			$ret['disabletrunks']	= isset($ret['disabletrunks'])	? $ret['disabletrunks'] : false;
 
-			//get items
+			//obtiene los elementos
 			$sql = 'SELECT type, path, exclude FROM backup_items WHERE backup_id = ?';
 			$ret2 = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
 			if ($db->IsError($ret2)){
@@ -166,7 +166,7 @@ function backup_get_backup($id = '') {
 
 function backup_put_backup($var) {
 	global $db, $amp_conf;
-	//dont save protected backups
+	//no guarda los backups protegidos
 	if ($var['id']) {
 		$stale = backup_get_backup($var['id']);
 		if ($stale['immortal'] == 'true') {
@@ -174,7 +174,7 @@ function backup_put_backup($var) {
 		}
 	}
 
-	//save server
+	//guarda el servidor
 	if (!empty($var['id'])) {
 	  $sql = 'UPDATE backup SET name = ?, description = ?, email = ? WHERE id = ?';
 	  $sql_params = array($var['name'], $var['desc'], $var['email'], $var['id']);
@@ -187,19 +187,19 @@ function backup_put_backup($var) {
 		die_issabelpbx($ret->getDebugInfo());
 	}
 
-    // If we already have id (edit), use it, otherwise use PDO to retrieve last insert id
+    // Si ya tenemos el id (edición), lo usa; de lo contrario usa PDO para obtener el último id insertado
     $var['id'] = $var['id'] ? $var['id'] : $db->insert_id();
 
-	//save server details
-	//first delete stale
+	//guarda los detalles del servidor
+	//primero elimina los obsoletos
 	$sql = 'DELETE FROM backup_details WHERE backup_id = ?';
 	$ret = $db->query($sql, $var['id']);
 	if ($db->IsError($ret)){
 		die_issabelpbx($ret->getDebugInfo());
 	}
 
-	//prepare details array for insertion
-	//enasure that were not setting a random cron for events that cannot be randomized
+	//prepara el arreglo de detalles para la inserción
+	//asegura que no se establezca un cron aleatorio para eventos que no pueden ser aleatorios
 	switch ($var['cron_schedule']) {
 		case 'never':
 		case 'reboot':
@@ -215,7 +215,7 @@ function backup_put_backup($var) {
 			case 'cron_dow':
 			case 'cron_hour':
 			case 'cron_month':
-				//only save if we have a value
+				//solo guarda si hay un valor
 				if ($value !== '') {
 					$data[] = array($var['id'],  $key, '', implode(',', $value));
 				}
@@ -241,14 +241,14 @@ function backup_put_backup($var) {
 				}
 				break;
 			case 'restore':
-				//only save if we have a value and we didnt select the local server
+				//solo guarda si hay un valor y no se seleccionó el servidor local
 				if ($value !== '' && $var['bu_server'] > 0) {
 					$data[] = array($var['id'],  $key, '', $value);
 				}
 				break;
 			case 'disabletrunks':
 			case 'applyconfigs':
-				//only save if we have a value, we didnt select the local server, and were doing a restore
+				//solo guarda si hay un valor, no se seleccionó el servidor local y se está haciendo una restauración
 				if ($value !== '' && $var['bu_server'] > 0 && $var['restore'] == 'true') {
 					$data[] = array($var['id'],  $key, '', $value);
 				}
@@ -262,7 +262,7 @@ function backup_put_backup($var) {
 		}
 	}
 
-	//then insert fresh
+	//luego inserta los nuevos
 	$sql = $db->prepare('INSERT INTO backup_details (backup_id, `key`, `index`, value) VALUES (?, ?, ?, ?)');
 	$ret = $db->executeMultiple($sql, $data);
 	if ($db->IsError($ret)){
@@ -270,8 +270,8 @@ function backup_put_backup($var) {
 	}
 
 
-	//save server items
-	//first delete stale
+	//guarda los elementos del servidor
+	//primero elimina los obsoletos
 	unset($data);
 	$sql = 'DELETE FROM backup_items WHERE backup_id = ?';
 	$ret = $db->query($sql, $var['id']);
@@ -279,15 +279,15 @@ function backup_put_backup($var) {
 		die_issabelpbx($ret->getDebugInfo());
 	}
 
-	//prepare items array for insertion
+	//prepara el arreglo de elementos para la inserción
 	$saved = array();
 	if (is_array($var['type'])) {
 		foreach ($var['type'] as $e_id => $type) {
 			if (!isset($saved[$type], $saved[$type][$var['path'][$e_id]])) {
-				//mark row as saved so that we can check for dups
+				//marca la fila como guardada para poder detectar duplicados
 				$saved[$type][$var['path'][$e_id]] = true;
 
-				//ensure excludes are unique and clean, dont explode if the string is blank
+				//asegura que las exclusiones sean únicas y estén limpias; no separa si la cadena está vacía
 				$excludes = trim($var['exclude'][$e_id])
 							? explode("\n", $var['exclude'][$e_id])
 							: array();
@@ -300,7 +300,7 @@ function backup_put_backup($var) {
 			}
 		}
 
-		//then insert fresh
+		//luego inserta los nuevos
 		$sql = $db->prepare('INSERT INTO backup_items (backup_id, type, path, exclude) VALUES (?, ?, ?, ?)');
 		$ret = $db->executeMultiple($sql, $data);
 		if ($db->IsError($ret)){
@@ -308,7 +308,7 @@ function backup_put_backup($var) {
 		}
 	}
 
-	//set backup cron
+	//establece el cron del backup
 	backup_set_backup_cron();
 
 	return $var['id'];
@@ -317,14 +317,14 @@ function backup_put_backup($var) {
 function backup_set_backup_cron() {
 	global $amp_conf;
 
-	//remove all stale backup's
+	//elimina todos los backups obsoletos
 	edit_crontab($amp_conf['AMPBIN'] . '/backup.php');
 
 	$backups = backup_get_backup('all_detailed');
 	foreach ($backups as $b) {
 		$cron = array();
-		// The ID porition of the command was added to better support other cron daemons (#7374)
-		// We should be using the format of ID=[vendor]_[module raw name]_[id]
+		// La parte del ID del comando se agregó para soportar mejor otros demonios cron (#7374)
+		// Deberíamos usar el formato ID=[vendor]_[nombre raw del módulo]_[id]
 		$cron['command'] = 'ID=issabelpbx_backup_' . $b['id'] . ' ' . $amp_conf['AMPBIN'] . '/backup.php --id=' . $b['id'];
 		if (!isset($b['cron_random']) || $b['cron_random'] != 'true') {
 			switch ($b['cron_schedule']) {

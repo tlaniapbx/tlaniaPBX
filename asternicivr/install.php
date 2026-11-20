@@ -2,7 +2,7 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $issabelpbx_conf =& issabelpbx_conf::create();
-// Config Section
+// Sección de configuración
 $set = array();
 $set['value'] = false;
 $set['defaultval'] =& $set['value'];

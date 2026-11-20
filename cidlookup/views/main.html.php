@@ -1,4 +1,4 @@
-<!-- right side menu -->
+<!-- menú del lado derecho -->
 <?php
 if(!isset($message)) $message='';
 if(!isset($thisItem_description)) $thisItem_description='';
@@ -247,7 +247,7 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
                                 <a href="#" class="info"><?php echo __("Password")?><span><?php echo __("MySQL Password")?></span></a>
                             </td>
                             <td>
-                                <?php /* the stored password is never sent back: blank on save keeps it */ ?>
+                                <?php /* la contraseña guardada nunca se devuelve: en blanco al guardar se conserva */ ?>
                                 <input class="w100 input" type="password" autocomplete="new-password" id="mysql_password" name="mysql_password" value=""<?php echo (isset($thisItem['mysql_password']) && $thisItem['mysql_password'] !== '' ? ' placeholder="'.htmlspecialchars(__("unchanged"), ENT_QUOTES).'"' : ''); ?> tabindex="<?php echo ++$tabindex;?>">
                             </td>
                         </tr>
@@ -296,5 +296,5 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
 <script>
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

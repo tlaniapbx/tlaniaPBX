@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 #
-# Deterministic test for upgrades (every rpm -U re-runs install_amp):
-#  - configuration files shipped in amp_conf/astetc behave like RPM
-#    %config(noreplace): a destination the admin or firstboot changed (it
-#    differs from the version the previous install shipped, recorded in the
-#    installed-config md5 map) is kept and the new shipped version goes to
-#    <file>.ipbxnew (one file, replaced at each upgrade); an unmodified
-#    destination is updated; a missing one is created (fresh install);
-#  - files retrieve_conf regenerates (*_additional.conf) are still replaced;
-#  - *_custom.conf is never written;
-#  - no .old_<date> backups anywhere (ASTETCDIR or web module copies);
-#  - install_amp records the shipped md5s after the copy;
-#  - the AMI password (AMPMGRPASS) reaches issabelpbx_setting on stdin,
-#    never in argv (ps), and issabelpbx_setting reads a "-" value from stdin.
+# Prueba determinista de las actualizaciones (cada rpm -U vuelve a ejecutar install_amp):
+#  - los archivos de configuración incluidos en amp_conf/astetc se comportan como
+#    %config(noreplace) de RPM: un destino que el administrador o firstboot cambió (difiere
+#    de la versión que entregó la instalación anterior, registrada en el mapa md5
+#    de configuración instalada) se conserva y la nueva versión entregada va a
+#    <archivo>.ipbxnew (un solo archivo, reemplazado en cada actualización); un destino
+#    sin modificar se actualiza; uno faltante se crea (instalación nueva);
+#  - los archivos que retrieve_conf regenera (*_additional.conf) se siguen reemplazando;
+#  - *_custom.conf nunca se escribe;
+#  - sin copias .old_<fecha> en ningún sitio (ASTETCDIR ni copias de módulos web);
+#  - install_amp registra los md5 entregados después de la copia;
+#  - la contraseña AMI (AMPMGRPASS) llega a issabelpbx_setting por stdin,
+#    nunca en argv (ps), e issabelpbx_setting lee un valor "-" desde stdin.
 #
 # Usage: bash framework/tests/install_config_noreplace_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -37,9 +37,9 @@ check() { # name, condition result (0 = ok), detail
 
 md5() { md5sum "$1" | cut -d' ' -f1; }
 
-# php_upgrade <work dir> <previous md5 file or ""> [check_md5s]: install_amp's
-# copy of amp_conf (cwd = work dir) into <work dir>/etc, then prints the kept
-# files and the new md5 map
+# php_upgrade <dir de trabajo> <archivo md5 previo o ""> [check_md5s]: la copia de
+# amp_conf de install_amp (cwd = dir de trabajo) hacia <dir de trabajo>/etc, y luego imprime los archivos
+# conservados y el nuevo mapa md5
 php_upgrade='
 	function out($m) { echo "out: $m\n"; } function outn($m) { echo "out: $m"; } function debug($m) {}
 	require $argv[1];
@@ -58,8 +58,8 @@ php_upgrade='
 	install_config_md5_save($argv[2]."/new.md5", $install_config_md5_new);
 '
 
-# v1 tree as shipped by the previous version, v2 as shipped now
-mk_src() { # dir, version
+# árbol v1 tal como lo entregó la versión anterior, v2 tal como se entrega ahora
+mk_src() { # dir, versión
 	mkdir -p "$1/amp_conf/astetc" "$1/amp_conf/bin"
 	printf '[general]\ndbpass =\n; %s\n' "$2" > "$1/amp_conf/astetc/res_mysql.conf"
 	printf '[global]\npassword=\n; %s\n' "$2" > "$1/amp_conf/astetc/cbmysql.conf"
@@ -73,10 +73,10 @@ mk_src() { # dir, version
 
 w="$tmp/up"; mkdir -p "$w/etc"
 mk_src "$w" v1
-# the previous install: its shipped md5s (installed-config map format)
+# la instalación anterior: sus md5 entregados (formato del mapa de configuración instalada)
 ( cd "$w/amp_conf" && md5sum astetc/* ) > "$w/prev.md5"
 cp "$w"/amp_conf/astetc/* "$w/etc/"
-# firstboot / the admin changed these
+# firstboot / el administrador cambió estos
 printf '[general]\ndbpass = Fb0otPw\n' > "$w/etc/res_mysql.conf"
 printf '[global]\npassword=Fb0otPw\n' > "$w/etc/cbmysql.conf"
 printf '; local manager\n' > "$w/etc/manager.conf"
@@ -109,14 +109,14 @@ grep -qE "^$(md5 "$w/amp_conf/astetc/res_mysql.conf")  astetc/res_mysql.conf\$" 
 	grep -qE "^$(md5 "$w/amp_conf/astetc/enum.conf")  astetc/enum.conf\$" "$w/new.md5"
 check "upgrade: the new shipped md5s are recorded" $? "$(cat "$w/new.md5" 2>&1)"
 
-# install_modules copies the framework tree, upgrades/installed-config.md5
-# included, as the asterisk user: root with umask 077 (hardened hosts) wrote
-# it 0600 and every later install_amp failed with "cannot read ...md5"
+# install_modules copia el árbol del framework, incluido upgrades/installed-config.md5,
+# como el usuario asterisk: root con umask 077 (hosts endurecidos) lo escribía
+# con 0600 y todo install_amp posterior fallaba con "cannot read ...md5"
 ( umask 077; php -r 'function out($m){} function outn($m){} function debug($m){} require $argv[1]; install_config_md5_save($argv[2], array("/astetc/x.conf" => str_repeat("a", 32)));' "$lib" "$tmp/umask.md5" )
 [ "$(stat -c %a "$tmp/umask.md5" 2>/dev/null)" = 644 ]
 check "md5 map is saved 0644 even under umask 077" $? "$(stat -c %a "$tmp/umask.md5" 2>&1)"
 
-# the next upgrade: one .ipbxnew, replaced, no pile-up; still kept
+# la siguiente actualización: un solo .ipbxnew, reemplazado, sin acumulación; sigue conservado
 cp "$w/new.md5" "$w/prev.md5"
 rm -rf "$w/amp_conf"; mk_src "$w" v3
 out=$(php -r "$php_upgrade" "$lib" "$w" "$w/prev.md5" 2>&1)
@@ -127,7 +127,7 @@ check "second upgrade: still kept, the single .ipbxnew holds the newest version"
 grep -q v3 "$w/etc/enum.conf"
 check "second upgrade: an unmodified file follows the shipped versions" $?
 
-# first upgrade from an install without the md5 map: modified files are kept
+# primera actualización desde una instalación sin el mapa md5: los archivos modificados se conservan
 w="$tmp/nomap"; mkdir -p "$w/etc"; mk_src "$w" v2
 printf '[general]\ndbpass = Fb0otPw\n' > "$w/etc/res_mysql.conf"
 cp "$w/amp_conf/astetc/enum.conf" "$w/etc/enum.conf"
@@ -136,8 +136,8 @@ grep -q 'Fb0otPw' "$w/etc/res_mysql.conf" && [ -e "$w/etc/res_mysql.conf.ipbxnew
 check "no md5 map: a destination that differs from the shipped one is kept (.ipbxnew)" $? "$out
   $(ls -a "$w/etc")"
 
-# fresh install over the sample configs the Asterisk package left in
-# /etc/asterisk: IssabelPBX's own files replace them (T23v verifier B1)
+# instalación nueva sobre las configuraciones de ejemplo que el paquete de Asterisk dejó en
+# /etc/asterisk: los archivos propios de IssabelPBX las reemplazan (T23v verificador B1)
 w="$tmp/freshsamples"; mkdir -p "$w/etc"; mk_src "$w" v1
 printf '[general]\nenabled = no\n' > "$w/etc/manager.conf"
 printf '[modules]\nautoload=yes\n' > "$w/etc/res_mysql.conf"
@@ -147,7 +147,7 @@ cmp -s "$w/etc/manager.conf" "$w/amp_conf/astetc/manager.conf" && cmp -s "$w/etc
 check "fresh install over Asterisk sample configs: shipped files replace them" $? "$out
   $(ls -a "$w/etc")"
 
-# fresh install: nothing there, everything created, no .ipbxnew
+# instalación nueva: no hay nada, todo se crea, sin .ipbxnew
 w="$tmp/fresh"; mkdir -p "$w"; mk_src "$w" v1
 out=$(php -r "$php_upgrade" "$lib" "$w" "" 2>&1)
 cmp -s "$w/etc/res_mysql.conf" "$w/amp_conf/astetc/res_mysql.conf" && cmp -s "$w/etc/manager.conf" "$w/amp_conf/astetc/manager.conf" &&
@@ -155,7 +155,7 @@ cmp -s "$w/etc/res_mysql.conf" "$w/amp_conf/astetc/res_mysql.conf" && cmp -s "$w
 check "fresh install: every file created as shipped, no .ipbxnew/.old_" $? "$out
   $(ls -a "$w/etc")"
 
-# --force-overwrite (check_md5s off): the shipped version replaces it
+# --force-overwrite (check_md5s desactivado): la versión entregada lo reemplaza
 w="$tmp/force"; mkdir -p "$w/etc"; mk_src "$w" v2
 printf '[general]\ndbpass = Fb0otPw\n' > "$w/etc/res_mysql.conf"
 out=$(php -r "$php_upgrade" "$lib" "$w" "" 0 2>&1)
@@ -164,7 +164,7 @@ check "--force-overwrite: modified files replaced, no .ipbxnew/.old_" $? "$out"
 ! grep -qE '^[[:space:]]*\$check_md5s[[:space:]]*=[[:space:]]*true;' "$installamp"
 check "install_amp: --force-overwrite is not reset by the copy step" $?
 
-# web module copies are code: replaced without .old_ backups
+# las copias de módulos web son código: se reemplazan sin copias .old_
 w="$tmp/mod"; mkdir -p "$w/src" "$w/dst"
 echo new > "$w/src/x.conf"; echo old > "$w/dst/x.conf"
 out=$(php -r '
@@ -180,20 +180,20 @@ out=$(php -r '
 check "module copies: .conf replaced without .old_ backups" $? "$out
   $(ls -a "$w/dst")"
 
-# --- install_amp wiring -------------------------------------------------------
+# --- cableado de install_amp -------------------------------------------------------
 code=$(grep -vE '^[[:space:]]*(//|\*|/\*)' "$installamp")
 printf '%s\n' "$code" | grep -q 'install_config_md5_prev = read_md5_file(' &&
 	printf '%s\n' "$code" | grep -q 'install_config_md5_save(' &&
 	printf '%s\n' "$code" | grep -q 'install_config_kept'
 check "install_amp: loads the previous md5 map, saves the new one, reports kept files" $?
 
-# --- AMPMGRPASS off argv --------------------------------------------------------
+# --- AMPMGRPASS fuera de argv --------------------------------------------------------
 ! printf '%s\n' "$code" | grep -E "issabelpbx_setting.*AMPMGRPASS" | grep -q 'manager_pass'
 check "install_amp: the manager password is not an argument of the issabelpbx_setting call" $? "$(printf '%s\n' "$code" | grep AMPMGRPASS)"
 printf '%s\n' "$code" | grep -q 'install_set_manager_password('
 check "install_amp: AMPMGRPASS set through install_set_manager_password()" $?
 
-# stub setsid/runuser log argv and stdin of the asterisk-user command
+# los stubs setsid/runuser registran argv y stdin del comando del usuario asterisk
 stub="$tmp/stub"; mkdir -p "$stub"
 cat > "$stub/setsid" <<'EOF'
 #!/bin/bash
@@ -218,7 +218,7 @@ grep -q '/ampbin/issabelpbx_setting AMPMGRPASS -' "$tmp/log.argv" 2>/dev/null &&
 check "install_set_manager_password: password on stdin, not in argv" $? "$out
   argv: $(cat "$tmp/log.argv" 2>&1) stdin: $(cat "$tmp/log.stdin" 2>&1)"
 
-# issabelpbx_setting KEY - reads the value from stdin (stub bootstrap)
+# issabelpbx_setting KEY - lee el valor desde stdin (bootstrap simulado)
 cat > "$tmp/conf.php" <<'EOF'
 <?php
 if (!function_exists('_')) { function _($s) { return $s; } }

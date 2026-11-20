@@ -1,5 +1,5 @@
 $(function() {
-	//save settings
+	//guardar ajustes
 	function savebinder(e) {
 		if (!can_write_amportalconf) {
 			sweet_alert(amportalconf_error);
@@ -52,14 +52,14 @@ $(function() {
 				  $('#' + mykey).val(data.saved_value);
 				}
 				if (data.saved) {
-					//remove save button
+					//quitar el botón de guardar
 					mythis.off('click');
 					mythis.data('isbound', false);
 					mythis.fadeOut('normal', function(){
 						mythis.closest('.columns').find('.savetd').css('visibility','hidden');
 					});
 					
-					// If they changed the page layout
+					// Si cambiaron el diseño de la página
 					switch (mykey) {
 						case 'AS_DISPLAY_HIDDEN_SETTINGS':
 						case 'AS_DISPLAY_READONLY_SETTINGS':
@@ -76,7 +76,7 @@ $(function() {
 							break;
 						}
 					}
-				//reset data-valueinput-orig to new value
+				//restablecer data-valueinput-orig al nuevo valor
 				switch (mythis.attr('data-type')) {
 					case 'BOOL':
 						$('input[name="' + mykey + '"]').attr('data-valueinput-orig', mykey);
@@ -91,7 +91,7 @@ $(function() {
 			}
 		})
 	}
-	//set defualt values
+	//establecer valores predeterminados
 	$('.adv_set_default').on('click',function(){
 		switch ($(this).attr('data-type')) {
 		case 'BOOL':
@@ -105,19 +105,19 @@ $(function() {
 		$(this).hide();
 	});
 
-	//show save button
+	//mostrar el botón de guardar
 	$('.valueinput').on('keyup keypress keydown paste change', function(){
 		var save = $(this).closest('.columns').find('i.save');
 		var savetd = $(this).closest('.columns').find('.savetd');
 		var adv_set_default = $(this).closest('.columns').find('i.adv_set_default');
 		
-		//if the value was changed since the last page refresh
+		//si el valor cambió desde la última recarga de la página
 		if($(this).val() != $(this).attr('data-valueinput-orig')){
 			if (savetd.css('visibility')=='hidden') {
 				savetd.css('visibility','visible');
 			}
 			save.stop(true, true).delay(100).fadeIn();
-			//only bind if not already bound
+			//enlazar solo si aún no está enlazado
 			if (typeof(save.data("isbound")) == 'undefined' || !save.data('isbound')) {
 				save.data("isbound", true);
 				save.on('click', savebinder);

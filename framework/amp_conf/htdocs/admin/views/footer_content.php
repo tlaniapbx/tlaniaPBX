@@ -11,8 +11,8 @@ if ($amp_conf['FORCE_JS_CSS_IMG_DOWNLOAD']) {
 }
 
 
-// Brandable logos in footer
-//ipbx logo
+// Logos personalizables en el pie de página,
+//logo de ipbx
 
 $html .= '<a target="_blank" href="' 
 		. $amp_conf['BRAND_IMAGE_ISSABELPBX_LINK_FOOT']
@@ -20,7 +20,7 @@ $html .= '<a target="_blank" href="'
  	 	. '<img id="footer_logo1" src="'.$amp_conf['BRAND_IMAGE_ISSABELPBX_FOOT'].$version_tag
 		. '" alt="'.$amp_conf['BRAND_ISSABELPBX_ALT_FOOT'] .'"/></a>';
 
-//text
+//texto
 
 $html .= '<span class="footer-float-left" id="footer_text">';
 $html .= '<a href="http://www.issabel.org" target="_blank">IssabelPBX</a> ' . br();

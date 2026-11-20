@@ -1,10 +1,10 @@
 #!/bin/bash
-# T6 of odd/tasks/real-server-validation.md: Issabel system services end to end on the real VM.
-#   ./11_services.sh SECTION...   sections: xmpp_pk mail f2b fw backup reports agenda endpoint panel rec
-# Runs as root on the VM from /root/issabel-install/t45 (vm.sh pushes it). Every object it creates
-# is marked GUITEST and removed by the same section (also on failure, through an EXIT trap).
-# Passwords: generated into 0600 files under $W6 and passed to curl/python as files, never argv.
-# Never touches SSH/HTTP(S)/SIP rules, $TRUNK, DID 400, [issabel-test-echo] or the admin network.
+# T6 de odd/tasks/real-server-validation.md: servicios del sistema Issabel de extremo a extremo en la VM real.
+#   ./11_services.sh SECCIÓN...   secciones: xmpp_pk mail f2b fw backup reports agenda endpoint panel rec
+# Se ejecuta como root en la VM desde /root/issabel-install/t45 (vm.sh lo sube). Todo objeto que crea
+# se marca como GUITEST y lo elimina la misma sección (también ante fallo, mediante un trap de EXIT).
+# Contraseñas: generadas en archivos 0600 bajo $W6 y pasadas a curl/python como archivos, nunca por argv.
+# Nunca toca las reglas de SSH/HTTP(S)/SIP, $TRUNK, DID 400, [issabel-test-echo] ni la red de administración.
 set -u
 . ./lib.sh
 . $IW/test.env

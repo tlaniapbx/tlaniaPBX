@@ -3,7 +3,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /* $Id: page.daynight.php 3790 2007-02-16 18:52:53Z p_lindheimer $ */
 // Copyright 2022 Issabel Foundation
 
-$dispnum = "daynight"; //used for switch on config.php
+$dispnum = "daynight"; //usado para el switch en config.php
 
 $action             = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 $password           = isset($_REQUEST['password'])?$_REQUEST['password']:'';
@@ -168,7 +168,7 @@ if ($add == "add" && $extdisplay =="") {
         </td>
     </tr>
 
-<?php if(function_exists('recordings_list')) { //only include if recordings are enabled ?>
+<?php if(function_exists('recordings_list')) { //incluir solo si las grabaciones están habilitadas ?>
     <tr>
         <td><a href="#" class="info"><?php echo __("Recording for Normal Mode")?><span><?php echo __("Message to be played in normal mode (Green/BLF off).<br>To add additional recordings use the \"System Recordings\" MENU to the left")?></span></a></td>
         <td>
@@ -213,14 +213,14 @@ if ($add == "add" && $extdisplay =="") {
 
     <tr><td colspan=2><hr /></td></tr>
 <?php
-    // Draw the destinations
-    // returns an array, $dest['day'], $dest['night']
-    // and puts null if nothing set
+    // Dibujar los destinos
+    // devuelve un arreglo, $dest['day'], $dest['night']
+    // y pone null si no hay nada establecido
 
     drawdestinations(0, __("Normal Flow (Green/BLF off)"),   (isset($dests['day'])?$dests['day']:''));
     drawdestinations(1, __("Override Flow (Red/BLF on)"), (isset($dests['night'])?$dests['night']:''));
 
-    //TODO: Check to make sure a destination radio button was checked, and if custom, that it was not blank
+    //TODO: Verificar que se marcó un botón de opción de destino y, si es personalizado, que no esté en blanco
     //
 ?>
 
@@ -244,11 +244,11 @@ function prompt_onsubmit(theForm) {
 <?php echo form_action_bar($extdisplay); ?>
 
 <?php
-} //daynight function
+} //función daynight
 
 
-// count is for the unique identifier
-// dest is the target
+// count es el identificador único
+// dest es el objetivo
 //
 
 function drawdestinations($count, $mode, $dest) { ?>

@@ -18,13 +18,13 @@ foreach ($getvars as $k => $v) {
 	$var[$k]	= isset($_REQUEST[$k]) ? $_REQUEST[$k] : $v;
 }
 
-//sanitize input
+//sanear la entrada
 $var['lines'] = preg_replace("/[^0-9]/", "", $var['lines']);
 $var['logfile'] = preg_replace("/[^0-9]/", "", $var['logfile']);
 
 //echo logfiles_rnav();
 
-//respond to ajax requests
+//responder a solicitudes ajax
 if ($var['lines']) {
 	while (ob_get_level()) {
 		ob_end_clean();

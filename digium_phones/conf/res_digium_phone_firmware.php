@@ -25,7 +25,7 @@
 
 
 /**
- * generate res_digium_phone_firmware.conf file
+ * genera el archivo res_digium_phone_firmware.conf
  */
 function res_digium_phone_firmware($conf) {
 

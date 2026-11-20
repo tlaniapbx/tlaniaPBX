@@ -18,50 +18,50 @@ if (!defined('PHP_VERSION_ID')) {
 
 spl_autoload_register('ipbx_framework_autoloader');
 
-//class that handels issabelpbx global setting. Dont autoload - we ALWAYS need this anyway
+//clase que maneja el ajuste global de issabelpbx. No cargar automáticamente: SIEMPRE la necesitamos de todos modos
 require_once($dirname . '/libraries/issabelpbx_conf.class.php');
 
-//----------include function files----------
+//----------incluir archivos de funciones----------
 
-//issabelpbx helpers for debuggin/logging/comparing
+//helpers de issabelpbx para depuración/registro/comparación
 require_once($dirname . '/libraries/utility.functions.php');
 
-//module state manipulation functions
+//funciones de manipulación del estado de los módulos
 require_once($dirname . '/libraries/module.functions.php');
 
-//dynamic registry of which exten's are in use and by whom
+//registro dinámico de qué extensiones están en uso y por quién
 require_once($dirname . '/libraries/usage_registry.functions.php');
 
-//emulated compatability for older versions of issabelpbx
+//compatibilidad emulada para versiones anteriores de issabelpbx
 require_once($dirname . '/libraries/php-upgrade.functions.php');
 
-//PHP Restful Library
+//Biblioteca PHP Restful
 require_once($dirname . '/libraries/pest.functions.php');
 
-//lightweight query functions
+//funciones de consulta ligeras
 require_once($dirname . '/libraries/sql.functions.php');
 
-//functions for view related activities
+//funciones para actividades relacionadas con las vistas
 require_once($dirname . '/libraries/view.functions.php');
 
-//functions for reding writing voicemail files
+//funciones para leer y escribir archivos de voicemail
 require_once($dirname . '/libraries/voicemail.function.php');
 
-//legacy functions
+//funciones heredadas
 require_once($dirname . '/libraries/legacy.functions.php');
 
-//feature code related functions - not sure why these arent part of the class
+//funciones relacionadas con feature codes: no está claro por qué no son parte de la clase
 require_once($dirname . '/libraries/featurecodes.functions.php');
 
-//----------include helpers----------
+//----------incluir helpers----------
 
-//issabelpbx specific gui helpers
+//helpers de GUI específicos de issabelpbx
 require_once($dirname . '/helpers/issabelpbx_helpers.php');
 
-//general html helpers
+//helpers html generales
 require_once($dirname . '/helpers/html_helper.php');
 
-//form generation
+//generación de formularios
 if (!defined('BASEPATH')){define('BASEPATH', '');}
 if (!function_exists('get_instance')) {
     //function get_instance(){return new ci_def();}
@@ -84,7 +84,7 @@ if (!function_exists('config_item')) {
 }
 require_once($dirname . '/helpers/form_helper.php');
 
-//issabelpbx autoloader
+//autoloader de issabelpbx
 function ipbx_framework_autoloader($class) {
     global $amp_conf;
     $dirname = $amp_conf['AMPWEBROOT'] . '/admin';
@@ -92,13 +92,13 @@ function ipbx_framework_autoloader($class) {
         $class = 'component';
     }
 
-    /* Special case of TRUE forces all classes to be loaded. Make sure to add new classes to this array
-     * as they are added to the autoloader. This was added because the presence of Zend enabled modules
-     * can result in the autoloader function failing.
+    /* El caso especial TRUE fuerza la carga de todas las clases. Asegurarse de agregar las clases nuevas a
+     * este array a medida que se agreguen al autoloader. Esto se agregó porque la presencia de módulos habilitados
+     * con Zend puede hacer fallar la función del autoloader.
      *
-     * Don't force ampuser though it is always loaded in advance
+     * Sin embargo, no forzar ampuser aunque siempre se carga por adelantado
      *
-     * Basically, every 'case' below should have a corresponding entry in the $class array below.
+     * Básicamente, cada 'case' de abajo debería tener su entrada correspondiente en el array $class de abajo.
      */
     if ($class === true) {
         $class = array(
@@ -128,7 +128,7 @@ function ipbx_framework_autoloader($class) {
                 require_once($dirname . '/libraries/ampuser.class.php');
                 break;
             case 'CI_Email':
-                //make upstream scripts happy - for $CI_Email->_set_error_message()
+                //contentar a los scripts upstream - para $CI_Email->_set_error_message()
                 if (!function_exists('log_message')) {
                     function log_message(){};
                 }
@@ -152,7 +152,7 @@ function ipbx_framework_autoloader($class) {
                 require_once($dirname . '/helpers/Email.php');
                 break;
             case 'CI_Table':
-                //make upstream scripts happy
+                //contentar a los scripts upstream
                 if (!function_exists('log_message')) {
                     function log_message(){};
                 }
@@ -190,13 +190,13 @@ function ipbx_framework_autoloader($class) {
                 require_once($dirname . '/libraries/fwmsg.class.php');
                 break;
             default:
-                //TODO: enable some logging here
+                //TODO: habilitar algo de logging aquí
                 break;
         }
     }
 }
 /**
- * returns true if asterisk is running with chan_dahdi
+ * devuelve true si asterisk se ejecuta con chan_dahdi
  *
  * @return bool
  */
@@ -206,7 +206,7 @@ function ast_with_dahdi() {
     global $amp_conf;
     global $chan_dahdi_loaded;
 
-  // determine once, subsequent calls will use this
+  // determinar una vez; las llamadas posteriores usarán este valor
   global $ast_with_dahdi;
 
   if (isset($ast_with_dahdi)) {
@@ -222,7 +222,7 @@ function ast_with_dahdi() {
         $chan_dahdi_loaded = true;
         return true;
     } elseif (version_compare($version,'1.4.21','ge')) {
-        // we only had dahdi at this point so force the setting
+        // solo teníamos dahdi en este punto, así que forzar el ajuste
         //
         $issabelpbx_conf =& issabelpbx_conf::create();
         if ($issabelpbx_conf->conf_setting_exists('ZAP2DAHDICOMPAT')) {
@@ -254,16 +254,16 @@ function engine_getinfo($force_read=false) {
     switch ($amp_conf['AMPENGINE']) {
     case 'asterisk':
         if (isset($astman) && $astman->connected()) {
-            //get version (1.4)
+            //obtener la versión (1.4)
             $response = $astman->send_request('Command', array('Command'=>'core show version'));
             if (preg_match('/No such command/',$response['data'])) {
-                // get version (1.2)
+                // obtener la versión (1.2)
                 $response = $astman->send_request('Command', array('Command'=>'show version'));
             }
 
             $verinfo = $response['data'];
 
-            // perhaps not fully booted yet
+            // quizá aún no ha terminado de arrancar
             if (preg_match('/No such command/',$response['data'])) {
                 $verinfo = exec('asterisk -V');
             }
@@ -275,7 +275,7 @@ function engine_getinfo($force_read=false) {
             }
 
         } else {
-            // could not connect to asterisk manager, try console
+            // no se pudo conectar al asterisk manager, probar la consola
             $verinfo = exec('asterisk -V');
         }
 
@@ -313,11 +313,11 @@ function engine_getinfo($force_read=false) {
             $engine_info['version'] = $amp_conf['FORCED_ASTVERSION'];
         }
 
-        // Now we make sure the ASTVERSION issabelpbx_setting/amp_conf value is defined and set
+        // Ahora nos aseguramos de que el valor ASTVERSION de issabelpbx_setting/amp_conf esté definido y establecido
 
-        // this is not initialized in the installer because I think there are scenarios where
-        // Asterisk may not be running and we may some day not need it to be so just deal
-        // with it here.
+        // esto no se inicializa en el instalador porque creo que hay escenarios donde Asterisk puede no
+        // estar en ejecución y algún día podríamos no necesitar que lo esté, así que simplemente
+        // se resuelve aquí.
         //
         $issabelpbx_conf =& issabelpbx_conf::create();
         if (!$issabelpbx_conf->conf_setting_exists('ASTVERSION')) {
@@ -386,7 +386,7 @@ function do_reload($passthru=false) {
     //exec($retrieve.'&>'.$asterisk_conf['astlogdir'].'/issabelpbx-retrieve.log', $output, $exit_val);
     exec($retrieve, $output, $exit_val);
 
-    // retrieve_conf html output
+    // salida html de retrieve_conf
     $return['retrieve_conf'] = 'exit: '.$exit_val.'<br/>'.implode('<br/>',$output);
 
     if ($exit_val != 0) {
@@ -406,9 +406,9 @@ function do_reload($passthru=false) {
     }
     $notify->delete('issabelpbx', 'RCONFFAIL');
 
-    //reload MOH to get around 'reload' not actually doing that.
+    //recargar MOH para sortear que 'reload' en realidad no lo hace.
 
-    //reload asterisk
+    //recargar asterisk
   if (version_compare($version,'1.4','lt')) {
         $astman->send_request('Command', array('Command'=>'moh reload'));
       $astman->send_request('Command', array('Command'=>'reload'));
@@ -420,7 +420,7 @@ function do_reload($passthru=false) {
     $return['message'] = __('Successfully reloaded');
   $return['retrieve_conf'] = '';
 
-    //store asterisk reloaded status
+    //guardar el estado de recarga de asterisk
     $sql = "UPDATE admin SET value = 'false' WHERE variable = 'need_reload'";
     $result = $db->query($sql);
     if(DB::IsError($result)) {
@@ -445,9 +445,9 @@ function do_reload($passthru=false) {
 }
 
 
-// draw list for users and devices with paging
-// $skip has been deprecated, used to be used to page-enate
-// $description also deprecated, not i18n friendly, not needed
+// dibujar la lista de usuarios y dispositivos con paginación
+// $skip está obsoleto, se usaba para paginar
+// $description también está obsoleto, no es amigable con i18n, no hace falta
 
 function drawListMenu($results, $type, $dispnum, $extdisplay, $add_extra_param='', $disable_add_button=false) {
 
@@ -463,11 +463,11 @@ function drawListMenu($results, $type, $dispnum, $extdisplay, $add_extra_param='
     echo "<ul id='rnavul'>\n";
     if (isset($results)) {
         foreach ($results as $key=>$result) {
-            // result[0] = record id
-            // result[1] = record name
-            // result[2] = id to print
-            // result[3] = extra css class 
-            // result[4] = custom param
+            // result[0] = id del
+            // registro, result[1] = nombre del
+            // registro, result[2] = id a
+            // imprimir, result[3] = clase css
+            // extra, result[4] = parámetro personalizado
             if(!isset($result[2])) $result[2]=$result[0];
             if(!isset($result[3])) $result[3]="";
             if(!isset($result[4])) { $extraparam=''; } else { $extraparam=$result[4]; }
@@ -480,8 +480,8 @@ function drawListMenu($results, $type, $dispnum, $extdisplay, $add_extra_param='
             } else {
                 $unpoly_attributes = '';
             }
-            // labels are HTML (callers escape their data, some add markup):
-            // the tooltip shows the text, without re-encoding entities
+            // las etiquetas son HTML (quien llama escapa sus datos, algunos agregan
+            // marcado): el tooltip muestra el texto, sin recodificar las entidades
             $tooltipcontent = htmlspecialchars(strip_tags((string)$result[1]), ENT_QUOTES, 'UTF-8', false);
             $tooltip = " data-title=\"{$tooltipcontent}\" ";
 
@@ -493,9 +493,9 @@ function drawListMenu($results, $type, $dispnum, $extdisplay, $add_extra_param='
     echo "</nav>\n";
 }
 
-// this function returns true if $astman is defined and set to something (implying a current connection, false otherwise.
-// this function no longer puts out an error message, it is up to the caller to handle the situation.
-// Should probably be changed (at least name) to check if a connection is available to the current engine)
+// esta función devuelve true si $astman está definido y establecido con algo (lo que implica una conexión actual), false en caso
+// contrario. Esta función ya no muestra un mensaje de error; le corresponde al llamador manejar la situación.
+// Probablemente debería cambiarse (al menos el nombre) para comprobar si hay una conexión disponible con el motor actual
 //
 function checkAstMan() {
     global $astman;
@@ -505,23 +505,23 @@ function checkAstMan() {
 
 /* merge_ext_followme($dest) {
  *
- * The purpose of this function is to take a destination
- * that was either a core extension OR a findmefollow-destination
- * and convert it so that they are merged and handled just like
- * direct-did routing
+ * El propósito de esta función es tomar un destino que
+ * era una extensión core O un destino de findmefollow y convertirlo
+ * para que se fusionen y se manejen igual que el enrutamiento
+ * directo por DID
  *
- * Assuming an extension number of 222:
+ * Suponiendo un número de extensión 222:
  *
- * The two formats that existed for findmefollow were:
+ * Los dos formatos que existían para findmefollow eran:
  *
  * ext-findmefollow,222,1
  * ext-findmefollow,FM222,1
  *
- * The one format that existed for core was:
+ * El único formato que existía para core era:
  *
  * ext-local,222,1
  *
- * In all those cases they should be converted to:
+ * En todos esos casos deben convertirse a:
  *
  * from-did-direct,222,1
  *
@@ -573,22 +573,22 @@ function get_headers_assoc($url) {
 }
 
 
-// Dragged this in from page.modules.php, so it can be used by install_amp.
+// Traído desde page.modules.php, para que pueda usarlo install_amp.
 function runModuleSQL($moddir,$type){
     trigger_error("runModuleSQL() is depreciated - please use _module_runscripts(), or preferably module_install() or module_enable() instead", E_USER_WARNING);
     _module_runscripts($moddir, $type);
 }
 
-//This function calls modulename_contexts()
-//expects a returned array which minimally includes 'context' => the actual context to include
-//can also define 'description' => the display for this context - if undefined will be set to 'context'
-//'module' => the display for the section this should be listed under defaults to module display (can be used to group subsets within one module)
-//'parent' => if including another context automatically includes this one, list the parent context
-//'priority' => default sort order for includes range -50 to +50, 0 is default
-//'enabled' => can be used to flag a context as disabled and it won't be included, but will not have its settings removed.
-//'extension' => can be used to tag with an extension for checkRange($extension)
-//'dept' => can be used to tag with a department for checkDept($dept)
-//    this defaults to false for disabled modules.
+//Esta función llama a modulename_contexts() y espera
+//un array devuelto que incluya como mínimo 'context' => el contexto real a incluir; también
+//puede definir 'description' => el display de este contexto (si no se define, se establece a 'context'),
+//'module' => el display de la sección bajo la cual se listará (por defecto el display del módulo; se puede usar para agrupar subconjuntos
+//dentro de un módulo), 'parent' => si incluir otro contexto incluye automáticamente este, listar el contexto
+//padre, 'priority' => orden por defecto de los includes, rango -50 a +50,
+//0 es el valor por defecto, 'enabled' => sirve para marcar un contexto como deshabilitado, no se incluirá pero no
+//se eliminarán sus ajustes, 'extension' => sirve para etiquetar con una extensión para
+//checkRange($extension), 'dept' => sirve para etiquetar con un departamento para checkDept($dept);
+//    por defecto es false para módulos deshabilitados.
 function issabelpbx_get_contexts() {
     $modules = module_getinfo(false, array(MODULE_STATUS_ENABLED, MODULE_STATUS_DISABLED, MODULE_STATUS_NEEDUPGRADE));
 
@@ -597,7 +597,7 @@ function issabelpbx_get_contexts() {
     foreach ($modules as $modname => $mod) {
                 $funct = strtolower($modname.'_contexts');
         if (function_exists($funct)) {
-            // call the  modulename_contexts() function
+            // llamar a la función modulename_contexts()
             $contextArray = $funct();
             if (is_array($contextArray)) {
                 foreach ($contextArray as $con) {

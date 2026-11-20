@@ -25,7 +25,7 @@
 
 
 /**
- * generate xml contacts lists
+ * genera las listas de contactos xml
  */
 
 function digium_phones_contacts($conf, $internal, $extension) {
@@ -74,7 +74,7 @@ function digium_phones_contacts($conf, $internal, $extension) {
 			foreach ($conf->digium_phones->get_devices() as $device) {
 				foreach ($device['lines'] as $l) {
 					if ($entry['extension'] == $l['extension']) {
-						/* This is a Digium Phone. */
+						/* Este es un teléfono Digium. */
 						$conf->autohint[$extension] = true;
 					}
 				}
@@ -116,7 +116,7 @@ function digium_phones_contacts($conf, $internal, $extension) {
 		}
 
 		if ($customexten == false) {
-			// TODO: Not all contacts are SIP.  Or maybe it doesn't matter because it's SIP to Asterisk.  Who knows?
+			// TODO: No todos los contactos son SIP. O quizá no importa porque es SIP hacia Asterisk. Quién sabe?
 			$output[] = '    contact_type="sip"';
 			$output[] = '    account_id="' . htmlspecialchars($entry['extension']) . '"';
 			if ($conf->autohint[$extension]) {

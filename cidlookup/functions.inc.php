@@ -6,7 +6,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //  Copyright (C) 2006 WeBRainstorm S.r.l. (ask@webrainstorm.it)
 
 function cidlookup_hook_core($viewing_itemid, $target_menuid) {
-    // TODO: add option to avoid CallerID lookup if the telco already supply a CallerID name (Overwrite checkbox ? )
+    // TODO: agregar una opción para evitar la búsqueda de CallerID si la telco ya suministra un nombre de CallerID (¿casilla Overwrite?)
     $html = '';
     if ($target_menuid == 'did')    {
         $html = '<tr><td colspan="2"><h5>';
@@ -79,7 +79,7 @@ function cidlookup_hookProcess_core($viewing_itemid, $request) {
                 $extarray = explode('/', $request['extdisplay'], 2);
                 cidlookup_did_del($extarray[0], $extarray[1]);
                 break;
-            case 'edtIncoming':     // deleting and adding as in core module
+            case 'edtIncoming':     // eliminar y agregar como en el módulo core
                 $extarray = explode('/', $request['extdisplay'], 2);
                 cidlookup_did_del($extarray[0], $extarray[1]);
                 cidlookup_did_add($request['cidlookup_id'], $request['extension'], $request['cidnum']);
@@ -88,9 +88,9 @@ function cidlookup_hookProcess_core($viewing_itemid, $request) {
 }
 
 function cidlookup_hookGet_config($engine) {
-    // TODO: integrating with direct extension <-> DID association
-    // TODO: add option to avoid CallerID lookup if the telco already supply a CallerID name (GosubIf)
-    global $ext;  // is this the best way to pass this?
+    // TODO: integrar con la asociación directa extensión <-> DID
+    // TODO: agregar una opción para evitar la búsqueda de CallerID si la telco ya suministra un nombre de CallerID (GosubIf)
+    global $ext;  // ¿es esta la mejor forma de pasar esto?
 
     switch($engine) {
         case "asterisk":
@@ -99,7 +99,7 @@ function cidlookup_hookGet_config($engine) {
                 foreach($pairing as $item) {
                     if ($item['cidlookup_id'] != 0) {
 
-                        // Code from modules/core/functions.inc.php core_get_config inbound routes
+                        // Código de modules/core/functions.inc.php core_get_config, rutas entrantes
                         $exten = trim($item['extension']);
                         $cidnum = trim($item['cidnum']);
 
@@ -118,7 +118,7 @@ function cidlookup_hookGet_config($engine) {
                         } else {
                             $exten = (empty($exten)?"s":$exten);
                         }
-                        $exten = $exten.(empty($cidnum)?"":"/".$cidnum); //if a CID num is defined, add it
+                        $exten = $exten.(empty($cidnum)?"":"/".$cidnum); //si hay un número de CID definido, agregarlo
 
                         $ext->splice($context, $exten, 2, new ext_gosub('1', 'cidlookup_'.$item['cidlookup_id'], 'cidlookup'));
 
@@ -133,14 +133,14 @@ function cidlookup_hookGet_config($engine) {
 
 /*
 
-//     Generates dialplan for cidlookup
-//    We call this with retrieve_conf
+//     Genera el dialplan para cidlookup
+//    Lo llamamos con retrieve_conf
 
 */
 
 function cidlookup_get_config($engine) {
-    // TODO: discuss if mysql and http lookup should be implemented in dialplan or in an external AGI
-    global $ext;  // is this the best way to pass this?
+    // TODO: discutir si la búsqueda por mysql y http debe implementarse en el dialplan o en un AGI externo
+    global $ext;  // ¿es esta la mejor forma de pasar esto?
     global $asterisk_conf;
     global $version;
     switch($engine) {
@@ -150,7 +150,7 @@ function cidlookup_get_config($engine) {
                 $ast_ge_162 = version_compare($version,'1.6.2','ge');
                 foreach($sources as $item) {
 
-                    // Search for number in the cache, if found lookupcidnum and return
+                    // Buscar el número en el caché; si se encuentra, lookupcidnum y retornar
                     if ($item['cidlookup_id'] != 0)    {
                         if ($item['cache'] == 1 && $item['sourcetype'] != 'internal' && $item['sourcetype'] != 'opencnam') {
                             $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_gotoif('$[${DB_EXISTS(cidname/${CALLERID(num)})} = 1]', 'cidlookup,cidlookup_return,1'));
@@ -185,7 +185,7 @@ function cidlookup_get_config($engine) {
                             $url = sprintf('https://%sapi.opencnam.com/v2/phone/${CALLERID(num)}?format=pbx&ref=issabelpbx', $auth);
                             $curl = sprintf('${CURL(%s)}', $url);
 
-                            // Hardcode for now, add configuration option in future. Setting 7 =~ 1 ring
+                            // Fijo por ahora, agregar una opción de configuración en el futuro. Valor 7 =~ 1 timbre
                             //
                             if ($ast_ge_162) {
                                 $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_set('CURLOPT(httptimeout)', '7'));
@@ -196,10 +196,10 @@ function cidlookup_get_config($engine) {
                                 $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_set('CDR(e)', $curl));
                             }
 
-                            // If the user is using the OpenCNAM Hobbyist Tier,
-                            // track hourly query stats--this allows us to alert
-                            // the user if they go past their free usage limits
-                            // and need to upgrade their OpenCNAM plan.
+                            // Si el usuario usa el nivel Hobbyist de OpenCNAM,
+                            // llevar estadísticas de consultas por hora; esto permite avisar
+                            // al usuario si supera sus límites de uso gratuito
+                            // y necesita actualizar su plan de OpenCNAM.
                             if (!$auth) {
                                 $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_set('current_hour', '${STRFTIME(,,%Y-%m-%d %H)}'));
                                 $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_set('last_query_hour', '${DB(cidlookup/opencnam_last_query_hour)}'));
@@ -234,7 +234,7 @@ function cidlookup_get_config($engine) {
                             $url = sprintf('%s://%s%s/%s?%s', $item['sourcetype'],$auth, $host, $path, $query);
                             $curl = sprintf('${CURL(%s)}', $url);
 
-                            // Hardcode for now, add configuration option in future. Setting 7 =~ 1 ring
+                            // Fijo por ahora, agregar una opción de configuración en el futuro. Valor 7 =~ 1 timbre
                             //
                             if ($ast_ge_162) {
                                 $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_set('CURLOPT(httptimeout)', '7'));
@@ -250,20 +250,20 @@ function cidlookup_get_config($engine) {
                         break;
 
                         case "mysql":
-                            // MYSQL() (app_mysql) is gone since Asterisk 21: the AGI reads this
-                            // source by id, so its credentials stay out of the dialplan
+                            // MYSQL() (app_mysql) ya no existe desde Asterisk 21: el AGI lee esta
+                            // fuente por id, así que sus credenciales quedan fuera del dialplan
                             $target = ($item['setvariable']=='cidname') ? 'CALLERID(name)' : 'CDR(userfield)';
                             $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_agi('issabelpbx-mysql-lookup.php,cidlookup,'.$item['cidlookup_id'].','.$target));
                         break;
 
-                        // TODO: implement SugarCRM lookup, look at code snippet at http://nerdvittles.com/index.php?p=82
+                        // TODO: implementar la búsqueda en SugarCRM; ver el fragmento de código en http://nerdvittles.com/index.php?p=82
                         case "sugarcrm":
                             $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_noop('SugarCRM not yet implemented'));
                             $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_return(''));
                         break;
                     }
 
-                    // Put numbers in the cache
+                    // Guardar los números en el caché
                     if ($item['cidlookup_id'] != 0)    {
                         if ($item['cache'] == 1 && $item['sourcetype'] != 'internal') {
                             $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_db_put('cidname', '${CALLERID(num)}', '${CALLERID(name)}' ));
@@ -283,7 +283,7 @@ function cidlookup_get_config($engine) {
 function cidlookup_did_get($did){
     global $db;
     $extarray = explode('/', $did, 2);
-    if(count($extarray) == 2)    { // differentiate beetween '//' (Any did / any cid and '' empty string)
+    if(count($extarray) == 2)    { // diferenciar entre '//' (cualquier did / cualquier cid) y '' (cadena vacía)
         $sql = "SELECT cidlookup_id FROM cidlookup_incoming WHERE extension = ? AND cidnum = ?";
         $result = $db->getRow($sql, array($extarray[0], $extarray[1]), DB_FETCHMODE_ASSOC);
         if($db->IsError($result)) {
@@ -305,7 +305,7 @@ function cidlookup_did_list($id=false) {
     ON a.extension = b.extension AND a.cidnum = b.cidnum
     ";
   if ($id !== false) {
-    // a non-numeric id matches no source; it must not list every pairing
+    // un id no numérico no coincide con ninguna fuente; no debe listar todos los emparejamientos
     if (!ctype_digit((string)$id)) {
       return array();
     }
@@ -321,9 +321,9 @@ function cidlookup_list($all=false) {
     $results = sql("SELECT * FROM cidlookup","getAll",DB_FETCHMODE_ASSOC);
     if(is_array($results)){
         foreach($results as $result){
-            // check to see if we have a dept match for the current AMP User.
+            // verificar si hay una coincidencia de departamento para el usuario AMP actual.
             if ($all || checkDept($result['deptname'])){
-                // return this item
+                // devolver este elemento
                 $allowed[] = $result;
             }
         }
@@ -341,7 +341,7 @@ function cidlookup_get($id){
 }
 
 function cidlookup_del($id){
-    // Deleting source and its associations
+    // Eliminando la fuente y sus asociaciones
     global $db;
     $results = $db->query("DELETE FROM cidlookup WHERE cidlookup_id = ?", array($id));
     if($db->IsError($results)) {
@@ -404,11 +404,11 @@ function cidlookup_edit($id,$post){
     $mysql_username = $db->escapeSimple($post['mysql_username']);
     $mysql_password = $db->escapeSimple($post['mysql_password'] ?? '');
     $mysql_charset = $db->escapeSimple($post['mysql_charset']);
-    $opencnam_account_sid = !empty($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_account_sid']) : '';   // unchecked box is not posted
-    $opencnam_auth_token = !empty($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_auth_token']) : '';   // unchecked box is not posted
+    $opencnam_account_sid = !empty($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_account_sid']) : '';   // una casilla sin marcar no se envía
+    $opencnam_auth_token = !empty($post['opencnam_professional_tier']) ? $db->escapeSimple($post['opencnam_auth_token']) : '';   // una casilla sin marcar no se envía
     $setvariable = $db->escapeSimple($post['setvariable']);
     $cache = $db->escapeSimple($post['cache']);
-    // the edit form never shows the stored passwords: blank keeps them
+    // el formulario de edición nunca muestra las contraseñas guardadas: en blanco se conservan
     $mysql_password_set = (isset($post['mysql_password']) && $post['mysql_password'] !== '')
         ? "mysql_password  = '$mysql_password',"
         : '';

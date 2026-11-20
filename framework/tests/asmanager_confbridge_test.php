@@ -1,9 +1,9 @@
 <?php
 /*
- * Deterministic test for AGI_AsteriskManager::ConfbridgeUnmute() (N49):
- * the AMI action needs the Channel to unmute (like ConfbridgeMute); without
- * it Asterisk answers "Error: Missing required parameter". ConfbridgeMute and
- * ConfbridgeKick keep sending Conference and Channel.
+ * Prueba determinista de AGI_AsteriskManager::ConfbridgeUnmute() (N49):
+ * la acción AMI necesita el Channel a desilenciar (como ConfbridgeMute); sin
+ * él Asterisk responde "Error: Missing required parameter". ConfbridgeMute y
+ * ConfbridgeKick siguen enviando Conference y Channel.
  *
  * Usage: php -d error_reporting=-1 framework/tests/asmanager_confbridge_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.

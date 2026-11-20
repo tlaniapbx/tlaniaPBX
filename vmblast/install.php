@@ -2,7 +2,7 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 // TODO:
-// TODO: MOVE TABLE CREATIONS INTO HERE
+// TODO: MOVER AQUÍ LA CREACIÓN DE TABLAS
 // TODO:
 
 global $db;
@@ -10,7 +10,7 @@ global $db;
 outn(__("Upgrading vmblast to add audio_label field.."));
 $sql = "SELECT audio_label FROM vmblast";
 $confs = $db->getRow($sql, DB_FETCHMODE_ASSOC);
-if (!DB::IsError($confs)) { // no error... Already done
+if (!DB::IsError($confs)) { // sin error... ya está hecho
 	out(__("Not Required"));
 } else {
 	$sql = "ALTER TABLE vmblast ADD audio_label INT ( 11 ) NOT NULL DEFAULT -1";
@@ -24,7 +24,7 @@ if (!DB::IsError($confs)) { // no error... Already done
 outn(__("Upgrading vmblast to add password field.."));
 $sql = "SELECT password FROM vmblast";
 $confs = $db->getRow($sql, DB_FETCHMODE_ASSOC);
-if (!DB::IsError($confs)) { // no error... Already done
+if (!DB::IsError($confs)) { // sin error... ya está hecho
 	out(__("Not Required"));
 } else {
 	$sql = "ALTER TABLE vmblast ADD password VARCHAR ( 20 ) NOT NULL";
@@ -35,7 +35,7 @@ if (!DB::IsError($confs)) { // no error... Already done
 	out(__("Done"));
 }
 
-// Drop grplist field but first pull it's data and put in new table
+// Eliminar el campo grplist, pero primero extraer sus datos y ponerlos en la nueva tabla
 //
 outn(__("Dropping grplist.."));
 $sql = 'SELECT grpnum, grplist FROM vmblast';

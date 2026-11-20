@@ -25,7 +25,7 @@
 
 
 /**
- * generate xml contacts lists
+ * genera las listas de contactos xml
  */
 function res_digium_phone_general($conf) {
 
@@ -40,7 +40,7 @@ function res_digium_phone_general($conf) {
 	$output[] = "mdns_address={$conf->digium_phones->get_general('mdns_address')}";
 	$output[] = "mdns_port={$conf->digium_phones->get_general('mdns_port')}";
 	$output[] = "service_name={$conf->digium_phones->get_general('service_name')}";
-	/* note: option firmware_package_directory is deprecated in dpma, but leaving this for now */
+	/* nota: la opción firmware_package_directory está obsoleta en dpma, pero se deja por ahora */
 	$output[] = "firmware_package_directory=" . digium_phones_get_http_path();
 
 	$output[] = "";

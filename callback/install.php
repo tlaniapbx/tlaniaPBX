@@ -21,18 +21,18 @@ if (DB::IsError($check)) {
 }
 
 
-// Version 1.1 upgrade - add sleep time.
+// Actualización a la versión 1.1: agregar tiempo de espera.
 $sql = "SELECT sleep FROM callback";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new field
+	// agregar nuevo campo
 	sql('ALTER TABLE callback ADD COLUMN sleep INT DEFAULT 0');
 	}
 
 $results = array();
 $sql = "SELECT callback_id, destination FROM callback";
 $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
-if (!DB::IsError($results)) { // error - table must not be there
+if (!DB::IsError($results)) { // error: la tabla no debe existir
 	foreach ($results as $result) {
 		$old_dest  = $result['destination'];
 		$callback_id    = $result['callback_id'];

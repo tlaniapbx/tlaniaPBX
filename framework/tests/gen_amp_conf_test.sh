@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
-# Deterministic test for amp_conf/bin/gen_amp_conf.php and the shell loader
-# (load_amp_conf_settings) that amp_conf/sbin/amportal and
-# amp_conf/bin/issabelpbx_engine use to import its output.
+# Prueba determinista de amp_conf/bin/gen_amp_conf.php y del cargador de shell
+# (load_amp_conf_settings) que amp_conf/sbin/amportal y
+# amp_conf/bin/issabelpbx_engine usan para importar su salida.
 #
-# gen_amp_conf.php runs as root or as the asterisk user (AMPASTERISKUSER,
-# default asterisk): it is run inside a user namespace (unshare -r) and as the
-# current user named in AMPASTERISKUSER, against a stub config given in
-# ISSABELPBX_CONF. The loader is
-# extracted from each script and fed the real output and polluted outputs.
+# gen_amp_conf.php se ejecuta como root o como el usuario asterisk (AMPASTERISKUSER,
+# por defecto asterisk): se ejecuta dentro de un espacio de nombres de usuario (unshare -r) y como el
+# usuario actual nombrado en AMPASTERISKUSER, contra una configuración simulada dada en
+# ISSABELPBX_CONF. El cargador se
+# extrae de cada script y se alimenta con la salida real y con salidas contaminadas.
 #
 # Usage: bash framework/tests/gen_amp_conf_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -34,7 +34,7 @@ if ! unshare -r true 2>/dev/null; then
 	exit 0
 fi
 
-# stub config: values that would run code or lose data if handled as shell
+# configuración simulada: valores que ejecutarían código o perderían datos si se trataran como shell
 cat >"$tmp/conf.php" <<EOF
 <?php
 \$amp_conf = array(
@@ -68,7 +68,7 @@ printf '#!/bin/sh\n%s\nexit 3\n' "$tmp/gen_ok" >"$tmp/gen_fail"
 printf '#!/bin/sh\nunset AMPASTERISKUSER\nISSABELPBX_CONF=%s exec php %s\n' "$tmp/conf.php" "$gen" >"$tmp/gen_notroot"
 chmod +x "$tmp"/gen_*
 
-# --- gen_amp_conf.php output ---------------------------------------------
+# --- salida de gen_amp_conf.php ---------------------------------------------
 out=$("$tmp/gen_ok" 2>"$tmp/gen.err")
 rc=$?
 check "gen_amp_conf.php exits 0 as root" $rc "$(cat "$tmp/gen.err")"
@@ -104,7 +104,7 @@ for who in root nosuchuser_t20; do
 	check "AMPASTERISKUSER=$who as $me: refused, nothing on stdout" $? "rc=$rc out=$out"
 done
 
-# --- the loader in each script --------------------------------------------
+# --- el cargador en cada script --------------------------------------------
 for script in amp_conf/sbin/amportal amp_conf/bin/issabelpbx_engine; do
 	name=$(basename "$script")
 	loader="$tmp/loader.$name"
@@ -153,8 +153,8 @@ exported=padded value"
 		check "$name: $bad output rejected with an error, nothing loaded" $? "got: $got, stderr: $(cat "$tmp/err.$bad")"
 	done
 
-	# well-formed but hostile output (gen_amp_conf runs as asterisk and
-	# includes files asterisk can write): only allowed names are set
+	# salida bien formada pero hostil (gen_amp_conf se ejecuta como asterisk e
+	# incluye archivos que asterisk puede escribir): solo se asignan los nombres permitidos
 	printf '#!/bin/sh\nprintf "%%s\\n" "export LD_PRELOAD='"'"'/tmp/evil.so'"'"'" "export BASH_ENV='"'"'/tmp/evil'"'"'" "export PATH='"'"'/tmp/evil'"'"'" "export ISSABELPBX_CONF='"'"'/etc/profile.d/x.sh'"'"'" "export PIDOF='"'"'/tmp/evil'"'"'" "export AMPOK='"'"'yes'"'"'" "# gen_amp_conf.php: end of settings"\n' >"$tmp/gen_hostile"
 	chmod +x "$tmp/gen_hostile"
 	got=$(

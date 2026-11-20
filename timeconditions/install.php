@@ -119,12 +119,12 @@ if(DB::IsError($check)) {
 	die_issabelpbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
 }
 
-// Merge old findmefollow destinations to extension
+// Fusionar los destinos antiguos de findmefollow a la extensión
 //
 $results = array();
 $sql = "SELECT timeconditions_id, truegoto, falsegoto FROM timeconditions";
 $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
-if (!DB::IsError($results)) { // error - table must not be there
+if (!DB::IsError($results)) { // error: la tabla no debe existir
 	foreach ($results as $result) {
 		$old_false_dest    = $result['falsegoto'];
 		$old_true_dest     = $result['truegoto'];
@@ -142,14 +142,14 @@ if (!DB::IsError($results)) { // error - table must not be there
 	}
 }
 
-/* Upgrade to 2.5
- * Migrate time conditions to new time conditions groups
+/* Actualización a la 2.5
+ * Migrar las condiciones de tiempo a los nuevos grupos de condiciones de tiempo
  */
 timeconditions_updatedb();
 
-/* Alter the time field to int now that it refernces the id field in groups
+/* Cambiar el campo time a int ahora que referencia el campo id en los grupos
  */
-// sqlite3 support as of 2.5 has correct table structure built into the CREATE
+// el soporte de sqlite3 desde la 2.5 tiene la estructura de tabla correcta incorporada en el CREATE
 if(preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 	outn(__("converting timeconditions time field to int.."));
 	$sql = "ALTER TABLE `timeconditions` CHANGE `time` `time` INT (11)";
@@ -165,7 +165,7 @@ outn(__("checking for generate_hint field.."));
 $sql = "SELECT `generate_hint` FROM timeconditions";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new field
+	// agregar campo nuevo
 	$sql = "ALTER TABLE timeconditions ADD `generate_hint` TINYINT( 1 ) DEFAULT 0";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
@@ -176,7 +176,7 @@ if(DB::IsError($check)) {
 	out(__("already exists"));
 }
 
-  // Generate feature codes for all configured time conditions in case this is being transitioned
+  // Generar códigos de función para todas las condiciones de tiempo configuradas por si se está en transición
   //
 outn(__("generating feature codes if needed.."));
 $results = sql("SELECT timeconditions_id, displayname FROM timeconditions","getAll",DB_FETCHMODE_ASSOC);
@@ -202,7 +202,7 @@ unset($fcc);
 out(__("OK"));
 
 
-// bring db up to date on install/upgrade
+// poner al día la bd en install/upgrade
 //
 function timeconditions_updatedb() {
 	$ver = modules_getversion('timeconditions');
@@ -210,7 +210,7 @@ function timeconditions_updatedb() {
 		outn(__("Checking for old timeconditions to upgrade.."));
 		$upgradelist = timeconditions_list_forupgrade();
 		if (isset($upgradelist)) { 
-			// we have old conditions to upgrade
+			// hay condiciones antiguas por actualizar
 			//
 			out(__("starting migration"));
 			foreach($upgradelist as $upgrade) {

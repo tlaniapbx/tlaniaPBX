@@ -6,8 +6,8 @@
 # the Free Software Foundation.
 # amportal config parser for retrieve_*.pl
 
-# same decoding as issabelpbx_engine's load_amportal_conf: surrounding quotes
-# are stripped, otherwise trailing blanks go (an escaped one stays) and \c -> c
+# misma decodificación que load_amportal_conf de issabelpbx_engine: se quitan las comillas envolventes; de lo
+# contrario se descartan los espacios finales (uno escapado se queda) y \c -> c
 sub amportal_unescape
 {
 	my $v = $_[0];
@@ -48,5 +48,5 @@ sub parse_amportal_conf
 	return \%ampconf;
 }
 
-# perl depends on this
+# perl depende de esto
 1;

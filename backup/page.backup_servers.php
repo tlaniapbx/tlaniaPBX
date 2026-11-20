@@ -28,19 +28,19 @@ foreach ($get_vars as $k => $v) {
 	$var[$k] = isset($_REQUEST[$k]) ? $_REQUEST[$k] : $v;
 }
 
-//set action to delete if delete was pressed instead of submit
+//establece la acción a delete si se presionó delete en lugar de submit
 if ($var['submit'] == __('Delete') && $var['action'] == 'save') {
 	$var['action'] = 'delete';
 }
 
 $var['servers'] = backup_get_server('all');
 
-//server type
+//tipo de servidor
 if ($var['id'] && !$var['server_type']) {
 	$var['server_type'] = $var['servers'][$var['id']]['type'];
 }
 
-//action actions
+//acciones de la acción
 switch ($var['action']) {
 	case 'save':
 		$var['maxsize'] = string2bytes($var['maxsize'], $var['maxtype']);
@@ -61,11 +61,11 @@ switch ($var['action']) {
 }
 
 //rnav
-//this needs to be he so that we can display rnav's reflecting any actions in the 'action actions' switch statement
+//esto debe estar aquí para poder mostrar el rnav reflejando cualquier acción del switch 'action actions'
 $var['servers'] = backup_get_server('all');
 echo load_view(dirname(__FILE__) . '/views/rnav/servers.php', $var);
 
-//view action
+//acción de vista
 switch ($var['action']) {
 	case 'edit':
 	case 'save':

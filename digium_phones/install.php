@@ -311,7 +311,7 @@ foreach ($results as $row) {
 $sql = "INSERT INTO digium_phones_networks (id, name) VALUES (-1, 'Default Network')";
 $result = $db->query($sql);
 if (!DB::IsError($result)) {
-	/* Default Network didn't exist.  Add some defaults to it. */
+	/* La red por defecto no existía. Le agrega algunos valores por defecto. */
 	$entries = array(
 		'cidr'=>'0.0.0.0/0',
 		'ntp_server'=>'0.digium.pool.ntp.org',
@@ -405,7 +405,7 @@ $vmtables = array(
 		'Recordings' => 'Gravações'),
 );
 
-// Blow away the old values
+// Elimina los valores antiguos
 $dropsql = "TRUNCATE TABLE digium_phones_voicemail_translations";
 $result = $db->query($dropsql);
 unset($result);
@@ -447,4 +447,4 @@ $ringtonesql .= "ELSE val END WHERE keyword='active_ringtone'";
 $result = $db->query($ringtonesql);
 unset($result);
 
-//end of file
+//fin del archivo

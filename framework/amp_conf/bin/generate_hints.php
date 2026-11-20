@@ -1,13 +1,13 @@
 #!/usr/bin/php -q
 <?php
-//include bootstrap
+//incluir bootstrap
 $restrict_mods = true;
 $bootstrap_settings['issabelpbx_auth'] = false;
 if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
 	include_once('/etc/asterisk/issabelpbx.conf');
 }
 
-// If set to nointercom then don't generate any hints
+// Si se establece en nointercom, no generar ningún hint
 //
 $intercom_code = isset($argv[1]) ? $argv[1] : '';
 $campon_toggle = isset($argv[2]) ? $argv[2] : '';
@@ -31,7 +31,7 @@ foreach (array_keys($user_hash) as $user) {
 
 //---------------------------------------------------------------------
 
-// Set the hint for a user based on the devices in their AMPUSER object
+// Establece el hint de un usuario según los dispositivos de su objeto AMPUSER
 //
 function set_hint($user, $devices) {
 	//debug("set_hint: user: $user, devices: $devices",8);
@@ -64,8 +64,8 @@ function set_hint($user, $devices) {
 	}
 }
 
-// Get the actual technology dialstrings from the DEVICE objects (used
-// to create proper hints)
+// Obtiene los dialstrings de tecnología reales de los objetos DEVICE (se usan
+// para crear hints correctos)
 //
 function get_dial_string($devices) {
 	//debug("get_dial_string: devices: $devices",8);
@@ -84,7 +84,7 @@ function get_dial_string($devices) {
 	return trim($dialstring," &");
 }
 
-// Get the list of current devices for this user
+// Obtiene la lista de dispositivos actuales de este usuario
 //
 function get_devices($user) {
 	//debug("get_devices: user: $user", 8);

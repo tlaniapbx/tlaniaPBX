@@ -12,17 +12,17 @@ if (! function_exists("outn")) {
 	}
 }
 
-// Set execute permissions for AGI script
+// Establece permisos de ejecución para el script AGI
 chmod(dirname(__FILE__) . '/agi/superfecta.agi', 0755);
 
 $autoincrement=(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) ? "AUTOINCREMENT":"AUTO_INCREMENT";
 
-//a list of the columns that need to be included in the table. Functions below will add and delete columns as necessary.
+//una lista de las columnas que deben incluirse en la tabla. Las funciones de abajo agregarán y eliminarán columnas según haga falta.
 $cols['source'] = "varchar(170) NOT NULL";
 $cols['field'] = "varchar(170) NOT NULL";
 $cols['value'] = "text default NULL";
 
-// create the tables for options if it doesn't exist
+// crea las tablas de opciones si no existen
 $sql = "CREATE TABLE IF NOT EXISTS superfectaconfig (";
 foreach ($cols as $key => $val) {
 	$sql .= $key . ' ' . $val . ', ';
@@ -33,7 +33,7 @@ if (DB::IsError($check)) {
 	die_issabelpbx("Can not create superfectaconfig table: " . $sql . " - " . $check->getMessage() . "<br>");
 }
 
-//create the cache table
+//crea la tabla de caché
 $sql = "CREATE TABLE IF NOT EXISTS superfectacache (
 	number BIGINT UNSIGNED NOT NULL,
 	callerid VARCHAR(45) NOT NULL,
@@ -45,7 +45,7 @@ if (DB::IsError($check)) {
 	die_issabelpbx("Can not create superfectacache table: " . $check->getMessage() . "<br>");
 }
 
-//create incoming lookup table
+//crea la tabla de búsqueda entrante
 $sql = "CREATE TABLE IF NOT EXISTS superfecta_to_incoming (
 		superfecta_to_incoming_id INTEGER NOT NULL PRIMARY KEY $autoincrement,
 		extension VARCHAR(50) DEFAULT NULL,
@@ -67,7 +67,7 @@ if(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 $check = $db->query($sql);
 
 
-// Create Multifecta tables
+// Crea las tablas de Multifecta
 $sql = "CREATE TABLE IF NOT EXISTS superfecta_mf (
 	superfecta_mf_id INTEGER NOT NULL PRIMARY KEY $autoincrement,
 	timestamp_start DOUBLE DEFAULT NULL ,
@@ -128,20 +128,20 @@ $check = $db->query($sql);
 
 if(preg_match("/mysql/",$amp_conf["AMPDBENGINE"])) {
 
-//check to see that the proper columns are in the table.
+//verifica que las columnas correctas estén en la tabla.
 $curret_cols = array();
 $res = $db->tableInfo('superfectaconfig');
 foreach($res as $idx=>$row) {
 	if (array_key_exists($row['name'], $cols)) {
 		$curret_cols[] = $row['name'];
-		//make sure it has the latest definition
+		//asegura que tenga la definición más reciente
 		$sql = "ALTER TABLE superfectaconfig MODIFY " . $row['name'] . " " . $cols[$row['name']];
 		$check = $db->query($sql);
 		if (DB::IsError($check)) {
 			die_issabelpbx("Can not update column " . $row['name'] . ": " . $check->getMessage() . "<br>");
 		}
 	} else {
-		//remove the column
+		//elimina la columna
 		$sql = "ALTER TABLE superfectaconfig DROP COLUMN " . $row['name'];
 		$check = $db->query($sql);
 		if (DB::IsError($check)) {
@@ -153,7 +153,7 @@ foreach($res as $idx=>$row) {
 }
 
 
-//add columns that are not already in the table
+//agrega las columnas que todavía no están en la tabla
 foreach ($cols as $key => $val) {
 	if (!in_array($key, $curret_cols)) {
 		$sql = "ALTER TABLE superfectaconfig ADD " . $key . " " . $val;
@@ -167,11 +167,11 @@ foreach ($cols as $key => $val) {
 }
 }
 
-//move values from the old table into the new table is necessary
+//mueve los valores de la tabla antigua a la nueva si hace falta
 $sql = "SELECT * FROM superfectaoptions LIMIT 1;";
 $res = $db->query($sql);
 if (!DB::IsError($res)) {
-	//since this an upgrade from the old version, it probably doesn't have the default values here
+	//como es una actualización desde la versión antigua, probablemente no tenga aquí los valores por defecto
 	$sql = "REPLACE INTO superfectaconfig (source,field,value) VALUES('Trunk_Provided','Ignore_Keywords','unknown, wireless, toll free, unlisted')";
 	$db->query($sql);
 	$sql = "REPLACE INTO superfectaconfig (source,field,value) VALUES('Superfecta_Cache','Cache_Timeout','120')";
@@ -235,7 +235,7 @@ if (!DB::IsError($res)) {
 	}
 }
 
-//if the superfectaconfig table is empty, fill in some default values.
+//si la tabla superfectaconfig está vacía, la llena con algunos valores por defecto.
 $sql = "SELECT * FROM superfectaconfig LIMIT 1;";
 $settings = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 if (count($settings)==0) {
@@ -256,11 +256,11 @@ if (count($settings)==0) {
 	$db->query($sql);
 }
 
-//determine if this is a pre-scheme database and upgrade if necessary
+//determina si es una base de datos previa a los esquemas y la actualiza si hace falta
 $sql = "SELECT * FROM superfectaconfig WHERE source = 'base' LIMIT 1";
 $settings = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 if (count($settings)>0) {
-	//delete supported source files not being used.
+	//elimina los archivos de fuentes soportadas que no se usan.
 	$sql = "SELECT value FROM superfectaconfig WHERE source = 'base' AND field = 'sources' LIMIT 1";
 	$res = $db->query($sql);
 	if (!DB::IsError($res)) {
@@ -281,7 +281,7 @@ if (count($settings)>0) {
 		}
 	}
 
-	//convert values from the pre-scheme era to a Default Scheme
+	//convierte los valores de la era previa a los esquemas a un Esquema por defecto
 	$sql = "UPDATE superfectaconfig SET source = 'base_Default' WHERE source = 'base'";
 	$db->query($sql);
 	$sql = "REPLACE INTO superfectaconfig (source,field,value) VALUES('base_Default','order','0')";
@@ -290,17 +290,17 @@ if (count($settings)>0) {
 	$db->query($sql);
 }
 
-//adjust from a zero based to a one based order for schemes if neccessary
+//ajusta el orden de los esquemas de base cero a base uno si hace falta
 $sql = "SELECT * FROM superfectaconfig WHERE field = 'order' AND value = 0";
 $settings = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 if (count($settings)>0) {
-	//order value of zero found
+	//se encontró un valor de orden cero
 	$sql = "UPDATE superfectaconfig SET value = (value + 1) WHERE field = 'order'";
 	$res = $db->query($sql);
 }
 
 if ((function_exists('cidlookup_add')) && (function_exists('cidlookup_edit'))) {
-	//cleanup stray cidlookup_incoming records left by bad superfect < 2.2.4 uninstalls
+	//limpia los registros cidlookup_incoming sobrantes que dejaron las desinstalaciones defectuosas de superfect < 2.2.4
 	$sql = "delete c1 from cidlookup_incoming c1 left outer join cidlookup c2 on c1.cidlookup_id = c2.cidlookup_id where c2.cidlookup_id is null";
 	$check = $db->query($sql);
 
@@ -308,10 +308,10 @@ if ((function_exists('cidlookup_add')) && (function_exists('cidlookup_edit'))) {
 	$settings = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 	if (count($settings)>0) {
 		print 'Upgrading database to remove CallerID Lookup dependency.<br>';
-		// Move any inbound routes using superfecta for cid Lookups to superfecta's table
+		// Mueve a la tabla de superfecta las rutas de entrada que usan superfecta para búsquedas de CID
 		$sql = "INSERT IGNORE INTO superfecta_to_incoming (extension,cidnum) (SELECT c2.extension, c2.cidnum FROM cidlookup c1, cidlookup_incoming c2 WHERE c1.description = 'Caller ID Superfecta' AND c2.cidlookup_id = c1.cidlookup_id)";
 		$res = $db->query($sql);
-		// Delete the inbound superfect routes from cid lookup's table
+		// Elimina las rutas de entrada superfect de la tabla de cid lookup
 		$sql = "delete c1, c2 from cidlookup_incoming c1, cidlookup c2
 		where c1.cidlookup_id = c2.cidlookup_id
 		AND c2.description = 'Caller ID Superfecta'";
@@ -329,7 +329,7 @@ if (!in_array('scheme', $campos)) {
 	$db->query($sql);
 }
 
-//Atempt to get rid of broken symlinks from 2.9 crap
+//Intenta eliminar los symlinks rotos de la basura de 2.9
 $done = false;
 $dir_iterator = new RecursiveDirectoryIterator($amp_conf['AMPBIN']."/");
 $iterator = new RecursiveIteratorIterator($dir_iterator, RecursiveIteratorIterator::SELF_FIRST);
@@ -348,7 +348,7 @@ if($done) {
 	out("Removed old/broken symlinks");
 }
 
-// Remove entries from Caller ID Lookup sources left by legacy Superfecta Installs
+// Elimina las entradas de las fuentes de Caller ID Lookup dejadas por instalaciones legacy de Superfecta
 $sql = "SELECT * FROM `cidlookup` WHERE `description` = 'Caller ID Superfecta'";
 $res = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 if ( !DB::IsError($res) && count($res) != 0 ) {

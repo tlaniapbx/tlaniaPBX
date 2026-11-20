@@ -1,14 +1,14 @@
 <?php
 /*
- * returns a json object of a directory in a jstree compatiable way
+ * devuelve un objeto json de un directorio en un formato compatible con jstree
  *
  */
 function backup_jstree_list_dir($id, $path = '') {
 
-	//sanitize path
+	//sanea la ruta
 	$path = trim($path, '/');
 	$path = str_replace(array('..', ':'), '', trim($path, '/'));
-	//shell quoting is applied at the exec sink below (escapeshellarg)
+	//el entrecomillado para el shell se aplica en el punto de ejecución de abajo (escapeshellarg)
 
 	$ret = array();
 
@@ -23,12 +23,12 @@ function backup_jstree_list_dir($id, $path = '') {
 			$dir = scandir($s['path'] . '/' . $path);
 			foreach ($dir as $file) {
 
-				//keep out the dots!
+				//¡fuera los puntos!
 				if (in_array($file, array('.', '..'))) {
 					continue;
 				}
 
-				//if this file is a directory, set it to be expandable
+				//si este archivo es un directorio, lo hace expandible
 				if (is_dir($s['path'] . '/' . $path . '/' . $file)) {
 					$ret[] = array(
 								'attr'	=> array('data-path' => $path . '/' . $file),
@@ -54,7 +54,7 @@ function backup_jstree_list_dir($id, $path = '') {
 			}
 			break;
 		case 'ftp':
-			//subsitute variables if nesesary
+			//sustituye las variables si es necesario
 			$s['host'] = backup___($s['host']);
 			$s['port'] = backup___($s['port']);
 			$s['user'] = backup___($s['user']);
@@ -68,7 +68,7 @@ function backup_jstree_list_dir($id, $path = '') {
 				$ls = ftp_nlist($ftp,  '');
 				$dir = ftp_rawlist($ftp, '-d1 */');
 				foreach ($ls as $file) {
-					//determine if we are a directory or not, rather than using rawlist
+					//determina si es un directorio o no, en lugar de usar rawlist
 					if (@ftp_chdir($ftp, '/'.$s['path'].'/'.$file)) {
 						$ret[] = array(
 									'attr'	=> array('data-path' => $path . '/' . $file),
@@ -89,7 +89,7 @@ function backup_jstree_list_dir($id, $path = '') {
 				}
 				//dbug('ftp ls', $ls);
 				//dbug('ftp dir ' . $s['path'] . '/' . $path, $dir);
-				//release handel
+				//libera el manejador
 				ftp_close($ftp);
 			} else {
 				$ret[] = array('data' => __('FTP Connection error!'));
@@ -131,9 +131,9 @@ function backup_jstree_list_dir($id, $path = '') {
 }
 
 /*
- * gets a manifest from the db
- * Please note: cahced manifest in the db have limitied information
- * for a complete and fresh manifest, please extract it from the tarball
+ * obtiene un manifiesto de la db
+ * Nota: los manifiestos en caché en la db tienen información limitada
+ * para un manifiesto completo y actualizado, extráigalo del tarball
  */
 function backup_get_manifest_db($bu) {
 	global $db;
@@ -156,7 +156,7 @@ function backup_get_manifest_db($bu) {
 }
 
 /*
- * extracts a manifest from a tarball
+ * extrae un manifiesto de un tarball
  */
 function backup_get_manifest_tarball($bu) {
 	$cmd[] = ipbx_which('tar');
@@ -172,7 +172,7 @@ function backup_get_manifest_tarball($bu) {
 }
 
 /*
- * returns a html unorder list of files in a jstree format
+ * devuelve una lista html no ordenada de archivos en formato jstree
  */
 function backup_jstree_ul_backup_files($files, $path = '') {
 	$ret = '';
@@ -203,7 +203,7 @@ function backup_jstree_ul_backup_files($files, $path = '') {
 }
 
 /*
- * returns a json object of files in a jstree format
+ * devuelve un objeto json de archivos en formato jstree
  */
 function backup_jstree_json_backup_files($files, $path = '') {
 	$ret = array();
@@ -229,21 +229,21 @@ function backup_jstree_json_backup_files($files, $path = '') {
 }
 
 /**
- * make sure backup file is local, download it and make it local if necessary
+ * asegura que el archivo de backup sea local; lo descarga y lo hace local si es necesario
  */
 function backup_restore_locate_file($id, $path) {
 	global $amp_conf;
 	$path = trim($path, '/');
 	$path = str_replace(array('..', ':'), '', trim($path, '/'));
-	// every shell sink of $path quotes it with escapeshellarg(); an extra
-	// escapeshellcmd() here would turn its backslashes into literal name bytes
+	// cada punto de ejecución de shell de $path lo entrecomilla con escapeshellarg(); un
+	// escapeshellcmd() adicional aquí convertiría sus barras invertidas en bytes literales del nombre
 
 	$s = backup_get_server($id);
 	if (!$s) {
 		return array('error_msg' => __('Backup Server not found!'));
 	}
 
-	//dest is where we gona put backup files pulled infrom other servers
+	//dest es donde pondremos los archivos de backup traídos de otros servidores
 	$dest = $amp_conf['ASTSPOOLDIR']
 			. '/tmp/'
 			. 'backuptmp-s' . $id .'-'
@@ -256,7 +256,7 @@ function backup_restore_locate_file($id, $path) {
 			$path = $s['path'] . '/' . $path;
 			break;
 		case 'ftp':
-			//subsitute variables if nesesary
+			//sustituye las variables si es necesario
 			$s['host'] = backup___($s['host']);
 			$s['port'] = backup___($s['port']);
 			$s['user'] = backup___($s['user']);
@@ -305,7 +305,7 @@ function backup_restore_locate_file($id, $path) {
 }
 
 /*
- * update legacy backups so that there compatable with the new way of doing things
+ * actualiza los backups legacy para que sean compatibles con la nueva forma de hacer las cosas
  */
 function backup_migrate_legacy($bu) {
 	global $amp_conf;
@@ -315,9 +315,9 @@ function backup_migrate_legacy($bu) {
 		return false;
 	}
 
-	//get legacy name based on the directory the legacy backup was origionally created in
-	//were expcecting to see something like: /tmp/ampbackups.20110310.16.00.00/
-	//in the tarball
+	//obtiene el nombre legacy según el directorio en el que se creó originalmente el backup legacy
+	//esperamos ver algo como: /tmp/ampbackups.20110310.16.00.00/
+	//en el tarball
 	$cmd[] = ipbx_which('tar');
 	$cmd[] = 'tf';
 	$cmd[] = escapeshellarg($bu);
@@ -336,7 +336,7 @@ function backup_migrate_legacy($bu) {
 		return false;
 	}
 
-	//create directory where tarball will be exctracted to
+	//crea el directorio donde se extraerá el tarball
 	$dir = $amp_conf['ASTSPOOLDIR'] . '/tmp/' . $legacy_name;
 	mkdir($dir, 0755, true);
 
@@ -349,7 +349,7 @@ function backup_migrate_legacy($bu) {
 
 	$dir2 = $dir . '/tmp/ampbackups.' . $legacy_name;
 
-	//exctract sub tarballs
+	//extrae los sub tarballs
 	foreach (scandir($dir2) as $file) {
 		if (substr($file, -7) == '.tar.gz') {
 			$cmd[] = ipbx_which('tar');
@@ -364,43 +364,43 @@ function backup_migrate_legacy($bu) {
 
 	}
 
-	//add files to manifest
+	//agrega los archivos al manifiesto
 	$ret['file_list']	= scandirr($dir2);
 	$ret['file_count']	= count($ret['file_list'], COUNT_RECURSIVE);
 	$ret['fpbx_db']		= '';
 	$ret['fpbx_cdrdb']	= '';
 
-	//format db's + add to manifest
+	//da formato a las db's y las agrega al manifiesto
 	if (is_file($dir2 . '/astdb.dump')) {
 
-		//rename file
+		//renombra el archivo
 		rename($dir2 . '/astdb.dump', $dir2 . '/astdb');
 
-		//remove it from the file_list
+		//lo quita de file_list
 		unset($ret['file_list'][array_search('astdb.dump', $ret['file_list'])]);
 
-		//set the manifest
+		//establece el manifiesto
 		$ret['astdb'] = 'astdb';
 	} elseif(is_file($dir2 . '/tmp/ampbackups.' . $legacy_name . '/astdb.dump')) {
 		rename($dir2 . '/tmp/ampbackups.' . $legacy_name . '/astdb.dump', $dir2 . '/astdb');
 		$ret['astdb'] = 'astdb';
 	}
 
-	//serialize the astdb
+	//serializa la astdb
 	if (!empty($ret['astdb'])) {
 		$astdb = array();
 		foreach(file($dir2 . '/astdb') as $line) {
 			$line = explode('] [', trim($line, '[]/'));
 
-			//chuck the bad values
+			//descarta los valores inválidos
 			if ($line[1] == '<bad value>') {
 				continue;
 			}
 
-			//expldoe the key
+			//separa la clave
 			list($family, $key) = explode('/', $line[0], 2);
 
-			//add to astdb array
+			//agrega al arreglo de astdb
 			$astdb[$family][$key] = trim(trim($line[1]), ']');
 		}
 
@@ -408,23 +408,23 @@ function backup_migrate_legacy($bu) {
 		file_put_contents($dir2 . '/astdb', serialize($astdb));
 	}
 
-	//migrate mysql files to a format that we can restore from
+	//migra los archivos de mysql a un formato desde el que podamos restaurar
 	$src = $dir2 . '/asterisk.sql';
 	if (is_file($src)) {
 		$dst = $dir2 . '/mysql-db.sql';
 
-		unset($ret['file_list'][array_search('asterisk.sql', $ret['file_list'])]);//remove from manifest
+		unset($ret['file_list'][array_search('asterisk.sql', $ret['file_list'])]);//quita del manifiesto
 		$ret['fpbx_db'] = 'mysql-db';
 		$ret['mysql']['db'] = array('file' => 'mysql-db.sql');
 
-		// remove SET and comments that later break restores when using pear
+		// quita los SET y comentarios que luego rompen las restauraciones con pear
 		$cmd[] = ipbx_which('grep');
 		$cmd[] = "-v '^\/\*\|^SET\|^--'";
 		$cmd[] = escapeshellarg($src);
 		$cmd[] = ' > ' .  escapeshellarg($dst);
 		exec(implode(' ', $cmd), $file, $status);
 		if ($status) {
-			// The grep failed, if there is a $dst file remove it and either way rename the $src
+			// El grep falló; si existe un archivo $dst lo elimina y, de cualquier modo, renombra $src
 			issabelpbx_log(IPBX_LOG_ERROR,
 				__("Failed converting asterisk.sql to proper format, renaming to mysql-db.sql in current state"));
 			if (is_file($dst)) {
@@ -440,19 +440,19 @@ function backup_migrate_legacy($bu) {
 	$src = $dir2 . '/asteriskcdr.sql';
 	if (is_file($src)) {
 		$dst = $dir2 . '/mysql-cdr.sql';
-		unset($ret['file_list'][array_search('asteriskcdr.sql', $ret['file_list'])]);//remove from manifest
+		unset($ret['file_list'][array_search('asteriskcdr.sql', $ret['file_list'])]);//quita del manifiesto
 		$ret['fpbx_cdrdb'] = 'mysql-cdr';
 		$ret['mysql']['cdr'] = array('file' => 'mysql-cdr.sql');
 
 
-		// remove SET and comments that later break restores when using pear
+		// quita los SET y comentarios que luego rompen las restauraciones con pear
 		$cmd[] = ipbx_which('grep');
 		$cmd[] = "-v '^\/\*\|^SET\|^--'";
 		$cmd[] = escapeshellarg($src);
 		$cmd[] = ' > ' .  escapeshellarg($dst);
 		exec(implode(' ', $cmd), $file, $status);
 		if ($status) {
-			// The grep failed, if there is a $dst file remove it and either way rename the $src
+			// El grep falló; si existe un archivo $dst lo elimina y, de cualquier modo, renombra $src
 			issabelpbx_log(IPBX_LOG_ERROR, __("Failed converting asteriskcdr.sql to proper format, renaming to mysql-cdr.sql in current state"));
 			if (is_file($dst)) {
 				unlink($dst);
@@ -467,15 +467,15 @@ function backup_migrate_legacy($bu) {
 	$ret['mysql_count']	= $ret['mysql'] ? count($ret['mysql']) : 0;
 	$ret['astdb_count']	= $ret['astdb'] ? count($ret['astdb']) : 0;
 
-	//delete legacy's tmp dir
+	//elimina el directorio tmp del legacy
 	system('rm -rf ' . escapeshellarg($dir2 . '/tmp'));
 	unset($ret['file_list']['tmp']);
 
-	//store manifest
+	//guarda el manifiesto
 	file_put_contents($dir2 . '/manifest', serialize($ret));
 
 
-	//build new tarball
+	//construye el nuevo tarball
 	$dest = $amp_conf['ASTSPOOLDIR']
 			. '/tmp/'
 			. 'backuptmp-slegacy-'
@@ -490,7 +490,7 @@ function backup_migrate_legacy($bu) {
 	exec(implode(' ', $cmd));
 	unset($cmd);
 
-	//remove tmp working dir
+	//elimina el directorio de trabajo tmp
 	system('rm -rf ' . escapeshellarg($dir));
 
 	return $dest;

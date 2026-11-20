@@ -1,9 +1,9 @@
 <?php
 /*
- * Dashboard network rates: the samples must live long enough to hold two
- * stats refreshes, for every interval DASHBOARD_STATS_UPDATE_TIME offers
- * (a fixed 10 s window left one sample from 10 s on: rates always 0).
- * Run: php framework/tests/dashboard_netrate_test.php   (exit 1 on failure)
+ * Tasas de red del dashboard: las muestras deben vivir lo bastante para contener dos
+ * actualizaciones de estadísticas, para cada intervalo que ofrece DASHBOARD_STATS_UPDATE_TIME
+ * (una ventana fija de 10 s dejaba una muestra desde los 10 s: las tasas siempre eran 0).
+ * Ejecutar: php framework/tests/dashboard_netrate_test.php   (exit 1 si falla)
  */
 $root = dirname(__DIR__, 2);
 define('ISSABELPBX_IS_AUTH', TRUE);
@@ -18,7 +18,7 @@ preg_match('/\$stats_options\s*=\s*array\(([^)]*)\)/', file_get_contents("$root/
 $options = array_map('intval', explode(',', $o[1]));
 check('stats interval options read from install.php', count($options) > 3, json_encode($options));
 foreach ($options as $refresh) {
-    // two dashboard refreshes $refresh seconds apart, 1 MB/s of traffic
+    // dos actualizaciones del dashboard separadas $refresh segundos, 1 MB/s de tráfico
     $store = array(); $t0 = time() - $refresh;
     $c = new average_rate_calculator($store, dashboard_net_max_age($refresh));
     $c->add(1000000, $t0);

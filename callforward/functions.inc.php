@@ -7,12 +7,12 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 function callforward_get_config($engine) {
 	$modulename = 'callforward';
 
-	// This generates the dialplan
+	// Esto genera el dialplan
 	global $ext;  
 	global $amp_conf;  
 	switch($engine) {
 	case "asterisk":
-		// If Using CF then set this so AGI scripts can determine
+		// Si se usa CF, establecer esto para que los scripts AGI puedan determinarlo
 		//
 		if ($amp_conf['USEDEVSTATE']) {
 			$ext->addGlobal('CFDEVSTATE','TRUE');
@@ -35,7 +35,7 @@ function callforward_get_config($engine) {
 			}
 		}
 
-		// Create hints context for CF codes so a device can subscribe to the DND state
+		// Crear el contexto de hints para los códigos de CF para que un dispositivo pueda suscribirse al estado de DND
 		//
 		$fcc = new featurecode($modulename, 'cf_toggle');
 		$cf_code = $fcc->getCodeActive();
@@ -63,14 +63,14 @@ function callforward_get_config($engine) {
 	}
 }
 
-// Unconditional Call Forwarding Toggle
+// Alternar el desvío incondicional de llamadas
 function callforward_cf_toggle($c) {
 	global $ext;
 	global $amp_conf;
 
-	$id = "app-cf-toggle"; // The context to be included
+	$id = "app-cf-toggle"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Call Forward Toggle')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Call Forward Toggle')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer(''));
 	$ext->add($id, $c, '', new ext_wait('1'));
@@ -127,12 +127,12 @@ function callforward_cf_toggle($c) {
 	}
 }
 
-// Unconditional Call Forwarding, this extension
+// Desvío incondicional de llamadas, esta extensión
 function callforward_cfon($c) {
 	callforward_add_cfon($c, false);
 }
 
-// Unconditional Call Forwarding, any extension
+// Desvío incondicional de llamadas, cualquier extensión
 function callforward_cfpon($c) {
 	callforward_add_cfon($c, true);
 }
@@ -149,7 +149,7 @@ function callforward_add_cfon($c, $prompt = false) {
         $desc = _dgettext('callforward','Activate Call Forward');
 	}
 
-	$ext->addInclude('from-internal-additional', $id, $desc); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, $desc); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
@@ -223,9 +223,9 @@ function callforward_cfoff_any($c) {
 	global $ext;
 	global $amp_conf;
 
-	$id = "app-cf-off-any"; // The context to be included
+	$id = "app-cf-off-any"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward Any')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward Any')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_macro('user-callerid')); // $cmd,n,Macro(user-callerid)
@@ -262,11 +262,11 @@ function callforward_cfoff($c) {
 	global $ext;
 	global $amp_conf;
 
-	$id = "app-cf-off"; // The context to be included
+	$id = "app-cf-off"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward')); // Agregar el include desde from-internal
 
-	// for this extension
+	// para esta extensión
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
 	$ext->add($id, $c, '', new ext_macro('user-callerid')); // $cmd,n,Macro(user-callerid)
@@ -283,7 +283,7 @@ function callforward_cfoff($c) {
 	}
 	$ext->add($id, $c, '', new ext_macro('hangupcall')); // $cmd,n,Macro(user-callerid)
 
-	// for any extension, dial *XX<exten>
+	// para cualquier extensión, marcar *XX<exten>
 	$clen = strlen($c);
 	$c = "_$c.";
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
@@ -317,12 +317,12 @@ function callforward_cfoff($c) {
 	}
 }
 
-// Call Forward on Busy
+// Desvío de llamadas por ocupado
 function callforward_cfbon($c) {
 	callforward_add_cfbon($c, false);
 }
 
-// Call Forward on Busy Prompting
+// Desvío de llamadas por ocupado con solicitud de número
 function callforward_cfbpon($c) {
 	callforward_add_cfbon($c, true);
 }
@@ -339,7 +339,7 @@ function callforward_add_cfbon($c, $prompt = false) {
         $desc = _dgettext('callforward','Activate Call Forward on Busy');
 	}
 
-	$ext->addInclude('from-internal-additional', $id, $desc); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, $desc); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
@@ -384,9 +384,9 @@ function callforward_cfboff_any($c) {
 	global $ext;
 	global $amp_conf;
 
-	$id = "app-cf-busy-off-any"; // The context to be included
+	$id = "app-cf-busy-off-any"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward on Busy Any')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward on Busy Any')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_macro('user-callerid')); // $cmd,n,Macro(user-callerid)
@@ -405,11 +405,11 @@ function callforward_cfboff($c) {
 	global $ext;
 	global $amp_conf;
 
-	$id = "app-cf-busy-off"; // The context to be included
+	$id = "app-cf-busy-off"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward on Busy')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward on Busy')); // Agregar el include desde from-internal
 
-	// for this extension
+	// para esta extensión
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
 	$ext->add($id, $c, '', new ext_macro('user-callerid')); // $cmd,n,Macro(user-callerid)
@@ -418,7 +418,7 @@ function callforward_cfboff($c) {
 	$ext->add($id, $c, 'hook_1', new ext_playback('call-fwd-on-busy&de-activated')); // $cmd,n,Playback(...)
 	$ext->add($id, $c, '', new ext_macro('hangupcall')); // $cmd,n,Macro(user-callerid)
 
-	// for any extension, dial *XX<exten>
+	// para cualquier extensión, marcar *XX<exten>
 	$clen = strlen($c);
 	$c = "_$c.";
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
@@ -432,7 +432,7 @@ function callforward_cfboff($c) {
 
 }
 
-// Call Forward on No Answer/Unavailable (i.e. phone not registered)
+// Desvío de llamadas por no respuesta/no disponible (es decir, teléfono no registrado)
 function callforward_cfuon($c) {
 	callforward_add_cfuon($c, false);
 }
@@ -453,7 +453,7 @@ function callforward_add_cfuon($c, $prompt=false) {
         $desc = _dgettext('callforward','Activate Call Forward on Unavailable');
 	}
 
-	$ext->addInclude('from-internal-additional', $id, $desc); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, $desc); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer(''));
 	$ext->add($id, $c, '', new ext_wait('1'));
@@ -478,7 +478,7 @@ function callforward_add_cfuon($c, $prompt=false) {
 	$ext->add($id, $c, '', new ext_saydigits('${toext}'));
 	$ext->add($id, $c, '', new ext_macro('hangupcall')); // $cmd,n,Macro(user-callerid)
 
-	// assume this extension and forward to number after the feature code
+	// asumir esta extensión y desviar al número que sigue al código de función
 	$clen = strlen($c);
 	$c = "_$c.";
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
@@ -498,11 +498,11 @@ function callforward_cfuoff($c) {
 	global $ext;
 	global $amp_conf;
 
-	$id = "app-cf-unavailable-off"; // The context to be included
+	$id = "app-cf-unavailable-off"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward on Unavailable')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('callforward','Deactivate Call Forward on Unavailable')); // Agregar el include desde from-internal
 
-	// for this extension
+	// para esta extensión
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
 	$ext->add($id, $c, '', new ext_macro('user-callerid')); // $cmd,n,Macro(user-callerid)
@@ -511,7 +511,7 @@ function callforward_cfuoff($c) {
 	$ext->add($id, $c, 'hook_1', new ext_playback('call-fwd-no-ans&de-activated')); // $cmd,n,Playback(...)
 	$ext->add($id, $c, '', new ext_macro('hangupcall')); // $cmd,n,Macro(user-callerid)
 
-	// for any extension, dial *XX<exten>
+	// para cualquier extensión, marcar *XX<exten>
 	$clen = strlen($c);
 	$c = "_$c.";
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer

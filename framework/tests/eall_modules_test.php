@@ -1,54 +1,54 @@
 <?php
 /*
- * Phase 4 acceptance sweep: every issabelPBX module functions.inc.php and the
- * framework bootstrap library set must include cleanly under E_ALL (PHP 8.5,
- * the docker target; findings ranked deprecation-first feed the later fix
- * waves).
+ * Barrido de aceptación de la Fase 4: functions.inc.php de cada módulo de issabelPBX y el
+ * conjunto de bibliotecas de bootstrap del framework deben incluirse limpiamente bajo E_ALL (PHP 8.5,
+ * el objetivo de docker; los hallazgos ordenados con las obsolescencias primero alimentan las
+ * siguientes oleadas de correcciones).
  *
- * How it works: each file is loaded in its own child PHP process
+ * Cómo funciona: cada archivo se carga en su propio proceso PHP hijo
  *   php -d error_reporting=E_ALL -d display_errors=1 -r '<loader>' env target chain...
- * The loader requires a generated env stub (temp dir, outside the repo) that
- * reproduces the core_globals_test.php $amp_conf stub pattern, then loads the
- * bootstrap-order dependency chain with require_once, then the target.
- * require_once (not require) is mandatory for chain + target: the admin
- * functions.inc.php transitively requires its library siblings, and a plain
- * require of an already-loaded file re-executes it and turns "clean" into
- * constant/function-redeclare noise. The target still executes exactly once
- * per child, in isolation.
+ * El cargador requiere un stub de entorno generado (directorio temporal, fuera del repo) que
+ * reproduce el patrón de stub de $amp_conf de core_globals_test.php, luego carga la
+ * cadena de dependencias en orden de bootstrap con require_once y por último el objetivo.
+ * require_once (no require) es obligatorio para la cadena + el objetivo: el
+ * functions.inc.php de admin requiere transitivamente a sus hermanos de biblioteca, y un simple
+ * require de un archivo ya cargado lo vuelve a ejecutar y convierte "limpio" en
+ * ruido de redeclaración de constantes/funciones. El objetivo se ejecuta exactamente una vez
+ * por hijo, aislado.
  *
- * Discovery (no hardcoded module list):
- *   - modules: git ls-files (pattern "<mod>/functions.inc.php"), top-level
- *     directories only
- *   - framework: the include set bootstrap.php and admin/functions.inc.php
- *     actually require (kept as an ordered list mirroring bootstrap order):
- *     gettextinc, utility.functions, functions.inc.php (which pulls
- *     issabelpbx_conf.class.php, the functions.php siblings, the helpers),
- *     db_host_dsn, db_connect, php-asmanager, plus issabelpbx_DB.php which
- *     db_connect.php requires.
+ * Descubrimiento (sin lista de módulos fija):
+ *   - módulos: git ls-files (patrón "<mod>/functions.inc.php"), solo directorios
+ *     de nivel superior
+ *   - framework: el conjunto de includes que bootstrap.php y admin/functions.inc.php
+ *     realmente requieren (mantenido como lista ordenada que refleja el orden de bootstrap):
+ *     gettextinc, utility.functions, functions.inc.php (que incluye
+ *     issabelpbx_conf.class.php, los hermanos functions.php, los ayudantes),
+ *     db_host_dsn, db_connect, php-asmanager, más issabelpbx_DB.php, que
+ *     db_connect.php requiere.
  *
- * db_connect.php is special: it CONNECTS to the database at include time. It
- * runs with AMPDBHOST=127.0.0.1:1 (guaranteed refused) so the run is
- * deterministic; a fatal whose text points at a DB/AMI connection is
- * classified NEEDS-RUNTIME (reported with its error line, NOT a failure),
- * per the Phase 4 policy: include-time runtime-service dependencies are not
- * E_ALL regressions. Non-fatal target findings seen before such a fatal
- * still count.
+ * db_connect.php es especial: SE CONECTA a la base de datos en el momento del include. Se
+ * ejecuta con AMPDBHOST=127.0.0.1:1 (rechazo garantizado) para que la ejecución sea
+ * determinista; un fatal cuyo texto apunte a una conexión de BD/AMI se
+ * clasifica como NEEDS-RUNTIME (se informa con su línea de error, NO es un fallo),
+ * según la política de la Fase 4: las dependencias de servicios en tiempo de ejecución durante el include no son
+ * regresiones de E_ALL. Los hallazgos no fatales del objetivo vistos antes de tal fatal
+ * siguen contando.
  *
- * Noise attribution is by the "in <file>:<line>" / "in <file> on line N"
- * footer PHP prints with each diagnostic (PHP 8.5 prints it twice: display
- * errors to stdout plus the stderr copy; both are parsed and deduped). Only
- * diagnostics located in the run's target count against it; noise in other
- * files is attributed to those files' own runs. Diagnostics in vendored
- * code (libraries/pear/, phpagi copies) are listed in a separate VENDOR
- * section and never gate the exit code.
+ * El ruido se atribuye por el pie "in <file>:<line>" / "in <file> on line N"
+ * que PHP imprime con cada diagnóstico (PHP 8.5 lo imprime dos veces: errores
+ * de pantalla a stdout más la copia en stderr; ambos se analizan y se deduplican). Solo cuentan en contra
+ * del objetivo los diagnósticos ubicados en él; el ruido de otros
+ * archivos se atribuye a las ejecuciones propias de esos archivos. Los diagnósticos en código
+ * vendorizado (libraries/pear/, copias de phpagi) se listan en una sección
+ * VENDOR aparte y nunca condicionan el código de salida.
  *
  * Usage: php framework/tests/eall_modules_test.php [substring-filter]
- *   e.g. php framework/tests/eall_modules_test.php findmefollow
- * Prints PASS/NEEDS-RUNTIME/FAIL per file, a summary table, the ranked
- * distinct findings, and exits 0 only when no live-code file emits E_ALL
- * noise (this is the acceptance gate; until the fix waves land it is
- * expected to exit 1). Not packaged into the web root: install_amp copies
- * amp_conf/ only.
+ *   p. ej. php framework/tests/eall_modules_test.php findmefollow
+ * Imprime PASS/NEEDS-RUNTIME/FAIL por archivo, una tabla resumen, los
+ * hallazgos distintos ordenados, y termina con 0 solo cuando ningún archivo de código activo emite ruido de
+ * E_ALL (esta es la puerta de aceptación; hasta que lleguen las oleadas de correcciones se
+ * espera que termine con 1). No se empaqueta en la raíz web: install_amp copia
+ * solo amp_conf/.
  */
 
 error_reporting(E_ALL);
@@ -66,8 +66,8 @@ $repo  = dirname(__DIR__, 2);
 $admin = $repo.'/framework/amp_conf/htdocs/admin';
 
 /* ------------------------------------------------------------------ *
- * Diagnostic-line parser (unit-tested below against the two PHP 8.5   *
- * output shapes: "PHP W: msg in /f on line 3" and                     *
+ * Analizador de líneas de diagnóstico (con pruebas unitarias abajo contra las dos formas   *
+ * de salida de PHP 8.5: "PHP W: msg in /f on line 3" y                     *
  * "Fatal error: Uncaught X: msg in /f:23").                           *
  * ------------------------------------------------------------------ */
 function eall_parse_line($line) {
@@ -86,7 +86,7 @@ function eall_parse_line($line) {
 	return array('level' => $level, 'message' => trim($rest), 'file' => $file, 'line' => $line_no);
 }
 
-/* Self-tests of the parser: both shapes, the stderr duplicate, non-diagnostic lines. */
+/* Autopruebas del analizador: ambas formas, el duplicado de stderr, líneas que no son diagnósticos. */
 $p = eall_parse_line('PHP Warning:  Undefined array key "X" in /r/findmefollow/functions.inc.php on line 568');
 check('parser: display_errors warning shape (level/file/line)',
 	$p !== null && $p['level'] === 'Warning' && $p['line'] === 568
@@ -102,7 +102,7 @@ check('parser: stack-trace and program lines are ignored',
 	&& eall_parse_line('Stack trace:') === null);
 
 /* ------------------------------------------------------------------ *
- * Child-process runner with a hard timeout.                           *
+ * Ejecutor de procesos hijo con tiempo límite estricto.                           *
  * ------------------------------------------------------------------ */
 function eall_run_php(array $cmd, $timeout) {
 	$proc = proc_open($cmd, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes);
@@ -140,7 +140,7 @@ function eall_run_php(array $cmd, $timeout) {
 }
 
 /* ------------------------------------------------------------------ *
- * Discovery.                                                           *
+ * Descubrimiento.                                                           *
  * ------------------------------------------------------------------ */
 $modules = array();
 $git = eall_run_php(array('git', '-C', $repo, 'ls-files', '--', '*/functions.inc.php'), 30);
@@ -156,19 +156,19 @@ if ($git['rc'] === 0) {
 check('module discovery finds the full set (core included, >= 50 modules)',
 	count($modules) >= 50 && in_array('core/functions.inc.php', $modules), count($modules).' modules: '.implode(' ', array_slice($modules, 0, 8)).'...');
 
-/* Framework include set, in bootstrap order (bootstrap.php +
- * admin/functions.inc.php as inspected; db_connect.php is in the ordered
- * list so targets after it get a faithful prefix, but it is never part of
- * a dependency chain). */
+/* Conjunto de includes del framework, en orden de bootstrap (bootstrap.php +
+ * admin/functions.inc.php según lo inspeccionado; db_connect.php está en la lista
+ * ordenada para que los objetivos posteriores reciban un prefijo fiel, pero nunca forma parte de
+ * una cadena de dependencias). */
 $ordered_chain = array(
 	'libraries/gettextinc.php',
 	'libraries/utility.functions.php',
-	'functions.inc.php',                 // pulls issabelpbx_conf + siblings + helpers itself
+	'functions.inc.php',                 // incluye por sí mismo issabelpbx_conf + hermanos + ayudantes
 	'libraries/issabelpbx_conf.class.php',
 	'libraries/db_host_dsn.php',
-	'libraries/db_connect.php',          // connects at include time: never a chain member
+	'libraries/db_connect.php',          // se conecta en el include: nunca es miembro de una cadena
 	'libraries/php-asmanager.php',
-	'libraries/issabelpbx_DB.php',       // required by db_connect.php
+	'libraries/issabelpbx_DB.php',       // requerido por db_connect.php
 );
 $library_targets = array_merge($ordered_chain, array(
 	'libraries/module.functions.php',
@@ -193,7 +193,7 @@ foreach ($library_targets as $lt) {
 check('framework include set complete (all '.count($library_targets).' files exist)', empty($missing), 'missing: '.implode(', ', $missing));
 
 /* ------------------------------------------------------------------ *
- * Env stub (generated, temp dir outside the repo).                     *
+ * Stub de entorno (generado, directorio temporal fuera del repo).                     *
  * ------------------------------------------------------------------ */
 $tmp = rtrim(sys_get_temp_dir(), '/').'/eall_modules_test.'.getmypid().'.'.mt_rand();
 mkdir($tmp, 0700, true);
@@ -246,18 +246,18 @@ $child_code = 'error_reporting(E_ALL); require $argv[1];'
 	.'require_once $argv[2];';
 
 /* ------------------------------------------------------------------ *
- * One run per target.                                                  *
+ * Una ejecución por objetivo.                                                           *
  * ------------------------------------------------------------------ */
 $filter = isset($argv[1]) && $argv[1] !== '' ? $argv[1] : null;
 
-/* target list: (label, relpath-from-repo, chain, attrib-dir) */
+/* lista de objetivos: (etiqueta, ruta relativa al repo, cadena, directorio de atribución) */
 $targets = array();
 $chain_extra = array('libraries/issabelpbx_DB.php' => array('libraries/pear/DB.php'));
 $fw_pos = array_search('functions.inc.php', $ordered_chain, true);
 foreach ($library_targets as $lt) {
-	/* chain = the files bootstrap really loads before this one; siblings
-	 * required by admin/functions.inc.php (not in $ordered_chain) load at
-	 * that file's position, so their prefix stops there */
+	/* cadena = los archivos que bootstrap realmente carga antes de este; los hermanos
+	 * requeridos por admin/functions.inc.php (que no están en $ordered_chain) se cargan en
+	 * la posición de ese archivo, así que su prefijo termina ahí */
 	$pos = array_search($lt, $ordered_chain, true);
 	if ($pos === false) {
 		$pos = $fw_pos + 1;
@@ -281,23 +281,23 @@ foreach ($modules as $mod) {
 		'attrib_prefix' => dirname($mod).'/', 'framework' => false);
 }
 
-/* vendor = known-accepted third-party code: vendored PEAR DB and the phpagi copies */
+/* vendor = código de terceros aceptado: PEAR DB incluido y las copias de phpagi */
 function eall_is_vendor($repo_rel) {
 	return (bool)preg_match('#(^|/)pear/#', $repo_rel) || strpos($repo_rel, 'phpagi') !== false;
 }
 
-/* rel paths that own their own runs: their noise never lands in other_noise */
+/* rutas relativas que tienen ejecuciones propias: su ruido nunca cae en other_noise */
 $target_rel_set = array();
 foreach ($targets as $t) {
 	$target_rel_set[$t['repo_rel']] = true;
 }
 
-/* findings: repo-relative file => "level|line|message" => count */
+/* hallazgos: archivo relativo al repo => "nivel|línea|mensaje" => cantidad */
 $findings = array();
 $vendor_findings = array();
-$needs_runtime = array(); /* label => first fatal message */
-$other_noise   = array(); /* framework non-target, non-vendor noise, seen in any run */
-$run_status    = array(); /* label => array(status, seconds, rc, findings, vendor, nr) */
+$needs_runtime = array(); /* etiqueta => primer mensaje fatal */
+$other_noise   = array(); /* ruido del framework que no es objetivo ni vendor, visto en cualquier ejecución */
+$run_status    = array(); /* etiqueta => arreglo(estado, segundos, rc, hallazgos, vendor, nr) */
 
 $runtime_fatal_rx = '/mysqli|DB_Error|DB::connect|Connection refused|Unknown SQL engine|no PEAR|database|astman|manager connect|AMI/i';
 
@@ -315,7 +315,7 @@ foreach ($targets as $t) {
 	$secs = microtime(true) - $start;
 
 	$lines = $run['out'] === '' ? array() : explode("\n", rtrim($run['out'], "\n"));
-	$seen = array();      /* dedupe of the stdout/stderr double print */
+	$seen = array();      /* deduplicación de la doble impresión de stdout/stderr */
 	$t_findings = array();
 	$t_vendor   = array();
 	$any_runtime_fatal = false;
@@ -324,7 +324,7 @@ foreach ($targets as $t) {
 		$p = eall_parse_line($line);
 		if ($p === null) {
 			if ($run['rc'] !== 0 && $run['rc'] !== null && preg_match($runtime_fatal_rx, $line)) {
-				$any_runtime_fatal = true; /* die_issabelpbx-style plain-text bailout */
+				$any_runtime_fatal = true; /* salida con texto plano al estilo die_issabelpbx */
 			}
 			continue;
 		}
@@ -354,9 +354,9 @@ foreach ($targets as $t) {
 		if ($attributed) {
 			$t_findings[] = array('level' => $p['level'], 'file' => $rel, 'line' => $p['line'], 'message' => $p['message']);
 		} elseif ($rel !== '' && strpos($rel, 'framework/amp_conf/htdocs/admin/') === 0 && !isset($target_rel_set[$rel])) {
-			/* non-target framework noise from a dependency chain: only files
-		 * outside this sweep's own targets belong here (targets carry their
-		 * noise in their own runs) */
+			/* ruido del framework que no es objetivo y viene de una cadena de dependencias: solo los archivos
+		 * fuera de los objetivos propios de este barrido pertenecen aquí (los objetivos llevan su
+		 * ruido en sus propias ejecuciones) */
 			$other_noise[$rel.'|'.$p['line'].'|'.$p['message']] = array('level' => $p['level'], 'file' => $rel, 'line' => $p['line'], 'message' => $p['message']);
 		}
 	}
@@ -398,10 +398,10 @@ foreach ($targets as $t) {
 	echo $tag.': '.$t['label'].' — '.$detail."\n";
 }
 
-/* End-to-end smoke of the runner itself when unfiltered: the framework
- * functions.inc.php (chain: gettextinc+utility only) is the one include we
- * already know is clean; if it ever goes noisy the harness environment
- * regressed, not the tree. */
+/* Prueba de humo de extremo a extremo del propio ejecutor cuando no hay filtro: el
+ * functions.inc.php del framework (cadena: solo gettextinc+utility) es el único include que
+ * ya sabemos limpio; si alguna vez genera ruido, regresó el entorno del
+ * arnés, no el árbol. */
 if ($filter === null) {
 	$fw = isset($run_status['framework/functions.inc.php']) ? $run_status['framework/functions.inc.php'] : null;
 	check('runner smoke: framework functions.inc.php includes clean (rc 0, no findings)',
@@ -410,7 +410,7 @@ if ($filter === null) {
 }
 
 /* ------------------------------------------------------------------ *
- * Summary table + ranked distinct findings.                            *
+ * Tabla resumen + hallazgos distintos ordenados.                            *
  * ------------------------------------------------------------------ */
 $rank = array('Deprecated' => 0, 'User Deprecated' => 1, 'Warning' => 2, 'User Warning' => 3,
 	'Notice' => 4, 'User Notice' => 5, 'Strict Standards' => 6, 'Parse error' => 7, 'Fatal error' => 8);
@@ -419,7 +419,7 @@ function eall_rank($level) {
 	if (isset($rank[$level])) {
 		return $rank[$level];
 	}
-	return 9; /* TIMEOUT / NONZERO-EXIT */
+	return 9; /* TIMEOUT / SALIDA DISTINTA DE CERO */
 }
 
 echo "\n== Summary (".count($run_status)." files swept) ==\n";
@@ -432,7 +432,7 @@ foreach ($run_status as $label => $rs) {
 	printf("%-58s %-14s %d\n", $label, $rs['status'], count($rs['findings']));
 }
 
-/* distinct findings grouped by module/component, ranked */
+/* hallazgos distintos agrupados por módulo/componente, ordenados */
 $by_component = array();
 foreach ($findings as $file => $flist) {
 	$comp = (strpos($file, 'framework/amp_conf/htdocs/admin/') === 0)
@@ -477,7 +477,7 @@ if (!empty($vendor_findings)) {
 }
 
 /* ------------------------------------------------------------------ *
- * Acceptance gate + cleanup.                                           *
+ * Puerta de aceptación + limpieza.                                           *
  * ------------------------------------------------------------------ */
 $gating_total = 0;
 $noisy_files = 0;
@@ -492,7 +492,7 @@ check('E_ALL acceptance gate: every swept file includes clean ('.$gating_total.'
 	$gating_total === 0 && empty($other_noise));
 check('no self-check failures', true);
 
-/* teardown of the generated scratch (outside the worktree) */
+/* limpieza del espacio temporal generado (fuera del worktree) */
 foreach (array('/var/run/asterisk', '/var/log/asterisk', '/var/spool/asterisk', '/var/lib/asterisk/modules',
 	'/var/lib/asterisk/agi-bin', '/var/lib/asterisk', '/bin', '/etc/asterisk', '/etc') as $d) {
 	@rmdir($tmp.$d);

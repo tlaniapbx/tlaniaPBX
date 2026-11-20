@@ -151,14 +151,14 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_configured_locations"')) {
 
 $issabelpbx_conf =& issabelpbx_conf::create();
 
-// DAHDISHOWDIGITALCHANS in Advanced Settings of IssabelPBX
+// DAHDISHOWDIGITALCHANS en los Advanced Settings de IssabelPBX
 //
 $set['value'] = false;
 $set['defaultval'] =& $set['value'];
 $set['readonly'] = 0;
 $set['hidden'] = 0;
 $set['level'] = 1;
-$set['module'] = 'dahdiconfig'; //This will help delete the settings when module is uninstalled
+$set['module'] = 'dahdiconfig'; //Esto ayudará a eliminar los ajustes cuando se desinstale el módulo
 $set['category'] = 'DAHDi Configuration Module';
 $set['emptyok'] = 0;
 $set['name'] = 'Allow PRI Discrete Channels';
@@ -171,7 +171,7 @@ $set['defaultval'] =& $set['value'];
 $set['readonly'] = 0;
 $set['hidden'] = 0;
 $set['level'] = 1;
-$set['module'] = 'dahdiconfig'; //This will help delete the settings when module is uninstalled
+$set['module'] = 'dahdiconfig'; //Esto ayudará a eliminar los ajustes cuando se desinstale el módulo
 $set['category'] = 'DAHDi Configuration Module';
 $set['emptyok'] = 0;
 $set['name'] = 'Disable DAHDi Configuration Writes';
@@ -184,7 +184,7 @@ $set['defaultval'] =& $set['value'];
 $set['readonly'] = 0;
 $set['hidden'] = 0;
 $set['level'] = 0;
-$set['module'] = 'dahdiconfig'; //This will help delete the settings when module is uninstalled
+$set['module'] = 'dahdiconfig'; //Esto ayudará a eliminar los ajustes cuando se desinstale el módulo
 $set['category'] = 'DAHDi Configuration Module';
 $set['emptyok'] = 0;
 $set['name'] = 'DAHDi Executable Location';
@@ -197,7 +197,7 @@ $set['defaultval'] =& $set['value'];
 $set['readonly'] = 0;
 $set['hidden'] = 0;
 $set['level'] = 0;
-$set['module'] = 'dahdiconfig'; //This will help delete the settings when module is uninstalled
+$set['module'] = 'dahdiconfig'; //Esto ayudará a eliminar los ajustes cuando se desinstale el módulo
 $set['category'] = 'DAHDi Configuration Module';
 $set['emptyok'] = 0;
 $set['name'] = 'ModProbe.d Configuration File Location';
@@ -210,7 +210,7 @@ $set['defaultval'] =& $set['value'];
 $set['readonly'] = 0;
 $set['hidden'] = 0;
 $set['level'] = 0;
-$set['module'] = 'dahdiconfig'; //This will help delete the settings when module is uninstalled
+$set['module'] = 'dahdiconfig'; //Esto ayudará a eliminar los ajustes cuando se desinstale el módulo
 $set['category'] = 'DAHDi Configuration Module';
 $set['emptyok'] = 0;
 $set['name'] = 'System Configuration File Location';
@@ -223,7 +223,7 @@ $set['defaultval'] =& $set['value'];
 $set['readonly'] = 0;
 $set['hidden'] = 0;
 $set['level'] = 0;
-$set['module'] = 'dahdiconfig'; //This will help delete the settings when module is uninstalled
+$set['module'] = 'dahdiconfig'; //Esto ayudará a eliminar los ajustes cuando se desinstale el módulo
 $set['category'] = 'DAHDi Configuration Module';
 $set['emptyok'] = 0;
 $set['name'] = 'DAHDi Modules Location';
@@ -232,13 +232,13 @@ $set['type'] = CONF_TYPE_TEXT;
 $issabelpbx_conf->define_conf_setting('DAHDIMODULESLOC',$set,true);
 
 //echocan
-//echo cancel
+//cancelación de eco
 $set['value'] = 'oslec';
 $set['defaultval'] =& $set['value'];
 $set['readonly'] = 0;
 $set['hidden'] = 0;
 $set['level'] = 0;
-$set['module'] = 'dahdiconfig'; //This will help delete the settings when module is uninstalled
+$set['module'] = 'dahdiconfig'; //Esto ayudará a eliminar los ajustes cuando se desinstale el módulo
 $set['category'] = 'DAHDi Configuration Module';
 $set['emptyok'] = 0;
 $set['name'] = 'Software EC';
@@ -286,7 +286,7 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_advanced_modules"')) {
 	    }
 	}
 
-	$globalsettings = array(		// global array of values
+	$globalsettings = array(		// arreglo global de valores
 		'tone_region'=>'us',
 	    'language'=>'en',
 	    'busydetect'=>'yes',

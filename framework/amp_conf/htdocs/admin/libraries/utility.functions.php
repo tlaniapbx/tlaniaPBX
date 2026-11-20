@@ -12,11 +12,11 @@ define("IPBX_LOG_NOTICE",   "NOTICE");
 define("IPBX_LOG_INFO",     "INFO");
 define("IPBX_LOG_PHP",      "PHP");
 
-/** IssabelPBX Logging facility to FILE or syslog
- * @param  string   The level/severity of the error. Valid levels use constants:
- *                  IPBX_LOG_FATAL, IPBX_LOG_CRITICAL, IPBX_LOG_SECURITY, IPBX_LOG_UPDATE,
- *                  IPBX_LOG_ERROR, IPBX_LOG_WARNING, IPBX_LOG_NOTICE, IPBX_LOG_INFO.
- * @param  string   The error message
+/** Facilidad de logging de IssabelPBX a ARCHIVO o syslog
+ * @param string El nivel/severidad del error. Los
+ *                  niveles válidos usan constantes: IPBX_LOG_FATAL, IPBX_LOG_CRITICAL,
+ *                  IPBX_LOG_SECURITY, IPBX_LOG_UPDATE, IPBX_LOG_ERROR, IPBX_LOG_WARNING, IPBX_LOG_NOTICE, IPBX_LOG_INFO.
+ * @param string El mensaje de error
  */
 function issabelpbx_log($level, $message) {
     global $amp_conf;
@@ -60,11 +60,11 @@ function issabelpbx_log($level, $message) {
         $file_dir  = basename(dirname($file_full));
         $txt = sprintf("[%s] (%s/%s:%s) - %s\n", $level, $file_dir, $file_base, $line, $message);
     } else {
-        // PHP Error Handler provides it's own formatting
+        // El manejador de errores de PHP proporciona su propio formato
         $txt = sprintf("[%s-%s\n", $level, $message);
     }
 
-    // if it is not set, it's probably an initial installation so we want to log something
+    // si no está establecido, probablemente es una instalación inicial, así que queremos registrar algo
     if (!isset($amp_conf['AMPDISABLELOG']) || !$amp_conf['AMPDISABLELOG']) {
         $log_type = isset($amp_conf['AMPSYSLOGLEVEL']) ? $amp_conf['AMPSYSLOGLEVEL'] : 'FILE';
         switch ($log_type) {
@@ -78,18 +78,18 @@ function issabelpbx_log($level, $message) {
             case 'LOG_DEBUG':
                 syslog(constant($log_type),"IssabelPBX - $txt");
                 break;
-            case 'SQL':     // Core will remove these settings once migrated,
-            case 'LOG_SQL': // default to FILE during any interim steps.
+            case 'SQL':     // Core eliminará estos ajustes una vez migrados,
+            case 'LOG_SQL': // por defecto ARCHIVO durante cualquier paso intermedio.
             case 'FILE':
             default:
-                // during initial install, there may be no log file provided because the script has not fully bootstrapped
-                // so we will default to a pre-install log file name. We will make a file name mandatory with a proper
-                // default in IPBX_LOG_FILE
+                // durante la instalación inicial puede que no haya un archivo de log porque el script no ha hecho bootstrap por completo, así
+                // que usaremos por defecto un nombre de archivo de log de preinstalación. Haremos obligatorio un nombre de archivo con un valor
+                // por defecto adecuado en IPBX_LOG_FILE
                 $log_file    = isset($amp_conf['IPBX_LOG_FILE']) ? $amp_conf['IPBX_LOG_FILE'] : '/tmp/issabelpbx_pre_install.log';
         
-                // PHP Throws an error on install running of install_amp because the tiemzone isn't set. This is something that
-                // should be done in the php.ini file but we will make an attempt to set it to something if we can't derive it
-                // from the date_default_timezone_get() command which goes through heuristics of guessing.
+                // PHP lanza un error al ejecutar install_amp en la instalación porque la zona horaria
+                // no está establecida. Esto debería hacerse en el archivo php.ini, pero intentaremos establecer algo
+                // si no podemos derivarlo del comando date_default_timezone_get(), que usa heurísticas para adivinar.
                 //
                 $tz = date_default_timezone_get();
                 if (!$tz) {
@@ -106,7 +106,7 @@ function issabelpbx_log($level, $message) {
                     }
                 }
 
-                // Create file if it does not exist
+                // Crear el archivo si no existe
                 if(!file_exists($log_file)) {
                     file_put_contents($log_file,"");
                     if($runas_uid!='') {
@@ -115,7 +115,7 @@ function issabelpbx_log($level, $message) {
                     }
                 }
 
-                // Don't append if the file is greater than ~2G since some systems fail
+                // No agregar si el archivo es mayor que ~2G, ya que algunos sistemas fallan
                 $size = file_exists($log_file) ? sprintf("%u", filesize($log_file)) + strlen($txt) : 0;
                 if ($size < 2000000000 && is_writable($log_file)) {
                     file_put_contents($log_file, "[$tstamp] $txt", FILE_APPEND);
@@ -125,7 +125,7 @@ function issabelpbx_log($level, $message) {
     }
 }
 
-/* version_compare that works with IssabelPBX version numbers
+/* version_compare que funciona con los números de versión de IssabelPBX
 */
 function version_compare_issabel($version1, $version2, $op = null) {
     $version1 = str_replace("rc","RC", strtolower($version1));
@@ -151,33 +151,33 @@ function compress_framework_css() {
     $new_md5            = md5($new_css);
     $gen_md5            = file_exists($mainstyle_css_gen) ? md5(file_get_contents($mainstyle_css_gen)) : '';
 
-    //regenerate if hashes dont match
+    //regenerar si los hashes no coinciden
     if ($new_md5 != $gen_md5) {
         $ms_path = dirname($mainstyle_css);
 
-        // it's important for filename tp unique
-        //because that will force browsers to reload vs. caching it
+        // es importante que el nombre de archivo sea único
+        //porque eso obligará a los navegadores a recargarlo en lugar de usar la caché
         $mainstyle_css_generated = $ms_path.'/mstyle_autogen_' . time() . '.css';
-        //remove any stale generated css files
+        //eliminar cualquier archivo css generado obsoleto
         exec(ipbx_which('rm') . ' -f ' . $ms_path . '/mstyle_autogen_*');
 
         $ret = file_put_contents($mainstyle_css_generated, $new_css);
 
-        // Now assuming we write something reasonable, we need to save the generated file name and mtimes so
-        // next time through this ordeal, we see everything is setup and skip all of this.
+        // Ahora, suponiendo que escribimos algo razonable, necesitamos guardar el nombre del archivo generado y los mtimes para que la próxima
+        // vez que pasemos por todo esto veamos que todo está configurado y nos saltemos todo esto.
         //
-        // we skip this all this if we get back false or 0 (nothing written) in which case we will use the original
-        // We need to set the value in addition to defining the setting
-        //since if already defined the value won't be reset.
+        // nos saltamos todo esto si recibimos false o 0 (no se escribió nada), en cuyo caso usaremos el original.
+        // Necesitamos establecer el valor además de definir el ajuste, ya que
+        //si ya está definido el valor no se restablecerá.
         if ($ret) {
             $issabelpbx_conf =& issabelpbx_conf::create();
             $val_update['mainstyle_css_generated'] = str_replace($wwwroot . '/', '', $mainstyle_css_generated);
 
-            // Update the values (in case these are new) and commit
+            // Actualizar los valores (por si son nuevos) y confirmar
             $issabelpbx_conf->set_conf_values($val_update, true, true);
 
 
-            // If it is a regular file (could have been first time and previous was blank then delete old
+            // Si es un archivo normal (podría haber sido la primera vez y el anterior estaba en blanco), eliminar el antiguo
             if (is_file($mainstyle_css_gen) && !unlink($mainstyle_css_gen)) {
                 issabelpbx_log(IPBX_LOG_WARNING,
                             sprintf(__('failed to delete %s from assets/css directory after '
@@ -210,7 +210,7 @@ function die_issabelpbx($text, $extended_text="", $type="FATAL") {
     $foot='</div></div></body></html';
 
 
-        // running in webserver
+        // ejecutándose en el servidor web
         $trace =  $head."<h1>".$type." ERROR</h1>\n";
         $trace .= "<h3>".$text."</h3>\n";
         if (!empty($extended_text)) {
@@ -235,8 +235,8 @@ function die_issabelpbx($text, $extended_text="", $type="FATAL") {
         $f = 'trim';
     }
 
-    // frame args can be arrays or objects: trim()/htmlspecialchars() need a
-    // string on PHP 8 (a TypeError here used to hide the real error)
+    // los args de frame pueden ser arrays u objetos: trim()/htmlspecialchars() necesitan una cadena
+    // en PHP 8 (un TypeError aquí solía ocultar el error real)
     $arg_str = function ($a) {
         if (is_string($a)) {
             return $a;
@@ -270,11 +270,11 @@ function die_issabelpbx($text, $extended_text="", $type="FATAL") {
     if (isset($_SERVER['REQUEST_METHOD'])) {
         echo $foot;
     }
-    // Now die!
+    // ¡Ahora morir!
     exit(1);
 }
 
-//get the version number
+//obtener el número de versión
 function getversion($cached=true) {
     global $db;
     static $version;
@@ -289,7 +289,7 @@ function getversion($cached=true) {
     return $results[0];
 }
 
-//get the version number
+//obtener el número de versión
 function get_framework_version($cached=true) {
     global $db;
     static $version;
@@ -304,7 +304,7 @@ function get_framework_version($cached=true) {
     return $version;
 }
 
-//tell application we need to reload asterisk
+//decirle a la aplicación que necesitamos recargar asterisk
 function needreload() {
     global $db;
     $sql    = "UPDATE admin SET value = 'true' WHERE variable = 'need_reload'";
@@ -322,31 +322,31 @@ function check_reload_needed() {
     if($db->IsError($row)) {
         die_issabelpbx($sql.$row->getMessage());
     }
-    //check from amp user if we are allowed to execute apply changes
+    //comprobar desde el usuario amp si se nos permite ejecutar aplicar cambios
     if(!isset($_SESSION["AMP_user"]) || !is_object($_SESSION["AMP_user"]) || !(get_class($_SESSION["AMP_user"]) == 'ampuser') || !$_SESSION["AMP_user"]->checkSection(99)) {
         return false;
     }
     return ($row[0] == 'true' || $amp_conf['DEVELRELOAD']);
 }
 
-/** Log a debug message to a debug file
- * @param  string   debug message to be printed
- * @param  string   depreciated
- * @param  string   depreciated
+/** Registrar un mensaje de depuración en un archivo de depuración
+ * @param string mensaje de depuración a imprimir
+ * @param string obsoleto
+ * @param string obsoleto
  */
 function issabelpbx_debug($string, $option='', $filename='') {
     dbug($string);
 }
 
 /**
- * IssabelPBX Debugging function
- * This function can be called as follows:
- * dbug() - will just print a time stamp to the debug log file ($amp_conf['IPBXDBUGFILE'])
- * dbug('string') - same as above + will print the string
- * dbug('string',$array) - same as above + will print_r the array after the message
- * dbug($array) - will print_r the array with no message (just a time stamp)
- * dbug('string',$array,1) - same as above + will var_dump the array
- * dbug($array,1) - will var_dump the array with no message  (just a time stamp)
+ * Función de depuración de IssabelPBX.
+ * Esta función se puede llamar así:
+ * dbug() - solo imprimirá una marca de tiempo en el archivo de log de depuración ($amp_conf['IPBXDBUGFILE'])
+ * dbug('string') - igual que arriba + imprimirá la cadena
+ * dbug('string',$array) - igual que arriba + hará print_r del array después del mensaje
+ * dbug($array) - hará print_r del array sin mensaje (solo una marca de tiempo)
+ * dbug('string',$array,1) - igual que arriba + hará var_dump del array
+ * dbug($array,1) - hará var_dump del array sin mensaje (solo una marca de tiempo)
  *
  * @author Moshe Brevda mbrevda => gmail ~ com
  */
@@ -356,15 +356,15 @@ function dbug(){
     $opts = func_get_args();
     $disc = $msg = $dump = null;
 
-    // Check if it is set to avoid un-defined errors if using in code portions that are
-    // not yet bootstrapped. Default to enabling it.
+    // Comprobar si está establecido para evitar errores de variable no definida si se usa en partes de
+    // código que aún no tienen bootstrap. Por defecto, habilitarlo.
     //
     if (isset($amp_conf['IPBXDBUGDISABLE']) && $amp_conf['IPBXDBUGDISABLE']) {
         return;
     }
 
     $dump = 0;
-    //sort arguments
+    //ordenar argumentos
     switch (count($opts)) {
         case 1:
             $msg        = $opts[0];
@@ -396,9 +396,9 @@ function dbug(){
         . "\t" . $bt[0]['file'] . ':' . $bt[0]['line']
         . "\n\n"
         . $disc
-        . "\n"; //add timestamp + file info
+        . "\n"; //agregar marca de tiempo + información del archivo
     dbug_write($txt, true);
-    if ($dump==1) {//force output via var_dump
+    if ($dump==1) {//forzar la salida mediante var_dump
         ob_start();
         var_dump($msg);
         $msg=ob_get_contents();
@@ -415,8 +415,8 @@ function dbug(){
 function issabelpbx_error_handler($errno, $errstr, $errfile, $errline,  $errcontext=array()) {
         global $amp_conf;
 
-        // Respect error_reporting(): on PHP 8 the @ operator no longer sets it to 0,
-        // it masks it, so @-silenced messages must be skipped explicitly.
+        // Respetar error_reporting(): en PHP 8 el operador @ ya no lo establece en 0,
+        // lo enmascara, así que los mensajes silenciados con @ deben omitirse explícitamente.
         if (!(error_reporting() & $errno)) {
                 return false;
         }
@@ -471,7 +471,7 @@ function out($text,$log=true) {
     global $outn_function_buffer;
     global $amp_conf;
     echo $text.EOL;
-    // if not set, could be bootstrapping so default to true
+    // si no está establecido, podría estar en bootstrap, así que por defecto true
     if ($log && (!isset($amp_conf['LOG_OUT_MESSAGES']) || $amp_conf['LOG_OUT_MESSAGES'])) {
         $outn_function_buffer .= $text;
         issabelpbx_log(IPBX_LOG_INFO,$outn_function_buffer);
@@ -483,9 +483,9 @@ function outn($text,$log=true) {
     global $outn_function_buffer;
     global $amp_conf;
     echo $text;
-    // if not set, could be bootstrapping so default to true
+    // si no está establecido, podría estar en bootstrap, así que por defecto true
     if ($log && (!isset($amp_conf['LOG_OUT_MESSAGES']) || $amp_conf['LOG_OUT_MESSAGES'])) {
-        // Don't log, just accumualte until matching out() dumps the accumulated text
+        // No registrar, solo acumular hasta que el out() correspondiente vuelque el texto acumulado
         $outn_function_buffer .= $text;
     }
 }
@@ -497,8 +497,8 @@ function error($text,$log=true) {
     }
 }
 
-// TODO: used in retrieve_conf, scan code base and remove if appropriate
-//       replacing with logging and die_issabelpbx (which should log also)
+// TODO: se usa en retrieve_conf; revisar la base de código y eliminar
+//       si corresponde, reemplazándolo con logging y die_issabelpbx (que también debería registrar)
 //
 function fatal($text,$log=true) {
     echo "[FATAL] ".$text.EOL;
@@ -508,7 +508,7 @@ function fatal($text,$log=true) {
     exit(1);
 }
 
-// TODO: used in retrieve_conf, scan code base and remove if appropriate
+// TODO: se usa en retrieve_conf; revisar la base de código y eliminar si corresponde
 //
 function debug($text,$log=true) {
     global $debug;
@@ -519,12 +519,12 @@ function debug($text,$log=true) {
     }
 }
 
-/** like file_get_contents designed to work with url only, will try
- * wget if fails or if MODULEADMINWGET set to true. If it detects
- * failure, will set MODULEADMINWGET to true for future improvements.
+/** como file_get_contents, diseñado para funcionar solo con url; probará wget
+ * si falla o si MODULEADMINWGET está en true. Si
+ * detecta un fallo, establecerá MODULEADMINWGET en true para mejoras futuras.
  *
- * @param   mixed   url to be fetches or array of multiple urls to try
- * @return  mixed   content of first successful url, boolean false if it failed.
+ * @param mixed url a obtener o array de varias urls a probar
+ * @return mixed contenido de la primera url exitosa, false (booleano) si falló.
  */
 function file_get_contents_url($file_url) {
     global $amp_conf;
@@ -543,15 +543,15 @@ function file_get_contents_url($file_url) {
             $fn2 = str_replace('&','\\&',$fn);
             exec("wget --tries=1 --timeout=30 -O - $fn2 2>> /dev/null", $data_arr, $retcode);
             if ($retcode) {
-                // if server isn't available for some reason should return non-zero
-                // so we return and we don't set the flag below
+                // si el servidor no está disponible por alguna razón, debe devolver distinto de cero
+                // para que retornemos y no establezcamos la marca de abajo
                 issabelpbx_log(IPBX_LOG_ERROR,sprintf(__('Failed to get remote file, mirror site may be down: %s'),$fn));
                 continue;
 
-                // We are here if contents were blank. It's possible that whatever we were getting were suppose to be blank
-                // so we only auto set the WGET var if we received something so as to not false trigger. If there are issues
-                // with content filters that this is designed to get around, we will eventually get a non-empty file which
-                // will trigger this for now and the future.
+                // Llegamos aquí si el contenido estaba en blanco. Es posible que lo que obteníamos debiera estar en blanco,
+                // así que solo establecemos automáticamente la variable WGET si recibimos algo, para no activarla falsamente. Si hay problemas
+                // con filtros de contenido que esto está diseñado para sortear, eventualmente obtendremos un archivo no vacío que lo
+                // activará, por ahora y en el futuro.
             } elseif (!empty($data_arr) && !$amp_conf['MODULEADMINWGET']) {
                 $issabelpbx_conf =& issabelpbx_conf::create();
                 $issabelpbx_conf->set_conf_values(array('MODULEADMINWGET' => true),true);
@@ -566,15 +566,15 @@ function file_get_contents_url($file_url) {
         } else {
             return $contents;
         }
-        // we get here if all wget's fail
+        // llegamos aquí si todos los wget fallan
         return false;
     }
 }
 
 /**
- * function generate_module_repo_url
- * short create array of full URLs to get a file from repo
- * use this function to generate an array of URLs for all configured REPOs
+ * function generate_module_repo_url. short crea un array
+ * de URLs completas para obtener un archivo del repositorio; use
+ * esta función para generar un array de URLs para todos los REPOs configurados
  * @author Philippe Lindheimer
  *
  * @pram string
@@ -592,14 +592,14 @@ function generate_module_repo_url($path, $add_options=false) {
         $sql = "SELECT * FROM module_xml WHERE id = 'installid'";
         $result = sql($sql,'getRow',DB_FETCHMODE_ASSOC);
 
-        // if not set so this is a first time install
-        // get a new hash to account for first time install
+        // si no está establecido, es una primera instalación;
+        // obtener un hash nuevo para contemplar la primera instalación
         //
         $install_hash = _module_generate_unique_id();
         $installid = $install_hash['uniqueid'];
         $type = $install_hash['type'];
         if (!isset($result['data']) || trim($result['data']) == "" || ($installid != $result['data'])) {
-            //Yes they do the same thing but thats ok
+            //Sí, hacen lo mismo, pero está bien
             if(!isset($result['data']) || trim($result['data']) == "") {
                 $firstinstall=true;
             } else {
@@ -608,14 +608,14 @@ function generate_module_repo_url($path, $add_options=false) {
                 $type = $install_hash['type'];
             }
 
-            // save the hash so we remeber this is a first time install
+            // guardar el hash para recordar que es una primera instalación
             //
             $data4sql = $db->escapeSimple($installid);
             sql("REPLACE INTO module_xml (id,time,data) VALUES ('installid',".time().",'".$data4sql."')");
             $data4sql = $db->escapeSimple($type);
             sql("REPLACE INTO module_xml (id,time,data) VALUES ('type',".time().",'".$data4sql."')");
 
-        // Not a first time so save the queried hash and check if there is a type set
+        // No es la primera vez, así que guardar el hash consultado y comprobar si hay un tipo establecido
         //
         } else {
             $installid=$result['data'];
@@ -627,7 +627,7 @@ function generate_module_repo_url($path, $add_options=false) {
             }
         }
 
-        // Now we have the id and know if this is a firstime install so we can get the announcement
+        // Ahora tenemos el id y sabemos si es una primera instalación, así que podemos obtener el anuncio
         //
         $options = "?installid=".urlencode($installid);
 
@@ -640,8 +640,8 @@ function generate_module_repo_url($path, $add_options=false) {
             $options .= "&firstinstall=yes";
         }
 
-        // We check specifically for false because evenif blank it means the file
-        // was there so we want module.xml to do appropriate actions
+        // Comprobamos específicamente false porque, aunque esté en blanco, significa que el archivo estaba
+        // allí, así que queremos que module.xml haga las acciones apropiadas
       $brandid = _module_brandid();
         if ($brandid !== false) {
             $options .= "&brandid=" . urlencode($brandid);
@@ -669,10 +669,10 @@ function generate_module_repo_url($path, $add_options=false) {
         }
         $path .= $options;
 
-        // Other modules may need to add 'get' paramters to the call to the repo. Check and add them
-        // here if we are adding paramters. The module should return an array of key/value pairs each of which
-        // is to be appended to the GET parameters. The variable name will be prepended with the module name
-        // when sent.
+        // Otros módulos pueden necesitar agregar parámetros 'get' a la llamada al repositorio. Comprobar y agregarlos aquí
+        // si agregamos parámetros. El módulo debe devolver un array de pares clave/valor, cada uno de los cuales se
+        // agregará a los parámetros GET. El nombre de la variable llevará como prefijo el nombre del módulo
+        // al enviarse.
         //
         $repo_params = array();
         foreach (mod_func_iterator('module_repo_parameters_callback', $path) as $mod => $res) {
@@ -691,10 +691,10 @@ function generate_module_repo_url($path, $add_options=false) {
 }
 
 /**
- * function edit crontab
- * short Add/removes stuff rom conrtab
- * long Use this function to programmatically add/remove data from the crontab
- * will always run as the asterisk user
+ * function edit crontab.
+ * short agrega/elimina cosas del crontab. long
+ * Use esta función para agregar/eliminar datos del crontab de forma programática; siempre
+ * se ejecutará como el usuario asterisk
  * @author Moshe Brevda mbrevda => gmail ~ com
  *
  * @pram string
@@ -705,11 +705,11 @@ function generate_module_repo_url($path, $add_options=false) {
 function edit_crontab($remove = '', $add = array()) {
     global $amp_conf;
     $cron_out = array();
-    $cron_add = array();  // filled as an array below (false -> array is deprecated in PHP 8.1+)
+    $cron_add = array();  // se llena como array más abajo (false -> array está obsoleto en PHP 8.1+)
 
-    //if were running as root (i.e. uid === 0), use the asterisk users crontab. If were running as the asterisk user,
-    //that will happen automatically. If were anyone else, this cron entry will go the current user
-    //and run as them
+    //si se ejecuta como root (es decir, uid === 0), usar el crontab del usuario asterisk. Si se ejecuta como el usuario asterisk,
+    //eso ocurrirá automáticamente. Si se ejecuta como cualquier otro usuario, esta entrada de cron irá al usuario actual y se
+    //ejecutará como él
     $current_user = posix_getpwuid(posix_geteuid());
     if ($current_user['uid'] === 0) {
         $cron_user = '-u' . $amp_conf['AMPASTERISKWEBUSER'] . ' ';
@@ -717,34 +717,34 @@ function edit_crontab($remove = '', $add = array()) {
         $cron_user = '';
     }
 
-    //get all crontabs
+    //obtener todos los crontabs
     $exec = '/usr/bin/crontab -l ' . $cron_user. ' 2>&1';
     exec($exec, $cron_out, $ret);
 
-    // empty crontab is ok
+    // un crontab vacío está bien
     if(preg_match("/no crontab for/",implode(" ",$cron_out))) {
         $cron_out=array();
         $ret=0;
     }
 
-    //make sure the command was executed successfully before continuing
+    //asegurar que el comando se ejecutó correctamente antes de continuar
     if ($ret > 0) {
         return false;
     }
 
-    //remove anythign that nteeds to be removed
+    //eliminar lo que haya que eliminar
     foreach ($cron_out as $my => $c) {
-        //ignore comments
+        //ignorar comentarios
         if (substr($c, 0, 1) == '#') {
             continue;
         }
 
-        //remove blank lines
+        //eliminar líneas en blanco
         if (!$c) {
             unset($cron_out[$my]);
         }
 
-        //remove $remove
+        //eliminar $remove
         if ($remove) {
             if (strpos($c, $remove)) {
                 unset($cron_out[$my]);
@@ -752,13 +752,13 @@ function edit_crontab($remove = '', $add = array()) {
         }
     }
 
-    //if we have $add and its an array, parse it & fill in the missing options
-    //if its a string, add it as is
+    //si tenemos $add y es un array, analizarlo y completar las opciones faltantes; si
+    //es una cadena, agregarla tal cual
 
     if($add) {
         if (is_array($add)) {
             if (isset($add['command'])) {
-                //see if we have a one word event such as daily, weekly, anually, etc
+                //ver si tenemos un evento de una palabra como daily, weekly, anually, etc.
                 if (isset($add['event'])) {
                     $cron_add['event'] = '@' . trim($add['event'], '@');
                 } else {
@@ -781,21 +781,21 @@ function edit_crontab($remove = '', $add = array()) {
                 $cron_add['command']    = $add['command'];
                 $cron_add = implode(' ', $cron_add);
             } else {
-                //no command? No cron!
+                //¿sin comando? ¡Sin cron!
                 $cron_add = '';
             }
         } else {
-            //no array? Just use the string
+            //¿sin array? Simplemente usar la cadena
             $cron_add = $add;
         }
     }
 
-    //if we have soemthing to add
+    //si tenemos algo que agregar
     if ($cron_add) {
         $cron_out[] = $cron_add;
     }
 
-    //write out crontab
+    //escribir el crontab
     $exec = '/bin/echo "' . implode("\n", $cron_out) . '" | /usr/bin/crontab ' . $cron_user . '-';
     //dbug('writing crontab', $exec);
     exec($exec, $out_arr, $ret);
@@ -810,16 +810,16 @@ function edit_crontab($remove = '', $add = array()) {
 function dbug_write($txt, $check = false){
     global $amp_conf;
 
-    // dbug can be used prior to bootstrapping and initialization, so we set
-    // it if not defined here to a default.
+    // dbug puede usarse antes del bootstrap y la inicialización, así que si no está definido,
+    // se establece aquí con un valor por defecto.
     //
     if (!isset($amp_conf['IPBXDBUGFILE'])) {
         $amp_conf['IPBXDBUGFILE'] = '/var/log/asterisk/issabelpbx_dbug';
     }
 
-// If not check set max size just under 2G which is the php limit before it gets upset
+// Si no se comprueba, establecer el tamaño máximo justo por debajo de 2G, que es el límite de php antes de que se queje
     if($check) { $max_size = 52428800; } else { $max_size = 2000000000; }
-    //optionaly ensure that dbug file is smaller than $max_size
+    //opcionalmente asegurar que el archivo de dbug sea menor que $max_size
     $size = file_exists($amp_conf['IPBXDBUGFILE']) ? sprintf("%u", filesize($amp_conf['IPBXDBUGFILE'])) + strlen($txt) : 0;
     if ($size > $max_size) {
         file_put_contents($amp_conf['IPBXDBUGFILE'], $txt);
@@ -829,11 +829,11 @@ function dbug_write($txt, $check = false){
 }
 
 /**
- * this function can print a json object in a "pretty" (i.e. human-readbale) format
+ * esta función puede imprimir un objeto json en un formato "bonito" (es decir, legible para humanos)
  * @author Moshe Brevda mbrevda => gmail ~ com
  *
- * @pram string - json string
- * @pram string - string to use for indentation
+ * @pram string - cadena json
+ * @pram string - cadena a usar para la indentación
  *
  */
 function json_print_pretty($json, $indent = "\t") {
@@ -925,12 +925,12 @@ function astdb_put($astdb, $exclude = array()) {
 }
 
 /**
- * function scandirr
- * scans a directory just like scandir(), only recursively
- * returns a hierarchical array representing the directory structure
+ * function scandirr. escanea
+ * un directorio igual que scandir(), solo que de forma
+ * recursiva; devuelve un array jerárquico que representa la estructura de directorios
  *
- * @pram string - directory to scan
- * @pram strin - retirn absolute paths
+ * @pram string - directorio a escanear
+ * @pram string - devolver rutas absolutas
  * @returns array
  *
  * @author Moshe Brevda mbrevda => gmail ~ com
@@ -942,15 +942,15 @@ function scandirr($dir, $absolute = false) {
     }
 
 
-    //get directory contents
+    //obtener el contenido del directorio
     foreach (scandir($dir) as $d) {
 
-        //ignore any of the files in the array
+        //ignorar cualquiera de los archivos del array
         if (in_array($d, array('.', '..'))) {
             continue;
         }
 
-        //if current file ($d) is a directory, call scandirr
+        //si el archivo actual ($d) es un directorio, llamar a scandirr
         if (is_dir($dir . '/' . $d)) {
             if ($absolute) {
                 scandirr($dir . '/' . $d, $absolute);
@@ -959,7 +959,7 @@ function scandirr($dir, $absolute = false) {
             }
 
 
-            //otherwise, add the file to the list
+            //de lo contrario, agregar el archivo a la lista
         } elseif (is_file($dir . '/' . $d) || is_link($dir . '/' . $d)) {
             if ($absolute) {
                 $list[] = $dir . '/' . $d;
@@ -974,18 +974,18 @@ function scandirr($dir, $absolute = false) {
 }
 
 /**
- * Prints an array as a "tree" of data
+ * Imprime un array como un "árbol" de datos
  */
 function dbug_printtree($dir, $indent = "\t") {
     static $t = 0;
     $foo = '';
     foreach ($dir as $key => $val) {
-        //if this item is an array, its probobly a direcotry
+        //si este elemento es un array, probablemente es un directorio
         if (is_array($val)) {
             for ($i = 0; $i < $t; $i++) {
                 $foo .= $indent;
             }
-            //return the directory name
+            //devolver el nombre del directorio
             $foo .= '[' . $key . ']' . "\n";
             ++$t;
             dbug_printtree($val, $indent);
@@ -994,33 +994,33 @@ function dbug_printtree($dir, $indent = "\t") {
             for ($i = 0; $i < $t; $i++) {
                 $foo .= $indent;
             }
-            //return file name
+            //devolver el nombre del archivo
             $foo .= $val . "\n";
         }
     }
 }
 
 /**
- * returns the absolute path to a system application
+ * devuelve la ruta absoluta de una aplicación del sistema
  *
  * @author Moshe Brevda mbrevda => gmail ~ com
  * @pram string
  * @retruns string
  */
 function ipbx_which($app) {
-    // don't know if we will always have an open class and not even sure if
-    // $amp_conf will be set so to be safe deal with it all here.
+    // no sé si siempre tendremos una clase abierta y ni siquiera estoy seguro de si
+    // $amp_conf estará establecido, así que por seguridad se trata todo aquí.
     //
     $issabelpbx_conf =& issabelpbx_conf::create();
      $which = $issabelpbx_conf->get_conf_setting('WHICH_' . $app);
 
-    //if we have the location cached return it
+    //si tenemos la ubicación en caché, devolverla
     if ($which) {
         return $which;
 
-        //otherwise, search for it
+        //de lo contrario, buscarla
     } else {
-        //ist of posible plases to find which
+        //lista de posibles lugares donde encontrar which
 
         $which = array(
                 'which',
@@ -1032,14 +1032,14 @@ function ipbx_which($app) {
             $path = array();
             exec($w . ' ' . escapeshellarg($app) . ' 2>/dev/null', $path, $ret);
 
-            //exit if we have a posotive find
+            //salir si hay un resultado positivo
             if ($ret === 0) {
                 break;
             }
         }
 
         if(!empty($path[0])) {
-            //if we have a path add it to issabelpbx settings
+            //si tenemos una ruta, agregarla a los ajustes de issabelpbx
             $set = array(
                     'value'            => $path[0],
                     'defaultval'    => $path[0],
@@ -1058,7 +1058,7 @@ function ipbx_which($app) {
             $issabelpbx_conf->define_conf_setting('WHICH_' . $app, $set);
             $issabelpbx_conf->commit_conf_settings();
 
-            //return the path
+            //devolver la ruta
             return $path[0];
         } else {
             return false;
@@ -1068,15 +1068,15 @@ function ipbx_which($app) {
 
 
 /**
- * http://php.net/manual/en/function.getopt.php
- * temporary polyfill for proper working of getopt()
- * will revert to the native function if php >= 5.3.0
+ * http://php.net/manual/en/function.getopt.php polyfill temporal para el funcionamiento
+ * correcto de getopt(); volverá a la
+ * función nativa si php >= 5.3.0
  *
  *
  * ===============================================================
- * THIS FUNCTION SHOULD NOT BE RELIED UPON AS IT WILL REMOVED
- * ONCE THE PROJECT REQUIRES PHP 5.3.0
- * if you must, call like:
+ * NO SE DEBE CONFIAR EN ESTA FUNCIÓN, YA QUE SE ELIMINARÁ
+ * CUANDO EL PROYECTO REQUIERA PHP 5.3.0. Si
+ * es necesario, llamar así:
  * $getopts = (function_exists('_getopt') ? '_' : '') . 'getopt';
  * $vars = $getopts($short = '', $long = array('id::'));
  * ===============================================================
@@ -1256,7 +1256,7 @@ function _getopt() {
 }
 
 /**
- * returns a rounded string representation of a byte size
+ * devuelve una representación en cadena, redondeada, de un tamaño en bytes
  *
  * @author http://us2.php.net/manual/en/function.memory-get-usage.php#96280
  * @pram int
@@ -1268,7 +1268,7 @@ function bytes2string($size){
  }
 
 /**
- * returns the absolute path to a system application
+ * devuelve la ruta absoluta de una aplicación del sistema
  *
  * @author Moshe Brevda mbrevda => gmail ~ com
  * @pram string
@@ -1297,26 +1297,26 @@ function string2bytes($str, $type = ''){
  }
 
 /**
- * downloads a file to the browser (i.e. sends the file to the browser)
+ * descarga un archivo al navegador (es decir, envía el archivo al navegador)
  *
  * @author Moshe Brevda mbrevda => gmail ~ com
- * @pram string - absolute path to file
- * @pram string, optional - file name as it will be downloaded
- * @pram string, optional - content mime type
- * @pram bool, optional - true will force the file to be download.
- *                        False allows the browser to attempt to display the file
- *                         Correct mime type ($type) snesesary for proper broswer interpretation!
+ * @pram string - ruta absoluta al archivo
+ * @pram string, opcional - nombre del archivo tal como se descargará
+ * @pram string, opcional - tipo mime del contenido
+ * @pram bool, opcional - true forzará la descarga del archivo.
+ *                        False permite que el navegador intente mostrarlo. ¡El tipo
+ *                         mime correcto ($type) es necesario para una interpretación correcta del navegador!
  *
  */
 function download_file($file, $name = '', $type = '', $force_download = false) {
     if (file_exists($file)) {
-        //set the filename to the current filename if no name is specified
+        //establecer el nombre de archivo al nombre de archivo actual si no se especifica ninguno
         $name = $name ? $name : basename($file);
 
-        //sanitize filename
+        //sanear el nombre de archivo
         $name = preg_replace('/[^A-Za-z0-9_\.-]/', '', $name);
 
-        //attempt to set file mime type if it isn't already set
+        //intentar establecer el tipo mime del archivo si aún no está establecido
         if (!$type) {
             if (class_exists('finfo')) {
                 $finfo = new finfo(FILEINFO_MIME);
@@ -1327,12 +1327,12 @@ function download_file($file, $name = '', $type = '', $force_download = false) {
             }
         }
 
-        //failsafe for false or blank results
+        //salvaguarda para resultados false o en blanco
         $type = $type ? $type : 'application/octet-stream';
 
         $disposition = $force_download ? 'attachment' : 'inline';
 
-        //send headers
+        //enviar encabezados
         header('Content-Description: File Transfer');
         header('Content-Type: ' . $type);
         header('Content-Disposition: ' . $disposition . '; filename=' . $name);
@@ -1342,16 +1342,16 @@ function download_file($file, $name = '', $type = '', $force_download = false) {
         header('Pragma: public');
         header('Content-Length: ' . filesize($file));
 
-        //clear all buffers
+        //limpiar todos los búferes
         while (ob_get_level()) {
             ob_end_clean();
         }
         flush();
 
-        //send the file!
+        //¡enviar el archivo!
         readfile($file);
 
-        //return immediately
+        //retornar de inmediato
         exit;
     } else {
         return false;
@@ -1359,25 +1359,25 @@ function download_file($file, $name = '', $type = '', $force_download = false) {
 }
 
 /**
- * Update AMI credentials in manager.conf
+ * Actualizar las credenciales AMI en manager.conf
  *
  * @author Philippe Lindheimer
- * @pram mixed $user false means don't change
- * @pram mixed $pass password false means don't change
- * @pram mixed $writetimeout false means don't change
+ * @pram mixed $user false significa no cambiar
+ * @pram mixed $pass contraseña; false significa no cambiar
+ * @pram mixed $writetimeout false significa no cambiar
  * @returns boolean
  *
- * allows IssabelPBX to update the manager credentials primarily used by Advanced Settings and Backup and Restore.
+ * permite a IssabelPBX actualizar las credenciales del manager, usadas principalmente por Advanced Settings y Backup and Restore.
  */
 /**
- * Rewrite manager.conf line by line with $edit (a callable that returns the new
- * line), keeping a .bak copy as `sed -i.bak` did. The new value never goes through
- * a shell. Returns 0 on success and 1 on failure (like a command exit status) and
- * appends failure details to $output.
+ * Reescribir manager.conf línea por línea con $edit (un callable que devuelve la línea nueva), conservando una
+ * copia .bak como hacía `sed -i.bak`. El valor nuevo nunca pasa por un shell. Devuelve 0
+ * si tiene éxito y 1 si falla (como el estado de salida de un comando) y
+ * agrega los detalles del fallo a $output.
  */
 function ipbx_manager_conf_edit($conf_file, $value, $edit, &$output) {
-    // A line break would split the config; ';' starts an Asterisk comment and
-    // would silently truncate the value.
+    // Un salto de línea partiría la configuración; ';' inicia un comentario de
+    // Asterisk y truncaría el valor silenciosamente.
     if (preg_match('/[\r\n;]/', (string)$value)) {
         $output[] = 'value contains a line break or a semicolon';
         return 1;
@@ -1408,11 +1408,11 @@ function ipbx_manager_conf_edit($conf_file, $value, $edit, &$output) {
 }
 
 /**
- * One "AMI failure details:" log line for ipbx_ami_update(). The detail is
- * appended to the translated label (whose msgid has no placeholder) with any
- * secret/password value and the AMI password itself masked.
+ * Una línea de log "AMI failure details:" para ipbx_ami_update(). El detalle se
+ * agrega a la etiqueta traducida (cuyo msgid no tiene marcador) con cualquier
+ * valor secreto/contraseña y la propia contraseña de AMI enmascarados.
  *
- * @param string $line detail produced by ipbx_manager_conf_edit()
+ * @param string $line detalle producido por ipbx_manager_conf_edit()
  * @return string
  */
 function ipbx_ami_failure_detail($line) {
@@ -1422,8 +1422,8 @@ function ipbx_ami_failure_detail($line) {
     if (strlen($pass) >= 4) {
         $line = str_replace($pass, '********', $line);
     } elseif ($pass !== '') {
-        // a very short password would match inside unrelated words: mask it
-        // only as a whole token (between blanks, quotes, '=' or ':')
+        // una contraseña muy corta coincidiría dentro de palabras no relacionadas: enmascararla
+        // solo como token completo (entre espacios, comillas, '=' o ':')
         $line = preg_replace('/(?<=^|[\s=:"\'])'.preg_quote($pass, '/').'(?=$|[\s"\',;.])/', '********', $line);
     }
     return __("AMI failure details:") . ' ' . $line;
@@ -1436,12 +1436,12 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
     $output = array();
 
     if ($user !== false && $user != '') {
-        // Rename every section except [general] to the new user (what the old sed did),
-        // without passing the value through a shell.
+        // Renombrar cada sección excepto [general] al nuevo usuario (lo que hacía el antiguo sed),
+        // sin pasar el valor por un shell.
         $new_user = $amp_conf['AMPMGRUSER'];
         $ret = ipbx_manager_conf_edit($conf_file, $new_user, function ($line) use ($new_user) {
             if (preg_match('/^\s*secret\s*=/', $line)) {
-                return $line; // a secret may contain [..]; only section headers are renamed
+                return $line; // un secret puede contener [..]; solo se renombran los encabezados de sección
             }
             if (preg_match('/\s*\[general\].*$/', $line)) {
                 return preg_replace('/\s*\[general\].*$/', '[general]', $line);
@@ -1474,7 +1474,7 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
         }
 
         if(!is_array($db->tableInfo('issabelpbx_settings'))) {
-            // We've changed the password, let's update the notification
+            // Cambiamos la contraseña, actualicemos la notificación
             //
             require_once $amp_conf['AMPWEBROOT'] . '/admin/libraries/notifications.class.php';
             $nt = notifications::create($db);
@@ -1489,7 +1489,7 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
         }
     }
 
-    //attempt to set writetimeout
+    //intentar establecer writetimeout
     unset($output);
     if ($writetimeout) {
         $new_wt = (string)(int)$amp_conf['ASTMGRWRITETIMEOUT'];
@@ -1525,20 +1525,20 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
 }
 
 /**
- * Outbound Callerid Sanatizer
+ * Saneador del Callerid saliente
  * @author mbrevda@gmail.com
  * @param string
  * @return string
  *
- * Bell Canada BID-0011, Enhanced Call Management Service, May, 1992
- * 5.2.7: "The field can contain any displayable ASCII character"
- * http://www.bell.cdn-telco.com/bid/bid-0011.pdf
- * referencing Bellcore TR-TSY-000031, which I could not find -MB
+ * Bell Canada BID-0011, Enhanced Call Management Service, mayo de
+ * 1992, 5.2.7: "The field can contain any displayable
+ * ASCII character" http://www.bell.cdn-telco.com/bid/bid-0011.pdf, que hace referencia
+ * a Bellcore TR-TSY-000031, que no pude encontrar -MB
  *
- * Please note: instead of using this all over the place, it would
- * make much more sense to do sanitization one time in the dial plan
- * just before a call is sent out a trunk. Hoever, there doesnt seem
- * to be a simple way to do this in asterisk.
+ * Nota: en lugar de usar esto por todas partes, tendría mucho más
+ * sentido hacer la sanitización una sola vez en el dialplan justo
+ * antes de enviar una llamada por un trunk. Sin embargo, no parece
+ * haber una forma sencilla de hacerlo en asterisk.
  *
  */
 function sanitize_outbound_callerid($cid) {
@@ -1546,8 +1546,8 @@ function sanitize_outbound_callerid($cid) {
 }
 
 /**
- * Recursivly remove a directory
- * @param string - dirname
+ * Eliminar un directorio de forma recursiva
+ * @param string - nombre del directorio
  *
  * @return bool
  */
@@ -1564,21 +1564,21 @@ function rrmdir($dir) {
 }
 
 /**
- * Run bootstrap hooks as provided by module.xml
+ * Ejecutar los hooks de bootstrap proporcionados por module.xml
  *
- * We currently support hooking at two points: before modules are loaded and after modules are loaded
- * Before we load ANY modules, we will include all "all_mods" hooks
- * Before we load an indevidual module, we will load there specifc hook
+ * Actualmente se admite enganchar en dos puntos: antes de cargar los módulos y después de
+ * cargarlos. Antes de cargar CUALQUIER módulo, incluiremos todos los hooks
+ * "all_mods". Antes de cargar un módulo individual, cargaremos su hook específico
  *
- * @param string - hook type
- * @param string - module name
+ * @param string - tipo de hook
+ * @param string - nombre del módulo
  *
  */
 function bootstrap_include_hooks($hook_type, $module) {
     global $amp_conf;
-    //parse and load all hook info on every call (as it always behaved: the
-    //old static was declared inside an !isset() test that was always true);
-    //not cached, so modules installed earlier in the same process are seen
+    //analizar y cargar toda la información de hooks en cada llamada (como siempre se comportó: el
+    //la antigua variable static se declaraba dentro de una prueba !isset() que siempre era true);
+    //sin caché, para que se vean los módulos instalados antes en el mismo proceso
     $hooks = _bootstrap_parse_hooks();
 
     if (isset($hooks[$hook_type][$module])) {
@@ -1596,7 +1596,7 @@ function bootstrap_include_hooks($hook_type, $module) {
 }
 
 /**
- * Helper function to laod hooks for bootstrap_include_hooks()
+ * Función auxiliar para cargar hooks para bootstrap_include_hooks()
  */
 function _bootstrap_parse_hooks() {
     $hooks        = array();
@@ -1608,7 +1608,7 @@ function _bootstrap_parse_hooks() {
                 switch ($type) {
                     case 'pre_module_load':
                     case 'post_module_load':
-                        //first get all_mods
+                        //primero obtener all_mods
                         if (isset($type_mods['all_mods'])) {
 
                             $hooks[$type]['all_mods'] = isset($hooks[$type]['all_mods'])
@@ -1618,9 +1618,9 @@ function _bootstrap_parse_hooks() {
                             unset($type_mods['all_mods']);
                         }
                         if (!isset($type_mods)) {
-                            break;//break if there are no more hooks to include
+                            break;//salir si no hay más hooks que incluir
                         }
-                        //now load all remaining modules
+                        //ahora cargar todos los módulos restantes
                         foreach ($type_mods as $type_mod) {
                             $hooks[$type][$mymod] = isset($hooks[$type][$mymod])
                                                     ? array_merge($hooks[$type][$mymod],
@@ -1638,10 +1638,10 @@ function _bootstrap_parse_hooks() {
 }
 
 /**
- * do variable substitution
- * @param string - string to check for replacements
- * @param string - option delimiter, defautls to $
- * @returns string - the new string, with replacements - if any
+ * hacer sustitución de variables
+ * @param string - cadena en la que comprobar reemplazos
+ * @param string - delimitador de opción, por defecto $
+ * @returns string - la nueva cadena, con los reemplazos, si los hay
  * @auther Moshe Brevda mbrevda => gmail ! com
  */
 function varsub($string, $del = '$') {
@@ -1655,15 +1655,15 @@ function varsub($string, $del = '$') {
         . preg_quote($del)
         .  '/';
 
-    //if we have matches
+    //si hay coincidencias
     if (preg_match_all($regex, $string, $matches)) {
         $vars = $matches[1];
         $find = $matches[0];
-        //iterate over them
+        //iterar sobre ellas
         foreach ($vars as $count => $var) {
             if (isset($amp_conf[$var])) {
                 $once = 1;
-                //and replace them, one at a time
+                //y reemplazarlas, una a la vez
                 $string = str_replace($find[$count],
                     $amp_conf[$var],
                     $string,
@@ -1676,9 +1676,9 @@ function varsub($string, $del = '$') {
 }
 
 /**
- * IssabelPBX empty function which checks if the value is numeric to determine how
- *      indepth we need to check it. This came about because of the need to
- *      allow extensions that are 0
+ * Función empty de IssabelPBX que comprueba si el valor es numérico para determinar
+ *      con qué profundidad hay que comprobarlo. Surgió por la necesidad de
+ *      permitir extensiones que sean 0
  * @author Bryan Walters
  * @param string
  * @return boolean
@@ -1692,7 +1692,7 @@ function empty_issabelpbx($var) {
         return false;
 }
 /**
- * Returns client/request IP Address
+ * Devuelve la dirección IP del cliente/petición
  */
 function whatsMyIP() {
     foreach ( array( 'HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED', 'HTTP_X_CLUSTER_CLIENT_IP', 'HTTP_FORWARDED_FOR', 'HTTP_FORWARDED', 'REMOTE_ADDR') as $key) {

@@ -1,8 +1,8 @@
 #!/bin/bash
-# T5 transport: TLS on the transport-tls port (pjsipsettings tlsbindport), SDES-SRTP over TLS,
-# WebRTC over WSS :8089/ws (ws_sip.py, stdlib WebSocket client), AMI (ami.py, AMPMGRUSER from
-# /etc/amportal.conf, never printed), IAX2 loopback via a temporary [gtiaxloop] peer in
-# iax_custom.conf (host=127.0.0.1 only; the file is restored afterwards).
+# T5 transporte: TLS en el puerto transport-tls (pjsipsettings tlsbindport), SDES-SRTP sobre TLS,
+# WebRTC sobre WSS :8089/ws (ws_sip.py, cliente WebSocket de la biblioteca estándar), AMI (ami.py, AMPMGRUSER desde
+# /etc/amportal.conf, nunca impreso), loopback IAX2 mediante un par [gtiaxloop] temporal en
+# iax_custom.conf (solo host=127.0.0.1; el archivo se restaura después).
 . ./lib.sh
 TLSP=$(mx "SELECT data FROM pjsipsettings WHERE keyword='tlsbindport'"); TLSP=${TLSP:-5067}
 cd $W; [ -s tlsc.pem ] || openssl req -x509 -newkey rsa:2048 -nodes -keyout tlsc.key -out tlsc.pem -days 2 -subj '/CN=guitest-sipp-client' 2>/dev/null
@@ -20,7 +20,7 @@ check "SRTP (SDES) call over TLS 7905→*43: 200 with RTP/SAVP + a=crypto, CHANN
 x=$(xmlfor tls_call.xml 7905); rc=$(timeout 30 $SIPP -sf $x $TLSA -i 127.0.0.1 -p $(sport 7905 3) -mp $(mport 7905 3) -m 1 -timeout 15s -s '*43' -key caller 7905 -trace_err -error_file $W/tlsplain.err 127.0.0.1:$TLSP >$W/tlsplain.log 2>&1; echo $?)
 r488=$(grep -c 'SIP/2.0 488' $W/tlsplain.err 2>/dev/null)
 check "SRTP required: plain RTP/AVP offer from 7905 rejected (488)" "$([ $rc != 0 ] && [ "${r488:-0}" -ge 1 ] && echo 0 || echo 1)" "rc=$rc 488=$r488"
-# WebRTC over WSS
+# WebRTC sobre WSS
 hs=$(ast "http show status" | grep -E "HTTPS Server Enabled|/ws " | tr -s ' ' | tr '\n' ' ')
 check "HTTPS :8089 with /ws (WebSocket) served by Asterisk" "$(grep -q 'Bound to 0.0.0.0:8089' <<< "$hs" && grep -q '/ws' <<< "$hs" && echo 0 || echo 1)" "$hs"
 out=$(WS_HOLD=3 python3 $T45/ws_sip.py 7906 wss://127.0.0.1:8089/ws $SEC 2>&1 & sleep 2; ast "pjsip show contacts" | grep -E "7906/" > $W/wsct; wait); ct=$(cat $W/wsct)
@@ -36,7 +36,7 @@ rm -f $W/ami_ready; (python3 $T45/ami.py --events 10 > $W/ami_ev.out 2>&1 &); wa
 ucall 7901 7902 gen_hold4.xml >/dev/null; wait_until 15 grep -q EVENTS $W/ami_ev.out; ev=$(cat $W/ami_ev.out | grep EVENTS)
 check "AMI events during a call (Newchannel, DialBegin, Hangup)" "$(grep -q 'Newchannel=' <<< "$ev" && grep -q 'DialBegin=' <<< "$ev" && grep -q 'Hangup=' <<< "$ev" && echo 0 || echo 1)" "$(echo $ev | cut -c1-200)"
 echo "  $ev" | cut -c1-260
-# IAX2 loopback (temporary [gtiaxloop] peer in iax_custom.conf, restored afterwards)
+# loopback IAX2 (par [gtiaxloop] temporal en iax_custom.conf, restaurado después)
 check "chan_iax2 loaded and UDP 4569 bound" "$(ast 'module show like chan_iax2' | grep -q 'Running' && ss -lun | grep -q ':4569 ' && echo 0 || echo 1)" ""
 IC=/etc/asterisk/iax_custom.conf; cp -p $IC $W/iax_custom.bak 2>/dev/null || touch $W/iax_custom.none
 printf '\n[gtiaxloop]\ntype=friend\nhost=127.0.0.1\ncontext=from-internal\nrequirecalltoken=no\ndisallow=all\nallow=ulaw\n' >> $IC

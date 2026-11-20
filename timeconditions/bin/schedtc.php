@@ -1,7 +1,7 @@
 #!/usr/bin/php -q
 <?php
 
-//include bootstrap
+//incluir bootstrap
 $restrict_mods = true;
 $bootstrap_settings['issabelpbx_auth'] = false;
 if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
@@ -35,7 +35,7 @@ $call_file = "schedtc.$file_index.call";
 $now = time();
 $next_time = $now+$time_offset;
 
-// Now try to have the call file go off 'on the minute'
+// Ahora intentar que el archivo de llamada se dispare 'al minuto exacto'
 //
 $remainder = $next_time % 60;
 if ($remainder < 30) {
@@ -48,9 +48,9 @@ if ($next_time < ($now + 30)) {
 }
 
 
-// Pass in the file index not being used into the CID field to be used by the dialplan when launching
-// the next call file. You can't just use the same name over, even changing the modificaiton time since
-// as soon as the call file is processed it is deleted
+// Pasar el índice de archivo no usado al campo CID para que el dialplan lo use al lanzar
+// el siguiente archivo de llamada. No se puede reutilizar el mismo nombre, ni siquiera cambiando la hora de modificación, ya que
+// en cuanto el archivo de llamada se procesa se elimina
 //
 $sched_script = "Channel: Local/s@tc-maint\nCallerID: \"$next_index\" <$next_index>\nApplication: Set\nData: CDR_PROP(disable)=1\n";
 

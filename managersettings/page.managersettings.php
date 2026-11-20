@@ -1,7 +1,7 @@
 <?php /* $Id:$ */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-  /* Determines how many columns per row for the codecs and formats the table */
+  /* Determina cuántas columnas por fila para los códecs y da formato a la tabla */
   $cols_per_row   = 4;
   $width          = (100.0 / $cols_per_row);
   $tabindex       = 0;
@@ -9,7 +9,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
   $error_displays = array();
   $action         = isset($_POST['action'])?$_POST['action']:'';
 	
-  // With the new sorting, the vars should come to us in the sorted order so just use that
+  // Con el nuevo ordenamiento, las variables deberían llegar ya ordenadas, así que usarlas tal cual
   //
   $pri = 1;
   $manager_settings['webenabled']        = isset($_POST['webenabled']) ? $_POST['webenabled'] : 'no';
@@ -34,7 +34,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
   if(!isset($manager_custom_val_0)) { $manager_custom_val_0=''; }
 
   switch ($action) {
-      case "edit":  //just delete and re-add
+      case "edit":  //simplemente eliminar y volver a agregar
       if (($errors = managersettings_edit($manager_settings)) !== true) {
           $error_displays = process_errors($errors);
       } else {
@@ -46,7 +46,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
       }
       break;
     default:
-      /* only get them if first time load, if they pressed submit, use values from POST */
+      /* obtenerlas solo en la primera carga; si pulsaron enviar, usar los valores del POST */
       $manager_settings = managersettings_get();
   }
 
@@ -56,7 +56,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 <?php
 
-  /* EXTRACT THE VARIABLE HERE - MAKE SURE THEY ARE ALL MASSAGED ABOVE */
+  /* EXTRAER LA VARIABLE AQUÍ - ASEGURARSE DE QUE TODAS SE PROCESARON ARRIBA */
   extract($manager_settings);
 
 ?>
@@ -66,7 +66,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
   <table class='table is-borderless is-narrow'>
 
 <?php
-  /* if there were erros on the submit then create error box */
+  /* si hubo errores al enviar, crear el cuadro de errores */
   if (!empty($error_displays)) {
 ?>
   <tr>
@@ -199,7 +199,7 @@ END;
     $var_manager_custom_key = "manager_custom_key_$idx";
     $var_manager_custom_val = "manager_custom_val_$idx";
   }
-  $tabindex += 60; // make room for dynamic insertion of new fields
+  $tabindex += 60; // dejar espacio para la inserción dinámica de nuevos campos
 ?>
   <tr id="manager-custom-buttons">
     <td></td>
@@ -218,13 +218,13 @@ END;
 $(function(){
 
   $('#mainform').on('submit',function() { $.LoadingOverlay('show'); })
-  /* Add a Custom Var / Val textbox */
+  /* Agregar una casilla de texto Custom Var / Val */
   $("#manager-custom-add").on('click',function(){
       addCustomField("","");
   });
 
 <?php
-  /* this will insert the addClass jquery calls to all id's in error */
+  /* esto insertará las llamadas jquery addClass para todos los id con error */
   if (!empty($error_displays)) {
     foreach ($error_displays as $js_disp) {
       echo "  ".$js_disp['js'];
@@ -235,7 +235,7 @@ $(function(){
 
 var theForm = document.editMgr;
 
-/* Insert a manager_setting/manager_value pair of text boxes */
+/* Insertar un par de casillas de texto manager_setting/manager_value */
 function addCustomField(key, val) {
   var idx = $(".manager-custom").length;
   var idxp = idx - 1;
@@ -263,7 +263,7 @@ function addCustomField(key, val) {
 
 <?php		
 
-/********** UTILITY FUNCTIONS **********/
+/********** FUNCIONES DE UTILIDAD **********/
 
 function process_errors($errors) {
   foreach($errors as $error) {

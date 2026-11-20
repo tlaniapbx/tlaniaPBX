@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 #
-# Deterministic test for the installer's reads of files in directories the
-# asterisk user controls (I118):
-#  - checkDiff() (the md5 mismatch double check and ask_overwrite's diff)
-#    runs diff as the install user when the installer is root, bounded by
-#    timeout(1); as a normal user it runs diff directly, as before;
-#  - recursive_copy() takes the md5 of an installed non-config file through
-#    install_file_md5_as_user() (the asterisk worker), never md5_file() as
-#    root: a FIFO planted at the destination does not hang the installer and
-#    is simply replaced; a file that differs only in whitespace is still
-#    overwritten without asking, a changed one still goes to ask_overwrite;
-#  - install_amp reads voicemail.conf (vm_email check) and shows the
-#    interactive diff through install_read_as_user().
-# Root is simulated with unshare -r; stub setsid/runuser log the command and
-# run it (nothing is really run as another user).
+# Prueba determinista de las lecturas del instalador de archivos en directorios que el
+# usuario asterisk controla (I118):
+#  - checkDiff() (la doble comprobación de discrepancia md5 y el diff de ask_overwrite)
+#    ejecuta diff como el usuario de instalación cuando el instalador es root, acotado por
+#    timeout(1); como usuario normal ejecuta diff directamente, como antes;
+#  - recursive_copy() toma el md5 de un archivo instalado que no es de configuración mediante
+#    install_file_md5_as_user() (el worker asterisk), nunca md5_file() como
+#    root: un FIFO plantado en el destino no cuelga el instalador y
+#    simplemente se reemplaza; un archivo que difiere solo en espacios en blanco se sigue
+#    sobrescribiendo sin preguntar, uno cambiado sigue yendo a ask_overwrite;
+#  - install_amp lee voicemail.conf (comprobación de vm_email) y muestra el
+#    diff interactivo mediante install_read_as_user().
+# Root se simula con unshare -r; los stubs setsid/runuser registran el comando y
+# lo ejecutan (nada se ejecuta realmente como otro usuario).
 #
 # Usage: bash framework/tests/install_root_reads_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -56,7 +56,7 @@ exit "${PIPESTATUS[1]}"
 EOF
 chmod +x "$stub/setsid" "$stub/runuser"
 
-# php_diff <as_root:0|1> <file1 (new)> <file2 (installed)>: prints D=<0|1>
+# php_diff <as_root:0|1> <archivo1 (nuevo)> <archivo2 (instalado)>: imprime D=<0|1>
 php_diff() {
 	local code='function out($m) {} function outn($m) {} function debug($m) {}
 		require $argv[1];
@@ -74,7 +74,7 @@ printf 'a b\nc\n' > "$d/new"
 printf 'a  b\nc\n' > "$d/ws"
 printf 'a b\nchanged\n' > "$d/changed"
 
-# --- checkDiff as root: diff runs as the install user ---------------------------
+# --- checkDiff como root: diff se ejecuta como el usuario de instalación ---------------------------
 rm -f "$tmp/log.argv"
 out=$(php_diff 1 "$d/new" "$d/changed")
 [[ $out == *D=1* ]] && grep -qx -- "-u nobody -- timeout 60 diff -wq -- $d/changed $d/new" "$tmp/log.argv" 2>/dev/null
@@ -85,7 +85,7 @@ out=$(php_diff 1 "$d/new" "$d/ws")
 [[ $out == *D=0* ]] && grep -q 'diff -wq' "$tmp/log.argv" 2>/dev/null
 check "checkDiff as root: whitespace-only difference is still no difference" $? "$out"
 
-# --- checkDiff as a normal user: unchanged, no runuser -----------------------
+# --- checkDiff como usuario normal: sin cambios, sin runuser -----------------------
 rm -f "$tmp/log.argv"
 out=$(php_diff 0 "$d/new" "$d/changed")
 [[ $out == *D=1* ]] && [ ! -e "$tmp/log.argv" ]
@@ -94,9 +94,9 @@ out=$(php_diff 0 "$d/new" "$d/ws")
 [[ $out == *D=0* ]] && [ ! -e "$tmp/log.argv" ]
 check "checkDiff as a normal user: whitespace-only difference is no difference" $? "$out"
 
-# --- recursive_copy as root: installed md5 read as the install user ---------
-# php_copy <src> <dst> <md5 key> <md5>: copy as (simulated) root; stub
-# ask_overwrite logs and keeps the installed file
+# --- recursive_copy como root: md5 instalado leído como el usuario de instalación ---------
+# php_copy <origen> <destino> <clave md5> <md5>: copia como root (simulado); el stub de
+# ask_overwrite registra y conserva el archivo instalado
 php_copy() {
 	PATH="$stub:$PATH" STUBLOG="$tmp/log" timeout 30 unshare -r php -r '
 		function out($m) { echo "out: $m\n"; } function outn($m) {} function debug($m) {}
@@ -116,7 +116,7 @@ w="$tmp/rc"; mkdir -p "$w/src" "$w/dst"
 printf 'a b\nc\n' > "$w/src/f.php"
 oldmd5=$(printf 'old\n' | md5sum | cut -d' ' -f1)
 
-# whitespace-only change: md5 differs from the recorded one, diff sees none
+# cambio solo de espacios en blanco: el md5 difiere del registrado, diff no ve ninguno
 printf 'a  b\nc\n' > "$w/dst/f.php"
 rm -f "$tmp/log.argv" "$tmp/log.stdin"
 out=$(php_copy "$w/src" "$w/dst" "$w/src/f.php" "$oldmd5")
@@ -126,13 +126,13 @@ check "recursive_copy as root: installed file md5 taken by the install user's wo
 [ "$(cat "$w/dst/f.php")" = "$(cat "$w/src/f.php")" ] && [[ $out != *ASKED* ]]
 check "recursive_copy as root: whitespace-only change overwritten without asking" $? "$out"
 
-# real change: still asks (stub keeps the file)
+# cambio real: sigue preguntando (el stub conserva el archivo)
 printf 'a b\nchanged\n' > "$w/dst/f.php"
 out=$(php_copy "$w/src" "$w/dst" "$w/src/f.php" "$oldmd5")
 [[ $out == *"ASKED $w/dst/f.php"* ]] && [ "$(sed -n 2p "$w/dst/f.php")" = changed ]
 check "recursive_copy as root: changed installed file still goes to ask_overwrite" $? "$out"
 
-# a FIFO at the destination: never opened by root, no hang, replaced
+# un FIFO en el destino: nunca lo abre root, sin cuelgue, se reemplaza
 rm -f "$w/dst/f.php"; mkfifo "$w/dst/f.php"
 out=$(php_copy "$w/src" "$w/dst" "$w/src/f.php" "$oldmd5"); rc=$?
 [ $rc -ne 124 ] && [ -f "$w/dst/f.php" ] && [ ! -p "$w/dst/f.php" ] && [[ $out != *ASKED* ]]
@@ -147,8 +147,8 @@ printf '%s\n' "$code" | grep -q "install_read_as_user(array('diff', '-wu', '--',
 	! printf '%s\n' "$code" | grep -qE 'passthru\("diff '
 check "install_amp: ask_overwrite shows the diff as the install user" $?
 
-# ask_overwrite with no answer (stdin at end, e.g. the RPM %post): it used to
-# loop forever; now the installed file is kept, with a warning
+# ask_overwrite sin respuesta (stdin al final, p. ej. el %post del RPM): antes
+# entraba en un bucle infinito; ahora se conserva el archivo instalado, con una advertencia
 fn=$(sed -n '/^function ask_overwrite(/,/^}/p' "$installamp")
 out=$(timeout 10 php -r 'function out($m) { echo "out: $m\n"; } function outn($m) { echo $m; }
 	'"$fn"'

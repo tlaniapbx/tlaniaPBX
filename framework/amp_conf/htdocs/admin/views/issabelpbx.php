@@ -1,10 +1,10 @@
 <?php
-/** Main IssabelPBX view - sets up the base HTML page, and IssabelPBX header
+/** Vista principal de IssabelPBX: configura la página HTML base y el encabezado de IssabelPBX
  */
-// BRANDABLE COMPONENTS
+// COMPONENTES PERSONALIZABLES
 //
 
-// get version info to be used to version images, css, etc.
+// obtener la información de versión para usarla en el versionado de imágenes, css, etc.
 //
 
 
@@ -16,19 +16,19 @@ if (isset($amp_conf['DEVEL']) && $amp_conf['DEVEL']) {
 	$benchmark_time = number_format(microtime_float() - $benchmark_starttime, 4);
 	echo '<div id="benchmark_time">Page loaded in ' . $benchmark_time . 's</div>';
 }
-// Production versions should include the packed consolidated javascript library but if it
-// is not present (useful for development, then include each individual library below
+// Las versiones de producción deben incluir la biblioteca javascript consolidada empaquetada, pero si
+// no está presente (útil para desarrollo), incluir cada biblioteca individual a continuación
 if ($amp_conf['USE_PACKAGED_JS'] && file_exists("assets/js/pbxlib.js")) {
 	$pbxlibver = '.' . filectime("assets/js/pbxlib.js");
 	$html .= '<script src="assets/js/pbxlib.js'
 			. $version_tag . $pbxlibver . '"></script>';
 } else {
 	/*
-	 * files below:
-	 * jquery.cookie.js - for setting cookies
-	 * jquery.toggleval.3.0.js - similar to html5 form's placeholder. depreciated
-	 * interface.dim.js - interface blocking (reload, modadmin)
-	 * tabber-minimized.js - sed for module admin (hiding content)
+	 * archivos de
+	 * abajo: jquery.cookie.js - para establecer
+	 * cookies jquery.toggleval.3.0.js - similar al placeholder de formularios html5. obsoleto interface.dim.js
+	 * - bloqueo de interfaz (reload, modadmin) tabber-minimized.js -
+	 * se usa en la administración de módulos (ocultar contenido)
 	 */
 	echo ' <script src="assets/js/menu.js' . $version_tag . '"></script>'
 	 	. '<script src="assets/js/jquery.cookie.js' . $version_tag . '"></script>'

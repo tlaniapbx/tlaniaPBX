@@ -6,15 +6,15 @@
 
 /* --------WARNING---------
  * 
- * This script is auto-copied from an included module and will get overwritten.
- * If you modify it, you must change it to write only, in the agi-bin directory,
- * to keep it from getting changed.
+ * Este script se copia automáticamente desde un módulo incluido y será sobrescrito.
+ * Si lo modifica, debe cambiarlo a solo escritura, en el directorio agi-bin,
+ * para evitar que se modifique.
  */
 
-/**	This function is to replace the following command, which attempts to check if a wav
- *	file is present. At the time of writing, Asterisk had a bug that would return
- *  bogus SYSTEMSTATUS results. This script is written to use the SYSTEMSTATUS variable
- *  for now so that it may no longer be necessary when that command is functioning.
+/**	Esta función reemplaza el siguiente comando, que intenta comprobar si un archivo wav
+ *	está presente. En el momento de escribirla, Asterisk tenía un error que devolvía
+ *  resultados SYSTEMSTATUS falsos. Este script está escrito para usar la variable SYSTEMSTATUS
+ *  por ahora, de modo que quizá ya no sea necesario cuando ese comando funcione.
  *
  *	exten => vmx,n,TrySystem(/bin/ls ${ASTSPOOLDIR}/voicemail/${VMCONTEXT}/${ARG1}/${MODE}.[wW][aA][vV])
  */
@@ -34,7 +34,7 @@ if (file_exists($file.".wav") || file_exists($file.".WAV")) {
 // EOF dialparties.agi
 exit( 0 );
 
-// helper functions
+// funciones auxiliares
 function get_var( $agi, $value)
 {
 	$r = $agi->get_variable( $value );

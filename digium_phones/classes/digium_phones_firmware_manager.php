@@ -26,7 +26,7 @@
 require_once dirname(__FILE__).'/digium_phones_firmware_package.php';
 
 /**
- * An object that manages the firmware on the system.
+ * Un objeto que administra el firmware del sistema.
  */
 class digium_phones_firmware_manager {
 	public $error_msg = '';
@@ -39,15 +39,15 @@ class digium_phones_firmware_manager {
 	}
 
 	/**
-	 * Get the currently loaded firmware packages
-	 * @return firmware_package An array of firmware package objects
+	 * Obtiene los paquetes de firmware cargados actualmente
+	 * @return firmware_package Un arreglo de objetos de paquete de firmware
 	 */
 	public function get_packages() {
 		return $this->packages;
 	}
 
 	/**
-	 * Refresh all firmware packages currently in the database
+	 * Actualiza todos los paquetes de firmware que están actualmente en la base de datos
 	 */
 	public function refresh_packages() {
 		global $db;
@@ -61,9 +61,9 @@ class digium_phones_firmware_manager {
 	}
 
 	/**
-	 * Create a new firmware package from a conf file.
-	 * @param string $firmware_conf The full path and filename to the firmware conf file to load.
-	 * @return A firmware object on success, NULL on failure
+	 * Crea un nuevo paquete de firmware a partir de un archivo conf.
+	 * @param string $firmware_conf La ruta completa y el nombre del archivo conf de firmware a cargar.
+	 * @return Un objeto de firmware si tuvo éxito, NULL si falló
 	 */
 	public function create_package($firmware_conf) {
 		global $db;
@@ -104,8 +104,8 @@ class digium_phones_firmware_manager {
 	}
 
 	/**
-	 * Get a firmware by its unique id
-	 * @return firmware_package NULL on error, firmware package object on success
+	 * Obtiene un firmware por su id único
+	 * @return firmware_package NULL en caso de error, el objeto de paquete de firmware si tuvo éxito
 	 */
 	public function get_package_by_id($id) {
 		foreach ($this->packages as $package) {
@@ -117,9 +117,9 @@ class digium_phones_firmware_manager {
 	}
 
 	/**
-	 * Get the package by its display name
-	 * @param $name The name of the package
-	 * @return firmware_package Package on success, NULL on failure
+	 * Obtiene el paquete por su nombre para mostrar
+	 * @param $name El nombre del paquete
+	 * @return firmware_package El paquete si tuvo éxito, NULL si falló
 	 */
 	public function get_package_by_name($name) {
 		foreach ($this->packages as $package) {
@@ -132,14 +132,14 @@ class digium_phones_firmware_manager {
 
 
 	/**
-	 * Take a location on the file system and synchronize the firmware residing there.
-	 * Note that this assumes you have extracted a tarball containing a firmware conf
-	 * file.
-	 * @param $path Full path to the firmware
-	 * @return boolean True on success, False on failure
+	 * Toma una ubicación del sistema de archivos y sincroniza el firmware que reside allí.
+	 * Tenga en cuenta que se asume que se extrajo un tarball que contiene un archivo
+	 * conf de firmware.
+	 * @param $path Ruta completa al firmware
+	 * @return boolean True si tuvo éxito, False si falló
 	 */
 	public function synchronize_file_location($path) {
-		// See if we have a digium_phones_firmware.conf
+		// Verifica si tenemos un digium_phones_firmware.conf
 		$conf_name = $path.'/digium_phones_firmware.conf';
 		if (!file_exists($conf_name)) {
 			$this->error_msg = 'Could not find digium_phones_firmware.conf in tarball';
@@ -157,7 +157,7 @@ class digium_phones_firmware_manager {
 			return false;
 		}
 
-		// move the firmware objects over to the downloadable path
+		// mueve los objetos de firmware a la ruta descargable
 		$http_path = digium_phones_get_http_path();
 		$dest = $http_path . trim($package->get_name(), '/');
 		if (!$package->set_file_path($dest)) {
@@ -168,9 +168,9 @@ class digium_phones_firmware_manager {
 	}
 
 	/**
-	 * Delete a firmware package
-	 * @param firmware_package $package The package object to delete
-	 * @return True on success, False on failure
+	 * Elimina un paquete de firmware
+	 * @param firmware_package $package El objeto de paquete a eliminar
+	 * @return True si tuvo éxito, False si falló
 	 */
 	public function delete_package($package) {
 		global $db;
@@ -191,7 +191,7 @@ class digium_phones_firmware_manager {
 		}
 		unset($result);
 
-		// Remove the package from the devices
+		// Quita el paquete de los dispositivos
 		$devices = $this->phones->get_devices();
 		foreach ($devices as $device) {
 			if (!in_array('settings', $device) or
@@ -223,15 +223,15 @@ class digium_phones_firmware_manager {
 	}
 
 	/**
-	 * Pull back the JSON object from the Digium server specifying
-	 * what firmware is available
-	 * @return array The JSON object.
+	 * Obtiene el objeto JSON del servidor de Digium que especifica
+	 * qué firmware está disponible
+	 * @return array El objeto JSON.
 	 */
 	public function get_new_firmware_info() {
 		$url = "http://downloads.digium.com/pub/telephony/res_digium_phone/firmware/dpma-firmware.json";
 		$request = file_get_contents($url);
 		$request = str_replace(array("\n", "\t"), "", $request);
-		/* json_decode has been in PHP since 2006 */
+		/* json_decode existe en PHP desde 2006 */
 		$json = json_decode($request, true);
 
 		if ($json == null) {
@@ -243,9 +243,9 @@ class digium_phones_firmware_manager {
 	}
 
 	/**
-	 * Get the firmware version list, and remove versions already downloaded.
-	 * This replaces get_new_firmware_info()
-	 * @return contents of dpma-firmware.json as nested array
+	 * Obtiene la lista de versiones de firmware y quita las versiones ya descargadas.
+	 * Esto reemplaza a get_new_firmware_info()
+	 * @return contenido de dpma-firmware.json como arreglo anidado
 	 */
 	public function get_firmware_version_info($dpma_version) {
 		$url = "http://downloads.digium.com/pub/telephony/res_digium_phone/firmware/dpma-firmware.json";
@@ -266,7 +266,7 @@ class digium_phones_firmware_manager {
 		}
 
 		if ($is_22_or_later && !empty($json['versions2'])) {
-			/* include 2.0 fw versions for 2.2 or later dpma */
+			/* incluye las versiones de fw 2.0 para dpma 2.2 o posterior */
 			foreach (array_reverse($json['versions2']) as $version) {
 				array_unshift($json['versions'], $version);
 			}
@@ -282,9 +282,9 @@ class digium_phones_firmware_manager {
 
 
 	/**
-	 * Extract firmware archive and load (sync) it
-	 * @param string $archive Path to the archive file (will be deleted)
-	 * @return true if success, false and $this->error_msg if not
+	 * Extrae el archivo de firmware y lo carga (sync)
+	 * @param string $archive Ruta al archivo comprimido (se eliminará)
+	 * @return true si tuvo éxito, false y $this->error_msg si no
 	 */
 	public function untar_firmware_and_load($archive, $path = '/tmp') {
 		$this->error_msg = '';
@@ -308,7 +308,7 @@ class digium_phones_firmware_manager {
 			return false;
 		}
 
-		// wack any combination of allowed extensions
+		// elimina cualquier combinación de extensiones permitidas
 		$expected_subdir = basename($archive, '.tar.gz');
 		$expected_subdir = basename($expected_subdir, '.tgz');
 		$expected_subdir = basename($expected_subdir, '.tar');
@@ -321,7 +321,7 @@ class digium_phones_firmware_manager {
 
 		$synced = $this->synchronize_file_location($path_to_contents);
 
-		// remove anything leftover
+		// elimina cualquier sobrante
 		exec('rm -rf '.$path);
 
 		return $synced;

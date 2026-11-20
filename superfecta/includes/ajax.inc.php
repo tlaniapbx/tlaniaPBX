@@ -34,9 +34,9 @@ case "update_schemes":
         foreach($results as $row) {
             $currentsource = $row['source'];
             $sql2 = "SELECT source FROM superfectaconfig WHERE field='order' AND value>0 AND source='".$db->escapeSimple($currentsource)."'";
-            // Execute $sql2 (the positive-order lookup for this disabled
-            // scheme), not $sql: running the disabled-scheme list again made
-            // the negation below fire once per disabled scheme.
+            // Ejecuta $sql2 (la búsqueda de orden positivo de este esquema
+            // deshabilitado), no $sql: ejecutar de nuevo la lista de esquemas deshabilitados hacía que
+            // la negación de abajo se activara una vez por cada esquema deshabilitado.
             $results2 = $db->getAll($sql2, DB_FETCHMODE_ASSOC);
             if(!$db->IsError($results2)) {
                 foreach($results2 as $row2) {
@@ -75,8 +75,8 @@ case "options":
     $show = FALSE;
     $scheme = str_replace("base_", "", $_REQUEST['scheme']);
 
-    // $_REQUEST['source'] reaches a require_once() path and a class
-    // instantiation: only accept names with an existing source module.
+    // $_REQUEST['source'] llega a una ruta de require_once() y a una
+    // instanciación de clase: solo se aceptan nombres con un módulo de fuente existente.
     $source = superfecta_base::valid_source_name($_REQUEST['source']);
     if ($source === false) {
         $out = array("success" => false, "error" => "Unknown source");
@@ -148,8 +148,8 @@ case "options":
     break;
 case "save_options":
     $path = dirname(dirname(__FILE__));
-    // Same include/instantiation sink as the options form: whitelist the
-    // source name against the actually installed source modules.
+    // Mismo punto de include/instanciación que el formulario de opciones: lista blanca del
+    // nombre de la fuente frente a los módulos de fuente realmente instalados.
     $source = superfecta_base::valid_source_name($_REQUEST['source']);
     if ($source === false) {
         $out = array("success" => false, "error" => "Unknown source");

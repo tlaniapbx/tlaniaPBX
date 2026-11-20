@@ -1,10 +1,10 @@
 <?php /* $Id$ */
 
-/** Controls if online module and install/uninstall options are available.
- * This is meant for when using external packaging systems (eg, deb or rpm) to manage
- * modules. Package maintainers should set AMPEXTERNPACKAGES to true in /etc/amportal.conf.
- * Optionally, the other way is to remove the below lines, and instead just define
- * EXTERNAL_PACKAGE_MANAGEMENT as 1. This prevents changing the setting from amportal.conf.
+/** Controla si están disponibles las opciones de módulos en línea e
+ * instalar/desinstalar. Esto es para cuando se usan sistemas de empaquetado externos (p. ej.,
+ * deb o rpm) para administrar módulos. Los mantenedores de paquetes deben establecer AMPEXTERNPACKAGES en
+ * true en /etc/amportal.conf. Opcionalmente, la otra forma es eliminar las líneas de
+ * abajo y simplemente definir EXTERNAL_PACKAGE_MANAGEMENT como 1. Esto evita cambiar el ajuste desde amportal.conf.
  */
 if (!isset($amp_conf['AMPEXTERNPACKAGES']) || ($amp_conf['AMPEXTERNPACKAGES'] != 'true')) {
 	define('EXTERNAL_PACKAGE_MANAGEMENT', 0);
@@ -12,7 +12,7 @@ if (!isset($amp_conf['AMPEXTERNPACKAGES']) || ($amp_conf['AMPEXTERNPACKAGES'] !=
 	define('EXTERNAL_PACKAGE_MANAGEMENT', 1);
 }
 
-// Handle the ajax post back of an update online updates email array and status
+// Manejar el postback ajax de actualizar el array de correos de actualizaciones en línea y el estado
 //
 if ($quietmode && isset($_REQUEST['update_email'])) {
 
@@ -43,19 +43,19 @@ if (isset($_REQUEST['check_online'])) {
   $active_repos = module_get_active_repos();
 }
 
-// fix php errors from undefined variable. Not sure if we can just change the reference below to use
-// online since it changes values so just setting to what we decided it is here.
+// corregir errores php por variable no definida. No estoy seguro de si podemos simplemente cambiar la referencia de abajo para usar
+// online, ya que cambia valores, así que simplemente se establece a lo que decidimos que es aquí.
 
 $moduleaction = isset($_REQUEST['moduleaction'])?$_REQUEST['moduleaction']:false;
 /*
-	moduleaction is an array with the key as the module name, and possible values:
+	moduleaction es un array con el nombre del módulo como clave y los posibles valores:
 
-	downloadinstall - download and install (used when a module is not locally installed)
-	upgrade - download and install (used when a module is locally installed)
-	install - install/upgrade locally available module
-	enable - enable local module
-	disable - disable local module
-	uninstall - uninstall local module
+	downloadinstall - descargar e instalar (se usa cuando un módulo no está instalado localmente)
+	upgrade - descargar e instalar (se usa cuando un módulo está instalado
+	localmente) install - instalar/actualizar un módulo disponible localmente
+	enable - habilitar módulo
+	local disable - deshabilitar módulo
+	local uninstall - desinstalar módulo local
 */
 
 $issabelpbx_version = get_framework_version();
@@ -281,7 +281,7 @@ if($shield_class=='updates_partial') {
 	</script>
 
 <?php
-  //TODO: decide if warnings of any sort need to be given, or just list of repos active?
+  //TODO: decidir si hay que dar advertencias de algún tipo, o solo la lista de repositorios activos
 } else {
 	// $quietmode==true
 	?>
@@ -305,7 +305,7 @@ if ($online) {
     $security_issues_to_report = array();
     $modules_online = module_getonlinexml(false, false, $security_array);
 
-    // $module_getonlinexml_error is a global set by module_getonlinexml()
+    // $module_getonlinexml_error es una variable global establecida por module_getonlinexml()
     if ($module_getonlinexml_error) {
         echo "<div class=\"warning\"><p>".sprintf(__("Warning: Cannot connect to online repository(s) (%s). Online modules are not available."), $amp_conf['MODULE_REPO'])."</p></div><br />";
         $online = 0;
@@ -315,26 +315,26 @@ if ($online) {
         $online = 0;
         unset($modules_online);
     } else {
-        // combine online and local modules
+        // combinar módulos en línea y locales
         $modules = $modules_online;
         foreach (array_keys($modules) as $name) {
             if (isset($modules_local[$name])) {
-                // combine in any other values in _local that aren't in _online
+                // combinar cualquier otro valor de _local que no esté en _online
                 $modules[$name] += $modules_local[$name];
 
-                // explicitly override these values with the _local ones
-                // - should never come from _online anyways, but this is just to be sure
+                // anular explícitamente estos valores con los de _local
+                // - nunca deberían venir de _online de todos modos, pero esto es solo para estar seguros
                 $modules[$name]['status'] = $modules_local[$name]['status'];
                 $modules[$name]['dbversion'] = isset($modules_local[$name]['dbversion'])?$modules_local[$name]['dbversion']:'';
             } else {
-                // not local, so it's not installed
+                // no es local, así que no está instalado
                 $modules[$name]['status'] = MODULE_STATUS_NOTINSTALLED;
             }
         }
-        // add any remaining local-only modules
+        // agregar los módulos solo locales restantes
         $modules += $modules_local;
 
-        // use online categories
+        // usar categorías en línea
         foreach (array_keys($modules) as $modname) {
             if (isset($modules_online[$modname]['category'])) {
                 $modules[$modname]['category'] = $modules_online[$modname]['category'];
@@ -348,17 +348,17 @@ if (!isset($modules)) {
 }
 
 //--------------------------------------------------------------------------------------------------------
-switch ($extdisplay) {  // process, confirm, or nothing
+switch ($extdisplay) {  // process, confirm o nada
 case 'process':
     echo "<div id=\"moduleBoxContents\">";
     echo "<h4>".__("Please wait while module actions are performed")."</h4>\n";
     echo "<div id=\"moduleprogress\">";
 
-    // stop output buffering, and send output
+    // detener el output buffering y enviar la salida
     @ ob_flush();
     flush();
     foreach ($moduleaction as $modulename => $action) {
-        $didsomething = true; // set to false in default clause of switch() below..
+        $didsomething = true; // se establece en false en la cláusula default del switch() de abajo..
 
         switch ($action) {
         case 'force_upgrade':
@@ -422,7 +422,7 @@ case 'process':
             }
             break;
         default:
-            // just so we don't send an <hr> and flush()
+            // solo para no enviar un <hr> y hacer flush()
             $didsomething = false;
         }
 
@@ -442,9 +442,9 @@ case 'process':
     break;
 case 'confirm':
     ksort($moduleaction);
-        /* if updating language packs, make sure they are the last thing to be done so that
-        any modules currently being updated at the same time will be done so first and
-            language pack updates for those modules will be included.
+        /* si se actualizan paquetes de idioma, asegurar que sea lo último que se haga, para
+        que cualquier módulo que se esté actualizando al mismo tiempo se procese primero y
+            se incluyan las actualizaciones de paquetes de idioma de esos módulos.
          */
     if (isset($moduleaction['fw_langpacks'])) {
         $tmp = $moduleaction['fw_langpacks'];
@@ -468,7 +468,7 @@ case 'confirm':
         $text = false;
         $skipaction = false;
 
-        // make sure name is set. This is a problem for broken modules
+        // asegurar que name esté establecido. Esto es un problema para los módulos rotos
         if (!isset($modules[$module]['name'])) {
             $modules[$module]['name'] = $module;
         }
@@ -558,15 +558,15 @@ case 'confirm':
             break;
         }
 
-        // If error above we skip this action so we can proceed with the others
+        // Si hay un error arriba, omitimos esta acción para poder continuar con las demás
         //
         if (!$skipaction) { //TODO
             echo "\t<script type=\"text/javascript\"> moduleActions['".$module."'] = '".$action."'; </script>\n";
         }
     }
 
-    // Write out the errors, if there are additional actions that can be accomplished list those next with the choice to
-    // process which will ignore the ones with errors but process the rest.
+    // Escribir los errores; si hay acciones adicionales que se pueden realizar, listarlas a continuación con la opción de
+    // procesar, que ignorará las que tienen errores pero procesará el resto.
     //
     if (count($errorstext) > 0) {
         echo "<h4>".__("Errors with selection:")."</h4>\n";
@@ -610,11 +610,11 @@ case 'confirm':
 
     break;
 case 'upload':
-    // display links
+    // mostrar enlaces
     if (!EXTERNAL_PACKAGE_MANAGEMENT) {
         $disp_buttons[] = 'local';
         if (isset($_FILES['uploadmod']) && !empty($_FILES['uploadmod']['name'])) {
-            // display upload button, only if they did upload something
+            // mostrar el botón de subir, solo si subieron algo
             $disp_buttons[] = 'upload';
         }
         // displayRepoSelect($disp_buttons,$modify_notification);
@@ -684,7 +684,7 @@ default:
     uasort($modules, 'category_sort_callback');
 
     if ($online) {
-        // Check for announcements such as security advisories, required updates, etc.
+        // Comprobar anuncios como avisos de seguridad, actualizaciones requeridas, etc.
         //
         $announcements = module_get_annoucements();
         if (isset($announcements) && !empty($announcements)) {
@@ -743,17 +743,17 @@ default:
             continue;
         }
 
-        // Theory: module is not in the defined repos, and since it is not local (meaning we loaded it at some point) then we
-        //         don't show it. Exception, if the status is BROKEN then we should show it because it was here once.
+        // Teoría: el módulo no está en los repositorios definidos y, como no es local (es decir, lo cargamos en algún
+        //         momento), entonces no lo mostramos. Excepción: si el estado es BROKEN debemos mostrarlo porque estuvo aquí alguna vez.
         //
         if ((!isset($active_repos[$modules[$name]['repo']]) || !$active_repos[$modules[$name]['repo']])
             && $modules[$name]['status'] != MODULE_STATUS_BROKEN && !isset($modules_local[$name])) {
             continue;
         }
 
-        // If versionupgrade module is present then allow it to skip modules that should not be presented
-        // because an upgrade is in process. This can help assure only safe modules are present and
-        // force the user to upgrade in the proper order.
+        // Si el módulo versionupgrade está presente, permitirle omitir módulos que no deberían presentarse porque hay una
+        // actualización en curso. Esto puede ayudar a asegurar que solo se presenten módulos seguros y obligar
+        // al usuario a actualizar en el orden correcto.
         //
         if (function_exists('versionupgrade_allowed_modules') && !versionupgrade_allowed_modules($modules[$name])) {
             continue;
@@ -761,14 +761,14 @@ default:
         $numdisplayed++;
 
         if ($category !== $modules[$name]['category']) {
-            // show category header
+            // mostrar el encabezado de categoría
 
             if ($category !== false) {
-                // not the first one, so end the previous blocks
+                // no es la primera, así que terminar los bloques anteriores
                 echo "\t</ul></div>\n";
             }
 
-            // start a new category header, and associated html blocks
+            // iniciar un nuevo encabezado de categoría y los bloques html asociados
             $category = $modules[$name]['category'];
             echo "\t<div class=\"category\" id=\"category_".prep_id($category)."\"><h3>".__($category)."</h3>\n";
 	    echo $modheader;
@@ -780,7 +780,7 @@ default:
 
         echo "\t\t<li id=\"module_".prep_id($name)."\">\n";
 
-        // ---- module header
+        // ---- encabezado del módulo
         $salert = isset($modules[$name]['vulnerabilities']);
         if ($salert) {
             if(!is_array($modules[$name]['vulnerabilities']['vul'])) {
@@ -844,7 +844,7 @@ default:
             echo '<span class="alert">'.__('Broken').'</span>';
             break;
         default:
-            // check for online upgrade
+            // comprobar si hay actualización en línea
             if (isset($modules_online[$name]['version'])) {
                 $vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
                 if ($vercomp < 0) {
@@ -855,7 +855,7 @@ default:
                     echo __('Enabled and up to date');
                 }
             } else if (isset($modules_online)) {
-                // we're connected to online, but didn't find this module
+                // estamos conectados en línea, pero no encontramos este módulo
                 echo __('Enabled; Not available online');
             } else {
                 echo __('Enabled');
@@ -866,9 +866,9 @@ default:
 
         echo "\t\t</div>\n";
 
-        // ---- end of module header
+        // ---- fin del encabezado del módulo
 
-        // ---- drop-down tab box thingy:
+        // ---- cuadro de pestañas desplegable:
 
         echo "\t\t<div class=\"moduleinfopane\" id=\"infopane_".prep_id($name)."\" >\n";
         echo "\t\t\t<div class=\"tabber\">\n";
@@ -936,7 +936,7 @@ default:
             }
             break;
         default:
-            // check for online upgrade
+            // comprobar si hay actualización en línea
             if (isset($modules_online[$name]['version'])) {
                 $vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
                 if (!EXTERNAL_PACKAGE_MANAGEMENT) {
@@ -987,14 +987,14 @@ default:
             echo "\t\t\t\t<div class=\"tabbertab\" title=\"".__("Changelog")."\">\n";
             echo "<div class='has-text-weight-semibold'>".sprintf(__("Change Log for version %s"), $modules[$name]['version'])."</div>";
 
-            // convert "1.x.x:" and "*1.x.x*" into bold, and do nl2br
-            // TODO: need to fix this to convert 1.x.xbetax.x, 1.x.xalphax.x, 1.x.xrcx.x, 1.x.xRCx.x formats as well
+            // convertir "1.x.x:" y "*1.x.x*" en negrita y hacer
+            // nl2br. TODO: hay que corregir esto para convertir también los formatos 1.x.xbetax.x, 1.x.xalphax.x, 1.x.xrcx.x, 1.x.xRCx.x
             //
             $changelog = nl2br($modules[$name]['changelog']);
             $changelog = preg_replace('/(\d+(\.\d+|\.\d+beta\d+|\.\d+alpha\d+|\.\d+rc\d+|\.\d+RC\d+)+):/', '<strong>$0</strong>', $changelog);
             $changelog = preg_replace('/\*(\d+(\.\d+|\.\d+beta\d+|\.\d+alpha\d+|\.\d+rc\d+|\.\d+RC\d+)+)\*/', '<strong>$1:</strong>', $changelog);
 
-            // convert '#xxx', 'ticket xxx', 'bug xxx' to ticket links and rxxx to changeset links in trac
+            // convertir '#xxx', 'ticket xxx', 'bug xxx' en enlaces a tickets y rxxx en enlaces a changesets en trac
             //
             $changelog = preg_replace_callback('/(?<!\w)(?:#|bug |ticket )([^&]\d{3,4})(?!\w)/i', 'trac_replace_ticket', $changelog);
             $changelog = preg_replace_callback('/(?<!\w)r(\d+)(?!\w)/', 'trac_replace_changeset', $changelog);
@@ -1023,7 +1023,7 @@ default:
         echo "\t\t\t</div>\n";
         echo "\t\t</div>\n";
 
-        // ---- end of drop-down tab box
+        // ---- fin del cuadro de pestañas desplegable
 
         echo "\t\t</li>\n";
     }
@@ -1091,7 +1091,7 @@ if ($quietmode) {
 }
 
 //-------------------------------------------------------------------------------------------
-// Help functions
+// Funciones de ayuda
 //
 
 function category_sort_callback($a, $b) {
@@ -1102,10 +1102,10 @@ function category_sort_callback($a, $b) {
 			return strcmp($a['name'], $b['name']);
 		}
 	}
-	// sort by category..
+	// ordenar por categoría..
 	$catcomp = strcmp($a['category'], $b['category']);
 	if ($catcomp == 0) {
-		// .. then by name
+		// .. luego por nombre
 		return strcmp($a['name'], $b['name']);
 	} elseif ($a['category'] == 'Basic') {
 			return -1;
@@ -1116,13 +1116,13 @@ function category_sort_callback($a, $b) {
 	}
 }
 
-/** preps a string to use as an HTML id element
+/** prepara una cadena para usarla como elemento id de HTML
  */
 function prep_id($name) {
 	return preg_replace("/[^a-z0-9-]/i", "_", $name);
 }
 
-/** Progress callback used by module_download()
+/** Callback de progreso usado por module_download()
  */
 function download_progress($action, $params) {
 	switch ($action) {
@@ -1162,9 +1162,9 @@ function download_progress($action, $params) {
 }
 
 /* enable_option($module_name, $option)
-   This function will return false if the particular option, which is a module xml tag,
-	 is set to 'no'. It also provides for some hardcoded overrides on critical modules to
-	 keep people from editing the xml themselves and then breaking their the system.
+   Esta función devolverá false si la opción particular, que es una etiqueta xml del
+	 módulo, está en 'no'. También proporciona algunas anulaciones codificadas en módulos críticos para evitar que
+	 la gente edite el xml por su cuenta y luego rompa el sistema.
 */
 function enable_option($module_name, $option) {
 	global $modules;
@@ -1186,14 +1186,14 @@ function enable_option($module_name, $option) {
 	return $enable;
 }
 
-/* Replace '#nnn', 'bug nnn', 'ticket nnn' type ticket numbers in changelog with a link, taken from Greg's drupal filter
+/* Reemplazar números de ticket tipo '#nnn', 'bug nnn', 'ticket nnn' en el changelog por un enlace, tomado del filtro drupal de Greg
 */
 function trac_replace_ticket($match) {
   $baseurl = 'http://issabel.org/trac/ticket/';
   return '<a target="tractickets" href="'.$baseurl.$match[1].'" title="ticket '.$match[1].'">'.$match[0].'</a>';
 }
 
-/* Replace 'rnnn' changeset references to a link, taken from Greg's drupal filter
+/* Reemplazar referencias de changeset 'rnnn' por un enlace, tomado del filtro drupal de Greg
 */
 function trac_replace_changeset($match) {
   $baseurl = 'http://issabel.org/trac/changeset/';

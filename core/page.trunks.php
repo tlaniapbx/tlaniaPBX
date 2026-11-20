@@ -13,7 +13,7 @@ $trunknum = ltrim($extdisplay,'OUT_');
 if(!isset($tabindex)) $tabindex=1;
 
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
-// Now check if the Copy Trunks submit button was pressed, in which case we duplicate the trunk
+// Ahora comprobar si se presionó el botón Copy Trunks, en cuyo caso se duplica el troncal
 //
 if (isset($_REQUEST['copytrunk'])) {
   $action = 'copytrunk';
@@ -55,8 +55,8 @@ $codecs = array(
 
 $tech         = strtolower(isset($_REQUEST['tech'])?htmlentities($_REQUEST['tech']):'');
 
-// chan_sip is not available (removed in Asterisk 21+): refuse new or copied SIP trunks;
-// stored SIP trunks stay listed and editable but are flagged as unsupported.
+// chan_sip no está disponible (eliminado en Asterisk 21+): rechazar troncales SIP nuevos o copiados;
+// los troncales SIP almacenados siguen listados y editables, pero se marcan como no soportados.
 $chan_sip_available = core_chan_sip_available();
 if ($tech == 'sip' && !$chan_sip_available && ($extdisplay == '' || $action == 'addtrunk' || $action == 'copytrunk')) {
     $_SESSION['msg']=base64_encode(__("chan_sip is not available on this Asterisk: create a PJSIP trunk instead"));
@@ -152,7 +152,7 @@ if($pjsipconfig<>'') {
     $userconfig=$pjsipconfig;
 }
 
-// Check if they uploaded a CSV file for their route patterns
+// Comprobar si subieron un archivo CSV para los patrones de su ruta
 //
 if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '') {
     $fh = fopen($_FILES['pattern_file']['tmp_name'], 'r');
@@ -160,7 +160,7 @@ if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '')
         $csv_file = array();
         $index = array();
 
-        // Check first row, ingoring empty rows and get indices setup
+        // Comprobar la primera fila, ignorando las filas vacías, y configurar los índices
         //
         while (($row = fgetcsv($fh, 5000, ",", "\"", "\\")) !== false) {
             if (count($row) == 1 && $row[0] == '') {
@@ -178,7 +178,7 @@ if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '')
                         break;
                     }
                 }
-                // If no headers then assume standard order
+                // Si no hay encabezados, asumir el orden estándar
                 if (count($index) == 0) {
                     $index['prepend'] = 0;
                     $index['prefix'] = 1;
@@ -200,13 +200,13 @@ if (isset($_FILES['pattern_file']) && $_FILES['pattern_file']['tmp_name'] != '')
 }
 
 //
-// Use a hash of the value inserted to get rid of duplicates
+// Usar un hash del valor insertado para eliminar duplicados
 $dialpattern_array = array();
 $dialpattern_insert = array();
 $p_idx = 0;
 $n_idx = 0;
 
-// If we have a CSV file it replaces any existing patterns
+// Si hay un archivo CSV, reemplaza cualquier patrón existente
 //
 if (!empty($csv_file)) {
     foreach ($csv_file as $row) {
@@ -239,9 +239,9 @@ if (!empty($csv_file)) {
     }
 }
 
-// TODO: remember old name, if new one is different the don't rename
+// TODO: recordar el nombre anterior; si el nuevo es distinto, no renombrar
 //
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 switch ($action) {
 case "copytrunk":
 
@@ -262,7 +262,7 @@ case "copytrunk":
     $continue = 'on';
     $trunknum = '';
     $extdisplay='';
-    // Fallthrough to addtrunk now...
+    // Continuar ahora con addtrunk...
     //
 case "addtrunk":
     $trunknum = core_trunks_add($tech, $channelid, $dialoutprefix, $maxchans, $outcid, $peerdetails, $usercontext, $userconfig, $register, $keepcid, trim($failtrunk), $disabletrunk, $trunk_name, $provider, $continue, $dialopts);
@@ -277,7 +277,7 @@ case "addtrunk":
 case "edittrunk":
     core_trunks_edit($trunknum, $channelid, $dialoutprefix, $maxchans, $outcid, $peerdetails, $usercontext, $userconfig, $register, $keepcid, trim($failtrunk), $disabletrunk, $trunk_name, $provider, $continue, $dialopts);
 
-    // this can rewrite too, so edit is the same
+    // esto también puede reescribir, así que editar es lo mismo
     core_trunks_update_dialrules($trunknum, $dialpattern_insert, true);
     needreload();
     $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
@@ -299,13 +299,13 @@ case "populatenpanxx7":
 case "populatenpanxx10": 
     $dialpattern_array = $dialpattern_insert;
     if (preg_match("/^([2-9]\d\d)-?([2-9]\d\d)$/", $_REQUEST["npanxx"], $matches)) {
-        // first thing we do is grab the exch:
+        // lo primero que hacemos es tomar el exch:
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_URL, "https://www.localcallingguide.com/xmllocalprefix.php?npa=".$matches[1]."&nxx=".$matches[2]);
         curl_setopt($ch, CURLOPT_USERAGENT, "Mozilla/5.0 (Linux; IssabelPBX Local Trunks Configuration)");
         $str = curl_exec($ch);
-        unset($ch); // curl_close() is a no-op since PHP 8.0 and deprecated since 8.5
+        unset($ch); // curl_close() no hace nada desde PHP 8.0 y está obsoleto desde 8.5
 
         if($str=="") {
             $errormsg = __("Error connecting to localcallinguide.com");
@@ -314,7 +314,7 @@ case "populatenpanxx10":
             break;
         }
 
-        // quick 'n dirty - nabbed from PEAR
+        // rápido y sucio - tomado de PEAR
         require_once($amp_conf['AMPWEBROOT'] . '/admin/modules/core/XML_Parser.php');
         require_once($amp_conf['AMPWEBROOT'] . '/admin/modules/core/XML_Unserializer.php');
 
@@ -323,18 +323,18 @@ case "populatenpanxx10":
         $xmldata = $xml->getUnserializedData();
 
         if (isset($xmldata['lca-data']['prefix'])) {
-            $hash_filter = array(); //avoid duplicates
+            $hash_filter = array(); //evitar duplicados
             if ($action == 'populatenpanxx10') {
-                // 10 digit dialing
-                // - add area code to 7 digits
-                // - match local 10 digits
-                // - add 1 to anything else
+                // marcación de 10 dígitos
+                // - agregar el código de área a 7 dígitos
+                // - coincidir con 10 dígitos locales
+                // - agregar 1 a todo lo demás
                 $dialpattern_array[] = array(
                     'prepend_digits' => '',
                     'match_pattern_prefix' => '',
                     'match_pattern_pass' => htmlspecialchars($matches[1].'NXXXXXX'),
                 );
-                // add NPA to 7-digits
+                // agregar NPA a los números de 7 dígitos
                 foreach ($xmldata['lca-data']['prefix'] as $prefix) {
                     if (isset($hash_filter[$prefix['npa'].'+'.$prefix['nxx']])) {
                         continue;
@@ -359,17 +359,17 @@ case "populatenpanxx10":
                         'match_pattern_pass' => htmlspecialchars($prefix['npa'].$prefix['nxx'].'XXXX'),
                     );
                 }
-                // if a number was not matched as local, dial it with '1' prefix
+                // si un número no coincidió como local, marcarlo con el prefijo '1'
                 $dialpattern_array[] = array(
                     'prepend_digits' =>  '',
                     'match_pattern_prefix' => '',
                     'match_pattern_pass' => '1+NXXNXXXXXX',
                 );
             } else {
-                // 7 digit dialing
-                // - drop area code from local numbers
-                // - match local 7 digit numbers
-                // - add 1 to everything else
+                // marcación de 7 dígitos
+                // - quitar el código de área de los números locales
+                // - coincidir con números locales de 7 dígitos
+                // - agregar 1 a todo lo demás
                 foreach ($xmldata['lca-data']['prefix'] as $prefix) {
                     if (isset($hash_filter[$prefix['npa'].'|'.$prefix['nxx']])) {
                         continue;
@@ -406,14 +406,14 @@ case "populatenpanxx10":
                 );
             }
 
-            // check for duplicates, and re-sequence
+            // comprobar duplicados y volver a secuenciar
             unset($hash_filter);
         } else {
             $errormsg = __("Error fetching prefix list for: "). $_REQUEST["npanxx"];
         }
 
     } else {
-        // what a horrible error message... :p
+        // qué horrible mensaje de error... :p
         $errormsg = __("Invalid format for NPA-NXX code (must be format: NXXNXX)");
     }
 
@@ -427,7 +427,7 @@ case "populatenpanxx10":
 ?>
 
 <?php 
-//get existing trunk info
+//obtener la información existente del troncal
 $alltrunks=array();
 $tresults = core_trunks_getDetails();
 
@@ -466,7 +466,7 @@ foreach ($tresults as $tresult) {
         }
         break;
     }
-    // drawListMenu() prints the label unescaped; [2] is '' (not 0: PHP 8 treats 0 != '' as true and prefixed "0: ")
+    // drawListMenu() imprime la etiqueta sin escapar; [2] es '' (no 0: PHP 8 trata 0 != '' como verdadero y anteponía "0: ")
     $alltrunks[] = array($tresult['trunkid'],htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8'),'',$extraclass);
 //    echo "\t<li><a ".($trunknum==$tresult['trunkid'] ? 'class="current"':'')." href=\"config.php?display=".urlencode($display)."&amp;extdisplay=OUT_".urlencode($tresult['trunkid'])."\" title=\"".urlencode($tresult['name'])."\" style=\"background: $background;\" >".$label."</a></li>\n";
 }
@@ -488,7 +488,7 @@ if (!$tech && !$extdisplay) {
     $trunks[] = array('url'=> $baseURL.'tech=DAHDI', 'tlabel' =>  __("Add DAHDi Trunk"));
     $trunks[] = array('url'=> $baseURL.'tech=IAX2', 'tlabel' =>  __("Add IAX2 Trunk"));
     //--------------------------------------------------------------------------------------
-    // Added to enable the unsupported misdn module
+    // Agregado para habilitar el módulo misdn no soportado
     if (function_exists('misdn_ports_list_trunks') && count(misdn_ports_list_trunks())) {
         $trunks[] = array('url'=> $baseURL.'tech=MISDN', 'tlabel' =>  __("Add mISDN Trunk"));
   }
@@ -526,8 +526,8 @@ if (!$tech && !$extdisplay) {
     
             $channelid = htmlentities($trunk_details['channelid']);
 
-            if ($tech!="custom" && $tech!="dundi" && $tech!="pjsip") {  // custom trunks will not have user/peer details in database table
-                // load from db
+            if ($tech!="custom" && $tech!="dundi" && $tech!="pjsip") {  // los troncales personalizados no tendrán detalles de user/peer en la tabla de la base de datos
+                // cargar desde la bd
                 if (empty($peerdetails)) {    
                     $peerdetails = core_trunks_getTrunkPeerDetails($trunknum);
                 }
@@ -546,7 +546,7 @@ if (!$tech && !$extdisplay) {
                 if (empty($register)) {    
                     $register = core_trunks_getTrunkRegister($trunknum);
                     $userconfig = core_trunks_getTrunkUserConfig($trunknum);
-                                        // ok, this is ugly, but we need this done fast, not pretty
+                                        // ok, esto es feo, pero necesitamos hacerlo rápido, no bonito
                     $lineas = explode("\n",$userconfig);
                                         foreach($lineas as $linea) {
                                             $partes = explode("=",$linea,2);
@@ -576,7 +576,7 @@ if (!$tech && !$extdisplay) {
         }
         echo "<h2>".sprintf(__("Edit %s Trunk"),$upper_tech).($upper_tech == 'ZAP' && ast_with_dahdi()?" (".__("DAHDi compatibility Mode").")":"")."</h2>";
 
-        // find which routes use this trunk
+        // buscar qué rutas usan este troncal
         $routes = core_trunks_gettrunkroutes($trunknum);
         $num_routes = count($routes);
         if ($num_routes > 0) {
@@ -598,7 +598,7 @@ if (!$tech && !$extdisplay) {
         }
 
     } else {
-        // set defaults
+        // establecer valores predeterminados
         $outcid = "";
         $maxchans = "";
         $dialoutprefix = "";
@@ -609,7 +609,7 @@ if (!$tech && !$extdisplay) {
             $channelid = '';
         }
         
-        // only for iax2/sip
+        // solo para iax2/sip
         $peerdetails = "host=***provider ip address***\nusername=***userid***\nsecret=***password***\ntype=peer";
         $usercontext = "";
         $userconfig = "secret=***password***\ntype=user\ncontext=from-trunk";
@@ -842,7 +842,7 @@ END;
     <tr id="last_row"></tr> 
     </table></div></tr>
 <?php
-  $tabindex += 2000; // make room for dynamic insertion of new fields
+  $tabindex += 2000; // dejar espacio para la inserción dinámica de nuevos campos
 ?>
     <tr><td colspan="2">
       <input type="button" id="dial-pattern-add"  class="button is-small is-info is-rounded is-light" value="<?php echo __("+ Add More Dial Pattern Fields")?>" />
@@ -892,7 +892,7 @@ END;
 
             function populateLookup(digits) {
 <?php 
-    if (function_exists("curl_init")) { // curl is installed
+    if (function_exists("curl_init")) { // curl está instalado
 ?>                
 
 
@@ -908,7 +908,7 @@ END;
 });
 
 <?php  
-    } else { // curl is not installed
+    } else { // curl no está instalado
 ?>
                 <?php echo 'alert("'.__("Error: Cannot continue!\\n\\nPrefix lookup requires cURL support in PHP on the server. Please install or enable cURL support in your PHP installation to use this function. See http://www.php.net/curl for more information.").'")'?>;
 <?php 
@@ -1034,7 +1034,7 @@ END;
         case "enum":
         break;
     //--------------------------------------------------------------------------------------
-    // Added to enable the unsupported misdn module
+    // Agregado para habilitar el módulo misdn no soportado
         case "misdn":
       if (function_exists('misdn_groups_ports')) {
   ?> 
@@ -1790,8 +1790,8 @@ echo '</ul>';
 <?php
 
     }
-  // implementation of module hook
-  // object was initialized in config.php
+  // implementación del hook del módulo
+  // el objeto se inicializó en config.php
   echo process_tabindex($module_hook->hookHtml,$tabindex);
 ?>
             </table>
@@ -2077,7 +2077,7 @@ function isDialIdentifierSpecial(s) { // special chars allowed in dial prefix (e
 }
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegurarse de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>
 
 <?php  

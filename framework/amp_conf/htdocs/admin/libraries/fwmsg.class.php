@@ -1,47 +1,47 @@
 <?php
 /**
- * IssabelPBX messaging and error messaging class
+ * Clase de mensajería y mensajes de error de IssabelPBX
  *
- * short module / framework messaging and error reporting system
+ * short sistema de mensajería y reporte de errores de módulos / framework
  *
  * @author Philippe Lindheimer
  */
 class fwmsg {
 
-	// Where errors are stored
+	// Dónde se almacenan los errores
 	//
 	static private $errors = array();
 	static private $dest_set = false;
 
 	/**
 	 * set_error()
-	 * short log an error to the framework for processing
+	 * registrar brevemente un error en el framework para su procesamiento
 	 *
 	 * @access static public
 	 * @param string
 	 * @param string
 	 *
-	 * passes in a string and optional element id in the form where the server side
-	 * validation error occured.
+	 * recibe una cadena y un id de elemento opcional del formulario donde ocurrió el error de
+	 * validación del lado del servidor.
 	 *
-	 * TODO: does this need to be changed to be stored in the session? There may be scenarios
-	 *       where it needs to be retained across redirects?
+	 * TODO: ¿esto debe cambiarse para almacenarse en la sesión? Puede haber escenarios
+	 *       en que deba conservarse entre redirecciones.
 	 */
 	static public function set_error($msg, $elem_id = false) {
-		// TODO: does this also have to be set in the SESSION? (scenarios
-		//       like redirect_continue?
+		// TODO: ¿esto también tiene que establecerse en la SESSION?
+		//       (escenarios como redirect_continue)
 		self::$errors[] = array('msg' => $msg, 'elem_id' => $elem_id);
 	}
 
 	/**
 	 * get_errors()
-	 * short return the error array of any errors reported
+	 * devolver brevemente el array de errores reportados
 	 *
 	 * @access static public
 	 * @return array
 	 *
-	 * returns the error array of all errors logged, for each msg logged it will have the
-	 * element id passed in with it or boolean false if not passed.
+	 * devuelve el array de todos los errores registrados; para cada mensaje registrado tendrá el id de
+	 * elemento que se pasó, o false (booleano) si no se pasó.
 	 */
 	static public function get_errors() {
 		return self::$errors;
@@ -49,12 +49,12 @@ class fwmsg {
 
 	/**
 	 * errors()
-	 * returns true if there are reported errors
+	 * devuelve true si hay errores reportados
 	 *
 	 * @access static public
 	 * @return boolean
 	 *
-	 * if the error array is empty it will return false, otherwise true
+	 * si el array de errores está vacío devolverá false; de lo contrario, true
 	 */
 	static public function errors() {
 		return !empty(self::$errors);
@@ -62,14 +62,14 @@ class fwmsg {
 
 	/**
 	 * is_dest_set()
-	 * returns true if an explicit set_dest() has been called in this session
+	 * devuelve true si se llamó a un set_dest() explícito en esta sesión
 	 *
 	 * @access static public
 	 * @return boolean
 	 *
-	 * get_dest() stores the destination in the SESSION so it can be retrieved
-	 * accross redirects during processing. This indicates whether the current
-	 * destination in the session has been just set or not.
+	 * get_dest() guarda el destino en la SESSION para poder recuperarlo entre
+	 * redirecciones durante el procesamiento. Esto indica si el destino actual en
+	 * la sesión se acaba de establecer o no.
 	 */
 	static public function is_dest_set() {
 		return self::$dest_set;
@@ -77,14 +77,14 @@ class fwmsg {
 
 	/**
 	 * set_dest()
-	 * short set a recently created destination
+	 * establecer brevemente un destino recién creado
 	 *
 	 * @access static public
 	 * @param string
 	 *
-	 * pass in the destination just created from an add action in a module. Used so framework can
-	 * passs back the created destination in popOver frames back to the parent window to set the
-	 * new selection. Goes through the SESSION since modules usually do redirects()
+	 * pasar el destino recién creado por una acción de agregar en un módulo. Se usa para que
+	 * el framework pueda devolver el destino creado en los marcos popOver a la ventana padre y
+	 * establecer la nueva selección. Pasa por la SESSION porque los módulos suelen hacer redirect()
 	 */
 	static public function set_dest($dest) {
 		$_SESSION['fwmsg']['last_dest'] = $dest;
@@ -93,16 +93,16 @@ class fwmsg {
 
 	/**
 	 * get_dest()
-	 * short get a recently created destination
+	 * obtener brevemente un destino recién creado
 	 *
 	 * @access static public
 	 * @param boolean
 	 * @return mixed
 	 *
-	 * returns the last set destination a module provided or boolean false if no call to set_dest()
-	 * has been made to provide a destination. If $unset optional parameter is set to true then
-	 * the $_SESSION variable will be cleared.
-	 * TODO: this doesnt belong in a messaging class!
+	 * devuelve el último destino establecido por un módulo, o false (booleano) si no se ha
+	 * llamado a set_dest() para proporcionar un destino. Si el parámetro opcional $unset es true,
+	 * se limpiará la variable $_SESSION. TODO: ¡esto
+	 * no pertenece a una clase de mensajería!
 	 */
 	static public function get_dest($unset=false) {
 		$last_dest = isset($_SESSION['fwmsg']['last_dest']) ? $_SESSION['fwmsg']['last_dest'] : false;

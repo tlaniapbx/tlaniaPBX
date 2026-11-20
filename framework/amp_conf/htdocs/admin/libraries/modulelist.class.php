@@ -25,7 +25,7 @@ class modulelist{
 	}
 	function initialize(&$module_list) {
 		$this->module_array = $module_list;
-    // strip out extraneous fields (help especially when printing out debugs
+    // quitar campos superfluos (ayuda especialmente al imprimir depuraciones
     //
     foreach ($this->module_array as $mod_key => $mod) {
       if (isset($mod['changelog'])) {

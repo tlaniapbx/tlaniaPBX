@@ -42,7 +42,7 @@ $show['Firmware']		= '<li><a '
 				. 'href="config.php?type=setup&display=digium_phones&digium_phones_form=firmware_edit">' . __("Firmware") . '</a></li>'."\n";
 
 
-//show the page
+//muestra la página
 echo '<div class="rnav"><ul>';
 foreach ($show as $s) {
 	echo $s;

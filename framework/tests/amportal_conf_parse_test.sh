@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
-# Deterministic test for the /etc/amportal.conf parser (load_amportal_conf)
-# in amp_conf/sbin/amportal and amp_conf/bin/issabelpbx_engine. The file is
-# writable by the asterisk user, so root must read it as KEY=value data and
-# never source or evaluate it.
+# Prueba determinista del analizador de /etc/amportal.conf (load_amportal_conf)
+# en amp_conf/sbin/amportal y amp_conf/bin/issabelpbx_engine. El archivo es
+# escribible por el usuario asterisk, así que root debe leerlo como datos CLAVE=valor y
+# nunca ejecutarlo ni evaluarlo con source.
 #
-# The parser is extracted from each script and run against a hostile
-# fixture; amportal itself is then run end to end (as root inside a user
-# namespace, unshare -r) with its paths pointed at the fixture and a stub
-# issabelpbx_engine (in place of /usr/libexec/issabelpbx) that prints what it
-# received; a stub engine in AMPBIN must not run.
+# El analizador se extrae de cada script y se ejecuta contra un fixture
+# hostil; luego amportal se ejecuta de extremo a extremo (como root dentro de un espacio
+# de nombres de usuario, unshare -r) con sus rutas apuntando al fixture y un
+# issabelpbx_engine de prueba (en lugar de /usr/libexec/issabelpbx) que imprime lo que
+# recibió; un motor de prueba en AMPBIN no debe ejecutarse.
 #
 # Usage: bash framework/tests/amportal_conf_parse_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -32,12 +32,12 @@ check() { # name, condition result (0 = ok), detail
 	fi
 }
 
-extract() { # script, function name (load_amportal_conf also gets its name allowlist)
+extract() { # script, nombre de función (load_amportal_conf también recibe su lista de nombres permitidos)
 	[ "$2" = load_amportal_conf ] && sed -n '/^ipbx_setting_name_allowed() {$/,/^}$/p' "$1"
 	sed -n "/^$2() {\$/,/^}\$/p" "$1"
 }
 
-# --- nothing sources or evaluates amportal.conf ---------------------------
+# --- nada ejecuta ni evalúa amportal.conf con source ---------------------------
 for script in "$amportal" "$engine"; do
 	name=$(basename "$script")
 	hits=$(grep -nE '(^|[[:space:];&|])(\.|source)[[:space:]]+[^[:space:]]*amportal\.conf|eval.*amportal\.conf' "$script")
@@ -45,7 +45,7 @@ for script in "$amportal" "$engine"; do
 	check "$name: amportal.conf is never sourced or evaluated" $? "$hits"
 done
 
-# --- one parser, the same copy in both scripts ------------------------------
+# --- un solo analizador, la misma copia en ambos scripts ------------------------------
 p_amportal=$(extract "$amportal" load_amportal_conf)
 p_engine=$(extract "$engine" load_amportal_conf)
 [ -n "$p_amportal" ] && [ -n "$p_engine" ]
@@ -53,18 +53,18 @@ check "load_amportal_conf defined in both scripts" $?
 [ -n "$p_amportal" ] && [ "$p_amportal" = "$p_engine" ]
 check "load_amportal_conf is identical in both scripts" $? "$(diff <(echo "$p_amportal") <(echo "$p_engine"))"
 
-# --- the skipped names are the same as in gen_amp_conf.php ------------------
+# --- los nombres omitidos son los mismos que en gen_amp_conf.php ------------------
 php_names=$(sed -n "s#.*preg_match('/^(\(PATH|[^)]*\))\\\$/i'.*#\1#p" "$gen")
 sh_names=$(printf '%s\n' "$p_amportal" | sed -n "s#^[[:space:]]*local _acp_deny='\([^']*\)'\$#\1#p")
 [ -n "$php_names" ] && [ "$php_names" = "$sh_names" ]
 check "skipped names: shell list equals the gen_amp_conf.php regex" $? "php: $php_names
   sh:  $sh_names"
 
-# --- unit_restart is local ---------------------------------------------------
+# --- unit_restart es local ---------------------------------------------------
 extract "$engine" asterisk_unit_restarts_on_clean_exit | grep -qE '^[[:space:]]*local[[:space:]]+unit_restart'
 check "issabelpbx_engine: unit_restart is local" $?
 
-# --- hostile fixture -----------------------------------------------------------
+# --- fixture hostil -----------------------------------------------------------
 cr=$'\r'
 cat >"$tmp/amportal.conf" <<EOF
 #;-------------------------------------------------------------------------
@@ -131,7 +131,7 @@ exported=a b c"
 	ls "$tmp"/pwned* >/dev/null 2>&1
 	[ $? -ne 0 ]
 	check "$name: nothing in the file was executed" $? "$(ls "$tmp"/pwned* 2>/dev/null)"
-	# reported by line number only: a line may hold a password
+	# se informa solo por número de línea: una línea puede contener una contraseña
 	want=$(grep -nE '^(bad key|K\$|no equals|_acp_line)' "$tmp/amportal.conf" | cut -d: -f1 | tr '\n' ' ')
 	reported=$(sed -n 's/^WARNING: .* line \([0-9]*\) .*/\1/p' "$tmp/err.$name" | tr '\n' ' ')
 	[ -n "$want" ] && [ "$reported" = "$want" ] && ! grep -q 'bad key' "$tmp/err.$name"
@@ -155,7 +155,7 @@ exported=a b c"
 	check "$name: unreadable file returns 1 with an error" $? "got: $got"
 done
 
-# --- amportal end to end (fallback branch: no issabelpbx.conf) -------------
+# --- amportal de extremo a extremo (rama de respaldo: sin issabelpbx.conf) -------------
 if unshare -r true 2>/dev/null; then
 	mkdir -p "$tmp/bin"
 	cat >"$tmp/bin/issabelpbx_engine" <<'EOF'
@@ -164,7 +164,7 @@ printf 'engine args=%s\n' "$*"
 printf 'AMPX=[%s] AMPSPACED=[%s] LANGUAGE=[%s] AMPDUP=[%s] LD_PRELOAD=%s\n' "$AMPX" "$AMPSPACED" "$LANGUAGE" "$AMPDUP" "${LD_PRELOAD-unset}"
 EOF
 	chmod +x "$tmp/bin/issabelpbx_engine"
-	# an engine in AMPBIN (writable by asterisk) must never be run by root
+	# un motor en AMPBIN (escribible por asterisk) nunca debe ser ejecutado por root
 	mkdir -p "$tmp/ampbin"
 	printf '#!/bin/sh\ntouch %s\n' "$tmp/pwned_ampbin" >"$tmp/ampbin/issabelpbx_engine"
 	chmod +x "$tmp/ampbin/issabelpbx_engine"
@@ -184,7 +184,7 @@ else
 	echo "SKIP: unshare -r (user namespaces) is not available"
 fi
 
-# --- only allowed names reach the root shell ---------------------------------
+# --- solo los nombres permitidos llegan al shell de root ---------------------------------
 printf 'ISSABELPBX_CONF=/etc/profile.d/x.sh\nPIDOF=/tmp/evil\nFORCE_AMPORTAL_CONF=1\nFOO=1\nAMPOK=1\nASTOK=2\nampLower=3\nDAHDIEXEC=/usr/sbin/dahdi\n' >"$tmp/names.conf"
 got=$( eval "$p_amportal"; unset ISSABELPBX_CONF PIDOF FORCE_AMPORTAL_CONF FOO AMPOK ASTOK ampLower DAHDIEXEC
 	load_amportal_conf "$tmp/names.conf" 2>/dev/null
@@ -192,7 +192,7 @@ got=$( eval "$p_amportal"; unset ISSABELPBX_CONF PIDOF FORCE_AMPORTAL_CONF FOO A
 [ "$got" = "u u u u 1 2 u /usr/sbin/dahdi" ]
 check "only AMP*/AST* and the listed names are loaded (ISSABELPBX_CONF, PIDOF, FOO never)" $? "got: $got"
 
-# --- long values parse in linear time (root amportal must not hang) ---------
+# --- los valores largos se analizan en tiempo lineal (el amportal de root no debe colgarse) ---------
 printf 'AMPLONGWS=x%*s\nAMPLONGBS=%s\n' 20000 '' "$(printf '\\\\%.0s' $(seq 5000))" >"$tmp/long.conf"
 start=$SECONDS
 ( eval "$p_amportal"; load_amportal_conf "$tmp/long.conf" && [ "$AMPLONGWS" = x ] && [ ${#AMPLONGBS} -eq 5000 ] )
@@ -200,7 +200,7 @@ rc=$?
 [ $rc -eq 0 ] && [ $((SECONDS - start)) -le 3 ]
 check "20000 trailing blanks and 5000 escaped backslashes parse in <= 3 s" $? "rc=$rc took $((SECONDS - start)) s"
 
-# --- comment after a closing quote; size caps (both copies) ----------------
+# --- comentario tras una comilla de cierre; límites de tamaño (ambas copias) ----------------
 {
 	printf '%s\n' 'AMPCDQ="dq value" # a note' "AMPCSQ='sq value'	# note" 'AMPCIN="a # b"' \
 		'AMPCHASH=p#x' 'AMPCNOSP="v"#x' 'AMPCMIX="a"b" # n'
@@ -235,7 +235,7 @@ exec ok" ] && [ "$(grep -c 'too long' "$tmp/bulk.err")" -eq 8 ]
 	check "$name: values loaded (and exported) stop at 256 KiB in total" $? "$got / $(grep -c 'too long' "$tmp/bulk.err") warnings"
 done
 
-# --- issabelpbx.conf written by the engine: values stay PHP string data ----
+# --- issabelpbx.conf escrito por el motor: los valores siguen siendo datos de cadena PHP ----
 wfn=$(sed -n '/^php_single_quoted() {$/,/^}$/p;/^write_issabelpbxconf() {$/,/^}$/p' "$engine")
 (
 	eval "$wfn"

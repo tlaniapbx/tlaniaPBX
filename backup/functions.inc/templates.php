@@ -4,7 +4,7 @@ function backup_del_template($id) {
 	global $db;
 	$data = backup_get_template($id);
 	
-	//dont delete if deleting has been blocked
+	//no eliminar si la eliminación ha sido bloqueada
 	if ($data['immortal'] == 'true') {
 		return $id;
 	}
@@ -17,7 +17,7 @@ function backup_del_template($id) {
 	$ret = $db->query($sql, $id);
 	db_e($ret);
 	
-	/*todo: select servers from backups
+	/*todo: seleccionar servidores de los backups
 	$sql = 'DELETE FROM backup_details WHERE server = ?';
 	$ret = $db->query($sql, $id);
 	if ($db->IsError($ret)){
@@ -30,8 +30,8 @@ function backup_del_template($id) {
 function backup_get_template($id = '') {
 	global $db;
 	
-	//return a blank if no id was set, all templates if 'all' was passed
-	//otherwise, a specifc template
+	//devuelve vacío si no se estableció id, todas las plantillas si se pasó 'all'
+	//de lo contrario, una plantilla específica
 
 	switch ($id) {
 		case '':
@@ -49,10 +49,10 @@ function backup_get_template($id = '') {
 			$templates = array();
 			$ret = sql('SELECT * FROM backup_templates ORDER BY name', 'getAll', DB_FETCHMODE_ASSOC);
 		
-			//get hooks from other modules
+			//obtiene los hooks de otros módulos
 			$hook_temps = mod_func_iterator('hook_backup_get_template');
 			
-			//sanatizes hooks and push them in to the stack
+			//sanea los hooks y los agrega a la pila
 			foreach ($hook_temps as $mod => $template) {
 				foreach ($template as $my => $temp) {
 					$ret[] = backup_template_sanitize($temp, $mod);
@@ -60,18 +60,18 @@ function backup_get_template($id = '') {
 				
 			}
 		
-			//sanatize/argument templates
+			//sanea/argumenta las plantillas
 			foreach ($ret as $temp) {
 				if ($id == 'all_detailed') {
-					//backup_get_template() dose its own sanatization
+					//backup_get_template() hace su propio saneamiento
 					$templates[$temp['id']] = backup_get_template($temp['id']);
 				} else {
 					$templates[$temp['id']] = backup_template_sanitize($temp);
 				}
 			}
 		
-			//this ugliness is here pending requiring php-53
-			//to migrate, just copy the functions in place of the string of same name
+			//esta fealdad está aquí en espera de requerir php-53
+			//para migrar, basta copiar las funciones en lugar de la cadena del mismo nombre
 			 function _anon_func1($val) {
 				return $val;
 			}
@@ -84,22 +84,22 @@ function backup_get_template($id = '') {
 				}
 			}
 			
-			//remove any false values (templates that didnt pass sanitization)
+			//quita los valores false (plantillas que no pasaron el saneamiento)
 			$templates = array_filter($templates, '_anon_func1');
 		
-			//sort templaes based on template name
+			//ordena las plantillas según el nombre de la plantilla
 			uasort($templates, '_anon_func2');
 	
 			return $templates;
 			break;
 		default:
-			//if the id is preceded by a module name, ask that module for the details
+			//si el id está precedido por un nombre de módulo, pregunta a ese módulo por los detalles
 			if (strpos($id, '-') !== false) {
 				
-				//get data by breaking up backup id
+				//obtiene los datos separando el id del backup
 				list($mod, $id) = explode('-', $id);
 		
-				//return template data if $mod's function exsists
+				//devuelve los datos de la plantilla si existe la función de $mod
 				if (function_exists($mod . '_hook_backup_get_template')) {
 					return backup_template_sanitize(
 								call_user_func($mod . '_hook_backup_get_template', $id),
@@ -115,7 +115,7 @@ function backup_get_template($id = '') {
 				die_issabelpbx($ret->getDebugInfo());
 			}
 			
-			//return a blank set if an invalid id was entered
+			//devuelve un conjunto vacío si se ingresó un id inválido
 			if (!$ret) {
 				return backup_get_template('');
 			}
@@ -152,7 +152,7 @@ function backup_get_template($id = '') {
 function backup_put_template($var) {
 	global $db, $amp_conf;
 	
-	//dont save protected templates
+	//no guarda las plantillas protegidas
 	if ($var['id']) {
 		$stale = backup_get_template($var['id']);
 		if ($stale['immortal'] == 'true') {
@@ -160,7 +160,7 @@ function backup_put_template($var) {
 		}
 	}
 	
-	//save server
+	//guarda el servidor
 	if (!empty($var['id'])) {
 		$sql = 'UPDATE backup_templates SET name = ?, `desc` = ? WHERE id = ?';
 		$sql_params = array($var['name'], $var['desc'], $var['id']);
@@ -173,26 +173,26 @@ function backup_put_template($var) {
 		die_issabelpbx($ret->getDebugInfo());
 	}
 
-    // If we already have id (edit), use it, otherwise use PDO to retrieve last insert id
+    // Si ya tenemos el id (edición), lo usa; de lo contrario usa PDO para obtener el último id insertado
     $var['id'] = $var['id'] ? $var['id'] : $db->insert_id();
 
-	//save server details
-	//first delete stale
+	//guarda los detalles del servidor
+	//primero elimina los obsoletos
 	$sql = 'DELETE FROM backup_template_details WHERE template_id = ?';
 	$ret = $db->query($sql, $var['id']);
 	if ($db->IsError($ret)){
 		die_issabelpbx($ret->getDebugInfo());
 	}
 	
-	//prepare array for insertion
+	//prepara el arreglo para la inserción
 	$saved = array();
 	if (is_array($var['type'])) {
 		foreach ($var['type'] as $e_id => $type) {
 			if (!isset($saved[$type], $saved[$type][$var['path'][$e_id]])) {
-				//mark row as saved so that we can check for dups
+				//marca la fila como guardada para poder detectar duplicados
 				$saved[$type][$var['path'][$e_id]] = true;
 				
-				//ensure excludes are unique and clean
+				//asegura que las exclusiones sean únicas y estén limpias
 				if (!is_array($var['exclude'][$e_id])) {
 					$excludes = explode("\n", $var['exclude'][$e_id]);
 				} else {
@@ -206,7 +206,7 @@ function backup_put_template($var) {
 			}
 		}
 		
-		//then insert fresh
+		//luego inserta los nuevos
 		$sql = $db->prepare('INSERT INTO backup_template_details (template_id, type, path, exclude) VALUES (?, ?, ?, ?)');
 		$ret = $db->executeMultiple($sql, $data);
 		if ($db->IsError($ret)){
@@ -219,7 +219,7 @@ function backup_put_template($var) {
 }
 
  /**
- * $c is count, $i is item
+ * $c es el conteo, $i es el elemento
  */
 function backup_template_generate_tr($c, $i, $immortal = 'false', $build_tr = false) {
 	$type			= '';
@@ -270,7 +270,7 @@ function backup_template_generate_tr($c, $i, $immortal = 'false', $build_tr = fa
 			$type		= __('Mysql') . form_hidden('type[' . $c . ']', 'mysql');
 			$servers	= backup_get_Server('all');
 			
-			//draw list of mysql servers for dorpdown
+			//dibuja la lista de servidores mysql para el desplegable
 			foreach ($servers as $s) {
 				if ($s['type'] == 'mysql') {
 					$server_list['server-' . $s['id']] = $s['name'];
@@ -330,32 +330,32 @@ function backup_template_generate_tr($c, $i, $immortal = 'false', $build_tr = fa
 
 /**
  *
- * Sanatize a template and ensures it is in format we excpet
- * @pram array - a template
- * @pram string - module name, default to backup
+ * Sanea una plantilla y asegura que esté en el formato que esperamos
+ * @pram array - una plantilla
+ * @pram string - nombre del módulo, por defecto backup
  *
- * @returns mixed - the sanatized template or fals on error
+ * @returns mixed - la plantilla saneada o false en caso de error
  */
 function backup_template_sanitize($temp, $mod = 'backup') {
 
-	//backup's id's are just a number. Add the module name for consistancy with hooks
-	//this can get a bit tricky - make sure we dotn already have a mod name set!
+	//los id's de backup son solo un número. Se agrega el nombre del módulo por consistencia con los hooks
+	//esto puede complicarse: ¡asegúrese de que no tengamos ya un nombre de módulo establecido!
 	if ($mod == 'backup' && strpos($temp['id'], '-') === false) {
 		$temp['id'] = 'backup-' . $temp['id'];
 	}
 	$id = explode('-', $temp['id']);
 
-	//ensure we have a name
+	//asegura que tengamos un nombre
 	$temp['name'] = $temp['name'] ? $temp['name'] : $id[0] . ' ' . $id[1];
 							
-	//hooked templates are ALWAYS immortal
-	//partly as we dont have delete hooks, and partly because there is no
-	//need for modules to create templates that are NOT hard coded
+	//las plantillas con hook SIEMPRE son inmortales
+	//en parte porque no tenemos hooks de eliminación, y en parte porque no hay
+	//necesidad de que los módulos creen plantillas que NO estén definidas en el código
 	if ($mod != 'backup') {
 		$temp['immortal'] = 'true';
 	}
 	
-	//unserialize data
+	//deserializa los datos
 	if (!isset($temp['data'])) {
 		$temp['data'] = array();
 	} elseif(is_string($temp['data'])) {

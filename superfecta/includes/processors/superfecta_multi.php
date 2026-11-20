@@ -28,7 +28,7 @@ class superfecta_multi extends superfecta_base {
 	        $this->multifecta_id = $options['multifecta_id'];
 	        $this->source = $options['source'];
 	        $this->trunk_info = $options['trunk_info'];  
-	        //Check if we are a multifecta child, if so, get our variables from our child record
+	        //Verifica si somos un hijo multifecta; si es así, obtiene nuestras variables de nuestro registro hijo
 	        $this->multi_type = $this->multifecta_id ? 'CHILD' : 'PARENT';
 
 	        if ($this->multi_type == "CHILD") {
@@ -76,9 +76,9 @@ class superfecta_multi extends superfecta_base {
 		global $db;
 		global $amp_conf;
 		
-        // We are a multifecta parent
+        // Somos un multifecta padre
         $multifecta_start_time = $this->mctime_float();
-        // Clean up multifecta records that are over 10 minutes old
+        // Limpia los registros de multifecta de más de 10 minutos
         $query = "DELETE mf, mfc FROM superfecta_mf mf, superfecta_mf_child mfc
 				WHERE mf.timestamp_start < " . $this->db->quoteSmart($multifecta_start_time - (60 * 10)) . "
 				AND mfc.superfecta_mf_id = mf.superfecta_mf_id
@@ -88,7 +88,7 @@ class superfecta_multi extends superfecta_base {
             $this->DebugDie("Unable to delete old multifecta records: " . $res2->getMessage());
         }
 
-        // Prepare for launching children.
+        // Se prepara para lanzar a los hijos.
         $query = "INSERT INTO superfecta_mf (
 				timestamp_start, 
 				scheme, 
@@ -104,7 +104,7 @@ class superfecta_multi extends superfecta_base {
 				" . $this->db->quoteSmart('PREFIX') . ",
 				" . $this->db->quoteSmart(($this->isDebug()) ? '1' : '0') . "
 			)";
-        // Create the parent record
+        // Crea el registro padre
         $res2 = $this->db->query($query);
         if (DB::IsError($res2)) {
             $this->DebugDie("Unable to create parent record: " . $res2->getMessage());
@@ -112,10 +112,10 @@ class superfecta_multi extends superfecta_base {
         // (jkiel - 01/04/2011) Get id of the parent record 
         // (jkiel - 01/04/2011) [Insert complaints on Pear DB not supporting a last_insert_id method here]
         // (jkiel - 01/04/2011) What is the point of an abstraction layer when you are forced to bypass it?!?!?
-		// instead of complaining, just fix it
+		// en lugar de quejarse, simplemente lo arregla
 		$id = $db->insert_id();
         if ($superfecta_mf_id = $id) {
-            // We have the parent record id
+            // Tenemos el id del registro padre
             $this->DebugPrint("Multifecta Parent ID:" . $superfecta_mf_id);
         } else {
             $this->DebugDie("Unable to get parent record id");
@@ -135,7 +135,7 @@ class superfecta_multi extends superfecta_base {
 						" . $this->db->quoteSmart($data) . ",
 						" . $this->db->quoteSmart($multifecta_child_start_time) . "
 					)";
-            // Create the child record
+            // Crea el registro hijo
             $res2 = $this->db->query($query);
             if (DB::IsError($res2)) {
                 $this->DebugDie("Unable to create child record: " . $res2->getMessage());
@@ -145,8 +145,8 @@ class superfecta_multi extends superfecta_base {
                 $trunk_info = base64_encode(serialize($this->trunk_info));
                 if ($this->isDebug()) {
                     $this->DebugPrint("Spawning child " . $superfecta_mf_child_id . ":" . $data);
-                    // scheme/source names and child ids reach exec():
-                    // escapeshellarg() every dynamic argument.
+                    // los nombres de esquema/fuente y los ids de hijos llegan a exec():
+                    // escapeshellarg() en cada argumento dinámico.
                     exec('/usr/bin/php ' . escapeshellarg($amp_conf['AMPWEBROOT'] . '/admin/modules/superfecta/includes/callerid.php') . ' -s ' . escapeshellarg($this->scheme_name) . ' -d ' . escapeshellarg((string)$this->getDebug()) . ' -m ' . escapeshellarg((string)$superfecta_mf_child_id) . ' -t ' . escapeshellarg($trunk_info) . ' -r ' . escapeshellarg($data) . ' > ' . escapeshellarg('log-' . $superfecta_mf_child_id . '.log') . ' 2>&1 &');                    
                 } else {
                     exec('/usr/bin/php ' . escapeshellarg($amp_conf['AMPWEBROOT'] . '/admin/modules/superfecta/includes/callerid.php') . ' -s ' . escapeshellarg($this->scheme_name) . ' -m ' . escapeshellarg((string)$superfecta_mf_child_id) . ' -t ' . escapeshellarg($trunk_info) . ' -r ' . escapeshellarg($data) . ' > /dev/null 2>&1 &');
@@ -161,11 +161,11 @@ class superfecta_multi extends superfecta_base {
 				AND timestamp_cnam IS NOT NULL
 				ORDER BY priority
 				";
-        $loop_limit = 200; // Loop 200 times maximum, just incase our timeout function fails
+        $loop_limit = 200; // Itera 200 veces como máximo, por si falla nuestra función de timeout
         $loop_start_time = $this->mctime_float();
         $loop_cur_time = $this->mctime_float();
         $loop_priority_time_limit = $this->scheme_param['multifecta_timeout'];
-        $loop_time_limit = ($this->scheme_param['Curl_Timeout'] + .5); //Give us an extra half second over CURL
+        $loop_time_limit = ($this->scheme_param['Curl_Timeout'] + .5); //Nos da medio segundo extra sobre CURL
         $multifecta_timeout_hit = false;
         while ($loop_limit && (($loop_cur_time - $loop_start_time) <= $loop_time_limit)) {
             $res2 = $this->db->query($query);
@@ -193,8 +193,8 @@ class superfecta_multi extends superfecta_base {
                   break;
                   }
                  * */
-                // Wait for a winning child, in the order of it's preference
-                // Take the first to finish after multifecta_timeout is reached
+                // Espera a un hijo ganador, según el orden de su preferencia
+                // Toma el primero en terminar una vez alcanzado multifecta_timeout
                 if (($row2['priority'] == $last_priority)
                         || ($loop_limit == 1)
                         || (($loop_cur_time - $loop_start_time) > $loop_time_limit)
@@ -204,9 +204,9 @@ class superfecta_multi extends superfecta_base {
                         $multifecta_timeout_hit = true;
                         $this->DebugPrint("Multifecta Timeout reached.  Taking first child with a CNAM result.");
                     }
-                    // Record the results of any spam sources
-                    // We dont break out of the loop for spam though.  We'll just keep
-                    // checking it over and over until we get a cnam or we time-out.
+                    // Registra los resultados de cualquier fuente de spam
+                    // Sin embargo, no salimos del bucle por spam. Simplemente seguiremos
+                    // revisándolo una y otra vez hasta obtener un cnam o agotar el tiempo.
                     $spam_text = (($row2['spam_text']) ? $row2['spam_text'] : $spam_text);
                     if ($row2['spam']) {
                         $this->setSpam(TRUE);
@@ -215,7 +215,7 @@ class superfecta_multi extends superfecta_base {
                         $spam_source = $row2['source'];
                         $spam_child_id = $row2['superfecta_mf_child_id'];
                     }
-                    // If we hit a cnam result, we are done.  break out of the loop.
+                    // Si obtenemos un resultado cnam, terminamos. Sale del bucle.
                     $spam = (($row2['spam_text']) ? $row2['spam'] : $spam);
                     if ($row2['cnam'] && (!$first_caller_id)) {
                         $first_caller_id = $row2['cnam'];
@@ -227,13 +227,13 @@ class superfecta_multi extends superfecta_base {
                     $last_priority++;
                 }
             }
-            // We have a cnam, break out of this loop too
+            // Tenemos un cnam, sale también de este bucle
             if ($first_caller_id) {
                 break;
             }
             $loop_limit--;
             if ($loop_limit && ($loop_cur_time - $loop_start_time) <= $loop_time_limit) {
-                usleep(50000); // sleep for 1/20 second. Short delay, but should help from taxing the system too much.
+                usleep(50000); // duerme 1/20 de segundo. Una demora corta, pero debería ayudar a no sobrecargar demasiado el sistema.
             } else {
                 $this->DebugPrint("Maximum timeout reached.  Will not wait for any more children.");
                 break;
@@ -302,7 +302,7 @@ class superfecta_multi extends superfecta_base {
         if (file_exists($source_file)) {
             require_once($source_file);
             $source_class = NEW $this->source;
-            //Gotta be a better way to do this
+            //Tiene que haber una mejor forma de hacer esto
             $source_class->setDebug($this->getDebug());
             $source_class->set_AmpConf($this->amp_conf);
             $source_class->set_DB($this->db);
@@ -359,7 +359,7 @@ class superfecta_multi extends superfecta_base {
 
         $this->DebugPrint("Post CID retrieval processing.");
         foreach ($sources as $source_name) {
-            // Run the source
+            // Ejecuta la fuente
             $sql = "SELECT field,value FROM superfectaconfig WHERE source = ?";
             $run_param = $this->db->getAssoc($sql, false, array($this->scheme_name . "_" . $source_name));
             if (DB::IsError($run_param)) {
@@ -381,7 +381,7 @@ class superfecta_multi extends superfecta_base {
         }
     }
 
-    //Run this when web debug is initiated
+    //Ejecuta esto cuando se inicia la depuración web
     function web_debug() {
         return($this->get_results());
     }

@@ -46,7 +46,7 @@ $(function() {
     
     $('input[type=text][name=parkext],input[type=text][name=parkpos],input[type=number][name=numslots]')
     .after(" <span style='display:none'><a href='javascript:void(0)'><i class='fa fa-exclamation-circle has-text-danger-dark'></i></a></span>").on("keyup change", function(){
-        //Recalc
+        //Recalcular
         var new_parkext = Number($('#parkext').val());        
         var new_parkpos = Number($('#parkpos').val());
         var new_numslots = Number($('#numslots').val());
@@ -103,9 +103,9 @@ $(function() {
             });
         }
     }).each(function(){ 
-        /* we automatically add a data-extdisplay data tag to the element if it is not already there and set the value that was 
-        * loaded at page load time. This allows modules who are trying to guess at an extension value to preset so we don't 
-        * pre-determine a value is safe when the generating code may be flawed, such as ringgroups and vmblast groups. 
+        /* agregamos automáticamente una etiqueta de datos data-extdisplay al elemento si aún no está y establecemos el valor que se
+        * cargó al momento de cargar la página. Esto permite que los módulos que intentan adivinar un valor de extensión lo preestablezcan para no 
+        * determinar de antemano que un valor es seguro cuando el código generador puede ser defectuoso, como los ringgroups y los grupos vmblast. 
         */ 
         if (typeof $(this).data('extdisplay') == "undefined") { 
             $(this).data('extdisplay', this.value); 

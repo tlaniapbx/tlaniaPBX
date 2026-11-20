@@ -17,7 +17,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
         $json_array['externip'] = $matches[1];
         $json_array['status'] = __('Failed to auto-detect local network settings');
 
-        // TODO: Still find a better way to find patch to route command?
+        // TODO: ¿Todavía se puede encontrar una mejor forma de hallar la ruta para enrutar el comando?
         //
         if (is_executable('/sbin/route')) {
             $routecmd = "/sbin/route -nv";

@@ -1,20 +1,20 @@
 <?php
-//will be enabled when I (or someone) gose through this to ensure that we dont break anything
+//se habilitará cuando yo (u otra persona) lo revise para asegurar que no rompemos nada
 //require_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.php');
 
 if (!function_exists('issabelpbx_amportal_setting')) {
-	/* Read one setting from amportal.conf the way issabelpbx_engine's
-	 * load_amportal_conf does (amportal_generate writes it, rewritten by
-	 * retrieve_conf on every reload): KEY=value lines (an "export " prefix
-	 * and blanks around "=" accepted), the last one wins; a value inside one
-	 * matching pair of double or single quotes is taken literally, otherwise
-	 * unescaped blanks at its end are dropped and every "\c" is read as "c"
-	 * (amportal_generate writes "\\", "\ " and a leading "\"" or "\'").
-	 * AMPDBPASS and AMPMGRPASS are not dialplan globals: Asterisk would print
-	 * them in the full log. Returns '' when the file or the key is missing,
-	 * or the value is empty, and then reports it once per key and file on
-	 * stderr (the Asterisk log for an AGI), naming the key and the file,
-	 * never a value. */
+	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
+	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
+	 * alrededor de "="), gana la última; un valor dentro de un único
+	 * par de comillas dobles o simples se toma literalmente; de lo contrario
+	 * se descartan los espacios sin escapar al final y cada "\c" se lee como "c"
+	 * (amportal_generate escribe "\\", "\ " y un "\"" o "\'" inicial).
+	 * AMPDBPASS y AMPMGRPASS no son globales del dialplan: Asterisk las imprimiría
+	 * en el log completo. Devuelve '' cuando falta el archivo o la clave,
+	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
+	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
+	 * nunca un valor. */
 	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
@@ -50,28 +50,28 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 }
 
 class Dir{
-	//agi class handler
+	//manejador de la clase agi
 	var $agi;
-	//inital agi pased variables
+	//variables iniciales pasadas por agi
 	var $agivar;	
-	//asterisk manager class handler
+	//manejador de la clase del asterisk manager
 	var $ami;
-	//pear::db database object handel
+	//manejador del objeto de base de datos pear::db
 	var $db;
-	//options of the directory that we are currently working with
+	//opciones del directorio con el que trabajamos actualmente
 	var $dir;
-	//the current directory that we are working with
+	//el directorio actual con el que trabajamos
 	var $directory;
-	//string we are searching for
+	//cadena que estamos buscando
 	var $searchstring;
-	//TODO: what is this var for?
+	//TODO: ¿para qué sirve esta variable?
 	var $vmbasedir='';
 
-	// determine if annoucement is default so we can choose whether or not to play the
-	// "welcome-to-the-directory" recording
+	// determina si el anuncio es el predeterminado para poder elegir si se reproduce o no la
+	// grabación "welcome-to-the-directory"
 	var $default_annoucement = false;
 	
-	//this function is run by php automaticly when the class is initalized
+	//esta función la ejecuta php automáticamente al inicializar la clase
 	function __construct(){
 		$this->agi=$this->__construct_agi();
 		//$this->ami=$this->__construct_ami();
@@ -81,17 +81,17 @@ class Dir{
 		$this->dir=$this->__construct_dir_opts();
 	}
 	
-	//get agi handel/inital agi vars, called by __construct()
+	//obtiene el manejador agi/variables agi iniciales, llamado por __construct()
 	function __construct_agi(){
 		require_once('phpagi.php');
 		$agi=new AGI();
-		foreach($agi->request as $key => $value){//strip agi_ prefix from keys
+		foreach($agi->request as $key => $value){//quita el prefijo agi_ de las claves
 			if(substr($key,0,4)=='agi_'){
 				$opts[substr($key,4)]=$value;
 			}
 		}
 
-		foreach($opts as $key => $value){//get passed in vars
+		foreach($opts as $key => $value){//obtiene las variables pasadas
 			if(substr($key,0,4)=='arg_'){
 				$expld=explode('=',$value);
 				$opts[$expld[0]]=$expld[1];
@@ -102,7 +102,7 @@ class Dir{
 		array_shift($_SERVER['argv']);
 		foreach($_SERVER['argv'] as $arg){
 			$arg=explode('=',$arg);
-			//remove leading '--'
+			//quita el '--' inicial
 			if(substr($arg['0'],0,2) == '--'){$arg['0']=substr($arg['0'],2);}
 			$opts[$arg['0']]=isset($arg['1'])?$arg['1']:null;
 		}
@@ -110,26 +110,26 @@ class Dir{
 		return $agi;
 	}
 	
-	//get ami handel, called by __construct()
+	//obtiene el manejador ami, llamado por __construct()
 	function __construct_ami(){
 		require_once('phpagi-asmanager.php');
 		$ami=new AGI_AsteriskManager();
 		return $ami;
 	}	
 	
-	//get database handle, called by __construct()
-  // TODO: hardcoded mysql, deal with sqlite...
+	//obtiene el manejador de base de datos, llamado por __construct()
+  // TODO: mysql fijo en el código, resolver sqlite...
   //
 	function __construct_db(){
-		// PEAR DB is vendored in the framework libraries (no EL10 package);
-		// prepend it to include_path like libraries/db_connect.php does.
+		// PEAR DB viene incluido en las librerías del framework (sin paquete EL10);
+		// se antepone a include_path como hace libraries/db_connect.php.
 		$webroot = $this->agi_get_var('AMPWEBROOT');
 		$pear_dir = ($webroot != '' ? $webroot : '/var/www/html') . '/admin/libraries/pear';
 		if (is_dir($pear_dir) && strpos(get_include_path(), $pear_dir) === false) {
 			set_include_path($pear_dir . PATH_SEPARATOR . get_include_path());
 		}
 		require_once("DB.php");
-		// PEAR DB 1.12 has no "mysql" driver; db_connect.php maps it to mysqli too.
+		// PEAR DB 1.12 no tiene driver "mysql"; db_connect.php también lo asigna a mysqli.
 		$engine = $this->agi_get_var('AMPDBENGINE');
 		if ($engine == 'mysql') {
 			$engine = 'mysqli';
@@ -145,16 +145,16 @@ class Dir{
 		return $db;
 	}
 	
-	//get options associated with the current dir
- 	// TODO: handle getRow failures
+	//obtiene las opciones asociadas al directorio actual
+ 	// TODO: manejar fallos de getRow
 	function __construct_dir_opts(){
 		$sql='SELECT * FROM directory_details WHERE ID = ?';
 		$row=$this->db->getRow($sql,array($this->directory),DB_FETCHMODE_ASSOC);
-		//TODO: Error Checking
+		//TODO: Verificación de errores
 
 		$this->default_annoucement = $row['announcement'] === '0' ? true : false;
 
-		//If any non-defaults (non-zero id) then lookup files
+		//Si hay valores no predeterminados (id distinto de cero), busca los archivos
  		//
 		if ($row['announcement'] || $row['repeat_recording'] || $row['invalid_recording']) {
 			$sql='SELECT id, filename from recordings where id in ('.$row['announcement'].','.$row['repeat_recording'].','.$row['invalid_recording'].')';
@@ -165,7 +165,7 @@ class Dir{
 			}
 			$rec_file = array();
 			foreach ($res as $entry) {
-				//TODO: check if file exists, which means splitting on & and checkking all
+				//TODO: verificar si el archivo existe, lo que implica separar por & y revisar cada uno
 				$rec_file[$entry['id']] = $entry['filename'];
 			}
 			unset($res);
@@ -180,7 +180,7 @@ class Dir{
 		return $this->default_annoucement;
 	}
 
-	//get a channel varibale	
+	//obtiene una variable de canal
 	function agi_get_var($var){
 		global $agi_cache;
 		if (isset($agi_cache[$var])) {
@@ -196,8 +196,8 @@ class Dir{
 		}
 	}
 
-	// Return null on nothing pressed, false on error, otherwise the key
-	// TODO: make it so you can pass in an array:
+	// Devuelve null si no se presionó nada, false en caso de error, de lo contrario la tecla
+	// TODO: hacer que se pueda pasar un arreglo:
 	//
 	function getKeypress($filename, $pressables='', $timeout=2000){
 		if (!is_array($filename)) {
@@ -226,7 +226,7 @@ class Dir{
 				$vm_dir = $this->agi->database_get('AMPUSER',$con['dial'].'/voicemail');
 				$vm_dir = $vm_dir['data'];
 				dbug('got directory ' . $vm_dir . ' for user ' . $con['dial']);
-				//check to see if we have a greet.* and play it. otherwise, fallback to spelling the name
+				//verifica si hay un greet.* y lo reproduce. De lo contrario, recurre a deletrear el nombre
 
 				if ($vm_dir && $vm_dir != 'novm') {
 					if (!$this->vmbasedir) {
@@ -245,7 +245,7 @@ class Dir{
 						}	
 					}
 				}
-				//fallthough if not successfull
+				//continúa si no tuvo éxito
 			case 'spell':
 				foreach(str_split(strtolower($con['name']),1) as $char){
 					dbug('saying '.$char.' from string '.strtolower($con['name']));
@@ -257,7 +257,7 @@ class Dir{
 						case ctype_digit($char):
 							$ret = $this->agi->say_digits($char, $keys);
 							break;
-						case ctype_space($char)://pause
+						case ctype_space($char)://pausa
 							$ret = $this->agi->wait_for_digit(750);
 							break;					
 					}
@@ -267,8 +267,8 @@ class Dir{
 					}
 				}
 				break;
-				//TODO: BUG: hardcoded to Flite, needs to either check what is there or be configurable
-				//we dont call the flite app cirectly as it still uses | as a parameter separator
+				//TODO: BUG: fijado a Flite, debe verificar qué hay o ser configurable
+				//no llamamos a la app flite directamente porque todavía usa | como separador de parámetros
 			case 'tts':
 				$tmp = $this->agi_get_var('ASTSPOOLDIR') . '/tmp/directory-tts-' . time() . rand(100, 999);
 				system('flite -t "' . $con['name'] .'" -o ' . $tmp . '.wav', $exit_code);
@@ -295,7 +295,7 @@ class Dir{
 							if(trim($ret['result'])){$ret['result']=chr($ret['result']);break;}
 						}
 					} else {
-						//TODO: handle error
+						//TODO: manejar el error
 						dbug("ERROR: unknown/undefined sound file");
 					}
 				}
@@ -305,20 +305,20 @@ class Dir{
 		}
 	
 	function search($key,$count=0){
-		if($key == ''){return false;}//requre search term
+		if($key == ''){return false;}//requiere un término de búsqueda
 
 		if(strstr($key,'0') !== false) {
 			dbug("user pressed 0 - bailing out");
 			$this->bail();
 		}
 
-		//the regex in the query will match the searchstring at the beging of the string or after a space
+		//la regex de la consulta coincide con la cadena de búsqueda al inicio de la cadena o después de un espacio
 		$num= array('1','2','3','4','5','6','7','8','9','0','#');
 		$alph=array("[ \s@,-\!/+=\.']",'[abcABC]','[defDEF]','[ghiGHI]','[jklJKL]','[mnoMNO]','[pqrsPQRS]','[tuvTUV]','[wxyzWXYZ]','','');
 		$this->searchstring=$this->db->escapeSimple(str_replace($num,$alph,$key));
 		dbug("search string for regex: {$this->searchstring}");
 
-		//TODO: check db results for errors and fail gracefully
+		//TODO: verificar errores en los resultados de la db y fallar con elegancia
 
 		$vtable = '(SELECT DISTINCT a.audio, IF(a.name != "",a.name,b.name) name, IF(a.dial != "",a.dial,b.extension) dial FROM directory_entries a LEFT JOIN users b ON a.foreign_id = b.extension WHERE id = "'.$this->directory.'") v';
 		if($count==1){
@@ -346,7 +346,7 @@ class Dir{
 	}
 
 	function bail() {
-		//do something if we are exiting due to to many tries
+		//hace algo si salimos por demasiados intentos
 		//
 		dbug("User pressed zero, passing back recording of {$this->dir['invalid_recording']}");
 		$this->agi->set_variable('DIR_INVALID_RECORDING',$this->dir['invalid_recording']);

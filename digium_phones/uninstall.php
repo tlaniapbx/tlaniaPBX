@@ -3,8 +3,8 @@
 global $db;
 global $asterisk_conf;
 
-// every table install.php creates (the list used to drop 8 of 32 and left
-// the rest behind; framework/tests/optional_modules_migration_test.php checks it)
+// cada tabla que crea install.php (la lista solo eliminaba 8 de 32 y dejaba
+// el resto atrás; framework/tests/optional_modules_migration_test.php lo verifica)
 $tables = array(
 	'digium_phones_alerts',
 	'digium_phones_customapp_settings',
@@ -49,4 +49,4 @@ foreach ($tables as $table) {
 	unset($result);
 }
 
-// end of file
+// fin del archivo

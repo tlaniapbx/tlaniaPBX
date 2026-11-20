@@ -1,8 +1,8 @@
-# PSTN_NUMBER: real number for the single outbound test call (no real call when empty;
-PHONE_EXT=${PHONE_EXT:-7904}   # the lab's physical phone: never created, changed or deleted by the stages
-# the GUITEST route then matches the fictional 5550100). TRUNK: outbound trunk.
+# PSTN_NUMBER: número real para la única llamada saliente de prueba (sin llamada real si está vacío;
+PHONE_EXT=${PHONE_EXT:-7904}   # el teléfono físico del laboratorio: nunca creado, cambiado ni eliminado por las etapas
+# la ruta GUITEST entonces coincide con el ficticio 5550100). TRUNK: troncal saliente.
 PSTN_NUMBER=${PSTN_NUMBER:-5550100}; TRUNK=${TRUNK:-trunk2}
-# t45 lib: sourced on the VM (root). No passwords in argv.
+# lib de t45: se carga con source en la VM (root). Sin contraseñas en argv.
 IW=/root/issabel-install; T45=$IW/t45; FP=$IW/ipbxweb/formpost.py
 U=https://127.0.0.1/admin/config.php
 W=$T45/w; mkdir -p $W; umask 077
@@ -10,9 +10,9 @@ sqlq() { MYSQL_PWD=$(sed -n 's/^mysqlrootpwd=//p' /etc/issabel.conf) mariadb -N 
 mx() { sqlq asterisk "$1"; }
 cdrq() { sqlq asteriskcdrdb "$1"; }
 ast() { asterisk -rx "$1" 2>&1; }
-web() { $IW/web.sh "$@"; }   # out path [curl args]
+web() { $IW/web.sh "$@"; }   # out ruta [args de curl]
 gget() { web "$2" "/admin/config.php?$1" >/dev/null; }      # query out
-# gsubmit page_html form_id referer_query out [overrides...]
+# gsubmit page_html form_id referer_query out [anulaciones...]
 gsubmit() { local h=$1 id=$2 ref=$3 out=$4; shift 4
   python3 $FP "$h" "$id" "$@" > $W/body || { echo "formpost failed $h $id"; return 1; }
   web "$out" "/admin/config.php" -e "$U?$ref" -H 'Content-Type: application/x-www-form-urlencoded' --data-binary @$W/body; }
@@ -27,41 +27,41 @@ logslice() { tail -n "+$(( $1 + 1 ))" /var/log/asterisk/full; }
 wait_until() { local t=$(( $1 * 2 )); shift; while [ $t -gt 0 ]; do "$@" && return 0; sleep 0.5; t=$((t-1)); done; return 1; }
 SIPP=$T45/sipp-3.7.3/sipp; X=$T45/xml; PBX=127.0.0.1:5060; SEC=$T45/secrets
 sec() { sed -n "s/^$1=//p" $SEC; }
-# xmlfor XML EXT [badpw]: per-extension copy with the digest credentials inside the 0600 file
+# xmlfor XML EXT [badpw]: copia por extensión con las credenciales digest dentro del archivo 0600
 xmlfor() { local o=$W/x_$2_$1; local p; p=$(sec $2); [ -n "${3:-}" ] && p="wrong$p"
   python3 -c 'import sys; s=open(sys.argv[1]).read(); u,p=sys.argv[3],open(sys.argv[4]).read().strip()
 s=s.replace("[authentication]","[authentication username=%s password=%s]"%(u,p)); open(sys.argv[2],"w").write(s)' $X/$1 $o $2 <(printf '%s' "$p"); echo $o; }
 infof() { printf 'SEQUENTIAL\n%s;\n' "$1" > $W/inf_$1; echo $W/inf_$1; }
-sport() { echo $((17000 + ${1: -2} * 10 + ${2:-0})); }   # signalling port per ext (+offset)
+sport() { echo $((17000 + ${1: -2} * 10 + ${2:-0})); }   # puerto de señalización por ext (+desplazamiento)
 mport() { echo $((30000 + ${1: -2} * 100 + ${2:-0} * 10)); }
-# sreg EXT [offset] [bad]: REGISTER; prints sipp rc
+# sreg EXT [desplazamiento] [bad]: REGISTER; imprime el rc de sipp
 sreg() { local x; x=$(xmlfor reg_auth.xml $1 ${3:-}); (cd $W && timeout 20 $SIPP -sf $x -inf $(infof $1) -i 127.0.0.1 -p $(sport $1 ${2:-0}) -m 1 -timeout 10s -trace_err -error_file $W/reg_$1.err $PBX >$W/reg_$1.log 2>&1); echo $?; }
 uas_start() { (cd $W && nohup $SIPP -aa -sf $X/uas_media.xml -i 127.0.0.1 -p $(sport $1 ${2:-0}) -mp $(mport $1 ${2:-0}) -timeout 1200s -trace_msg -message_file $W/uas_$1.msg -bg $PBX >$W/uas_$1.log 2>&1); sleep 0.5; }
 uas_stop() { pkill -f "uas_media.xml -i 127.0.0.1 -p $(sport $1 ${2:-0}) " 2>/dev/null; true; }
-# scall XML EXT DIAL [extra sipp args]: UAC call from EXT; prints rc
+# scall XML EXT DIAL [args extra de sipp]: llamada UAC desde EXT; imprime rc
 scall() { local xml=$1 e=$2 d=$3; shift 3; local x; x=$(xmlfor $xml $e)
   (cd $W && timeout 90 $SIPP -sf $x -i 127.0.0.1 -p $(sport $e 5) -mp $(mport $e 5) -m 1 -timeout 60s -s "$d" -key caller $e -trace_err -error_file $W/call_${e}.err "$@" $PBX >$W/call_$e.log 2>&1); echo $?; }
 has_contact() { ast "pjsip show contacts" | grep -q "$1"; }
 has_channel() { ast "core show channels concise" | grep -q "^$1"; }
 no_channels() { ! ast "core show channels concise" | grep -qE "^(PJSIP/79|Local/)"; }
 
-# online EXT: UAS (auto-answers OPTIONS) on sport, then REGISTER from sport+1 with Contact -> UAS port
+# online EXT: UAS (responde OPTIONS automáticamente) en sport, luego REGISTER desde sport+1 con Contact -> puerto del UAS
 online() { local e=$1 x; uas_stop $e; uas_start $e; x=$(xmlfor reg_contact.xml $e)
   (cd $W && timeout 20 $SIPP -sf $x -inf $(infof $e) -i 127.0.0.1 -p $(sport $e 1) -key cport $(sport $e) -m 1 -timeout 10s $PBX >$W/regc_$e.log 2>&1)
-  # an OPTIONS sent before the UAS was up times out 3 s later and flips the contact back to
-  # Unreachable: let it expire, then qualify again and require Avail
+  # un OPTIONS enviado antes de que el UAS estuviera activo expira 3 s después y devuelve el contacto a
+  # Unreachable: dejar que expire, luego calificar de nuevo y exigir Avail
   local ok="asterisk -rx 'pjsip show contacts' | grep -qE '$e/sip:$e@127.0.0.1:$(sport $e) +[0-9a-f]+ +Avail '"
   ast "pjsip qualify $e" >/dev/null; wait_until 10 bash -c "$ok" || return 1
   sleep 3.5; ast "pjsip qualify $e" >/dev/null; wait_until 10 bash -c "$ok"; }
-# gform QUERY: GET a GUI page (with Referer: CHECKREFERER also guards GETs carrying action=)
+# gform QUERY: GET de una página de la GUI (con Referer: CHECKREFERER también protege los GET que llevan action=)
 gform() { local f=$W/g_$(echo "$1" | tr -c 'A-Za-z0-9\n' '_').html; web $f "/admin/config.php?$1" -e "$U" >/dev/null; echo $f; }
-# gpost QUERY FORMID [overrides...] -> prints HTTP code; response in $W/last.html
+# gpost QUERY FORMID [anulaciones...] -> imprime el código HTTP; la respuesta queda en $W/last.html
 gpost() { local q=$1 id=$2; shift 2; local f; f=$(gform "$q")
   python3 $FP $f $id "$@" > $W/body || { echo "formpost-fail"; return 1; }
   web $W/last.html "/admin/config.php?$q" -e "$U?$q" -H 'Content-Type: application/x-www-form-urlencoded' --data-binary @$W/body; }
-# dest IDX SELECT VALUE -> overrides for a destination picker
+# dest IDX SELECT VALUE -> anulaciones para un selector de destino
 dest() { echo "goto$1=$2$1" "$2$1=$3"; }
-# dval HTML SELECTNAME REGEX: first option value of that select matching REGEX (value or label)
+# dval HTML SELECTNAME REGEX: primer valor de opción de ese select que coincida con REGEX (valor o etiqueta)
 dval() { python3 -c '
 import sys,re,html
 h=open(sys.argv[1]).read()
@@ -71,7 +71,7 @@ for m in re.finditer(r"<select([^>]*)>(.*?)</select>",h,re.S):
     for v,t in re.findall(r"<option[^>]*value=\"([^\"]*)\"[^>]*>([^<]*)",m.group(2)):
         if re.search(sys.argv[3],v) or re.search(sys.argv[3],html.unescape(t)): print(html.unescape(v)); sys.exit(0)
 sys.exit(1)' "$@"; }
-# dpick HTML IDX DATACLASS LABELREGEX -> "gotoIDX=<select> <select>=<value>" for the destination picker
+# dpick HTML IDX DATACLASS LABELREGEX -> "gotoIDX=<select> <select>=<value>" para el selector de destino
 dpick() { python3 -c '
 import sys,re,html
 h=open(sys.argv[1]).read(); idx=sys.argv[2]
@@ -83,9 +83,9 @@ for m in re.finditer(r"<select([^>]*)>(.*?)</select>",h,re.S):
         if re.search(sys.argv[4],html.unescape(t)) or re.search(sys.argv[4],v):
             print("goto%s=%s %s=%s"%(idx,n.group(1),n.group(1),html.unescape(v))); sys.exit(0)
 sys.exit(1)' "$@"; }
-# gen NAME SCRIPT [mkuac flags]: generated UAC scenario in $X/gen_NAME.xml
+# gen NAME SCRIPT [flags de mkuac]: escenario UAC generado en $X/gen_NAME.xml
 gen() { local n=$1 s=$2; shift 2; python3 $T45/mkuac.py $X/gen_$n.xml "$s" "$@"; }
-# ucall EXT DIAL XML [offset] [extra sipp args]: UAC call; prints sipp rc; log in $W/uc_EXT_OFF.log
+# ucall EXT DIAL XML [desplazamiento] [args extra de sipp]: llamada UAC; imprime el rc de sipp; log en $W/uc_EXT_OFF.log
 ucall() { local e=$1 d=$2 xml=$3 o=${4:-5}; if [ $# -ge 4 ]; then shift 4; else shift $#; fi; local x; x=$(xmlfor $xml $e)
   (cd $W && timeout 120 $SIPP -aa -sf $x -i 127.0.0.1 -p $(sport $e $o) -mp $(mport $e $o) -m 1 -timeout 90s -s "$d" -key caller $e -trace_err -error_file $W/uc_${e}_$o.err "$@" $PBX >$W/uc_${e}_$o.log 2>&1); echo $?; }
 ours() { ast "core show channels concise" | grep -E "^(PJSIP/(79|$TRUNK)|Local/[^!]*79)" | cut -d'!' -f1; }

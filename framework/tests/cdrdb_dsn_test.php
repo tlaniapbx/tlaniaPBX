@@ -1,11 +1,11 @@
 <?php
 /*
- * Deterministic test for the CDR database DSN building shared by
+ * Prueba determinista de la construcción del DSN de la base de datos CDR compartida por
  * libraries/db_connect.php (AMPDB), bootstrap.php ($cdrdb),
- * backup/bin/restore.php and the cdr module (page.cdr.php, install.php):
- * issabelpbx_db_host_dsn() splits the host setting and issabelpbx_cdrdb_dsn()
- * builds the bootstrap/restore array DSN. Both live in libraries/db_host_dsn.php
- * (function definitions only), which is loaded directly.
+ * backup/bin/restore.php y el módulo cdr (page.cdr.php, install.php):
+ * issabelpbx_db_host_dsn() divide el ajuste de host e issabelpbx_cdrdb_dsn()
+ * construye el DSN en arreglo de bootstrap/restore. Ambos viven en libraries/db_host_dsn.php
+ * (solo definiciones de función), que se carga directamente.
  *
  * Usage: php -d error_reporting=-1 framework/tests/cdrdb_dsn_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -39,7 +39,7 @@ if (!function_exists('issabelpbx_db_host_dsn') || !function_exists('issabelpbx_c
 	exit(1);
 }
 
-// issabelpbx_db_host_dsn(): every accepted host form
+// issabelpbx_db_host_dsn(): cada forma de host aceptada
 $hosts = array(
 	'plain host'       => array('db.example.com', array('hostspec' => 'db.example.com')),
 	'host:port'        => array('db.example.com:3307', array('hostspec' => 'db.example.com', 'port' => 3307)),
@@ -65,7 +65,7 @@ function cdrdb($overrides) {
 	return issabelpbx_cdrdb_dsn(array_merge($base, $overrides));
 }
 
-// issabelpbx_cdrdb_dsn(): bootstrap/restore semantics
+// issabelpbx_cdrdb_dsn(): semántica de bootstrap/restore
 $dsn = cdrdb(array());
 check('defaults: mysql engine maps to mysqli', $dsn['phptype'] === 'mysqli', var_export($dsn, true));
 check('defaults: AMPDB host/user/password, port 3306, asteriskcdrdb',
@@ -95,8 +95,8 @@ check('CDRDB user/password/name win', $dsn['username'] === 'cdruser' && $dsn['pa
 	&& $dsn['database'] === 'cdrs', var_export($dsn, true));
 check('no PHP messages', empty($php_messages), implode(' | ', $php_messages));
 
-// Every caller goes through the shared helpers, none keeps its own host:port
-// regex; db_connect.php and bootstrap.php load the helper file first.
+// Todo llamador pasa por los ayudantes compartidos, ninguno conserva su propia expresión regular
+// host:puerto; db_connect.php y bootstrap.php cargan primero el archivo del ayudante.
 $callers = array(
 	'framework/amp_conf/htdocs/admin/libraries/db_connect.php' => 'issabelpbx_db_host_dsn(',
 	'framework/amp_conf/htdocs/admin/bootstrap.php' => 'issabelpbx_cdrdb_dsn(',

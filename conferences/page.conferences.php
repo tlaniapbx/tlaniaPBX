@@ -1,11 +1,11 @@
 <?php /* $Id$ */
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-$dispnum = "conferences"; //used for switch on config.php
+$dispnum = "conferences"; //usado para el switch en config.php
 $tabindex = 0;
 
 isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
-//the extension we are currently displaying
+//la extensión que se muestra actualmente
 
 $account = isset($_REQUEST['account']) ? $_REQUEST['account'] : '';
 $extdisplay = isset($_REQUEST['extdisplay']) && $_REQUEST['extdisplay'] != '' ? $_REQUEST['extdisplay'] : $account;
@@ -14,12 +14,12 @@ $orig_account = isset($_REQUEST['orig_account']) ? $_REQUEST['orig_account'] : '
 $music = isset($_REQUEST['music']) ? $_REQUEST['music'] : '';
 $users = isset($_REQUEST['users']) ? $_REQUEST['users'] : '0';
 
-//check if the extension is within range for this user
+//verificar si la extensión está dentro del rango de este usuario
 if ($account != "" && !checkRange($account)){
     echo "<script>\$( function() {  sweet_alert('".__("Warning! Extension")." $account ".__("is not allowed for your account.")."');});</script>";
 } else {
 
-    //if submitting form, update database
+    //si se envía el formulario, actualizar la base de datos
     switch ($action) {
         case "add":
 
@@ -43,8 +43,8 @@ if ($account != "" && !checkRange($account)){
             $_SESSION['msgtstamp']=time();
             redirect_standard();
         break;
-        case "edit":  //just delete and re-add
-            //check to see if the room number has changed
+        case "edit":  //simplemente eliminar y volver a agregar
+            //verificar si cambió el número de sala
             if ($orig_account != '' && $orig_account != $account) {
                 $conflict_url = array();
                 $usage_arr = framework_check_extension_usage($account);
@@ -53,7 +53,7 @@ if ($account != "" && !checkRange($account)){
                     break;
                 } else {
                     conferences_del($orig_account);
-                    $_REQUEST['extdisplay'] = $account;//redirect to the new ext
+                    $_REQUEST['extdisplay'] = $account;//redirigir a la nueva extensión
                     $old = conferences_getdest($orig_account);
                     $new = conferences_getdest($account);
                     framework_change_destination($old[0], $new[0]);
@@ -72,7 +72,7 @@ if ($account != "" && !checkRange($account)){
     }
 }
 
-//Check to see if conference application is only confbridge
+//Verificar si la aplicación de conferencia es solo confbridge
 global $amp_conf;
 global $astman;
 if (!isset($astver)) {
@@ -80,11 +80,11 @@ if (!isset($astver)) {
     $astver =  $engineinfo['version'];
 }
 
-//get meetme rooms
-//this function needs to be available to other modules (those that use goto destinations)
-//therefore we put it in globalfunctions.php
+//obtener las salas meetme
+//esta función debe estar disponible para otros módulos (los que usan destinos goto)
+//por eso se coloca en globalfunctions.php
 $meetmes = conferences_list();
-// drawListMenu() prints the label unescaped; [0] is shown as the label prefix
+// drawListMenu() imprime la etiqueta sin escapar; [0] se muestra como prefijo de la etiqueta
 $meetmes = array_map(function ($r) {
     $r[2] = htmlspecialchars((string)$r[0], ENT_QUOTES, 'UTF-8');
     $r[1] = htmlspecialchars((string)$r[1], ENT_QUOTES, 'UTF-8');
@@ -97,7 +97,7 @@ drawListMenu($meetmes, $type, $display, $extdisplay);
 <div class='content'>
 <?php
     if ($extdisplay != ""){
-        //get details for this meetme
+        //obtener los detalles de este meetme
         $thisMeetme = conferences_get($extdisplay);
         $options     = $thisMeetme['options'];
         $userpin     = $thisMeetme['userpin'];
@@ -167,7 +167,7 @@ if ($extdisplay != '') {
     </tr>
 
     <tr><td colspan="2"><br><h5><?php echo __("Conference Options")?></h5></td></tr>
-<?php if(function_exists('recordings_list')) { //only include if recordings is enabled?>
+<?php if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado?>
     <tr>
         <td><a href="#" class="info"><?php echo __("Join Message")?><span><?php echo __("Message to be played to the caller before joining the conference.<br><br>To add additional recordings please use the \"System Recordings\" MENU to the left")?></span></a></td>
         <td>
@@ -234,7 +234,7 @@ the meetme list CLI command.")?></span></a></td>
         </td>
     </tr>
 <?php
-} else {//when using confbridge, hide option, but save it anyway
+} else {//con confbridge, ocultar la opción pero guardarla de todos modos
     echo '<input type="hidden" name="opt#T" value="' . (strpos($options, "T") !== false ? 'T' : '') . '"';
     echo '<input type="hidden" name="opt#o" value="' . (strpos($options, "o") !== false ? 'o' : '') . '"';
 }?>
@@ -268,7 +268,7 @@ the meetme list CLI command.")?></span></a></td>
         ?>
         </td>
     </tr>
-    <?php } else {//when using confbridge, hide option, but save it anyway
+    <?php } else {//con confbridge, ocultar la opción pero guardarla de todos modos
         echo '<input type="hidden" name="opt#i" value="' . (strpos($options, "i") !== false ? 'i' : '') . '"';
     }?>
     <tr>
@@ -281,7 +281,7 @@ the meetme list CLI command.")?></span></a></td>
         </td>
     </tr>
 
-<?php if(function_exists('music_list')) { //only include if music module is enabled?>
+<?php if(function_exists('music_list')) { //incluir solo si el módulo music está habilitado?>
                 <tr>
                                 <td><a href="#" class="info"><?php echo __("Music on Hold Class")?><span><?php echo __("Music (or Commercial) played to the caller while they wait in line for the conference to start. Choose \"inherit\" if you want the MoH class to be what is currently selected, such as by the inbound route.<br><br>  This music is defined in the \"Music on Hold\" to the left.")?></span></a></td>
                                 <td>
@@ -332,10 +332,10 @@ the meetme list CLI command.")?></span></a></td>
         ?>
         </td>
     </tr>
-    <?php } else {//when using confbridge, hide option, but save it anyway
+    <?php } else {//con confbridge, ocultar la opción pero guardarla de todos modos
         echo '<input type="hidden" name="opt#r" value="' . (strpos($options, "r") !== false ? 'r' : '') . '"';
     }?>
-    <?php //Begin Maximum Participants Code ?>
+    <?php //Inicio del código de máximo de participantes ?>
     <tr>
         <td><a href="#" class="info"><?php echo __("Maximum Participants")?><span><?php echo __("Maximum Number of users allowed to join this conference.")?></span></a></td>
         <td>
@@ -362,8 +362,8 @@ the meetme list CLI command.")?></span></a></td>
 
     </table>
 <?php
-    // implementation of module hook
-    // object was initialized in config.php
+    // implementación del hook del módulo
+    // el objeto se inicializó en config.php
     echo process_tabindex($module_hook->hookHtml,$tabindex);
 ?>
     </form>
@@ -389,7 +389,7 @@ function checkConf(theForm) {
     if (!isAlphanumeric(theForm.name.value))
         return warnInvalid(theForm.name, msgInvalidConfName);
 
-    // update $options
+    // actualizar $options
     var theOptionsFld = theForm.options;
     theOptionsFld.value = "";
     for (var i = 0; i < theForm.elements.length; i++)
@@ -406,11 +406,11 @@ function checkConf(theForm) {
         }
     }
 
-    // not possible to have a 'leader' conference with no adminpin
+    // no es posible tener una conferencia 'leader' sin adminpin
     if (theForm.options.value.indexOf("w") > -1 && theForm.adminpin.value == "")
         return warnInvalid(theForm.adminpin, msgNeedAdminPIN);
 
-    // should not have a conference with no 'leader', mute on join, and no allow menu, so let's complain
+    // no debe haber una conferencia sin 'leader', con silencio al unirse y sin menú permitido, así que se avisa del problema
     if ($('[name=opt\\#m]').val() != '' && $('[name=adminpin]').val() == '' && !$('[name=opt\\#s]').val())
         return warnInvalid(theForm.options, msgInvalidMuteOnJoin);
 
@@ -420,7 +420,7 @@ function checkConf(theForm) {
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 
 <?php
 echo form_action_bar($extdisplay);

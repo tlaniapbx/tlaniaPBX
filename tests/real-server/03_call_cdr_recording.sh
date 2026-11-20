@@ -1,6 +1,6 @@
 #!/bin/bash
-# T4: internal call 7901->7902 (two SIPp UAs), CDR + CEL rows, call recording (7901 has
-# "record internal: always" set in the GUI): file in /var/spool/asterisk/monitor, MixMonitor in the log.
+# T4: llamada interna 7901->7902 (dos UA de SIPp), filas de CDR + CEL, grabación de llamada (7901 tiene
+# "record internal: always" configurado en la GUI): archivo en /var/spool/asterisk/monitor, MixMonitor en el log.
 . ./lib.sh
 for e in 7902 7903 7907; do online $e && echo "online $e" || echo "NOT online $e"; done
 LOG0=$(logmark); T0=$(date '+%F %T')

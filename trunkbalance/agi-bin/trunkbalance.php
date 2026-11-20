@@ -7,16 +7,16 @@ Last edited by lgaetz 2014-11-16
 **********************************/
 
 
-// Using IssabelPBX bootstrap for some later features, requires IssabelPBX 2.9 or higher
+// Usando el bootstrap de IssabelPBX para algunas funciones posteriores; requiere IssabelPBX 2.9 o superior
 if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
 include_once('/etc/asterisk/issabelpbx.conf');
 }
-// set IssabelPBX globals
-global $db;  // IssabelPBX asterisk database connector
-global $amp_conf;  // array with Asterisk configuration
+// establecer los globales de IssabelPBX
+global $db;  // conector de la base de datos asterisk de IssabelPBX
+global $amp_conf;  // arreglo con la configuración de Asterisk
 global $astman;  // AMI
 
-// origninal features are not using IssabelPBX Bootstrap to collect user params
+// las funciones originales no usan el Bootstrap de IssabelPBX para recopilar parámetros del usuario
 set_time_limit(5);
 require('phpagi.php');
 require('sqltrunkbal.php');
@@ -32,13 +32,13 @@ if (!isset($argv[1])) {
         exit(1);
 }
 
-// get arguements passed to agi
-$trunk = $argv[1];            // asterisk ${ARG1} is the trunk number
+// obtener los argumentos pasados al agi
+$trunk = $argv[1];            // ${ARG1} de asterisk es el número del trunk
 
-// if $exten is not passed as arguement 2 then use AGI request to attempt to get the dialed digits
+// si $exten no se pasa como argumento 2, usar el AGI request para intentar obtener los dígitos marcados
 if (isset($argv[2]))
 	{
-		$exten = $argv[2];            // asterisk ${ARG2} is the $exten number passed to the dialout macro
+		$exten = $argv[2];            // ${ARG2} de asterisk es el número $exten pasado al macro dialout
 	}
 	else
 	{
@@ -53,7 +53,7 @@ if (isset($argv[2]))
 
 		if (!is_numeric($exten))
 		{
-			$exten = NULL;		//agi request may not return a useful result so clear variable if not numeric
+			$exten = NULL;		//agi request puede no devolver un resultado útil, así que limpiar la variable si no es numérica
 		}
 	}
 $AGI->verbose('Dialed digits: '.$exten, 3);
@@ -64,9 +64,9 @@ $res = $db1->sql($sql,'ASSOC');
 $name=$res[0]['name'];
 
 
-if (substr($name,0,4)=='BAL_') //balanced trunk
+if (substr($name,0,4)=='BAL_') //trunk balanceado
 	{
-	// default condition is that the trunk is allowed, failure of any rule means trunk gets denied
+	// la condición predeterminada es que el trunk está permitido; si falla cualquier regla, el trunk se deniega
 	$trunkallowed=true;
 
 	$name=substr($name,4);
@@ -75,7 +75,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 	$baltrunk = $db1->sql($sql,'ASSOC');
 	$desttrunk=$baltrunk[0]['desttrunk_id'];
 	$disabled =$baltrunk[0]['disabled'];
-//	description not needed in this file
+//	la descripción no se necesita en este archivo
 	$dialpattern=$baltrunk[0]['dialpattern'];
 	$dp_andor=$baltrunk[0]['dp_andor'];
 	$notdialpattern=$baltrunk[0]['notdialpattern'];
@@ -110,7 +110,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 		$disposition = "disposition='ANSWERED'";
 	}
 
-	if ($timegroup>0 & $trunkallowed) // check the time group condition
+	if ($timegroup>0 & $trunkallowed) // verificar la condición del time group
     { 
 		$daynames = array("sun"=>0, "mon"=>1, "tue"=>2, "wed"=>3, "thu"=>4, "fri"=>5, "sat"=>6); 
 		$monthnames= array ("jan"=>1, "feb"=>2, "mar"=>3, "apr"=>4, "may"=>5, "jun"=>6, "jul"=>7, "aug"=>8, "sep"=>9, "oct"=>10, "nov"=>11, "dec"=>12);
@@ -237,7 +237,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 	    $AGI->verbose("Time condition failed", 3);
          }
 	}
-// end timegroup check
+// fin de la verificación del timegroup
 
 
 	if (($loadratio>1)&($trunkallowed))
@@ -252,17 +252,17 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 			} 
 	}
 
-	if ($trunkallowed) //to save time, if the call is already denied ignore the following
+	if ($trunkallowed) //para ahorrar tiempo, si la llamada ya está denegada, ignorar lo siguiente
 	{
 		$sqldate='';
 		if ($billing_cycle != -1)
 		{
-			//determine starting date/time of the billing period
+			//determinar la fecha/hora de inicio del período de facturación
 			switch ($billing_cycle) {
 				case "day":
-					$foo=(date("Y-m-d",$todaydate))." ".$billingtime;	// starting date and time in string format
-					$bar=strtotime($foo);  //timestamp format for start date/time
-					// check if date is in future, if so subtract days worth of seconds
+					$foo=(date("Y-m-d",$todaydate))." ".$billingtime;	// fecha y hora de inicio en formato de cadena
+					$bar=strtotime($foo);  //formato timestamp de la fecha/hora de inicio
+					// verificar si la fecha está en el futuro; si es así, restar los segundos de un mes
 					if ($bar > time()) {
 						$bar = $bar - 86400;
 					}
@@ -272,9 +272,9 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 				break;
 				
 				case "week":
-					$foo=date("Y-m-d", strtotime('last '. $billing_day))." ".$billingtime;  //string format at start time on previous billing day
-					$bar=strtotime($foo);  //timestamp format for start date/time
-					// check if start date is more than 7 days ago and if so, add weeks worth of seconds
+					$foo=date("Y-m-d", strtotime('last '. $billing_day))." ".$billingtime;  //formato de cadena de la hora de inicio del día de facturación anterior
+					$bar=strtotime($foo);  //formato timestamp de la fecha/hora de inicio
+					// verificar si la fecha de inicio es de hace más de 7 días y, de ser así, sumar los segundos de una semana
 					if ((time() - $bar) > 604800) {
 						$bar = $bar + 604800;
 					}
@@ -300,7 +300,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 				break;
 				
 				case "floating":
-					//get the beginning date of the period
+					//obtener la fecha de inicio del período
 					$AGI->verbose("billing period $billingperiod hours", 3);
 					$sqldate=' AND calldate>=DATE_SUB(curdate(), INTERVAL '.$billingperiod.' HOUR)';
 				break;
@@ -309,7 +309,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 				
 		}
 
-		// break up user supplied match patterns into query
+		// dividir los patrones de coincidencia dados por el usuario en la consulta
 		$sqlpattern='';
 		if ($dialpattern!=='') {
 			if ($dp_andor == 'on') {
@@ -332,7 +332,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 			$sqlpattern = $sqlpattern." ) ";
 		}
 		
-		// break up user supplied non-match patterns into query
+		// dividir los patrones de no coincidencia dados por el usuario en la consulta
 		if ($notdialpattern!=='')  {
 			if ($notdp_andor== 'on') {
 				$combiner = " AND ";
@@ -355,7 +355,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 		}
 
 
-		// load info from the destination trunk
+		// cargar la información del trunk de destino
 		$sql='SELECT * FROM `trunks` WHERE trunkid=\''.$desttrunk.'\'';
 		$res = $db1->sql($sql,'ASSOC');
 		$destrunk_tech=$res[0]['tech'];
@@ -363,7 +363,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 		switch ($destrunk_tech)
 		{
 			case 'pjsip':
-				// PJSIP channels are named PJSIP/<endpoint>-<id>
+				// los canales PJSIP se llaman PJSIP/<endpoint>-<id>
 				if ($count_inbound) {
 					$channel_filter="(dstchannel LIKE 'PJSIP/".$destrunk_channelid."-%' OR channel LIKE 'PJSIP/".$destrunk_channelid."-%')";
 				} else {
@@ -371,7 +371,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 				}
 			break;
 			case 'sip':
-				// chan_sip trunks (Asterisk < 21); kept so CDR history still matches
+				// trunks chan_sip (Asterisk < 21); se conservan para que el historial de CDR siga coincidiendo
 				if ($count_inbound) {
 					$channel_filter="(dstchannel LIKE 'SIP/".$destrunk_channelid."%' OR channel LIKE 'SIP/".$destrunk_channelid."%')";
 				} else {
@@ -411,7 +411,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 		$db2 = new AGIDB($AGI);
 		$db2->dbname='asteriskcdrdb';
 
-		//test number of calls
+		//probar el número de llamadas
 		if ($maxnumber>0)  {
 			$sql='SELECT COUNT(*) FROM `cdr` WHERE '.$disposition.' AND '.$channel_filter.' '.$sqldate.$sqlpattern;
 			$query= $db2->sql($sql,'NUM');
@@ -428,14 +428,14 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 		
 		}
 
-		//test number of different calls
+		//probar el número de llamadas distintas
 		if (($maxidentical>0) and ($trunkallowed))
 		{
 			$sql='SELECT DISTINCT(dst) FROM `cdr` WHERE '.$disposition.' AND '.$channel_filter.' '.$sqldate.$sqlpattern;
 			$query= $db2->sql($sql,'NUM');
-			$numberofdiffcall=count($query)-1;    //for some reason count is always 1 higher than actual prob because it's a 2D array
+			$numberofdiffcall=count($query)-1;    //por alguna razón el conteo siempre es 1 más que el real, probablemente porque es un arreglo 2D
 
-			function in_multiarray($elem, $array)   //this function borrowed from stack overflow because in_array doesn't seem to work well on 2D arrays
+			function in_multiarray($elem, $array)   //esta función se tomó de stack overflow porque in_array no parece funcionar bien con arreglos 2D
 			{
 				$top = sizeof($array) - 1;
 				$bottom = 0;
@@ -460,7 +460,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 			} 
 			else
 			{
-				// check to see if the dialed number is in the array $query and if so allow call otherwise deny
+				// verificar si el número marcado está en el arreglo $query y, de ser así, permitir la llamada; de lo contrario denegar
 				if (!$exten)
 				{
 					$AGI->verbose("Cannot determine dialed number and trunk has exceeded call count of $maxidentical - Rule failed", 3);
@@ -481,7 +481,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 		}
 
 
-		//duration of call
+		//duración de la llamada
 		if (($maxtime>0) and ($trunkallowed))
 			{
 			$sql='SELECT SUM(ROUND((billsec/60)+0.5)) FROM `cdr` WHERE '.$disposition.' AND '.$channel_filter.' '.$sqldate.$sqlpattern;
@@ -498,7 +498,7 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 				}
 			}
 
-		//limit date
+		//limitar la fecha
 		if (($trunkallowed) and ($endingdate!=='0000-00-00 00:00:00'))
 			{
 	 		if ($todaydate<strtotime($endingdate)) 
@@ -511,14 +511,14 @@ if (substr($name,0,4)=='BAL_') //balanced trunk
 				}
 			}
 		}
-	// URL section, load user provided URL and check regex against it
+	// sección URL: cargar la URL dada por el usuario y verificar la regex contra ella
 	if ($url && $regex) {
 		$AGI->verbose("Checking URL and regex", 3);
 
-		//break up regex lines into array
+		//dividir las líneas de regex en un arreglo
 		$reg_array = explode("\n",$regex);
 
-		// check URL and regex for string $OUTNUM$ and substitute the dialled digits
+		// verificar la URL y la regex en busca de la cadena $OUTNUM$ y sustituir los dígitos marcados
 		$url = str_replace("\$OUTNUM$", trim($exten), $url);
 		$AGI->verbose("URL :".$url, 3);
 		$foo = tb_get_url_contents($url);

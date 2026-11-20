@@ -1,10 +1,10 @@
 <?php
 
 //--------------------------------------------------------------------------------------------------
-/* Legacy functions associated with ampuser class
+/* Funciones heredadas asociadas con la clase ampuser
 **/
 
-// returns true if extension is within allowed range
+// devuelve true si la extensión está dentro del rango permitido
 function checkRange($extension){
 	$low = isset($_SESSION["AMP_user"]->_extension_low)?$_SESSION["AMP_user"]->_extension_low:'';
 	$high = isset($_SESSION["AMP_user"]->_extension_high)?$_SESSION["AMP_user"]->_extension_high:'';
@@ -15,7 +15,7 @@ function checkRange($extension){
 		return false;
 }
 
-//never used, this has been moved in to the ampuser class
+//nunca se usó, se movió a la clase ampuser
 function getAmpAdminUsers() {
 	global $db;
 
@@ -48,7 +48,7 @@ function getAmpUser($username) {
 	}
 }
 
-// returns true if department string matches dept for this user
+// devuelve true si la cadena de departamento coincide con el departamento de este usuario
 function checkDept($dept){
 	$deptname = isset($_SESSION["AMP_user"])?$_SESSION["AMP_user"]->_deptname:null;
 	
@@ -58,9 +58,9 @@ function checkDept($dept){
 		return false;
 }
 
-/* below are legacy functions required to allow pre 2.0 modules to function (ie: interact with 'extensions' table) */
+/* a continuación hay funciones heredadas necesarias para que funcionen los módulos anteriores a 2.0 (es decir, interactuar con la tabla 'extensions') */
 
-	//add to extensions table - used in callgroups.php
+	//agregar a la tabla extensions - usado en callgroups.php
 	function legacy_extensions_add($addarray) {
 		global $db;
 		$sql = "INSERT INTO extensions (context, extension, priority, application, args, descr, flags) VALUES ('".$addarray[0]."', '".$addarray[1]."', '".$addarray[2]."', '".$addarray[3]."', '".$addarray[4]."', '".$addarray[5]."' , '".$addarray[6]."')";
@@ -71,7 +71,7 @@ function checkDept($dept){
 		return $result;
 	}
 	
-	//delete extension from extensions table
+	//eliminar la extensión de la tabla extensions
 	function legacy_extensions_del($context,$exten) {
 		global $db;
 		$sql = "DELETE FROM extensions WHERE context = '".$db->escapeSimple($context)."' AND `extension` = '".$db->escapeSimple($exten)."'";
@@ -82,7 +82,7 @@ function checkDept($dept){
 		return $result;
 	}
 
-	//get args for specified exten and priority - primarily used to grab goto destination
+	//obtener los args de la extensión y prioridad especificadas - se usa principalmente para obtener el destino goto
 	function legacy_args_get($exten,$priority,$context) {
 		global $db;
 		$sql = "SELECT args FROM extensions WHERE extension = '".$db->escapeSimple($exten)."' AND priority = '".$db->escapeSimple($priority)."' AND context = '".$db->escapeSimple($context)."'";
@@ -90,4 +90,4 @@ function checkDept($dept){
 		return $args;
 	}
 
-/* end legacy functions */
+/* fin de las funciones heredadas */

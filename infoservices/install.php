@@ -1,6 +1,6 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//for translation only
+//solo para traducción
 if (false) {
 __("Info Services");
 __("Directory");
@@ -10,7 +10,7 @@ __("Speaking Clock");
 __("Speak Your Exten Number");
 }
 
-//removed # to call directory in 2.10, this doesnt make sense with the current directory module
+//se quitó # para llamar al directorio en 2.10, no tiene sentido con el módulo directory actual
 $fcc = new featurecode('infoservices', 'directory');
 if ($fcc->getCode()) {
 	$fcc->delete();
@@ -43,7 +43,7 @@ $fcc->setDefault('*65');
 $fcc->update();
 unset($fcc);
 
-// Migrate TIMEFORMAT from globals if needed
+// Migrar TIMEFORMAT desde globals si es necesario
 //
 $current_format = 'IMp';
 $sql = "SELECT `value` FROM globals WHERE `variable` = 'TIMEFORMAT'";

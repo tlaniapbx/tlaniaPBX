@@ -1,37 +1,37 @@
 <?php
 /*
- * Regression test for the PHP 8 / EL10 / Asterisk 24 defects found while
- * installing and exercising the 18 optional (not installed by default)
- * modules on the runtime lab (2026-11-16):
+ * Prueba de regresión de los defectos de PHP 8 / EL10 / Asterisk 24 hallados al
+ * instalar y ejercitar los 18 módulos opcionales (no instalados por defecto)
+ * en el laboratorio de ejecución (2026-11-16):
  *
- *  motif          install.php refused AMPDBENGINE=mysqli (the only engine
- *                 since PEAR DB 1.12): the install died, module unusable
- *  directory      install.php foreach on a voicemail.conf without [default];
- *                 add form used an undefined $dirdefault; saving with no
- *                 invalid destination read $_REQUEST[''] (warnings)
- *  fax            install.php used $set before defining it; version_compare()
- *                 on the unset web-context $version (PHP 8.1 deprecation)
- *  superfecta     install chmod()ed a non-existent path; pathinfo() without
- *                 an extension; debug lookup loaded a stale php-asmanager.php
- *                 copy found by `find` and passed an empty proxy port to
- *                 fsockopen() (TypeError on PHP 8 = fatal); AGI died with a
- *                 TypeError when proc_open() failed; null/undefined-key
- *                 warnings in the lookup and the DID hook
- *  dahdiconfig    fileowner()/file_get_contents() on missing DAHDI files,
- *                 bool-returning uksort() callback (PHP 8 deprecation)
- *  digium_phones  undefined-key accumulators in every read_*() loop, missing
- *                 global $amp_conf, bool-returning usort() callback, raw
- *                 $_REQUEST reads in the right nav
- *  restart        undefined $tabindex in the page
- *  dictate        audio-email.pl called sox with -2/-s, removed in SoX 14.4
- *                 (EL9/EL10): the attachment was SoX's usage text
+ *  motif          install.php rechazaba AMPDBENGINE=mysqli (el único motor
+ *                 desde PEAR DB 1.12): la instalación moría, módulo inutilizable
+ *  directory      foreach de install.php sobre un voicemail.conf sin [default];
+ *                 el formulario de alta usaba un $dirdefault sin definir; guardar sin
+ *                 destino inválido leía $_REQUEST[''] (advertencias)
+ *  fax            install.php usaba $set antes de definirlo; version_compare()
+ *                 sobre el $version del contexto web sin definir (obsolescencia de PHP 8.1)
+ *  superfecta     la instalación hacía chmod() sobre una ruta inexistente; pathinfo() sin
+ *                 extensión; la búsqueda de depuración cargaba una copia obsoleta de php-asmanager.php
+ *                 encontrada por `find` y pasaba un puerto de proxy vacío a
+ *                 fsockopen() (TypeError en PHP 8 = fatal); el AGI moría con un
+ *                 TypeError cuando proc_open() fallaba; advertencias de claves nulas/sin definir
+ *                 en la búsqueda y en el hook de DID
+ *  dahdiconfig    fileowner()/file_get_contents() sobre archivos DAHDI faltantes,
+ *                 callback de uksort() que devuelve bool (obsolescencia de PHP 8)
+ *  digium_phones  acumuladores de claves sin definir en cada bucle read_*(), falta de
+ *                 global $amp_conf, callback de usort() que devuelve bool, lecturas
+ *                 crudas de $_REQUEST en la navegación derecha
+ *  restart        $tabindex sin definir en la página
+ *  dictate        audio-email.pl llamaba a sox con -2/-s, eliminados en SoX 14.4
+ *                 (EL9/EL10): el adjunto era el texto de uso de SoX
  *
- * Behaviour is exercised with the real files where they load standalone
- * (each case runs in its own php child with error_reporting=-1); the rest is
- * pinned at source level, like superfecta_fixes_test.php.
+ * El comportamiento se ejercita con los archivos reales donde cargan de forma independiente
+ * (cada caso se ejecuta en su propio hijo php con error_reporting=-1); el resto se
+ * fija a nivel de código fuente, como superfecta_fixes_test.php.
  *
  * Usage: php framework/tests/optional_modules_migration_test.php
- *        (OPTMODS_ROOT=<tree> runs it against another checkout)
+ *        (OPTMODS_ROOT=<árbol> la ejecuta contra otra copia del código)
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
  */
 
@@ -48,7 +48,7 @@ function no_problems($name, $out) {
 	$p = array_values(preg_grep('/(Warning|Notice|Deprecated|Fatal error|Uncaught)\b.*:/', explode("\n", $out)));
 	check("$name: no PHP warnings/notices/deprecations", !$p, implode("\n  ", array_slice($p, 0, 6)));
 }
-/* text from the line starting with $start up to the next line that is exactly $end */
+/* texto desde la línea que empieza con $start hasta la siguiente línea que es exactamente $end */
 function snippet($file, $start, $end) {
 	$src = file_get_contents($file);
 	$a = strpos($src, $start);
@@ -78,7 +78,7 @@ if ($case === null) {
 		}
 		exec('rm -rf '.escapeshellarg($scratch));
 	}
-	/* digium_phones: uninstall drops every table install creates */
+	/* digium_phones: la desinstalación elimina todas las tablas que crea la instalación */
 $dp_root = $root;
 $dp_inst = file_get_contents($dp_root.'/digium_phones/install.php');
 $dp_unin = file_get_contents($dp_root.'/digium_phones/uninstall.php');
@@ -179,7 +179,7 @@ case 'fax':
 	}
 	$f = file_get_contents($root.'/fax/functions.inc.php');
 	foreach (array('fax_check_destinations', 'fax_configpageload') as $fn) {
-		/* web-context functions: $version is only set by retrieve_conf */
+		/* funciones del contexto web: $version solo la fija retrieve_conf */
 		$a = strpos($f, "function $fn(");
 		$vc = $a === false ? false : strpos($f, 'version_compare(', $a);
 		check("fax $fn: version_compare() never receives a NULL \$version",
@@ -205,7 +205,7 @@ case 'superfecta_install':
 	break;
 
 case 'superfecta_ami':
-	/* web branch of includes/config.php: $amp_conf set, no $astman yet */
+	/* rama web de includes/config.php: $amp_conf definido, aún sin $astman */
 	$web = $scratch.'/web';
 	mkdir($web.'/admin/libraries', 0700, true);
 	mkdir($web.'/admin/modules/framework/amp_conf/var/www/html/admin/libraries', 0700, true);

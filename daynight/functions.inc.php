@@ -5,7 +5,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //  Copyright 2013 Schmooze Com Inc.
 //  Copyright 2022 Issabel Foundation
 //
-// Class To Create, Access and Change DAYNIGHT objects in the dialplan
+// Clase para crear, acceder y cambiar objetos DAYNIGHT en el dialplan
 //
 class dayNightObject {
 
@@ -13,7 +13,7 @@ class dayNightObject {
     var $DEVSTATE;
 
 
-    // contstructor
+    // constructor
     function __construct($item) {
         global $amp_conf;
         $this->id = $item;
@@ -33,7 +33,7 @@ class dayNightObject {
         if ($astman != null) {
             $mode = $astman->database_get("DAYNIGHT","C".$this->id);
             if ($mode != "DAY" && $mode != "NIGHT") {
-                // TODO: should this return an error?
+                // TODO: ¿debería devolver un error?
                 return false;
             } else {
                 return $mode;
@@ -109,8 +109,8 @@ class dayNightObject {
     }
 }
 
-// The destinations this module provides
-// returns a associative arrays with keys 'destination' and 'description'
+// Los destinos que provee este módulo
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
 function daynight_destinations() {
 
     $list = daynight_list();
@@ -124,7 +124,7 @@ function daynight_destinations() {
         $extens[] = array('destination' => 'app-daynight,'.$item['ext'].',1', 'description' => $description);
     }
 
-    // return an associative array with destination and description
+    // devuelve un arreglo asociativo con el destino y la descripción
     if (isset($extens)) 
         return $extens;
     else
@@ -169,7 +169,7 @@ function daynight_get_config($engine) {
     switch($engine) {
         case "asterisk":
 
-            $id = "app-daynight"; // The context to be included
+            $id = "app-daynight"; // El contexto a incluir
 
             $list = daynight_list();
 
@@ -196,7 +196,7 @@ function daynight_toggle() {
     $day_recording = daynight_recording('day');
     $night_recording = daynight_recording('night');
     
-    $id = "app-daynight-toggle"; // The context to be included
+    $id = "app-daynight-toggle"; // El contexto a incluir
     foreach ($list as $item) {
         $index = $item['ext'];
         $fcc = new featurecode('daynight', 'toggle-mode-'.$index);
@@ -214,7 +214,7 @@ function daynight_toggle() {
             $ext->add($id, $c, '', new ext_authenticate($passwords[$index]));
         }
         $ext->add($id, $c, '', new ext_setvar('INDEXES', $index));
-    // Depends on featurecode.sln which is provided in core's sound files
+    // Depende de featurecode.sln, que viene en los archivos de sonido de core
     //
         $day_file = "beep&silence/1&featurecode&digits/{$index}&de-activated";
         $night_file = "beep&silence/1&featurecode&digits/{$index}&activated";
@@ -228,7 +228,7 @@ function daynight_toggle() {
     }
 
     if ($got_code) {
-        $ext->addInclude('from-internal-additional', $id, _dgettext('daynight','Call Flow')); // Add the include from from-internal
+        $ext->addInclude('from-internal-additional', $id, _dgettext('daynight','Call Flow')); // Agregar el include desde from-internal
 
         $fcc = new featurecode('daynight', 'toggle-mode-all');
         $c = $fcc->getCodeActive();
@@ -238,7 +238,7 @@ function daynight_toggle() {
             $ext->add($id, $c, '', new ext_goto($id.',${EXTEN}*${AMPUSER},1'));
 
             $userFCs = array();
-            // Some commercial stuff, comment it out
+            // Algo comercial; se deja comentado
             /*
             if ($bmo && $bmo->Cos && $bmo->Cos->isLicensed()) {
                 $cos = $bmo->Cos;
@@ -292,8 +292,8 @@ function daynight_toggle() {
         }
 
         $c='s';
-        /* If any are on, all will be turned off.
-         * Otherwise, all will be turned on.
+        /* Si alguno está activado, todos se desactivarán.
+         * De lo contrario, todos se activarán.
          */
         $ext->add($id, $c, '', new ext_setvar('LOOPCNT', '${FIELDQTY(INDEXES,&)}'));
         $ext->add($id, $c, '', new ext_setvar('ITER', '1'));
@@ -350,7 +350,7 @@ function daynight_get_avail() {
     return $list;
 }
 
-//get the existing daynight codes
+//obtener los códigos daynight existentes
 function daynight_list() {
     $results = sql("SELECT ext, dest FROM daynight WHERE dmode = 'fc_description' ORDER BY ext","getAll",DB_FETCHMODE_ASSOC);
     if(is_array($results)){
@@ -365,7 +365,7 @@ function daynight_list() {
     }
 }
 
-//get the existing password codes
+//obtener los códigos de contraseña existentes
 function daynight_passwords() {
     $results = sql("SELECT ext, dest FROM daynight WHERE dmode = 'password'","getAll",DB_FETCHMODE_ASSOC);
     if(is_array($results)){
@@ -380,7 +380,7 @@ function daynight_passwords() {
     }
 }
 
-//get the existing daynight recordings
+//obtener las grabaciones daynight existentes
 //$mode is either 'day' or 'night'
 function daynight_recording($mode) {
     $results = sql("SELECT ext, dest FROM daynight WHERE dmode = '".$mode."_recording_id'","getAll",DB_FETCHMODE_ASSOC);
@@ -399,10 +399,10 @@ function daynight_recording($mode) {
 function daynight_edit($post, $id=0) {
     global $db;
 
-    // TODO: Probably have separate add and edit (and change in page.daynight.php also)
-    //       Need to set the day/night mode in the system if new
+    // TODO: Probablemente separar agregar y editar (y cambiarlo también en page.daynight.php)
+    //       Es necesario establecer el modo day/night en el sistema si es nuevo
 
-    // Delete all the old dests
+    // Eliminar todos los destinos antiguos
     sql("DELETE FROM daynight WHERE dmode IN ('day', 'night', 'password', 'fc_description','day_recording_id','night_recording_id') AND ext = '$id'");
 
     $day   = isset($post[$post['goto0']])?$post[$post['goto0']]:'';
@@ -443,7 +443,7 @@ function daynight_edit($post, $id=0) {
 
 function daynight_del($id){
 
-    // TODO: delete ASTDB entry when deleting the mode
+    // TODO: eliminar la entrada de ASTDB al eliminar el modo
     //
     $results = sql("DELETE FROM daynight WHERE ext = \"$id\"","query");
 
@@ -523,12 +523,12 @@ function daynight_change_destination($old_dest, $new_dest) {
 
 //-----------------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------------
-// TIMECONDITIONS HOOK:
+// HOOK DE TIMECONDITIONS:
 //
-// Helper Functions
+// Funciones auxiliares
 //
 
-// Note only one of these should be set, a feature code can't be associated with both the day and night mode
+// Nota: solo uno de estos debe estar establecido; un código de función no puede asociarse con el modo day y night a la vez
 function daynight_get_timecondition($id=0) {
     global $db;
 
@@ -537,7 +537,7 @@ function daynight_get_timecondition($id=0) {
     if(DB::IsError($res)) {
         return null;
     }
-    // we will start the loop but only return the first occurence since there should only be one
+    // iniciaremos el bucle pero solo devolveremos la primera ocurrencia, ya que solo debería haber una
     if (empty($res)) {
         return array('ext' => '', 'dmode' => '');
     } else {
@@ -574,7 +574,7 @@ function daynight_edit_timecondition($viewing_extdisplay, $daynight_ref) {
 function daynight_add_timecondition($daynight_ref) { 
     global $db;
 
-    // We don't know what the new timecondition id is yet so we will put a place holder and check it when the page reloads
+    // Aún no sabemos cuál es el nuevo id de timecondition, así que pondremos un marcador y lo revisaremos cuando la página se recargue
     //
     daynight_edit_timecondition('add', $daynight_ref);
 }
@@ -588,7 +588,7 @@ function daynight_checkadd_timecondition() {
         return null;
     }
 
-    // If we find anything, then we get the highest timeconditions_id which should be the last one inserted
+    // Si encontramos algo, obtenemos el timeconditions_id más alto, que debería ser el último insertado
     //
     if (! empty($res)) {
 
@@ -613,13 +613,13 @@ function daynight_del_timecondition($viewing_extdisplay) {
 }
 
 // -----------------------------------------------------------------
-// Hooks to associate a daynight featurecode with a timecondition
+// Hooks para asociar un featurecode de daynight con una timecondition
 //
 function daynight_hook_timeconditions($viewing_extdisplay, $target_menuid) {
     global $tabindex;
     global $amp_conf;
     switch ($target_menuid) {
-        // only provide display for timeconditions
+        // solo mostrar para timeconditions
         case 'timeconditions':
             $current = daynight_get_timecondition($viewing_extdisplay);
       if (!$amp_conf['DAYNIGHTTCHOOK'] && $current['ext'] == '') {
@@ -658,19 +658,19 @@ function daynight_hookProcess_timeconditions($viewing_extdisplay, $request) {
 
     $daynight_ref = isset($request['daynight_ref']) ? $request['daynight_ref'] : '';
 
-    // Do the un-natural act of checking to see if the last call was an add
-    // in which case we left a place holder for the timeconditions_id and we
-    // need to go up-date it
+    // Hacer el acto poco natural de comprobar si la última llamada fue un add,
+    // en cuyo caso dejamos un marcador para el timeconditions_id y
+    // hay que actualizarlo
     //
-    // This is necessary because this process hook is called prior to the
-    // creation of the timecondition from the timeconditions module
+    // Esto es necesario porque este hook de proceso se llama antes de la
+    // creación de la timecondition desde el módulo timeconditions
     //
     if(!isset($request['action']) ) {
         daynight_checkadd_timecondition($daynight_ref);
     } else {
         switch ($request['action'])    {
             case 'add':
-                // we don't have an viewing_extdisplay at this point
+                // no tenemos un viewing_extdisplay en este punto
                 daynight_add_timecondition($daynight_ref);
                 break;
             case 'delete':
@@ -683,10 +683,10 @@ function daynight_hookProcess_timeconditions($viewing_extdisplay, $request) {
     }
 }
 
-// Splice into the timecondition dialplan and put an override if associated with a daynight mode code
+// Hacer splice en el dialplan de la timecondition y poner un override si está asociada a un código de modo daynight
 //
 function daynight_hookGet_config($engine) {
-    global $ext;  // is this the best way to pass this?
+    global $ext;  // ¿es esta la mejor forma de pasar esto?
     switch($engine) {
         case "asterisk":
             if (! function_exists('timeconditions_get')) {

@@ -6,14 +6,14 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 class music_conf {
 
-	// return the filename to write
+	// devuelve el nombre de archivo a escribir
 	function get_filename() {
 		return "musiconhold_additional.conf";
 	}
-	// return the output that goes in the file
+	// devuelve la salida que va en el archivo
 	function generateConf() {
 		global $amp_conf;
-		global $version; //asterisk version
+		global $version; //versión de asterisk
 		$path_to_moh_dir = $amp_conf['ASTDATADIR'].'/'.$amp_conf['MOHDIR'];
 		$output = "";
 
@@ -30,8 +30,8 @@ class music_conf {
 			}
 
 			foreach ($tresults as $tresult)  {
-				// hack - but his is all a hack until redone, in functions, etc.
-				// this puts a none category to allow no music to be chosen
+				// hack, pero todo esto es un hack hasta que se rehaga, en functions, etc.
+				// esto agrega una categoría none para permitir no elegir música
 				//
 				if ($tresult == "none") {
 					$dir = $path_to_moh_dir."/.nomusic_reserved";
@@ -65,7 +65,7 @@ function music_makemusiccategory($path_to_dir) {
 function music_list($path=null) {
   if ($path === null) {
     global $amp_conf;
-    // to get through possible upgrade gltiches, check if set
+    // para sortear posibles problemas de actualización, verificar si está establecido
     if (!isset($amp_conf['MOHDIR'])) {
       $amp_conf['MOHDIR'] = '/mohmp3';
     }
@@ -89,7 +89,7 @@ function music_list($path=null) {
 	}
 	if (isset($filearray)) {
 		sort($filearray);
-		// add a none categoy for no music
+		// agregar una categoría none para no usar música
 		if (!in_array("none",$filearray)) {
 			$filearray[($i++)] = "none";
 		}
@@ -101,52 +101,52 @@ function music_list($path=null) {
 
 function music_rmdirr($dirname)
 {
-	// Sanity check
+	// Verificación de coherencia
 	if (!file_exists($dirname)) {
 		print "$dirname Doesn't exist\n";
 		return false;
 	}
  
-	// Simple delete for a file
+	// Eliminación simple de un archivo
 	if (is_file($dirname)) {
 		return unlink($dirname);
 	}
  
-	// Loop through the folder
+	// Recorrer la carpeta
 	$dir = dir($dirname);
 	while (false !== $entry = $dir->read()) {
-		// Skip pointers
+		// Omitir los punteros
 		if ($entry == '.' || $entry == '..') {
 			continue;
 		}
  
-		// Recurse
+		// Recursión
 		music_rmdirr("$dirname/$entry");
 	}
  
-	// Clean up
+	// Limpiar
 	$dir->close();
 	return rmdir($dirname);
 }
 
 /*
- * Return a validated MoH file name, or false when $name may not be used.
+ * Devuelve un nombre de archivo MoH validado, o false cuando $name no puede usarse.
  *
- * Uploaded file names are attacker-influenced data: they are used to build
- * destination paths and command lines (sox/mpg123/lame), so anything that is
- * not a plain audio file name is rejected here instead of being escaped on
- * use. Rules:
- *   - must be a non-empty string (forged multipart array names rejected)
- *   - no path separators ("/" or "\") anywhere: traversal names are rejected
- *     outright, not silently stripped
- *   - basename only, as defense in depth
- *   - whitelist: letters, digits, spaces, dot, hyphen, underscore; must start
- *     with an alphanumeric character (blocks ".." and hidden/control files
- *     such as .random/.custom used by this module); at most 100 characters
- *   - control characters and shell metacharacters are outside the whitelist
+ * Los nombres de archivos subidos son datos influenciables por un atacante: se usan para construir
+ * rutas de destino y líneas de comandos (sox/mpg123/lame), por lo que todo lo que
+ * no sea un nombre de archivo de audio simple se rechaza aquí en lugar de escaparse al
+ * usarse. Reglas:
+ *   - debe ser una cadena no vacía (se rechazan nombres de arreglo multipart falsificados)
+ *   - sin separadores de ruta ("/" o "\") en ningún lugar: los nombres con recorrido de directorios se rechazan
+ *     por completo, no se eliminan en silencio
+ *   - solo basename, como defensa en profundidad
+ *   - lista blanca: letras, dígitos, espacios, punto, guion y guion bajo; debe empezar
+ *     con un carácter alfanumérico (bloquea ".." y archivos ocultos/de control
+ *     como .random/.custom que usa este módulo); máximo 100 caracteres
+ *   - los caracteres de control y los metacaracteres de shell quedan fuera de la lista blanca
  *
- * The whitelist also excludes every shell metacharacter, so the returned name
- * is safe for escapeshellarg() quoting in process_mohfile().
+ * La lista blanca también excluye todo metacaracter de shell, por lo que el nombre devuelto
+ * es seguro para el entrecomillado con escapeshellarg() en process_mohfile().
  */
 function music_validate_filename($name) {
 	if (!is_string($name) || $name === '') {

@@ -5,36 +5,36 @@
  * @version 3
  */
 require_once(dirname(__FILE__) . "/config.php");
-//Determine CLI or HTTP
+//Determina si es CLI o HTTP
 if (php_sapi_name() == 'cli' && empty($_SERVER['REMOTE_ADDR'])) {
     $cli = true;
     /**
-     * CLI Options:
-     * d = Debug
-     * s = Scheme
-     * m = multifecta ID
-     * r = Source (For Multifecta)
-     * t = trunk info (from agi)
+     * Opciones de CLI:
+     * d = Depuración
+     * s = Esquema (Scheme)
+     * m = ID de multifecta
+     * r = Fuente (para Multifecta)
+     * t = información de la troncal (desde agi)
      * 
-     * Trunk Info:
-     * channel = Channel Call came in from
-     * language = language of channel
+     * Información de la troncal:
+     * channel = Canal del que entró la llamada
+     * language = idioma del canal
      * type = SIP/IAX/DAHDI/ZAP
-     * uniqueid = Asterisk Unique Value
-     * callerid = CID From Asterisk
-     * calleridname = CNAME From Asterisk
-     * did = DID of Channel
-     * context = context of channel
+     * uniqueid = Valor único de Asterisk
+     * callerid = CID de Asterisk
+     * calleridname = CNAME de Asterisk
+     * did = DID del canal
+     * context = contexto del canal
      */
     $shortopts = "d:s:m:r:t:";
     $options = getopt($shortopts);
     if (isset($options)) {
-        //Add the "base_" to anything but ALL
+        //Agrega el "base_" a todo excepto ALL
         $scheme_name_request = ($options['s'] == 'ALL') ? 'ALL' : "base_" . $options['s'];
-        //Debug goes to 0 if not set
+        //Debug pasa a 0 si no está establecido
         $debug = isset($options['d']) ? $options['d'] : 0;
 
-        //AGI Trunk values
+        //Valores de la troncal AGI
         $trunk_info_temp = isset($options['t']) ? unserialize(base64_decode($options['t'])) : array();
         if (!isset($options['m'])) {
             $trunk_info = array(
@@ -51,7 +51,7 @@ if (php_sapi_name() == 'cli' && empty($_SERVER['REMOTE_ADDR'])) {
             $trunk_info = isset($options['t']) ? unserialize(base64_decode($options['t'])) : array();
         }
         
-        //Multifecta only 
+        //Solo Multifecta
         $multifecta_id = isset($options['m']) ? $options['m'] : false;
         $source = isset($options['r']) ? $options['r'] : false;
     }
@@ -81,11 +81,11 @@ if (php_sapi_name() == 'cli' && empty($_SERVER['REMOTE_ADDR'])) {
     );
 }
 
-//Remove all invalid characters from number! (\D = Anything other than a digit)
+//¡Quita todos los caracteres inválidos del número! (\D = cualquier cosa que no sea un dígito)
 $trunk_info['callerid'] = preg_replace('/\D/i', '', $trunk_info['callerid']);
 $trunk_info['did'] = preg_replace('/\D/i', '', $trunk_info['did']);
 
-//Die on Scheme unknown
+//Termina si el esquema es desconocido
 if ((trim($scheme_name_request) == '') OR ($scheme_name_request == 'ALL')) {
     if ((!$cli) OR ($scheme_name_request == 'ALL')) {
         $sql = 'SELECT source, value FROM superfectaconfig WHERE field =  \'order\' and value+0 > 0 ORDER BY  abs(`superfectaconfig`.`value`) ASC';
@@ -113,7 +113,7 @@ if (empty($trunk_info['callerid']) && !is_int($trunk_info['callerid'])) {
 foreach ($scheme_name_array as $list) {
     $scheme_name = $list;
 
-    //Get Scheme Params
+    //Obtiene los parámetros del esquema
     $param = array();
     $query = "SELECT * FROM superfectaconfig";
 
@@ -157,13 +157,13 @@ foreach ($scheme_name_array as $list) {
     $superfecta->setCLI($cli);
     $superfecta->setDID($trunk_info['did']);
 
-    //We only want to run all of this if it's a parent-multifecta or the original code (single-fecta), No need to run this for every child
+    //Solo queremos ejecutar todo esto si es un multifecta padre o el código original (single-fecta); no hace falta ejecutarlo para cada hijo
     if (($superfecta->isDebug()) && ($superfecta->is_master())) {
-        // If debugging, report all errors
+        // Si se está depurando, reporta todos los errores
         if ($superfecta->isDebug(3)) {
-            error_reporting(E_ALL | E_NOTICE); //strict is way too much information! :-( 
+            error_reporting(E_ALL | E_NOTICE); //strict da demasiada información! :-( 
         } else {
-            error_reporting(E_ALL); // -1 was not letting me see the wood for the trees.
+            error_reporting(E_ALL); // -1 no me dejaba ver el bosque por los árboles.
         }
         ini_set('display_errors', '1');
         $superfecta->outn("<strong>Debug is on and set at level " . $superfecta->getDebug() . "</strong>");
@@ -183,16 +183,16 @@ foreach ($scheme_name_array as $list) {
         $superfecta->debug_log[] = "[". time()."][0] Trunk Values:".print_r($trunk_info, TRUE);
     }
     
-    //Strip +1 or +2 or etc....
+    //Quita +1 o +2 o etc....
     $trunk_info['callerid'] = preg_replace('/^\+[1-9]/', '', $trunk_info['callerid']);
     
     $superfecta->set_CurlTimeout($scheme_param['Curl_Timeout']);
 
     $run_this_scheme = true;
 
-    //We only want to run all of this if it's a parent-multifecta or the original code (single-fecta), No need to run this for every child
+    //Solo queremos ejecutar todo esto si es un multifecta padre o el código original (single-fecta); no hace falta ejecutarlo para cada hijo
     if ($superfecta->is_master()) {
-        // Determine if this is the correct DID, if this scheme is limited to a DID.
+        // Determina si este es el DID correcto, si este esquema está limitado a un DID.
         $rule_match = $superfecta->match_pattern_all((isset($scheme_param['DID'])) ? $scheme_param['DID'] : '', $trunk_info['did']);
         if ($rule_match['number']) {
             $superfecta->outn("Matched DID Rule: '" . $rule_match['pattern'] . "' with '" . $rule_match['number'] . "'");
@@ -201,7 +201,7 @@ foreach ($scheme_name_array as $list) {
             $run_this_scheme = false;
         }
 
-        // Determine if the CID matches any patterns defined for this scheme
+        // Determina si el CID coincide con algún patrón definido para este esquema
         $rule_match = $superfecta->match_pattern_all((isset($scheme_param['CID_rules'])) ? $scheme_param['CID_rules'] : '', $trunk_info['callerid']);
         if ($rule_match['number'] && $run_this_scheme) {
             $superfecta->outn("Matched CID Rule: '" . $rule_match['pattern'] . "' with '" . $rule_match['number'] . "'");
@@ -211,8 +211,8 @@ foreach ($scheme_name_array as $list) {
             $run_this_scheme = false;
         }
 
-        //if a prefix lookup is enabled, look it up, and truncate the result to 10 characters
-        ///Clean these up, set NULL values instead of blanks then don't check for ''
+        //si la búsqueda de prefijo está habilitada, la busca y trunca el resultado a 10 caracteres
+        ///Limpiar esto: establecer valores NULL en lugar de vacíos y luego no verificar ''
         $superfecta->set_Prefix('');
         if ((isset($scheme_param['Prefix_URL'])) && (trim($scheme_param['Prefix_URL']) != '')) {
             $start_time = $superfecta->mctime_float();
@@ -242,23 +242,23 @@ foreach ($scheme_name_array as $list) {
                 if ($superfecta->isCharSetIA5()) {
                     $callerid = $superfecta->stripAccents($callerid);
                 }
-                //Why?
+                //¿Por qué?
                 $callerid = preg_replace("/[\";']/", "", $callerid);
-                //limit caller id to the first 60 char
+                //limita el caller id a los primeros 60 caracteres
                 $callerid = substr($callerid, 0, 60);
             }
 
-            //Send the result to the post processors for each module
+            //Envía el resultado a los post procesadores de cada módulo
             $superfecta->send_results($callerid);
 
-            //Set Spam text
+            //Establece el texto de Spam
             $spam_text = ($superfecta->isSpam()) ? $scheme_param['SPAM_Text'] : '';
 
-            //Set Spam Destination
+            //Establece el destino de Spam
             $spam_dest = (!empty($scheme_param['spam_interceptor']) && ($scheme_param['spam_interceptor'] == 'Y')) ? $scheme_param['spam_destination'] : '';
             $spam_dest = ($superfecta->get_SpamCount() >= ($scheme_param['SPAM_threshold'] ?? null)) ? $spam_dest : '';
 
-            //Send out final data
+            //Envía los datos finales
             if (!$superfecta->isDebug()) {
                 if ($cli) {
                     if ($callerid != '') {
@@ -269,11 +269,11 @@ foreach ($scheme_name_array as $list) {
                         if(!empty($superfecta->debug_log)) {
                             file_put_contents(dirname(dirname(__FILE__))."/logs/debug-log-".time(), implode("\n", $superfecta->debug_log));
                         }
-                        //This takes us out of the loop so that we don't get multiple returned results like: AndrewNAGY,ANDREWAndrewWIRELESS CALLER
+                        //Esto nos saca del bucle para no recibir varios resultados devueltos como: AndrewNAGY,ANDREWAndrewWIRELESS CALLER
                         break;
                     }
                 } else {
-                    //We are still web-bing it up, just don't want any crap to be shown. so lets only show the scheme
+                    //Seguimos en modo web, solo que no queremos que se muestre basura. Así que mostremos solo el esquema
                     $superfecta->outn($scheme_name . ": " . $spam_text . " " . $superfecta->get_Prefix() . $callerid);
                 }
             } else {
@@ -288,7 +288,7 @@ foreach ($scheme_name_array as $list) {
                 $superfecta->outn("<hr>");
             }
             
-            //Debug log
+            //Log de depuración
             if(!empty($superfecta->debug_log)) {
 				if(!file_exists(dirname(dirname(__FILE__))."/logs")) {
 					mkdir(dirname(dirname(__FILE__))."/logs");
@@ -303,12 +303,12 @@ foreach ($scheme_name_array as $list) {
             $callerid = $superfecta->get_results();
         }
     }
-	//cleanup
+	//limpieza
 	if(file_exists(dirname(dirname(__FILE__))."/logs")) {
-		$files = glob(dirname(dirname(__FILE__))."/logs/*"); // get all file names
-		foreach($files as $file){ // iterate files
+		$files = glob(dirname(dirname(__FILE__))."/logs/*"); // obtiene todos los nombres de archivo
+		foreach($files as $file){ // itera los archivos
 		  if(is_file($file))
-		    unlink($file); // delete file
+		    unlink($file); // elimina el archivo
 		}
 	}
 	if(file_exists(dirname(dirname(__FILE__)).'/log')) {

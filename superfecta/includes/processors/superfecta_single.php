@@ -47,7 +47,7 @@ class superfecta_single extends superfecta_base {
             if (file_exists($source_name)) {
                 require_once($source_name);
                 $source_class = NEW $data;
-                //Gotta be a better way to do this
+                //Tiene que haber una mejor forma de hacer esto
                 $source_class->setDebug($this->getDebug());
                 $source_class->set_AmpConf($this->amp_conf);
                 $source_class->set_DB($this->db);
@@ -98,7 +98,7 @@ class superfecta_single extends superfecta_base {
         $this->DebugPrint("Post CID retrieval processing.");
 
         foreach ($sources as $source_name) {
-            // Run the source
+            // Ejecuta la fuente
             $sql = "SELECT field,value FROM superfectaconfig WHERE source = ?";
             $run_param = $this->db->getAssoc($sql, false, array($this->scheme_name . "_" . $source_name));
             if (DB::IsError($run_param)) {
@@ -121,7 +121,7 @@ class superfecta_single extends superfecta_base {
         }
     }
 
-    //Run this when web debug is initiated
+    //Ejecuta esto cuando se inicia la depuración web
     function web_debug() {
         return($this->get_results());
     }

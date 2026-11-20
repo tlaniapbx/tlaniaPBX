@@ -14,7 +14,7 @@ if (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on') {
     $isSecure = true;
 }
 
-// Lite weight popup code here, don't need everything else below
+// Código ligero de ventana emergente aquí, no hace falta todo lo demás de abajo
 //
 
 switch ($action) {
@@ -28,7 +28,7 @@ switch ($action) {
 }
 
 $id          =  isset($_REQUEST['id'])&&!isset($_REQUEST['Cancel'])?$_REQUEST['id']:'';
-// recording ids are integers: anything else never reaches SQL or the page
+// los ids de grabación son enteros: cualquier otra cosa nunca llega a SQL ni a la página
 if (!is_string($id) || !ctype_digit($id)) $id = '';
 $extdisplay  =  isset($_REQUEST['extdisplay'])&&!isset($_REQUEST['Cancel'])?$_REQUEST['extdisplay']:'';
 if($id=='' & $extdisplay !='') $id=$extdisplay;
@@ -47,15 +47,15 @@ $default_pos = 0;
 $astsnd = isset($asterisk_conf['astdatadir'])?$asterisk_conf['astdatadir']:'/var/lib/asterisk';
 $astsnd .= "/sounds/";
 
-// check ctype_digit() to avoid very obscure vulnerability that can be made if certain proxy's are used
-// with the PBX system
+// comprobar ctype_digit() para evitar una vulnerabilidad muy oscura que puede darse si se usan ciertos proxies
+// con el sistema PBX
 if (empty($usersnum) || !ctype_digit($usersnum)) {
     $dest = "unnumbered-";
 } else {
     $dest = "{$usersnum}-";
 }
 
-// get feature codes for diplay purposes
+// obtener los códigos de función para mostrarlos
 $fcc      = new featurecode('recordings', 'record_save');
 $fc_save  = $fcc->getCodeActive();
 unset($fcc);
@@ -94,7 +94,7 @@ switch ($action) {
             $result=json_decode($output,1);
             if($result['status']=='success') {
                 $filePath = str_replace($amp_conf['ASTDATADIR']."/sounds/","",$result['file']);
-                $extension = pathinfo($filePath, PATHINFO_EXTENSION); // Extract the extension
+                $extension = pathinfo($filePath, PATHINFO_EXTENSION); // Extraer la extensión
                 $addfile = preg_replace('/\.[^.]+$/', '', $filePath);
                 if(recordings_add($rname, $addfile, $text)) {
                     $id = recordings_get_id($addfile);
@@ -136,7 +136,7 @@ switch ($action) {
         recording_editpage($id, null);
         break;
     case "recorded":
-        // Clean up the filename,suffix, take out any nasty characters
+        // Limpiar el nombre de archivo y el sufijo, quitando caracteres peligrosos
         $filename = escapeshellcmd(strtr($rname, '/ ', '__'));
         $suffix = escapeshellcmd(strtr($suffix, '/ ', '__'));
         if (!file_exists($astsnd."custom")) {
@@ -148,7 +148,7 @@ switch ($action) {
                 redirect_standard();
             }
         } else {
-            // can't rename a file from one partition to another, must use mv or cp
+            // no se puede renombrar un archivo de una partición a otra, hay que usar mv o cp
             // rename($recordings_save_path."{$dest}ivrrecording.wav",$recordings_astsnd_path."custom/{$filename}.wav");
             if (!file_exists($recordings_save_path."{$dest}ivrrecording.$suffix")) {
                 $error = __("[ERROR] The Recorded File Does Not exists:")."<br/><br/>";
@@ -205,7 +205,7 @@ switch ($action) {
     case "edit":
         $arr = recordings_get($id);
         $filename=$arr['filename'];
-        // Check all possibilities of uploaded file types.
+        // Comprobar todas las posibilidades de tipos de archivo subido.
         $valid = Array("au","g723","g723sf","g729","gsm","h263","ilbc","mp3","ogg","pcm","alaw","ulaw","al","ul","mu","sln","raw","vox","WAV","wav","wav49");
         $fileexists = false;
         if (strpos($filename, '&') === false) {
@@ -474,7 +474,7 @@ echo "activate_tab($tab);\n";
         move_uploaded_file($_FILES['ivrfile']['tmp_name'], $destfilename);
         
         if(isset($_POST['fname'])) {
-            // downsample
+            // reducir el muestreo (downsample)
             $convertido = preg_replace("/\.wav/","-downsample.wav",$destfilename);
             exec("sox $destfilename -r 8000 $convertido");
             unlink($destfilename);
@@ -637,7 +637,7 @@ function recording_editpage($id, $num, $warn_message='') {
     </tr>
 
 <?php
-    // This was being called twice: $rec = recordings_get($id);
+    // Esto se estaba llamando dos veces: $rec = recordings_get($id);
     $rec = $this_recording;
     $fn = $rec['filename'];
     $files = explode('&', $fn);
@@ -649,10 +649,10 @@ function recording_editpage($id, $num, $warn_message='') {
         $sndfile_html .=  recordings_display_sndfile($item, $counter, $arraymax, $recordings_astsnd_path, $rec['fcode']);
         $counter++;
 
-        // create the jquery autofill statements in advance of the next iteration or the blank one at the end
-        // on mouseover to the <td> element (since select doesn't have mouseover event), we clone the populated
-        // select options and put them into this one which is created just with the selected tag. Then set the
-        // selected value based on what is in the hidden tag. (we skip the hidden tag but for now ...)
+        // crear las sentencias jquery de autorrelleno antes de la siguiente iteración o la vacía del final
+        // en el mouseover sobre el elemento <td> (ya que select no tiene evento mouseover), clonamos las
+        // opciones del select poblado y las ponemos en este, que se crea solo con la etiqueta selected. Luego se establece el
+        // valor seleccionado según lo que haya en la etiqueta oculta. (omitimos la etiqueta oculta pero por ahora ...)
         //
         $jq_autofill .= '
         $("#sysrec'.$counter.'").parent().one("mouseover", function(){
@@ -718,11 +718,11 @@ function recording_editpage($id, $num, $warn_message='') {
     <?php echo __("Files");?>:<br />
     <table>
     <?php
-    // globals seem to busted in PHP5 define here for now
+    // los globales parecen estar rotos en PHP5, definir aquí por ahora
     $recordings_astsnd_path = isset($asterisk_conf['astdatadir'])?$asterisk_conf['astdatadir']:'/var/lib/asterisk';
     $recordings_astsnd_path .= "/sounds/";
 
-    // recordings_display_sndfile functions need to be run above so we have $default_pos set
+    // las funciones recordings_display_sndfile deben ejecutarse arriba para tener $default_pos establecido
     //
     echo $sndfile_html;
     ?>
@@ -788,11 +788,11 @@ function recording_sidebar($id, $num) {
     $rnaventries[] = array(-1,__("Built-in Recordings"),'','',"&usersnum=".urlencode((string)$num)."&action=system");
     $tresults   = recordings_list();
     foreach($tresults as $tresult) {
-        // result[0] = record id
-        // result[1] = record name
-        // result[2] = id to print
-        // result[3] = extra css class
-        // result[4] = custom param
+        // result[0] = id del registro
+        // result[1] = nombre del registro
+        // result[2] = id a imprimir
+        // result[3] = clase css extra
+        // result[4] = parámetro personalizado
         $rnaventries[] = array($tresult[0],htmlspecialchars((string)$tresult[1], ENT_QUOTES, 'UTF-8'),'','',"&usersnum=".urlencode($num)."&action=edit");
     }
     drawListMenu($rnaventries, $type, $display, $extdisplay);
@@ -882,7 +882,7 @@ function recordings_display_sndfile($item, $count, $max, $astpath, $fcode) {
     $hidden_state = $fcode == 0 ? "" : "style='visibility:hidden' ";
 
     $html_text = "";
-    // Note that when using this, it needs a <table> definition around it.
+    // Nótese que al usar esto, necesita una definición <table> alrededor.
 
     if ($count == 0) {
         $astsnd = isset($asterisk_conf['astdatadir'])?$asterisk_conf['astdatadir']:'/var/lib/asterisk';
@@ -892,7 +892,7 @@ function recordings_display_sndfile($item, $count, $max, $astpath, $fcode) {
         $html_txt .=  '<option value=""'.($item == '' ? ' SELECTED' : '')."></option>\n";
         $index=0;
         foreach ($sysrecs as $sr) {
-            // value= not needed since text and value are same
+            // value= no es necesario ya que el texto y el valor son iguales
             //
             $html_txt .=  '<option '.($sr == $item ? ' SELECTED' : '').">$sr</option>\n";
             if ($sr == $item) {

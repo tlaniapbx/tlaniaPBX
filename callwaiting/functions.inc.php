@@ -7,7 +7,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 function callwaiting_get_config($engine) {
 	$modulename = 'callwaiting';
 	
-	// This generates the dialplan
+	// Esto genera el dialplan
 	global $ext;  
 	switch($engine) {
 		case "asterisk":
@@ -35,9 +35,9 @@ function callwaiting_get_config($engine) {
 function callwaiting_cwon($c) {
 	global $ext;
 
-	$id = "app-callwaiting-cwon"; // The context to be included
+	$id = "app-callwaiting-cwon"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('callwaiting','Call Waiting - Activate')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('callwaiting','Call Waiting - Activate')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
@@ -51,9 +51,9 @@ function callwaiting_cwon($c) {
 function callwaiting_cwoff($c) {
 	global $ext;
 
-	$id = "app-callwaiting-cwoff"; // The context to be included
+	$id = "app-callwaiting-cwoff"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('callwaiting','Call Waiting - Deactivate')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('callwaiting','Call Waiting - Deactivate')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)

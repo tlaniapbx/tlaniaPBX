@@ -2,7 +2,7 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /**
  * @file
- * plays recording file
+ * reproduce el archivo de grabación
  */
 if (isset($_REQUEST['cdr_file'])) {
 	include_once("crypt.php");
@@ -12,11 +12,11 @@ if (isset($_REQUEST['cdr_file'])) {
 	$opath = $_REQUEST['cdr_file'];
 	$path = $crypt->decrypt($opath,$REC_CRYPT_PASSWORD);
 
-	// Gather relevent info about file
+	// Reunir información relevante sobre el archivo
 	$size = filesize($path);
 	$name = basename($path);
 	$extension = strtolower(substr(strrchr($name,"."),1));
-	// This will set the Content-Type to the appropriate setting for the file
+	// Esto establece el Content-Type adecuado para el archivo
 	$ctype ='';
 	switch( $extension ) {
 		case "WAV":
@@ -40,9 +40,9 @@ if (isset($_REQUEST['cdr_file'])) {
 		case "g729":
 			$ctype="audio/x-g729";
 			break;
-		default: //not downloadable
+		default: //no descargable
 			// echo ("<b>404 File not found! foo</b>");
-			// TODO: what to do if none of the above work?
+			// TODO: ¿qué hacer si ninguna de las anteriores funciona?
 		break ;
 	}
 

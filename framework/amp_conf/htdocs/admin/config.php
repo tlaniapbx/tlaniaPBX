@@ -7,7 +7,7 @@ if(is_file("issabel_issabelpbx_auth.php")) {
     require_once("issabel_issabelpbx_auth.php");
 }
 
-//set variables
+//establecer variables
 $vars = array(
         'action'             => null,
         'confirm_email'      => '',
@@ -28,11 +28,11 @@ $vars = array(
         );
 
 foreach ($vars as $k => $v) {
-    //were use config_vars instead of, say, vars, so as not to polute
-    // page.<some_module>.php (which usually uses $var or $vars)
+    //se usa config_vars en lugar de, por ejemplo, vars, para
+    // no contaminar page.<some_module>.php (que normalmente usa $var o $vars)
     $config_vars[$k] = $$k = isset($_REQUEST[$k]) ? $_REQUEST[$k] : $v;
 
-    //special handeling
+    //manejo especial
     switch ($k) {
         case 'extdisplay':
             $extdisplay = (isset($extdisplay) && $extdisplay !== false) 
@@ -59,21 +59,21 @@ header('Cache-Control: post-check=0, pre-check=0',false);
 header('Pragma: no-cache');
 header('Content-Type: text/html; charset=utf-8');
 
-// This needs to be included BEFORE the session_start or we fail so
-// we can't do it in bootstrap and thus we have to depend on the
-// __FILE__ path here.
+// Esto debe incluirse ANTES de session_start o fallamos, así que no
+// podemos hacerlo en bootstrap y por eso dependemos aquí de
+// la ruta __FILE__.
 require_once(dirname(__FILE__) . '/libraries/ampuser.class.php');
 
 $php_missing_module = array();
 
 if (!isset($_SESSION)) {
-    //start a session if we need one
-    session_set_cookie_params(60 * 60 * 24 * 30);//(re)set session cookie to 30 days
-    ini_set('session.gc_maxlifetime', 60 * 60 * 24 * 30);//(re)set session to 30 days
+    //iniciar una sesión si hace falta
+    session_set_cookie_params(60 * 60 * 24 * 30);//(re)establecer la cookie de sesión a 30 días
+    ini_set('session.gc_maxlifetime', 60 * 60 * 24 * 30);//(re)establecer la sesión a 30 días
     session_start();
 }
 
-//unset the ampuser if the user logged out
+//quitar ampuser si el usuario cerró sesión
 if ($logout == 'true') {
     unset($_SESSION['AMP_user']);
     exit();
@@ -84,29 +84,29 @@ if (isset($_REQUEST['handler'])) {
     if ($restrict_mods === false) {
         $restrict_mods = true;
     }
-    // I think reload is the only handler that requires astman, so skip it 
-    //for others
+    // Creo que reload es el único manejador que requiere astman, así que omitirlo para
+    //los demás
     switch ($_REQUEST['handler']) {
         case 'api':
             break;
         case 'reload':
             break;
         default:
-            // If we didn't provide skip_astman in the $_REQUEST[] array it will be boolean false and for handlers, this should default
-            // to true, if we did provide it, it will NOT be a boolean (it could be 0) so we will honor the setting
+            // Si no pasamos skip_astman en el array $_REQUEST[] será booleano false y, para los manejadores, esto debería ser true
+            // por defecto; si lo pasamos, NO será booleano (podría ser 0), así que respetaremos el ajuste
             //
             $bootstrap_settings['skip_astman'] = $bootstrap_settings['skip_astman'] === false ? true : $bootstrap_settings['skip_astman'];
             break;
     }
 }
 
-// call bootstrap.php through issabelpbx.conf
+// llamar a bootstrap.php a través de issabelpbx.conf
 if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
            include_once('/etc/asterisk/issabelpbx.conf');
 }
 
-/* If there is an action request then some sort of update is usually being done.
-   This may protect from cross site request forgeries unless disabled.
+/* Si hay una petición de acción, normalmente se está haciendo algún tipo de actualización.
+   Esto puede proteger contra cross site request forgeries a menos que esté deshabilitado.
  */
 
 if (!isset($no_auth) && $action != '' && $amp_conf['CHECKREFERER']) {
@@ -124,7 +124,7 @@ if (!isset($no_auth) && $action != '' && $amp_conf['CHECKREFERER']) {
 if (isset($no_auth) && empty($display)) {
     $display = 'noauth';
 }
-// handle special requests
+// manejar peticiones especiales
 if (!in_array($display, array('noauth', 'badrefer')) 
     && isset($_REQUEST['handler'])
 ) {
@@ -139,55 +139,55 @@ if (!$quietmode) {
     module_run_notification_checks();
 }
 
-//draw up menu
+//dibujar el menú
 $ipbx_menu = array();
 
-// pointer to current item in $ipbx_menu, if applicable
+// puntero al elemento actual de $ipbx_menu, si aplica
 $cur_menuitem = null;
 
-// add module sections to $ipbx_menu
+// agregar secciones de módulos a $ipbx_menu
 if(is_array($active_modules)) {
     foreach($active_modules as $key => $module) {
 
-        //create an array of module sections to display
-        // stored as [items][$type][$category][$name] = $displayvalue
+        //crear un array de secciones de
+        // módulos a mostrar, almacenado como [items][$type][$category][$name] = $displayvalue
         if (isset($module['items']) && is_array($module['items'])) {
-            // loop through the types
+            // recorrer los tipos
             foreach($module['items'] as $itemKey => $item) {
 
-                // check access, unless module.xml defines all have access
-                //TODO: move this to bootstrap and make it work
-                //module is restricted to admin with excplicit permission
+                // comprobar el acceso, a menos que module.xml defina que todos tienen
+                //acceso. TODO: mover esto a bootstrap y hacer
+                //que funcione: el módulo está restringido al administrador con permiso explícito
                 $needs_perms = !isset($item['access']) 
                         || strtolower($item['access']) != 'all'
                     ? true : false;
                 
-                //check if were logged in
+                //comprobar si hemos iniciado sesión
                 $admin_auth = isset($_SESSION["AMP_user"]) 
                     && is_object($_SESSION["AMP_user"]);
 
-                //per admin access rules
+                //según las reglas de acceso por administrador
                 $has_perms = $admin_auth
                     && $_SESSION["AMP_user"]->checkSection($itemKey);
 
-                //requies authentication
+                //requiere autenticación
                 $needs_auth = isset($item['requires_auth']) 
                     && strtolower($item['requires_auth']) == 'false'
                         ? false
                         : true;
 
-                //skip this module if we dont have proper access
-                //test: if we require authentication for this module
-                //            and either the user isnt authenticated
-                //            or the user is authenticated and dose require
-                //                section specifc permissions but doesnt have them
+                //omitir este módulo si no tenemos el
+                //acceso adecuado. Prueba: si exigimos autenticación para este
+                //            módulo y el usuario no está
+                //            autenticado, o está autenticado y requiere permisos
+                //                específicos de sección pero no los tiene
                 if ($needs_auth 
                     && (!$admin_auth || ($needs_perms && !$has_perms))
                 ) {
-                    //clear display if they were trying to gain unautherized 
-                    //access to $itemKey. If there logged in, but dont have
-                    //permissions to view this specicc page - show them a message
-                    //otherwise, show them the login page
+                    //limpiar display si intentaban obtener acceso no autorizado a
+                    //$itemKey. Si están conectados pero no tienen permisos para
+                    //ver esta página específica, mostrarles un mensaje; de lo
+                    //contrario, mostrarles la página de login
                     if($display == $itemKey){ 
                         if ($admin_auth) {
                             $display = 'noaccess';    
@@ -202,21 +202,21 @@ if(is_array($active_modules)) {
                     $item['display'] = $itemKey;
                 }
 
-                // reference to the actual module
+                // referencia al módulo real
                 $item['module'] =& $active_modules[$key];
 
-                // item is an assoc array, with at least 
+                // item es un array asociativo, con al menos
                 //array(module=> name=>, category=>, type=>, display=>)
                 $ipbx_menu[$itemKey] = $item;
                 
-                // allow a module to replace our main index page
+                // permitir que un módulo reemplace nuestra página índice principal
                 if (($item['display'] == 'index') && ($display == '')) {
                     $display = 'index';
                 }
                 
-                // check current item
+                // comprobar el elemento actual
                 if ($display == $item['display']) {
-                    // found current menuitem, make a reference to it
+                    // se encontró el menuitem actual, crear una referencia a él
                     $cur_menuitem =& $ipbx_menu[$itemKey];
                 }
             }
@@ -233,27 +233,27 @@ if(!$admin_auth && $display=='modules') {
 }
 
 
-// No direct access allowed if not permited from issabel security
+// No se permite el acceso directo si no lo permite la seguridad de issabel
 if(isset($allow_direct_access)) {
     if($allow_direct_access==0) {
         $display = 'noaccess';
     }
 }
 
-// new gui hooks
+// nuevos hooks de GUI
 if(!$quietmode && is_array($active_modules)){
     foreach($active_modules as $key => $module) {
         modgettext::push_textdomain($module['rawname']);
         if (isset($module['items']) && is_array($module['items'])) {
             foreach($module['items'] as $itemKey => $itemName) {
-                //list of potential _configpageinit functions
+                //lista de posibles funciones _configpageinit
                 $initfuncname = $key . '_' . $itemKey . '_configpageinit';
                 if ( function_exists($initfuncname) ) {
                     $configpageinits[] = $initfuncname;
                 }
             }
         }
-        //check for module level (rather than item as above) _configpageinit function
+        //comprobar si existe la función _configpageinit a nivel de módulo (en lugar de elemento, como arriba)
         $initfuncname = $key . '_configpageinit';
         if ( function_exists($initfuncname) ) {
             $configpageinits[] = $initfuncname;
@@ -262,7 +262,7 @@ if(!$quietmode && is_array($active_modules)){
     }
 }
 
-// extensions vs device/users ... this is a bad design, but hey, it works
+// extensions vs device/users ... este es un mal diseño, pero funciona
 if (!$quietmode && isset($ipbx_menu["extensions"])) {
     if (isset($amp_conf["AMPEXTENSIONS"]) 
         && ($amp_conf["AMPEXTENSIONS"] == "deviceanduser")) {
@@ -276,20 +276,20 @@ if (!$quietmode && isset($ipbx_menu["extensions"])) {
 unset($ipbx_menu["wiki"]);
 
 ob_start();
-// load the component from the loaded modules
+// cargar el componente desde los módulos cargados
 if (!in_array($display, array('', 'badrefer')) 
     && isset($configpageinits) && is_array($configpageinits) 
 ) {
 
     $CC = $currentcomponent = new component($display,$type);
-    // call every modules _configpageinit function which should just
-    // register the gui and process functions for each module, if relevant
-    // for this $display
+    // llamar a la función _configpageinit de cada módulo, que solo debería
+    // registrar las funciones gui y process de cada módulo, si son relevantes
+    // para este $display
     foreach ($configpageinits as $func) {
         $func($display);
     }
 
-    // now run each 'process' function and 'gui' function
+    // ahora ejecutar cada función 'process' y 'gui'
     $currentcomponent->processconfigpage();
     $currentcomponent->buildconfigpage();
 }
@@ -297,19 +297,19 @@ $module_name = "";
 $module_page = "";
 $module_file = "";
 
-// hack to have our default display handler show the "welcome" view
-// Note: this probably isn't REALLY needed if there is no menu item for "Welcome"..
-// but it doesn't really hurt, and it provides a handler in case some page links
-// to "?display=index"
- //TODO: acount for bad refer
+// truco para que nuestro manejador de display por defecto muestre la
+// vista "welcome". Nota: probablemente no hace falta realmente si no hay elemento de menú
+// para "Welcome", pero no hace daño y ofrece un manejador por si alguna página
+// enlaza a "?display=index".
+ //TODO: contemplar un refer incorrecto
 if ($display == 'index' && ($cur_menuitem['module']['rawname'] == 'builtin')) {
     $display = '';
 }
 
-// show the appropriate page
+// mostrar la página apropiada
 switch($display) {
     case 'modules':
-        // set these to avoid undefined variable warnings later
+        // establecer esto para evitar advertencias de variables no definidas más adelante
         //
         $module_name = 'modules';
         $module_page = $cur_menuitem['display'];
@@ -328,12 +328,12 @@ switch($display) {
                 $config_vars['email_address'],
                 $config_vars['confirm_email']);
         }
-        //if we have no admin users AND were trying to set one up
+        //si no hay usuarios administradores Y se intenta crear uno
         if (!count(getAmpAdminUsers()) 
             && $action == 'setup_admin'
             && !$config_vars['obe_error_msg']
         ) {
-            //validate the inputs
+            //validar las entradas
             framework_obe_intialize_admin(
                 $config_vars['username'],
                 $config_vars['password'],
@@ -343,7 +343,7 @@ switch($display) {
             );
         }
 
-        //if we (still) have no admin users
+        //si (todavía) no hay usuarios administradores
         if (!count(getAmpAdminUsers())) {
             $login = $config_vars;
             $login['amp_conf'] = $amp_conf;
@@ -352,9 +352,9 @@ switch($display) {
             unset($_SESSION['AMP_user']);
         }
         
-        //prompt for a password if we have users
+        //pedir una contraseña si hay usuarios
         if (count(getAmpAdminUsers())) {
-            //error message
+            //mensaje de error
             $login['errors'] = array();
             if ($config_vars['username'] && $action !== 'setup_admin') {
                 $login['errors'][] = __('Invalid Username or Password');
@@ -367,8 +367,8 @@ switch($display) {
             }
 	    }
 
-            //show fop option if enabled, probobly doesnt belong on the
-            //login page
+            //mostrar la opción de fop si está habilitada; probablemente no pertenece a la página
+            //de login
 	    $login['panel'] = false;
             if (!empty($amp_conf['FOPWEBROOT']) 
                 && is_dir($amp_conf['FOPWEBROOT'])
@@ -390,27 +390,27 @@ switch($display) {
         if ($astman) {
             show_view($amp_conf['VIEW_WELCOME'], array('AMP_CONF' => &$amp_conf));
         } else {
-            // no manager, no connection to asterisk
+            // sin manager, sin conexión a asterisk
             show_view($amp_conf['VIEW_WELCOME_NOMANAGER'], 
                 array('mgruser' => $amp_conf["AMPMGRUSER"]));
         }
         break;
     default:
-        //display the appropriate module page
+        //mostrar la página del módulo apropiada
         $module_name = $cur_menuitem['module']['rawname'];
         $module_page = $cur_menuitem['display'];
         $module_file = 'modules/'.$module_name.'/page.'.$module_page.'.php';
 
         if($action=='resetnotifications') {
-            // Reset user add/edit/delete notifications, called via fetch when toast is destroyed
+            // Restablecer las notificaciones de agregar/editar/eliminar usuario; se llama mediante fetch cuando se destruye el toast
             unset($_SESSION['msg']);
             unset($_SESSION['msgtype']);
             unset($_SESSION['msgtimer']);
             die();
         } 
-        //TODO Determine which item is this module displaying.
-        //Currently this is over the place, we should standardize on a 
-        //"itemid" request var for now, we'll just cover all possibilities :-(
+        //TODO: determinar qué elemento muestra este módulo. Actualmente
+        //está por todos lados; deberíamos estandarizar en una variable
+        //de petición "itemid"; por ahora cubriremos todas las posibilidades :-(
         $possibilites = array(
             'userdisplay',
             'extdisplay',
@@ -426,32 +426,32 @@ switch($display) {
             }
         }
 
-        // create a module_hook object for this module's page
+        // crear un objeto module_hook para la página de este módulo
         $module_hook = new moduleHook;
 
-        // populate object variables
+        // poblar las variables del objeto
         $module_hook->install_hooks($module_page,$module_name,$itemid);
 
-        // let hooking modules process the $_REQUEST
+        // dejar que los módulos con hooks procesen $_REQUEST
         $module_hook->process_hooks($itemid, 
             $module_name, 
             $module_page, 
             $_REQUEST);
 
 
-        // include the module page
+        // incluir la página del módulo
         if (isset($cur_menuitem['disabled']) && $cur_menuitem['disabled']) {
             show_view($amp_conf['VIEW_MENUITEM_DISABLED'], $cur_menuitem);
-            break; // we break here to avoid the generateconfigpage() below
+            break; // hacemos break aquí para evitar el generateconfigpage() de abajo
         } else if (file_exists($module_file)) {
-            // load language info if available
+            // cargar la información de idioma si está disponible
             modgettext::textdomain($module_name);
             include($module_file);
         } else {
             echo "404 Not found (" . $module_file  . ')';
         }
 
-        // global component
+        // componente global
         if ( isset($currentcomponent) ) {
             modgettext::textdomain($module_name);
             echo  $currentcomponent->generateconfigpage($itemid);
@@ -461,38 +461,38 @@ switch($display) {
 }
 
 if ($quietmode) {
-    // send the output buffer, should be sending just the page contents
+    // enviar el búfer de salida, que debería enviar solo el contenido de la página
     ob_end_flush();
 } elseif ($fw_popover || $fw_popover_process) {
     $admin_template = $template = array();
-    //get the page contents from the buffer
+    //obtener el contenido de la página del búfer
     $content = ob_get_contents();
     ob_end_clean();
      $fw_gui_html = '';
      
-     // add header 
-     // Taken as is from the else just below this elseif
-     // We're sending the popover, it needs a header if only for jQuery.
-     // Already ok to pass popover awareness to header so popover.css is added
+     // agregar encabezado.
+     // Tomado tal cual del else justo debajo de este elseif.
+     // Estamos enviando el popover, necesita un encabezado aunque solo sea por jQuery. Ya
+     // se puede pasar al encabezado el reconocimiento de popover para que se agregue popover.css
      $header['title']    = framework_server_name();
      $header['amp_conf']    = $amp_conf;
      $header['use_popover_css'] = ($fw_popover || $fw_popover_process);
      show_view($amp_conf['VIEW_HEADER'], $header);
      
-    //if we have a module loaded, load its css
+    //si hay un módulo cargado, cargar su css
     if (isset($module_name)) {
         $fw_gui_html .= framework_include_css();
     }
 
-    // set the language so local module languages take
+    // establecer el idioma para que se apliquen los idiomas locales del módulo
     set_language();
 
-    // If processing posback (fw_popover_process) and there are errors then we
-    // display again, otherwise we ignore the $content and prepare to process
+    // Si se está procesando un postback (fw_popover_process) y hay errores, se muestra de
+    // nuevo; de lo contrario, se ignora $content y se prepara el procesamiento
     //
     $show_normal = $fw_popover_process ? fwmsg::errors() : true;
     if ($show_normal) {
-        // provide beta status
+        // indicar el estado beta
         if (isset($ipbx_menu[$display]['beta']) && strtolower($ipbx_menu[$display]['beta']) == 'yes') {
             $fw_gui_html .= load_view($amp_conf['VIEW_BETA_NOTICE']);
         }
@@ -502,7 +502,7 @@ if ($quietmode) {
         $popover_args['popover_mode'] = 'process';
     }
 
-    //send footer
+    //enviar el pie de página
     $footer['js_content'] = load_view($amp_conf['VIEW_POPOVER_JS'], $popover_args);
 
     $footer['extmap']                 = !$footer['covert']
@@ -511,7 +511,7 @@ if ($quietmode) {
     $footer['module_name'] = $module_name;
     $footer['module_page'] = $module_page;
     $footer['benchmark_starttime'] = $benchmark_starttime;
-    $footer['reload_needed'] = false; //we don't display the menu in this view so irrelivant
+    $footer['reload_needed'] = false; //no mostramos el menú en esta vista, así que es irrelevante
     $footer['footer_content'] = '';
     $footer['remove_rnav'] = true;
     $footer['php_missing_module'] = $php_missing_module;
@@ -519,58 +519,58 @@ if ($quietmode) {
     echo $fw_gui_html;
 
 } else {
-    // Save the last module page normal view in the session. This is needed in some scenarios
-    // such as a post back within a popOver destination box so that the drawselects() can be
-    // properly generated within the context of the parent window that it will be filled back
-    // in with.
+    // Guardar en la sesión la última página de módulo en vista normal. Esto hace falta
+    // en algunos escenarios, como un postback dentro de un cuadro de destino popOver, para que
+    // drawselects() se genere correctamente en el contexto de la ventana padre donde se volverá a
+    // rellenar.
     //
     $_SESSION['module_name']            = $module_name;
     $_SESSION['module_page']            = $module_page;
 
     $admin_template = $template = array();
-    //get the page contents from the buffer
+    //obtener el contenido de la página del búfer
     $page_content        = ob_get_contents();
     ob_end_clean();
     
-    //add header 
+    //agregar encabezado
     $header['title']    = framework_server_name();
     $header['amp_conf']    = $amp_conf;
     $header['use_popover_css'] = ($fw_popover || $fw_popover_process);
     echo load_view($amp_conf['VIEW_HEADER'], $header);
     
-    //if we have a module loaded, load its css
+    //si hay un módulo cargado, cargar su css
     if (isset($module_name)) {
         echo framework_include_css();
     }
 
-    // set the language so local module languages take
+    // establecer el idioma para que se apliquen los idiomas locales del módulo
     set_language();
 
-    // Check for required PHP modules
+    // Comprobar los módulos de PHP requeridos
     if (!extension_loaded('mbstring')) {
         $php_missing_module[] = __('PHP mbstring module is not installed. Please install it to avoid issues with language/localization.');
     }
 
-    // send menu
-    $menu['ipbx_menu']        = $ipbx_menu; //array of modules & settings
-    $menu['display']        = $display; //currently displayed item
+    // enviar el menú
+    $menu['ipbx_menu']        = $ipbx_menu; //array de módulos y ajustes
+    $menu['display']        = $display; //elemento mostrado actualmente
     $menu['authtype']        = $amp_conf['AUTHTYPE'];
     $menu['reload_confirm']    = $amp_conf['RELOADCONFIRM'];
 
-    //add menu to final output
+    //agregar el menú a la salida final
     echo load_view($amp_conf['VIEW_MENU'], $menu);
 
-    // provide beta status
+    // indicar el estado beta
     if (isset($ipbx_menu[$display]['beta']) && strtolower($ipbx_menu[$display]['beta']) == 'yes') {
         echo load_view($amp_conf['VIEW_BETA_NOTICE']);
     }
 
 
 
-    //send actual page content
+    //enviar el contenido real de la página
     echo $page_content;
 
-    //send footer
+    //enviar el pie de página
     $footer['covert']         = in_array($display, array('noauth', 'badrefer'))
         ? true : false;
     $footer['extmap']                 = !$footer['covert']

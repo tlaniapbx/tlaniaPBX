@@ -1,32 +1,32 @@
 <?php
 /*
- * Regression test for the SEC-23 / TD-53 / TD-54 backlog (small defects
- * reported next to earlier fixes and E_ALL warnings seen in the GUI):
+ * Prueba de regresión del backlog SEC-23 / TD-53 / TD-54 (defectos pequeños
+ * reportados junto a correcciones anteriores y advertencias E_ALL vistas en la GUI):
  *
- *  - backup: archive paths, the scp source and the legacy-migration
- *    tar/rm commands were concatenated into shell commands unquoted (an
- *    uploaded archive keeps its client file name, so "x;cmd;.tgz" ran cmd).
- *  - tts: tts_check_destinations() read $result['description'] (the column
- *    is tts_description); tts_getdestinfo() compared an 11-char substr with
- *    the 8-char 'app-tts,' and never matched.
- *  - cidlookup: cidlookup_did_list() with a non-numeric id dropped the
- *    WHERE clause and returned every DID pairing.
- *  - superfecta: explode(',', null) for every source without groups
- *    (PHP 8.1 deprecation) and a dead scheme-copy block with raw SQL.
- *  - printextensions: the free-form regex was wrapped in '/', so a '/' in
- *    the search ended the pattern (warning per extension); the hidden
- *    exact/bounded/regex inputs echoed $_POST raw.
- *  - featurecodeadmin: the conflict alert put a translation inside a JS
- *    '...' string; stored custom codes were echoed raw into value="".
- *  - extensionsettings: vmx/unavail/state and followme/grplist read
- *    without isset.
- *  - fw_langpacks: cp/rm paths unquoted; exec() appended every earlier
- *    output line to each later failure report.
- *  - customerdb/inventorydb: $tabindex undefined at the first ++$tabindex.
- *  - manager: manager_hook_phpagiconf() read ['asman_user'] of a null row.
+ *  - backup: las rutas de archivo, el origen de scp y los comandos tar/rm de
+ *    migración heredada se concatenaban en comandos de shell sin entrecomillar (un
+ *    archivo subido conserva el nombre de archivo del cliente, así que "x;cmd;.tgz" ejecutaba cmd).
+ *  - tts: tts_check_destinations() leía $result['description'] (la columna
+ *    es tts_description); tts_getdestinfo() comparaba un substr de 11 caracteres con
+ *    el 'app-tts,' de 8 caracteres y nunca coincidía.
+ *  - cidlookup: cidlookup_did_list() con un id no numérico perdía la
+ *    cláusula WHERE y devolvía todos los emparejamientos de DID.
+ *  - superfecta: explode(',', null) para cada fuente sin grupos
+ *    (obsolescencia de PHP 8.1) y un bloque muerto de copia de esquema con SQL sin escapar.
+ *  - printextensions: la expresión regular libre se envolvía en '/', así que un '/' en
+ *    la búsqueda terminaba el patrón (advertencia por extensión); las entradas ocultas
+ *    exact/bounded/regex reproducían $_POST sin escapar.
+ *  - featurecodeadmin: la alerta de conflicto ponía una traducción dentro de una cadena
+ *    JS '...'; los códigos personalizados guardados se imprimían sin escapar en value="".
+ *  - extensionsettings: vmx/unavail/state y followme/grplist se leían
+ *    sin isset.
+ *  - fw_langpacks: rutas de cp/rm sin entrecomillar; exec() añadía cada línea de
+ *    salida anterior a cada informe de fallo posterior.
+ *  - customerdb/inventorydb: $tabindex sin definir en el primer ++$tabindex.
+ *  - manager: manager_hook_phpagiconf() leía ['asman_user'] de una fila nula.
  *
- * Every case runs in its own child process (the pages define globals and
- * functions). Set BACKLOG_ROOT to run it against another checkout.
+ * Cada caso se ejecuta en su propio proceso hijo (las páginas definen globales y
+ * funciones). Defina BACKLOG_ROOT para ejecutarla contra otra copia del código.
  *
  * Usage: php framework/tests/backlog_sec23_td54_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -77,7 +77,7 @@ if ($case === null) {
 	exit($failures ? 1 : 0);
 }
 
-/* ---- child ---- */
+/* ---- proceso hijo ---- */
 define('ISSABELPBX_IS_AUTH', true);
 define('DB_FETCHMODE_ASSOC', 2);
 $scratch = getenv('BACKLOG_SCRATCH');
@@ -89,7 +89,7 @@ class modgettext {
 	static function textdomain($d) { }
 }
 function render($file, array $vars = array()) {
-	/* function scope like config.php: only what the page is handed exists */
+	/* ámbito de función como config.php: solo existe lo que se le entrega a la página */
 	extract($vars);
 	ob_start();
 	include $file;
@@ -108,7 +108,7 @@ case 'backup':
 	$amp_conf = array('ASTSPOOLDIR' => $scratch.'/spool');
 	mkdir($scratch.'/spool/tmp', 0700, true);
 
-	/* uploaded archive keeps the client's file name */
+	/* el archivo subido conserva el nombre de archivo del cliente */
 	mkdir($scratch.'/m');
 	file_put_contents($scratch.'/m/manifest', serialize(array('name' => 'ok')));
 	$tgz = $scratch.'/spool/tmp/backuptmp-suser-1-x;touch PWNED1;.tgz';
@@ -200,7 +200,7 @@ case 'superfecta':
 	check('superfecta: dead scheme-copy block ($schemecopy never set) removed', strpos($src, 'schemecopy') === false);
 	check('superfecta: scheme list initialised before the right-nav loop',
 		preg_match('/\$scheme_list = array\(\);\s*\$total = count\(\$results\);/', $src) === 1);
-	/* behaviour of the fixed expression under E_ALL */
+	/* comportamiento de la expresión corregida bajo E_ALL */
 	ob_start();
 	foreach (array(array(), array('groups' => 'us,ca')) as $settings) {
 		$groups = isset($settings['groups']) ? (string)$settings['groups'] : '';
@@ -228,7 +228,7 @@ case 'printextensions':
 		'invalid regex'   => array('search_pattern' => '(200', 'regex' => 'Search'),
 		'bounded'         => array('search_pattern' => '200\d', 'bounded' => $payload),
 	);
-	/* one run per child: the page declares core_top() */
+	/* una ejecución por hijo: la página declara core_top() */
 	$labels = array_keys($runs);
 	$label = $labels[(int)$run];
 	$post = $runs[$label];
@@ -301,7 +301,7 @@ case 'fw_langpacks':
 	}
 	$web = $scratch.'/web root';
 	mkdir($web.'/admin/modules/core/i18n/es_ES/LC_MESSAGES', 0700, true);
-	/* ivr and music: LC_MESSAGES is a file, so cp fails for each */
+	/* ivr y music: LC_MESSAGES es un archivo, así que cp falla en cada uno */
 	foreach (array('ivr', 'music') as $mod) {
 		mkdir($web."/admin/modules/$mod/i18n/es_ES", 0700, true);
 		touch($web."/admin/modules/$mod/i18n/es_ES/LC_MESSAGES");
@@ -333,7 +333,7 @@ case 'inventorydb':
 	$_REQUEST = array('display' => $case, 'type' => 'tool');
 	$_SERVER['PHP_SELF'] = '/admin/config.php';
 	$_SERVER['QUERY_STRING'] = 'display='.$case;
-	/* no $tabindex in scope, as when config.php includes the page */
+	/* sin $tabindex en el ámbito, como cuando config.php incluye la página */
 	$out = render($root."/$case/page.$case.php");
 	check("$case: first input gets tabindex=1", strpos($out, 'tabindex=1>') !== false || strpos($out, 'tabindex=1 ') !== false);
 	no_problems("$case (no \$tabindex in scope)", $out);
@@ -342,7 +342,7 @@ case 'inventorydb':
 case 'manager':
 	class DB { static function IsError($r) { return false; } }
 	class StubDB {
-		function getRow($q, $m = null) { return null; } /* empty phpagiconf table */
+		function getRow($q, $m = null) { return null; } /* tabla phpagiconf vacía */
 		function getAll($q, $m = null) { return array(array('name' => 'admin', 'secret' => 's3')); }
 	}
 	$db = new StubDB();

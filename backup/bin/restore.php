@@ -9,18 +9,18 @@ if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc
 
 
 /**
- * OPTIONS
- * opts - if we have opts, run the backup from it, passing the file back when finisehed
- * id - if we have an id. If we do, just run a "regular" backup, using the id for options
- *    and pulling all other data from the database
- * astdb - tools for handeling the astdb
+ * OPCIONES
+ * opts - si hay opts, ejecuta el backup a partir de ellas, devolviendo el archivo al terminar
+ * id - si hay un id, ejecuta un backup "regular" usando el id para las opciones
+ *    y obteniendo el resto de los datos de la base de datos
+ * astdb - herramientas para manejar la astdb
  */
 
 $getopt = (function_exists('_getopt') ? '_' : '') . 'getopt';
 $vars = $getopt($short = '', $long = array('restore::', 'items::', 'manifest::', 'allow-restore-hooks'));
 
-//restore hooks are read from the manifest inside the tarball being restored,
-//so they only run when explicitly allowed (see --allow-restore-hooks)
+//los hooks de restauración se leen del manifiesto dentro del tarball que se restaura,
+//por lo que solo se ejecutan cuando se permite explícitamente (ver --allow-restore-hooks)
 $allow_restore_hooks = isset($vars['allow-restore-hooks']);
 
 $issabelpbx_conf =& issabelpbx_conf::create();
@@ -32,7 +32,7 @@ if($lang!='') {
     $result_textdomain = modgettext::textdomain($module);
 }
 
-//do restore
+//realiza la restauración
 if (isset($vars['restore'], $vars['items'])) {
 	$items = unserialize(base64_decode($vars['items']), array('allowed_classes' => false));
 
@@ -48,13 +48,13 @@ if (isset($vars['restore'], $vars['items'])) {
 		backup_log(__('Backup file not found! Aborting.'));
 		return false;
 	}
-	//TODO: should we use the manifest to ensure that all 
-	//files exists before trying to restore them?
+	//TODO: ¿deberíamos usar el manifiesto para asegurar que todos los
+	//archivos existen antes de intentar restaurarlos?
 	$manifest = backup_get_manifest_tarball($vars['restore']);
 	
-	//run hooks
-	//hooks come from the manifest inside the tarball being restored, so refuse
-	//to execute them unless --allow-restore-hooks was passed
+	//ejecuta los hooks
+	//los hooks vienen del manifiesto dentro del tarball que se restaura, así que se rechaza
+	//ejecutarlos a menos que se pasara --allow-restore-hooks
 	if (isset($manifest['hooks']['pre_restore']) && $manifest['hooks']['pre_restore']) {
 		if ($allow_restore_hooks) {
 			backup_log(__('Running pre-restore scripts...'));
@@ -78,9 +78,9 @@ if (isset($vars['restore'], $vars['items'])) {
 		$cmd[] = ipbx_which('tar');
 		$cmd[] = 'zxf';
 		$cmd[] = escapeshellarg($vars['restore']);
-		//switch to root so that files get put back where they belong
-		//aslo, dont preseve access/modified times, as we may not always have the perms to do this
-		//across the entire heirachy of a file we are restoring
+		//cambia a root para que los archivos se restauren donde corresponde
+		//además, no conserva los tiempos de acceso/modificación, ya que no siempre tendremos permisos para hacerlo
+		//en toda la jerarquía del archivo que se restaura
 		$cmd[] = '--atime-preserve -m -C /';
 		$valid_paths = 0;
 		foreach ($items['files'] as $f) {
@@ -92,7 +92,7 @@ if (isset($vars['restore'], $vars['items'])) {
 			$cmd[] = escapeshellarg('./' . $path);
 			$valid_paths++;
 		}
-		//never run tar with no member list: that would extract the whole tarball
+		//nunca ejecutar tar sin lista de miembros: extraería todo el tarball
 		if ($valid_paths) {
 			exec(implode(' ', $cmd));
 			backup_log(__('File restore complete!'));
@@ -104,22 +104,22 @@ if (isset($vars['restore'], $vars['items'])) {
 	unset($manifest['file_list']);
 	//dbug('$manifest', $manifest);
 	
-	//restore cdr's if requested
+	//restaura los cdr si se solicitó
 	if (isset($items['cdr']) && $items['cdr'] == 'true') {
 		backup_log(__('Restoring CDR\'s...'));
 		$s = explode('-', $manifest['fpbx_cdrdb']);
 		$file = $manifest['mysql'][$s[1]]['file'];
-		$cdr_stat_time = time();//last time we sent status update
-		$notifed_for = array();//precentages we sent status updates for
+		$cdr_stat_time = time();//última vez que se envió una actualización de estado
+		$notifed_for = array();//porcentajes para los que se enviaron actualizaciones de estado
 
-		 //create cdrdb handler
-		// same DSN as bootstrap's $cdrdb (CDRDB* settings, AMPDB* fallback,
-		// mysql -> mysqli, unix(socket) / [ipv6]:port / host:port hosts)
+		 //crea el manejador de cdrdb
+		// mismo DSN que el $cdrdb del bootstrap (ajustes CDRDB*, con AMPDB* como respaldo,
+		// mysql -> mysqli, hosts unix(socket) / [ipv6]:puerto / host:puerto)
 		$dsn = issabelpbx_cdrdb_dsn($amp_conf);
 		$cdrdb = DB::connect($dsn);
 		$path = $amp_conf['ASTSPOOLDIR'] . '/tmp/' . time() . '.sql';
 		
-		//get db
+		//obtiene la db
 		$cmd[] = ipbx_which('tar');
 		$cmd[] = 'zxOf';
 		$cmd[] = escapeshellarg($vars['restore']);
@@ -143,7 +143,7 @@ if (isset($vars['restore'], $vars['items'])) {
 		
 		$pretty_lines = number_format($lines);
 
-		//TODO: should restore-to server should be configurable from the gui at restore time?
+		//TODO: ¿debería poder configurarse desde la gui, al restaurar, el servidor al que se restaura?
 		$buffer = array();
 		$file = fopen($path, 'r');
 		$linecount = 0;
@@ -153,11 +153,11 @@ if (isset($vars['restore'], $vars['items'])) {
 
 			switch (true) {
 				case ($line == ''):
-				//clear the buffer every time we hit a blank line
+				//vacía el buffer cada vez que se llega a una línea en blanco
 					$flush = true;
 					break;
 				case (substr($line, -1) == ';'):
-					//clear the buffer if the end of this line is the end of a statement
+					//vacía el buffer si el final de esta línea es el final de una sentencia
 					$buffer[] = $line;
 					$flush = true;
 					break;
@@ -168,23 +168,23 @@ if (isset($vars['restore'], $vars['items'])) {
 			}
 
 
-			//if $flush is true, we need to flush the buffer
+			//si $flush es true, hay que vaciar el buffer
 			if ($flush) {
-				//dont spill the buffer if its emtpy
+				//no vacía el buffer si está vacío
 				if ($buffer) {
 					$q = $cdrdb->query(implode("\n", $buffer));
 					db_e($q);
 					//dbug($cdrdb->last_query);
-					//once commited, clear the buffer
+					//una vez confirmado (commit), vacía el buffer
 					$buffer = array();
-					//and reset php's timeout, as large cdr's can take quite some time
+					//y reinicia el timeout de php, ya que los cdr grandes pueden tardar bastante
 					set_time_limit(30);
 				}
 				$flush = false;
 			}
 
-			//update the user once every 5% or at least every 60 seconds
-			//an empty dump has no lines - avoid DivisionByZeroError, report 0%
+			//avisa al usuario cada 5% o al menos cada 60 segundos
+			//un volcado vacío no tiene líneas: evita DivisionByZeroError e informa 0%
 			$precent = $lines > 0 ? floor((1 - ($lines - $linecount) / $lines) * 100) : 0;
 			$next_due = time() >= $cdr_stat_time + 60;
 			if (
@@ -199,7 +199,7 @@ if (isset($vars['restore'], $vars['items'])) {
 						. number_format($linecount) 
 						. '/' . $pretty_lines . ' lines)'));
 				
-				//reset status update time
+				//reinicia el tiempo de actualización de estado
 				$cdr_stat_time = time();
 				if ($precent % 5 === 0) {
 					$notifed_for[] = $precent;
@@ -215,17 +215,17 @@ if (isset($vars['restore'], $vars['items'])) {
 		backup_log(__('CDR\'s restore complete'));
 	}
 	
-	//restore settings
+	//restaura las configuraciones
 	if (isset($items['settings']) && $items['settings'] == 'true') {
 		backup_log(__('Restoring settings...'));
 		if ($manifest['fpbx_db'] != '') {
 			$s = explode('-', $manifest['fpbx_db']);
 			$file = $manifest['mysql'][$s[1]]['file'];
-			$settings_stat_time = time();//last time we sent status update
-			$notifed_for = array();//precentages we sent status updates for
+			$settings_stat_time = time();//última vez que se envió una actualización de estado
+			$notifed_for = array();//porcentajes para los que se enviaron actualizaciones de estado
 			$path = $amp_conf['ASTSPOOLDIR'] . '/tmp/' . time() . '.sql';
 		
-			//get db
+			//obtiene la db
 			$cmd[] = ipbx_which('tar');
 			$cmd[] = 'zxOf';
 			$cmd[] = escapeshellarg($vars['restore']);
@@ -252,18 +252,18 @@ if (isset($vars['restore'], $vars['items'])) {
 			$file = fopen($path, 'r');
 			$linecount = 0;
 		
-			//TODO: should restore-to server should be configurable from the gui at restore time?
+			//TODO: ¿debería poder configurarse desde la gui, al restaurar, el servidor al que se restaura?
 			while(($line = fgets($file)) !== false) {
 				$line = trim($line);
 				$linecount++;
 
 				switch (true) {
 					case ($line == ''):
-					//clear the buffer every time we hit a blank line
+					//vacía el buffer cada vez que se llega a una línea en blanco
 						$flush = true;
 						break;
 					case (substr($line, -1) == ';'):
-						//clear the buffer if the end of this line is the end of a statement
+						//vacía el buffer si el final de esta línea es el final de una sentencia
 						$buffer[] = $line;
 						$flush = true;
 						break;
@@ -274,23 +274,23 @@ if (isset($vars['restore'], $vars['items'])) {
 				}
 
 
-				//if $flush is true, we need to flush the buffer
+				//si $flush es true, hay que vaciar el buffer
 				if ($flush) {
-					//dont spill the buffer if its emtpy
+					//no vacía el buffer si está vacío
 					if ($buffer) {
 						$q = $db->query(implode("\n", $buffer));
 						db_e($q);
 						//dbug($db->last_query);
-						//once commited, clear the buffer
+						//una vez confirmado (commit), vacía el buffer
 						$buffer = array();
-						//and reset php's timeout, as large queries can take quite some time
+						//y reinicia el timeout de php, ya que las consultas grandes pueden tardar bastante
 						set_time_limit(30);
 					}
 					$flush = false;
 				}
 
-				//update the user once every 5% or at least every 60 seconds
-				//an empty dump has no lines - avoid DivisionByZeroError, report 0%
+				//avisa al usuario cada 5% o al menos cada 60 segundos
+				//un volcado vacío no tiene líneas: evita DivisionByZeroError e informa 0%
 				$precent = $lines > 0 ? floor((1 - ($lines - $linecount) / $lines) * 100) : 0;
 				$next_due = time() >= $settings_stat_time + 60;
 				if (
@@ -305,7 +305,7 @@ if (isset($vars['restore'], $vars['items'])) {
 							. number_format($linecount) 
 							. '/' . $pretty_lines . ' lines)'));
 
-					//reset status update time
+					//reinicia el tiempo de actualización de estado
 					$settings_stat_time = time();
 					if ($precent % 5 === 0) {
 						$notifed_for[] = $precent;
@@ -320,7 +320,7 @@ if (isset($vars['restore'], $vars['items'])) {
 			unlink($path);
 		}
 	
-		//restore astdb
+		//restaura la astdb
 		if ($manifest['astdb'] != '') {
 			backup_log(__('Restoring astDB...'));
 			$cmd[] = ipbx_which('tar');
@@ -336,9 +336,9 @@ if (isset($vars['restore'], $vars['items'])) {
 	}
 	//dbug($file);
 	
-	//run hooks
-	//hooks come from the manifest inside the tarball being restored, so refuse
-	//to execute them unless --allow-restore-hooks was passed
+	//ejecuta los hooks
+	//los hooks vienen del manifiesto dentro del tarball que se restaura, así que se rechaza
+	//ejecutarlos a menos que se pasara --allow-restore-hooks
 	if (isset($manifest['hooks']['post_restore']) && $manifest['hooks']['post_restore']) {
 		if ($allow_restore_hooks) {
 			backup_log(__('Running post restore script...'));
@@ -353,29 +353,29 @@ if (isset($vars['restore'], $vars['items'])) {
 	backup_log(__('Running post-restore hooks, if any...'));
 	mod_func_iterator('backup_post_restore_hook', $manifest);
 	
-	//ensure that manager username and password are whatever we think they should be
-	//the DB is authoritative, fetch whatever we have set there
+	//asegura que el usuario y la contraseña del manager sean los que esperamos
+	//la DB es la fuente de verdad: toma lo que esté configurado allí
 	backup_log(__('Cleaning up...'));
 	$issabelpbx_conf =& issabelpbx_conf::create();
 	ipbx_ami_update($issabelpbx_conf->get_conf_setting('AMPMGRUSER', true), 
 					$issabelpbx_conf->get_conf_setting('AMPMGRPASS', true));
 	
-	// Update AstDB
+	// Actualiza la AstDB
 	core_users2astdb();
 	core_devices2astdb();
 
 	needreload();
 	
-	//delete backup file if it was a temp file
+	//elimina el archivo de backup si era un archivo temporal
 	if (dirname($vars['restore']) == $amp_conf['ASTSPOOLDIR'] . '/tmp/') {
 		unlink($vars['restore']);
 	}
 	
 	/* 
-	 * cleanup stale backup files (older than one day)
-	 * usually, backups will be deleted after a restore
-	 * However, files that were downloaded from a remote server and
-	 * the user aborted the restore should be cleaned up here
+	 * limpia los archivos de backup obsoletos (de más de un día)
+	 * normalmente los backups se eliminan tras una restauración
+	 * sin embargo, los archivos descargados de un servidor remoto cuando
+	 * el usuario abortó la restauración deben limpiarse aquí
 	 */
 	$files = scandir($amp_conf['ASTSPOOLDIR'] . '/tmp/');
 	foreach ($files as $file) {
@@ -390,11 +390,11 @@ if (isset($vars['restore'], $vars['items'])) {
 	do_reload();
 	backup_log(__('Done!'));
 	exit();
-//show manifest
+//muestra el manifiesto
 } elseif(isset($vars['manifest'])) {
 	print_r(backup_get_manifest_tarball($vars['manifest']));
 
-//show options
+//muestra las opciones
 } else {
 	show_opts();
 }
@@ -417,20 +417,20 @@ function show_opts() {
 }
 
 /*
- * validates one file path from the --items file list: it must be a relative
- * path inside the tarball, with no '.' or '..' segment (no directory
- * traversal), built from Unicode letters/digits and [ ._/@+()-] so real
- * MoH/recording names (Música/canción (1).wav) restore; shell
- * metacharacters and control characters are refused even though the tar
- * sink escapeshellarg()s the path. returns the clean relative path, or
- * false if the entry must not be restored
+ * valida una ruta de archivo de la lista de archivos --items: debe ser una ruta relativa
+ * dentro del tarball, sin segmentos '.' ni '..' (sin recorrido de
+ * directorios), formada por letras/dígitos Unicode y [ ._/@+()-] para que los nombres reales de
+ * MoH/grabaciones (Música/canción (1).wav) se restauren; los
+ * metacaracteres de shell y los caracteres de control se rechazan aunque el
+ * punto de ejecución de tar aplique escapeshellarg() a la ruta. devuelve la ruta relativa limpia, o
+ * false si la entrada no debe restaurarse
  */
 function backup_restore_item_path($f) {
 	if (!is_string($f) || !mb_check_encoding($f, 'UTF-8')) {
 		return false;
 	}
 
-	//the tar command prefixes './' itself
+	//el comando tar antepone './' por sí mismo
 	$f = trim($f, '/');
 
 	$segments = explode('/', $f);

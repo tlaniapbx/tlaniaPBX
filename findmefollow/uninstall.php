@@ -1,26 +1,26 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-// Delete all the followme trees. This function selects from the users table
-// and not the findmefollow table because the uninstall code deletes the tables
-// prior to running the uninstall script. (probably should be the opposite but...)
-// It is probably better this way anyhow, as there is no harm done if the user
-// has not followme settings and who knows ... maybe some stray ones got left
-// behind somehow.
+// Eliminar todos los árboles de followme. Esta función selecciona de la tabla users
+// y no de la tabla findmefollow porque el código de desinstalación elimina las tablas
+// antes de ejecutar el script de desinstalación. (probablemente debería ser al revés, pero...)
+// De todos modos probablemente es mejor así, ya que no hay problema si el usuario
+// no tiene configuraciones de followme y quién sabe ... quizás quedaron algunas sueltas
+// quedado de algún modo.
 
 
-// TODO, is this needed...?
-// is this global...? what if we include this files
-// from a function...?
+// TODO, ¿se necesita esto...?
+// ¿es global...? ¿qué pasa si se incluye este archivo
+// desde una función...?
 global $astman;
 global $amp_conf;
 
-// Don't bother uninstalling feature codes, now module_uninstall does it
+// No molestarse en desinstalar los feature codes, ahora lo hace module_uninstall
 
 $sql = "SELECT * FROM users";
 $userresults = sql($sql,"getAll",DB_FETCHMODE_ASSOC);
 	
-//add details to astdb
+//agregar detalles a astdb
 if ($astman) {
 	foreach($userresults as $usr) {
 		extract($usr);

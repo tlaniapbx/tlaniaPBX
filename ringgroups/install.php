@@ -32,56 +32,56 @@ if(DB::IsError($check)) {
 	die_issabelpbx("Can not create ringgroups table");
 }
 
-// The following updates were all pre-2.5 when sqlite3 was not supported)
+// Las siguientes actualizaciones eran todas anteriores a 2.5, cuando sqlite3 no estaba soportado)
 //
 if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
-	// Version 1.1 upgrade
+	// Actualización a la versión 1.1
 	$sql = "SELECT description FROM ringgroups";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar nuevo campo
     	$sql = "ALTER TABLE ringgroups ADD description VARCHAR( 35 ) NULL ;";
     	$result = $db->query($sql);
     	if(DB::IsError($result)) {
 				die_issabelpbx($result->getDebugInfo());
     	}
 
-    	// update existing groups
+    	// actualizar los grupos existentes
     	$sql = "UPDATE ringgroups SET description = CONCAT('Ring Group ', grpnum) WHERE description IS NULL ;";
     	$result = $db->query($sql);
     	if(DB::IsError($result)) {
 				die_issabelpbx($result->getDebugInfo());
 			}
 
-		// make new field required
+		// hacer obligatorio el nuevo campo
 		$sql = "ALTER TABLE `ringgroups` CHANGE `description` `description` VARCHAR( 35 ) NOT NULL ;";
     	$result = $db->query($sql);
     	if(DB::IsError($result)) {
 				die_issabelpbx($result->getDebugInfo());
     	}
 	}
-	// Version 1.2 upgrade
+	// Actualización a la versión 1.2
 	$sql = "SELECT alertinfo FROM ringgroups";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD alertinfo VARCHAR( 255 ) NULL ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) {
 			die_issabelpbx($result->getDebugInfo());
 		}
 	}
-	// increase size for older installs
+	// aumentar el tamaño en instalaciones antiguas
 	$db->query("ALTER TABLE ringgroups CHANGE alertinfo alertinfo VARCHAR( 255 ) NULL");
 
-	// If there is no needsconf then this is a really old upgrade. We create the 2 old fields
-	// here  and then the migration code below will change them as needed but will work properly
-	// since it now has the fields it is expecting
+	// Si no hay needsconf, esto es una actualización muy antigua. Se crean los 2 campos antiguos
+	// aquí y luego el código de migración de abajo los cambiará según sea necesario y funcionará correctamente
+	// ya que ahora tiene los campos que espera
 	//
 	$sql = "SELECT needsconf FROM ringgroups";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD remotealert VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -94,11 +94,11 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
 	}
-	// Version 2.1 upgrade. Add support for ${DIALOPTS} override, playing MOH
+	// Actualización a la versión 2.1. Agregar soporte para reemplazo de ${DIALOPTS}, reproducir MOH
 	$sql = "SELECT ringing FROM ringgroups";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD ringing VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -107,7 +107,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	$results = array();
 	$sql = "SELECT grpnum, postdest FROM ringgroups";
 	$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
-	if (!DB::IsError($results)) { // error - table must not be there
+	if (!DB::IsError($results)) { // error: la tabla no debe existir
 		foreach ($results as $result) {
 			$old_dest  = $result['postdest'];
 			$grpnum    = $result['grpnum'];
@@ -123,7 +123,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		}
 	}
 
-	// Version 2.2.16 change (#1961)
+	// Cambio de la versión 2.2.16 (#1961)
 	//
 	$results = $db->query("ALTER TABLE `ringgroups` CHANGE `grpnum` `grpnum` VARCHAR( 20 ) NOT NULL");
 	if(DB::IsError($results)) {
@@ -131,11 +131,11 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		return false;
 	}
 
-	// 2.5 upgrades
+	// Actualizaciones de 2.5
 	$sql = "SELECT cwignore FROM ringgroups";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD cwignore VARCHAR( 10 ) NULL ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -145,7 +145,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	$sql = "SELECT cfignore FROM ringgroups";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD cfignore VARCHAR( 10 ) NULL ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -155,7 +155,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	$sql = "SELECT cpickup FROM ringgroups";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD cpickup VARCHAR( 10 ) NULL ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -165,20 +165,20 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	$sql = "SELECT recording FROM ringgroups";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		// add new field
+		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD recording VARCHAR( 10 ) default 'dontcare' ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
 		out(__("added field recording to ringgroups table"));
 	}
 
-	// Version 2.5 migrate to recording ids
+	// Versión 2.5: migrar a ids de grabaciones
 	//
 	outn(__("Checking if recordings need migration.."));
 	$sql = "SELECT annmsg_id FROM ringgroups";
 	$check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($check)) {
-		//  Add recording_id field
+		//  Agregar el campo recording_id
 		//
 		out(__("migrating"));
 		outn(__("adding annmsg_id field.."));
@@ -209,7 +209,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 			out(__("ok"));
 		}
 
-		// Get all the valudes and replace them with recording_id
+		// Obtener todos los valores y reemplazarlos por recording_id
 		//
 		outn(__("migrate annmsg to ids.."));
   	$sql = "SELECT `grpnum`, `annmsg` FROM `ringgroups`";
@@ -289,7 +289,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		}
 		out(sprintf(__("migrated %s entries"),$count));
 
-		// Now remove the old recording field replaced by new id field
+		// Ahora eliminar el campo recording anterior, reemplazado por el nuevo campo id
 		//
 		outn(__("dropping annmsg field.."));
   	$sql = "ALTER TABLE `ringgroups` DROP `annmsg`";

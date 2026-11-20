@@ -3,10 +3,10 @@
 //
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $tabindex = 0;
-$dispnum = 'vmblast'; //used for switch on config.php
+$dispnum = 'vmblast'; //usado para el switch en config.php
 $action         = isset($_REQUEST['action'])        ? $_REQUEST['action']      : '';
 
-//the extension we are currently displaying
+//la extensión que se muestra actualmente
 $account        = isset($_REQUEST['account'])       ? $_REQUEST['account']     : '';
 $extdisplay     = isset($_REQUEST['extdisplay'])    ? ltrim($_REQUEST['extdisplay'],'GRP-')  : (($account != '')?$account:'');
 $description    = isset($_REQUEST['description'])   ? $_REQUEST['description'] : '';
@@ -15,13 +15,13 @@ $password       = isset($_REQUEST['password'])      ? $_REQUEST['password']    :
 $default_group  = isset($_REQUEST['default_group']) ? $_REQUEST['default_group'] : '0';
 $vmblast_list   = isset($_REQUEST['vmblast_list'])  ? $_REQUEST['vmblast_list']  : '';
 
-// do if we are submitting a form
+// hacer si se está enviando un formulario
 if(isset($_REQUEST['action'])){
-	//check if the extension is within range for this user
+	//verificar si la extensión está dentro del rango de este usuario
 	if (isset($account) && !checkRange($account)){
 		echo "<script>javascript:sweet_alert('". __("Warning! Extension")." ".$account." ".__("is not allowed for your account").".');</script>";
 	} else {
-		//add group
+		//agregar grupo
 		if ($action == 'addGRP') {
 
 			$conflict_url = array();
@@ -48,7 +48,7 @@ if(isset($_REQUEST['action'])){
 			redirect_standard();
 		}
 
-		//edit group - just delete and then re-add the extension
+		//editar grupo: simplemente eliminar y luego volver a agregar la extensión
 		if ($action == 'editGRP') {
 			vmblast_del($account);
 			vmblast_add($account,$vmblast_list,$description,$audio_label,$password,$default_group);
@@ -74,7 +74,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 
 <!--div class="rnav"><ul>
     <li><a id="<?php  echo ($extdisplay=='' ? 'current':'') ?>" href="config.php?display=<?php echo urlencode($dispnum)?>"><?php echo __("Add VMBlast Group")?></a></li> <?php
-//get unique ring groups
+//obtener los ring groups únicos
 $gresults = vmblast_list();
 $default_grp = vmblast_get_default_grp();
 $gresult = array();
@@ -98,7 +98,7 @@ if (isset($gresults)) {
     $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 	if ($extdisplay != '') {
-		// We need to populate grplist with the existing extension list.
+		// Necesitamos poblar grplist con la lista de extensiones existente.
 		$thisgrp = vmblast_get($extdisplay);
 		$grplist     = $thisgrp['grplist'];
 		$description = $thisgrp['description'];
@@ -147,7 +147,7 @@ if (isset($gresults)) {
 				<td><input class='w100 input' maxlength="35" type="text" name="description" value="<?php echo htmlspecialchars($description); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 			</tr>
 
-<?php if(function_exists('recordings_list')) { //only include if recordings is enabled?>
+<?php if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado?>
 			<tr>
 				<td><a href="#" class="info"><?php echo __("Audio Label")?><span><?php echo __("Play this message to the caller so they can confirm they have dialed the proper voice mail group number, or have the system simply read the group number.")?></span></a></td>
 				<td>
@@ -223,8 +223,8 @@ if (isset($gresults)) {
 			</tr>
 
 <?php
-			// implementation of module hook
-			// object was initialized in config.php
+			// implementación del hook del módulo
+			// el objeto se inicializó en config.php
             echo process_tabindex($module_hook->hookHtml,$tabindex);
 ?>
 	</table>
@@ -239,7 +239,7 @@ function checkGRP(theForm) {
 	var msgInvalidPassword = "<?php echo __('Please enter a valid numeric password, only numbers are allowed'); ?>";
 	var msgInvalidExtList = "<?php echo __('Please select at least one extension'); ?>";
 
-	// form validation
+	// validación del formulario
 	defaultEmptyOK = false;
 	if (!isInteger(theForm.account.value)) {
 		return warnInvalid(theForm.account, msgInvalidGrpNum);
@@ -277,5 +277,5 @@ function checkGRP(theForm) {
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

@@ -46,7 +46,7 @@ def recv_resp(cseq_method, num=r'\d+'):
         if first.startswith('SIP/2.0') and re.search(r'(?im)^CSeq:\s*' + str(num) + r'\s+' + cseq_method, m):
             if first.split()[1] in ('100', '180', '183'): continue
             return m
-        if not first.startswith('SIP/2.0'):   # request from server (OPTIONS/NOTIFY): answer 200
+        if not first.startswith('SIP/2.0'):   # petición del servidor (OPTIONS/NOTIFY): responder 200
             hv = lambda n: re.search(r'(?im)^' + n + r':.*$', m).group(0)
             wsend('SIP/2.0 200 OK\r\n' + '\r\n'.join(hv(n) for n in ('Via', 'From', 'To', 'Call-ID', 'CSeq')) + '\r\nContent-Length: 0\r\n\r\n')
 def digest(m, method, uri):

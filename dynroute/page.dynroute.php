@@ -66,7 +66,7 @@ switch ($action) {
         break;
     case "add":
     default:
-        // Set the defaults
+        // Establecer los valores predeterminados
         $def['timeout']=5;
         dynroute_show_edit('', $nbroptions,  $def, $help);
         break;
@@ -147,7 +147,7 @@ function dynroute_show_edit($extdisplay, $nbroptions, $post, $help) {
 <?php
         $annmsg_id = isset($dynroute_details['announcement_id'])?$dynroute_details['announcement_id']:'';
 
-    if(function_exists('recordings_list')) { //only include if recordings is enabled ?>
+    if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado ?>
 
         <tr>
             <td>
@@ -286,7 +286,7 @@ function dynroute_show_edit($extdisplay, $nbroptions, $post, $help) {
                         </tr>
                         <tr>
                             <td><a href="#" class="info"><?php echo __("Password");?><span><?php echo __("The password wich is needed to access the database");?></span></a></td>
-                            <?php /* the stored password is never sent back: blank on save keeps it */ ?>
+                            <?php /* la contraseña guardada nunca se devuelve: en blanco al guardar se conserva */ ?>
                             <td><input class="input" type="password" autocomplete="new-password" name="mysql_password" value=""<?php echo (isset($dynroute_details['mysql_password']) && $dynroute_details['mysql_password'] !== '' ? ' placeholder="'.htmlspecialchars(__("unchanged"), ENT_QUOTES).'"' : '') ?> tabindex="<?php echo ++$tabindex;?>"></td>
                         </tr>
                         <tr>
@@ -309,7 +309,7 @@ function dynroute_show_edit($extdisplay, $nbroptions, $post, $help) {
     <tbody>
 <?php
 
-    // Draw the destinations
+    // Dibujar los destinos
 
     $default_dest_row = dynroute_get_dests($extdisplay,'y');
     if (!empty($default_dest_row)) $default_dest=$default_dest_row[0]['dest']; else $default_dest='';
@@ -339,7 +339,7 @@ function dynroute_show_edit($extdisplay, $nbroptions, $post, $help) {
 </table>
 
 <?php
-    // for cloning purposes, not show
+    // para fines de clonación, no se muestra
     echo "<div class='is-hidden'><table><tbody id='cloneselect'>";
     echo drawdestinations('NEWCOUNTER',null,null);
     echo "</tbody></table></div>";
@@ -371,7 +371,7 @@ $(function() {
 
 
 function addCustomField(key, val) {
-    // clone select updating all attributes with counter
+    // clonar el select actualizando todos los atributos con el contador
     var idx = $('#mydestinations > tbody > tr').length;
     newhtml = clone_select.replace(/NEWCOUNTER/g,''+idx);
     last_element = $('#mydestinations > tbody');
@@ -390,7 +390,7 @@ function prompt_onsubmit(theForm) {
 
 
     if(theForm.submited=='delete') { 
-        // allow delete no matter verification
+        // permitir eliminar sin importar la verificación
         return true; 
     }
 
@@ -401,8 +401,8 @@ function prompt_onsubmit(theForm) {
 
     setDestinations(theForm, '_post_dest');
 
-    // go thru the form looking for options
-    // where the option isn't blank (as that will be removed) do the validation
+    // recorrer el formulario buscando opciones
+    // donde la opción no esté en blanco (ya que se eliminará) hacer la validación
     var allelems = theForm.elements;
     if (allelems != null)
     {
@@ -496,4 +496,4 @@ function drawdestinations($count, $sel,  $dest) {
     </tr>
 
 <?php
-} // end drawdestinations function
+} // fin de la función drawdestinations

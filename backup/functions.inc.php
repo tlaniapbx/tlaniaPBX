@@ -12,12 +12,12 @@ require_once($dir . '/functions.inc/restore.php');
 
 
 /**
- * Build an ssh command line that runs $remote on a backup server.
+ * Construye una línea de comando ssh que ejecuta $remote en un servidor de backup.
  *
- * ssh joins its arguments after the host and hands them to the REMOTE
- * shell, so $remote must already quote its own arguments for that shell
- * (escapeshellarg on each path); here it is quoted once more for the local
- * shell that exec() uses.
+ * ssh une sus argumentos después del host y los entrega al shell REMOTO,
+ * por lo que $remote ya debe entrecomillar sus propios argumentos para ese shell
+ * (escapeshellarg en cada ruta); aquí se entrecomilla una vez más para el shell
+ * local que usa exec().
  */
 function backup_ssh_command($key, $user, $host, $port, $remote) {
 	return implode(' ', array(
@@ -31,34 +31,34 @@ function backup_ssh_command($key, $user, $host, $port, $remote) {
 }
 
 /**
-* do variable substitution 
+* realiza la sustitución de variables
 */
 function backup___($var) {
 	global $amp_conf;
 	/*
-	 * substitution string can look like: __STRING__
-	 * find the two parimiter positions and search $this->amp_conf for the stringg
-	 * return the origional string if substitution is not found
+	 * la cadena de sustitución puede verse así: __STRING__
+	 * busca las dos posiciones delimitadoras y busca en $this->amp_conf la cadena
+	 * devuelve la cadena original si no se encuentra la sustitución
 	 *
-	 * for now, ONLY MATCHES UPERCASE in both $var and amp_conf
+	 * por ahora, SOLO COINCIDE EN MAYÚSCULAS tanto en $var como en amp_conf
 	 */
 	
-	//get first position
+	//obtiene la primera posición
 	$pos1 = strpos($var, '__');
 	if ($pos1 === false) {
 		return $var;
 	}
 	
-	//get second position
+	//obtiene la segunda posición
 	$pos2 = strpos($var, '__', $pos1 + 2);
 	if ($pos2 === false) {
 		return $var;
 	}
 	
-	//get actual string, sans _'s
+	//obtiene la cadena real, sin los _
 	$v = trim(substr($var, $pos1, $pos2 + 2), '_');
 
-	//return a value if we have match, otherwise the origional string
+	//devuelve un valor si hay coincidencia; de lo contrario, la cadena original
 	if (isset($amp_conf[$v])) {
 		return str_replace('__' . $v . '__', $amp_conf[$v], $var);
 	} else {

@@ -6,14 +6,14 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 function donotdisturb_get_config($engine) {
 	$modulename = 'donotdisturb';
 	
-	// This generates the dialplan
+	// Esto genera el dialplan
 	global $ext;  
 	global $amp_conf;
 
 	switch($engine) {
 		case "asterisk":
 
-			// If Using DND then set this so AGI scripts can determine
+			// Si se usa DND, establecer esto para que los scripts AGI puedan determinarlo
 			//
 			if ($amp_conf['USEDEVSTATE']) {
 				$ext->addGlobal('DNDDEVSTATE','TRUE');
@@ -41,7 +41,7 @@ function donotdisturb_get_config($engine) {
 			$dnd_code = $fcc->getCodeActive();
 			unset($fcc);
 
-			// Create hints context for DND codes so a device can subscribe to the DND state
+			// Crear el contexto de hints para los códigos de DND para que un dispositivo pueda suscribirse al estado de DND
 			//
 			if ($amp_conf['USEDEVSTATE'] && $dnd_code != '') {
 				$ext->addInclude('from-internal-additional','ext-dnd-hints',_dgettext('donotdisturb','DND hints'));
@@ -68,9 +68,9 @@ function donotdisturb_dnd_on($c) {
 
 	$DEVSTATE = $amp_conf['AST_FUNC_DEVICE_STATE'];
 
-	$id = "app-dnd-on"; // The context to be included
+	$id = "app-dnd-on"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('donotdisturb','DND Activate')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('donotdisturb','DND Activate')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
@@ -107,9 +107,9 @@ function donotdisturb_dnd_off($c) {
 
 	$DEVSTATE = $amp_conf['AST_FUNC_DEVICE_STATE'];
 
-	$id = "app-dnd-off"; // The context to be included
+	$id = "app-dnd-off"; // El contexto a incluir
 
-	$ext->addInclude('from-internal-additional', $id, _dgettext('donotdisturb','DND Deactivate')); // Add the include from from-internal
+	$ext->addInclude('from-internal-additional', $id, _dgettext('donotdisturb','DND Deactivate')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer('')); // $cmd,1,Answer
 	$ext->add($id, $c, '', new ext_wait('1')); // $cmd,n,Wait(1)
@@ -146,8 +146,8 @@ function donotdisturb_dnd_toggle($c) {
 
 	$DEVSTATE = $amp_conf['AST_FUNC_DEVICE_STATE'];
 
-	$id = "app-dnd-toggle"; // The context to be included
-	$ext->addInclude('from-internal-additional', $id, _dgettext('donotdisturb','DND Toggle')); // Add the include from from-internal
+	$id = "app-dnd-toggle"; // El contexto a incluir
+	$ext->addInclude('from-internal-additional', $id, _dgettext('donotdisturb','DND Toggle')); // Agregar el include desde from-internal
 
 	$ext->add($id, $c, '', new ext_answer(''));
 	$ext->add($id, $c, '', new ext_wait('1'));
@@ -203,7 +203,7 @@ function donotdisturb_set($extension, $state = '') {
                 $value_opt = 'NOT_INUSE';
         }
         
-	// This is a kludge but ... check if the is DND and if so do additional processing
+	// Esto es un parche, pero ... verificar si es DND y, de ser así, hacer procesamiento adicional
         //
 	if ($amp_conf['USEDEVSTATE']) {
         	$version = $amp_conf['ASTVERSION'];
@@ -219,7 +219,7 @@ function donotdisturb_set($extension, $state = '') {
                 foreach ($device_arr as $device) {
                 	$ret = $astman->set_global($amp_conf['AST_FUNC_DEVICE_STATE'] . "(Custom:DEVDND$device)", $value_opt);
                 }
-                // And also handle the state associated with the user
+                // Y también manejar el estado asociado con el usuario
                 $ret = $astman->set_global($amp_conf['AST_FUNC_DEVICE_STATE'] . "(Custom:DND$extension)", $value_opt);
         }
 	return true;

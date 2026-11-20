@@ -17,7 +17,7 @@ $html .= form_hidden('id', $id);
 
 $table = new CI_Table;
 
-//name
+//nombre
 $label	= ipbx_label(__('Server Name'));
 $data 	= array(
 			'name' => 'name', 
@@ -27,7 +27,7 @@ $data 	= array(
 $data = backup_server_writeable('name', $readonly, $data);
 $table->add_row($label, form_input($data));
 
-//decription
+//descripción
 $label	= ipbx_label(__('Description'), __('Description or notes for this server'));
 $data 	= array(
 			'name' => 'desc', 
@@ -38,7 +38,7 @@ $data = backup_server_writeable('desc', $readonly, $data);
 $table->add_row($label, form_input($data));
 
 
-// directory
+// directorio
 $label	= ipbx_label(__('Path'), __('Path where files are stored'));
 $data 	= array(
 			'name' => 'path', 

@@ -5,11 +5,11 @@
 
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $tabindex = 0;
-//used for switch on config.php
+//usado para el switch en config.php
 $dispnum = 'queues';
 
 isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
-//the extension we are currently displaying
+//la extensión que se está mostrando actualmente
 isset($_REQUEST['extdisplay'])?$extdisplay=$_REQUEST['extdisplay']:$extdisplay='';
 isset($_REQUEST['account'])?$account = $_REQUEST['account']:$account='';
 isset($_REQUEST['name'])?$name = $_REQUEST['name']:$name='';
@@ -39,7 +39,7 @@ $monitor_spoken = isset($_REQUEST['monitor_spoken'])?$_REQUEST['monitor_spoken']
 $answered_elsewhere = isset($_REQUEST['answered_elsewhere'])?$_REQUEST['answered_elsewhere']:'0';
 $skip_joinannounce = isset($_REQUEST['skip_joinannounce'])?$_REQUEST['skip_joinannounce']:'';
 
-//cron code
+//código de cron
 $cron_schedule = isset($_REQUEST['cron_schedule'])?$_REQUEST['cron_schedule']:'never';
 $cron_minute   = isset($_REQUEST['cron_minute'])?$_REQUEST['cron_minute']:'';
 $cron_hour     = isset($_REQUEST['cron_hour'])?$_REQUEST['cron_hour']:'';
@@ -77,10 +77,10 @@ if (isset($_REQUEST["members"])) {
     }
 
     foreach (array_keys($members) as $key) {
-        //trim it
+        //recortar espacios
         $members[$key] = trim($members[$key]);
 
-        // check if an agent (starts with a or A)
+        // comprobar si es un agente (empieza con a o A)
 
         $exten_prefix = strtoupper(substr($members[$key],0,1));
         $this_member = preg_replace("/[^0-9#\,*]/", "", $members[$key]);
@@ -111,14 +111,14 @@ if (isset($_REQUEST["members"])) {
         if ( $penalty_pos === false ) {
             $penalty_val = 0;
         } else {
-            $penalty_val = substr($this_member, $penalty_pos+1); // get penalty
-            $this_member = substr($this_member,0,$penalty_pos); // clean up ext
-            $this_member = preg_replace("/[^0-9#*]/", "", $this_member); //clean out other ,'s
-            $penalty_val = preg_replace("/[^0-9*]/", "", $penalty_val); // get rid of #'s if there
+            $penalty_val = substr($this_member, $penalty_pos+1); // obtener la penalización
+            $this_member = substr($this_member,0,$penalty_pos); // limpiar la extensión
+            $this_member = preg_replace("/[^0-9#*]/", "", $this_member); //eliminar otras ','
+            $penalty_val = preg_replace("/[^0-9*]/", "", $penalty_val); // quitar los # si los hay
             $penalty_val = ($penalty_val == "") ? 0 : $penalty_val;
         }
 
-        // remove blanks // prefix with the channel
+        // quitar espacios en blanco // anteponer el canal
         if (empty($this_member))
             unset($members[$key]);
         else {
@@ -140,7 +140,7 @@ if (isset($_REQUEST["members"])) {
             }
         }
     }
-    // check for duplicates, and re-sequence
+    // comprobar duplicados y volver a secuenciar
     // $members = array_values(array_unique($members));
 }
 
@@ -153,14 +153,14 @@ if (isset($_REQUEST["dynmembers"])) {
     $dynmembers = null;
 }
 
-// do if we are submitting a form
+// hacer si se está enviando un formulario
 if(isset($_REQUEST['action'])) {
-    //check if the extension is within range for this user
+    //comprobar si la extensión está dentro del rango para este usuario
     if (isset($account) && !checkRange($account)){
         echo "<script>\$( function() {  sweet_alert('".__("Warning! Extension")." $account ".__("is not allowed for your account.")."');});</script>";
     } else {
 
-        //if submitting form, update database
+        //si se envía el formulario, actualizar la base de datos
         switch ($action) {
             case "add":
                 $usage_arr = framework_check_extension_usage($account);
@@ -187,7 +187,7 @@ if(isset($_REQUEST['action'])) {
                 $_SESSION['msgtstamp']=time();
                 redirect_standard();
             break;
-            case "edit":  //just delete and re-add
+            case "edit":  //simplemente eliminar y volver a agregar
                 queues_del($account);
                 queues_add($account,$name,$password,$prefix,$goto,$gotocontinue,$agentannounce_id,$members,$joinannounce_id,$maxwait,$alertinfo,$cwignore,$qregex,$queuewait,$use_queue_context,$dynmembers,$dynmemberonly,$togglehint,$qnoanswer, $callconfirm, $callconfirm_id, $monitor_type, $monitor_heard, $monitor_spoken, $answered_elsewhere);
                 needreload();
@@ -201,7 +201,7 @@ if(isset($_REQUEST['action'])) {
     }
 }
 
-//get unique queues
+//obtener las colas únicas
 $rnaventries = array();
 $queues      = queues_list();
 foreach ($queues as $queue) {
@@ -213,13 +213,13 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <?php
 
 $member = array();
-//get members in this queue
+//obtener los miembros de esta cola
 $thisQ = queues_get($extdisplay);
-//create variables
+//crear variables
 extract($thisQ);
 
 //cron
-//We check for an array in views/cron.php so make it one
+//Comprobamos un arreglo en views/cron.php, así que convertirlo en uno
 $cron_vars = array('cron_schedule', 'cron_minute', 'cron_hour', 'cron_dow', 'cron_month', 'cron_dom', 'cron_random');
 foreach ($cron_vars as $value) {
         $cronVars[$value] = array($$value);
@@ -249,7 +249,7 @@ foreach ($member as $mem) {
                 break;
             case 'Local':
                 if(preg_match("/@agents/",$mem)) {
-                    // Asterisk 13 pseudo agents
+                    // Agentes pseudo de Asterisk 13
                     $exten_prefix = 'A';
                 } else {
                     $exten_prefix = '';
@@ -323,7 +323,7 @@ if ($extdisplay != '') {
 <?php
     }
 
-  // show it if checked so they know:
+  // mostrarlo si está marcado para que lo sepan:
   //
   if ($qnoanswer || !$amp_conf['QUEUES_HIDE_NOANSWER']) {
 ?>
@@ -355,7 +355,7 @@ if ($extdisplay != '') {
         </td>
     </tr>
 <?php
-    if(function_exists('recordings_list')) { //only include if recordings is enabled ?>
+    if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado ?>
         <tr>
                 <td><a href="#" class="info"><?php echo __("Call Confirm Announce")?><span><?php echo __("Announcement played to the Queue Member announcing the Queue call and requesting confirmation prior to answering. If set to default, the standard call confirmation default message will be played unless the member is reached through a Follow-Me and there is an alternate message provided in the Follow-Me. This message will override any other message specified..<br><br>To add additional recordings please use the \"System Recordings\" MENU.")?></span></a></td>
                 <td>
@@ -516,7 +516,7 @@ if ($extdisplay != '') {
     </tr>
 
 <?php
-if(function_exists('music_list')) { //only include if music module is enabled?>
+if(function_exists('music_list')) { //incluir solo si el módulo music está habilitado?>
     <tr>
         <td><a href="#" class="info"><?php echo __("Music on Hold Class")?><span><?php echo __("Music (MoH) played to the caller while they wait in line for an available agent. Choose \"inherit\" if you want the MoH class to be what is currently selected, such as by the inbound route. MoH Only will play music until the agent answers. Agent Ringing will play MoH until an agent's phone is presented with the call and is ringing. If they don't answer, MoH will return.  Ring Only makes callers hear a ringing tone instead of MoH ignoring any MoH Class selected as well as any configured periodic announcements. This music is defined in the \"Music on Hold\" Menu.")?></span></a></td>
         <td class='is-flex'>
@@ -550,7 +550,7 @@ if(function_exists('music_list')) { //only include if music module is enabled?>
     </tr>
 <?php } ?>
 <?php
-if(function_exists('recordings_list')) { //only include if recordings is enabled ?>
+if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado ?>
     <tr>
         <td><a href="#" class="info"><?php echo __("Join Announcement")?><span><?php echo __("Announcement played to callers prior to joining the queue. This can be skipped if there are agents ready to answer a call (meaning they still may be wrapping up from a previous call) or when they are free to answer the call right now. To add additional recordings please use the \"System Recordings\" MENU.")?></span></a></td>
         <td class='is-flex'>
@@ -683,7 +683,7 @@ t type="radio" id="skip_joinannounce-free" name="skip_joinannounce" value="free"
             <select onChange="insertExten('');" id="insexten" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
                 <option value=""><?php echo __("(pick extension)")?></option>
     <?php
-                $results = (array) core_users_list(); // null when there are no users
+                $results = (array) core_users_list(); // null cuando no hay usuarios
                 foreach ($results as $result) {
                     echo "<option value='".$result[0]."'>".$result[0]." (".$result[1].")</option>\n";
                 }
@@ -711,7 +711,7 @@ t type="radio" id="skip_joinannounce-free" name="skip_joinannounce" value="free"
             <select onChange="insertExten('dyn');" id="dyninsexten" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
                 <option value=""><?php echo __("(pick extension)")?></option>
     <?php
-                $results = (array) core_users_list(); // null when there are no users
+                $results = (array) core_users_list(); // null cuando no hay usuarios
                 foreach ($results as $result) {
                     echo "<option value='".$result[0]."'>".$result[0]." (".$result[1].")</option>\n";
                 }
@@ -847,7 +847,7 @@ if ($ast_ge_16) {
     </td>
   </tr>
 
-<?php if(function_exists('recordings_list')) { //only include if recordings is enabled?>
+<?php if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado?>
     <tr>
         <td><a href="#" class="info"><?php echo __("Agent Announcement")?><span><?php echo __("Announcement played to the Agent prior to bridging in the caller <br><br> Example: \"the Following call is from the Sales Queue\" or \"This call is from the Technical Support Queue\".<br><br>To add additional recordings please use the \"System Recordings\" MENU. Compound recordings composed of 2 or more sound files are not displayed as options since this feature can not accept such recordings.")?></span></a></td>
         <td>
@@ -1116,19 +1116,19 @@ if ($ast_ge_16) {
 }
 ?>
 
-<?php if(function_exists('ivr_get_details')) { //only include if IVR module is enabled ?>
+<?php if(function_exists('ivr_get_details')) { //incluir solo si el módulo IVR está habilitado ?>
     <tr>
         <td><a href="#" class="info"><?php echo __("IVR Break Out Menu")?><span> <?php echo __("You can optionally present an existing IVR as a 'break out' menu.<br><br>This IVR must only contain single-digit 'dialed options'. The Recording set for the IVR will be played at intervals specified in 'Repeat Frequency', below.")?></span></a></td>
         <td>
             <select name="announcemenu" id="announcemenu" tabindex="<?php echo ++$tabindex;?>" <?php echo($breakouttype == 'announcemenu' ? '' : 'disabled')?> class='componentSelect'>
-            <?php // setting this will set the context= option
+            <?php // establecer esto fijará la opción context=
             $default = (isset($announcemenu) ? $announcemenu : "none");
 
             echo '<option value="none" '.($default == "none" ? 'SELECTED' : '').'>'.__("None").'</option>';
 
-            //query for exisiting aa_N contexts
+            //consultar los contextos aa_N existentes
             //
-            // If a previous bogus IVR was listed, we will leave it in with an error but will no longer show such IVRs as valid options.
+            // Si antes se listó un IVR falso, se dejará con un error pero ya no se mostrarán esos IVR como opciones válidas.
             $unique_aas = ivr_get_details();
 
             $compound_recordings = false;
@@ -1270,8 +1270,8 @@ if ($ast_ge_16) {
         <td><input type="text" name="qregex" value="<?php echo (isset($qregex) ? $qregex : ''); ?>" class='input w100'></td>
     </tr>
 <?php
-    // implementation of module hook
-    // object was initialized in config.php
+    // implementación del hook del módulo
+    // el objeto se inicializó en config.php
     echo process_tabindex($module_hook->hookHtml,$tabindex);
 ?>
 
@@ -1388,6 +1388,6 @@ echo js_display_confirmation_toasts();
 
 </script>
 
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegurarse de incluir las etiquetas script antes -->
 
 <?php echo form_action_bar($extdisplay); ?>

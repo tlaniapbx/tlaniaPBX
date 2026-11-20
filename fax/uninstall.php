@@ -1,10 +1,10 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-// Delete the old code if still there
+// Elimina el código antiguo si todavía está
 //
 
-// Don't bother uninstalling feature codes, now module_uninstall does it
+// No hace falta desinstalar los feature codes, ahora lo hace module_uninstall
 
 sql('DROP TABLE IF EXISTS fax_details, fax_incoming, fax_users');
 ?>

@@ -29,16 +29,16 @@ foreach ($get as $k => $v) {
 	$vars[$k] = $tmp ? $tmp : $v;
 }
 
-//clear stream if requested
+//limpiar el stream si se solicita
 $vars['STREAM'] = $vars['STREAM'] == 'NONE'
 				? ''
 				: $vars['STREAM'];
 
-// TODO: this deals with the mainstream ones. We could check in the dialplan if 
-//there are any others outside of these and only in that case evoke the
-//new custom macro that gets generated to otherwise deal with these???
+// TODO: esto trata los más comunes. Podríamos comprobar en el dialplan si 
+//hay otros fuera de estos y solo en ese caso invocar la
+//nueva macro personalizada que se genera para tratarlos???
 
-//set channel variables
+//establecer variables de canal
 $base_vars['__FORWARD_CONTEXT'] = 'block-cf';
 $base_vars['AMPUSER'] = __pad_string($vars['AMPUSER']);
 $chan_vars = array(
@@ -60,21 +60,21 @@ foreach ($chan_vars as $var) {
 
 //dbug('vars', $vars);
 
-/* TODO: run through the list here first and check for:
- * future - check if each specific extension needs modifications to 
- * auto-answer channel variables so the conditional assignments can 
- * be skipped
+/* TODO: recorrer primero la lista aquí y comprobar:
+ * futuro - comprobar si cada extensión específica necesita modificaciones en las
+ * variables de canal de auto-answer para poder omitir las asignaciones
+ * condicionales
  */
 
 $page_members = explode('-', $vars['PAGE_MEMBERS']);
 $this_chan = explode('-', agi_get_var("CHANNEL(name)"), 2);
 
-/* Create a temp leader to address the issue of members being paged 
- * followed by the real leader hanging up, resulting in hung paged phones 
- * becasue the leader never left. Since the conference ends when the LAST 
- * leader hangs up, this leader stays on just long enough to allow the real  * leader to get going.
- * note: we got to app-page-stream since it simply enters the conference 
- * as a marked user
+/* Crear un líder temporal para resolver el problema de miembros que reciben el paging
+ * y luego el líder real cuelga, dejando teléfonos paginados colgados
+ * porque el líder nunca se fue. Como la conferencia termina cuando cuelga el ÚLTIMO
+ * líder, este líder permanece justo el tiempo suficiente para que el líder real  * pueda empezar.
+ * nota: fuimos a app-page-stream porque simplemente entra a la conferencia
+ * como usuario marcado
  */
 $lead = array(
 		'Channel'	=> 'Local/s@app-page-stream',
@@ -104,16 +104,16 @@ foreach ($page_members as $pm) {
 	$device = $agi->database_get("DEVICE", $pm . '/dial');
 	$device = $device['data'];
 	if ($device == $this_chan[0]) {
-		continue; // don't page ourselves
+		continue; // no hacer paging a nosotros mismos
 	}
 
-	// if not force mode, don't page busy extension (NOT_INUSE or ONHOLD 
-	// are ok to page). if FPAGE we use the PAGE context reset above but 
-	//this will get skipped
+	// si no es modo force, no hacer paging a una extensión ocupada (NOT_INUSE u ONHOLD 
+	// están bien para paging). si es FPAGE usamos el contexto PAGE restablecido arriba pero 
+	//esto se omitirá
 	if ($vars['PAGEMODE'] == 'PAGE') {
 		$dev_state = agi_get_var("DEVICE_STATE($device)");
 		if ($dev_state != 'NOT_INUSE' && $dev_state != 'ONHOLD') { 
-			//TODO: change to in_array or a function
+			//TODO: cambiar a in_array o a una función
 			continue;
 		}
 		$user = $agi->database_get("DEVICE", $pm . '/user');
@@ -123,12 +123,12 @@ foreach ($page_members as $pm) {
 		if ($dnd['data'] == 'YES') {
 			continue;
 		}
-	// try using Spy mode (whisper)
+	// intentar usar el modo Spy (whisper)
 	} elseif ($vars['PAGEMODE'] == 'SPAGE') {
 		$dev_state = agi_get_var("DEVICE_STATE($device)");
-		// if not idle but in a state we can try spying, then try
+		// si no está libre pero en un estado en que se puede intentar espiar, intentarlo
 		if ($dev_state != 'NOT_INUSE' && $dev_state != 'ONHOLD') { 
-			//TODO: change to in_array or a function
+			//TODO: cambiar a in_array o a una función
 			$user = $agi->database_get("DEVICE", $pm . '/user');
 			$dnd = $user['data'] != '' 
 				?  $agi->database_get("DND", $user['data']) 
@@ -138,11 +138,11 @@ foreach ($page_members as $pm) {
 			}
 			$type = explode('/', $device, 2);
 			$tech = strtolower($type[0]);
-			// ChanSpy() is tech agnostic, but only sip/pjsip devices are
-			// paged. For PJSIP make sure the endpoint exists before spying
-			// on it: PJSIP_ENDPOINT() is a dialplan read function and GET
-			// VARIABLE (agi_get_var) evaluates it, so no AMI is needed. It needs a
-			// field name: with only the endpoint it errors and returns ''.
+			// ChanSpy() es agnóstico a la tecnología, pero solo los dispositivos sip/pjsip
+			// reciben paging. Para PJSIP asegurarse de que el endpoint exista antes de espiarlo:
+			// PJSIP_ENDPOINT() es una función de lectura del dialplan y GET
+			// VARIABLE (agi_get_var) la evalúa, por lo que no se necesita AMI. Necesita un
+			// nombre de campo: solo con el endpoint da error y devuelve ''.
 			if ($tech == 'pjsip') {
 				if (agi_get_var('PJSIP_ENDPOINT(' . $type[1] . ',aors)') == '') {
 					continue;
@@ -155,13 +155,13 @@ foreach ($page_members as $pm) {
 				case "BUSY":
 				case "RINGINUSE":
 				case "HOLDINUSE":
-					// Try SPY
+					// Intentar SPY
 					$pagemode = 'SPAGE';
 					$pass_vars['SP_DEVICE'] = __pad_string($device);
 				break;
 				default:
-					// State is not amicable to spy or normal 
-					// (such as RINGING) so skip it
+					// El estado no es adecuado para espiar ni normal 
+					// (como RINGING), así que omitirlo
 					// continue;
 				break;
 			}
@@ -210,13 +210,13 @@ if ($vars['STREAM']) {
 function __agi(){
 	require_once('phpagi.php');
 	$agi=new AGI();
-	foreach($agi->request as $key => $value){//strip agi_ prefix from keys
+	foreach($agi->request as $key => $value){//quitar el prefijo agi_ de las claves
 		if(substr($key,0,4)=='agi_'){
 			$opts[substr($key,4)]=$value;
 		}
 	}
 
-	foreach($opts as $key => $value){//get passed in vars
+	foreach($opts as $key => $value){//obtener las variables pasadas
 		if(substr($key,0,4)=='arg_'){
 			$expld=explode('=',$value);
 			$opts[$expld[0]]=$expld[1];
@@ -227,7 +227,7 @@ function __agi(){
 	array_shift($_SERVER['argv']);
 	foreach($_SERVER['argv'] as $arg){
 		$arg=explode('=',$arg);
-		//remove leading '--'
+		//quitar el '--' inicial
 		if(substr($arg['0'],0,2) == '--'){$arg['0']=substr($arg['0'],2);}
 		$opts[$arg['0']]=isset($arg['1'])?$arg['1']:null;
 	}

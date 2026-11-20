@@ -81,7 +81,7 @@ function queues_check_compoundrecordings() {
 }
 
 
-//attach hooks
+//adjuntar hooks
 function queues_configpageinit($pagename) {
 	global $currentcomponent;
 
@@ -91,28 +91,28 @@ function queues_configpageinit($pagename) {
 	$tech_hardware = isset($_REQUEST['tech_hardware'])?$_REQUEST['tech_hardware']:null;
 	$display = isset($_REQUEST['display'])?$_REQUEST['display']:null;
 	
-	//hook in to ivr's
+	//enganchar a los ivr
 	if ($display == 'ivr') {
 		$currentcomponent->addprocessfunc('queues_configprocess_ivr');
-		// We only want to hook 'users' or 'extensions' pages.
+		// Solo queremos enganchar las páginas 'users' o 'extensions'.
 	} elseif ($pagename != 'users' && $pagename != 'extensions') {
 		return true;
 	}
-	// On a 'new' user, 'tech_hardware' is set, and there's no extension. Hook into the page.
+	// En un usuario 'nuevo', 'tech_hardware' está definido y no hay extensión. Enganchar la página.
 	if ($tech_hardware != null || $pagename == 'users') {
 		queues_applyhooks();
 		$currentcomponent->addprocessfunc('queues_configprocess', 8);
 	} elseif ($action=="add") {
-		// We don't need to display anything on an 'add', but we do need to handle returned data.
+		// No necesitamos mostrar nada en un 'add', pero sí procesar los datos devueltos.
 		$currentcomponent->addprocessfunc('queues_configprocess', 8);
 	} elseif ($extdisplay != '') {
-		// We're now viewing an extension, so we need to display _and_ process.
+		// Ahora se está viendo una extensión, así que hay que mostrar _y_ procesar.
 		queues_applyhooks();
 		$currentcomponent->addprocessfunc('queues_configprocess', 8);
 	}
 }
 
-/* Get a list of all members that exists for any queue, if any */
+/* Obtener una lista de todos los miembros que existen en alguna cola, si hay */
 function queues_get_members() {
 		global $db;
 		$sql = "SELECT data FROM queues_details WHERE keyword = 'member' order by flags";

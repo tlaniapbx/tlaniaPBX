@@ -223,11 +223,11 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Registers a hookable call
+	 * Registra una llamada enganchable
 	 *
-	 * This registers a global function to a hook action
+	 * Esto registra una función global en una acción de hook
 	 *
-	 * @param string $action Hook action of: addUser,updateUser or delUser
+	 * @param string $action Acción de hook de: addUser,updateUser o delUser
 	 * @return bool
 	 */
 	public function registerHook($action,$function) {
@@ -238,7 +238,7 @@ class Userman implements BMO {
 	/**
 	 * Get All Users
 	 *
-	 * Get a List of all User Manager users and their data
+	 * Obtiene una lista de todos los usuarios de User Manager y sus datos
 	 *
 	 * @return array
 	 */
@@ -250,11 +250,11 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get User Information by the Default Extension
+	 * Obtiene la información de un usuario por la extensión por defecto
 	 *
-	 * This gets user information from the user which has said extension defined as it's default
+	 * Esto obtiene la información del usuario que tiene dicha extensión definida como su extensión por defecto
 	 *
-	 * @param string $extension The User (from Device/User Mode) or Extension to which this User is attached
+	 * @param string $extension El usuario (del modo Device/User) o la extensión a la que está asociado este usuario
 	 * @return bool
 	 */
 	public function getUserByDefaultExtension($extension) {
@@ -266,11 +266,11 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get User Information by Username
+	 * Obtiene la información de un usuario por nombre de usuario
 	 *
-	 * This gets user information by username
+	 * Esto obtiene la información de un usuario por su nombre de usuario
 	 *
-	 * @param string $username The User Manager Username
+	 * @param string $username El nombre de usuario de User Manager
 	 * @return bool
 	 */
 	public function getUserByUsername($username) {
@@ -282,11 +282,11 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get User Information by User ID
+	 * Obtiene la información de un usuario por ID de usuario
 	 *
-	 * This gets user information by User Manager User ID
+	 * Esto obtiene la información del usuario por el ID de usuario de User Manager
 	 *
-	 * @param string $id The ID of the user from User Manager
+	 * @param string $id El ID del usuario de User Manager
 	 * @return bool
 	 */
 	public function getUserByID($id) {
@@ -298,12 +298,12 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get User Information by Username
+	 * Obtiene la información de un usuario por nombre de usuario
 	 *
-	 * This gets user information by username.
-	 * !!This should never be called externally outside of User Manager!!
+	 * Esto obtiene la información del usuario por nombre de usuario.
+	 * ¡¡Esto nunca debe llamarse externamente fuera de User Manager!!
 	 *
-	 * @param string $id The ID of the user from User Manager
+	 * @param string $id El ID del usuario de User Manager
 	 * @return array
 	 */
 	public function deleteUserByID($id) {
@@ -323,16 +323,16 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Add a user to User Manager
+	 * Agrega un usuario a User Manager
 	 *
-	 * This adds a new user to user manager
+	 * Esto agrega un nuevo usuario a user manager
 	 *
-	 * @param string $username The username
-	 * @param string $password The user Password
-	 * @param string $default The default user extension, there is an integrity constraint here so there can't be duplicates
-	 * @param string $description a short description of this account
-	 * @param array $extraData A hash of extra data to provide about this account (work, email, telephone, etc)
-	 * @param bool $encrypt Whether to encrypt the password or not. If this is false the system will still assume its hashed as sha1, so this is only useful if importing accounts with previous sha1 passwords
+	 * @param string $username El nombre de usuario
+	 * @param string $password La contraseña del usuario
+	 * @param string $default La extensión por defecto del usuario; hay una restricción de integridad, por lo que no puede haber duplicados
+	 * @param string $description una descripción breve de esta cuenta
+	 * @param array $extraData Un hash de datos adicionales sobre esta cuenta (trabajo, email, teléfono, etc)
+	 * @param bool $encrypt Si se cifra o no la contraseña. Si es false, el sistema asumirá igualmente que está hasheada con sha1, así que solo sirve para importar cuentas con contraseñas sha1 previas
 	 * @return array
 	 */
 	public function addUser($username, $password, $default='none', $description='', $extraData=array(), $encrypt = true) {
@@ -355,16 +355,16 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Update a User in User Manager
+	 * Actualiza un usuario en User Manager
 	 *
-	 * This Updates a User in User Manager
+	 * Esto actualiza un usuario en User Manager
 	 *
-	 * @param string $username The username
-	 * @param string $password The user Password
-	 * @param string $default The default user extension, there is an integrity constraint here so there can't be duplicates
-	 * @param string $description a short description of this account
-	 * @param array $extraData A hash of extra data to provide about this account (work, email, telephone, etc)
-	 * @param string $password The updated password, if null then password isn't updated
+	 * @param string $username El nombre de usuario
+	 * @param string $password La contraseña del usuario
+	 * @param string $default La extensión por defecto del usuario; hay una restricción de integridad, por lo que no puede haber duplicados
+	 * @param string $description una descripción breve de esta cuenta
+	 * @param array $extraData Un hash de datos adicionales sobre esta cuenta (trabajo, email, teléfono, etc)
+	 * @param string $password La contraseña actualizada; si es null, la contraseña no se actualiza
 	 * @return array
 	 */
 	public function updateUser($prevUsername, $username, $default='none', $description='', $extraData=array(), $password=null) {
@@ -393,13 +393,13 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Update User Extra Data
+	 * Actualiza los datos adicionales del usuario
 	 *
-	 * This updates Extra Data about the user
+	 * Esto actualiza los datos adicionales del usuario
 	 * (fname,lname,title,email,cell,work,home,department)
 	 *
-	 * @param int $id The User Manager User ID
-	 * @param array $data A hash of data to update (see above)
+	 * @param int $id El ID de usuario de User Manager
+	 * @param array $data Un hash de datos a actualizar (ver arriba)
 	 */
 	public function updateUserExtraData($id,$data=array()) {
 		if(empty($data)) {
@@ -420,11 +420,11 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get the assigned devices (Extensions or ﻿(device/user mode) Users) for this User
+	 * Obtiene los dispositivos asignados (Extensiones o Usuarios (modo device/user)) de este usuario
 	 *
-	 * Get the assigned devices (Extensions or ﻿(device/user mode) Users) for this User as a Hashed Array
+	 * Obtiene los dispositivos asignados (Extensiones o Usuarios (modo device/user)) de este usuario como un arreglo hash
 	 *
-	 * @param int $id The ID of the user from User Manager
+	 * @param int $id El ID del usuario de User Manager
 	 * @return array
 	 */
 	public function getAssignedDevices($id) {
@@ -432,12 +432,12 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Set the assigned devices (Extensions or ﻿(device/user mode) Users) for this User
+	 * Establece los dispositivos asignados (Extensiones o Usuarios (modo device/user)) de este usuario
 	 *
-	 * Set the assigned devices (Extensions or ﻿(device/user mode) Users) for this User as a Hashed Array
+	 * Establece los dispositivos asignados (Extensiones o Usuarios (modo device/user)) de este usuario como un arreglo hash
 	 *
-	 * @param int $id The ID of the user from User Manager
-	 * @param array $devices The devices to add to this user as an array
+	 * @param int $id El ID del usuario de User Manager
+	 * @param array $devices Los dispositivos a agregar a este usuario como un arreglo
 	 * @return array
 	 */
 	public function setAssignedDevices($id,$devices=array()) {
@@ -445,12 +445,12 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get Globally Defined Sub Settings
+	 * Obtiene los subajustes definidos globalmente
 	 *
-	 * Gets all Globally Defined Sub Settings
+	 * Obtiene todos los subajustes definidos globalmente
 	 *
-	 * @param int $uid The ID of the user from User Manager
-	 * @return mixed false if nothing, else array
+	 * @param int $uid El ID del usuario de User Manager
+	 * @return mixed false si no hay nada, de lo contrario un arreglo
 	 */
 	public function getAllGlobalSettingsByID($uid) {
 		$sql = "SELECT a.val, a.type, a.key FROM ".$this->userSettingsTable." a, ".$this->userTable." b WHERE b.id = a.uid AND b.id = :id AND a.module = 'global'";
@@ -468,13 +468,13 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get a single setting from a User
+	 * Obtiene un único ajuste de un usuario
 	 *
-	 * Gets a single Globally Defined Sub Setting
+	 * Obtiene un único subajuste definido globalmente
 	 *
-	 * @param int $uid The ID of the user from User Manager
-	 * @param string $setting The keyword that references said setting
-	 * @return mixed false if nothing, else array
+	 * @param int $uid El ID del usuario de User Manager
+	 * @param string $setting La palabra clave que referencia dicho ajuste
+	 * @return mixed false si no hay nada, de lo contrario un arreglo
 	 */
 	public function getGlobalSettingByID($uid,$setting) {
 		$sql = "SELECT a.val, a.type FROM ".$this->userSettingsTable." a, ".$this->userTable." b WHERE b.id = a.uid AND b.id = :id AND a.key = :setting AND a.module = 'global'";
@@ -488,14 +488,14 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Set Globally Defined Sub Setting
+	 * Establece un subajuste definido globalmente
 	 *
-	 * Sets a Globally Defined Sub Setting
+	 * Establece un subajuste definido globalmente
 	 *
-	 * @param int $uid The ID of the user from User Manager
-	 * @param string $setting The keyword that references said setting
-	 * @param mixed $value Can be an array, boolean or string or integer
-	 * @return mixed false if nothing, else array
+	 * @param int $uid El ID del usuario de User Manager
+	 * @param string $setting La palabra clave que referencia dicho ajuste
+	 * @param mixed $value Puede ser un arreglo, booleano, cadena o entero
+	 * @return mixed false si no hay nada, de lo contrario un arreglo
 	 */
 	public function setGlobalSettingByID($uid,$setting,$value) {
 		if(is_bool($value)) {
@@ -509,13 +509,13 @@ class Userman implements BMO {
 	}
 
 	/**
- 	* Get All Defined Sub Settings by Module Name
+ 	* Obtiene todos los subajustes definidos por nombre de módulo
 	 *
-	 * Get All Defined Sub Settings by Module Name
+	 * Obtiene todos los subajustes definidos por nombre de módulo
 	 *
-	 * @param int $uid The ID of the user from User Manager
-	 * @param string $module The module rawname (this can be anything really, another reference ID)
-	 * @return mixed false if nothing, else array
+	 * @param int $uid El ID del usuario de User Manager
+	 * @param string $module El rawname del módulo (en realidad puede ser cualquier cosa, otro ID de referencia)
+	 * @return mixed false si no hay nada, de lo contrario un arreglo
 	 */
 	public function getAllModuleSettingsByID($uid,$module) {
 		$sql = "SELECT a.val, a.type, a.key FROM ".$this->userSettingsTable." a, ".$this->userTable." b WHERE b.id = :id AND b.id = a.uid AND a.module = :module";
@@ -533,14 +533,14 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get a single setting from a User by Module
+	 * Obtiene un único ajuste de un usuario por módulo
 	 *
-	 * Gets a single Module Defined Sub Setting
+	 * Obtiene un único subajuste definido por módulo
 	 *
-	 * @param int $uid The ID of the user from User Manager
-	 * @param string $module The module rawname (this can be anything really, another reference ID)
-	 * @param string $setting The keyword that references said setting
-	 * @return mixed false if nothing, else array
+	 * @param int $uid El ID del usuario de User Manager
+	 * @param string $module El rawname del módulo (en realidad puede ser cualquier cosa, otro ID de referencia)
+	 * @param string $setting La palabra clave que referencia dicho ajuste
+	 * @return mixed false si no hay nada, de lo contrario un arreglo
 	 */
 	public function getModuleSettingByID($uid,$module,$setting) {
 		$sql = "SELECT a.val, a.type FROM ".$this->userSettingsTable." a, ".$this->userTable." b WHERE b.id = :id AND b.id = a.uid AND a.module = :module AND a.key = :setting";
@@ -554,15 +554,15 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Set a Module Sub Setting
+	 * Establece un subajuste de módulo
 	 *
-	 * Sets a Module Defined Sub Setting
+	 * Establece un subajuste definido por módulo
 	 *
-	 * @param int $uid The ID of the user from User Manager
-	 * @param string $module The module rawname (this can be anything really, another reference ID)
-	 * @param string $setting The keyword that references said setting
-	 * @param mixed $value Can be an array, boolean or string or integer
-	 * @return mixed false if nothing, else array
+	 * @param int $uid El ID del usuario de User Manager
+	 * @param string $module El rawname del módulo (en realidad puede ser cualquier cosa, otro ID de referencia)
+	 * @param string $setting La palabra clave que referencia dicho ajuste
+	 * @param mixed $value Puede ser un arreglo, booleano, cadena o entero
+	 * @return mixed false si no hay nada, de lo contrario un arreglo
 	 */
 	public function setModuleSettingByID($uid,$module,$setting,$value) {
 		if(is_bool($value)) {
@@ -576,9 +576,9 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Check Credentials against username with a passworded sha
-	 * @param {string} $username      The username
-	 * @param {string} $password_sha1 The sha
+	 * Verifica las credenciales contra el nombre de usuario con un sha de la contraseña
+	 * @param {string} $username      El nombre de usuario
+	 * @param {string} $password_sha1 El sha
 	 */
 	public function checkCredentials($username, $password_sha1) {
 		$sql = "SELECT id, password FROM ".$this->userTable." WHERE username = :username";
@@ -592,9 +592,9 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Set a global User Manager Setting
-	 * @param {[type]} $key   [description]
-	 * @param {[type]} $value [description]
+	 * Establece un ajuste global de User Manager
+	 * @param {[type]} $key   [descripción]
+	 * @param {[type]} $value [descripción]
 	 */
 	public function setGlobalsetting($key, $value) {
 		$settings = $this->getGlobalsettings();
@@ -605,8 +605,8 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get a global User Manager Setting
-	 * @param {[type]} $key [description]
+	 * Obtiene un ajuste global de User Manager
+	 * @param {[type]} $key [descripción]
 	 */
 	public function getGlobalsetting($key) {
 		$sql = "SELECT data FROM module_xml WHERE id = 'userman_data'";
@@ -618,7 +618,7 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Get all global user manager settings
+	 * Obtiene todos los ajustes globales de user manager
 	 */
 	public function getGlobalsettings() {
 		$sql = "SELECT data FROM module_xml WHERE id = 'userman_data'";
@@ -629,9 +629,9 @@ class Userman implements BMO {
 	}
 
 	/**
-	 * Sends a welcome email
-	 * @param {string} $username The username to send to
-	 * @param {string} $password =              null If you want to send the password set it here
+	 * Envía un email de bienvenida
+	 * @param {string} $username El nombre de usuario al que se envía
+	 * @param {string} $password =              null Si desea enviar la contraseña, establézcala aquí
 	 */
 	public function sendWelcomeEmail($username, $password =  null) {
 		global $amp_conf;

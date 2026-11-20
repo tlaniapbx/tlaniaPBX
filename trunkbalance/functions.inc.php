@@ -65,16 +65,16 @@ function trunkbalance_trunkid($trunkname){
 
 
 function trunkbalance_del($id){
-	// Deleting source and its associations
+	// Eliminando la fuente y sus asociaciones
 	$trunkname = sql("SELECT `description`FROM `trunkbalance` WHERE trunkbalance_id='$id'","getOne");
 	$trunknum = trunkbalance_trunkid($trunkname);
 	$result = core_trunks_del($trunknum,''); 
 	$results = sql("DELETE FROM `trunkbalance` WHERE trunkbalance_id = '$id'","query");
 }
 
-/* Form POST with every column key present: unchecked checkboxes (disabled,
-   dp_andor, notdp_andor, count_inbound, count_unanswered) are not posted, and
-   PHP 8 warns on each missing key. */
+/* POST del formulario con todas las claves de columna presentes: las casillas sin marcar (disabled,
+   dp_andor, notdp_andor, count_inbound, count_unanswered) no se envían, y
+   PHP 8 advierte por cada clave faltante. */
 function trunkbalance_post_defaults($post) {
 	foreach (array('desttrunk_id', 'disabled', 'description', 'dialpattern', 'dp_andor', 'notdialpattern', 'notdp_andor', 'billing_cycle', 'billingtime', 'billing_day', 'billingdate', 'billingperiod', 'endingdate', 'count_inbound', 'count_unanswered', 'loadratio', 'maxtime', 'maxnumber', 'maxidentical', 'timegroup_id', 'url', 'url_timeout', 'regex') as $k) {
 		if (!isset($post[$k])) {
@@ -97,7 +97,7 @@ function trunkbalance_add($post){
 	$notdp_andor = $db->escapeSimple($post['notdp_andor']);
 	$billing_cycle = $db->escapeSimple($post['billing_cycle']);
 	$billingtime = $db->escapeSimple($post['billingtime']);
-	$billing_day = $db->escapeSimple($post['billing_day']);   // was $post['billingday'] (no such field) into an unused variable
+	$billing_day = $db->escapeSimple($post['billing_day']);   // era $post['billingday'] (campo inexistente) en una variable sin usar
 	$billingdate = $db->escapeSimple($post['billingdate']);
 	$billingperiod = $db->escapeSimple($post['billingperiod']);
 	$endingdate = $db->escapeSimple($post['endingdate']);
@@ -246,7 +246,7 @@ function trunkbalance_edit($id,$post){
 			regex = '$regex'
 		WHERE trunkbalance_id = '$id'");
 
-	if ($olddescription !== $description) {//need to update the trunk too
+	if ($olddescription !== $description) {//también hay que actualizar el trunk
 		$trunknum = trunkbalance_trunkid($olddescription);
   		$result=core_trunks_edit($trunknum,'Balancedtrunk/'.$description,'','','','','notneeded','','','off','','off','BAL_'.$description,'');
 
@@ -266,14 +266,14 @@ function trunkbalance_hookGet_config($engine) {
 
 	
 function trunkbalance_vercheck() {
-	// compare version numbers of local module.xml and remote module.xml 
-	// returns true if a new version is available
+	// comparar los números de versión del module.xml local y el module.xml remoto 
+	// devuelve true si hay una nueva versión disponible
 	$newver = false;
 	$module_local = trunkbalance_xml2array(__DIR__ . "/module.xml");
 	$module_remote = trunkbalance_xml2array("https://raw.github.com/POSSA/freepbx-trunk-balancing/master/module.xml");
 	if ( $foo= empty($module_local) or $bar = empty($module_remote) )
 	{
-		//  if either array is empty skip version check
+		//  si alguno de los arreglos está vacío, omitir la verificación de versión
 	}
 	else if ( $module_remote['module']['version'] > $module_local['module']['version'])
 	{
@@ -282,7 +282,7 @@ function trunkbalance_vercheck() {
 	return ($newver);
 }
 
-	//Parse XML file into an array
+	//Analizar el archivo XML en un arreglo
 function trunkbalance_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 	$contents = "";
 	if (!function_exists('xml_parser_create'))
@@ -305,7 +305,7 @@ function trunkbalance_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 	xml_parse_into_struct($parser, trim($contents), $xml_values);
 	if(!$xml_values)
 	{
-		return; //Hmm...
+		return; //Mmm...
 	}
 	$xml_array = array ();
 	$parents = array ();
@@ -340,7 +340,7 @@ function trunkbalance_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 				}
 				else
 				{
-					$result['attr'][$attr] = $val; //Set all the attributes in a array called 'attr'
+					$result['attr'][$attr] = $val; //Establecer todos los atributos en un arreglo llamado 'attr'
 				}
 			}
 		}
@@ -416,7 +416,7 @@ function trunkbalance_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 							$current[$tag][$repeated_tag_index[$tag . '_' . $level] . '_attr'] = $attributes_data;
 						}
 					}
-					$repeated_tag_index[$tag . '_' . $level]++; //0 and 1 index is already taken
+					$repeated_tag_index[$tag . '_' . $level]++; //los índices 0 y 1 ya están ocupados
 				}
 			}
 		}
@@ -429,7 +429,7 @@ function trunkbalance_xml2array($url, $get_attributes = 1, $priority = 'tag')  {
 }
 
 /**
-  Returns the content of a URL.
+  Devuelve el contenido de una URL.
  */
 function tb_get_url_contents($url, $post_data=false, $referrer=false, $cookie_file=false, $useragent=false, $curl_timeout=10) {
 	$crl = curl_init();
@@ -455,19 +455,19 @@ function tb_get_url_contents($url, $post_data=false, $referrer=false, $cookie_fi
 		curl_setopt($crl, CURLOPT_COOKIEFILE, $cookie_file);
 	}
 	if ($post_data) {
-		curl_setopt($crl, CURLOPT_POST, 1); // set POST method
-		curl_setopt($crl, CURLOPT_POSTFIELDS, (is_array($post_data) ? http_build_query($post_data) : $post_data)); // add POST fields
+		curl_setopt($crl, CURLOPT_POST, 1); // establecer el método POST
+		curl_setopt($crl, CURLOPT_POSTFIELDS, (is_array($post_data) ? http_build_query($post_data) : $post_data)); // agregar los campos POST
 	}
 	$ret = trim(curl_exec($crl));
 	if (curl_error($crl)) {
 	 //   $this->DebugPrint(" " . curl_error($crl) . " ");
 	}
-	//if debug is turned on, return the error number if the page fails.
+	//si la depuración está activada, devolver el número de error si la página falla.
 	if ($ret === false) {
 		$ret = '';
 	}
-	//something in curl is causing a return of "1" if the page being called is valid, but completely empty.
-	//to get rid of this, I'm doing a nasty hack of just killing results of "1".
+	//algo en curl provoca que devuelva "1" si la página llamada es válida pero está completamente vacía.
+	//para eliminarlo, se hace un hack feo que simplemente descarta los resultados "1".
 	if ($ret == '1') {
 		$ret = '';
 	}

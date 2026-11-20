@@ -38,7 +38,7 @@ def login(op, password):
                                    '_user': user, '_pass': password}).encode()
     try:
         r = op.open(urllib.request.Request(base + '?_task=login', data=data, headers={'Referer': base}), timeout=30)
-    except urllib.error.HTTPError as e:   # a refused login answers 401 with the login page
+    except urllib.error.HTTPError as e:   # un login rechazado responde 401 con la página de login
         r = e
     page = r.read().decode('utf-8', 'replace')
     m = re.search(r'"request_token":"([^"]+)"', page)

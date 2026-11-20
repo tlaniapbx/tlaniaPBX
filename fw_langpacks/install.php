@@ -3,7 +3,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
-// HELPER FUNCTIONS:
+// FUNCIONES AUXILIARES:
 
 function fw_langpacks_print_errors($src, $dst, $errors) {
 	out("error copying files:");
@@ -19,9 +19,9 @@ global $amp_conf;
 $debug = false;
 $dryrun = false;
 
-/** verison_compare that works with IssabelPBX version numbers
- *  included here because there are some older versions of functions.inc.php that do not have
- *  it included as it was added during 2.3.0beta1
+/** version_compare que funciona con los números de versión de IssabelPBX
+ *  incluida aquí porque hay algunas versiones antiguas de functions.inc.php que no la tienen
+ *  incluida, ya que se agregó durante 2.3.0beta1
  */
 if (!function_exists('version_compare_issabel')) {
 	function version_compare_issabel($version1, $version2, $op = null) {
@@ -36,11 +36,11 @@ if (!function_exists('version_compare_issabel')) {
 }
 
 /*
- * fw_langpacks install script
+ * script de instalación de fw_langpacks
  *
- * for each installed component on the target system, copy localization files using the -u option
- * on copy which will only copy them if our copy is newer then the destination which protects
- * from overwriting destination files that have been updated by the user.
+ * para cada componente instalado en el sistema de destino, copia los archivos de localización usando la opción -u
+ * de copia, que solo los copia si nuestra copia es más reciente que el destino, lo que protege
+ * de sobrescribir archivos de destino que el usuario haya actualizado.
  */
 	$htdocs_source = dirname(__FILE__)."/mo";
 	$htdocs_dest = $amp_conf['AMPWEBROOT'];
@@ -67,7 +67,7 @@ if (!function_exists('version_compare_issabel')) {
 				mkdir($i18n."/".$lang."/LC_MESSAGES",0777,true);
 			}
 
-			// exec() appends to $out: reset it so one failure does not repeat earlier output
+			// exec() agrega a $out: se reinicia para que un fallo no repita la salida anterior
 			$out = array();
 			exec("cp -ru ".escapeshellarg($mo)." ".escapeshellarg($i18n."/".$lang."/LC_MESSAGES/".basename($mo))." 2>&1",$out,$ret);
 			if ($ret != 0) {
@@ -78,8 +78,8 @@ if (!function_exists('version_compare_issabel')) {
 		}
 	}
 
-	// We now delete the files, this makes sure that if someone had an unprotected system where they have not enabled
-	// the .htaccess files or otherwise allowed direct access, that these files are not around to possibly cause problems
+	// Ahora eliminamos los archivos; así, si alguien tenía un sistema sin protección donde no habilitó
+	// los archivos .htaccess ni permitió de otro modo el acceso directo, estos archivos no quedan por ahí causando posibles problemas
 	//
 	out(__("fw_langpacks file install done, removing packages from module"));
 	unset($out);

@@ -77,7 +77,7 @@ class astinfo {
             'iax2_registrations_offline' => 0,
             'iax2_registrations_total' => 0,
 
-            //totals
+            //totales
             'users_online' => 0,
             'users_offline' => 0,
             'users_total' => 0,
@@ -93,24 +93,24 @@ class astinfo {
             return $return;
         }
 
-        // PJSIP is the only SIP stack on Asterisk 21+; its counts go in the sip_* keys
+        // PJSIP es la única pila SIP en Asterisk 21+; sus conteos van en las claves sip_*
         $this->count_pjsip_connections($devices, $return);
 
-        // chan_sip only exists on Asterisk < 21
+        // chan_sip solo existe en Asterisk < 21
         if ($this->astman->mod_loaded('chan_sip')) {
             $response = $this->astman->send_request('Command',array('Command'=>"sip show peers"));
             $astout = explode("\n",$response['data']);    
             foreach ($astout as $line) {
                 $line = trim(str_replace('//','/',$line),'/');
                 if (preg_match('/^(([a-z0-9\-_]+)(\/([a-z0-9\-_]+))?)\s+(\([a-z]+\)|\d{1,3}(\.\d{1,3}){3})/i', $line, $matches)) {
-                    //matches: [2] = name, [4] = username, [5] = host, [6] = part of ip (if IP)
+                    //coincidencias: [2] = nombre, [4] = usuario, [5] = host, [6] = parte de la ip (si es IP)
 
-                    // have an IP address listed, so its online
+                    // tiene una dirección IP listada, así que está en línea
                     $online = !empty($matches[6]); 
 
                     if (!isset($devices[$matches[2]])) {
-                        // this is a trunk
-                        //TODO match trunk tech as well? 
+                        // esto es un trunk
+                        //TODO: ¿hacer coincidir también la tecnología del trunk? 
                         $return['sip_trunks_'.($online?'online':'offline')]++;
                     } else {
                         $return['sip_users_'.($online?'online':'offline')]++;
@@ -125,10 +125,10 @@ class astinfo {
             foreach ($astout as $line) {
                 if (trim($line) != '') {
                     if ($pos===false) {
-                        // find the position of "State" in the first line
+                        // buscar la posición de "State" en la primera línea
                         $pos = strpos($line,"State");
                     } else {
-                        // subsequent lines, check if it says "Registered" at that position
+                        // en las líneas siguientes, comprobar si dice "Registered" en esa posición
                         if (substr($line,$pos,10) == "Registered") {
                             $return['sip_registrations_online']++;
                         } elseif (strlen($line) > $pos) {
@@ -143,14 +143,14 @@ class astinfo {
         $astout = explode("\n",$response['data']);
         foreach ($astout as $line) {
             if (preg_match('/^(([a-z0-9\-_]+)(\/([a-z0-9\-_]+))?)\s+(\([a-z]+\)|\d{1,3}(\.\d{1,3}){3})/i', $line, $matches)) {
-                //matches: [2] = name, [4] = username, [5] = host, [6] = part of ip (if IP)
+                //coincidencias: [2] = nombre, [4] = usuario, [5] = host, [6] = parte de la ip (si es IP)
 
-                // have an IP address listed, so its online
+                // tiene una dirección IP listada, así que está en línea
                 $online = !empty($matches[6]); 
 
                 if (!isset($devices[$matches[2]])) {
-                    // this is a trunk
-                    //TODO match trunk tech as well? 
+                    // esto es un trunk
+                    //TODO: ¿hacer coincidir también la tecnología del trunk? 
                     $return['iax2_trunks_'.($online?'online':'offline')]++;
                 } else {
                     $return['iax2_users_'.($online?'online':'offline')]++;
@@ -165,10 +165,10 @@ class astinfo {
         foreach ($astout as $line) {
             if (trim($line) != '') {
                 if ($pos===false) {
-                    // find the position of "State" in the first line
+                    // buscar la posición de "State" en la primera línea
                     $pos = strpos($line,"State");
                 } else {
-                    // subsequent lines, check if it syas "Registered" at that position
+                    // en las líneas siguientes, comprobar si dice "Registered" en esa posición
                     if (substr($line,$pos,10) == "Registered") {
                         $return['iax2_registrations_online']++;
                     } elseif (strlen($line) > $pos) {
@@ -202,8 +202,8 @@ class astinfo {
     }
     
     /**
-     * Count PJSIP endpoints (users/trunks, online/offline) and outbound
-     * registrations from the "pjsip show endpoints/registrations" CLI output.
+     * Cuenta los endpoints PJSIP (usuarios/trunks, en línea/fuera de línea) y los registros
+     * salientes a partir de la salida de la CLI "pjsip show endpoints/registrations".
      */
     function count_pjsip_connections($devices, &$return) {
         $response = $this->astman->send_request('Command',array('Command'=>"pjsip show endpoints"));
@@ -261,7 +261,7 @@ class astinfo {
         $astout = explode("\n",$response['data']);
 
 
-        // Only translate and do the preg_replace if in another language, since it is a somewhat expensive operation
+        // Solo traducir y hacer el preg_replace si es otro idioma, ya que es una operación algo costosa
         //
         if (!isset($_COOKIE['lang']) || $_COOKIE['lang'] == "en_US") {
             $translate = false;
@@ -311,7 +311,7 @@ class astinfo {
             $response = $this->astman->send_request('Command',array('Command'=>"show version"));
         }
         $astout = explode("\n",$response['data']);
-        if(count($astout)==1) { $astout[1]=$astout[0]; } // asterisk 16 has one line only
+        if(count($astout)==1) { $astout[1]=$astout[0]; } // asterisk 16 tiene una sola línea
         if (!preg_match('/^Asterisk /i', $astout[1])) {
             return false;
         } else {

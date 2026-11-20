@@ -62,7 +62,7 @@ switch ($action) {
 $rnaventries = array();
 $list   = customappsreg_customextens_list();
 foreach($list as $row) {
-	// description is stored htmlentities()-encoded by this page: decode first so it is escaped exactly once
+	// la descripción se guarda codificada con htmlentities() por esta página: decodificar primero para que se escape exactamente una vez
 	$descr = $row['description'] != '' ? html_entity_decode($row['description'], ENT_QUOTES, 'UTF-8') : '('.$row['custom_exten'].')';
     $rnaventries[] = array($row['custom_exten'],htmlspecialchars((string)$descr, ENT_QUOTES, 'UTF-8'),htmlspecialchars((string)$row['custom_exten'], ENT_QUOTES, 'UTF-8'),'');
 }
@@ -73,7 +73,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <?php
 
 if ($extdisplay != '') {
-    // load
+    // cargar
     $row = customappsreg_customextens_get($extdisplay);
     $description = $row['description'];
     $notes       = $row['notes'];
@@ -120,7 +120,7 @@ function checkCustomExten(theForm) {
     var msgInvalidCustomExten = "<?php echo __('Invalid Extension, must not be blank'); ?>";
     var msgInvalidDescription = "<?php echo __('Invalid description specified, must not be blank'); ?>";
 
-    // form validation
+    // validación del formulario
     defaultEmptyOK = false;    
 
     if (isEmpty(theForm.extdisplay.value)) {
@@ -134,5 +134,5 @@ function checkCustomExten(theForm) {
 }
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

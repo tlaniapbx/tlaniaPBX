@@ -8,7 +8,7 @@ class conferences_conf {
 	var $_meetmes = array();
 	var $_confbridge = array();
 
-	// IssabelPBX magic ::create() call
+	// Llamada mágica ::create() de IssabelPBX
 	public static function create() {
 		if (!isset(self::$obj))
 			self::$obj = new conferences_conf();
@@ -28,7 +28,7 @@ class conferences_conf {
 		self::$obj = $this;
 	}
 
-	// return the filename to write
+	// devuelve el nombre de archivo a escribir
 	function get_filename() {
 		global $amp_conf;
 
@@ -56,7 +56,7 @@ class conferences_conf {
 		$this->_confbridge['menu'][$section][$key] = $value;
 	}
 
-	// return the output that goes in the file
+	// devuelve la salida que va en el archivo
 	function generateConf($file) {
 		global $amp_conf;
 		global $version;
@@ -80,7 +80,7 @@ class conferences_conf {
 				$output .= ";This section reserved for future use\n";
 				$output .= "\n";
 			}
-			// Default if nothing configured
+			// Valor predeterminado si no hay nada configurado
 			if (empty($this->_confbridge['menu']['admin_menu'])) {
 				$this->_confbridge['menu']['admin_menu'] = array(
 					'*'  => 'playback_and_continue(conf-adminmenu)',
@@ -102,7 +102,7 @@ class conferences_conf {
 					'9'  => 'increase_talking_volume',
 				);
 			}
-			// Default if nothing configured
+			// Valor predeterminado si no hay nada configurado
 			if (empty($this->_confbridge['menu']['user_menu'])) {
 				$this->_confbridge['menu']['user_menu'] = array(
 					'*'  => 'playback_and_continue(conf-usermenu)',
@@ -142,12 +142,12 @@ class conferences_conf {
 	}
 }
 
-// returns a associative arrays with keys 'destination' and 'description'
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
 function conferences_destinations() {
-	//get the list of meetmes
+	//obtener la lista de meetmes
 	$results = conferences_list();
 
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	if (isset($results)) {
 		foreach($results as $result){
 			$extens[] = array('destination' => 'ext-meetme,'.$result['0'].',1', 'description' => $result['1']." &lt;".$result['0']."&gt;");
@@ -200,18 +200,18 @@ function conferences_recordings_usage($recording_id) {
 }
 
 /**
- * The conference application the dialplan should use for this run.
+ * La aplicación de conferencia que el dialplan debe usar en esta ejecución.
  *
- * retrieve_conf flips ASTCONFAPP when the configured application is not
- * loaded, but that auto-flip only runs while the manager is up. Mirror the
- * same detection here (manager connected + app_exists('meetme'); MeetMe was
- * removed in Asterisk 21+) so a stale app_meetme setting takes the
- * ConfBridge branch instead of emitting MeetMe(). $confapp and
- * $meetme_available can be injected by callers and tests.
+ * retrieve_conf cambia ASTCONFAPP cuando la aplicación configurada no está
+ * cargada, pero ese cambio automático solo corre mientras el manager está activo. Se replica
+ * aquí la misma detección (manager conectado + app_exists('meetme'); MeetMe se
+ * eliminó en Asterisk 21+) para que una configuración app_meetme obsoleta tome la
+ * rama de ConfBridge en lugar de emitir MeetMe(). $confapp y
+ * $meetme_available pueden ser inyectados por los llamadores y las pruebas.
  *
- * @param string $confapp configured application (default: ASTCONFAPP)
- * @param bool $meetme_available whether app_meetme is available
- * @return string the effective application ('app_meetme'/'app_confbridge')
+ * @param string $confapp aplicación configurada (predeterminado: ASTCONFAPP)
+ * @param bool $meetme_available si app_meetme está disponible
+ * @return string la aplicación efectiva ('app_meetme'/'app_confbridge')
  */
 function conferences_effective_confapp($confapp = null, $meetme_available = null) {
 	global $amp_conf, $astman, $version;
@@ -222,11 +222,11 @@ function conferences_effective_confapp($confapp = null, $meetme_available = null
 	}
 	if (is_null($meetme_available)) {
 		if (isset($version) && $version !== '' && version_compare($version, '21', 'ge')) {
-			$meetme_available = false; // MeetMe was removed in Asterisk 21
+			$meetme_available = false; // MeetMe se eliminó en Asterisk 21
 		} elseif (is_object($astman) && $astman->connected()) {
 			$meetme_available = $astman->app_exists('meetme');
 		} else {
-			$meetme_available = true; // nothing to check, keep the configured app
+			$meetme_available = true; // nada que verificar, se conserva la aplicación configurada
 		}
 	}
 	if ($confapp == 'app_meetme' && !$meetme_available) {
@@ -239,8 +239,8 @@ function conferences_effective_confapp($confapp = null, $meetme_available = null
 	return $confapp;
 }
 
-/* 	Generates dialplan for conferences
-	We call this with retrieve_conf
+/* 	Genera el dialplan de conferences
+	Lo llamamos con retrieve_conf
 */
 function conferences_get_config($engine) {
 	global $ext, $conferences_conf, $version, $amp_conf, $astman;
@@ -250,11 +250,11 @@ function conferences_get_config($engine) {
 	
 	switch($engine) {
 		case "asterisk":
-			// app_meetme configured but not available: take the ConfBridge
-			// branch instead of emitting MeetMe(). ext_meetme() picks its
-			// application from $amp_conf['ASTCONFAPP'], so flip the run-time
-			// value (retrieve_conf persists the same flip when the manager is
-			// up); options, menus, hints and the conf files then agree on it.
+			// app_meetme configurada pero no disponible: tomar la rama de ConfBridge
+			// en lugar de emitir MeetMe(). ext_meetme() elige su
+			// aplicación de $amp_conf['ASTCONFAPP'], así que se cambia el valor
+			// en tiempo de ejecución (retrieve_conf persiste el mismo cambio cuando el manager está
+			// activo); las opciones, menús, hints y archivos de conf coinciden entonces.
 			$effective_confapp = conferences_effective_confapp();
 			if ($effective_confapp != $amp_conf['ASTCONFAPP']) {
 				$amp_conf['ASTCONFAPP'] = $effective_confapp;
@@ -265,16 +265,16 @@ function conferences_get_config($engine) {
 
 				$ast_ge_14 = version_compare($version, "1.4","ge");
 				
-				// Start the conference
+				// Iniciar la conferencia
 				if ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && $ast_ge_10) {
 					$ext->add($contextname, 'STARTMEETME', '', new ext_execif('$["${MEETME_MUSIC}" != ""]','Set','CONFBRIDGE(user,music_on_hold_class)=${MEETME_MUSIC}'));
 				} else {
-					// SetMusicOnHold() no longer exists; CHANNEL(musicclass) works on every supported Asterisk
+					// SetMusicOnHold() ya no existe; CHANNEL(musicclass) funciona en todas las versiones soportadas de Asterisk
 					$ext->add($contextname, 'STARTMEETME', '', new ext_execif('$["${MEETME_MUSIC}" != ""]','Set','CHANNEL(musicclass)=${MEETME_MUSIC}'));
 				}
 				$ext->add($contextname, 'STARTMEETME', '', new ext_setvar('GROUP(meetme)','${MEETME_ROOMNUM}'));
 				$ext->add($contextname, 'STARTMEETME', '', new ext_gotoif('$[${MAX_PARTICIPANTS} > 0 && ${GROUP_COUNT(${MEETME_ROOMNUM}@meetme)}>${MAX_PARTICIPANTS}]','MEETMEFULL,1'));
-				// No harm done if quietmode, these will just then be ignored
+				// No pasa nada con quietmode, simplemente se ignoran
 				//
 				if ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && !$ast_ge_10) {
 					$ext->add($contextname, 'STARTMEETME', '', new ext_set('CONFBRIDGE_JOIN_SOUND','beep'));
@@ -288,11 +288,11 @@ function conferences_get_config($engine) {
 
 				$ext->add($contextname, 'STARTMEETME', '', new ext_hangup(''));
 
-				//meetme full
+				//meetme lleno
 				$ext->add($contextname, 'MEETMEFULL', '', new ext_playback('im-sorry&conf-full&goodbye'));
 				$ext->add($contextname, 'MEETMEFULL', '', new ext_hangup(''));
 				
-				// hangup for whole context
+				// colgar para todo el contexto
 				$ext->add($contextname, 'h', '', new ext_hangup(''));
 				
 				foreach($conflist as $item) {
@@ -306,7 +306,7 @@ function conferences_get_config($engine) {
 					if(isset($room['music']) && $room['music'] !='' && $room['music']!='inherit') {
 						$music = $room['music'];
 					} else {
-						$music='${MOHCLASS}'; // inherit channel moh class
+						$music='${MOHCLASS}'; // heredar la clase moh del canal
 					}
 					if (isset($room['joinmsg_id']) && $room['joinmsg_id'] != '') {
 						$roomjoinmsg = recordings_get_file($room['joinmsg_id']);
@@ -322,14 +322,14 @@ function conferences_get_config($engine) {
 						$roomoptions = str_replace('T','',$roomoptions);
 					}
 					
-					// Add optional hint
+					// Agregar hint opcional
 					if ($amp_conf['USEDEVSTATE']) {
 
 						$hint_pre = $amp_conf['ASTCONFAPP'] == 'app_meetme' ? 'MeetMe' : 'confbridge';
 						$ext->addHint($contextname, $roomnum, $hint_pre . ":" . $roomnum);
 						$hints[] = $hint_pre . ":" . $roomnum;
 					}
-					// entry point
+					// punto de entrada
 					$ext->add($contextname, $roomnum, '', new ext_macro('user-callerid'));
 					$ext->add($contextname, $roomnum, '', new ext_setvar('MEETME_ROOMNUM',$roomnum));
 					$ext->add($contextname, $roomnum, '', new ext_setvar('MAX_PARTICIPANTS', $roomusers));
@@ -339,52 +339,52 @@ function conferences_get_config($engine) {
 					$ext->add($contextname, $roomnum, '', new ext_answer(''));
 					$ext->add($contextname, $roomnum, '', new ext_wait(1));
 					
-					// Deal with PINs -- if exist
+					// Manejar los PIN, si existen
 					if ($roomuserpin != '' || $roomadminpin != '') {
 						$ext->add($contextname, $roomnum, '', new ext_setvar('PINCOUNT','0'));
 						$ext->add($contextname, $roomnum, 'READPIN', new ext_read('PIN','enter-conf-pin-number'));
 						
-						// userpin -- must do always, otherwise if there is just an adminpin
-						// there would be no way to get to the conference !
+						// userpin: debe hacerse siempre; de lo contrario, si solo hay un adminpin
+						// no habría forma de entrar a la conferencia.
 						$ext->add($contextname, $roomnum, '', new ext_gotoif('$[x${PIN} = x'.$roomuserpin.']','USER'));
 
-						// admin pin -- exists
+						// pin de admin: existe
 						if ($roomadminpin != '') {
 							$ext->add($contextname, $roomnum, '', new ext_gotoif('$[x${PIN} = x'.$roomadminpin.']','ADMIN'));
 						}
 
-						// pin invalid
+						// pin inválido
 						$ext->add($contextname, $roomnum, '', new ext_setvar('PINCOUNT','$[${PINCOUNT}+1]'));
 						$ext->add($contextname, $roomnum, '', new ext_gotoif('$[${PINCOUNT}>3]', "h,1"));
 						$ext->add($contextname, $roomnum, '', new ext_playback('conf-invalidpin'));
 						$ext->add($contextname, $roomnum, '', new ext_goto('READPIN'));
 						
-						// admin mode -- only valid if there is an admin pin
+						// modo admin: solo válido si hay un pin de admin
 						if ($roomadminpin != '') {
 							if ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && $ast_ge_10) {
 								conferences_get_config_confbridge_helper($contextname, $roomnum, $roomoptions, 'admin');
 							} else {
 								$ext->add($contextname, $roomnum, 'ADMIN', new ext_setvar('MEETME_OPTS','aA'.str_replace('m','',$roomoptions)));
 							}
-							if ($roomjoinmsg != '') {  // play joining message if one defined
+							if ($roomjoinmsg != '') {  // reproducir el mensaje de ingreso si hay uno definido
 								$ext->add($contextname, $roomnum, '', new ext_playback($roomjoinmsg));
 							}
 							$ext->add($contextname, $roomnum, '', new ext_goto('STARTMEETME,1'));							
 						}
 					}
 					
-					// user mode
+					// modo usuario
 					if ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && $ast_ge_10) {
 						conferences_get_config_confbridge_helper($contextname, $roomnum, $roomoptions, 'user');
 					} else {
 						$ext->add($contextname, $roomnum, 'USER', new ext_setvar('MEETME_OPTS',$roomoptions));
 					}
-					if ($roomjoinmsg != '') {  // play joining message if one defined
+					if ($roomjoinmsg != '') {  // reproducir el mensaje de ingreso si hay uno definido
 						$ext->add($contextname, $roomnum, '', new ext_playback($roomjoinmsg));
 					}
 					$ext->add($contextname, $roomnum, '', new ext_goto('STARTMEETME,1'));
 					
-					// add meetme config
+					// agregar configuración de meetme
 					if ($amp_conf['ASTCONFAPP'] == 'app_meetme') {
 						$conferences_conf->addMeetme($room['exten'],$room['userpin'],$room['adminpin']);
 					}
@@ -452,7 +452,7 @@ function conferences_get_config_confbridge_helper($contextname, $roomnum, $roomo
 			}
 			break;
 		case 'r':
-			// Set by sub-record-check
+			// Establecido por sub-record-check
 			break;
 		case 'm':
 			if ($user_type != 'admin') {
@@ -484,13 +484,13 @@ function conferences_check_extensions($exten=true) {
 	return $extenlist;
 }
 
-//get the existing meetme extensions
+//obtener las extensiones meetme existentes
 function conferences_list() {
 	$results = sql("SELECT exten,description FROM meetme ORDER BY exten","getAll",DB_FETCHMODE_ASSOC);
 	foreach($results as $result){
-		// check to see if we are in-range for the current AMP User.
+		// verificar si estamos dentro del rango del usuario AMP actual.
 		if (isset($result['exten']) && checkRange($result['exten'])){
-			// return this item's dialplan destination, and the description
+			// devolver el destino de dialplan de este elemento y la descripción
 			$extens[] = array($result['exten'],$result['description']);
 		}
 	}
@@ -503,7 +503,7 @@ function conferences_list() {
 
 function conferences_get($account){
   global $db;
-	//get all the variables for the meetme
+	//obtener todas las variables del meetme
 	$results = sql("SELECT exten,options,userpin,adminpin,description,joinmsg_id,music,users FROM meetme WHERE exten = '".$db->escapeSimple($account)."'","getRow",DB_FETCHMODE_ASSOC);
 	return $results;
 }

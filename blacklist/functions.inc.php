@@ -16,14 +16,14 @@ function blacklist_get_config($engine) {
 
         $id = "app-blacklist";
         $c  = "s";
-        $ext->addInclude('from-internal-additional', $id, _dgettext('blacklist','Blacklist')); // Add the include from from-internal
+        $ext->addInclude('from-internal-additional', $id, _dgettext('blacklist','Blacklist')); // Agregar el include desde from-internal
         $ext->add($id, $c, '', new ext_macro('user-callerid'));
 
         $id = "app-blacklist-check";
-        // LookupBlackList doesn't seem to match empty astdb entry for "blacklist/", so we
-        // need to check for the setting and if set, send to the blacklisted area
-        // The gotoif below is not a typo.  For some reason, we've seen the CID number set to Unknown or Unavailable
-        // don't generate the dialplan if they are not using the function
+        // LookupBlackList no parece coincidir con una entrada vacía de astdb para "blacklist/", por lo que
+        // hay que revisar la configuración y, si está activa, enviar al área de lista negra
+        // El gotoif de abajo no es un error tipográfico. Por alguna razón se ha visto el número de CID establecido en Unknown o Unavailable
+        // no generar el dialplan si no se usa la función
         //
         if ($astman->database_get("blacklist","blocked") == '1') {
             $ext->add($id, $c, '', new ext_gotoif('$["${CALLERID(number)}" = "Unknown"]','check-blocked'));
@@ -166,7 +166,7 @@ function blacklist_hookGet_config($engine) {
     global $ext;
     switch($engine) {
     case "asterisk":
-        // Code from modules/core/functions.inc.php core_get_config inbound routes
+        // Código de modules/core/functions.inc.php core_get_config, rutas entrantes
         $didlist = core_did_list();
         if (is_array($didlist)) {
             foreach ($didlist as $item) {
@@ -190,11 +190,11 @@ function blacklist_hookGet_config($engine) {
                     $exten = (empty($exten)?"s":$exten);
                 }
 
-                $exten = $exten.(empty($cidnum)?"":"/".$cidnum); //if a CID num is defined, add it
+                $exten = $exten.(empty($cidnum)?"":"/".$cidnum); //si hay un número de CID definido, agregarlo
 
                 $ext->splice($context, $exten, 1, new ext_gosub('1', 's', 'app-blacklist-check'));
             }
-        } // else no DID's defined. Not even a catchall.
+        } // de lo contrario no hay DIDs definidos, ni siquiera un catchall.
         break;
     }
 }
@@ -282,9 +282,9 @@ function blacklist_blockblocked($value) {
     global $astman;
 
     if ($astman) {
-        // Remove filtering for blocked/unknown cid
+        // Quitar el filtrado de CID bloqueado/desconocido
         $astman->database_del("blacklist","blocked");
-        // Add it back if it's checked
+        // Volver a agregarlo si está marcado
         if($value == "1")  {
             $astman->database_put("blacklist","blocked", "1");
             needreload();
@@ -296,7 +296,7 @@ function blacklist_blockblocked($value) {
     }
 }
 
-// ensures post vars is valid
+// asegura que las variables post sean válidas
 function blacklist_chk($post){
     return true;
 }

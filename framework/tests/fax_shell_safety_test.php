@@ -1,14 +1,14 @@
 <?php
 /*
- * SEC-1 (CWE-78) regression test for the fax module's System() line.
+ * Prueba de regresión SEC-1 (CWE-78) para la línea System() del módulo fax.
  *
- * ext-fax hands a received fax to
+ * ext-fax entrega un fax recibido a
  *   System(fax2mail.php ... --callerid '<CALLERID(all)>')
- * where CALLERID(all) is set by the inbound caller, so the old STRREPLACE()
- * quote mangling (quotes only) left $(), backticks, ;, |, &, $IFS and newlines
- * alive inside a shell command. fax_get_config() now whitelists the value with
- * Asterisk's FILTER() using the same allowed set as fax_sanitize_callerid();
- * fax2mail.php itself only prints --callerid in the email subject/body.
+ * donde CALLERID(all) lo fija quien llama, así que el antiguo STRREPLACE()
+ * que alteraba las comillas (solo comillas) dejaba $(), comillas invertidas, ;, |, &, $IFS y saltos de línea
+ * vivos dentro de un comando de shell. fax_get_config() ahora filtra el valor con una lista blanca mediante
+ * FILTER() de Asterisk, con el mismo conjunto permitido que fax_sanitize_callerid();
+ * fax2mail.php solo imprime --callerid en el asunto/cuerpo del correo.
  *
  * Usage: php -d error_reporting=-1 framework/tests/fax_shell_safety_test.php
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -47,7 +47,7 @@ if (function_exists('fax_callerid_allowed_chars')) {
 		fax_callerid_allowed_chars() === '-A-Za-z0-9 +.():@_<>', fax_callerid_allowed_chars());
 }
 
-/* Hostile caller-ids: nothing shell-usable may survive the whitelist. */
+/* Caller-ids hostiles: nada utilizable por el shell debe sobrevivir a la lista blanca. */
 $hostile = array(
 	'$(id)'                    => 'command substitution',
 	'`id`'                     => 'backtick substitution',
@@ -79,9 +79,9 @@ foreach ($hostile as $cid => $what) {
 }
 
 if (function_exists('fax_sanitize_callerid')) {
-	/* A normal caller-id keeps a usable --callerid value. The whitelist is
-	 * ASCII by design (FILTER() matches bytes), so the accent goes while
-	 * name and number stay readable. */
+	/* Un caller-id normal conserva un valor --callerid utilizable. La lista blanca es
+	 * ASCII por diseño (FILTER() compara bytes), así que el acento se pierde mientras
+	 * el nombre y el número siguen legibles. */
 	check('legitimate callerid stays readable',
 		fax_sanitize_callerid('"María Pérez" <+5491123344>') === 'Mara Prez <+5491123344>',
 		var_export(fax_sanitize_callerid('"María Pérez" <+5491123344>'), true));
@@ -91,13 +91,13 @@ if (function_exists('fax_sanitize_callerid')) {
 		fax_sanitize_callerid('') === '');
 }
 
-/* The dialplan itself: the System() line filters CALLERID(all) through the
- * shared allowed set instead of the old quote-only STRREPLACE()/REPLACE().
- * The needles are built with chr() because the generated PHP source quotes
- * and backslashes them. */
+/* El dialplan en sí: la línea System() filtra CALLERID(all) mediante el
+ * conjunto permitido compartido en lugar del antiguo STRREPLACE()/REPLACE() solo de comillas.
+ * Las agujas se construyen con chr() porque el código PHP generado las entrecomilla
+ * y les antepone barras invertidas. */
 $src = file_get_contents(__DIR__.'/../../fax/functions.inc.php');
-$bs = chr(92); /* backslash */
-$sq = chr(39); /* single quote */
+$bs = chr(92); /* barra invertida */
+$sq = chr(39); /* comilla simple */
 $sys_open = '--callerid '.$bs.$sq.'${FILTER(';
 $sys_set = '.fax_callerid_allowed_chars().'.$sq.',${CALLERID(all)})}';
 check('one --callerid argument is built', substr_count($src, '--callerid') === 1);

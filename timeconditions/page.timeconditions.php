@@ -4,13 +4,13 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
-//the item we are currently displaying
+//el elemento que se está mostrando actualmente
 isset($_REQUEST['extdisplay'])?$itemid=$db->escapeSimple($_REQUEST['extdisplay']):$itemid='';
 
-$dispnum = "timeconditions"; //used for switch on config.php
+$dispnum = "timeconditions"; //usado para el switch en config.php
 $tabindex = 0;
 
-//if submitting form, update database
+//si se envía el formulario, actualizar la base de datos
 switch ($action) {
     case "add":
         $_REQUEST['itemid'] = timeconditions_add($_POST);
@@ -39,7 +39,7 @@ switch ($action) {
 }
 
 
-//get list of time conditions
+//obtener la lista de condiciones de tiempo
 $data = timeconditions_list() ?: array();
 $groups=array();
 foreach ($data as $idx=>$row) {
@@ -156,13 +156,13 @@ drawListMenu($groups, $type, $display, $extdisplay);
         </tr>
 <?php
     }
-    // implementation of module hook
-    // object was initialized in config.php
+    // implementación del hook del módulo
+    // el objeto se inicializó en config.php
     echo process_tabindex($module_hook->hookHtml,$tabindex);
 ?>
     <tr><td colspan="2"><br><h5><?php echo __("Destination if time matches")?></h5></td></tr>
 <?php
-//draw goto selects
+//dibujar los selects de destino
 if (isset($thisItem)) {
     echo drawselects($thisItem['truegoto'],0);
 } else {
@@ -173,7 +173,7 @@ if (isset($thisItem)) {
     <tr><td colspan="2"><br><h5><?php echo __("Destination if time does not match")?></h5></td></tr>
 
 <?php
-//draw goto selects
+//dibujar los selects de destino
 if (isset($thisItem)) {
     echo drawselects($thisItem['falsegoto'],1);
 } else {
@@ -213,7 +213,7 @@ function edit_onsubmit(theForm) {
 
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegurarse de incluir las etiquetas script antes -->
 
 <?php
 echo form_action_bar($extdisplay);

@@ -8,9 +8,9 @@ $tabindex = isset($tabindex) && $tabindex ? $tabindex : 0;
 $exact = false;
 $search_pattern = '';
 
-// The user's text is a free-form regex: wrap it in a \x01 delimiter, which
-// no typed pattern contains, so a '/' in it (e.g. 20\d/x) cannot end the
-// pattern early or append modifiers.
+// El texto del usuario es una regex libre: envolverlo en un delimitador \x01, que
+// ningún patrón escrito contiene, para que un '/' en él (p. ej. 20\d/x) no pueda terminar la
+// patrón temprano o agregar modificadores.
 if (isset($_POST['search_pattern'])) {
 	if (isset($_POST['exact'])) {
 		$search_pattern = $_POST['search_pattern'];
@@ -62,7 +62,7 @@ if (!$extdisplay) {
 
 $full_list = framework_check_extension_usage(true);
 
-//add did's
+//agregar dids
 if (function_exists('core_did_list')) {
 	$destination = array();
 	$dids_list = core_did_list();
@@ -81,7 +81,7 @@ if (function_exists('core_did_list')) {
 									'edit_url'		=> 'config.php?type=setup&display=did&extdisplay=' . ($exten == 'Catchall' ? '/' : $exten),
 										);
 	}
-	// fake out the code below so ids and classes get set properly
+	// engañar al código de abajo para que los ids y clases se establezcan correctamente
 	$active_modules['did']['rawname'] = 'did';
 	if (!empty($destination)) {
         $dusage = framework_identify_destinations($destination);
@@ -90,7 +90,7 @@ if (function_exists('core_did_list')) {
 
 if ($search_pattern != '') {
 	$found=0;
-	// an invalid regex matches nothing (checked once, not one warning per extension)
+	// una regex inválida no coincide con nada (se verifica una vez, no una advertencia por extensión)
 	$valid_pattern = $exact || @preg_match($search_pattern, '') !== false;
 	foreach ($full_list as $module => $entries) {
 		$this_module = $module;
@@ -118,7 +118,7 @@ if ($search_pattern != '' && $found == 0) {
 	$html_txt .= '<br /><h3>'.__("No Matches for the Requested Search").'</h3><br /><br /><br /><br />';
 }
 
-// a search with no matches leaves the module loop below without one pass
+// una búsqueda sin coincidencias deja el bucle de módulos de abajo sin una sola pasada
 $html_txt_arr = array();
 $module_select = array();
 
@@ -126,14 +126,14 @@ foreach ($full_list as $key => $value) {
 
 	$sub_heading_id = $txtdom = $active_modules[$key]['rawname'];
 
-	// did domain doesn't really exist, faked out above, make it core
+	// el dominio did realmente no existe, se simuló arriba; hacerlo core
 	if ($txtdom == 'did') {
 		$txtdom = 'core';
 	}
 	
 	if (isset($active_modules[$key]['rawname']) && $active_modules[$key]['rawname'] == 'featurecodeadmin' 
         || ($quietmode && !isset($_REQUEST[$sub_heading_id]))) {
-		continue; // featurecodes are fetched below
+		continue; // los featurecodes se obtienen abajo
 	}
 	if ($key == 'did') {
 		$active_modules[$key]['name'] = 'Inbound Routes';
@@ -206,7 +206,7 @@ if (!$quietmode) {
 	if (is_array($module_select)) uasort($module_select, 'core_top');
 }
 
-// Now, get all featurecodes.
+// Ahora, obtener todos los featurecodes.
 //
 $sub_heading_id =  'featurecodeadmin';
 if ((!$quietmode || isset($_REQUEST[$sub_heading_id])) && isset($full_list['featurecodeadmin'])) {

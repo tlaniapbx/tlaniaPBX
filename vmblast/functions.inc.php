@@ -4,13 +4,13 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	Copyright 2013 Schmooze Com Inc.
 //
 
-// The destinations this module provides
-// returns a associative arrays with keys 'destination' and 'description'
+// Los destinos que provee este módulo
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
 function vmblast_destinations() {
-	//get the list of vmblast
+	//obtener la lista de vmblast
 	$results = vmblast_list();
 	
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	if (isset($results)) {
 		foreach($results as $result){
 				$thisgrp = vmblast_get(ltrim($result['0']));
@@ -45,10 +45,10 @@ function vmblast_getdestinfo($dest) {
 	}
 }
 
-/* 	Generates dialplan for vmblast We call this with retrieve_conf
+/* 	Genera el dialplan de vmblast. Lo llamamos con retrieve_conf
 */
 function vmblast_get_config($engine) {
-	global $ext;  // is this the best way to pass this?
+	global $ext;  // ¿es esta la mejor forma de pasar esto?
 	switch($engine) {
 		case "asterisk":
 			$ext->addInclude('from-internal-additional','vmblast-grp', _dgettext('vmblast','Voicemail Blasting'));
@@ -81,7 +81,7 @@ function vmblast_get_config($engine) {
 						$ext->add($contextname, $grpnum, '', new ext_setvar('GRPLIST','${GRPLIST}&'.$exten.'@${VMCONTEXT}'));
 					}
 
-					// Add a message and confirmation so they know what group they are in
+					// Agregar un mensaje y una confirmación para que sepan en qué grupo están
 					//
 					if ($grp['audio_label'] == -2) {
 						$ext->add($contextname, $grpnum, '', new ext_goto('1','1','app-vmblast'));
@@ -154,7 +154,7 @@ function vmblast_add($grpnum,$grplist,$description,$audio_label= -1, $password =
 	foreach ($xtns as $key => $value) {
 		$xtns[$key] = $db->escapeSimple(trim($value));
 	}
-		// Sanity check input.
+		// Verificación de coherencia de la entrada.
 
 	$compiled = $db->prepare("INSERT INTO vmblast_groups (grpnum, ext) values ('$grpnum',?)");
 	$result   = $db->executeMultiple($compiled,$xtns);
@@ -240,7 +240,7 @@ function vmblast_configpageinit($pagename) {
 	$extension = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
 	$tech_hardware = isset($_REQUEST['tech_hardware'])?$_REQUEST['tech_hardware']:null;
 
-	// We only want to hook 'users' or 'extensions' pages.
+	// Solo queremos enganchar las páginas 'users' o 'extensions'.
 	if ($pagename != 'users' && $pagename != 'extensions') {
 		return true;
 	}
@@ -249,10 +249,10 @@ function vmblast_configpageinit($pagename) {
 		vmblast_applyhooks();
 		$currentcomponent->addprocessfunc('vmblast_configprocess', 8);
 	} elseif ($action=="add") {
-		// We don't need to display anything on an 'add', but we do need to handle returned data.
+		// No necesitamos mostrar nada en un 'add', pero sí manejar los datos devueltos.
 		$currentcomponent->addprocessfunc('vmblast_configprocess', 8);
 	} elseif ($extdisplay != '') {
-		// We're now viewing an extension, so we need to display _and_ process.
+		// Ahora estamos viendo una extensión, así que hay que mostrar _y_ procesar.
 		vmblast_applyhooks();
 		$currentcomponent->addprocessfunc('vmblast_configprocess', 8);
 	}
@@ -261,8 +261,8 @@ function vmblast_configpageinit($pagename) {
 function vmblast_applyhooks() {
 	global $currentcomponent;
 
-	// Add the 'process' function - this gets called when the page is loaded, to hook into 
-	// displaying stuff on the page.
+	// Agregar la función 'process': se llama cuando se carga la página, para engancharse a 
+	// mostrar cosas en la página.
 	$currentcomponent->addoptlistitem('vmblast_group', '0', __("Exclude"));
 	$currentcomponent->addoptlistitem('vmblast_group', '1', __("Include"));
 	$currentcomponent->setoptlistopts('vmblast_group', 'sort', false);
@@ -270,15 +270,15 @@ function vmblast_applyhooks() {
 	$currentcomponent->addguifunc('vmblast_configpageload');
 }
 
-// This is called before the page is actually displayed, so we can use addguielem().
+// Esto se llama antes de mostrar realmente la página, así que podemos usar addguielem().
 function vmblast_configpageload() {
 	global $currentcomponent;
 
-	// Init vars from $_REQUEST[]
+	// Inicializar variables desde $_REQUEST[]
 	$action = isset($_REQUEST['action']) ? $_REQUEST['action']:null;
 	$extdisplay = isset($_REQUEST['extdisplay']) ? $_REQUEST['extdisplay']:null;
 	
-	// Don't display this stuff it it's on a 'This xtn has been deleted' page.
+	// No mostrar esto si está en una página de 'Esta extensión ha sido eliminada'.
 	if ($action != 'del') {
 
 		$default_group = sql("SELECT value FROM `admin` WHERE variable = 'default_vmblast_grp'", "getOne");
@@ -293,7 +293,7 @@ function vmblast_configpageload() {
 function vmblast_configprocess() {
 	global $db;
 
-	//create vars from the request
+	//crear variables a partir de la solicitud
 	//
 	$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 	$ext = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;

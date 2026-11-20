@@ -1,11 +1,11 @@
 <?php
 /*
- * Input handling found while testing a real server:
- *  - recordings: the request id reached SQL unescaped (DELETE ... WHERE id = "$id")
- *    and the page unescaped (hidden field): only integer ids are accepted, and the
- *    SQL helpers cast the id;
- *  - voicemail_mailbox_add(): a client that omits options/email/pager logged
- *    undefined-variable warnings and str_replace() on null.
+ * Manejo de entradas hallado al probar un servidor real:
+ *  - recordings: el id de la petición llegaba al SQL sin escapar (DELETE ... WHERE id = "$id")
+ *    y a la página sin escapar (campo oculto): solo se aceptan ids enteros, y los
+ *    ayudantes SQL convierten el id a entero;
+ *  - voicemail_mailbox_add(): un cliente que omite options/email/pager registraba
+ *    advertencias de variable sin definir y str_replace() sobre null.
  * Usage: php framework/tests/recordings_voicemail_input_test.php
  */
 $repo = dirname(__DIR__, 2);

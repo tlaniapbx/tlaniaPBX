@@ -5,17 +5,17 @@
 //
 
 /**
- * database class
+ * clase de base de datos
  */
 global $db;
 
 /**
- * configuration values from amportal.conf
+ * valores de configuración de amportal.conf
  */
 global $amp_conf;
 
 /**
- * Sanitize path/file name input
+ * Sanea la entrada de ruta/nombre de archivo
  */
 function digium_phones_sanitize_filepath($pathfile)
 {
@@ -31,10 +31,10 @@ function digium_phones_sanitize_filepath($pathfile)
 }
 
 /**
- * Get the path to the publicly accessible
- * http location to store files for phones
- * to download.
- * @return string path to the directory
+ * Obtiene la ruta a la ubicación http de acceso público
+ * donde se almacenan los archivos que los teléfonos
+ * descargan.
+ * @return string ruta al directorio
  */
 function digium_phones_get_http_path($url=False) {
 	global $amp_conf;
@@ -54,8 +54,8 @@ function digium_phones_get_http_path($url=False) {
 }
 
 /**
- * Get list of status from presencestate module
- * @return array of types containing array of messages
+ * Obtiene la lista de estados del módulo presencestate
+ * @return array de tipos que contienen un arreglo de mensajes
  */
 function digium_phones_presencestate_list() {
 	$statuses=array();
@@ -72,8 +72,8 @@ function digium_phones_presencestate_list() {
 }
 
 /**
- * Configuration hook for retreive_conf.
- * Adds SIP and Queue functionality
+ * Hook de configuración para retreive_conf.
+ * Agrega funcionalidad de SIP y Queue
 */
 function digium_phones_get_config($engine) {
 	global $core_conf;
@@ -107,16 +107,16 @@ function digium_phones_get_config($engine) {
 
 
 /**
- * Configuration hook for retrieve_conf.
- * Adds dialplan to support redirect to voicemail feature
+ * Hook de configuración para retrieve_conf.
+ * Agrega dialplan para soportar la función de redirección a voicemail
 */
 function digium_phones_hookGet_config($engine) {
 	global $ext;
 
-	// PJSIP_HEADER() logs an error on non-PJSIP channels, so the
-	// X-Digium-Call-Feature header is read in a subroutine entered only
-	// for PJSIP callers (dialplan functions inside ExecIf() are always
-	// evaluated, whatever the condition).
+	// PJSIP_HEADER() registra un error en canales que no son PJSIP, así que el
+	// encabezado X-Digium-Call-Feature se lee en una subrutina a la que solo entran
+	// los llamantes PJSIP (las funciones de dialplan dentro de ExecIf() siempre se
+	// evalúan, sea cual sea la condición).
 	$featurectx = 'digium-phones-call-feature';
 	$ext->add($featurectx, 's', '', new ext_set('DIGIUM_CALL_FEATURE', '${PJSIP_HEADER(read,X-Digium-Call-Feature)}'));
 	$ext->add($featurectx, 's', '', new ext_return());
@@ -129,8 +129,8 @@ function digium_phones_hookGet_config($engine) {
 }
 
 /**
- * Configuration hook for core page init.
- * Adds configpageload and configprocess functions to users and extensions pages.
+ * Hook de configuración para la inicialización de la página core.
+ * Agrega las funciones configpageload y configprocess a las páginas de users y extensions.
 */
 
 function digium_phones_configpageinit($pagename) {
@@ -138,7 +138,7 @@ function digium_phones_configpageinit($pagename) {
 	global $amp_conf;
 	global $astman;
 
-	if (!is_object($astman) || !$astman->connected()) { // Called in a 'reload', astman explicitly undefined.
+	if (!is_object($astman) || !$astman->connected()) { // Llamado en un 'reload', astman explícitamente indefinido.
 		return;
 	}
 
@@ -152,16 +152,16 @@ function digium_phones_configpageinit($pagename) {
 	$extension = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
 	$tech_hardware = isset($_REQUEST['tech_hardware'])?$_REQUEST['tech_hardware']:null;
 
-	// We only want to hook 'users' or 'extensions' pages.
+	// Solo queremos enganchar las páginas 'users' o 'extensions'.
 	if ($pagename != 'users' && $pagename != 'extensions')  {
 		return true;
 	}
 
-	// On a 'new' user, 'tech_hardware' is set, and there's no extension. Hook into the page.
+	// En un usuario 'new' tech_hardware está establecido y no hay extensión. Engancha la página.
 	if ($tech_hardware != null ) {
 		$currentcomponent->addguifunc('digium_phones_configpageload');
 	} elseif ($action=="add") {
-		// We don't need to display anything on an 'add', but we do need to handle returned data.
+		// No necesitamos mostrar nada en un 'add', pero sí manejar los datos devueltos.
 		if ($_REQUEST['display'] == 'users') {
 			$usage_arr = framework_check_extension_usage($_REQUEST['extension']);
 			if (empty($usage_arr)) {
@@ -173,21 +173,21 @@ function digium_phones_configpageinit($pagename) {
 			$currentcomponent->addprocessfunc('digium_phones_configprocess', 1);
 		}
 	} elseif ($extdisplay != '' || $pagename == 'users') {
-		// We're now viewing an extension, so we need to display _and_ process.
+		// Ahora estamos viendo una extensión, así que hay que mostrar _y_ procesar.
 		$currentcomponent->addguifunc('digium_phones_configpageload');
 		$currentcomponent->addprocessfunc('digium_phones_configprocess', 1);
 	}
 }
 
 /**
- * Configruation hook for page load.
- * Adds digium phones specific fields to pages.
+ * Hook de configuración para la carga de la página.
+ * Agrega campos específicos de digium phones a las páginas.
 */
 function digium_phones_configpageload() {
 	global $currentcomponent;
 	global $amp_conf;
 
-	// Init vars from $_REQUEST[]
+	// Inicializa las variables desde $_REQUEST[]
 	$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 	$ext = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
 	$extn = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
@@ -232,8 +232,8 @@ function digium_phones_configpageload() {
 }
 
 /**
- * Configuration hook for page processing.
- * Updates changes in custom fields to digium_phones databases.
+ * Hook de configuración para el procesamiento de la página.
+ * Actualiza en las bases de datos de digium_phones los cambios de los campos personalizados.
 */
 function digium_phones_configprocess() {
 	$action = isset($_REQUEST['action'])?htmlspecialchars($_REQUEST['action']):null;
@@ -261,7 +261,7 @@ function digium_phones_configprocess() {
 	}
 
 	$configkeys = array(
-		// Contacts Options
+		// Opciones de contactos
 		'prefix',
 		'first_name',
 		'second_name',
@@ -273,7 +273,7 @@ function digium_phones_configprocess() {
 		'email',
 		'notes',
 
-		// Line Options
+		// Opciones de línea
 		'line_label',
 		'digit_map',
 		'voicemail_uri',
@@ -290,8 +290,8 @@ function digium_phones_configprocess() {
 }
 
 /**
- * This class contains all the functions to configure digium_phones via issabelpbx.
- * It is instantiated by retrieve_conf and used to build configuration files.
+ * Esta clase contiene todas las funciones para configurar digium_phones mediante issabelpbx.
+ * Es instanciada por retrieve_conf y se usa para construir los archivos de configuración.
  */
 class digium_phones_conf {
 	var $use_warning_banner = false;
@@ -300,7 +300,7 @@ class digium_phones_conf {
 	var $sorted_users;
 
 	/**
-	 * Constructor: load main digium phones class and sort userlist
+	 * Constructor: carga la clase principal de digium phones y ordena la lista de usuarios
 	 */
 	public function __construct() {
 		require_once dirname(__FILE__).'/classes/digium_phones.php';
@@ -316,14 +316,14 @@ class digium_phones_conf {
 	}
 
 	/**
-	 * Get list of configuration files to be written
-	 * Called by retrieve_conf.
+	 * Obtiene la lista de archivos de configuración que se escribirán
+	 * Llamado por retrieve_conf.
 	*/
 	public function get_filename() {
 		global $amp_conf;
 		global $astman;
 
-		if (!is_object($astman) || !$astman->connected()) { // Called in a 'reload', astman explicitly undefined.
+		if (!is_object($astman) || !$astman->connected()) { // Llamado en un 'reload', astman explícitamente indefinido.
 			return array();
 		}
 
@@ -371,7 +371,7 @@ class digium_phones_conf {
 				if (!empty($oldqueue['entries'])) {
 					foreach ($oldqueue['entries'] as $entryid=>$oldentry) {
 						if ($oldentry['member'] == false) {
-							/* Purge all the managers */
+							/* Purga todos los managers */
 							continue;
 						}
 						$entry = array();
@@ -409,20 +409,20 @@ class digium_phones_conf {
 	}
 
 	/**
-	 * Callback for sorting extensions by name
+	 * Callback para ordenar las extensiones por nombre
 	*/
 	function desccmp($a, $b) {
 		return strcmp($a["description"], $b["description"]);
 	}
 
 	/**
-	 * Callback for sorting extensions by number
+	 * Callback para ordenar las extensiones por número
 	 */
 	function extencmp($a, $b) {
 		$aexten = $a["id"];
 		$bexten = $b["id"];
 		if (is_numeric($aexten) && is_numeric($bexten)) {
-			// PHP 8 deprecates bool returns from usort callbacks.
+			// PHP 8 depreca los retornos bool de los callbacks de usort.
 			return $aexten <=> $bexten;
 		} else {
 			return strcmp($aexten, $bexten);
@@ -430,8 +430,8 @@ class digium_phones_conf {
 	}
 
 	/**
-	 * Generate individual configuration files.
-	 * Called by retrieve_conf for each file specified by get_filename.
+	 * Genera los archivos de configuración individuales.
+	 * Llamado por retrieve_conf para cada archivo especificado por get_filename.
 	 */
 	public function generateConf($file) {
 		if (preg_match('/^digium_phones\/contacts-(internal-)?(\d+).xml/', $file, $matches)) {

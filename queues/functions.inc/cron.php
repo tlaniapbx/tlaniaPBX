@@ -3,14 +3,14 @@
 function queues_set_backup_cron() {
     global $amp_conf;
 
-    //remove all stale backup's
+    //eliminar todos los respaldos obsoletos
     edit_crontab($amp_conf['AMPBIN'] . '/queue_reset_stats.php');
 
-    //get our list of queues
+    //obtener nuestra lista de colas
     $queues_list = queues_list(true);
     $queues = array();
     foreach($queues_list as $key => $value) {
-        //get queue details
+        //obtener los detalles de la cola
         $queues[$value[0]] = queues_get($value[0],false);
     }
 
@@ -43,7 +43,7 @@ function queues_set_backup_cron() {
                 $cron['event']		= $q['cron_schedule'];
                 break;
             case 'custom':
-                // keep 'command': edit_crontab() drops entries without it
+                // conservar 'command': edit_crontab() descarta las entradas que no lo tienen
                 $cron['minute']		= isset($q['cron_minute'])	? implode(',', $q['cron_minute'])	: '*';
                 $cron['dom']		= isset($q['cron_dom'])		? implode(',', $q['cron_dom'])		: '*';
                 $cron['dow']		= isset($q['cron_dow'])		? implode(',', $q['cron_dow'])		: '*';
@@ -55,13 +55,13 @@ function queues_set_backup_cron() {
                 break;
             }
         } else {
-            // Intentional fallthrough: each wider period adds its field on top of
-            // the narrower ones and of 'command'; never reset $cron in here.
+            // Caída intencional (fallthrough): cada período más amplio agrega su campo sobre
+            // los de los períodos más estrechos y sobre 'command'; nunca reiniciar $cron aquí.
             switch ($q['cron_schedule']) {
             case 'annually':
                 $cron['month']		= rand(1, 12);
             case 'monthly':
-                // 1..28 exists in every month, so the reset always fires
+                // 1..28 existe en todos los meses, por lo que el reinicio siempre se dispara
                 $cron['dom']		= rand(1, 28);
             case 'weekly':
                 if(!in_array($q['cron_schedule'], array('annually', 'monthly'))) {

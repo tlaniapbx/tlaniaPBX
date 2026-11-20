@@ -37,8 +37,8 @@ case "edit":
         $originalfile = '';
     }
 
-    // datetime-local value "YYYY-MM-DDTHH:MM"; an empty or malformed value
-    // leaves the missing parts empty and falls into the error below
+    // valor datetime-local "YYYY-MM-DDTHH:MM"; un valor vacío o mal formado
+    // deja las partes faltantes vacías y cae en el error de abajo
     $parts = explode("T", (string)($_POST['datetime'] ?? ''), 2);
     $dateparts = explode("-", $parts[0]);
     $timeparts = explode(":", $parts[1] ?? '');
@@ -50,12 +50,12 @@ case "edit":
     $MON  = $dateparts[1] ?? '';
     $YYYY = $dateparts[0];
 
-    //  check to prevent user from scheduling a call in the past
+    //  verificar para impedir que el usuario programe una llamada en el pasado
     if ($MM == "") {
         $MM = "0";
     }
-    // PHP 8 mktime() throws a TypeError on non-numeric strings: only call it
-    // with numeric parts, otherwise treat the time as invalid (in the past)
+    // mktime() de PHP 8 lanza un TypeError con cadenas no numéricas: solo se llama
+    // con partes numéricas; de lo contrario se trata la hora como inválida (en el pasado)
     $time_wakeup = 0;
     if (is_numeric($HH) && is_numeric($MM) && is_numeric($MON) && is_numeric($DD) && is_numeric($YYYY)) {
         $time_wakeup = mktime((int)$HH, (int)$MM, 0, (int)$MON, (int)$DD, (int)$YYYY);
@@ -66,7 +66,7 @@ case "edit":
         $badtime = true;
     }
 
-    // check for insufficient data
+    // verificar si faltan datos
     if ($HH == "" || $ext == "" || $DD == "" || $MON == "" || $YYYY == "" || $badtime )  {
 
         $_SESSION['msg']=base64_encode(__('Cannot schedule the call, either due to insufficient data or the scheduled time was in the past'));
@@ -76,11 +76,11 @@ case "edit":
 
     } else {
 
-        // Get module config info for writing the file $parm_application and $parm_data are used to define what the wakup call
-        // does when answered.  Currently these are not part of the module config options but need to be to allow users to choose
-        // their own destination
+        // Obtener la información de configuración del módulo para escribir el archivo; $parm_application y $parm_data definen lo que hace la llamada de despertador
+        // al contestarse. Actualmente no forman parte de las opciones de configuración del módulo, pero deberían serlo para que los usuarios puedan elegir
+        // su propio destino
         
-        $moduleconfig = hotelwakeup_getconfig();  // module config provided by user
+        $moduleconfig = hotelwakeup_getconfig();  // configuración del módulo dada por el usuario
         $parm_application = 'AGI';
         $parm_data = 'wakeconfirm.php';
     
@@ -153,7 +153,7 @@ if(isset($_POST['DELETE'])) {
  */
 
 
-//  Process form if Schedule button clicked
+//  Procesar el formulario si se pulsó el botón Schedule
 if(isset($_POST['SCHEDULE'])) {
     $HH=$_POST['HH'];
     $MM=$_POST['MM'];
@@ -162,7 +162,7 @@ if(isset($_POST['SCHEDULE'])) {
     $MON = $_POST['MON'];
     $YYYY = $_POST['YYYY'];
 
-    //  check to prevent user from scheduling a call in the past
+    //  verificar para impedir que el usuario programe una llamada en el pasado
     if ($MM == "") {
         $MM = "0";
     }
@@ -173,9 +173,9 @@ if(isset($_POST['SCHEDULE'])) {
         $badtime = true;
     }
 
-    // check for insufficient data
+    // verificar si faltan datos
     if ($HH == "" || $Ext == "" || $DD == "" || $MON == "" || $YYYY == "" || $badtime )  {
-        // abandon .call file creation and pop up a js alert to the user
+        // abandonar la creación del archivo .call y mostrar una alerta js al usuario
         echo "<script type='text/javascript'>\n";
         echo "alert('Cannot schedule the call, either due to insufficient data or the scheduled time was in the past');\n";
         echo "</script>";
@@ -183,10 +183,10 @@ if(isset($_POST['SCHEDULE'])) {
     else
     {
 
-    // Get module config info for writing the file $parm_application and $parm_data are used to define what the wakup call
-    // does when answered.  Currently these are not part of the module config options but need to be to allow users to choose
-    // their own destination
-    $moduleconfig = hotelwakeup_getconfig();  // module config provided by user
+    // Obtener la información de configuración del módulo para escribir el archivo; $parm_application y $parm_data definen lo que hace la llamada de despertador
+    // al contestarse. Actualmente no forman parte de las opciones de configuración del módulo, pero deberían serlo para que los usuarios puedan elegir
+    // su propio destino
+    $moduleconfig = hotelwakeup_getconfig();  // configuración del módulo dada por el usuario
     $parm_application = 'AGI';
     $parm_data = 'wakeconfirm.php';
 
@@ -203,7 +203,7 @@ if(isset($_POST['SCHEDULE'])) {
     );
 
     hotelwakeup_gencallfile($foo);
-    // Can't decide if I should clear the schedule variables ($HH, $MM, etc.) here to refresh schedule fields in GUI
+    // No sé si debería limpiar aquí las variables de programación ($HH, $MM, etc.) para refrescar los campos de la GUI
     }
 }
 
@@ -216,7 +216,7 @@ $files = glob("/var/spool/asterisk/outgoing/wuc*.call");
 $rnaventries[] = array("config",__("Module configuration"),"");
 foreach ($files as $file) {
     $myresult = checkWakeUpProp($file);
-    $filetime = date('H',filemtime($file)).":".date('i',filemtime($file));   //create a time string to display from the file timestamp
+    $filetime = date('H',filemtime($file)).":".date('i',filemtime($file));   //crear una cadena de hora para mostrar a partir de la marca de tiempo del archivo
     $filedate = hotelwakeup_format_date(filemtime($file));
     if(count($myresult)>0) {
         $wucext = $myresult['ext'];
@@ -255,7 +255,7 @@ if($extdisplay!='') {
 
     } else {
 
-        // Get module config info
+        // Obtener la información de configuración del módulo
         $disable_delete=true;
         $moduleconfig = hotelwakeup_getconfig();
         echo "<div class='is-flex'><h2>".__("Hotel Wake Up Configuration")."</h2>$helpconfig</div>";
@@ -385,8 +385,8 @@ var hour = <?php $l = localtime(); echo $l[2]?>;
 var min  = <?php $l = localtime(); echo $l[1]?>;
 var sec  = <?php $l = localtime(); echo $l[0]?>;
 var mytimeout;
-//wakeupcalls stole this from timegroups
-//who stole this from timeconditions
+//wakeupcalls lo tomó de timegroups
+//que lo tomó de timeconditions
 //who stole it from http://www.aspfaq.com/show.asp?id=2300
 function PadDigits(n, totalDigits) 
 { 

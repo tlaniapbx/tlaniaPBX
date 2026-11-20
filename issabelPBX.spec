@@ -9,31 +9,31 @@ Source0:        issabelPBX-2.12.0.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  bash php-cli
-# Asterisk is built from source on the target (no RPM provides it);
-# install_amp checks for a running Asterisk 1.6-24 at install time instead.
-# EL10 dnf cannot resolve /bin or /sbin file requires: require packages.
-# MariaDB 11.x streams (e.g. mariadb11.8 on EL10) only provide mariadb-server-any.
+# Asterisk se compila desde código fuente en el destino (ningún RPM lo provee);
+# install_amp comprueba en la instalación que haya un Asterisk 1.6-24 en ejecución.
+# dnf en EL10 no puede resolver requires de archivos /bin o /sbin: requerir paquetes.
+# Los streams de MariaDB 11.x (p. ej. mariadb11.8 en EL10) solo proveen mariadb-server-any.
 Requires:       /usr/bin/mysql, (mariadb-server or mariadb-server-any)
 Requires:       php php-cli php-mysqlnd php-mbstring php-pear php-process php-xml
 Requires:       perl-Digest-MD5 perl-URI perl-libwww-perl perl-LWP-Protocol-https
 Requires:       sox mpg123
-# fax2mail converts received faxes to PDF with tiff2pdf/gs; libtiff-tools is
-# in CRB on EL10, so these are weak deps (installed when available)
+# fax2mail convierte los faxes recibidos a PDF con tiff2pdf/gs; libtiff-tools está
+# en CRB en EL10, así que son dependencias débiles (se instalan si están disponibles)
 Recommends:     ghostscript libtiff-tools
-# Text to speech (tts module, engine "flite"): festival is not shipped in
-# EL10; flite comes from EPEL 10 (verified end to end on Asterisk 24)
+# Text to speech (módulo tts, motor "flite"): festival no se distribuye en
+# EL10; flite viene de EPEL 10 (verificado de extremo a extremo en Asterisk 24)
 Recommends:     flite
-# CDR/CEL reach asteriskcdrdb through res_odbc (cdr_adaptive_odbc, cel_odbc);
-# install_amp adds the DSNs to /etc/odbc.ini
+# CDR/CEL llegan a asteriskcdrdb mediante res_odbc (cdr_adaptive_odbc, cel_odbc);
+# install_amp agrega los DSN a /etc/odbc.ini
 Requires:       unixODBC mariadb-connector-odbc
-# runuser, used by /etc/cron.hourly/issabelPBX
+# runuser, usado por /etc/cron.hourly/issabelPBX
 Requires:       util-linux
 # killall, pidof/pgrep, msgfmt, sudo -u, crontab
 Requires:       psmisc procps-ng gettext sudo cronie diffutils
-# %%post may run install_amp right away
+# %%post puede ejecutar install_amp de inmediato
 Requires(post): procps-ng gettext sudo php-cli php-mysqlnd php-pear php-process util-linux coreutils
-# PEAR DB 1.12.3 is vendored in framework/amp_conf/htdocs/admin/libraries/pear
-# (no php-pear-DB package on EL10).
+# PEAR DB 1.12.3 va incluido en framework/amp_conf/htdocs/admin/libraries/pear
+# (no hay paquete php-pear-DB en EL10).
 
 %undefine __brp_mangle_shebangs
 %define debug_package %{nil}
@@ -49,33 +49,33 @@ issabelPBX
 %install
 mkdir -p %{buildroot}/usr/src/issabelPBX
 cp -a * %{buildroot}/usr/src/issabelPBX
-# per-host install state (install_amp writes it at install time), never packaged
+# estado de instalación por host (install_amp lo escribe al instalar), nunca se empaqueta
 rm -f %{buildroot}/usr/src/issabelPBX/framework/upgrades/installed-config.md5
 
 mkdir -p  %{buildroot}/etc/logrotate.d/
 cp        %{buildroot}/usr/src/issabelPBX/build/5.0/files/issabelpbx.logrotate  %{buildroot}/etc/logrotate.d/
 chmod 644 %{buildroot}/etc/logrotate.d/*
 
-# Hourly IssabelPBX cron scheduler. retrieve_conf runs as asterisk and cannot
-# create it in /etc/cron.hourly; this is the file it used to write.
+# Planificador cron horario de IssabelPBX. retrieve_conf se ejecuta como asterisk y no puede
+# crearlo en /etc/cron.hourly; este es el archivo que solía escribir.
 mkdir -p %{buildroot}/etc/cron.hourly
 cat > %{buildroot}/etc/cron.hourly/issabelPBX <<'CRONEOF'
 #!/bin/sh
-# IssabelPBX cron scheduler (installed by the issabelPBX package)
+# Planificador cron de IssabelPBX (instalado por el paquete issabelPBX)
 [ -x /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php ] || exit 0
 exec runuser -u asterisk -- /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php
 CRONEOF
 chmod 755 %{buildroot}/etc/cron.hourly/issabelPBX
 
-# Root-owned copies of the scripts amportal runs (as root: the engine; as the
-# asterisk user: gen_amp_conf.php). The AMPBIN copies (/var/lib/asterisk/bin)
-# that install_amp and module updates write are writable by the asterisk user,
-# so root never runs them.
+# Copias propiedad de root de los scripts que ejecuta amportal (como root: el motor; como el
+# usuario asterisk: gen_amp_conf.php). Las copias en AMPBIN (/var/lib/asterisk/bin)
+# que escriben install_amp y las actualizaciones de módulos son escribibles por el usuario asterisk,
+# así que root nunca las ejecuta.
 mkdir -p %{buildroot}%{_libexecdir}/issabelpbx
 install -m 0755 framework/amp_conf/bin/issabelpbx_engine %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine
 install -m 0755 framework/amp_conf/bin/gen_amp_conf.php %{buildroot}%{_libexecdir}/issabelpbx/gen_amp_conf.php
-# The engine sources hooks as root only from its own root-owned directory; the
-# copy dahdiconfig writes to AMPBIN is asterisk-writable and never loaded.
+# El motor carga hooks como root solo desde su propio directorio propiedad de root; la
+# copia que dahdiconfig escribe en AMPBIN es escribible por asterisk y nunca se carga.
 install -m 0755 dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig
 
 %pretrans -p <lua>
@@ -102,16 +102,16 @@ end
 
 if pgrep -x asterisk >/dev/null 2>&1; then
     echo "asterisk is up and running"
-    # MariaDB >= 10.5 runs as mariadbd; older servers as mysqld
+    # MariaDB >= 10.5 se ejecuta como mariadbd; los servidores anteriores como mysqld
     if pgrep -x 'mariadbd|mysqld' >/dev/null 2>&1; then
         echo "mariadb is up and running"
         echo "perform installation"
         MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' /etc/issabel.conf 2>/dev/null | head -n 1)
-        # --installdb only loads the schema when the asterisk DB is still empty
+        # --installdb solo carga el esquema cuando la base asterisk sigue vacía
         if [ -z "$MYSQL_ROOTPWD" ]; then
             /usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
         else
-            # through the environment: a --dbpass argument shows in ps
+            # mediante el entorno: un argumento --dbpass se ve en ps
             IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD" /usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
         fi
     else
@@ -123,10 +123,10 @@ else
     touch /installamp
 fi
 
-# .po files are compiled to .mo by install_amp (compile_gettext) in the
-# asterisk-owned web root. When install_amp is skipped here it runs later
-# (firstboot or the docker init), so nothing is compiled into the root-owned
-# /usr/src/issabelPBX tree (that failed with "Permission denied").
+# install_amp compila los archivos .po a .mo (compile_gettext) en la raíz web
+# propiedad de asterisk. Cuando aquí se omite install_amp, se ejecuta más tarde
+# (firstboot o el init de docker), de modo que no se compile nada en el árbol
+# /usr/src/issabelPBX propiedad de root (eso fallaba con "Permission denied").
 
 chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 

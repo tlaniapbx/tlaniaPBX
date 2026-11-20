@@ -36,10 +36,10 @@ class Findmefollow implements BMO {
 
 
 	/*
-	 * Gets Follow Me Confirmation Setting
+	 * Obtiene la configuración de confirmación de Follow Me
 	 *
-	 * @param string $exten Extension to get information about
-	 * @return bool True is confirmed, False is not
+	 * @param string $exten Extensión de la que se obtiene información
+	 * @return bool True si está confirmado, False si no
 	 */
 	function getConfirm($exten) {
 		$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/grpconf");
@@ -47,10 +47,10 @@ class Findmefollow implements BMO {
 	}
 
 	/*
-	 * Sets Follow Confirmation Setting
+	 * Establece la configuración de confirmación de Follow Me
 	 *
-	 * @param string $exten Extension to modify
-	 * @param bool $follow_me_cofirm Follow Me Confirm Setting
+	 * @param string $exten Extensión a modificar
+	 * @param bool $follow_me_cofirm Configuración de confirmación de Follow Me
 	 */
 	function setConfirm($exten,$follow_me_confirm) {
 		$value = ($follow_me_confirm)?'ENABLED':'DISABLED';
@@ -58,20 +58,20 @@ class Findmefollow implements BMO {
 	}
 
 	/*
-	 * Sets Follow Me List
+	 * Establece la lista de Follow Me
 	 *
-	 * @param $exten Extension to modify
-	 * @param $follow_me_list Follow Me List
+	 * @param $exten Extensión a modificar
+	 * @param $follow_me_list Lista de Follow Me
 	 */
 	function setList($exten,$follow_me_list) {
 		$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/grplist", $follow_me_list);
 	}
 
 	/*
-	 * Gets Follow Me List if set
+	 * Obtiene la lista de Follow Me si está establecida
 	 *
-	 * @param $exten Extension to get information about
-	 * @return $data follow me list if set
+	 * @param $exten Extensión de la que se obtiene información
+	 * @return $data lista de follow me si está establecida
 	 */
 	function getList($exten) {
 		$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/grplist");
@@ -79,20 +79,20 @@ class Findmefollow implements BMO {
 	}
 
 	/*
-	 * Sets Follow Me List Ring Time
+	 * Establece el tiempo de timbrado de la lista de Follow Me
 	 *
-	 * @param $exten Extension to modify
-	 * @param $follow_me_listring_time List Ring Time to ring
+	 * @param $exten Extensión a modificar
+	 * @param $follow_me_listring_time Tiempo de timbrado de la lista
 	 */
 	function setListRingTime($exten,$follow_me_listring_time) {
 		$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/grptime", $follow_me_listring_time);
 	}
 
 	/*
-	 * Gets Follow Me List-Ring Time if set
+	 * Obtiene el tiempo de timbrado de la lista de Follow Me si está establecido
 	 *
-	 * @param $exten Extension to get information about
-	 * @return $number follow me list-ring time returned if set
+	 * @param $exten Extensión de la que se obtiene información
+	 * @return $number tiempo de timbrado de la lista de follow me si está establecido
 	 */
 	function getListRingTime($exten) {
 		$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/grptime");
@@ -100,20 +100,20 @@ class Findmefollow implements BMO {
 	}
 
 	/*
-	 * Sets Follow Me Pre-Ring Time
+	 * Establece el tiempo de pre-timbrado de Follow Me
 	 *
-	 * @param $exten Extension to modify
-	 * @param $follow_me_prering_time Pre-Ring Time to ring
+	 * @param $exten Extensión a modificar
+	 * @param $follow_me_prering_time Tiempo de pre-timbrado
 	 */
 	function setPreRingTime($exten,$follow_me_prering_time) {
 		$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/prering", $follow_me_prering_time);
 	}
 
 	/*
-	 * Gets Follow Me Pre-Ring Time if set
+	 * Obtiene el tiempo de pre-timbrado de Follow Me si está establecido
 	 *
-	 * @param $exten Extension to get information about
-	 * @return $number follow me pre-ring time returned if set
+	 * @param $exten Extensión de la que se obtiene información
+	 * @return $number tiempo de pre-timbrado de follow me si está establecido
 	 */
 	function getPreRingTime($exten) {
 		$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/prering");
@@ -121,17 +121,17 @@ class Findmefollow implements BMO {
 	}
 
 	/*
-	 * Sets Follow Ddial Setting
+	 * Establece la configuración de Follow Ddial
 	 *
-	 * @param $exten Extension to modify
-	 * @param $follow_me_ddial Follow Me Ddial Setting
+	 * @param $exten Extensión a modificar
+	 * @param $follow_me_ddial Configuración de Ddial de Follow Me
 	 */
 	function setDDial($exten,$follow_me_ddial) {
 		$value_opt = ($follow_me_ddial)?'DIRECT':'EXTENSION';
 		$response = $this->IssabelPBX->astman->database_put('AMPUSER',"$exten/followme/ddial",$value_opt);
 
-		// Now that we have set the state (DIRECT is enabled, EXTENSION is disabled)
-		// Get the devices associated with this user first and then we will set them all as needed
+		// Ahora que se estableció el estado (DIRECT está habilitado, EXTENSION deshabilitado)
+		// Obtener primero los dispositivos asociados con este usuario y luego se establecerán todos según se necesite
 		//
 		//
 		if ($this->IssabelPBX->Config->get_conf_setting('USEDEVSTATE')) {
@@ -145,10 +145,10 @@ class Findmefollow implements BMO {
 	}
 
 	/*
-	 * Gets Follow Me Ddial Setting
+	 * Obtiene la configuración de Ddial de Follow Me
 	 *
-	 * @param $exten Extension to get information about
-	 * @return $data follow me ddial setting
+	 * @param $exten Extensión de la que se obtiene información
+	 * @return $data configuración de ddial de follow me
 	 */
 	function getDDial($exten) {
 		$response = $this->IssabelPBX->astman->database_get("AMPUSER",$exten."/followme/ddial");
@@ -157,25 +157,25 @@ class Findmefollow implements BMO {
 		} elseif (trim($response) == 'DIRECT') {
 			return false;
 		} else {
-			// If here then followme must not be set so use default
+			// Si llega aquí, followme no debe estar establecido, así que usar el valor predeterminado
 			return $this->IssabelPBX->Config->get_conf_setting('FOLLOWME_DISABLED') ? true : false;
 		}
 	}
 
 	/*
-	 * Sets Follow-Me Settings in IssabelPBX MySQL Database
+	 * Establece las configuraciones de Follow-Me en la base de datos MySQL de IssabelPBX
 	 *
-	 * @param $exten Extension to modify
-	 * @param $follow_me_prering_time Pre-Ring Time to ring
-	 * @param $follow_me_listring_time List Ring Time to ring
-	 * @param $follow_me_list Follow Me List
-	 * @param $follow_me_list Follow Me Confirm Setting
+	 * @param $exten Extensión a modificar
+	 * @param $follow_me_prering_time Tiempo de pre-timbrado
+	 * @param $follow_me_listring_time Tiempo de timbrado de la lista
+	 * @param $follow_me_list Lista de Follow Me
+	 * @param $follow_me_list Configuración de confirmación de Follow Me
 	 *
 	 */
 	function setMySQL($exten, $follow_me_prering_time, $follow_me_listring_time, $follow_me_list, $follow_me_confirm) {
 		$db = $this->db;
 
-		//format for SQL database
+		//formato para la base de datos SQL
 		$follow_me_confirm = ($follow_me_confirm)?'CHECKED':'';
 
 		$sql = "UPDATE findmefollow SET grptime = '" . $follow_me_listring_time . "', grplist = '".
@@ -232,9 +232,9 @@ class Findmefollow implements BMO {
 				$results['fixedcid'] = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
 			}
 			$astdb_ddial = $this->getDDial($grpnum);
-			// If the values are different then use what is in astdb as it may have been changed.
-			// If sql returned no results for pre_ring/grptime then it's not configued so we reset
-			// the astdb defaults as well
+			// Si los valores son distintos, usar lo que hay en astdb, ya que pudo haber cambiado.
+			// Si sql no devolvió resultados para pre_ring/grptime, no está configurado, así que se restablecen
+			// también los valores predeterminados de astdb
 			//
 			$changed=0;
 			if (!isset($results['pre_ring'])) {
@@ -276,7 +276,7 @@ class Findmefollow implements BMO {
 				"', needsconf = '".$results['needsconf']."' WHERE grpnum = '".$db->escapeSimple($grpnum)."' LIMIT 1";
 				$sql_results = $db->query($sql);
 			}
-		} // if check_astdb
+		} // fin de if check_astdb
 	return $results;
 }
 

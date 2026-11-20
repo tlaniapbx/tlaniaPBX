@@ -1,7 +1,7 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-//for translation only
+//solo para traducción
 if (false) {
 __("Core");
 __("User Logon");
@@ -24,7 +24,7 @@ function did_migrate($incoming){
 		${$key} = $db->escapeSimple($val);
 	}
 
-	// Check to make sure the did is not being used elsewhere
+	// Comprobar que el did no se esté usando en otro lugar
 	//
 	$sql = "SELECT * FROM incoming WHERE cidnum = '' AND extension = '$extension'";
 	$existing = $db->getAll($sql, DB_FETCHMODE_ASSOC);
@@ -144,7 +144,7 @@ $set['description'] = "When set to true and when CONNECTEDLINE() capabilities ar
 $set['type'] = CONF_TYPE_BOOL;
 $issabelpbx_conf->define_conf_setting('OUTBOUND_DIAL_UPDATE',$set);
 
-// Version 2.5 Upgrade needs to migrate directdid user info to incoming table
+// La actualización 2.5 debe migrar la información de usuario directdid a la tabla incoming
 //
 outn(__("Checking if directdids need migrating.."));
 $sql = "SELECT `directdid` FROM `users`";
@@ -196,7 +196,7 @@ if(!DB::IsError($check)) {
 	out(__("already done"));
 }
 
-// Add callgroup, pickupgroup to zap
+// Agregar callgroup, pickupgroup a zap
 
 outn(__("updating zap callgroup, pickupgroup.."));
 $sql = "SELECT `id` FROM `devices` WHERE `tech` = 'zap'";
@@ -208,7 +208,7 @@ $count_pickup = 0;
 $count_callgroup = 0;
 if (isset($results) && !empty($results)) {
 	foreach ($results as $device) {
-		// if the insert fails then it is already there since it will violate the primary key but that is ok
+		// si el insert falla es porque ya existe (viola la clave primaria), pero eso está bien
 		//
 		$sql = "INSERT INTO `zap` (`id`, `keyword`, `data`, `flags`) VALUES ('$device', 'callgroup', '', '0')";
 		$try = $db->query($sql);
@@ -228,7 +228,7 @@ if ($count_callgroup || $count_pickup) {
 	out(__("not needed"));
 }
 
-// 2.5 new field
+// campo nuevo de la 2.5
 //
 outn(__("checking for delay_answer field .."));
 $sql = "SELECT `delay_answer` FROM `incoming`";
@@ -262,12 +262,12 @@ if(DB::IsError($check)) {
 	out(__("already exists"));
 }
 
-// This next set of functions and code are used to migrate from the old
-// global variable storage of trunk data to the new trunk table and trunk
-// pattern table for localprefixes.conf
+// Este siguiente conjunto de funciones y código sirve para migrar del antiguo
+// almacenamiento de datos de troncales en variables globales a la nueva tabla de troncales y
+// la tabla de patrones para localprefixes.conf
 //
 
-//Sort trunks for sqlite
+//Ordenar troncales para sqlite
 function __sort_trunks($a,$b)  {
         global $unique_trunks;
         preg_match("/OUT__([0-9]+)/",$unique_trunks[$a][0],$trunk_num1);
@@ -309,7 +309,7 @@ function __migrate_trunks_to_table() {
 		}
 	}
 
-	// sqlite doesn't support the syntax required for the SQL so we have to do it the hard way
+	// sqlite no soporta la sintaxis requerida para el SQL, así que hay que hacerlo de la forma difícil
 	if (preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		$sqlstr = "SELECT variable, value FROM globals WHERE variable LIKE 'OUT\_%' ESCAPE '\'";
 		$my_unique_trunks = sql($sqlstr,"getAll",DB_FETCHMODE_ASSOC);
@@ -329,9 +329,9 @@ function __migrate_trunks_to_table() {
 			$this_state = (isset($disable_states_assoc['OUTDISABLE_'.$trunk_num]) ? $disable_states_assoc['OUTDISABLE_'.$trunk_num] : 'off');
 			$unique_trunks[] = array($this_trunk['variable'], $this_trunk['value'], $this_state);
 		}
-		// sort this array using a custom function __sort_trunks(), defined above
+		// ordenar este arreglo con una función personalizada __sort_trunks(), definida arriba
 		uksort($unique_trunks,"__sort_trunks");
-		// re-index the newly sorted array
+		// reindexar el arreglo recién ordenado
 		foreach($unique_trunks as $arr) {
 			$unique_trunks_t[] = array($arr[0],$arr[1],$arr[2]);
 		}
@@ -401,7 +401,7 @@ function __migrate_trunks_to_table() {
 			'dialoutprefix' => $trunk_attrib_hash['OUTPREFIX_'.$trunkid],
 			'channelid' =>     $name,
 			'usercontext' =>   $user,
-			'disabled' =>      $trunk[2], // disable state
+			'disabled' =>      $trunk[2], // estado deshabilitado
 		);
 
 		$sqlstr = "INSERT INTO `trunks`
@@ -425,8 +425,8 @@ function __migrate_trunks_to_table() {
 	return $trunkinfo;
 }
 
-// __migrate_trunks_to_table will return false if the trunks table already exists and
-// no migration is needed
+// __migrate_trunks_to_table devolverá false si la tabla trunks ya existe y
+// no hace falta migrar
 //
 outn(__("Checking if trunk table migration required.."));
 $trunks = __migrate_trunks_to_table();
@@ -450,10 +450,10 @@ if ($trunks !== false) {
 		}
 	}
 	outn(__("removing globals.."));
-	// Don't do this above, in case something goes wrong
+	// No hacerlo arriba, por si algo sale mal
 	//
-	// At this point we have created our trunks table and update the sip and iax files
-	// time to get rid of the old globals which will not be auto-generated
+	// En este punto hemos creado nuestra tabla trunks y actualizado los archivos sip e iax
+	// es hora de eliminar los antiguos globales que ya no se autogenerarán
 	//
 	foreach ($trunks as $trunk) {
 		$trunkid = $trunk['trunkid'];
@@ -485,9 +485,9 @@ if(DB::IsError($check)){
 	out(__("already exists"));
 }
 
-// This has already been done in the framework upgrades but is repeated
-// here until confirmed there is no path where that code may not have been
-// executed.
+// Esto ya se hizo en las actualizaciones del framework, pero se repite
+// aquí hasta confirmar que no hay ningún camino en que ese código pueda no
+// haberse ejecutado.
 //
 $new_cols = array('noanswer_cid','busy_cid','chanunavail_cid');
 foreach ($new_cols as $col) {
@@ -495,7 +495,7 @@ foreach ($new_cols as $col) {
   $sql = "SELECT $col FROM `users`";
   $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
   if(DB::IsError($check)) {
-    // add new field
+    // agregar campo nuevo
     $sql = "ALTER TABLE `users` ADD `$col` VARCHAR( 20 ) DEFAULT '';";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -511,7 +511,7 @@ foreach ($new_cols as $col) {
   $sql = "SELECT $col FROM `users`";
   $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
   if(DB::IsError($check)) {
-    // add new field
+    // agregar campo nuevo
     $sql = "ALTER TABLE `users` ADD `$col` VARCHAR( 255 ) DEFAULT '';";
     $result = $db->query($sql);
     if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
@@ -521,8 +521,8 @@ foreach ($new_cols as $col) {
   }
 }
 
-// Indexes on devices/users: check each key before adding it, so a re-install
-// or upgrade does not log errors for keys that already exist.
+// Índices en devices/users: comprobar cada clave antes de agregarla, para que una reinstalación
+// o actualización no registre errores por claves que ya existen.
 $core_index_wanted = array(
 	array('devices', 'PRIMARY',   "ALTER TABLE devices ADD PRIMARY KEY (`id`)",       __("Adding primary index to id field on devices table")),
 	array('devices', 'tech',      "ALTER TABLE devices ADD KEY `tech` (`tech`)",      __("Adding index to tech field in the devices")),
@@ -544,11 +544,11 @@ foreach ($core_index_wanted as $core_index) {
 }
 unset($core_index_wanted, $core_index, $core_index_table, $core_index_key, $core_index_sql, $core_index_msg);
 
-// The following are from General Settings that may need to be migrated.
-// We will first create them all, the define_conf_settings() method will
-// not change the value if already set. We will update the settings
-// to the currently configured values from the globals table afer defining
-// them here and then remove them from the globals table.
+// Lo siguiente proviene de General Settings y quizá deba migrarse.
+// Primero se crean todos; el método define_conf_settings() no
+// cambiará el valor si ya está definido. Actualizaremos los ajustes
+// a los valores actualmente configurados de la tabla globals después de definirlos
+// aquí y luego se quitarán de la tabla globals.
 
 $globals_convert['VMX_CONTEXT'] = 'from-internal';
 $globals_convert['VMX_PRI'] = '1';
@@ -827,13 +827,13 @@ $set['type'] = CONF_TYPE_BOOL;
 $issabelpbx_conf->define_conf_setting('CONNECTEDLINE_PRESENCESTATE',$set);
 
 // TONEZONE
-// This function will assure the table is there and then create/setup the Advanced Setting
+// Esta función asegura que la tabla exista y luego crea/configura el Advanced Setting
 //
 _core_create_update_tonezones($globals_convert['TONEZONE'],false);
 
-// Get all the globals that need to be migrated, then prepare the
-// update array to set the current settings in issabelpbx_conf before
-// deleting them.
+// Obtener todos los globales que deben migrarse y luego preparar el
+// arreglo de actualización para fijar los ajustes actuales en issabelpbx_conf antes de
+// eliminarlos.
 //
 $sql = "SELECT `variable`, `value`";
 $sql_where = " FROM globals WHERE `variable` IN ('".implode("','",array_keys($globals_convert))."')";
@@ -849,18 +849,18 @@ if (count($globals)) {
     $update_arr[trim($global['variable'])] = $global['value'];
     out(sprintf(__("%s prepared"),$global['variable']));
   }
-  // Now set the values differently from the defaults, and commit
+  // Ahora fijar los valores que difieren de los predeterminados y confirmar
   $issabelpbx_conf->set_conf_values($update_arr,true);
 } else {
   out(__("not needed"));
-  // commit the previous defines if we didn't upate anything
+  // confirmar las definiciones previas si no actualizamos nada
   $issabelpbx_conf->commit_conf_settings();
 }
 
-// Add any globals that need to be deleted here while we are
-// othewise cleaning up the ones migrated. These would be ones
-// no longer used. They will be deleted if other migrations
-// occured above.
+// Agregar aquí los globales que deban eliminarse mientras
+// se limpian los migrados. Serían los
+// que ya no se usan. Se eliminarán si ocurrieron otras migraciones
+// arriba.
 //
 $globals_convert['RECORDING_STATE'] = true;
 $globals_convert['DIAL_OUT'] = true;
@@ -880,7 +880,7 @@ $globals_convert['INCOMING'] = true;
 $globals_convert['DIRECTORY'] = true;
 $globals_convert['RECORDEXTEN'] = true;
 
-// Re-compute the where clause to pull in the new ones added and then Delete The Globals
+// Recalcular la cláusula where para incluir los nuevos agregados y luego eliminar los globales
 //
 $sql_where = " FROM globals WHERE `variable` IN ('".implode("','",array_keys($globals_convert))."')";
 
@@ -896,9 +896,9 @@ if(DB::IsError($globals)) {
 	out(__("done"));
 }
 
-// It's possible that SQL, LOG_SQL values could still bein in AMPSYSLOGLEVEL if amportal.conf
-// remained writable. Once changed, this will set it properly next time core is upgraded since
-// Framework upgrade scripts only run based on current version.
+// Es posible que los valores SQL, LOG_SQL sigan en AMPSYSLOGLEVEL si amportal.conf
+// siguió siendo escribible. Una vez cambiado, esto lo fijará correctamente la próxima vez que se actualice core, ya que
+// los scripts de actualización del framework solo se ejecutan según la versión actual.
 //
 $log_level = strtoupper($amp_conf['AMPSYSLOGLEVEL']);
 if ($log_level == 'SQL' || $log_level == 'LOG_SQL') {
@@ -912,7 +912,7 @@ $set['value'] = 'FILE';
 $set['options'] = 'FILE, LOG_EMERG, LOG_ALERT, LOG_CRIT, LOG_ERR, LOG_WARNING, LOG_NOTICE, LOG_INFO, LOG_DEBUG';
 $issabelpbx_conf->define_conf_setting('AMPSYSLOGLEVEL',$set,true);
 
-// Convert IAX notransfer to transfer (since 1.4)
+// Convertir IAX notransfer a transfer (desde 1.4)
 //
 outn(__("Converting IAX notransfer to transfer if needed.."));
 $affected_rows = 0;
@@ -933,7 +933,7 @@ foreach ($tables as $table) {
 }
 out(__("ok"));
 
-// Added 2.11
+// Agregado en 2.11
 //
 outn(__("checking for dest field in outbound_routes.."));
 $sql = "SELECT `dest` FROM `outbound_routes`";
@@ -967,7 +967,7 @@ if(DB::IsError($check)) {
 	out(__("already exists"));
 }
 
-// Migrate ALLOW_SIP_ANON from globals if needed
+// Migrar ALLOW_SIP_ANON desde globals si es necesario
 //
 $sql = "SELECT `value` FROM globals WHERE `variable` = 'ALLOW_SIP_ANON'";
 $globals = $db->getAll($sql,DB_FETCHMODE_ASSOC);
@@ -994,7 +994,7 @@ if (!empty($allow_sip_anon)) {
 	}
 }
 
-// zapchandids to dahdichandids table rename
+// renombrar la tabla zapchandids a dahdichandids
 $dahditbl_res = $db->getAll("SELECT * FROM dahdichandids");
 if (DB::IsError($dahditbl_res)) {
 	$sql = (preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) ?
@@ -1010,8 +1010,8 @@ if (DB::IsError($dahditbl_res)) {
 	}
 }
 
-// migrate from zap table. If empty, remove table. If not empty AND dahdi table empty, then
-// migrate data to dahdi table, otherwise just leave it be.
+// migrar desde la tabla zap. Si está vacía, eliminar la tabla. Si no está vacía Y la tabla dahdi está vacía, entonces
+// migrar los datos a la tabla dahdi; de lo contrario, dejarla tal cual.
 //
 $zaptbl_size = $db->getOne("SELECT COUNT(*) FROM zap");
 if (!DB::IsError($zaptbl_size)) {
@@ -1042,7 +1042,7 @@ if (!DB::IsError($zaptbl_size)) {
 					} else {
 						out(__("error dropping table"));
 					}
-					// Now migrate devices table and update AstDB DEVICES
+					// Ahora migrar la tabla devices y actualizar AstDB DEVICES
 					//
 					$zap_devices = $db->getAll("SELECT id, dial FROM devices WHERE lower(tech) = 'zap'", DB_FETCHMODE_ASSOC);
 					if (DB::IsError($zap_devices)) {
@@ -1071,7 +1071,7 @@ if (!DB::IsError($zaptbl_size)) {
 		}
 	}
 }
-// migrate any zap trunks to dahdi
+// migrar los troncales zap a dahdi
 outn(__("upgrading any zap trunks to dahdi if found"));
 $res = $db->query("UPDATE trunks set tech = 'dahdi' WHERE lower(tech) = 'zap'");
 if (!DB::IsError($res)) {
@@ -1080,7 +1080,7 @@ if (!DB::IsError($res)) {
 	out(__("error occured"));
 }
 
-//migrate the username field in ampusers
+//migrar el campo username en ampusers
 $res = $db->getAll('SHOW COLUMNS FROM ampusers WHERE FIELD = "username"', DB_FETCHMODE_ASSOC);
 if ($res[0]['Type'] == 'varchar(20)') {
         sql('ALTER TABLE ampusers CHANGE username username varchar(255) NOT NULL');
@@ -1098,7 +1098,7 @@ function _core_create_update_tonezones($tz = 'us', $commit = true) {
 	);";
 	sql($sql);
 
-	// If we still have a function that supplies the initial zones, spit them out and update the DB
+	// Si todavía hay una función que suministra las zonas iniciales, emitirlas y actualizar la BD
 	//
 	$zonelist = _initialize_zonelist();
 	$compiled = $db->prepare('REPLACE INTO `indications_zonelist` (`name`, `iso`, `conf`) values (?,?,?)');
@@ -1107,7 +1107,7 @@ function _core_create_update_tonezones($tz = 'us', $commit = true) {
 		die_issabelpbx($result->getDebugInfo()."<br><br>".'error initializing indications_zonelist');
 	}
 
-	// Now get what ever we have and update it in the IssabelPBX Settings choices in case the DB has been modified
+	// Ahora obtener lo que tengamos y actualizarlo en las opciones de IssabelPBX Settings por si la BD fue modificada
 	//
 	$sql = 'SELECT `name`, `iso` FROM `indications_zonelist` ORDER BY `name`';
 	$zl = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
@@ -1116,8 +1116,8 @@ function _core_create_update_tonezones($tz = 'us', $commit = true) {
 		$zlist[$z['iso']] = $z['name'];
 	}
 
-	// Now define the setting for the first time if needed, if already defined the $tz won't matter but this
-	// will update the options list if it has changed
+	// Ahora definir el ajuste por primera vez si hace falta; si ya está definido el $tz no importará, pero esto
+	// actualizará la lista de opciones si cambió
 	//
 
 	// TONEZONE
@@ -1291,7 +1291,7 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
 		}
 	}
 } else {
-	//For security, if the file is not symlinked then we need to keep reading the settings and applying them to advanced settings just to be safe
+	//Por seguridad, si el archivo no es un enlace simbólico hay que seguir leyendo los ajustes y aplicándolos a advanced settings, para estar seguros
 	if(file_exists($amp_conf['ASTETCDIR'].'/http.conf') && !is_link($amp_conf['ASTETCDIR'].'/http.conf')) {
 		$settings = array();
 		$httpcontents = file_get_contents($amp_conf['ASTETCDIR'].'/http.conf');
@@ -1317,7 +1317,7 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
 }
 
 //
-// CATEGORY: Asterisk Manager (HTTPS update)
+// CATEGORY: Asterisk Manager (actualización de HTTPS)
 //
 unset($set);
 $set['module'] = '';

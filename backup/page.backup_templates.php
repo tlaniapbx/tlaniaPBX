@@ -16,14 +16,14 @@ foreach ($get_vars as $k => $v) {
 	$var[$k] = isset($_REQUEST[$k]) ? $_REQUEST[$k] : $v;
 }
 
-//set action to delete if delete was pressed instead of submit
+//establece la acción a delete si se presionó delete en lugar de submit
 if ($var['submit'] == __('Delete') && $var['action'] == 'save') {
 	$var['action'] = 'delete';
 }
 
 if($var['action']=='') { $var['action']='edit'; }
 
-//action actions
+//acciones de la acción
 switch ($var['action']) {
 	case 'save':
 		$var['id'] = backup_put_template($var);
@@ -48,13 +48,13 @@ $var['templates'] = backup_get_template('all');
 echo load_view(dirname(__FILE__) . '/views/rnav/templates.php', $var);
 
 
-//view actions
+//acciones de vista
 switch ($var['action']) {
 	case 'edit':
 	case 'save':
 		$var = array_merge($var, backup_get_template($var['id']));
 		
-		//template id's are all prefixed by their module name for hooking reasons. Clear that past this point
+		//los id's de plantilla llevan como prefijo el nombre de su módulo por razones de hooking. Se limpia a partir de aquí
 		if (strpos($var['id'], 'backup-') === 0) {
 			$var['id'] = substr($var['id'], 7);
 		}

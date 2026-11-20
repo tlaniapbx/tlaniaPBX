@@ -29,16 +29,16 @@ then
 		echo "Cannot find $AMPCONFIG"
 		exit
 	fi
-	# include config file
+	# incluir el archivo de configuración
 	echo "Reading $AMPCONFIG"
 else
 	echo "Bootstrapping Configuration Settings"
 fi
 
-# Settings are read as data, never run as shell code: sourcing amportal.conf or
-# executing the gen_amp_conf.php output turned passwords with & | \ ' or spaces
-# into shell syntax (and backslash-escaped values). Only the settings this
-# script uses are taken.
+# Los ajustes se leen como datos, nunca se ejecutan como código shell: hacer source de amportal.conf
+# o ejecutar la salida de gen_amp_conf.php convertía las contraseñas con & | \ ' o espacios
+# en sintaxis de shell (y valores con escape de barra invertida). Solo se toman los
+# ajustes que usa este script.
 set_setting() {
 	case "$1" in
 		ASTETCDIR|AMPMGRUSER|AMPMGRPASS|AMPWEBADDRESS|AMPSBIN)
@@ -47,12 +47,12 @@ set_setting() {
 	esac
 }
 
-# amportal.conf lines KEY=VALUE, value up to ';' (as install_amp's
-# install_parse_amportal_conf does), decoded as issabelpbx_engine's
-# load_amportal_conf does, since amportal_generate escapes for it: a value
-# inside one matching pair of quotes is taken literally; otherwise unescaped
-# blanks at its end are dropped and every "\c" is read as "c" ("\\" is "\",
-# "\ " a blank). A value without quotes or backslashes is unchanged.
+# líneas KEY=VALUE de amportal.conf, valor hasta ';' (como hace install_parse_amportal_conf de
+# install_amp), decodificado como lo hace load_amportal_conf de issabelpbx_engine, ya que amportal_generate
+# escapa para él: un valor dentro de un par de comillas se
+# toma literalmente; de lo contrario se descartan los espacios finales sin escapar
+# y cada "\c" se lee como "c" ("\\" es "\", "\ "
+# un espacio). Un valor sin comillas ni barras invertidas no cambia.
 amportal_conf_value() {
 	local val=$1 out q
 	q=${val:0:1}
@@ -80,8 +80,8 @@ load_amportal_conf() {
 	done < "$1"
 }
 
-# issabelpbx settings, bootstrapped from $ISSABELPBX_CONF, as NUL-separated
-# KEY VALUE pairs so no value can be confused with another setting
+# ajustes de issabelpbx, con bootstrap desde $ISSABELPBX_CONF, como pares KEY VALUE separados
+# por NUL para que ningún valor se confunda con otro ajuste
 load_issabelpbx_settings() {
 	local key val
 	while IFS= read -r -d '' key && IFS= read -r -d '' val; do
@@ -103,8 +103,8 @@ load_issabelpbx_settings() {
 	')
 }
 
-# get settings from db/config file
-if [ -n "$AMPCONFIG" ]; then # If told to parse out of file, go for it
+# obtener los ajustes de la bd o del archivo de configuración
+if [ -n "$AMPCONFIG" ]; then # Si se indica analizar desde el archivo, hacerlo
 	load_amportal_conf "$AMPCONFIG"
 elif [[ -e $ISSABELPBX_CONF ]]; then
 	export ISSABELPBX_CONF
@@ -118,11 +118,11 @@ fi
 
 echo "Updating configuration..."
 
-# rewrite_conf FILE AWKPROGRAM: keep FILE.bak (the file as it was before this
-# run), then rewrite FILE in place (owner and mode kept). Values reach awk only
-# through ENVIRON, never through the program text, so passwords containing
-# / & \ | @ : ? # spaces or quotes are written literally and cannot inject
-# sed/awk code (unlike interpolating them into a sed expression).
+# rewrite_conf FILE AWKPROGRAM: conservar FILE.bak (el archivo como estaba antes de esta ejecución), luego reescribir
+# FILE en el lugar (se conservan propietario y modo). Los valores llegan a awk solo
+# mediante ENVIRON, nunca mediante el texto del programa, de modo que las contraseñas con /
+# & \ | @ : ? # espacios o comillas se escriben literalmente y
+# no pueden inyectar código sed/awk (a diferencia de interpolarlas en una expresión sed).
 rewrite_conf() {
 	local file=$1 prog=$2 tmp
 	if [ ! -f "$file" ]; then
@@ -140,8 +140,8 @@ rewrite_conf() {
 	fi
 }
 
-# ';' starts a comment in manager.conf: Asterisk would silently truncate the
-# secret (or the [user] header) there; a line break would end the line.
+# ';' inicia un comentario en manager.conf: Asterisk truncaría en silencio el secret
+# (o el encabezado [user]) allí; un salto de línea terminaría la línea.
 case "$AMPMGRUSER$AMPMGRPASS" in
 	*$'\n'*|*$'\r'*|*';'*)
 		echo "AMPMGRUSER/AMPMGRPASS must not contain ';' or line breaks (';' starts a comment in manager.conf); $ASTETCDIR/manager.conf not changed"
@@ -150,7 +150,7 @@ case "$AMPMGRUSER$AMPMGRPASS" in
 esac
 
 echo "$ASTETCDIR/manager.conf user: [$AMPMGRUSER] secret: [***]"
-# secret = <AMPMGRPASS>; [general] stays, every other [context] becomes [AMPMGRUSER]
+# secret = <AMPMGRPASS>; [general] se queda, cada otro [context] se convierte en [AMPMGRUSER]
 AMPMGRUSER="$AMPMGRUSER" AMPMGRPASS="$AMPMGRPASS" rewrite_conf "$ASTETCDIR/manager.conf" '
 	match($0, /secret[ \t]*=.*$/) {
 		print substr($0, 1, RSTART - 1) "secret = " ENVIRON["AMPMGRPASS"]

@@ -1,5 +1,5 @@
 <?php
-//blank server arrays, used by backup_get_server()
+//arreglos de servidor vacíos, usados por backup_get_server()
 $backup_server_blanks['email'] =
 	array(
 		'id'		=> '',
@@ -73,7 +73,7 @@ $backup_server_blanks['ssh'] =
 function backup_del_server($id) {
 	global $db, $amp_conf;
 
-	//dont delete if deleting has been blocked
+	//no eliminar si la eliminación ha sido bloqueada
 	$immortal = $db->getOne('SELECT immortal FROM backup_servers WHERE id = ?', $id);
 	db_e($immortal);
 	if ($immortal && $immortal == 'true') {
@@ -88,7 +88,7 @@ function backup_del_server($id) {
 	$ret = $db->query($sql, $id);
 	db_e($ret);
 	
-	//delete from backups_details
+	//elimina de backups_details
 	$sql = 'DELETE FROM backup_details WHERE `key` = "storage_servers" and value = ?';
 	$ret = $db->query($sql, $id);
 	db_e($ret);
@@ -104,12 +104,12 @@ function backup_del_server($id) {
         db_e($ret);
 
     } else {
-	    //delete from backups_items
+	    //elimina de backups_items
     	$sql = 'DELETE FROM backup_items WHERE type = "mysql" AND path = CONCAT("server-", ?)';
     	$ret = $db->query($sql, $id);
     	db_e($ret);
 
-    	//delete from templates
+    	//elimina de templates
     	$sql = 'DELETE FROM backup_template_details WHERE type = "mysql" AND path = CONCAT("server-", ?)';
     	$ret = $db->query($sql, $id);
     	db_e($ret);
@@ -121,11 +121,11 @@ function backup_del_server($id) {
 function backup_put_server($var) {
 	global $db, $amp_conf;
 	
-	//reset protected values
+	//restablece los valores protegidos
 	if ($var['id'] && $var['type']) {
 		$stale = backup_get_server($var['id']);
 		
-		//dont save if readonly == *
+		//no guarda si readonly == *
 		if ($stale['readonly'] == array('*')) {
 			return false;
 		}
@@ -135,12 +135,12 @@ function backup_put_server($var) {
 		}
 	}
 	
-	//type could replace server_type
+	//type podría reemplazar a server_type
 	if(!isset($var['server_type']) || !$var['server_type'] && $var['type']) {
 		$var['server_type'] = $var['type'];
 	}
 	
-	//save server
+	//guarda el servidor
 	if (!empty($var['id'])) {
 		$sql = 'UPDATE backup_servers SET name = ?, `desc` = ?, type = ? WHERE id = ?';
 		$sql_params = array($var['name'], $var['desc'], $var['server_type'], $var['id']);
@@ -153,11 +153,11 @@ function backup_put_server($var) {
 		die_issabelpbx($ret->getDebugInfo());
 	}
 
-    // If we already have id (edit), use it, otherwise use PDO to retrieve last insert id
+    // Si ya tenemos el id (edición), lo usa; de lo contrario usa PDO para obtener el último id insertado
     $var['id'] = $var['id'] ? $var['id'] : $db->insert_id();
 
-	//save server details
-	//first delete stale
+	//guarda los detalles del servidor
+	//primero elimina los obsoletos
 	$sql = 'DELETE FROM backup_server_details WHERE server_id = ?';
 	$ret = $db->query($sql, $var['id']);
 	if ($db->IsError($ret)){
@@ -165,7 +165,7 @@ function backup_put_server($var) {
 	}
 
 	
-	//prepare array for insertion
+	//prepara el arreglo para la inserción
 	switch ($var['server_type']) {
 		
 		case 'email':
@@ -216,7 +216,7 @@ function backup_put_server($var) {
 	}
 
 
-	//then insert fresh
+	//luego inserta los nuevos
 	$sql = $db->prepare('INSERT INTO backup_server_details (server_id, `key`, value) VALUES (?, ?, ?)');
 	$ret = $db->executeMultiple($sql, $data);
 	if ($db->IsError($ret)){
@@ -229,8 +229,8 @@ function backup_put_server($var) {
 function backup_get_server($id = '') {
 	global $db;
 	
-	//return a blank if no id was set, all servers if 'all' was passed
-	//otherwise, a specifc server
+	//devuelve vacío si no se estableció id, todos los servidores si se pasó 'all'
+	//de lo contrario, un servidor específico
 	switch ($id) {
 		case 'email':
 		case 'ftp':
@@ -244,10 +244,10 @@ function backup_get_server($id = '') {
 		case 'all_detailed':
 			$ret = sql('SELECT * FROM backup_servers ORDER BY name', 'getAll', DB_FETCHMODE_ASSOC);
 			foreach ($ret as $s) {
-				//set index to server id for easy retrieval
+				//establece el índice al id del servidor para recuperarlo fácilmente
 				$servers[$s['id']] = $s;
 				
-				//default name in one is missing
+				//nombre por defecto si falta alguno
 				if (!$servers[$s['id']]['name']) {
 					switch ($s['type']) {
 						case 'email':
@@ -269,7 +269,7 @@ function backup_get_server($id = '') {
 					$servers[$s['id']]['name'] = $sname . $s['id'];
 				}
 				
-				//add details if requested
+				//agrega los detalles si se solicitó
 				if ($id == 'all_detailed') {
 					$servers[$s['id']] = backup_get_server($s['id']);
 				}
@@ -284,7 +284,7 @@ function backup_get_server($id = '') {
 				die_issabelpbx($ret->getDebugInfo());
 			}
 			
-			//return a blank set if an invalid id was entered
+			//devuelve un conjunto vacío si se ingresó un id inválido
 			if (!$ret) {
 				return backup_get_server('');
 			}
@@ -300,7 +300,7 @@ function backup_get_server($id = '') {
 				$ret[$r['key']] = $r['value'];
 			}
 
-			//default a name
+			//asigna un nombre por defecto
 			switch ($ret['type']) {
 				case 'email':
 					$sname = __('Email Server ');
@@ -321,7 +321,7 @@ function backup_get_server($id = '') {
 			
 			$ret['name'] = $ret['name'] ? $ret['name'] : $sname . $ret['id'];
 			
-			//unserialize readonly
+			//deserializa readonly
 			$ret['readonly'] = $ret['readonly'] ? unserialize($ret['readonly']) : array();
 			
 			return $ret;

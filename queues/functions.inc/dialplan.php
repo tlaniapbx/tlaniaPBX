@@ -1,10 +1,10 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-/* 	Generates dialplan for "queues" components (extensions & inbound routing)
-	We call this with retrieve_conf
+/* 	Genera el dialplan de los componentes de "queues" (extensiones y rutas entrantes)
+	Lo invocamos con retrieve_conf
 */
 function queues_get_config($engine) {
-	global $ext;  // is this the best way to pass this?
+	global $ext;  // ¿es esta la mejor forma de pasar esto?
 	global $amp_conf;
 	global $version;
 
@@ -14,7 +14,7 @@ function queues_get_config($engine) {
 		case "asterisk":
 			global $astman;
 
-			//set our reset cron
+			//establecer nuestro cron de reinicio
 			queues_set_backup_cron();
 
 			$ast_ge_14 = version_compare($version,'1.4','ge');
@@ -44,7 +44,7 @@ function queues_get_config($engine) {
 				}
 			}
 
-			/* queue extensions */
+			/* extensiones de cola */
 			$ext->addInclude('from-internal-additional','ext-queues',_dgettext('queues','Queues'));
 			/* Trial DEVSTATE */
 			if ($amp_conf['USEDEVSTATE']) {
@@ -53,7 +53,7 @@ function queues_get_config($engine) {
 
 			$qlist = queues_list(true);
 			if (empty($qlist)) {
-				return; //nothing to do if we dont have any queues
+				return; //nada que hacer si no tenemos colas
 			}
 			
 			// $que_code = '*45';
@@ -95,8 +95,8 @@ function queues_get_config($engine) {
 				$grppre = (isset($q['prefix'])?$q['prefix']:'');
 				$alertinfo = (isset($q['alertinfo'])?$q['alertinfo']:'');
 
-				// Not sure why someone would ever have a ; in the regex, but since Asterisk has problems with them
-				// it would need to be escaped
+				// No sé por qué alguien pondría un ; en la regex, pero como Asterisk tiene problemas con ellos
+				// habría que escaparlo
 				$qregex = (isset($q['qregex'])?$q['qregex']:'');
 				$qregex = str_replace(';','\;',$qregex);
 			
@@ -105,37 +105,37 @@ function queues_get_config($engine) {
 				if (isset($q['qnoanswer']) && $q['qnoanswer'] == FALSE) {
 					$ext->add($c, $exten, '', new ext_answer(''));
 				} else {
-					// TODO: should this only be set if noanswer + (!ringtones || joinannounce)???
+					// TODO: ¿debería establecerse esto solo si noanswer + (!ringtones || joinannounce)???
 					$ext->add($c, $exten, '', new ext_progress());
 				}
 
-				// block voicemail until phone is answered at which point a macro should be called on the answering
-				// line to clear this flag so that subsequent transfers can occur.
+				// bloquear el voicemail hasta que se conteste el teléfono, momento en que debería invocarse una macro en la línea que contesta
+				// para limpiar esta bandera y que puedan ocurrir transferencias posteriores.
 				if ($q['queuewait']) {
 					$ext->add($c, $exten, '', new ext_execif('$["${QUEUEWAIT}" = ""]', 'Set', '__QUEUEWAIT=${EPOCH}'));
 				}
-				// If extension_only don't do this and CFIGNORE
+				// Si es extension_only no hacer esto ni CFIGNORE
 				if($q['use_queue_context'] != '2') {
 					$ext->add($c, $exten, '', new ext_macro('blkvm-set', 'reset'));
 					$ext->add($c, $exten, '', new ext_execif('$["${REGEX("(U[(]macro-auto-blkvm[)])" ${DIAL_OPTIONS})}" != "1"]', 'Set', '_DIAL_OPTIONS=${DIAL_OPTIONS}U(macro-auto-blkvm)'));
 				}
 
-				// Inform all the children NOT to send calls to destinations or voicemail
+				// Informar a todos los hijos que NO envíen llamadas a destinos ni al voicemail
 				//
 				$ext->add($c, $exten, '', new ext_setvar('__NODEST', '${EXTEN}'));
 
 				/*
-				 * Virtual Queue Settings, dialplan designed so these can be changed by other modules and those changes
-				 * will override the configured changes here.
+				 * Ajustes de Virtual Queue; dialplan diseñado para que otros módulos puedan cambiarlos y esos cambios
+				 * anulen los cambios configurados aquí.
 				 */
 
-				// deal with group CID prefix
+				// tratar el prefijo CID de grupo
 				$ext->add($c, $exten, '', new ext_set('QCIDPP', '${IF($[${LEN(${VQ_CIDPP})}>0]?${VQ_CIDPP}' . ':' . ($grppre == '' ? ' ':$grppre) . ')}'));
 				$ext->add($c, $exten, '', new ext_set('VQ_CIDPP', ''));
 				//$ext->add($c, $exten, '', new ext_execif('$["${QCIDPP}"!=""]', 'Macro', 'prepend-cid,${QCIDPP}')); // MACRO DEPRECATION
 				$ext->add($c, $exten, '', new ext_execif('$["${QCIDPP}"!=""]', 'Gosub', 'sub-prepend-cid,s,1(${QCIDPP})'));
 
-				// Set Alert_Info
+				// Establecer Alert_Info
 				$ainfo = $alertinfo != '' ? str_replace(';', '\;', $alertinfo) : ' ';
 				$ext->add($c, $exten, '', new ext_set('QAINFO', '${IF($[${LEN(${VQ_AINFO})}>0]?${VQ_AINFO}:' . $ainfo . ')}'));
 				$ext->add($c, $exten, '', new ext_set('VQ_AINFO', ''));
@@ -178,7 +178,7 @@ function queues_get_config($engine) {
 				$ext->add($c, $exten, 'qoptions', new ext_set('QOPTIONS', '${IF($[${LEN(${VQ_OPTIONS})}>0]?${VQ_OPTIONS}:' . ($options != '' ? $options : ' ') . ')}${QCANCELMISSED}${QRINGOPTS}${QRETRY}${VQ_CONTINUE}'));
 				$ext->add($c, $exten, '', new ext_set('VQ_OPTIONS', ''));
 
-				// Set these up to be easily spliced into if we want to configure ability in queue modules
+				// Prepararlos para poder intercalarlos fácilmente si queremos configurar esa capacidad en los módulos de cola
 				//
 				$ext->add($c, $exten, 'qgosub', new ext_set('QGOSUB', '${IF($[${LEN(${VQ_GOSUB})}>0]?${VQ_GOSUB}:${QGOSUB})}'));
 				$ext->add($c, $exten, '', new ext_set('VQ_GOSUB', ''));
@@ -212,8 +212,8 @@ function queues_get_config($engine) {
                 
                 $ext->add($c, $exten, '', new ext_gosub('1','s','sub-record-check',"q,$exten,$record_mode"));
 
-				// Set CWIGNORE  if enabled so that busy agents don't have another line key ringing and
-				// stalling the ACD.
+				// Establecer CWIGNORE si está habilitado para que los agentes ocupados no tengan otra tecla de línea sonando y
+				// bloqueando el ACD.
 				if ($q['cwignore'] == 1 || $q['cwignore'] == 2 ) {
 					$ext->add($c, $exten, '', new ext_setvar('__CWIGNORE', 'TRUE'));
 				}
@@ -274,13 +274,13 @@ function queues_get_config($engine) {
 					$ext->add($c, $exten, '', new ext_macro('blkvm-clr'));
 				}
 
-				// Reset CALLFILENAME if QUEUE CONTINUE to avoid delete the file  (venturinog)
+				// Restablecer CALLFILENAME si es QUEUE CONTINUE para evitar eliminar el archivo  (venturinog)
 				$ext->add($c, $exten, '', new ext_execif('$["${QUEUESTATUS}"="CONTINUE"]','Set','CALLFILENAME=""'));
 
-				// cancel any recording previously requested
+				// cancelar cualquier grabación solicitada previamente
 				$ext->add($c, $exten, '', new ext_gosub('1','s','sub-record-cancel'));
 
-				// If we are here, disable the NODEST as we want things to resume as normal
+				// Si llegamos aquí, deshabilitar NODEST ya que queremos que todo se reanude normalmente
 				$ext->add($c, $exten, '', new ext_setvar('__NODEST', ''));
 				$ext->add($c, $exten, '', new ext_setvar('_QUEUE_PRIO', '0'));
 			
@@ -314,7 +314,7 @@ function queues_get_config($engine) {
 				}
 				$ext->add($c, $exten, 'gotodest', new ext_gotoif('$["${QDEST}"=""]',$q['goto'],'${CUT(QDEST,^,1)},${CUT(QDEST,^,2)},${CUT(QDEST,^,3)}'));
 			
-				//dynamic agent login/logout
+				//login/logout dinámico de agentes
 				if (trim($qregex) != '') {
 					$ext->add($c, $exten."*", '', new ext_setvar('QREGEX', $qregex));
 				}
@@ -334,8 +334,8 @@ function queues_get_config($engine) {
 					$ext->add($c, $que_pause_code.$exten, '', new ext_gosub('1','s','app-queue-pause-toggle',$exten));
 				}
 				/* Trial Devstate */
-				// Create Hints for Devices and Add Astentries for Users
-				// Clean up the Members array
+				// Crear hints para dispositivos y agregar Astentries para usuarios
+				// Limpiar el arreglo de miembros
 				if ($q['togglehint'] && $amp_conf['USEDEVSTATE'] && $que_code != '') {
 					if (!isset($device_list)) {
 				  	$device_list = core_devices_list("all", 'full', true);
@@ -366,7 +366,7 @@ function queues_get_config($engine) {
 					}
 				}
 
-				// Add routing vector to direct which context call should go
+				// Agregar un vector de enrutamiento para dirigir a qué contexto debe ir la llamada
 				//
 				$agent_context = isset($q['use_queue_context']) && $q['use_queue_context'] && isset($queue_context) ? $queue_context : 'from-internal';
 				switch ($q['use_queue_context']) {
@@ -402,24 +402,24 @@ function queues_get_config($engine) {
 						$qc[$key[4]][] = $key[2]; }
 				}
 
-				// Make sure we have all the devices
+				// Asegurar que tengamos todos los dispositivos
 				//
 				if (!isset($device_list)) {
 					$device_list = core_devices_list("all", 'full', true);
 				}
 			}
 
-			// Create *45 all queue toggle
+			// Crear el *45 de alternancia de todas las colas
 			//
 			if ($que_code != '') {
 				$ext->add($c, $que_code, '', new ext_goto('start','s','app-all-queue-toggle'));
 
-				// create a generic one for any phones that don't get a specific one created since we only
-				// create them for phones we know have queues but who knows what is provisioned on the phones
+				// crear uno genérico para los teléfonos que no reciben uno específico, ya que solo
+				// los creamos para teléfonos que sabemos que tienen colas, pero quién sabe qué está aprovisionado en los teléfonos
 				//
 				$ext->add($c, '_' . $que_code . '*X.', '', new ext_goto('start','s','app-all-queue-toggle'));
 
-				// generate with #exec if we are using dynamic hints
+				// generar con #exec si usamos hints dinámicos
 				//
 				if ($amp_conf['DYNAMICHINTS']) {
 					$ext->addExec($c,$amp_conf['AMPBIN'].'/generate_queue_hints.php '.$que_code);
@@ -436,23 +436,23 @@ function queues_get_config($engine) {
 				}
 			}
 
-			// Add the static members now since so far it only has dynamic members
+			// Agregar ahora los miembros estáticos, ya que hasta ahora solo tiene miembros dinámicos
 			foreach ($qmembers as $q => $mems) {
 				foreach ($mems as $m) {
-					// If $m is not in qc already then add them, thus avoiding duplicates
+					// Si $m aún no está en qc, agregarlos, evitando así duplicados
 					if (!isset($qc[$m]) || !in_array($q, $qc[$m])) {
 						$qc[$m][] = (string)$q;
 					}
 				}
 			}
 
-			// Create *46 codes/hints
+			// Crear códigos/hints *46
 			//
 			if ($que_pause_code != '') {
 				$ext->add($c, $que_pause_code, '', new ext_goto('1','s','app-all-queue-pause-toggle'));
 
-				// create a generic one for any phones that don't get a specific one created since we only
-				// create them for phones we know have queues but who knows what is provisioned on the phones
+				// crear uno genérico para los teléfonos que no reciben uno específico, ya que solo
+				// los creamos para teléfonos que sabemos que tienen colas, pero quién sabe qué está aprovisionado en los teléfonos
 				//
 				$ext->add($c, '_' . $que_pause_code . '*X.', '', new ext_goto('1','s','app-all-queue-pause-toggle'));
 
@@ -474,11 +474,11 @@ function queues_get_config($engine) {
 					}
 				}
 			}
-			// Create *47 codes/hints
+			// Crear códigos/hints *47
 			//
 			if ($que_callers_code != '') {
 				$id = "app-queue-caller-count";
-				$ext->addInclude('from-internal-additional', $id, _dgettext('queues','Queue Caller Count')); // Add the include from from-internal
+				$ext->addInclude('from-internal-additional', $id, _dgettext('queues','Queue Caller Count')); // Agregar el include desde from-internal
 
 				$ext->add($id, 's', '', new ext_answer());
 				$ext->add($id, 's', '', new ext_wait(1));
@@ -501,7 +501,7 @@ function queues_get_config($engine) {
 
 
 				$userQueues = array();
-				$cos = null;   // no Class of Service module: neither branch sets it
+				$cos = null;   // sin módulo Class of Service: ninguna rama lo establece
 				if (!empty($bmo) && $bmo->Cos && $bmo->Cos->isLicensed()) {
 					$cos = $bmo->Cos;
 				} else if (function_exists('cos_islicenced') && cos_islicenced()) {
@@ -553,14 +553,14 @@ function queues_get_config($engine) {
 				}
 			}
 
-			// We need to have a hangup here, if call is ended by the caller during Playback it will end in the
-			// h context and do a proper hangup and clean the blkvm if set, see #4671
+			// Necesitamos un hangup aquí: si el llamante termina la llamada durante Playback, acabará en el
+			// contexto h y hará un hangup correcto y limpiará blkvm si está establecido, ver #4671
 			$ext->add($c, 'h', '', new ext_macro('hangupcall'));
 			
 			
-			// NODEST will be the queue that this came from, so we will vector though an entry to determine the context the
-			// agent should be delivered to. All queue calls come here, this decides if the should go direct to from-internal
-			// or indirectly through from-queue-exten-only to trap extension calls and avoid their follow-me, etc.
+			// NODEST será la cola de la que vino, así que se vectoriza por una entrada para determinar el contexto al que
+			// debe entregarse el agente. Todas las llamadas de cola llegan aquí; esto decide si deben ir directo a from-internal
+			// o indirectamente por from-queue-exten-only para atrapar llamadas a extensiones y evitar su follow-me, etc.
 			//
 			$ext->add('from-queue', '_.', '', new ext_setvar('QAGENT','${EXTEN}'));
 			$ext->add('from-queue', '_.', '', new ext_goto('1','${NODEST}'));
@@ -569,8 +569,8 @@ function queues_get_config($engine) {
 			$ext->addInclude($from_queue_exten_internal,'from-internal');
 			$ext->add($from_queue_exten_internal, 'foo', '', new ext_noop('bar'));
 
-			/* create a context, from-queue-exten-only, that can be used for queues that want behavir similar to
-			 * ringgroup where only the agent's phone will be rung, no follow-me will be pursued.
+			/* crear un contexto, from-queue-exten-only, que se puede usar en colas que quieren un comportamiento similar al
+			 * ringgroup donde solo suena el teléfono del agente, sin seguir el follow-me.
 			 */
 			$userlist = core_users_list();
 			if (is_array($userlist)) {
@@ -592,8 +592,8 @@ function queues_get_config($engine) {
 			}
 
 			/*
-			 * Adds a dynamic agent/member to a Queue
-			 * Prompts for call-back number - in not entered, uses CIDNum
+			 * Agrega un agente/miembro dinámico a una Queue
+			 * Solicita el número de call-back; si no se ingresa, usa CIDNum
 			 */
 
 			if ($amp_conf['GENERATE_LEGACY_QUEUE_CODES']) {
@@ -604,20 +604,20 @@ function queues_get_config($engine) {
 			$ext->add($c, $exten, '', new ext_wait(1));
 			$ext->add($c, $exten, '', new ext_set('QUEUENO', '${ARG1}'));
 			$ext->add($c, $exten, '', new ext_macro('user-callerid', 'SKIPTTL'));
-			$ext->add($c, $exten, 'a3', new ext_read('CALLBACKNUM', 'agent-login'));  // get callback number from user
-			$ext->add($c, $exten, '', new ext_gotoif('$[${LEN(${CALLBACKNUM})}=0]','a5','a7'));  // if user just pressed # or timed out, use cidnum
+			$ext->add($c, $exten, 'a3', new ext_read('CALLBACKNUM', 'agent-login'));  // obtener el número de callback del usuario
+			$ext->add($c, $exten, '', new ext_gotoif('$[${LEN(${CALLBACKNUM})}=0]','a5','a7'));  // si el usuario solo presionó # o expiró el tiempo, usar cidnum
 			$ext->add($c, $exten, 'a5', new ext_set('CALLBACKNUM', '${IF($[${LEN(${AMPUSER})}=0]?${CALLERID(number)}:${AMPUSER})}'));
 
 			if ($ast_ge_14_25) {
 				$ext->add($c, $exten, '', new ext_set('THISDEVICE', '${DB(DEVICE/${REALCALLERIDNUM}/dial)}'));
 			}
-			$ext->add($c, $exten, '', new ext_gotoif('$["${CALLBACKNUM}" = ""]', 'a3'));  // if still no number, start over
-			$ext->add($c, $exten, 'a7', new ext_gotoif('$["${CALLBACKNUM}" = "${QUEUENO}"]', 'invalid'));  // Error, they put in the queue number
+			$ext->add($c, $exten, '', new ext_gotoif('$["${CALLBACKNUM}" = ""]', 'a3'));  // si aún no hay número, empezar de nuevo
+			$ext->add($c, $exten, 'a7', new ext_gotoif('$["${CALLBACKNUM}" = "${QUEUENO}"]', 'invalid'));  // Error, ingresaron el número de la cola
 
-			// If this is an extension only queue then EXTEN is passed as ARG3 and we make sure this is a valid extension being entered
+			// Si es una cola solo de extensiones, EXTEN se pasa como ARG3 y se asegura que lo ingresado sea una extensión válida
 			$ext->add($c, $exten, '', new ext_gotoif('$["${ARG3}" = "EXTEN" & ${DB_EXISTS(AMPUSER/${CALLBACKNUM}/cidname)} = 0]', 'invalid'));
 
-			// If this is a restricted dynamic agent queue then check to make sure they are allowed
+			// Si es una cola de agentes dinámicos restringida, comprobar que tengan permiso
 			$ext->add($c, $exten, '', new ext_gotoif('$["${DB(QPENALTY/${QUEUENO}/dynmemberonly)}" = "yes" & ${DB_EXISTS(QPENALTY/${QUEUENO}/agents/${CALLBACKNUM})} != 1]', 'invalid'));
 
 			$ext->add($c, $exten, '', new ext_execif('$["${QREGEX}" != ""]', 'GotoIf', '$["${REGEX("${QREGEX}" ${CALLBACKNUM})}" = "0"]?invalid'));
@@ -650,8 +650,8 @@ function queues_get_config($engine) {
 			$ext->add($c, $exten, '', new ext_goto('a3'));
 
 			/*
-			 * Removes a dynamic agent/member from a Queue
-			 * Prompts for call-back number - in not entered, uses CIDNum 
+			 * Elimina un agente/miembro dinámico de una Queue
+			 * Solicita el número de call-back; si no se ingresa, usa CIDNum 
 			 */
 
 			$c = 'macro-agent-del';
@@ -659,17 +659,17 @@ function queues_get_config($engine) {
 			$ext->add($c, $exten, '', new ext_wait(1));
 			$ext->add($c, $exten, '', new ext_set('QUEUENO', '${ARG1}'));
 			$ext->add($c, $exten, '', new ext_macro('user-callerid', 'SKIPTTL'));
-			$ext->add($c, $exten, 'a3', new ext_read('CALLBACKNUM', 'agent-logoff'));  // get callback number from user
-			$ext->add($c, $exten, '', new ext_gotoif('$[${LEN(${CALLBACKNUM})}=0]','a5','a7'));  // if user just pressed # or timed out, use cidnum
+			$ext->add($c, $exten, 'a3', new ext_read('CALLBACKNUM', 'agent-logoff'));  // obtener el número de callback del usuario
+			$ext->add($c, $exten, '', new ext_gotoif('$[${LEN(${CALLBACKNUM})}=0]','a5','a7'));  // si el usuario solo presionó # o expiró el tiempo, usar cidnum
 			$ext->add($c, $exten, 'a5', new ext_set('CALLBACKNUM', '${IF($[${LEN(${AMPUSER})}=0]?${CALLERID(number)}:${AMPUSER})}'));
-			$ext->add($c, $exten, '', new ext_gotoif('$["${CALLBACKNUM}" = ""]', 'a3'));  // if still no number, start over
+			$ext->add($c, $exten, '', new ext_gotoif('$["${CALLBACKNUM}" = ""]', 'a3'));  // si aún no hay número, empezar de nuevo
 
 			if ($amp_conf['USEDEVSTATE']) {
 				$ext->add($c, $exten, '', new ext_set('STATE', 'NOT_INUSE'));
 				$ext->add($c, $exten, '', new ext_gosub('1', 'sstate', 'app-queue-toggle'));
 			}
 
-			// remove from both contexts in case left over dynamic agents after an upgrade
+			// eliminar de ambos contextos por si quedaron agentes dinámicos tras una actualización
 			$ext->add($c, $exten, 'a7', new ext_removequeuemember('${QUEUENO}', 'Local/${CALLBACKNUM}@from-queue/n'));
 			$ext->add($c, $exten, '', new ext_removequeuemember('${QUEUENO}', 'Local/${CALLBACKNUM}@from-internal/n'));
 			$ext->add($c, $exten, '', new ext_userevent('RefreshQueue'));
@@ -682,13 +682,13 @@ function queues_get_config($engine) {
 	}
 }
 
-// TODO: need better sound files recorded for this
+// TODO: hacen falta mejores archivos de sonido grabados para esto
 //
 function app_all_queue_pause_toggle() {
 	global $ext;
 	global $amp_conf;
 
-	$c = "app-all-queue-pause-toggle"; // The context to be included
+	$c = "app-all-queue-pause-toggle"; // El contexto a incluir
 	$e = 's';
 
 	$ext->add($c, $e, 'start', new ext_answer(''));
@@ -703,7 +703,7 @@ function app_queue_pause_toggle() {
 	global $ext;
 	global $amp_conf;
 
-	$c = "app-queue-pause-toggle"; // The context to be included
+	$c = "app-queue-pause-toggle"; // El contexto a incluir
 	$e = 's';
 
 	$ext->add($c, $e, 'start', new ext_answer(''));
@@ -733,7 +733,7 @@ function queue_app_all_toggle() {
 	global $ext;
 	global $amp_conf;
 
-	$c = "app-all-queue-toggle"; // The context to be included
+	$c = "app-all-queue-toggle"; // El contexto a incluir
 	$e = 's';
 
 	$ext->add($c, $e, 'start', new ext_answer(''));
@@ -768,8 +768,8 @@ function queue_app_toggle() {
 	global $amp_conf;
 	global $version;
 
-	$id = "app-queue-toggle"; // The context to be included
-	$ext->addInclude('from-internal-additional', $id, _dgettext('queues','Queue Toggle')); // Add the include from from-internal
+	$id = "app-queue-toggle"; // El contexto a incluir
+	$ext->addInclude('from-internal-additional', $id, _dgettext('queues','Queue Toggle')); // Agregar el include desde from-internal
 
 	$c = 's';
 
@@ -831,14 +831,14 @@ function queue_agent_add_toggle() {
 
 	$ast_ge_14_25 = version_compare($version,'1.4.25','ge');
 	$ast_ge_18 = version_compare($version,'1.8','ge');
-	$id = "macro-toggle-add-agent"; // The context to be included
+	$id = "macro-toggle-add-agent"; // El contexto a incluir
 
 	$c = 's';
 
 	$ext->add($id, $c, '', new ext_wait('1'));
 	$ext->add($id, $c, '', new ext_macro('user-callerid,SKIPTTL'));
 	$ext->add($id, $c, '', new ext_setvar('CALLBACKNUM','${AMPUSER}'));
-	//TODO: check if it's not a user for some reason and abort?
+	//TODO: ¿comprobar si por alguna razón no es un usuario y abortar?
 	$ext->add($id, $c, '', new ext_gotoif('$["${DB(QPENALTY/${QUEUENO}/dynmemberonly)}" = "yes" & ${DB_EXISTS(QPENALTY/${QUEUENO}/agents/${CALLBACKNUM})} != 1]', 'invalid'));
 
 	$ext->add($id, $c, '', new ext_gotoif('$["${MEMBERTECH}" != "Local"]', 'notlocal'));
@@ -877,7 +877,7 @@ function queue_agent_del_toggle() {
 	global $ext;
 	global $amp_conf;
 
-	$id = "macro-toggle-del-agent"; // The context to be included
+	$id = "macro-toggle-del-agent"; // El contexto a incluir
 
 	$c = 's';
 

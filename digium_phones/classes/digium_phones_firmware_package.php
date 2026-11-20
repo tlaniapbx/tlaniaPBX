@@ -26,17 +26,17 @@
 require_once dirname(__FILE__).'/digium_phones_firmware.php';
 
 /**
- * A firmware package object. Note that a firmware package object
- * always consists of multiple firmware objects.
+ * Un objeto de paquete de firmware. Tenga en cuenta que un objeto de paquete de firmware
+ * siempre consta de varios objetos de firmware.
  */
 class digium_phones_firmware_package {
 
 	/**
 	 * Constructor
-	 * @param string $name The name of the firmware package.
-	 * @param string $file_path The full path to the directory that contains the firmware
-	 * @param string $version The version of firmware for this package
-	 * @param string $uid A unique identifier. If the empty string or NULL, a unique ID will be generated.
+	 * @param string $name El nombre del paquete de firmware.
+	 * @param string $file_path La ruta completa al directorio que contiene el firmware
+	 * @param string $version La versión del firmware de este paquete
+	 * @param string $uid Un identificador único. Si es la cadena vacía o NULL, se generará un ID único.
 	 */
 	public function __construct($name, $file_path, $version, $uid) {
 		if ($uid === '' or $uid === null) {
@@ -49,8 +49,8 @@ class digium_phones_firmware_package {
 	}
 
 	/**
-	 * Retrieve all packages from the database
-	 * @return array The packages in the database
+	 * Recupera todos los paquetes de la base de datos
+	 * @return array Los paquetes de la base de datos
 	 */
 	public static function retrieve_packages() {
 		global $db;
@@ -66,10 +66,10 @@ class digium_phones_firmware_package {
 		foreach ($presults as $pindex => $prow) {
 			$package = new digium_phones_firmware_package($prow['name'], $prow['file_path'], $prow['version'], $prow['unique_id']);
 
-			// Bail if the location doesn't exist.
+			// Se detiene si la ubicación no existe.
 			if (!file_exists($package->get_file_path())) {
 
-				// instead of complaining, just delete the missing package
+				// en lugar de quejarse, simplemente elimina el paquete faltante
 				//echo "The firmware package location ".$package->get_file_path()." does not exist.";
 				$sql = "DELETE from digium_phones_firmware_packages where unique_id=\"{$package->unique_id}\";";
 				$result = $db->query($sql);
@@ -110,11 +110,11 @@ class digium_phones_firmware_package {
 	}
 
 	/**
-	 * Create a firmware and add it to this package
-	 * @param string $name The name of the firmware.
-	 * @param string $file_path The full path to the firmware file.
-	 * @param string $phone_model The type of phone model this firmware corresponds to.
-	 * @return True on success, false on error
+	 * Crea un firmware y lo agrega a este paquete
+	 * @param string $name El nombre del firmware.
+	 * @param string $file_path La ruta completa al archivo de firmware.
+	 * @param string $phone_model El tipo de modelo de teléfono al que corresponde este firmware.
+	 * @return True si tuvo éxito, false en caso de error
 	 */
 	public function create_firmware($file_name, $phone_model) {
 		global $db;
@@ -227,8 +227,8 @@ class digium_phones_firmware_package {
 	}
 
 	/**
-	 * Convert this package into conf file format
-	 * @return string The package contents formatted as a sequence of [firmware] contexts
+	 * Convierte este paquete al formato de archivo conf
+	 * @return string El contenido del paquete formateado como una secuencia de contextos [firmware]
 	 */
 	public function to_conf() {
 		$output = array();
@@ -244,15 +244,15 @@ class digium_phones_firmware_package {
 	}
 
 	/**
-	 * Return the firmware keys for a device
-	 * @return string The firmware key/value pairs for a device
+	 * Devuelve las claves de firmware de un dispositivo
+	 * @return string Los pares clave/valor de firmware de un dispositivo
 	 */
 	public function to_device_conf() {
 		$output = array();
 		foreach ($this->firmware as $firmware) {
-			// Note that this assumes that the phone firmware is stored
-			// as a subdirectory of the firmware_package directory. If this
-			// gets more complex, we'll need to parse this out more.
+			// Tenga en cuenta que esto asume que el firmware del teléfono se almacena
+			// como un subdirectorio del directorio firmware_package. Si esto
+			// se complica más, habrá que analizarlo con más detalle.
 			$output[] = "firmware=".$firmware->get_phone_model()."-".$this->version;
 		}
 		return implode("\n", $output);

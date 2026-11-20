@@ -1,11 +1,11 @@
 <?php
 
-// Cron Class. Adds and removes entries to Crontab. 
+// Clase Cron. Agrega y elimina entradas del Crontab.
 // 
-// If run as root, can manage any user:
+// Si se ejecuta como root, puede administrar a cualquier usuario:
 //   $cron = new Cron('username');
 //
-// Otherwise manages current user.
+// De lo contrario administra al usuario actual.
 //
 // $cron->add("@monthly /bin/true");
 // $cron->remove("@monthly /bin/true");
@@ -21,7 +21,7 @@ class Cron {
 
 		$this->user = $user;
 
-		// If we're not root, we can only edit our own cron.
+		// Si no somos root, solo podemos editar nuestro propio cron.
 		if (posix_geteuid() != 0) {
 			$userArray = posix_getpwuid(posix_geteuid());
 			if ($userArray['user'] != $user)
@@ -29,7 +29,7 @@ class Cron {
 		}
 	}
 
-	// Returns an array of all the lines for the user
+	// Devuelve un array con todas las líneas del usuario
 	public function getAll() {
 		exec('/usr/bin/crontab -u '.$this->user.' -l 2>&1', $output, $ret);
 		if (preg_match('/^no crontab for/', $output[0]))
@@ -38,7 +38,7 @@ class Cron {
 		return $output;
 	}
 
-	// Returns true or false if the line exactly exists in this users crontab
+	// Devuelve true o false según si la línea existe exactamente en el crontab de este usuario
 	public function checkLine($line = null) {
 		if ($line == null)
 			throw new Exception("Null handed to checkLine");
@@ -47,7 +47,7 @@ class Cron {
 		return in_array($line, $allLines);
 	}
 
-	// Add the exact line given to this users crontab
+	// Agrega la línea exacta dada al crontab de este usuario
 	public function addLine($line) {
 		$line = trim($line);
 		$backup = $this->getAll();
@@ -58,18 +58,18 @@ class Cron {
 			$this->installCrontab($newCrontab);
 			if ($this->checkLine($line))
 				return true;
-			// It didn't stick. WTF? Put our original one back.
+			// No se guardó. ¿Qué pasó? Volver a poner la original.
 			$this->installCrontab($backup);
 			throw new Exception("Cron line added didn't remain in crontab on final check");
 		} else {
-			// It was already there. 
+			// Ya estaba ahí.
 			return true;
 		}
 	}
 
-	// Remove the line given (if it exists) from this users crontab.
-	// Note: This will only remove the first if there's a duplicate.
-	// Returns true if removed, false if not found.
+	// Elimina la línea dada (si existe) del crontab de este usuario.
+	// Nota: solo eliminará la primera si hay duplicados. Devuelve true
+	// si se eliminó, false si no se encontró.
 	public function remove($line) {
 		$line = trim($line);
 		$backup = $this->getAll();
@@ -85,24 +85,24 @@ class Cron {
 		}
 	}
 
-	// Add an entry to Cron. Takes either a direct string, or an array of the following options:
-	// Either (a string): 
+	// Agrega una entrada a Cron. Toma una cadena directa o un array con las siguientes opciones:
+	// O bien (una cadena):
 	//   * * * * * /bin/command/to/run
 	// or
 	//  array (
-	//    array("command" => "/bin/command/to/run",  "minute" => "1"), // Runs command at 1 minute past the hour, every hour
-	//    array("command" => "/bin/command/to/run", "magic" => "@hourly"), // Runs it hourly
+	//    array("command" => "/bin/command/to/run", "minute" => "1"), // Ejecuta el comando al minuto 1 de cada hora
+	//    array("command" => "/bin/command/to/run", "magic" => "@hourly"), // Lo ejecuta cada hora
 	//    "* * * * * /bin/command/to/run",
-	//    array("@monthly /bin/command/to/run"), // Runs it monhtly
+	//    array("@monthly /bin/command/to/run"), // Lo ejecuta mensualmente
 	//  )
 	//
-	//  See the end of 'man 5 crontab' for the extension commands you can use. 
+	//  Vea el final de 'man 5 crontab' para los comandos de extensión que puede usar.
 	// 
-	// crontab does sanity checking when importing a crontab. If this is throwing an exception
-	// about being unable to add an entry,check the error file /tmp/cron.error for reasons.
+	// crontab hace comprobaciones al importar un crontab. Si esto lanza una excepción por no
+	// poder agregar una entrada, revise el archivo de errores /tmp/cron.error para ver los motivos.
 
 	public function add() {
-		// Takes either an array, or a series of params
+		// Toma un array o una serie de parámetros
 		$args = func_get_args();
 		if (!isset($args[0]))
 			throw new Exception("add takes at least one parameter");
@@ -143,7 +143,7 @@ class Cron {
 		}
 	}
 
-	// Removes all reference of $cmd in cron
+	// Elimina toda referencia a $cmd en cron
 	public function removeAll($cmd) {
 		$crontab = $this->getAll();
 		$changed = false;
@@ -154,7 +154,7 @@ class Cron {
 			if ($cronline[0][0] == "@") {
 				array_shift($cronline);
 			} else {
-				// Yuck.
+				// Qué feo.
 				array_shift($cronline);
 				array_shift($cronline);
 				array_shift($cronline);
@@ -170,9 +170,9 @@ class Cron {
 			$this->installCrontab($crontab);
 	}
 	
-	// Actually import the stuff to the crontab
+	// Importar realmente el contenido al crontab
 	private function installCrontab($arr) {
-		// Run crontab, hand it the array as stdin
+		// Ejecutar crontab, pasándole el array por stdin
 		$fds = array( array('pipe', 'r'), array('pipe', 'w'), array('file', '/tmp/cron.error', 'a') );
 		$rsc = proc_open('/usr/bin/crontab -u '.$this->user.' -', $fds, $pipes);
 		if (!is_resource($rsc))
@@ -182,7 +182,7 @@ class Cron {
 		fclose($pipes[0]);
 	}
 
-	// Self tests. Run these to sanity check this class.
+	// Autopruebas. Ejecútelas para verificar el estado de esta clase.
 	public function tests() {
 		$this->add("@monthly /bin/false");
 		if (!$this->checkLine("@monthly /bin/false"))

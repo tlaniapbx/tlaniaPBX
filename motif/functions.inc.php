@@ -6,15 +6,15 @@
 global $amp_conf;
 
 /**
- * Whether chan_motif (with res_xmpp) can be used for Motif trunks/dialplan.
+ * Indica si chan_motif (con res_xmpp) puede usarse para troncales/dialplan de Motif.
  *
- * chan_motif and res_xmpp were removed in Asterisk 21+. Below 21 the modules
- * must also be loaded; this is checked through the manager when it is
- * connected. $loaded_modules lets callers and tests inject a module list
- * (as in "module show") instead of the live check. With no engine answer
- * available the legacy behaviour (available) is kept.
+ * chan_motif y res_xmpp se eliminaron en Asterisk 21+. Por debajo de 21 los módulos
+ * también deben estar cargados; esto se verifica mediante el manager cuando está
+ * conectado. $loaded_modules permite a los llamantes y a las pruebas inyectar una lista de módulos
+ * (como en "module show") en lugar de la verificación en vivo. Sin ninguna respuesta del motor
+ * disponible se mantiene el comportamiento legacy (disponible).
  *
- * @param array|null $loaded_modules loaded module names, null for the live check
+ * @param array|null $loaded_modules nombres de módulos cargados, null para la verificación en vivo
  * @return bool
  */
 function motif_chan_motif_available($loaded_modules = null) {
@@ -26,7 +26,7 @@ function motif_chan_motif_available($loaded_modules = null) {
 	$engineinfo = function_exists('engine_getinfo') ? engine_getinfo() : array();
 	$astver = isset($engineinfo['version']) ? $engineinfo['version'] : '';
 	if ($astver !== '' && version_compare($astver, '21', 'ge')) {
-		return false; // chan_motif/res_xmpp were removed in Asterisk 21
+		return false; // chan_motif/res_xmpp se eliminaron en Asterisk 21
 	}
 	if (is_object($astman) && $astman->connected()) {
 		return $astman->mod_loaded('motif') && $astman->mod_loaded('xmpp');
@@ -37,7 +37,7 @@ function motif_chan_motif_available($loaded_modules = null) {
 function motif_get_config($engine) {
 	global $db;
 	global $amp_conf;
-	global $ext;  // is this the best way to pass this?
+	global $ext;  // ¿es esta la mejor forma de pasar esto?
 	global $asterisk_conf;
 	global $core_conf;
 	global $version;
@@ -55,7 +55,7 @@ function motif_get_config($engine) {
 
 class motif_conf {
 
-	//Tell which files we want to 'control'
+	//Indica qué archivos queremos 'controlar'
 	function get_filename() {
         $files = array(
             'motif.conf',
@@ -65,11 +65,11 @@ class motif_conf {
         return $files;
 	}
 
-	//This function is called for every file defined in 'get_filename()' function above
+	//Esta función se llama para cada archivo definido en la función 'get_filename()' de arriba
 	function generateConf($file) {
         global $version,$amp_conf,$astman;
 
-		//Create all custom files
+		//Crea todos los archivos personalizados
         if(!file_exists($amp_conf['ASTETCDIR'] . '/xmpp_general_custom.conf')) {
             touch($amp_conf['ASTETCDIR'] . '/xmpp_general_custom.conf');
         }
@@ -82,7 +82,7 @@ class motif_conf {
             touch($amp_conf['ASTETCDIR'] . '/xmpp_custom.conf');
         }
 
-		//Backup all old xmpp & motif.conf files
+		//Respalda todos los archivos xmpp y motif.conf antiguos
         if(file_exists($amp_conf['ASTETCDIR'] . '/xmpp.conf') && !file_exists($amp_conf['ASTETCDIR'] . '/xmpp.conf.bak')) {
             copy($amp_conf['ASTETCDIR'] . '/xmpp.conf', $amp_conf['ASTETCDIR'] . '/xmpp.conf.bak');
         }
@@ -91,7 +91,7 @@ class motif_conf {
             copy($amp_conf['ASTETCDIR'] . '/motif.conf', $amp_conf['ASTETCDIR'] . '/motif.conf.bak');
         }
 
-		//Disable gtalk and jabber
+		//Deshabilita gtalk y jabber
 		if(file_exists($amp_conf['ASTETCDIR'] . '/jabber.conf') && !file_exists($amp_conf['ASTETCDIR'] . '/jabber.conf.old')) {
             rename($amp_conf['ASTETCDIR'] . '/jabber.conf', $amp_conf['ASTETCDIR'] . '/jabber.conf.old');
         }
@@ -108,7 +108,7 @@ class motif_conf {
 			$astman->send_request('Command', array('Command' => 'module unload chan_gtalk.so'));
 		}
 
-		//Setup specific file matching
+		//Configura la coincidencia de archivos específicos
         switch ($file) {
             case 'motif.conf':
                 return $this->generate_motif_conf($version);
@@ -128,11 +128,11 @@ class motif_conf {
 		$sql = 'SELECT * FROM `motif`';
 		$accounts = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
 
-		//Clear output for motif file
+		//Limpia la salida del archivo motif
                 $output = '';
 		foreach($accounts as $list) {
-			$context = str_replace('@','',str_replace('.','',$list['username'])); //Remove special characters for use in contexts. There still might be a char limit though
-			$output .= "[g".$context."]\n"; //Add contexts for each 'line'
+			$context = str_replace('@','',str_replace('.','',$list['username'])); //Quita los caracteres especiales para usar en contextos. Aun así puede haber un límite de caracteres
+			$output .= "[g".$context."]\n"; //Agrega contextos para cada 'línea'
 			$output .= "context=im-".$context."\n";
 			$output .= "disallow=all\n";
 			$output .= "allow=ulaw\n";
@@ -152,7 +152,7 @@ class motif_conf {
 		$output .= "#include xmpp_general_custom.conf\n\n";
 
 		foreach($accounts as $list) {
-			$context = str_replace('@','',str_replace('.','',$list['username'])); //Remove special characters for use in contexts. There still might be a char limit though
+			$context = str_replace('@','',str_replace('.','',$list['username'])); //Quita los caracteres especiales para usar en contextos. Aun así puede haber un límite de caracteres
 
 			$output .= "[g".$context."]\n";
 			$output .= "type=client\n";
@@ -182,15 +182,15 @@ class motif_conf {
 		$sql = 'SELECT * FROM `motif`';
 		$accounts = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
 
-		// chan_motif is not available (removed in Asterisk 21+): emit no Motif
-		// dialplan; the module page shows the admin notice instead
+		// chan_motif no está disponible (eliminado en Asterisk 21+): no emite dialplan
+		// de Motif; la página del módulo muestra el aviso al administrador en su lugar
 		if (!motif_chan_motif_available()) {
 			return $ext->generateConf();
 		}
 
 		foreach($accounts as $list) {
 		    $settings = unserialize($list['settings'], array('allowed_classes' => false));
-			$context = str_replace('@','',str_replace('.','',$list['username'])); //Remove special characters for use in contexts. There still might be a char limit though
+			$context = str_replace('@','',str_replace('.','',$list['username'])); //Quita los caracteres especiales para usar en contextos. Aun así puede haber un límite de caracteres
 
 			$incontext = "im-".$context;
 			$address = 's'; //Joshua Colp @ Digium: 'It will only accept from the s context'

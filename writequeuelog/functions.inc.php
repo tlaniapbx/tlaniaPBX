@@ -5,23 +5,23 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //    Copyright 2018 Issabel Foundation
 
 /**
- * Make a value stored in the writequeuelog table safe as a dialplan
- * application argument (NoOp()/QueueLog()).
+ * Hace que un valor guardado en la tabla writequeuelog sea seguro como argumento de aplicación
+ * del dialplan (NoOp()/QueueLog()).
  *
- * Plain channel-variable references such as ${UNIQUEID}, ${QUEUENUM} or
- * ${EXTEN:1} are the module's intended input (the page pre-fills the first
- * two) and are kept. Everything else is literal text: a comma would shift
- * QueueLog() arguments, quotes change how Asterisk parses the argument
- * list, ';'/pipe are comment and legacy separator characters, and any other
- * ${...}/$[...] (function calls such as ${SHELL(...)}, expressions) would
- * be evaluated, so those characters are replaced with a space.
+ * Las referencias simples a variables de canal como ${UNIQUEID}, ${QUEUENUM} o
+ * ${EXTEN:1} son la entrada prevista del módulo (la página rellena previamente las dos
+ * primeras) y se conservan. Todo lo demás es texto literal: una coma desplazaría los
+ * argumentos de QueueLog(), las comillas cambian cómo Asterisk analiza la lista de
+ * argumentos, ';'/pipe son caracteres de comentario y de separador heredado, y cualquier otro
+ * ${...}/$[...] (llamadas a función como ${SHELL(...)}, expresiones) se
+ * evaluaría, por lo que esos caracteres se reemplazan por un espacio.
  */
 function writequeuelog_sanitize_dialplan_arg($value) {
     $parts = preg_split('/(\$\{[A-Za-z_][A-Za-z0-9_]*(?::-?[0-9]+(?::-?[0-9]+)?)?\})/',
         (string) $value, -1, PREG_SPLIT_DELIM_CAPTURE);
     foreach ($parts as $i => $part) {
         if ($i % 2) {
-            continue; // captured plain variable reference
+            continue; // referencia simple a variable capturada
         }
         $parts[$i] = strtr($part, array(
             ','  => ' ', '"'  => ' ', "'"  => ' ', '|'  => ' ',
@@ -37,8 +37,8 @@ function writequeuelog_get_config($engine) {
     switch ($engine) {
         case 'asterisk':
             foreach (writequeuelog_list() as $row) {
-                // DB values are sanitized: stored commas/quotes must not
-                // reach the dialplan as argument separators or injections
+                // Los valores de la BD se sanean: las comas/comillas guardadas no deben
+                // llegar al dialplan como separadores de argumentos ni inyecciones
                 $description = writequeuelog_sanitize_dialplan_arg($row['description']);
                 $qlog_uniqueid = writequeuelog_sanitize_dialplan_arg($row['qlog_uniqueid']);
                 $qlog_queue = writequeuelog_sanitize_dialplan_arg($row['qlog_queue']);
@@ -53,7 +53,7 @@ function writequeuelog_get_config($engine) {
     }
 }
 
-/**  Get a list of all write queuelog entries */
+/**  Obtiene una lista de todas las entradas de write queuelog */
 function writequeuelog_list() {
     global $db;
     $sql = "SELECT qlog_id, description, qlog_uniqueid, qlog_queue, qlog_agent, qlog_event, qlog_extra, dest FROM writequeuelog ORDER BY description ";
@@ -68,12 +68,12 @@ function writequeuelog_destinations() {
     global $module_page;
     $extens = array();
 
-    // it makes no sense to point at another write queue log (and it can be an infinite loop)
+    // no tiene sentido apuntar a otro write queue log (y puede ser un bucle infinito)
     if ($module_page == 'writequeuelog') {
         //return false;
     }
 
-    // return an associative array with destination and description
+    // devuelve un arreglo asociativo con el destino y la descripción
     foreach (writequeuelog_list() as $row) {
         $extens[] = array('destination' => 'app-writequeuelog,' . $row['qlog_id'] . ',1', 'description' => $row['description']);
     }
@@ -134,7 +134,7 @@ function writequeuelog_edit($qlog_id, $description, $qlog_uniqueid, $qlog_queue,
 }
 
 //-----------------------------
-// Dynamic Destination Registry 
+// Registro de Destinos Dinámicos 
 
 function writequeuelog_check_destinations($dest=true) {
     global $active_modules;

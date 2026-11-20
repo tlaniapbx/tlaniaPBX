@@ -4,18 +4,18 @@ global $amp_conf;
 
 if(!isset($amp_conf) OR empty($amp_conf)) {
     if(file_exists("/etc/issabelpbx.conf")) {
-            //This is IssabelPBX 2.9+
+            //Esto es IssabelPBX 2.9+
             $bootstrap_settings['issabelpbx_auth'] = false;
             require_once("/etc/issabelpbx.conf");
     } elseif(file_exists("/etc/asterisk/issabelpbx.conf")) {
-            //This is IssabelPBX 2.9+
+            //Esto es IssabelPBX 2.9+
             $bootstrap_settings['issabelpbx_auth'] = false;
             require_once("/etc/asterisk/issabelpbx.conf");
     } else {
-            //This is > IssabelPBX 2.8	
+            //Esto es > IssabelPBX 2.8
             $functions_location = str_replace("modules/superfecta/includes", "", dirname(__FILE__))."functions.inc.php";
             require_once($functions_location);
-            // PEAR DB is vendored in admin/libraries/pear (see libraries/db_connect.php)
+            // PEAR DB viene incluido en admin/libraries/pear (ver libraries/db_connect.php)
             $pear_location = str_replace("modules/superfecta/includes", "", dirname(__FILE__))."libraries/pear";
             if (strpos(get_include_path(), $pear_location) === false) {
                 set_include_path($pear_location . PATH_SEPARATOR . get_include_path());
@@ -27,7 +27,7 @@ if(!isset($amp_conf) OR empty($amp_conf)) {
                     fatal("FAILED");
             }
             $dsn = array(
-                'phptype'  => 'mysqli', // only the mysqli driver is vendored
+                'phptype'  => 'mysqli', // solo se incluye el driver mysqli
                 'username' => $amp_conf['AMPDBUSER'],
                 'password' => $amp_conf['AMPDBPASS'],
                 'hostspec' => $amp_conf['AMPDBHOST'],
@@ -39,9 +39,9 @@ if(!isset($amp_conf) OR empty($amp_conf)) {
                     die($db->getMessage());
             }
 
-            //connect to the asterisk manager
-            // The framework's own library: a recursive find also hits stale copies
-            // (e.g. modules/framework/amp_conf/...) and returned the last match.
+            //se conecta al asterisk manager
+            // La librería propia del framework: un find recursivo también encuentra copias obsoletas
+            // (p. ej. modules/framework/amp_conf/...) y devolvía la última coincidencia.
             $phpasman_location = rtrim($amp_conf['AMPWEBROOT'], '/').'/admin/libraries/php-asmanager.php';
             if (file_exists($phpasman_location)) {
 
@@ -50,11 +50,11 @@ if(!isset($amp_conf) OR empty($amp_conf)) {
                 }
                 $astman = new AGI_AsteriskManager();
 
-                // attempt to connect to asterisk manager proxy
+                // intenta conectarse al proxy del asterisk manager
                 if (empty($amp_conf["ASTMANAGERPROXYPORT"]) || !$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPROXYPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
-                    // attempt to connect directly to asterisk, if no proxy or if proxy failed
+                    // intenta conectarse directamente a asterisk, si no hay proxy o si el proxy falló
                     if (!$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
-                        // couldn't connect at all
+                        // no se pudo conectar en absoluto
                         die('Could Not Connect to Asterisk Manager!');
                     }
                 }
@@ -67,8 +67,8 @@ if(!isset($amp_conf) OR empty($amp_conf)) {
     global $db,$amp_conf,$astman;
     
     if (!is_object($astman)) {
-        // The framework's own library: a recursive find also hits stale copies
-        // (e.g. modules/framework/amp_conf/...) and returned the last match.
+        // La librería propia del framework: un find recursivo también encuentra copias obsoletas
+        // (p. ej. modules/framework/amp_conf/...) y devolvía la última coincidencia.
         $phpasman_location = rtrim($amp_conf['AMPWEBROOT'], '/').'/admin/libraries/php-asmanager.php';
         if (file_exists($phpasman_location)) {
             if (!class_exists('AGI_AsteriskManager')) {
@@ -76,11 +76,11 @@ if(!isset($amp_conf) OR empty($amp_conf)) {
             }
             $astman = new AGI_AsteriskManager();
 
-            // attempt to connect to asterisk manager proxy
+            // intenta conectarse al proxy del asterisk manager
             if (empty($amp_conf["ASTMANAGERPROXYPORT"]) || !$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPROXYPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
-                // attempt to connect directly to asterisk, if no proxy or if proxy failed
+                // intenta conectarse directamente a asterisk, si no hay proxy o si el proxy falló
                 if (!$res = $astman->connect("127.0.0.1:" . $amp_conf["ASTMANAGERPORT"], $amp_conf["AMPMGRUSER"], $amp_conf["AMPMGRPASS"], 'off')) {
-                    // couldn't connect at all
+                    // no se pudo conectar en absoluto
                     die('Could Not Connect to Asterisk Manager!');
                 }
             }

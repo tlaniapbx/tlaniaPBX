@@ -7,21 +7,21 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $amp_conf, $db;
-// Are a crypt password specified? If not, use the supplied.
+// ¿Se especificó una contraseña de cifrado? Si no, usar la suministrada.
 $REC_CRYPT_PASSWORD = (isset($amp_conf['AMPPLAYKEY']) && trim($amp_conf['AMPPLAYKEY']) != "")?trim($amp_conf['AMPPLAYKEY']):'TheWindCriesMary';
 $dispnum = "cdr";
 $db_result_limit = 100;
 
-// Check if cdr database and/or table is set, if not, use our default settings
+// Verificar si la base de datos y/o la tabla cdr están definidas; si no, usar la configuración predeterminada
 $db_name = !empty($amp_conf['CDRDBNAME'])?$amp_conf['CDRDBNAME']:"asteriskcdrdb";
 $db_table_name = !empty($amp_conf['CDRDBTABLENAME'])?$amp_conf['CDRDBTABLENAME']:"cdr";
 $system_monitor_dir = isset($amp_conf['ASTSPOOLDIR'])?$amp_conf['ASTSPOOLDIR']."/monitor":"/var/spool/asterisk/monitor";
 
-// if CDRDBHOST and CDRDBTYPE are not empty then we assume an external connection and don't use the default connection
+// si CDRDBHOST y CDRDBTYPE no están vacíos se asume una conexión externa y no se usa la conexión predeterminada
 //
 if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
-	// Only MySQL/MariaDB servers: PEAR DB is vendored with its mysqli driver
-	// alone (no mysql or pgsql driver exists on PHP 8 / in this package).
+	// Solo servidores MySQL/MariaDB: PEAR DB está incluido con su controlador mysqli
+	// únicamente (no existe controlador mysql ni pgsql en PHP 8 / en este paquete).
 	$db_hash = array('mysql' => 'mysqli', 'mysqli' => 'mysqli');
 	$cdr_db_type = strtolower(trim((string)$amp_conf["CDRDBTYPE"]));
 	if (!isset($db_hash[$cdr_db_type])) {
@@ -31,24 +31,24 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 	$db_host = trim((string)$amp_conf["CDRDBHOST"]);
 	$db_user = empty($amp_conf["CDRDBUSER"]) ? $amp_conf["AMPDBUSER"] : $amp_conf["CDRDBUSER"];
 	$db_pass = empty($amp_conf["CDRDBPASS"]) ? $amp_conf["AMPDBPASS"] : $amp_conf["CDRDBPASS"];
-	// Array DSN: the password is passed verbatim (the URL form decodes %xx and
-	// depends on how @ : / ? # are split).
+	// DSN en arreglo: la contraseña se pasa tal cual (la forma URL decodifica %xx y
+	// depende de cómo se separen @ : / ? #).
 	$datasource = array(
 		'phptype'  => $db_type,
 		'username' => $db_user,
 		'password' => $db_pass,
 		'database' => $db_name,
 	);
-	// CDRDBHOST may be "host", "host:port", "[ipv6]", "[ipv6]:port" or
-	// "unix(/path/to/socket)", as in the string DSN form PEAR DB parsed before
-	// (issabelpbx_db_host_dsn() is defined by bootstrap.php)
+	// CDRDBHOST puede ser "host", "host:port", "[ipv6]", "[ipv6]:port" o
+	// "unix(/path/to/socket)", como en la forma de DSN en cadena que PEAR DB analizaba antes
+	// (issabelpbx_db_host_dsn() está definida en bootstrap.php)
 	$datasource = array_merge($datasource, issabelpbx_db_host_dsn($db_host));
-	// a non-numeric CDRDBPORT is ignored (it used to become port 0)
+	// un CDRDBPORT no numérico se ignora (antes se convertía en el puerto 0)
 	if (isset($amp_conf["CDRDBPORT"]) && ctype_digit(trim((string)$amp_conf["CDRDBPORT"]))) {
 		$datasource['port'] = (int) trim((string)$amp_conf["CDRDBPORT"]);
 	}
 	unset($cdr_db_type);
-	$dbcdr = DB::connect($datasource); // attempt connection
+	$dbcdr = DB::connect($datasource); // intentar la conexión
 	if(DB::isError($dbcdr)) {
 		die_issabelpbx($dbcdr->getDebugInfo());
 	}
@@ -58,9 +58,9 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 
 if (!function_exists('cdr_db_error')) {
 	/**
-	 * Report a failed CDR query: show $text on the page and log the PEAR DB
-	 * message (the query and the server error, never the DSN or credentials)
-	 * so an empty result is not mistaken for "no calls".
+	 * Informa de una consulta CDR fallida: muestra $text en la página y registra el mensaje
+	 * de PEAR DB (la consulta y el error del servidor, nunca el DSN ni las credenciales)
+	 * para que un resultado vacío no se confunda con "sin llamadas".
 	 */
 	function cdr_db_error($error, $text) {
 		echo "<p class=\"center title\">" . htmlspecialchars($text) . "</p>";
@@ -70,7 +70,7 @@ if (!function_exists('cdr_db_error')) {
 	}
 }
 
-// For use in encrypt-decrypt of path and filename for the recordings
+// Para usar en el cifrado/descifrado de la ruta y el nombre de archivo de las grabaciones
 include_once("crypt.php");
 switch ($action) {
 	case 'cdr_play':
@@ -97,10 +97,10 @@ switch ($action) {
 		break;
 }
 
-// ISSABELPBX-8845: every request value reaches the SQL below only as a PEAR DB
-// placeholder parameter or through a whitelist, so the values are kept as
-// typed (no escaping here). Non-string values (e.g. cnam[]=x) are dropped so
-// the string handling below never sees an array.
+// ISSABELPBX-8845: cada valor de la solicitud llega al SQL de abajo solo como parámetro
+// de marcador de PEAR DB o a través de una lista blanca, por lo que los valores se conservan tal
+// como se escribieron (sin escape aquí). Los valores que no son cadena (p. ej. cnam[]=x) se descartan para que
+// el manejo de cadenas de abajo nunca reciba un arreglo.
 foreach ($_POST as $k => $v) {
 	if (!is_string($v)) {
 		$_POST[$k] = '';
@@ -294,7 +294,7 @@ if (isset($_POST['limit']) ) {
 </td>
 </tr>
 <?php
-	// TODO: make this configurable since it requires outbound CNAM lookup
+	// TODO: hacer esto configurable, ya que requiere una consulta CNAM saliente
 ?>
 <tr>
 <?php $dstcnam_tooltip = __("Select Destination Caller Name to search for.");?>
@@ -413,8 +413,8 @@ if (isset($_POST['limit']) ) {
 </div></div>
 <?php
 
-// Determine all CEL events associated with this uid, and then get all CDR records related to this event stream
-// to display below
+// Determinar todos los eventos CEL asociados con este uid y luego obtener todos los registros CDR relacionados con este flujo de eventos
+// para mostrarlos abajo
 //
 if ($amp_conf['CEL_ENABLED'] && !isset($_POST['need_html']) && $action == 'cel_show') {
 	echo '<a id="CEL"></a>';
@@ -434,7 +434,7 @@ if ($amp_conf['CEL_ENABLED'] && !isset($_POST['need_html']) && $action == 'cel_s
 		$i = $h_step - 1;
 		foreach($cel as $row) {
 
-			// accumulate all id's for CDR query
+			// acumular todos los id para la consulta CDR
 			//
 			$cdr_uids[] = $row['uniqueid'];
 			$cdr_uids[] = $row['linkedid'];
@@ -482,9 +482,9 @@ if ($amp_conf['CEL_ENABLED'] && !isset($_POST['need_html']) && $action == 'cel_s
 		}
 		echo "</table>";
 	}
-	// now determine CDR query that we will use below in the same code that normally
-	// displays the CDR data, in this case all related records that are involved with
-	// this event stream.
+	// ahora determinar la consulta CDR que se usará abajo, en el mismo código que normalmente
+	// muestra los datos del CDR; en este caso, todos los registros relacionados que participan en
+	// este flujo de eventos.
 	//
 	$cdr_uids = array_values(array_unique($cdr_uids));
 	if (!$cdr_uids) {
@@ -497,10 +497,10 @@ if ($amp_conf['CEL_ENABLED'] && !isset($_POST['need_html']) && $action == 'cel_s
 
 echo '<a id="CDR"></a>';
 
-// The date range picker posts "YYYY-MM-DD HH:mm - YYYY-MM-DD HH:mm". Without
-// a valid value (first visit, or a malformed post) default to today, which is
-// also the picker's own default range. The parts are cast to int so they can
-// be passed to mktime() and interpolated into the SQL below safely.
+// El selector de rango de fechas envía "YYYY-MM-DD HH:mm - YYYY-MM-DD HH:mm". Sin
+// un valor válido (primera visita o un envío mal formado) se usa hoy por omisión, que es
+// también el rango predeterminado del selector. Las partes se convierten a int para poder
+// pasarlas a mktime() e interpolarlas de forma segura en el SQL de abajo.
 $cdr_dates = isset($_POST['dates']) ? trim((string) $_POST['dates']) : '';
 $cdr_date_re = '/^(\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{1,2}) - (\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{1,2})$/';
 if (preg_match($cdr_date_re, $cdr_dates, $cdr_m)) {
@@ -520,25 +520,25 @@ $enddate = sprintf("'%04d-%02d-%02d %02d:%02d:59'", $endyear, $endmonth, $endday
 
 $date_range = "calldate BETWEEN $startdate AND $enddate";
 
-// Build the filter part of the WHERE clause. The SQL text is assembled only
-// from constants and whitelisted names; every request value is passed as a
-// PEAR DB placeholder parameter in $where_params (same order as the "?").
-// The SQL must not contain a literal ? ! or & (PEAR DB placeholder tokens).
+// Construir la parte de filtro de la cláusula WHERE. El texto SQL se arma solo
+// con constantes y nombres de la lista blanca; cada valor de la solicitud se pasa como
+// parámetro de marcador de PEAR DB en $where_params (en el mismo orden que los "?").
+// El SQL no debe contener un ? ! o & literal (tokens de marcador de PEAR DB).
 $cdr_filter_columns = array(
-	'cnum'          => array('cnum', 'src'),        // also searches the source channel
+	'cnum'          => array('cnum', 'src'),        // también busca en el canal de origen
 	'outbound_cnum' => array('outbound_cnum'),
 	'cnam'          => array('cnam'),
 	'dst_cnam'      => array('dst_cnam'),
 	'did'           => array('did'),
-	'dst'           => array('dst', 'dstchannel'),  // also searches the destination channel
+	'dst'           => array('dst', 'dstchannel'),  // también busca en el canal de destino
 	'userfield'     => array('userfield'),
 	'accountcode'   => array('accountcode'),
 );
-// Fields that accept several comma separated values.
+// Campos que aceptan varios valores separados por comas.
 $multi = array('dst', 'cnum', 'outbound_cnum');
-// Modes a client may choose. RLIKE (asterisk-regexp) is never taken from the
-// request: only cdr_asterisk_pattern_to_regexp() selects it, for a value that
-// is an Asterisk pattern (_2XXN, _!562.), and builds its capped regexps.
+// Modos que un cliente puede elegir. RLIKE (asterisk-regexp) nunca se toma de la
+// solicitud: solo cdr_asterisk_pattern_to_regexp() lo selecciona, para un valor que
+// es un patrón de Asterisk (_2XXN, _!562.), y construye sus expresiones regulares limitadas.
 $cdr_mods = array('begins_with', 'contains', 'ends_with', 'exact');
 $cdr_filter_errors = array();
 
@@ -561,7 +561,7 @@ foreach ($cdr_filter_columns as $key => $columns) {
 		$neg = $neg || $pattern['neg'];
 		$value = $pattern['terms'] ? $value : '';
 	} elseif (in_array($key, $multi) && '__' == substr($value, 0, 2)) {
-		$value = substr($value, 1); // "__" searches for a literal leading "_"
+		$value = substr($value, 1); // "__" busca un "_" inicial literal
 	}
 	if (is_blank($value)) {
 		unset($_POST[$key.'_mod']);
@@ -585,7 +585,7 @@ foreach ($cdr_filter_columns as $key => $columns) {
 			$op = $neg ? 'NOT LIKE' : 'LIKE';
 			$values = in_array($key, $multi) ? explode(',', $value) : array($value);
 			foreach ($values as $v) {
-				// % and _ typed by the user are literal characters, not wildcards.
+				// % y _ escritos por el usuario son caracteres literales, no comodines.
 				$v = addcslashes($v, '\\%_');
 				if ($mod == 'contains') {
 					$terms[] = '%' . $v . '%';
@@ -612,7 +612,7 @@ foreach ($cdr_filter_columns as $key => $columns) {
 	$where_sql .= ' AND (' . implode(' OR ', $column_sql) . ')';
 }
 if ($cdr_filter_errors) {
-	// A rejected pattern returns no calls (instead of silently dropping the filter).
+	// Un patrón rechazado no devuelve llamadas (en lugar de descartar el filtro en silencio).
 	foreach ($cdr_filter_errors as $cdr_filter_error) {
 		echo '<p class="center title">' . htmlspecialchars($cdr_filter_error) . '</p>';
 	}
@@ -632,7 +632,7 @@ if (isset($_POST['dur_min']) && !is_blank($_POST['dur_max'] ?? '')) {
 }
 unset($key, $columns, $value, $mod, $neg, $joiner, $terms, $op, $values, $v, $column, $column_sql, $term, $term_sql, $pattern, $cdr_filter_error);
 
-// ORDER BY / sort / group by only accept the values the form offers.
+// ORDER BY / sort / group by solo aceptan los valores que ofrece el formulario.
 $cdr_order_columns = array('calldate', 'cnum', 'cnam', 'outbound_cnum', 'did', 'dst', 'dst_cnam', 'userfield', 'accountcode', 'duration', 'disposition');
 $cdr_group_values = array('accountcode', 'userfield', 'minutes1', 'minutes10', 'hour', 'hour_of_day', 'day_of_week', 'day', 'week', 'month',
 	'dst', 'did', 'cnum', 'cnam', 'outbound_cnum', 'outbound_cnam', 'dst_cnam', 'disposition', 'disposition_by_day', 'disposition_by_hour', 'dcontext');
@@ -640,20 +640,20 @@ $order = 'ORDER BY ' . ((isset($_POST['order']) && in_array($_POST['order'], $cd
 $sort = (isset($_POST['sort']) && strtoupper($_POST['sort']) == 'ASC') ? 'ASC' : 'DESC';
 $group = (isset($_POST['group']) && in_array($_POST['group'], $cdr_group_values, true)) ? $_POST['group'] : 'day';
 
-// LIMIT: any positive integer, used as given (as before); anything else uses the default.
+// LIMIT: cualquier entero positivo, usado tal cual (como antes); cualquier otra cosa usa el valor predeterminado.
 $result_limit = $db_result_limit;
 if (isset($_POST['limit']) && ctype_digit(trim($_POST['limit'])) && (int) trim($_POST['limit']) > 0) {
 	$result_limit = (int) trim($_POST['limit']);
 }
 
-// Build the "WHERE" part of the query
+// Construir la parte "WHERE" de la consulta
 $where = "WHERE $date_range $where_sql";
 
 if ( isset($_POST['need_csv']) && $_POST['need_csv'] == 'true' ) {
 	$query = "(SELECT calldate, clid, did, src, dst, dcontext, channel, dstchannel, lastapp, lastdata, duration, billsec, disposition, amaflags, accountcode, uniqueid, userfield, cnum, cnam, outbound_cnum, outbound_cnam, dst_cnam FROM $db_name.$db_table_name $where $order $sort LIMIT $result_limit)";
 	$resultcsv = $dbcdr->getAll($query, $where_params, DB_FETCHMODE_ASSOC);
 	if (DB::isError($resultcsv)) {
-		// no CSV file at all: an empty export would look like "no calls"
+		// ningún archivo CSV: una exportación vacía parecería "sin llamadas"
 		cdr_db_error($resultcsv, __("Database error, the CSV export could not be completed"));
 	} else {
 		cdr_export_csv($resultcsv);
@@ -675,8 +675,8 @@ if ( isset($resultscdr) ) {
 	$tot_calls_raw = 0;
 }
 if ( $tot_calls_raw ) {
-	// This is a bit of a hack, if we generated CEL data above, then these are simply the records all related to that CEL
-	// event stream.
+	// Esto es un poco un hack: si arriba se generaron datos CEL, estos son simplemente los registros relacionados con ese CEL
+	// flujo de eventos.
 	//
 	if (!isset($cel)) {
 		echo "<p class=\"center title\">".sprintf(__("Call Detail Record - Search returned %s calls"),$tot_calls_raw)."</p>";
@@ -686,9 +686,9 @@ if ( $tot_calls_raw ) {
 	echo "<table id=\"cdr_table\" class=\"table is-borderless is-narrow notfixed cdr\">";
 
 	$i = $h_step - 1;
-	$id = -1;  // tracker for recording index
+	$id = -1;  // contador para el índice de grabación
 	foreach($resultscdr as $row) {
-		++$id;  // Start at table row 1
+		++$id;  // Empezar en la fila 1 de la tabla
 		++$i;
 		if ($i == $h_step) {
 		?>
@@ -713,8 +713,8 @@ if ( $tot_calls_raw ) {
 			++$id;
 		}
 
-		/* If CDR claims there is a call recording we make sure there is and the file is there, or we set it blank. In some cases
-		 * a recording may have been planned but not done so this assures there are no dead links.
+		/* Si el CDR indica que hay una grabación de la llamada, nos aseguramos de que exista y de que el archivo esté ahí; si no, se deja en blanco. En algunos casos
+		 * una grabación pudo haberse planeado pero no realizado, así que esto asegura que no haya enlaces muertos.
 		 */
 		if ($row['recordingfile']) {
 			$rec_parts = explode('-',$row['recordingfile']);
@@ -744,7 +744,7 @@ if ( $tot_calls_raw ) {
 		} else {
 			$cid = $tcid;
 		}
-		// for legacy records
+		// para registros heredados
 		if ($cid == '<>') {
 			$cid = $row['src'];
 			$tcid = $row['clid'];
@@ -771,12 +771,12 @@ if ( $tot_calls_raw ) {
 }
 ?>
 
-<!-- Display Call Usage Graph -->
+<!-- Mostrar la gráfica de uso de llamadas -->
 <?php
 
 echo '<a id="Graph"></a>';
 
-//NEW GRAPHS
+//NUEVAS GRÁFICAS
 $group_by_field = $group;
 // ConcurrentCalls
 $group_by_field_php = array( '', 32, '' );
@@ -929,7 +929,7 @@ if ( isset($_POST['need_chart_cc']) && $_POST['need_chart_cc'] == 'true' ) {
 	$result_array_cc = array();
 	$result_array = array();
 	if ( strpos($group_by_field,'DATE_FORMAT') === false ) {
-		/* not date time fields */
+		/* campos que no son de fecha y hora */
 		$query3 = "SELECT $group_by_field AS group_by_field, count(*) AS total_calls, unix_timestamp(calldate) AS ts, duration FROM $db_name.$db_table_name $where GROUP BY group_by_field, unix_timestamp(calldate) ORDER BY group_by_field ASC LIMIT $result_limit";
 		$result3 = $dbcdr->getAll($query3, $where_params, DB_FETCHMODE_ASSOC);
 		if (DB::isError($result3)) {
@@ -959,7 +959,7 @@ if ( isset($_POST['need_chart_cc']) && $_POST['need_chart_cc'] == 'true' ) {
 			$tot_calls += $row['total_calls'];
 		}
 	} else {
-		/* data fields */
+		/* campos de datos */
 		$query3 = "SELECT unix_timestamp(calldate) AS ts, duration FROM $db_name.$db_table_name $where ORDER BY unix_timestamp(calldate) ASC LIMIT $result_limit";
 		$result3 = $dbcdr->getAll($query3, $where_params, DB_FETCHMODE_ASSOC);
 		if (DB::isError($result3)) {
@@ -1028,7 +1028,7 @@ if ( isset($_POST['need_chart_cc']) && $_POST['need_chart_cc'] == 'true' ) {
 ?>
 </div>
 <?php
-/* CDR Table Display Functions */
+/* Funciones para mostrar la tabla de CDR */
 function cdr_formatCallDate($calldate) {
 	echo "<td>".htmlspecialchars((string) $calldate)."</td>";
 }
@@ -1140,7 +1140,7 @@ function cdr_formatRecordingFile($recordingfile, $basename, $id, $uid) {
 
 	if ($recordingfile) {
 		$crypt = new Crypt();
-		// Encrypt the complete file
+		// Cifrar el archivo completo
 		$audio = urlencode($crypt->encrypt($recordingfile, $REC_CRYPT_PASSWORD));
 		$recurl=$_SERVER['SCRIPT_NAME']."?display=cdr&action=cdr_play&recordingpath=$audio";
 		$download_url=htmlspecialchars($_SERVER['SCRIPT_NAME']."?display=cdr&action=download_audio&cdr_file=" . urlencode((string) $uid));
@@ -1156,8 +1156,8 @@ function cdr_formatRecordingFile($recordingfile, $basename, $id, $uid) {
 }
 
 /**
- * strftime() replacement (deprecated since PHP 8.1) for the formats this page
- * shares with MySQL DATE_FORMAT(): %Y %m %d %H %M %S %V %w %A.
+ * Reemplazo de strftime() (obsoleta desde PHP 8.1) para los formatos que esta página
+ * comparte con MySQL DATE_FORMAT(): %Y %m %d %H %M %S %V %w %A.
  */
 function cdr_strftime($format, $timestamp) {
 	static $map = array('Y' => 'Y', 'm' => 'm', 'd' => 'd', 'H' => 'H', 'M' => 'i', 'S' => 's', 'V' => 'W', 'w' => 'w', 'A' => 'l', '%' => '%');
@@ -1213,7 +1213,7 @@ function cdr_formatAMAFlags($amaflags) {
 		. $amaflags . "</td>";
 }
 
-// CEL Specific Formating:
+// Formato específico de CEL:
 //
 
 function cdr_cel_formatEventType($eventtype) {

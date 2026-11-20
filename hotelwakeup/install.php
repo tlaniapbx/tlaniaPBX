@@ -1,7 +1,7 @@
 <?php
 out("Installing Hotel Style Wake Up Calls");
-// list of the columns that need to be included in the hotelwakup table.  Add/subract values to this list and trigger a reinstall to alter the table
-// this table is used to store module config info
+// lista de las columnas que deben incluirse en la tabla hotelwakup. Agregue/quite valores de esta lista y dispare una reinstalación para alterar la tabla
+// esta tabla se usa para guardar la información de configuración del módulo
 $cols['maxretries'] = "INT NOT NULL";
 $cols['waittime'] = "INT NOT NULL";
 $cols['retrytime'] = "INT NOT NULL";
@@ -10,12 +10,12 @@ $cols['cid'] = "VARCHAR(30)";
 $cols['cnam'] = "VARCHAR(30)";
 $cols['operator_mode'] = "INT NOT NULL";
 $cols['operator_extensions'] = "VARCHAR(30)";
-//new config table columns
+//nuevas columnas de la tabla de configuración
 $cols['application'] = "VARCHAR(30)";
 $cols['data'] = "VARCHAR(30)";
 
-// list of columns that need to be in the hotelwakeup_calls table.  Add/subract values to this list and trigger a reinstall to alter the table
-// this table is used to store scheduled calls info
+// lista de columnas que deben estar en la tabla hotelwakeup_calls. Agregue/quite valores de esta lista y dispare una reinstalación para alterar la tabla
+// esta tabla se usa para guardar la información de las llamadas programadas
 $sc_cols['time'] = "INT NOT NULL";
 $sc_cols['ext'] = "INT NOT NULL";
 $sc_cols['maxretries'] = "INT NOT NULL";
@@ -31,7 +31,7 @@ $sc_cols['filename'] = "VARCHAR(100)";
 $sc_cols['frequency'] = "INT NOT NULL";
 
 
-// create the hotelwakeup table if it doesn't exist
+// crear la tabla hotelwakeup si no existe
 $sql = "CREATE TABLE IF NOT EXISTS hotelwakeup (";
 foreach($cols as $key=>$val)
 {
@@ -44,7 +44,7 @@ if (DB::IsError($check))
 	die_issabelpbx( "Can not create hotelwakeup table: ".$sql." - ".$check->getMessage() .  "<br>");
 }
 
-// create the hotelwakeup_calls table if it doesn't exist
+// crear la tabla hotelwakeup_calls si no existe
 $sql = "CREATE TABLE IF NOT EXISTS hotelwakeup_calls (";
 foreach($sc_cols as $key=>$val)
 {
@@ -57,7 +57,7 @@ if (DB::IsError($check))
 	die_issabelpbx( "Can not create hotelwakeup_calls table: ".$sql." - ".$check->getMessage() .  "<br>");
 }
 
-//check status of exist columns in the hotelwakup table and change/drop as required
+//revisar el estado de las columnas existentes en la tabla hotelwakup y cambiar/eliminar según se requiera
 $curret_cols = array();
 $sql = "DESC hotelwakeup";
 $res = $db->query($sql);
@@ -66,7 +66,7 @@ while($row = $res->fetchRow())
 	if(array_key_exists($row[0],$cols))
 	{
 		$curret_cols[] = $row[0];
-		//make sure it has the latest definition
+		//asegurarse de que tenga la definición más reciente
 		$sql = "ALTER TABLE hotelwakeup MODIFY ".$row[0]." ".$cols[$row[0]];
 		$check = $db->query($sql);
 		if (DB::IsError($check))
@@ -76,7 +76,7 @@ while($row = $res->fetchRow())
 	}
 	else
 	{
-		//remove the column
+		//eliminar la columna
 		$sql = "ALTER TABLE hotelwakeup DROP COLUMN ".$row[0];
 		$check = $db->query($sql);
 		if(DB::IsError($check))
@@ -89,7 +89,7 @@ while($row = $res->fetchRow())
 		}
 	}
 }
-//add missing columns to the hotelwakeup table
+//agregar las columnas faltantes a la tabla hotelwakeup
 foreach($cols as $key=>$val)
 {
 	if(!in_array($key,$curret_cols))
@@ -107,7 +107,7 @@ foreach($cols as $key=>$val)
 	}
 }
 
-//check status of exist columns in the hotelwakup_calls table and change/drop as required
+//revisar el estado de las columnas existentes en la tabla hotelwakup_calls y cambiar/eliminar según se requiera
 $sc_curret_cols = array();
 $sql = "DESC hotelwakeup_calls";
 $res = $db->query($sql);
@@ -116,7 +116,7 @@ while($row = $res->fetchRow())
 	if(array_key_exists($row[0],$sc_cols))
 	{
 		$sc_curret_cols[] = $row[0];
-		//make sure it has the latest definition
+		//asegurarse de que tenga la definición más reciente
 		$sql = "ALTER TABLE hotelwakeup_calls MODIFY ".$row[0]." ".$sc_cols[$row[0]];
 		$check = $db->query($sql);
 		if (DB::IsError($check))
@@ -126,7 +126,7 @@ while($row = $res->fetchRow())
 	}
 	else
 	{
-		//remove the column
+		//eliminar la columna
 		$sql = "ALTER TABLE hotelwakeup_calls DROP COLUMN ".$row[0];
 		$check = $db->query($sql);
 		if(DB::IsError($check))
@@ -139,7 +139,7 @@ while($row = $res->fetchRow())
 		}
 	}
 }
-//add missing columns to the hotelwakeup_calls table
+//agregar las columnas faltantes a la tabla hotelwakeup_calls
 foreach($sc_cols as $key=>$val)
 {
 	if(!in_array($key,$sc_curret_cols))
@@ -157,19 +157,19 @@ foreach($sc_cols as $key=>$val)
 	}
 }
 
-//  Set default values - need mechanism to prevent overwriting existing values 
+//  Establecer valores predeterminados; falta un mecanismo para evitar sobrescribir valores existentes 
 out("Installing Default Values");
 $sql ="INSERT INTO hotelwakeup (maxretries, waittime, retrytime, cnam,             cid,    operator_mode, operator_extensions, extensionlength, application, data) ";
 $sql .= "               VALUES ('3',        '60',     '60',      'Wake Up Calls',  '*68',  '1',           '00 , 01',           '4',             'AGI',        'wakeconfirm.php')";
 
 $check = $db->query($sql);
 
-//  Removed the following check because it prevents install if the query above fails to overwrite existing values.
+//  Se quitó la siguiente verificación porque impide la instalación si la consulta anterior no logra sobrescribir los valores existentes.
 //if (DB::IsError($check)) {
 //        die_issabelpbx( "Can not create default values in `hotelwakeup` table: " . $check->getMessage() .  "\n");
 //}
 
-// Register FeatureCode - Hotel Wakeup;
+// Registrar el FeatureCode - Hotel Wakeup;
 $fcc = new featurecode('hotelwakeup', 'hotelwakeup');
 $fcc->setDescription('Wake Up Calls');
 $fcc->setDefault('*68');

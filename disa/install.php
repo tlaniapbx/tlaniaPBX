@@ -25,12 +25,12 @@ if (DB::IsError($check)) {
 }
 
 
-// Manage upgrade from DISA 1.0
-// r2.0 Add Timeouts and add wait for confirmation
+// Manejar la actualización desde DISA 1.0
+// r2.0 Agregar timeouts y agregar espera de confirmación
 $sql = "SELECT digittimeout FROM disa";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-	// add new fields - Digit Timeout
+	// agregar nuevos campos: Digit Timeout
 	$sql = 'ALTER TABLE disa ADD COLUMN digittimeout INT DEFAULT "5"';
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
@@ -49,7 +49,7 @@ if(DB::IsError($check)) {
 	}
 }
 
-//update to 2.5, add hangup
+//actualización a 2.5, agregar hangup
 //  ALTER TABLE `disa` CHANGE `hangup` `hangup` VARCHAR( 10 )
 
 $sql = "SELECT hangup FROM disa";
@@ -65,7 +65,7 @@ if(DB::IsError($check)) {
 $sql = "SELECT keepcid FROM disa";
 $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 if(DB::IsError($check)) {
-        // add new fields - KEEPCID
+        // agregar nuevos campos: KEEPCID
         $sql = 'ALTER TABLE disa ADD COLUMN keepcid TINYINT(1) NOT NULL DEFAULT "1"';
         $result = $db->query($sql);
         if(DB::IsError($result)) {

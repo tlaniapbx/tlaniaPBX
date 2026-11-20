@@ -4,7 +4,7 @@ require(dirname(__FILE__) . '/main.php');
 $allowed = array('ftp', 'local', 'ssh');
 if (isset($servers)){
 	foreach ($servers as $s) {
-		//only allow servers in $allowed
+		//solo permite los servidores en $allowed
 		if (!in_array($s['type'], $allowed)) { 
 			continue;
 		}

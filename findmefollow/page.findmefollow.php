@@ -5,10 +5,10 @@ $tabindex = 0;
 global $followme_exten;
 $followme_exten = '';
 
-$dispnum = 'findmefollow'; //used for switch on config.php
+$dispnum = 'findmefollow'; //usado para el switch en config.php
 
 isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
-//the extension we are currently displaying
+//la extensión que se muestra actualmente
 isset($_REQUEST['extdisplay'])?$extdisplay=$_REQUEST['extdisplay']:$extdisplay='';
 isset($_REQUEST['account'])?$account = $_REQUEST['account']:$account='';
 isset($_REQUEST['grptime'])?$grptime = $_REQUEST['grptime']:$grptime=$amp_conf['FOLLOWME_TIME'];
@@ -46,30 +46,30 @@ if (isset($_REQUEST["grplist"])) {
     }
     
     foreach (array_keys($grplist) as $key) {
-        //trim it
+        //recortar
         $grplist[$key] = trim($grplist[$key]);
         
-        // remove invalid chars
+        // quitar los caracteres inválidos
         $grplist[$key] = preg_replace("/[^0-9#*+]/", "", $grplist[$key]);
 
         if ($grplist[$key] == ltrim($extdisplay,'GRP-').'#')
             $grplist[$key] = rtrim($grplist[$key],'#');
         
-        // remove blanks
+        // quitar los espacios en blanco
         if ($grplist[$key] == "") unset($grplist[$key]);
     }
     
-    // check for duplicates, and re-sequence
+    // verificar duplicados y volver a secuenciar
     $grplist = array_values(array_unique($grplist));
 }
 
-// do if we are submitting a form
+// hacer si se está enviando un formulario
 if(isset($_POST['action'])){
-    //check if the extension is within range for this user
+    //verificar si la extensión está dentro del rango de este usuario
     if (isset($account) && !checkRange($account)){
         echo "<script>javascript:alert('". __("Warning! Extension")." ".$account." ".__("is not allowed for your account").".');</script>";
     } else {
-        //add group
+        //agregar grupo
         if ($action == 'addGRP') {
             findmefollow_add($account,$strategy,$grptime,implode("-",$grplist),$goto,$grppre,$annmsg_id,$dring,$needsconf,$remotealert_id,$toolate_id,$ringing,$pre_ring,$ddial,$changecid,$fixedcid);
 
@@ -84,7 +84,7 @@ if(isset($_POST['action'])){
             redirect_standard();
         }
         
-        //edit group - just delete and then re-add the extension
+        //editar grupo: simplemente eliminar y luego volver a agregar la extensión
         if ($action == 'edtGRP') {
             findmefollow_del($account);    
             findmefollow_add($account,$strategy,$grptime,implode("-",$grplist),$goto,$grppre,$annmsg_id,$dring,$needsconf,$remotealert_id,$toolate_id,$ringing,$pre_ring,$ddial,$changecid,$fixedcid);
@@ -112,7 +112,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay, '', $disable_add_button
 
 <!--div class="rnav"><ul>
 <?php 
-//get unique ring groups
+//obtener los ring groups únicos
 $gresults = findmefollow_allusers();
 $set_users = findmefollow_list();
 
@@ -137,7 +137,7 @@ if ($extdisplay == "") {
     ";
 } else {
     if ($extdisplay != "") {
-        // We need to populate grplist with the existing extension list.
+        // Necesitamos poblar grplist con la lista de extensiones existente.
         $extdisplay = ltrim($extdisplay,'GRP-');
         $followme_exten = $extdisplay;
 
@@ -175,7 +175,7 @@ if ($extdisplay == "") {
         echo "<h2>$title</h2>";
 
 
-        // Copied straight out of old code,let's see if it works?
+        // Copiado directamente del código antiguo, ¿veamos si funciona?
         //
         if (isset($amp_conf["AMPEXTENSIONS"]) && ($amp_conf["AMPEXTENSIONS"] == "deviceanduser")) {
             $editURL = $_SERVER['PHP_SELF'].'?display=users&extdisplay='.$extdisplay;
@@ -295,7 +295,7 @@ if ($extdisplay == "") {
                 </td>
             </tr>
 
-<?php if(function_exists('recordings_list')) { //only include if recordings is enabled?>
+<?php if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado?>
             <tr>
                 <td><a href="#" class="info"><?php echo __("Announcement")?><span><?php echo __("Message to be played to the caller before dialing this group.<br><br>To add additional recordings please use the \"System Recordings\" MENU to the left")?></span></a></td>
                 <td>
@@ -364,7 +364,7 @@ if ($extdisplay == "") {
                 </td>
             </tr>
 
-<?php if(function_exists('recordings_list')) { //only include if recordings is enabled?>
+<?php if(function_exists('recordings_list')) { //incluir solo si recordings está habilitado?>
             <tr>
                 <td><a href="#" class="info"><?php echo __("Remote Announce")?><span><?php echo __("Message to be played to the person RECEIVING the call, if 'Confirm Calls' is enabled.<br><br>To add additional recordings use the \"System Recordings\" MENU to the left")?></span></a></td>
                 <td>
@@ -437,7 +437,7 @@ if ($extdisplay == "") {
             <tr><td colspan="2"><br><h5><?php echo __("Destination if no answer")?></h5></td></tr>
 
 <?php 
-//draw goto selects
+//dibujar los selects de goto
 if (empty($goto)) {
     $goto = "ext-local,$extdisplay,dest";
 }
@@ -447,7 +447,7 @@ echo drawselects($goto,0);
             </table>
             </form>
 <?php         
-        } //end if action == delGRP
+        } //fin de if action == delGRP
         
 ?>
 <script>
@@ -482,7 +482,7 @@ function insertExten() {
     }
 
     textAreaAdjust(document.getElementById('grplist'));
-    // reset element
+    // restablecer el elemento
     document.getElementById('insexten').value = '';
 }
 
@@ -493,10 +493,10 @@ function checkGRP(theForm) {
     var msgInvalidRingStrategy = "<?php echo __('Only ringall, ringallv2, hunt and the respective -prim versions are supported when confirmation is checked'); ?>";
     var msgInvalidCID          = "<?php echo __('Invalid CID Number. Must be in a format of digits only with an option of E164 format using a leading "+"'); ?>";
 
-    // set up the Destination stuff
+    // configurar lo relacionado con los destinos
     setDestinations(theForm, 1);
 
-    // form validation
+    // validación del formulario
     defaultEmptyOK = false;    
     if (isEmpty(theForm.grplist.value))
         return warnInvalid(theForm.grplist, msgInvalidExtList);
@@ -532,5 +532,5 @@ function checkGRP(theForm) {
 }
 <?php echo js_display_confirmation_toasts(); ?>
 </script>
-</div> <!-- end div content, be sure to include script tags before -->
+</div> <!-- fin del div content, asegúrese de incluir las etiquetas script antes -->
 <?php echo form_action_bar($extdisplay); ?>

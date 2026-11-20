@@ -1,5 +1,5 @@
 #!/bin/bash
-# Marks the start of a run (SELinux denial window, recordings to clean) and checks the tools.
+# Marca el inicio de una ejecución (ventana de denegaciones de SELinux, grabaciones por limpiar) y comprueba las herramientas.
 . ./lib.sh
 date +%s > $T45/start
 [ -x $SIPP ] || { echo "ABORT: $SIPP missing (vm.sh builds SIPp 3.7.3 from source)"; exit 2; }

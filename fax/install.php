@@ -1,7 +1,7 @@
 <?php
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-//for translation only
+//solo para traducción
 if (false) {
 __("Dial System FAX");
 }
@@ -40,7 +40,7 @@ foreach ($sql as $statement){
 	}
 }
 
-//check for 2.6-style tables
+//verifica si hay tablas del estilo 2.6
 $sql='describe fax_incoming';
 $fields=$db->getAssoc($sql);
 if(array_key_exists('faxdestination',$fields)){
@@ -61,9 +61,9 @@ if(array_key_exists('faxdestination',$fields)){
 }
 unset($sql);
 
-/* migrate simu_fax from core to fax module, including in miscdests module in case it is being used as a destination.
-   this migration is a bit "messy" but assures that any simu_fax settings or destinations being used in the dialplan
-   will migrate silently and continue to work.
+/* migra simu_fax de core al módulo fax, incluido en el módulo miscdests por si se usa como destino.
+   esta migración es algo "desordenada" pero asegura que cualquier ajuste o destino de simu_fax usado en el dialplan
+   migre de forma silenciosa y siga funcionando.
  */
 outn(__("Moving simu_fax feature code from core.."));
 $check = $db->query("UPDATE featurecodes set modulename = 'fax' WHERE modulename = 'core' AND featurename = 'simu_fax'");
@@ -96,9 +96,9 @@ $fcc->setProvideDest();
 $fcc->update();
 unset($fcc);
 
-//check to make sure that min/maxrate and ecm are set; if not set them to defaults
+//verifica que min/maxrate y ecm estén establecidos; si no, los establece a los valores por defecto
 $settings=sql('SELECT * FROM fax_details', 'getAssoc', 'DB_FETCHMODE_ASSOC');
-$set=array();//never return a null value
+$set=array();//nunca devuelve un valor null
 foreach($settings as $setting => $value){$set[$setting]=$value['0'];}
 if(empty($set['minrate'])){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("minrate","14400")';}
 if(empty($set['maxrate'])){$sql[]='REPLACE INTO fax_details (`key`, `value`) VALUES ("maxrate","14400")';}
@@ -115,14 +115,14 @@ if(isset($sql)){
 	}
 }
 /*
-incoming columns:
+columnas de entrada:
 
 faxexten: disabled
           default (check what global is)
           device_num
 
-determine what default is, if a device then treat as that default device, if system
-then treat as it was system here, and if disabled then treat as that.
+determina cuál es el valor por defecto; si es un dispositivo, se trata como ese dispositivo por defecto; si es el sistema
+se trata como sistema aquí, y si está deshabilitado se trata como tal.
 
 legacy_email:
   null -> not in legacy mode
@@ -135,7 +135,7 @@ $legacy_settings = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 if(!DB::IsError($legacy_settings)) {
 	out(__("starting migration"));
 
-  // First step, need to get global settings and if not present use defaults
+  // Primer paso: hay que obtener los ajustes globales y, si no están presentes, usar los valores por defecto
   //
   $sql = "SELECT variable, value FROM globals WHERE variable IN ('FAX_RX', 'FAX_RX_EMAIL', 'FAX_RX_FROM')";
   $globalvars = $db->getAll($sql, DB_FETCHMODE_ASSOC);
@@ -147,12 +147,12 @@ if(!DB::IsError($legacy_settings)) {
   $fax_rx_email =    isset($global['FAX_RX_EMAIL']) ? $global['FAX_RX_EMAIL'] : '';
   $sender_address  = isset($global['FAX_RX_FROM'])  ? $global['FAX_RX_FROM'] : '';
 
-  // Now some sanity settings, can't email the fax if no email present
+  // Ahora algunos ajustes de sentido común: no se puede enviar el fax por email si no hay email
   if ($fax_rx_email == '') {
     $fax_rx = 'disabled';
   }
 
-  // TODO Update Module Defaults Here
+  // TODO Actualizar aquí los valores por defecto del módulo
   // insert_general_values()
   //
   $global_migrate = array();
@@ -187,17 +187,17 @@ if(!DB::IsError($legacy_settings)) {
       } else {
         $detectionwait = $row['wait'];
       }
-      // answer is '' on routes that never had fax detection
+      // answer es '' en rutas que nunca tuvieron detección de fax
       $detection = isset($detection_type[$row['answer']]) ? $detection_type[$row['answer']] : 'dahdi';
       switch ($row['faxexten']) {
         case 'disabled':
-          // continue; // go back to foreach for now
+          // continue; // volver al foreach por ahora
         break;
 
         case 'system':
           $legacy_email = $row['faxemail'] ? $row['faxemail'] : $fax_rx_email;
 
-          // Now some sanity, if faxemail is blank then it won't work and we treat as disabled
+          // Ahora algo de sentido común: si faxemail está en blanco no funcionará y se trata como deshabilitado
           //
           if (!$legacy_email) {
             continue 2;
@@ -274,7 +274,7 @@ if(!DB::IsError($legacy_settings)) {
 	out(__("already done"));
 }
 
-//migrate the faxemail field to allow emails longer than 50 characters
+//migra el campo faxemail para permitir emails de más de 50 caracteres
 $sql = 'describe fax_users';
 $fields = $db->getAssoc($sql);
 if (array_key_exists('faxemail',$fields) && $fields['faxemail'][0] == 'varchar(50)') {
@@ -288,7 +288,7 @@ if (array_key_exists('faxemail',$fields) && $fields['faxemail'][0] == 'varchar(5
 	}
 }
 
-//add attachformat field...
+//agrega el campo attachformat...
 if (!array_key_exists('faxattachformat', $fields)){
 	out(__('Migrating fax_users table to add faxattachformat...'));
 	$sql = 'ALTER TABLE fax_users ADD faxattachformat varchar(10) default NULL';

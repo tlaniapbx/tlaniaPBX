@@ -1,12 +1,12 @@
 <?php
 /*
- * CEL columns wide enough for what Asterisk writes (found on a real server):
- * in a bridge with several channels (paging, conferences) cel.peer holds the
- * comma-separated list of the other channels (~110 chars for a 2-member
- * page), and appdata holds whole Dial strings. With varchar(80)/varchar(240)
- * strict MariaDB refused the INSERT ("CEL failed: INSERT INTO cel ...") and
- * the event was lost. New tables are created wider and the cdr module
- * install widens existing ones.
+ * Columnas CEL lo bastante anchas para lo que escribe Asterisk (hallado en un servidor real):
+ * en un bridge con varios canales (paging, conferencias) cel.peer contiene la
+ * lista separada por comas de los demás canales (~110 caracteres para un paging de
+ * 2 miembros), y appdata contiene cadenas Dial completas. Con varchar(80)/varchar(240)
+ * MariaDB en modo estricto rechazaba el INSERT ("CEL failed: INSERT INTO cel ...") y
+ * el evento se perdía. Las tablas nuevas se crean más anchas y la instalación del módulo cdr
+ * ensancha las existentes.
  * Usage: php framework/tests/cel_schema_test.php
  */
 $repo = dirname(__DIR__, 2);

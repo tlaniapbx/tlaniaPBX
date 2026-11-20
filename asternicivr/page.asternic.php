@@ -2,13 +2,13 @@
 if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /*
- * The settings getter that used to feed this page (and the
- * asternicivr_options table it read, plus the asternicivr_configprocess save
- * handler) was removed upstream when this module became an Advanced Setting
- * (IVR_REGISTER_OPTIONS_ASTERNIC); the menu entry went with it. This page
- * only remains reachable through a direct ?display=asternic request, so
- * degrade to an explicit notice instead of fatalling on the missing function
- * (a PHP 8 fatal on undefined function).
+ * La función que antes alimentaba esta página (junto con la tabla
+ * asternicivr_options que leía y el manejador de guardado asternicivr_configprocess) se eliminó
+ * upstream cuando este módulo pasó a ser una Advanced Setting
+ * (IVR_REGISTER_OPTIONS_ASTERNIC); la entrada de menú se fue con ella. Esta página
+ * solo sigue accesible mediante una solicitud directa ?display=asternic, por lo que
+ * se degrada a un aviso explícito en lugar de fallar por la función inexistente
+ * (un fatal de PHP 8 por función no definida).
  */
 echo '<h2 id="title">' . __('Asternic IVR') . '</h2>';
 echo '<div class="notification is-warning"><p>'

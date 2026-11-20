@@ -4,7 +4,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	Copyright 2013 Schmooze Com Inc.
 //
 function miscapps_contexts() {
-	// return an associative array with context and description
+	// devuelve un arreglo asociativo con el contexto y la descripción
 	foreach (miscapps_list() as $row) {
 		$contexts[] = array(
 			'context' => 'app-miscapps-'.$row['miscapps_id'], 
@@ -36,9 +36,9 @@ function miscapps_get_config($engine) {
 }
 
 
-/**  Get a list of all miscapps
- * Optional parameter is get_ext. Potentially slow, because each row is extracted from the featurecodes table
- * one-by-one
+/**  Obtiene una lista de todos los miscapps
+ * El parámetro opcional es get_ext. Potencialmente lento, porque cada fila se extrae de la tabla featurecodes
+ * una por una
  */
 function miscapps_list($get_ext = false) {
 	global $db;
@@ -67,7 +67,7 @@ function miscapps_get($miscapps_id) {
 		die_issabelpbx($row->getMessage()."<br><br>Error selecting row from miscapps");	
 	}
 	
-	// we want to get the ext from featurecodes
+	// queremos obtener la ext de featurecodes
 	$fc = new featurecode('miscapps', 'miscapp_'.$row['miscapps_id']);
 	$row['ext'] = $fc->getDefault();
 	$row['enabled'] = $fc->isEnabled();
@@ -85,12 +85,12 @@ function miscapps_add($description, $ext, $dest) {
 	if(DB::IsError($result)) {
 		die_issabelpbx($result->getMessage().$sql);
 	}
-	//get id..
+	//obtener id..
 	$sql = ( preg_match("/qlite/",$amp_conf["AMPDBENGINE"]) ? 'SELECT last_insert_rowid()' : 'SELECT LAST_INSERT_ID()');
 	$miscapps_id = $db->getOne($sql);
 
 	if (DB::IsError($miscapps_id)) {
-		//TODO -- handle this
+		//TODO -- manejar esto
 	}
 	
 	$fc = new featurecode('miscapps', 'miscapp_'.$miscapps_id);

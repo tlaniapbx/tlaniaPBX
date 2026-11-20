@@ -1,16 +1,16 @@
 <?php
 /*
- * Deterministic test for the MySQL lookup AGI (S12) that replaces MYSQL()
- * (app_mysql, gone in Asterisk 21+) in the cidlookup and dynroute modules.
- * - The generated dialplan calls AGI(issabelpbx-mysql-lookup.php,...) and
- *   holds no MYSQL( call and no source password.
- * - The AGI substitutes [NUMBER] and ${VAR} placeholders with SQL-escaped
- *   channel values.
- * - The AGI reads the asterisk DB credentials from amportal.conf, loads the
- *   source row by id and sets the target variable (and fetchid), with stubs.
- * - Optional integration case against a reachable local MariaDB/MySQL
- *   (MYSQL_LOOKUP_TEST_DSN="host:port:user:pass"), skipped otherwise.
- * Run: php framework/tests/mysql_lookup_test.php  (exit 1 on any failure)
+ * Prueba determinista del AGI de consulta MySQL (S12) que reemplaza a MYSQL()
+ * (app_mysql, eliminado en Asterisk 21+) en los módulos cidlookup y dynroute.
+ * - El dialplan generado llama a AGI(issabelpbx-mysql-lookup.php,...) y
+ *   no contiene ninguna llamada a MYSQL( ni contraseña de la fuente.
+ * - El AGI sustituye los marcadores [NUMBER] y ${VAR} por valores de
+ *   canal con escape SQL.
+ * - El AGI lee las credenciales de la BD de asterisk desde amportal.conf, carga la
+ *   fila de la fuente por id y asigna la variable de destino (y fetchid), con stubs.
+ * - Caso opcional de integración contra un MariaDB/MySQL local alcanzable
+ *   (MYSQL_LOOKUP_TEST_DSN="host:port:user:pass"), omitido en caso contrario.
+ * Ejecutar: php framework/tests/mysql_lookup_test.php  (exit 1 ante cualquier fallo)
  */
 error_reporting(E_ALL);
 $repo = dirname(__DIR__, 2);
@@ -31,7 +31,7 @@ function check($name, $ok, $detail = '') {
 
 $agi_file = $repo.'/framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php';
 
-/* ---- 1. generated dialplan ---------------------------------------------- */
+/* ---- 1. dialplan generado ---------------------------------------------- */
 
 define('ISSABELPBX_IS_AUTH', true);
 define('DB_FETCHMODE_ASSOC', 2);
@@ -111,13 +111,13 @@ check('dynroute dialplan keeps the result variable and the fetchid GotoIf',
 check('dynroute dialplan keeps the destination GotoIf', strpos($dyn_conf, 'GotoIf($["${dynroute}" = "1"]?ext-local,100,1)') !== false);
 check('dynroute dialplan no longer emits the app_mysql NoOp', strpos($dyn_conf, 'app_mysql') === false);
 
-/* ---- 2. query building -------------------------------------------------- */
+/* ---- 2. construcción de consultas -------------------------------------------------- */
 
 check('lookup AGI exists', is_file($agi_file));
 check('lookup AGI is executable', is_file($agi_file) && is_executable($agi_file));
 check('lookup AGI starts with a php shebang', is_file($agi_file) && strncmp(file_get_contents($agi_file), "#!/usr/bin/env php\n", 19) === 0);
 if (is_file($agi_file)) {
-	require $agi_file; // must define functions only, not run the AGI
+	require $agi_file; // debe definir solo funciones, no ejecutar el AGI
 }
 check('requiring the AGI does not run it (no output, no AGI read)', true);
 
@@ -164,7 +164,7 @@ if ($fn_ok) {
 	check('a lone $ is kept literally', $q === 'SELECT 5 $ 3', $q);
 }
 
-/* ---- 3. credentials, source row and the AGI flow (stubs) ---------------- */
+/* ---- 3. credenciales, fila de la fuente y flujo del AGI (stubs) ---------------- */
 
 $tmp = rtrim(sys_get_temp_dir(), '/').'/mysql_lookup_test.'.getmypid().'.'.mt_rand();
 mkdir($tmp, 0700);
@@ -204,7 +204,7 @@ class FakeAgi {
 	public $log = array();
 	public function __construct($vars) { $this->vars = $vars; }
 	public function get_full_variable($token) {
-		// the AGI asks for ${BASE64_ENCODE(<expression>)}; decode the wrapper like Asterisk would
+		// el AGI pide ${BASE64_ENCODE(<expresión>)}; decodificar el envoltorio como lo haría Asterisk
 		if (preg_match('/^\$\{BASE64_ENCODE\((.*)\)\}$/s', $token, $m)) {
 			$this->asked[] = $m[1];
 			return base64_encode(isset($this->vars[$m[1]]) ? $this->vars[$m[1]] : '');
@@ -260,7 +260,7 @@ if ($have) {
 		return $next;
 	};
 
-	/* success: cidlookup */
+	/* éxito: cidlookup */
 	$src = new FakeLink(array(array('name' => 'ACME Corp')));
 	$results = array(new FakeLink(array($cid_row)), $src);
 	$connects = array();
@@ -280,7 +280,7 @@ if ($have) {
 	check('run: channel values are read only through ${BASE64_ENCODE(...)}',
 		$agi->asked === array('${CALLERID(num)}') && $agi->raw === array(), var_export(array($agi->asked, $agi->raw), true));
 
-	/* a value with a newline and ")" arrives intact (it would desync a plain AGI reply) */
+	/* un valor con salto de línea y ")" llega intacto (desincronizaría una respuesta AGI simple) */
 	$src = new FakeLink(array(array('name' => 'X')));
 	$results = array(new FakeLink(array($cid_row)), $src);
 	$connects = array();
@@ -289,7 +289,7 @@ if ($have) {
 	check('run: newline and ")" in a channel value reach the query intact and escaped',
 		$src->queries === array("SELECT name FROM people WHERE phone='1)\n200 result=1 (evil'"), implode(' | ', $src->queries));
 
-	/* success: dynroute, no row */
+	/* éxito: dynroute, sin fila */
 	$dyn = dynroute_row();
 	$src = new FakeLink(array());
 	$results = array(new FakeLink(array($dyn)), $src);
@@ -299,7 +299,7 @@ if ($have) {
 		$agi->set === array('fetchid' => '0'), var_export($agi->set, true));
 	check('run: dynroute query substitutes [NUMBER] and [DID]', $src->queries === array("SELECT dest FROM r WHERE num='100' AND d=\"555\""), implode(' | ', $src->queries));
 
-	/* failure: source DB unreachable */
+	/* fallo: BD de origen inalcanzable */
 	$results = array(new FakeLink(array($cid_row)), "Access denied for user 'ciduser'@'pbx' (using password: YES)");
 	$agi = new FakeAgi(array());
 	issabelpbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
@@ -308,14 +308,14 @@ if ($have) {
 	check('run: connect failure logs one line', count($agi->log) === 1, $log);
 	check('run: the log has no password', strpos($log, 'CidS3cret') === false && strpos($log, 'Ast Pass') === false, $log);
 
-	/* failure: query error */
+	/* fallo: error de consulta */
 	$src = new FakeLink(false);
 	$results = array(new FakeLink(array($cid_row)), $src);
 	$agi = new FakeAgi(array());
 	issabelpbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
 	check('run: query failure sets only fetchid 0 and logs one line', $agi->set === array('fetchid' => '0') && count($agi->log) === 1, var_export($agi, true));
 
-	/* refused arguments: no DB connection at all */
+	/* argumentos rechazados: ninguna conexión a la BD */
 	foreach (array(
 		'unknown module' => array('voicemail', '3', 'CALLERID(name)'),
 		'non-numeric id' => array('cidlookup', '3 OR 1', 'CALLERID(name)'),
@@ -330,7 +330,7 @@ if ($have) {
 		check("run: $label is refused without connecting", $connects === array() && $agi->set === array('fetchid' => '0') && count($agi->log) === 1, var_export($agi, true));
 	}
 
-	/* a row of another source type is not run */
+	/* una fila de otro tipo de fuente no se ejecuta */
 	$other = $cid_row;
 	$other['sourcetype'] = 'http';
 	$results = array(new FakeLink(array($other)));
@@ -340,7 +340,7 @@ if ($have) {
 	check('run: a non-mysql source is not queried', count($connects) === 1 && $agi->set === array('fetchid' => '0'), var_export($connects, true));
 }
 
-/* ---- 4. optional integration -------------------------------------------- */
+/* ---- 4. integración opcional -------------------------------------------- */
 
 $dsn = getenv('MYSQL_LOOKUP_TEST_DSN');
 if ($have && $dsn !== false && $dsn !== '' && function_exists('issabelpbx_mysql_lookup_connect')) {

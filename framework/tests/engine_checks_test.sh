@@ -1,9 +1,9 @@
 #!/bin/bash
-# issabelpbx_engine checks found by ShellCheck (2026-11-17):
-#  - check_asterisk(): `pid_length == "0" -a != ""` could never be true, so a
-#    failed start was never reported; pidof prints nothing when not running.
-#  - cd "$progdir"/"$sv_pwd" quoted with || exit; module_admin args and the
-#    extensions* glob quoted.
+# Comprobaciones de issabelpbx_engine halladas por ShellCheck (2026-11-17):
+#  - check_asterisk(): `pid_length == "0" -a != ""` nunca podía ser verdadero, así que un
+#    arranque fallido nunca se informaba; pidof no imprime nada cuando no está en ejecución.
+#  - cd "$progdir"/"$sv_pwd" entrecomillado con || exit; los argumentos de module_admin y el
+#    glob extensions* entrecomillados.
 # Usage: bash framework/tests/engine_checks_test.sh
 fails=0
 check() { if [ "$2" = 0 ]; then echo "PASS: $1"; else echo "FAIL: $1${3:+ — $3}"; fails=$((fails+1)); fi; }
@@ -12,7 +12,7 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/engine_checks.XXXXXX"); trap 'rm -rf "$tmp"' EX
 fn=$(sed -n '/^check_asterisk() {$/,/^}$/p' "$ENGINE")
 [ -n "$fn" ]; check "check_asterisk() found" $?
 mkdir -p "$tmp/bin"
-printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/pidof"           # asterisk not running: no output
+printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/pidof"           # asterisk no está en ejecución: sin salida
 printf '#!/bin/sh\necho "killall $*" >> "%s/killall.log"\n' "$tmp" > "$tmp/bin/killall"
 chmod +x "$tmp/bin/pidof" "$tmp/bin/killall"
 out=$(PATH="$tmp/bin:$PATH" PIDOF="$tmp/bin/pidof" ASTLOGDIR=/var/log/asterisk bash -c "$fn"'
@@ -28,7 +28,7 @@ grep -q 'cd "\$progdir" || exit 1' "$ENGINE" && grep -q 'cd "\$sv_pwd" || exit 1
 check "cd to progdir/sv_pwd quoted with || exit" $?
 grep -q 'module_admin" "\$3" \${4:+"\$4"}' "$ENGINE" && grep -q 'for i in "\$ASTETCDIR"/extensions\*' "$ENGINE"
 check "module_admin args and extensions* glob quoted" $?
-# externalip: only an address-shaped token is printed; failure exits 1
+# externalip: solo se imprime un token con forma de dirección; el fallo termina con 1
 ext=$(sed -n '/^[[:space:]]*externalip|extip)$/,/^[[:space:]]*;;$/p' "$ENGINE")
 for reply in '<html><body>203.0.113.7</body></html>' '$(id)<b>evil</b>' ''; do
 	printf '#!/bin/sh\nprintf "%%s" %q\n' "$reply" > "$tmp/bin/curl"; chmod +x "$tmp/bin/curl"

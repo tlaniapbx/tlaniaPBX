@@ -7,7 +7,7 @@ class queues_conf {
 	var $_queues_general = array();
 	var $_queues_additional = array();
 
-	// IssabelPBX magic ::create() call
+	// llamada ::create() mágica de IssabelPBX
 	public static function create() {
 		if (!isset(self::$obj))
 			self::$obj = new queues_conf();
@@ -15,13 +15,13 @@ class queues_conf {
 		return self::$obj;
 	}
 
-	// Load the static object when created.
+	// Cargar el objeto estático al crearse.
 	public function __construct() {
 		self::$obj = $this;
 	}
 
-	// return an array of filenames to write
-	// files named like pinset_N
+	// devolver un arreglo de nombres de archivo a escribir
+	// archivos con nombre como pinset_N
 	function get_filename() {
 		$files = array(
 			'queues_additional.conf',
@@ -30,7 +30,7 @@ class queues_conf {
 		return $files;
 	}
 	
-	// return the output that goes in each of the files
+	// devolver la salida que va en cada uno de los archivos
 	function generateConf($file) {
 		global $version;
 
@@ -59,20 +59,20 @@ class queues_conf {
 
 		$additional = "";
 		$output = "";
-		// Asterisk 1.4 does not like blank assignments so just don't put them there
+		// A Asterisk 1.4 no le gustan las asignaciones en blanco, así que no ponerlas
 		//
 		$ver12 = version_compare($ast_version, '1.4', 'lt');
 		$ver16 = version_compare($ast_version, '1.6', 'ge');
 		$ast_ge_14_25 = version_compare($ast_version,'1.4.25','ge');
 		$ast_ge_18 = version_compare($ast_version,'1.8','ge');
-		// Asterisk 12 removed eventwhencalled/eventmemberstatus (events are
-		// always sent) and Asterisk 21 removed monitor-type (MixMonitor only):
-		// app_queue logs "Unknown keyword" for each of them on every reload
+		// Asterisk 12 eliminó eventwhencalled/eventmemberstatus (los eventos
+		// siempre se envían) y Asterisk 21 eliminó monitor-type (solo MixMonitor):
+		// app_queue registra "Unknown keyword" por cada uno de ellos en cada recarga
 		$ast_ge_12 = version_compare($ast_version,'12','ge');
 		$ast_ge_21 = version_compare($ast_version,'21','ge');
 		
-		// legacy but in case someone was using this we will leave it
-		//TODO: abstract getters/setters from business logic
+		// heredado, pero por si alguien lo usaba lo dejamos
+		//TODO: abstraer getters/setters de la lógica de negocio
 		$sql = "SELECT keyword,data FROM queues_details WHERE id='-1' AND keyword <> 'account'";
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if($db->IsError($results)) {
@@ -111,13 +111,13 @@ class queues_conf {
 		foreach ($results as $result) {
 			$output .= "[".$result[0]."]\n";
 
-			// passing 2nd param 'true' tells queues_get to send back only queue_conf required params
-			// and nothing else
+			// pasar el 2.º parámetro 'true' le indica a queues_get que devuelva solo los parámetros requeridos por queue_conf
+			// y nada más
 			//
 			$results2 = queues_get($result[0], true);
 
-			// memebers is an array of members so we set it asside and remove it
-			// and then generate each later
+			// memebers es un arreglo de miembros, así que lo apartamos y lo quitamos
+			// y luego generamos cada uno más adelante
 			//
 			$members = $results2['member'];
 			unset($results2['member']);
@@ -132,7 +132,7 @@ class queues_conf {
 							if ($data == 'none') {
 								$data = 0;
 							}
-							// no break, fallthrough to default
+							// sin break, pasa al default (fallthrough)
 						default:
 							$output .= $keyword."=".$data."\n";
 							break;
@@ -165,7 +165,7 @@ class queues_conf {
 							if ($data == 'none') {
 								$data = 0;
 							}
-							// no break, fallthrough to default
+							// sin break, pasa al default (fallthrough)
 						default:
 							if (strpos($keyword, 'cron_') === FALSE) {
 								$output .= $keyword."=".$data."\n";
@@ -175,7 +175,7 @@ class queues_conf {
 				}
 			}
 			
-			// Now pull out all the memebers, one line for each
+			// Ahora extraer todos los miembros, una línea por cada uno
 			//
 			if ($ast_ge_18 || $amp_conf['USEQUEUESTATE']) {
 				foreach ($members as $member) {
@@ -227,9 +227,9 @@ class queues_conf {
 			$output .= $additional."\n";
 		}
 
-		// Before returning the results, do an integrity check to see
-		// if there are any truncated compound recrodings and if so
-		// crate a noticication.
+		// Antes de devolver los resultados, hacer una comprobación de integridad para ver
+		// si hay grabaciones compuestas truncadas y, de ser así,
+		// crear una notificación.
 		//
 		$nt = notifications::create($db);
 

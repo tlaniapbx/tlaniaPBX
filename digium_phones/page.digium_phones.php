@@ -14,8 +14,8 @@ $error = array();
 
 
 /**
- * AJAX post will render devicephonebooks_-1 as devicephonebooks_[0]=1
- * instead of devicephonebooks[0]='-1'.  Duct taping can of worms here.
+ * El POST AJAX renderiza devicephonebooks_-1 como devicephonebooks_[0]=1
+ * en lugar de devicephonebooks[0]='-1'. Aquí se parchea con cinta adhesiva un nido de problemas.
 */
 if (!empty($_POST['devicephonebooks_'])) {
 
@@ -37,14 +37,14 @@ if (!empty($_POST['devicenetworks_'])) {
 
 
 /**
- * The following if statements check for when a form has been submitted. There
- * are 2 possible forms: general, editline. These conditions
- * check for each form's submit button value. If none are true, then no form
- * has been submitted. Depending on if the information and updating are
- * successful, $_GET['digium_phones_form'] will be changed to reflect which page to
- * load. Properly submitted forms that update properly will result in returning
- * to the default digium_phones page. Errors with values or updating will result in
- * returning to the form page with the submitted information auto-filled.
+ * Los siguientes if verifican cuándo se envió un formulario. Hay
+ * 2 formularios posibles: general, editline. Estas condiciones
+ * revisan el valor del botón de envío de cada formulario. Si ninguna es verdadera, no
+ * se envió ningún formulario. Según si la información y la actualización
+ * tuvieron éxito, $_GET['digium_phones_form'] cambiará para reflejar qué página
+ * cargar. Los formularios enviados correctamente y actualizados bien resultarán en volver
+ * a la página digium_phones por defecto. Los errores con los valores o la actualización resultarán en
+ * volver a la página del formulario con la información enviada rellenada automáticamente.
  */
 if (isset($_POST['general_submit'])) {
 	$gen = array();
@@ -388,7 +388,7 @@ if (isset($_POST['general_submit'])) {
 
 	if (!empty($_POST['permissions'])) foreach ($_POST['permissions'] as $deviceid=>$perm) {
 		if ($perm == "none") {
-			// There's no need to write this out.
+			// No hace falta escribir esto.
 			continue;
 		}
 
@@ -451,7 +451,7 @@ if (isset($_POST['general_submit'])) {
 		$kv = preg_split('/=/', $entry);
 
 		if (in_array($kv[0], $settings)) {
-			/* Don't let them override our setting names. */
+			/* No dejar que sobrescriban los nombres de nuestros ajustes. */
 			continue;
 		}
 
@@ -570,9 +570,9 @@ if (isset($_POST['general_submit'])) {
 }
 
 /**
- * Download the selected firmware and install package.
- * Shows progress indicator in iframe window.
- * @return error string describing problem or null
+ * Descarga el firmware seleccionado e instala el paquete.
+ * Muestra un indicador de progreso en una ventana iframe.
+ * @return cadena de error que describe el problema, o null
 */
 function download_firmware($selected, $version_info, $firmware_manager) {
 	$version = null;
@@ -699,7 +699,7 @@ if (isset($_GET['user_image'])) {
 			echo '<option value="'.$version['version'].'">'.$version['version'].' '.$version['date'].' for: '.$version['models'].'</option>';
 		}
 		echo '</select><br />';
-		// jquery is not loaded inside iframe, so go oldschool javascript to get value
+		// jquery no se carga dentro del iframe, así que se usa javascript clásico para obtener el valor
 		echo '<input type="button" value="Download" onClick="parent.perform_download(document.getElementById(\'firmware_select\').value);"/>';
 		echo '</div>';
 	} else if ($_GET['update_firmware'] == 'download') {
@@ -758,8 +758,8 @@ if (isset($_GET['user_image'])) {
 <?php
 	} else {
 		/**
-		 * The following switch statement determines what to render. This
-		 * determination is dependent on the digium_phones_form variable.
+		 * La siguiente sentencia switch determina qué renderizar. Esta
+		 * determinación depende de la variable digium_phones_form.
 		 */
 		switch($page) {
 		case 'phones_edit':
@@ -807,6 +807,6 @@ if (isset($_GET['user_image'])) {
 			break;
 		}
 	}
-	echo '</div>'; // content
+	echo '</div>'; // contenido
 }
 ?>

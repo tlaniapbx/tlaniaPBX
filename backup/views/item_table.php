@@ -2,7 +2,7 @@
 $html = '';
 $table = new CI_Table;
 
-//item table
+//tabla de elementos
 $table->set_template(array('table_open' => '<table class="is-striped table is-narrow" id="template_table">'));
 //$table->set_heading(__('Type'), __('Path/DB'), __('Exclude'), __('Delete'));
 $table->set_heading(__('Type'), __('Path/DB'), __('Exclude'), array('style'=>'width:3.5em;', 'data'=> ''));
@@ -25,7 +25,7 @@ if ($immortal != 'true') {
 
 
 
-//include javascript variables for add button
+//incluye las variables javascript para el botón de agregar
 $html	.= '<script type="text/javascript">';
 $file	= backup_template_generate_tr('TR_UID', array('type' => 'file', 'path' => '', 'exclude' => array()), '', true);
 $dir	= backup_template_generate_tr('TR_UID', array('type' => 'dir', 'path' => '', 'exclude' => array()), '', true);

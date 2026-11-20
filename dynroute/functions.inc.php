@@ -25,7 +25,7 @@ function dynroute_init() {
     global $db;
     global $amp_conf;
 
-    // Check to make sure that install.sql has been run
+    // Verificar que se haya ejecutado install.sql
     $sql = "SELECT displayname from dynroute where displayname='__install_done' LIMIT 1";
 
     $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
@@ -38,21 +38,21 @@ function dynroute_init() {
     }
     
     if (!isset($results[0])) {
-        // Note: There's an invalid entry created, __invalid, after this is run,
-        // so as long as this has been run _once_, there will always be a result.
+        // Nota: se crea una entrada inválida, __invalid, después de ejecutarlo,
+        // así que mientras se haya ejecutado _una_ vez, siempre habrá un resultado.
 
 		$result = sql("INSERT INTO dynroute (displayname) VALUES ('__install_done')");
 		needreload();
     }
 }
 
-// The destinations this module provides
-// returns a associative arrays with keys 'destination' and 'description'
+// Los destinos que provee este módulo
+// devuelve un arreglo asociativo con las claves 'destination' y 'description'
 function dynroute_destinations() {
-	//get the list of routes 
+	//obtener la lista de rutas 
 	$results = dynroute_list();
 
-	// return an associative array with destination and description
+	// devuelve un arreglo asociativo con el destino y la descripción
 	if (isset($results)) {
 		foreach($results as $result){
 			$extens[] = array('destination' => 'dynroute-'.$result['dynroute_id'].',s,1', 'description' => $result['displayname']);
@@ -116,11 +116,11 @@ function dynroute_get_config($engine) {
 			if(is_array($dynroutelist)) {
 				foreach($dynroutelist as $item) {
 					$id = "dynroute-".$item['dynroute_id'];
-					$query = '';   // sourcetype none/unknown: no lookup query
+					$query = '';   // sourcetype none/unknown: sin consulta de búsqueda
 					$details = dynroute_get_details($item['dynroute_id']);	
 					if ($item['sourcetype']=='mysql') {
 						if (version_compare($version, "1.6", "lt")) {
-		                                                  //Escaping MySQL query - thanks to http://www.asteriskgui.com/index.php?get=utilities-mysqlscape
+		                                                  //Escapando la consulta MySQL, gracias a http://www.asteriskgui.com/index.php?get=utilities-mysqlscape
 		                                                  $replacements = array (
 		                                                        '\\' => '\\\\',
 		                                                        '"' => '\\"',
@@ -146,7 +146,7 @@ function dynroute_get_config($engine) {
 					if ($item['sourcetype']=='agi') {
 						$query = str_replace('"','\"',$item['agi_query']);
 					}
-					// above quote substitution is not done for astvar - the user must input the exact syntax
+					// la sustitución de comillas anterior no se hace para astvar: el usuario debe ingresar la sintaxis exacta
 					if ($item['sourcetype']=='astvar') {
 						$query = $item['astvar_query'];
 					}
@@ -167,8 +167,8 @@ function dynroute_get_config($engine) {
 						if ($item['chan_var_name'] != '')
 							$ext->add($id, 's', '', new ext_setvar('__DYNROUTE_'.$item['chan_var_name'], '${dtmfinput}'));
                                         }
-					// MYSQL() (app_mysql) is gone since Asterisk 21: the AGI reads this
-					// source by id, so its credentials stay out of the dialplan
+					// MYSQL() (app_mysql) ya no existe desde Asterisk 21: el AGI lee esta
+					// fuente por id, así que sus credenciales quedan fuera del dialplan
 					if ($item['sourcetype']=='mysql' && $item['mysql_host']!='' && $item['mysql_query']!='')
 					{
 						$ext->add($id, 's', '', new ext_setvar('fetchid', '0'));
@@ -237,7 +237,7 @@ function dynroute_get_dynroute_id($name) {
 	global $db;
 	$res = $db->getRow("SELECT dynroute_id from dynroute where displayname='$name'");
 	if (count($res) == 0) {
-		// It's not there. Create it and return the ID
+		// No existe. Crearlo y devolver el ID
 		sql("INSERT INTO dynroute (displayname )  values('$name')");
 		$res = $db->getRow("SELECT dynroute_id from dynroute where displayname='$name'");
         sql("INSERT INTO dynroute_dests (dynroute_id,selection,default_dest,dest) VALUES ($res[0],'','y','app-blackhole,hangup,1')");
@@ -248,13 +248,13 @@ function dynroute_get_dynroute_id($name) {
 
 function dynroute_add_command($id, $cmd, $dest, $default_dest) {
 	global $db;
-	// Does it already exist?
+	// ¿Ya existe?
 	$res = $db->getRow("SELECT * from dynroute_dests where dynroute_id='$id' and selection='$cmd' and default_dest='$default_dest'");
 	if (is_null($res)) {
-		// Just add it.
+		// Solo agregarlo.
 		sql("INSERT INTO dynroute_dests (dynroute_id, selection, default_dest, dest) VALUES('$id', '$cmd', '$default_dest', '$dest')");
 	} else {
-		// Update it.
+		// Actualizarlo.
 		sql("UPDATE dynroute_dests SET dest='$dest' where dynroute_id='$id' and selection='$cmd' and default_dest='$default_dest'");
 	}
 }
@@ -267,7 +267,7 @@ function dynroute_do_edit($id, $post) {
         $mysql_query = $db->escapeSimple($post['mysql_query']);
         $mysql_username = $db->escapeSimple($post['mysql_username']);
         $mysql_password = $db->escapeSimple($post['mysql_password'] ?? '');
-        // the edit form never shows the stored password: blank keeps it
+        // el formulario de edición nunca muestra la contraseña guardada: en blanco se conserva
         $mysql_password_set = ($id == '' || (isset($post['mysql_password']) && $post['mysql_password'] !== ''))
                 ? "mysql_password='$mysql_password'," : '';
         $odbc_func = $db->escapeSimple($post['odbc_func']);
@@ -287,7 +287,7 @@ function dynroute_do_edit($id, $post) {
         $chan_var_name = isset($post['chan_var_name'])?$post['chan_var_name']:'';
         $chan_var_name_res = isset($post['chan_var_name_res'])?$post['chan_var_name_res']:'';
 
-        // INSERT IF id is not supplied
+        // INSERT SI no se suministra el id
         if($id=='') {
             sql("INSERT INTO dynroute (displayname )  values('$displayname')");
             $res = $db->getRow("SELECT dynroute_id from dynroute where displayname='$displayname'");
@@ -320,20 +320,20 @@ function dynroute_do_edit($id, $post) {
 	";
 	sql($sql);
 
-	// Delete all the old dests
+	// Eliminar todos los destinos antiguos
 	sql("DELETE FROM dynroute_dests where dynroute_id='$id'");
-	// Now, lets find all the goto's in the post. Destinations return gotoN => foo and get fooN for the dest.
-	// Is that right, or am I missing something?
+	// Ahora, busquemos todos los goto en el post. Los destinos devuelven gotoN => foo y se obtiene fooN para el destino.
+	// ¿Es correcto o me falta algo?
 
 	$first_option=true;
 	foreach(array_keys($post) as $var) {
 		if (preg_match('/goto(\d+)/', $var, $match)) {
-			// This is a really horrible line of code. take N, and get value of fooN. See above. Note we
-			// get match[1] from the preg_match above
-             $dest = $post[$post[$var]] ?? null;   // gotoN without a chosen destination
+			// Esta es una línea de código realmente horrible: tomar N y obtener el valor de fooN. Ver arriba. Nótese que
+			// match[1] viene del preg_match de arriba
+             $dest = $post[$post[$var]] ?? null;   // gotoN sin un destino elegido
              $option_field = 'option'.$match[1];
 			 $cmd = isset($post[$option_field])?$post[$option_field]:'';
-			// Debugging if it all goes pear shaped.
+			// Depuración por si todo sale mal.
             // print "I think pushing $cmd does $dest<br>\n";
 
 			if ($first_option)  {
