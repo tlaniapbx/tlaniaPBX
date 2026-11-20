@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        17
+Release:        18
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,11 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-18
+- core no longer writes the PJSIP endpoint option stir_shaken=off (the default): Asterisk 24
+  does not support the option any more and logged "Option 'stir_shaken' is no longer
+  supported" for every endpoint on every configuration load. Other values are written as before.
+
 * Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-17
 - dahdiconfig: the DAHDI page filled the log with PHP 8 warnings for any newly detected
   digital span (framing, coding and additional_groups are not stored yet: undefined keys,

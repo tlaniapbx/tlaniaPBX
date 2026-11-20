@@ -6,6 +6,14 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //    Copyright 2018 Issabel Foundation
 //
 
+/* La opción de endpoint stir_shaken solo se escribe si existe stir_shaken.conf (lo trae el
+ * paquete de Asterisk) y su valor no es "off". Asterisk 24 ya no soporta la opción (usa
+ * stir_shaken_profile) y avisaba "Option 'stir_shaken' is no longer supported" en cada carga y por
+ * cada endpoint; "off" es el valor por defecto, así que no hace falta escribirlo. */
+function core_pjsip_stir_shaken_wanted($value, $conf = '/etc/asterisk/stir_shaken.conf') {
+    return file_exists($conf) && strtolower(trim((string)$value)) !== 'off';
+}
+
 class core_conf {
     var $_sip_general    = array();
     var $_sip_additional = array();
@@ -854,7 +862,7 @@ class core_conf {
                             $output3[]=$kw."=".$option;
                             break;
                         case 'stir_shaken':
-                            if(file_exists("/etc/asterisk/stir_shaken.conf")) {
+                            if(core_pjsip_stir_shaken_wanted($result2['data'])) {
                                 $output1[] = $result2['keyword']."=".$result2['data'];
                             }
                             break;
@@ -995,7 +1003,7 @@ class core_conf {
            } else if ($keyword == "user_eq_phone") {
                $endp[$channelid]['user_eq_phone']=$data;
            } else if ($keyword == "stir_shaken") {
-               if(file_exists("/etc/asterisk/stir_shaken.conf")) {
+               if(core_pjsip_stir_shaken_wanted($data)) {
                    $endp[$channelid]['stir_shaken'] = $data;
                }
            }
