@@ -336,6 +336,13 @@ function fax_sanitize_callerid($callerid) {
     return preg_replace('/[^'.fax_callerid_allowed_chars().']/', '', (string)$callerid);
 }
 
+/* Default fax e-mail (fax_details FAX_RX_EMAIL), '' when the row is missing:
+ * a reinstall finds the legacy columns already migrated and never adds it. */
+function fax_default_rx_email() {
+    $row = sql('SELECT value FROM fax_details WHERE `key` = \'FAX_RX_EMAIL\'', 'getRow');
+    return is_array($row) && isset($row[0]) ? (string)$row[0] : '';
+}
+
 function fax_get_config($engine){
   global $version;
   global $ext;
@@ -445,9 +452,8 @@ function fax_get_config($engine){
     unset($fcc);
 
     if ($fc_simu_fax != '') {
-      $default_address = sql('SELECT value FROM fax_details WHERE `key` = \'FAX_RX_EMAIL\'','getRow');
       $ext->addInclude('from-internal-additional', 'app-fax'); // Add the include from from-internal
-      $ext->add('app-fax', $fc_simu_fax, '', new ext_setvar('FAX_RX_EMAIL', $default_address[0]));
+      $ext->add('app-fax', $fc_simu_fax, '', new ext_setvar('FAX_RX_EMAIL', fax_default_rx_email()));
       $ext->add('app-fax', $fc_simu_fax, '', new ext_goto('1', 's', 'ext-fax'));
       $ext->add('app-fax', 'h', '', new ext_macro('hangupcall'));
     }

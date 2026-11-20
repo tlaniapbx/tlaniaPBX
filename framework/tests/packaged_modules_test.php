@@ -1,0 +1,107 @@
+<?php
+/*
+ * TD-55: the modules install_amp adds to the 60 of $base_modules.
+ *
+ *  - install_added_module_batches() names modules that exist in the package
+ *    (a directory with a module.xml), never motif or digium_phones (nothing
+ *    to drive them on Asterisk 24: chan_motif/res_xmpp are gone and
+ *    res_digium_phone is a closed binary the RPM does not ship).
+ *  - install_pending_added_modules($done) gives every batch newer than the
+ *    one recorded in admin.pkg_modules_batch: all on a new install or the
+ *    first upgrade, nothing once recorded (a deleted module stays deleted).
+ *  - Each of those modules with a page, and motif/digium_phones, declares an
+ *    <embedcategory>: the Issabel login bridge (pbx issabel_issabelpbx_auth.php)
+ *    grants only pages of modules that have one, the rest answer "not found".
+ *  - fax: retrieve_conf read $default_address[0] from a missing fax_details
+ *    row and install.php indexed $detection_type with an empty answer.
+ *
+ * Usage: php framework/tests/packaged_modules_test.php  (exit 1 on failure)
+ */
+error_reporting(E_ALL);
+$root = dirname(__DIR__, 2);
+require_once $root.'/framework/libissabelpbx.install.php';
+$fails = 0;
+function check($name, $ok, $detail = '') {
+    global $fails;
+    echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n";
+    if (!$ok) $fails++;
+}
+
+// 1. the batches
+check('install_added_module_batches() exists', function_exists('install_added_module_batches'));
+$batches = function_exists('install_added_module_batches') ? install_added_module_batches() : array();
+$added = array();
+foreach ($batches as $n => $list) {
+    check("batch $n is a positive integer", is_int($n) && $n > 0);
+    $added = array_merge($added, $list);
+}
+$expected = array('accountcodepreserve', 'asternicivr', 'customerdb', 'dahdiconfig', 'dictate', 'directory',
+    'dundicheck', 'fax', 'fw_langpacks', 'inventorydb', 'pbdirectory', 'phpagiconf', 'phpinfo', 'queuemetrics',
+    'restart', 'superfecta');
+$sorted = $added; sort($sorted);
+check('batch 1 holds the 16 modules TD-55 adds', $sorted === $expected, implode(' ', $sorted));
+check('no module listed twice', count($added) === count(array_unique($added)));
+foreach ($added as $m) {
+    check("$m ships a module.xml", is_file("$root/$m/module.xml"));
+}
+foreach (array('motif', 'digium_phones') as $m) {
+    check("$m is not installed by default", !in_array($m, $added, true));
+}
+
+// every module.xml directory is either installed by default or named optional
+$src = file_get_contents($root.'/framework/install_amp');
+preg_match('/\$base_modules = array\(([^)]*)\);/', $src, $mm);
+$base = isset($mm[1]) ? array_map(function ($s) { return trim($s, " '\n"); }, explode(',', $mm[1])) : array();
+check('install_amp base list found', count($base) > 50);
+foreach (glob($root.'/*/module.xml') as $f) {
+    $m = basename(dirname($f));
+    check("$m is installed by default or one of the two optional ones",
+        in_array($m, $base, true) || in_array($m, $added, true) || in_array($m, array('motif', 'digium_phones'), true));
+}
+
+// 2. which batches run
+check('install_pending_added_modules() exists', function_exists('install_pending_added_modules'));
+if (function_exists('install_pending_added_modules')) {
+    $last = max(array_keys($batches));
+    foreach (array('new install / never recorded' => array(false, $added, $last),
+                   'empty value' => array('', $added, $last),
+                   'batch 0' => array('0', $added, $last),
+                   'current batch recorded' => array((string)$last, array(), $last),
+                   'newer batch recorded (downgrade)' => array((string)($last + 1), array(), $last + 1)) as $what => $c) {
+        list($mods, $batch) = install_pending_added_modules($c[0]);
+        check("$what: modules", $mods === $c[1], implode(' ', $mods));
+        check("$what: batch to record is {$c[2]}", $batch === $c[2], var_export($batch, true));
+    }
+}
+
+// install_amp uses them and records the batch
+check('install_amp merges the pending modules', strpos($src, 'install_pending_added_modules(') !== false);
+check('install_amp records admin.pkg_modules_batch', strpos($src, "'pkg_modules_batch'") !== false);
+check('pkg_modules_batch fits admin.variable varchar(20)', strlen('pkg_modules_batch') <= 20);
+
+// 3. embedcategory
+foreach (array_merge($added, array('motif', 'digium_phones')) as $m) {
+    $x = @simplexml_load_file("$root/$m/module.xml");
+    if (!$x || !isset($x->menuitems) || !count($x->menuitems->children())) continue;
+    check("$m (has a page) declares an embedcategory", trim((string)$x->embedcategory) !== '');
+}
+
+// 4. fax
+$fx = file_get_contents($root.'/fax/functions.inc.php');
+check('fax: the simu_fax e-mail comes from fax_default_rx_email()', strpos($fx, "new ext_setvar('FAX_RX_EMAIL', fax_default_rx_email())") !== false);
+if (preg_match('/function fax_default_rx_email\(\).*?\n}\n/s', $fx, $fm)) {
+    $code = 'namespace t'.mt_rand().'; $GLOBALS["rows"] = null; function sql($q, $t) { return $GLOBALS["rows"]; } '.$fm[0]
+        .' $r = array(); foreach (array(null, array("a@b.c"), array()) as $row) { $GLOBALS["rows"] = $row; $r[] = fax_default_rx_email(); } return $r;';
+    set_error_handler(function ($no, $str) { throw new ErrorException($str); });
+    try { $got = eval($code); $err = ''; } catch (Throwable $e) { $got = null; $err = $e->getMessage(); }
+    restore_error_handler();
+    check('fax_default_rx_email(): missing row, value, empty row', $got === array('', 'a@b.c', ''), $err ?: var_export($got, true));
+} else {
+    check('fax_default_rx_email() defined', false);
+}
+$fi = file_get_contents($root.'/fax/install.php');
+check('fax install: answer without a detection type does not index $detection_type',
+    strpos($fi, '$detection = $detection_type[$row[\'answer\']];') === false);
+
+echo $fails ? "$fails FAILED\n" : "ALL PASS\n";
+exit($fails ? 1 : 0);

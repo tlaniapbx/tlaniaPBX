@@ -552,6 +552,16 @@ function install_modules() {
         $base_modules = array('framework','core','recordings','timeconditions','announcement','asterisk-cli','asteriskinfo','blacklist','callback','callforward','callrecording','callwaiting','cdr','cidlookup','conferences','customappsreg','customcontexts','dashboard','daynight','disa','donotdisturb','dynamicfeatures','dynroute','extensionsettings','featurecodeadmin','findmefollow','iaxsettings','ivr','languages','logfiles','manager','managersettings','miscapps','miscdests','music','outroutemsg','paging','parking','pinsets','queueprio','queues','ringgroups','setcid','sipsettings','tts','voicemail','weakpasswords','writequeuelog','printextensions','extensionsettings','trunkbalance','dialplaninjection','vmblast','hotelwakeup','bosssecretary','phonebook','speeddial','infoservices','backup','bulkextensions','bulkdids');
     }
 
+    // modules the package added after the lists above: each batch once, so
+    // upgrades get them too but a module the admin deleted stays deleted
+    global $db;
+    $added_done = $db->getOne("SELECT value FROM admin WHERE variable = 'pkg_modules_batch'");
+    if (DB::IsError($added_done)) {
+        $added_done = false;
+    }
+    list($added_modules, $added_batch) = install_pending_added_modules($added_done);
+    $base_modules = array_values(array_unique(array_merge($base_modules, $added_modules)));
+
     $SOURCEDIR = dirname(__FILE__)."/../";
 
     // the packaged modules are copied into the web root as the asterisk
@@ -582,6 +592,12 @@ function install_modules() {
         if($retval) {
             out("problem installing $module module");
             print_r($output);
+        }
+    }
+    if (!$dryrun && $added_batch > (int)$added_done) {
+        $r = $db->query("REPLACE INTO admin (variable, value) VALUES ('pkg_modules_batch', ?)", array((string)$added_batch));
+        if (DB::IsError($r)) {
+            install_error("could not record pkg_modules_batch: ".$r->getMessage());
         }
     }
 

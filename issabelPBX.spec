@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        14
+Release:        15
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,18 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-15
+- install_amp installs 16 more packaged modules (accountcodepreserve,
+  asternicivr, customerdb, dahdiconfig, dictate, directory, dundicheck, fax,
+  fw_langpacks, inventorydb, pbdirectory, phpagiconf, phpinfo, queuemetrics,
+  restart, superfecta): on new installs, and once on upgrade (recorded in
+  admin.pkg_modules_batch, so a deleted module is not reinstalled). motif and
+  digium_phones stay manual: nothing drives them on Asterisk 24.
+- Their pages declare an embedcategory: the Issabel login only grants pages
+  of modules that have one, the others answered "not found".
+- fax: no PHP warning when fax_details has no FAX_RX_EMAIL row or a route
+  never had fax detection.
+
 * Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-14
 - Dashboard network rates read 0 with a stats refresh of 10 seconds or more
   (DASHBOARD_STATS_UPDATE_TIME): the samples now live three refreshes.

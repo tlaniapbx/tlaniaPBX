@@ -4,6 +4,7 @@
 	<version>2.5.0.4</version>
 	<type>tool</type>
 	<category>Third Party Addon</category>
+	<embedcategory>Internal Options &amp; Configuration</embedcategory>
 	<menuitems>
 		<customerdb>Customer DB</customerdb>
 	</menuitems>

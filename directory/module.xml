@@ -8,6 +8,7 @@
 	<licenselink>http://www.gnu.org/licenses/gpl-3.0.txt</licenselink>
 	<type>setup</type>
 	<category>Applications</category>
+	<embedcategory>Inbound Call Control</embedcategory>
 	<menuitems>
 		<directory>Directory</directory>
 	</menuitems>

@@ -7,6 +7,7 @@
 	<license>GPLv3+</license>
 	<licenselink>http://www.gnu.org/licenses/gpl-3.0.txt</licenselink>
 	<category>Settings</category>
+	<embedcategory>Advanced</embedcategory>
 	<description>A module for QueueMetrics, that allows you to set if IVR selections should be logged to the queue logs.</description>
 	<depends>
 		<module>ivr ge 2.11.0.1</module>

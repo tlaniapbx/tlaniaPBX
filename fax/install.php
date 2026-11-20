@@ -187,7 +187,8 @@ if(!DB::IsError($legacy_settings)) {
       } else {
         $detectionwait = $row['wait'];
       }
-      $detection = $detection_type[$row['answer']];
+      // answer is '' on routes that never had fax detection
+      $detection = isset($detection_type[$row['answer']]) ? $detection_type[$row['answer']] : 'dahdi';
       switch ($row['faxexten']) {
         case 'disabled':
           // continue; // go back to foreach for now

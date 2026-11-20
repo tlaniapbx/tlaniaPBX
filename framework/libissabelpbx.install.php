@@ -109,6 +109,37 @@ function install_getversion() {
     return $results[0][0];
 }
 
+/** Modules the package added after install_amp's $base_modules list, by
+ *  batch. install_amp installs each batch once: with the base modules on a new
+ *  install, and on the first upgrade by an install_amp that knows the batch
+ *  (recorded in admin.pkg_modules_batch), so a module the admin deleted later
+ *  is not brought back. motif and digium_phones are not listed: Asterisk 24
+ *  has no chan_motif/res_xmpp, and res_digium_phone is a closed binary the
+ *  package does not ship; both stay installable by hand.
+ */
+function install_added_module_batches() {
+    return array(
+        1 => array('accountcodepreserve', 'asternicivr', 'customerdb', 'dahdiconfig', 'dictate', 'directory',
+            'dundicheck', 'fax', 'fw_langpacks', 'inventorydb', 'pbdirectory', 'phpagiconf', 'phpinfo',
+            'queuemetrics', 'restart', 'superfecta'),
+    );
+}
+
+/** array(modules of the batches newer than $done, batch number to record).
+ *  $done is the stored admin.pkg_modules_batch value (false when unset). */
+function install_pending_added_modules($done) {
+    $done = (int)$done;
+    $modules = array();
+    $last = $done;
+    foreach (install_added_module_batches() as $n => $list) {
+        if ($n > $done) {
+            $modules = array_merge($modules, $list);
+            $last = max($last, $n);
+        }
+    }
+    return array($modules, $last);
+}
+
 //set the version number
 function setversion($version) {
     global $db;

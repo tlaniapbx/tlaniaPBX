@@ -25,6 +25,7 @@
 		<version>2.12</version>
 	</supported>
 	<category>Admin</category>
+	<embedcategory>Advanced</embedcategory>
 	<location>release/2.12/dundicheck-2.12.0.0.tgz</location>
 	<md5sum>0</md5sum>
 </module>
