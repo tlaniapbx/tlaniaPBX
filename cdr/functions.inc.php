@@ -59,7 +59,7 @@ function cdr_get_config($engine) {
 			/*
 			 */
         if (isset($core_conf) && is_a($core_conf, "core_conf")) {
-            /*  We will add this in core, reports module should not be a condition for cdr records from being stored via odbc
+            /*  Esto se agrega en core: el módulo de reportes no debe ser condición para que los registros de cdr se guarden por odbc
 				$section = 'asteriskcdrdb';
 				$core_conf->addResOdbc($section, array('enabled' => 'yes'));
 				$core_conf->addResOdbc($section, array('dsn' => 'MySQL-asteriskcdrdb'));

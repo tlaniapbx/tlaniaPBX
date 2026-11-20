@@ -1376,7 +1376,7 @@ function breakoutDisable() {
     $('#announcemenu').prop('disabled',true).trigger('chosen:updated');
     $('#callback').prop('disabled',true).trigger('chosen:updated');
 
-    /* Re-enable the active one */
+    /* Volver a habilitar el activo */
     document.getElementById(breakouttype.value).disabled = false;
     el = document.getElementById(breakouttype.value);
     $(el).prop('disabled',false).trigger('chosen:updated');

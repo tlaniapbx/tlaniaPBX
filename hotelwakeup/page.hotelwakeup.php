@@ -138,7 +138,7 @@ case "delete":
 
 
 /*
-// Process form if button B1 is clicked
+// Procesar el formulario si se pulsó el botón B1
 if (isset($_POST['moduleconfig'])){
     hotelwakeup_saveconfig();
 }

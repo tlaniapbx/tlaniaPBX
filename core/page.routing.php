@@ -614,7 +614,7 @@ END;
 			}
 
 			function insertCode() {
-        // hide the file box if nothing was set
+        // ocultar el cuadro de archivo si no se estableció nada
         if ($('#pattern_file').val() == '') {
           $('#pattern_file').hide();
         }
@@ -848,7 +848,7 @@ function routeEdit_onsubmit(theForm) {
 		return warnInvalid(theForm.outcid, msgInvalidOutboundCID);
 	
 	defaultEmptyOK = false;
-  /* TODO: get some sort of check in for dialpatterns
+  /* TODO: agregar algún tipo de validación de los patrones de marcado
 	if (!isDialpattern(theForm.dialpattern.value))
 		return warnInvalid(theForm.dialpattern, msgInvalidDialPattern);
     */

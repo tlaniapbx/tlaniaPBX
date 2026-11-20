@@ -48,7 +48,7 @@ IFACE=$(ip -o route get 192.0.2.1 | grep -oE 'dev [^ ]+' | cut -d' ' -f2)   # in
 
 ########################################################################## 1 + 4
 # GUITEST web user -> XMPP (prosody + mod_auth_issabel) -> portknock authorization, md5 key,
-# a knock built by the Go sample client code, issabel-portknock-validate, generated nft rule.
+# un toque armado por el cliente de ejemplo en Go, issabel-portknock-validate y la regla nft generada.
 s_xmpp_pk() {
   echo "=== xmpp + portknock"
   local UN=guitest6 PW=$W6/pw6 PW2=$W6/pw6b BAD=$W6/bad uid pid gid
@@ -99,7 +99,7 @@ s_xmpp_pk() {
   expect "portknock: knock for another source IP refused (rc=$rc)" test $rc = 6
   k=$($T45/knockgen -user $UN -password-file $PW2 -ip $KIP -servicios GUITEST9 -offset -400); /usr/bin/issabel-portknock-validate $IFACE $KIP $UN "${k#*:}"; rc=$?
   expect "portknock: knock 400 s old refused (rc=$rc)" test $rc = 6
-  # revoke through the GUI, then the grant must leave nft
+  # revocar desde la GUI; después el permiso debe salir de nft
   req "sec_portknock_users: revoke $UN" "200|302" "$(Ux sec_portknock_users)" -d sec_csrf=$ST -d delete=1 -d id_user=$uid
   expect "portknock: authorization revoked" test "$(sqlite3 $IPT "select count(*) from portknock_user_auth where id_user=$uid")" = 0
   sqlite3 $IPT "delete from portknock_user_current_rule where ip_source='$KIP'"; /usr/share/issabel/privileged/fwconfig --load >/dev/null 2>&1
@@ -315,7 +315,7 @@ s_agenda() {
   uas_stop 7901
   req "calendar: delete event" "200|204" -X DELETE -H "X-CSRF-Token: $CT" "$base/rest.php/calendar/CalendarEvent/$id"
   expect "calendar: event gone" test -z "$(sqlite3 $CDB "select id from events where subject='GUITEST_rem'")"
-  # second event far in the future: deleting it must remove its pending call file
+  # segundo evento muy adelante en el tiempo: al borrarlo debe quitarse su archivo de llamada pendiente
   ls /var/spool/asterisk/outgoing > $W6/og.before
   now=$(date -u +%s); st=$(date -u -d @$((now+86400)) +%Y-%m-%dT%H:%M:%S.000Z); en=$(date -u -d @$((now+90000)) +%Y-%m-%dT%H:%M:%S.000Z)
   req "calendar: create future reminder event" "200|201" "$base/rest.php/calendar/CalendarEvent" -H "X-CSRF-Token: $CT" -d startdate=$st -d enddate=$en -d subject=GUITEST_rem2 -d description=GUITEST -d color=#3366CC -d asterisk_call=true -d recording= -d call_to=7901 -d reminder_timer=10

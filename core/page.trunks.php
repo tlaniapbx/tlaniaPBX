@@ -946,7 +946,7 @@ END;
             
             function changeAutoPop() {
         var idx = false;
-        // hide the file box if nothing was set
+        // ocultar el cuadro de archivo si no se estableció nada
         if ($('#pattern_file').val() == '') {
           $('#pattern_file').hide();
         }
@@ -1917,20 +1917,20 @@ function clearAllPatterns() {
   return true;
 }
 
-// all blanks are ok
+// se admiten todos los espacios en blanco
 function validatePatterns() {
   var culprit;
   var msgInvalidDialPattern;
   defaultEmptyOK = true;
 
-  // TODO: need to validate differently for prepend, prefix and match fields. The prepend
-  //      must be a dialable digit. The prefix can be any pattern but not contain "." and
-  //      the pattern can contain a "." also
+  // TODO: validar de forma distinta los campos prepend, prefix y match. El prepend
+  //      debe ser un dígito marcable. El prefix puede ser cualquier patrón pero no contener "." y
+  //      el patrón también puede contener un "."
   //$filter_prepend = '/[^0-9\+\*\#/';
   //$filter_match = '/[^0-9\-\+\*\#\.\[\]xXnNzZ]/';
   //$filter_prefix = '/[^0-9\-\+\*\#\[\]xXnNzZ]/';
     //defaultEmptyOK = false;
-  /* TODO: get some sort of check in for dialpatterns
+  /* TODO: agregar algún tipo de validación de los patrones de marcado
     if (!isDialpattern(theForm.dialpattern.value))
         return warnInvalid(theForm.dialpattern, msgInvalidDialPattern);
     */
@@ -1963,8 +1963,8 @@ function validatePatterns() {
 
   if (culprit != undefined) {
       msgInvalidDialPattern = "<?php echo __('Dial pattern is invalid'); ?>";
-    // now we have to put it back...
-    // do I have to turn it off first though?
+    // ahora hay que volver a ponerlo...
+    // ¿habrá que apagarlo primero?
     $(".dpt-display").each(function() {
       if ($(this).val().trim() == '') {
         $(this).toggleVal({

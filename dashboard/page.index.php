@@ -354,7 +354,7 @@ function show_procinfo() {
 
     // mysql
     if ($amp_conf['AMPDBENGINE'] == "mysql") {
-        /* this is silly- it's always running, if the web interface loads
+        /* esto no tiene sentido: siempre está en ejecución si la interfaz web carga
         if ($procinfo->check_mysql($amp_conf['AMPDBHOST'])) {
             $out .= draw_status_box(__("MySQL"), "ok", __('MySQL Server is running'));
         } else {

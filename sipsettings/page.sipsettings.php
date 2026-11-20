@@ -211,7 +211,7 @@ $error_displays = array_merge($error_displays,sipsettings_check_custom_files());
 
 <?php
   /*
-  /* if there were erros on the submit then create error box */
+  /* si hubo errores al enviar, crear el cuadro de errores */
   if (!empty($error_displays)) {
 ?>
   <!--tr>

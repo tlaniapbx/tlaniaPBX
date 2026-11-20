@@ -19,7 +19,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  *
- * This module is included by module_admin prior to retrieve_conf
+ * Este módulo lo incluye module_admin antes de retrieve_conf
  * generating new configuration files.
  */
 

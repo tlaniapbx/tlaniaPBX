@@ -106,7 +106,7 @@ function checkDAHDIchandid(theForm) {
     var msgConfirmDIDNonStd = "<?php echo __('DID information is normally just an incoming telephone number.\n\nYou have entered a non standard DID pattern.\n\nAre you sure this is correct?'); ?>";
     var msgConfirmConvertDID = "<?php echo __('You appear to be using a converted DID in the form of zapchanNN that was automatically generated during an upgrade. You should consider assigning the DID that is normally associated with this channel to take full advantage of the inbound routing abilities. Changing the DID here will require you to make changes in the Inbound Routes tab. Do you want to continue?'); ?>";
 
-    // If deleting we don't care what is in the elements
+    // Al borrar no importa qué haya en los elementos
     if (actionDelete) {
         actionDelete = false;
         return true;

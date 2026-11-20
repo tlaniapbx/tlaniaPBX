@@ -28,7 +28,7 @@
  *
  *     allowed_classes => false sin romper las restauraciones de warm-spare.
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
- * Not packaged into the web root: install_amp copies amp_conf/ only.
+ * No se empaqueta en la raíz web: install_amp copia solo amp_conf/.
  */
 
 error_reporting(E_ALL);

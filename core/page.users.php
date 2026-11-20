@@ -31,7 +31,7 @@ function checkBlankUserPwd() {
     msgConfirmBlankUserPwd = "<?php echo __('You have not entered a User Password.  While this is acceptable, this user will not be able to login to an AdHoc device.\n\nAre you sur
 e you wish to leave the User Password empty?'); ?>";
 
-    // check for password and warn if none entered
+    // revisar la contraseña y avisar si no se ingresó ninguna
     if (isEmpty(theForm.password.value)) {
         var cnf = confirm(msgConfirmBlankUserPwd);
         if (!cnf) {
