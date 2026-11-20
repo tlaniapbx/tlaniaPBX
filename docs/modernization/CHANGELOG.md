@@ -2,6 +2,14 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [1.3.0] — 2026-11-19 — Tlania: basada en Issabel, comentarios en español, tema `tenant` eliminado
+
+- **Atribución.** Tlania se describe como distribución de código abierto basada en Issabel (los 18 README y el `Summary` del spec del framework dejan de derivarla de Elastix) y cada repo tiene una sección "Créditos y licencia" que la acredita. La modernización se atribuye a Evert Daniel Romero Garrido (README, `docs/modernization/README.md` y las entradas de changelog de los 19 specs). Licencias, cabeceras de copyright y los `Obsoletes/Provides/Conflicts: elastix-*` (compatibilidad de paquetes) no se tocaron.
+- **Comentarios en español.** Se tradujeron los comentarios de todo el código propio de los 19 repos (unos 1.000 archivos, 12 escritores en paralelo). Solo cambiaron comentarios: se comprobó archivo por archivo contra `HEAD` (tokens PHP, AST de Python y comparación línea a línea). Quedan en su idioma las cabeceras de licencia y autor, el código de terceros, el código comentado y los comentarios dentro de cadenas que generan código o configuración. Las pruebas que ubicaban código por el texto de un comentario usan ahora el texto en español.
+- **Tema `tenant` eliminado** (`framework 2bf14a2`): `tania3` es el tema por defecto y de respaldo; los CSS de `tania*` y `farsi_rtl` cargan sus propias imágenes. Los ids HTML `tenant-help` y `tenant-sticky` se conservan (nombres de elementos, no el tema).
+- **SEC-24, `/etc` con dueño `asterisk`** (`framework 2da1e27`): defecto heredado de `paloConfig`, hallado al validar en la VM (ver SECURITY_AUDIT.md).
+- **CI:** comentarios del workflow y del script en español; `main` de los 19 forks en verde con PHP 8.5.
+
 ## [1.2.0] — 2026-11-19 — Servidor real AlmaLinux 10, módulos completos y CI
 
 Commits citados como `repo hash`.
