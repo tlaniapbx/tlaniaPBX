@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        18
+Release:        19
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,13 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-19
+- core: a PJSIP trunk with authentication "none" no longer gets an auth section with an empty
+  password: nothing uses it and Asterisk 24 logged an ERROR for it on every configuration load.
+- trunkbalance: the AGI accepts AMPDBENGINE=mysqli (the only engine since PEAR DB 1.12); it
+  answered "Unknown database type: mysqli" on every outbound call and never read its rules.
+  Both were found in the Asterisk log during a real outbound call through the lab gateway.
+
 * Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-18
 - core no longer writes the PJSIP endpoint option stir_shaken=off (the default): Asterisk 24
   does not support the option any more and logged "Option 'stir_shaken' is no longer

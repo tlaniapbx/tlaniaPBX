@@ -188,7 +188,8 @@ class AGIDB {
 	// Conectarse a 'la base de datos', sea cual sea. Devolver un handle para usar.
 
   	// Determinar el tipo de BD
-	if ($this->dbtype == 'mysql') {
+	// "mysqli" es el único motor desde PEAR DB 1.12 (antes "mysql"): los dos usan esta conexión
+	if ($this->dbtype == 'mysql' || $this->dbtype == 'mysqli') {
 		// mysqli lanza excepciones por omisión desde PHP 8.1; se conserva el flujo heredado de códigos de retorno
 		mysqli_report(MYSQLI_REPORT_OFF);
 		$dbhandle = @mysqli_connect($this->dbhost, $this->dbuser, $this->dbpass);

@@ -1052,6 +1052,11 @@ class core_conf {
 
         $output_auth = array();
         foreach($auth as $id=>$data) {
+            // Sin autenticación no hay objeto auth: nadie lo usa y Asterisk 24 rechaza uno sin contraseña
+            // ("No plain text or digest password found") con un ERROR en cada carga
+            if (isset($authentication[$id]) && $authentication[$id] == 'none') {
+                continue;
+            }
             $output_auth[]="[$id]";
             $output_auth[]="type=auth";
             $output_auth[]="auth_type=userpass";
