@@ -54,6 +54,31 @@ Login, navegación por módulo, CRUD (extensiones, troncales, IVR, cola, ringgro
 
 RPM rebuild (`make issabelpbx`) como parte de I1; instalación sobre imagen previa (actualización preservando `*_custom.conf`) → M10; ShellCheck y secret scanning → backlog M11.
 
+## Integración continua (AlmaLinux 10, 2026-11-19)
+
+Los 19 forks activos tienen el mismo workflow, `.github/workflows/el10.yml`, y el mismo script,
+`.github/ci/el10.sh`. En cada push a `main` (salvo los que solo tocan documentación), en un
+contenedor `almalinux:10`:
+
+1. instala EPEL, CRB y PHP 8.5 de Remi, más las dependencias de compilación del spec;
+2. arma el RPM igual que el laboratorio (`Source0` = `<nombre>-<versión>.tar.gz` del árbol);
+3. corre las pruebas del repo como usuario común: `*_test.php`, `*_test.sh`, `check-*.sh`,
+   `check_*.sh`, `test_*.py` y `*_test.lua`.
+
+Cada repo puede agregar:
+
+| Archivo | Para qué |
+|---|---|
+| `.github/ci/deps` | paquetes extra que necesitan sus pruebas |
+| `.github/ci/skip` | pruebas que no corren en CI, con el motivo (necesitan la VM, el stack Docker o SIPp) |
+| `.github/ci/asroot` | pruebas que corren como root |
+
+Las pruebas que leen otro fork como directorio vecino (`../framework`, `../email_admin`) lo
+reciben con una deploy key de solo lectura, guardada en los secretos `FRAMEWORK_DEPLOY_KEY` y
+`EMAIL_ADMIN_DEPLOY_KEY`. Otra versión de PHP (`remi-8.4`, o `appstream`, que es PHP 8.3 de
+AlmaLinux) se corre a mano desde *Run workflow*. Si algo falla, el log de compilación y la
+salida de las pruebas quedan como artefacto 7 días; los RPM no se suben.
+
 ## Bloqueos y limitaciones conocidas
 
 - Escenarios externos (trunk real, proveedor SIP) → entornos controlados o marcados **pendientes de validación real**.
