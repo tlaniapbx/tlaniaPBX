@@ -81,7 +81,7 @@ Fuera de alcance: `callcenter` (archivado upstream).
 
 1. **TD-55**: `install_amp` instala 76 de los 78 módulos; `motif` y `digium_phones` quedan manuales (sin `chan_motif`/`res_xmpp` en Asterisk 24; DPMA es un binario cerrado aparte). Reemplaza la decisión del 16-11 (60 por defecto).
 2. **CI**: un workflow igual en los 19 forks; los forks vecinos se leen con deploy keys de solo lectura (elegido por el humano).
-3. **Temas `tania*`**: van en el paquete principal de framework, como `tenant`.
+3. **Temas `tania*`**: van en el paquete principal de framework. El tema original `tenant` se eliminó (2026-11-19) y `tania3` es el tema por defecto y de respaldo.
 
 ## Siguiente tarea concreta
 Prueba de migración desde un Issabel EL8, cuando haya un respaldo. Después, las validaciones de hardware de la tabla de pendientes, a medida que haya equipos.

@@ -142,12 +142,12 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
-* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-16
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-16
 - install_amp run by root with umask 077 wrote upgrades/installed-config.md5
   0600, and every later run failed copying the framework module ("cannot
   read ...installed-config.md5"): the file is written 0644.
 
-* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-15
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-15
 - install_amp installs 16 more packaged modules (accountcodepreserve,
   asternicivr, customerdb, dahdiconfig, dictate, directory, dundicheck, fax,
   fw_langpacks, inventorydb, pbdirectory, phpagiconf, phpinfo, queuemetrics,
@@ -159,11 +159,11 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 - fax: no PHP warning when fax_details has no FAX_RX_EMAIL row or a route
   never had fax detection.
 
-* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-14
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-14
 - Dashboard network rates read 0 with a stats refresh of 10 seconds or more
   (DASHBOARD_STATS_UPDATE_TIME): the samples now live three refreshes.
 
-* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-13
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-13
 - Dashboard: the AJAX refresh failed on every call (NOTIFICATION_TYPE_*
   constants used before their class was loaded).
 - Translations: invalid printf conversions that made sprintf() throw on PHP 8

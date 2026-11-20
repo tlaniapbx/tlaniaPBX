@@ -129,8 +129,8 @@ del sistema las reemplaza.
 | Chart.js | 4.6.1 | MIT | `libs/js/chart.js/` |
 | jQuery | 3.7.1 | MIT | `libs/js/jquery/` |
 | jQuery UI (y sus 24 temas) | 1.14.2 | MIT | `libs/js/jquery/` |
-| Bootstrap (JavaScript) | 3.4.1 | MIT | `themes/{tenant,farsi_rtl}/js/` |
-| jQuery Validation | 1.22.1 | MIT | `themes/{tenant,farsi_rtl}/js/` |
+| Bootstrap (JavaScript) | 3.4.1 | MIT | `themes/{tania,tania2,tania3,farsi_rtl}/js/` |
+| jQuery Validation | 1.22.1 | MIT | `themes/{tania,tania2,tania3,farsi_rtl}/js/` |
 | Timepicker Addon, BlockUI, colResizable, jQuery Easing | 1.6.3, 2.70, 1.6, 1.4.1 | MIT | `libs/js/jquery/` |
 
 El CSS `bootstrap.css` de los temas es una compilación propia del tema Neon (basada

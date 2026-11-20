@@ -2,6 +2,8 @@
 
 Programa de auditoría y modernización integral de issabelPBX: AlmaLinux 10 x86_64, Asterisk 24, PHP 8.5 (piso de compatibilidad 8.3), MariaDB 11.8, PJSIP, CDR/CEL por ODBC, systemd, RPM/DNF.
 
+Autor de la modernización: **Evert Daniel Romero Garrido** ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)). Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto: se conservan las licencias y los avisos de copyright del software original.
+
 Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature doc ODD: `../../odd` no está versionado en el repo — el tracking vive en `/home/desarrollo/github/PBX/odd/tasks/issabelpbx-modernization.md`; este directorio contiene los entregables obligatorios de la misión (§13).
 
 ## Documentos
