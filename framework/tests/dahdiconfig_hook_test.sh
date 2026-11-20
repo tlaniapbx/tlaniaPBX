@@ -43,15 +43,26 @@ chmod +x "$stub/chown"
 printf '#!/bin/sh\necho "EXEC-RAN $1"\n' > "$tmp/dahdi"
 touch "$tmp/system.conf" "$tmp/modules" "$tmp/modprobe.conf"
 
+# Already root (CI containers, a root shell): root cases run as is and the
+# normal-user cases drop to nobody, so the scratch tree must be readable.
+if [ "$(id -u)" = 0 ]; then
+	as_root=""
+	as_user="setpriv --reuid=65534 --regid=65534 --clear-groups"
+	chmod 0755 "$tmp" "$stub"
+else
+	as_root="unshare -r"
+	as_user=""
+fi
+
 # run_hook <as_root:0|1> <command passed to the hook> <shell code> [VAR=value ...]
 run_hook() {
 	local root=$1 cmd=$2 body=$3
 	shift 3
 	local code=". \"\$HOOK\" $cmd; $body"
 	if [ "$root" = 1 ]; then
-		env PATH="$stub:$PATH" STUBLOG="$tmp/chown.log" HOOK="$hook" AMPASTERISKUSER=asterisk AMPASTERISKGROUP=asterisk "$@" unshare -r bash -c "$code" 2>&1
+		env PATH="$stub:$PATH" STUBLOG="$tmp/chown.log" HOOK="$hook" AMPASTERISKUSER=asterisk AMPASTERISKGROUP=asterisk "$@" $as_root bash -c "$code" 2>&1
 	else
-		env PATH="$stub:$PATH" STUBLOG="$tmp/chown.log" HOOK="$hook" AMPASTERISKUSER=asterisk AMPASTERISKGROUP=asterisk "$@" bash -c "$code" 2>&1
+		env PATH="$stub:$PATH" STUBLOG="$tmp/chown.log" HOOK="$hook" AMPASTERISKUSER=asterisk AMPASTERISKGROUP=asterisk "$@" $as_user bash -c "$code" 2>&1
 	fi
 }
 
