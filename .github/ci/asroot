@@ -1,0 +1,1 @@
+framework/tests/dahdiconfig_hook_test.sh   # as a plain user it needs unshare -r, which the runner refuses; as root it runs directly
