@@ -40,7 +40,10 @@ mkdir($tmp, 0700);
 
 /* run a command (argv array, no shell), return array(exit, stdout, stderr) */
 function run(array $cmd) {
-	$p = proc_open($cmd, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes);
+	$p = @proc_open($cmd, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes);
+	if ($p === false) {
+		return array(127, '', 'cannot run '.$cmd[0]);
+	}
 	$out = stream_get_contents($pipes[1]);
 	$err = stream_get_contents($pipes[2]);
 	fclose($pipes[1]);

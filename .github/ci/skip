@@ -3,3 +3,4 @@ tests/real-server/   # VM harness (vm.sh)
 tests/sipp/          # SIPp scenarios against the docker stack
 tests/web/           # web tests against a running GUI
 tests/upgrade/       # dnf upgrade test inside the docker stack
+framework/tests/dahdi_el10_build_test.sh   # builds dahdi-linux in docker from a local upstream tarball
