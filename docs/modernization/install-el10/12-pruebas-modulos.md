@@ -382,3 +382,26 @@ La etapa 11 comparaba la tabla nft completa antes y después de agregar y quitar
 fallaba siempre que hubiera un elemento con tiempo de expiración (la lista blanca del teléfono):
 el `expires …` cambia cada segundo. Ahora se ignora ese contador y, si hay diferencia, la prueba
 muestra el diff.
+
+## DAHDI sin tarjeta (TD-13, 2026-11-19)
+
+Prueba en la VM, con el kernel en ejecución (`6.12.0-264.16.1.el10_3`, SELinux enforcing, sin
+*lockdown*), compilando fuera del sistema y cargando con `insmod`; al terminar se descargaron los
+módulos y se borró todo.
+
+| Punto | Resultado |
+|---|---|
+| Compilación | `dahdi-linux` 3.4.0 con la serie de 8 parches contra `kernel-devel` del kernel en ejecución: 33 `.ko`, `vermagic` igual al del kernel |
+| Carga | `dahdi.ko`: versión 3.4.0, "Telephony Interface Registered on major 196", dispositivos `/dev/dahdi/{ctl,channel,timer,pseudo}`; solo los avisos esperados de módulo sin firmar |
+| Spans | `dahdi_dynamic` y `dahdi_dynamic_loc` crean dos spans de 24 canales enlazados (`dynamic=loc,1:1` y `1:2`); `dahdi_cfg` configura 48 canales; `dahdi_scan` los lista con `active=yes` y `alarms=OK`. Una línea `span=` no corresponde a un span dinámico |
+| GUI | La página `dahdi` carga (HTTP 200) con los spans como `23/24 (DYNAM)`; el usuario del web necesita acceso a `/dev/dahdi/ctl` (lo da una regla de udev en una instalación real) |
+| Descarga | `dahdi_cfg -s` y `rmmod` de los tres módulos sin errores; "Telephony Interface Unloaded" |
+| Kernel y SELinux | 0 oops, 0 avisos de kernel, 0 rechazos AVC |
+
+La prueba destapó dos defectos en la VM, ambos corregidos y con prueba: la página `dahdi` llenaba
+el log de avisos de PHP 8 con cualquier span nuevo (`framing`, `coding` y `additional_groups`
+aún no guardados; `2.12.0-17`) y `core` escribía `stir_shaken=off`, que Asterisk 24 ya no soporta,
+con un aviso por endpoint en cada recarga (`2.12.0-18`).
+
+No se probaron los drivers de las tarjetas (`wct4xxp`, `wctdm`, `wcte13xp`...): necesitan hardware.
+

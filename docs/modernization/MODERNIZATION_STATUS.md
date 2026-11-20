@@ -62,7 +62,7 @@ Ninguno de código abierto. Quedan pruebas que necesitan algo que el laboratorio
 | Pendiente | Qué hace falta |
 |---|---|
 | Migración desde Issabel en EL8 | un respaldo de un servidor EL8 |
-| DAHDI con hardware (TD-13) | una tarjeta DAHDI; el módulo compila en EL10 |
+| DAHDI con hardware (TD-13) | una tarjeta DAHDI. Sin tarjeta ya se verificó en la VM: compila, carga, crea spans dinámicos, la GUI los muestra y descarga limpio; faltan los drivers de tarjetas |
 | Teléfonos Digium serie D (TD-15) | un teléfono; DPMA 3.6.13 existe para Asterisk 24 |
 | Operador SIP real, WebRTC con navegador y correo hacia Internet | una troncal de un proveedor, una prueba manual con navegador y un relay de salida (el correo se validó dentro de la red: puerto 587, webmail, fax a correo) |
 
@@ -73,7 +73,7 @@ Fuera de alcance: `callcenter` (archivado upstream).
 1. **TD-16** (partir `core/functions.inc.php`, 9.4k líneas): diferido. No hay defecto funcional asociado y es la mayor superficie de regresión del producto; se aborda solo con cobertura de pruebas previa por área.
 2. **`issabelpbx-mysql-lookup`**: se acepta la segunda conexión por búsqueda (cada AGI es un proceso: no hay caché entre invocaciones; el costo es una conexión local).
 3. **`.ipbx-orig` en instalación nueva**: no se crea. Lo reemplazado son los ejemplos del paquete de Asterisk, reproducibles desde el paquete; en actualizaciones los archivos editados se conservan y la versión nueva va como `.ipbxnew`.
-4. **DAHDI con hardware real (TD-13)**: el build EL10 compila; la validación con hardware queda para el equipo con tarjetas.
+4. **DAHDI con hardware real (TD-13)**: el build EL10 compila y el módulo carga y funciona con spans dinámicos en la VM (2026-11-19); la validación de los drivers de tarjetas queda para el equipo con hardware.
 5. **Laboratorio**: el endpoint de prueba `sipp` de la imagen identifica `172.30.0.0/24`; el smoke se corre en `issabel-dev` y las baterías en `issabel-runtime` (limitación solo del laboratorio).
 6. **Publicación**: `main` = `modernization` en el fork, por fast-forward tras cada commit (autorizado por el humano).
 
