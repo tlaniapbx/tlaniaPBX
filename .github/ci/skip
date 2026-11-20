@@ -1,6 +1,6 @@
-# need the AlmaLinux 10 lab VM, the docker stack or SIPp against a live PBX
-tests/real-server/   # VM harness (vm.sh)
-tests/sipp/          # SIPp scenarios against the docker stack
-tests/web/           # web tests against a running GUI
-tests/upgrade/       # dnf upgrade test inside the docker stack
-framework/tests/dahdi_el10_build_test.sh   # builds dahdi-linux in docker from a local upstream tarball
+# necesitan la VM de laboratorio AlmaLinux 10, el stack Docker o SIPp contra una PBX en vivo
+tests/real-server/   # arnés de la VM (vm.sh)
+tests/sipp/          # escenarios SIPp contra el stack Docker
+tests/web/           # pruebas web contra una GUI en ejecución
+tests/upgrade/       # prueba de dnf upgrade dentro del stack Docker
+framework/tests/dahdi_el10_build_test.sh   # compila dahdi-linux en Docker desde un tarball local de upstream
