@@ -225,8 +225,8 @@ foreach($dahdi_cards->get_spans() as $key=>$span) {
     });
 
 <?php 
-    $groups = json_decode($span['additional_groups'],TRUE);
-    foreach($groups as $gkey => $data) { 
+    $groups = !empty($span['additional_groups']) ? json_decode($span['additional_groups'],TRUE) : array();
+    foreach((is_array($groups) ? $groups : array()) as $gkey => $data) { 
 ?>
         $('#editspan_<?php echo $key?>_definedchans_<?php echo $gkey?>').change(function() {
             var span = <?php echo $key?>;

@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        16
+Release:        17
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,12 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-17
+- dahdiconfig: the DAHDI page filled the log with PHP 8 warnings for any newly detected
+  digital span (framing, coding and additional_groups are not stored yet: undefined keys,
+  json_decode(null), foreach over null), and the Framing/Coding label showed a stray
+  fragment. Found on the AlmaLinux 10 VM with DAHDI 3.4.0 dynamic spans.
+
 * Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-16
 - install_amp run by root with umask 077 wrote upgrades/installed-config.md5
   0600, and every later run failed copying the framework module ("cannot

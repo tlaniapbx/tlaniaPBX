@@ -15,21 +15,23 @@
 		<?php if(empty($span['type']) || $span['type'] != 'gsm') {?>
         <tr>
             <td style="width:10px;">
-                <label for="editspan_<?php echo $key?>_framing">Framing/Coding')?>:</label>
+                <label for="editspan_<?php echo $key?>_framing"><?php echo __('Framing/Coding')?>:</label>
             </td>
             <td>
                	<select id="editspan_<?php echo $key?>_fac" name="editspan_<?php echo $key?>_fac">
-            	<?php switch($span['totchans']) {
+            	<?php // un span nuevo aún no tiene framing ni coding guardados
+            	$span_fac = (isset($span['framing']) ? $span['framing'] : '')."/".(isset($span['coding']) ? $span['coding'] : '');
+            	switch($span['totchans']) {
             	   case 3: ?>
-            		<option value="CCS/AMI" <?php echo set_default($span['framing']."/".$span['coding'],'CCS/AMI'); ?>>CCS/AMI</option>
+            		<option value="CCS/AMI" <?php echo set_default($span_fac,'CCS/AMI'); ?>>CCS/AMI</option>
             	<?php 	break;
             	   case 24: ?>
-            		<option value="ESF/B8ZS" <?php echo set_default($span['framing']."/".$span['coding'],'ESF/B8ZS'); ?>>ESF/B8ZS</option>
-            		<option value="D4/AMI" <?php echo set_default($span['framing']."/".$span['coding'],'D4/AMI'); ?>>D4/AMI</option>
+            		<option value="ESF/B8ZS" <?php echo set_default($span_fac,'ESF/B8ZS'); ?>>ESF/B8ZS</option>
+            		<option value="D4/AMI" <?php echo set_default($span_fac,'D4/AMI'); ?>>D4/AMI</option>
             	<?php 	break;
             	   case 31: ?>
-            		<option value="CCS/HDB3" <?php echo set_default($span['framing']."/".$span['coding'], 'CCS/HDB3'); ?>>CCS/HDB3</option>
-            		<option value="CCS/HDB3/CRC4" <?php echo set_default($span['framing']."/".$span['coding'],'CCS/HDB3/CRC4'); ?>>CCS/HDB3/CRC4</option>
+            		<option value="CCS/HDB3" <?php echo set_default($span_fac, 'CCS/HDB3'); ?>>CCS/HDB3</option>
+            		<option value="CCS/HDB3/CRC4" <?php echo set_default($span_fac,'CCS/HDB3/CRC4'); ?>>CCS/HDB3/CRC4</option>
             	   <?php	break;
             	   default:
             	   	break;
@@ -201,8 +203,8 @@
     <br />
     <h2><?php echo ('Group Settings')?> (<a style="cursor:pointer;" onclick="reset_digital_groups(<?php echo $key;?>,<?php echo $span['totchans']-1?>);"><?php echo ('Reset Groups')?></a>)</h2>
     <hr>
-    <?php $groups = json_decode($span['additional_groups'],TRUE);
-        foreach($groups as $gkey => $data) {
+    <?php $groups = !empty($span['additional_groups']) ? json_decode($span['additional_groups'],TRUE) : array();
+        foreach((is_array($groups) ? $groups : array()) as $gkey => $data) {
     ?>
     <table width="100%" id="editspan_<?php echo $key?>_group_settings_<?php echo $gkey?>" style="text-align:left;" border="0" cellspacing="0">
         <tr>

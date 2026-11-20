@@ -96,8 +96,8 @@ class dahdiconfig_conf {
 						$output[] = "rxgain={$span['rxgain']}";
 					}
 
-					$groups = json_decode($span['additional_groups'],TRUE);
-					foreach($groups as $gkey => $data) {
+					$groups = !empty($span['additional_groups']) ? json_decode($span['additional_groups'],TRUE) : array();
+					foreach((is_array($groups) ? $groups : array()) as $gkey => $data) {
 						//Agrega una opción para omitir el grupo, para quienes no quieren usar todos los canales
 						if ($data['group'] == 's' || empty($data['fxx'])){
 							continue;
@@ -321,7 +321,8 @@ function dahdiconfig_get_unused_trunk_options($current_identifier='') {
 			continue;
 		}
 		$alarms = $span['alarms'];
-		foreach(json_decode($span['additional_groups'],TRUE) as $groups) {
+		$span_groups = !empty($span['additional_groups']) ? json_decode($span['additional_groups'],TRUE) : array();
+		foreach((is_array($span_groups) ? $span_groups : array()) as $groups) {
 			$grp = $groups['group'];
 			if (!isset($avail_group["g$grp"])) {
 				$avail_group["g$grp"] = array('identifier' => "g$grp",'name' => sprintf(__("Group %s Ascending"),$grp),'alarms' => $alarms,'selected'  => ($current_identifier == "g$grp"));
