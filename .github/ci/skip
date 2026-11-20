@@ -1,0 +1,5 @@
+# need the AlmaLinux 10 lab VM, the docker stack or SIPp against a live PBX
+tests/real-server/   # VM harness (vm.sh)
+tests/sipp/          # SIPp scenarios against the docker stack
+tests/web/           # web tests against a running GUI
+tests/upgrade/       # dnf upgrade test inside the docker stack
