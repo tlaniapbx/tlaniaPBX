@@ -17,7 +17,7 @@ Modernización integral de issabelPBX para Tlania: AlmaLinux 10 x86_64 / Asteris
 | 2 — Auditoría | **Completa**: SEC-1..23, TD-1..58 | SECURITY_AUDIT.md, TECHNICAL_DEBT.md |
 | 3 — Bloqueadores | **Completa** para SEC-1..22 (corregidos con pruebas RED→GREEN) | TEST_RESULTS.md |
 | 4 — Módulos | **Completa** (auditoría profunda de los 82 árboles + correcciones) | MODULE_AUDIT.md |
-| 5 — Deuda estructural | **No iniciada** (backlog: TD-16, TD-53, TD-55, TD-58) | TECHNICAL_DEBT.md |
+| 5 — Deuda estructural | **No iniciada** (backlog: TD-16, TD-53, TD-58; TD-55 corregido) | TECHNICAL_DEBT.md |
 | 6 — Validación integral | **Parcial** (ver criterios y escenarios) | TEST_RESULTS.md |
 | 7 — Cierre | **No iniciada** | — |
 

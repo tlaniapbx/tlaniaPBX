@@ -351,10 +351,34 @@ de prueba pasó a 7905.
 | Punto | Resultado |
 |---|---|
 | TD-14 lecturas de `/proc` en EL10 | Correctas: carga, CPU (0 % en reposo, 100 % con carga), memoria, swap, discos y red coinciden con el sistema. Las tasas de red marcaban 0 con refrescos de 10 s o más (la configuración ofrece de 6 a 600 s); corregido en issabelPBX 2.12.0-14 y comprobado con 20 s entre lecturas (7,2 MB/s) |
-| TD-15 `res_digium_phone` | Existe para Asterisk 24 (DPMA 3.6.13, x86_64). `digium_phones` no se empaqueta (TD-55); sin teléfonos serie D no hay prueba funcional |
+| TD-15 `res_digium_phone` | Existe para Asterisk 24 (DPMA 3.6.13, x86_64). `digium_phones` viene en el RPM y se instala a mano (TD-55); sin teléfonos serie D no hay prueba funcional |
 
 **Incidente del laboratorio**: el teléfono GXP1610 estaba aprovisionado sobre la extensión
 "GUITEST 7904", que la limpieza de la batería borraba. Se recreó la 7904 como "GXP1610 lab phone"
 (contraseña nueva en `/root/issabel-install/phone_7904_secret`, 0600) y se reaprovisionó; la
 batería ahora usa 7907 y nunca toca `PHONE_EXT` (7904 por defecto).
 
+
+## Módulos que `install_amp` no instalaba (TD-55, 2026-11-19)
+
+El RPM traía 78 módulos y `install_amp` instalaba 60. Los otros 18 se probaron uno por uno
+en la VM (copiados de `/usr/src/issabelPBX`, `module_admin install`, aplicar cambios): los 18
+instalan y la configuración se aplica sin error.
+
+| Punto | Resultado |
+|---|---|
+| Actualización a issabelPBX 2.12.0-15 | Instala los 16 nuevos una vez (`admin.pkg_modules_batch` = 1); `motif` y `digium_phones` no; 76 módulos habilitados |
+| Páginas dentro de Issabel | Las 12 páginas de esos módulos abren con el usuario de Issabel, sin errores PHP. Antes respondían "No encontrado": el login de Issabel solo da acceso a módulos con `<embedcategory>` |
+| Módulo borrado | `phpinfo` borrado con Module Admin no vuelve al correr `install_amp` de nuevo; reinstalado a mano |
+| Códigos de función nuevos | `*34`/`*35` (dictate), `666` (fax), `411` (pbdirectory): sin choques con los existentes |
+| Registros | Sin avisos PHP nuevos (se corrigieron dos del módulo `fax`) y 0 AVC de SELinux |
+| Batería completa (etapas 00–06, 09–11) | Todo PASS con los 76 módulos instalados; el teléfono 7904 sigue registrado |
+
+`install_amp` corrido a mano con `umask 077` fallaba: escribía `installed-config.md5` en 0600 y
+después, como usuario asterisk, no lo podía copiar. Corregido en 2.12.0-16 (el archivo queda
+0644).
+
+La etapa 11 comparaba la tabla nft completa antes y después de agregar y quitar una regla, y
+fallaba siempre que hubiera un elemento con tiempo de expiración (la lista blanca del teléfono):
+el `expires …` cambia cada segundo. Ahora se ignora ese contador y, si hay diferencia, la prueba
+muestra el diff.

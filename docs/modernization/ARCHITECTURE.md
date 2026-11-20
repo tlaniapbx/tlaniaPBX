@@ -9,10 +9,10 @@ AlmaLinux 10 x86_64 (kernel 6.12, PHP 8.5 remi, MariaDB 11.8, Apache 2.4 + PHP-F
  └─ issabel/pbx:alma10-ast24.0.0     Asterisk 24 compilado desde fuente (sin chan_sip)
      └─ issabel/framework:alma10     RPMs: config_helpers + firstboot + framework
          └─ issabel/issabelpbx:alma10  issabelPBX (install_amp --scripted primer arranque)
-             └─ módulos (57 empaquetados del RPM / 82 en el árbol fuente — TD-55)
+             └─ módulos (78 en el RPM: 76 instalados por install_amp, 2 manuales — TD-55)
 ```
 
-- El repo `issabelPBX` contiene el árbol instalable: `framework/amp_conf/` (webroot + binarios + configs) y un dir por módulo en el top-level (84 módulos: 57 empaquetados + 25 sin empaquetar — TD-55).
+- El repo `issabelPBX` contiene el árbol instalable: `framework/amp_conf/` (webroot + binarios + configs) y un dir por módulo en el top-level (78 módulos con `module.xml`; `install_amp` instala 76 y deja `motif` y `digium_phones` para instalación manual — TD-55).
 - `install_amp` instala el framework + módulos en el primer arranque (`--scripted`, docker-init no interactivo).
 - El lab docker (`docker/tests/runtime-compose.yaml`, proyecto `issabel-runtime`, red `172.31.0.0/24`) es el entorno de validación runtime dedicado.
 
@@ -69,6 +69,5 @@ docker/tests/runtime-compose.yaml  (proyecto issabel-runtime, red 172.31.0.0/24 
 
 ## 4. Pendientes de arquitectura (M11)
 
-- TD-55: decidir si los 25 módulos sin empaquetar entran al RPM.
 - TD-13: DAHDI runtime con HW real (build EL10 ya verificado).
 - Backlog no bloqueante: SEC-23, TD-53/54 (backlog), TD-56 (uninstall dir).

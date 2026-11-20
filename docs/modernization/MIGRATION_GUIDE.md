@@ -88,9 +88,8 @@ Reportar cada hallazgo y portarlo a mano antes del corte; `dialplan show macro-N
 
 | Limitación | Referencia |
 |---|---|
-| 25 módulos del árbol fuente no vienen en el RPM (decisión de packaging pendiente — TD-55) | TECHNICAL_DEBT.md |
+| `motif` y `digium_phones` vienen en el RPM pero no se instalan solos (sin `chan_motif`/`res_xmpp` en Asterisk 24; `res_digium_phone` es un binario cerrado aparte — TD-55) | esta guía, sección de módulos |
 | Desinstalar un módulo deja su dir en el webroot y `retrieve_conf` muere (TD-56) — limpiar el dir o reinstalar | TECHNICAL_DEBT.md |
-| `module_admin install backup` falla en la 1ª corrida (PEAR escapeSimple TypeError con conexión nula); funciona en la 2ª | TEST_RESULTS.md |
 | Restore hooks embebidos en tarballs: rechazados por defecto (SEC-20) | SECURITY_AUDIT.md |
 | Dialplan custom con APIs eliminadas: port manual (nunca silencioso) | §3.1 |
 
@@ -98,18 +97,20 @@ Reportar cada hallazgo y portarlo a mano antes del corte; `dialplan show macro-N
 
 Ver `MODERNIZATION_STATUS.md` §criterios — actualizada por fase. La entrega actual (main @ 39f725e3+) incluye: inventario 100%, sintaxis 100%, sin APIs eliminadas obligatorias (estático), sin vulnerabilidades críticas sin mitigar, runtime parcialmente validado (install + smoke + 8/17 escenarios), y el pendiente documentado de los 9 escenarios con media/DPCM + el nivel web.
 
-## Módulos instalados por defecto y opcionales (TD-55, 2026-11-16)
+## Módulos instalados por defecto y opcionales (TD-55, 2026-11-19)
 
-El RPM incluye los 78 módulos de issabelPBX. Una instalación nueva (`install_amp`, lista `$base_modules`) instala y habilita **60**: los 57 históricos más `backup`, `bulkextensions` y `bulkdids` (decisión del equipo; `backup` además fallaba en su primera instalación, corregido). En una actualización se reinstalan los módulos presentes en el webroot; los nuevos de la lista no se agregan solos a instalaciones existentes.
+El RPM incluye los 78 módulos de issabelPBX en `/usr/src/issabelPBX/`. `install_amp` instala y habilita **76**: los 60 de `$base_modules` más 16 que antes quedaban sin instalar (`accountcodepreserve`, `asternicivr`, `customerdb`, `dahdiconfig`, `dictate`, `directory`, `dundicheck`, `fax`, `fw_langpacks`, `inventorydb`, `pbdirectory`, `phpagiconf`, `phpinfo`, `queuemetrics`, `restart`, `superfecta`).
 
-Los otros 18 quedan en `/usr/src/issabelPBX/` y se instalan a mano si se necesitan (copiar el directorio a `<AMPWEBROOT>/admin/modules/` y `module_admin install <módulo>`):
+- **Instalación nueva:** los 76 juntos.
+- **Actualización:** los 16 se instalan una sola vez, la primera vez que corre un `install_amp` que los conoce (lote 1, guardado en `admin.pkg_modules_batch`). Si después un administrador borra uno con Module Admin, las siguientes actualizaciones no lo reinstalan.
+- **Menú de Issabel:** el login de Issabel solo da acceso a las páginas de módulos con `<embedcategory>` en su `module.xml`; los 12 de estos que tienen página la declaran.
+- `dahdiconfig` no escribe la configuración DAHDI mientras `DAHDIDISABLEWRITE` siga activo (valor por defecto), así que no pisa la del detector de hardware de Issabel.
 
-| Módulo | Motivo para no instalarlo por defecto |
+Quedan en el RPM pero sin instalarse solos:
+
+| Módulo | Motivo |
 |---|---|
-| `dahdiconfig` | requiere hardware DAHDI (TD-13) |
-| `digium_phones` | depende de `res_digium_phone`, sin build para Asterisk 24 |
-| `motif` | Google Voice/XMPP (servicio discontinuado) |
-| `queuemetrics` | integración con un producto comercial |
-| `phpinfo` | expone la configuración de PHP del servidor |
-| `dundicheck` | DUNDi, poco usado |
-| `asternicivr`, `superfecta`, `customerdb`, `inventorydb`, `phpagiconf`, `pbdirectory`, `directory`, `dictate`, `fax`, `restart`, `accountcodepreserve`, `fw_langpacks` | funciones de nicho o integraciones opcionales; auditados y corregidos en el programa, disponibles bajo demanda |
+| `motif` | Google Voice/XMPP: Asterisk 24 ya no trae `chan_motif` ni `res_xmpp` |
+| `digium_phones` | necesita `res_digium_phone` (DPMA), un binario cerrado de Sangoma que no viene en el RPM (TD-15) |
+
+Para instalarlos a mano: copiar el directorio a `<AMPWEBROOT>/admin/modules/`, darle dueño `asterisk`, `restorecon -R` y `module_admin install <módulo>`.

@@ -178,7 +178,10 @@ s_fw() {
   CLEAN+=("i=\$(sqlite3 $DBf \"select id from filter where ip_source='192.0.2.0/24'\"); [ -n \"\$i\" ] && { curl -sk -b $jar -o /dev/null -H 'X-CSRF-Token: $ST' $base/index.php -d menu=sec_rules -d action=deleterules -d rawmode=yes -d rules=\$i; sqlite3 $DBf \"delete from filter where ip_source='192.0.2.0/24'\"; }; sqlite3 $DBf \"delete from port where name='GUITEST9'\"; /usr/share/issabel/privileged/fwconfig --load >/dev/null 2>&1; true")
   req "sec_ports: define GUITEST9 TCP 9" "200|302" "$(Ux sec_ports)" -d sec_csrf=$ST -d save=Save -d mode=new -d name=GUITEST9 -d protocol=TCP -d port=9 -d port2= -d comment=GUITEST
   pid=$(sqlite3 $DBf "select id from port where name='GUITEST9'"); expect "sec_ports: stored" test -n "$pid"
-  local before; before=$(nft list table inet issabel | md5sum)
+  # set elements with a timeout (portknock/whitelist) print a countdown
+  # ("expires 10h1m31s"): leave it out or the table never compares equal
+  nftlist() { nft list table inet issabel | sed -E 's/ expires [0-9a-z]+//g'; }
+  local nft0; nft0=$(mktemp); nftlist > "$nft0"
   req "sec_rules: save DROP 192.0.2.0/24 -> TCP 9" 200 $base/index.php "${SH[@]}" -d menu=sec_rules -d rawmode=yes -d save=1 -d id_traffic=INPUT -d interface_in=ANY -d interface_out= -d ip_source=192.0.2.0 -d mask_source=24 -d ip_destin=0.0.0.0 -d mask_destin=0 -d id_protocol=TCP -d port_in=ANY -d port_out=$pid -d target=DROP -d orden=; head -c 200 $OUT; echo
   id=$(sqlite3 $DBf "select id from filter where ip_source='192.0.2.0/24'"); expect "sec_rules: stored" test -n "$id"
   sqlite3 $DBf "select id,traffic,ip_source,protocol,sport,dport,target,rule_order from filter where id=${id:-0}" | sed 's/^/  filter: /'
@@ -193,7 +196,9 @@ s_fw() {
   expect "nft: rule gone after delete" sh -c "! nft list table inet issabel | grep -q '192.0.2.0/24'"
   req "sec_ports: delete GUITEST9" "200|302" "$(Ux sec_ports)" -d sec_csrf=$ST -d delete=Delete -d "$pid=on"
   expect "sec_ports: GUITEST9 gone" test -z "$(sqlite3 $DBf "select id from port where name='GUITEST9'")"
-  expect "nft table identical to before" test "$(nft list table inet issabel | md5sum)" = "$before"
+  nftsame() { local d; d=$(nftlist | diff "$nft0" -) && return 0; echo "$d" | sed 's/^/  nft diff: /'; return 1; }
+  expect "nft table identical to before" nftsame
+  rm -f "$nft0"
   expect "SSH still accepted in nft (tcp dport 22 accept)" sh -c "nft list table inet issabel | grep -qE 'tcp dport 22 .*accept'"
 }
 
