@@ -1,0 +1,1 @@
+framework/tests/dahdiconfig_hook_test.sh   # checks the hook as root (unshare -r is refused to plain users on the runner)
