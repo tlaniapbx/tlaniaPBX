@@ -109,6 +109,13 @@ grep -qE "^$(md5 "$w/amp_conf/astetc/res_mysql.conf")  astetc/res_mysql.conf\$" 
 	grep -qE "^$(md5 "$w/amp_conf/astetc/enum.conf")  astetc/enum.conf\$" "$w/new.md5"
 check "upgrade: the new shipped md5s are recorded" $? "$(cat "$w/new.md5" 2>&1)"
 
+# install_modules copies the framework tree, upgrades/installed-config.md5
+# included, as the asterisk user: root with umask 077 (hardened hosts) wrote
+# it 0600 and every later install_amp failed with "cannot read ...md5"
+( umask 077; php -r 'function out($m){} function outn($m){} function debug($m){} require $argv[1]; install_config_md5_save($argv[2], array("/astetc/x.conf" => str_repeat("a", 32)));' "$lib" "$tmp/umask.md5" )
+[ "$(stat -c %a "$tmp/umask.md5" 2>/dev/null)" = 644 ]
+check "md5 map is saved 0644 even under umask 077" $? "$(stat -c %a "$tmp/umask.md5" 2>&1)"
+
 # the next upgrade: one .ipbxnew, replaced, no pile-up; still kept
 cp "$w/new.md5" "$w/prev.md5"
 rm -rf "$w/amp_conf"; mk_src "$w" v3

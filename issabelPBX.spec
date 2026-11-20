@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        15
+Release:        16
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,11 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-16
+- install_amp run by root with umask 077 wrote upgrades/installed-config.md5
+  0600, and every later run failed copying the framework module ("cannot
+  read ...installed-config.md5"): the file is written 0644.
+
 * Thu Nov 19 2026 Issabel modernization <noreply@localhost> - 2.12.0-15
 - install_amp installs 16 more packaged modules (accountcodepreserve,
   asternicivr, customerdb, dahdiconfig, dictate, directory, dundicheck, fax,

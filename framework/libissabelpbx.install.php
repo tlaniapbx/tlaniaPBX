@@ -1192,7 +1192,9 @@ function install_config_md5_save($file, array $map) {
     }
     $tmp = $file.'.tmp';
     @unlink($tmp);
-    if (@file_put_contents($tmp, $data) !== strlen($data) || !@rename($tmp, $file)) {
+    // 0644 whatever root's umask: install_modules copies the framework tree,
+    // this file included, as the asterisk user (it holds only md5s)
+    if (@file_put_contents($tmp, $data) !== strlen($data) || !@chmod($tmp, 0644) || !@rename($tmp, $file)) {
         @unlink($tmp);
         return false;
     }
