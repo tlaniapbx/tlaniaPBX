@@ -428,3 +428,27 @@ sección `auth` con contraseña vacía para una troncal sin autenticación (Aste
 un `ERROR` en cada carga) y el AGI de `trunkbalance` respondía "Unknown database type: mysqli" en
 cada llamada saliente y nunca leía sus reglas.
 
+## WebRTC con un navegador real (2026-11-19)
+
+Prueba con Chromium 157 sin cabeza (micrófono y cámara falsos) y el cliente JsSIP 3.10.1, corriendo
+en la máquina de desarrollo contra la VM por la red (`wss://172.16.19.105:8089/ws`). Usa la
+extensión 7906, la "PJSIP WebRTC" que crea la etapa 01 de la batería. Está en
+`tests/real-server/webrtc/` (`run.sh`).
+
+| Punto | Resultado |
+|---|---|
+| Registro | `REGISTER` por WSS: contacto `transport=ws` agregado, endpoint `Reachable` (101 ms) |
+| Llamada | al `*43` (prueba de eco): `200 OK` + `ACK`; CDR `7906 → *43 ANSWERED` |
+| SDP | oferta `UDP/TLS/RTP/SAVPF` con `a=setup:actpass` (DTLS), respuesta `a=setup:active`; códec PCMU |
+| Medio | 298 paquetes enviados y 248 recibidos; DTLS `connected`, cifrado `SRTP_AES128_CM_HMAC_SHA1_80`; ICE `connected` (par candidato exitoso) |
+| Servidor | sin avisos ni errores nuevos y 0 AVC de SELinux |
+
+Hasta ahora la batería solo comprobaba el registro por WSS con un cliente propio (`ws_sip.py`); esta
+prueba cubre el medio (ICE y DTLS-SRTP) con una pila WebRTC de verdad.
+
+Tres detalles del navegador de pruebas (no del servidor): Chromium bloquea desde `about:blank` las
+conexiones a IPs de la red local (`ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS`; se desactiva esa
+verificación solo en ese navegador), `about:blank` no es un contexto seguro y no tiene
+`getUserMedia` (la página se sirve desde `http://localhost`) y el certificado de la VM es
+autofirmado con `CN=localhost` (se aceptan certificados inseguros).
+

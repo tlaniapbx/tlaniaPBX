@@ -1,0 +1,16 @@
+{
+  "name": "tlania-webrtc-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prueba de WebRTC con un navegador real (Chromium sin cabeza) contra el servidor de laboratorio",
+  "scripts": {
+    "build": "esbuild node_modules/jssip/lib/JsSIP.js --bundle --format=iife --global-name=JsSIP --platform=browser --outfile=jssip.bundle.js"
+  },
+  "dependencies": {
+    "jssip": "3.10.1",
+    "puppeteer-core": "24.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}

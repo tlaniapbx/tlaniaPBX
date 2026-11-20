@@ -28,6 +28,7 @@ VM=... PSTN=1 PSTN_NUMBER=<número> TRUNK=<troncal> T05=outbound ./vm.sh setup 0
 | 04 | Objetos por la GUI: grupo, cola, conferencia, IVR, anuncio, horarios, día/noche, DISA, callback, sígueme, paginación, ruta saliente GUITEST-OUT... |
 | 05 | Escenarios de telefonía (`T05="ivr paging ..."` limita); `outbound` hace UNA llamada real solo con `PSTN=1` y `PSTN_NUMBER` |
 | 06 | TLS, SRTP, WebRTC (WSS), AMI, IAX2 |
+|  — | `webrtc/run.sh` (en tu máquina, no en la VM): WebRTC con un navegador real, registra la 7906 por WSS y llama al `*43` comprobando ICE y DTLS-SRTP; necesita chromium y node, y las etapas `00 01` hechas |
 | 09 | Limpieza: borra todo lo GUITEST por la GUI y verifica que no quede nada |
 | 10 | SELinux: rechazos AVC nuevos desde la etapa 00 (deben ser 0) |
 | 11 | Servicios (`T11="xmpp_pk mail fw f2b backup reports agenda endpoint panel rec"`) |

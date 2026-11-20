@@ -1,0 +1,21 @@
+#!/bin/bash
+# Prueba de WebRTC con un navegador real contra la VM: registra la extensión 7906 ("PJSIP WebRTC" que crea
+# la etapa 01 de la batería) por WSS y llama al *43 (eco), comprobando ICE y DTLS-SRTP.
+# Corre en ESTA máquina (necesita chromium y node), no en la VM. Uso:
+#   VM=172.16.19.105 VMUSER=usuario SSHPASS=... ./vm.sh setup 00 01   # una vez, crea las extensiones
+#   VM=172.16.19.105 VMUSER=usuario SSHPASS=... ./webrtc/run.sh        # la prueba
+#   VM=... ./vm.sh setup 09                                            # limpieza
+# La clave de la 7906 se lee de la VM a un archivo 0600 y de ahí a una variable de entorno: nunca va por argv.
+set -u
+cd "$(dirname "$0")" || exit 1
+: "${VM:?falta VM}" "${VMUSER:?falta VMUSER}" "${SSHPASS:?falta SSHPASS}"
+command -v chromium >/dev/null || { echo "falta chromium"; exit 2; }
+[ -d node_modules ] || npm ci --no-audit --no-fund --ignore-scripts || exit 2
+[ -f jssip.bundle.js ] || npm run build || exit 2
+umask 077
+sshpass -e ssh -o PubkeyAuthentication=no "$VMUSER@$VM" 'sudo -S -p "" sed -n "s/^7906=//p" /root/issabel-install/t45/secrets' <<< "$SSHPASS" 2>/dev/null | tr -d '\n' > .s7906
+[ -s .s7906 ] || { echo "no se pudo leer la clave de la 7906 (¿corrió la etapa 01?)"; exit 2; }
+WS_EXT=7906 WS_SECRET=$(cat .s7906) node test.js "$VM"
+rc=$?
+rm -f .s7906
+exit $rc

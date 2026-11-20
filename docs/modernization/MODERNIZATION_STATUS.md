@@ -64,7 +64,7 @@ Ninguno de código abierto. Quedan pruebas que necesitan algo que el laboratorio
 | Migración desde Issabel en EL8 | un respaldo de un servidor EL8 |
 | DAHDI con hardware (TD-13) | una tarjeta DAHDI. Sin tarjeta ya se verificó en la VM: compila, carga, crea spans dinámicos, la GUI los muestra y descarga limpio; faltan los drivers de tarjetas |
 | Teléfonos Digium serie D (TD-15) | un teléfono; DPMA 3.6.13 existe para Asterisk 24 |
-| WebRTC con navegador y correo hacia Internet | una prueba manual con navegador y un relay de salida (el correo se validó dentro de la red: puerto 587, webmail, fax a correo). La llamada saliente real por una pasarela SIP ya se validó (2026-11-19, ver install-el10/12-pruebas-modulos.md); falta un proveedor SIP de Internet |
+| Correo hacia Internet | un relay de salida (el correo se validó dentro de la red: puerto 587, webmail, fax a correo). Ya se validaron la llamada saliente real por una pasarela SIP y WebRTC con un navegador real (2026-11-19, ver install-el10/12-pruebas-modulos.md); falta un proveedor SIP de Internet |
 
 Fuera de alcance: `callcenter` (archivado upstream).
 

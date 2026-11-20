@@ -72,6 +72,6 @@ docker/tests/runtime-compose.yaml  (proyecto issabel-runtime, red 172.31.0.0/24 
 SEC-23, TD-53, TD-55, TD-56 y TD-58 están corregidos y TD-54 es por diseño (ver TECHNICAL_DEBT.md). Lo que queda:
 
 - **TD-16:** `core/functions.inc.php` (9.4k líneas) sigue siendo la mayor superficie de regresión; se parte solo con pruebas previas por área.
-- **Sin probar por falta de equipo** (MODERNIZATION_STATUS.md, Pendientes): migración desde EL8, DAHDI con tarjetas reales (TD-13; sin tarjeta ya carga y funciona en la VM), teléfonos Digium (TD-15), proveedor SIP de Internet (la llamada real por una pasarela FXO ya se validó), WebRTC con navegador y correo hacia Internet.
+- **Sin probar por falta de equipo** (MODERNIZATION_STATUS.md, Pendientes): migración desde EL8, DAHDI con tarjetas reales (TD-13; sin tarjeta ya carga y funciona en la VM), teléfonos Digium (TD-15), proveedor SIP de Internet (la llamada real por una pasarela FXO y WebRTC con un navegador real ya se validaron) y correo hacia Internet.
 - **Dependencia de Remi:** PHP 8.5 y GeoIP vienen de Remi; el código sigue funcionando con el PHP 8.3 de AlmaLinux (CI), pero GeoIP necesita ese repositorio.
 - **Pruebas que solo corren en el laboratorio:** la batería del servidor real, SIPp, las pruebas web y la de actualización (`tests/real-server`, `tests/sipp`, `tests/web`, `tests/upgrade`) no corren en CI.
