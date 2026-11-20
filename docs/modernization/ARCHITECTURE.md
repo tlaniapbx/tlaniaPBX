@@ -67,7 +67,11 @@ docker/tests/runtime-compose.yaml  (proyecto issabel-runtime, red 172.31.0.0/24 
 - Arnés de regresión: `framework/tests/` (30 runners: dialplan engine, privilegios install, DSN, E_ALL gate, DAHDI build EL10).
 - El proyecto `issabel-dev` (otra sesión) usa 172.30.0.0/24 — no interferir.
 
-## 4. Pendientes de arquitectura (M11)
+## 4. Riesgos residuales (cierre, 2026-11-19)
 
-- TD-13: DAHDI runtime con HW real (build EL10 ya verificado).
-- Backlog no bloqueante: SEC-23, TD-53/54 (backlog), TD-56 (uninstall dir).
+SEC-23, TD-53, TD-55, TD-56 y TD-58 están corregidos y TD-54 es por diseño (ver TECHNICAL_DEBT.md). Lo que queda:
+
+- **TD-16:** `core/functions.inc.php` (9.4k líneas) sigue siendo la mayor superficie de regresión; se parte solo con pruebas previas por área.
+- **Sin probar por falta de equipo** (MODERNIZATION_STATUS.md, Pendientes): migración desde EL8, DAHDI con hardware (TD-13), teléfonos Digium (TD-15), operador SIP real, WebRTC con navegador y correo hacia Internet.
+- **Dependencia de Remi:** PHP 8.5 y GeoIP vienen de Remi; el código sigue funcionando con el PHP 8.3 de AlmaLinux (CI), pero GeoIP necesita ese repositorio.
+- **Pruebas que solo corren en el laboratorio:** la batería del servidor real, SIPp, las pruebas web y la de actualización (`tests/real-server`, `tests/sipp`, `tests/web`, `tests/upgrade`) no corren en CI.

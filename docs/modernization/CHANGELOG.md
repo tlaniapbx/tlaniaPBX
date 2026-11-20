@@ -2,6 +2,55 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [1.2.0] — 2026-11-19 — Servidor real AlmaLinux 10, módulos completos y CI
+
+Commits citados como `repo hash`.
+
+**Validación en el servidor real (VM AlmaLinux 10.3, SELinux enforcing)**
+- Batería de punta a punta para un servidor instalado (`issabelPBX c6a5da65`, `fa0a368f`, `ecc075bf`, `b009ff43`, `5db97e3d`): GUI, llamadas, CDR, grabaciones, servicios, webmail y SELinux. Etapa 11 sin falsos negativos por contadores de nftables (`24eb2f8b`). La extensión del teléfono físico (7904) queda fuera del rango de prueba (`69254706`).
+- Validados con llamadas reales: `Alert-Info` en los INVITE (TD-30), fax con identificador de llamada hostil (TD-17), `cbmysql.conf` inerte (TD-12).
+- SELinux: prosody y el helper de fail2ban (`framework 61356eb`), desinstalación limpia (`fd1198f`), montajes FAT del spool (`storage 067256d`).
+- php-fpm se recarga cuando un paquete instala archivos web (`framework 08e7da8`); el reloj de rpm dejaba código viejo en opcache.
+
+**issabelPBX**
+- `install_amp` instala 76 de los 78 módulos (16 nuevos; una sola vez en actualizaciones); 12 páginas que el login de Issabel no mostraba (TD-55, `d508a161`). `installed-config.md5` con modo fijo (`ea12e217`).
+- Dashboard: refresco AJAX roto y tasas de red en 0 con refresco ≥ 10 s (TD-14, `3326c684`, `3782f837`).
+- Traducciones con `%S` que mataban páginas en PHP 8; `%S` en el changelog del spec que rompía rpmbuild (`3326c684`, `2fd4849a`, `6880e5cf`).
+- Paging bajo Gosub, retorno de IVR, PJSIP TLS en 5061 (`6d997087`, `030fbf66`); CEL con MariaDB estricta (`46602d5b`); troncales PJSIP con registro (`bca5c241`); grabaciones solo con id entero (`1771f5d9`).
+- Hook de dahdiconfig y lecturas del instalador como el usuario correcto (`aa01d1d7`, `e5fbe597`).
+
+**Correo**
+- Envío autenticado en el puerto 587 (STARTTLS + SASL) y su regla de firewall (`email_admin 6459fac`, `security 6f02b3b`).
+- Webmail Roundcube de EPEL en Correo → Webmail, con fail2ban (`email_admin ff0d819`, `97214ab`, `91aa72a`).
+- Sin contraseñas en claro en `email.db`; el respaldo guarda `sasldb2` (`email_admin 0995248`, `system f455333`, `40def35`, `9a1e1b7`). Mapas EL8 convertidos a lmdb (`ccc557e`); crons quitados al desinstalar (`4cc3020`).
+
+**Seguridad y firewall**
+- Reglas nuevas antes del reject final; reglas SIP TCP/TLS en actualizaciones (`security 0a3f4a2`, `b76254f`, `cfcb831`).
+- Portknock: los scripts de root no abren bases de asterisk (`security 29790ee`); IPv4 detrás de PPP (`portknock e0efc48`, licencia GPLv3).
+- Cambio de contraseña de base de datos con vuelta atrás (`security 5216824`); hardware_detector sin seguir symlinks y DHCP solo-teléfonos cerrado (`system 41559d0`, `053557b`); acceso directo a issabelPBX bloqueado cuando está deshabilitado (`pbx 9253142`); invitaciones de Meet limitadas (`extras edf6f61`); contactos privados (`agenda 10f303c`).
+
+**Teléfonos (endpointconfig2)**
+- Grandstream actuales y GXP16xx detectados, `Referer` en su interfaz JSON, servidores de respaldo limpiados al aprovisionar (`f758733`, `21fecd6`, `79c6937`); sesión liberada durante los event streams (`fd142a7`).
+
+**Interfaz**
+- Temas `tania`, `tania2` y `tania3` (`framework 61e5473`).
+- Traducciones al portugués que no compilaban (`security ae8d2ab`, `reports b942d4d`); colores del visor de log (`reports 66a5d98`); varios fixes menores (`security 3b59265`, `system dc5903f`, `pbx 464bfc9`).
+
+**Empaquetado y CI**
+- Actualizaciones de RPM que salteaban las migraciones de base de datos (`endpointconfig2 65a7ec0`, `agenda 9fcf2bb`); `reports` requiere `issabel-pbx` (`d7a462b`).
+- CI propia en los 19 forks: RPM y pruebas en `almalinux:10` en cada push a `main`, PHP 8.5 y bajo pedido 8.3 (ver TEST_PLAN.md). Destapó pruebas que solo pasaban en la máquina de desarrollo (`pbx 8c543dd`, `reports 03813d3`, `prosody-auth 4972011`, `issabelPBX 80f4dada`).
+
+## [1.1.0] — 2026-11-18 — Contraseñas, jQuery 3 y endurecimiento
+
+- **Contraseñas web:** PBKDF2-SHA256 con sal en lugar de MD5, mismo costo para usuarios inexistentes, 2FA en tiempo constante con 5 intentos (`framework 787961d`, `1229603`, `79f360d`); prosody y el servidor de contactos de teléfonos verifican el hash nuevo (`prosody-auth a523b41`, `endpointconfig2 937802d`); firstboot lo genera (`firstboot 298f166`, `f70741c`).
+- **sudoers:** el usuario web ya no puede correr cualquier archivo como root; reglas de servicios con argumentos fijos (`framework 5124f91`, `88f2171`).
+- **jQuery 3.7.1, jQuery UI 1.14.2 y Bootstrap 3.4.1**, sin jQuery Migrate, con el JavaScript de todos los módulos portado (`framework e33fdcb`, `e01d838` y un commit por fork).
+- **SELinux enforcing** en EL10 (`framework 6effbb8`); fuera los repos yum de EL8 (`883967c`); `date.timezone` desde el sistema (`64eb801`).
+- **Respaldos:** restauración con cuenta MariaDB limitada a la base, sin `root@'%'`, vistas con DEFINER, hash del admin conservado (`system f300bd6`, `7dcc453`, `0a3c5a8`, `e97740c`, `8e0ac6d`).
+- **Seguridad:** inyección CSV, replay de portknock, bans compartidos de fail2ban, carrera del symlink de certbot, XSS almacenado en monitoreo (`framework 40b3788`, `security 057ab75`, `pbx dbcc0c0`); `/tmp/ipbx.lang` solo si es de root (`config_helpers 272a34f`, `firstboot 193c22f`).
+- packetbl sobrevive a SIGPIPE y acota el reporte al RBL (`packetbl d22bd71`); llamadas de recordatorio con flite (`agenda 267b5f9`).
+- **Del 17-11 (tarde):** exportación PDF con TCPDF 6.11.4 incluido (`framework 133eb31`, `ac8be98`); gráficos con Chart.js 4.6.1 en lugar de JpGraph (`framework 8418cc6`, `email_admin 48e57b0`, `system 0aad15c`); tokens CSRF en todos los módulos `sec_*` (`security e979067`); texto a voz con flite donde no hay festival (`pbx 26ec5a8`); defectos de la corrida funcional de la GUI (`framework f82e95f`, `pbx 438145a`, `system cc975a2`, `reports 660c76b`, `agenda 9f309ff`, `endpointconfig2 df8575d`, `security 9222173`).
+
 ## [1.0.0] — 2026-11-17 — Cierre de la sesión de revisión
 
 - Análisis estático nivel 1 (ShellCheck, gitleaks, PHPStan) y sus correcciones (`abb67324`, `0897ed36`, `11f9362f`).

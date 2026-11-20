@@ -36,7 +36,7 @@ Mecanismo validado en las olas T14–T23v (`odd/tasks/issabelpbx-el10.md`):
 - `install_amp` **conserva** las configs locales modificadas (semántica `.ipbxnew`: el archivo local se mantiene y el nuevo llega como `.ipbxnew`).
 - Root **no escribe** en paths controlados por asterisk (drops validados por el arnés `install_privilege_test.sh`).
 - Los archivos `.rpmnew` legacy se reemplazan de forma controlada (`bc030a9b`).
-- Desinstalación de módulos: TD-56 documentado (si queda el dir en el webroot, `retrieve_conf` muere — limpiar el dir o reinstalar).
+- Desinstalación de módulos: TD-56 corregido (`module_uninstall()` invalida la lista cacheada; `retrieve_conf` ya no muere por un módulo desinstalado).
 
 **Pendiente de validación formal**: actualización con datos reales de producción (DBs asterisk/asteriskcdrdb/call_center + SQLite + configs custom + grabaciones) — M10, escenario con backup/restore.
 
@@ -88,8 +88,8 @@ Reportar cada hallazgo y portarlo a mano antes del corte; `dialplan show macro-N
 
 | Limitación | Referencia |
 |---|---|
+| La migración desde un Issabel en EL8 no se probó con un respaldo real: hacer una restauración de prueba antes de migrar un servidor en producción | MODERNIZATION_STATUS.md |
 | `motif` y `digium_phones` vienen en el RPM pero no se instalan solos (sin `chan_motif`/`res_xmpp` en Asterisk 24; `res_digium_phone` es un binario cerrado aparte — TD-55) | esta guía, sección de módulos |
-| Desinstalar un módulo deja su dir en el webroot y `retrieve_conf` muere (TD-56) — limpiar el dir o reinstalar | TECHNICAL_DEBT.md |
 | Restore hooks embebidos en tarballs: rechazados por defecto (SEC-20) | SECURITY_AUDIT.md |
 | Dialplan custom con APIs eliminadas: port manual (nunca silencioso) | §3.1 |
 
