@@ -183,6 +183,8 @@ fi
   shows the exact package version (/usr/src/tlaniaPBX/PACKAGE-VERSION, written at build).
 - Upstream license texts of the vendored JavaScript/CSS files whose bundled copy states
   none ship next to them (<name>.LICENSE.txt) (T6.11).
+- admin/assets/css/bulma-checkbox.css (label.is-checkbox) rewritten as original
+  Tlania CSS: the earlier copy had no known origin or license (T6.11).
 
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-24
 - Renamed from issabelPBX; part of Tlania 0.1.0 alpha.

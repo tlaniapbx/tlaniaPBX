@@ -42,7 +42,6 @@ from the files themselves; "not stated" means the bundled file does not say it.
 | Tabber (Patrick Fitzgerald) | 1.9 | MIT (header of the unminified upstream `tabber.js`; `js/tabber.LICENSE.txt`) | `admin/assets/js/tabber-minimized.js` |
 | Bulma | 0.9.4 | MIT (header) | `admin/assets/css/bulma.min.css` |
 | bulma-switch, bulma-tooltip (Wikiki) | 2.0.4, 3.0.2 (identical to the npm files) | MIT (npm package `LICENSE`; `css/bulma-switch.LICENSE.txt`, `css/bulma-tooltip.LICENSE.txt`) | `admin/assets/css/bulma-switch.min.css`, `admin/assets/css/bulma-tooltip.min.css` |
-| `label.is-checkbox` styles (origin not identified) | not stated | not stated | `admin/assets/css/bulma-checkbox.css` |
 | Animate.css | 4.1.1 | MIT (header) | `admin/assets/css/animate.min.css` |
 | SortableJS | 1.15.0 | MIT (header) | `*/assets/js/Sortable.min.js`, `core/assets/js/{routing,trunks}/Sortable.min.js` |
 | jsTree (Ivan Bozhanov) | 1.0-rc3 | MIT (upstream `LICENSE-MIT`; 1.0 was MIT or GPL; `jquery.jstree.LICENSE.txt`) | `backup/assets/js/views/jquery.jstree.min.js` |
@@ -71,9 +70,7 @@ modules, not of vendored code:
   bulma-switch, bulma-tooltip, jsTree, jquery.alphanum and Recorder.js are MIT; each upstream
   license text ships next to the vendored copy as `<name>.LICENSE.txt` (Recorder.js has no license
   file upstream: its text comes from the README; Tabber's from the header of the unminified file).
-- **Open:** `admin/assets/css/bulma-checkbox.css` (`label.is-checkbox` styles, added upstream in
-  issabelPBX 2.12) matches no published Bulma extension; its origin and license are unknown.
-  Replace it with own CSS or find its source before the public release.
+- `admin/assets/css/bulma-checkbox.css` (`label.is-checkbox`) is original Tlania code since 2.12.0-25 (T6.11): the earlier copy had no known origin or license and was replaced.
 - **AGPL-3.0 modules:** `callforward`, `sipsettings` and `userman` say AGPLv3+ in `module.xml`
   (AGPL-3.0-or-later); `iaxsettings` and `managersettings` link the AGPL-3.0 text without "or
   later" (AGPL-3.0-only). The spec `License:` tag and `NOTICE` list both. Section 13 (network use)
