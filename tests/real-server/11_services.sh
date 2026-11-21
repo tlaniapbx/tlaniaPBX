@@ -1,7 +1,7 @@
 #!/bin/bash
 # T6 de odd/tasks/real-server-validation.md: servicios del sistema Tlania de extremo a extremo en la VM real.
 #   ./11_services.sh SECCIÓN...   secciones: xmpp_pk mail f2b fw backup reports agenda endpoint panel rec
-# Se ejecuta como root en la VM desde /root/tlania-install/t45 (vm.sh lo sube). Todo objeto que crea
+# Se ejecuta como root en la VM desde $TLANIA_INSTALL_DIR/t45 (vm.sh lo sube). Todo objeto que crea
 # se marca como GUITEST y lo elimina la misma sección (también ante fallo, mediante un trap de EXIT).
 # Contraseñas: generadas en archivos 0600 bajo $W6 y pasadas a curl/python como archivos, nunca por argv.
 # Nunca toca las reglas de SSH/HTTP(S)/SIP, $TRUNK, DID 400, [tlania-test-echo] ni la red de administración.

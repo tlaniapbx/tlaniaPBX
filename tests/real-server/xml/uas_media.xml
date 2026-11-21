@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <!-- UAS con audio real: contesta INVITE (180 + 200 con SDP PCMA) y, al recibir
-     el ACK, transmite en bucle /root/tlania-install/t45/sipp-3.7.3/pcap/g711a.pcap (play_pcap_audio)
+     el ACK, transmite en bucle /root/tlania-install/t45/sipp-3.7.3/pcap/g711a.pcap (play_pcap_audio;
+     uas_start de lib.sh cambia /root/tlania-install por $TLANIA_INSTALL_DIR)
      para que fluya RTP a través de Asterisk (los endpoints generados usan
      direct_media=no) y MixMonitor tenga contenido. Acepta BYE.
      Call-ID literal del INVITE recibido (patrón [last_*]) y respuestas sin

@@ -13,7 +13,7 @@ command -v chromium >/dev/null || { echo "falta chromium"; exit 2; }
 [ -d node_modules ] || npm ci --no-audit --no-fund --ignore-scripts || exit 2
 [ -f jssip.bundle.js ] || npm run build || exit 2
 umask 077
-sshpass -e ssh -o PubkeyAuthentication=no "$VMUSER@$VM" 'sudo -S -p "" sed -n "s/^7906=//p" /root/tlania-install/t45/secrets' <<< "$SSHPASS" 2>/dev/null | tr -d '\n' > .s7906
+sshpass -e ssh -o PubkeyAuthentication=no "$VMUSER@$VM" "sudo -S -p '' sed -n 's/^7906=//p' ${TLANIA_INSTALL_DIR:-/root/tlania-install}/t45/secrets" <<< "$SSHPASS" 2>/dev/null | tr -d '\n' > .s7906
 [ -s .s7906 ] || { echo "no se pudo leer la clave de la 7906 (¿corrió la etapa 01?)"; exit 2; }
 WS_EXT=7906 WS_SECRET=$(cat .s7906) node test.js "$VM"
 rc=$?

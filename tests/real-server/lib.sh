@@ -3,7 +3,8 @@ PHONE_EXT=${PHONE_EXT:-7904}   # el teléfono físico del laboratorio: nunca cre
 # la ruta GUITEST entonces coincide con el ficticio 5550100). TRUNK: troncal saliente.
 PSTN_NUMBER=${PSTN_NUMBER:-5550100}; TRUNK=${TRUNK:-trunk2}
 # lib de t45: se carga con source en la VM (root). Sin contraseñas en argv.
-IW=/root/tlania-install; T45=$IW/t45; FP=$IW/ipbxweb/formpost.py
+# directorio de trabajo del servidor: TLANIA_INSTALL_DIR (vm.sh lo pasa; un servidor aún no migrado usa su directorio anterior)
+IW=${TLANIA_INSTALL_DIR:-/root/tlania-install}; T45=$IW/t45; FP=$IW/ipbxweb/formpost.py
 U=https://127.0.0.1/admin/config.php
 W=$T45/w; mkdir -p $W; umask 077
 sqlq() { MYSQL_PWD=$(sed -n 's/^mysqlrootpwd=//p' /etc/tlania.conf) mariadb -N -u root "$1" -e "$2" 2>&1; }
@@ -36,7 +37,8 @@ sport() { echo $((17000 + ${1: -2} * 10 + ${2:-0})); }   # puerto de señalizaci
 mport() { echo $((30000 + ${1: -2} * 100 + ${2:-0} * 10)); }
 # sreg EXT [desplazamiento] [bad]: REGISTER; imprime el rc de sipp
 sreg() { local x; x=$(xmlfor reg_auth.xml $1 ${3:-}); (cd $W && timeout 20 $SIPP -sf $x -inf $(infof $1) -i 127.0.0.1 -p $(sport $1 ${2:-0}) -m 1 -timeout 10s -trace_err -error_file $W/reg_$1.err $PBX >$W/reg_$1.log 2>&1); echo $?; }
-uas_start() { (cd $W && nohup $SIPP -aa -sf $X/uas_media.xml -i 127.0.0.1 -p $(sport $1 ${2:-0}) -mp $(mport $1 ${2:-0}) -timeout 1200s -trace_msg -message_file $W/uas_$1.msg -bg $PBX >$W/uas_$1.log 2>&1); sleep 0.5; }
+uas_start() { sed "s#/root/tlania-install/#$IW/#g" $X/uas_media.xml > $W/uas_media.xml.$$ && mv -f $W/uas_media.xml.$$ $W/uas_media.xml  # ruta del pcap en $IW
+  (cd $W && nohup $SIPP -aa -sf $W/uas_media.xml -i 127.0.0.1 -p $(sport $1 ${2:-0}) -mp $(mport $1 ${2:-0}) -timeout 1200s -trace_msg -message_file $W/uas_$1.msg -bg $PBX >$W/uas_$1.log 2>&1); sleep 0.5; }
 uas_stop() { pkill -f "uas_media.xml -i 127.0.0.1 -p $(sport $1 ${2:-0}) " 2>/dev/null; true; }
 # scall XML EXT DIAL [args extra de sipp]: llamada UAC desde EXT; imprime rc
 scall() { local xml=$1 e=$2 d=$3; shift 3; local x; x=$(xmlfor $xml $e)

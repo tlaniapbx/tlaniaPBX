@@ -2,10 +2,12 @@
 
 Pruebas de punta a punta de un Tlania modernizado **instalado en un servidor**
 (AlmaLinux 10, SELinux enforcing), no en Docker. Se ejecutan desde otra máquina por
-SSH; todo corre en el servidor bajo `/root/tlania-install/t45`.
+SSH; todo corre en el servidor bajo `$TLANIA_INSTALL_DIR/t45` (por defecto
+`/root/tlania-install/t45`; en un servidor instalado antes del cambio de nombre y aún no
+migrado, exporte `TLANIA_INSTALL_DIR` con el directorio de trabajo anterior).
 
 Requisitos: el servidor instalado según `docs/modernization/install-el10/` (deja
-`/root/tlania-install/{credentials.txt,web.sh}`), `sshpass` en la máquina local y,
+`$TLANIA_INSTALL_DIR/{credentials.txt,web.sh}`), `sshpass` en la máquina local y,
 para la prueba de portknock, `go` (opcional).
 
 ```sh

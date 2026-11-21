@@ -4,7 +4,8 @@ UAC from [caller] to [service] with digest auth ([authentication] filled per ext
 SCRIPT tokens after ACK, comma separated: pN = pause N ms, dX = SIP INFO dtmf-relay digit X,
 dS:DIGITS = several digits with 250 ms gaps. Ends with BYE. --pcap plays g711a after ACK
 (PCMA only offer). --cancel: if no 200 within --wait200, send CANCEL and end (call counted failed)."""
-import sys
+import os, sys
+LAB = os.environ.get('TLANIA_INSTALL_DIR', '/root/tlania-install')  # directorio de trabajo del servidor
 out, script = sys.argv[1], sys.argv[2]
 wait = 15000; pcap = '--pcap' in sys.argv; cancel = '--cancel' in sys.argv
 if '--wait200' in sys.argv: wait = int(sys.argv[sys.argv.index('--wait200') + 1])
@@ -71,8 +72,7 @@ From: "gt [caller]" <sip:[caller]@[remote_ip]:[remote_port]>;tag=gt[pid]x[call_n
 Call-ID: [call_id]
 CSeq: 2 ACK
 Content-Length: 0
-]]>""" + ("""
-    <action><exec play_pcap_audio="/root/tlania-install/t45/sipp-3.7.3/pcap/g711a.pcap"/></action>""" if pcap else "") + "\n  </send>")
+]]>""" + ("\n    <action><exec play_pcap_audio=\"" + LAB + "/t45/sipp-3.7.3/pcap/g711a.pcap\"/></action>" if pcap else "") + "\n  </send>")
 cseq = 3
 for tok in [t for t in script.split(',') if t]:
     if tok[0] == 'p':
