@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# /usr/libexec/tlaniapbx/post-install-amp (F1): after every successful install_amp (the
+# %posttrans of tlaniaPBX and the install_amp deferred to the first boot by tlania-firstboot)
+# it runs, as root, every executable hook in /usr/share/tlania/post-install-amp.d in lexical
+# order. A hook (or the directory) that is not owned by root or is group/world writable is
+# skipped and logged; so are names outside [A-Za-z0-9_-] (*.rpmnew, *.rpmsave, editor
+# backups) and symlinks. A failing hook is logged and never fails the caller (exit 0).
+# The seams (TLANIA_POST_INSTALL_AMP_DIR, TLANIA_POST_INSTALL_AMP_UID: the "root" uid) are
+# honoured only with TLANIA_SCRIPTLET_TEST=1. Runs as any user.
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+runner=$here/../build/5.0/files/post-install-amp
+spec=$here/../tlaniaPBX.spec
+tmp=$(mktemp -d); trap 'chmod -R u+w "$tmp" 2>/dev/null; rm -rf "$tmp"' EXIT
+pass=0; fail=0
+ok()  { pass=$((pass+1)); echo "PASS $*"; }
+bad() { fail=$((fail+1)); echo "FAIL $*"; }
+uid=$(id -u)
+
+[ -f "$runner" ] && ok "runner exists" || bad "no $runner"
+mkdir -p "$tmp/bin" "$tmp/d"
+printf '#!/bin/bash\necho "logger $*" >> "$LOG"\n' > "$tmp/bin/logger"; chmod +x "$tmp/bin/logger"
+hook() { # <name> [exit code]
+    printf '#!/bin/bash\necho "%s" >> "$LOG"\nexit %s\n' "$1" "${2:-0}" > "$tmp/d/$1"
+    chmod 0755 "$tmp/d/$1"
+}
+run() { # [uid seam]
+    : > "$tmp/log"
+    out=$(LOG="$tmp/log" PATH="$tmp/bin:$PATH" TLANIA_SCRIPTLET_TEST=1 TLANIA_POST_INSTALL_AMP_DIR="$tmp/d" \
+        TLANIA_POST_INSTALL_AMP_UID="${1:-$uid}" bash "$runner" 2>&1 < /dev/null)
+    rc=$?
+    log=$(cat "$tmp/log")
+}
+chmod 0755 "$tmp/d"
+hook 50-pbx-sso; hook 10-first; hook 90-last
+run
+[ "$rc" = 0 ] && ok "runner exits 0" || bad "rc $rc: $out"
+[ "$(grep -v '^logger' <<< "$log" | tr '\n' ' ')" = "10-first 50-pbx-sso 90-last " ] \
+    && ok "every hook runs once, in lexical order" || bad "order: $log"
+
+hook 20-fails 3
+run
+[ "$rc" = 0 ] && ok "a failing hook does not fail the runner" || bad "rc $rc with a failing hook"
+grep -q '^90-last' <<< "$log" && ok "hooks after a failing one still run" || bad "stopped after a failure: $log"
+grep -q '20-fails.*failed.*3' <<< "$out" && grep -q '^logger .*20-fails.*failed' <<< "$log" \
+    && ok "a failing hook is reported (output and journal)" || bad "failure not reported: $out / $log"
+rm -f "$tmp/d/20-fails"
+
+hook 30-gw; chmod 0775 "$tmp/d/30-gw"; hook 31-ow; chmod 0757 "$tmp/d/31-ow"
+run
+grep -q '^30-gw\|^31-ow' <<< "$log" && bad "group/world writable hook ran: $log" || ok "group/world writable hooks skipped"
+grep -q '30-gw.*writable' <<< "$out" && grep -q '31-ow.*writable' <<< "$out" && grep -q '^logger .*30-gw' <<< "$log" \
+    && ok "writable hooks are logged" || bad "writable not logged: $out"
+grep -q '^90-last' <<< "$log" && ok "safe hooks still run" || bad "safe hooks: $log"
+rm -f "$tmp/d/30-gw" "$tmp/d/31-ow"
+
+run $((uid + 1))
+grep -v '^logger' <<< "$log" | grep -q . && bad "hooks not owned by the expected uid ran: $log" \
+    || ok "hooks (and directory) not owned by root are skipped"
+grep -q 'not owned by' <<< "$out" && ok "foreign owner is logged" || bad "owner not logged: $out"
+
+hook 40-x; mv "$tmp/d/40-x" "$tmp/d/40-x.rpmnew"; hook 41-y; mv "$tmp/d/41-y" "$tmp/d/41-y~"
+ln -s "$tmp/d/90-last" "$tmp/d/45-link"
+printf '#!/bin/bash\necho noexec >> "$LOG"\n' > "$tmp/d/46-noexec"; chmod 0644 "$tmp/d/46-noexec"
+run
+grep -q '^40-x\|^41-y\|^noexec' <<< "$log" && bad "rpmnew/backup/non-executable ran: $log" \
+    || ok "*.rpmnew, backups and non-executable files are not run"
+[ "$(grep -c '^90-last' <<< "$log")" = 1 ] && ok "a symlinked hook is not run" || bad "symlink ran: $log"
+rm -f "$tmp/d/40-x.rpmnew" "$tmp/d/41-y~" "$tmp/d/45-link" "$tmp/d/46-noexec"
+
+chmod 0777 "$tmp/d"; run; chmod 0755 "$tmp/d"
+grep -v '^logger' <<< "$log" | grep -q . && bad "hooks ran from a world-writable directory" \
+    || ok "world-writable hook directory: nothing runs"
+[ "$rc" = 0 ] && grep -q 'writable' <<< "$out" && ok "unsafe directory logged, exit 0" || bad "unsafe dir rc $rc $out"
+
+rm -rf "$tmp/d"; run
+[ "$rc" = 0 ] && [ -z "$out" ] && ok "no hook directory: nothing to do, silent, exit 0" || bad "no dir rc $rc: $out"
+
+out=$(env -u TLANIA_SCRIPTLET_TEST TLANIA_POST_INSTALL_AMP_DIR=/evil TLANIA_POST_INSTALL_AMP_UID="$uid" \
+    PATH="$tmp/bin:$PATH" LOG=/dev/null bash -c "$(sed 's/^main "\$@"$/echo "DIR=$HOOK_DIR UID=$OWNER_UID"/' "$runner")" 2>&1 | tail -1)
+[ "$out" = "DIR=/usr/share/tlania/post-install-amp.d UID=0" ] \
+    && ok "seams ignored without TLANIA_SCRIPTLET_TEST=1" || bad "seams leak: $out"
+
+# --- spec ---
+body=$(sed '/^%changelog/,$d' "$spec")
+grep -Eq 'install -m 0?755 .*build/5\.0/files/post-install-amp %\{buildroot\}%\{_libexecdir\}/tlaniapbx/post-install-amp' <<< "$body" \
+    && ok "spec: runner installed mode 0755 in libexec" || bad "spec: runner not installed"
+grep -Eq '^%attr\(0755,root,root\) %\{_libexecdir\}/tlaniapbx/post-install-amp$' <<< "$body" \
+    && ok "%files: runner root:root 0755" || bad "%files: runner missing"
+grep -Eq '^%dir %attr\(0755,root,root\) /usr/share/tlania/post-install-amp\.d$' <<< "$body" \
+    && ok "%files: hook directory root:root 0755" || bad "%files: hook directory missing"
+
+echo "pass=$pass fail=$fail"
+[ "$fail" = 0 ]

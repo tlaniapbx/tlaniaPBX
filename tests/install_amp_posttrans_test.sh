@@ -10,6 +10,8 @@
 # After a successful install_amp the same scriptlet runs sip2pjsip --upgrade as asterisk (dry
 # run, report in /var/log/asterisk, apply only when there are chan_sip devices); a failed
 # conversion never fails the transaction. IPBX_SIP2PJSIP is a seam like the others.
+# Then it runs /usr/libexec/tlaniapbx/post-install-amp as root (hooks of other packages, F1);
+# a failing runner never fails the transaction. IPBX_POST_HOOKS is a seam like the others.
 # Runs the %posttrans fragment of the spec against stub commands. Any user.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -51,15 +53,23 @@ cat > "$tmp/sip2pjsip" <<'EOF'
 printf '%s\n' "$*" >> "$CALLS.sip2pjsip"
 exit "${CONV_RC:-0}"
 EOF
-chmod +x "$tmp/bin/pgrep" "$tmp/bin/runuser" "$tmp/sip2pjsip" "$tmp/src/framework/install_amp"
+# post-install-amp runner stub (F1): records its call and whether the converter ran before it
+cat > "$tmp/hooks" <<'EOF'
+#!/bin/bash
+printf 'hooks %s\n' "$*" >> "$CALLS.hooks"
+[ -e "$CALLS.sip2pjsip" ] && echo after-sip2pjsip >> "$CALLS.hooks"
+exit "${HOOKS_RC:-0}"
+EOF
+chmod +x "$tmp/bin/pgrep" "$tmp/bin/runuser" "$tmp/sip2pjsip" "$tmp/src/framework/install_amp" "$tmp/hooks"
 run() { # <running processes> [mysqlrootpwd] [install_amp rc]
-    rm -f "$tmp/calls" "$tmp/calls.env" "$tmp/calls.runuser" "$tmp/calls.sip2pjsip"
+    rm -f "$tmp/calls" "$tmp/calls.env" "$tmp/calls.runuser" "$tmp/calls.sip2pjsip" "$tmp/calls.hooks"
     printf 'amiadminpwd=x\n%s' "${2:+mysqlrootpwd=$2
 }" > "$tmp/tlania.conf"
     out=$(cd "$tmp" && RUNNING="$1" AMP_RC="${3:-0}" CALLS="$tmp/calls" PATH="$tmp/bin:$PATH" \
         TLANIA_SCRIPTLET_TEST=1 IPBX_INSTALL_DBPASS="${INHERITED-}" \
         IPBX_SRC="$tmp/src" IPBX_MARKER="$tmp/installamp" TLANIA_CONF="$tmp/tlania.conf" \
-        IPBX_SIP2PJSIP="${CONV-$tmp/sip2pjsip}" CONV_RC="${CONV_RC:-0}" bash -c "$frag" 2>&1)
+        IPBX_SIP2PJSIP="${CONV-$tmp/sip2pjsip}" CONV_RC="${CONV_RC:-0}" \
+        IPBX_POST_HOOKS="${HOOKS-$tmp/hooks}" HOOKS_RC="${HOOKS_RC:-0}" bash -c "$frag" 2>&1)
     rc=$?
 }
 
@@ -113,6 +123,25 @@ rm -f "$tmp/installamp"; CONV="$tmp/missing" run "asterisk mariadbd"
 [ "$rc" = 0 ] && [ -s "$tmp/calls" ] && [ ! -e "$tmp/calls.runuser" ] && [ ! -e "$tmp/installamp" ] \
     && ok "no converter installed: install_amp as before, nothing else" || bad "missing converter: rc $rc"
 
+# post-install-amp hooks (F1): after a successful install_amp, as root, after the converter;
+# never after a failed or deferred install_amp; a failure never fails the transaction
+rm -f "$tmp/installamp"; run "asterisk mariadbd"
+[ "$(cat "$tmp/calls.hooks" 2>/dev/null | tr '\n' '|')" = "hooks |after-sip2pjsip|" ] \
+    && ok "after install_amp: post-install-amp runs once, without arguments, after sip2pjsip" \
+    || bad "hooks calls: $(cat "$tmp/calls.hooks" 2>/dev/null)"
+grep -q -- "$tmp/hooks" "$tmp/calls.runuser" && bad "hooks run through runuser (must be root)" \
+    || ok "post-install-amp runs as root (no runuser)"
+HOOKS_RC=1 run "asterisk mariadbd"
+[ "$rc" = 0 ] && [ ! -e "$tmp/installamp" ] && grep -q 'post-install-amp hooks failed' <<< "$out" \
+    && ok "a failing runner is reported and does not fail the transaction" || bad "failing runner: rc $rc $out"
+run "asterisk mariadbd" "" 1
+[ ! -e "$tmp/calls.hooks" ] && ok "install_amp failed: hooks do not run" || bad "hooks ran after a failed install_amp"
+rm -f "$tmp/installamp"; run "mariadbd"
+[ ! -e "$tmp/calls.hooks" ] && ok "deferred: hooks do not run" || bad "hooks ran while deferred"
+rm -f "$tmp/installamp"; HOOKS="$tmp/missing" run "asterisk mariadbd"
+[ "$rc" = 0 ] && [ -s "$tmp/calls" ] && [ ! -e "$tmp/installamp" ] \
+    && ok "no runner installed: install_amp as before" || bad "missing runner: rc $rc"
+
 # path seams: without TLANIA_SCRIPTLET_TEST=1 the environment cannot redirect the scriptlet
 # (asterisk "stopped" so nothing runs; the resolved paths are printed instead)
 seams() { # [TLANIA_SCRIPTLET_TEST value]
@@ -141,6 +170,17 @@ r=$(conv_seam)
     && ok "environment IPBX_SIP2PJSIP ignored without TLANIA_SCRIPTLET_TEST=1" || bad "converter seam leaks: $r"
 r=$(conv_seam 1)
 [ "$r" = "CONV=/evil/conv" ] && ok "TLANIA_SCRIPTLET_TEST=1: converter seam honoured (tests)" || bad "converter seam with 1: $r"
+
+hooks_seam() { # [TLANIA_SCRIPTLET_TEST value]
+    env -u TLANIA_SCRIPTLET_TEST ${1:+TLANIA_SCRIPTLET_TEST=$1} RUNNING= PATH="$tmp/bin:$PATH" IPBX_POST_HOOKS=/evil/hooks \
+        bash -c "touch() { :; }; $frag
+echo \"HOOKS=\$IPBX_POST_HOOKS\"" 2>&1 | tail -1
+}
+r=$(hooks_seam)
+[ "$r" = "HOOKS=/usr/libexec/tlaniapbx/post-install-amp" ] \
+    && ok "environment IPBX_POST_HOOKS ignored without TLANIA_SCRIPTLET_TEST=1" || bad "hooks seam leaks: $r"
+r=$(hooks_seam 1)
+[ "$r" = "HOOKS=/evil/hooks" ] && ok "TLANIA_SCRIPTLET_TEST=1: hooks seam honoured (tests)" || bad "hooks seam with 1: $r"
 
 echo "pass=$pass fail=$fail"
 [ "$fail" = 0 ]

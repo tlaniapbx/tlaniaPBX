@@ -1,0 +1,58 @@
+#!/bin/bash
+# post-install-amp: runs, as root, the hooks other Tlania packages ship in
+# /usr/share/tlania/post-install-amp.d after a successful install_amp. Callers: the %posttrans
+# of tlaniaPBX and tlania-firstboot (install_amp deferred to the first boot). Example: the %post
+# of tlania-pbx runs before install_amp creates /var/www/html/admin on a fresh install, so its
+# hook 50-pbx-sso installs the single sign-on file afterwards.
+#
+# Every executable regular file of the directory runs once, in lexical (C locale) order, with
+# stdin from /dev/null and no arguments. Names outside [A-Za-z0-9_-] (*.rpmnew, *.rpmsave, editor
+# backups) and symlinks are ignored. The directory and each hook must be owned by root and not
+# group/world writable: otherwise they are skipped and logged. A failing hook is logged; the
+# runner always exits 0 so the caller (an rpm transaction, the first boot) never fails for it.
+# Output goes to the caller's stdout and to the journal (tag tlania-post-install-amp).
+# The seams TLANIA_POST_INSTALL_AMP_DIR and TLANIA_POST_INSTALL_AMP_UID (the uid that must own
+# the hooks) are honoured only with TLANIA_SCRIPTLET_TEST=1 (tests/post_install_amp_test.sh).
+set -u
+HOOK_DIR=/usr/share/tlania/post-install-amp.d
+OWNER_UID=0
+if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
+    HOOK_DIR=${TLANIA_POST_INSTALL_AMP_DIR:-$HOOK_DIR}
+    OWNER_UID=${TLANIA_POST_INSTALL_AMP_UID:-$OWNER_UID}
+fi
+
+log() { echo "post-install-amp: $*"; logger -t tlania-post-install-amp -- "$*" >/dev/null 2>&1; return 0; }
+
+# 0 when $1 is owned by OWNER_UID and not group/world writable; otherwise logs why
+safe() {
+    local st
+    st=$(stat -c '%u %a' -- "$1" 2>/dev/null) || { log "$1: cannot stat, skipped"; return 1; }
+    if [ "${st% *}" != "$OWNER_UID" ]; then
+        log "$1 is not owned by uid $OWNER_UID, skipped"; return 1
+    fi
+    if (( 8#${st#* } & 8#022 )); then
+        log "$1 is group or world writable, skipped"; return 1
+    fi
+    return 0
+}
+
+main() {
+    local h name rc LC_COLLATE=C
+    [ -d "$HOOK_DIR" ] || return 0
+    if [ -L "$HOOK_DIR" ] || ! safe "$HOOK_DIR"; then
+        log "unsafe hook directory $HOOK_DIR: no hook run"; return 0
+    fi
+    for h in "$HOOK_DIR"/*; do
+        name=${h##*/}
+        [[ $name =~ ^[A-Za-z0-9_-]+$ ]] || continue
+        [ -L "$h" ] && { log "$h is a symlink, skipped"; continue; }
+        [ -f "$h" ] && [ -x "$h" ] || continue   # also the unmatched glob of an empty directory
+        safe "$h" || continue
+        "$h" < /dev/null
+        rc=$?
+        [ $rc -eq 0 ] || log "hook $name failed (exit $rc)"
+    done
+    return 0
+}
+
+main "$@"

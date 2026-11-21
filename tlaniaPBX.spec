@@ -1,6 +1,6 @@
 Name:           tlaniaPBX
 Version:        2.12.0
-Release:        25
+Release:        26
 Summary:        tlaniaPBX
 
 License:        GPL-2.0-or-later AND GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only
@@ -81,6 +81,10 @@ install -m 0755 framework/amp_conf/bin/tlaniapbx_engine %{buildroot}%{_libexecdi
 install -m 0755 framework/amp_conf/bin/gen_amp_conf.php %{buildroot}%{_libexecdir}/tlaniapbx/gen_amp_conf.php
 # Conversor de dispositivos chan_sip a PJSIP para migraciones (se ejecuta como asterisk, ver su cabecera)
 install -m 0755 framework/amp_conf/bin/sip2pjsip %{buildroot}%{_libexecdir}/tlaniapbx/sip2pjsip
+# Ejecutor de los hooks post-install-amp.d (como root, tras cada install_amp correcto): otros
+# paquetes dejan ahí lo que necesita el directorio web ya creado (p. ej. el SSO de tlania-pbx)
+install -m 0755 build/5.0/files/post-install-amp %{buildroot}%{_libexecdir}/tlaniapbx/post-install-amp
+install -d -m 0755 %{buildroot}/usr/share/tlania/post-install-amp.d
 # El motor carga hooks como root solo desde su propio directorio propiedad de root; la
 # copia que dahdiconfig escribe en AMPBIN es escribible por asterisk y nunca se carga.
 install -m 0755 dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig %{buildroot}%{_libexecdir}/tlaniapbx/tlaniapbx_engine_hook_dahdiconfig
@@ -123,9 +127,11 @@ if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
     IPBX_MARKER=${IPBX_MARKER:-/installamp}
     TLANIA_CONF=${TLANIA_CONF:-/etc/tlania.conf}
     IPBX_SIP2PJSIP=${IPBX_SIP2PJSIP:-/usr/libexec/tlaniapbx/sip2pjsip}
+    IPBX_POST_HOOKS=${IPBX_POST_HOOKS:-/usr/libexec/tlaniapbx/post-install-amp}
 else
     IPBX_SRC=/usr/src/tlaniaPBX IPBX_MARKER=/installamp TLANIA_CONF=/etc/tlania.conf
     IPBX_SIP2PJSIP=/usr/libexec/tlaniapbx/sip2pjsip
+    IPBX_POST_HOOKS=/usr/libexec/tlaniapbx/post-install-amp
 fi
 ipbx_defer() {
     echo "$1, installation process has been skipped (first boot runs it: $IPBX_MARKER)"
@@ -156,6 +162,11 @@ else
             runuser -u asterisk -- "$IPBX_SIP2PJSIP" --upgrade \
                 || echo "sip2pjsip --upgrade failed: see /var/log/asterisk/sip2pjsip-*.log"
         fi
+        # hooks of other packages that need the web root install_amp just created (the SSO
+        # file of tlania-pbx, whose %%post ran before it existed); never fails the transaction
+        if [ -x "$IPBX_POST_HOOKS" ]; then
+            "$IPBX_POST_HOOKS" || echo "post-install-amp hooks failed"
+        fi
     else
         ipbx_defer "install_amp failed"
     fi
@@ -171,11 +182,20 @@ fi
 %attr(0755,root,root) %{_libexecdir}/tlaniapbx/tlaniapbx_engine
 %attr(0755,root,root) %{_libexecdir}/tlaniapbx/gen_amp_conf.php
 %attr(0755,root,root) %{_libexecdir}/tlaniapbx/sip2pjsip
+%attr(0755,root,root) %{_libexecdir}/tlaniapbx/post-install-amp
+%dir %attr(0755,root,root) /usr/share/tlania/post-install-amp.d
 %attr(0755,root,root) %{_libexecdir}/tlaniapbx/tlaniapbx_engine_hook_dahdiconfig
 
 %doc
 
 %changelog
+* Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-26
+- New /usr/libexec/tlaniapbx/post-install-amp: after every successful install_amp (%%posttrans
+  and the install_amp deferred to the first boot by tlania-firstboot) it runs, as root, the
+  hooks in /usr/share/tlania/post-install-amp.d in lexical order; hooks not owned by root or
+  group/world writable are skipped and logged, a failing hook never fails the caller. Fresh
+  installs get the web single sign-on file of tlania-pbx this way; part of Tlania 0.1.0 alpha.
+
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-25
 - License tag lists the AGPL-3.0 modules: AGPL-3.0-or-later (callforward, sipsettings,
   userman) and AGPL-3.0-only (iaxsettings, managersettings).
