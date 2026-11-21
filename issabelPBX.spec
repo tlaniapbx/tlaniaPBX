@@ -3,7 +3,7 @@ Version:        2.12.0
 Release:        23
 Summary:        issabelPBX
 
-License:        GPL
+License:        GPL-2.0-or-later AND GPL-3.0-or-later
 URL:            https://github.com/tlaniapbx/tlania-distro
 Source0:        issabelPBX-2.12.0.tar.gz
 BuildArch:      noarch
@@ -161,6 +161,7 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
   changelog ticket numbers stay plain text; generated config banners point at the
   *_custom.conf files. PDFAUTHOR defaults to IssabelPBX (www.issabel.org is replaced), backup
   and user manager mails default to <user>@<host>, FAX_RX_FROM starts empty.
+- License tag in SPDX form (GPL-2.0-or-later AND GPL-3.0-or-later), matching the license texts and source headers.
 
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-22
 - sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a
