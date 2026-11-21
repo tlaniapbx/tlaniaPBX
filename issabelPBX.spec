@@ -30,8 +30,8 @@ Requires:       unixODBC mariadb-connector-odbc
 Requires:       util-linux
 # killall, pidof/pgrep, msgfmt, sudo -u, crontab
 Requires:       psmisc procps-ng gettext sudo cronie diffutils
-# %%post puede ejecutar install_amp de inmediato
-Requires(post): procps-ng gettext sudo php-cli php-mysqlnd php-pear php-process util-linux coreutils
+# %%posttrans puede ejecutar install_amp de inmediato
+Requires(posttrans): procps-ng gettext sudo php-cli php-mysqlnd php-pear php-process util-linux coreutils sed
 # PEAR DB 1.12.3 va incluido en framework/amp_conf/htdocs/admin/libraries/pear
 # (no hay paquete php-pear-DB en EL10).
 
@@ -101,36 +101,43 @@ if posix.access(f, "f") and not posix.readlink(f) then
 end
 
 %post
-
-if pgrep -x asterisk >/dev/null 2>&1; then
-    echo "asterisk is up and running"
-    # MariaDB >= 10.5 se ejecuta como mariadbd; los servidores anteriores como mysqld
-    if pgrep -x 'mariadbd|mysqld' >/dev/null 2>&1; then
-        echo "mariadb is up and running"
-        echo "perform installation"
-        MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' /etc/issabel.conf 2>/dev/null | head -n 1)
-        # --installdb solo carga el esquema cuando la base asterisk sigue vacía
-        if [ -z "$MYSQL_ROOTPWD" ]; then
-            /usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
-        else
-            # mediante el entorno: un argumento --dbpass se ve en ps
-            IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD" /usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
-        fi
-    else
-        echo "mariadb is not running, installation process has been skipped"
-        touch /installamp
-    fi
-else
-    echo "asterisk is not running, installation process has been skipped"
-    touch /installamp
-fi
-
-# install_amp compila los archivos .po a .mo (compile_gettext) en la raíz web
-# propiedad de asterisk. Cuando aquí se omite install_amp, se ejecuta más tarde
-# (firstboot o el init de docker), de modo que no se compile nada en el árbol
-# /usr/src/issabelPBX propiedad de root (eso fallaba con "Permission denied").
-
 chmod 644 /etc/logrotate.d/issabelpbx.logrotate
+
+%posttrans
+# install_amp (a manual step in install-el10/05-issabelpbx.md before) needs a running Asterisk
+# and MariaDB and the whole transaction installed (/etc/issabel.conf comes from
+# issabel-framework), so it runs here, once per install or upgrade transaction. Otherwise
+# (image build, installer, services stopped, or install_amp failed) it is deferred to first
+# boot with the /installamp marker: issabel-firstboot runs it then. Idempotent: --installdb
+# only loads the schema into an empty asterisk database. install_amp compiles the .po files
+# into the asterisk-owned web root, never into the root-owned /usr/src/issabelPBX.
+IPBX_SRC=${IPBX_SRC:-/usr/src/issabelPBX}
+IPBX_MARKER=${IPBX_MARKER:-/installamp}
+ISSABEL_CONF=${ISSABEL_CONF:-/etc/issabel.conf}
+ipbx_defer() {
+    echo "$1, installation process has been skipped (first boot runs it: $IPBX_MARKER)"
+    touch "$IPBX_MARKER"
+}
+if ! pgrep -x asterisk >/dev/null 2>&1; then
+    ipbx_defer "asterisk is not running"
+# MariaDB >= 10.5 se ejecuta como mariadbd; los servidores anteriores como mysqld
+elif ! pgrep -x 'mariadbd|mysqld' >/dev/null 2>&1; then
+    echo "asterisk is up and running"
+    ipbx_defer "mariadb is not running"
+else
+    echo "asterisk is up and running"
+    echo "mariadb is up and running"
+    echo "perform installation"
+    MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' "$ISSABEL_CONF" 2>/dev/null | head -n 1)
+    # mediante el entorno: un argumento --dbpass se ve en ps (vacío = sin contraseña aún)
+    if IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD" "$IPBX_SRC/framework/install_amp" --dbuser=root --installdb --scripted --language=en; then
+        rm -f "$IPBX_MARKER"
+    else
+        ipbx_defer "install_amp failed"
+    fi
+fi
+:
+
 
 %files
 /usr/src/issabelPBX/
@@ -165,6 +172,11 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 - issabelpbx.logrotate rotates as asterisk ("su asterisk asterisk"):
   /var/log/asterisk is 0775 asterisk, so logrotate skipped issabelpbx.log
   ("parent directory has insecure permissions") and it was never rotated.
+- install_amp runs from %%posttrans instead of %%post, when the whole
+  transaction is installed (/etc/issabel.conf comes from issabel-framework)
+  and Asterisk and MariaDB are running; otherwise, or when install_amp fails,
+  /installamp is left and issabel-firstboot runs it on the next boot. A later
+  successful run removes a stale marker.
 
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-22
 - sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a

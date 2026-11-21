@@ -1,7 +1,7 @@
 # Paso 5: issabelPBX
 
-Con Asterisk y MariaDB corriendo, el `%post` del RPM ejecuta `install_amp`
-(unos minutos):
+Con Asterisk y MariaDB corriendo, el `%posttrans` del RPM (al terminar la transacción,
+con issabel-framework ya instalado) ejecuta `install_amp` (unos minutos):
 
 ```sh
 systemctl is-active asterisk mariadb     # active active
@@ -22,9 +22,10 @@ Checking ODBC DSNs in /etc/odbc.ini..added
 Generating AMP configs..OK
 ```
 
-Si Asterisk o MariaDB no están activos, el `%post` no instala y deja el archivo
-`/installamp`; entonces se ejecuta a mano:
-`/usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted`.
+Si Asterisk o MariaDB no están activos (o `install_amp` falla), el `%posttrans` no instala y
+deja el archivo `/installamp`: `issabel-firstboot.service` lo ejecuta en el siguiente arranque
+(y borra el marcador solo si termina bien). No hace falta ningún comando manual; para hacerlo
+sin reiniciar: `/usr/libexec/issabel-firstboot` en la consola.
 
 Verificación:
 
