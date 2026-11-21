@@ -2,8 +2,8 @@
 # Prueba de WebRTC con un navegador real contra la VM: registra la extensión 7906 ("PJSIP WebRTC" que crea
 # la etapa 01 de la batería) por WSS y llama al *43 (eco), comprobando ICE y DTLS-SRTP.
 # Corre en ESTA máquina (necesita chromium y node), no en la VM. Uso:
-#   VM=172.16.19.105 VMUSER=usuario SSHPASS=... ./vm.sh setup 00 01   # una vez, crea las extensiones
-#   VM=172.16.19.105 VMUSER=usuario SSHPASS=... ./webrtc/run.sh        # la prueba
+#   VM=<ip de la VM de pruebas> VMUSER=<usuario> SSHPASS=... ./vm.sh setup 00 01   # una vez, crea las extensiones
+#   VM=<ip de la VM de pruebas> VMUSER=<usuario> SSHPASS=... ./webrtc/run.sh        # la prueba
 #   VM=... ./vm.sh setup 09                                            # limpieza
 # La clave de la 7906 se lee de la VM a un archivo 0600 y de ahí a una variable de entorno: nunca va por argv.
 set -u

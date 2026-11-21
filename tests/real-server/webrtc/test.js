@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 
-const HOST = process.argv[2] || '172.16.19.105';
+const HOST = process.argv[2] || process.env.VM;
+if (!HOST) { console.error('falta el host: pasarlo como argumento o en VM'); process.exit(2); }
 const EXT = process.env.WS_EXT || '7906';
 const SECRET = process.env.WS_SECRET;
 if (!SECRET) { console.error('falta WS_SECRET'); process.exit(2); }

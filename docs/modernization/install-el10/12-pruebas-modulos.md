@@ -431,7 +431,7 @@ cada llamada saliente y nunca leía sus reglas.
 ## WebRTC con un navegador real (2026-11-19)
 
 Prueba con Chromium 157 sin cabeza (micrófono y cámara falsos) y el cliente JsSIP 3.10.1, corriendo
-en la máquina de desarrollo contra la VM por la red (`wss://172.16.19.105:8089/ws`). Usa la
+en la máquina de desarrollo contra la VM por la red (`wss://<ip de la VM de pruebas>:8089/ws`). Usa la
 extensión 7906, la "PJSIP WebRTC" que crea la etapa 01 de la batería. Está en
 `tests/real-server/webrtc/` (`run.sh`).
 
