@@ -134,6 +134,27 @@ function sip2pjsip_amportal($file = '/etc/amportal.conf')
     return $conf;
 }
 
+/* Aplica el plan en una sola transacción: si algo falla no queda nada a medias (lanza PDOException). */
+function sip2pjsip_apply(PDO $pdo, array $plan)
+{
+    $pdo->beginTransaction();
+    try {
+        $del = $pdo->prepare('DELETE FROM sip WHERE id = ?');
+        $ins = $pdo->prepare('INSERT INTO sip (id, keyword, data, flags) VALUES (?, ?, ?, ?)');
+        $upd = $pdo->prepare("UPDATE devices SET tech = 'pjsip', dial = ? WHERE id = ? AND tech = 'sip'");
+        foreach ($plan as $id => $p) {
+            $del->execute(array($id));
+            $flag = 2;   // issabelPBX omite las filas con flags = 1 al generar pjsip.conf
+            foreach ($p[1] as $k => $val) $ins->execute(array($id, $k, $val, $flag++));
+            $upd->execute(array('PJSIP/'.$id, $id));
+        }
+        $pdo->commit();
+    } catch (PDOException $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}
+
 function sip2pjsip_main(array $argv)
 {
     $apply = false; $only = null; $backupDir = '/var/lib/asterisk';
@@ -154,7 +175,11 @@ function sip2pjsip_main(array $argv)
     }
     $ids = $pdo->query("SELECT id FROM devices WHERE tech = 'sip' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
     // el id llega a la CLI de Asterisk: solo ids con la forma de una extensión
-    $ids = array_values(array_filter($ids, function ($id) { return preg_match('/^[0-9A-Za-z_-]+$/D', (string)$id) === 1; }));
+    $valid = array_values(array_filter($ids, function ($id) { return preg_match('/^[0-9A-Za-z_-]+$/D', (string)$id) === 1; }));
+    foreach (array_diff($ids, $valid) as $skipped) {
+        fwrite(STDERR, "WARN: device '$skipped' has an id that is not extension-shaped (letters, digits, _ and -): it is NOT converted, fix it by hand\n");
+    }
+    $ids = $valid;
     if (!is_null($only)) $ids = array_values(array_intersect($ids, array($only)));
     $trunks = (int)$pdo->query("SELECT COUNT(*) FROM trunks WHERE tech = 'sip'")->fetchColumn();
     if ($trunks > 0) {
@@ -184,27 +209,22 @@ function sip2pjsip_main(array $argv)
     if ($ok === false) { fwrite(STDERR, "ERROR: cannot write the backup $file, nothing was changed\n"); return 1; }
     echo "Original rows saved in $file (mode 0600, it contains the extension secrets).\n";
 
-    $pdo->beginTransaction();
     try {
-        $del = $pdo->prepare('DELETE FROM sip WHERE id = ?');
-        $ins = $pdo->prepare('INSERT INTO sip (id, keyword, data, flags) VALUES (?, ?, ?, ?)');
-        $upd = $pdo->prepare("UPDATE devices SET tech = 'pjsip', dial = ? WHERE id = ? AND tech = 'sip'");
-        foreach ($plan as $id => $p) {
-            $del->execute(array($id));
-            $flag = 2;   // issabelPBX omite las filas con flags = 1 al generar pjsip.conf
-            foreach ($p[1] as $k => $val) $ins->execute(array($id, $k, $val, $flag++));
-            $upd->execute(array('PJSIP/'.$id, $id));
-        }
-        $pdo->commit();
+        sip2pjsip_apply($pdo, $plan);
     } catch (PDOException $e) {
-        $pdo->rollBack();
         fwrite(STDERR, "ERROR: the conversion failed and was rolled back: ".$e->getMessage()."\n");
         return 1;
     }
-    // el marcador DEVICE/<id>/dial de la base de Asterisk (astdb) lo usan los planes de marcado
+    // el marcador DEVICE/<id>/dial de la base de Asterisk (astdb) lo usan los planes de marcado: si no se puede
+    // actualizar (Asterisk parado, sin permiso) se avisa con el comando a ejecutar a mano
+    $astdbFailed = array();
     foreach (array_keys($plan) as $id) {
-        $p = proc_open(array('asterisk', '-rx', 'database put DEVICE '.$id.'/dial PJSIP/'.$id), array(1 => array('file', '/dev/null', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes);
-        if (is_resource($p)) proc_close($p);
+        $p = proc_open(array('asterisk', '-rx', 'database put DEVICE '.$id.'/dial PJSIP/'.$id),
+            array(1 => array('file', '/dev/null', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes);
+        if (!is_resource($p) || proc_close($p) !== 0) $astdbFailed[] = $id;
+    }
+    foreach ($astdbFailed as $id) {
+        fwrite(STDERR, "WARN: could not update the Asterisk database for $id; run: asterisk -rx 'database put DEVICE $id/dial PJSIP/$id'\n");
     }
     echo count($ids)." device(s) converted. Now run /var/lib/asterisk/bin/retrieve_conf as asterisk and 'core reload'.\n";
     return 0;

@@ -72,5 +72,56 @@ check('the spec installs it root-owned in libexec and lists it in %files (never 
     && strpos($spec, '%attr(0755,root,root) %{_libexecdir}/issabelpbx/sip2pjsip') !== false);
 check('the ids are validated before they reach the Asterisk CLI', strpos(file_get_contents($bin), "preg_match('/^[0-9A-Za-z_-]+$/D'") !== false);
 
+// --apply: la transacción, con SQLite en memoria (las mismas sentencias SQL que en MariaDB)
+function fresh_db()
+{
+    $pdo = new PDO('sqlite::memory:');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->exec('CREATE TABLE sip (id VARCHAR(20), keyword VARCHAR(30), data VARCHAR(255), flags INT)');
+    $pdo->exec('CREATE TABLE devices (id VARCHAR(20), tech VARCHAR(10), dial VARCHAR(50))');
+    foreach (array('good', 'bad') as $id) {
+        $pdo->exec("INSERT INTO devices VALUES ('$id', 'sip', 'SIP/$id')");
+        $pdo->exec("INSERT INTO sip VALUES ('$id', 'secret', 's-$id', 1), ('$id', 'type', 'friend', 2), ('$id', 'host', 'dynamic', 3)");
+    }
+    $pdo->exec("INSERT INTO devices VALUES ('9000', 'pjsip', 'PJSIP/9000')");
+    $pdo->exec("INSERT INTO sip VALUES ('9000', 'secret', 'keepme', 2)");
+    return $pdo;
+}
+function plan_for($ids, $pdo)
+{
+    $plan = array();
+    foreach ($ids as $id) {
+        $old = array();
+        foreach ($pdo->query("SELECT keyword, data FROM sip WHERE id = '$id'")->fetchAll(PDO::FETCH_ASSOC) as $r) $old[$r['keyword']] = $r['data'];
+        $plan[$id] = array($old, sip2pjsip_convert($id, $old));
+    }
+    return $plan;
+}
+$pdo = fresh_db();
+sip2pjsip_apply($pdo, plan_for(array('good'), $pdo));
+check('apply: the device becomes pjsip with dial PJSIP/<id>', $pdo->query("SELECT tech||' '||dial FROM devices WHERE id='good'")->fetchColumn() === 'pjsip PJSIP/good');
+check('apply: its sip rows are replaced by the 39 pjsip rows, flags start at 2 (flags=1 rows are skipped by pjsip.conf)',
+    (int)$pdo->query("SELECT COUNT(*) FROM sip WHERE id='good'")->fetchColumn() === 39 && (int)$pdo->query("SELECT MIN(flags) FROM sip WHERE id='good'")->fetchColumn() === 2);
+check('apply: the secret survives', $pdo->query("SELECT data FROM sip WHERE id='good' AND keyword='secret'")->fetchColumn() === 's-good');
+check('apply: chan_sip-only rows are gone', (int)$pdo->query("SELECT COUNT(*) FROM sip WHERE id='good' AND keyword IN ('type','host')")->fetchColumn() === 0);
+check('apply: devices that were not in the plan are untouched',
+    $pdo->query("SELECT tech FROM devices WHERE id='bad'")->fetchColumn() === 'sip' && $pdo->query("SELECT data FROM sip WHERE id='9000' AND keyword='secret'")->fetchColumn() === 'keepme');
+
+// si falla una sentencia no queda nada a medias, tampoco los dispositivos anteriores del mismo plan
+$pdo = fresh_db();
+$pdo->exec("CREATE TRIGGER boom BEFORE INSERT ON sip WHEN NEW.id = 'bad' AND NEW.keyword = 'callerid' BEGIN SELECT RAISE(ABORT, 'boom'); END");
+$threw = false;
+try { sip2pjsip_apply($pdo, plan_for(array('good', 'bad'), $pdo)); } catch (PDOException $e) { $threw = true; }
+check('apply: a failing statement throws', $threw);
+check('apply: and rolls back everything, including the device converted before it',
+    $pdo->query("SELECT tech FROM devices WHERE id='good'")->fetchColumn() === 'sip'
+    && (int)$pdo->query("SELECT COUNT(*) FROM sip WHERE id='good'")->fetchColumn() === 3
+    && (int)$pdo->query("SELECT COUNT(*) FROM sip WHERE id='bad'")->fetchColumn() === 3);
+check('apply: the UPDATE only touches devices that are still tech=sip', strpos(file_get_contents($bin), "AND tech = 'sip'") !== false);
+
+$src = file_get_contents($bin);
+check('devices with an id that is not extension-shaped are reported, not dropped silently', strpos($src, 'is NOT converted, fix it by hand') !== false);
+check('a failed astdb update is reported with the command to run by hand', strpos($src, 'could not update the Asterisk database') !== false && strpos($src, "asterisk -rx 'database put DEVICE") !== false);
+
 echo $failures ? "$failures FAILED\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);
