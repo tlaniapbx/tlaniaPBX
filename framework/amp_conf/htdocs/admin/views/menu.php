@@ -7,7 +7,7 @@ $out .= '<div id="header">';
 $out .= '<nav class="navbar has-shadow is-dark is-fixed-top" aria-label="main navigation">';
 //logo del lado izquierdo
 $out .= '<div class="navbar-brand">'
-	. "<a class='navbar-item' href='".$amp_conf['BRAND_IMAGE_ISSABELPBX_LINK_LEFT']."'>";
+	. "<a class='navbar-item' href='".htmlspecialchars(ipbx_brand_link('BRAND_IMAGE_ISSABELPBX_LINK_LEFT'), ENT_QUOTES)."'>";
 
 $out .= '<img src="' . $amp_conf['BRAND_IMAGE_TANGO_LEFT']
     . '" alt="' . $amp_conf['BRAND_ISSABELPBX_ALT_LEFT']

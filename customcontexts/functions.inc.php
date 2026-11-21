@@ -297,7 +297,7 @@ function customcontexts_get_config($engine) {
             }
         }
         //estos van en un formato extraño "exten => s,1,Macro(hangupcall,)"
-        //preferiría usar la clase base de extensiones para escribirlo normalmente, pero hay un bug en la clase, ver el ticket http://www.issabel.org/trac/ticket/1453
+        //preferiría usar la clase base de extensiones para escribirlo normalmente, pero hay un bug en la clase (ticket 1453 del trac de Issabel)
         $ext->add($context,'s', '', new ext_macro('hangupcall')); 
         $ext->add($context,'h', '', new ext_macro('hangupcall'));
         $ext->addInclude($context,$context.'_bad-number');
@@ -456,7 +456,6 @@ function customcontexts_customcontextsadmin_configpageload() {
         $delURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=del';
         $info = sprintf(__('The context which contains includes which you would like to make available to %s. Any context you enter here will be parsed for includes and you can then include them in your own %s. Removing them here does NOT delete the context, rather makes them unavailable to your %s.'),customcontexts_getmodulevalue('moduledisplayname'),customcontexts_getmodulevalue('moduledisplayname'),customcontexts_getmodulevalue('moduledisplayname'));
       $currentcomponent->addguielem('_top', new gui_hidden('action', ($extdisplay ? 'edit' : 'add')));
-//        $currentcomponent->addguielem('_bottom', new gui_link('help', __(customcontexts_getmodulevalue('moduledisplayname')." v".customcontexts_getmodulevalue('moduleversion')), 'http://www.issabel.org/support/documentation/module-documentation/classofservice', true, false), 0);
         if (!$extdisplay) {
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Add Class"), false), 0);
             $currentcomponent->addguielem('Class', new gui_textbox('extdisplay', '', __('Class'), $info, 'isWhitespace() || !isFilename()', $contexterr, false), 3);
@@ -626,7 +625,6 @@ global $currentcomponent;
         $delURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=del';
         $dupURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=dup';
         $info = __('Class of service name. It will be available in your dialplan. These classes of service can be used as a context for a device/extension to allow them limited access to your dialplan.');
-//        $currentcomponent->addguielem('_bottom', new gui_link('ver', __(customcontexts_getmodulevalue('moduledisplayname')." v".customcontexts_getmodulevalue('moduleversion')), 'http://www.issabel.org/support/documentation/module-documentation/classofservice', true, false), 0);
         if (!$extdisplay) {
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Add Class"), false), 0);
             $currentcomponent->addguielem('Class', new gui_textbox('extdisplay', '', __('Class'), $info, 'isWhitespace() || !isFilename()', $contexterr, false), 3);

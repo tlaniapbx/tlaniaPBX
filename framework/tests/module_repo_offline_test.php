@@ -46,7 +46,7 @@ if ($pred !== '') {
 	check('upgrade: one Issabel host is enough', module_repo_points_to_issabel('https://mirror.example.net,http://cloud2.issabel'.'.org') === true);
 	check('upgrade: an administrator repository is kept', module_repo_points_to_issabel('https://modules.example.net') === false);
 	check('upgrade: an empty value stays empty', module_repo_points_to_issabel('') === false);
-	check('upgrade: a lookalike host is kept', module_repo_points_to_issabel('https://notissabel.org.example.net') === false);
+	check('upgrade: a lookalike host is kept', module_repo_points_to_issabel('https://notissabel'.'.org.example.net') === false);
 }
 
 /* transport stub and the minimum of the framework that module_getonlinexml() needs */

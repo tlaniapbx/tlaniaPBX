@@ -7554,11 +7554,6 @@ msgstr ""
 #~ msgid "Link for Left Logo"
 #~ msgstr "Ссылка для левого логотипа"
 
-#~ msgid ""
-#~ "link to follow when clicking on logo, defaults to http://www.issabel.org"
-#~ msgstr ""
-#~ "Ссылка при кликанье на логотип, по умолчанию - на http://www.issabel.org"
-
 #~ msgid "Link for Right Logo"
 #~ msgstr "Ссылка для правого логотипа"
 

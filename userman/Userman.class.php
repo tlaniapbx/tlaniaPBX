@@ -660,7 +660,7 @@ class Userman implements BMO {
 		}
 		$email_options = array('useragent' => $this->brand, 'protocol' => 'mail');
 		$email = new CI_Email();
-		$from = !empty($amp_conf['AMPUSERMANEMAILFROM']) ? $amp_conf['AMPUSERMANEMAILFROM'] : 'issabel@issabel.org';
+		$from = !empty($amp_conf['AMPUSERMANEMAILFROM']) ? $amp_conf['AMPUSERMANEMAILFROM'] : ipbx_default_mail_from('userman');
 
 		$email->from($from);
 		$email->to($user['email']);

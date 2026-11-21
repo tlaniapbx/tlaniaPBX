@@ -300,7 +300,7 @@ if (!array_key_exists('faxattachformat', $fields)){
 	}
 }
 
-$set['value'] = 'www.issabel.org';
+$set['value'] = 'IssabelPBX';
 $set['defaultval'] =& $set['value'];
 $set['readonly'] = 1;
 $set['hidden'] = 1;

@@ -1,5 +1,23 @@
 <?php
 
+// Tlania T3.9: sitio público del proyecto (logos, pie de página, bienvenida). Un solo lugar; lo fija T11.
+defined('ISSABELPBX_PROJECT_URL') || define('ISSABELPBX_PROJECT_URL', 'https://github.com/tlaniapbx/tlania-distro');
+
+/** Destino de un logo (BRAND_IMAGE_ISSABELPBX_LINK_LEFT/FOOT): el valor del ajuste, o el sitio del
+ *  proyecto cuando está vacío (el valor por defecto).
+ */
+function ipbx_brand_link($key) {
+    global $amp_conf;
+    $v = isset($amp_conf[$key]) ? trim((string)$amp_conf[$key]) : '';
+    return ($v === '') ? ISSABELPBX_PROJECT_URL : $v;
+}
+
+/** Remitente por defecto de los correos de la PBX cuando no hay uno configurado: <usuario>@<este equipo>. */
+function ipbx_default_mail_from($user) {
+    $host = gethostname();
+    return $user.'@'.(($host === false || $host === '') ? 'localhost' : $host);
+}
+
 define('EOL', isset($_SERVER['REQUEST_METHOD']) ? "<br />" :  PHP_EOL);
 
 define("IPBX_LOG_FATAL",    "FATAL");

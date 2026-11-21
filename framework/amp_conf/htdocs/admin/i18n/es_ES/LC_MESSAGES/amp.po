@@ -5480,8 +5480,8 @@ msgstr "Logotipo en el pie de página. La ruta es relativa al administrador."
 msgid "Link for Footer Logo"
 msgstr "Enlace para el logotipo de pie de página"
 
-msgid "link to follow when clicking on logo, defaults to http://www.issabel.org"
-msgstr "enlace a seguir al hacer clic en el logotipo, por defecto es http://www.issabel.org"
+msgid "link to follow when clicking on logo, empty (default) = the project website"
+msgstr "enlace a seguir al hacer clic en el logotipo; vacío (por defecto) = el sitio del proyecto"
 
 msgid "Link for Left Logo"
 msgstr "Enlace para el logotipo izquierdo"

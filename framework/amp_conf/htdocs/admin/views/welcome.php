@@ -55,7 +55,7 @@ echo "<div>";
 printf( __( 
 "If you are having any problems there is a community based <a href='%s' target='_new'>IssabelPBX Web Forum</a> where you can post
 questions and search for answers for any problems you may be having."),
-"http://forums.issabel.org"  );
+ISSABELPBX_PROJECT_URL."/issues"  );
 echo "</div><br/>\n";
 
 print( "<p>" . __("We hope you enjoy using IssabelPBX!") . "</p>\n" );

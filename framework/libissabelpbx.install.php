@@ -1290,7 +1290,7 @@ function install_sqlupdate( $version, $file )
 // select category,keyword,value,options,name,description,emptyok,level,readonly,type from issabelpbx_settings where module ='' order by category,keyword INTO OUTFILE '/tmp/settings.csv' FIELDS ENCLOSED BY '"' TERMINATED BY ',' ESCAPED BY '"' LINES TERMINATED BY '\n';
 //
 /** Tlania T3.2: true si algún URL de MODULE_REPO (separados por comas) apunta a los servidores de
- *  Issabel (issabel.org, issabel.com o un subdominio), el valor que traen los sistemas actualizados.
+ *  Issabel (sus dominios .org y .com o un subdominio), el valor que traen los sistemas actualizados.
  */
 function module_repo_points_to_issabel($value) {
     foreach (explode(',', (string)$value) as $url) {
@@ -1388,6 +1388,16 @@ case 'off':
     // propio del administrador se respeta.
     if (module_repo_points_to_issabel($issabelpbx_conf->get_conf_setting('MODULE_REPO'))) {
         $issabelpbx_conf->set_conf_values(array('MODULE_REPO' => ''), false, true);
+    }
+    // Tlania T3.9: los logos que apuntan al sitio de Issabel pasan al sitio del proyecto (valor
+    // vacío) y el autor de los PDF de fax deja de ser el sitio de Issabel
+    foreach (array('BRAND_IMAGE_ISSABELPBX_LINK_LEFT', 'BRAND_IMAGE_ISSABELPBX_LINK_FOOT') as $k) {
+        if (module_repo_points_to_issabel($issabelpbx_conf->get_conf_setting($k))) {
+            $issabelpbx_conf->set_conf_values(array($k => ''), false, true);
+        }
+    }
+    if ($issabelpbx_conf->get_conf_setting('PDFAUTHOR') === 'www.'.'issabel'.'.org') {
+        $issabelpbx_conf->set_conf_values(array('PDFAUTHOR' => 'IssabelPBX'), false, true);
     }
 
     if ($commit_to_db) {

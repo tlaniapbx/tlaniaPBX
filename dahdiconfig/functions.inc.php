@@ -38,7 +38,7 @@ class dahdiconfig_conf {
 		switch($file) {
 			case 'chan_dahdi.conf':
 				if(!file_exists('/etc/asterisk/chan_dahdi.conf.old')) {
-					//Quick Backup http://www.issabel.org/trac/ticket/4558
+					//Copia de respaldo rápida (ticket 4558 del trac de Issabel)
 					rename('/etc/asterisk/chan_dahdi.conf','/etc/asterisk/chan_dahdi.conf.old');
 				}
 				$output = array();

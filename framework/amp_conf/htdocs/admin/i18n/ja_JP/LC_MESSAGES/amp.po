@@ -7386,11 +7386,6 @@ msgstr "zapでバイスが移行されました"
 #~ msgid "Link for Left Logo"
 #~ msgstr "左ロゴのリンク"
 
-#~ msgid ""
-#~ "link to follow when clicking on logo, defaults to http://www.issabel.org"
-#~ msgstr ""
-#~ "ロゴをクリックした際のリンク先。デフォルトではhttp://www.issabel.org"
-
 #~ msgid "Link for Footer Logo"
 #~ msgstr "フッターロゴのリンク"
 

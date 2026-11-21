@@ -330,7 +330,7 @@ class Backup {
 					$email = new CI_Email();
 					$from = $this->amp_conf['AMPBACKUPEMAILFROM']
 							? $this->amp_conf['AMPBACKUPEMAILFROM']
-							: 'issabel@issabel.org';
+							: ipbx_default_mail_from('backup');
 
 					$msg[] = __('Name')			. ': ' . $this->b['name'];
 					$msg[] = __('Created')		. ': ' . date('r', $this->b['_ctime']);

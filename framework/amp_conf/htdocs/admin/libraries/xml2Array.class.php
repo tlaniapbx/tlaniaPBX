@@ -63,7 +63,7 @@ class xml2Array {
 		
 		//evitar desbordamientos de búfer de PHP_INT_MAX en las
 		//claves del array, así
-		//que reiniciar las claves del array http://issues.issabel.org/browse/ISSABELPBX-6411
+		//que reiniciar las claves del array (ISSABELPBX-6411)
 		$this->arrOutput = array_values($this->arrOutput);
 		array_push($this->arrOutput,$tag);
 	}
@@ -187,7 +187,7 @@ class xml2ModuleArray extends xml2Array {
 			$arrModules[$RAWNAME]['version'] = $VERSION;     // Esto debe establecerse
 			$arrModules[$RAWNAME]['type'] = isset($TYPE)?$TYPE:'setup';
 			$arrModules[$RAWNAME]['category'] = isset($CATEGORY)?$CATEGORY:'Unknown';
-			$arrModules[$RAWNAME]['info'] = isset($INFO)?$INFO:'http://www.issabel.org/wiki/'.$RAWNAME;
+			$arrModules[$RAWNAME]['info'] = isset($INFO)?$INFO:'';
 			$arrModules[$RAWNAME]['location'] = isset($LOCATION)?$LOCATION:'local';
 			$arrModules[$RAWNAME]['items'] = isset($MENUITEMS)?$MENUITEMS:null;
 			$arrModules[$RAWNAME]['requirements'] = isset($REQUIREMENTS)?$REQUIREMENTS:null;

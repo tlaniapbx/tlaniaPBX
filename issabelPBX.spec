@@ -4,7 +4,7 @@ Release:        23
 Summary:        issabelPBX
 
 License:        GPL
-URL:            www.issabel.org
+URL:            https://github.com/tlaniapbx/tlania-distro
 Source0:        issabelPBX-2.12.0.tar.gz
 BuildArch:      noarch
 
@@ -155,6 +155,12 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
   myip.issabel.org: new setting NAT_IP_DETECTION_URL ("STUN/IP detection server", System
   Setup), empty by default; while empty the button is disabled with a hint and nothing is
   requested. The external IP entered by hand is unchanged.
+- No links to the Issabel sites: the logo links (BRAND_IMAGE_ISSABELPBX_LINK_LEFT/FOOT, empty
+  by default), the footer and the welcome page use ISSABELPBX_PROJECT_URL (an upgrade empties
+  Issabel values, own links are kept); modules without an info URL get no wiki link; module
+  changelog ticket numbers stay plain text; generated config banners point at the
+  *_custom.conf files. PDFAUTHOR defaults to IssabelPBX (www.issabel.org is replaced), backup
+  and user manager mails default to <user>@<host>, FAX_RX_FROM starts empty.
 
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-22
 - sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a

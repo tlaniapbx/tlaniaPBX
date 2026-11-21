@@ -166,7 +166,7 @@ CREATE TABLE `globals` (
 
 INSERT INTO `globals` VALUES("FAX_RX","system");
 INSERT INTO `globals` VALUES("FAX_RX_EMAIL","fax@mydomain.com");
-INSERT INTO `globals` VALUES("FAX_RX_FROM","fax@issabel.org");
+INSERT INTO `globals` VALUES("FAX_RX_FROM","");
 
 CREATE TABLE `iax` (
 `id` varchar(20) NOT NULL,

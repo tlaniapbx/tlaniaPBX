@@ -441,8 +441,8 @@ class issabelpbx_conf {
       $conf_string .= "\n#; ";
       $conf_string .= __("this file must be done via the Web GUI. There are alternative files to make");
       $conf_string .= "\n#; ";
-      $conf_string .= __("custom modifications, details at:");
-      $conf_string .= " http://issabel.org/configuration_files\n";
+      $conf_string .= __("custom modifications in the matching *_custom.conf file.");
+      $conf_string .= "\n";
       $conf_string .= "#;--------------------------------------------------------------------------------\n\n\n";
       $conf_string .= "#;--------------------------------------------------------------------------------\n#; ";
       $conf_string .= __("All settings can be set from the Advanced Settings page accessible in IssabelPBX");
