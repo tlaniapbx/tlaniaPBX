@@ -182,7 +182,7 @@ function parking_get_config($engine) {
                     $device_list = core_devices_list("all", 'full', true);
 					if(is_array($device_list)) {
 	                    foreach ($device_list as $device) {
-    	                    if ($device['tech'] == 'sip' || $device['tech'] == 'iax2') {
+    	                    if ($device['tech'] == 'sip' || $device['tech'] == 'iax2' || $device['tech'] == 'pjsip') {
         	                    $ext->add($ph, $parkfetch_code.$device['id'], '', new ext_macro('parked-call', ',' . ($lot['defaultlot']=='no' ? $lotname : 'default'). ',' . $hint_context));
             	                $ext->addHint($ph, $parkfetch_code.$device['id'], "Custom:PARK".$device['id']);
                 	        }

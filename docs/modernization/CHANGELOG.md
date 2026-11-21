@@ -2,9 +2,10 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
-## [1.3.1] — 2026-11-20 — Migración: avisos al restaurar un respaldo antiguo
+## [1.3.1] — 2026-11-20 — Migración: avisos al restaurar un respaldo antiguo, y log de Asterisk sin ruido
 
 - **Respaldo sintético estilo EL8 restaurado en la VM** (ver MIGRATION_GUIDE.md §3.2): el restore funciona, pero dejaba sin aviso las extensiones y troncales `chan_sip` (sin endpoint PJSIP) y el dialplan custom con `Macro()`. `backupengine` ahora lo avisa (`system 5.0.0-24`); no reescribe nada.
+- **Log de Asterisk sin `tries to include nonexistent context`** (`2.12.0-20`): cada contexto generado incluye su `-custom` y varios módulos incluyen contextos que solo existen con colas, conferencias o grupos, así que cada recarga dejaba entre 8 y 20 avisos (decenas de miles de líneas al día). El generador crea un encabezado vacío para los includes que nadie define y `extensions.conf` trae los suyos. De paso, `callforward` y `parking` construyen los hints de dispositivo también para PJSIP (antes solo `sip` e `iax2`). Medido en la VM: 0 avisos por recarga.
 
 ## [1.3.0] — 2026-11-19 — Tlania: basada en Issabel, comentarios en español, tema `tenant` eliminado
 

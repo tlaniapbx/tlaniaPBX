@@ -48,7 +48,7 @@ function callforward_get_config($engine) {
 			$base_offset = strlen($cf_code);
             if(is_array($device_list)) {
 				foreach ($device_list as $device) {
-					if ($device['tech'] == 'sip' || $device['tech'] == 'iax2') {
+					if ($device['tech'] == 'sip' || $device['tech'] == 'iax2' || $device['tech'] == 'pjsip') {
 						$offset = $base_offset + strlen($device['id']);
 						$ext->add($contextname, $cf_code.$device['id'], '', new ext_goto("1",$cf_code,"app-cf-toggle"));
 						$ext->add($contextname, '_'.$cf_code.$device['id'].'.', '', new ext_set("toext",'${EXTEN:'.$offset.'}'));

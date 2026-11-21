@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        19
+Release:        20
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,14 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-20
+- dialplan: contexts that are included but that nobody creates (every X-custom, ext-queues,
+  ext-meetme, fmgrps, and the -custom contexts of extensions.conf) now get an empty header, so
+  Asterisk stops logging "tries to include nonexistent context" on every reload (tens of
+  thousands of lines a day).
+- callforward, parking: the device hints are also built for PJSIP devices (only sip and iax2
+  before), so the ext-cf-hints context exists.
+
 * Thu Nov 19 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-19
 - core: a PJSIP trunk with authentication "none" no longer gets an auth section with an empty
   password: nothing uses it and Asterisk 24 logged an ERROR for it on every configuration load.

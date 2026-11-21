@@ -422,6 +422,7 @@ class extensions {
 		}
 		
 		//ahora el resto de los contextos
+		$custom_stubs = array();
 		if(is_array($this->_exts)){
 			foreach (array_keys($this->_exts) as $section) {
         $comment = isset($this->_section_comment[$section]) ? ' ; '.$this->_section_comment[$section] : '';
@@ -430,11 +431,13 @@ class extensions {
 				//incluir automáticamente un contexto -custom a menos que no_custom sea true
         if (!$this->_disable_custom_contexts && (!isset($this->_section_no_custom[$section]) || $this->_section_no_custom[$section] == false)) {
 				  $output .= "include => {$section}-custom\n";
+				  if (!isset($this->_exts[$section.'-custom'])) $custom_stubs[] = $section.'-custom';
         }
 				//agregar los includes solicitados para este contexto
 				if (isset($this->_includes[$section])) {
 					foreach ($this->_includes[$section] as $include) {
 						$output .= "include => ".$include['include'] . ($include['comment'] != ''?' ; '.$include['comment']:'') . "\n";
+						if (!isset($this->_exts[$include['include']])) $custom_stubs[] = $include['include'];
 					}
 				}
 				if (isset($this->_switches[$section])) {
@@ -488,7 +491,20 @@ class extensions {
 				$output .= ";--== end of [".$section."] ==--;\n\n\n";
 			}
 		}
-		
+
+		// Los contextos incluidos arriba pueden no existir: los -custom los define el administrador en
+		// extensions_custom.conf solo si los necesita, y los de módulos como ext-queues, ext-meetme o fmgrps
+		// solo se crean cuando hay colas, conferencias o grupos. Asterisk avisa en cada recarga con
+		// "Context 'X' tries to include nonexistent context 'X-custom'". Un encabezado vacío los crea;
+		// si el mismo contexto se define en otro archivo (el administrador, extensions.conf), Asterisk junta ambos.
+		if (count($custom_stubs)) {
+			$output .= ";--== contextos incluidos arriba que nadie define, vacíos para que el include siempre exista ==--;\n";
+			foreach (array_unique($custom_stubs) as $stub) {
+				$output .= "[$stub]\n";
+			}
+			$output .= "\n";
+		}
+
 		return $output;
 	}
 
