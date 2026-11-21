@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        21
+Release:        22
 Summary:        issabelPBX
 
 License:        GPL
@@ -74,6 +74,8 @@ chmod 755 %{buildroot}/etc/cron.hourly/issabelPBX
 mkdir -p %{buildroot}%{_libexecdir}/issabelpbx
 install -m 0755 framework/amp_conf/bin/issabelpbx_engine %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine
 install -m 0755 framework/amp_conf/bin/gen_amp_conf.php %{buildroot}%{_libexecdir}/issabelpbx/gen_amp_conf.php
+# Conversor de dispositivos chan_sip a PJSIP para migraciones (se ejecuta como asterisk, ver su cabecera)
+install -m 0755 framework/amp_conf/bin/sip2pjsip %{buildroot}%{_libexecdir}/issabelpbx/sip2pjsip
 # El motor carga hooks como root solo desde su propio directorio propiedad de root; la
 # copia que dahdiconfig escribe en AMPBIN es escribible por asterisk y nunca se carga.
 install -m 0755 dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig
@@ -137,11 +139,16 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %dir %attr(0755,root,root) %{_libexecdir}/issabelpbx
 %attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine
 %attr(0755,root,root) %{_libexecdir}/issabelpbx/gen_amp_conf.php
+%attr(0755,root,root) %{_libexecdir}/issabelpbx/sip2pjsip
 %attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig
 
 %doc
 
 %changelog
+* Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-22
+- sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a
+  migrated install into PJSIP devices (dry run by default, --apply saves the original rows first).
+
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-21
 - modules.conf: res_phoneprov and its PJSIP provider are not loaded (nothing here uses Asterisk
   phoneprov and it logged "Unable to find a valid server address or name" on every load).

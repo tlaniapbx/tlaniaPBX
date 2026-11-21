@@ -83,6 +83,15 @@ Mientras no hay un respaldo real de un Issabel en EL8, se armó uno sintético e
 
 - **Funciona:** restore con salida 0, servicios activos, `/etc` sigue en `root:root`, la contraseña del administrador se conserva, las páginas de la GUI responden 200, 0 AVC de SELinux y `retrieve_conf` termina bien.
 - **No se porta solo:** la extensión `sip` sigue en la base pero no existe como endpoint PJSIP, y `Macro()` no existe en Asterisk 24 (`core show application Macro` falla). Antes el restore no decía nada; ahora `backupengine` avisa con líneas `WARN:` (`system 5.0.0-24`): cuántos dispositivos y troncales usan `tech=sip` y cada línea de `*_custom.conf` con una API retirada. Se avisa, no se reescribe.
+- **Dispositivos `chan_sip` → PJSIP:** `sip2pjsip` (`issabelPBX 2.12.0-22`) los convierte con las mismas palabras clave que guarda el formulario de la GUI. Es una acción explícita del administrador, nunca automática:
+
+  ```bash
+  runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip              # solo muestra el plan, no cambia nada
+  runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip --apply      # guarda las filas originales (0600) y convierte en una transacción
+  runuser -u asterisk -- /var/lib/asterisk/bin/retrieve_conf && asterisk -rx "core reload"
+  ```
+
+  Probado en la VM con una extensión `chan_sip` (`nat=force_rport,comedia`, `transport=udp`, `mailbox=N@device`): quedó como endpoint PJSIP y se registró por SIP con su secreto original (401 → 200). Las troncales no se convierten (otra estructura: registro y servidor): se recrean a mano. El archivo de respaldo contiene los secretos de las extensiones, bórralo (`shred -u`) cuando ya no haga falta.
 - **Ruido del log, ya corregido (`issabelPBX 2.12.0-20`):** `Context 'X' tries to include nonexistent context 'X-custom'` en cada recarga (decenas de miles de líneas al día). El generador de dialplan crea ahora un encabezado vacío para todo contexto incluido que nadie define; en la VM pasó de 8 a 20 avisos por recarga a 0.
 - **Sigue sin probarse:** un respaldo real (otras versiones de módulos, grabaciones, buzones IMAP, `astdb` de otra versión de Asterisk).
 

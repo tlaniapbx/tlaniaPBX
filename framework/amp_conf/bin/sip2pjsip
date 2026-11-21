@@ -1,0 +1,213 @@
+#!/usr/bin/php -q
+<?php
+/*
+ * sip2pjsip: convierte los dispositivos chan_sip (devices.tech = 'sip') en dispositivos PJSIP.
+ *
+ * Asterisk 21+ no tiene chan_sip: tras restaurar un respaldo de un Issabel anterior los dispositivos
+ * tech=sip siguen en la base pero no generan ningún endpoint y la extensión no funciona. Este script
+ * reescribe las palabras clave de la tabla `sip` de cada dispositivo al formato que usa issabelPBX para
+ * PJSIP (las mismas que escribe el formulario de la GUI) y cambia devices.tech a pjsip.
+ *
+ * Por defecto solo muestra el plan (no cambia nada). Con --apply guarda antes las filas originales en un
+ * archivo JSON de modo 0600 (contiene los secretos de las extensiones) y hace el cambio en una transacción.
+ * Las troncales no se convierten: tienen otra estructura (registro, servidor) y se recrean a mano.
+ *
+ *   runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip [--apply] [--id=<extensión>] [--backup-dir=<directorio>]
+ *
+ * Se ejecuta como el usuario asterisk, con la copia propiedad de root de /usr/libexec/issabelpbx: la de
+ * AMPBIN la escribe asterisk y root no debe ejecutarla.
+ * Después de --apply: /var/lib/asterisk/bin/retrieve_conf (como asterisk) y "core reload".
+ */
+
+/* Palabras clave de chan_sip que PJSIP no usa: no se copian. */
+function sip2pjsip_dropped()
+{
+    return array('type', 'host', 'port', 'username', 'qualify', 'canreinvite', 'vmexten',
+        'dtlsenable', 'icesupport', 'avpf', 'encryption', 'dtlscertfile', 'dtlsprivatekey', 'dtlscafile',
+        'dtlssetup', 'dtlsverify');
+}
+
+function sip2pjsip_transport($transport)
+{
+    $valid = array('transport-udp', 'transport-tcp', 'transport-tls', 'transport-ws', 'transport-wss');
+    $transport = strtolower(trim((string)$transport));
+    if (in_array($transport, $valid)) return $transport;
+    $first = trim(strtok($transport, ','));
+    if (in_array('transport-'.$first, $valid)) return 'transport-'.$first;
+    return 'transport-udp';
+}
+
+function sip2pjsip_yes($value)
+{
+    return in_array(strtolower(trim((string)$value)), array('yes', 'true', '1'), true);
+}
+
+/*
+ * Convierte las filas de un dispositivo chan_sip (palabra clave => dato) en las de uno PJSIP.
+ * Lo que el dispositivo ya tenía se conserva; lo que chan_sip no tenía recibe el valor por defecto que
+ * pone el formulario de la GUI (los mismos de extensions_batch).
+ */
+function sip2pjsip_convert($id, array $old)
+{
+    $v = function ($key, $default = '') use ($old) {
+        return isset($old[$key]) ? $old[$key] : $default;
+    };
+    $nat = strtolower((string)$v('nat', 'no'));
+    $natYes = (strpos($nat, 'yes') !== false || strpos($nat, 'force_rport') !== false || strpos($nat, 'comedia') !== false);
+    $encryption = strtolower((string)$v('encryption', 'no'));
+    if (sip2pjsip_yes($v('encryption', 'no'))) {
+        $media = 'sdes';
+    } elseif (sip2pjsip_yes($v('dtlsenable', 'no')) || $encryption == 'dtls') {
+        $media = 'dtls';
+    } else {
+        $media = 'no';
+    }
+    $mailbox = (string)$v('mailbox', $id);
+    if (substr($mailbox, -7) === '@device') $mailbox = substr($mailbox, 0, -7);
+    if ($mailbox === '') $mailbox = $id;
+
+    return array(
+        'secret'                       => $v('secret'),
+        'dtmfmode'                     => $v('dtmfmode', 'rfc2833') === '' ? 'rfc2833' : $v('dtmfmode', 'rfc2833'),
+        'context'                      => $v('context', 'from-internal'),
+        'trustrpid'                    => $v('trustrpid', 'yes'),
+        'sendrpid'                     => $v('sendrpid', 'no'),
+        'qualifyfreq'                  => $v('qualifyfreq', '60'),
+        'transport'                    => sip2pjsip_transport($v('transport', 'transport-udp')),
+        'rtcp_mux'                     => $v('rtcp_mux', 'no'),
+        'callgroup'                    => $v('callgroup'),
+        'pickupgroup'                  => $v('pickupgroup'),
+        'disallow'                     => $v('disallow'),
+        'allow'                        => $v('allow'),
+        'dial'                         => 'PJSIP/'.$id,
+        'accountcode'                  => $v('accountcode'),
+        'mailbox'                      => $mailbox,
+        'deny'                         => $v('deny', '0.0.0.0/0.0.0.0'),
+        'permit'                       => $v('permit', '0.0.0.0/0.0.0.0'),
+        'ice_support'                  => sip2pjsip_yes($v('icesupport', 'no')) ? 'yes' : 'no',
+        'use_avpf'                     => sip2pjsip_yes($v('avpf', 'no')) ? 'yes' : 'no',
+        'dtls_cert_file'               => $v('dtlscertfile'),
+        'dtls_private_key'             => $v('dtlsprivatekey'),
+        'dtls_ca_file'                 => $v('dtlscafile'),
+        'dtls_setup'                   => $v('dtlssetup', 'actpass') === '' ? 'actpass' : $v('dtlssetup', 'actpass'),
+        'dtls_verify'                  => $v('dtlsverify', 'no'),
+        'media_encryption'             => $media,
+        'message_context'              => '',
+        'subscribe_context'            => '',
+        'allow_subscribe'              => 'yes',
+        'stir_shaken'                  => 'off',
+        'nat'                          => $natYes ? 'yes' : 'no',
+        'max_contacts'                 => '1',
+        'remove_existing'              => 'no',
+        'qualify_timeout'              => '3.0',
+        'authenticate_qualify'         => 'no',
+        'direct_media'                 => sip2pjsip_yes($v('canreinvite', 'no')) ? 'yes' : 'no',
+        'media_use_received_transport' => 'no',
+        'outbound_proxy'               => '',
+        'account'                      => $id,
+        'callerid'                     => $v('callerid', 'device <'.$id.'>'),
+    );
+}
+
+/* Líneas del plan de un dispositivo, sin secretos. */
+function sip2pjsip_describe($id, array $old, array $new)
+{
+    $changes = array();
+    foreach (array('nat', 'dtmfmode', 'transport', 'media_encryption', 'direct_media', 'mailbox') as $k) {
+        $was = isset($old[$k]) ? $old[$k] : (($k == 'media_encryption' && isset($old['encryption'])) ? $old['encryption'] : (($k == 'direct_media' && isset($old['canreinvite'])) ? $old['canreinvite'] : '-'));
+        if ((string)$was !== (string)$new[$k]) $changes[] = "$k $was -> {$new[$k]}";
+    }
+    $gone = array_values(array_intersect(array_keys($old), sip2pjsip_dropped()));
+    return "$id: ".count($old).' rows -> '.count($new).' rows'
+        .(count($changes) ? '; '.implode(', ', $changes) : '')
+        .(count($gone) ? '; chan_sip-only keywords removed: '.implode(' ', $gone) : '');
+}
+
+function sip2pjsip_amportal($file = '/etc/amportal.conf')
+{
+    $conf = array();
+    $lines = @file($file);
+    if ($lines === false) return $conf;
+    foreach ($lines as $l) {
+        if (preg_match('/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/', $l, $m)) $conf[$m[1]] = trim($m[2], "\"'");
+    }
+    return $conf;
+}
+
+function sip2pjsip_main(array $argv)
+{
+    $apply = false; $only = null; $backupDir = '/var/lib/asterisk';
+    foreach (array_slice($argv, 1) as $a) {
+        if ($a === '--apply') $apply = true;
+        elseif (strpos($a, '--id=') === 0) $only = substr($a, 5);
+        elseif (strpos($a, '--backup-dir=') === 0) $backupDir = substr($a, 13);
+        else { fwrite(STDERR, "usage: sip2pjsip [--apply] [--id=<extension>] [--backup-dir=<dir>]\n"); return 2; }
+    }
+    $conf = sip2pjsip_amportal();
+    try {
+        $pdo = new PDO('mysql:host='.($conf['AMPDBHOST'] ?? 'localhost').';dbname='.($conf['AMPDBNAME'] ?? 'asterisk').';charset=utf8mb4',
+            $conf['AMPDBUSER'] ?? '', $conf['AMPDBPASS'] ?? '');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    } catch (PDOException $e) {
+        fwrite(STDERR, "ERROR: cannot connect to the asterisk database (check /etc/amportal.conf)\n");
+        return 1;
+    }
+    $ids = $pdo->query("SELECT id FROM devices WHERE tech = 'sip' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+    // el id llega a la CLI de Asterisk: solo ids con la forma de una extensión
+    $ids = array_values(array_filter($ids, function ($id) { return preg_match('/^[0-9A-Za-z_-]+$/D', (string)$id) === 1; }));
+    if (!is_null($only)) $ids = array_values(array_intersect($ids, array($only)));
+    $trunks = (int)$pdo->query("SELECT COUNT(*) FROM trunks WHERE tech = 'sip'")->fetchColumn();
+    if ($trunks > 0) {
+        echo "NOTE: $trunks trunk(s) use tech=sip; they are not converted, recreate them as PJSIP trunks.\n";
+    }
+    if (!count($ids)) { echo "No chan_sip devices to convert.\n"; return 0; }
+
+    $plan = array(); $backup = array();
+    $sel = $pdo->prepare('SELECT keyword, data FROM sip WHERE id = ?');
+    foreach ($ids as $id) {
+        $sel->execute(array($id));
+        $old = array();
+        foreach ($sel->fetchAll(PDO::FETCH_ASSOC) as $r) $old[$r['keyword']] = $r['data'];
+        $plan[$id] = array($old, sip2pjsip_convert($id, $old));
+        $backup[$id] = $old;
+        echo sip2pjsip_describe($id, $old, $plan[$id][1])."\n";
+    }
+    if (!$apply) {
+        echo count($ids)." device(s) would be converted. Run again with --apply to do it.\n";
+        return 0;
+    }
+
+    $file = rtrim($backupDir, '/').'/sip2pjsip-'.date('YmdHis').'.json';
+    $old = umask(0177);
+    $ok = @file_put_contents($file, json_encode($backup, JSON_PRETTY_PRINT));
+    umask($old);
+    if ($ok === false) { fwrite(STDERR, "ERROR: cannot write the backup $file, nothing was changed\n"); return 1; }
+    echo "Original rows saved in $file (mode 0600, it contains the extension secrets).\n";
+
+    $pdo->beginTransaction();
+    try {
+        $del = $pdo->prepare('DELETE FROM sip WHERE id = ?');
+        $ins = $pdo->prepare('INSERT INTO sip (id, keyword, data, flags) VALUES (?, ?, ?, ?)');
+        $upd = $pdo->prepare("UPDATE devices SET tech = 'pjsip', dial = ? WHERE id = ? AND tech = 'sip'");
+        foreach ($plan as $id => $p) {
+            $del->execute(array($id));
+            $flag = 2;   // issabelPBX omite las filas con flags = 1 al generar pjsip.conf
+            foreach ($p[1] as $k => $val) $ins->execute(array($id, $k, $val, $flag++));
+            $upd->execute(array('PJSIP/'.$id, $id));
+        }
+        $pdo->commit();
+    } catch (PDOException $e) {
+        $pdo->rollBack();
+        fwrite(STDERR, "ERROR: the conversion failed and was rolled back: ".$e->getMessage()."\n");
+        return 1;
+    }
+    // el marcador DEVICE/<id>/dial de la base de Asterisk (astdb) lo usan los planes de marcado
+    foreach (array_keys($plan) as $id) {
+        $p = proc_open(array('asterisk', '-rx', 'database put DEVICE '.$id.'/dial PJSIP/'.$id), array(1 => array('file', '/dev/null', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes);
+        if (is_resource($p)) proc_close($p);
+    }
+    echo count($ids)." device(s) converted. Now run /var/lib/asterisk/bin/retrieve_conf as asterisk and 'core reload'.\n";
+    return 0;
+}
+
+if (!defined('SIP2PJSIP_NO_MAIN')) exit(sip2pjsip_main($argv));
