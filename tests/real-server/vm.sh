@@ -15,7 +15,7 @@ SSH="sshpass -e ssh -o PubkeyAuthentication=no $VMUSER@$VM"; SCP="sshpass -e scp
 root() { $SSH "sudo -S -p '' bash -c '$1'" <<< "$SSHPASS"; }
 push() {
     local K=""; if command -v go >/dev/null; then # knockgen: Go sample client crypto, see portknock/README
-        K=$(mktemp -d); cp "$H/../../../security/setup/usr/src/portknock-client-sample/portknock-client.go" "$K/sample.go" 2>/dev/null &&
+        K=$(mktemp -d); cp "$H/../../../tlania-security/setup/usr/src/portknock-client-sample/portknock-client.go" "$K/sample.go" 2>/dev/null &&
         sed -i 's/^func main() {/func sampleMain() {/' "$K/sample.go" && cp "$H/portknock/knockgen.go" "$K/" &&
         printf 'module knockgen\ngo 1.21\n' > "$K/go.mod" && (cd "$K" && CGO_ENABLED=0 go build -o knockgen .) || { rm -rf "$K"; K=""; }; fi
     $SSH 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && $SCP -r "$H"/*.sh "$H"/*.py "$H/xml" ${K:+$K/knockgen} "$VMUSER@$VM:/tmp/t45push/" || exit 9
