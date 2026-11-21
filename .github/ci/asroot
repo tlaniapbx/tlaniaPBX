@@ -1,1 +1,2 @@
 framework/tests/dahdiconfig_hook_test.sh   # como usuario común necesita unshare -r, que el runner rechaza; como root corre directo
+tests/logrotate_test.sh   # logrotate checks the permissions of the log directory only as root (as logrotate.service runs)

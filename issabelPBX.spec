@@ -162,6 +162,9 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
   *_custom.conf files. PDFAUTHOR defaults to IssabelPBX (www.issabel.org is replaced), backup
   and user manager mails default to <user>@<host>, FAX_RX_FROM starts empty.
 - License tag in SPDX form (GPL-2.0-or-later AND GPL-3.0-or-later), matching the license texts and source headers.
+- issabelpbx.logrotate rotates as asterisk ("su asterisk asterisk"):
+  /var/log/asterisk is 0775 asterisk, so logrotate skipped issabelpbx.log
+  ("parent directory has insecure permissions") and it was never rotated.
 
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-22
 - sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a
