@@ -151,6 +151,10 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
   own repository is kept); with it empty nothing is fetched online and the page says modules
   are updated with dnf (local upload unchanged). The install id, first-install flag and the
   version/user-count parameters are no longer sent to any repository.
+- SIP/PJSIP Settings NAT Auto Configure and 'issabelpbx_engine externalip' no longer ask
+  myip.issabel.org: new setting NAT_IP_DETECTION_URL ("STUN/IP detection server", System
+  Setup), empty by default; while empty the button is disabled with a hint and nothing is
+  requested. The external IP entered by hand is unchanged.
 
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-22
 - sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a

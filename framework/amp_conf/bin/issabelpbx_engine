@@ -834,10 +834,14 @@ case "$1" in
 				run_as_asterisk "$AMPBIN/issabelpbx_setting" AUTHTYPE none
 			;;
 			externalip|extip)
-				# el servicio solo responde HTTP plano (sin endpoint HTTPS): imprimir solo un token
-				# con forma de dirección, nunca la respuesta cruda; primero curl (wget no está
-				# en una instalación mínima de EL10)
-				extip_url='http://myip.issabel.org:5060/whatismyip.php'
+				# servidor de detección: ajuste NAT_IP_DETECTION_URL (vacío por defecto, Tlania T3.6);
+				# imprimir solo un token con forma de dirección, nunca la respuesta cruda; primero
+				# curl (wget no está en una instalación mínima de EL10)
+				extip_url="$NAT_IP_DETECTION_URL"
+				case $extip_url in
+					http://*|https://*) ;;
+					*) echo "no IP detection server: set NAT_IP_DETECTION_URL (STUN/IP detection server) first" >&2; exit 1 ;;
+				esac
 				extip=$( { curl -fsS -m 10 "$extip_url" 2>/dev/null || wget -q -T 10 -O - "$extip_url" 2>/dev/null; } \
 					| sed 's/<[^>]*>//g' | grep -Eo '([0-9]{1,3}\.){3}[0-9]{1,3}|[0-9A-Fa-f]*:[0-9A-Fa-f:]+' | head -n 1)
 				if [ -n "$extip" ]; then

@@ -34,12 +34,25 @@ for reply in '<html><body>203.0.113.7</body></html>' '$(id)<b>evil</b>' ''; do
 	printf '#!/bin/sh\nprintf "%%s" %q\n' "$reply" > "$tmp/bin/curl"; chmod +x "$tmp/bin/curl"
 	printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/wget"; chmod +x "$tmp/bin/wget"
 	body=$(printf '%s\n' "$ext" | sed '1d;$d')
-	out=$(PATH="$tmp/bin:$PATH" bash -c "$body" 2>/dev/null); rc=$?
+	out=$(PATH="$tmp/bin:$PATH" NAT_IP_DETECTION_URL=https://ip.example.net/ bash -c "$body" 2>/dev/null); rc=$?
 	case "$reply" in
 		*203.0.113.7*) [ "$out" = "203.0.113.7" ] && [ $rc = 0 ]; check "externalip prints the address from an HTML reply" $? "out=$out rc=$rc";;
 		*) [ -z "$out" ] && [ $rc != 0 ]; check "externalip refuses a reply without an address ($reply)" $? "out=$out rc=$rc";;
 	esac
 done
+# Tlania T3.6: sin NAT_IP_DETECTION_URL no se consulta ningún servicio (vacío por defecto)
+printf '#!/bin/sh\necho "curl $*" >> "%s/curl.log"; echo 203.0.113.7\n' "$tmp" > "$tmp/bin/curl"; chmod +x "$tmp/bin/curl"
+body=$(printf '%s\n' "$ext" | sed '1d;$d')
+for u in '' 'file:///etc/passwd'; do
+	rm -f "$tmp/curl.log"
+	err=$(PATH="$tmp/bin:$PATH" NAT_IP_DETECTION_URL="$u" bash -c "$body" 2>&1 >/dev/null); rc=$?
+	[ $rc != 0 ] && [ ! -e "$tmp/curl.log" ] && [[ $err == *NAT_IP_DETECTION_URL* ]]
+	check "externalip without a usable NAT_IP_DETECTION_URL (\"$u\") fails without a request" $? "rc=$rc err=$err"
+done
+rm -f "$tmp/curl.log"
+out=$(PATH="$tmp/bin:$PATH" NAT_IP_DETECTION_URL=https://ip.example.net/ bash -c "$body" 2>/dev/null)
+[ "$out" = 203.0.113.7 ] && grep -q 'https://ip.example.net/' "$tmp/curl.log"
+check "externalip asks the configured NAT_IP_DETECTION_URL" $? "out=$out"
 grep -q 'touch "\$IPBXDBUGFILE"' "$ENGINE" && ! grep -q 'touch tail -f' "$ENGINE"
 check "dbug: touches the debug file, not files named tail/-f" $?
 

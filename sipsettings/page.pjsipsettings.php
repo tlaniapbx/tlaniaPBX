@@ -64,6 +64,9 @@ $pjsip_settings['codecs']=$codecs;
 // Arreglo rápido y sucio para la localización: xgettext no recoge la cadena de localización en el código
 $add_field = __("Add Field");
 $auto_configure = __("Auto Configure");
+// Tlania T3.6: la detección automática de la IP pública necesita un servidor configurado
+$nat_detect_disabled = (trim((string)$amp_conf['NAT_IP_DETECTION_URL']) === '');
+$nat_detect_hint = __('Set "STUN/IP detection server" (NAT_IP_DETECTION_URL) in Advanced Settings to enable Auto Configure, or enter the external IP address by hand.');
 $add_local_network_field = __("Add Local Network Field");
 $submit_changes = __("Submit Changes");
 
@@ -296,8 +299,9 @@ END;
   <tr class="nat-settings" id="auto-configure-buttons">
     <td></td>
     <td><br \>
-      <input type="button" id="nat-auto-configure"  value="<?php echo $auto_configure ?>" class="nat-settings button is-small is-rounded" type="button"/>
+      <input type="button" id="nat-auto-configure"  value="<?php echo $auto_configure ?>" class="nat-settings button is-small is-rounded" type="button"<?php if ($nat_detect_disabled) echo ' disabled title="'.htmlspecialchars($nat_detect_hint).'"'; ?>/>
       <input type="button" id="localnet-add"  value="<?php echo $add_local_network_field ?>" class="nat-settingsi button is-small is-rounded" type="button"/>
+      <?php if ($nat_detect_disabled) echo "<p class='help is-info'>".htmlspecialchars($nat_detect_hint)."</p>"; ?>
     </td>
   </tr>
 
