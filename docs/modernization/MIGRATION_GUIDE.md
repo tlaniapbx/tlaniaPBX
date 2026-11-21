@@ -77,6 +77,15 @@ Reportar cada hallazgo y portarlo a mano antes del corte; `dialplan show macro-N
 - Restore en el destino con los **guards nuevos**: los hooks embebidos en el tarball **se rechazan por defecto** (RCE via crafted backup — SEC-20); opt-in explícito con `--allow-restore-hooks` solo si el origen del tarball es confiable.
 - La migración de dispositivos `sip` → PJSIP se hace con la conversión del framework (A2: `extensions_batch` tech `sip`→pjsip, ver pbx-el10 D4).
 
+#### Probado con un respaldo sintético estilo EL8 (2026-11-20)
+
+Mientras no hay un respaldo real de un Issabel en EL8, se armó uno sintético en la VM AlmaLinux 10 con el propio motor (`backupengine --backup`), cambiado a mano para parecerse al origen: dump de la base sin los comentarios de MariaDB 11, una extensión y una troncal `chan_sip`, `sip_custom.conf`, `load => chan_sip.so` y un dialplan custom con `Macro()`, `MacroExit()`, `${MACRO_CONTEXT}` y `NoCDR()`. Restaurado con `backupengine --restore` (componentes `as_db`, `as_config_files`, `menus_permissions`, `calendar_db`, `address_db`, `ep_db`):
+
+- **Funciona:** restore con salida 0, servicios activos, `/etc` sigue en `root:root`, la contraseña del administrador se conserva, las páginas de la GUI responden 200, 0 AVC de SELinux y `retrieve_conf` termina bien.
+- **No se porta solo:** la extensión `sip` sigue en la base pero no existe como endpoint PJSIP, y `Macro()` no existe en Asterisk 24 (`core show application Macro` falla). Antes el restore no decía nada; ahora `backupengine` avisa con líneas `WARN:` (`system 5.0.0-24`): cuántos dispositivos y troncales usan `tech=sip` y cada línea de `*_custom.conf` con una API retirada. Se avisa, no se reescribe.
+- **Ruido preexistente, sin relación:** `Context 'X' tries to include nonexistent context 'X-custom'` en cada recarga (decenas de miles de líneas al día en el log de Asterisk).
+- **Sigue sin probarse:** un respaldo real (otras versiones de módulos, grabaciones, buzones IMAP, `astdb` de otra versión de Asterisk).
+
 ### 3.3 Post-migración
 
 1. Propietario de `/etc/amportal.conf`: debe pertenecer al usuario asterisk (`AMPASTERISKUSER`, por defecto `asterisk`). `issabelpbx_engine` se niega a ejecutar `module_admin`, `retrieve_conf` y demás herramientas como ese usuario si el archivo pertenece a otro (p. ej. root tras copiarlo o restaurarlo a mano): `ERROR: will not run ... /etc/amportal.conf belongs to another user` (exit 126). Corregir con `chown asterisk:asterisk /etc/amportal.conf && chmod 660 /etc/amportal.conf` (o `issabelpbx_engine chown` como root, que además fija `/etc/issabelpbx.conf`).
@@ -88,7 +97,7 @@ Reportar cada hallazgo y portarlo a mano antes del corte; `dialplan show macro-N
 
 | Limitación | Referencia |
 |---|---|
-| La migración desde un Issabel en EL8 no se probó con un respaldo real: hacer una restauración de prueba antes de migrar un servidor en producción | MODERNIZATION_STATUS.md |
+| La migración desde un Issabel en EL8 se probó con un respaldo sintético, no con uno real: hacer una restauración de prueba antes de migrar un servidor en producción. Las extensiones y troncales `chan_sip` hay que recrearlas como PJSIP (el restore lo avisa) | §3.2, MODERNIZATION_STATUS.md |
 | `motif` y `digium_phones` vienen en el RPM pero no se instalan solos (sin `chan_motif`/`res_xmpp` en Asterisk 24; `res_digium_phone` es un binario cerrado aparte — TD-55) | esta guía, sección de módulos |
 | Restore hooks embebidos en tarballs: rechazados por defecto (SEC-20) | SECURITY_AUDIT.md |
 | Dialplan custom con APIs eliminadas: port manual (nunca silencioso) | §3.1 |

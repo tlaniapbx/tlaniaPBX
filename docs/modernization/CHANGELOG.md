@@ -2,6 +2,10 @@
 
 Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
 
+## [1.3.1] — 2026-11-20 — Migración: avisos al restaurar un respaldo antiguo
+
+- **Respaldo sintético estilo EL8 restaurado en la VM** (ver MIGRATION_GUIDE.md §3.2): el restore funciona, pero dejaba sin aviso las extensiones y troncales `chan_sip` (sin endpoint PJSIP) y el dialplan custom con `Macro()`. `backupengine` ahora lo avisa (`system 5.0.0-24`); no reescribe nada.
+
 ## [1.3.0] — 2026-11-19 — Tlania: basada en Issabel, comentarios en español, tema `tenant` eliminado
 
 - **Atribución.** Tlania se describe como distribución de código abierto basada en Issabel (los 18 README y el `Summary` del spec del framework dejan de derivarla de Elastix) y cada repo tiene una sección "Créditos y licencia" que la acredita. La modernización se atribuye a Evert Daniel Romero Garrido (README, `docs/modernization/README.md` y las entradas de changelog de los 19 specs). Licencias, cabeceras de copyright y los `Obsoletes/Provides/Conflicts: elastix-*` (compatibilidad de paquetes) no se tocaron.
