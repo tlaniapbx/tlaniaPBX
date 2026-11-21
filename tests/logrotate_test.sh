@@ -8,7 +8,7 @@
 # sibling tlania-asterisk checkout present it also loads the Asterisk policy in the same
 # run, which must not list issabelpbx.log a second time ("duplicate log entry").
 # Runs as any user (the directory check needs root: listed in .github/ci/asroot); SKIPs the
-# logrotate run when logrotate is not installed.
+# logrotate run when logrotate is not installed, except in CI (CI set), where that fails.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 lr=$here/../build/5.0/files/issabelpbx.logrotate
@@ -24,8 +24,10 @@ grep -qE '^[[:space:]]*create 0640 asterisk asterisk$' "$lr" && ok "create 0640 
 grep -qx '/var/log/asterisk/issabelpbx.log {' "$lr" && ok "rotates /var/log/asterisk/issabelpbx.log" \
     || bad "log path changed"
 
+# CI (CI or GITHUB_ACTIONS set; .github/ci/deps installs logrotate) must run it, never skip
+in_ci() { [ -n "${CI:-}" ] || [ -n "${GITHUB_ACTIONS:-}" ]; }
 if ! command -v logrotate >/dev/null 2>&1; then
-    echo "SKIP logrotate not installed"
+    if in_ci; then bad "logrotate not installed in CI (.github/ci/deps)"; else echo "SKIP logrotate not installed"; fi
     echo "pass=$pass fail=$fail"; [ "$fail" = 0 ]; exit
 fi
 
@@ -62,7 +64,8 @@ if [ "$(id -u)" = 0 ]; then
     printf '%s\n' "$ctl" | grep -q 'insecure permissions' && ok "control: without su the 0775 directory is refused" \
         || bad "control did not reproduce the insecure permissions error"
 else
-    echo "SKIP control needs root (logrotate checks directory permissions only as root)"
+    if in_ci; then bad "control needs root: list the test in .github/ci/asroot"
+    else echo "SKIP control needs root (logrotate checks directory permissions only as root)"; fi
 fi
 
 # together with the Asterisk policy of tlania-asterisk (as in /etc/logrotate.d)

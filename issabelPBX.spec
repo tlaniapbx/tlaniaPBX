@@ -111,9 +111,15 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 # boot with the /installamp marker: issabel-firstboot runs it then. Idempotent: --installdb
 # only loads the schema into an empty asterisk database. install_amp compiles the .po files
 # into the asterisk-owned web root, never into the root-owned /usr/src/issabelPBX.
-IPBX_SRC=${IPBX_SRC:-/usr/src/issabelPBX}
-IPBX_MARKER=${IPBX_MARKER:-/installamp}
-ISSABEL_CONF=${ISSABEL_CONF:-/etc/issabel.conf}
+# rpm runs this as root in the caller's environment: the path seams of
+# tests/install_amp_posttrans_test.sh are honoured only with TLANIA_SCRIPTLET_TEST=1
+if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
+    IPBX_SRC=${IPBX_SRC:-/usr/src/issabelPBX}
+    IPBX_MARKER=${IPBX_MARKER:-/installamp}
+    ISSABEL_CONF=${ISSABEL_CONF:-/etc/issabel.conf}
+else
+    IPBX_SRC=/usr/src/issabelPBX IPBX_MARKER=/installamp ISSABEL_CONF=/etc/issabel.conf
+fi
 ipbx_defer() {
     echo "$1, installation process has been skipped (first boot runs it: $IPBX_MARKER)"
     touch "$IPBX_MARKER"
@@ -129,8 +135,10 @@ else
     echo "mariadb is up and running"
     echo "perform installation"
     MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' "$ISSABEL_CONF" 2>/dev/null | head -n 1)
-    # mediante el entorno: un argumento --dbpass se ve en ps (vacío = sin contraseña aún)
-    if IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD" "$IPBX_SRC/framework/install_amp" --dbuser=root --installdb --scripted --language=en; then
+    # mediante el entorno, solo cuando hay contraseña: un argumento --dbpass se ve en ps
+    unset IPBX_INSTALL_DBPASS
+    [ -n "$MYSQL_ROOTPWD" ] && export IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"
+    if "$IPBX_SRC/framework/install_amp" --dbuser=root --installdb --scripted --language=en; then
         rm -f "$IPBX_MARKER"
     else
         ipbx_defer "install_amp failed"
@@ -177,6 +185,13 @@ fi
   and Asterisk and MariaDB are running; otherwise, or when install_amp fails,
   /installamp is left and issabel-firstboot runs it on the next boot. A later
   successful run removes a stale marker.
+- %%posttrans exports IPBX_INSTALL_DBPASS only when /etc/issabel.conf has a
+  MariaDB root password (an inherited value is dropped), as before %%posttrans.
+- %%posttrans ignores IPBX_SRC, IPBX_MARKER and ISSABEL_CONF from the
+  environment rpm runs in; they are test seams honoured only with
+  TLANIA_SCRIPTLET_TEST=1.
+- tests/logrotate_test.sh fails in CI (CI set) instead of skipping when
+  logrotate is missing or the root-only control cannot run.
 
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-22
 - sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a

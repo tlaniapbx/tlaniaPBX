@@ -4,6 +4,9 @@
 # issabel-framework), if Asterisk and MariaDB are running; otherwise it leaves the /installamp
 # marker and issabel-firstboot runs it on first boot. Idempotent: a later successful run
 # removes a stale marker, a failed run leaves it for the next boot.
+# The password goes in IPBX_INSTALL_DBPASS only when /etc/issabel.conf has one (an inherited
+# value is dropped). The path seams (IPBX_SRC, IPBX_MARKER, ISSABEL_CONF) are honoured only with
+# TLANIA_SCRIPTLET_TEST=1: rpm runs the scriptlet as root in the caller's environment.
 # Runs the %posttrans fragment of the spec against stub commands. Any user.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -39,6 +42,7 @@ run() { # <running processes> [mysqlrootpwd] [install_amp rc]
     printf 'amiadminpwd=x\n%s' "${2:+mysqlrootpwd=$2
 }" > "$tmp/issabel.conf"
     out=$(cd "$tmp" && RUNNING="$1" AMP_RC="${3:-0}" CALLS="$tmp/calls" PATH="$tmp/bin:$PATH" \
+        TLANIA_SCRIPTLET_TEST=1 IPBX_INSTALL_DBPASS="${INHERITED-}" \
         IPBX_SRC="$tmp/src" IPBX_MARKER="$tmp/installamp" ISSABEL_CONF="$tmp/issabel.conf" bash -c "$frag" 2>&1)
     rc=$?
 }
@@ -48,8 +52,11 @@ run "asterisk mariadbd"
 [ "$(cat "$tmp/calls" 2>/dev/null)" = "--dbuser=root --installdb --scripted --language=en" ] \
     && ok "services running: install_amp --dbuser=root --installdb --scripted --language=en" || bad "install_amp call: $(cat "$tmp/calls" 2>/dev/null)"
 [ ! -e "$tmp/installamp" ] && ok "no marker after a successful install_amp" || bad "marker left"
-[ "$(cat "$tmp/calls.env")" = "" ] || [ "$(cat "$tmp/calls.env")" = "<unset>" ] && ok "no password yet: none passed" \
-    || bad "password passed: $(cat "$tmp/calls.env")"
+[ "$(cat "$tmp/calls.env")" = "<unset>" ] && ok "no password yet: IPBX_INSTALL_DBPASS not exported" \
+    || bad "IPBX_INSTALL_DBPASS exported without a password: '$(cat "$tmp/calls.env")'"
+INHERITED=leaked-pw run "asterisk mariadbd"
+[ "$(cat "$tmp/calls.env")" = "<unset>" ] && ok "no password yet: an inherited IPBX_INSTALL_DBPASS is dropped" \
+    || bad "inherited IPBX_INSTALL_DBPASS passed: '$(cat "$tmp/calls.env")'"
 
 run "asterisk mysqld" 's3cr.t-pw'
 [ "$(cat "$tmp/calls.env")" = 's3cr.t-pw' ] && ok "mysqlrootpwd passed in IPBX_INSTALL_DBPASS" || bad "env: $(cat "$tmp/calls.env")"
@@ -70,6 +77,24 @@ rm -f "$tmp/installamp"; run "asterisk"
 rm -f "$tmp/installamp"; run "asterisk mariadbd" "" 1
 [ "$rc" = 0 ] && ok "failed install_amp does not fail the transaction" || bad "rc $rc"
 [ -e "$tmp/installamp" ] && ok "failed install_amp leaves the marker for first boot" || bad "no marker after a failure"
+
+# path seams: without TLANIA_SCRIPTLET_TEST=1 the environment cannot redirect the scriptlet
+# (asterisk "stopped" so nothing runs; the resolved paths are printed instead)
+seams() { # [TLANIA_SCRIPTLET_TEST value]
+    env -u TLANIA_SCRIPTLET_TEST ${1:+TLANIA_SCRIPTLET_TEST=$1} RUNNING= PATH="$tmp/bin:$PATH" \
+        IPBX_SRC=/evil/src IPBX_MARKER=/evil/marker ISSABEL_CONF=/evil/conf \
+        bash -c "touch() { :; }; $frag
+echo \"SRC=\$IPBX_SRC MARKER=\$IPBX_MARKER CONF=\$ISSABEL_CONF\"" 2>&1 | tail -1
+}
+r=$(seams)
+[ "$r" = "SRC=/usr/src/issabelPBX MARKER=/installamp CONF=/etc/issabel.conf" ] \
+    && ok "environment IPBX_SRC/IPBX_MARKER/ISSABEL_CONF ignored without TLANIA_SCRIPTLET_TEST=1" || bad "seams leak: $r"
+r=$(seams 0)
+[ "$r" = "SRC=/usr/src/issabelPBX MARKER=/installamp CONF=/etc/issabel.conf" ] \
+    && ok "TLANIA_SCRIPTLET_TEST=0: seams ignored" || bad "seams with 0: $r"
+r=$(seams 1)
+[ "$r" = "SRC=/evil/src MARKER=/evil/marker CONF=/evil/conf" ] \
+    && ok "TLANIA_SCRIPTLET_TEST=1: seams honoured (tests)" || bad "seams with 1: $r"
 
 echo "pass=$pass fail=$fail"
 [ "$fail" = 0 ]
