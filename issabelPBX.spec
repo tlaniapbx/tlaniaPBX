@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        20
+Release:        21
 Summary:        issabelPBX
 
 License:        GPL
@@ -142,6 +142,11 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-21
+- modules.conf: res_phoneprov and its PJSIP provider are not loaded (nothing here uses Asterisk
+  phoneprov and it logged "Unable to find a valid server address or name" on every load).
+  A site that wants it adds "load =>" to modules_custom.conf.
+
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-20
 - dialplan: contexts that are included but that nobody creates (every X-custom, ext-queues,
   ext-meetme, fmgrps, and the -custom contexts of extensions.conf) now get an empty header, so
