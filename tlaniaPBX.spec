@@ -175,7 +175,7 @@ fi
 
 %changelog
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-24
-- Renamed from issabelPBX; part of Tlania 1.0.
+- Renamed from issabelPBX; part of Tlania 0.1.0 alpha.
 
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-23
 - BREAKING: Module Admin no longer contacts the Issabel module repository. MODULE_REPO is empty
