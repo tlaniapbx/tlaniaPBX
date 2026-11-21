@@ -44,7 +44,7 @@ function showHelp() {
     out("  --dbfile <path>          Use file for sqlite engine","/etc/asterisk/sqldata.db");
     out("  --dbuser <user>          Use <user> to connect to db and write config",false);
     out("  --dbpass <pass>          Use <pass> to connect to db and write config",false);
-    out("  --tlaniapbxip <ip>      TlaniaPBX web interface is accessed from <ip>",false);
+    out("  --tlaniapbxip <ip>       TlaniaPBX web interface is accessed from <ip>",false);
     out("  --webroot <path>         Web root where TlaniaPBX will be installed",false);
     out("  --cgibin <path>          Path where cgi-bin's lives",false);
     out("  --bin <path>             Path of asterisk binaries",false);
