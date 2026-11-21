@@ -1,6 +1,6 @@
 Name:           tlaniaPBX
 Version:        2.12.0
-Release:        23
+Release:        24
 Summary:        tlaniaPBX
 
 License:        GPL-2.0-or-later AND GPL-3.0-or-later
@@ -9,6 +9,9 @@ Source0:        tlaniaPBX-2.12.0.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  bash php-cli
+# D5: tlaniaPBX continúa la línea de versiones del paquete anterior y lo reemplaza
+Obsoletes:      issabelPBX < 2.12.0-24
+Provides:       issabelPBX = %{version}-%{release}
 # Asterisk se compila desde código fuente en el destino (ningún RPM lo provee);
 # install_amp comprueba en la instalación que haya un Asterisk 1.6-24 en ejecución.
 # dnf en EL10 no puede resolver requires de archivos /bin o /sbin: requerir paquetes.
@@ -171,6 +174,9 @@ fi
 %doc
 
 %changelog
+* Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-24
+- Renamed from issabelPBX; part of Tlania 1.0.
+
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-23
 - BREAKING: Module Admin no longer contacts the Issabel module repository. MODULE_REPO is empty
   by default (an upgrade empties a value pointing at cloud.issabel.org/cloud2.issabel.org; an
