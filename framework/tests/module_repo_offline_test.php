@@ -1,9 +1,9 @@
 <?php
 /*
- * Tlania T3.2 (D12): Module Admin no longer contacts the Tlania module repository
+ * Tlania T3.2 (D12): Module Admin no longer contacts the old upstream module repository
  * (cloud.issabel.org, cloud2.issabel.org) and never sends an install id.
  *  - MODULE_REPO is empty by default (initial_settings.csv, upgradefromfpbx.db) and
- *    tlaniapbx_settings_init() empties an existing value that points at Tlania hosts.
+ *    tlaniapbx_settings_init() empties an existing value that points at old upstream hosts.
  *  - With MODULE_REPO empty, module_getonlinexml() makes no HTTP request (the transport
  *    file_get_contents_url() is a counting stub here) and the module page shows
  *    "modules are updated with dnf" instead of "Check Online"; local upload stays.
@@ -24,7 +24,7 @@ function fn_source($file, $name) {
 	return preg_match('/^function '.preg_quote($name, '/').'\(.*?^}$/ms', file_get_contents($file), $m) ? $m[0] : '';
 }
 
-/* defaults: no Tlania repository anywhere */
+/* defaults: no old upstream repository anywhere */
 $csv = array_map(function ($l) { return str_getcsv($l, ',', '"', '\\'); }, file("$fw/initial_settings.csv"));
 $repo = array_values(array_filter($csv, function ($r) { return isset($r[1]) && $r[1] === 'MODULE_REPO'; }));
 check('initial_settings.csv: MODULE_REPO default is empty and may be empty', count($repo) == 1 && $repo[0][2] === '' && $repo[0][6] === '1',
@@ -32,21 +32,21 @@ check('initial_settings.csv: MODULE_REPO default is empty and may be empty', cou
 $up = file_get_contents("$fw/SQL/upgradefromfpbx.db");
 check('upgradefromfpbx.db: MODULE_REPO inserted empty', preg_match("/VALUES \\('MODULE_REPO','','Repo Server',10,'repo server','text','','',/", $up) === 1);
 
-/* upgrade: tlaniapbx_settings_init() clears a Tlania repository value */
+/* upgrade: tlaniapbx_settings_init() clears an old upstream repository value */
 $init = fn_source("$fw/libtlaniapbx.install.php", 'tlaniapbx_settings_init');
-check('tlaniapbx_settings_init() clears a MODULE_REPO that points at Tlania hosts',
-	preg_match('/module_repo_points_to_tlania\(\$tlaniapbx_conf->get_conf_setting\(\'MODULE_REPO\'\)\)/', $init) === 1
+check('tlaniapbx_settings_init() clears a MODULE_REPO that points at old upstream hosts',
+	preg_match('/module_repo_points_to_old_upstream\(\$tlaniapbx_conf->get_conf_setting\(\'MODULE_REPO\'\)\)/', $init) === 1
 	&& preg_match("/set_conf_values\\(array\\('MODULE_REPO' => ''\\), false, true\\)/", $init) === 1);
-$pred = fn_source("$fw/libtlaniapbx.install.php", 'module_repo_points_to_tlania');
-check('module_repo_points_to_tlania() defined', $pred !== '');
+$pred = fn_source("$fw/libtlaniapbx.install.php", 'module_repo_points_to_old_upstream');
+check('module_repo_points_to_old_upstream() defined', $pred !== '');
 if ($pred !== '') {
 	eval($pred);
 	$old = 'http://cloud.issabel'.'.org,http://cloud2.issabel'.'.org';
-	check('upgrade: the Tlania default list is cleared', module_repo_points_to_tlania($old) === true);
-	check('upgrade: one Tlania host is enough', module_repo_points_to_tlania('https://mirror.example.net,http://cloud2.issabel'.'.org') === true);
-	check('upgrade: an administrator repository is kept', module_repo_points_to_tlania('https://modules.example.net') === false);
-	check('upgrade: an empty value stays empty', module_repo_points_to_tlania('') === false);
-	check('upgrade: a lookalike host is kept', module_repo_points_to_tlania('https://notissabel'.'.org.example.net') === false);
+	check('upgrade: the old upstream default list is cleared', module_repo_points_to_old_upstream($old) === true);
+	check('upgrade: one old upstream host is enough', module_repo_points_to_old_upstream('https://mirror.example.net,http://cloud2.issabel'.'.org') === true);
+	check('upgrade: an administrator repository is kept', module_repo_points_to_old_upstream('https://modules.example.net') === false);
+	check('upgrade: an empty value stays empty', module_repo_points_to_old_upstream('') === false);
+	check('upgrade: a lookalike host is kept', module_repo_points_to_old_upstream('https://notissabel'.'.org.example.net') === false);
 }
 
 /* transport stub and the minimum of the framework that module_getonlinexml() needs */

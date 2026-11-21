@@ -1627,7 +1627,7 @@ function module_get_annoucements() {
 
 /* Tlania T3.2: se eliminaron _module_generate_random_id(), _module_generate_unique_id() y
  * _module_regenerate_unique_id(), que calculaban un identificador de instalación (hash de la
- * MAC) que se enviaba al repositorio de módulos de Tlania. */
+ * MAC) que se enviaba al repositorio de módulos del upstream anterior. */
 
 function module_run_notification_checks() {
     global $db;

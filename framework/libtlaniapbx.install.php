@@ -1289,10 +1289,10 @@ function install_sqlupdate( $version, $file )
 //
 // select category,keyword,value,options,name,description,emptyok,level,readonly,type from tlaniapbx_settings where module ='' order by category,keyword INTO OUTFILE '/tmp/settings.csv' FIELDS ENCLOSED BY '"' TERMINATED BY ',' ESCAPED BY '"' LINES TERMINATED BY '\n';
 //
-/** Tlania T3.2: true si algún URL de MODULE_REPO (separados por comas) apunta a los servidores de
- *  Tlania (sus dominios .org y .com o un subdominio), el valor que traen los sistemas actualizados.
+/** Tlania T3.2: true si algún URL de MODULE_REPO (separados por comas) apunta a los servidores del
+ *  upstream anterior (sus dominios .org y .com o un subdominio), el valor que traen los sistemas actualizados.
  */
-function module_repo_points_to_tlania($value) {
+function module_repo_points_to_old_upstream($value) {
     foreach (explode(',', (string)$value) as $url) {
         $host = strtolower((string)parse_url(trim($url), PHP_URL_HOST));
         if ($host !== '' && preg_match('/(^|\.)issabel\.(org|com)$/', $host)) {
@@ -1383,16 +1383,16 @@ case 'off':
         }
     }
 
-    // Tlania T3.2: un sistema actualizado conserva el repositorio de módulos de Tlania; se vacía
+    // Tlania T3.2: un sistema actualizado conserva el repositorio de módulos del upstream anterior; se vacía
     // para que Module Admin no lo consulte (los módulos se actualizan con dnf). Un repositorio
     // propio del administrador se respeta.
-    if (module_repo_points_to_tlania($tlaniapbx_conf->get_conf_setting('MODULE_REPO'))) {
+    if (module_repo_points_to_old_upstream($tlaniapbx_conf->get_conf_setting('MODULE_REPO'))) {
         $tlaniapbx_conf->set_conf_values(array('MODULE_REPO' => ''), false, true);
     }
-    // Tlania T3.9: los logos que apuntan al sitio de Tlania pasan al sitio del proyecto (valor
-    // vacío) y el autor de los PDF de fax deja de ser el sitio de Tlania
+    // Tlania T3.9: los logos que apuntan al sitio del upstream anterior pasan al sitio del proyecto
+    // (valor vacío) y el autor de los PDF de fax deja de ser ese sitio
     foreach (array('BRAND_IMAGE_TLANIAPBX_LINK_LEFT', 'BRAND_IMAGE_TLANIAPBX_LINK_FOOT') as $k) {
-        if (module_repo_points_to_tlania($tlaniapbx_conf->get_conf_setting($k))) {
+        if (module_repo_points_to_old_upstream($tlaniapbx_conf->get_conf_setting($k))) {
             $tlaniapbx_conf->set_conf_values(array($k => ''), false, true);
         }
     }

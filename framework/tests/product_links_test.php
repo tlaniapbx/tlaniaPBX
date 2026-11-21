@@ -5,9 +5,9 @@
  * nor send mail as @issabel.org.
  *  - one constant, TLANIAPBX_PROJECT_URL (utility.functions.php, set for the release in T11),
  *    is the target of the logo links (BRAND_IMAGE_TLANIAPBX_LINK_LEFT/FOOT, empty by default
- *    = the constant; an upgrade empties Tlania values, an own link is kept), the footer and
+ *    = the constant; an upgrade empties old upstream values, an own link is kept), the footer and
  *    the welcome page;
- *  - PDFAUTHOR defaults to "IssabelPBX" (an upgrade replaces www.issabel.org);
+ *  - PDFAUTHOR defaults to "TlaniaPBX" (an upgrade replaces www.issabel.org);
  *  - backup and user manager mails default to <user>@<this host>; FAX_RX_FROM starts empty;
  *  - generated config banners point at the *_custom.conf files instead of a dead page.
  * Usage: php -d error_reporting=-1 framework/tests/product_links_test.php
@@ -59,10 +59,10 @@ check('newinstall.sql: FAX_RX_FROM starts empty', strpos(file_get_contents("$fw/
 check('fax install: PDFAUTHOR default TlaniaPBX', strpos(file_get_contents("$repo/fax/install.php"), "\$set['value'] = 'TlaniaPBX';") !== false);
 
 $init = fn_source("$fw/libtlaniapbx.install.php", 'tlaniapbx_settings_init');
-check('upgrade: logo links pointing at Tlania are emptied',
+check('upgrade: logo links pointing at the old upstream site are emptied',
 	strpos($init, "foreach (array('BRAND_IMAGE_TLANIAPBX_LINK_LEFT', 'BRAND_IMAGE_TLANIAPBX_LINK_FOOT') as \$k)") !== false
-	&& strpos($init, 'if (module_repo_points_to_tlania($tlaniapbx_conf->get_conf_setting($k))) {') !== false);
-check('upgrade: PDFAUTHOR pointing at the Tlania site becomes TlaniaPBX',
+	&& strpos($init, 'if (module_repo_points_to_old_upstream($tlaniapbx_conf->get_conf_setting($k))) {') !== false);
+check('upgrade: PDFAUTHOR pointing at the old upstream site becomes TlaniaPBX',
 	strpos($init, "if (\$tlaniapbx_conf->get_conf_setting('PDFAUTHOR') === 'www.'.'issabel'.'.org')") !== false);
 
 /* views and mail senders */
@@ -89,12 +89,12 @@ foreach (array("$repo/dahdiconfig/includes/dahdi_cards.class.php", "$fw/amp_conf
 	check(basename($f).': banner line keeps the 82-column frame', isset($m[0]) && strlen($m[0]) == 82, isset($m[0]) ? (string)strlen($m[0]) : '');
 }
 
-/* nothing in the files touched here still names a Tlania site (outside license headers) */
+/* nothing in the files touched here still names an old upstream site (outside license headers) */
 foreach (array("$views/menu.php", "$views/footer_content.php", "$views/welcome.php", "$views/login.php", "$lib/xml2Array.class.php",
 	"$repo/backup/functions.inc/class.backup.php", "$repo/userman/Userman.class.php", "$repo/fax/install.php",
 	"$repo/customcontexts/functions.inc.php", "$repo/dialplaninjection/functions.inc.php", "$repo/dahdiconfig/functions.inc.php") as $f) {
 	$body = preg_replace('/\A<\?php[^\n]*\s*\/\*.*?\*\//s', '', file_get_contents($f), 1);
-	check(basename(dirname($f)).'/'.basename($f).': no Tlania site link', stripos($body, $ISS) === false && stripos($body, 'issabel'.'.com') === false);
+	check(basename(dirname($f)).'/'.basename($f).': no old upstream site link', stripos($body, $ISS) === false && stripos($body, 'issabel'.'.com') === false);
 }
 
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
