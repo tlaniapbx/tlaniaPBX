@@ -2,7 +2,7 @@
 #
 # For licensing information, please see the file named LICENSE located in the module directory
 #
-# IssabelPBX language template for daynight
+# TlaniaPBX language template for daynight
 # Copyright (C) 2008-2015 Sangoma, Inc.
 # Copyright 2013 Schmooze Com Inc
 #

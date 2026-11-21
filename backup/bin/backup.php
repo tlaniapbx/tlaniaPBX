@@ -2,9 +2,9 @@
 <?php
 $restrict_mods						= array('backup' => true, 'core' => true);
 $bootstrap_settings['cdrdb']		= true;
-$bootstrap_settings['issabelpbx_auth']	= false;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-	include_once('/etc/asterisk/issabelpbx.conf');
+$bootstrap_settings['tlaniapbx_auth']	= false;
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+	include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 //asegura que el módulo de backup esté disponible antes de continuar
@@ -25,8 +25,8 @@ if (!isset($mod_info['backup'])) {
 $getopt = (function_exists('_getopt') ? '_' : '') . 'getopt';
 $vars = $getopt($short = '', $long = array('opts::', 'id::', 'astdb::', 'data::'));
 
-$issabelpbx_conf =& issabelpbx_conf::create();
-$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+$tlaniapbx_conf =& tlaniapbx_conf::create();
+$lang = $tlaniapbx_conf->get_conf_setting('LANGUAGE');
 $module = 'backup';
 if($lang!='') {
     T_setlocale(LC_MESSAGES,  $lang);
@@ -93,11 +93,11 @@ if (isset($vars['id']) && $vars['id']) {
 					. '\@'
 					. escapeshellarg(backup___($s[$b->b['bu_server']]['host']));
 			$cmd[] = '\'php -r "';
-			$escape = '$bootstrap_settings["issabelpbx_auth"] = false;
+			$escape = '$bootstrap_settings["tlaniapbx_auth"] = false;
 				$bootstrap_settings["skip_astman"] = true;
 				$restrict_mods = true;
-				if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
-					include_once("/etc/asterisk/issabelpbx.conf");
+				if (!@include_once(getenv("TLANIAPBX_CONF") ? getenv("TLANIAPBX_CONF") : "/etc/tlaniapbx.conf")) {
+					include_once("/etc/asterisk/tlaniapbx.conf");
 				}
 				system($amp_conf["AMPBIN"] . "/backup.php --opts=' . base64_encode(serialize($opts)) . '");
 				';

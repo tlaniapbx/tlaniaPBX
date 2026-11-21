@@ -1,5 +1,5 @@
 <?php /* $Id:$ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
   /* Determina cuántas columnas por fila para los códecs y da formato a la tabla */
   $cols_per_row   = 4;

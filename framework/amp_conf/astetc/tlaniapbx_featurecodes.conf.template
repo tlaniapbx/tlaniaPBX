@@ -1,9 +1,9 @@
 ; Feature Code Default Override Configuration File
 ;
-; issabelpbx_featurecodes.conf
+; tlaniapbx_featurecodes.conf
 ;
 ; This file is used to override the default featurecode values provided
-; by each IssabelPBX module. It will not change modified values. This can
+; by each TlaniaPBX module. It will not change modified values. This can
 ; be used to localize featurecodes different from those chosen by each
 ; module and hardcoded into the system.
 ;
@@ -29,7 +29,7 @@
 ; dnd_off = *22
 ; dnd_toggle = *23
 ;
-; IssabelPBX will then begin using those entries. You will seem them displayed
+; TlaniaPBX will then begin using those entries. You will seem them displayed
 ; on the Featurecode Admin page and next time a configuration is generated
 ; they should be updated in the featurecode sql table.
 ;

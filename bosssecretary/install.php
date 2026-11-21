@@ -25,7 +25,7 @@ unset($fcc);
 $sql = " DROP TABLE IF EXISTS  `bosssecretary_config`";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not drop bosssecretary_config table");
+	die_tlaniapbx("Can not drop bosssecretary_config table");
 }
 
  
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `bosssecretary_chief` (
 ";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create bosssecretary_chief table");
+	die_tlaniapbx("Can not create bosssecretary_chief table");
 }
 
 $sql = "
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS `bosssecretary_boss` (
 ";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-        die_issabelpbx("Can not create bosssecretary_boss table");
+        die_tlaniapbx("Can not create bosssecretary_boss table");
 }
 
 
@@ -61,7 +61,7 @@ $autoincrement=(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) ? "AUTOINCREMENT
 $sql = "CREATE TABLE IF NOT EXISTS `bosssecretary_group` (  `id_group` INTEGER PRIMARY KEY $autoincrement ,  `label` varchar(20) NOT NULL);";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create bosssecretary_group table");
+	die_tlaniapbx("Can not create bosssecretary_group table");
 }
 
 
@@ -70,7 +70,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 $sql = "SHOW COLUMNS FROM `bosssecretary_group`";
 $results = $db->getAll($sql, array(), DB_FETCHMODE_ASSOC);
 if(DB::IsError($results)) {
-	die_issabelpbx("Can not check bosssecretary_group table");
+	die_tlaniapbx("Can not check bosssecretary_group table");
 }
 
 
@@ -82,7 +82,7 @@ foreach ($results as $column)
 		$sql = "ALTER TABLE `bosssecretary_group` DROP `".$column["Field"]."` ";
 		$check = $db->query($sql);
 		if(DB::IsError($check)) {
-			die_issabelpbx("Can not alter bosssecretary_group table");
+			die_tlaniapbx("Can not alter bosssecretary_group table");
 		}
 	}
 	if (trim(strtolower($column["Field"])) == "ringtime")
@@ -90,7 +90,7 @@ foreach ($results as $column)
 		$sql = "ALTER TABLE `bosssecretary_group` DROP `".$column["Field"]."` ";
 		$check = $db->query($sql);
 		if(DB::IsError($check)) {
-			die_issabelpbx("Can not alter bosssecretary_group table");
+			die_tlaniapbx("Can not alter bosssecretary_group table");
 		}
 	}
 }
@@ -98,7 +98,7 @@ foreach ($results as $column)
 $sql = "ALTER TABLE bosssecretary_group MODIFY id_group INT(10) NOT NULL";
 $results = $db->query($sql);
 if(DB::IsError($results)) {
-	die_issabelpbx("Can not modify bosssecretary_group.id_group column");
+	die_tlaniapbx("Can not modify bosssecretary_group.id_group column");
 }
 
 }
@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS `bosssecretary_secretary` (
 ";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create bosssecretary_secretary table");
+	die_tlaniapbx("Can not create bosssecretary_secretary table");
 }
 
 
@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS `bosssecretary_group_numbers_free` (
 
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create bosssecretary_group_numbers_free");
+	die_tlaniapbx("Can not create bosssecretary_group_numbers_free");
 }
 
 

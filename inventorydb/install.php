@@ -29,7 +29,7 @@ $sql = "CREATE TABLE IF NOT EXISTS inventorydb (
 
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-        die_issabelpbx("Can not create `inventorydb` table\n");
+        die_tlaniapbx("Can not create `inventorydb` table\n");
 }
 
 ?>

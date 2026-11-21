@@ -3,7 +3,7 @@
 //	Copyright 2013 Schmooze Com Inc.
 //
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /* $Id */
 
 

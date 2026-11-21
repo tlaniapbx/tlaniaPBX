@@ -1,4 +1,4 @@
-# Russian IssabelPBX ver. translation
+# Russian TlaniaPBX ver. translation
 # Copyright (c) 2006-2008 PostMet Corporation
 # This file is distributed under the same license as the IssabelPBX package.
 # Alexander Kozyrev <ceo@postmet.com>, Sergey Nikolayev <sergey@postmet.com>, 2006-2008.
@@ -47,12 +47,12 @@ msgstr "удалено"
 
 msgid ""
 "Misc Destinations are for adding destinations that can be used by other "
-"IssabelPBX modules, generally used to route incoming calls. If you want to "
+"TlaniaPBX modules, generally used to route incoming calls. If you want to "
 "create feature codes that can be dialed by internal users and go to various "
 "destinations, please see the <strong>Misc Applications</strong> module."
 msgstr ""
 "Этот модуль добавляет Дополнительные направления, которые можно затем "
-"использовать в других модулях IssabelPBX, в том числе для маршрутизации "
+"использовать в других модулях TlaniaPBX, в том числе для маршрутизации "
 "входящих звонков. Для создания сервисного кода, набрав который можно попасть "
 "прямо в это созданное направление, воспользуйтесь секцией "
 "<strong>Дополнительные приложения</strong>."

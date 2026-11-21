@@ -1,6 +1,6 @@
 <?php /* $Id: functions.inc.php 175 2006-10-03 19:12:39Z plindheimer $ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //  Copyright (C) 2006 Philippe Lindheimer
 //
@@ -31,7 +31,7 @@ function findmefollow_destinations() {
 	$sql = 'SELECT grpnum FROM findmefollow WHERE grpnum = ?';
 	$grpnum = $db->getOne($sql, array($extdisplay));
 	if ($db->IsError($grpnum)) {
-		die_issabelpbx($grpnum->getDebugInfo());
+		die_tlaniapbx($grpnum->getDebugInfo());
 	}
 	
 	// devuelve un arreglo asociativo con el destino y la descripción
@@ -425,7 +425,7 @@ function findmefollow_get($grpnum, $check_astdb=0) {
 
 	$results = $db->getRow("SELECT grpnum, strategy, grptime, grppre, grplist, annmsg_id, postdest, dring, needsconf, remotealert_id, toolate_id, ringing, pre_ring, voicemail FROM findmefollow INNER JOIN `users` ON `extension` = `grpnum` WHERE grpnum = ?", array($grpnum), DB_FETCHMODE_ASSOC);
 	if (DB::IsError($results)) {
-		die_issabelpbx($results->getMessage());
+		die_tlaniapbx($results->getMessage());
 	}
 	if (empty($results)) {
 		return array();
@@ -433,7 +433,7 @@ function findmefollow_get($grpnum, $check_astdb=0) {
 	if (!isset($results['voicemail'])) {
 		$results['voicemail'] = $db->getOne("SELECT `voicemail` FROM `users` WHERE `extension` = ?", array($grpnum));
 		if (DB::IsError($results['voicemail'])) {
-			die_issabelpbx($results['voicemail']->getMessage());
+			die_tlaniapbx($results['voicemail']->getMessage());
 		}
 	}
 	if (!isset($results['strategy'])) {
@@ -524,7 +524,7 @@ function findmefollow_get($grpnum, $check_astdb=0) {
 			$sql = "UPDATE findmefollow SET grptime = ?, grplist = ?, pre_ring = ?, needsconf = ? WHERE grpnum = ? LIMIT 1";
 			$sql_results = $db->query($sql, array($results['grptime'], trim($results['grplist']), $results['pre_ring'], $results['needsconf'], $grpnum));
 			if (DB::IsError($sql_results)) {
-				die_issabelpbx($sql_results->getMessage());
+				die_tlaniapbx($sql_results->getMessage());
 			}
 		}
 	} // fin de if check_astdb
@@ -639,7 +639,7 @@ function findmefollow_check_destinations($dest=true) {
 	}
 	$results = $db->getAll($sql, $params, DB_FETCHMODE_ASSOC);
 	if ($db->IsError($results)) {
-		die_issabelpbx($results->getDebugInfo());
+		die_tlaniapbx($results->getDebugInfo());
 	}
 
 	//$type = isset($active_modules['announcement']['type'])?$active_modules['announcement']['type']:'setup';
@@ -661,7 +661,7 @@ function findmefollow_change_destination($old_dest, $new_dest) {
 	$sql = 'UPDATE findmefollow SET postdest = ? WHERE postdest = ?';
 	$results = $db->query($sql, array($new_dest, $old_dest));
 	if ($db->IsError($results)) {
-		die_issabelpbx($results->getDebugInfo());
+		die_tlaniapbx($results->getDebugInfo());
 	}
 }
 
@@ -673,7 +673,7 @@ function findmefollow_recordings_usage($recording_id) {
 	$sql = 'SELECT `grpnum` FROM `findmefollow` WHERE `annmsg_id` = ? OR `remotealert_id` = ? OR `toolate_id` = ?';
 	$results = $db->getAll($sql, array($recording_id, $recording_id, $recording_id), DB_FETCHMODE_ASSOC);
 	if ($db->IsError($results)) {
-		die_issabelpbx($results->getDebugInfo());
+		die_tlaniapbx($results->getDebugInfo());
 	}
 	if (empty($results)) {
 		return array();

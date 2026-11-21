@@ -1,6 +1,6 @@
 #!/bin/bash
 # Batería de escenarios de misión con 2 canales + DTMF sobre el stack dedicado
-# issabel-runtime (docker/tests/runtime-compose.yaml):
+# tlania-runtime (docker/tests/runtime-compose.yaml):
 #
 #   A. REGISTRO           — registro PJSIP con auth digest de 600 (contacto presente)
 #   B. LLAMADA RESPONDIDA — originate 600→601 con dos UAS sipp → CDR ANSWERED + billsec>0
@@ -23,7 +23,7 @@
 # secret sippdev, max_contacts 2, direct_media=no), ringgroup 800, queue 800 con
 # cron_random/annually (valida TD-32 en runtime), IVR 1 con entrada
 # 1→ext-local,601,1, paging 8001, sala meetme 8999 y miscapp 6777 como ruta de
-# acceso al IVR por SIP (los IVR de IssabelPBX no ocupan extensión propia en
+# acceso al IVR por SIP (los IVR de TlaniaPBX no ocupan extensión propia en
 # from-internal; 7777 colisiona con el echo-test de ext-test). Para G-I además:
 # device/user/sip 602 (destino de la transferencia), troncal PJSIP
 # 'Battery carrier' (channelid batt-carrier → UAS operador 172.31.0.50:15070)
@@ -32,7 +32,7 @@
 # Para J-M: ruta entrante 'Battery DID' (DID $DID → from-did-direct,601,1)
 # creada con core_did_add(), y el miembro estático 601 de la cola 800 (fila
 # 'member' de queues_details, como la guarda queues_add()). L y M usan la MOH
-# 'default' y el parking lot 'default' (70, 71-78) que genera IssabelPBX.
+# 'default' y el parking lot 'default' (70, 71-78) que genera TlaniaPBX.
 #
 # Notas de laboratorio (ver README-mission-scenarios.md):
 # - El 5060/udp del HOST está publicado por otro stack (freepbx17, DNAT global
@@ -62,22 +62,22 @@
 # sesión padre. 602, la troncal, la ruta de prueba y la ruta entrante sí se
 # retiran; el miembro 601 sale con la cola 800.
 #
-# La clave root de MariaDB se lee de /etc/issabel.conf (mysqlrootpwd) dentro
+# La clave root de MariaDB se lee de /etc/tlania.conf (mysqlrootpwd) dentro
 # del contenedor y se usa SOLO dentro de él (MYSQL_PWD en el shell del
 # contenedor): nunca aparece en el argv del host ni en el script.
 #
 # Uso: cd tests/sipp && DOCKER="sudo docker" ./mission_scenarios.sh
 set -u
 D="${DOCKER:-sudo docker}"
-P=issabel-runtime-pbx-1
-S=issabel-runtime-sipptest-1
+P=tlania-runtime-pbx-1
+S=tlania-runtime-sipptest-1
 PBX_SIP=172.31.0.10:5061   # transporte de señalización del lab (ver notas)
 SECRET=sippdev             # secret de los endpoints de laboratorio 600/601
 CONF_ROOM=8999             # sala de conferencia (tabla meetme)
 IVR_DIALIN=6777            # miscapp que enruta a ivr-1,s,1
 REC_FILE=/var/spool/asterisk/monitor/mission_battery_mixmon.wav
 PJSIP_CUSTOM=/etc/asterisk/pjsip_custom.conf
-LAB_NET=issabel-runtime_pbxnet  # red del lab (runtime-compose.yaml)
+LAB_NET=tlania-runtime_pbxnet  # red del lab (runtime-compose.yaml)
 CARRIER_IP=172.31.0.60          # IP propia del operador: el identify de la troncal
 XFER_EXT=602              # destino de la transferencia ciega (escenario H)
 OUT_NUMBER=0055501990     # número saliente de la ruta BatteryOut (escenario I)
@@ -94,12 +94,12 @@ check() {
     if [ "$2" = "0" ]; then echo "PASS: $1"; PASSED=$((PASSED+1));
     else echo "FAIL: $1 — $3"; FAILED=$((FAILED+1)); fi
 }
-if ! $D exec "$P" grep -q '^mysqlrootpwd=' /etc/issabel.conf 2>/dev/null; then
-    echo "ABORT: no hay mysqlrootpwd en /etc/issabel.conf de $P"
+if ! $D exec "$P" grep -q '^mysqlrootpwd=' /etc/tlania.conf 2>/dev/null; then
+    echo "ABORT: no hay mysqlrootpwd en /etc/tlania.conf de $P"
     exit 2
 fi
 # sqlq BASE CONSULTA: la clave se lee y se usa dentro del contenedor
-sqlq()    { $D exec "$P" sh -c 'MYSQL_PWD=$(sed -n "s/^mysqlrootpwd=//p" /etc/issabel.conf) exec mariadb -N -u root "$1" -e "$2"' _ "$1" "$2"; }
+sqlq()    { $D exec "$P" sh -c 'MYSQL_PWD=$(sed -n "s/^mysqlrootpwd=//p" /etc/tlania.conf) exec mariadb -N -u root "$1" -e "$2"' _ "$1" "$2"; }
 mx()      { sqlq asterisk "$1" 2>/dev/null; }
 cdrq()    { sqlq asteriskcdrdb "$1" 2>/dev/null; }
 # wait_until SEGUNDOS COMANDO...: sondea cada 0.5 s hasta que COMANDO sale 0; 1 si vence
@@ -130,7 +130,7 @@ sipptest() { # $1=xml $2=args sipp extra
 # trunk_fixture apply|clean: troncal PJSIP 'Battery carrier' + ruta 'BatteryOut'
 # con las funciones reales del módulo core (core_trunks_backendAdd,
 # core_routing_addbyid, core_trunks_del, core_routing_delbyid) arrancando
-# IssabelPBX con /etc/issabelpbx.conf como usuario asterisk. Solo toca filas con
+# TlaniaPBX con /etc/tlaniapbx.conf como usuario asterisk. Solo toca filas con
 # su marca. El trunkid se elige libre TAMBIÉN en outbound_route_trunks: un id
 # huérfano (p. ej. trunk 1 de la ruta 9_outside sin troncal) haría que esa ruta
 # ajena heredase la troncal de prueba. 'port' se guarda como lo hace el
@@ -138,8 +138,8 @@ sipptest() { # $1=xml $2=args sipp extra
 trunk_fixture() {
     $D exec -i "$P" runuser -u asterisk -- php -- "$1" "$CARRIER" "$OUT_NUMBER" "$CARRIER_PORT" 2>&1 <<'PHP' | tail -n 2
 <?php
-$bootstrap_settings['issabelpbx_auth'] = false;
-require '/etc/issabelpbx.conf';
+$bootstrap_settings['tlaniapbx_auth'] = false;
+require '/etc/tlaniapbx.conf';
 list(, $act, $chan, $num, $port) = $argv;
 foreach (sql("SELECT route_id FROM outbound_routes WHERE name='BatteryOut'", 'getCol', 0) as $rid) {
     core_routing_delbyid($rid);
@@ -175,8 +175,8 @@ PHP
 did_fixture() {
     $D exec -i "$P" runuser -u asterisk -- php -- "$1" "$DID" 2>&1 <<'PHP' | tail -n 2
 <?php
-$bootstrap_settings['issabelpbx_auth'] = false;
-require '/etc/issabelpbx.conf';
+$bootstrap_settings['tlaniapbx_auth'] = false;
+require '/etc/tlaniapbx.conf';
 list(, $act, $did) = $argv;
 $cur = core_did_get($did, '');
 if (!empty($cur) && $cur['description'] === 'Battery DID') {
@@ -578,7 +578,7 @@ T0=$($D exec "$P" date '+%Y-%m-%d %H:%M:%S')
 # efímero en la red del lab con IP fija $CARRIER_IP
 $D rm -f batt-carrier-sipp >/dev/null 2>&1
 $D run -d --name batt-carrier-sipp --network "$LAB_NET" --ip "$CARRIER_IP" \
-    -v "$PWD/did_uac.xml:/tmp/did_uac.xml:ro" issabel/sipp:${SIPP_VERSION:-v3.8.0} \
+    -v "$PWD/did_uac.xml:/tmp/did_uac.xml:ro" tlania/sipp:${SIPP_VERSION:-v3.8.0} \
     -sf /tmp/did_uac.xml -p 16068 -mp 16036 -m 1 -timeout 30s -s $DID $PBX_SIP >/dev/null 2>&1
 wait_until 15 same_bridge "PJSIP/$CARRIER" PJSIP/601
 same_bridge "PJSIP/$CARRIER" PJSIP/601; DIDBR=$?

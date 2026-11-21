@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX French language for fax
+# TlaniaPBX French language for fax
 # Copyright (C) 2010 Thomas Gagniere
 #
 msgid ""
@@ -204,17 +204,17 @@ msgstr "Email de destination du Fax"
 
 msgid ""
 "Address to email faxes to on fax detection.<br />PLEASE NOTE: In this "
-"version of IssabelPBX, you can now set the fax destination from a list of "
+"version of TlaniaPBX, you can now set the fax destination from a list of "
 "destinations. Extensions/Users can be fax enabled in the user/extension "
 "screen and set an email address there. This will create a new destination "
 "type that can be selected. To upgrade this option to the full destination "
 "list, select YES to Detect Faxes and select a destination. After clicking "
 "submit, this route will be upgraded. This Legacy option will no longer be "
 "available after the change, it is provided to handle legacy migrations from "
-"previous versions of IssabelPBX only."
+"previous versions of TlaniaPBX only."
 msgstr ""
 "Adresse email où le fax sera envoyé</br>Remarque: Dans cette version de "
-"IssabelPBX, vous pouvez maintenant paramétrer la destination d'un fax parmis "
+"TlaniaPBX, vous pouvez maintenant paramétrer la destination d'un fax parmis "
 "une liste de destinations. L'activation du fax ainsi que le paramétrage de "
 "l'adresse email pour les Extensions/utilsateurs se fait depuis le menu "
 "Extensions. Cela va créer un nouveau type de destination qui pourra être "
@@ -222,7 +222,7 @@ msgstr ""
 "détection de Fax, et choisissez une destination. Après avoir cliqué sur "
 "soumettre, la route va être mise à jour. L'option d'héritage ne sera plus "
 "disponible après le changement, elle est seulement fournie pour permettre "
-"des migrations depuis des versions précédentes de IssabelPBX."
+"des migrations depuis des versions précédentes de TlaniaPBX."
 
 msgid "Fax Destination"
 msgstr "Destination du Fax"

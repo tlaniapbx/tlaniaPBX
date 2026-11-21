@@ -1,6 +1,6 @@
 <?php /* $Id */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2013 Schmooze Com Inc.
 //
 function timeconditions_getdest($exten) {
@@ -363,7 +363,7 @@ function timeconditions_get($id){
         if ($astman != null) {
             $results['tcstate'] = timeconditions_get_state($id);
         } else {
-            die_issabelpbx("No manager connection, can't get Time Condition State");
+            die_tlaniapbx("No manager connection, can't get Time Condition State");
         }
     }
     return $results;
@@ -555,7 +555,7 @@ function timeconditions_set_state($id, $state) {
             }
         }
     } else {
-        die_issabelpbx("No manager connection, can't update Time Condition State");
+        die_tlaniapbx("No manager connection, can't update Time Condition State");
     }
 }
 

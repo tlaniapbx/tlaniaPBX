@@ -1,5 +1,5 @@
 <?php /* $id:$ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 function queues_ivr_delete_event($id = '') {
 	global $db;
 	

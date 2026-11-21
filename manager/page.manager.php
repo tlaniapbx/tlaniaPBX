@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 //la extensión que se muestra actualmente
@@ -56,7 +56,7 @@ switch ($action) {
         redirect_standard('extdisplay');
     break;
     case "conflict":
-        //no hacer nada, estamos en conflicto con el usuario Asterisk Manager de IssabelPBX
+        //no hacer nada, estamos en conflicto con el usuario Asterisk Manager de TlaniaPBX
     break;
 }
 

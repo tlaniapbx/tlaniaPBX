@@ -1,4 +1,4 @@
-# IssabelPBX language template for callwaiting
+# TlaniaPBX language template for callwaiting
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""

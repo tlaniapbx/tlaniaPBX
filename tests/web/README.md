@@ -1,16 +1,16 @@
-# Prueba CRUD web de la GUI de IssabelPBX
+# Prueba CRUD web de la GUI de TlaniaPBX
 
 `crud_test.sh` maneja la GUI de administración real (`/admin/config.php`) por
-HTTPS con `curl` contra el stack docker por defecto (`issabel-dev`, contenedor
-`issabel-dev-pbx-1`, imagen `issabel/issabelpbx:alma10`) y comprueba alta,
+HTTPS con `curl` contra el stack docker por defecto (`tlania-dev`, contenedor
+`tlania-dev-pbx-1`, imagen `tlania/tlaniapbx:alma10`) y comprueba alta,
 lectura, edición y baja con persistencia y regeneración de la configuración de
 Asterisk.
 
 ## Uso
 
 ```sh
-# con el stack levantado: make -C docker up DOCKER="sudo docker" PBX_IMAGE=issabel/issabelpbx:alma10
-DOCKER="sudo docker" issabelPBX/tests/web/crud_test.sh
+# con el stack levantado: make -C docker up DOCKER="sudo docker" PBX_IMAGE=tlania/tlaniapbx:alma10
+DOCKER="sudo docker" tlaniaPBX/tests/web/crud_test.sh
 ```
 
 Termina con `RESUMEN: PASS=n FAIL=m`; sale con 0 si todo pasa, 1 si algo falla
@@ -18,11 +18,11 @@ y 2 si aborta antes de tocar datos. Tarda alrededor de un minuto.
 
 | Variable | Por defecto | Uso |
 | --- | --- | --- |
-| `PBX_CONTAINER` | `issabel-dev-pbx-1` | contenedor a probar |
+| `PBX_CONTAINER` | `tlania-dev-pbx-1` | contenedor a probar |
 | `PBX_URL` | `https://127.0.0.1:18443` | URL base de la GUI |
-| `ISSABEL_ADMIN_USER` / `ISSABEL_ADMIN_PW` | `admin` / clave de desarrollo de `docker/README.md` | login de issabelPBX |
+| `TLANIA_ADMIN_USER` / `TLANIA_ADMIN_PW` | `admin` / clave de desarrollo de `docker/README.md` | login de tlaniaPBX |
 | `WEB_TEST_TMP` | `mktemp -d` (se borra al terminar) | cookies y HTML de cada paso; si se indica, se conserva |
-| `ISSABEL_SSO` | `0` | `1`: inicia sesión por el login de Issabel (`index.php`, `input_user`/`input_pass`) en vez del de issabelPBX; sin sesión `config.php` muestra la vista *noaccess* |
+| `TLANIA_SSO` | `0` | `1`: inicia sesión por el login de Tlania (`index.php`, `input_user`/`input_pass`) en vez del de tlaniaPBX; sin sesión `config.php` muestra la vista *noaccess* |
 
 ## Qué comprueba
 
@@ -33,7 +33,7 @@ y 2 si aborta antes de tocar datos. Tarda alrededor de un minuto.
 | 2 | grupo de timbrado 7790 con miembro 7701: fila en `ringgroups`, `ext-group` con `RingGroupMethod` y `Gosub(macro-dial,...)`; edición a `hunt`/25 s |
 | 3 | destino misc `WebCRUD MD 7701`: fila en `miscdests`, `ext-miscdests` con `Goto(from-internal,7701,1)`; edición del número marcado |
 | D | bajas por el botón Delete (`action=delete`) en orden de dependencias; nada queda en BD, dialplan, PJSIP ni astdb tras Apply Config |
-| L | ninguna línea nueva de error/warning PHP en `/var/log/php-fpm/*.log`, `/var/log/httpd/*error_log` ni `[PHP]`/`[ERROR]`/`[WARNING]`/`[FATAL]`/`[CRITICAL]` en `/var/log/asterisk/issabelpbx.log` |
+| L | ninguna línea nueva de error/warning PHP en `/var/log/php-fpm/*.log`, `/var/log/httpd/*error_log` ni `[PHP]`/`[ERROR]`/`[WARNING]`/`[FATAL]`/`[CRITICAL]` en `/var/log/asterisk/tlaniapbx.log` |
 
 "Apply Config" es el mismo POST `handler=reload` que hace `ipbx_reload()` en
 `assets/js/pbxlib.js`; la prueba exige `"status":true` en la respuesta.
@@ -59,34 +59,34 @@ y 2 si aborta antes de tocar datos. Tarda alrededor de un minuto.
   la GUI y, si no basta, por SQL/astdb solo sobre filas con la marca; después
   aplica la configuración.
 - La clave root de MariaDB se lee y se usa dentro del contenedor
-  (`/etc/issabel.conf`, `mysqlrootpwd`). La clave web se pasa a `curl` por
+  (`/etc/tlania.conf`, `mysqlrootpwd`). La clave web se pasa a `curl` por
   stdin, nunca en el argv del host.
 - El intento con clave errónea deja una línea `[SECURITY] Invalid Login` en
-  `issabelpbx.log`; es esperada y no cuenta como error.
+  `tlaniapbx.log`; es esperada y no cuenta como error.
 
 # Recorrido de páginas de todos los módulos
 
 `module_pages_test.sh` abre, con la sesión de `admin`, cada página de cada
-módulo habilitado de IssabelPBX y falla si alguna no se ve bien. Solo hace
+módulo habilitado de TlaniaPBX y falla si alguna no se ve bien. Solo hace
 `GET`: no crea, modifica ni borra datos.
 
 ## Uso
 
 ```sh
-DOCKER="sudo docker" issabelPBX/tests/web/module_pages_test.sh
+DOCKER="sudo docker" tlaniaPBX/tests/web/module_pages_test.sh
 # solo algunos módulos:
-MODULES="core queues" DOCKER="sudo docker" issabelPBX/tests/web/module_pages_test.sh
+MODULES="core queues" DOCKER="sudo docker" tlaniaPBX/tests/web/module_pages_test.sh
 ```
 
 Termina con `RESUMEN: PASS=n FAIL=m` y la lista de fallos; sale con 0 si todo
 pasa, 1 si algo falla y 2 si aborta (contenedor caído, login imposible).
-Con la instalación limpia del stack `issabel-dev` (60 módulos) visita unas 160
+Con la instalación limpia del stack `tlania-dev` (60 módulos) visita unas 160
 páginas en alrededor de un minuto; con datos visita también sus vistas de
 edición. `VERBOSE=1` imprime cada `PASS`.
 
 | Variable | Por defecto | Uso |
 | --- | --- | --- |
-| `PBX_CONTAINER`, `PBX_URL`, `ISSABEL_ADMIN_USER`, `ISSABEL_ADMIN_PW` | como `crud_test.sh` | contenedor, URL y login |
+| `PBX_CONTAINER`, `PBX_URL`, `TLANIA_ADMIN_USER`, `TLANIA_ADMIN_PW` | como `crud_test.sh` | contenedor, URL y login |
 | `MODULES` | los de `modules.enabled=1` | lista de módulos a recorrer |
 | `MAX_SUBPAGES` | `8` | enlaces extra visitados por página |
 | `WEB_TEST_TMP` | `mktemp -d` (se borra) | cookies y el HTML de cada página (`pN.html`, en el orden de la salida) |
@@ -117,24 +117,24 @@ edición. `VERBOSE=1` imprime cada `PASS`.
 | sesión | aparece el formulario de login o falta la cabecera de sesión (`user_logout`) |
 | contenido | el cuerpo dice *Not found*, *Potential Security Breach* (`CHECKREFERER`) o queda vacío |
 | HTML | contiene `Fatal error`, `Uncaught …Error`, `Stack trace:`, `<b>Warning</b>:`/`Notice`/`Deprecated`, `SQLSTATE[`, `DB Error:` |
-| logs | aparece alguna línea nueva de error/warning/deprecación PHP en `/var/log/php-fpm/*.log`, `/var/log/httpd/*error_log` o `[PHP…]` (el manejador de issabelPBX escribe `[PHP-WARNING]`, `[PHP-DEPRECATED]`…)/`[ERROR]`/`[WARNING]`/`[FATAL]`/`[CRITICAL]`/`[DEPRECATED]` en `/var/log/asterisk/issabelpbx.log`; se cuentan las líneas antes y después de **cada** página, así cada línea se atribuye a la página que la produjo |
+| logs | aparece alguna línea nueva de error/warning/deprecación PHP en `/var/log/php-fpm/*.log`, `/var/log/httpd/*error_log` o `[PHP…]` (el manejador de tlaniaPBX escribe `[PHP-WARNING]`, `[PHP-DEPRECATED]`…)/`[ERROR]`/`[WARNING]`/`[FATAL]`/`[CRITICAL]`/`[DEPRECATED]` en `/var/log/asterisk/tlaniapbx.log`; se cuentan las líneas antes y después de **cada** página, así cada línea se atribuye a la página que la produjo |
 
 Si una página pierde la sesión, vuelve a iniciarla para no arrastrar el fallo
 al resto. La clave web va a `curl` por stdin y la de MariaDB no sale del
 contenedor, igual que en `crud_test.sh`.
 
-# Servidor Issabel real (sin docker)
+# Servidor Tlania real (sin docker)
 
 Ambas pruebas corren en el propio servidor, como root, con los comandos
-locales y la sesión de Issabel:
+locales y la sesión de Tlania:
 
 ```sh
-ISSABEL_ADMIN_PW=... PBX_CONTAINER=local ISSABEL_SSO=1 PBX_URL=https://127.0.0.1 ./crud_test.sh
-ISSABEL_ADMIN_PW=... PBX_CONTAINER=local ISSABEL_SSO=1 PBX_URL=https://127.0.0.1 ./module_pages_test.sh
+TLANIA_ADMIN_PW=... PBX_CONTAINER=local TLANIA_SSO=1 PBX_URL=https://127.0.0.1 ./crud_test.sh
+TLANIA_ADMIN_PW=... PBX_CONTAINER=local TLANIA_SSO=1 PBX_URL=https://127.0.0.1 ./module_pages_test.sh
 ```
 
 `PBX_CONTAINER=local` ejecuta en el host lo que normalmente iría por
-`docker exec`. Con `ISSABEL_SSO=1`, `module_pages_test.sh` omite (y lista como
+`docker exec`. Con `TLANIA_SSO=1`, `module_pages_test.sh` omite (y lista como
 `SKIP`) los módulos sin `<embedcategory>` en su `module.xml` y la página
-`core/ampusers`: `issabel_issabelpbx_auth.php` (repo `pbx`) solo habilita esas
-secciones dentro de Issabel, así que muestran *noaccess* por diseño.
+`core/ampusers`: `tlania_tlaniapbx_auth.php` (repo `pbx`) solo habilita esas
+secciones dentro de Tlania, así que muestran *noaccess* por diseño.

@@ -736,7 +736,7 @@ function popOverDisplay() {
 }
 
 /***************************************************
- *             ISSABELPBX RELOAD                      *
+ *             TLANIAPBX RELOAD                      *
  ***************************************************/
 /*
  * were using jquery-ui to show the reload dialod
@@ -757,7 +757,7 @@ function ipbx_reload_confirm() {
 
 	$('<div></div>')
 		.html('Reloading will apply all configuration changes made '
-		+ 'in IssabelPBX to your PBX engine and make them active.')
+		+ 'in TlaniaPBX to your PBX engine and make them active.')
 		.dialog({
 			title: 'Confirm reload',
 			resizable: false,
@@ -817,7 +817,7 @@ function ipbx_reload() {
 				if (data.num_errors) {
 					r += '<p>' + data.num_errors + ipbx.msg.framework.reload_unidentified_error + "<\/p>";
 				}
-				issabelpbx_reload_error(r);
+				tlaniapbx_reload_error(r);
 			} else {
 				//unless ipbx.conf.DEVELRELOAD is true, hide the reload button
 				if (ipbx.conf.DEVELRELOAD != 'true') {
@@ -831,13 +831,13 @@ function ipbx_reload() {
 					+ "<p>XHR response code: " + reqObj.status
 					+ " XHR responseText: " + reqObj.resonseText
 					+ " jQuery status: " + status  + "<\/p>";
-					issabelpbx_reload_error(r);
+					tlaniapbx_reload_error(r);
 		}
 	});
 }
 
 //show reload error messages
-function issabelpbx_reload_error(txt) {
+function tlaniapbx_reload_error(txt) {
 	var box = $('<div></div>')
 		.html(txt)
 		.dialog({
@@ -1017,7 +1017,7 @@ $(document).ready(function(){
 
 	//logo icon
 	$('#MENU_BRAND_IMAGE_TANGO_LEFT').click(function(){
-		window.open($(this).data('brand_image_issabelpbx_link_left'),'_newtab');
+		window.open($(this).data('brand_image_tlaniapbx_link_left'),'_newtab');
 	});
 
 	//pluck icons out of the markup - no need for js to add them (for buttons)
@@ -1103,7 +1103,7 @@ $(document).ready(function(){
 
 	});
 
-	/** Used in issabelpbx_helpers.php function ipbx_form_input_check() to enable/disable the text box as the check box is checked
+	/** Used in tlaniapbx_helpers.php function ipbx_form_input_check() to enable/disable the text box as the check box is checked
    *  and retain the value and swap with the default value provided.
    */
 	$(".input_checkbox_toggle_true, .input_checkbox_toggle_false").click(function(){

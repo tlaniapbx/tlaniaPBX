@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for daynight
+# TlaniaPBX language template for daynight
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""

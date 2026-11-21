@@ -1,11 +1,11 @@
-Name:           issabelPBX
+Name:           tlaniaPBX
 Version:        2.12.0
 Release:        23
-Summary:        issabelPBX
+Summary:        tlaniaPBX
 
 License:        GPL-2.0-or-later AND GPL-3.0-or-later
 URL:            https://github.com/tlaniapbx/tlania-distro
-Source0:        issabelPBX-2.12.0.tar.gz
+Source0:        tlaniaPBX-2.12.0.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  bash php-cli
@@ -26,7 +26,7 @@ Recommends:     flite
 # CDR/CEL llegan a asteriskcdrdb mediante res_odbc (cdr_adaptive_odbc, cel_odbc);
 # install_amp agrega los DSN a /etc/odbc.ini
 Requires:       unixODBC mariadb-connector-odbc
-# runuser, usado por /etc/cron.hourly/issabelPBX
+# runuser, usado por /etc/cron.hourly/tlaniaPBX
 Requires:       util-linux
 # killall, pidof/pgrep, msgfmt, sudo -u, crontab
 Requires:       psmisc procps-ng gettext sudo cronie diffutils
@@ -39,7 +39,7 @@ Requires(posttrans): procps-ng gettext sudo php-cli php-mysqlnd php-pear php-pro
 %define debug_package %{nil}
 
 %description
-issabelPBX
+tlaniaPBX
 
 %prep
 %setup -q
@@ -47,53 +47,53 @@ issabelPBX
 %build
 
 %install
-mkdir -p %{buildroot}/usr/src/issabelPBX
-cp -a * %{buildroot}/usr/src/issabelPBX
+mkdir -p %{buildroot}/usr/src/tlaniaPBX
+cp -a * %{buildroot}/usr/src/tlaniaPBX
 # estado de instalación por host (install_amp lo escribe al instalar), nunca se empaqueta
-rm -f %{buildroot}/usr/src/issabelPBX/framework/upgrades/installed-config.md5
+rm -f %{buildroot}/usr/src/tlaniaPBX/framework/upgrades/installed-config.md5
 
 mkdir -p  %{buildroot}/etc/logrotate.d/
-cp        %{buildroot}/usr/src/issabelPBX/build/5.0/files/issabelpbx.logrotate  %{buildroot}/etc/logrotate.d/
+cp        %{buildroot}/usr/src/tlaniaPBX/build/5.0/files/tlaniapbx.logrotate  %{buildroot}/etc/logrotate.d/
 chmod 644 %{buildroot}/etc/logrotate.d/*
 
-# Planificador cron horario de IssabelPBX. retrieve_conf se ejecuta como asterisk y no puede
+# Planificador cron horario de TlaniaPBX. retrieve_conf se ejecuta como asterisk y no puede
 # crearlo en /etc/cron.hourly; este es el archivo que solía escribir.
 mkdir -p %{buildroot}/etc/cron.hourly
-cat > %{buildroot}/etc/cron.hourly/issabelPBX <<'CRONEOF'
+cat > %{buildroot}/etc/cron.hourly/tlaniaPBX <<'CRONEOF'
 #!/bin/sh
-# Planificador cron de IssabelPBX (instalado por el paquete issabelPBX)
-[ -x /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php ] || exit 0
-exec runuser -u asterisk -- /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php
+# Planificador cron de TlaniaPBX (instalado por el paquete tlaniaPBX)
+[ -x /var/lib/asterisk/bin/tlaniapbx-cron-scheduler.php ] || exit 0
+exec runuser -u asterisk -- /var/lib/asterisk/bin/tlaniapbx-cron-scheduler.php
 CRONEOF
-chmod 755 %{buildroot}/etc/cron.hourly/issabelPBX
+chmod 755 %{buildroot}/etc/cron.hourly/tlaniaPBX
 
 # Copias propiedad de root de los scripts que ejecuta amportal (como root: el motor; como el
 # usuario asterisk: gen_amp_conf.php). Las copias en AMPBIN (/var/lib/asterisk/bin)
 # que escriben install_amp y las actualizaciones de módulos son escribibles por el usuario asterisk,
 # así que root nunca las ejecuta.
-mkdir -p %{buildroot}%{_libexecdir}/issabelpbx
-install -m 0755 framework/amp_conf/bin/issabelpbx_engine %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine
-install -m 0755 framework/amp_conf/bin/gen_amp_conf.php %{buildroot}%{_libexecdir}/issabelpbx/gen_amp_conf.php
+mkdir -p %{buildroot}%{_libexecdir}/tlaniapbx
+install -m 0755 framework/amp_conf/bin/tlaniapbx_engine %{buildroot}%{_libexecdir}/tlaniapbx/tlaniapbx_engine
+install -m 0755 framework/amp_conf/bin/gen_amp_conf.php %{buildroot}%{_libexecdir}/tlaniapbx/gen_amp_conf.php
 # Conversor de dispositivos chan_sip a PJSIP para migraciones (se ejecuta como asterisk, ver su cabecera)
-install -m 0755 framework/amp_conf/bin/sip2pjsip %{buildroot}%{_libexecdir}/issabelpbx/sip2pjsip
+install -m 0755 framework/amp_conf/bin/sip2pjsip %{buildroot}%{_libexecdir}/tlaniapbx/sip2pjsip
 # El motor carga hooks como root solo desde su propio directorio propiedad de root; la
 # copia que dahdiconfig escribe en AMPBIN es escribible por asterisk y nunca se carga.
-install -m 0755 dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig
+install -m 0755 dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig %{buildroot}%{_libexecdir}/tlaniapbx/tlaniapbx_engine_hook_dahdiconfig
 
 %pretrans -p <lua>
--- Upgrades from el8: retrieve_conf used to write /etc/cron.hourly/issabelPBX
+-- Upgrades from el8: retrieve_conf used to write /etc/cron.hourly/tlaniaPBX
 -- itself (owned by no package). Being %%config(noreplace) here, that old file
 -- would stay and the packaged one would land as .rpmnew, so remove the old
 -- file when it is exactly what retrieve_conf wrote (with or without the
 -- "#!/bin/sh" line). This must be %%pretrans: rpm decides the .rpmnew before
 -- %%pre runs. Lua, because no shell may exist yet on a fresh install.
-local f = "/etc/cron.hourly/issabelPBX"
+local f = "/etc/cron.hourly/tlaniaPBX"
 if posix.access(f, "f") and not posix.readlink(f) then
   local h = io.open(f, "r")
   if h then
     local c = h:read("*a")
     h:close()
-    local cmd = "sudo %%-u asterisk /[^%%s]*/issabelpbx%%-cron%%-scheduler%%.php\n?$"
+    local cmd = "sudo %%-u asterisk /[^%%s]*/tlaniapbx%%-cron%%-scheduler%%.php\n?$"
     if c and (c:match("^" .. cmd) or c:match("^#!/bin/sh\n" .. cmd)) then
       os.remove(f)
     end
@@ -101,26 +101,26 @@ if posix.access(f, "f") and not posix.readlink(f) then
 end
 
 %post
-chmod 644 /etc/logrotate.d/issabelpbx.logrotate
+chmod 644 /etc/logrotate.d/tlaniapbx.logrotate
 
 %posttrans
-# install_amp (a manual step in install-el10/05-issabelpbx.md before) needs a running Asterisk
-# and MariaDB and the whole transaction installed (/etc/issabel.conf comes from
-# issabel-framework), so it runs here, once per install or upgrade transaction. Otherwise
+# install_amp (a manual step in install-el10/05-tlaniapbx.md before) needs a running Asterisk
+# and MariaDB and the whole transaction installed (/etc/tlania.conf comes from
+# tlania-framework), so it runs here, once per install or upgrade transaction. Otherwise
 # (image build, installer, services stopped, or install_amp failed) it is deferred to first
-# boot with the /installamp marker: issabel-firstboot runs it then. Idempotent: --installdb
+# boot with the /installamp marker: tlania-firstboot runs it then. Idempotent: --installdb
 # only loads the schema into an empty asterisk database. install_amp compiles the .po files
-# into the asterisk-owned web root, never into the root-owned /usr/src/issabelPBX.
+# into the asterisk-owned web root, never into the root-owned /usr/src/tlaniaPBX.
 # rpm runs this as root in the caller's environment: the path seams of
 # tests/install_amp_posttrans_test.sh are honoured only with TLANIA_SCRIPTLET_TEST=1
 if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
-    IPBX_SRC=${IPBX_SRC:-/usr/src/issabelPBX}
+    IPBX_SRC=${IPBX_SRC:-/usr/src/tlaniaPBX}
     IPBX_MARKER=${IPBX_MARKER:-/installamp}
-    ISSABEL_CONF=${ISSABEL_CONF:-/etc/issabel.conf}
-    IPBX_SIP2PJSIP=${IPBX_SIP2PJSIP:-/usr/libexec/issabelpbx/sip2pjsip}
+    TLANIA_CONF=${TLANIA_CONF:-/etc/tlania.conf}
+    IPBX_SIP2PJSIP=${IPBX_SIP2PJSIP:-/usr/libexec/tlaniapbx/sip2pjsip}
 else
-    IPBX_SRC=/usr/src/issabelPBX IPBX_MARKER=/installamp ISSABEL_CONF=/etc/issabel.conf
-    IPBX_SIP2PJSIP=/usr/libexec/issabelpbx/sip2pjsip
+    IPBX_SRC=/usr/src/tlaniaPBX IPBX_MARKER=/installamp TLANIA_CONF=/etc/tlania.conf
+    IPBX_SIP2PJSIP=/usr/libexec/tlaniapbx/sip2pjsip
 fi
 ipbx_defer() {
     echo "$1, installation process has been skipped (first boot runs it: $IPBX_MARKER)"
@@ -136,14 +136,14 @@ else
     echo "asterisk is up and running"
     echo "mariadb is up and running"
     echo "perform installation"
-    MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' "$ISSABEL_CONF" 2>/dev/null | head -n 1)
+    MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' "$TLANIA_CONF" 2>/dev/null | head -n 1)
     # mediante el entorno, solo cuando hay contraseña: un argumento --dbpass se ve en ps
     unset IPBX_INSTALL_DBPASS
     [ -n "$MYSQL_ROOTPWD" ] && export IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"
     if "$IPBX_SRC/framework/install_amp" --dbuser=root --installdb --scripted --language=en; then
         rm -f "$IPBX_MARKER"
         # Asterisk 21+ has no chan_sip: devices still stored as tech=sip (an upgraded or restored
-        # Issabel) get no endpoint. sip2pjsip --upgrade logs the dry run in
+        # Tlania) get no endpoint. sip2pjsip --upgrade logs the dry run in
         # /var/log/asterisk/sip2pjsip-<date>.log, converts only when there is something to convert
         # and leaves skipped ids on the dashboard; a second run does nothing. Never fails the
         # transaction.
@@ -159,14 +159,14 @@ fi
 
 
 %files
-/usr/src/issabelPBX/
-%config(noreplace) /etc/logrotate.d/issabelpbx.logrotate
-%config(noreplace) %attr(0755,root,root) /etc/cron.hourly/issabelPBX
-%dir %attr(0755,root,root) %{_libexecdir}/issabelpbx
-%attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine
-%attr(0755,root,root) %{_libexecdir}/issabelpbx/gen_amp_conf.php
-%attr(0755,root,root) %{_libexecdir}/issabelpbx/sip2pjsip
-%attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig
+/usr/src/tlaniaPBX/
+%config(noreplace) /etc/logrotate.d/tlaniapbx.logrotate
+%config(noreplace) %attr(0755,root,root) /etc/cron.hourly/tlaniaPBX
+%dir %attr(0755,root,root) %{_libexecdir}/tlaniapbx
+%attr(0755,root,root) %{_libexecdir}/tlaniapbx/tlaniapbx_engine
+%attr(0755,root,root) %{_libexecdir}/tlaniapbx/gen_amp_conf.php
+%attr(0755,root,root) %{_libexecdir}/tlaniapbx/sip2pjsip
+%attr(0755,root,root) %{_libexecdir}/tlaniapbx/tlaniapbx_engine_hook_dahdiconfig
 
 %doc
 

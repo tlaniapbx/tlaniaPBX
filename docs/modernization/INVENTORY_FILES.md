@@ -186,7 +186,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | bosssecretary/uninstall.php | PHP | bosssecretary |
 | bosssecretary/uninstall.sql | SQL | bosssecretary |
 | build/5.0/files/.gitkeep | Otro | build |
-| build/5.0/files/issabelpbx.logrotate | Otro | build |
+| build/5.0/files/tlaniapbx.logrotate | Otro | build |
 | build/5.0/files/rqlite.php | PHP | build |
 | build/5.0/patches/.gitkeep | Otro | build |
 | bulkdids/.gitattributes | Otro | bulkdids |
@@ -484,7 +484,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | dahdiconfig/assets/js/jquery.form.js | JS | dahdiconfig |
 | dahdiconfig/assets/js/jquery.sortable.min.js | JS | dahdiconfig |
 | dahdiconfig/assets/js/main.js | JS | dahdiconfig |
-| dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig | Otro | dahdiconfig |
+| dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig | Otro | dahdiconfig |
 | dahdiconfig/functions.inc.php | PHP | dahdiconfig |
 | dahdiconfig/i18n/bg/LC_MESSAGES/dahdiconfig.po | i18n | dahdiconfig |
 | dahdiconfig/i18n/dahdiconfig.pot | i18n | dahdiconfig |
@@ -799,7 +799,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | framework/SQL/newinstall.sqlite3.sql | SQL | framework |
 | framework/SQL/update_release_46.sql | SQL | framework |
 | framework/SQL/upgradefromfpbx.db | Otro | framework |
-| framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php | PHP | framework |
+| framework/amp_conf/agi-bin/tlaniapbx-mysql-lookup.php | PHP | framework |
 | framework/amp_conf/agi-bin/phpagi-asmanager.php | PHP | framework |
 | framework/amp_conf/agi-bin/phpagi.php | PHP | framework |
 | framework/amp_conf/astetc/cbmysql.conf | Config | framework |
@@ -808,9 +808,9 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | framework/amp_conf/astetc/enum.conf | Config | framework |
 | framework/amp_conf/astetc/extensions_custom.conf.sample | Config | framework |
 | framework/amp_conf/astetc/indications.conf | Config | framework |
-| framework/amp_conf/astetc/issabelpbx_featurecodes.conf.template | Plantilla | framework |
-| framework/amp_conf/astetc/issabelpbx_menu.conf.template | Plantilla | framework |
-| framework/amp_conf/astetc/issabelpbx_module_admin.conf | Config | framework |
+| framework/amp_conf/astetc/tlaniapbx_featurecodes.conf.template | Plantilla | framework |
+| framework/amp_conf/astetc/tlaniapbx_menu.conf.template | Plantilla | framework |
+| framework/amp_conf/astetc/tlaniapbx_module_admin.conf | Config | framework |
 | framework/amp_conf/astetc/manager.conf | Config | framework |
 | framework/amp_conf/astetc/manager_custom.conf.sample | Config | framework |
 | framework/amp_conf/astetc/manager_general_additional.conf | Config | framework |
@@ -836,10 +836,10 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | framework/amp_conf/bin/archive_recordings | Otro | framework |
 | framework/amp_conf/bin/gen_amp_conf.php | PHP | framework |
 | framework/amp_conf/bin/generate_hints.php | PHP | framework |
-| framework/amp_conf/bin/issabelpbx-cron-scheduler.php | PHP | framework |
-| framework/amp_conf/bin/issabelpbx_engine | Otro | framework |
-| framework/amp_conf/bin/issabelpbx_setting | Otro | framework |
-| framework/amp_conf/bin/libissabelpbx.confgen.php | PHP | framework |
+| framework/amp_conf/bin/tlaniapbx-cron-scheduler.php | PHP | framework |
+| framework/amp_conf/bin/tlaniapbx_engine | Otro | framework |
+| framework/amp_conf/bin/tlaniapbx_setting | Otro | framework |
+| framework/amp_conf/bin/libtlaniapbx.confgen.php | PHP | framework |
 | framework/amp_conf/bin/module_admin | Otro | framework |
 | framework/amp_conf/bin/retrieve_conf | Otro | framework |
 | framework/amp_conf/bin/retrieve_parse_amportal_conf.pl | Otro | framework |
@@ -886,7 +886,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | framework/amp_conf/htdocs/admin/helpers/Table.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/helpers/form_helper.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/helpers/html_helper.php | PHP | framework |
-| framework/amp_conf/htdocs/admin/helpers/issabelpbx_helpers.php | PHP | framework |
+| framework/amp_conf/htdocs/admin/helpers/tlaniapbx_helpers.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/i18n/.htaccess | Config | framework |
 | framework/amp_conf/htdocs/admin/i18n/amp.pot | i18n | framework |
 | framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po | i18n | framework |
@@ -918,8 +918,8 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | framework/amp_conf/htdocs/admin/images/fr.svg | Imagen | framework |
 | framework/amp_conf/htdocs/admin/images/hu.svg | Imagen | framework |
 | framework/amp_conf/htdocs/admin/images/il.svg | Imagen | framework |
-| framework/amp_conf/htdocs/admin/images/issabelpbx.png | Imagen | framework |
-| framework/amp_conf/htdocs/admin/images/issabelpbx_small.png | Imagen | framework |
+| framework/amp_conf/htdocs/admin/images/tlaniapbx.png | Imagen | framework |
+| framework/amp_conf/htdocs/admin/images/tlaniapbx_small.png | Imagen | framework |
 | framework/amp_conf/htdocs/admin/images/it.svg | Imagen | framework |
 | framework/amp_conf/htdocs/admin/images/jp.svg | Imagen | framework |
 | framework/amp_conf/htdocs/admin/images/pt.svg | Imagen | framework |
@@ -944,9 +944,9 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | framework/amp_conf/htdocs/admin/libraries/gettext.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/libraries/gettextinc.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/libraries/gui_auth.php | PHP | framework |
-| framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB.php | PHP | framework |
-| framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB_extends.php | PHP | framework |
-| framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php | PHP | framework |
+| framework/amp_conf/htdocs/admin/libraries/tlaniapbx_DB.php | PHP | framework |
+| framework/amp_conf/htdocs/admin/libraries/tlaniapbx_DB_extends.php | PHP | framework |
+| framework/amp_conf/htdocs/admin/libraries/tlaniapbx_conf.class.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/libraries/legacy.functions.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/libraries/modgettext.class.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/libraries/module.functions.php | PHP | framework |
@@ -981,7 +981,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | framework/amp_conf/htdocs/admin/views/footer.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/views/footer_content.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/views/header.php | PHP | framework |
-| framework/amp_conf/htdocs/admin/views/issabelpbx.php | PHP | framework |
+| framework/amp_conf/htdocs/admin/views/tlaniapbx.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/views/login.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/views/menu.php | PHP | framework |
 | framework/amp_conf/htdocs/admin/views/menuitem_disabled.php | PHP | framework |
@@ -1003,7 +1003,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | framework/initial_settings.csv | Datos | framework |
 | framework/install.php | PHP | framework |
 | framework/install_amp | Otro | framework |
-| framework/libissabelpbx.install.php | PHP | framework |
+| framework/libtlaniapbx.install.php | PHP | framework |
 | framework/module.xml | Datos | framework |
 | framework/sqlite.readme | Otro | framework |
 | framework/start_asterisk | Otro | framework |
@@ -1097,7 +1097,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | inventorydb/module.xml | Datos | inventorydb |
 | inventorydb/page.inventorydb.php | PHP | inventorydb |
 | inventorydb/uninstall.sql | SQL | inventorydb |
-| issabelPBX.spec | RPM | issabelPBX.spec |
+| tlaniaPBX.spec | RPM | tlaniaPBX.spec |
 | ivr/LICENSE | Otro | ivr |
 | ivr/assets/images/add.png | Imagen | ivr |
 | ivr/assets/images/queue_link.png | Imagen | ivr |
@@ -1717,7 +1717,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | superfecta/sources/source-GlipMe.module | PHP | superfecta |
 | superfecta/sources/source-Herold_Austria.module | PHP | superfecta |
 | superfecta/sources/source-Infobel.module | PHP | superfecta |
-| superfecta/sources/source-IssabelPBX_User_Mgr.module | PHP | superfecta |
+| superfecta/sources/source-TlaniaPBX_User_Mgr.module | PHP | superfecta |
 | superfecta/sources/source-Klicktel_DE.module | PHP | superfecta |
 | superfecta/sources/source-LDAP.module | PHP | superfecta |
 | superfecta/sources/source-LocalTel_CH.module | PHP | superfecta |
@@ -1816,7 +1816,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | tts/agi-bin/elevenlabstts.php | PHP | tts |
 | tts/agi-bin/googletts.pl | Otro | tts |
 | tts/agi-bin/googlewave.php | PHP | tts |
-| tts/agi-bin/issabel-tts.agi | PHP | tts |
+| tts/agi-bin/tlania-tts.agi | PHP | tts |
 | tts/agi-bin/piper.php | PHP | tts |
 | tts/assets/css/codemirror.css | CSS | tts |
 | tts/assets/css/lint.css | CSS | tts |
@@ -1844,7 +1844,7 @@ Regenerar: git ls-files + clasificación por extensión (ver INVENTORY.md §Mét
 | userman/assets/css/userman.css | CSS | userman |
 | userman/assets/js/userman.js | JS | userman |
 | userman/functions.inc.php | PHP | userman |
-| userman/functions.inc/auth/issabelpbx.php | PHP | userman |
+| userman/functions.inc/auth/tlaniapbx.php | PHP | userman |
 | userman/functions.inc/functions.php | PHP | userman |
 | userman/functions.inc/guihooks.php | PHP | userman |
 | userman/i18n/bg/LC_MESSAGES/userman.po | i18n | userman |

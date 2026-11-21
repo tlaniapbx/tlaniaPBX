@@ -11,7 +11,7 @@ function userman_configpageinit($pagename) {
 	$extension = isset($_REQUEST['extension'])?$_REQUEST['extension']:null;
 	$tech_hardware = isset($_REQUEST['tech_hardware'])?$_REQUEST['tech_hardware']:null;
 
-	if(version_compare_issabel(getVersion(), '12.0', '<') && $pagename == 'userman') {
+	if(version_compare_tlania(getVersion(), '12.0', '<') && $pagename == 'userman') {
 		$userman = setup_userman();
 		$userman->doConfigPageInit($_REQUEST['display']);
 	}

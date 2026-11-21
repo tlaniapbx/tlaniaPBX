@@ -1,4 +1,4 @@
-# IssabelPBX language template
+# TlaniaPBX language template
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""
@@ -40,7 +40,7 @@ msgstr ""
 
 msgid ""
 "Misc Destinations are for adding destinations that can be used by other "
-"IssabelPBX modules, generally used to route incoming calls. If you want to "
+"TlaniaPBX modules, generally used to route incoming calls. If you want to "
 "create feature codes that can be dialed by internal users and go to various "
 "destinations, please see the <strong>Misc Applications</strong> module."
 msgstr ""

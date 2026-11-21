@@ -101,7 +101,7 @@ $html .= '<div id="page">';//abrir page
 //agregar advertencia de script
 $html .= '<noscript><div class="attention">'
 		. __('WARNING: Javascript is disabled in your browser. '
-		. 'The IssabelPBX administration interface requires Javascript to run properly. '
+		. 'The TlaniaPBX administration interface requires Javascript to run properly. '
 		. 'Please enable javascript or switch to another  browser that supports it.') 
 		. '</div></noscript>';
 

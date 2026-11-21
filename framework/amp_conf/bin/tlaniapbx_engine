@@ -20,29 +20,29 @@ then
 	exit $E_NOTROOT
 fi
 
-# función para eventualmente llevar issabelpbx.conf a /etc
-move_issabelpbxconf() {
-	if [ -e /etc/asterisk/issabelpbx.conf -a ! -e /etc/issabelpbx.conf ]; then
-		echo moving /etc/asterisk/issabelpbx.conf to /etc/issabelpbx.conf
-		mv /etc/asterisk/issabelpbx.conf /etc/
+# función para eventualmente llevar tlaniapbx.conf a /etc
+move_tlaniapbxconf() {
+	if [ -e /etc/asterisk/tlaniapbx.conf -a ! -e /etc/tlaniapbx.conf ]; then
+		echo moving /etc/asterisk/tlaniapbx.conf to /etc/tlaniapbx.conf
+		mv /etc/asterisk/tlaniapbx.conf /etc/
 	  	if [ "$?" -ne "0" ]; then
-				echo "unable to move, IssabelPBX will function fine but you will" 
+				echo "unable to move, TlaniaPBX will function fine but you will" 
 				echo "get this error until the file can be successfully moved" 
 			else
-				ISSABELPBX_CONF="/etc/issabelpbx.conf"
+				TLANIAPBX_CONF="/etc/tlaniapbx.conf"
 	  	fi
 	fi
 }
 
-# definir el archivo de configuración de issabelpbx si aún no está establecido
-if [ -z "$ISSABELPBX_CONF" ]; then
-	if [ -e "/etc/issabelpbx.conf" ]; then
-		ISSABELPBX_CONF="/etc/issabelpbx.conf"
-	elif [ -e "/etc/asterisk/issabelpbx.conf" ]; then
-		ISSABELPBX_CONF="/etc/asterisk/issabelpbx.conf"
-		 move_issabelpbxconf
+# definir el archivo de configuración de tlaniapbx si aún no está establecido
+if [ -z "$TLANIAPBX_CONF" ]; then
+	if [ -e "/etc/tlaniapbx.conf" ]; then
+		TLANIAPBX_CONF="/etc/tlaniapbx.conf"
+	elif [ -e "/etc/asterisk/tlaniapbx.conf" ]; then
+		TLANIAPBX_CONF="/etc/asterisk/tlaniapbx.conf"
+		 move_tlaniapbxconf
 	else
-		ISSABELPBX_CONF="/etc/issabelpbx.conf"
+		TLANIAPBX_CONF="/etc/tlaniapbx.conf"
 	fi
 fi
 
@@ -56,7 +56,7 @@ AMPASTERISKWEBUSER=$AMPASTERISKUSER
 AMPASTERISKWEBGROUP=$AMPASTERISKGROUP
 AMPVMUMASK=077
 ASTETCDIR=/etc/asterisk
-IPBXDBUGFILE=/var/log/asterisk/issabelpbx_debug
+IPBXDBUGFILE=/var/log/asterisk/tlaniapbx_debug
 ASTSTOPTIMEOUT=120
 ASTSTOPPOLLINT=2
 
@@ -66,11 +66,11 @@ php_single_quoted() {
 	printf '%s' "${v//\'/\\\'}"
 }
 
-write_issabelpbxconf() {
-	if [ ! -e $ISSABELPBX_CONF  ]; then
+write_tlaniapbxconf() {
+	if [ ! -e $TLANIAPBX_CONF  ]; then
 		# los valores vienen de amportal.conf, escribible por asterisk, y el archivo es
 		# PHP que root incluirá después: nunca pegarlos sin escapar
-		cat > $ISSABELPBX_CONF <<-EOF
+		cat > $TLANIAPBX_CONF <<-EOF
 		<?php
 		\$amp_conf['AMPDBUSER']	= '$(php_single_quoted "$AMPDBUSER")';
 		\$amp_conf['AMPDBPASS']	= '$(php_single_quoted "$AMPDBPASS")';
@@ -83,11 +83,11 @@ write_issabelpbxconf() {
 
 		EOF
 	fi
-	if [ -e /etc/asterisk/issabelpbx.conf -a ! -e /etc/issabelpbx.conf ]; then
-		echo moving /etc/asterisk/issabelpbx.conf to /etc/issabelpbx.conf
-		mv /etc/asterisk/issabelpbx.conf /etc/
+	if [ -e /etc/asterisk/tlaniapbx.conf -a ! -e /etc/tlaniapbx.conf ]; then
+		echo moving /etc/asterisk/tlaniapbx.conf to /etc/tlaniapbx.conf
+		mv /etc/asterisk/tlaniapbx.conf /etc/
   	if [ "$?" -ne "0" ]; then
-			echo "unable to move, IssabelPBX will function fine but you will"
+			echo "unable to move, TlaniaPBX will function fine but you will"
 			echo "get this error until the file can be successfully moved"
   	fi
 	fi
@@ -107,9 +107,9 @@ write_issabelpbxconf() {
 # (_acp_deny es la misma lista que la regex de gen_amp_conf.php; framework/tests/amportal_conf_parse_test.sh la comprueba). Con
 # más argumentos, solo se cargan esos nombres. Devuelve 1,
 # con un error por stderr, cuando no se puede leer el archivo. Ajustes
-# que root toma de IssabelPBX (salida de gen_amp_conf o amportal.conf), ambos bajo el control
+# que root toma de TlaniaPBX (salida de gen_amp_conf o amportal.conf), ambos bajo el control
 # del usuario asterisk: solo estos nombres se establecen alguna vez en el shell
-# de root. AMP* y AST* son los ajustes de IssabelPBX que usan los scripts;
+# de root. AMP* y AST* son los ajustes de TlaniaPBX que usan los scripts;
 # el resto los lee el engine o el hook de dahdiconfig.
 ipbx_setting_name_allowed() {
 	case $1 in
@@ -128,7 +128,7 @@ load_amportal_conf() {
 	local _acp_re='^(export[[:space:]]+)?([^=]*)=(.*)$'
 	shift
 	if [ ! -r "$_acp_file" ] || [ -d "$_acp_file" ]; then
-		echo "ERROR: cannot read $_acp_file, IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: cannot read $_acp_file, TlaniaPBX settings not loaded from it" >&2
 		return 1
 	fi
 	while IFS= read -r _acp_line || [ -n "$_acp_line" ]; do
@@ -191,7 +191,7 @@ load_amportal_conf() {
 
 # Ejecutar un comando como el usuario asterisk sin privilegios (AMPASTERISKUSER, por defecto asterisk). Se usa
 # para código que root no debe ejecutar: las herramientas de AMPBIN y el PHP de
-# /etc/issabelpbx.conf y AMPWEBROOT son escribibles por ese usuario. El nombre viene de ajustes que ese
+# /etc/tlaniapbx.conf y AMPWEBROOT son escribibles por ese usuario. El nombre viene de ajustes que ese
 # usuario puede cambiar, por lo que se rechaza un valor que no sea un nombre
 # de usuario simple, que sea desconocido o que resuelva a uid 0 (exit 126,
 # no se ejecuta nada). runuser conserva el entorno; su -s /bin/sh se usa sin él.
@@ -231,7 +231,7 @@ run_as_asterisk() {
 }
 
 # Cargar los ajustes que imprime gen_amp_conf.php, ejecutado como el comando "$@" (p. ej.
-# run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) desde "/". Su salida solo se evalúa cuando el comando termina
+# run_as_asterisk /usr/libexec/tlaniapbx/gen_amp_conf.php) desde "/". Su salida solo se evalúa cuando el comando termina
 # con 0, acaba con la marca de fin y cada otra línea es
 # `export NAME=value` con un valor TRUE, FALSE o literales entre comillas simples (escapeshellarg,
 # saltos de línea como $'\n'): un aviso de PHP o el texto de un
@@ -245,11 +245,11 @@ load_amp_conf_settings() {
 	_gac_out=$(cd / && "$@")
 	_gac_rc=$?
 	if [ $_gac_rc -ne 0 ]; then
-		echo "ERROR: $_gac_name failed (exit $_gac_rc), IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: $_gac_name failed (exit $_gac_rc), TlaniaPBX settings not loaded from it" >&2
 		return 1
 	fi
 	if [ "${_gac_out##*$'\n'}" != "$_gac_end" ]; then
-		echo "ERROR: $_gac_name output is incomplete (no end marker), IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: $_gac_name output is incomplete (no end marker), TlaniaPBX settings not loaded from it" >&2
 		return 1
 	fi
 	_gac_body=${_gac_out%"$_gac_end"}
@@ -257,7 +257,7 @@ load_amp_conf_settings() {
 		_gac_n=$((_gac_n + 1))
 		[ -z "$_gac_line" ] && continue
 		if ! [[ $_gac_line =~ $_gac_re ]]; then
-			echo "ERROR: $_gac_name printed unexpected output (line $_gac_n), IssabelPBX settings not loaded from it" >&2
+			echo "ERROR: $_gac_name printed unexpected output (line $_gac_n), TlaniaPBX settings not loaded from it" >&2
 			return 1
 		fi
 	done <<<"$_gac_body"
@@ -271,7 +271,7 @@ load_amp_conf_settings() {
 }
 
 # obtener los ajustes de la bd o del archivo de configuración
-if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then
+if [[ -e $TLANIAPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then
 	# obtener la ruta de este archivo para llamar al script gen_amp_conf.php, que
 	# generará todas las variables de amp_conf que se pueden exportar
 	#
@@ -280,30 +280,30 @@ if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF
         cd "$progdir" || exit 1
         gen_path=$PWD
         cd "$sv_pwd" || exit 1
-	# incluye PHP que el usuario asterisk puede escribir (/etc/issabelpbx.conf, AMPWEBROOT):
+	# incluye PHP que el usuario asterisk puede escribir (/etc/tlaniapbx.conf, AMPWEBROOT):
 	# ejecutarlo como ese usuario; cuando no se pueda confiar en la
 	# salida, recurrir a amportal.conf
 	if ! load_amp_conf_settings run_as_asterisk "$gen_path/gen_amp_conf.php"; then
 		echo "Falling back to the settings in /etc/amportal.conf" >&2
 		load_amportal_conf /etc/amportal.conf
 	fi
-elif [ -e "/etc/amportal.conf" ]; then # Comprobar si el archivo existe; si existe, leerlo y luego escribir /etc/issabelpbx.conf
+elif [ -e "/etc/amportal.conf" ]; then # Comprobar si el archivo existe; si existe, leerlo y luego escribir /etc/tlaniapbx.conf
 	load_amportal_conf /etc/amportal.conf
-	write_issabelpbxconf
+	write_tlaniapbxconf
 else 
 	echo;
-    echo "IssabelPBX config file not found!";
-	echo "Have you installed IssabelPBX?";
+    echo "TlaniaPBX config file not found!";
+	echo "Have you installed TlaniaPBX?";
 	exit;
 fi
 
 # nunca se toma de los ajustes: lo ejecuta root
 PIDOF=pidof
 
-# amportal lo instala el paquete issabelPBX; una copia dejada en AMPBIN
+# amportal lo instala el paquete tlaniaPBX; una copia dejada en AMPBIN
 # (escribible por el usuario asterisk) nunca la mueve root a AMPSBIN
 if [ -e "$AMPBIN/amportal" ]; then
-	echo "ignoring $AMPBIN/amportal: amportal is updated by the issabelPBX package"
+	echo "ignoring $AMPBIN/amportal: amportal is updated by the tlaniaPBX package"
 fi
 
 if [ "$ASTRUNDIR" = "/var/run" ]
@@ -332,12 +332,12 @@ if [ ! -d "$ASTRUNDIR" ]
 		fi
 fi
 
-############ issabelpbx_engine_hooks #########################
+############ tlaniapbx_engine_hooks #########################
 #
-# Buscar cualquier archivo en ESTE directorio (el /usr/libexec/issabelpbx propiedad de root
+# Buscar cualquier archivo en ESTE directorio (el /usr/libexec/tlaniapbx propiedad de root
 # cuando lo ejecuta amportal) con el formato
 #
-# issabelpbx_engine_hook_*
+# tlaniapbx_engine_hook_*
 #
 # Si lo encontramos, hacerle source. Ese archivo debe proporcionar cualquier código
 # necesario que haya que inicializar y luego las funciones que
@@ -349,7 +349,7 @@ fi
 ##########################################################
 
 CURDIR="$( cd -P "$( dirname "$0" )" && pwd )"
-for VAR in "$CURDIR"/issabelpbx_engine_hook_*
+for VAR in "$CURDIR"/tlaniapbx_engine_hook_*
 do
 	[ -f "$VAR" ] || continue
 	# como root, hacer source solo de los hooks que son propiedad de root y que nadie más
@@ -364,7 +364,7 @@ done
 # su hook en AMPBIN, por lo que de otro modo se imprimiría
 # en cada ejecución no interactiva (retrieve_conf, cron, la GUI) y llenaría sus logs.
 if [ -t 2 ] && [ -n "$AMPBIN" ] && [ "$(cd -P "$AMPBIN" 2>/dev/null && pwd)" != "$CURDIR" ]; then
-	for VAR in "$AMPBIN"/issabelpbx_engine_hook_*; do
+	for VAR in "$AMPBIN"/tlaniapbx_engine_hook_*; do
 		[ -e "$VAR" ] || continue
 		[ -e "$CURDIR/${VAR##*/}" ] && continue
 		echo "not loading $VAR (writable by $AMPASTERISKUSER); copy it as root to $CURDIR to enable it" >&2
@@ -400,10 +400,10 @@ call_hook() {
 	return ${RETCODE}
 }
 
-# chown_asterisk entrega los archivos de IssabelPBX al usuario asterisk. Los directorios vienen de
+# chown_asterisk entrega los archivos de TlaniaPBX al usuario asterisk. Los directorios vienen de
 # ajustes que ese usuario puede cambiar (salida de gen_amp_conf o amportal.conf),
 # por lo que root solo actúa sobre una ruta cuya ruta real
-# (con los enlaces simbólicos resueltos) sea uno de los directorios de IssabelPBX de
+# (con los enlaces simbólicos resueltos) sea uno de los directorios de TlaniaPBX de
 # abajo o esté dentro de alguno; cualquier otra ruta se omite con
 # una advertencia (ASTETCDIR=/etc nunca debe entregar /etc a asterisk). Estos son los padres
 # de los valores por defecto que usan los ajustes: ASTETCDIR, ASTVARLIBDIR (AMPBIN,
@@ -427,11 +427,11 @@ ipbx_owned_path() {
 		/var/www/?* | \
 		/var/lib/php/session | /var/lib/php/session/* | \
 		/var/lib/php/session-asterisk | /var/lib/php/session-asterisk/* | \
-		/tmp/issabelpbx_debug.log)
+		/tmp/tlaniapbx_debug.log)
 			printf '%s\n' "$_iop_real"
 			;;
 		*)
-			echo "WARNING: not changing permissions of '$1' ($_iop_real): outside the IssabelPBX directories" >&2
+			echo "WARNING: not changing permissions of '$1' ($_iop_real): outside the TlaniaPBX directories" >&2
 			return 1
 			;;
 	esac
@@ -499,11 +499,11 @@ chown_asterisk() {
 	local _ca_webown="$AMPASTERISKWEBUSER:$AMPASTERISKWEBGROUP"
 	local _ca_dev="$AMPDEVUSER:$AMPDEVGROUP"
 
-	# rutas fijas en /etc propiedad de root (ISSABELPBX_CONF no es un ajuste)
+	# rutas fijas en /etc propiedad de root (TLANIAPBX_CONF no es un ajuste)
 	chown -h -- "$_ca_webown" /etc/amportal.conf
-	chown -h -- "$_ca_webown" "$ISSABELPBX_CONF"
+	chown -h -- "$_ca_webown" "$TLANIAPBX_CONF"
 	[ -L /etc/amportal.conf ] || chmod 660 /etc/amportal.conf
-	[ -L "$ISSABELPBX_CONF" ] || chmod 660 "$ISSABELPBX_CONF"
+	[ -L "$TLANIAPBX_CONF" ] || chmod 660 "$TLANIAPBX_CONF"
 
 	ipbx_chown_r "$_ca_ast" "$ASTRUNDIR"
 	ipbx_chown_r "$_ca_ast" "$ASTETCDIR"
@@ -824,14 +824,14 @@ case "$1" in
 			modadmin|ma)
 				run_as_asterisk "$AMPBIN/module_admin" "$3" ${4:+"$4"}
 			;;
-			issabelpbx_setting|fs)
-				run_as_asterisk "$AMPBIN/issabelpbx_setting" $3 $4
+			tlaniapbx_setting|fs)
+				run_as_asterisk "$AMPBIN/tlaniapbx_setting" $3 $4
 			;;
 			auth_database|ad)
-				run_as_asterisk "$AMPBIN/issabelpbx_setting" AUTHTYPE database
+				run_as_asterisk "$AMPBIN/tlaniapbx_setting" AUTHTYPE database
 			;;
 			auth_none|an)
-				run_as_asterisk "$AMPBIN/issabelpbx_setting" AUTHTYPE none
+				run_as_asterisk "$AMPBIN/tlaniapbx_setting" AUTHTYPE none
 			;;
 			externalip|extip)
 				# servidor de detección: ajuste NAT_IP_DETECTION_URL (vacío por defecto, Tlania T3.6);
@@ -860,21 +860,21 @@ case "$1" in
 					httpd_error='/var/log/httpd/error_log'
 				fi 
 				#habilitar dbug por si está deshabilitado
-				run_as_asterisk "$AMPBIN/issabelpbx_setting" IPBXDBUGDISABLE 0
+				run_as_asterisk "$AMPBIN/tlaniapbx_setting" IPBXDBUGDISABLE 0
 				tail -f "$IPBXDBUGFILE" ${httpd_error:+"$httpd_error"}
 			;;
 			mysql|m)
 				run_as_asterisk mysql -u"$AMPDBUSER" -D"$AMPDBNAME" -p"$AMPDBPASS"
 			;;
 			unlock|u)
-				# como el usuario asterisk: incluye issabelpbx.conf y los archivos de
+				# como el usuario asterisk: incluye tlaniapbx.conf y los archivos de
 				# sesión de PHP pertenecen a ese usuario
 				run_as_asterisk php -r '
-				$bootstrap_settings["issabelpbx_auth"] = false;
+				$bootstrap_settings["tlaniapbx_auth"] = false;
 				$bootstrap_settings["skip_astman"] = true;
 				$restrict_mods = true;
-				if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
-					include_once("/etc/asterisk/issabelpbx.conf");
+				if (!@include_once(getenv("TLANIAPBX_CONF") ? getenv("TLANIAPBX_CONF") : "/etc/tlaniapbx.conf")) {
+					include_once("/etc/asterisk/tlaniapbx.conf");
 				}
 				session_id($argv[1]);
 				session_start();
@@ -903,7 +903,7 @@ useage: ${b}amportal$bx (${b}admin$bx|${b}a$bx) <option>
 options: 
 
 ${b}externalip$bx|${b}extip$bx: Returns the external ip for the default gateway    
-${b}dbug$bx:		Shows the issabelpbx debug log file and any update
+${b}dbug$bx:		Shows the tlaniapbx debug log file and any update
 ${b}context$bx|${b}cxt$bx:   Show's the specified context from the dialplan. This is extreamly
                usefull when developing dialplan on a system with many modules, 
                where it is not fesable look thru the whole extensions_additional
@@ -924,7 +924,7 @@ ${b}unlock$bx|${b}u$bx:	Unlock the web gui from the cli (requires root)
 
 		call_hook $1
 		if [ "$?" -ne "0" ]; then
-			echo "-------------IssabelPBX Control Script-----------------------------------------------"
+			echo "-------------TlaniaPBX Control Script-----------------------------------------------"
 			echo
 			echo "Usage:       amportal start|stop|restart|kill|chown"
 			echo

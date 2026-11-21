@@ -34,7 +34,7 @@ $html .= br(2);
 $html .= form_close();
 $html .= '</div>';
 $html .= '<div id="login_icon_holder">';
-$html .= '<div class="login_item_title"><a href="#" class="login_item" id="login_admin" style="background-image: url(assets/images/sys-admin.png);"/>&nbsp</a><span class="login_item_text" style="display: block;width: 160px;text-align: center;">' . __('IssabelPBX Administration') . '</span></div>';
+$html .= '<div class="login_item_title"><a href="#" class="login_item" id="login_admin" style="background-image: url(assets/images/sys-admin.png);"/>&nbsp</a><span class="login_item_text" style="display: block;width: 160px;text-align: center;">' . __('TlaniaPBX Administration') . '</span></div>';
 
 /*
 $html .= '<div class="login_item_title"><a href="/recordings" '

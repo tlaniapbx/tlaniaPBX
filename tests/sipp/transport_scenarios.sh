@@ -1,6 +1,6 @@
 #!/bin/bash
 # Batería de transporte/seguridad PJSIP y AMI (misión §6.2/§6.3) sobre el stack
-# dedicado issabel-runtime (docker/tests/runtime-compose.yaml):
+# dedicado tlania-runtime (docker/tests/runtime-compose.yaml):
 #
 #   T. TLS      — certificado de prueba en /etc/asterisk/keys (ruta por defecto
 #                 del producto) → transport-tls generado por retrieve_conf;
@@ -23,7 +23,7 @@
 #                 parada de Asterisk, retrieve_conf tras el reinicio.
 #
 # Fixtures (todas con marca y retiradas al final):
-# - /etc/asterisk/keys/asterisk.pem (cert+clave, CN issabel-transport-lab, firmado
+# - /etc/asterisk/keys/asterisk.pem (cert+clave, CN tlania-transport-lab, firmado
 #   por una CA efímera generada en el contenedor; la CA va a sipptest para
 #   verificar el servidor). Es la ruta por defecto de HTTPSCERTFILE y del campo
 #   "certfile" de la página PJSIP Settings.
@@ -45,14 +45,14 @@
 # Uso: cd tests/sipp && DOCKER="sudo docker" ./transport_scenarios.sh
 set -u
 D="${DOCKER:-sudo docker}"
-P=issabel-runtime-pbx-1
-S=issabel-runtime-sipptest-1
+P=tlania-runtime-pbx-1
+S=tlania-runtime-sipptest-1
 PBX=172.31.0.10
 SECRET=sippdev
 TLS_PORT=5067            # tlsbindport por defecto del producto (pjsipsettings)
 KEYS=/etc/asterisk/keys
 CERT=$KEYS/asterisk.pem  # HTTPSCERTFILE y "certfile" por defecto
-CN=issabel-transport-lab
+CN=tlania-transport-lab
 MARK_SEQ=97              # marca de las filas pjsipsettings de la batería
 MGR=batt_ami_ro
 MGR_SECRET=BattRo.2026
@@ -66,10 +66,10 @@ check() {
     else echo "FAIL: $1 — $3"; FAILED=$((FAILED+1)); fi
 }
 info() { echo "INFO: $1"; INFO=$((INFO+1)); }
-if ! $D exec "$P" grep -q '^mysqlrootpwd=' /etc/issabel.conf 2>/dev/null; then
-    echo "ABORT: no hay mysqlrootpwd en /etc/issabel.conf de $P"; exit 2
+if ! $D exec "$P" grep -q '^mysqlrootpwd=' /etc/tlania.conf 2>/dev/null; then
+    echo "ABORT: no hay mysqlrootpwd en /etc/tlania.conf de $P"; exit 2
 fi
-sqlq()  { $D exec "$P" sh -c 'MYSQL_PWD=$(sed -n "s/^mysqlrootpwd=//p" /etc/issabel.conf) exec mariadb -N -u root "$1" -e "$2"' _ "$1" "$2"; }
+sqlq()  { $D exec "$P" sh -c 'MYSQL_PWD=$(sed -n "s/^mysqlrootpwd=//p" /etc/tlania.conf) exec mariadb -N -u root "$1" -e "$2"' _ "$1" "$2"; }
 mx()    { sqlq asterisk "$1" 2>/dev/null; }
 wait_until() {
     local t=$(( $1 * 2 )); shift
@@ -105,12 +105,12 @@ sipp_rc() {
 # líneas SDP del primer "SIP/2.0 200" de la traza de mensajes de sipp
 sdp_200() { $D exec "$S" awk '/^SIP\/2.0 200/ {f=1} f && /^(m=|a=)/ {print} f && /^-{10,}/ {exit}' "/tmp/sipp-$1.msg" 2>/dev/null; }
 
-# PHP con el bootstrap de IssabelPBX (como usuario asterisk)
+# PHP con el bootstrap de TlaniaPBX (como usuario asterisk)
 dev_fixture() { # apply|clean: devices 650-652 con core_devices_add()/core_devices_del()
     $D exec -i "$P" runuser -u asterisk -- php -- "$1" "$SECRET" "$CERT" 2>&1 <<'PHP' | tail -n 2
 <?php
-$bootstrap_settings['issabelpbx_auth'] = false;
-require '/etc/issabelpbx.conf';
+$bootstrap_settings['tlaniapbx_auth'] = false;
+require '/etc/tlaniapbx.conf';
 list(, $act, $secret, $cert) = $argv;
 $mark = 'transport-lab';
 // campos devinfo_* como los envía el formulario de dispositivos PJSIP
@@ -145,8 +145,8 @@ PHP
 mgr_fixture() { # apply|clean: manager de solo lectura con manager_add()/manager_del()
     $D exec -i "$P" runuser -u asterisk -- php -- "$1" "$MGR" "$MGR_SECRET" 2>&1 <<'PHP' | tail -n 2
 <?php
-$bootstrap_settings['issabelpbx_auth'] = false;
-require '/etc/issabelpbx.conf';
+$bootstrap_settings['tlaniapbx_auth'] = false;
+require '/etc/tlaniapbx.conf';
 list(, $act, $name, $secret) = $argv;
 $m = manager_get($name);
 if (!empty($m) && $m['permit'] === '127.0.0.1/255.255.255.255' && $m['write'] === '') manager_del($name);
@@ -323,7 +323,7 @@ wait_until 10 has_contact "650/sip:650@172.31.0.50:17074"
 UDPC=$(ast "pjsip show contacts" | grep -m1 "650/sip:650@172.31.0.50:17074" | awk '{print $2}')
 RC=$(sipp_rc udp1 20)
 if [ -n "$UDPC" ]; then
-    info "T3: NO SOPORTADO — REGISTER por UDP del endpoint TLS 650 aceptado (sipp exit=$RC, contacto $UDPC): PJSIP no tiene restricción de transporte de entrada por endpoint ('transport' solo aplica a peticiones salientes) e IssabelPBX no ofrece otro control"
+    info "T3: NO SOPORTADO — REGISTER por UDP del endpoint TLS 650 aceptado (sipp exit=$RC, contacto $UDPC): PJSIP no tiene restricción de transporte de entrada por endpoint ('transport' solo aplica a peticiones salientes) e TlaniaPBX no ofrece otro control"
 else
     info "T3: REGISTER por UDP del endpoint TLS 650 rechazado (sipp exit=$RC)"
 fi

@@ -3,10 +3,10 @@ PHONE_EXT=${PHONE_EXT:-7904}   # el teléfono físico del laboratorio: nunca cre
 # la ruta GUITEST entonces coincide con el ficticio 5550100). TRUNK: troncal saliente.
 PSTN_NUMBER=${PSTN_NUMBER:-5550100}; TRUNK=${TRUNK:-trunk2}
 # lib de t45: se carga con source en la VM (root). Sin contraseñas en argv.
-IW=/root/issabel-install; T45=$IW/t45; FP=$IW/ipbxweb/formpost.py
+IW=/root/tlania-install; T45=$IW/t45; FP=$IW/ipbxweb/formpost.py
 U=https://127.0.0.1/admin/config.php
 W=$T45/w; mkdir -p $W; umask 077
-sqlq() { MYSQL_PWD=$(sed -n 's/^mysqlrootpwd=//p' /etc/issabel.conf) mariadb -N -u root "$1" -e "$2" 2>&1; }
+sqlq() { MYSQL_PWD=$(sed -n 's/^mysqlrootpwd=//p' /etc/tlania.conf) mariadb -N -u root "$1" -e "$2" 2>&1; }
 mx() { sqlq asterisk "$1"; }
 cdrq() { sqlq asteriskcdrdb "$1"; }
 ast() { asterisk -rx "$1" 2>&1; }

@@ -34,7 +34,7 @@ p = resp('l1'); print('LOGIN', p.get('Response'), '|', p.get('Message'))
 if p.get('Response') != 'Success': sys.exit(1)
 if ev:
     secs = int(args[args.index('--events') + 1]); end = time.time() + secs; names = {}
-    open('/root/issabel-install/t45/w/ami_ready', 'w').close()
+    open('/root/tlania-install/t45/w/ami_ready', 'w').close()
     while time.time() < end:
         s.settimeout(max(0.2, end - time.time()))
         try: q = pkt()

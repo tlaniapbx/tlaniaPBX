@@ -1,6 +1,6 @@
 <?php /* $Id: $ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 /* One phpagi.conf value as a double-quoted INI string. phpagi and
@@ -85,7 +85,7 @@ function phpagiconf_update($p_id, $p_debug, $p_error_handler, $p_err_email, $p_h
 	$sql = 'UPDATE phpagiconf SET `debug` = ?, error_handler = ?, err_email = ?, hostname = ?, tempdir = ?, festival_text2wave = ?, asman_server = ?, asman_port = ?, asman_user = ?, asman_secret = ?, cepstral_swift = ?, cepstral_voice = ?, setuid = ?, basedir = ? WHERE phpagiid = ?';
 	$results = $db->query($sql, array($p_debug, $p_error_handler, $p_err_email, $p_hostname, $p_tempdir, $p_festival_text2wave, $p_asman_server, $p_asman_port, $asman_user, $asman_secret, $p_cepstral_swift, $p_cepstral_voice, $p_setuid, $p_basedir, $p_id));
 	if ($db->IsError($results)) {
-		die_issabelpbx($results->getDebugInfo());
+		die_tlaniapbx($results->getDebugInfo());
 	}
 }
 
@@ -105,7 +105,7 @@ function phpagiconf_add($p_debug, $p_error_handler, $p_err_email, $p_hostname, $
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 	$results = $db->query($sql, array($p_debug, $p_error_handler, $p_err_email, $p_hostname, $p_tempdir, $p_festival_text2wave, $p_asman_server, $p_asman_port, $asmanager[0], $asmanager[1], $p_cepstral_swift, $p_cepstral_voice, $p_setuid, $p_basedir));
 	if ($db->IsError($results)) {
-		die_issabelpbx($results->getDebugInfo());
+		die_tlaniapbx($results->getDebugInfo());
 	}
 
 }

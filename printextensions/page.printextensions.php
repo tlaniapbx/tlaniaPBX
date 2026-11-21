@@ -1,7 +1,7 @@
 <?php /* $Id */
 // Copyright 2022 Issabel Foundation
 //
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $dispnum = 'printextensions';
 $tabindex = isset($tabindex) && $tabindex ? $tabindex : 0;
@@ -57,7 +57,7 @@ global $active_modules;
 $html_txt = '<div class="content">';
 
 if (!$extdisplay) {
-	$html_txt .= '<h2>'.__("IssabelPBX Extension Layout").'</h2>';
+	$html_txt .= '<h2>'.__("TlaniaPBX Extension Layout").'</h2>';
 }
 
 $full_list = framework_check_extension_usage(true);

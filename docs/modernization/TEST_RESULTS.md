@@ -6,17 +6,17 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 
 ### Sintaxis PHP (php -l) — **Verificado**
 
-- Entorno: PHP 8.5.12 CLI (`/tmp/issabelpbx-baseline/php-version.txt`).
+- Entorno: PHP 8.5.12 CLI (`/tmp/tlaniapbx-baseline/php-version.txt`).
 - Comando: `git ls-files -z '*.php' | while read -d '' f; do php -l "$f" … done` (sweep completo).
-- Resultado: **TOTAL=571 FAIL=0** (`/tmp/issabelpbx-baseline/php-lint-summary.txt`). Los 571 PHP versionados compilan sin errores de sintaxis en PHP 8.5.12.
+- Resultado: **TOTAL=571 FAIL=0** (`/tmp/tlaniapbx-baseline/php-lint-summary.txt`). Los 571 PHP versionados compilan sin errores de sintaxis en PHP 8.5.12.
 - Criterio de aceptación "Código PHP instalable | 100 % con sintaxis válida": **cumplido** (nota: cubre `.php`; los `.inc/.agi/.module` se validan con phpcs abajo y en la Fase 4 por ejecución E_ALL).
 
 ### Compatibilidad PHP 8.3–8.5 (PHPCompatibility) — **Verificado (post-fix)**
 
-- Comando: `cd /home/desarrollo/github/PBX && tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary issabelPBX`
+- Comando: `cd /home/desarrollo/github/PBX && tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary tlaniaPBX`
 - Nota: `phpcs.xml` trae `testVersion 8.3-8.4` por defecto; la misión fija 8.5 como destino → override explícito 8.3-8.5.
-- Línea base (pre-fix): **3 ERROR + 22 WARNING en 14 archivos** (exit 2) — detalle crudo: `/tmp/issabelpbx-baseline/phpcompat-detail-8.3-8.5.txt`.
-- Post-fix (2026-11-15): **1 ERROR + 22 WARNING en 13 archivos** (`/tmp/issabelpbx-baseline/phpcompat-summary-postfix3.txt`):
+- Línea base (pre-fix): **3 ERROR + 22 WARNING en 14 archivos** (exit 2) — detalle crudo: `/tmp/tlaniapbx-baseline/phpcompat-detail-8.3-8.5.txt`.
+- Post-fix (2026-11-15): **1 ERROR + 22 WARNING en 13 archivos** (`/tmp/tlaniapbx-baseline/phpcompat-summary-postfix3.txt`):
   - E1 `core/functions.inc.php:2086` (hex `'0x68'`) → **corregido** (`'104'`, rama muerta Asterisk < 1.4); verificado: php -l OK, phpcs scoped exit 0, `dialplan_engine_test.php` ALL PASS (19 asserts).
   - E2 `PEAR.php:53` (`track_errors` eliminado en 8.0) → **no-op probado, documentado con `phpcs:ignore`** (línea vendor intacta); regresión: `db_connect_test.php` ALL PASS.
   - Restante: E3 `PEAR.php:908` (debug_backtrace con parámetro mutado, nuance de logging en vendor) — **aceptado como deuda TD-3**; no se reestructura el manejo de errores interno de PEAR.
@@ -41,7 +41,7 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 | `syscall_args_safety_test.php` | 19 | 6 FAIL → ALL PASS |
 | `wql_conf_motif_safety_test.php` | 27 | 3 FAIL → ALL PASS |
 
-- Arnés completo post-wave: **21/21 PASS** (7 shell + 14 PHP, incluye los 5 nuevos) — `/tmp/issabelpbx-baseline/harness2/`.
+- Arnés completo post-wave: **21/21 PASS** (7 shell + 14 PHP, incluye los 5 nuevos) — `/tmp/tlaniapbx-baseline/harness2/`.
 - PHPCompatibility global: estable en **1 ERROR + 22 WARNING** (vendor aceptado); los archivos nuevos no introdujeron hallazgos.
 - `php -l` en los 16 archivos de módulos modificados: sin errores (verificado por cada writer + spot-check del parent).
 - Estado: **Corregido, pendiente de validación runtime** (FILTER() en vivo, flip ASTCONFAPP, llamada de fax real → Fase 6 lab).
@@ -56,7 +56,7 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 | SEC-12 (dictate/recordings) | `4bce9bbb` | syscall_args 32 asserts RED→GREEN | corregido; guard muerto `str_replace('..')` reemplazado; auditoría de flujo documentada |
 | TD-30 (migración SIPAddHeader en AGI) | en curso | investigation completa; b() hook faltante en macro-dial resuelto AGI-side | ver TEST_RESULTS tras su commit |
 
-- Arnés completo post-Wave SEC-2: **22/22 PASS** (`/tmp/issabelpbx-baseline/harness3/`, `harness4/`); phpcs global estable **1E+22W**.
+- Arnés completo post-Wave SEC-2: **22/22 PASS** (`/tmp/tlaniapbx-baseline/harness3/`, `harness4/`); phpcs global estable **1E+22W**.
 
 ## Wave F4-A — fixes de tránsito de llamada + compuerta E_ALL (2026-11-15)
 
@@ -72,7 +72,7 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 | ext_meetme pruning typo (reproducido vivo: caía 'ac') | `f39fb88b` | (mismo test) |
 | suite callpath_fixes_test (41 asserts) | `eda11fdb` | ALL PASS |
 
-- Arnés completo: **25/25 PASS** (`/tmp/issabelpbx-baseline/harness6/`); phpcs global estable **1E+22W**; compuerta E_ALL **exit 0** (0 hallazgos vivos en 94 archivos; db_connect NEEDS-RUNTIME y vendor PEAR excluidos por diseño).
+- Arnés completo: **25/25 PASS** (`/tmp/tlaniapbx-baseline/harness6/`); phpcs global estable **1E+22W**; compuerta E_ALL **exit 0** (0 hallazgos vivos en 94 archivos; db_connect NEEDS-RUNTIME y vendor PEAR excluidos por diseño).
 - Adjacentes diferidos (directiva del usuario: se resuelven al final si no bloquean): SEC-16/TD-41 (SQL adyacente en ivr/findmefollow/paging/queues), FOLLOWME_AUTO_CREATE:531 raw read, queue_conf iface sin escapar.
 
 ## Wave F4-B — SQL adyacente parametrizado (2026-11-15)
@@ -89,13 +89,13 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 
 ## Pruebas de integración / funcionales
 
-**No probado** — plan en TEST_PLAN.md (Fase 6). El entorno docker documentado (`issabel/base:alma10` → `issabel/pbx` → `issabel/framework` → `issabel/issabelpbx`) debe inspeccionarse antes de usarse (misión §12: no presuponer disponibilidad; requiere sudo: `make -C docker … DOCKER="sudo docker"`).
+**No probado** — plan en TEST_PLAN.md (Fase 6). El entorno docker documentado (`tlania/base:alma10` → `tlania/pbx` → `tlania/framework` → `tlania/tlaniapbx`) debe inspeccionarse antes de usarse (misión §12: no presuponer disponibilidad; requiere sudo: `make -C docker … DOCKER="sudo docker"`).
 
 ## Regresión (arnés framework/tests)
 
 | Prueba | Resultado | Estado |
 |---|---|---|
-| Arnés completo `framework/tests/` (7 shell + 4 PHP, 11 runners) | **11/11 PASS** (logs: `/tmp/issabelpbx-baseline/harness/`) | **Verificado** — línea base de regresión del programa |
+| Arnés completo `framework/tests/` (7 shell + 4 PHP, 11 runners) | **11/11 PASS** (logs: `/tmp/tlaniapbx-baseline/harness/`) | **Verificado** — línea base de regresión del programa |
 | TD-7 inspección (3 sitios debug_backtrace) | sin mutación de parámetros — falso positivo heurístico | **Verificado** (documentado en TD-7, sin cambio de código) |
 
 Los fixes TD-1/TD-3-E2 se verificaron contra este arnés (dialplan_engine + db_connect ALL PASS); los cambios de código son 2 líneas en total (1 archivo + 1 vendor), sin otra superficie tocada.
@@ -118,11 +118,11 @@ Los fixes TD-1/TD-3-E2 se verificaron contra este arnés (dialplan_engine + db_c
 
 ## Fase 6 — validación runtime en el lab docker (2026-11-16)
 
-Entorno: `docker/` compose (proyecto `issabel-dev`), imagen instalada `issabel/issabelpbx:alma10` (rebuild desde este repo), Asterisk **24.0.0**, PHP **8.5.12**, MariaDB activa.
+Entorno: `docker/` compose (proyecto `tlania-dev`), imagen instalada `tlania/tlaniapbx:alma10` (rebuild desde este repo), Asterisk **24.0.0**, PHP **8.5.12**, MariaDB activa.
 
 ### I1 — instalación limpia: **Verificado**
 
-- `issabel-docker-init` completó `install_amp --scripted` (los ~80 módulos instalan en ~5 min; la primer corrida del smoke fue una carrera de timing — se necesita una espera de instalación en `docker/tests/smoke.sh`, mejora pendiente en el workspace docker).
+- `tlania-docker-init` completó `install_amp --scripted` (los ~80 módulos instalan en ~5 min; la primer corrida del smoke fue una carrera de timing — se necesita una espera de instalación en `docker/tests/smoke.sh`, mejora pendiente en el workspace docker).
 - Smoke completo (2ª pasada): **27/27 PASS** — systemd/httpd/php-fpm/mariadb/asterisk activos, chan_sip ausente, PJSIP 5060, sqlite acl/menu/settings, login https + admin login + página admin (display=extensions), `ampusers` con admin, **sipp 20 llamadas a 600 + 5 eco con RTP a 601**.
 
 ### I3/I4/I5 — dialplan generado y recarga: **Verificado**
@@ -140,7 +140,7 @@ Entorno: `docker/` compose (proyecto `issabel-dev`), imagen instalada `issabel/i
 
 ### I6 — logs E_ALL navegando módulos: **Verificado** (2026-11-16)
 
-Método: login por curl (AUTHTYPE=database) + GET de los 14 módulos tocados por las olas; delta de `/var/log/asterisk/issabelpbx.log`. Los 7 módulos no empaquetados en el RPM se instalaron desde el workspace (`module_admin install`, como asterisk) para poder navegarlos.
+Método: login por curl (AUTHTYPE=database) + GET de los 14 módulos tocados por las olas; delta de `/var/log/asterisk/tlaniapbx.log`. Los 7 módulos no empaquetados en el RPM se instalaron desde el workspace (`module_admin install`, como asterisk) para poder navegarlos.
 
 - customerdb: **"Add Customer" renderiza** (fix TD-44 verificado en vivo) · phpagiconf: campo `asman_user` restaurado (TD-45) · asternicivr: aviso sin fatal (TD-43) · backup/inventorydb/fax/superfecta: renderizan contenido real.
 - Log: 131 líneas nuevas → **4 hallazgos runtime** (invisibles al estático, backlog no bloqueante → TD-54):
@@ -165,7 +165,7 @@ Método: fixtures mínimos vía SQL sobre el lab (módulos `ringgroups`/`queues`
 
 ### Hallazgos nuevos en runtime (backlog no bloqueante)
 
-- **TD-56** MEDIUM (upgrade/uninstall edge): si un módulo se desinstala y su dir queda en el webroot, `retrieve_conf` muere (`queues_check_extensions()` consulta tablas eliminadas → `die_issabelpbx`). Reproducido en el lab al desinstalar `queues`. 
+- **TD-56** MEDIUM (upgrade/uninstall edge): si un módulo se desinstala y su dir queda en el webroot, `retrieve_conf` muere (`queues_check_extensions()` consulta tablas eliminadas → `die_tlaniapbx`). Reproducido en el lab al desinstalar `queues`. 
 - TD-54 (ampliado): `include => func-apply-sipheaders-custom` generado incondicionalmente pero el contexto `-custom` no existe → WARNING en cada reload (ruido benigno, `extensions.class.php:842-844`).
 
 Lab restaurado tras los tests (fixtures eliminados, retrieve exit 0; el lab es efímero por diseño — cada `up` es un primer arranque).
@@ -200,7 +200,7 @@ Transversal CDR/CEL: **Verificado** — 29 ANSWERED + 1 NO ANSWER persistidos en
 **Resumen runtime**: 8 escenarios verificados (algunos parciales) + I1–I6 + A1–A5 · 9 pendientes con método documentado (requieren sipp XML custom / fixtures de llamada activa / trunk de prueba) — siguiente unidad de trabajo.
 
 
-> **Superado (2026-11-16, sesión de revisión).** Las secciones siguientes sobre el registro (escenarios 1/16, "bloqueado", sniffer, tcpdump, pjproject log_level) son el historial de depuración. El registro con auth digest quedó **Verificado** con `tests/sipp/mission_scenarios.sh` (ver "Revisión y verificación en Docker" al final). Causa probable de los bloqueos: el endpoint de prueba `sipp` de la imagen se identifica por `172.30.0.0/24` (red de `issabel-dev`), mientras el stack `issabel-runtime` usa `172.31.0.0/24`; el tráfico al 5060 del stack runtime no tiene endpoint. El escenario 16 (rechazo de auth) sigue **No probado**.
+> **Superado (2026-11-16, sesión de revisión).** Las secciones siguientes sobre el registro (escenarios 1/16, "bloqueado", sniffer, tcpdump, pjproject log_level) son el historial de depuración. El registro con auth digest quedó **Verificado** con `tests/sipp/mission_scenarios.sh` (ver "Revisión y verificación en Docker" al final). Causa probable de los bloqueos: el endpoint de prueba `sipp` de la imagen se identifica por `172.30.0.0/24` (red de `tlania-dev`), mientras el stack `tlania-runtime` usa `172.31.0.0/24`; el tráfico al 5060 del stack runtime no tiene endpoint. El escenario 16 (rechazo de auth) sigue **No probado**.
 
 ### Escenarios 1 (registro) y 16 (fallo de auth): **No probados** — intento documentado
 
@@ -225,7 +225,7 @@ Infra del test (reutilizable): contenedor sipp con `--entrypoint /bin/sh` (el en
 
 ### Bloqueo de coordinación del lab compartido (2026-11-16): TD-57
 
-Los escenarios 1 (registro) y 16 (auth-401) requieren ~1 min de configuración de prueba en el contenedor pbx, pero el stack docker compartido está siendo ciclado por otra sesión activa (recrea `issabel-dev-pbx-1` con imágenes distintas cada pocos minutos — última: `issabel/emailmodule:alma10`), lo que borra el fixture a mitad de test. **Estado de ambos: No probados — Bloqueado (TD-57, coordinación de lab).**
+Los escenarios 1 (registro) y 16 (auth-401) requieren ~1 min de configuración de prueba en el contenedor pbx, pero el stack docker compartido está siendo ciclado por otra sesión activa (recrea `tlania-dev-pbx-1` con imágenes distintas cada pocos minutos — última: `tlania/emailmodule:alma10`), lo que borra el fixture a mitad de test. **Estado de ambos: No probados — Bloqueado (TD-57, coordinación de lab).**
 
 Todo el material para ejecutarlos en ~1 min cuando el lab esté disponible está guardado y probado parcialmente: XMLs (`docker/tests/sipp/reg_ok.xml`, `reg_bad.xml`), servicio `sipptest` con IP fija en compose, script de fixture (`tests/sipp/pbx_fixture.sh`), hallazgos técnicos (identify por red intercepta por especificidad — /32 gana a /25; tags SIP con `@` son inválidos; `pjsip reload` no existe en Asterisk 24, usar `module reload res_pjsip.so`; SQL fixtures requieren ints en modo estricto).
 
@@ -239,11 +239,11 @@ Todo el material para ejecutarlos en ~1 min cuando el lab esté disponible está
 
 ### TD-57 ampliado: churn activo del lab compartido bloquea TODA la validación runtime (2026-11-16)
 
-Durante la ejecución de los escenarios de misión, la sesión concurrente recreó `issabel-dev-pbx-1` (ahora con `issabel/emailmodule:alma10`) al menos 3 veces en ~20 min (cada recreación borra fixtures de `/etc/asterisk`, registros y el estado del init). Los fixtures aplicados morían entre el apply y el test.
+Durante la ejecución de los escenarios de misión, la sesión concurrente recreó `tlania-dev-pbx-1` (ahora con `tlania/emailmodule:alma10`) al menos 3 veces en ~20 min (cada recreación borra fixtures de `/etc/asterisk`, registros y el estado del init). Los fixtures aplicados morían entre el apply y el test.
 
 **Solución diseñada (para la próxima unidad)**: proyecto compose dedicado para validación runtime, sin tocar el stack de la otra sesión:
-- `docker compose -p issabel-runtime` con red propia (`172.31.0.0/24`, evita colisión de subred con `issabel-dev`) y puertos host propios (PBX_HTTPS_PORT=28443→28543, SIP=25060/25066, etc.).
-- `PBX_IMAGE=issabel/issabelpbx:alma10` (imagen instalada validada).
+- `docker compose -p tlania-runtime` con red propia (`172.31.0.0/24`, evita colisión de subred con `tlania-dev`) y puertos host propios (PBX_HTTPS_PORT=28443→28543, SIP=25060/25066, etc.).
+- `PBX_IMAGE=tlania/tlaniapbx:alma10` (imagen instalada validada).
 - El servicio `sipptest` (IP fija) vive en esa red → identify estático determinístico.
 - Escenarios A1–A5 + 17 de misión corren contra ese stack aislado.
 
@@ -252,7 +252,7 @@ Los 9 escenarios pendientes quedan **Bloqueados (TD-57)** hasta implementar el p
 
 ### Batería scripted final sobre el stack dedicado (2026-11-16)
 
-`docker/tests/runtime_scenarios.sh` sobre `issabel-runtime`: **PASS=8 FAIL=2** — los 2 FAIL son artefactos de medición del propio script, con la realidad verificada manualmente:
+`docker/tests/runtime_scenarios.sh` sobre `tlania-runtime`: **PASS=8 FAIL=2** — los 2 FAIL son artefactos de medición del propio script, con la realidad verificada manualmente:
 
 1. "CDR=0": la query corrió antes del commit ODBC de las filas — la tabla tiene **25 filas ANSWERED** persistidas vía ODBC→MariaDB ✓ (criterio CDR/CEL de la misión: **Verificado**). El delta-0 de los originates por `channel originate Local/...` es semántica CDR de canales Local sin respuesta (sin fila) — no aplica al criterio.
 2. "originate sin evidencia": el grep quedó fuera de la ventana del log por el spew de los reloads — el originate ejecutó ivr-1 verificado aparte (grep dirigido = 2 hits).
@@ -277,7 +277,7 @@ Captura completa del intercambio: REGISTER desde 172.31.0.50 → **403 Forbidden
 
 ### Diagnóstico de red del registro (2026-11-16, cierre)
 
-Análisis multi-red: los paquetes desde contenedores de la red issabel-dev (172.30.x) SÍ llegan al pbx runtime (172.31.0.10 — evidenciado por drops de parseo en el log), y los paquetes con tag estático desde la red runtime (172.31.0.50) también se envían (trace_msg) — pero sin respuesta observable de res_pjsip para AOR 700, con identify/endpoint/aor correctos y cargados (verificados con `pjsip list identifies/aors`). El pjsip logger escribe al journal/console — no capturado por los greps usados.
+Análisis multi-red: los paquetes desde contenedores de la red tlania-dev (172.30.x) SÍ llegan al pbx runtime (172.31.0.10 — evidenciado por drops de parseo en el log), y los paquetes con tag estático desde la red runtime (172.31.0.50) también se envían (trace_msg) — pero sin respuesta observable de res_pjsip para AOR 700, con identify/endpoint/aor correctos y cargados (verificados con `pjsip list identifies/aors`). El pjsip logger escribe al journal/console — no capturado por los greps usados.
 
 **Estado final escenarios 1/16**: No probados — **pendiente debugging res_pjsip identify+REGISTER matching** (siguiente unidad, con: -trace_msg + pjsip logger en journal + lectura res_pjsip_registrar.c de Asterisk 24, o el patrón estándar sin identify por IP). Rig completo guardado en docker/tests/sipp/ + tests/runtime-compose.yaml (IP fija .50).
 
@@ -289,7 +289,7 @@ Durante los intentos de registro/auth, la sesión concurrente recreó el contene
 Diagnóstico acumulado (todo verificado):
 1. Identify/endpoint/aor trio 700: cargados y correctos (pjsip list).
 2. REGISTER desde .50 con identify /32 correcto: sin respuesta observable de res_pjsip.
-3. REGISTER desde .2 (red issabel-dev): paquetes que llegan (drops de parseo del From con tag @ — bug del XML, ya corregido con tags estáticos).
+3. REGISTER desde .2 (red tlania-dev): paquetes que llegan (drops de parseo del From con tag @ — bug del XML, ya corregido con tags estáticos).
 4. Respuestas 403 sin challenge 401 observadas con identifies mezclados (endpoint sipp sin aors).
 5. El pjsip logger escribe al console/journal — captura intermitente por los recreos.
 
@@ -299,7 +299,7 @@ Diagnóstico acumulado (todo verificado):
 ### Verificación dirigida final (2026-11-16): originate + CDR en el stack dedicado
 
 - `channel originate Local/1@ivr-1` → **ivr-1 ejecutado** (1 línea nueva en el log ✓ — el contexto IVR generado funciona en runtime).
-- CDR: 0 filas nuevas — correcto: **no hay nada que responda** en el stack dedicado (sin UAS) → las llamadas sin respuesta no generan filas con este backend. La persistencia ODBC→MariaDB quedó verificada con las 25 filas ANSWERED del smoke (issabel-dev stack — mismo backend, mismo mecanismo).
+- CDR: 0 filas nuevas — correcto: **no hay nada que responda** en el stack dedicado (sin UAS) → las llamadas sin respuesta no generan filas con este backend. La persistencia ODBC→MariaDB quedó verificada con las 25 filas ANSWERED del smoke (tlania-dev stack — mismo backend, mismo mecanismo).
 - **Siguiente unidad para cerrar M9**: sipp UAS en la red runtime (registro como 600/601) + escenarios con llamada respondida (CDR ANSWERED en el stack dedicado) + los 7 escenarios con DTMF/2-canales.
 
 
@@ -327,7 +327,7 @@ Estado verificado en el último intento: identify test700 (match 172.31.0.50/32 
 
 **Próximos pasos documentados**: (1) tcpdump en el host filtrando udp port 5060 en la bridge del proyecto runtime + sipp run → verificar la llegada del REGISTER; (2) verificar `endpoint_identifier_order` en la config global de res_pjsip; (3) si el identify por IP no matchea REGISTER: el patrón alternativo (endpoint identificado por username del From — ya probado, sin éxito en este lab).
 
-Los otros 8 escenarios de misión verificados no dependen de este caso (llamadas via identify del endpoint sipp por la red issabel-dev — el patrón que funciona en ese lab).
+Los otros 8 escenarios de misión verificados no dependen de este caso (llamadas via identify del endpoint sipp por la red tlania-dev — el patrón que funciona en ese lab).
 
 
 ### Causa raíz definitiva del registro (sniffer raw, 2026-11-16): los paquetes llegan al contenedor pero Asterisk no los procesa
@@ -390,31 +390,31 @@ Los registros con tags alfanuméricos puros, sin @, sin guiones, con el host cor
 Una revisión independiente de los 13 commits sin publicar (`2ff60f56..4c777e67`, gentle-ai review, 4 lentes, aprobada con 13 advertencias no bloqueantes) encontró y esta sesión corrigió:
 
 - **TD-32 seguía roto**: `8687b080` quitó los `$cron=array()` de `annually`..`daily` pero dejó el de `case 'hourly'`, al que caen todos por fallthrough: ninguna frecuencia aleatoria conservaba `command`. Además el día del mes era `rand(1, 31)` (fechas imposibles, p. ej. 31 de febrero). Fix en `queues/functions.inc/cron.php` (sin reinicios, día 1..28) + `framework/tests/queues_cron_test.php`: **RED 9 fallos → GREEN** (incluye 500 sorteos dentro de rango y regresión de los caminos fijos/custom/never).
-- **`tests/sipp/mission_scenarios.sh` podía borrar datos ajenos** (limpieza con `DELETE ... WHERE id=1` sin filtro): ahora un preflight aborta (exit 2) si los IDs de la batería tienen filas sin su marca y la limpieza solo borra filas marcadas. La clave root de MariaDB ya no está en el script: se lee de `/etc/issabel.conf` del contenedor (o `MYSQL_ROOT_PW`) y viaja por `MYSQL_PWD`. Las esperas fijas de B–E se reemplazaron por sondeos con plazo.
+- **`tests/sipp/mission_scenarios.sh` podía borrar datos ajenos** (limpieza con `DELETE ... WHERE id=1` sin filtro): ahora un preflight aborta (exit 2) si los IDs de la batería tienen filas sin su marca y la limpieza solo borra filas marcadas. La clave root de MariaDB ya no está en el script: se lee de `/etc/tlania.conf` del contenedor (o `MYSQL_ROOT_PW`) y viaja por `MYSQL_PWD`. Las esperas fijas de B–E se reemplazaron por sondeos con plazo.
 
-Evidencia (imagen `issabel/issabelpbx:alma10` reconstruida con el fix; Asterisk 24.0.0, PHP 8.5.12, MariaDB 11.8.8):
+Evidencia (imagen `tlania/tlaniapbx:alma10` reconstruida con el fix; Asterisk 24.0.0, PHP 8.5.12, MariaDB 11.8.8):
 
 | Prueba | Resultado |
 |---|---|
 | Arnés `framework/tests/` (32 suites, incluye la nueva) | **32/32 PASS** |
 | `php -l` de todos los PHP versionados (8.5.12) | 0 errores |
-| `mission_scenarios.sh` en `issabel-runtime` (corrida 1 y 2) | **15/15 PASS** las dos veces; 0d: crontab `38 21 25 3 * .../queue_reset_stats.php --id=800` |
+| `mission_scenarios.sh` en `tlania-runtime` (corrida 1 y 2) | **15/15 PASS** las dos veces; 0d: crontab `38 21 25 3 * .../queue_reset_stats.php --id=800` |
 | Preflight con un IVR ajeno (`ivr_details` id 1 `CustomerIVR`) | ABORT exit 2, la fila y su entrada quedaron intactas |
-| `docker/tests/smoke.sh` en `issabel-dev` (stack por defecto) | **27/27 PASS** (incluye 20 llamadas SIPp a 600 y 5 con RTP a 601) |
-| `smoke.sh` contra `issabel-runtime` | 25/27: las 2 llamadas SIPp fallan por el identify `172.30.0.0/24` del endpoint de prueba (config de lab, no producto) |
+| `docker/tests/smoke.sh` en `tlania-dev` (stack por defecto) | **27/27 PASS** (incluye 20 llamadas SIPp a 600 y 5 con RTP a 601) |
+| `smoke.sh` contra `tlania-runtime` | 25/27: las 2 llamadas SIPp fallan por el identify `172.30.0.0/24` del endpoint de prueba (config de lab, no producto) |
 
 
 ## Cierre de pendientes y regresión final (2026-11-16, sesión de revisión)
 
-Imagen `issabel/issabelpbx:alma10` reconstruida con todos los fixes hasta `1f0395a3` (Asterisk 24.0.0, PHP 8.5.12, MariaDB 11.8.8).
+Imagen `tlania/tlaniapbx:alma10` reconstruida con todos los fixes hasta `1f0395a3` (Asterisk 24.0.0, PHP 8.5.12, MariaDB 11.8.8).
 
 | Prueba | Resultado | Evidencia |
 |---|---|---|
 | Arnés `framework/tests/` (PHP 8.5.12) | **37/37 PASS** | incluye las suites nuevas de la revisión (backup ssh, recordings, XSS customer/inventory, miscdests SQL, PJSIP trunk port) |
 | Suites PHP en **PHP 8.3.36 real** (`php:8.3-cli`, sin ext-gettext) | **todas PASS**, `php -l` 0 errores | antes del fix `7acb4565` 94 includes morían con `Cannot redeclare __()` |
-| Batería de misión `tests/sipp/mission_scenarios.sh` (`issabel-runtime`) | **18/18 PASS** | nuevos G (auth rechazada), H (transferencia ciega por REFER → `from-internal-xfer`), I (saliente por troncal PJSIP con su puerto propio, CDR por la troncal) |
-| Smoke `docker/tests/smoke.sh` (`issabel-dev`) | **27/27 PASS** | |
-| CRUD web `tests/web/crud_test.sh` (`issabel-dev`) | **25/25 PASS** (3 corridas) | login/sesión/Referer; alta-lectura-aplicar-edición-baja de extensión PJSIP, ring group y destino misc con verificación en BD, dialplan, PJSIP y astdb; logs PHP sin errores nuevos |
+| Batería de misión `tests/sipp/mission_scenarios.sh` (`tlania-runtime`) | **18/18 PASS** | nuevos G (auth rechazada), H (transferencia ciega por REFER → `from-internal-xfer`), I (saliente por troncal PJSIP con su puerto propio, CDR por la troncal) |
+| Smoke `docker/tests/smoke.sh` (`tlania-dev`) | **27/27 PASS** | |
+| CRUD web `tests/web/crud_test.sh` (`tlania-dev`) | **25/25 PASS** (3 corridas) | login/sesión/Referer; alta-lectura-aplicar-edición-baja de extensión PJSIP, ring group y destino misc con verificación en BD, dialplan, PJSIP y astdb; logs PHP sin errores nuevos |
 | Actualización RPM `tests/upgrade/rpm_upgrade_test.sh` | **93 PASS / 0 FAIL** | OLD `bca33d33` (2.12.0-7) → NEW HEAD con `dnf upgrade` sin `--nodeps`, más reinstalación: datos, secretos (hash), `*_custom.conf` y confs editados intactos; sin líneas duplicadas |
 
 Defectos encontrados por estas pruebas y corregidos: puerto de troncales PJSIP ignorado (`1f0395a3`), SQL con id interpolado en miscdests (`487b2851`), Release del spec sin subir desde antes del programa (`adc6b78c`, ahora 2.12.0-8).
@@ -433,7 +433,7 @@ Imagen reconstruida desde la capa `framework` (incluye `firstboot` `774a16c`) co
 |---|---|
 | Módulos: upstream `master` vs `modernization` | **78 / 78**, ninguno falta ni sobra (`userman` no tiene `module.xml` tampoco en upstream: biblioteca, no módulo) |
 | Instalación nueva | **60 módulos habilitados** (57 + backup, bulkextensions, bulkdids); "Default backup" creada |
-| 18 módulos opcionales (`issabel-runtime`) | los 18 instalan, generan dialplan y renderizan; 10 corregidos (`08e91dca`); no probables en lab: hardware DAHDI, `res_digium_phones`, `chan_motif`, pares DUNDi, envío de correo |
+| 18 módulos opcionales (`tlania-runtime`) | los 18 instalan, generan dialplan y renderizan; 10 corregidos (`08e91dca`); no probables en lab: hardware DAHDI, `res_digium_phones`, `chan_motif`, pares DUNDi, envío de correo |
 | 60 módulos por defecto: `tests/web/module_pages_test.sh` | **160/160** páginas en instalación limpia (207/207 con datos de prueba); 23 módulos corregidos (`2f920b0d`) |
 | Batería `mission_scenarios.sh` | **23/23** (incluye J0: INVITE suplantando una troncal sin auth desde otra IP → rechazado) |
 | Smoke | **27/27** |
@@ -444,9 +444,9 @@ Imagen reconstruida desde la capa `framework` (incluye `firstboot` `774a16c`) co
 
 ## Análisis estático, transporte/seguridad y prueba completa final (2026-11-17)
 
-**Nivel 1 — análisis estático** (`abb67324`, `0897ed36`, `11f9362f`): ShellCheck v0.10.0 (20 scripts), gitleaks v8.21.2 (árbol + historial), PHPStan 2.1.17 nivel 2 (`phpVersion` 8.3, terceros excluidos; config y baseline en `tools/phpstan/`, fuera de los repos). Corrigió errores fatales de PHP 8 (claves sin comillas en hotelwakeup/trunkbalance/daynight/voicemail, llamadas sin argumentos, funciones inexistentes), variables erróneas (superfecta nunca usaba el número, pausas de cola al logout, etc.), `start_asterisk`/`issabelpbx_engine` que no detectaban un arranque fallido y la contraseña AMI `amp111` por defecto en la instalación interactiva. Credenciales por defecto de upstream que `retrieve_conf` compara para avisar: se conservan a propósito.
+**Nivel 1 — análisis estático** (`abb67324`, `0897ed36`, `11f9362f`): ShellCheck v0.10.0 (20 scripts), gitleaks v8.21.2 (árbol + historial), PHPStan 2.1.17 nivel 2 (`phpVersion` 8.3, terceros excluidos; config y baseline en `tools/phpstan/`, fuera de los repos). Corrigió errores fatales de PHP 8 (claves sin comillas en hotelwakeup/trunkbalance/daynight/voicemail, llamadas sin argumentos, funciones inexistentes), variables erróneas (superfecta nunca usaba el número, pausas de cola al logout, etc.), `start_asterisk`/`tlaniapbx_engine` que no detectaban un arranque fallido y la contraseña AMI `amp111` por defecto en la instalación interactiva. Credenciales por defecto de upstream que `retrieve_conf` compara para avisar: se conservan a propósito.
 
 **§6.2/§6.3 — `tests/sipp/transport_scenarios.sh`** (`3b3344a2`): TLS (HTTPS, transporte PJSIP TLS, REGISTER y llamada por TLS), SRTP (SDES, `RTP/SAVP` + `a=crypto`, 488 a una oferta sin cifrar), WebRTC (ws/wss, REGISTER por WS y WSS, INVITE con `UDP/TLS/RTP/SAVPF` y huella DTLS del certificado), AMI (secreto bueno/malo, usuario de solo lectura sin Command/Originate, filtrado de eventos, reconexión tras reiniciar Asterisk y con Asterisk detenido). Encontró 3 defectos, corregidos en `d3c701df`: semilla `certtfile` (typo) sin transporte TLS en instalaciones nuevas, sin `method` TLS (OpenSSL 3 rechaza el método por defecto de pjproject) y el cliente AMI con error fatal `fwrite(false)` con Asterisk caído (más el puerto como texto en `fsockopen`). Resultado: **30 PASS, 0 FAIL, 2 INFO** en dos corridas seguidas (INFO: PJSIP no restringe un endpoint TLS a TLS en REGISTER; el medio DTLS/ICE de WebRTC no es comprobable con sipp).
 
-**Prueba completa final** sobre imágenes reconstruidas (capas `framework` con `firstboot` e `issabelpbx`): batería 23/23, transporte 30/30, smoke 27/27, CRUD web 25/25, páginas de módulos 160/160, contraseña AMI en vivo OK, 60 módulos habilitados, `dnf-makecache.timer` enmascarado, actualización RPM PASS, arnés PHP 8.5 52/52, suites PHP 8.3 42/42 (E_ALL 0 hallazgos; ejecutar como usuario no root con `git` disponible). Una corrección posterior (`eccebded`, mensajes del CDR con `__()`) se verificó con una reconstrucción adicional.
+**Prueba completa final** sobre imágenes reconstruidas (capas `framework` con `firstboot` e `tlaniapbx`): batería 23/23, transporte 30/30, smoke 27/27, CRUD web 25/25, páginas de módulos 160/160, contraseña AMI en vivo OK, 60 módulos habilitados, `dnf-makecache.timer` enmascarado, actualización RPM PASS, arnés PHP 8.5 52/52, suites PHP 8.3 42/42 (E_ALL 0 hallazgos; ejecutar como usuario no root con `git` disponible). Una corrección posterior (`eccebded`, mensajes del CDR con `__()`) se verificó con una reconstrucción adicional.
 

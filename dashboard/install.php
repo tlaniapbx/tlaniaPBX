@@ -1,7 +1,7 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 // DASHBOARD_STATS_UPDATE_TIME y DASHBOARD_INFO_UPDATE_TIME se inicializan como CONF_TYPE_INT durante la migración. Necesitamos
 // la primera vez después de la actualización cambiar al tipo correcto y establecer el valor lo más cercano a lo que tenían antes
@@ -13,12 +13,12 @@ $info_options = array(15,30,60,120,300,600);
 $stats_value = 6;
 $info_value = 30;
 
-if ($issabelpbx_conf->conf_setting_exists('DASHBOARD_STATS_UPDATE_TIME') || $issabelpbx_conf->conf_setting_exists('DASHBOARD_INFO_UPDATE_TIME')) {
-  $full_settings = $issabelpbx_conf->get_conf_settings();
+if ($tlaniapbx_conf->conf_setting_exists('DASHBOARD_STATS_UPDATE_TIME') || $tlaniapbx_conf->conf_setting_exists('DASHBOARD_INFO_UPDATE_TIME')) {
+  $full_settings = $tlaniapbx_conf->get_conf_settings();
 
   if ($full_settings['DASHBOARD_STATS_UPDATE_TIME']['type'] != CONF_TYPE_SELECT) {
     $old_val = $full_settings['DASHBOARD_STATS_UPDATE_TIME']['value'];
-    $issabelpbx_conf->remove_conf_setting('DASHBOARD_STATS_UPDATE_TIME');
+    $tlaniapbx_conf->remove_conf_setting('DASHBOARD_STATS_UPDATE_TIME');
     $stats_value = $stats_options[0];
     foreach ($stats_options as $val) {
       if ($old_val < $val) {
@@ -32,7 +32,7 @@ if ($issabelpbx_conf->conf_setting_exists('DASHBOARD_STATS_UPDATE_TIME') || $iss
   }
   if ($full_settings['DASHBOARD_INFO_UPDATE_TIME']['type'] != CONF_TYPE_SELECT) {
     $old_val = $full_settings['DASHBOARD_INFO_UPDATE_TIME']['value'];
-    $issabelpbx_conf->remove_conf_setting('DASHBOARD_INFO_UPDATE_TIME');
+    $tlaniapbx_conf->remove_conf_setting('DASHBOARD_INFO_UPDATE_TIME');
     $info_value = $info_options[0];
     foreach ($info_options as $val) {
       if ($old_val < $val) {
@@ -61,7 +61,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'Dashboard Stats Update Frequency';
 $set['description'] = 'Update rate in seconds of all sections of the System Status panel except the Info box.';
 $set['type'] = CONF_TYPE_SELECT;
-$issabelpbx_conf->define_conf_setting('DASHBOARD_STATS_UPDATE_TIME',$set);
+$tlaniapbx_conf->define_conf_setting('DASHBOARD_STATS_UPDATE_TIME',$set);
 
 // DASHBOARD_INFO_UPDATE_TIME
 //
@@ -77,7 +77,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'Dashboard Info Update Frequency';
 $set['description'] = 'Update rate in seconds of the Info section of the System Status panel.';
 $set['type'] = CONF_TYPE_SELECT;
-$issabelpbx_conf->define_conf_setting('DASHBOARD_INFO_UPDATE_TIME',$set);
+$tlaniapbx_conf->define_conf_setting('DASHBOARD_INFO_UPDATE_TIME',$set);
 
 // SSHPORT
 //
@@ -93,7 +93,7 @@ $set['emptyok'] = 1;
 $set['name'] = 'Dashboard Non-Std SSH Port';
 $set['description'] = 'SSH port number configured on your system if not using the default port 22, this allows the dashboard monitoring to watch the proper port.';
 $set['type'] = CONF_TYPE_INT;
-$issabelpbx_conf->define_conf_setting('SSHPORT',$set);
+$tlaniapbx_conf->define_conf_setting('SSHPORT',$set);
 
 // MAXCALLS
 //
@@ -109,6 +109,6 @@ $set['emptyok'] = 1;
 $set['name'] = 'Dashboard Max Calls Initial Scale';
 $set['description'] = 'Use this to pre-set the scale for maximum calls on the Dashboard display. If not set, the the scale is dynamically sized based on the active calls on the system.';
 $set['type'] = CONF_TYPE_INT;
-$issabelpbx_conf->define_conf_setting('MAXCALLS',$set);
+$tlaniapbx_conf->define_conf_setting('MAXCALLS',$set);
 
-$issabelpbx_conf->commit_conf_settings();
+$tlaniapbx_conf->commit_conf_settings();

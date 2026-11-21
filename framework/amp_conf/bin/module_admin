@@ -17,27 +17,27 @@
 // Script de administración de módulos por línea de comandos
 */
 
-$bootstrap_settings['issabelpbx_auth'] = false;
+$bootstrap_settings['tlaniapbx_auth'] = false;
 // no incluir ninguno de los archivos functions.inc.php de los módulos; esta versión CLI de module_admin
 // a veces es la única forma de recuperar un sistema donde se cargó un
 // módulo defectuoso.
 //
 //$restrict_mods = true;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-	include_once('/etc/asterisk/issabelpbx.conf');
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+	include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 // Forzar al autoloader a cargar todos los includes, ya que los problemas de Zend pueden romper y hacer fallar esto cuando se ejecuta
 //
 if(function_exists('fpbx_framework_autoloader')) {
-    // soporte para IssabelPBX heredado
+    // soporte para TlaniaPBX heredado
     fpbx_framework_autoloader(true);
 } else {
     ipbx_framework_autoloader(true);
 }
 
 // Establecer idioma
-$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+$lang = $tlaniapbx_conf->get_conf_setting('LANGUAGE');
 if($lang!='') {
     T_setlocale(LC_MESSAGES,  $lang);
     //putenv("LANGUAGE=".$lang);
@@ -279,7 +279,7 @@ function getUpgradableModules($extarray = false) {
 
 	foreach (array_keys($modules_local) as $name) {
 		if (isset($modules_online[$name])) {
-			if (version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']) < 0) {
+			if (version_compare_tlania($modules_local[$name]['version'], $modules_online[$name]['version']) < 0) {
 				if ($extarray) {
 					$modules_upgradable[] = array(
 						'name' => $name,
@@ -342,8 +342,8 @@ function showi18n($modulename) {
 		}
 	}
 
-  $issabelpbx_conf =& issabelpbx_conf::create();
-  $conf = $issabelpbx_conf->get_conf_settings();
+  $tlaniapbx_conf =& tlaniapbx_conf::create();
+  $conf = $tlaniapbx_conf->get_conf_settings();
   foreach ($conf as $keyword => $settings) {
     if (($modulename == 'framework' && $settings['module'] == '') || $settings['module'] == $modulename) {
       echo "# Setting name - $keyword:\n_(\"".$settings['name']."\");\n";
@@ -381,7 +381,7 @@ function setPerms() {
 	// paquete, nunca la de AMPBIN (escribible por el usuario asterisk). Como cualquier
 	// otro usuario no hay nada que hacer (no puede hacer chown).
 	if (posix_geteuid() === 0) {
-		system('/usr/libexec/issabelpbx/issabelpbx_engine chown');
+		system('/usr/libexec/tlaniapbx/tlaniapbx_engine chown');
 	}
 }
 function check_active_repos() {
@@ -547,7 +547,7 @@ function showList($online = false) {
 			default:
 				// comprobar si hay actualización en línea
 				if (isset($modules_online[$name]['version'])) {
-					$vercomp = version_compare_issabel($modules[$name]['version'], $modules_online[$name]['version']);
+					$vercomp = version_compare_tlania($modules[$name]['version'], $modules_online[$name]['version']);
 					if ($vercomp < 0) {
 						$status = 'Online upgrade available ('.$modules_online[$name]['version'].')';
 					} else if ($vercomp > 0) {
@@ -682,7 +682,7 @@ if ($force && !$no_warnings) {
 	out('WARNING: "force" is enabled, it is possible to create problems');
 }
 
-// los módulos de issabelpbx incluirán los scripts de desinstalación usando
+// los módulos de tlaniapbx incluirán los scripts de desinstalación usando
 // rutas relativas. ¿por qué no modificar el directorio de include...? corrección
 // para el ticket:1731
 chdir ( $amp_conf["AMPWEBROOT"] . "/admin/" );

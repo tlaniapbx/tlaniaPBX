@@ -1,7 +1,7 @@
 <?php
 /*
  * Tlania T3.6 (D12): the NAT "Auto Configure" of SIP/PJSIP settings and
- * "issabelpbx_engine externalip" asked myip.issabel.org for the public IP. The server is
+ * "tlaniapbx_engine externalip" asked myip.issabel.org for the public IP. The server is
  * now the setting NAT_IP_DETECTION_URL ("STUN/IP detection server"), empty by default:
  *  - empty: natget.html.php fetches nothing and answers with a hint, the Auto Configure
  *    button is disabled with that hint, externalip fails without any request;
@@ -32,7 +32,7 @@ function natget($url) {
 	global $repo, $tmp;
 	$h = "$tmp/harness.php";
 	file_put_contents($h, '<?php
-define("ISSABELPBX_IS_AUTH", 1);
+define("TLANIAPBX_IS_AUTH", 1);
 function __($s) { return $s; }
 function file_get_contents_url($u) { file_put_contents(getenv("CALLS"), json_encode($u)."\n", FILE_APPEND); return "203.0.113.7"; }
 $amp_conf = array("NAT_IP_DETECTION_URL" => getenv("URL"));
@@ -59,7 +59,7 @@ list($j, $calls, $out) = natget('file:///etc/passwd');
 check('only http(s) detection servers are used', $calls === array() && is_array($j) && $j['externip'] === '', (string)$out);
 
 $natget = file_get_contents("$repo/sipsettings/natget.html.php");
-check('natget.html.php: no Issabel host left', stripos($natget, 'myip.') === false);
+check('natget.html.php: no Tlania host left', stripos($natget, 'myip.') === false);
 
 /* pages: button disabled with a hint when empty; manual external IP field unchanged */
 foreach (array('page.sipsettings.php', 'page.pjsipsettings.php') as $p) {
@@ -71,8 +71,8 @@ foreach (array('page.sipsettings.php', 'page.pjsipsettings.php') as $p) {
 	check("$p: external IP entered by hand unchanged", strpos($src, 'id="externip_val"') !== false && strpos($src, 'name="externip_val"') !== false);
 }
 
-/* issabelpbx_engine externalip */
-$engine = file_get_contents("$fw/amp_conf/bin/issabelpbx_engine");
+/* tlaniapbx_engine externalip */
+$engine = file_get_contents("$fw/amp_conf/bin/tlaniapbx_engine");
 check('externalip uses NAT_IP_DETECTION_URL', strpos($engine, 'extip_url="$NAT_IP_DETECTION_URL"') !== false && stripos($engine, 'myip.') === false);
 
 array_map('unlink', glob("$tmp/*") ?: array());

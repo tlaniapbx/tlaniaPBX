@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //solo para traducción
 if (false) {
 __("Recordings");
@@ -45,7 +45,7 @@ if (preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 }
 $result = $db->query($sql);
 if(DB::IsError($result)) {
-        die_issabelpbx($result->getDebugInfo());
+        die_tlaniapbx($result->getDebugInfo());
 }
 
 // cargar las grabaciones que pudiera haber en el directorio
@@ -99,7 +99,7 @@ if (!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		$sql = "ALTER TABLE recordings ADD `fcode` TINYINT( 1 ) DEFAULT 0 ;";
 		$result = $db->query($sql);
 		if(DB::IsError($result)) {
-			die_issabelpbx($result->getDebugInfo());
+			die_tlaniapbx($result->getDebugInfo());
 		}
 		out(__("OK"));
 	} else {
@@ -113,14 +113,14 @@ if (!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		$sql = "ALTER TABLE recordings ADD `fcode_pass` VARCHAR( 20 ) NULL ;";
 		$result = $db->query($sql);
 		if(DB::IsError($result)) {
-			die_issabelpbx($result->getDebugInfo());
+			die_tlaniapbx($result->getDebugInfo());
 		}
 		out(__("OK"));
 	} else {
 		out(__("already exists"));
 	}
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
   // AMPPLAYKEY
   //
@@ -135,5 +135,5 @@ $issabelpbx_conf =& issabelpbx_conf::create();
   $set['name'] = 'Recordings Crypt Key';
   $set['description'] = 'Crypt key used by this recordings module when accessing the recording files. Change from the default of "moufdsuu3nma0" if desired.';
   $set['type'] = CONF_TYPE_TEXT;
-  $issabelpbx_conf->define_conf_setting('AMPPLAYKEY',$set,true);
+  $tlaniapbx_conf->define_conf_setting('AMPPLAYKEY',$set,true);
 

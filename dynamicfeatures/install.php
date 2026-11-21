@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 
@@ -34,7 +34,7 @@ if($amp_conf["AMPDBENGINE"]=="mysql" || $amp_conf["AMPDBENGINE"]=="mysqli") {
 foreach($sql as $s){
     $check = $db->query($s);
     if(DB::IsError($check)) {
-        die_issabelpbx("Can not create dynamicfeatures table\n");
+        die_tlaniapbx("Can not create dynamicfeatures table\n");
     }
 }
 

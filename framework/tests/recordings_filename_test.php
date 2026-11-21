@@ -2,7 +2,7 @@
 /*
  * Prueba de regresión del manejo de nombres de archivo de recordings (R3 de la revisión del 2026-11-16).
  *
- *  - recordings_safe_filename() debe conservar las letras no ASCII: Issabel se usa
+ *  - recordings_safe_filename() debe conservar las letras no ASCII: Tlania se usa
  *    sobre todo en español, y una grabación llamada "Menú" se guardaba en disco como
  *    custom/Menú.wav pero se buscaba como custom/Men.wav ("Can not read file!").
  *  - La ruta de re-grabación de macro-systemrecording elimina las versiones antiguas con

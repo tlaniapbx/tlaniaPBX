@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 global $asterisk_conf;
 global $amp_conf;
 require_once(dirname(__FILE__).'/functions.inc.php');
@@ -41,7 +41,7 @@ if (fwrite($handle, $File_Write) === FALSE) {
 fclose($handle);
 
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
   // AMPMPG123
   //
@@ -56,6 +56,6 @@ $issabelpbx_conf =& issabelpbx_conf::create();
   $set['name'] = 'Convert Music Files to WAV';
   $set['description'] = 'When set to false, the MP3 files can be loaded and WAV files converted to MP3 in the MoH module. The default behavior of true assumes you have mpg123 loaded as well as sox and will convert MP3 files to WAV. This is highly recommended as MP3 files heavily tax the system and can cause instability on a busy phone system';
   $set['type'] = CONF_TYPE_BOOL;
-  $issabelpbx_conf->define_conf_setting('AMPMPG123',$set,true);
+  $tlaniapbx_conf->define_conf_setting('AMPMPG123',$set,true);
 
 needreload();

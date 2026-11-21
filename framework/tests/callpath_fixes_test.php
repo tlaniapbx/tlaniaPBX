@@ -8,7 +8,7 @@
  * de la interfaz de miembros de cola (entrada restringida en queues/page.queues.php).
  *
  * La mayoría de las correcciones están dentro de rutas de generación de dialplan/AGI que necesitan un
- * arranque completo de IssabelPBX (BD, AMI, astdb), así que se fijan a nivel de código fuente
+ * arranque completo de TlaniaPBX (BD, AMI, astdb), así que se fijan a nivel de código fuente
  * con las cadenas corregidas exactas; cada pieza que SÍ puede ejecutarse de forma independiente
  * (poda de opciones de ext_meetme, voicemail_get_title) se carga y
  * se ejercita directamente.
@@ -203,7 +203,7 @@ if (!function_exists('__')) {
 		return $msgid;
 	}
 }
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 require $root.'/framework/amp_conf/htdocs/admin/libraries/extensions.class.php';
 check('f11: "$stra[$i]" typo gone from extensions.class.php',
 	strpos(src('framework/amp_conf/htdocs/admin/libraries/extensions.class.php'), '$stra[$i]') === false);
@@ -248,7 +248,7 @@ if ($icd !== null) {
 	check('f4b: ivr_change_destination binds ? placeholders with an IsError check',
 		strpos($icd, 'UPDATE ivr_entries SET dest = ? WHERE dest = ?') !== false
 		&& strpos($icd, 'array($new_dest, $old_dest)') !== false
-		&& strpos($icd, 'die_issabelpbx(') !== false);
+		&& strpos($icd, 'die_tlaniapbx(') !== false);
 }
 
 $ide = func_src('ivr/functions.inc.php', 'ivr_delete');
@@ -278,7 +278,7 @@ if ($fcd !== null) {
 	check('f4b: findmefollow_change_destination binds ? placeholders with an IsError check',
 		strpos($fcd, 'UPDATE findmefollow SET postdest = ? WHERE postdest = ?') !== false
 		&& strpos($fcd, 'array($new_dest, $old_dest)') !== false
-		&& strpos($fcd, 'die_issabelpbx(') !== false);
+		&& strpos($fcd, 'die_tlaniapbx(') !== false);
 }
 
 $fck = func_src('findmefollow/functions.inc.php', 'findmefollow_check_destinations');
@@ -330,7 +330,7 @@ if ($pgc !== null) {
 	check('f4b: paging_get_config binds the page group via getCol params',
 		strpos($pgc, 'SELECT ext FROM paging_groups WHERE page_number = ?') !== false
 		&& strpos($pgc, 'getCol($sql, 0, array($grp))') !== false
-		&& strpos($pgc, 'die_issabelpbx(') !== false);
+		&& strpos($pgc, 'die_tlaniapbx(') !== false);
 }
 
 /* interfaz de miembro de cola: segura por construcción (restringida en la entrada), fijada */
@@ -446,7 +446,7 @@ check('f4c: paging_get_devs binds the group parameter', strpos($paging_src, 'pag
 $fmf_get = func_src('findmefollow/functions.inc.php', 'findmefollow_get');
 // escapeSimple sigue permitido SOLO para valores de ASTDB (database_put de AMI), nunca para SQL
 check('f4c: findmefollow_get binds grpnum at both SQL queries (no $db->escapeSimple interpolation)', $fmf_get !== null && strpos($fmf_get, '$db->escapeSimple') === false && strpos($fmf_get, 'WHERE grpnum = ?') !== false && strpos($fmf_get, '`extension` = ?') !== false);
-check('f4c: findmefollow_get fails loudly on DB errors', $fmf_get !== null && strpos($fmf_get, 'die_issabelpbx') !== false);
+check('f4c: findmefollow_get fails loudly on DB errors', $fmf_get !== null && strpos($fmf_get, 'die_tlaniapbx') !== false);
 check('no unexpected PHP diagnostics during the test', $php_messages === 0);
 
 exit($failures === 0 ? 0 : 1);

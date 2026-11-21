@@ -48,7 +48,7 @@ class xml2Array {
 		
 			$this->strXmlData = xml_parse($this->resParser,$strInputXML );
 			if(!$this->strXmlData) {
-				die_issabelpbx(sprintf("XML error: %s at line %d",
+				die_tlaniapbx(sprintf("XML error: %s at line %d",
 			xml_error_string(xml_get_error_code($this->resParser)),
 			xml_get_current_line_number($this->resParser)));
 			}
@@ -63,7 +63,7 @@ class xml2Array {
 		
 		//evitar desbordamientos de búfer de PHP_INT_MAX en las
 		//claves del array, así
-		//que reiniciar las claves del array (ISSABELPBX-6411)
+		//que reiniciar las claves del array (TLANIAPBX-6411)
 		$this->arrOutput = array_values($this->arrOutput);
 		array_push($this->arrOutput,$tag);
 	}

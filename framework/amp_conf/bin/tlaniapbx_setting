@@ -1,7 +1,7 @@
 #!/usr/bin/php -q
 <?php 
 /*
-// Script de línea de comandos issabelpbx_setting
+// Script de línea de comandos tlaniapbx_setting
 *
 * (c) 2011 Philippe Lindheimer
 * 
@@ -17,10 +17,10 @@
 */
 
 $restrict_mods = true;
-$bootstrap_settings['issabelpbx_auth'] = false;
+$bootstrap_settings['tlaniapbx_auth'] = false;
 $bootstrap_settings['skip_astman'] = true;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-	include_once('/etc/asterisk/issabelpbx.conf');
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+	include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 if ($argc != 3) {
@@ -39,7 +39,7 @@ $keyword = $argv[1];
 $value_from_stdin = ($argv[2] === '-');
 $value = $argv[2];
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 /* Esto puede no funcionar en todas partes, pero es un primer
  * intento. Comprobamos nuestro usuario; si se ejecuta como root y no explícitamente
@@ -51,7 +51,7 @@ $issabelpbx_conf =& issabelpbx_conf::create();
  */
 $user = trim((string) shell_exec("whoami"));
 $sudo_command = trim(getenv('SUDO_COMMAND'));
-$web_user = $issabelpbx_conf->get_conf_setting('AMPASTERISKWEBUSER');
+$web_user = $tlaniapbx_conf->get_conf_setting('AMPASTERISKWEBUSER');
 exec("id $web_user 2>&1", $null, $retvar);
 if ($web_user != "" && $retvar == 0 && $user == 'root' && $sudo_command == '') {
   out(sprintf(_("trying to run as user %s:"),$web_user));
@@ -65,7 +65,7 @@ if ($value_from_stdin) {
   $value = $line === false ? '' : rtrim($line, "\r\n");
 }
 
-if (!$issabelpbx_conf->amportal_canwrite()) {
+if (!$tlaniapbx_conf->amportal_canwrite()) {
   out(_("Running in crippled mode becaue amportal.conf is not writeable"));
   out(sprintf(_("%s can't be used in this mode, you should make amportal.conf"),$argv[0]));
   out(_("writeable or change the setting directly in amportal.conf"));
@@ -73,7 +73,7 @@ if (!$issabelpbx_conf->amportal_canwrite()) {
   exit(2);
 }
 
-if (!$issabelpbx_conf->conf_setting_exists($keyword)) {
+if (!$tlaniapbx_conf->conf_setting_exists($keyword)) {
   out(_("Unknown Setting:") . ' ' . $keyword);
   out('');
   exit(10);
@@ -83,7 +83,7 @@ if (!$issabelpbx_conf->conf_setting_exists($keyword)) {
 $is_secret = (bool) preg_match('/PASS|SECRET/i', $keyword);
 $shown_value = $is_secret ? '********' : $value;
 
-$cur_value = $issabelpbx_conf->get_conf_setting($keyword);
+$cur_value = $tlaniapbx_conf->get_conf_setting($keyword);
 $shown_cur_value = $is_secret ? '********' : $cur_value;
 if ($cur_value == $value) {
   out(sprintf(_("[%s] already set to [%s]"),$keyword, $shown_value));
@@ -91,8 +91,8 @@ if ($cur_value == $value) {
   exit;
 }
 
-$issabelpbx_conf->set_conf_values(array($keyword => trim($value)),false,true);
-$status = $issabelpbx_conf->get_last_update_status();
+$tlaniapbx_conf->set_conf_values(array($keyword => trim($value)),false,true);
+$status = $tlaniapbx_conf->get_last_update_status();
 // Los ajustes con efectos secundarios (p. ej. AMPMGRPASS) actualizan otros ajustes desde
 // set_conf_values(), que reinicia el hash de estado: sin entrada significa sin rechazo.
 $key_status = isset($status[$keyword]) ? $status[$keyword] : array('orig_value' => $value, 'saved_value' => $value, 'msg' => '');
@@ -102,7 +102,7 @@ if ($key_status['orig_value'] != $key_status['saved_value']) {
   out('');
   exit(10);
 }
-$issabelpbx_conf->commit_conf_settings();
+$tlaniapbx_conf->commit_conf_settings();
 
 out(sprintf(_("[%s] changed from previous value: [%s] to new value: [%s]"),$keyword, $shown_cur_value, $shown_value));
 out('');

@@ -143,7 +143,7 @@ msgid "Admin"
 msgstr ""
 
 msgid ""
-"Provides a phonebook for IssabelPBX, it can be used as base for Caller ID "
+"Provides a phonebook for TlaniaPBX, it can be used as base for Caller ID "
 "Lookup and Speed Dial"
 msgstr ""
 

@@ -3,7 +3,7 @@
 Prueba con un gateway real: Grandstream **GXW410x** (4 líneas FXO, firmware
 1.4.1.5) en `172.16.20.160`. Su cuenta 1 (`trunk1`) da servicio a otra central
 (`172.16.20.1`) y **no se toca**; la cuenta 2 (`trunk2`, canal/línea 2) se registra
-en el Issabel nuevo (`172.16.20.122`, interfaz `ens19`).
+en el Tlania nuevo (`172.16.20.122`, interfaz `ens19`).
 
 ## Configuración de partida (chan_sip, en la otra central)
 
@@ -38,11 +38,11 @@ asterisk -rx "pjsip show endpoint trunk2" | grep -E "context|allow|direct_media"
 asterisk -rx "pjsip show aor trunk2" | grep max_contacts      # 1
 ```
 
-Automatizar la GUI de issabelPBX con `curl` requiere la cabecera `Referer` del
+Automatizar la GUI de tlaniaPBX con `curl` requiere la cabecera `Referer` del
 mismo sitio (`-e https://<servidor>/admin/config.php`): la GUI se protege de CSRF
 con `CHECKREFERER` y descarta en silencio un POST sin ella.
 
-### Corregido en issabelPBX 2.12.0-9
+### Corregido en tlaniaPBX 2.12.0-9
 
 Una troncal `Receive` sin servidor ni `match` generaba una sección `identify` vacía
 y Asterisk registraba en cada recarga:
@@ -109,7 +109,7 @@ SIP/2.0 200 OK
 ```
 
 CDR en `asteriskcdrdb.cdr`: `ANSWERED`, duración 10 s. La salida por la línea 2
-del gateway funciona desde el Issabel nuevo sin tocar la cuenta 1.
+del gateway funciona desde el Tlania nuevo sin tocar la cuenta 1.
 
 ## Reinicio del gateway y registro
 
@@ -134,8 +134,8 @@ sigue como estaba (apunta a `172.16.20.1`, que la usa sin registro).
 reemplaza `install_amp`):
 
 ```
-; Issabel install test: two-way audio check through a trunk (echo test, 60 s max, recorded)
-[issabel-test-echo]
+; Tlania install test: two-way audio check through a trunk (echo test, 60 s max, recorded)
+[tlania-test-echo]
 exten => s,1,Answer()
  same => n,Set(TIMEOUT(absolute)=60)
  same => n,MixMonitor(/var/spool/asterisk/monitor/test-echo-${UNIQUEID}.wav)
@@ -146,7 +146,7 @@ exten => s,1,Answer()
 
 ```sh
 asterisk -rx "dialplan reload"
-asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@172.16.20.160:5062 extension s@issabel-test-echo"
+asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@172.16.20.160:5062 extension s@tlania-test-echo"
 asterisk -rx "pjsip show channelstats"      # durante la llamada
 ```
 
@@ -171,13 +171,13 @@ Settings → Unconditional Call Forward to VoIP**:
 | Campo | Original | Nuevo |
 |---|---|---|
 | User ID (`P3607`) | `ch1-4:400;` | sin cambio (las entrantes llegan al DID `400`) |
-| SIP Server (`P3306`) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = 172.16.20.1) | `ch1:p1;ch2:p2;ch3-4:p1;` (solo la línea 2 a la cuenta 2 = Issabel) |
+| SIP Server (`P3306`) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = 172.16.20.1) | `ch1:p1;ch2:p2;ch3-4:p1;` (solo la línea 2 a la cuenta 2 = Tlania) |
 | SIP Destination Port (`P3307`) | `ch1-4:5060;` | sin cambio |
 
 Se envía solo `P3306` y se reinicia el gateway (corta la cuenta 1 durante el
 reinicio). Las líneas 1, 3 y 4 siguen entrando a 172.16.20.1.
 
-### Issabel: ruta entrante
+### Tlania: ruta entrante
 
 Conectividad → Rutas entrantes: DID `400`, descripción `Linea 2 GXW4104`,
 grabación `Force`, destino **Feature Code Admin → Echo Test <*43>**.
@@ -230,9 +230,9 @@ valores del respaldo inicial, y el gateway se reinició para aplicarlos:
 
 Estado después del reinicio: cuenta 1 `trunk1` y cuenta 2 `trunk2` sin registro,
 como al principio. La contraseña de autenticación de la cuenta 2 (`P3121`) no se pudo
-restaurar porque el gateway no la muestra; queda la que se usó con Issabel (la cuenta
+restaurar porque el gateway no la muestra; queda la que se usó con Tlania (la cuenta
 2 nunca estuvo registrada en 172.16.20.1).
 
-En Issabel la troncal `trunk2` y la ruta entrante DID 400 siguen configuradas; el
+En Tlania la troncal `trunk2` y la ruta entrante DID 400 siguen configuradas; el
 contacto registrado expira solo y la troncal queda no disponible hasta que el gateway
 vuelva a apuntar a 172.16.20.122.

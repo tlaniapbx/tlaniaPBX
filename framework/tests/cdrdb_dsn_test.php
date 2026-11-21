@@ -3,7 +3,7 @@
  * Prueba determinista de la construcción del DSN de la base de datos CDR compartida por
  * libraries/db_connect.php (AMPDB), bootstrap.php ($cdrdb),
  * backup/bin/restore.php y el módulo cdr (page.cdr.php, install.php):
- * issabelpbx_db_host_dsn() divide el ajuste de host e issabelpbx_cdrdb_dsn()
+ * tlaniapbx_db_host_dsn() divide el ajuste de host e tlaniapbx_cdrdb_dsn()
  * construye el DSN en arreglo de bootstrap/restore. Ambos viven en libraries/db_host_dsn.php
  * (solo definiciones de función), que se carga directamente.
  *
@@ -31,15 +31,15 @@ function check($name, $ok, $detail = '') {
 }
 
 require_once $helpers;
-foreach (array('issabelpbx_db_host_dsn', 'issabelpbx_cdrdb_dsn') as $fn) {
+foreach (array('tlaniapbx_db_host_dsn', 'tlaniapbx_cdrdb_dsn') as $fn) {
 	check("libraries/db_host_dsn.php defines $fn()", function_exists($fn));
 }
-if (!function_exists('issabelpbx_db_host_dsn') || !function_exists('issabelpbx_cdrdb_dsn')) {
+if (!function_exists('tlaniapbx_db_host_dsn') || !function_exists('tlaniapbx_cdrdb_dsn')) {
 	echo "$failures FAILED\n";
 	exit(1);
 }
 
-// issabelpbx_db_host_dsn(): cada forma de host aceptada
+// tlaniapbx_db_host_dsn(): cada forma de host aceptada
 $hosts = array(
 	'plain host'       => array('db.example.com', array('hostspec' => 'db.example.com')),
 	'host:port'        => array('db.example.com:3307', array('hostspec' => 'db.example.com', 'port' => 3307)),
@@ -50,7 +50,7 @@ $hosts = array(
 		array('protocol' => 'unix', 'hostspec' => 'localhost', 'socket' => '/var/lib/mysql/mysql.sock')),
 );
 foreach ($hosts as $label => $case) {
-	$got = issabelpbx_db_host_dsn($case[0]);
+	$got = tlaniapbx_db_host_dsn($case[0]);
 	check("host $label", $got === $case[1], var_export($got, true));
 }
 
@@ -62,10 +62,10 @@ $base = array(
 );
 function cdrdb($overrides) {
 	global $base;
-	return issabelpbx_cdrdb_dsn(array_merge($base, $overrides));
+	return tlaniapbx_cdrdb_dsn(array_merge($base, $overrides));
 }
 
-// issabelpbx_cdrdb_dsn(): semántica de bootstrap/restore
+// tlaniapbx_cdrdb_dsn(): semántica de bootstrap/restore
 $dsn = cdrdb(array());
 check('defaults: mysql engine maps to mysqli', $dsn['phptype'] === 'mysqli', var_export($dsn, true));
 check('defaults: AMPDB host/user/password, port 3306, asteriskcdrdb',
@@ -98,23 +98,23 @@ check('no PHP messages', empty($php_messages), implode(' | ', $php_messages));
 // Todo llamador pasa por los ayudantes compartidos, ninguno conserva su propia expresión regular
 // host:puerto; db_connect.php y bootstrap.php cargan primero el archivo del ayudante.
 $callers = array(
-	'framework/amp_conf/htdocs/admin/libraries/db_connect.php' => 'issabelpbx_db_host_dsn(',
-	'framework/amp_conf/htdocs/admin/bootstrap.php' => 'issabelpbx_cdrdb_dsn(',
-	'backup/bin/restore.php' => 'issabelpbx_cdrdb_dsn(',
-	'cdr/page.cdr.php' => 'issabelpbx_db_host_dsn(',
-	'cdr/install.php' => 'issabelpbx_db_host_dsn(',
+	'framework/amp_conf/htdocs/admin/libraries/db_connect.php' => 'tlaniapbx_db_host_dsn(',
+	'framework/amp_conf/htdocs/admin/bootstrap.php' => 'tlaniapbx_cdrdb_dsn(',
+	'backup/bin/restore.php' => 'tlaniapbx_cdrdb_dsn(',
+	'cdr/page.cdr.php' => 'tlaniapbx_db_host_dsn(',
+	'cdr/install.php' => 'tlaniapbx_db_host_dsn(',
 );
 foreach ($callers as $file => $call) {
 	$src = file_get_contents($repo.'/'.$file);
 	check("$file calls $call...)", substr_count($src, $call) >= 1);
 	check("$file has no own host:port regex", strpos($src, "'/^([^:]+):(\\d+)$/'") === false);
-	check("$file defines no helper of its own", strpos($src, 'function issabelpbx_db_host_dsn') === false
-		&& strpos($src, 'function issabelpbx_cdrdb_dsn') === false);
+	check("$file defines no helper of its own", strpos($src, 'function tlaniapbx_db_host_dsn') === false
+		&& strpos($src, 'function tlaniapbx_cdrdb_dsn') === false);
 }
 foreach (array('framework/amp_conf/htdocs/admin/libraries/db_connect.php', 'framework/amp_conf/htdocs/admin/bootstrap.php') as $file) {
 	$src = file_get_contents($repo.'/'.$file);
 	$load = strpos($src, "/db_host_dsn.php');");
-	$connect = strpos($src, 'issabelpbx_db_host_dsn(') !== false ? strpos($src, 'issabelpbx_db_host_dsn(') : strpos($src, 'db_connect.php\');');
+	$connect = strpos($src, 'tlaniapbx_db_host_dsn(') !== false ? strpos($src, 'tlaniapbx_db_host_dsn(') : strpos($src, 'db_connect.php\');');
 	check("$file loads db_host_dsn.php before using it", $load !== false && $connect !== false && $load < $connect);
 }
 

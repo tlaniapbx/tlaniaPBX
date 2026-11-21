@@ -4,7 +4,7 @@
 //  Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
 //  Copyright 2017 Issabel Foundation
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $get_vars = array(
 				'action' 		=> '',

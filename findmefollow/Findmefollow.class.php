@@ -2,16 +2,16 @@
 // vim: set ai ts=4 sw=4 ft=php:
 
 class Findmefollow implements BMO {
-	public $IssabelPBX;
+	public $TlaniaPBX;
 	public $db;
 
-	public function __construct($issabelpbx = null) {
-		if ($issabelpbx == null) {
-			throw new Exception("Not given a IssabelPBX Object");
+	public function __construct($tlaniapbx = null) {
+		if ($tlaniapbx == null) {
+			throw new Exception("Not given a TlaniaPBX Object");
 		}
 
-		$this->IssabelPBX = $issabelpbx;
-		$this->db = $issabelpbx->Database;
+		$this->TlaniaPBX = $tlaniapbx;
+		$this->db = $tlaniapbx->Database;
 	}
 
 	public function doConfigPageInit($page) {
@@ -42,7 +42,7 @@ class Findmefollow implements BMO {
 	 * @return bool True si está confirmado, False si no
 	 */
 	function getConfirm($exten) {
-		$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/grpconf");
+		$response = $this->TlaniaPBX->astman->database_get("AMPUSER","$exten/followme/grpconf");
 		return preg_match("/ENABLED/",$response);
 	}
 
@@ -54,7 +54,7 @@ class Findmefollow implements BMO {
 	 */
 	function setConfirm($exten,$follow_me_confirm) {
 		$value = ($follow_me_confirm)?'ENABLED':'DISABLED';
-		$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/grpconf", $value);
+		$this->TlaniaPBX->astman->database_put('AMPUSER', "$exten/followme/grpconf", $value);
 	}
 
 	/*
@@ -64,7 +64,7 @@ class Findmefollow implements BMO {
 	 * @param $follow_me_list Lista de Follow Me
 	 */
 	function setList($exten,$follow_me_list) {
-		$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/grplist", $follow_me_list);
+		$this->TlaniaPBX->astman->database_put('AMPUSER', "$exten/followme/grplist", $follow_me_list);
 	}
 
 	/*
@@ -74,7 +74,7 @@ class Findmefollow implements BMO {
 	 * @return $data lista de follow me si está establecida
 	 */
 	function getList($exten) {
-		$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/grplist");
+		$response = $this->TlaniaPBX->astman->database_get("AMPUSER","$exten/followme/grplist");
 		return preg_replace("/[^0-9*\-+]/", "", $response);
 	}
 
@@ -85,7 +85,7 @@ class Findmefollow implements BMO {
 	 * @param $follow_me_listring_time Tiempo de timbrado de la lista
 	 */
 	function setListRingTime($exten,$follow_me_listring_time) {
-		$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/grptime", $follow_me_listring_time);
+		$this->TlaniaPBX->astman->database_put('AMPUSER', "$exten/followme/grptime", $follow_me_listring_time);
 	}
 
 	/*
@@ -95,7 +95,7 @@ class Findmefollow implements BMO {
 	 * @return $number tiempo de timbrado de la lista de follow me si está establecido
 	 */
 	function getListRingTime($exten) {
-		$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/grptime");
+		$response = $this->TlaniaPBX->astman->database_get("AMPUSER","$exten/followme/grptime");
 		return is_numeric($response) ? $response : '';
 	}
 
@@ -106,7 +106,7 @@ class Findmefollow implements BMO {
 	 * @param $follow_me_prering_time Tiempo de pre-timbrado
 	 */
 	function setPreRingTime($exten,$follow_me_prering_time) {
-		$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/prering", $follow_me_prering_time);
+		$this->TlaniaPBX->astman->database_put('AMPUSER', "$exten/followme/prering", $follow_me_prering_time);
 	}
 
 	/*
@@ -116,7 +116,7 @@ class Findmefollow implements BMO {
 	 * @return $number tiempo de pre-timbrado de follow me si está establecido
 	 */
 	function getPreRingTime($exten) {
-		$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/prering");
+		$response = $this->TlaniaPBX->astman->database_get("AMPUSER","$exten/followme/prering");
 		return is_numeric($response) ? $response : '';
 	}
 
@@ -128,18 +128,18 @@ class Findmefollow implements BMO {
 	 */
 	function setDDial($exten,$follow_me_ddial) {
 		$value_opt = ($follow_me_ddial)?'DIRECT':'EXTENSION';
-		$response = $this->IssabelPBX->astman->database_put('AMPUSER',"$exten/followme/ddial",$value_opt);
+		$response = $this->TlaniaPBX->astman->database_put('AMPUSER',"$exten/followme/ddial",$value_opt);
 
 		// Ahora que se estableció el estado (DIRECT está habilitado, EXTENSION deshabilitado)
 		// Obtener primero los dispositivos asociados con este usuario y luego se establecerán todos según se necesite
 		//
 		//
-		if ($this->IssabelPBX->Config->get_conf_setting('USEDEVSTATE')) {
+		if ($this->TlaniaPBX->Config->get_conf_setting('USEDEVSTATE')) {
 			$value_opt = ($follow_me_ddial)?'BUSY':'NOT_INUSE';
-			$devices = $this->IssabelPBX->astman->database_get("AMPUSER",$exten."/device");
+			$devices = $this->TlaniaPBX->astman->database_get("AMPUSER",$exten."/device");
 			$device_arr = explode('&',$devices);
 			foreach ($device_arr as $device) {
-				$this->IssabelPBX->astman->set_global($this->IssabelPBX->Config->get_conf_setting('AST_FUNC_DEVICE_STATE') . "(Custom:FOLLOWME$device)", $value_opt);
+				$this->TlaniaPBX->astman->set_global($this->TlaniaPBX->Config->get_conf_setting('AST_FUNC_DEVICE_STATE') . "(Custom:FOLLOWME$device)", $value_opt);
 			}
 		}
 	}
@@ -151,19 +151,19 @@ class Findmefollow implements BMO {
 	 * @return $data configuración de ddial de follow me
 	 */
 	function getDDial($exten) {
-		$response = $this->IssabelPBX->astman->database_get("AMPUSER",$exten."/followme/ddial");
+		$response = $this->TlaniaPBX->astman->database_get("AMPUSER",$exten."/followme/ddial");
 		if (trim($response) == 'EXTENSION') {
 			return true;
 		} elseif (trim($response) == 'DIRECT') {
 			return false;
 		} else {
 			// Si llega aquí, followme no debe estar establecido, así que usar el valor predeterminado
-			return $this->IssabelPBX->Config->get_conf_setting('FOLLOWME_DISABLED') ? true : false;
+			return $this->TlaniaPBX->Config->get_conf_setting('FOLLOWME_DISABLED') ? true : false;
 		}
 	}
 
 	/*
-	 * Establece las configuraciones de Follow-Me en la base de datos MySQL de IssabelPBX
+	 * Establece las configuraciones de Follow-Me en la base de datos MySQL de TlaniaPBX
 	 *
 	 * @param $exten Extensión a modificar
 	 * @param $follow_me_prering_time Tiempo de pre-timbrado
@@ -206,17 +206,17 @@ class Findmefollow implements BMO {
 		}
 
 		if (!isset($results['strategy'])) {
-			$results['strategy'] = $this->IssabelPBX->Config->get_conf_setting('FOLLOWME_RG_STRATEGY');
+			$results['strategy'] = $this->TlaniaPBX->Config->get_conf_setting('FOLLOWME_RG_STRATEGY');
 		}
 
 		if ($check_astdb) {
-			if ($this->IssabelPBX->astman->Connected()) {
+			if ($this->TlaniaPBX->astman->Connected()) {
 				$astdb_prering = $this->getPreRingTime($grpnum);
 				$astdb_grptime = $this->getListRingTime($grpnum);
 				$astdb_grplist = $this->getList($grpnum);
 				$astdb_grpconf = $this->getConfirm($grpnum);
 
-				$astdb_changecid = strtolower($this->IssabelPBX->astman->database_get("AMPUSER",$grpnum."/followme/changecid"));
+				$astdb_changecid = strtolower($this->TlaniaPBX->astman->database_get("AMPUSER",$grpnum."/followme/changecid"));
 				switch($astdb_changecid) {
 					case 'default':
 					case 'did':
@@ -228,7 +228,7 @@ class Findmefollow implements BMO {
 						$astdb_changecid = 'default';
 				}
 				$results['changecid'] = $astdb_changecid;
-				$fixedcid = $this->IssabelPBX->astman->database_get("AMPUSER",$grpnum."/followme/fixedcid");
+				$fixedcid = $this->TlaniaPBX->astman->database_get("AMPUSER",$grpnum."/followme/fixedcid");
 				$results['fixedcid'] = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
 			}
 			$astdb_ddial = $this->getDDial($grpnum);
@@ -238,10 +238,10 @@ class Findmefollow implements BMO {
 			//
 			$changed=0;
 			if (!isset($results['pre_ring'])) {
-				$results['pre_ring'] = $astdb_prering = $this->IssabelPBX->Config->get_conf_setting('FOLLOWME_PRERING');
+				$results['pre_ring'] = $astdb_prering = $this->TlaniaPBX->Config->get_conf_setting('FOLLOWME_PRERING');
 			}
 			if (!isset($results['grptime'])) {
-				$results['grptime'] = $astdb_grptime = $this->IssabelPBX->Config->get_conf_setting('FOLLOWME_TIME');
+				$results['grptime'] = $astdb_grptime = $this->TlaniaPBX->Config->get_conf_setting('FOLLOWME_TIME');
 			}
 			if (!isset($results['grplist'])) {
 				$results['grplist'] = '';
@@ -329,8 +329,8 @@ class Findmefollow implements BMO {
 		$sth->execute(array($grpnum));
 
 
-		if ($this->IssabelPBX->astman->Connected()) {
-			$this->IssabelPBX->astman->database_deltree("AMPUSER/".$grpnum."/followme");
+		if ($this->TlaniaPBX->astman->Connected()) {
+			$this->TlaniaPBX->astman->database_deltree("AMPUSER/".$grpnum."/followme");
 		}
 	}
 }

@@ -1,10 +1,10 @@
 <?php
 //se habilitará cuando yo (u otra persona) lo revise para asegurar que no rompemos nada
-//require_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.php');
+//require_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.php');
 
-if (!function_exists('issabelpbx_amportal_setting')) {
+if (!function_exists('tlaniapbx_amportal_setting')) {
 	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
-	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * tlaniapbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
 	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
 	 * alrededor de "="), gana la última; un valor dentro de un único
 	 * par de comillas dobles o simples se toma literalmente; de lo contrario
@@ -15,7 +15,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
 	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
 	 * nunca un valor. */
-	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+	function tlaniapbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
 		$value = '';
@@ -42,7 +42,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 			$why = $lines === false ? "$file is not readable" : "$key is empty or not set in $file";
 			$stderr = defined('STDERR') ? STDERR : @fopen('php://stderr', 'w');
 			if ($stderr) {
-				@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
+				@fwrite($stderr, "tlaniapbx_amportal_setting: $key not loaded: $why\n");
 			}
 		}
 		return $value;
@@ -139,7 +139,7 @@ class Dir{
 			'hostspec' => $this->agi_get_var('AMPDBHOST'),
 			'database' => $this->agi_get_var('AMPDBNAME'),
 			'username' => $this->agi_get_var('AMPDBUSER'),
-			'password' => issabelpbx_amportal_setting('AMPDBPASS'),
+			'password' => tlaniapbx_amportal_setting('AMPDBPASS'),
 		);
 		$db=DB::connect($dsn);
 		return $db;

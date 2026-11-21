@@ -1,9 +1,9 @@
 #!/bin/bash
 # Verificación en vivo de TD-17: un fax real (SendFAX -> ReceiveFAX sobre canales Local) cuyo
 # caller-ID lleva sintaxis de shell debe llegar a fax2mail.php sin ejecutarla.
-# Temporal: instala el módulo fax de issabelPBX desde el árbol del repo, habilita fax
+# Temporal: instala el módulo fax de tlaniaPBX desde el árbol del repo, habilita fax
 # para 7902 y añade [td17-src] a extensions_custom.conf; todo se deshace al salir.
-# Uso (root): td17_fax.sh <ruta-al-árbol-de-issabelPBX>
+# Uso (root): td17_fax.sh <ruta-al-árbol-de-tlaniaPBX>
 set -u
 TREE=$1
 MODDIR=/var/www/html/admin/modules/fax
@@ -12,7 +12,7 @@ SPOOL=/var/spool/asterisk/tmp
 CUSTOM=/etc/asterisk/extensions_custom.conf
 W=$(mktemp -d)
 MA="runuser -u asterisk -- $BIN/module_admin"
-MYSQL_PWD=$(sed -n 's/^[[:space:]]*mysqlrootpwd[[:space:]]*=[[:space:]]*//p' /etc/issabel.conf | head -1); export MYSQL_PWD
+MYSQL_PWD=$(sed -n 's/^[[:space:]]*mysqlrootpwd[[:space:]]*=[[:space:]]*//p' /etc/tlania.conf | head -1); export MYSQL_PWD
 sqlq() { mariadb -uroot -N asterisk -e "$1"; }
 had_mod=$([ -d $MODDIR ] && echo y)
 had_bin=$([ -e $BIN/fax2mail.php ] && echo y)
@@ -45,7 +45,7 @@ asterisk -rx "dialplan show h@ext-fax" > $W/h.txt
 check "ext-fax h: System() gets the caller-id through FILTER()" "$(grep -q 'fax2mail.php' $W/h.txt && grep -q 'FILTER(' $W/h.txt && echo 0 || echo 1)" "$(grep -m1 System $W/h.txt | cut -c1-160)"
 
 # 2. una página de fax real (TIFF G3, 204x196 dpi, 1728 px de ancho)
-printf '%%!PS\n/Helvetica findfont 48 scalefont setfont 100 1500 moveto (Issabel TD-17 fax test) show showpage\n' > $W/page.ps
+printf '%%!PS\n/Helvetica findfont 48 scalefont setfont 100 1500 moveto (Tlania TD-17 fax test) show showpage\n' > $W/page.ps
 gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=tiffg3 -r204x196 -g1728x2156 -sOutputFile=$SPOOL/td17.tif $W/page.ps
 chown asterisk:asterisk $SPOOL/td17.tif
 check "test page generated" "$([ -s $SPOOL/td17.tif ] && echo 0 || echo 1)" ""

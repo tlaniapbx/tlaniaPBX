@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for dashboard
+# TlaniaPBX language template for dashboard
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
@@ -75,7 +75,7 @@ msgid ""
 "CPU, Memory, Disks, Network, and processes."
 msgstr ""
 
-msgid "IssabelPBX System Status"
+msgid "TlaniaPBX System Status"
 msgstr ""
 
 msgid "Dashboard Info Update Frequency"
@@ -164,7 +164,7 @@ msgstr ""
 msgid "transmit"
 msgstr ""
 
-msgid "IssabelPBX Statistics"
+msgid "TlaniaPBX Statistics"
 msgstr ""
 
 msgid "Total active calls"
@@ -179,7 +179,7 @@ msgstr ""
 msgid "Total active channels"
 msgstr ""
 
-msgid "IssabelPBX Connections"
+msgid "TlaniaPBX Connections"
 msgstr ""
 
 msgid "IP Phones Online"
@@ -226,7 +226,7 @@ msgid "Asterisk Manager Proxy is running"
 msgstr ""
 
 msgid ""
-"Asterisk Manager Proxy is not running, IssabelPBX will fall back to using "
+"Asterisk Manager Proxy is not running, TlaniaPBX will fall back to using "
 "Asterisk directly, which may result in poor performance"
 msgstr ""
 
@@ -285,7 +285,7 @@ msgstr ""
 msgid "Notice"
 msgstr ""
 
-msgid "IssabelPBX Notices"
+msgid "TlaniaPBX Notices"
 msgstr ""
 
 msgid "Delete this"

@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2006-2014 Schmooze Com Inc.
 //
 function announcement_destinations() {
@@ -134,7 +134,7 @@ function announcement_list() {
 	$sql = "SELECT announcement_id, description, recording_id, allow_skip, post_dest, return_ivr, noanswer, repeat_msg, tts_lang, tts_text FROM announcement ORDER BY description ";
 	$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($results)) {
-		die_issabelpbx($results->getMessage()."<br><br>Error selecting from announcement");	
+		die_tlaniapbx($results->getMessage()."<br><br>Error selecting from announcement");	
 	}
 
 	// Hacer el arreglo compatible hacia atrás.
@@ -161,7 +161,7 @@ function announcement_get($announcement_id) {
     $sql = "SELECT announcement_id, description, recording_id, allow_skip, post_dest, return_ivr, noanswer, repeat_msg, tts_lang, tts_text FROM announcement WHERE announcement_id = '".$db->escapeSimple($announcement_id)."'";
     $row = $db->getRow($sql,DB_FETCHMODE_ASSOC);
     if(DB::IsError($row)) {
-        die_issabelpbx($row->getMessage()."<br><br>Error selecting row from announcement");    
+        die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from announcement");    
     }
     // Se agregó la consulta asociativa arriba, pero se restauraron los índices posicionales para mantener la compatibilidad hacia atrás
     //
@@ -204,7 +204,7 @@ function announcement_add($description, $recording_id, $allow_skip, $post_dest, 
         ")";
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
     $id = $db->insert_id();
     return $id;
@@ -215,7 +215,7 @@ function announcement_delete($announcement_id) {
     $sql = "DELETE FROM announcement WHERE announcement_id = ".$db->escapeSimple($announcement_id);
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
     
 }
@@ -237,7 +237,7 @@ function announcement_edit($announcement_id, $description, $recording_id, $allow
         "WHERE announcement_id = ".$db->escapeSimple($announcement_id);
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 

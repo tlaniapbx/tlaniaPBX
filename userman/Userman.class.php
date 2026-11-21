@@ -7,32 +7,32 @@
 class Userman implements BMO {
 	private $registeredFunctions = array();
 	private $message = '';
-	private $userTable = 'issabelpbx_users';
-	private $userSettingsTable = 'issabelpbx_users_settings';
-	private $brand = 'IssabelPBX';
+	private $userTable = 'tlaniapbx_users';
+	private $userSettingsTable = 'tlaniapbx_users_settings';
+	private $brand = 'TlaniaPBX';
 	private $db;
-	private $IssabelPBX;
+	private $TlaniaPBX;
 
-	public function __construct($issabelpbx = null) {
-		if ($issabelpbx == null) {
+	public function __construct($tlaniapbx = null) {
+		if ($tlaniapbx == null) {
 			include(dirname(__FILE__).'/DB_Helper.class.php');
 			$this->db = new Database();
 		} else {
-			$this->IssabelPBX = $issabelpbx;
-			$this->db = $issabelpbx->Database;
+			$this->TlaniaPBX = $tlaniapbx;
+			$this->db = $tlaniapbx->Database;
 		}
 
-		if (!defined('DASHBOARD_ISSABELPBX_BRAND')) {
-			if (!empty($_SESSION['DASHBOARD_ISSABELPBX_BRAND'])) {
-				define('DASHBOARD_ISSABELPBX_BRAND', $_SESSION['DASHBOARD_ISSABELPBX_BRAND']);
+		if (!defined('DASHBOARD_TLANIAPBX_BRAND')) {
+			if (!empty($_SESSION['DASHBOARD_TLANIAPBX_BRAND'])) {
+				define('DASHBOARD_TLANIAPBX_BRAND', $_SESSION['DASHBOARD_TLANIAPBX_BRAND']);
 			} else {
-				define('DASHBOARD_ISSABELPBX_BRAND', 'IssabelPBX');
+				define('DASHBOARD_TLANIAPBX_BRAND', 'TlaniaPBX');
 			}
 		} else {
-			$_SESSION['DASHBOARD_ISSABELPBX_BRAND'] = DASHBOARD_ISSABELPBX_BRAND;
+			$_SESSION['DASHBOARD_TLANIAPBX_BRAND'] = DASHBOARD_TLANIAPBX_BRAND;
 		}
 
-		$this->brand = DASHBOARD_ISSABELPBX_BRAND;
+		$this->brand = DASHBOARD_TLANIAPBX_BRAND;
 	}
 
 	function &create() {
@@ -160,14 +160,14 @@ class Userman implements BMO {
 			return __("Module Core is disabled. Please enable it");
 		}
 		global $module_hook;
-		if (!defined('DASHBOARD_ISSABELPBX_BRAND')) {
-			if (!empty($_SESSION['DASHBOARD_ISSABELPBX_BRAND'])) {
-				define('DASHBOARD_ISSABELPBX_BRAND', $_SESSION['DASHBOARD_ISSABELPBX_BRAND']);
+		if (!defined('DASHBOARD_TLANIAPBX_BRAND')) {
+			if (!empty($_SESSION['DASHBOARD_TLANIAPBX_BRAND'])) {
+				define('DASHBOARD_TLANIAPBX_BRAND', $_SESSION['DASHBOARD_TLANIAPBX_BRAND']);
 			} else {
-				define('DASHBOARD_ISSABELPBX_BRAND', 'IssabelPBX');
+				define('DASHBOARD_TLANIAPBX_BRAND', 'TlaniaPBX');
 			}
 		} else {
-			$_SESSION['DASHBOARD_ISSABELPBX_BRAND'] = DASHBOARD_ISSABELPBX_BRAND;
+			$_SESSION['DASHBOARD_TLANIAPBX_BRAND'] = DASHBOARD_TLANIAPBX_BRAND;
 		}
 		$action = !empty($_REQUEST['action']) ? $_REQUEST['action'] : '';
 		$html = '';

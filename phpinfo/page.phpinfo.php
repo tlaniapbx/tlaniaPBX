@@ -1,5 +1,5 @@
 <?php /*$Id*/
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /* 
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of version 2 the GNU General Public

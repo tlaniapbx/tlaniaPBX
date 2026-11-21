@@ -6,9 +6,9 @@
 #    pasan por install_file_ops(), que los ejecuta como el usuario asterisk cuando
 #    quien llama es root y nunca escribe a través de un enlace simbólico plantado en el
 #    destino (el archivo temporal + rename reemplaza el propio enlace);
-#  - los scripts de actualización de versiones antiguas cargan issabelpbx_conf.class.php desde el
+#  - los scripts de actualización de versiones antiguas cargan tlaniapbx_conf.class.php desde el
 #    árbol fuente propiedad de root, nunca desde AMPWEBROOT;
-#  - los pasos fallidos de issabelpbx_setting / module_admin / cp y los cambios de
+#  - los pasos fallidos de tlaniapbx_setting / module_admin / cp y los cambios de
 #    privilegios rechazados se informan como ERROR y hacen que install_amp termine con 1.
 # Root se simula con unshare -r (uid 0 en un espacio de nombres de usuario, donde el
 # cambio a otro usuario no puede ocurrir): la escritura debe fallar entonces, no caer
@@ -19,7 +19,7 @@
 
 here=$(cd "$(dirname "$0")" && pwd)
 installamp="$here/../install_amp"
-lib="$here/../libissabelpbx.install.php"
+lib="$here/../libtlaniapbx.install.php"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -76,7 +76,7 @@ check "recursive_copy: an existing .conf (not ASTETCDIR config) is replaced, no 
 # --make-links (instalaciones de desarrollo): los enlaces se siguen creando, los plantados se reemplazan
 t="$tmp/links"; mk_tree "$t"
 out=$(cd "$t" && php -r "$php_copy" "$lib" "src" "$t/dst" 1 2>&1)
-# (los enlaces apuntan a dirname(libissabelpbx.install.php)/<origen>, ya que install_amp
+# (los enlaces apuntan a dirname(libtlaniapbx.install.php)/<origen>, ya que install_amp
 # se ejecuta desde su propio directorio)
 [ "$(cat "$t/outside/a")" = victim-a ] && [ -L "$t/dst/a.txt" ] &&
 	[ "$(readlink "$t/dst/a.txt")" = "$(cd "$here/.." && pwd -P)/src/a.txt" ]
@@ -157,9 +157,9 @@ bad=$(grep -nE "(include|require)(_once)? ?\(? ?\\\$amp_conf\['AMPWEBROOT'\]" "$
 check "upgrades: no include from AMPWEBROOT" $? "$bad"
 for v in 2.10.1 2.11.0.47 2.12.0.0; do
 	f="$here/../upgrades/$v/migration.php"
-	grep -qF "__DIR__.'/../../amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php'" "$f" &&
-		[ -f "$here/../upgrades/$v/../../amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php" ]
-	check "upgrades/$v: issabelpbx_conf.class.php from the source tree" $?
+	grep -qF "__DIR__.'/../../amp_conf/htdocs/admin/libraries/tlaniapbx_conf.class.php'" "$f" &&
+		[ -f "$here/../upgrades/$v/../../amp_conf/htdocs/admin/libraries/tlaniapbx_conf.class.php" ]
+	check "upgrades/$v: tlaniapbx_conf.class.php from the source tree" $?
 done
 ! grep -qE 'file_put_contents\(\$amp_conf\[.ASTETCDIR.\]' "$here/../upgrades/2.10.1/migration.php" &&
 	grep -q 'install_write_file_as_user(' "$here/../upgrades/2.10.1/migration.php"
@@ -179,14 +179,14 @@ out=$(php -r '
 	function out($m) { echo "out: $m\n"; } function outn($m) { echo "out: $m"; }
 	require $argv[1];
 	$runas_uid = "nobody";
-	$rc = install_step(array("/bin/false"), "issabelpbx_setting X");
+	$rc = install_step(array("/bin/false"), "tlaniapbx_setting X");
 	echo "rc=$rc errors=".count($install_errors)."\n";
 ' "$lib" 2>&1)
-[[ $out == *"ERROR: issabelpbx_setting X failed"* && $out == *"errors=1"* && $out != *"rc=0"* ]]
+[[ $out == *"ERROR: tlaniapbx_setting X failed"* && $out == *"errors=1"* && $out != *"rc=0"* ]]
 check "lib: install_step reports a failing step as ERROR and records it" $? "$out"
 n=$(printf '%s\n' "$code" | grep -cE "install_step\(array\(\\\$ipbx_setting, \\\$setting, \\\$value\)|install_set_manager_password\(\\\$amp_conf\[\"AMPBIN\"\], \\\$manager_pass\)")
 [ "$n" -eq 2 ]
-check "install_amp: issabelpbx_setting calls checked (install_step)" $? "found $n"
+check "install_amp: tlaniapbx_setting calls checked (install_step)" $? "found $n"
 loop=$(sed -n '/^function install_modules() {$/,/^}$/p' "$installamp" | sed -n '/Los módulos de framework no se pueden habilitar/,/unset(\$included_modules/p')
 # la instalación pasa por install_step (2 sitios); enable lee la salida de
 # module_admin para que "Module X is already enabled" (salida 2 tras -f install) no sea un
@@ -199,7 +199,7 @@ check "install_amp: second-loop module_admin install/enable checked" $? "install
 n=$(printf '%s\n' "$code" | grep -c "install_step(array('/usr/bin/cp', '--remove-destination', '--', '/etc/asterisk/voicemail.conf.template'")
 [ "$n" -eq 2 ]
 check "install_amp: voicemail.conf cp results checked" $? "found $n"
-printf '%s\n' "$code" | grep -qF 'install_engine_admin_setting(' || printf '%s\n' "$code" | grep -qE 'admin issabelpbx_setting AMPASTERISKWEBGROUP .*\$retval'
+printf '%s\n' "$code" | grep -qF 'install_engine_admin_setting(' || printf '%s\n' "$code" | grep -qE 'admin tlaniapbx_setting AMPASTERISKWEBGROUP .*\$retval'
 check "install_amp: the engine's AMPASTERISKWEBGROUP setting result checked" $?
 tail -40 "$installamp" | grep -q 'install_finish();'
 check "install_amp: the final status reflects recorded errors (install_finish)" $?

@@ -185,7 +185,7 @@ class extensions {
 		if($priority == 0) {
 			$basetag = '1';
 			if (!isset($this->_exts[$section][$extension][0])) {
-				die_issabelpbx("died in splice $section $extension");
+				die_tlaniapbx("died in splice $section $extension");
 			}
 			// vamos a definir una nueva pri "1", así que cambiar la "1" existente a "n"
 			$this->_exts[$section][$extension][0]['basetag'] = 'n';

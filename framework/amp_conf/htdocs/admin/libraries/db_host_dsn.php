@@ -6,7 +6,7 @@
  * require_once desde cualquier lugar.
  */
 
-if (!function_exists('issabelpbx_db_host_dsn')) {
+if (!function_exists('tlaniapbx_db_host_dsn')) {
     /**
      * Divide un ajuste de host de base de datos (CDRDBHOST, AMPDBHOST) en claves DSN
      * en array de PEAR DB. Formas aceptadas, como la forma DSN en
@@ -15,7 +15,7 @@ if (!function_exists('issabelpbx_db_host_dsn')) {
      * valor se devuelve como int; los llamadores dejan que un ajuste de
      * puerto explícito lo anule.
      */
-    function issabelpbx_db_host_dsn($host) {
+    function tlaniapbx_db_host_dsn($host) {
         $host = (string) $host;
         if (preg_match('/^unix\((.+)\)$/', $host, $m)) {
             return array('protocol' => 'unix', 'hostspec' => 'localhost', 'socket' => $m[1]);
@@ -34,13 +34,13 @@ if (!function_exists('issabelpbx_db_host_dsn')) {
     }
 }
 
-if (!function_exists('issabelpbx_cdrdb_dsn')) {
+if (!function_exists('tlaniapbx_cdrdb_dsn')) {
     /**
      * DSN en array de PEAR DB para la base de datos CDR ($cdrdb): cada
      * ajuste CDRDB* recurre a su equivalente AMPDB*; un CDRDBPORT explícito gana sobre un puerto
      * dado en el valor del host.
      */
-    function issabelpbx_cdrdb_dsn($amp_conf) {
+    function tlaniapbx_cdrdb_dsn($amp_conf) {
         $dsn = array(
             'phptype'  => !empty($amp_conf['CDRDBTYPE']) ? $amp_conf['CDRDBTYPE'] : $amp_conf['AMPDBENGINE'],
             'hostspec' => !empty($amp_conf['CDRDBHOST']) ? $amp_conf['CDRDBHOST'] : $amp_conf['AMPDBHOST'],
@@ -54,7 +54,7 @@ if (!function_exists('issabelpbx_cdrdb_dsn')) {
         if ($dsn['phptype'] == 'mysql') {
             $dsn['phptype'] = 'mysqli';
         }
-        $dsn = array_merge($dsn, issabelpbx_db_host_dsn($dsn['hostspec']));
+        $dsn = array_merge($dsn, tlaniapbx_db_host_dsn($dsn['hostspec']));
         if (!empty($amp_conf['CDRDBPORT'])) {
             $dsn['port'] = $amp_conf['CDRDBPORT'];
         }

@@ -1,22 +1,22 @@
-# ARCHITECTURE — arquitectura actual de IssabelPBX (modernización Tlania)
+# ARCHITECTURE — arquitectura actual de TlaniaPBX (modernización Tlania)
 
-Repo: `tlaniapbx/issabelPBX` (fork privado del IssabelFoundation; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: Fases 1–4 completas (SEC-1..22, TD-1..52), Fase 6 runtime parcialmente verificada (TEST_RESULTS.md).
+Repo: `tlaniapbx/tlaniaPBX` (fork privado del IssabelFoundation; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: Fases 1–4 completas (SEC-1..22, TD-1..52), Fase 6 runtime parcialmente verificada (TEST_RESULTS.md).
 
 ## 1. Capas del sistema (empaquetado RPM)
 
 ```
 AlmaLinux 10 x86_64 (kernel 6.12, PHP 8.5 remi, MariaDB 11.8, Apache 2.4 + PHP-FPM, Asterisk 24)
- └─ issabel/pbx:alma10-ast24.0.0     Asterisk 24 compilado desde fuente (sin chan_sip)
-     └─ issabel/framework:alma10     RPMs: config_helpers + firstboot + framework
-         └─ issabel/issabelpbx:alma10  issabelPBX (install_amp --scripted primer arranque)
+ └─ tlania/pbx:alma10-ast24.0.0     Asterisk 24 compilado desde fuente (sin chan_sip)
+     └─ tlania/framework:alma10     RPMs: config_helpers + firstboot + framework
+         └─ tlania/tlaniapbx:alma10  tlaniaPBX (install_amp --scripted primer arranque)
              └─ módulos (78 en el RPM: 76 instalados por install_amp, 2 manuales — TD-55)
 ```
 
-- El repo `issabelPBX` contiene el árbol instalable: `framework/amp_conf/` (webroot + binarios + configs) y un dir por módulo en el top-level (78 módulos con `module.xml`; `install_amp` instala 76 y deja `motif` y `digium_phones` para instalación manual — TD-55).
+- El repo `tlaniaPBX` contiene el árbol instalable: `framework/amp_conf/` (webroot + binarios + configs) y un dir por módulo en el top-level (78 módulos con `module.xml`; `install_amp` instala 76 y deja `motif` y `digium_phones` para instalación manual — TD-55).
 - `install_amp` instala el framework + módulos en el primer arranque (`--scripted`, docker-init no interactivo).
-- El lab docker (`docker/tests/runtime-compose.yaml`, proyecto `issabel-runtime`, red `172.31.0.0/24`) es el entorno de validación runtime dedicado.
+- El lab docker (`docker/tests/runtime-compose.yaml`, proyecto `tlania-runtime`, red `172.31.0.0/24`) es el entorno de validación runtime dedicado.
 
-## 2. Internos de IssabelPBX
+## 2. Internos de TlaniaPBX
 
 ### 2.1 Generación de dialplan
 
@@ -36,8 +36,8 @@ Los 6 de tránsito crítico de llamada (verificados en runtime): **core, ivr, qu
 
 | Capa | Tecnología | Usado por |
 |---|---|---|
-| Issabel framework | **paloDB** (PDO) sobre SQLite `/var/www/db/*.db` + MariaDB (`asterisk`) | framework, core |
-| issabelPBX módulos | **PEAR DB** (vendido en `libraries/pear/`) sobre MariaDB (`asterisk`) vía mysqli | módulos (F4-B migró CRUD a placeholders) |
+| Tlania framework | **paloDB** (PDO) sobre SQLite `/var/www/db/*.db` + MariaDB (`asterisk`) | framework, core |
+| tlaniaPBX módulos | **PEAR DB** (vendido en `libraries/pear/`) sobre MariaDB (`asterisk`) vía mysqli | módulos (F4-B migró CRUD a placeholders) |
 | CDR/CEL | **ODBC** → `asteriskcdrdb` (MariaDB) | Asterisk (res_odbc) |
 
 Registro de hallazgos: TD (TECHNICAL_DEBT.md) — el driver PEAR `escapeSimple` con conexión nula (TD-55 nota) y la família de sitios sin parametrizar (TD-41/SEC-16 corregidos; TD-53 backlog).
@@ -45,7 +45,7 @@ Registro de hallazgos: TD (TECHNICAL_DEBT.md) — el driver PEAR `escapeSimple` 
 ### 2.4 AMI / AGI
 
 - AMI: `manager.conf` (usuario admin generado), eventos usados por dashboard/queues/backup. Credenciales AMI NUNCA en argv (T22v: AMPMGRPASS via env/stdin).
-- AGI: `dialparties.agi` (routing de llamadas — migrado a `HASH(__SIPHEADERS)` TD-30), `page.agi` (paging con rama PJSIP TD-34), `queue_devstate.agi`, `superfecta.agi` (callerid), `issabelpbx-mysql-lookup.php` (cidlookup/dynroute — reemplazo de `MYSQL()`).
+- AGI: `dialparties.agi` (routing de llamadas — migrado a `HASH(__SIPHEADERS)` TD-30), `page.agi` (paging con rama PJSIP TD-34), `queue_devstate.agi`, `superfecta.agi` (callerid), `tlaniapbx-mysql-lookup.php` (cidlookup/dynroute — reemplazo de `MYSQL()`).
 - Todos los sinks de comando con `escapeshellarg` + whitelists (SEC-1..12).
 
 ### 2.5 Privilegios y seguridad
@@ -57,15 +57,15 @@ Registro de hallazgos: TD (TECHNICAL_DEBT.md) — el driver PEAR `escapeSimple` 
 ## 3. Lab de validación (docker)
 
 ```
-docker/tests/runtime-compose.yaml  (proyecto issabel-runtime, red 172.31.0.0/24 dedicada)
- ├─ pbx (issabel/issabelpbx:alma10, 172.31.0.10, puertos 28xxx localhost-only)
+docker/tests/runtime-compose.yaml  (proyecto tlania-runtime, red 172.31.0.0/24 dedicada)
+ ├─ pbx (tlania/tlaniapbx:alma10, 172.31.0.10, puertos 28xxx localhost-only)
  ├─ sipptest (sipp, 172.31.0.50 fija → identify /32 endpoint 700 para registro/auth)
  └─ sipp (efímero, llamadas)
 ```
 
 - Smoke: `docker/tests/runtime_scenarios.sh` (fixtures idempotentes + originates + aserciones CDR/dialplan/logs).
 - Arnés de regresión: `framework/tests/` (30 runners: dialplan engine, privilegios install, DSN, E_ALL gate, DAHDI build EL10).
-- El proyecto `issabel-dev` (otra sesión) usa 172.30.0.0/24 — no interferir.
+- El proyecto `tlania-dev` (otra sesión) usa 172.30.0.0/24 — no interferir.
 
 ## 4. Riesgos residuales (cierre, 2026-11-19)
 

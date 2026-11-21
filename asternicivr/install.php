@@ -1,7 +1,7 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 // Sección de configuración
 $set = array();
 $set['value'] = false;
@@ -16,7 +16,7 @@ $set['sortorder'] = 40;
 $set['name'] = 'Register IVR Selections';
 $set['description'] = "When enabled, IVR selections will be reported by Asternic Call Center Stats PRO in the URL field";
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('IVR_REGISTER_OPTIONS_ASTERNIC',$set,true);
+$tlaniapbx_conf->define_conf_setting('IVR_REGISTER_OPTIONS_ASTERNIC',$set,true);
 
 out(__("done"));
 

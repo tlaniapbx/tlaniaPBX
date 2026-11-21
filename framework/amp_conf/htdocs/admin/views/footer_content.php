@@ -15,16 +15,16 @@ if ($amp_conf['FORCE_JS_CSS_IMG_DOWNLOAD']) {
 //logo de ipbx
 
 $html .= '<a target="_blank" href="' 
-		. htmlspecialchars(ipbx_brand_link('BRAND_IMAGE_ISSABELPBX_LINK_FOOT'))
+		. htmlspecialchars(ipbx_brand_link('BRAND_IMAGE_TLANIAPBX_LINK_FOOT'))
 		. '" class ="footer-float-left">'
- 	 	. '<img id="footer_logo1" src="'.$amp_conf['BRAND_IMAGE_ISSABELPBX_FOOT'].$version_tag
-		. '" alt="'.$amp_conf['BRAND_ISSABELPBX_ALT_FOOT'] .'"/></a>';
+ 	 	. '<img id="footer_logo1" src="'.$amp_conf['BRAND_IMAGE_TLANIAPBX_FOOT'].$version_tag
+		. '" alt="'.$amp_conf['BRAND_TLANIAPBX_ALT_FOOT'] .'"/></a>';
 
 //texto
 
 $html .= '<span class="footer-float-left" id="footer_text">';
-$html .= '<a href="' . ISSABELPBX_PROJECT_URL . '" target="_blank">IssabelPBX</a> ' . br();
-$html .= __('IssabelPBX') . ' ' . $version . ' ' . __('is licensed under the')
+$html .= '<a href="' . TLANIAPBX_PROJECT_URL . '" target="_blank">TlaniaPBX</a> ' . br();
+$html .= __('TlaniaPBX') . ' ' . $version . ' ' . __('is licensed under the')
 		. '<a href="http://www.gnu.org/copyleft/gpl.html" target="_blank"> GPL</a>' . br();
 $html .= 'Copyright&copy; 2004-'.date('Y',time());
 

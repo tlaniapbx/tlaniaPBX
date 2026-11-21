@@ -2,7 +2,7 @@
 #
 # For licensing information, please see the file named LICENSE located in the module directory
 #
-# IssabelPBX language template for phpagiconf
+# TlaniaPBX language template for phpagiconf
 # Copyright (C) 2008-2015 Sangoma, Inc.
 #
 msgid ""

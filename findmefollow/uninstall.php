@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 // Eliminar todos los árboles de followme. Esta función selecciona de la tabla users
 // y no de la tabla findmefollow porque el código de desinstalación elimina las tablas

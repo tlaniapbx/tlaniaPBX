@@ -1,7 +1,7 @@
 <?php
 // Copyright 2022 Issabel Foundation
 //
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $tabindex = 0;
 $dispnum = 'vmblast'; //usado para el switch en config.php
 $action         = isset($_REQUEST['action'])        ? $_REQUEST['action']      : '';

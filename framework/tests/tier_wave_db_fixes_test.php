@@ -12,7 +12,7 @@
  *           explícitamente mediante ternarios con isset().
  *  MEDIA - cada consulta CRUD en functions.inc.php de customerdb/inventorydb está
  *           parametrizada (marcadores ? + parámetros enlazados, IsError ->
- *           die_issabelpbx), igual que el patrón F4-A/F4-B de ivr.
+ *           die_tlaniapbx), igual que el patrón F4-A/F4-B de ivr.
  *  BAJA  - las lecturas de $customerInfo/$inventoryInfo con fila nula reciben valores ?? por defecto,
  *           y el nombre impreso / la URL del enlace de borrado pasan por
  *           htmlspecialchars(..., ENT_QUOTES).
@@ -127,7 +127,7 @@ foreach ($crud as $spec) {
 	check("t3: $func binds params through the db call and dies on DB errors",
 		preg_match('/\$db->(?:query|getRow|getAll)\(\$sql, array\(/', $f) === 1
 		&& strpos($f, 'IsError') !== false
-		&& strpos($f, 'die_issabelpbx(') !== false);
+		&& strpos($f, 'die_tlaniapbx(') !== false);
 }
 
 /* ---- BAJA: guardas de fila nula + htmlspecialchars en valores impresos ---- */

@@ -2,7 +2,7 @@
 
 /**
  * \file
- * IssabelPBX Digium Phones Config Module
+ * TlaniaPBX Digium Phones Config Module
  *
  * Copyright (c) 2011, Digium, Inc.
  *

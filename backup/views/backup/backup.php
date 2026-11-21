@@ -133,7 +133,7 @@ $html .= heading(__('Backup Server'), 5);
 $data = array();
 
 //fija ESTE servidor, ya que realmente no hay otra forma de referirse a él
-//ya que no es un servidor local, en el sentido de que no depende del sistema de archivos (depende de todo el entorno issabelpbx/asterisk)
+//ya que no es un servidor local, en el sentido de que no depende del sistema de archivos (depende de todo el entorno tlaniapbx/asterisk)
 $data[0] = __('This server');
 foreach ($servers as $s) {
 	if ($s['type'] == 'ssh') {

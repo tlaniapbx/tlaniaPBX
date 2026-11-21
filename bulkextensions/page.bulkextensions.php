@@ -1,7 +1,7 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //  Copyright 2008 sasargen
 //  Portions Copyright 2009, 2010, 2011 Mikael Carlsson, mickecamino@gmail.com
 //    Copyright 2013 Schmooze Com Inc.
@@ -881,7 +881,7 @@ if ($action == "output") {
             $vars["deviceid"] = $vars["deviceuser"] = $vars["extension"];
             $vars["description"] = $vars["name"];
         } else {
-            /* deviceid es obligatorio; si issabelpbx está en modo devicesandusers, deviceid no puede quedar en blanco. */
+            /* deviceid es obligatorio; si tlaniapbx está en modo devicesandusers, deviceid no puede quedar en blanco. */
             if ($vars["deviceid"] == "") {
                 $vars["deviceid"] = $vars["extension"];
             }
@@ -1242,8 +1242,8 @@ if ($action == "output") {
     if($amp_conf['AMPEXTENSIONS'] == "deviceanduser") {
 
         echo "<div class='notification is-warning'>";
-        echo __("You are running IssabelPBX in <b>deviceanduser</b> mode");
-        echo "<br>".__("This module is only supported when IssabelPBX is in <b>extensions</b> mode");
+        echo __("You are running TlaniaPBX in <b>deviceanduser</b> mode");
+        echo "<br>".__("This module is only supported when TlaniaPBX is in <b>extensions</b> mode");
         echo "</div>";
 
     } else {

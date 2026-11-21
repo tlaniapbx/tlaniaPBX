@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 require_once dirname(__FILE__)."/functions.inc.php";
 
@@ -16,7 +16,7 @@ $sql = "CREATE TABLE IF NOT EXISTS daynight
 			 ";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create daynight table");
+	die_tlaniapbx("Can not create daynight table");
 }
 
 // Obtener el código de función anterior, si existía, para determinar
@@ -84,7 +84,7 @@ if($amp_conf["AMPDBENGINE"] != "sqlite3")  {
 	}
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
   // DAYNIGHTTCHOOK
   //
@@ -99,5 +99,5 @@ $issabelpbx_conf =& issabelpbx_conf::create();
   $set['name'] = 'Hook Time Conditions Module';
   $set['description'] = 'By default, the Call Flow Control module will not hook Time Conditions allowing one to associate a call flow toggle feauture code with a time condition since time conditions have their own feature code as of version 2.9. If there is already an associaiton configured (on an upgraded system), this will have no affect for the Time Conditions that are effected. Setting this to true reverts the 2.8 and prior behavior by allowing for the use of a call flow toggle to be associated with a time conditon. This can be useful for two scenarios. First, to override a Time Condition without the automatic resetting that occurs with the built in Time Condition overrides. The second use is the ability to associate a single call flow toggle with multiple time conditions thus creating a <b>master switch</b> that can be used to override several possible call flows through different time conditions.';
   $set['type'] = CONF_TYPE_BOOL;
-  $issabelpbx_conf->define_conf_setting('DAYNIGHTTCHOOK',$set,true);
+  $tlaniapbx_conf->define_conf_setting('DAYNIGHTTCHOOK',$set,true);
 

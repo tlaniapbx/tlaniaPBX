@@ -4,7 +4,7 @@
 //  Portions Copyright (C) 2011 Mikael Carlsson
 //	Copyright 2013 Schmooze Com Inc.
 //
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $amp_conf, $db;
 // ¿Se especificó una contraseña de cifrado? Si no, usar la suministrada.
@@ -25,7 +25,7 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 	$db_hash = array('mysql' => 'mysqli', 'mysqli' => 'mysqli');
 	$cdr_db_type = strtolower(trim((string)$amp_conf["CDRDBTYPE"]));
 	if (!isset($db_hash[$cdr_db_type])) {
-		die_issabelpbx(sprintf(__("Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."), preg_replace('/[^A-Za-z0-9_.-]/', '?', $cdr_db_type)));
+		die_tlaniapbx(sprintf(__("Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."), preg_replace('/[^A-Za-z0-9_.-]/', '?', $cdr_db_type)));
 	}
 	$db_type = $db_hash[$cdr_db_type];
 	$db_host = trim((string)$amp_conf["CDRDBHOST"]);
@@ -41,8 +41,8 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 	);
 	// CDRDBHOST puede ser "host", "host:port", "[ipv6]", "[ipv6]:port" o
 	// "unix(/path/to/socket)", como en la forma de DSN en cadena que PEAR DB analizaba antes
-	// (issabelpbx_db_host_dsn() está definida en bootstrap.php)
-	$datasource = array_merge($datasource, issabelpbx_db_host_dsn($db_host));
+	// (tlaniapbx_db_host_dsn() está definida en bootstrap.php)
+	$datasource = array_merge($datasource, tlaniapbx_db_host_dsn($db_host));
 	// un CDRDBPORT no numérico se ignora (antes se convertía en el puerto 0)
 	if (isset($amp_conf["CDRDBPORT"]) && ctype_digit(trim((string)$amp_conf["CDRDBPORT"]))) {
 		$datasource['port'] = (int) trim((string)$amp_conf["CDRDBPORT"]);
@@ -50,7 +50,7 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 	unset($cdr_db_type);
 	$dbcdr = DB::connect($datasource); // intentar la conexión
 	if(DB::isError($dbcdr)) {
-		die_issabelpbx($dbcdr->getDebugInfo());
+		die_tlaniapbx($dbcdr->getDebugInfo());
 	}
 } else {
 	$dbcdr = $db;
@@ -64,8 +64,8 @@ if (!function_exists('cdr_db_error')) {
 	 */
 	function cdr_db_error($error, $text) {
 		echo "<p class=\"center title\">" . htmlspecialchars($text) . "</p>";
-		if (function_exists('issabelpbx_log')) {
-			issabelpbx_log(IPBX_LOG_ERROR, 'cdr: ' . $text . ': ' . $error->getMessage() . ' ' . $error->getDebugInfo());
+		if (function_exists('tlaniapbx_log')) {
+			tlaniapbx_log(IPBX_LOG_ERROR, 'cdr: ' . $text . ': ' . $error->getMessage() . ' ' . $error->getDebugInfo());
 		}
 	}
 }
@@ -97,7 +97,7 @@ switch ($action) {
 		break;
 }
 
-// ISSABELPBX-8845: cada valor de la solicitud llega al SQL de abajo solo como parámetro
+// TLANIAPBX-8845: cada valor de la solicitud llega al SQL de abajo solo como parámetro
 // de marcador de PEAR DB o a través de una lista blanca, por lo que los valores se conservan tal
 // como se escribieron (sin escape aquí). Los valores que no son cadena (p. ej. cnam[]=x) se descartan para que
 // el manejo de cadenas de abajo nunca reciba un arreglo.

@@ -2,7 +2,7 @@
 /*
  * Aserciones de regresión de las correcciones de auditoría profunda de la Fase 4 en los módulos tts, cidlookup
  * y digium_phones:
- *   f1 (ALTA): fall-through del switch de motores de issabel-tts.agi: cada case debe
+ *   f1 (ALTA): fall-through del switch de motores de tlania-tts.agi: cada case debe
  *      terminar con break para que se ejecute exactamente un comando de motor por llamada (la
  *      antigua cadena elevenlabs→azure→google→polly→custom ejecutaba hasta cinco
  *      comandos de síntesis y por último un $cmd suelto sin --text).
@@ -13,7 +13,7 @@
  *      plegados, " y , neutralizados) y tts_getdestinfo leyendo la clave real
  *      tts_description.
  *   f4: add/del/get de cidlookup y SQL de get/del parametrizados (? + parámetros
- *      enlazados + IsError->die_issabelpbx, sin interpolación entrecomillada).
+ *      enlazados + IsError->die_tlaniapbx, sin interpolación entrecomillada).
  *   f5: escrituras de res_digium_phone*.conf de digium saneadas contra la inyección de configuración
  *      con CR/LF/#/; y [ inicial en el punto de generación del conf.
  *
@@ -71,10 +71,10 @@ function func_src($rel, $func) {
 }
 
 /* ---- f1 + f2: el switch de motores del AGI de tts ---- */
-$agi = src('tts/agi-bin/issabel-tts.agi');
+$agi = src('tts/agi-bin/tlania-tts.agi');
 $sw_start = strpos($agi, 'switch ($engine) {');
 $sw_end = strpos($agi, 'if(file_exists($tmpwavefile))');
-check('f1: engine switch located in issabel-tts.agi', $sw_start !== false && $sw_end !== false && $sw_end > $sw_start);
+check('f1: engine switch located in tlania-tts.agi', $sw_start !== false && $sw_end !== false && $sw_end > $sw_start);
 
 $case_bodies = array();
 if ($sw_start !== false && $sw_end > $sw_start) {
@@ -132,8 +132,8 @@ $pico = isset($case_bodies['pico']) ? $case_bodies['pico'] : '';
 check('f4: pico shell-quotes the language value', strpos($pico, '"-$key ".escapeshellarg($val)') !== false, trim($pico));
 
 /* ---- f3: saneador de texto del dialplan de tts + clave tts_description ---- */
-if (!defined('ISSABELPBX_IS_AUTH')) {
-	define('ISSABELPBX_IS_AUTH', true);
+if (!defined('TLANIAPBX_IS_AUTH')) {
+	define('TLANIAPBX_IS_AUTH', true);
 }
 require $root.'/tts/functions.inc.php';
 
@@ -191,7 +191,7 @@ foreach ($cid_funcs as $fn) {
 			&& strpos($f, $sq.'$') === false && strpos($f, '"$') === false,
 			'body: '.trim($f));
 		check("f4: $fn binds ? placeholders and dies on DB error",
-			strpos($f, '?') !== false && strpos($f, 'die_issabelpbx(') !== false);
+			strpos($f, '?') !== false && strpos($f, 'die_tlaniapbx(') !== false);
 	}
 }
 

@@ -3,7 +3,7 @@
 //	Copyright 2013 Schmooze Com Inc.
 //
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 include_once(dirname(__FILE__) . '/functions.inc/destination_registry.php');
 include_once(dirname(__FILE__) . '/functions.inc/dialplan.php');
 include_once(dirname(__FILE__) . '/functions.inc/hook_core.php');

@@ -39,7 +39,7 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 });
 $php_messages = 0;
 
-$root = dirname(__DIR__, 2); // raíz del repositorio issabelPBX
+$root = dirname(__DIR__, 2); // raíz del repositorio tlaniaPBX
 
 $failures = 0;
 function check($name, $ok, $detail = '') {

@@ -1,4 +1,4 @@
-# Hebrew version for Misc. Destinations  IssabelPBX Module.
+# Hebrew version for Misc. Destinations  TlaniaPBX Module.
 # Copyright (C) 2006
 # This file is distributed under the same license as the PACKAGE package.
 # Shimi <shimi@shimi.net>, 2006.
@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.2.0\n"
+"Project-Id-Version: TlaniaPBX 2.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2006-10-17 17:30+0300\n"
@@ -43,7 +43,7 @@ msgstr "נמחק"
 
 msgid ""
 "Misc Destinations are for adding destinations that can be used by other "
-"IssabelPBX modules, generally used to route incoming calls. If you want to "
+"TlaniaPBX modules, generally used to route incoming calls. If you want to "
 "create feature codes that can be dialed by internal users and go to various "
 "destinations, please see the <strong>Misc Applications</strong> module."
 msgstr ""

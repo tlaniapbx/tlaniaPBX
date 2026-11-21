@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /* APIs de parking
  */
@@ -86,7 +86,7 @@ function parking_save($parms=array()) {
 	$res = $db->query($sql,$var);
 	if (DB::IsError($res)) {
 		$id = false;
-        die_issabelpbx($res->getDebugInfo() . "SQL - <br /> $sql" );
+        die_tlaniapbx($res->getDebugInfo() . "SQL - <br /> $sql" );
 	} elseif (empty($var['id'])) {
 		$id = $db->insert_id();
         needreload();

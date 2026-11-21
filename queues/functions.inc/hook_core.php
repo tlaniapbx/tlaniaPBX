@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /************************************************************************************************************
  * Engancha Extensions/Users para permitir que una extensión indique si la cola debe ignorar su información de estado
@@ -127,7 +127,7 @@ function queues_hookProcess_core($viewing_itemid, $request) {
 					$sql = "DELETE FROM queues_details WHERE data LIKE '$member_to_delete[0]%'";
 					$result = $db->query($sql);
 					if($db->IsError($result)) {
-						die_issabelpbx($result->getMessage().$sql);
+						die_tlaniapbx($result->getMessage().$sql);
 					}
 					// Ya terminamos, no hace falta recorrer el resto de las entradas
 					// Salir del bucle foreach

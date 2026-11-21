@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for sipsettings
+# TlaniaPBX language template for sipsettings
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
@@ -397,7 +397,7 @@ msgstr ""
 
 msgid ""
 "Asterisk: context. Default context for incoming calls if not specified. "
-"IssabelPBX sets this to from-sip-external which is used in conjunction with the "
+"TlaniaPBX sets this to from-sip-external which is used in conjunction with the "
 "Allow Anonymous SIP calls. If you change this you will effect that behavior. "
 "It is recommended to leave this blank."
 msgstr ""

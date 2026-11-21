@@ -1,6 +1,6 @@
 <?php /* $Id */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//  License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //  Copyright (C) 2006 Magnus Ullberg (magnus@ullberg.us)
 //  Portions Copyright (C) 2010 Mikael Carlsson (mickecamino@gmail.com)
 //  Copyright 2013 Schmooze Com Inc.
@@ -184,8 +184,8 @@ function blacklist_hookGet_config($engine) {
                 }
                 $context = ($pricid) ? "ext-did-0001":"ext-did-0002";
 
-                if (function_exists("empty_issabelpbx")) {
-                    $exten = empty_issabelpbx($exten)?"s":$exten;
+                if (function_exists("empty_tlaniapbx")) {
+                    $exten = empty_tlaniapbx($exten)?"s":$exten;
                 } else {
                     $exten = (empty($exten)?"s":$exten);
                 }

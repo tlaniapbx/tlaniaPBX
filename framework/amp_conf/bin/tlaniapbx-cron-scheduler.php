@@ -1,14 +1,14 @@
 #!/usr/bin/php -q
 <?php
 //incluir bootstrap
-$bootstrap_settings['issabelpbx_auth'] = false;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-    if(!is_readable('/etc/asterisk/issabelpbx.conf')) { die(); }
-    include_once('/etc/asterisk/issabelpbx.conf');
+$bootstrap_settings['tlaniapbx_auth'] = false;
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+    if(!is_readable('/etc/asterisk/tlaniapbx.conf')) { die(); }
+    include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 // Establecer idioma
-$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+$lang = $tlaniapbx_conf->get_conf_setting('LANGUAGE');
 if($lang!='') {
     T_setlocale(LC_MESSAGES,  $lang);
     //putenv("LANGUAGE=".$lang);
@@ -34,7 +34,7 @@ if ($email) {
     $text="";
 
     // limpiar la marca de correo
-    $nt->delete('issabelpbx', 'NOEMAIL');
+    $nt->delete('tlaniapbx', 'NOEMAIL');
 
     // se establece en false; si no hacen falta actualizaciones, no se
     // establecerá en true y no saldrá ningún correo aunque el
@@ -65,13 +65,13 @@ if ($email) {
 
     if ($send_email && (! $cm->check_hash('update_email', $text))) {
         $cm->save_hash('update_email', $text);
-        if (mail($email, __("IssabelPBX: New Online Updates Available"), $text)) {
-            $nt->delete('issabelpbx', 'EMAILFAIL');
+        if (mail($email, __("TlaniaPBX: New Online Updates Available"), $text)) {
+            $nt->delete('tlaniapbx', 'EMAILFAIL');
         } else {
-            $nt->add_error('issabelpbx', 'EMAILFAIL', __('Failed to send online update email'), sprintf(__('An attempt to send email to: %s with online update status failed'),$email));
+            $nt->add_error('tlaniapbx', 'EMAILFAIL', __('Failed to send online update email'), sprintf(__('An attempt to send email to: %s with online update status failed'),$email));
         }
     }
 } else {
-    $nt->add_notice('issabelpbx', 'NOEMAIL', __('No email address for online update checks'), __('You are automatically checking for online updates nightly but you have no email address setup to send the results. This can be set in Module Admin. They will continue to show up here.'), '', 'PASSIVE', false);
+    $nt->add_notice('tlaniapbx', 'NOEMAIL', __('No email address for online update checks'), __('You are automatically checking for online updates nightly but you have no email address setup to send the results. This can be set in Module Admin. They will continue to show up here.'), '', 'PASSIVE', false);
 }
 ?>

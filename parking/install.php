@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 //solo para traducción
 if (false) {
@@ -46,7 +46,7 @@ foreach ($sql as $t => $s) {
 	out(sprintf(__("creating table %s if needed"), $t));
 	$result = $db->query($s);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 }
 

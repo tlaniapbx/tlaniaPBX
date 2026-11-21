@@ -13,10 +13,10 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for fax
+# TlaniaPBX language template for fax
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
-# Russian IssabelPBX ver. translation
+# Russian TlaniaPBX ver. translation
 # Copyright (c) 2006-2012 PostMet Corporation
 # Alexander Kozyrev <ceo@postmet.com>, Alexander Anikin <may@postmet.com>, 2006-2012.
 #
@@ -208,24 +208,24 @@ msgstr "Адрес эл. почты для факсов"
 
 msgid ""
 "Address to email faxes to on fax detection.<br />PLEASE NOTE: In this "
-"version of IssabelPBX, you can now set the fax destination from a list of "
+"version of TlaniaPBX, you can now set the fax destination from a list of "
 "destinations. Extensions/Users can be fax enabled in the user/extension "
 "screen and set an email address there. This will create a new destination "
 "type that can be selected. To upgrade this option to the full destination "
 "list, select YES to Detect Faxes and select a destination. After clicking "
 "submit, this route will be upgraded. This Legacy option will no longer be "
 "available after the change, it is provided to handle legacy migrations from "
-"previous versions of IssabelPBX only."
+"previous versions of TlaniaPBX only."
 msgstr ""
 "Адрес эл. почты для распознанных и принятых факсов.<br />ЗАМЕЧАНИЕ: в этой "
-"версии IssabelPBX можно указать назначение для факса из списка всех назначений. "
+"версии TlaniaPBX можно указать назначение для факса из списка всех назначений. "
 "Для внутренних номеров/пользователей использование факса доступно в модуле "
 "Внутренние номера, где указывается адрес их эл. почты. Это создаёт новый тип "
 "назначения, который может быть указан в дальнейем.Чтобы обновить эту опцию "
 "до полного списка назначений выберите ДА в разделе Детектировать факсы и "
 "укажите назначение. После подтверждения изменений в вэб интерфейсе этот "
 "маршрут будет обновлён. Эта устаревшая опция не будет больше доступна после "
-"изменений. Она служит только для миграции с предыдущих версий IssabelPBX."
+"изменений. Она служит только для миграции с предыдущих версий TlaniaPBX."
 
 msgid "Fax Destination"
 msgstr "Назначение факса"

@@ -61,7 +61,7 @@ if ($case === null) {
 }
 
 /* ---- child ---- */
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 define('DB_FETCHMODE_ASSOC', 2);
 function __($s) { return $s; }
 function _dgettext($d, $s) { return $s; }
@@ -93,7 +93,7 @@ case 'callback':
 		}
 		function insert_id() { return 7; }
 	}
-	function die_issabelpbx($m) { echo "DIED: $m\n"; throw new Exception('died'); }
+	function die_tlaniapbx($m) { echo "DIED: $m\n"; throw new Exception('died'); }
 	$db = new StubDB();
 	$amp_conf = array();
 	require $root.'/callback/functions.inc.php';
@@ -212,7 +212,7 @@ case 'queues':
 	}
 	function queues_get_qnostate($e) { return 'usestate'; }
 	function queues_check_compoundrecordings() { return array(); }
-	function issabelpbx_log() { }
+	function tlaniapbx_log() { }
 	require $root.'/queues/functions.inc/queue_conf.php';
 	$qc = new queues_conf();
 	foreach (array('24.0.0' => true, '11.25.0' => false) as $ver => $modern) {

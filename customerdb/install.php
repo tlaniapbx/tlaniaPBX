@@ -62,7 +62,7 @@ else  {
 }
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create annoucment table");
+	die_tlaniapbx("Can not create annoucment table");
 }
 
 ?>

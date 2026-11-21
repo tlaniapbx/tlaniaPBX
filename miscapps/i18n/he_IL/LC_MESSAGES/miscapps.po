@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for miscapps
+# TlaniaPBX language template for miscapps
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
@@ -39,7 +39,7 @@ msgid "Applications"
 msgstr ""
 
 msgid ""
-"Adds the ability to create feature codes that can go to any IssabelPBX "
+"Adds the ability to create feature codes that can go to any TlaniaPBX "
 "destination (such as an IVR or queue)"
 msgstr ""
 
@@ -51,9 +51,9 @@ msgstr ""
 
 msgid ""
 "Misc Applications are for adding feature codes that you can dial from "
-"internal phones that go to various destinations available in IssabelPBX. This "
+"internal phones that go to various destinations available in TlaniaPBX. This "
 "is in contrast to the <strong>Misc Destinations</strong> module, which is "
-"for creating destinations that can be used by other IssabelPBX modules to dial "
+"for creating destinations that can be used by other TlaniaPBX modules to dial "
 "internal numbers or feature codes."
 msgstr ""
 

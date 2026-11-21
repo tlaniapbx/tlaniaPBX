@@ -144,7 +144,7 @@ function backup_get_manifest_db($bu) {
 	$sql = 'SELECT manifest from backup_cache WHERE id = ?';
 	$ret = $db->getOne($sql, $bu);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
 	if ($ret) {
@@ -425,7 +425,7 @@ function backup_migrate_legacy($bu) {
 		exec(implode(' ', $cmd), $file, $status);
 		if ($status) {
 			// El grep falló; si existe un archivo $dst lo elimina y, de cualquier modo, renombra $src
-			issabelpbx_log(IPBX_LOG_ERROR,
+			tlaniapbx_log(IPBX_LOG_ERROR,
 				__("Failed converting asterisk.sql to proper format, renaming to mysql-db.sql in current state"));
 			if (is_file($dst)) {
 				unlink($dst);
@@ -453,7 +453,7 @@ function backup_migrate_legacy($bu) {
 		exec(implode(' ', $cmd), $file, $status);
 		if ($status) {
 			// El grep falló; si existe un archivo $dst lo elimina y, de cualquier modo, renombra $src
-			issabelpbx_log(IPBX_LOG_ERROR, __("Failed converting asteriskcdr.sql to proper format, renaming to mysql-cdr.sql in current state"));
+			tlaniapbx_log(IPBX_LOG_ERROR, __("Failed converting asteriskcdr.sql to proper format, renaming to mysql-cdr.sql in current state"));
 			if (is_file($dst)) {
 				unlink($dst);
 			}

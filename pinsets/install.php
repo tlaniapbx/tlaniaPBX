@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 global $amp_conf;
@@ -24,7 +24,7 @@ $sql[] = "CREATE TABLE IF NOT EXISTS pinset_usage (
 foreach($sql as $q){
 	$check = $db->query($q);
 	if(DB::IsError($check)) {
-    die_issabelpbx("Can not create pinset tables\n".$check->getDebugInfo());
+    die_tlaniapbx("Can not create pinset tables\n".$check->getDebugInfo());
 	}
 }
 outn(__("checking if migration required.."));

@@ -2,7 +2,7 @@
 /*
  * Prueba determinista del AGI de consulta MySQL (S12) que reemplaza a MYSQL()
  * (app_mysql, eliminado en Asterisk 21+) en los módulos cidlookup y dynroute.
- * - El dialplan generado llama a AGI(issabelpbx-mysql-lookup.php,...) y
+ * - El dialplan generado llama a AGI(tlaniapbx-mysql-lookup.php,...) y
  *   no contiene ninguna llamada a MYSQL( ni contraseña de la fuente.
  * - El AGI sustituye los marcadores [NUMBER] y ${VAR} por valores de
  *   canal con escape SQL.
@@ -29,11 +29,11 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-$agi_file = $repo.'/framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php';
+$agi_file = $repo.'/framework/amp_conf/agi-bin/tlaniapbx-mysql-lookup.php';
 
 /* ---- 1. dialplan generado ---------------------------------------------- */
 
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 define('DB_FETCHMODE_ASSOC', 2);
 class DB {
 	public static function IsError($x) { return false; }
@@ -94,7 +94,7 @@ dynroute_get_config('asterisk');
 $dyn_conf = $ext->generateConf();
 
 check('cidlookup dialplan calls the lookup AGI with module, id and CALLERID(name)',
-	strpos($cid_conf, 'AGI(issabelpbx-mysql-lookup.php,cidlookup,3,CALLERID(name))') !== false, $cid_conf);
+	strpos($cid_conf, 'AGI(tlaniapbx-mysql-lookup.php,cidlookup,3,CALLERID(name))') !== false, $cid_conf);
 check('cidlookup dialplan has no MYSQL( call', stripos($cid_conf, 'MYSQL(') === false);
 check('cidlookup dialplan has no source password or user', strpos($cid_conf, 'CidS3cret') === false && strpos($cid_conf, 'ciduser') === false);
 check('cidlookup dialplan keeps the cache lookup and store',
@@ -103,7 +103,7 @@ check('cidlookup dialplan no longer emits the app_mysql NoOp', strpos($cid_conf,
 
 check('dynroute dialplan resets fetchid before the AGI', strpos($dyn_conf, 'Set(fetchid=0)') !== false, $dyn_conf);
 check('dynroute dialplan calls the lookup AGI with module, id and dynroute',
-	strpos($dyn_conf, 'AGI(issabelpbx-mysql-lookup.php,dynroute,7,dynroute)') !== false, $dyn_conf);
+	strpos($dyn_conf, 'AGI(tlaniapbx-mysql-lookup.php,dynroute,7,dynroute)') !== false, $dyn_conf);
 check('dynroute dialplan has no MYSQL( call', stripos($dyn_conf, 'MYSQL(') === false);
 check('dynroute dialplan has no source password or user', strpos($dyn_conf, 'DynS3cret') === false && strpos($dyn_conf, 'dyuser') === false);
 check('dynroute dialplan keeps the result variable and the fetchid GotoIf',
@@ -121,7 +121,7 @@ if (is_file($agi_file)) {
 }
 check('requiring the AGI does not run it (no output, no AGI read)', true);
 
-$fn_ok = function_exists('issabelpbx_mysql_lookup_template') && function_exists('issabelpbx_mysql_lookup_build_query');
+$fn_ok = function_exists('tlaniapbx_mysql_lookup_template') && function_exists('tlaniapbx_mysql_lookup_build_query');
 check('query functions exist', $fn_ok);
 if ($fn_ok) {
 	$vars = array(
@@ -139,28 +139,28 @@ if ($fn_ok) {
 	};
 	$escape = function ($s) { return addslashes($s); };
 
-	$t = issabelpbx_mysql_lookup_template('cidlookup', "SELECT name FROM p WHERE phone='[NUMBER]' AND x='\${MYVAR}'");
-	$q = issabelpbx_mysql_lookup_build_query($t, $resolve, $escape);
+	$t = tlaniapbx_mysql_lookup_template('cidlookup', "SELECT name FROM p WHERE phone='[NUMBER]' AND x='\${MYVAR}'");
+	$q = tlaniapbx_mysql_lookup_build_query($t, $resolve, $escape);
 	check('cidlookup: [NUMBER] is the caller ID, escaped', $q === "SELECT name FROM p WHERE phone='x\\' OR \\'1\\'=\\'1' AND x='plain'", $q);
 
-	$t = issabelpbx_mysql_lookup_template('cidlookup', "SELECT '[INPUT]'");
+	$t = tlaniapbx_mysql_lookup_template('cidlookup', "SELECT '[INPUT]'");
 	check('cidlookup: only [NUMBER] is a placeholder (as before)', $t === "SELECT '[INPUT]'", $t);
 
 	$asked = array();
-	$t = issabelpbx_mysql_lookup_template('dynroute', "SELECT d FROM r WHERE n='[NUMBER]' AND i='[INPUT]' AND did='[DID]' AND a='[ACCT]'");
-	$q = issabelpbx_mysql_lookup_build_query($t, $resolve, $escape);
+	$t = tlaniapbx_mysql_lookup_template('dynroute', "SELECT d FROM r WHERE n='[NUMBER]' AND i='[INPUT]' AND did='[DID]' AND a='[ACCT]'");
+	$q = tlaniapbx_mysql_lookup_build_query($t, $resolve, $escape);
 	check('dynroute: [NUMBER] [INPUT] [DID] [NAME] become escaped channel values',
 		$q === "SELECT d FROM r WHERE n='x\\' OR \\'1\\'=\\'1' AND i='42' AND did='5551234' AND a='a\\\\b'", $q);
 	check('dynroute: [NAME] is read as ${DYNROUTE_NAME}', in_array('${DYNROUTE_ACCT}', $asked), implode(' ', $asked));
 
 	$asked = array();
-	$q = issabelpbx_mysql_lookup_build_query('SELECT \'${IF($["${X}" = ""]?a:b)}\'', $resolve, $escape);
+	$q = tlaniapbx_mysql_lookup_build_query('SELECT \'${IF($["${X}" = ""]?a:b)}\'', $resolve, $escape);
 	check('nested ${...} is resolved as one token', $q === "SELECT 'nested'" && $asked === array('${IF($["${X}" = ""]?a:b)}'), $q.' / '.implode(' ', $asked));
 
-	$q = issabelpbx_mysql_lookup_build_query("SELECT 1 FROM t WHERE a='\${UNTERMINATED", $resolve, $escape);
+	$q = tlaniapbx_mysql_lookup_build_query("SELECT 1 FROM t WHERE a='\${UNTERMINATED", $resolve, $escape);
 	check('an unterminated ${ is kept literally', $q === "SELECT 1 FROM t WHERE a='\${UNTERMINATED", $q);
 
-	$q = issabelpbx_mysql_lookup_build_query('SELECT 5 $ 3', $resolve, $escape);
+	$q = tlaniapbx_mysql_lookup_build_query('SELECT 5 $ 3', $resolve, $escape);
 	check('a lone $ is kept literally', $q === 'SELECT 5 $ 3', $q);
 }
 
@@ -218,32 +218,32 @@ class FakeAgi {
 	public function verbose($msg, $level = 1) { $this->log[] = $msg; }
 }
 
-$have = function_exists('issabelpbx_mysql_lookup_asterisk_db') && function_exists('issabelpbx_mysql_lookup_load_source')
-	&& function_exists('issabelpbx_mysql_lookup_run') && function_exists('issabelpbx_amportal_setting');
+$have = function_exists('tlaniapbx_mysql_lookup_asterisk_db') && function_exists('tlaniapbx_mysql_lookup_load_source')
+	&& function_exists('tlaniapbx_mysql_lookup_run') && function_exists('tlaniapbx_amportal_setting');
 check('AGI flow functions exist', $have);
 if ($have) {
 	$conf = $tmp.'/amportal.conf';
 	write_conf($conf, 'unix(/run/mysqld/mysqld.sock)', $webroot);
-	$p = issabelpbx_mysql_lookup_asterisk_db($conf);
+	$p = tlaniapbx_mysql_lookup_asterisk_db($conf);
 	check('asterisk DB: password comes from amportal.conf (unescaped)', is_array($p) && $p['password'] === 'Ast Pass#1', var_export($p, true));
 	check('asterisk DB: unix(...) host becomes a socket', is_array($p) && $p['host'] === 'localhost' && $p['socket'] === '/run/mysqld/mysqld.sock', var_export($p, true));
 	check('asterisk DB: user and database name', is_array($p) && $p['user'] === 'asteriskuser' && $p['database'] === 'asterisk');
 	write_conf($conf, '10.0.0.5:3307', $webroot);
-	$p = issabelpbx_mysql_lookup_asterisk_db($conf);
+	$p = tlaniapbx_mysql_lookup_asterisk_db($conf);
 	check('asterisk DB: host:port is split', is_array($p) && $p['host'] === '10.0.0.5' && $p['port'] === 3307, var_export($p, true));
 	write_conf($conf, '[::1]:3308', $webroot);
-	$p = issabelpbx_mysql_lookup_asterisk_db($conf);
+	$p = tlaniapbx_mysql_lookup_asterisk_db($conf);
 	check('asterisk DB: [ipv6]:port is split', is_array($p) && $p['host'] === '::1' && $p['port'] === 3308, var_export($p, true));
 	write_conf($conf, 'localhost', $webroot, 'sqlite3');
-	$p = issabelpbx_mysql_lookup_asterisk_db($conf);
+	$p = tlaniapbx_mysql_lookup_asterisk_db($conf);
 	check('asterisk DB: a non-MySQL engine is refused', is_string($p), var_export($p, true));
 
 	$link = new FakeLink(array(array('cidlookup_id' => '3', 'mysql_host' => 'h')));
-	$row = issabelpbx_mysql_lookup_load_source($link, 'cidlookup', '3');
+	$row = tlaniapbx_mysql_lookup_load_source($link, 'cidlookup', '3');
 	check('source row: loaded by integer id from the module table',
 		is_array($row) && count($link->queries) === 1 && preg_match('/FROM `cidlookup` WHERE `cidlookup_id` = 3( |$)/', $link->queries[0]) === 1, implode(' | ', $link->queries));
 	$link = new FakeLink(array());
-	check('source row: a missing id is an error', is_string(issabelpbx_mysql_lookup_load_source($link, 'dynroute', '9')));
+	check('source row: a missing id is an error', is_string(tlaniapbx_mysql_lookup_load_source($link, 'dynroute', '9')));
 
 	$cid_row = array(
 		'cidlookup_id' => '3', 'sourcetype' => 'mysql', 'setvariable' => 'cidname',
@@ -265,7 +265,7 @@ if ($have) {
 	$results = array(new FakeLink(array($cid_row)), $src);
 	$connects = array();
 	$agi = new FakeAgi(array('${CALLERID(num)}' => "x' OR '1'='1"));
-	issabelpbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
+	tlaniapbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
 	check('run: CALLERID(name) set from the first column', isset($agi->set['CALLERID(name)']) && $agi->set['CALLERID(name)'] === 'ACME Corp', var_export($agi->set, true));
 	check('run: fetchid is 1 when a row was found', isset($agi->set['fetchid']) && $agi->set['fetchid'] === '1');
 	check('run: the source query has the escaped caller ID',
@@ -285,7 +285,7 @@ if ($have) {
 	$results = array(new FakeLink(array($cid_row)), $src);
 	$connects = array();
 	$agi = new FakeAgi(array('${CALLERID(num)}' => "1)\n200 result=1 (evil"));
-	issabelpbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
+	tlaniapbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
 	check('run: newline and ")" in a channel value reach the query intact and escaped',
 		$src->queries === array("SELECT name FROM people WHERE phone='1)\n200 result=1 (evil'"), implode(' | ', $src->queries));
 
@@ -294,7 +294,7 @@ if ($have) {
 	$src = new FakeLink(array());
 	$results = array(new FakeLink(array($dyn)), $src);
 	$agi = new FakeAgi(array('${CALLERID(num)}' => '100', '${FROM_DID}' => '555'));
-	issabelpbx_mysql_lookup_run(array('dynroute', '7', 'dynroute'), $agi, $conf, $connect);
+	tlaniapbx_mysql_lookup_run(array('dynroute', '7', 'dynroute'), $agi, $conf, $connect);
 	check('run: dynroute without a row sets fetchid 0 and leaves dynroute alone',
 		$agi->set === array('fetchid' => '0'), var_export($agi->set, true));
 	check('run: dynroute query substitutes [NUMBER] and [DID]', $src->queries === array("SELECT dest FROM r WHERE num='100' AND d=\"555\""), implode(' | ', $src->queries));
@@ -302,7 +302,7 @@ if ($have) {
 	/* fallo: BD de origen inalcanzable */
 	$results = array(new FakeLink(array($cid_row)), "Access denied for user 'ciduser'@'pbx' (using password: YES)");
 	$agi = new FakeAgi(array());
-	issabelpbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
+	tlaniapbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
 	$log = implode("\n", $agi->log);
 	check('run: connect failure sets only fetchid 0', $agi->set === array('fetchid' => '0'), var_export($agi->set, true));
 	check('run: connect failure logs one line', count($agi->log) === 1, $log);
@@ -312,7 +312,7 @@ if ($have) {
 	$src = new FakeLink(false);
 	$results = array(new FakeLink(array($cid_row)), $src);
 	$agi = new FakeAgi(array());
-	issabelpbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
+	tlaniapbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
 	check('run: query failure sets only fetchid 0 and logs one line', $agi->set === array('fetchid' => '0') && count($agi->log) === 1, var_export($agi, true));
 
 	/* argumentos rechazados: ninguna conexión a la BD */
@@ -326,7 +326,7 @@ if ($have) {
 		$connects = array();
 		$results = array();
 		$agi = new FakeAgi(array());
-		issabelpbx_mysql_lookup_run($args, $agi, $conf, $connect);
+		tlaniapbx_mysql_lookup_run($args, $agi, $conf, $connect);
 		check("run: $label is refused without connecting", $connects === array() && $agi->set === array('fetchid' => '0') && count($agi->log) === 1, var_export($agi, true));
 	}
 
@@ -336,19 +336,19 @@ if ($have) {
 	$results = array(new FakeLink(array($other)));
 	$connects = array();
 	$agi = new FakeAgi(array());
-	issabelpbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
+	tlaniapbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, $conf, $connect);
 	check('run: a non-mysql source is not queried', count($connects) === 1 && $agi->set === array('fetchid' => '0'), var_export($connects, true));
 }
 
 /* ---- 4. integración opcional -------------------------------------------- */
 
 $dsn = getenv('MYSQL_LOOKUP_TEST_DSN');
-if ($have && $dsn !== false && $dsn !== '' && function_exists('issabelpbx_mysql_lookup_connect')) {
+if ($have && $dsn !== false && $dsn !== '' && function_exists('tlaniapbx_mysql_lookup_connect')) {
 	list($h, $port, $u, $pw) = explode(':', $dsn, 4);
-	$link = issabelpbx_mysql_lookup_connect(array('host' => $h, 'port' => (int)$port, 'socket' => null, 'user' => $u, 'password' => $pw, 'database' => '', 'charset' => 'utf8mb4'));
+	$link = tlaniapbx_mysql_lookup_connect(array('host' => $h, 'port' => (int)$port, 'socket' => null, 'user' => $u, 'password' => $pw, 'database' => '', 'charset' => 'utf8mb4'));
 	check('integration: connect', is_object($link), is_string($link) ? $link : '');
 	if (is_object($link)) {
-		$q = issabelpbx_mysql_lookup_build_query(issabelpbx_mysql_lookup_template('cidlookup', "SELECT '[NUMBER]'"), function ($t) { return "x' OR '1'='1"; }, array($link, 'real_escape_string'));
+		$q = tlaniapbx_mysql_lookup_build_query(tlaniapbx_mysql_lookup_template('cidlookup', "SELECT '[NUMBER]'"), function ($t) { return "x' OR '1'='1"; }, array($link, 'real_escape_string'));
 		$r = $link->query($q);
 		$row = $r ? $r->fetch_row() : null;
 		check('integration: escaped caller ID comes back literally', $row !== null && $row[0] === "x' OR '1'='1", $q);

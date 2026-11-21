@@ -113,9 +113,9 @@ if ($opts !== null) {
 		strpos($opts, 'SELECT * FROM superfectaconfig WHERE source = ?') !== false
 		&& strpos($opts, 'getAll($sql, array($scheme . "_" . $source))') !== false
 		&& strpos($opts, 'WHERE source = '.$sq.$dq.' . $scheme') === false);
-	check('f1: options still fails loudly on DB errors (IsError -> die_issabelpbx)',
+	check('f1: options still fails loudly on DB errors (IsError -> die_tlaniapbx)',
 		strpos($opts, 'IsError($settings)') !== false
-		&& strpos($opts, 'die_issabelpbx($settings->getDebugInfo())') !== false);
+		&& strpos($opts, 'die_tlaniapbx($settings->getDebugInfo())') !== false);
 	check('f3: options validates $_REQUEST["source"] before include/instantiation',
 		strpos($opts, 'superfecta_base::valid_source_name($_REQUEST['.$sq.'source'.$sq.'])') !== false
 		&& strpos($opts, 'require_once($path.'.$sq.'/sources/source-'.$sq.'.$source.'.$sq.'.module'.$sq.')') !== false
@@ -130,9 +130,9 @@ if ($save !== null) {
 		&& strpos($save, '$db->query($sql, array($scheme . "_" . $source, $key, (string)$_REQUEST[$key]))') !== false);
 	check('f2: save_options DELETE is parameterized',
 		strpos($save, 'DELETE FROM superfectaconfig WHERE source = ? AND field = ?') !== false);
-	check('f2: save_options fails loudly on DB errors (IsError -> die_issabelpbx)',
+	check('f2: save_options fails loudly on DB errors (IsError -> die_tlaniapbx)',
 		strpos($save, 'IsError($result)') !== false
-		&& strpos($save, 'die_issabelpbx($result->getDebugInfo())') !== false);
+		&& strpos($save, 'die_tlaniapbx($result->getDebugInfo())') !== false);
 	check('f3: save_options validates $_REQUEST["source"] before include/instantiation',
 		strpos($save, 'superfecta_base::valid_source_name($_REQUEST['.$sq.'source'.$sq.'])') !== false
 		&& strpos($save, 'new $_REQUEST[') === false);
@@ -160,9 +160,9 @@ if ($gc !== null) {
 		strpos($gc, 'SELECT * FROM superfectaconfig WHERE source = ?') !== false
 		&& strpos($gc, 'getAll($sql, array($scheme))') !== false
 		&& strpos($gc, 'source='.$sq.'$scheme'.$sq) === false);
-	check('f4: superfecta_getConfig fails loudly on DB errors (IsError -> die_issabelpbx)',
+	check('f4: superfecta_getConfig fails loudly on DB errors (IsError -> die_tlaniapbx)',
 		strpos($gc, 'IsError($results)') !== false
-		&& strpos($gc, 'die_issabelpbx($results->getDebugInfo())') !== false);
+		&& strpos($gc, 'die_tlaniapbx($results->getDebugInfo())') !== false);
 }
 
 $hc = func_src('superfecta/functions.inc.php', 'superfecta_hook_core');
@@ -199,7 +199,7 @@ class superfecta_stub_db {
 	}
 	public function IsError($x) { return false; }
 }
-function die_issabelpbx($msg) { throw new Exception($msg); }
+function die_tlaniapbx($msg) { throw new Exception($msg); }
 $GLOBALS['db'] = new superfecta_stub_db();
 require_once $root.'/superfecta/functions.inc.php';
 $hostile = "base_X' OR '1'='1";

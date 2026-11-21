@@ -1,5 +1,5 @@
 <?php 
-//    dynroute - Dynamic Route Module for IssabelPBX 
+//    dynroute - Dynamic Route Module for TlaniaPBX 
 //    Copyright (C) 2009-2014 John Fawcett john@voipsupport.it
 //
 //    This program is free software: you can redistribute it and/or modify
@@ -15,12 +15,12 @@
 //    You should have received a copy of the GNU General Public License
 //    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-//    This file was originally a derived work of the issabelpbx ivr 
+//    This file was originally a derived work of the tlaniapbx ivr 
 //    and calleridlookup modules in September 2009
 //
 //    Copyright 2022 Issabel Foundation
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $action     = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';

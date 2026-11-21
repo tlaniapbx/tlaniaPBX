@@ -5,12 +5,12 @@
 # 
 # This translation is a culmination of the hard work of
 # several outstanding individuals, which started in 2009 with the 
-# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi 
-# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+# first-ever Japanese localization of TlaniaPBX by Kenichi Fukaumi 
+# and Kazuhiro Tokuyama (TlaniaPBX Japanized Project).
 #
 # Beginning in 2013, with the approval of the original authors, 
 # QLOOG undertook a large scale overhaul of the translation to 
-# expand it for compatibility with IssabelPBX 2.11. Our work is, 
+# expand it for compatibility with TlaniaPBX 2.11. Our work is, 
 # of course, released under the same GPLv2 license as IssabelPBX. 
 # We only ask that you kindly retain these credits in honor of 
 # the time and effort that all of us have contributed. Enjoy!
@@ -30,12 +30,12 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for voicemail
+# TlaniaPBX language template for voicemail
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.10.0.4\n"
+"Project-Id-Version: TlaniaPBX 2.10.0.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2013-09-03 19:07+0900\n"
 "PO-Revision-Date: 2014-02-20 23:04+0200\n"
@@ -1294,10 +1294,10 @@ msgstr "ボイスメルモジュール"
 
 msgid ""
 "Setting this flag with generate the required dialplan to integrate with "
-"res_mwi_blf which is included with the Official IssabelPBX Distro. It allows "
+"res_mwi_blf which is included with the Official TlaniaPBX Distro. It allows "
 "users to subscribe to other voicemail box and be notified via BLF of changes."
 msgstr ""
-"このフラグをセットすると、オフィシャルIssabelPBXディストリビューションに含まれる res_mwi_blf "
+"このフラグをセットすると、オフィシャルTlaniaPBXディストリビューションに含まれる res_mwi_blf "
 "と統合する為に必要とされるダイヤルプランを生成する事が出来ます。ユーザーが自分以外のボイスメールを購読し、BLFを通じて変更が通知されるようになります。"
 
 msgid "Provide IMAP Voicemail Fields"

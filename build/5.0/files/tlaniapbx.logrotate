@@ -1,4 +1,4 @@
-/var/log/asterisk/issabelpbx.log {
+/var/log/asterisk/tlaniapbx.log {
    su asterisk asterisk
    missingok
    rotate 5

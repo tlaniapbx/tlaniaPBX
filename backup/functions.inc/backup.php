@@ -12,13 +12,13 @@ function backup_del_backup($id) {
 	$sql = 'DELETE FROM backup WHERE id = ?';
 	$ret = $db->query($sql, $id);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
 	$sql = 'DELETE FROM backup_details WHERE backup_id = ?';
 	$ret = $db->query($sql, $id);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
 	//establece el cron del backup
@@ -92,7 +92,7 @@ function backup_get_backup($id = '') {
 			$sql = 'SELECT * FROM backup WHERE id = ?';
 			$ret = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
 			if ($db->IsError($ret)){
-				die_issabelpbx($ret->getDebugInfo());
+				die_tlaniapbx($ret->getDebugInfo());
 			}
 
 			//devuelve un conjunto vacío si se ingresó un id inválido
@@ -105,7 +105,7 @@ function backup_get_backup($id = '') {
 			$sql = 'SELECT `key`, `index`, value FROM backup_details WHERE backup_id = ? ORDER BY `index`';
 			$ret1 = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
 			if ($db->IsError($ret1)){
-				die_issabelpbx($ret1->getDebugInfo());
+				die_tlaniapbx($ret1->getDebugInfo());
 			}
 
 			if ($ret1) {
@@ -141,7 +141,7 @@ function backup_get_backup($id = '') {
 			$sql = 'SELECT type, path, exclude FROM backup_items WHERE backup_id = ?';
 			$ret2 = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
 			if ($db->IsError($ret2)){
-				die_issabelpbx($ret2->getDebugInfo());
+				die_tlaniapbx($ret2->getDebugInfo());
 			}
 
 			if ($ret2) {
@@ -184,7 +184,7 @@ function backup_put_backup($var) {
 	}
 	$ret = $db->query($sql, $sql_params);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
     // Si ya tenemos el id (edición), lo usa; de lo contrario usa PDO para obtener el último id insertado
@@ -195,7 +195,7 @@ function backup_put_backup($var) {
 	$sql = 'DELETE FROM backup_details WHERE backup_id = ?';
 	$ret = $db->query($sql, $var['id']);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
 	//prepara el arreglo de detalles para la inserción
@@ -266,7 +266,7 @@ function backup_put_backup($var) {
 	$sql = $db->prepare('INSERT INTO backup_details (backup_id, `key`, `index`, value) VALUES (?, ?, ?, ?)');
 	$ret = $db->executeMultiple($sql, $data);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
 
@@ -276,7 +276,7 @@ function backup_put_backup($var) {
 	$sql = 'DELETE FROM backup_items WHERE backup_id = ?';
 	$ret = $db->query($sql, $var['id']);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
 	//prepara el arreglo de elementos para la inserción
@@ -304,7 +304,7 @@ function backup_put_backup($var) {
 		$sql = $db->prepare('INSERT INTO backup_items (backup_id, type, path, exclude) VALUES (?, ?, ?, ?)');
 		$ret = $db->executeMultiple($sql, $data);
 		if ($db->IsError($ret)){
-			die_issabelpbx($ret->getDebugInfo());
+			die_tlaniapbx($ret->getDebugInfo());
 		}
 	}
 
@@ -325,7 +325,7 @@ function backup_set_backup_cron() {
 		$cron = array();
 		// La parte del ID del comando se agregó para soportar mejor otros demonios cron (#7374)
 		// Deberíamos usar el formato ID=[vendor]_[nombre raw del módulo]_[id]
-		$cron['command'] = 'ID=issabelpbx_backup_' . $b['id'] . ' ' . $amp_conf['AMPBIN'] . '/backup.php --id=' . $b['id'];
+		$cron['command'] = 'ID=tlaniapbx_backup_' . $b['id'] . ' ' . $amp_conf['AMPBIN'] . '/backup.php --id=' . $b['id'];
 		if (!isset($b['cron_random']) || $b['cron_random'] != 'true') {
 			switch ($b['cron_schedule']) {
 				case 'never':

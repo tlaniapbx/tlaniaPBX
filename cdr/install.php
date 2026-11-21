@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //  Portions Copyright (C) 2011 Mikael Carlsson
 //	Copyright 2013 Schmooze Com Inc.
 //
@@ -9,7 +9,7 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 global $db;
 global $amp_conf;
 
-// Obtener el nombre de la base de datos y la tabla si están definidos; de lo contrario usar el valor predeterminado de IssabelPBX
+// Obtener el nombre de la base de datos y la tabla si están definidos; de lo contrario usar el valor predeterminado de TlaniaPBX
 $db_name = !empty($amp_conf['CDRDBNAME'])?$amp_conf['CDRDBNAME']:"asteriskcdrdb";
 $db_table_name = !empty($amp_conf['CDRDBTABLENAME'])?$amp_conf['CDRDBTABLENAME']:"cdr";
 
@@ -21,7 +21,7 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 	$db_hash = array('mysql' => 'mysqli', 'mysqli' => 'mysqli');
 	$cdr_db_type = strtolower(trim((string)$amp_conf["CDRDBTYPE"]));
 	if (!isset($db_hash[$cdr_db_type])) {
-		die_issabelpbx(sprintf(__("Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."), preg_replace('/[^A-Za-z0-9_.-]/', '?', $cdr_db_type)));
+		die_tlaniapbx(sprintf(__("Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."), preg_replace('/[^A-Za-z0-9_.-]/', '?', $cdr_db_type)));
 	}
 	$db_type = $db_hash[$cdr_db_type];
 	$db_host = trim((string)$amp_conf["CDRDBHOST"]);
@@ -37,8 +37,8 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 	);
 	// CDRDBHOST puede ser "host", "host:port", "[ipv6]", "[ipv6]:port" o
 	// "unix(/path/to/socket)", como en la forma de DSN en cadena que PEAR DB analizaba antes
-	// (issabelpbx_db_host_dsn() está definida en bootstrap.php)
-	$datasource = array_merge($datasource, issabelpbx_db_host_dsn($db_host));
+	// (tlaniapbx_db_host_dsn() está definida en bootstrap.php)
+	$datasource = array_merge($datasource, tlaniapbx_db_host_dsn($db_host));
 	// un CDRDBPORT no numérico se ignora (antes se convertía en el puerto 0)
 	if (isset($amp_conf["CDRDBPORT"]) && ctype_digit(trim((string)$amp_conf["CDRDBPORT"]))) {
 		$datasource['port'] = (int) trim((string)$amp_conf["CDRDBPORT"]);
@@ -46,7 +46,7 @@ if (!empty($amp_conf["CDRDBHOST"]) && !empty($amp_conf["CDRDBTYPE"])) {
 	unset($cdr_db_type);
 	$dbcdr = DB::connect($datasource); // intentar la conexión
 	if(DB::isError($dbcdr)) {
-		die_issabelpbx($dbcdr->getDebugInfo()); 
+		die_tlaniapbx($dbcdr->getDebugInfo()); 
 	}
 } else {
 	$dbcdr = $db;
@@ -82,7 +82,7 @@ if (DB::IsError($confs)) { // sin error... ya existe
     $results = $dbcdr->query($sql);
     if(DB::IsError($results)) {
         out(__('Unable to add recordingfile field to cdr table'));
-        issabelpbx_log(IPBX_LOG_ERROR,"failed to add recordingfile field to cdr table");
+        tlaniapbx_log(IPBX_LOG_ERROR,"failed to add recordingfile field to cdr table");
     } else {
         out(__("Added field recordingfile to cdr"));
     }
@@ -101,7 +101,7 @@ foreach($cid_fields as $cf) {
     	$results = $dbcdr->query($sql);
     	if(DB::IsError($results)) {
         	out(__("Unable to add $cf field to cdr table"));
-        	issabelpbx_log(IPBX_LOG_ERROR,"failed to add $cf field to cdr table");
+        	tlaniapbx_log(IPBX_LOG_ERROR,"failed to add $cf field to cdr table");
     	} else {
         	out(__("Added field $cf to cdr"));
 					// TODO: agregar una notificación única sobre las búsquedas antiguas por el campo src y la consulta que se podría
@@ -150,7 +150,7 @@ CREATE TABLE IF NOT EXISTS `" . $db_cel_name . "`.`" . $db_cel_table_name . "` (
 ";
 $check = $dbcdr->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create $db_cel_table_name table");
+	die_tlaniapbx("Can not create $db_cel_table_name table");
 } else {
 	out(__("OK"));
 }
@@ -169,8 +169,8 @@ foreach (array('peer', 'appdata') as $col) {
 	}
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
-if (!$issabelpbx_conf->conf_setting_exists('CEL_ENABLED')) {
+$tlaniapbx_conf =& tlaniapbx_conf::create();
+if (!$tlaniapbx_conf->conf_setting_exists('CEL_ENABLED')) {
 	// CEL_ENABLED
 	//
 	//$value = $dbcdr->getOne("SELECT count(*) FROM $db_cel_name.$db_cel_table_name") > 0 ? true : false;
@@ -185,7 +185,7 @@ if (!$issabelpbx_conf->conf_setting_exists('CEL_ENABLED')) {
 	$set['emptyok'] = 0;
 	$set['sortorder'] = 10;
 	$set['name'] = 'Enable CEL Reporting';
-	$set['description'] = 'Setting this true will enable the CDR module to drill down on CEL data for each CDR. Although the CDR module will assure there is a CEL table available, the reporting functionality in Asterisk and associated ODBC database and CEL configuration must be done outside of IssabelPBX either by the user or at the Distro level.';
+	$set['description'] = 'Setting this true will enable the CDR module to drill down on CEL data for each CDR. Although the CDR module will assure there is a CEL table available, the reporting functionality in Asterisk and associated ODBC database and CEL configuration must be done outside of TlaniaPBX either by the user or at the Distro level.';
 	$set['type'] = CONF_TYPE_BOOL;
-	$issabelpbx_conf->define_conf_setting('CEL_ENABLED',$set,true);
+	$tlaniapbx_conf->define_conf_setting('CEL_ENABLED',$set,true);
 }

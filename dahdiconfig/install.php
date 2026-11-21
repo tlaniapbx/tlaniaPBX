@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 global $amp_conf;
@@ -27,7 +27,7 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_advanced"')) {
 
 	$result = $db->query($sql);
 	if (DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	unset($result);
 
@@ -108,7 +108,7 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_spans"')) {
 
 	$result = $db->query($sql);
 	if (DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	unset($result);
 }
@@ -125,7 +125,7 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_analog"')) {
 
 	$result = $db->query($sql);
 	if (DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	unset($result);
 } else {
@@ -144,14 +144,14 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_configured_locations"')) {
 
 	$result = $db->query($sql);
 	if (DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	unset($result);
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
-// DAHDISHOWDIGITALCHANS en los Advanced Settings de IssabelPBX
+// DAHDISHOWDIGITALCHANS en los Advanced Settings de TlaniaPBX
 //
 $set['value'] = false;
 $set['defaultval'] =& $set['value'];
@@ -164,7 +164,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'Allow PRI Discrete Channels';
 $set['description'] = 'DAHDi trunk configuration is normally done using groups for PRI configuration. If there is a need to configure trunks to specific channels, setting this to true will allow each channel to be configured. This can be useful when troubleshooting a PRI and trying to isolate a bad B Channel.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('DAHDISHOWDIGITALCHANS',$set,true);
+$tlaniapbx_conf->define_conf_setting('DAHDISHOWDIGITALCHANS',$set,true);
 
 $set['value'] = true;
 $set['defaultval'] =& $set['value'];
@@ -177,7 +177,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'Disable DAHDi Configuration Writes';
 $set['description'] = 'By default the DAHDi configuration module will NOT write out any data to protect any current configuration settings';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('DAHDIDISABLEWRITE',$set,true);
+$tlaniapbx_conf->define_conf_setting('DAHDIDISABLEWRITE',$set,true);
 
 $set['value'] = '/etc/init.d/dahdi';
 $set['defaultval'] =& $set['value'];
@@ -190,7 +190,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'DAHDi Executable Location';
 $set['description'] = 'Location of the DAHDi Executable';
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('DAHDIEXEC',$set,true);
+$tlaniapbx_conf->define_conf_setting('DAHDIEXEC',$set,true);
 
 $set['value'] = '/etc/modprobe.d/dahdi.conf';
 $set['defaultval'] =& $set['value'];
@@ -203,7 +203,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'ModProbe.d Configuration File Location';
 $set['description'] = 'DAHDi ModProbe.d Configuration File Location (modprobe.d/dahdi.conf)';
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('DAHDIMODPROBELOC',$set,true);
+$tlaniapbx_conf->define_conf_setting('DAHDIMODPROBELOC',$set,true);
 
 $set['value'] = '/etc/dahdi/system.conf';
 $set['defaultval'] =& $set['value'];
@@ -216,7 +216,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'System Configuration File Location';
 $set['description'] = 'DAHDi System Configuration File Location (dahdi/system.conf)';
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('DAHDISYSTEMLOC',$set,true);
+$tlaniapbx_conf->define_conf_setting('DAHDISYSTEMLOC',$set,true);
 
 $set['value'] = '/etc/dahdi/modules';
 $set['defaultval'] =& $set['value'];
@@ -229,7 +229,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'DAHDi Modules Location';
 $set['description'] = 'DAHDi Modules Location (/etc/dahdi/modules)';
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('DAHDIMODULESLOC',$set,true);
+$tlaniapbx_conf->define_conf_setting('DAHDIMODULESLOC',$set,true);
 
 //echocan
 //cancelación de eco
@@ -244,7 +244,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'Software EC';
 $set['description'] = 'software EC to use in system.conf';
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('DAHDIECHOCAN',$set,true);
+$tlaniapbx_conf->define_conf_setting('DAHDIECHOCAN',$set,true);
 
 if(!$db->getAll('SHOW TABLES LIKE "dahdi_advanced_modules"')) {
 	out("Creating Dahdi Advanced Modules Table");
@@ -255,7 +255,7 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_advanced_modules"')) {
     );";
     $result = $db->query($sql);
     if (DB::IsError($result)) {
-    	die_issabelpbx($result->getDebugInfo());
+    	die_tlaniapbx($result->getDebugInfo());
     }
 
 	out(__("Migrating Old Data from Dahdi Advanced Table"));
@@ -391,7 +391,7 @@ if (!$db->getAll('SHOW COLUMNS FROM dahdi_analog WHERE FIELD = "txgain"')) {
     $result = $db->query($sql);
 }
 
-$mod_loc = $issabelpbx_conf->get_conf_setting('DAHDIMODULESLOC');
+$mod_loc = $tlaniapbx_conf->get_conf_setting('DAHDIMODULESLOC');
 
 if(file_exists($mod_loc)) {
 	$contents = file_get_contents($mod_loc);

@@ -1,4 +1,4 @@
-# IssabelPBX language template for bulkextensions
+# TlaniaPBX language template for bulkextensions
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""
@@ -37,10 +37,10 @@ msgstr ""
 msgid "Voicemail Password: "
 msgstr ""
 
-msgid "You are running IssabelPBX in <b>deviceanduser</b> mode"
+msgid "You are running TlaniaPBX in <b>deviceanduser</b> mode"
 msgstr ""
 
-msgid "This module is only supported when IssabelPBX is in <b>extensions</b> mode"
+msgid "This module is only supported when TlaniaPBX is in <b>extensions</b> mode"
 msgstr ""
 
 msgid "Manage Extensions in bulk using CSV files."

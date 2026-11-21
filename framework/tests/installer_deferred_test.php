@@ -41,7 +41,7 @@ function outn($m) { global $said; $said[] = $m; }
 function debug($m) {}
 
 $fw = dirname(__DIR__);
-$lib = $fw.'/libissabelpbx.install.php';
+$lib = $fw.'/libtlaniapbx.install.php';
 require_once $lib;
 
 $tmp = rtrim(sys_get_temp_dir(), '/').'/installer_deferred_test.'.getmypid().'.'.mt_rand();
@@ -140,7 +140,7 @@ check('install_config_overwrite: destination recorded per shipped file',
 
 /* ---- 3. AGI de consulta MySQL: respuesta base64 no decodificable ---------------------- */
 
-require_once $fw.'/amp_conf/agi-bin/issabelpbx-mysql-lookup.php';
+require_once $fw.'/amp_conf/agi-bin/tlaniapbx-mysql-lookup.php';
 
 class DeferredFakeResult {
 	public $rows;
@@ -174,7 +174,7 @@ foreach (array('undecodable' => '%%%not-base64%%%', 'valid' => base64_encode('55
 	$crm = new DeferredFakeLink(array(array('Alice')));
 	$links = array(new DeferredFakeLink(array($source_row)), $crm);
 	$agi = new DeferredFakeAgi($reply);
-	issabelpbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, "$tmp/amportal.conf",
+	tlaniapbx_mysql_lookup_run(array('cidlookup', '3', 'CALLERID(name)'), $agi, "$tmp/amportal.conf",
 		function ($p) use (&$links) { return array_shift($links); });
 	if ($case === 'undecodable') {
 		check('AGI: undecodable base64 reply -> no query, no result (fetchid 0), one log line',
@@ -191,7 +191,7 @@ foreach (array('undecodable' => '%%%not-base64%%%', 'valid' => base64_encode('55
 /* ---- 4. enmascaramiento del detalle de fallo de AMI --------------------------------------- */
 
 // en un hijo: utility.functions.php también define out()
-$code = 'function __($s) { return $s; } define("ISSABELPBX_IS_AUTH", true);
+$code = 'function __($s) { return $s; } define("TLANIAPBX_IS_AUTH", true);
 	require $argv[1];
 	foreach (array(array("ab", "cannot write /etc/asterisk/manager.conf: disabled by label"),
 		array("ab", "login ab rejected, user=\\"ab\\""), array("ab", "secret = ab"),

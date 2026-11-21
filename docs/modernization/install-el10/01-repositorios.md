@@ -62,7 +62,7 @@ nombres, sin desactivar IPv6:
 
 ```sh
 cat >> /etc/gai.conf <<'EOF'
-# Issabel install: this network has an IPv6 route without Internet access; prefer IPv4
+# Tlania install: this network has an IPv6 route without Internet access; prefer IPv4
 precedence ::ffff:0:0/96  100
 EOF
 rm -f /tmp/pjproject-*.tar.bz2      # descarga vacía que dejó el intento fallido

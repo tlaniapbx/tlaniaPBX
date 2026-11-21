@@ -1,6 +1,6 @@
 <?php
 /*
- * Cada contexto generado por issabelPBX lleva "include => <contexto>-custom", pero el contexto -custom
+ * Cada contexto generado por tlaniaPBX lleva "include => <contexto>-custom", pero el contexto -custom
  * solo existe si el administrador lo define en extensions_custom.conf. Asterisk avisaba en cada recarga:
  *   WARNING pbx.c: Context 'from-pstn' tries to include nonexistent context 'from-pstn-custom'
  * (decenas de miles de líneas al día en el log de la VM). Ahora el generador añade un encabezado vacío

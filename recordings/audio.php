@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /**
  * @file
@@ -34,7 +34,7 @@ if (isset($_REQUEST['recording'])) {
     case "alaw": $ctype="audio/x-alaw"; break;
 
     // no descargable
-    default: die_issabelpbx("<b>404 File not found! foo</b>"); break ;
+    default: die_tlaniapbx("<b>404 File not found! foo</b>"); break ;
   }
 
   // hay que comprobar si el archivo está mal etiquetado o miente.

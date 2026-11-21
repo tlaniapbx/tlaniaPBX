@@ -3,7 +3,7 @@
 //Copyright (C) 2023 Issabel Foundation. (nicolas@issabel.com)
 //Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $action = isset($_REQUEST['action'])&&!isset($_REQUEST['Cancel'])?$_REQUEST['action']:'';
 
@@ -88,7 +88,7 @@ switch ($action) {
             $tts_engine   = $tts_conf['ttsengine_engine'];
             $tts_cmd      = $tts_conf['ttsengine_cmd'];
             $tts_template = $tts_conf['ttsengine_template'];
-            $cmd = '/var/lib/asterisk/agi-bin/issabel-tts.agi '.escapeshellarg($text).' '.escapeshellarg($tts_engine).' '.base64_encode($tts_cmd).' '.base64_encode($tts_template)." 1";
+            $cmd = '/var/lib/asterisk/agi-bin/tlania-tts.agi '.escapeshellarg($text).' '.escapeshellarg($tts_engine).' '.base64_encode($tts_cmd).' '.base64_encode($tts_template)." 1";
             $output = shell_exec($cmd);
             //$output="{\"result\":\"error\"}";
             $result=json_decode($output,1);

@@ -1,6 +1,6 @@
 <?php 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//  License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //  Copyright 2022 Issabel Foundation
 
 $tabindex = 0;
@@ -53,7 +53,7 @@ if ($extdisplay){
     extract($thisMiscDest);
 }
 
-$helptext = __("Misc Destinations are for adding destinations that can be used by other IssabelPBX modules, generally used to route incoming calls. If you want to create feature codes that can be dialed by internal users and go to various destinations, please see the <strong>Misc Applications</strong> module.").' '.__('If you need access to a Feature Code, such as *98 to dial voicemail or a Time Condition toggle, these destinations are now provided as Feature Code Admin destinations. For upgrade compatibility, if you previously had configured such a destination, it will still work but the Feature Code short cuts select list is not longer provided.');
+$helptext = __("Misc Destinations are for adding destinations that can be used by other TlaniaPBX modules, generally used to route incoming calls. If you want to create feature codes that can be dialed by internal users and go to various destinations, please see the <strong>Misc Applications</strong> module.").' '.__('If you need access to a Feature Code, such as *98 to dial voicemail or a Time Condition toggle, these destinations are now provided as Feature Code Admin destinations. For upgrade compatibility, if you previously had configured such a destination, it will still work but the Feature Code short cuts select list is not longer provided.');
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Misc Destination').': '.$description : __("Add Misc Destination"))."</h2>$help</div>\n";

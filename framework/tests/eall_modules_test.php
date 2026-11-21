@@ -1,6 +1,6 @@
 <?php
 /*
- * Barrido de aceptación de la Fase 4: functions.inc.php de cada módulo de issabelPBX y el
+ * Barrido de aceptación de la Fase 4: functions.inc.php de cada módulo de tlaniaPBX y el
  * conjunto de bibliotecas de bootstrap del framework deben incluirse limpiamente bajo E_ALL (PHP 8.5,
  * el objetivo de docker; los hallazgos ordenados con las obsolescencias primero alimentan las
  * siguientes oleadas de correcciones).
@@ -22,8 +22,8 @@
  *   - framework: el conjunto de includes que bootstrap.php y admin/functions.inc.php
  *     realmente requieren (mantenido como lista ordenada que refleja el orden de bootstrap):
  *     gettextinc, utility.functions, functions.inc.php (que incluye
- *     issabelpbx_conf.class.php, los hermanos functions.php, los ayudantes),
- *     db_host_dsn, db_connect, php-asmanager, más issabelpbx_DB.php, que
+ *     tlaniapbx_conf.class.php, los hermanos functions.php, los ayudantes),
+ *     db_host_dsn, db_connect, php-asmanager, más tlaniapbx_DB.php, que
  *     db_connect.php requiere.
  *
  * db_connect.php es especial: SE CONECTA a la base de datos en el momento del include. Se
@@ -163,12 +163,12 @@ check('module discovery finds the full set (core included, >= 50 modules)',
 $ordered_chain = array(
 	'libraries/gettextinc.php',
 	'libraries/utility.functions.php',
-	'functions.inc.php',                 // incluye por sí mismo issabelpbx_conf + hermanos + ayudantes
-	'libraries/issabelpbx_conf.class.php',
+	'functions.inc.php',                 // incluye por sí mismo tlaniapbx_conf + hermanos + ayudantes
+	'libraries/tlaniapbx_conf.class.php',
 	'libraries/db_host_dsn.php',
 	'libraries/db_connect.php',          // se conecta en el include: nunca es miembro de una cadena
 	'libraries/php-asmanager.php',
-	'libraries/issabelpbx_DB.php',       // requerido por db_connect.php
+	'libraries/tlaniapbx_DB.php',       // requerido por db_connect.php
 );
 $library_targets = array_merge($ordered_chain, array(
 	'libraries/module.functions.php',
@@ -180,7 +180,7 @@ $library_targets = array_merge($ordered_chain, array(
 	'libraries/voicemail.function.php',
 	'libraries/legacy.functions.php',
 	'libraries/featurecodes.functions.php',
-	'helpers/issabelpbx_helpers.php',
+	'helpers/tlaniapbx_helpers.php',
 	'helpers/html_helper.php',
 	'helpers/form_helper.php',
 ));
@@ -224,9 +224,9 @@ $env_php = "<?php\n"
 	."global \$amp_conf, \$bootstrap_settings, \$db, \$astman, \$interface;\n"
 	."\$amp_conf = array(\n".$amp_conf_stub."\t);\n"
 	."\$bootstrap_settings = array('skip_astman' => true, 'cdrdb' => false,\n"
-	."\t'issabelpbx_auth' => false, 'issabelpbx_error_handler' => false,\n"
+	."\t'tlaniapbx_auth' => false, 'tlaniapbx_error_handler' => false,\n"
 	."\t'amportal_conf_initialized' => true, 'bootstrapped' => true);\n"
-	."if (!defined('ISSABELPBX_IS_AUTH')) { define('ISSABELPBX_IS_AUTH', 'TRUE'); }\n"
+	."if (!defined('TLANIAPBX_IS_AUTH')) { define('TLANIAPBX_IS_AUTH', 'TRUE'); }\n"
 	."/* bootstrap.php guarantees these before libraries/php-asmanager.php is\n"
 	." * loaded (amportal_conf parsed, \$asterisk_conf from get_asterisk_conf()):\n"
 	." * the stub mirrors that state so nothing reads the host's /etc. */\n"
@@ -235,7 +235,7 @@ $env_php = "<?php\n"
 	."\t'astvarlibdir' => ".var_export($tmp.'/var/lib/asterisk', true).",\n"
 	."\t'astlogdir' => ".var_export($tmp.'/var/log/asterisk', true).");\n"
 	."/* db_connect.php prepends the vendored PEAR dir to the include path; the\n"
-	." * isolated issabelpbx_DB.php run needs the same so 'DB.php' resolves. */\n"
+	." * isolated tlaniapbx_DB.php run needs the same so 'DB.php' resolves. */\n"
 	."set_include_path(".var_export($admin.'/libraries/pear', true)." . PATH_SEPARATOR . get_include_path());\n"
 	."\$db = null; \$astman = null; \$interface = null;\n";
 file_put_contents($tmp.'/env.php', $env_php);
@@ -252,7 +252,7 @@ $filter = isset($argv[1]) && $argv[1] !== '' ? $argv[1] : null;
 
 /* lista de objetivos: (etiqueta, ruta relativa al repo, cadena, directorio de atribución) */
 $targets = array();
-$chain_extra = array('libraries/issabelpbx_DB.php' => array('libraries/pear/DB.php'));
+$chain_extra = array('libraries/tlaniapbx_DB.php' => array('libraries/pear/DB.php'));
 $fw_pos = array_search('functions.inc.php', $ordered_chain, true);
 foreach ($library_targets as $lt) {
 	/* cadena = los archivos que bootstrap realmente carga antes de este; los hermanos
@@ -324,7 +324,7 @@ foreach ($targets as $t) {
 		$p = eall_parse_line($line);
 		if ($p === null) {
 			if ($run['rc'] !== 0 && $run['rc'] !== null && preg_match($runtime_fatal_rx, $line)) {
-				$any_runtime_fatal = true; /* salida con texto plano al estilo die_issabelpbx */
+				$any_runtime_fatal = true; /* salida con texto plano al estilo die_tlaniapbx */
 			}
 			continue;
 		}

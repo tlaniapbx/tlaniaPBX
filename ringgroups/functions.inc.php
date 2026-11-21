@@ -1,6 +1,6 @@
 <?php /* $Id$ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 // Los destinos que provee este módulo
@@ -279,7 +279,7 @@ function ringgroups_add($grpnum,$strategy,$grptime,$grplist,$postdest,$desc,$grp
 	  $fixedcid = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
 		$astman->database_put("RINGGROUP",$grpnum."/fixedcid",$fixedcid);
 	} else {
-		die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+		die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 	return true;
 }
@@ -293,7 +293,7 @@ function ringgroups_del($grpnum) {
 	if ($astman) {
 		$astman->database_deltree("RINGGROUP/".$grpnum);
 	} else {
-		die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+		die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 }
 
@@ -390,7 +390,7 @@ function ringgroups_get($grpnum) {
     $fixedcid = $astman->database_get("RINGGROUP",$grpnum."/fixedcid");
     $results['fixedcid'] = preg_replace("/[^0-9\+]/" ,"", trim($fixedcid));
 	} else {
-		die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+		die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
 	}
 	return $results;
 }

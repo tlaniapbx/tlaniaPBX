@@ -1,5 +1,5 @@
 <?php
-//    dynroute - Dynamic Route Module for IssabelPBX
+//    dynroute - Dynamic Route Module for TlaniaPBX
 //    Copyright (C) 2018 Issabel Foundation
 //    Copyright (C) 2009-2014 John Fawcett john@voipsupport.it
 //
@@ -16,10 +16,10 @@
 //    You should have received a copy of the GNU General Public License
 //    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-//    This file was originally a derived work of the issabelpbx ivr 
+//    This file was originally a derived work of the tlaniapbx ivr 
 //    and calleridlookup modules in September 2009
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 function dynroute_init() {
     global $db;
@@ -172,7 +172,7 @@ function dynroute_get_config($engine) {
 					if ($item['sourcetype']=='mysql' && $item['mysql_host']!='' && $item['mysql_query']!='')
 					{
 						$ext->add($id, 's', '', new ext_setvar('fetchid', '0'));
-						$ext->add($id, 's', '', new ext_agi('issabelpbx-mysql-lookup.php,dynroute,'.$item['dynroute_id'].',dynroute'));
+						$ext->add($id, 's', '', new ext_agi('tlaniapbx-mysql-lookup.php,dynroute,'.$item['dynroute_id'].',dynroute'));
 						if ($item['chan_var_name_res'] != '')
 							$ext->add($id, 's', '', new ext_setvar('__DYNROUTE_'.$item['chan_var_name_res'], '${dynroute}'));
 						$ext->add($id, 's', '', new ext_gotoif('$[${fetchid} = 0]',$id.',1,1'));

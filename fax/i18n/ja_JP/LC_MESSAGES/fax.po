@@ -5,12 +5,12 @@
 # 
 # This translation is a culmination of the hard work of
 # several outstanding individuals, which started in 2009 with the 
-# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi 
-# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+# first-ever Japanese localization of TlaniaPBX by Kenichi Fukaumi 
+# and Kazuhiro Tokuyama (TlaniaPBX Japanized Project).
 #
 # Beginning in 2013, with the approval of the original authors, 
 # QLOOG undertook a large scale overhaul of the translation to 
-# expand it for compatibility with IssabelPBX 2.11. Our work is, 
+# expand it for compatibility with TlaniaPBX 2.11. Our work is, 
 # of course, released under the same GPLv2 license as IssabelPBX. 
 # We only ask that you kindly retain these credits in honor of 
 # the time and effort that all of us have contributed. Enjoy!
@@ -30,12 +30,12 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for fax
+# TlaniaPBX language template for fax
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.10.0.6\n"
+"Project-Id-Version: TlaniaPBX 2.10.0.6\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2013-11-05 19:32+0900\n"
 "PO-Revision-Date: 2014-02-25 03:44+0200\n"
@@ -434,23 +434,23 @@ msgstr "Fax Eメール宛先"
 
 msgid ""
 "Address to email faxes to on fax detection.<br />PLEASE NOTE: In this "
-"version of IssabelPBX, you can now set the fax destination from a list of "
+"version of TlaniaPBX, you can now set the fax destination from a list of "
 "destinations. Extensions/Users can be fax enabled in the user/extension "
 "screen and set an email address there. This will create a new destination "
 "type that can be selected. To upgrade this option to the full destination "
 "list, select YES to Detect Faxes and select a destination. After clicking "
 "submit, this route will be upgraded. This Legacy option will no longer be "
 "available after the change, it is provided to handle legacy migrations from "
-"previous versions of IssabelPBX only."
+"previous versions of TlaniaPBX only."
 msgstr ""
 "fax検知においてfaxをEメール送信する対象アドレス。<br />注意: このバージョンの"
-"IssabelPBXでは、ここで宛先リストからfaxの宛先を設定することが可能です。内線/ユー"
+"TlaniaPBXでは、ここで宛先リストからfaxの宛先を設定することが可能です。内線/ユー"
 "ザー は、ユーザー/内線 スクリーン内でfax受信を有効にすることが可能で、そこでE"
 "メールアドレスを設定することができます。ここでは新たに選択可能な宛先タイプを"
 "作成します。このオプションを全宛先リストにアップグレードするには、「Faxを検"
 "知」で「はい」を選択して、宛先を選択します。「送信」を押した後にこのルートは"
 "アップグレードされます。このレガシーオプションは変更後は利用できません、前の"
-"バージョンのIssabelPBXからのレガシー移行をサポートするためにだけ提供されていま"
+"バージョンのTlaniaPBXからのレガシー移行をサポートするためにだけ提供されていま"
 "す。"
 
 msgid "Fax Destination"

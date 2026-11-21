@@ -28,7 +28,7 @@ class Backup {
 	public $t;
 
 	/**
-	 * Configuración de IssabelPBX, manejadores de base de datos y el lock del backup
+	 * Configuración de TlaniaPBX, manejadores de base de datos y el lock del backup
 	 */
 	public $amp_conf;
 	public $db;
@@ -242,7 +242,7 @@ class Backup {
 							backup___($this->s[$s]['dbname']), $sql_file, backup___($this->s[$s]['host'])
 						);
 						backup_log($error_string);
-						issabelpbx_log(IPBX_LOG_FATAL, $error_string);
+						tlaniapbx_log(IPBX_LOG_FATAL, $error_string);
 					}
 					break;
 				case 'astdb':
@@ -326,7 +326,7 @@ class Backup {
 					}
 
 					//TODO: establecer el agent a algo informativo, incluyendo las versiones de fpbx y backup
-					$email_options = array('useragent' => 'issabelpbx', 'protocol' => 'mail');
+					$email_options = array('useragent' => 'tlaniapbx', 'protocol' => 'mail');
 					$email = new CI_Email();
 					$from = $this->amp_conf['AMPBACKUPEMAILFROM']
 							? $this->amp_conf['AMPBACKUPEMAILFROM']
@@ -460,7 +460,7 @@ class Backup {
 								'exclude'	=> $exclude
 					);
 
-					//si este servidor es el almacén de datos del servidor primario de issabelpbx, lo registra
+					//si este servidor es el almacén de datos del servidor primario de tlaniapbx, lo registra
 					if ($ret['mysql'][$s]['dbname'] == $this->amp_conf['AMPDBNAME']) {
 
 						//localhost y 127.0.0.1 son intercambiables, así que se prueban ambos escenarios
@@ -471,7 +471,7 @@ class Backup {
 							$ret['fpbx_db'] = 'mysql-' . $s;
 						}
 
-						//si este servidor es el almacén de datos del servidor cdr primario de issabelpbx, lo registra
+						//si este servidor es el almacén de datos del servidor cdr primario de tlaniapbx, lo registra
 					} elseif($ret['mysql'][$s]['dbname'] == $this->amp_conf['CDRDBNAME']) {
 						//localhost y 127.0.0.1 son intercambiables, así que se prueban ambos escenarios
 						if (in_array(strtolower($ret['mysql'][$s]['host']), array('localhost', '127.0.0.1'))
@@ -511,7 +511,7 @@ class Backup {
 				$sql = 'INSERT INTO backup_cache (id, manifest) VALUES (?, ?)';
 				$q = $this->db->query($sql, array($this->b['_file'], serialize($manifest)));
 				if ($this->db->IsError($q)){
-					die_issabelpbx($q->getDebugInfo());
+					die_tlaniapbx($q->getDebugInfo());
 				}
 				break;
 		}

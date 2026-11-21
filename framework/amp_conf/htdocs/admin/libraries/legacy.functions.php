@@ -31,7 +31,7 @@ function getAmpUser($username) {
 	$sql = "SELECT username, password_sha1, extension_low, extension_high, deptname, sections FROM ampusers WHERE username = '".$db->escapeSimple($username)."'";
 	$results = $db->getAll($sql);
 	if(DB::IsError($results)) {
-	   die_issabelpbx($sql."<br>\n".$results->getMessage());
+	   die_tlaniapbx($sql."<br>\n".$results->getMessage());
 	}
 	
 	if (count($results) > 0) {
@@ -66,7 +66,7 @@ function checkDept($dept){
 		$sql = "INSERT INTO extensions (context, extension, priority, application, args, descr, flags) VALUES ('".$addarray[0]."', '".$addarray[1]."', '".$addarray[2]."', '".$addarray[3]."', '".$addarray[4]."', '".$addarray[5]."' , '".$addarray[6]."')";
 		$result = $db->query($sql);
 		if(DB::IsError($result)) {
-			die_issabelpbx($sql."<br>\n".$result->getMessage());
+			die_tlaniapbx($sql."<br>\n".$result->getMessage());
 		}
 		return $result;
 	}
@@ -77,7 +77,7 @@ function checkDept($dept){
 		$sql = "DELETE FROM extensions WHERE context = '".$db->escapeSimple($context)."' AND `extension` = '".$db->escapeSimple($exten)."'";
 		$result = $db->query($sql);
 		if(DB::IsError($result)) {
-			die_issabelpbx($sql."<br>\n".$result->getMessage());
+			die_tlaniapbx($sql."<br>\n".$result->getMessage());
 		}
 		return $result;
 	}

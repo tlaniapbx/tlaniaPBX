@@ -1,4 +1,4 @@
-# IssabelPBX language template for asterisk-cli
+# TlaniaPBX language template for asterisk-cli
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""

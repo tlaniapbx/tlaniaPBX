@@ -18,7 +18,7 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX - Portuguese translation\n"
+"Project-Id-Version: TlaniaPBX - Portuguese translation\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -48,11 +48,11 @@ msgstr "Configuração do Módulo"
 msgid ""
 "Wake Up calls can be used to schedule a reminder or wakeup call to any valid "
 "destination. To schedule a call, dial the feature code assigned in "
-"IssabelPBX Feature Codes or use the form below."
+"TlaniaPBX Feature Codes or use the form below."
 msgstr ""
 "As chamadas de despertar podem ser usadas para agendar um lembrete ou uma "
 "chamada de despertar para qualquer destino válido. Para agendar uma chamada, "
-"disque o código de recurso atribuído em Códigos de recurso Issabel PBX ou "
+"disque o código de recurso atribuído em Códigos de recurso Tlania PBX ou "
 "use o formulário abaixo."
 
 #: page.hotelwakeup.php:215

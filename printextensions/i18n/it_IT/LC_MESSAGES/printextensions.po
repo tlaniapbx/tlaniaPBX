@@ -32,7 +32,7 @@ msgid "Extension"
 msgstr "Interno"
 
 #: page.printextensions.php:55
-msgid "IssabelPBX Extension Layout"
+msgid "TlaniaPBX Extension Layout"
 msgstr "Layout Interni Centrale Telefonica"
 
 #: page.printextensions.php:111

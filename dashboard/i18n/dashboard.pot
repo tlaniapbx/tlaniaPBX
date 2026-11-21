@@ -1,4 +1,4 @@
-# IssabelPBX language template
+# TlaniaPBX language template
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""
@@ -60,7 +60,7 @@ msgid ""
 "CPU, Memory, Disks, Network, and processes."
 msgstr ""
 
-msgid "IssabelPBX System Status"
+msgid "TlaniaPBX System Status"
 msgstr ""
 
 msgid "Dashboard Info Update Frequency"

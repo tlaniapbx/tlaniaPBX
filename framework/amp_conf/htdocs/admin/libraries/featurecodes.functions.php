@@ -20,7 +20,7 @@ function featurecodes_getModuleFeatures($modulename) {
 function featurecodes_getAllFeaturesDetailed($sort_module=true) {
 	global $amp_conf;
 
-	$fd = $amp_conf['ASTETCDIR'].'/issabelpbx_featurecodes.conf';
+	$fd = $amp_conf['ASTETCDIR'].'/tlaniapbx_featurecodes.conf';
 	$overridecodes = array();
 	if (file_exists($fd)) {
 		$overridecodes = parse_ini_file($fd,true);

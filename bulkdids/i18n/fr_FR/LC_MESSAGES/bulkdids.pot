@@ -1,4 +1,4 @@
-# IssabelPBX language template for bulkdids
+# TlaniaPBX language template for bulkdids
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""

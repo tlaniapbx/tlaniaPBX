@@ -1,7 +1,7 @@
 <?php
 // Modified July 13, 2017 by commenting out the next line to support Issabel 4
 // by Ward Mundy & Associates, LLC. Contact: support@incrediblepbx.com
-//if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 isset($_REQUEST['action']) ? $action = $_REQUEST['action'] : $action = 'add';
 
 global $astman;

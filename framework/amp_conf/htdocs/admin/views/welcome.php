@@ -1,6 +1,6 @@
 <?php
 
-printf( "<h1 class='title'>%s</h1>", __("Welcome to IssabelPBX.") );
+printf( "<h1 class='title'>%s</h1>", __("Welcome to TlaniaPBX.") );
 	
 $notify =& notifications::create($db);
 $items = $notify->list_all(true);
@@ -35,7 +35,7 @@ if (count($items)) {
 
 
 echo "<div class='box'>";
-echo __( "If you're new to IssabelPBX, Welcome. Here are some quick instructions to get you started");
+echo __( "If you're new to TlaniaPBX, Welcome. Here are some quick instructions to get you started");
 
 echo "<br><br><div>";
 printf( __(
@@ -53,11 +53,11 @@ echo "</div><br/>\n";
 
 echo "<div>";
 printf( __( 
-"If you are having any problems there is a community based <a href='%s' target='_new'>IssabelPBX Web Forum</a> where you can post
+"If you are having any problems there is a community based <a href='%s' target='_new'>TlaniaPBX Web Forum</a> where you can post
 questions and search for answers for any problems you may be having."),
-ISSABELPBX_PROJECT_URL."/issues"  );
+TLANIAPBX_PROJECT_URL."/issues"  );
 echo "</div><br/>\n";
 
-print( "<p>" . __("We hope you enjoy using IssabelPBX!") . "</p>\n" );
+print( "<p>" . __("We hope you enjoy using TlaniaPBX!") . "</p>\n" );
 echo "</div>";
 ?>

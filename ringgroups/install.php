@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 global $amp_conf;
@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS `ringgroups`
 ";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create ringgroups table");
+	die_tlaniapbx("Can not create ringgroups table");
 }
 
 // Las siguientes actualizaciones eran todas anteriores a 2.5, cuando sqlite3 no estaba soportado)
@@ -43,21 +43,21 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
     	$sql = "ALTER TABLE ringgroups ADD description VARCHAR( 35 ) NULL ;";
     	$result = $db->query($sql);
     	if(DB::IsError($result)) {
-				die_issabelpbx($result->getDebugInfo());
+				die_tlaniapbx($result->getDebugInfo());
     	}
 
     	// actualizar los grupos existentes
     	$sql = "UPDATE ringgroups SET description = CONCAT('Ring Group ', grpnum) WHERE description IS NULL ;";
     	$result = $db->query($sql);
     	if(DB::IsError($result)) {
-				die_issabelpbx($result->getDebugInfo());
+				die_tlaniapbx($result->getDebugInfo());
 			}
 
 		// hacer obligatorio el nuevo campo
 		$sql = "ALTER TABLE `ringgroups` CHANGE `description` `description` VARCHAR( 35 ) NOT NULL ;";
     	$result = $db->query($sql);
     	if(DB::IsError($result)) {
-				die_issabelpbx($result->getDebugInfo());
+				die_tlaniapbx($result->getDebugInfo());
     	}
 	}
 	// Actualización a la versión 1.2
@@ -68,7 +68,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
     $sql = "ALTER TABLE ringgroups ADD alertinfo VARCHAR( 255 ) NULL ;";
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-			die_issabelpbx($result->getDebugInfo());
+			die_tlaniapbx($result->getDebugInfo());
 		}
 	}
 	// aumentar el tamaño en instalaciones antiguas
@@ -84,15 +84,15 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD remotealert VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 
     $sql = "ALTER TABLE ringgroups ADD needsconf VARCHAR( 10 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 
     $sql = "ALTER TABLE ringgroups ADD toolate VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 	}
 	// Actualización a la versión 2.1. Agregar soporte para reemplazo de ${DIALOPTS}, reproducir MOH
 	$sql = "SELECT ringing FROM ringgroups";
@@ -101,7 +101,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD ringing VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 	}
 
 	$results = array();
@@ -117,7 +117,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 				$sql = "UPDATE ringgroups SET postdest = '$new_dest' WHERE grpnum = $grpnum  AND postdest = '$old_dest'";
 				$results = $db->query($sql);
 				if(DB::IsError($results)) {
-					die_issabelpbx($results->getMessage());
+					die_tlaniapbx($results->getMessage());
 				}
 			}
 		}
@@ -138,7 +138,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD cwignore VARCHAR( 10 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 		out(__("added field cwignore to ringgroups table"));
 	}
 
@@ -148,7 +148,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD cfignore VARCHAR( 10 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 		out(__("added field cfignore to ringgroups table"));
 	}
 
@@ -158,7 +158,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD cpickup VARCHAR( 10 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 		out(__("added field cpickup to ringgroups table"));
 	}
 
@@ -168,7 +168,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		// agregar nuevo campo
     $sql = "ALTER TABLE ringgroups ADD recording VARCHAR( 10 ) default 'dontcare' ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 		out(__("added field recording to ringgroups table"));
 	}
 
@@ -186,7 +186,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
   	$result = $db->query($sql);
   	if(DB::IsError($result)) {
 			out(__("fatal error"));
-			die_issabelpbx($result->getDebugInfo()); 
+			die_tlaniapbx($result->getDebugInfo()); 
 		} else {
 			out(__("ok"));
 		}
@@ -195,7 +195,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
   	$result = $db->query($sql);
   	if(DB::IsError($result)) {
 			out(__("fatal error"));
-			die_issabelpbx($result->getDebugInfo()); 
+			die_tlaniapbx($result->getDebugInfo()); 
 		} else {
 			out(__("ok"));
 		}
@@ -204,7 +204,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
   	$result = $db->query($sql);
   	if(DB::IsError($result)) {
 			out(__("fatal error"));
-			die_issabelpbx($result->getDebugInfo()); 
+			die_tlaniapbx($result->getDebugInfo()); 
 		} else {
 			out(__("ok"));
 		}
@@ -216,7 +216,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if(DB::IsError($results)) {
 			out(__("fatal error"));
-			die_issabelpbx($results->getDebugInfo());	
+			die_tlaniapbx($results->getDebugInfo());	
 		}
 		$migrate_arr = array();
 		$count = 0;
@@ -232,7 +232,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 			$result = $db->executeMultiple($compiled,$migrate_arr);
 			if(DB::IsError($result)) {
 				out(__("fatal error"));
-				die_issabelpbx($result->getDebugInfo());	
+				die_tlaniapbx($result->getDebugInfo());	
 			}
 		}
 		out(sprintf(__("migrated %s entries"),$count));
@@ -242,7 +242,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if(DB::IsError($results)) {
 			out(__("fatal error"));
-			die_issabelpbx($results->getDebugInfo());	
+			die_tlaniapbx($results->getDebugInfo());	
 		}
 		$migrate_arr = array();
 		$count = 0;
@@ -258,7 +258,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 			$result = $db->executeMultiple($compiled,$migrate_arr);
 			if(DB::IsError($result)) {
 				out(__("fatal error"));
-				die_issabelpbx($result->getDebugInfo());	
+				die_tlaniapbx($result->getDebugInfo());	
 			}
 		}
 		out(sprintf(__("migrated %s entries"),$count));
@@ -268,7 +268,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if(DB::IsError($results)) {
 			out(__("fatal error"));
-			die_issabelpbx($results->getDebugInfo());	
+			die_tlaniapbx($results->getDebugInfo());	
 		}
 		$migrate_arr = array();
 		$count = 0;
@@ -284,7 +284,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 			$result = $db->executeMultiple($compiled,$migrate_arr);
 			if(DB::IsError($result)) {
 				out(__("fatal error"));
-				die_issabelpbx($result->getDebugInfo());	
+				die_tlaniapbx($result->getDebugInfo());	
 			}
 		}
 		out(sprintf(__("migrated %s entries"),$count));
@@ -321,7 +321,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	}
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 // EXTENSION_LIST_RINGGROUPS
 //
@@ -337,6 +337,6 @@ $set['sortorder'] = 50;
 $set['name'] = 'Display Extension Ring Group Members';
 $set['description'] = 'When set to true extensions that belong to one or more Ring Groups will have a Ring Group section and link back to each group they are a member of.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('EXTENSION_LIST_RINGGROUPS',$set, true);
+$tlaniapbx_conf->define_conf_setting('EXTENSION_LIST_RINGGROUPS',$set, true);
 
 ?>

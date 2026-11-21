@@ -23,7 +23,7 @@ if (!function_exists('__')) {
 		return $msgid;
 	}
 }
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 $ipbx_log = tempnam(sys_get_temp_dir(), 't16d_log_');
 $amp_conf = array('AMPENGINE' => 'asterisk', 'AMPMGRPASS' => 'S3cr3tPw', 'ASTETCDIR' => sys_get_temp_dir(), 'IPBX_LOG_FILE' => $ipbx_log);
 function t16d_fax_log_lines() {
@@ -76,7 +76,7 @@ foreach (array('18.0.0', '20.5.2', '22.1.0', '24.0.0') as $v) {
 		(bool)($fax['module'] && (version_compare($v, '1.8', 'lt') || $fax['ffa'] || $fax['spandsp'])));
 }
 $lines = t16d_fax_log_lines();
-check('AMI down, res_fax assumed: logged once (IssabelPBX log), naming the version',
+check('AMI down, res_fax assumed: logged once (TlaniaPBX log), naming the version',
 	count($lines) === 1 && strpos(implode('', $lines), 'Asterisk 18.0.0') !== false, implode('', $lines));
 foreach (array('16.30.0', '13.38.3', '1.8.32', '', 'unknown') as $v) {
 	$fax = fax_detect($v);

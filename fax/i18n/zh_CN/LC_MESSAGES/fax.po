@@ -12,7 +12,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX Chimsese language for fax
+# TlaniaPBX Chimsese language for fax
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
@@ -177,14 +177,14 @@ msgstr "传真邮件目的地"
 
 msgid ""
 "Address to email faxes to on fax detection.<br />PLEASE NOTE: In this "
-"version of IssabelPBX, you can now set the fax destination from a list of "
+"version of TlaniaPBX, you can now set the fax destination from a list of "
 "destinations. Extensions/Users can be fax enabled in the user/extension "
 "screen and set an email address there. This will create a new destination "
 "type that can be selected. To upgrade this option to the full destination "
 "list, select YES to Detect Faxes and select a destination. After clicking "
 "submit, this route will be upgraded. This Legacy option will no longer be "
 "available after the change, it is provided to handle legacy migrations from "
-"previous versions of IssabelPBX only."
+"previous versions of TlaniaPBX only."
 msgstr ""
 
 msgid "Fax Destination"

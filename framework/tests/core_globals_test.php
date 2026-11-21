@@ -32,7 +32,7 @@ function check($name, $ok, $detail = '') {
 $repo = dirname(__DIR__, 2);
 
 /* 1. core no exporta ninguna contraseña como global de dialplan */
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 $version = '24.0.0';
 require $repo.'/framework/amp_conf/htdocs/admin/libraries/utility.functions.php';
 require $repo.'/framework/amp_conf/htdocs/admin/libraries/extensions.class.php';
@@ -65,9 +65,9 @@ $readers = array(
 	'queues/agi-bin/queue_devstate.agi',
 	'trunkbalance/agi-bin/sqltrunkbal.php',
 	'pbdirectory/agi-bin/pbdirectory',
-	'framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php',
+	'framework/amp_conf/agi-bin/tlaniapbx-mysql-lookup.php',
 );
-$block_re = '/^if \(!function_exists\(\'issabelpbx_amportal_setting\'\)\) \{\n.*?^\}\n/ms';
+$block_re = '/^if \(!function_exists\(\'tlaniapbx_amportal_setting\'\)\) \{\n.*?^\}\n/ms';
 $blocks = array();
 foreach ($readers as $file) {
 	$src = file_get_contents($repo.'/'.$file);
@@ -83,7 +83,7 @@ check('every loader copy is identical', count(array_unique($blocks)) === 1, impl
 if (!empty($blocks)) {
 	eval('?>'.'<?php '.reset($blocks));
 }
-check('issabelpbx_amportal_setting() is defined by the loader', function_exists('issabelpbx_amportal_setting'));
+check('tlaniapbx_amportal_setting() is defined by the loader', function_exists('tlaniapbx_amportal_setting'));
 
 $tmp = rtrim(sys_get_temp_dir(), '/').'/core_globals_test.'.getmypid().'.'.mt_rand();
 mkdir($tmp, 0700);
@@ -100,15 +100,15 @@ file_put_contents($conf, implode("\n", array(
 	'EMPTYKEY=',
 	'',
 )));
-if (function_exists('issabelpbx_amportal_setting')) {
+if (function_exists('tlaniapbx_amportal_setting')) {
 	check('loader returns the last AMPDBPASS, keeping # = ; and unescaping "\\ "',
-		issabelpbx_amportal_setting('AMPDBPASS', $conf) === 's3cr#t=x;y z');
-	check('loader returns AMPMGRPASS', issabelpbx_amportal_setting('AMPMGRPASS', $conf) === 'mgr pass');
-	check('loader returns a non-secret setting', issabelpbx_amportal_setting('AMPDBUSER', $conf) === 'asteriskuser');
-	check('loader returns "" for an empty value', issabelpbx_amportal_setting('EMPTYKEY', $conf) === '');
-	check('loader returns "" for a missing key', issabelpbx_amportal_setting('NOPE', $conf) === '');
+		tlaniapbx_amportal_setting('AMPDBPASS', $conf) === 's3cr#t=x;y z');
+	check('loader returns AMPMGRPASS', tlaniapbx_amportal_setting('AMPMGRPASS', $conf) === 'mgr pass');
+	check('loader returns a non-secret setting', tlaniapbx_amportal_setting('AMPDBUSER', $conf) === 'asteriskuser');
+	check('loader returns "" for an empty value', tlaniapbx_amportal_setting('EMPTYKEY', $conf) === '');
+	check('loader returns "" for a missing key', tlaniapbx_amportal_setting('NOPE', $conf) === '');
 	$before = $php_messages;
-	check('loader returns "" for a missing file', issabelpbx_amportal_setting('AMPDBPASS', $tmp.'/missing.conf') === '');
+	check('loader returns "" for a missing file', tlaniapbx_amportal_setting('AMPDBPASS', $tmp.'/missing.conf') === '');
 	check('missing file raises no PHP message', $php_messages === $before);
 }
 
@@ -120,10 +120,10 @@ if (!empty($blocks) && function_exists('proc_open')) {
 	file_put_contents($script, '<?php '.reset($blocks).'
 $conf = $argv[1];
 foreach (array("NOPE", "NOPE", "EMPTYKEY", "AMPDBPASS") as $k) {
-	echo $k."=[".issabelpbx_amportal_setting($k, $conf)."]\n";
+	echo $k."=[".tlaniapbx_amportal_setting($k, $conf)."]\n";
 }
-echo "MISSINGFILE=[".issabelpbx_amportal_setting("AMPMGRPASS", $conf.".missing")."]\n";
-echo "MISSINGFILE=[".issabelpbx_amportal_setting("AMPMGRPASS", $conf.".missing")."]\n";
+echo "MISSINGFILE=[".tlaniapbx_amportal_setting("AMPMGRPASS", $conf.".missing")."]\n";
+echo "MISSINGFILE=[".tlaniapbx_amportal_setting("AMPMGRPASS", $conf.".missing")."]\n";
 ');
 	$proc = proc_open(array(PHP_BINARY, '-d', 'display_errors=stderr', $script, $conf),
 		array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes);

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Etapa 4: cada objeto GUITEST mediante los formularios de la GUI de issabelPBX: grupo de timbre 7910, cola 7920,
+# Etapa 4: cada objeto GUITEST mediante los formularios de la GUI de tlaniaPBX: grupo de timbre 7910, cola 7920,
 # conferencia 7930, anuncio, IVR, grupo horario + condición horaria, control de flujo de llamadas (día/noche),
 # destino misceláneo, destino personalizado, DISA, callback, vmblast 7960, set CallerID, paging 7950,
 # follow-me 7905 (y grupo de timbre 7911 → 7905), aplicaciones misceláneas 7941-7949 (puntos de entrada), ruta entrante DID 7977, lista negra,

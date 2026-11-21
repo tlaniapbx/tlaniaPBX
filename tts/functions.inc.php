@@ -18,11 +18,11 @@
   | limitations under the License.                                       |
   +----------------------------------------------------------------------+
 */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 /**
  * Sanea el texto TTS para la lista de argumentos AGI del dialplan. El texto se incrusta
- * en extensions_additional.conf como AGI(issabel-tts.agi,"<text>",engine,...).
+ * en extensions_additional.conf como AGI(tlania-tts.agi,"<text>",engine,...).
  * Dentro de esas comillas dobles una coma es literal (verificado en Asterisk 24.0.0),
  * por lo que las comas, las pausas del habla, se conservan. Un CR/LF crudo rompería el
  * conf generado a mitad de línea, por lo que se convierte en ". " (comportamiento anterior); '"' y
@@ -54,7 +54,7 @@ function tts_get_config($engine) {
                 $text = $row['tts_text'];
                 $text_without_newlines = tts_sanitize_dialplan_text($text);
                 $ext->add('app-tts',$row['tts_id'], '', new ext_answer());
-                $ext->add('app-tts',$row['tts_id'], '', new ext_agi('issabel-tts.agi,"'.$text_without_newlines."\",$cur_engine,".base64_encode($tts_cmd[$cur_engine] ?? '').','.base64_encode($tts_template[$cur_engine] ?? '')));
+                $ext->add('app-tts',$row['tts_id'], '', new ext_agi('tlania-tts.agi,"'.$text_without_newlines."\",$cur_engine,".base64_encode($tts_cmd[$cur_engine] ?? '').','.base64_encode($tts_template[$cur_engine] ?? '')));
                 $ext->add('app-tts',$row['tts_id'], '', new ext_goto($row['dest']));
             }
         break;
@@ -67,7 +67,7 @@ function tts_list() {
     $sql = "SELECT tts_id, tts_description, tts_engine, tts_text, dest FROM tts ORDER BY tts_description ";
     $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($results)) {
-        die_issabelpbx($results->getMessage()."<br><br>Error selecting from tts");
+        die_tlaniapbx($results->getMessage()."<br><br>Error selecting from tts");
     }
     return $results;
 }
@@ -78,7 +78,7 @@ function ttsengine_list() {
     $sql = "SELECT ttsengine_id, ttsengine_description, ttsengine_engine, ttsengine_cmd, ttsengine_template FROM tts_engines ORDER BY ttsengine_description ";
     $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($results)) {
-        die_issabelpbx($results->getMessage()."<br><br>Error selecting from tts_engines");
+        die_tlaniapbx($results->getMessage()."<br><br>Error selecting from tts_engines");
     }
     return $results;
 }
@@ -105,7 +105,7 @@ function tts_get($tts_id) {
     $sql = "SELECT tts_id, tts_description, tts_text, tts_engine, dest FROM tts WHERE tts_id = ".$db->escapeSimple($tts_id);
     $row = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($row)) {
-        die_issabelpbx($row->getMessage()."<br><br>Error selecting row from tts");
+        die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from tts");
     }
 
     return $row;
@@ -116,7 +116,7 @@ function ttsengine_get($ttsengine_id) {
     $sql = "SELECT ttsengine_id, ttsengine_description, ttsengine_engine, ttsengine_cmd, ttsengine_template FROM tts_engines WHERE ttsengine_id = ".$db->escapeSimple($ttsengine_id);
     $row = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($row)) {
-        die_issabelpbx($row->getMessage()."<br><br>Error selecting row from tts");
+        die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from tts");
     }
 
     return $row;
@@ -132,7 +132,7 @@ function tts_add($description, $tts_engine, $tts_text, $dest) {
         "'".$db->escapeSimple($dest)."')";
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -145,7 +145,7 @@ function ttsengine_add($description, $ttsengine_engine, $ttsengine_cmd, $ttsengi
         "'".$db->escapeSimple($ttsengine_cmd)."')";
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -154,7 +154,7 @@ function ttsengine_delete($tts_id) {
     $sql = "DELETE FROM tts_engines WHERE ttsengine_id = ".$db->escapeSimple($tts_id);
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -163,7 +163,7 @@ function tts_delete($tts_id) {
     $sql = "DELETE FROM tts WHERE tts_id = ".$db->escapeSimple($tts_id);
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -177,7 +177,7 @@ function tts_edit($tts_id, $description, $tts_engine, $tts_text, $dest) {
         "WHERE tts_id = ".$db->escapeSimple($tts_id);
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -191,7 +191,7 @@ function ttsengine_edit($ttsengine_id, $description, $ttsengine_engine, $ttsengi
         "WHERE ttsengine_id = ".$db->escapeSimple($ttsengine_id);
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 

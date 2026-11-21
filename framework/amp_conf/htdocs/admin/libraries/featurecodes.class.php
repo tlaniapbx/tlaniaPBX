@@ -15,9 +15,9 @@ class featurecode {
 		global $amp_conf;
 
 		if ($modulename == '' || $featurename == '')
-			die_issabelpbx('feature code class must be called with ModuleName and FeatureName');
+			die_tlaniapbx('feature code class must be called with ModuleName and FeatureName');
 
-		$fd = $amp_conf['ASTETCDIR'].'/issabelpbx_featurecodes.conf';
+		$fd = $amp_conf['ASTETCDIR'].'/tlaniapbx_featurecodes.conf';
 		$this->_overridecodes = array();
 		if (file_exists($fd)) {
 			$this->_overridecodes = parse_ini_file($fd,true);
@@ -42,7 +42,7 @@ class featurecode {
 	function init($opt = 0) {
 		if ($this->isReady()) {
 			if ($opt < 2)
-				die_issabelpbx('FeatureCode: init already called!');
+				die_tlaniapbx('FeatureCode: init already called!');
 		}
 			
 		$s = "SELECT description, defaultcode, customcode, enabled, providedest ";
@@ -84,7 +84,7 @@ class featurecode {
 		}
 
 		if (!$this->isReady())
-			die_issabelpbx('FeatureCode: class function init never called...will not update');
+			die_tlaniapbx('FeatureCode: class function init never called...will not update');
 
 		
 		if ($this->_loaded) {

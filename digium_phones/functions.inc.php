@@ -290,7 +290,7 @@ function digium_phones_configprocess() {
 }
 
 /**
- * Esta clase contiene todas las funciones para configurar digium_phones mediante issabelpbx.
+ * Esta clase contiene todas las funciones para configurar digium_phones mediante tlaniapbx.
  * Es instanciada por retrieve_conf y se usa para construir los archivos de configuración.
  */
 class digium_phones_conf {

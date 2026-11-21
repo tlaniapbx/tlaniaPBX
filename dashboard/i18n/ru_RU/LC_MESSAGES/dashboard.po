@@ -15,7 +15,7 @@
 #
 #    Copyright 2008 FreePBX
 #
-# Russian IssabelPBX ver. translation
+# Russian TlaniaPBX ver. translation
 # Copyright (c) 2006-2008 PostMet Corporation
 # Alexander Kozyrev <ceo@postmet.com>, Sergey Nikolayev <sergey@postmet.com>, 2006-2008.
 #
@@ -80,8 +80,8 @@ msgid ""
 "CPU, Memory, Disks, Network, and processes."
 msgstr ""
 
-msgid "IssabelPBX System Status"
-msgstr "  IssabelPBX"
+msgid "TlaniaPBX System Status"
+msgstr "  TlaniaPBX"
 
 msgid "Dashboard Info Update Frequency"
 msgstr ""
@@ -169,8 +169,8 @@ msgstr ""
 msgid "transmit"
 msgstr ""
 
-msgid "IssabelPBX Statistics"
-msgstr "IssabelPBX "
+msgid "TlaniaPBX Statistics"
+msgstr "TlaniaPBX "
 
 msgid "Total active calls"
 msgstr "  - "
@@ -184,8 +184,8 @@ msgstr " "
 msgid "Total active channels"
 msgstr "  - "
 
-msgid "IssabelPBX Connections"
-msgstr " IssabelPBX"
+msgid "TlaniaPBX Connections"
+msgstr " TlaniaPBX"
 
 msgid "IP Phones Online"
 msgstr "   "
@@ -231,7 +231,7 @@ msgid "Asterisk Manager Proxy is running"
 msgstr ""
 
 msgid ""
-"Asterisk Manager Proxy is not running, IssabelPBX will fall back to using "
+"Asterisk Manager Proxy is not running, TlaniaPBX will fall back to using "
 "Asterisk directly, which may result in poor performance"
 msgstr ""
 
@@ -290,8 +290,8 @@ msgstr ""
 msgid "Notice"
 msgstr ""
 
-msgid "IssabelPBX Notices"
-msgstr "IssabelPBX "
+msgid "TlaniaPBX Notices"
+msgstr "TlaniaPBX "
 
 msgid "Delete this"
 msgstr ""

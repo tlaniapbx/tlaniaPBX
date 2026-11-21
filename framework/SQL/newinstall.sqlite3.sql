@@ -1,7 +1,7 @@
 BEGIN TRANSACTION;
 
-DROP TABLE IF EXISTS `issabelpbx_settings`;
-CREATE TABLE `issabelpbx_settings` (
+DROP TABLE IF EXISTS `tlaniapbx_settings`;
+CREATE TABLE `tlaniapbx_settings` (
   `keyword` varchar(50) default NULL,
   `value` varchar(255) default NULL,
   `name` varchar(80) default NULL,
@@ -67,7 +67,7 @@ CREATE TABLE `featurecodes` (
   PRIMARY KEY  (`modulename`,`featurename`)
 --   KEY `enabled` (`enabled`)
 );
-CREATE TABLE `issabelpbx_log` (
+CREATE TABLE `tlaniapbx_log` (
   `id` integer NOT NULL PRIMARY KEY AUTOINCREMENT,
   `time` datetime NOT NULL default '0000-00-00 00:00:00',
   `section` varchar(50) default NULL,

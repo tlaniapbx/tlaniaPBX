@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //  Copyright 2006 Philippe Lindheimer
 //
@@ -64,7 +64,7 @@ function queueprio_list() {
 	$sql = "SELECT queueprio_id, description, queue_priority, dest FROM queueprio ORDER BY description ";
 	$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($results)) {
-		die_issabelpbx($results->getMessage()."<br><br>Error selecting from queueprio");	
+		die_tlaniapbx($results->getMessage()."<br><br>Error selecting from queueprio");	
 	}
 	return $results;
 }
@@ -74,7 +74,7 @@ function queueprio_get($queueprio_id) {
 	$sql = "SELECT queueprio_id, description, queue_priority, dest FROM queueprio WHERE queueprio_id = ".$db->escapeSimple($queueprio_id);
 	$row = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($row)) {
-		die_issabelpbx($row->getMessage()."<br><br>Error selecting row from queueprio");	
+		die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from queueprio");	
 	}
 	
 	return $row;
@@ -88,7 +88,7 @@ function queueprio_add($description, $queue_priority, $dest) {
 		"'".$db->escapeSimple($dest)."')";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 	$id = $db->insert_id();
 	return($id);
@@ -99,7 +99,7 @@ function queueprio_delete($queueprio_id) {
 	$sql = "DELETE FROM queueprio WHERE queueprio_id = ".$db->escapeSimple($queueprio_id);
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 }
 
@@ -112,7 +112,7 @@ function queueprio_edit($queueprio_id, $description, $queue_priority, $dest) {
 		"WHERE queueprio_id = ".$db->escapeSimple($queueprio_id);
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 }
 

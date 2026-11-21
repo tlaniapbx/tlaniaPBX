@@ -2,7 +2,7 @@
 
 `transport_scenarios.sh` cubre la misión §6.2 (transporte y seguridad PJSIP:
 TLS, SRTP, WebRTC) y §6.3 (AMI) con tráfico real contra el proyecto compose
-dedicado `issabel-runtime` (`docker/tests/runtime-compose.yaml`): Asterisk 24,
+dedicado `tlania-runtime` (`docker/tests/runtime-compose.yaml`): Asterisk 24,
 solo PJSIP, PHP 8.5, AlmaLinux 10.
 
 Resultado de referencia: **27 PASS / 3 FAIL / 2 INFO**, idempotente (dos
@@ -14,7 +14,7 @@ sipp no puede comprobar.
 
 | # | Escenario | Método | Evidencia de PASS |
 |---|-----------|--------|-------------------|
-| T0a | HTTPS por defecto | PEM combinado (cert+clave, CN `issabel-transport-lab`) en `/etc/asterisk/keys/asterisk.pem`, la ruta por defecto de `HTTPSCERTFILE`; `retrieve_conf` | `tlsenable=yes` en `http_additional.conf` |
+| T0a | HTTPS por defecto | PEM combinado (cert+clave, CN `tlania-transport-lab`) en `/etc/asterisk/keys/asterisk.pem`, la ruta por defecto de `HTTPSCERTFILE`; `retrieve_conf` | `tlsenable=yes` en `http_additional.conf` |
 | T0b | TLS PJSIP por defecto | el mismo PEM, sin tocar PJSIP Settings | `[transport-tls]` en `pjsip_transport_additional.conf` (**FAIL: defecto 1**) |
 | T0c | método TLS por defecto | fila `certfile` de PJSIP Settings, sin fila `method` (lo que siembra la instalación); `openssl s_client` a :5067 con la CA de prueba | el servidor presenta el certificado y la cadena verifica (**FAIL: defecto 2**) |
 | T0d-f | TLS tras guardar PJSIP Settings | filas `certfile=/etc/asterisk/keys/asterisk.pem` y `method=tlsv1_2` (los valores por defecto de la página) | `transport-tls` con `method=tlsv1_2`, `cert_file`/`priv_key_file` = el PEM, escuchando en :5067; HTTPS en :8089; endpoints 650-652 cargados |
@@ -69,14 +69,14 @@ sipp no puede comprobar.
    respuesta `false` sin escribir, y en `disconnect()` hacer `logoff()`/`fclose()`
    solo si `is_resource($this->socket)`, dejando `$this->socket = false`.
    Si Asterisk ya ha vuelto cuando llega el comando (A4a), la reconexión
-   funciona (con un `PHP-NOTICE fwrite(): … Broken pipe` en `issabelpbx.log`).
+   funciona (con un `PHP-NOTICE fwrite(): … Broken pipe` en `tlaniapbx.log`).
 
 ## No soportado / no comprobable
 
 - **Restricción de transporte de entrada (T3)**: en PJSIP la opción
   `transport` del endpoint solo elige el transporte de las peticiones
   salientes; Asterisk 24 no tiene una opción por endpoint que rechace
-  REGISTER/INVITE llegados por otro transporte, e IssabelPBX no ofrece otro
+  REGISTER/INVITE llegados por otro transporte, e TlaniaPBX no ofrece otro
   control (el "TLS Only" de `core/functions.inc.php:9014` es del dispositivo
   chan_sip, que no existe en Asterisk 21+). Un endpoint TLS acepta el mismo
   usuario/secret por UDP en claro: la prueba lo registra como INFO con el
@@ -146,6 +146,6 @@ cd tests/sipp
 DOCKER="sudo docker" ./transport_scenarios.sh
 ```
 
-Requiere `issabel-runtime-pbx-1` e `issabel-runtime-sipptest-1` en ejecución
+Requiere `tlania-runtime-pbx-1` e `tlania-runtime-sipptest-1` en ejecución
 (sipp `v3.8.0-TLS-PCAP`, con TLS y WebSocket). Código de salida = número de
 comprobaciones fallidas.

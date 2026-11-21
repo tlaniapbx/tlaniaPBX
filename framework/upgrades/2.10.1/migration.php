@@ -4,27 +4,27 @@ global $amp_conf;
 // install_amp ejecuta esto como root: la clase desde este código fuente (propiedad de root)
 // árbol, nunca desde AMPWEBROOT (escribible por asterisk, ruta de amportal.conf);
 // el instalador del módulo framework (asterisk) ya lo tiene cargado
-if (!class_exists('issabelpbx_conf')) {
-	include_once (__DIR__.'/../../amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
+if (!class_exists('tlaniapbx_conf')) {
+	include_once (__DIR__.'/../../amp_conf/htdocs/admin/libraries/tlaniapbx_conf.class.php');
 }
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 outn(_("removing deprecated Advanced settings if needed.."));
 //vistas obsoletas
 //
-$issabelpbx_conf->remove_conf_settings('BRAND_ISSABELPBX_ALT_RIGHT');
-$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_ISSABELPBX_LINK_RIGHT');
-$issabelpbx_conf->remove_conf_settings('BRAND_HIDE_LOGO_RIGHT');
-$issabelpbx_conf->remove_conf_settings('BRAND_HIDE_HEADER_VERSION');
-$issabelpbx_conf->remove_conf_settings('BRAND_HIDE_HEADER_MENUS');
-$issabelpbx_conf->remove_conf_settings('AMPADMINLOGO');
-$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_HIDE_NAV_BACKGROUND');
-$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_SHADOW_SIDE_BACKGROUND');
-$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_ISSABELPBX_RIGHT');
-$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_RELOAD_LOADING');
+$tlaniapbx_conf->remove_conf_settings('BRAND_TLANIAPBX_ALT_RIGHT');
+$tlaniapbx_conf->remove_conf_settings('BRAND_IMAGE_TLANIAPBX_LINK_RIGHT');
+$tlaniapbx_conf->remove_conf_settings('BRAND_HIDE_LOGO_RIGHT');
+$tlaniapbx_conf->remove_conf_settings('BRAND_HIDE_HEADER_VERSION');
+$tlaniapbx_conf->remove_conf_settings('BRAND_HIDE_HEADER_MENUS');
+$tlaniapbx_conf->remove_conf_settings('AMPADMINLOGO');
+$tlaniapbx_conf->remove_conf_settings('BRAND_IMAGE_HIDE_NAV_BACKGROUND');
+$tlaniapbx_conf->remove_conf_settings('BRAND_IMAGE_SHADOW_SIDE_BACKGROUND');
+$tlaniapbx_conf->remove_conf_settings('BRAND_IMAGE_TLANIAPBX_RIGHT');
+$tlaniapbx_conf->remove_conf_settings('BRAND_IMAGE_RELOAD_LOADING');
 
 //confirmar todos los ajustes
-$issabelpbx_conf->commit_conf_settings();
+$tlaniapbx_conf->commit_conf_settings();
 out(_("ok"));
 
 /* Comprobar y agregar, si hace falta, el ajuste writetimeout a la configuración de manager

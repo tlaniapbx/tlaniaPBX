@@ -3,16 +3,16 @@ define("LOCAL_PATH", str_replace("includes","",dirname(__FILE__)));
 global $amp_conf;
 
 if(!isset($amp_conf) OR empty($amp_conf)) {
-    if(file_exists("/etc/issabelpbx.conf")) {
-            //Esto es IssabelPBX 2.9+
-            $bootstrap_settings['issabelpbx_auth'] = false;
-            require_once("/etc/issabelpbx.conf");
-    } elseif(file_exists("/etc/asterisk/issabelpbx.conf")) {
-            //Esto es IssabelPBX 2.9+
-            $bootstrap_settings['issabelpbx_auth'] = false;
-            require_once("/etc/asterisk/issabelpbx.conf");
+    if(file_exists("/etc/tlaniapbx.conf")) {
+            //Esto es TlaniaPBX 2.9+
+            $bootstrap_settings['tlaniapbx_auth'] = false;
+            require_once("/etc/tlaniapbx.conf");
+    } elseif(file_exists("/etc/asterisk/tlaniapbx.conf")) {
+            //Esto es TlaniaPBX 2.9+
+            $bootstrap_settings['tlaniapbx_auth'] = false;
+            require_once("/etc/asterisk/tlaniapbx.conf");
     } else {
-            //Esto es > IssabelPBX 2.8
+            //Esto es > TlaniaPBX 2.8
             $functions_location = str_replace("modules/superfecta/includes", "", dirname(__FILE__))."functions.inc.php";
             require_once($functions_location);
             // PEAR DB viene incluido en admin/libraries/pear (ver libraries/db_connect.php)

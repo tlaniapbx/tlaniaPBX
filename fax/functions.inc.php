@@ -1,7 +1,7 @@
 <?php
 /* $Id */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2013 Schmooze Com Inc.
 //
 function fax_getdest($exten) {
@@ -162,7 +162,7 @@ function fax_configprocess() {
 
 function fax_dahdi_faxdetect(){
     /*
-     * se mantiene siempre en true para issabelpbx 2.7 porque actualmente no podemos detectarlo correctamente - MB
+     * se mantiene siempre en true para tlaniapbx 2.7 porque actualmente no podemos detectarlo correctamente - MB
      *
      */
   return true;
@@ -245,9 +245,9 @@ function fax_detect($astver=null){
         $fax = fax_detect_without_ami($astver, isset($amp_conf['ASTMODDIR']) ? $amp_conf['ASTMODDIR'] : null);
         // lo indica (una vez por ejecución): ext-fax se genera entonces a partir de una suposición
         static $assumed_logged = false;
-        if (!empty($fax['assumed']) && !$assumed_logged && function_exists('issabelpbx_log')) {
+        if (!empty($fax['assumed']) && !$assumed_logged && function_exists('tlaniapbx_log')) {
             $assumed_logged = true;
-            issabelpbx_log(IPBX_LOG_NOTICE, sprintf('fax: Asterisk Manager not reachable, assuming %s/ReceiveFAX for Asterisk %s', $fax['module'], $astver));
+            tlaniapbx_log(IPBX_LOG_NOTICE, sprintf('fax: Asterisk Manager not reachable, assuming %s/ReceiveFAX for Asterisk %s', $fax['module'], $astver));
         }
         return $fax;
     }
@@ -492,7 +492,7 @@ function fax_get_destinations(){
     $sql = "SELECT fax_users.user,fax_users.faxemail,users.name,fax_users.faxattachformat FROM fax_users, users where fax_users.faxenabled = 'true' and users.extension = fax_users.user ORDER BY fax_users.user";
     $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
     if(DB::IsError($results)) {
-        die_issabelpbx($results->getMessage()."<br><br>Error selecting from fax");
+        die_tlaniapbx($results->getMessage()."<br><br>Error selecting from fax");
     }
     return $results;
 }
@@ -658,7 +658,7 @@ function fax_hook_core($viewing_itemid, $target_menuid){
         }
         $html.='</select></td></tr>';
         if($fax['legacy_email']!==null || $fax_settings['legacy_mode'] == 'yes'){
-            $html.='<tr class="legacyemail"'.($legacy_checked=='' ? ' style="display: none;"':'').'><td><a href="#" class="info">'.__("Fax Email Destination").'<span>'.__('Address to email faxes to on fax detection.<br />PLEASE NOTE: In this version of IssabelPBX, you can now set the fax destination from a list of destinations. Extensions/Users can be fax enabled in the user/extension screen and set an email address there. This will create a new destination type that can be selected. To upgrade this option to the full destination list, select YES to Detect Faxes and select a destination. After clicking submit, this route will be upgraded. This Legacy option will no longer be available after the change, it is provided to handle legacy migrations from previous versions of IssabelPBX only.').'.</span></a></td>';
+            $html.='<tr class="legacyemail"'.($legacy_checked=='' ? ' style="display: none;"':'').'><td><a href="#" class="info">'.__("Fax Email Destination").'<span>'.__('Address to email faxes to on fax detection.<br />PLEASE NOTE: In this version of TlaniaPBX, you can now set the fax destination from a list of destinations. Extensions/Users can be fax enabled in the user/extension screen and set an email address there. This will create a new destination type that can be selected. To upgrade this option to the full destination list, select YES to Detect Faxes and select a destination. After clicking submit, this route will be upgraded. This Legacy option will no longer be available after the change, it is provided to handle legacy migrations from previous versions of TlaniaPBX only.').'.</span></a></td>';
             $html.='<td><input name="legacy_email" value="'.$fax['legacy_email'].'" class="w100 input"></td></tr>';
     }
         $html.='<tr class="faxdest27 faxdetect faxdest" '.($fax['detection']!='' && $legacy_checked==''?'':'style="display: none;"').'><td><a href="#" class="info">'.__("Fax Destination").'<span>'.__('Where to send the call if we detect that its a fax').'.</span></a></td>';
@@ -901,7 +901,7 @@ function fax_file_convert($type, $in, $out = '', $keep_orig = false, $opts = arr
         case 'tif2pdf':
             $cmd = $tiff2pdf
                     . ' -z '
-                    . '-c "IssabelPBX" '
+                    . '-c "TlaniaPBX" '
                     . '-a "' . $amp_conf['PDFAUTHOR'] . '" '
                     . (isset($opts['title']) ? '-t "' . $opts['title'] . '" ' : '')
                     . '-o ' . $out . ' ' . $in;

@@ -11,16 +11,16 @@
 #  - *_custom.conf nunca se escribe;
 #  - sin copias .old_<fecha> en ningún sitio (ASTETCDIR ni copias de módulos web);
 #  - install_amp registra los md5 entregados después de la copia;
-#  - la contraseña AMI (AMPMGRPASS) llega a issabelpbx_setting por stdin,
-#    nunca en argv (ps), e issabelpbx_setting lee un valor "-" desde stdin.
+#  - la contraseña AMI (AMPMGRPASS) llega a tlaniapbx_setting por stdin,
+#    nunca en argv (ps), e tlaniapbx_setting lee un valor "-" desde stdin.
 #
 # Usage: bash framework/tests/install_config_noreplace_test.sh
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
 
 here=$(cd "$(dirname "$0")" && pwd)
 installamp="$here/../install_amp"
-lib="$here/../libissabelpbx.install.php"
-setting="$here/../amp_conf/bin/issabelpbx_setting"
+lib="$here/../libtlaniapbx.install.php"
+setting="$here/../amp_conf/bin/tlaniapbx_setting"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -137,7 +137,7 @@ check "no md5 map: a destination that differs from the shipped one is kept (.ipb
   $(ls -a "$w/etc")"
 
 # instalación nueva sobre las configuraciones de ejemplo que el paquete de Asterisk dejó en
-# /etc/asterisk: los archivos propios de IssabelPBX las reemplazan (T23v verificador B1)
+# /etc/asterisk: los archivos propios de TlaniaPBX las reemplazan (T23v verificador B1)
 w="$tmp/freshsamples"; mkdir -p "$w/etc"; mk_src "$w" v1
 printf '[general]\nenabled = no\n' > "$w/etc/manager.conf"
 printf '[modules]\nautoload=yes\n' > "$w/etc/res_mysql.conf"
@@ -188,8 +188,8 @@ printf '%s\n' "$code" | grep -q 'install_config_md5_prev = read_md5_file(' &&
 check "install_amp: loads the previous md5 map, saves the new one, reports kept files" $?
 
 # --- AMPMGRPASS fuera de argv --------------------------------------------------------
-! printf '%s\n' "$code" | grep -E "issabelpbx_setting.*AMPMGRPASS" | grep -q 'manager_pass'
-check "install_amp: the manager password is not an argument of the issabelpbx_setting call" $? "$(printf '%s\n' "$code" | grep AMPMGRPASS)"
+! printf '%s\n' "$code" | grep -E "tlaniapbx_setting.*AMPMGRPASS" | grep -q 'manager_pass'
+check "install_amp: the manager password is not an argument of the tlaniapbx_setting call" $? "$(printf '%s\n' "$code" | grep AMPMGRPASS)"
 printf '%s\n' "$code" | grep -q 'install_set_manager_password('
 check "install_amp: AMPMGRPASS set through install_set_manager_password()" $?
 
@@ -213,19 +213,19 @@ out=$(PATH="$stub:$PATH" STUBLOG="$tmp/log" php -r '
 	$rc = install_set_manager_password("/ampbin", "Mgr-S3cr3t");
 	echo "rc=$rc\n";
 ' "$lib" 2>&1)
-grep -q '/ampbin/issabelpbx_setting AMPMGRPASS -' "$tmp/log.argv" 2>/dev/null && ! grep -q 'Mgr-S3cr3t' "$tmp/log.argv" &&
+grep -q '/ampbin/tlaniapbx_setting AMPMGRPASS -' "$tmp/log.argv" 2>/dev/null && ! grep -q 'Mgr-S3cr3t' "$tmp/log.argv" &&
 	grep -qx 'Mgr-S3cr3t' "$tmp/log.stdin" && [[ $out == *rc=0* ]]
 check "install_set_manager_password: password on stdin, not in argv" $? "$out
   argv: $(cat "$tmp/log.argv" 2>&1) stdin: $(cat "$tmp/log.stdin" 2>&1)"
 
-# issabelpbx_setting KEY - lee el valor desde stdin (bootstrap simulado)
+# tlaniapbx_setting KEY - lee el valor desde stdin (bootstrap simulado)
 cat > "$tmp/conf.php" <<'EOF'
 <?php
 if (!function_exists('_')) { function _($s) { return $s; } }
 function out($m) { echo "out: $m\n"; }
-class issabelpbx_conf {
+class tlaniapbx_conf {
 	public $set = array();
-	static function &create() { static $o; if (!$o) { $o = new issabelpbx_conf(); } return $o; }
+	static function &create() { static $o; if (!$o) { $o = new tlaniapbx_conf(); } return $o; }
 	function get_conf_setting($k) { return $k === 'AMPASTERISKWEBUSER' ? '' : 'old'; }
 	function amportal_canwrite() { return true; }
 	function conf_setting_exists($k) { return true; }
@@ -234,14 +234,14 @@ class issabelpbx_conf {
 	function commit_conf_settings() {}
 }
 EOF
-out=$(printf 'Mgr-S3cr3t\n' | ISSABELPBX_CONF="$tmp/conf.php" SETLOG="$tmp/set.log" php "$setting" AMPMGRPASS - 2>&1)
+out=$(printf 'Mgr-S3cr3t\n' | TLANIAPBX_CONF="$tmp/conf.php" SETLOG="$tmp/set.log" php "$setting" AMPMGRPASS - 2>&1)
 grep -qx 'AMPMGRPASS=Mgr-S3cr3t' "$tmp/set.log" 2>/dev/null && [[ $out != *Mgr-S3cr3t* ]]
-check "issabelpbx_setting KEY -: the value is read from stdin (and not echoed)" $? "$out
+check "tlaniapbx_setting KEY -: the value is read from stdin (and not echoed)" $? "$out
   $(cat "$tmp/set.log" 2>&1)"
 rm -f "$tmp/set.log"
-out=$(ISSABELPBX_CONF="$tmp/conf.php" SETLOG="$tmp/set.log" php "$setting" ASTMANAGERHOST 127.0.0.2 2>&1 </dev/null)
+out=$(TLANIAPBX_CONF="$tmp/conf.php" SETLOG="$tmp/set.log" php "$setting" ASTMANAGERHOST 127.0.0.2 2>&1 </dev/null)
 grep -qx 'ASTMANAGERHOST=127.0.0.2' "$tmp/set.log" 2>/dev/null
-check "issabelpbx_setting KEY value: unchanged for other callers" $? "$out"
+check "tlaniapbx_setting KEY value: unchanged for other callers" $? "$out"
 
 grep -qF "\$file !== 'indications.conf'" "$lib"
 check "noreplace: indications.conf (regenerated by core) is not treated as admin config" $?

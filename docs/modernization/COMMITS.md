@@ -21,12 +21,12 @@ Rama `modernization` vs `main` (`bca33d33`). 101 commits con mensaje completo (t
 
 fix(engine): stop Asterisk gracefully under systemd and report failures
 
-Task T15b of odd/tasks/issabelpbx-el10.md (spec S8), deferred fix
+Task T15b of odd/tasks/tlaniapbx-el10.md (spec S8), deferred fix
 [T10]: under systemd, `amportal stop/restart` used `systemctl stop`,
 whose SIGTERM drops active calls, and it always printed "Asterisk
 Stopped".
 
-issabelpbx_engine and start_asterisk now always send
+tlaniapbx_engine and start_asterisk now always send
 `core stop gracefully` first and wait up to ASTSTOPTIMEOUT
 (start_asterisk: ${ASTSTOPTIMEOUT:-120}). If the wait times out they
 send `core stop now`; without systemd the engine then falls back to
@@ -41,7 +41,7 @@ for both scripts):
 - Stuck unit: HEAD rc=0 "Asterisk Stopped" -> rc=1 "[FATAL] Could
   not stop Asterisk".
 - Graceful case: HEAD skipped `core stop gracefully`; it is now sent.
-- Live (issabel-dev-pbx-1): amportal restart printed "Waiting for
+- Live (tlania-dev-pbx-1): amportal restart printed "Waiting for
   Asterisk to Stop Gracefully... Asterisk Stopped" in 8 s, and the
   unit came back active on 24.0.0.
 
@@ -51,7 +51,7 @@ for both scripts):
 
 fix(amportal): export settings with escapeshellarg and load them with eval
 
-Task T15b of odd/tasks/issabelpbx-el10.md (spec S8), deferred fix
+Task T15b of odd/tasks/tlaniapbx-el10.md (spec S8), deferred fix
 [T14c].
 
 - gen_amp_conf.php printed `export K=escapeshellcmd(v)`, which is not
@@ -70,7 +70,7 @@ Evidence:
   - HEAD drops the values with spaces and escapes `;`.
   - New: all 243 values are kept, and a $(touch PWNED) value is not
     executed.
-- Live (issabel-dev-pbx-1):
+- Live (tlania-dev-pbx-1):
   - eval gives AMPBIN=[/var/lib/asterisk/bin], unquoted.
   - `amportal chown`: 0 "not a valid identifier", "Permissions OK".
   - Asterisk active, 24.0.0.
@@ -82,7 +82,7 @@ Evidence:
 
 fix(install): safer odbc.ini writes, reject ';' in AMI values, require Asterisk 13+
 
-Task T15b of odd/tasks/issabelpbx-el10.md (spec S8; installer and
+Task T15b of odd/tasks/tlaniapbx-el10.md (spec S8; installer and
 credentials), deferred fixes [T10], [T13] and [T14c].
 
 - install_odbc_ini() returns 'added', 'unchanged' or 'error' (before,
@@ -119,8 +119,8 @@ Evidence:
 
 fix(spec): replace the unowned el8 cron file instead of leaving .rpmnew
 
-Task T15b of odd/tasks/issabelpbx-el10.md (spec S8), deferred fix
-[T10]. On an upgrade from el8, /etc/cron.hourly/issabelPBX already
+Task T15b of odd/tasks/tlaniapbx-el10.md (spec S8), deferred fix
+[T10]. On an upgrade from el8, /etc/cron.hourly/tlaniaPBX already
 exists: retrieve_conf wrote it, and no package owns it. So the new
 %config(noreplace) file landed as .rpmnew and was never used.
 
@@ -128,10 +128,10 @@ A Lua %pretrans removes the old file only when it is byte for byte
 the content retrieve_conf wrote (with or without the #!/bin/sh line
 32c27695 added). It never touches a symlink or edited content. It
 has to be %pretrans: rpm 4.19 decides on .rpmnew before %pre runs, so
-a %pre left only issabelPBX.rpmnew and no working file. Every % in
+a %pre left only tlaniaPBX.rpmnew and no working file. Every % in
 the Lua patterns is doubled for rpm macro expansion.
 
-Evidence (rpm upgrade simulation in a throwaway issabel/framework:
+Evidence (rpm upgrade simulation in a throwaway tlania/framework:
 alma10 container):
 - No scriptlet and %pre: both give .rpmnew.
 - %pretrans: the new file is installed for both old forms.
@@ -145,7 +145,7 @@ alma10 container):
 
 fix(retrieve_conf): do not link sip.conf when chan_sip is unavailable
 
-Task T15b of odd/tasks/issabelpbx-el10.md (spec S8, A1), deferred fix
+Task T15b of odd/tasks/tlaniapbx-el10.md (spec S8, A1), deferred fix
 [T15c]. symlink_subdirs links every file of a module's etc/ folder
 into /etc/asterisk on every run, so core's sip.conf and
 sip_notify.conf stayed linked on Asterisk 21+ and core could not stop
@@ -157,7 +157,7 @@ unavailable (core_chan_sip_available() when loaded, else Asterisk
 link points into the modules directory; regular files and foreign
 links are kept.
 
-Evidence (issabel-dev-pbx-1, Asterisk 24.0.0):
+Evidence (tlania-dev-pbx-1, Asterisk 24.0.0):
 - Both links present; after retrieve_conf (rc 0) both are gone.
 - A regular sip.conf and a foreign link are kept.
 - A re-created stale link is removed again.
@@ -169,7 +169,7 @@ Evidence (issabel-dev-pbx-1, Asterisk 24.0.0):
 
 fix(cdr): reject unsupported CDRDBTYPE and split host:port and unix sockets
 
-Task T15b of odd/tasks/issabelpbx-el10.md (spec S8, S7c), deferred
+Task T15b of odd/tasks/tlaniapbx-el10.md (spec S8, S7c), deferred
 fixes [T14a] and [T14v]. The CDR SQL and limit logic are unchanged.
 
 - An unknown CDRDBTYPE gave an undefined index, and postgres mapped
@@ -191,7 +191,7 @@ PHPCompatibility 0 errors.
 
 fix(framework,backup): map CDRDBTYPE mysql to mysqli for the cdrdb connection
 
-Task T15b of odd/tasks/issabelpbx-el10.md (spec S8), a gap W17
+Task T15b of odd/tasks/tlaniapbx-el10.md (spec S8), a gap W17
 reported outside its surface.
 
 bootstrap.php (when $bootstrap_settings['cdrdb'] is set) and
@@ -204,10 +204,10 @@ a host:port CDRDBHOST into hostspec and port when CDRDBPORT is empty.
 backup/functions.inc/class.backup.php only reads the resulting
 $cdrdb->dsn and needs no change.
 
-Evidence (issabel-dev-pbx-1):
+Evidence (tlania-dev-pbx-1):
 - DB::connect(phptype=mysql) -> "DB Error: not found" (no driver).
   phptype=mysqli loads its driver.
-- On this stack CDRDBTYPE comes from issabelpbx_settings (empty, so
+- On this stack CDRDBTYPE comes from tlaniapbx_settings (empty, so
   it falls back to AMPDBENGINE=mysqli), so the live cdrdb connection
   worked before and after (cdr rows=70). The failure only affects
   installs whose setting is "mysql".
@@ -219,7 +219,7 @@ Evidence (issabel-dev-pbx-1):
 
 docs: document the S8 installer, engine and test changes in the README
 
-Task T15 of odd/tasks/issabelpbx-el10.md (spec S8): Asterisk 13 to 24 accepted by install_amp, graceful Asterisk stop under systemd, amportal loading settings with eval and escapeshellarg, the %pretrans cleanup of the el8 cron file, and the new framework/tests scripts.
+Task T15 of odd/tasks/tlaniapbx-el10.md (spec S8): Asterisk 13 to 24 accepted by install_amp, graceful Asterisk stop under systemd, amportal loading settings with eval and escapeshellarg, the %pretrans cleanup of the el8 cron file, and the new framework/tests scripts.
 
 ---
 
@@ -229,7 +229,7 @@ fix(framework): guard the stop wait loop and tighten an existing odbc.ini
 
 Two low-severity regressions found by the T15v verifier in 5f65b289..12f9940f.
 
-issabelpbx_engine: wait_asterisk_stop was called with unquoted
+tlaniapbx_engine: wait_asterisk_stop was called with unquoted
 $ASTSTOPTIMEOUT $ASTSTOPPOLLINT. An empty ASTSTOPTIMEOUT (only possible
 by hand-editing amportal.conf or the settings table) shifted the
 arguments, left the poll interval empty and made the loop spin forever
@@ -239,7 +239,7 @@ for a 0 poll interval, which also never ended before).
 Probe: `T= engine_harness.sh now` went from rc 124 (timeout) to rc 0;
 graceful, now, killable, unkillable (rc 1), sysd and sysdstuck unchanged.
 
-libissabelpbx.install.php: install_odbc_ini kept the mode of an existing
+libtlaniapbx.install.php: install_odbc_ini kept the mode of an existing
 /etc/odbc.ini. unixODBC ships it root:root 0644, so it stayed world
 readable, contradicting the README ("con modo 0640"). An existing file
 now loses its world bits and keeps group read; when its group is root the
@@ -254,7 +254,7 @@ symlink, dangling-symlink and no-leftover-tmp cases unchanged.
 fix(framework): amportal start/stop/restart/chown exit 0 on success
 
 call_hook returns 1 when no <name>_hook_* function is defined, which is
-how the default "*)" branch of issabelpbx_engine detects an unknown
+how the default "*)" branch of tlaniapbx_engine detects an unknown
 command. It was also the last command of chown_asterisk, check_asterisk,
 run_asterisk, stop_asterisk and kill_amp, so every amportal lifecycle
 action exited 1 even when it worked. After 486dbeb8 a stop that really
@@ -263,7 +263,7 @@ fails also exits 1, so callers could not tell the two apart.
 The five lifecycle hook calls are now "call_hook ... || true"; call_hook
 itself keeps its return value for the unknown-command dispatch.
 
-Found by the T15v live run. Checked live in issabel-dev-pbx-1:
+Found by the T15v live run. Checked live in tlania-dev-pbx-1:
 amportal restart rc 0 (was 1, Asterisk active, 1 process),
 amportal chown rc 0 (was 1), amportal bogus still rc 1 with usage.
 
@@ -327,11 +327,11 @@ T16a (S9), deferred items [T14v] "DB errors render as empty CSV/charts"
 and [T15v] "IPv6 [::1]:port not split; bootstrap.php ignores unix(...)".
 
 bootstrap.php gains two guarded helpers:
-- issabelpbx_db_host_dsn($host) maps a host value to PEAR DB array DSN
+- tlaniapbx_db_host_dsn($host) maps a host value to PEAR DB array DSN
   keys: unix(/path) -> protocol=unix, hostspec=localhost, socket=/path;
   [ipv6]:port and [ipv6] lose their brackets; host:port is split as in
   db_connect.php; a plain host (or bare unbracketed IPv6) is kept.
-- issabelpbx_cdrdb_dsn($amp_conf) builds the whole cdrdb DSN: CDRDB*
+- tlaniapbx_cdrdb_dsn($amp_conf) builds the whole cdrdb DSN: CDRDB*
   settings with AMPDB* fallback, mysql -> mysqli, explicit CDRDBPORT wins.
 bootstrap's $cdrdb and backup/bin/restore.php now use the second one
 (restore had its own copy; bootstrap no longer leaves a global $dsn
@@ -340,7 +340,7 @@ host helper instead of their own host:port regex.
 
 cdr/page.cdr.php: new cdr_db_error() shows an escaped message and logs
 the PEAR message plus query/native error (never the DSN or credentials)
-through issabelpbx_log. The CSV export (no CSV is sent on error), the
+through tlaniapbx_log. The CSV export (no CSV is sent on error), the
 call graph and both concurrent-call queries used to swap a DB error for
 array() and render empty; the search path now shares the same helper.
 
@@ -373,14 +373,14 @@ unchanged; core_do_get_config() calls it.
 
 The seven AGI readers of those globals now read the password from
 /etc/amportal.conf (KEY=value lines with "\ " escapes, rewritten by
-retrieve_conf, the format issabel-tts.agi and issabelpbx_engine already
-read) through an identical guarded issabelpbx_amportal_setting() block:
+retrieve_conf, the format tlania-tts.agi and tlaniapbx_engine already
+read) through an identical guarded tlaniapbx_amportal_setting() block:
 - AMPDBPASS: directory/agi-bin/directory.lib.php,
   trunkbalance/agi-bin/sqltrunkbal.php
 - AMPMGRPASS: core/agi-bin/dialparties.agi, parking/agi-bin/parkuser.php,
   parking/agi-bin/parkfetch.agi, queues/agi-bin/queue_devstate.agi,
   pbdirectory/agi-bin/pbdirectory
-Including /etc/issabelpbx.conf instead would run the full bootstrap and
+Including /etc/tlaniapbx.conf instead would run the full bootstrap and
 load php-asmanager.php next to phpagi-asmanager.php. Non-secret DB/AMI
 globals (user, host, name, engine) are still exported and read with
 get_var. The loader returns '' silently when the file or key is missing
@@ -391,7 +391,7 @@ Test: framework/tests/core_globals_test.php checks the generated globals
 temp amportal.conf (escapes, last match wins, missing file/key), that
 all loader copies are identical, and a repo-wide scan that no AGI or
 dialplan reader of the removed globals remains. RED 19 FAIL, GREEN ALL
-PASS. Loader checked in issabel-dev-pbx-1 as user asterisk: AMPDBPASS,
+PASS. Loader checked in tlania-dev-pbx-1 as user asterisk: AMPDBPASS,
 AMPMGRPASS and AMPDBUSER equal bootstrap's $amp_conf (values not
 printed). dialplan_engine_test and db_connect_test ALL PASS; php -l
 clean; PHPCompatibility shows only the pre-existing 0x68 and directory
@@ -415,7 +415,7 @@ gen_amp_conf.php:
 - "Forbidden - must be root" and a missing $amp_conf go to stderr with
   exit 1 (they printed to stdout and exited 0).
 
-amportal and issabelpbx_engine: new load_amp_conf_settings() replaces the
+amportal and tlaniapbx_engine: new load_amp_conf_settings() replaces the
 plain eval "$(gen_amp_conf.php)". It evals only when the script exits 0,
 the last line is the end marker and every other line is empty or matches
   ^export NAME=(TRUE|FALSE|('[^']*'|\\'|\$'\\n')+)$
@@ -427,13 +427,13 @@ amportal now finds gen_amp_conf.php through AMPBIN read from
 /etc/amportal.conf as plain text (not sourced), defaulting to
 /var/lib/asterisk/bin when missing or not absolute.
 
-issabelpbx_engine stop_asterisk: when asterisk.service has Restart=always
+tlaniapbx_engine stop_asterisk: when asterisk.service has Restart=always
 or Restart=on-success, a clean CLI stop would be restarted by systemd, so
 the CLI graceful path is skipped and the unit is stopped with systemctl
 stop only. Graceful wait, timeout fallback, FATAL exit 1 and
 "call_hook || true" are unchanged elsewhere.
 
-libissabelpbx.install.php install_odbc_ini: when the temp file cannot be
+libtlaniapbx.install.php install_odbc_ini: when the temp file cannot be
 created next to the target (directory not writable) an existing writable
 odbc.ini is rewritten in place, mode tightened first, chown/chgrp as root
 only; result strings and the 0640 / 07750|0040 rules are unchanged.
@@ -467,7 +467,7 @@ that directory exists, requires res_fax_spandsp.so in it; an unknown
 directory keeps the version-only guess.
 
 gen_amp_conf.php (pre-existing): any shell-valid key from the settings
-DB was exported into the root amportal/issabelpbx_engine shell, so a DB
+DB was exported into the root amportal/tlaniapbx_engine shell, so a DB
 value named PATH, IFS or BASH_ENV changed how root ran (verifier probe
 loaded PATH=/evil and BASH_ENV). Names that steer the shell are skipped:
 PATH, IFS, ENV, BASH_ENV, BASHOPTS, SHELLOPTS, CDPATH, GLOBIGNORE, PS4,
@@ -488,7 +488,7 @@ fix(framework): Restart= probe without --value, wider shell-name denylist
 
 Advisory findings of the S9 native review (3d49eb66, a54e88dc).
 
-issabelpbx_engine: asterisk_unit_restarts_on_clean_exit() used
+tlaniapbx_engine: asterisk_unit_restarts_on_clean_exit() used
 "systemctl show -p Restart --value", which needs systemd >= 230; on older
 systemd the call failed silently and a Restart=always unit took the CLI
 stop path again. It now reads "Restart=<value>" and strips the prefix,
@@ -513,7 +513,7 @@ T17a (S10), deferred items [T16c] "root sources /etc/amportal.conf" and
 "amportal:28 eval grep ^LANGUAGE", [T16v-review] "unit_restart global".
 
 /etc/amportal.conf is asterisk:asterisk 0660, yet root amportal and
-issabelpbx_engine ran ". /etc/amportal.conf" in five fallback branches
+tlaniapbx_engine ran ". /etc/amportal.conf" in five fallback branches
 (amportal :84 :89 :99, engine :133 :136) and amportal:28 ran
 eval `grep ^LANGUAGE /etc/amportal.conf`, so the asterisk user could make
 root run code.
@@ -553,17 +553,17 @@ fix(framework): unix/IPv6 AMPDBHOST, AGI password diagnostics, odbc.ini restore
 T17b (S10), deferred items [T16a] db_connect.php host forms,
 [T16v-review] silent AGI loader and non-atomic in-place odbc.ini write.
 
-- New libraries/db_host_dsn.php holds issabelpbx_db_host_dsn() and
-  issabelpbx_cdrdb_dsn(), moved unchanged from bootstrap.php (with their
+- New libraries/db_host_dsn.php holds tlaniapbx_db_host_dsn() and
+  tlaniapbx_cdrdb_dsn(), moved unchanged from bootstrap.php (with their
   function_exists guards). db_connect.php runs before bootstrap defines
   anything, so it now loads the library and builds the AMPDB DSN with
-  issabelpbx_db_host_dsn($amp_conf['AMPDBHOST']): unix(/path), [ipv6]:port,
+  tlaniapbx_db_host_dsn($amp_conf['AMPDBHOST']): unix(/path), [ipv6]:port,
   [ipv6], host:port and a plain host all work. Error text and password
   masking are unchanged; for host:port the port is now an int. bootstrap
   loads the library before db_connect.php; cdr and backup restore keep
   calling the helpers after bootstrap. The spec installs the tree with
   cp -a, so no packaging change.
-- issabelpbx_amportal_setting() (7 byte-identical AGI copies) now writes
+- tlaniapbx_amportal_setting() (7 byte-identical AGI copies) now writes
   one stderr line when it returns '': the key and the file, never a value
   ("KEY not loaded: FILE is not readable" / "KEY is empty or not set in
   FILE"). AGI stderr reaches the Asterisk log.
@@ -591,7 +591,7 @@ fix(framework): linear-time amportal.conf parsing, more names kept from root
 
 Non-blocking findings of the T17v verifier on 91452553..4c94f5d5.
 
-load_amportal_conf (identical in amportal and issabelpbx_engine): the
+load_amportal_conf (identical in amportal and tlaniapbx_engine): the
 trailing-blank trim removed one character per loop and the unescape
 walked the value backslash by backslash, both quadratic; a 16k value
 took ~19 s, so a long line in the asterisk-writable amportal.conf could
@@ -615,12 +615,12 @@ All framework/tests pass.
 
 ---
 
-### 5e79852e — fix(framework): escape amportal.conf values written into issabelpbx.conf
+### 5e79852e — fix(framework): escape amportal.conf values written into tlaniapbx.conf
 
-fix(framework): escape amportal.conf values written into issabelpbx.conf
+fix(framework): escape amportal.conf values written into tlaniapbx.conf
 
-Pre-existing issue reported by the T17v verifier. When /etc/issabelpbx.conf
-is missing, issabelpbx_engine's write_issabelpbxconf() generated it by
+Pre-existing issue reported by the T17v verifier. When /etc/tlaniapbx.conf
+is missing, tlaniapbx_engine's write_tlaniapbxconf() generated it by
 pasting AMPDBUSER/AMPDBPASS/AMPDBHOST/AMPDBNAME/AMPDBENGINE/AMPWEBROOT
 (read from the asterisk-writable amportal.conf) between PHP single
 quotes. A ' in any of them turned the rest of the value into PHP code
@@ -674,13 +674,13 @@ which does not exist on Asterisk 21+, so they were skipped with a NoOp.
 MYSQL(Connect ...) also put the source password in the dialplan and the
 full log, and pasted ${CALLERID(num)} into the SQL unescaped.
 
-New framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php, called as
-AGI(issabelpbx-mysql-lookup.php,<cidlookup|dynroute>,<id>,<target>):
+New framework/amp_conf/agi-bin/tlaniapbx-mysql-lookup.php, called as
+AGI(tlaniapbx-mysql-lookup.php,<cidlookup|dynroute>,<id>,<target>):
 - sets fetchid=0, validates module, numeric id and target
   (CALLERID(name) or CDR(userfield) for cidlookup, dynroute for dynroute);
 - reads the asterisk DB login from /etc/amportal.conf (the shared,
-  byte-identical issabelpbx_amportal_setting() block) and the host form
-  through issabelpbx_db_host_dsn() from AMPWEBROOT's db_host_dsn.php;
+  byte-identical tlaniapbx_amportal_setting() block) and the host form
+  through tlaniapbx_db_host_dsn() from AMPWEBROOT's db_host_dsn.php;
 - loads the source row by id and connects with mysqli using the stored
   host, user, password, database and charset (3 s connect, 5 s read
   timeout, mysqli_report off);
@@ -716,7 +716,7 @@ fix(agi): read lookup channel values base64-encoded
 
 Non-blocking findings of the T19v verifier on 5e79852e..18b7a34f.
 
-issabelpbx-mysql-lookup.php read each ${...} placeholder with GET FULL
+tlaniapbx-mysql-lookup.php read each ${...} placeholder with GET FULL
 VARIABLE and parsed the one-line "200 result=1 (value)" reply. Asterisk
 does not escape that reply, so a channel value containing a newline cut
 the value short and left the rest to be read as the next command's
@@ -746,7 +746,7 @@ Findings of the T19v live run (all pre-existing except the test).
 - framework/tests/mysql_lookup_test.php: the optional integration case
   passed "SELECT '[NUMBER]'" straight to build_query(), which only
   expands ${...}, so with MYSQL_LOOKUP_TEST_DSN set it failed; it now
-  goes through issabelpbx_mysql_lookup_template('cidlookup', ...).
+  goes through tlaniapbx_mysql_lookup_template('cidlookup', ...).
 - extensionsettings: with no extensions the page returned HTTP 500
   (uksort()/uasort() on undefined arrays) and then warned about the
   undefined $sub_heading; both arrays start empty and the closing tag
@@ -763,7 +763,7 @@ Findings of the T19v live run (all pre-existing except the test).
   type="password" with autocomplete="new-password", cidlookup escapes
   the value.
 
-Checked live in issabel-dev-pbx-1 (no extensions): extensionsettings,
+Checked live in tlania-dev-pbx-1 (no extensions): extensionsettings,
 queues, cidlookup action=add (GET), dynroute: HTTP 200, 0 new PHP log
 lines, no cidlookup row created. All framework/tests pass.
 
@@ -774,28 +774,28 @@ lines, no cidlookup row created. All framework/tests pass.
 fix(framework): root amportal runs only root-owned copies in /usr/libexec
 
 S13, user decision "Copias de root en /usr/libexec": root amportal ran
-issabelpbx_engine and gen_amp_conf.php from AMPBIN
+tlaniapbx_engine and gen_amp_conf.php from AMPBIN
 (/var/lib/asterisk/bin), which the asterisk user can write, so that user
 (e.g. through the web GUI) could make root run its code.
 
-- issabelPBX.spec installs issabelpbx_engine and gen_amp_conf.php to
-  %{_libexecdir}/issabelpbx (root:root 0755) and lists them in %files;
+- tlaniaPBX.spec installs tlaniapbx_engine and gen_amp_conf.php to
+  %{_libexecdir}/tlaniapbx (root:root 0755) and lists them in %files;
   install_amp's install_root_libexec() refreshes those copies (copy +
   rename) for source-tree installs and uses that engine itself.
-- amportal runs only /usr/libexec/issabelpbx/issabelpbx_engine (clear
+- amportal runs only /usr/libexec/tlaniapbx/tlaniapbx_engine (clear
   error and exit 1 when missing, no AMPBIN fallback). gen_amp_conf.php
-  requires /etc/issabelpbx.conf and bootstrap.php (asterisk-writable),
+  requires /etc/tlaniapbx.conf and bootstrap.php (asterisk-writable),
   so it runs as AMPASTERISKUSER via run_as_asterisk (runuser, or
   su -s /bin/sh); its output still goes through the validated loader.
   The AMPBIN lookup from 3d49eb66 is gone.
 - gen_amp_conf.php accepts root or the AMPASTERISKUSER uid (default
   asterisk) and rejects anyone else; output format unchanged.
-- issabelpbx_engine (root):
+- tlaniapbx_engine (root):
   - PIDOF is fixed to pidof instead of coming from the settings;
   - it no longer moves $AMPBIN/amportal over $AMPSBIN/amportal as
     root:root (that let asterisk replace /usr/sbin/amportal), it warns;
   - hooks in AMPBIN are announced, not sourced;
-  - admin subcommands (module_admin, issabelpbx_setting, mysql with
+  - admin subcommands (module_admin, tlaniapbx_setting, mysql with
     quoted arguments, unlock's php -r) run as the asterisk user; unlock no
     longer runs PHP output in backticks and passes the session id as
     $argv[1].
@@ -814,16 +814,16 @@ live run builds the RPM.
 
 fix(framework): root sources engine hooks only when root owns them
 
-S13 follow-up. The engine sources issabelpbx_engine_hook_* files from
-its own directory. From /usr/libexec/issabelpbx that is root-owned, but
+S13 follow-up. The engine sources tlaniapbx_engine_hook_* files from
+its own directory. From /usr/libexec/tlaniapbx that is root-owned, but
 the AMPBIN copy of the engine can still be run by root (module_admin
-setPerms -> issabelpbx_engine chown), and there it sourced hooks the
+setPerms -> tlaniapbx_engine chown), and there it sourced hooks the
 asterisk user can write (dahdiconfig installs its hook in AMPBIN).
 
 Decision (L57): a hook is sourced by root only when root owns it and it
 is not group- or world-writable; otherwise it is reported on stderr and
 skipped. Non-root runs are unchanged. A package that needs a hook
-(dahdiconfig) installs it as root next to /usr/libexec/issabelpbx's
+(dahdiconfig) installs it as root next to /usr/libexec/tlaniapbx's
 engine, as the comment already says.
 
 The glob no longer goes through `ls` and the path is quoted.
@@ -837,18 +837,18 @@ root-owned one loads; all framework/tests pass.
 fix(framework): allowlist the setting names root amportal accepts
 
 Blocker B1 of the T20v verifier on a48d89de..dc1ae2af. Since 4aa2c33f
-gen_amp_conf.php runs as asterisk, and it includes /etc/issabelpbx.conf
+gen_amp_conf.php runs as asterisk, and it includes /etc/tlaniapbx.conf
 and bootstrap.php, which asterisk can write: its output is controlled by
 the asterisk user. load_amp_conf_settings only checked the line shape
 (export NAME='...') before eval as root, and the list of forbidden names
 lived only inside gen_amp_conf.php, so a hostile but well-formed output
-exported LD_PRELOAD, BASH_ENV, PATH or ISSABELPBX_CONF to root
-(probe p1). A DB row or amportal.conf line named ISSABELPBX_CONF also
-pointed write_issabelpbxconf at any root path (pre-existing, probe p2).
+exported LD_PRELOAD, BASH_ENV, PATH or TLANIAPBX_CONF to root
+(probe p1). A DB row or amportal.conf line named TLANIAPBX_CONF also
+pointed write_tlaniapbxconf at any root path (pre-existing, probe p2).
 
 Decision (L58): an allowlist, enforced in the shell where root consumes
 the settings. New ipbx_setting_name_allowed() (identical in amportal and
-issabelpbx_engine) accepts AMP*/AST* names (upper case) plus the few
+tlaniapbx_engine) accepts AMP*/AST* names (upper case) plus the few
 others the engine and the dahdiconfig hook read (DAHDI*LOC, DAHDIEXEC,
 DYNAMICHINTS, IPBXDBUGFILE, MOHDIR, SESSDIR, LANGUAGE). Both loaders
 use it:
@@ -856,7 +856,7 @@ use it:
   for allowed names;
 - load_amportal_conf skips names that are not allowed (the denylist
   check stays).
-ISSABELPBX_CONF, FORCE_AMPORTAL_CONF, PIDOF, PATH, LD_* etc. can no
+TLANIAPBX_CONF, FORCE_AMPORTAL_CONF, PIDOF, PATH, LD_* etc. can no
 longer come from settings.
 
 run_as_asterisk (verifier N1): AMPASTERISKUSER comes from those settings
@@ -864,7 +864,7 @@ too, so the target must now own /etc/amportal.conf (or be "asterisk"
 before the file exists) and must not have gid 0.
 
 Tests: gen_amp_conf_test feeds a well-formed hostile output (LD_PRELOAD,
-BASH_ENV, PATH, ISSABELPBX_CONF, PIDOF, AMPOK) — RED on the previous
+BASH_ENV, PATH, TLANIAPBX_CONF, PIDOF, AMPOK) — RED on the previous
 amportal, GREEN now (only AMPOK set, PATH kept); amportal_conf_parse_test
 checks the allowlist on amportal.conf; fixtures renamed to AMP* keys;
 root_layout_test refuses another AMPASTERISKUSER without amportal.conf.
@@ -880,7 +880,7 @@ T20v live walk: opening display=did&extdisplay=<missing DID> logged
 "Undefined variable $destination" and "explode(): Passing null" at
 page.did.php:233 (pre-existing). The direct-DID link check now explodes
 an empty string when there is no destination. Checked live: HTTP 200,
-0 new issabelpbx.log lines.
+0 new tlaniapbx.log lines.
 
 ---
 
@@ -890,7 +890,7 @@ fix(install): stop when the root-owned libexec engine cannot be installed
 
 Advisory R4-002 of the native review of 4aa2c33f: install_amp ignored
 install_root_libexec()'s result, so a failed mkdir/copy into
-/usr/libexec/issabelpbx let the install continue and the next exec of
+/usr/libexec/tlaniapbx let the install continue and the next exec of
 the libexec engine failed silently. It is now fatal(), since amportal
 refuses to run without those copies. root_layout_test passes.
 
@@ -902,9 +902,9 @@ fix(install): drop to asterisk for module code, allowlist chown paths
 
 S14 (decided under L56): finish the root/asterisk boundary left in T20.
 
-install_amp / libissabelpbx.install.php (root, from the RPM %post):
+install_amp / libtlaniapbx.install.php (root, from the RPM %post):
 - module_admin install/enable/checkdepends, retrieve_conf, the seven
-  issabelpbx_setting calls and the #include touch now run as the
+  tlaniapbx_setting calls and the #include touch now run as the
   asterisk user through install_run_as_user() (setsid -w runuser, no
   shell; refuses a missing user or uid/gid 0). They executed module
   install.php and bootstrap from the asterisk-writable web root as root;
@@ -913,16 +913,16 @@ install_amp / libissabelpbx.install.php (root, from the RPM %post):
 - install_modules copies as root (lchown/lchgrp), runs the libexec
   engine chown before and after the asterisk-user module_admin steps.
 - chmod/grep/rm -Rf no longer build unescaped shell strings; amportal
-  chown / a r are replaced by the libexec engine; the issabelpbx_conf and
+  chown / a r are replaced by the libexec engine; the tlaniapbx_conf and
   cronmanager classes are included from the root-owned source tree.
-module_admin setPerms: runs /usr/libexec/issabelpbx/issabelpbx_engine
+module_admin setPerms: runs /usr/libexec/tlaniapbx/tlaniapbx_engine
 chown, and only as root (it ran the asterisk-writable AMPBIN engine).
 
-issabelpbx_engine chown_asterisk: targets come from settings, so each
+tlaniapbx_engine chown_asterisk: targets come from settings, so each
 resolved path must be under an allowlist built from the defaults the
 code uses (/etc/asterisk, /var/lib/asterisk, /usr/share/asterisk,
 /var/spool/asterisk, /var/log/asterisk, /run/asterisk, /var/run/asterisk,
-below /var/www, /var/lib/php/session, /tmp/issabelpbx_debug.log); never
+below /var/www, /var/lib/php/session, /tmp/tlaniapbx_debug.log); never
 /, /etc, /usr, /var. Owner names are validated (a group like
 "asterisk /etc" added an argument). chown -R -P / -h never follow
 symlinks; single-file chmods and remove_dangling_links' find -L run as
@@ -936,7 +936,7 @@ gen_amp_conf output. Refuses to run without setsid.
 README: "Lo que ejecuta root" covers installation and permissions.
 
 Tests: new install_privilege_test.sh (60 assertions: no root
-module_admin/issabelpbx_setting, setPerms engine path, chown_asterisk
+module_admin/tlaniapbx_setting, setPerms engine path, chown_asterisk
 with ASTETCDIR=/etc, AMPWEBROOT=/ etc. refused via stubbed argv,
 setsid). RED 50 + 8 (root_layout) on ba4c96fd, GREEN all; all
 framework/tests pass; php -l, bash -n and PHPCompatibility clean.
@@ -984,8 +984,8 @@ fix(install): framework session dir in the chown allowlist, DB password off argv
 
 T21v live run findings:
 - chown_asterisk warned and skipped /var/lib/php/session-asterisk, the
-  Issabel framework's PHP session directory (php.d/issabel.ini,
-  issabel-framework.spec); it is now in the allowlist.
+  Tlania framework's PHP session directory (php.d/tlania.ini,
+  tlania-framework.spec); it is now in the allowlist.
 - %post ran install_amp --dbpass="$MYSQL_ROOTPWD", so the MariaDB root
   password showed in ps for the whole install (pre-existing). The spec
   passes it as IPBX_INSTALL_DBPASS in the environment; install_amp reads
@@ -1018,9 +1018,9 @@ asterisk user can plant.
   links with cp -p / cat >), the #include grep and the uninstall rm run
   as asterisk via install_step (no shell on root's side).
 - upgrades/2.10.1, 2.11.0.47, 2.12.0.0 (upgrades from < 2.12.0.0)
-  include issabelpbx_conf.class.php from the root-owned source tree, not
+  include tlaniapbx_conf.class.php from the root-owned source tree, not
   AMPWEBROOT; 2.10.1's manager.conf read/write use the helpers.
-- Return codes: issabelpbx_setting (incl. AMPMGRPASS), module_admin and
+- Return codes: tlaniapbx_setting (incl. AMPMGRPASS), module_admin and
   file steps record failures (install_error); install_finish() makes
   install_amp exit 1 when any step failed instead of printing OK.
 
@@ -1044,7 +1044,7 @@ T22v verifier on 08fb2fa8..c6bf157c (no blockers):
 - N1: recursive_copy decided "root writes this" from
   realpath(dirname(dst)) for every file, so an asterisk-owned dir
   (e.g. AMPBIN) symlinked to /usr/local/sbin made root install
-  retrieve_conf, module_admin, issabelpbx_engine... there, root-owned
+  retrieve_conf, module_admin, tlaniapbx_engine... there, root-owned
   and first in root's PATH. The root path now applies only to
   amp_conf/sbin/amportal and only when the destination resolves to the
   real AMPSBIN.
@@ -1121,8 +1121,8 @@ web module copies.
   astetc file is kept (conservative). --force-overwrite works again (the
   copy step used to reset $check_md5s).
 - AMPMGRPASS: install_set_manager_password() runs
-  `issabelpbx_setting AMPMGRPASS -`, which reads the value from stdin, so
-  the password is no longer in argv/ps. issabelpbx_setting's root
+  `tlaniapbx_setting AMPMGRPASS -`, which reads the value from stdin, so
+  the password is no longer in argv/ps. tlaniapbx_setting's root
   re-exec line now uses escapeshellarg.
 - voicemail: voicemail_vmops_defaults() defaults attach/saycid/envelope/
   delete to 'no' before extract() (undefined $vmops_* warnings).
@@ -1146,7 +1146,7 @@ the shipped one was kept as "locally modified". The Asterisk package's
 sample manager.conf and modules.conf therefore stayed in place: no
 [admin] AMI user, no #include of the *_additional.conf files.
 
-install_amp sets $install_config_fresh when the IssabelPBX DB is empty
+install_amp sets $install_config_fresh when the TlaniaPBX DB is empty
 (--installdb inserting the standard rows) or has no version; for a file
 with no previous record, install_config_overwrite() then replaces it.
 Upgrades keep the noreplace behaviour.
@@ -1710,7 +1710,7 @@ Verified: backup_fixes_test 84 asserts RED(54)->GREEN; full harness
 
 fix(modules): tts switch fall-through, cidlookup SQL, digium conf sanitization (tier-3)
 
-issabel-tts.agi engine switch was missing break: elevenlabs fell through
+tlania-tts.agi engine switch was missing break: elevenlabs fell through
 to azure/google/polly/custom (up to five execs per synthesis, last
 without --text) -> one engine per call now; dynamic exec args
 escapeshellarg'd; tts_get_config sanitizes dialplan text (CR/LF folded,

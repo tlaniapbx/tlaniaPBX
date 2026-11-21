@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <!-- UAS con audio real: contesta INVITE (180 + 200 con SDP PCMA) y, al recibir
-     el ACK, transmite en bucle /root/issabel-install/t45/sipp-3.7.3/pcap/g711a.pcap (play_pcap_audio)
+     el ACK, transmite en bucle /root/tlania-install/t45/sipp-3.7.3/pcap/g711a.pcap (play_pcap_audio)
      para que fluya RTP a través de Asterisk (los endpoints generados usan
      direct_media=no) y MixMonitor tenga contenido. Acepta BYE.
      Call-ID literal del INVITE recibido (patrón [last_*]) y respuestas sin
@@ -42,7 +42,7 @@ a=rtpmap:8 PCMA/8000
   </send>
   <recv request="ACK">
     <action>
-      <exec play_pcap_audio="/root/issabel-install/t45/sipp-3.7.3/pcap/g711a.pcap"/>
+      <exec play_pcap_audio="/root/tlania-install/t45/sipp-3.7.3/pcap/g711a.pcap"/>
     </action>
   </recv>
   <recv request="BYE"/>

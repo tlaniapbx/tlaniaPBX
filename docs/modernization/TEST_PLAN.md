@@ -1,6 +1,6 @@
 # TEST_PLAN — plan de pruebas y criterios de aceptación
 
-Estados por escenario: **Verificado** / **Corregido, pendiente de validación** / **No probado** / **Bloqueado** / **No compatible**. Corrida: contenedor compose servicio `pbx` con `PBX_IMAGE=issabel/issabelpbx:alma10` (imagen instalada; la variante framework/workspace es solo dev). Fuera del alcance runtime: hardware real (DAHDI TD-13), proveedores SIP externos, teléfonos físicos.
+Estados por escenario: **Verificado** / **Corregido, pendiente de validación** / **No probado** / **Bloqueado** / **No compatible**. Corrida: contenedor compose servicio `pbx` con `PBX_IMAGE=tlania/tlaniapbx:alma10` (imagen instalada; la variante framework/workspace es solo dev). Fuera del alcance runtime: hardware real (DAHDI TD-13), proveedores SIP externos, teléfonos físicos.
 
 ## Nivel 1 — estático (implemented, ongoing)
 
@@ -19,16 +19,16 @@ Estados por escenario: **Verificado** / **Corregido, pendiente de validación** 
 
 | # | Escenario | Método | Criterio de aceptación |
 |---|---|---|---|
-| I1 | Install limpio | `PBX_IMAGE=issabel/issabelpbx:alma10 make up` | init sin FATAL; retrieve_conf exit 0; extensions_additional.conf generado |
+| I1 | Install limpio | `PBX_IMAGE=tlania/tlaniapbx:alma10 make up` | init sin FATAL; retrieve_conf exit 0; extensions_additional.conf generado |
 | I2 | retrieve_conf idempotente | segunda corrida | exit 0; diff del conf estable salvo timestamps |
 | I3 | Dialplan sin APIs eliminadas | grep del conf generado | 0× `Macro(`/`DeadAGI(`/`MYSQL(`/`VALID_EXTEN`/`SetMusicOnHold`/`NoCDR(` |
 | I4 | Mecanismo Gosub + SIPHEADERS | grep | `Gosub(macro-` presente; `FILTER(` presente (fax/callback/tts/timeconditions); `__SIPHEADERS` presente |
-| I5 | Reload sin errores | `module_admin reload` + `asterisk -rx "dialplan reload"` | exit 0; sin errores en `/var/log/asterisk/issabelpbx.log` |
+| I5 | Reload sin errores | `module_admin reload` + `asterisk -rx "dialplan reload"` | exit 0; sin errores en `/var/log/asterisk/tlaniapbx.log` |
 | I6 | Logs limpios de código propio | E_ALL en logs tras navegar módulos | 0 warnings/notices propios nuevos (pre-existing upstream marcado aparte) |
 
 ## Nivel 4 — funcionales PBX con SIPp (Fase 6)
 
-Setup: extensiones PJSIP 600/601 + escenario eco; imagen `issabel/sipp:v3.8.0` (smoke ya valida registro+llamada+RTP).
+Setup: extensiones PJSIP 600/601 + escenario eco; imagen `tlania/sipp:v3.8.0` (smoke ya valida registro+llamada+RTP).
 
 ### Escenarios de la auditoría de tránsito (los 5)
 
@@ -52,7 +52,7 @@ Login, navegación por módulo, CRUD (extensiones, troncales, IVR, cola, ringgro
 
 ## Nivel 6 — regresión y empaquetado
 
-RPM rebuild (`make issabelpbx`) como parte de I1; instalación sobre imagen previa (actualización preservando `*_custom.conf`) → M10; ShellCheck y secret scanning → backlog M11.
+RPM rebuild (`make tlaniapbx`) como parte de I1; instalación sobre imagen previa (actualización preservando `*_custom.conf`) → M10; ShellCheck y secret scanning → backlog M11.
 
 ## Integración continua (AlmaLinux 10, 2026-11-19)
 

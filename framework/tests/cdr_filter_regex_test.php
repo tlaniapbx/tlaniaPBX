@@ -23,7 +23,7 @@ function check($name, $ok, $detail = '') {
 		$failures++;
 	}
 }
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 if (!function_exists('__')) {
 	function __($s) { return $s; }
 }

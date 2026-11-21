@@ -83,7 +83,7 @@ PHP 8.5 (estático) = sintaxis OK (php -l 571/571) + PHPCompatibility sin hallaz
 | timeconditions | 23 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | SEC-8/TD-24: shell injection en schedtc (W4) |
 | trunkbalance | 12 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | tts | 25 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | AGIs con APIs externas; runtime sin probar |
-| userman | 24 | estática completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | PDO DB_Helper; driver issabelpbx = stub vacío upstream |
+| userman | 24 | estática completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | PDO DB_Helper; driver tlaniapbx = stub vacío upstream |
 | vmblast | 18 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | voicemail | 26 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | vmx + VMAuthenticate + sip_general gated |
 | weakpasswords | 11 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |

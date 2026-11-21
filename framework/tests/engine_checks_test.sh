@@ -1,5 +1,5 @@
 #!/bin/bash
-# Comprobaciones de issabelpbx_engine halladas por ShellCheck (2026-11-17):
+# Comprobaciones de tlaniapbx_engine halladas por ShellCheck (2026-11-17):
 #  - check_asterisk(): `pid_length == "0" -a != ""` nunca podía ser verdadero, así que un
 #    arranque fallido nunca se informaba; pidof no imprime nada cuando no está en ejecución.
 #  - cd "$progdir"/"$sv_pwd" entrecomillado con || exit; los argumentos de module_admin y el
@@ -7,7 +7,7 @@
 # Usage: bash framework/tests/engine_checks_test.sh
 fails=0
 check() { if [ "$2" = 0 ]; then echo "PASS: $1"; else echo "FAIL: $1${3:+ — $3}"; fails=$((fails+1)); fi; }
-ENGINE="${ENGINE:-$(cd "$(dirname "$0")/../amp_conf/bin" && pwd)/issabelpbx_engine}"
+ENGINE="${ENGINE:-$(cd "$(dirname "$0")/../amp_conf/bin" && pwd)/tlaniapbx_engine}"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/engine_checks.XXXXXX"); trap 'rm -rf "$tmp"' EXIT
 fn=$(sed -n '/^check_asterisk() {$/,/^}$/p' "$ENGINE")
 [ -n "$fn" ]; check "check_asterisk() found" $?

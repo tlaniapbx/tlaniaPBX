@@ -1,4 +1,4 @@
-# IssabelPBX language template for asterisk info
+# TlaniaPBX language template for asterisk info
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""

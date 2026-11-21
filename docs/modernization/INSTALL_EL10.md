@@ -1,17 +1,17 @@
-# Instalación de Issabel en AlmaLinux 10
+# Instalación de Tlania en AlmaLinux 10
 
 Guía de instalación del stack modernizado: AlmaLinux 10 x86_64, PHP 8.5 (compatible
 con PHP 8.3/8.4 de AppStream), Asterisk 24 LTS, MariaDB 11.8 y los paquetes RPM de
 los repositorios `tlaniapbx/*` (rama `main`).
 
-Lo descrito aquí está validado en el laboratorio Docker (imágenes `issabel/*:alma10`,
+Lo descrito aquí está validado en el laboratorio Docker (imágenes `tlania/*:alma10`,
 que instalan los mismos RPM con `dnf`) con las pruebas indicadas al final.
 
 ## 1. Requisitos
 
 - AlmaLinux 10 x86_64 (instalación mínima), 2 GB de RAM o más, 20 GB de disco.
 - Acceso a los repositorios de AlmaLinux, EPEL 10 y, si se quiere PHP 8.5, Remi.
-- SELinux en `enforcing` está soportado (issabel-framework >= 5.0.0-17, ver
+- SELinux en `enforcing` está soportado (tlania-framework >= 5.0.0-17, ver
   `install-el10/selinux.md`).
 - Instalación detallada paso a paso, probada en un servidor real:
   `install-el10/README.md`.
@@ -63,7 +63,7 @@ pjproject falla: ver `install-el10/01-repositorios.md`.
 `install_amp` acepta Asterisk 21 a 24 y rechaza 25 o superior. chan_sip ya no existe:
 las extensiones y troncales son PJSIP.
 
-## 4. Paquetes Issabel
+## 4. Paquetes Tlania
 
 Se construyen con `rpmbuild -ba <repo>/*.spec` y se instalan con `dnf` (nunca con
 `rpm --nodeps`), en este orden:
@@ -71,11 +71,11 @@ Se construyen con `rpmbuild -ba <repo>/*.spec` y se instalan con `dnf` (nunca co
 | Orden | Paquete | Repo |
 |---|---|---|
 | 0 | `mariadb11.8-server` (antes que todo: si no, `dnf` elige MariaDB 10.11) | AppStream |
-| 1 | `issabel-framework`, `issabel-firstboot`, `issabel-config_helpers` | framework, firstboot, config_helpers |
-| 2 | `issabelPBX` | issabelPBX |
-| 3 | `issabel-pbx`, `issabel-system`, `issabel-my_extension`, `issabel-reports`, `issabel-security`, `issabel-portknock` | pbx, system, my_extension, reports, security, portknock |
-| 4 | `issabel-agenda`, `issabel-email_admin`, `issabel-endpointconfig2` | agenda, email_admin, endpointconfig2 |
-| 5 | `issabel-geoip`, `issabel-prosody-auth`, `issabel-storage`, `issabel-extras`, `issabel-portknock`, `issabel-packetbl`, `issabel-control-panel` | repos del mismo nombre, panel-issabel5 |
+| 1 | `tlania-framework`, `tlania-firstboot`, `tlania-config_helpers` | framework, firstboot, config_helpers |
+| 2 | `tlaniaPBX` | tlaniaPBX |
+| 3 | `tlania-pbx`, `tlania-system`, `tlania-my_extension`, `tlania-reports`, `tlania-security`, `tlania-portknock` | pbx, system, my_extension, reports, security, portknock |
+| 4 | `tlania-agenda`, `tlania-email_admin`, `tlania-endpointconfig2` | agenda, email_admin, endpointconfig2 |
+| 5 | `tlania-geoip`, `tlania-prosody-auth`, `tlania-storage`, `tlania-extras`, `tlania-portknock`, `tlania-packetbl`, `tlania-control-panel` | repos del mismo nombre, tlania-control-panel |
 
 Las dependencias opcionales se declaran como `Recommends`: `dnf` las instala si el
 repositorio que las trae (EPEL, CRB o Remi) está habilitado, y la instalación no
@@ -85,12 +85,12 @@ falla si faltan.
 
 1. `systemctl enable --now mariadb asterisk httpd php-fpm`.
 2. Ejecute `install_amp --dbuser=root --installdb --scripted` desde
-   `/usr/src/issabelPBX/framework` (unos 5 minutos): crea la base `asterisk` e instala los
-   módulos de issabelPBX. En el laboratorio lo hace el servicio de primer arranque
+   `/usr/src/tlaniaPBX/framework` (unos 5 minutos): crea la base `asterisk` e instala los
+   módulos de tlaniaPBX. En el laboratorio lo hace el servicio de primer arranque
    de la imagen.
-3. Defina las contraseñas con `issabel-admin-passwords` (administrador web, MariaDB,
+3. Defina las contraseñas con `tlania-admin-passwords` (administrador web, MariaDB,
    AMI): en la consola al reiniciar, o sin consola con `--cli init` y las variables
-   `ISSABEL_MARIADB_PASSWORD` / `ISSABEL_ADMIN_PASSWORD`
+   `TLANIA_MARIADB_PASSWORD` / `TLANIA_ADMIN_PASSWORD`
    (`install-el10/06-contrasenas.md`). No quedan contraseñas por defecto.
 4. Entre a `https://<servidor>/` con el usuario `admin`.
 
@@ -134,9 +134,9 @@ del sistema las reemplaza.
 | Timepicker Addon, BlockUI, colResizable, jQuery Easing | 1.6.3, 2.70, 1.6, 1.4.1 | MIT | `libs/js/jquery/` |
 
 El CSS `bootstrap.css` de los temas es una compilación propia del tema Neon (basada
-en Bootstrap 3.1) y no se reemplazó. issabelPBX (`/admin`) trae su propio jQuery.
+en Bootstrap 3.1) y no se reemplazó. tlaniaPBX (`/admin`) trae su propio jQuery.
 
-Cada carpeta tiene un archivo `VERSION` o `README.issabel` con el origen y el
+Cada carpeta tiene un archivo `VERSION` o `README.tlania` con el origen y el
 sha256 del archivo publicado.
 
 ## 8. Verificación
@@ -150,5 +150,5 @@ sha256 del archivo publicado.
 - Las llamadas generan CDR y CEL en `asteriskcdrdb` (vía ODBC).
 
 Resultados de las pruebas del laboratorio: `TEST_RESULTS.md`. Actualización de
-instalaciones existentes y migración desde Issabel/FreePBX anteriores:
+instalaciones existentes y migración desde Tlania/FreePBX anteriores:
 `MIGRATION_GUIDE.md`.

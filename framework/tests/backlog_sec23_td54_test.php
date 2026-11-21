@@ -78,7 +78,7 @@ if ($case === null) {
 }
 
 /* ---- proceso hijo ---- */
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 define('DB_FETCHMODE_ASSOC', 2);
 $scratch = getenv('BACKLOG_SCRATCH');
 $tr = array();
@@ -291,7 +291,7 @@ case 'extensionsettings':
 
 case 'fw_langpacks':
 	function out($s) { echo "OUT: $s\n"; }
-	function issabelpbx_log($l, $m) { }
+	function tlaniapbx_log($l, $m) { }
 	define('IPBX_LOG_ERROR', 1);
 	$pkg = $scratch.'/fw lang';
 	mkdir($pkg.'/mo/es_ES', 0700, true);

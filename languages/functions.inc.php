@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 function languages_destinations() {
@@ -98,7 +98,7 @@ function languages_list() {
 	$sql = "SELECT language_id, description, lang_code, dest FROM languages ORDER BY description ";
 	$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($results)) {
-		die_issabelpbx($results->getMessage()."<br><br>Error selecting from languages");	
+		die_tlaniapbx($results->getMessage()."<br><br>Error selecting from languages");	
 	}
 	return $results;
 }
@@ -108,7 +108,7 @@ function languages_get($language_id) {
 	$sql = "SELECT language_id, description, lang_code, dest FROM languages WHERE language_id = ".$db->escapeSimple($language_id);
 	$row = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($row)) {
-		die_issabelpbx($row->getMessage()."<br><br>Error selecting row from languages");	
+		die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from languages");	
 	}
 	
 	return $row;
@@ -122,7 +122,7 @@ function languages_add($description, $lang_code, $dest) {
 		"'".$db->escapeSimple($dest)."')";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 	$id = $db->insert_id();
 	return($id);
@@ -133,7 +133,7 @@ function languages_delete($language_id) {
 	$sql = "DELETE FROM languages WHERE language_id = ".$db->escapeSimple($language_id);
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 }
 
@@ -146,7 +146,7 @@ function languages_edit($language_id, $description, $lang_code, $dest) {
 		"WHERE language_id = ".$db->escapeSimple($language_id);
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 }
 

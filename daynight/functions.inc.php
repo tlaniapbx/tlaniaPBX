@@ -1,7 +1,7 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
  /* $Id: functions.inc.php 4024 2007-06-09 03:09:16Z p_lindheimer $ */
-//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+//  License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //  Copyright 2013 Schmooze Com Inc.
 //  Copyright 2022 Issabel Foundation
 //
@@ -39,7 +39,7 @@ class dayNightObject {
                 return $mode;
             }
         } else {
-            die_issabelpbx("No open connection to asterisk manager, can not access object.");
+            die_tlaniapbx("No open connection to asterisk manager, can not access object.");
         }
     }
 
@@ -47,7 +47,7 @@ class dayNightObject {
         global $astman;
 
         if ($this->getState() === false) {
-            die_issabelpbx("You must create the object before setting the state.");
+            die_tlaniapbx("You must create the object before setting the state.");
             return false;
         } else {
             switch ($state) {
@@ -60,11 +60,11 @@ class dayNightObject {
                             $astman->set_global($this->DEVSTATE."(Custom:DAYNIGHT".$this->id.")", $value_opt);
                         }
                     } else {
-                        die_issabelpbx("No open connection to asterisk manager, can not access object.");
+                        die_tlaniapbx("No open connection to asterisk manager, can not access object.");
                     }
                     break;
                 default:
-                    die_issabelpbx("Invalid state: $state");
+                    die_tlaniapbx("Invalid state: $state");
                     break;
             }
         }
@@ -75,7 +75,7 @@ class dayNightObject {
 
         $current_state = $this->getState();
         if ($current_state !== false) {
-            die_issabelpbx("Object already exists and is in state: $current_state, you must delete it first");
+            die_tlaniapbx("Object already exists and is in state: $current_state, you must delete it first");
             return false;
         } else {
             switch ($state) {
@@ -88,11 +88,11 @@ class dayNightObject {
                             $astman->set_global($this->DEVSTATE."(Custom:DAYNIGHT".$this->id.")", $value_opt);
                         }
                     } else {
-                        die_issabelpbx("No open connection to asterisk manager, can not access object.");
+                        die_tlaniapbx("No open connection to asterisk manager, can not access object.");
                     }
                     break;
                 default:
-                    die_issabelpbx("Invalid state: $state");
+                    die_tlaniapbx("Invalid state: $state");
                     break;
             }
         }
@@ -104,7 +104,7 @@ class dayNightObject {
         if ($astman != null) {
             $astman->database_del("DAYNIGHT","C".$this->id);
         } else {
-            die_issabelpbx("No open connection to asterisk manager, can not access object.");
+            die_tlaniapbx("No open connection to asterisk manager, can not access object.");
         }
     }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Prueba de regresión de los hallazgos de ShellCheck corregidos en los scripts de shell entregados:
-#  - dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig: "[ -f $DAHDIEXEC ]"
+#  - dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig: "[ -f $DAHDIEXEC ]"
 #    con un DAHDIEXEC vacío o sin definir es "[ -f ]", que es verdadero, así que el hook
 #    ejecutaba "$DAHDIEXEC stop", es decir, un comando literalmente llamado "stop" (SC2086);
 #    el hook de chown igualmente cambiaba el propietario de archivos cuyo ajuste *_LOC estaba vacío, y
@@ -17,7 +17,7 @@
 
 here=$(cd "$(dirname "$0")" && pwd)
 root=${1:-$here/../..}
-hook="$root/dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig"
+hook="$root/dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig"
 startast="$root/framework/start_asterisk"
 sipp="$root/tests/sipp/mission_scenarios.sh"
 tmp=$(mktemp -d)

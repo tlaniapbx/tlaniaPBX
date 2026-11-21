@@ -1,8 +1,8 @@
 #!/usr/bin/php -q
 <?php
 $restrict_mods = true;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-    include_once('/etc/asterisk/issabelpbx.conf');
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+    include_once('/etc/asterisk/tlaniapbx.conf');
 }
 list($agi, $vars) = __agi();
 

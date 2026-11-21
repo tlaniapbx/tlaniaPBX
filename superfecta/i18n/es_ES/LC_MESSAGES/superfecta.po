@@ -18,7 +18,7 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX - Spanish translation\n"
+"Project-Id-Version: TlaniaPBX - Spanish translation\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -176,8 +176,8 @@ msgstr "Número de teléfono a probar contra este esquema."
 msgid "When enabled, the debug function will test the number entered against all of the configured CID schemes.<br>When disabled, debug only checks up to the first scheme that provides positive results."
 msgstr "Cuando está habilitada, la función de depuración comparará el número ingresado con todos los esquemas de CID configurados.<br>Cuando está deshabilitada, la depuración solo verifica hasta el primer esquema que proporcione resultados positivos."
 
-msgid "CallerID Superfecta for IssabelPBX is a utility program which adds incoming CallerID name lookups to your Asterisk system using multiple data sources."
-msgstr "CallerID Superfecta para IssabelPBX es un programa de utilidad que agrega búsquedas de nombres de CallerID entrantes a su sistema Asterisk usando múltiples fuentes de datos."
+msgid "CallerID Superfecta for TlaniaPBX is a utility program which adds incoming CallerID name lookups to your Asterisk system using multiple data sources."
+msgstr "CallerID Superfecta para TlaniaPBX es un programa de utilidad que agrega búsquedas de nombres de CallerID entrantes a su sistema Asterisk usando múltiples fuentes de datos."
 
 msgid "Status"
 msgstr "Estado"

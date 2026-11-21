@@ -1,7 +1,7 @@
 #!/bin/bash
-# Batería de pruebas en servidor real (telefonía, transporte, servicios) para un Issabel instalado
-# en la propia VM de Issabel, nunca en Docker. Necesita sshpass en local y en la VM los archivos que
-# web.sh / credentials.txt del procedimiento de instalación dejan en /root/issabel-install.
+# Batería de pruebas en servidor real (telefonía, transporte, servicios) para un Tlania instalado
+# en la propia VM de Tlania, nunca en Docker. Necesita sshpass en local y en la VM los archivos que
+# web.sh / credentials.txt del procedimiento de instalación dejan en /root/tlania-install.
 #   SSHPASS=... ./vm.sh [etapa ...]      etapas: setup 00 01 02 03 04 05 06 09 10 11 (por defecto: todas menos 11)
 #   PSTN=1 PSTN_NUMBER=<número> añade la única llamada saliente real mediante $TRUNK (troncal por defecto trunk2)
 #   en la etapa 05; T05="ivr cf ..." limita
@@ -20,15 +20,15 @@ push() {
         printf 'module knockgen\ngo 1.21\n' > "$K/go.mod" && (cd "$K" && CGO_ENABLED=0 go build -o knockgen .) || { rm -rf "$K"; K=""; }; fi
     $SSH 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && $SCP -r "$H"/*.sh "$H"/*.py "$H/xml" ${K:+$K/knockgen} "$VMUSER@$VM:/tmp/t45push/" || exit 9
     [ -n "$K" ] && rm -rf "$K"
-    root 'mkdir -p /root/issabel-install/t45/xml && cd /tmp/t45push && install -m700 *.sh /root/issabel-install/t45/ && install -m600 *.py /root/issabel-install/t45/ && install -m600 xml/* /root/issabel-install/t45/xml/ && { [ ! -f knockgen ] || install -m700 knockgen /root/issabel-install/t45/; } && rm -rf /tmp/t45push'
+    root 'mkdir -p /root/tlania-install/t45/xml && cd /tmp/t45push && install -m700 *.sh /root/tlania-install/t45/ && install -m600 *.py /root/tlania-install/t45/ && install -m600 xml/* /root/tlania-install/t45/xml/ && { [ ! -f knockgen ] || install -m700 knockgen /root/tlania-install/t45/; } && rm -rf /tmp/t45push'
 }
 setup() { # SIPp 3.7.3 (TLS+PCAP) from the release tarball: AlmaLinux 10/EPEL has no sipp package
-    root '[ -x /root/issabel-install/t45/sipp-3.7.3/sipp ]' && return 0
+    root '[ -x /root/tlania-install/t45/sipp-3.7.3/sipp ]' && return 0
     T=$(mktemp -d); curl -sSL -o "$T/sipp.tar.gz" https://github.com/SIPp/sipp/releases/download/v3.7.3/sipp-3.7.3.tar.gz || exit 9
     $SSH 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && $SCP "$T/sipp.tar.gz" "$VMUSER@$VM:/tmp/t45push/"; rm -rf "$T"
-    root 'set -e; mkdir -p /root/issabel-install/t45; cd /root/issabel-install/t45; dnf -y -q install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++ >/dev/null; tar xzf /tmp/t45push/sipp.tar.gz; rm -rf /tmp/t45push; cd sipp-3.7.3; cmake . -DUSE_SSL=1 -DUSE_PCAP=1 -DUSE_GSL=0 -DUSE_SCTP=0 >cmake.log 2>&1; make -j4 >make.log 2>&1; ./sipp -v | head -1'
+    root 'set -e; mkdir -p /root/tlania-install/t45; cd /root/tlania-install/t45; dnf -y -q install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++ >/dev/null; tar xzf /tmp/t45push/sipp.tar.gz; rm -rf /tmp/t45push; cd sipp-3.7.3; cmake . -DUSE_SSL=1 -DUSE_PCAP=1 -DUSE_GSL=0 -DUSE_SCTP=0 >cmake.log 2>&1; make -j4 >make.log 2>&1; ./sipp -v | head -1'
 }
-run() { root "cd /root/issabel-install/t45 && PSTN=${PSTN:-0} PSTN_NUMBER=${PSTN_NUMBER:-5550100} TRUNK=${TRUNK:-trunk2} ./$1"; }
+run() { root "cd /root/tlania-install/t45 && PSTN=${PSTN:-0} PSTN_NUMBER=${PSTN_NUMBER:-5550100} TRUNK=${TRUNK:-trunk2} ./$1"; }
 STAGES=${*:-setup 00 01 02 03 04 05 06 09 10}
 for s in $STAGES; do
     case $s in

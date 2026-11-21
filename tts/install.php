@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 
@@ -25,7 +25,7 @@ $sql['tts_engines'] = "CREATE TABLE IF NOT EXISTS tts_engines (
 foreach ($sql as $tablename=>$q) {
     $check = $db->query($q);
     if($db->IsError($check)) {
-        die_issabelpbx("Can not create $tablename table\n");
+        die_tlaniapbx("Can not create $tablename table\n");
     }
 }
 

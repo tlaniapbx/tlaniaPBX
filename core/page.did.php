@@ -1,7 +1,7 @@
 <?php /* $Id: page.did.php 1139 2006-03-14 18:22:46Z mheydon1973 $ */
 //Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 if(isset($_GET['extdisplay'])) {
     $_REQUEST['extdisplay']=$_GET['extdisplay'];

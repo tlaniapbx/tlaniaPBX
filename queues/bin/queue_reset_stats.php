@@ -2,9 +2,9 @@
 <?php
 $restrict_mods                          = array('queues' => true, 'core' => true);
 $bootstrap_settings['cdrdb']            = true;
-$bootstrap_settings['issabelpbx_auth']     = false;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-        include_once('/etc/asterisk/issabelpbx.conf');
+$bootstrap_settings['tlaniapbx_auth']     = false;
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+        include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 //asegurar que el módulo queues esté disponible antes de continuar

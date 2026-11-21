@@ -19,7 +19,7 @@ class Theaddressbook extends superfecta_base {
 	public $version_requirement = "2.11";
 	public $source_param = array(
 		'tab_server' => array(
-			'description' => 'Host address of The Address Book database. (localhost if the database is on the same server as IssabelPBX)',
+			'description' => 'Host address of The Address Book database. (localhost if the database is on the same server as TlaniaPBX)',
 			'type' => 'text',
 			'default' => 'localhost'
 		),

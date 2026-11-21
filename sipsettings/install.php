@@ -1,6 +1,6 @@
 <?php
 /* $Id:$ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 global $amp_conf;
@@ -86,7 +86,7 @@ if (function_exists('core_pjsip_default_bindport')) {
 	}
 	$sipsettings_pjsip_bindport = $sipsettings_chan_sip ? '5066' : '5060';
 }
-// TLS: el 5061 estándar de SIP (abierto por el firewall de Issabel) salvo que chan_sip pueda ocuparlo
+// TLS: el 5061 estándar de SIP (abierto por el firewall de Tlania) salvo que chan_sip pueda ocuparlo
 $sipsettings_pjsip_tlsbindport = (isset($sipsettings_chan_sip) ? $sipsettings_chan_sip
 	: (function_exists('core_chan_sip_available') && core_chan_sip_available())) ? '5067' : '5061';
 

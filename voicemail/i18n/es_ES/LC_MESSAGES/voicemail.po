@@ -18,7 +18,7 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX - Spanish translation\n"
+"Project-Id-Version: TlaniaPBX - Spanish translation\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -999,7 +999,7 @@ msgstr "Proveer campos de Buzón de Voz en IMAP"
 msgid "Create Voicemail Hints"
 msgstr "Crear Hints para Buzón de Voz"
 
-msgid "Setting this flag with generate the required dialplan to integrate with res_mwi_blf which is included with the Official IssabelPBX Distro. It allows users to subscribe to other voicemail box and be notified via BLF of changes."
+msgid "Setting this flag with generate the required dialplan to integrate with res_mwi_blf which is included with the Official TlaniaPBX Distro. It allows users to subscribe to other voicemail box and be notified via BLF of changes."
 msgstr "Se se activa se generará el plan de marcado requerido para integrarse con res_mwi_blf que se incluye con la distribución oficial de IsabelPBX. Permite a los usuarios suscribirse a otro buzón de correo de voz y recibir notificaciones a través de BLF de los cambios."
 
 msgid "Voicemail Module"

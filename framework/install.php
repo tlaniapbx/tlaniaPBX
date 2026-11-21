@@ -1,15 +1,15 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 // FUNCIONES AUXILIARES:
 
 function framework_print_errors($src, $dst, $errors) {
     out("error copying files:");
     out(sprintf(_("'cp -rf' from src: '%s' to dst: '%s'...details follow"), $src, $dst));
-    issabelpbx_log(IPBX_LOG_ERROR, sprintf(_("framework couldn't copy file to %s"),$dst));
+    tlaniapbx_log(IPBX_LOG_ERROR, sprintf(_("framework couldn't copy file to %s"),$dst));
     foreach ($errors as $error) {
         out("$error");
-        issabelpbx_log(IPBX_LOG_ERROR, _("cp error output: $error"));
+        tlaniapbx_log(IPBX_LOG_ERROR, _("cp error output: $error"));
     }
 }
 
@@ -17,17 +17,17 @@ global $amp_conf;
 global $asterisk_conf;
 
 // php por defecto comprobará la ruta local, ¿o deberíamos agregarla?
-include "libissabelpbx.install.php";
+include "libtlaniapbx.install.php";
 
 $debug = false;
 $dryrun = false;
 
 /** version_compare que funciona con los números de versión de
- *  IssabelPBX; incluido aquí porque hay algunas versiones antiguas de functions.inc.php que no lo
+ *  TlaniaPBX; incluido aquí porque hay algunas versiones antiguas de functions.inc.php que no lo
  *  incluyen, ya que se agregó durante 2.3.0beta1
  */
-if (!function_exists('version_compare_issabel')) {
-    function version_compare_issabel($version1, $version2, $op = null) {
+if (!function_exists('version_compare_tlania')) {
+    function version_compare_tlania($version1, $version2, $op = null) {
         $version1 = str_replace("rc","RC", strtolower($version1));
         $version2 = str_replace("rc","RC", strtolower($version2));
         if (!is_null($op)) {
@@ -52,7 +52,7 @@ if (!function_exists('version_compare_issabel')) {
     return true;
   }
 
-    // Estos son requeridos por la biblioteca libissabelpbx.install.php para las rutinas de actualización
+    // Estos son requeridos por la biblioteca libtlaniapbx.install.php para las rutinas de actualización
     //
     define("UPGRADE_DIR", dirname(__FILE__)."/upgrades/");
     define("MODULE_DIR",  $amp_conf['AMPWEBROOT'].'/modules/');
@@ -109,9 +109,9 @@ if (!function_exists('version_compare_issabel')) {
     // Ejecutamos esto cada vez para poder agregar ajustes si hace falta
     // sin requerir un aumento de versión mayor
     //
-    issabelpbx_settings_init(true);
+    tlaniapbx_settings_init(true);
     } else {
-        out("[ERROR] Function: 'upgrade_all' not present, libissabelpbx.install.php seems not to be installed");
+        out("[ERROR] Function: 'upgrade_all' not present, libtlaniapbx.install.php seems not to be installed");
     }
 
     // Ahora eliminamos los archivos; esto asegura que si alguien tenía un sistema desprotegido donde no habilitó los archivos
@@ -121,7 +121,7 @@ if (!function_exists('version_compare_issabel')) {
 
     $rem_files[] = $base_source;
     $rem_files[] = dirname(__FILE__) . "/upgrades";
-    $rem_files[] = dirname(__FILE__) . "/libissabelpbx.install.php";
+    $rem_files[] = dirname(__FILE__) . "/libtlaniapbx.install.php";
      
     foreach ($rem_files as $target) {
         unset($out);

@@ -72,7 +72,7 @@ Call-ID: [call_id]
 CSeq: 2 ACK
 Content-Length: 0
 ]]>""" + ("""
-    <action><exec play_pcap_audio="/root/issabel-install/t45/sipp-3.7.3/pcap/g711a.pcap"/></action>""" if pcap else "") + "\n  </send>")
+    <action><exec play_pcap_audio="/root/tlania-install/t45/sipp-3.7.3/pcap/g711a.pcap"/></action>""" if pcap else "") + "\n  </send>")
 cseq = 3
 for tok in [t for t in script.split(',') if t]:
     if tok[0] == 'p':

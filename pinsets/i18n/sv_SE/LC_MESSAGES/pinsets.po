@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX Swedish language för pinsets
+# TlaniaPBX Swedish language för pinsets
 # Copyright (C) 2008, 2009, 2010, 2011 Mikael Carlsson
 #
 msgid ""
@@ -100,7 +100,7 @@ msgid ""
 "the CDR record's 'accountcode' field."
 msgstr ""
 "PIN-koder hanterad de listor med koder som kan användas på diverse ställe i "
-"IssabelPBX såsom <b>Utgående vägar</b>. PIN-koderna kan också visas i "
+"TlaniaPBX såsom <b>Utgående vägar</b>. PIN-koderna kan också visas i "
 "samtalsregistret i fältet 'accountcode' om detta väljs."
 
 msgid "Edit PIN Set"

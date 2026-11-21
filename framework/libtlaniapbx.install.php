@@ -2,7 +2,7 @@
 //This file is part of IssabelPBX.
 
 /********************************************************************************************************************/
-/* issabelpbxlib.install.php
+/* tlaniapbxlib.install.php
  *
  * Estos los usan install_amp y el script de instalación de framework para ejecutar actualizaciones
  *
@@ -40,13 +40,13 @@ function upgrade_all($version) {
     closedir($dir);
 
     // callback para usar version_compare() de php para ordenar
-    usort($versions, "version_compare_issabel");
+    usort($versions, "version_compare_tlania");
 
 
     // encontrar versiones superiores a la versión actual
     $starting_version = false;
     foreach ($versions as $check_version) {
-        if (version_compare_issabel($check_version, $version) > 0) { // si check_version < version
+        if (version_compare_tlania($check_version, $version) > 0) { // si check_version < version
             $starting_version = $check_version;
             break;
         }
@@ -243,7 +243,7 @@ function install_read_as_user(array $argv, $mode = 'exec', &$output = null, $sec
 
 /**
  * Comando de shell que ejecuta $argv como $user (el usuario asterisk sin privilegios),
- * como lo hace run_as_asterisk en amportal e issabelpbx_engine: runuser abandona root, setsid separa
+ * como lo hace run_as_asterisk en amportal e tlaniapbx_engine: runuser abandona root, setsid separa
  * el comando de la terminal de control de root (sin TIOCSTI en la
  * tty de root) y -w devuelve su estado de salida. Cada argumento se pasa
  * literalmente (escapeshellarg). install_amp se ejecuta como root y las herramientas de AMPBIN, los
@@ -804,7 +804,7 @@ function install_root_sbin_dir($dir) {
 }
 
 /**
- * chown -R a un directorio que creó amp_mkdir_root() hacia el usuario de IssabelPBX:
+ * chown -R a un directorio que creó amp_mkdir_root() hacia el usuario de TlaniaPBX:
  * nunca mediante un shell y nunca siguiendo enlaces simbólicos.
  */
 function amp_mkdir_chown($directory) {
@@ -830,7 +830,7 @@ function amp_mkdir($directory, $mode = "0755", $recursive = false) {
 
 /**
  * Crear un directorio que root escribió en las preguntas interactivas de install_amp (AMPWEBROOT,
- * AMPBIN, AMPSBIN): como root, luego chown -R al usuario de IssabelPBX a menos
+ * AMPBIN, AMPSBIN): como root, luego chown -R al usuario de TlaniaPBX a menos
  * que $chown sea false (AMPSBIN sigue siendo de root).
  */
 function amp_mkdir_root($directory, $mode = "0755", $chown = true) {
@@ -1149,7 +1149,7 @@ function install_config_overwrite($source, $destination, $md5_source, $md5sums, 
     if ($dst_md5 !== null && $prev !== null && $dst_md5 === $prev) {
         return true;
     }
-    // instalación nueva (BD de IssabelPBX vacía): lo que hay sin registro lo
+    // instalación nueva (BD de TlaniaPBX vacía): lo que hay sin registro lo
     // dejó el paquete de Asterisk (configs de ejemplo), no un administrador
     if ($prev === null && !empty($install_config_fresh)) {
         return true;
@@ -1221,7 +1221,7 @@ function install_step_stdin(array $argv, $input, $what) {
 
 /** Establecer AMPMGRPASS como el usuario de instalación, con la contraseña por stdin (no por argv). */
 function install_set_manager_password($ampbin, $password) {
-    return install_step_stdin(array($ampbin."/issabelpbx_setting", 'AMPMGRPASS', '-'), $password."\n", "issabelpbx_setting AMPMGRPASS");
+    return install_step_stdin(array($ampbin."/tlaniapbx_setting", 'AMPMGRPASS', '-'), $password."\n", "tlaniapbx_setting AMPMGRPASS");
 }
 
 function read_md5_file($filename) {
@@ -1274,25 +1274,25 @@ function install_sqlupdate( $version, $file )
 }
 
 /********************************************************************************************************************/
-/*                          AJUSTES DE ISSABELPBX (AMPORTAL.CONF) DEFINIDOS AQUÍ                                           */
+/*                          AJUSTES DE TLANIAPBX (AMPORTAL.CONF) DEFINIDOS AQUÍ                                           */
 /********************************************************************************************************************/
 //
 // TODO: encontrar una buena forma de extraer las cadenas de localización requeridas para que las recojan las herramientas
 //
-// issabelpbx_settings_init()
-// aquí es donde inicializamos todos los issabelpbx_settings (amportal.conf). Esto se ejecutará con install_amp y cada vez que ejecutemos el
+// tlaniapbx_settings_init()
+// aquí es donde inicializamos todos los tlaniapbx_settings (amportal.conf). Esto se ejecutará con install_amp y cada vez que ejecutemos el
 // instalador de framework, así que aquí se pueden agregar ajustes nuevos que valen para todo el framework. Podría
 // tener sentido separarlo, pero por ahora lo dejamos aquí, ya que esto ya es parte de la infraestructura
 // que usan tanto install_amp como el script de instalación/actualización de framework.
 //
 // La siguiente consulta mysql exporta el archivo csv:
 //
-// select category,keyword,value,options,name,description,emptyok,level,readonly,type from issabelpbx_settings where module ='' order by category,keyword INTO OUTFILE '/tmp/settings.csv' FIELDS ENCLOSED BY '"' TERMINATED BY ',' ESCAPED BY '"' LINES TERMINATED BY '\n';
+// select category,keyword,value,options,name,description,emptyok,level,readonly,type from tlaniapbx_settings where module ='' order by category,keyword INTO OUTFILE '/tmp/settings.csv' FIELDS ENCLOSED BY '"' TERMINATED BY ',' ESCAPED BY '"' LINES TERMINATED BY '\n';
 //
 /** Tlania T3.2: true si algún URL de MODULE_REPO (separados por comas) apunta a los servidores de
- *  Issabel (sus dominios .org y .com o un subdominio), el valor que traen los sistemas actualizados.
+ *  Tlania (sus dominios .org y .com o un subdominio), el valor que traen los sistemas actualizados.
  */
-function module_repo_points_to_issabel($value) {
+function module_repo_points_to_tlania($value) {
     foreach (explode(',', (string)$value) as $url) {
         $host = strtolower((string)parse_url(trim($url), PHP_URL_HOST));
         if ($host !== '' && preg_match('/(^|\.)issabel\.(org|com)$/', $host)) {
@@ -1302,17 +1302,17 @@ function module_repo_points_to_issabel($value) {
     return false;
 }
 
-function issabelpbx_settings_init($commit_to_db = false) {
+function tlaniapbx_settings_init($commit_to_db = false) {
     global $amp_conf;
 
     // install_amp se ejecuta como root: cargar las clases desde este árbol de
     // código fuente (propiedad de root), nunca desde AMPWEBROOT, que el usuario asterisk
     // puede escribir y cuya ruta viene de amportal.conf, escribible por asterisk
-    if (!class_exists('issabelpbx_conf')) {
-        include_once (__DIR__.'/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
+    if (!class_exists('tlaniapbx_conf')) {
+        include_once (__DIR__.'/amp_conf/htdocs/admin/libraries/tlaniapbx_conf.class.php');
     }
 
-    $issabelpbx_conf =& issabelpbx_conf::create();
+    $tlaniapbx_conf =& tlaniapbx_conf::create();
 
     // escape explícito: omitirlo está obsoleto en PHP 8.4+ (mismo análisis que antes)
     $csv = array_map(function ($l) { return str_getcsv($l, ',', '"', '\\'); }, file('initial_settings.csv'));
@@ -1335,7 +1335,7 @@ function issabelpbx_settings_init($commit_to_db = false) {
             $optarray = unserialize($set['options']);
             $set['options']=$optarray;
         }
-        $issabelpbx_conf->define_conf_setting($keyword,$set);
+        $tlaniapbx_conf->define_conf_setting($keyword,$set);
     }
 
 
@@ -1365,7 +1365,7 @@ function issabelpbx_settings_init($commit_to_db = false) {
     $mod_set['emptyok'] = 1;
     $mod_set['description'] = 'This setting is being migrated and will be initialized by its module install script on upgrade.';
     foreach ($module_migrate as $setting => $type) {
-        if (isset($amp_conf[$setting])  && !$issabelpbx_conf->conf_setting_exists($setting)) {
+        if (isset($amp_conf[$setting])  && !$tlaniapbx_conf->conf_setting_exists($setting)) {
             $val = $amp_conf[$setting];
 
             // como esto vino de un archivo conf, cambiar cualquier 'false' que de otro modo se convertiría en true
@@ -1379,34 +1379,34 @@ case 'off':
             }
             $mod_set['value'] = $val;
             $mod_set['type'] = $type;
-            $issabelpbx_conf->define_conf_setting($setting,$mod_set);
+            $tlaniapbx_conf->define_conf_setting($setting,$mod_set);
         }
     }
 
-    // Tlania T3.2: un sistema actualizado conserva el repositorio de módulos de Issabel; se vacía
+    // Tlania T3.2: un sistema actualizado conserva el repositorio de módulos de Tlania; se vacía
     // para que Module Admin no lo consulte (los módulos se actualizan con dnf). Un repositorio
     // propio del administrador se respeta.
-    if (module_repo_points_to_issabel($issabelpbx_conf->get_conf_setting('MODULE_REPO'))) {
-        $issabelpbx_conf->set_conf_values(array('MODULE_REPO' => ''), false, true);
+    if (module_repo_points_to_tlania($tlaniapbx_conf->get_conf_setting('MODULE_REPO'))) {
+        $tlaniapbx_conf->set_conf_values(array('MODULE_REPO' => ''), false, true);
     }
-    // Tlania T3.9: los logos que apuntan al sitio de Issabel pasan al sitio del proyecto (valor
-    // vacío) y el autor de los PDF de fax deja de ser el sitio de Issabel
-    foreach (array('BRAND_IMAGE_ISSABELPBX_LINK_LEFT', 'BRAND_IMAGE_ISSABELPBX_LINK_FOOT') as $k) {
-        if (module_repo_points_to_issabel($issabelpbx_conf->get_conf_setting($k))) {
-            $issabelpbx_conf->set_conf_values(array($k => ''), false, true);
+    // Tlania T3.9: los logos que apuntan al sitio de Tlania pasan al sitio del proyecto (valor
+    // vacío) y el autor de los PDF de fax deja de ser el sitio de Tlania
+    foreach (array('BRAND_IMAGE_TLANIAPBX_LINK_LEFT', 'BRAND_IMAGE_TLANIAPBX_LINK_FOOT') as $k) {
+        if (module_repo_points_to_tlania($tlaniapbx_conf->get_conf_setting($k))) {
+            $tlaniapbx_conf->set_conf_values(array($k => ''), false, true);
         }
     }
-    if ($issabelpbx_conf->get_conf_setting('PDFAUTHOR') === 'www.'.'issabel'.'.org') {
-        $issabelpbx_conf->set_conf_values(array('PDFAUTHOR' => 'IssabelPBX'), false, true);
+    if ($tlaniapbx_conf->get_conf_setting('PDFAUTHOR') === 'www.'.'issabel'.'.org') {
+        $tlaniapbx_conf->set_conf_values(array('PDFAUTHOR' => 'TlaniaPBX'), false, true);
     }
 
     if ($commit_to_db) {
-        $issabelpbx_conf->commit_conf_settings();
+        $tlaniapbx_conf->commit_conf_settings();
     }
 
     //Asegurar que no se establezca el valor de nuevo porque no hace falta,
     //y también para evitar bucles
-    if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK') && file_exists(__DIR__.'/amp_conf/htdocs/admin/libraries/cronmanager.class.php')) {
+    if($tlaniapbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK') && file_exists(__DIR__.'/amp_conf/htdocs/admin/libraries/cronmanager.class.php')) {
         if(!class_exists('cronmanager')) {
             include(__DIR__.'/amp_conf/htdocs/admin/libraries/cronmanager.class.php');
         }
@@ -1513,7 +1513,7 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
             continue;
         }
         $add .= "\n[$dsn]\n"
-            . "Description = IssabelPBX connection to the '$database' database\n"
+            . "Description = TlaniaPBX connection to the '$database' database\n"
             . "Driver = $driver\n"
             . "Server = $host\n"
             . ($socket != '' ? "Socket = $socket\n" : "Port = 3306\n")

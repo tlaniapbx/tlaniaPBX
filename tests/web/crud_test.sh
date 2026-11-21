@@ -1,6 +1,6 @@
 #!/bin/bash
-# CRUD web de la GUI de administración de IssabelPBX (/admin/config.php) sobre
-# el stack docker por defecto (contenedor issabel-dev-pbx-1), con curl:
+# CRUD web de la GUI de administración de TlaniaPBX (/admin/config.php) sobre
+# el stack docker por defecto (contenedor tlania-dev-pbx-1), con curl:
 #
 #   0. SEGURIDAD — login con clave errónea rechazado, config.php sin sesión no
 #      muestra páginas de módulo, POST sin sesión no escribe, POST con Referer
@@ -15,7 +15,7 @@
 # en Asterisk (dialplan/pjsip/astdb), edición + persistencia + regeneración y
 # baja (desaparece de la BD y del dialplan).
 # Al final: ningún error/warning PHP nuevo en /var/log/php-fpm/*.log,
-# /var/log/httpd/*error_log ni en /var/log/asterisk/issabelpbx.log.
+# /var/log/httpd/*error_log ni en /var/log/asterisk/tlaniapbx.log.
 #
 # Datos: solo se tocan la extensión 7701, el grupo 7790 y los destinos misc con
 # descripción 'WebCRUD MD'; todo lo que crea lleva el prefijo 'WebCRUD'. Si
@@ -24,35 +24,35 @@
 # también por trap ante cualquier fallo.
 #
 # Credenciales: la clave root de MariaDB se lee y se usa solo dentro del
-# contenedor (/etc/issabel.conf, mysqlrootpwd). La clave web de admin sale de
-# ISSABEL_ADMIN_PW (por defecto la de desarrollo de docker/README.md) y se pasa
+# contenedor (/etc/tlania.conf, mysqlrootpwd). La clave web de admin sale de
+# TLANIA_ADMIN_PW (por defecto la de desarrollo de docker/README.md) y se pasa
 # a curl por stdin, nunca en el argv.
 #
 # Uso: DOCKER="sudo docker" tests/web/crud_test.sh
-#      Variables: PBX_CONTAINER, PBX_URL, ISSABEL_ADMIN_USER, ISSABEL_ADMIN_PW,
+#      Variables: PBX_CONTAINER, PBX_URL, TLANIA_ADMIN_USER, TLANIA_ADMIN_PW,
 #      WEB_TEST_TMP (directorio para cookies/HTML; si no, mktemp -d y se borra).
-#      Servidor Issabel real (sin docker, corriendo en el propio servidor como
+#      Servidor Tlania real (sin docker, corriendo en el propio servidor como
 #      root): PBX_CONTAINER=local ejecuta los comandos en el host;
-#      ISSABEL_SSO=1 inicia sesión por el login de Issabel (index.php) y no por
-#      el de issabelPBX, como hace la integración (issabel_issabelpbx_auth.php).
+#      TLANIA_SSO=1 inicia sesión por el login de Tlania (index.php) y no por
+#      el de tlaniaPBX, como hace la integración (tlania_tlaniapbx_auth.php).
 set -u
 D="${DOCKER:-sudo docker}"
-P="${PBX_CONTAINER:-issabel-dev-pbx-1}"
+P="${PBX_CONTAINER:-tlania-dev-pbx-1}"
 BASE="${PBX_URL:-https://127.0.0.1:18443}"
 U="$BASE/admin/config.php"
-ADMIN_USER="${ISSABEL_ADMIN_USER:-admin}"
-ADMIN_PW="${ISSABEL_ADMIN_PW:-IssabelDev.2026}"
+ADMIN_USER="${TLANIA_ADMIN_USER:-admin}"
+ADMIN_PW="${TLANIA_ADMIN_PW:-TlaniaDev.2026}"
 EXT=7701
 RG=7790
 MARK=WebCRUD
 MD_DESC="$MARK MD $EXT"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 FORMPOST="$HERE/formpost.py"
-SSO="${ISSABEL_SSO:-0}"
+SSO="${TLANIA_SSO:-0}"
 # PBX_CONTAINER=local: "$D exec [-i] local CMD..." ejecuta CMD en este host
 pbx_local() { shift; [ "${1:-}" = -i ] && shift; shift; "$@"; }
 [ "$P" = local ] && D=pbx_local
-# vista noaccess de config.php: lo que se ve sin sesión con la integración de Issabel
+# vista noaccess de config.php: lo que se ve sin sesión con la integración de Tlania
 NOACCESS='The section you requested does not exist'
 
 if [ -n "${WEB_TEST_TMP:-}" ]; then
@@ -69,13 +69,13 @@ fail() { echo "FAIL: $1"; FAILED=$((FAILED+1)); }
 check() { if [ "$2" = "0" ]; then pass "$1"; else fail "$1 — $3"; fi; }
 
 # --- contenedor -----------------------------------------------------------
-sqlq() { $D exec "$P" sh -c 'MYSQL_PWD=$(sed -n "s/^mysqlrootpwd=//p" /etc/issabel.conf) exec mariadb -N -u root asterisk -e "$1"' _ "$1" 2>/dev/null; }
+sqlq() { $D exec "$P" sh -c 'MYSQL_PWD=$(sed -n "s/^mysqlrootpwd=//p" /etc/tlania.conf) exec mariadb -N -u root asterisk -e "$1"' _ "$1" 2>/dev/null; }
 ast()  { $D exec "$P" asterisk -rx "$1" 2>&1; }
 # has_exten EXTEN CONTEXTO: la extensión literal existe (no un patrón como _X.)
 has_exten() { ast "dialplan show $1@$2" | grep -q "'$1' =>"; }
 
-if ! $D exec "$P" grep -q '^mysqlrootpwd=' /etc/issabel.conf 2>/dev/null; then
-    echo "ABORT: $P no responde o no hay mysqlrootpwd en /etc/issabel.conf"; exit 2
+if ! $D exec "$P" grep -q '^mysqlrootpwd=' /etc/tlania.conf 2>/dev/null; then
+    echo "ABORT: $P no responde o no hay mysqlrootpwd en /etc/tlania.conf"; exit 2
 fi
 if ! command -v python3 >/dev/null; then echo "ABORT: falta python3 (formpost.py)"; exit 2; fi
 
@@ -127,7 +127,7 @@ login() {
 }
 
 # --- logs PHP -------------------------------------------------------------
-LOGFILES='/var/log/php-fpm/*.log /var/log/httpd/*error_log /var/log/asterisk/issabelpbx.log'
+LOGFILES='/var/log/php-fpm/*.log /var/log/httpd/*error_log /var/log/asterisk/tlaniapbx.log'
 # log_marks: "archivo líneas" por archivo existente
 log_marks() { $D exec "$P" sh -c "for f in $LOGFILES; do [ -f \"\$f\" ] && echo \"\$f \$(wc -l < \"\$f\")\"; done" 2>/dev/null; }
 # new_php_errors MARCAS: líneas nuevas con errores/warnings PHP desde MARCAS
@@ -140,7 +140,7 @@ new_php_errors() {
             cur=$(wc -l < "$f")
             [ -n "$n" ] && [ "$cur" -ge "$n" ] || n=0
             case "$f" in
-                */issabelpbx.log) pat="\[(PHP[A-Z-]*|ERROR|WARNING|FATAL|CRITICAL|DEPRECATED)\]" ;;
+                */tlaniapbx.log) pat="\[(PHP[A-Z-]*|ERROR|WARNING|FATAL|CRITICAL|DEPRECATED)\]" ;;
                 *) pat="PHP (Warning|Fatal|Parse|Notice|Deprecated|Recoverable|Error|Stack)|AH01071" ;;
             esac
             tail -n +$((n+1)) "$f" | grep -E "$pat" | sed "s|^|$f: |"
@@ -216,7 +216,7 @@ code=$(curl -sk -b "$T/anon.txt" -c "$T/anon.txt" -o "$T/anon_ext.html" -w '%{ht
 if [ "$SSO" = 1 ]; then anon_ok=$(grep -q "$NOACCESS" "$T/anon_ext.html" && echo 1); else
     anon_ok=$(grep -q 'name="password"' "$T/anon_ext.html" && echo 1); fi
 if [ "$code" = 200 ] && [ "${anon_ok:-}" = 1 ] && ! grep -q 'frm_extensions\|devinfo_secret\|user_logout' "$T/anon_ext.html"; then
-    pass "0a: config.php?display=extensions sin sesión muestra el login (o noaccess con ISSABEL_SSO), no la página del módulo"
+    pass "0a: config.php?display=extensions sin sesión muestra el login (o noaccess con TLANIA_SSO), no la página del módulo"
 else
     fail "0a: sin sesión se expone la página de extensiones (HTTP $code, $T/anon_ext.html)"
 fi
@@ -226,7 +226,7 @@ n=$(sqlq "SELECT COUNT(*) FROM miscdests WHERE description='$MARK MD anon'")
 check "0b: POST sin sesión no escribe en la BD" "$([ "$n" = 0 ] && echo 0 || echo 1)" "filas=$n"
 rm -f "$T/bad.txt"
 if [ "$SSO" = 1 ]; then
-    # login de Issabel con clave errónea: vuelve a mostrar el formulario y no da sesión
+    # login de Tlania con clave errónea: vuelve a mostrar el formulario y no da sesión
     curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -o /dev/null "$BASE/"
     printf '%s' "wrong-$ADMIN_PW" | curl -sk -b "$T/bad.txt" -c "$T/bad.txt" -o "$T/bad_login.html" \
         --data-urlencode "input_user=$ADMIN_USER" --data-urlencode "input_pass@-" \
@@ -352,7 +352,7 @@ cleanup
 echo "=== Logs PHP ==="
 errs=$(new_php_errors "$LOGMARKS")
 if [ -z "$errs" ]; then
-    pass "L: sin errores/warnings PHP nuevos en php-fpm, httpd ni issabelpbx.log"
+    pass "L: sin errores/warnings PHP nuevos en php-fpm, httpd ni tlaniapbx.log"
 else
     fail "L: errores/warnings PHP nuevos:"; echo "$errs" | head -20 | cut -c1-300
 fi

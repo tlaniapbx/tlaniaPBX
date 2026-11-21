@@ -1,12 +1,12 @@
 <?php
 /*
  * Prueba de regresión de los defectos que PHPStan (niveles 0-2) y el escaneo de secretos
- * hallaron en el código PHP de issabelPBX entregado. Cada comprobación ejecuta la función corregida
+ * hallaron en el código PHP de tlaniaPBX entregado. Cada comprobación ejecuta la función corregida
  * (extraída de su archivo con el tokenizer, contra stubs) o, donde el
  * código necesita una PBX activa, comprueba la construcción exacta que fallaba:
  *  - fatales de PHP 8: claves de arreglo / constantes de palabra sin comillas (hotelwakeup,
  *    trunkbalance, daynight, voicemail), show_syslog() y out() /
- *    die_issabelpbx() llamadas sin su argumento obligatorio, write_file()
+ *    die_tlaniapbx() llamadas sin su argumento obligatorio, write_file()
  *    llamada como función global, manejador de errores con un 5.º
  *    parámetro obligatorio (PHP 8 pasa 4), count() del null que build_list()
  *    devolvía por una variable mal escrita;
@@ -164,7 +164,7 @@ foreach (array(
 foreach (array(
 	array('dashboard/page.index.php', 'show_syslog'),
 	array('pinsets/install.php', 'out'),
-	array('voicemail/functions.inc.php', 'die_issabelpbx'),
+	array('voicemail/functions.inc.php', 'die_tlaniapbx'),
 ) as $c) {
 	$hits = zero_arg_calls($c[0], $c[1]);
 	check("{$c[0]}: {$c[1]}() always gets its required argument", empty($hits), implode(', ', $hits));

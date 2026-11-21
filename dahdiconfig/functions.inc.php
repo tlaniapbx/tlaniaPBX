@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //  Copyright (c) 2009, Digium, Inc.
 //
@@ -12,7 +12,7 @@ global $db;
 /**
 * DAHDI CONF
 *
-* Esta clase contiene todas las funciones para configurar asterisk mediante issabelpbx
+* Esta clase contiene todas las funciones para configurar asterisk mediante tlaniapbx
 */
 class dahdiconfig_conf {
 	public $cards;
@@ -38,7 +38,7 @@ class dahdiconfig_conf {
 		switch($file) {
 			case 'chan_dahdi.conf':
 				if(!file_exists('/etc/asterisk/chan_dahdi.conf.old')) {
-					//Copia de respaldo rápida (ticket 4558 del trac de Issabel)
+					//Copia de respaldo rápida (ticket 4558 del trac de Tlania)
 					rename('/etc/asterisk/chan_dahdi.conf','/etc/asterisk/chan_dahdi.conf.old');
 				}
 				$output = array();
@@ -60,10 +60,10 @@ class dahdiconfig_conf {
 				$output[] = "; for user additions not provided by module";
 				$output[] = "#include chan_dahdi_channels_custom.conf";
 				$output[] = "";
-				$output[] = "; include dahdi groups defined by DAHDI module of IssabelPBX";
+				$output[] = "; include dahdi groups defined by DAHDI module of TlaniaPBX";
 				$output[] = "#include chan_dahdi_groups.conf";
 				$output[] = "";
-				$output[] = "; include dahdi extensions defined in IssabelPBX";
+				$output[] = "; include dahdi extensions defined in TlaniaPBX";
 				$output[] = "#include chan_dahdi_additional.conf";
 				$output[] = "";
 				return implode("\n", $output);

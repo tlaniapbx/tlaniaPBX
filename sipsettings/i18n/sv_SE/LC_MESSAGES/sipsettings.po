@@ -17,7 +17,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX sipsettings\n"
+"Project-Id-Version: TlaniaPBX sipsettings\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2011-03-20 00:00+0100\n"
@@ -485,12 +485,12 @@ msgstr "Standard sammanhang"
 
 msgid ""
 "Asterisk: context. Default context for incoming calls if not specified. "
-"IssabelPBX sets this to from-sip-external which is used in conjunction with the "
+"TlaniaPBX sets this to from-sip-external which is used in conjunction with the "
 "Allow Anonymous SIP calls. If you change this you will effect that behavior. "
 "It is recommended to leave this blank."
 msgstr ""
 "Asterisk: context. Standard sammanhang för inkommande samtal om det inte "
-"sätts här. IssabelPBX sätter detta till from-sip-external som används i samband "
+"sätts här. TlaniaPBX sätter detta till from-sip-external som används i samband "
 "med Tillåt SIP-gäster. Om du ändrar detta kommer du att påverka den "
 "inställningen. Det är rekommenderat att lämna detta fält tomt."
 

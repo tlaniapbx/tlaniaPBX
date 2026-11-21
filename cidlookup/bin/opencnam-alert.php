@@ -2,7 +2,7 @@
 <?php
 
 /*
- * Este script se ejecuta para disparar una advertencia de IssabelPBX a los usuarios que superan los
+ * Este script se ejecuta para disparar una advertencia de TlaniaPBX a los usuarios que superan los
  * límites de uso del nivel Hobbyist de OpenCNAM (ver: https://www.opencnam.com para más
  * información).
  *
@@ -10,14 +10,14 @@
  */
 
 
-// Inicializar el framework de IssabelPBX.
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-    include_once('/etc/asterisk/issabelpbx.conf');
+// Inicializar el framework de TlaniaPBX.
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+    include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 
 /*
- * Dispara una advertencia de IssabelPBX avisando al usuario que superó sus
+ * Dispara una advertencia de TlaniaPBX avisando al usuario que superó sus
  * límites de uso disponibles de OpenCNAM y que necesita crear una cuenta del nivel
  * Professional para seguir obteniendo la información del nombre del Caller ID.
  */

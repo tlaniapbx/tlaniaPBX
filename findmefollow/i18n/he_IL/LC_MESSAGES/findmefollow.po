@@ -1,4 +1,4 @@
-# Hebrew version for Find Me Follow IssabelPBX Module.
+# Hebrew version for Find Me Follow TlaniaPBX Module.
 # Copyright (C) 2006
 # This file is distributed under the same license as the PACKAGE package.
 # Shimi <shimi@shimi.net>, 2006.
@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.2.0\n"
+"Project-Id-Version: TlaniaPBX 2.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2006-10-17 17:30+0300\n"
@@ -218,7 +218,7 @@ msgstr ""
 msgid ""
 "these modes act as described above. However, if the primary extension (first "
 "in list) is occupied, the other extensions will not be rung. If the primary "
-"is IssabelPBX DND, it won't be rung. If the primary is IssabelPBX CF "
+"is TlaniaPBX DND, it won't be rung. If the primary is TlaniaPBX CF "
 "unconditional, then all will be rung"
 msgstr ""
 "מצבים אלו יתנהגו כמתואר לעיל. אך, אם השלוחה הראשית (הראשונה ברשימה) נמצאת "

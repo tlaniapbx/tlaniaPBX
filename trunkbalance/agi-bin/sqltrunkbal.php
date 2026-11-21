@@ -6,20 +6,20 @@
 // Original Release by Rob Thomas (xrobau@gmail.com)
 // Copyright Rob Thomas (2009)
 //
-//    This program is part of IssabelPBX
+//    This program is part of TlaniaPBX
 //
-//    IssabelPBX is free software: you can redistribute it and/or modify
+//    TlaniaPBX is free software: you can redistribute it and/or modify
 //    it under the terms of the GNU Affero General Public License as
 //    published by the Free Software Foundation, either version 3 of the
 //    License, or (at your option) any later version.
 //
-//    IssabelPBX is distributed in the hope that it will be useful,
+//    TlaniaPBX is distributed in the hope that it will be useful,
 //    but WITHOUT ANY WARRANTY; without even the implied warranty of
 //    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 //    GNU Affero General Public License for more details.
 //
 //    You should have received a copy of the GNU Affero General Public License
-//    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
+//    along with TlaniaPBX.  If not, see <http://www.gnu.org/licenses/>.
 //
 //
 //  -- Uso --
@@ -86,9 +86,9 @@
 //	si se usa SQLite
 //
 
-if (!function_exists('issabelpbx_amportal_setting')) {
+if (!function_exists('tlaniapbx_amportal_setting')) {
 	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
-	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * tlaniapbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
 	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
 	 * alrededor de "="), gana la última; un valor dentro de un único
 	 * par de comillas dobles o simples se toma literalmente; de lo contrario
@@ -99,7 +99,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
 	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
 	 * nunca un valor. */
-	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+	function tlaniapbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
 		$value = '';
@@ -126,7 +126,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 			$why = $lines === false ? "$file is not readable" : "$key is empty or not set in $file";
 			$stderr = defined('STDERR') ? STDERR : @fopen('php://stderr', 'w');
 			if ($stderr) {
-				@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
+				@fwrite($stderr, "tlaniapbx_amportal_setting: $key not loaded: $why\n");
 			}
 		}
 		return $value;
@@ -162,7 +162,7 @@ class AGIDB {
 		// Ejecución desde la línea de comandos.. Fijar todo, no
 		// usar AGI
 		$this->dbtype = 'sqlite3';
-		$this->dbfile = '/var/lib/asterisk/issabelpbx.db';
+		$this->dbfile = '/var/lib/asterisk/tlaniapbx.db';
 		$this->dbhost = 'localhost';
 		$this->dbuser = 'asterisk';
 		$this->dbpass = 'asterisk';
@@ -174,7 +174,7 @@ class AGIDB {
 		$this->dbtype = $this->get_var("AMPDBENGINE");
 		$this->dbhost = $this->get_var("AMPDBHOST");
 		$this->dbuser = $this->get_var("AMPDBUSER");
-		$this->dbpass = issabelpbx_amportal_setting("AMPDBPASS");
+		$this->dbpass = tlaniapbx_amportal_setting("AMPDBPASS");
 		$this->dbfile = $this->get_var("AMPDBFILE");
 		$this->dbname = $this->get_var("AMPDBNAME");
 	}

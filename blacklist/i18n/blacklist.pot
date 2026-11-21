@@ -1,4 +1,4 @@
-# IssabelPBX language template for blacklist
+# TlaniaPBX language template for blacklist
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""

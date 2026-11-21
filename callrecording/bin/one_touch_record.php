@@ -4,10 +4,10 @@
 //  Copyright (C) 2012 HEHE Enterprises, LLC d.b.a. i9 Technologies
 //	Copyright 2013 Schmooze Com Inc.
 //
-//Inicializar IssabelPBX
-$bootstrap_settings['issabelpbx_auth'] = false;
-if(!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-	include_once('/etc/asterisk/issabelpbx.conf');
+//Inicializar TlaniaPBX
+$bootstrap_settings['tlaniapbx_auth'] = false;
+if(!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+	include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 $ot_debug = true;

@@ -1,12 +1,12 @@
 #!/bin/bash
 
-if [ -z "$ISSABELPBX_CONF" ]; then
-	if [ -e "/etc/issabelpbx.conf" ]; then
-		ISSABELPBX_CONF="/etc/issabelpbx.conf"
-	elif [ -e "/etc/asterisk/issabelpbx.conf" ]; then
-		ISSABELPBX_CONF="/etc/asterisk/issabelpbx.conf"
+if [ -z "$TLANIAPBX_CONF" ]; then
+	if [ -e "/etc/tlaniapbx.conf" ]; then
+		TLANIAPBX_CONF="/etc/tlaniapbx.conf"
+	elif [ -e "/etc/asterisk/tlaniapbx.conf" ]; then
+		TLANIAPBX_CONF="/etc/asterisk/tlaniapbx.conf"
 	else
-		ISSABELPBX_CONF="/etc/issabelpbx.conf"
+		TLANIAPBX_CONF="/etc/tlaniapbx.conf"
 	fi
 fi
 
@@ -15,7 +15,7 @@ then
 	echo "Usage: "
 	echo "   "$0" [config]"
 	echo
-	echo "If config file is not specified, IssabelPBX must be installed and"
+	echo "If config file is not specified, TlaniaPBX must be installed and"
 	echo "the script will bootstrap the information"
 	echo
 	exit
@@ -48,7 +48,7 @@ set_setting() {
 }
 
 # líneas KEY=VALUE de amportal.conf, valor hasta ';' (como hace install_parse_amportal_conf de
-# install_amp), decodificado como lo hace load_amportal_conf de issabelpbx_engine, ya que amportal_generate
+# install_amp), decodificado como lo hace load_amportal_conf de tlaniapbx_engine, ya que amportal_generate
 # escapa para él: un valor dentro de un par de comillas se
 # toma literalmente; de lo contrario se descartan los espacios finales sin escapar
 # y cada "\c" se lee como "c" ("\\" es "\", "\ "
@@ -80,19 +80,19 @@ load_amportal_conf() {
 	done < "$1"
 }
 
-# ajustes de issabelpbx, con bootstrap desde $ISSABELPBX_CONF, como pares KEY VALUE separados
+# ajustes de tlaniapbx, con bootstrap desde $TLANIAPBX_CONF, como pares KEY VALUE separados
 # por NUL para que ningún valor se confunda con otro ajuste
-load_issabelpbx_settings() {
+load_tlaniapbx_settings() {
 	local key val
 	while IFS= read -r -d '' key && IFS= read -r -d '' val; do
 		set_setting "$key" "$val"
 	done < <(php -r '
-		$bootstrap_settings["issabelpbx_auth"] = false;
+		$bootstrap_settings["tlaniapbx_auth"] = false;
 		$bootstrap_settings["skip_astman"] = true;
 		$restrict_mods = true;
 		ob_start();
-		if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
-			include_once("/etc/asterisk/issabelpbx.conf");
+		if (!@include_once(getenv("TLANIAPBX_CONF") ? getenv("TLANIAPBX_CONF") : "/etc/tlaniapbx.conf")) {
+			include_once("/etc/asterisk/tlaniapbx.conf");
 		}
 		ob_end_clean();
 		foreach (array("ASTETCDIR", "AMPMGRUSER", "AMPMGRPASS", "AMPWEBADDRESS", "AMPSBIN") as $k) {
@@ -106,13 +106,13 @@ load_issabelpbx_settings() {
 # obtener los ajustes de la bd o del archivo de configuración
 if [ -n "$AMPCONFIG" ]; then # Si se indica analizar desde el archivo, hacerlo
 	load_amportal_conf "$AMPCONFIG"
-elif [[ -e $ISSABELPBX_CONF ]]; then
-	export ISSABELPBX_CONF
-	load_issabelpbx_settings
+elif [[ -e $TLANIAPBX_CONF ]]; then
+	export TLANIAPBX_CONF
+	load_tlaniapbx_settings
 else 
 	echo;
-	echo "IssabelPBX config file not found!";
-	echo "specificy amportal.conf as argument if IssabelPBX is not yet installed";
+	echo "TlaniaPBX config file not found!";
+	echo "specificy amportal.conf as argument if TlaniaPBX is not yet installed";
 	exit;
 fi
 

@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX inventorydb\n"
+"Project-Id-Version: TlaniaPBX inventorydb\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2008-09-16 14:07+0200\n"
 "PO-Revision-Date: 2008-09-17 10:08+0100\n"

@@ -22,7 +22,7 @@ function superfecta_hook_core($viewing_itemid, $target_menuid) {
         $sql = "SELECT scheme FROM superfecta_to_incoming WHERE extension = ?";
         $scheme = $db->getOne($sql, array($info[0]));
         if ($db->IsError($scheme)) {
-            die_issabelpbx($scheme->getDebugInfo());
+            die_tlaniapbx($scheme->getDebugInfo());
         }
 
         $first = '<option value="ALL|ALL" {$selected}>ALL</option>';
@@ -157,7 +157,7 @@ function superfecta_getConfig($scheme) {
     $sql = "SELECT * FROM superfectaconfig WHERE source = ?";
     $results = $db->getAll($sql, array($scheme));
     if ($db->IsError($results)) {
-        die_issabelpbx($results->getDebugInfo());
+        die_tlaniapbx($results->getDebugInfo());
     }
     foreach ($results as $val) {
         $return[$val[1]] = $val[2];

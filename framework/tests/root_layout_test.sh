@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
 # Prueba determinista de lo que root ejecuta desde amp_conf/sbin/amportal y
-# amp_conf/bin/issabelpbx_engine. AMPBIN (/var/lib/asterisk/bin), AMPWEBROOT
-# y /etc/issabelpbx.conf son escribibles por el usuario asterisk, por lo que:
-#  - amportal ejecuta solo el /usr/libexec/issabelpbx/issabelpbx_engine propiedad de root
-#    y ejecuta /usr/libexec/issabelpbx/gen_amp_conf.php como el usuario asterisk;
-#  - el motor ejecuta las herramientas de AMPBIN y el PHP que incluye issabelpbx.conf como el
+# amp_conf/bin/tlaniapbx_engine. AMPBIN (/var/lib/asterisk/bin), AMPWEBROOT
+# y /etc/tlaniapbx.conf son escribibles por el usuario asterisk, por lo que:
+#  - amportal ejecuta solo el /usr/libexec/tlaniapbx/tlaniapbx_engine propiedad de root
+#    y ejecuta /usr/libexec/tlaniapbx/gen_amp_conf.php como el usuario asterisk;
+#  - el motor ejecuta las herramientas de AMPBIN y el PHP que incluye tlaniapbx.conf como el
 #    usuario asterisk (run_as_asterisk), nunca como root;
-#  - issabelPBX.spec instala ambos scripts root:root bajo %{_libexecdir}.
+#  - tlaniaPBX.spec instala ambos scripts root:root bajo %{_libexecdir}.
 # run_as_asterisk se extrae de cada script y se ejecuta contra comandos simulados runuser,
 # su, setsid e id que registran su argv.
 #
@@ -16,8 +16,8 @@
 
 here=$(cd "$(dirname "$0")" && pwd)
 amportal="$here/../amp_conf/sbin/amportal"
-engine="$here/../amp_conf/bin/issabelpbx_engine"
-spec="$here/../../issabelPBX.spec"
+engine="$here/../amp_conf/bin/tlaniapbx_engine"
+spec="$here/../../tlaniaPBX.spec"
 installamp="$here/../install_amp"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -78,8 +78,8 @@ for script in "$amportal" "$engine"; do
 			echo "rc=$? log=$(cat "$STUBLOG")"
 		)
 	}
-	got=$(run with_runuser -unset /usr/libexec/issabelpbx/gen_amp_conf.php)
-	[ "$got" = "rc=0 log=setsid|-w|runuser|-u|asterisk|--|/usr/libexec/issabelpbx/gen_amp_conf.php|" ]
+	got=$(run with_runuser -unset /usr/libexec/tlaniapbx/gen_amp_conf.php)
+	[ "$got" = "rc=0 log=setsid|-w|runuser|-u|asterisk|--|/usr/libexec/tlaniapbx/gen_amp_conf.php|" ]
 	check "$name: default user asterisk through setsid -w runuser" $? "got: $got"
 	got=$(run with_runuser -unset /var/lib/asterisk/bin/module_admin reload "a b")
 	[ "$got" = "rc=0 log=setsid|-w|runuser|-u|asterisk|--|/var/lib/asterisk/bin/module_admin|reload|a b|" ]
@@ -90,11 +90,11 @@ for script in "$amportal" "$engine"; do
 		[ "$got" = "rc=126 log=" ]
 		check "$name: an AMPASTERISKUSER other than asterisk is refused without /etc/amportal.conf" $? "got: $got"
 	fi
-	got=$(run with_su -unset /usr/libexec/issabelpbx/gen_amp_conf.php x)
-	[ "$got" = "rc=0 log=setsid|-w|su|-s|/bin/sh|-c|exec \"\$0\" \"\$@\"|asterisk|/usr/libexec/issabelpbx/gen_amp_conf.php|x|" ]
+	got=$(run with_su -unset /usr/libexec/tlaniapbx/gen_amp_conf.php x)
+	[ "$got" = "rc=0 log=setsid|-w|su|-s|/bin/sh|-c|exec \"\$0\" \"\$@\"|asterisk|/usr/libexec/tlaniapbx/gen_amp_conf.php|x|" ]
 	check "$name: setsid -w su -s /bin/sh when runuser is missing" $? "got: $got"
 	# sin setsid el comando conservaría la terminal de root: se rechaza
-	got=$(run no_setsid -unset /usr/libexec/issabelpbx/gen_amp_conf.php)
+	got=$(run no_setsid -unset /usr/libexec/tlaniapbx/gen_amp_conf.php)
 	[ "$got" = "rc=126 log=" ] && [ -s "$tmp/err" ]
 	check "$name: refuses to run without setsid (root's terminal), runs nothing" $? "got: $got"
 	for bad in root toor 'x;touch y' nosuchuser '-r'; do
@@ -106,21 +106,21 @@ done
 
 # las dos copias no deben divergir
 diff <(extract "$amportal" run_as_asterisk) <(extract "$engine" run_as_asterisk) >/dev/null
-check "run_as_asterisk is identical in amportal and issabelpbx_engine" $?
+check "run_as_asterisk is identical in amportal and tlaniapbx_engine" $?
 
 # --- amportal ejecuta solo las copias de /usr/libexec ------------------------------
-# toda línea que nombra issabelpbx_engine o gen_amp_conf.php fuera de los comentarios
-lines=$(grep -v '^[[:space:]]*#' "$amportal" | grep -E 'issabelpbx_engine|gen_amp_conf')
+# toda línea que nombra tlaniapbx_engine o gen_amp_conf.php fuera de los comentarios
+lines=$(grep -v '^[[:space:]]*#' "$amportal" | grep -E 'tlaniapbx_engine|gen_amp_conf')
 ! printf '%s\n' "$lines" | grep -qE 'AMPBIN|ASTVARLIBDIR|/var/lib/asterisk'
-check "amportal: no issabelpbx_engine/gen_amp_conf path from AMPBIN" $? "$lines"
+check "amportal: no tlaniapbx_engine/gen_amp_conf path from AMPBIN" $? "$lines"
 ! grep -q 'gen_amp_conf_dir' "$amportal"
 check "amportal: AMPBIN lookup for gen_amp_conf.php removed" $?
-grep -qx 'IPBX_LIBEXEC=/usr/libexec/issabelpbx' "$amportal"
-check "amportal: IPBX_LIBEXEC is the fixed /usr/libexec/issabelpbx" $?
+grep -qx 'IPBX_LIBEXEC=/usr/libexec/tlaniapbx' "$amportal"
+check "amportal: IPBX_LIBEXEC is the fixed /usr/libexec/tlaniapbx" $?
 grep -qE '^[[:space:]]*if ! load_amp_conf_settings run_as_asterisk "\$IPBX_LIBEXEC/gen_amp_conf.php"; then$' "$amportal"
 check "amportal: gen_amp_conf.php runs through run_as_asterisk" $?
-grep -qE '^[[:space:]]*"\$IPBX_LIBEXEC/issabelpbx_engine" "\$@"$' "$amportal"
-check "amportal: runs \$IPBX_LIBEXEC/issabelpbx_engine" $?
+grep -qE '^[[:space:]]*"\$IPBX_LIBEXEC/tlaniapbx_engine" "\$@"$' "$amportal"
+check "amportal: runs \$IPBX_LIBEXEC/tlaniapbx_engine" $?
 
 # motor ausente: error claro, salida != 0, no se ejecuta nada más
 tailfn=$(sed -n '/^# ejecutar el engine propiedad de root$/,$p' "$amportal")
@@ -133,11 +133,11 @@ got=$(
 	eval "$tailfn"
 )
 rc=$?
-[ $rc -ne 0 ] && [[ $got == *"$tmp/nolibexec/issabelpbx_engine"* ]]
+[ $rc -ne 0 ] && [[ $got == *"$tmp/nolibexec/tlaniapbx_engine"* ]]
 check "amportal: missing engine -> error naming the path, exit != 0" $? "rc=$rc got: $got"
 mkdir -p "$tmp/libexec"
-printf '#!/bin/sh\necho "engine $*"\n' >"$tmp/libexec/issabelpbx_engine"
-chmod +x "$tmp/libexec/issabelpbx_engine"
+printf '#!/bin/sh\necho "engine $*"\n' >"$tmp/libexec/tlaniapbx_engine"
+chmod +x "$tmp/libexec/tlaniapbx_engine"
 got=$(
 	exec 2>&1
 	IPBX_LIBEXEC="$tmp/libexec"
@@ -148,9 +148,9 @@ got=$(
 [ "$got" = "engine restart now" ]
 check "amportal: runs the libexec engine with the arguments" $? "got: $got"
 
-# --- el motor: nada de AMPBIN ni de issabelpbx.conf se ejecuta como root ---------
+# --- el motor: nada de AMPBIN ni de tlaniapbx.conf se ejecuta como root ---------
 code=$(grep -v '^[[:space:]]*#' "$engine")
-bad=$(printf '%s\n' "$code" | grep -E '\$\{?AMPBIN\}?/(module_admin|issabelpbx_setting|retrieve_conf)' | grep -v 'run_as_asterisk "\$AMPBIN/')
+bad=$(printf '%s\n' "$code" | grep -E '\$\{?AMPBIN\}?/(module_admin|tlaniapbx_setting|retrieve_conf)' | grep -v 'run_as_asterisk "\$AMPBIN/')
 [ -z "$bad" ]
 check "engine: AMPBIN tools run only through run_as_asterisk" $? "$bad"
 unlock=$(printf '%s\n' "$code" | sed -n '/^[[:space:]]*unlock|u)$/,/;;$/p')
@@ -166,26 +166,26 @@ check "engine: gen_amp_conf.php runs through run_as_asterisk" $?
 grep -qx 'PIDOF=pidof' "$engine" && ! grep -q 'if \[ -z \$PIDOF \]' "$engine"
 check "engine: PIDOF is not taken from settings" $?
 
-# --- issabelPBX.spec instala ambos scripts root:root en %{_libexecdir} -------
-for f in issabelpbx_engine gen_amp_conf.php; do
-	grep -qE "^install -m 0755 framework/amp_conf/bin/$f %\{buildroot\}%\{_libexecdir\}/issabelpbx/$f$" "$spec"
-	check "spec: %install copies $f to %{_libexecdir}/issabelpbx" $?
-	grep -qxF "%attr(0755,root,root) %{_libexecdir}/issabelpbx/$f" "$spec"
+# --- tlaniaPBX.spec instala ambos scripts root:root en %{_libexecdir} -------
+for f in tlaniapbx_engine gen_amp_conf.php; do
+	grep -qE "^install -m 0755 framework/amp_conf/bin/$f %\{buildroot\}%\{_libexecdir\}/tlaniapbx/$f$" "$spec"
+	check "spec: %install copies $f to %{_libexecdir}/tlaniapbx" $?
+	grep -qxF "%attr(0755,root,root) %{_libexecdir}/tlaniapbx/$f" "$spec"
 	check "spec: %files lists $f as root:root 0755" $?
 done
-grep -qxF '%dir %attr(0755,root,root) %{_libexecdir}/issabelpbx' "$spec"
-check "spec: %files owns %{_libexecdir}/issabelpbx as root:root" $?
+grep -qxF '%dir %attr(0755,root,root) %{_libexecdir}/tlaniapbx' "$spec"
+check "spec: %files owns %{_libexecdir}/tlaniapbx as root:root" $?
 
 # --- install_amp: sin ejecución como root del motor de AMPBIN ---------------------------
-! grep -qE 'exec\(\$amp_conf\["AMPBIN"\]\."/issabelpbx_engine' "$installamp"
-check "install_amp: does not run the AMPBIN copy of issabelpbx_engine" $?
+! grep -qE 'exec\(\$amp_conf\["AMPBIN"\]\."/tlaniapbx_engine' "$installamp"
+check "install_amp: does not run the AMPBIN copy of tlaniapbx_engine" $?
 
 # --- hooks: como root solo cargan archivos propiedad de root, no escribibles por grupo/otros ---
 mkdir -p "$tmp/hooks"
-printf 'echo LOADED_A\n' >"$tmp/hooks/issabelpbx_engine_hook_a"
-printf 'echo LOADED_B\n' >"$tmp/hooks/issabelpbx_engine_hook_b"
-chmod 644 "$tmp/hooks/issabelpbx_engine_hook_a"
-chmod 666 "$tmp/hooks/issabelpbx_engine_hook_b"
+printf 'echo LOADED_A\n' >"$tmp/hooks/tlaniapbx_engine_hook_a"
+printf 'echo LOADED_B\n' >"$tmp/hooks/tlaniapbx_engine_hook_b"
+chmod 644 "$tmp/hooks/tlaniapbx_engine_hook_a"
+chmod 666 "$tmp/hooks/tlaniapbx_engine_hook_b"
 sed -n '/^CURDIR=/,/^done$/p' "$engine" | sed "s#^CURDIR=.*#CURDIR=$tmp/hooks#" >"$tmp/hooks.sh"
 if unshare -r true 2>/dev/null; then
 	out=$(unshare -r bash "$tmp/hooks.sh" 2>&1)

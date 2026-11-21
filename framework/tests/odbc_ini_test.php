@@ -1,6 +1,6 @@
 <?php
 /*
- * Prueba determinista de install_odbc_ini() (libissabelpbx.install.php):
+ * Prueba determinista de install_odbc_ini() (libtlaniapbx.install.php):
  * cadenas de resultado, modos de archivo y el respaldo in situ usado cuando el
  * directorio de odbc.ini no es escribible pero el archivo sí.
  *
@@ -11,7 +11,7 @@
 
 error_reporting(E_ALL);
 function out($text) { echo "  out: $text\n"; }
-require_once __DIR__.'/../libissabelpbx.install.php';
+require_once __DIR__.'/../libtlaniapbx.install.php';
 
 $failures = 0;
 function check($name, $ok, $detail = '') {

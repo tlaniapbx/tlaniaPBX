@@ -27,8 +27,8 @@ $mode = $argv[1] ?? '';
 if ($mode === 'which') {
 	$amp_conf = array();
 	function __($s) { return $s; }
-	class issabelpbx_conf {
-		public static function &create() { static $o; $o = $o ?: new issabelpbx_conf(); return $o; }
+	class tlaniapbx_conf {
+		public static function &create() { static $o; $o = $o ?: new tlaniapbx_conf(); return $o; }
 		public function get_conf_setting($k) { return ''; }
 		public function define_conf_setting($k, $v) { }
 		public function commit_conf_settings() { }
@@ -94,7 +94,7 @@ $pn = @file_get_contents($fw.'/amp_conf/astetc/pjsip_notify.conf');
 check('astetc ships pjsip_notify.conf with check-cfg/reboot entries',
 	$pn !== false && strpos($pn, '[polycom-check-cfg]') !== false && strpos($pn, '[yealink-reboot]') !== false
 	&& strpos($pn, '#tryinclude pjsip_notify_custom.conf') !== false);
-$spec = file_get_contents(dirname($fw).'/issabelPBX.spec');
+$spec = file_get_contents(dirname($fw).'/tlaniaPBX.spec');
 check('spec recommends ghostscript and libtiff-tools for fax PDF attachments',
 	preg_match('/^Recommends:.*ghostscript.*libtiff-tools/m', $spec) === 1);
 

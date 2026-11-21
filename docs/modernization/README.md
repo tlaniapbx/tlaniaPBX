@@ -1,10 +1,10 @@
-# Modernización integral de issabelPBX — Tlania
+# Modernización integral de tlaniaPBX — Tlania
 
-Programa de auditoría y modernización integral de issabelPBX: AlmaLinux 10 x86_64, Asterisk 24, PHP 8.5 (piso de compatibilidad 8.3), MariaDB 11.8, PJSIP, CDR/CEL por ODBC, systemd, RPM/DNF.
+Programa de auditoría y modernización integral de tlaniaPBX: AlmaLinux 10 x86_64, Asterisk 24, PHP 8.5 (piso de compatibilidad 8.3), MariaDB 11.8, PJSIP, CDR/CEL por ODBC, systemd, RPM/DNF.
 
 Autor de la modernización: **Evert Daniel Romero Garrido** ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)). Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto: se conservan las licencias y los avisos de copyright del software original.
 
-Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature doc ODD: `../../odd` no está versionado en el repo — el tracking vive en `/home/desarrollo/github/PBX/odd/tasks/issabelpbx-modernization.md`; este directorio contiene los entregables obligatorios de la misión (§13).
+Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature doc ODD: `../../odd` no está versionado en el repo — el tracking vive en `/home/desarrollo/github/PBX/odd/tasks/tlaniapbx-modernization.md`; este directorio contiene los entregables obligatorios de la misión (§13).
 
 ## Documentos
 
@@ -29,5 +29,5 @@ Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature
 
 - Toda afirmación de compatibilidad cita comando ejecutado + resultado (TEST_RESULTS.md).
 - Estados válidos por ítem: **Verificado** / **Corregido, pendiente de validación** / **No probado** / **Bloqueado** / **No compatible**. Nunca declarar una prueba exitosa si no fue ejecutada.
-- La evidencia cruda de corridas largas vive en `/tmp/issabelpbx-baseline/` (efímero); los resúmenes destilados se copian aquí con comando y fecha.
-- Referencias de trabajo previo (fuera de este programa): waves T0–T23v en `odd/tasks/issabelpbx-el10.md` (port EL10, hardening de install_amp y privilegios).
+- La evidencia cruda de corridas largas vive en `/tmp/tlaniapbx-baseline/` (efímero); los resúmenes destilados se copian aquí con comando y fecha.
+- Referencias de trabajo previo (fuera de este programa): waves T0–T23v en `odd/tasks/tlaniapbx-el10.md` (port EL10, hardening de install_amp y privilegios).

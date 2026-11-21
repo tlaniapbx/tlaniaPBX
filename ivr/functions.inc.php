@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2013 Schmooze Com Inc.
 //    Copyright 2022 Issabel Foundation
 
@@ -354,7 +354,7 @@ function ivr_get_details($id = '') {
 
     $res = $db->getAll($sql, $params, DB_FETCHMODE_ASSOC);
     if($db->IsError($res)) {
-        die_issabelpbx($res->getDebugInfo());
+        die_tlaniapbx($res->getDebugInfo());
     }
     return $id && isset($res[0]) ? $res[0] : $res;
 }
@@ -367,7 +367,7 @@ function ivr_get_entries($id) {
     $sql = "SELECT * FROM ivr_entries WHERE ivr_id = ? ORDER BY selection + 0 DESC";
     $res = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
     if ($db->IsError($res)) {
-        die_issabelpbx($res->getDebugInfo());
+        die_tlaniapbx($res->getDebugInfo());
     }
     return $res;
 }
@@ -663,7 +663,7 @@ function ivr_save_details($vals){
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
         $foo = $db->query($sql, $vals);
         if($db->IsError($foo)) {
-            die_issabelpbx(print_r($vals,true).' '.$foo->getDebugInfo());
+            die_tlaniapbx(print_r($vals,true).' '.$foo->getDebugInfo());
         }
     } else {
         unset($vals['extdisplay']);
@@ -677,12 +677,12 @@ function ivr_save_details($vals){
 
         $foo = $db->query($sql, $vals);
         if($db->IsError($foo)) {
-            die_issabelpbx(print_r($vals,true).' '.$foo->getDebugInfo());
+            die_tlaniapbx(print_r($vals,true).' '.$foo->getDebugInfo());
         }
         $sql = ( (preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) ? 'SELECT last_insert_rowid()' : 'SELECT LAST_INSERT_ID()');
         $vals['extdisplay'] = $db->getOne($sql);
         if ($db->IsError($foo)){
-            die_issabelpbx($foo->getDebugInfo());
+            die_tlaniapbx($foo->getDebugInfo());
         }
     }
 
@@ -694,7 +694,7 @@ function ivr_save_entries($id, $entries){
     global $db;
     $foo = $db->query('DELETE FROM ivr_entries WHERE ivr_id = ?', array($id));
     if($db->IsError($foo)) {
-        die_issabelpbx($foo->getDebugInfo());
+        die_tlaniapbx($foo->getDebugInfo());
     }
 
     $d = array();   // no hay entrada utilizable: executeMultiple() sobre null generaba una advertencia
@@ -715,7 +715,7 @@ function ivr_save_entries($id, $entries){
         $sql = $db->prepare('INSERT INTO ivr_entries VALUES (?, ?, ?, ?, ?)');
         $res = $db->executeMultiple($sql, $d);
         if ($db->IsError($res)){
-            die_issabelpbx($res->getDebugInfo());
+            die_tlaniapbx($res->getDebugInfo());
         }
     }
 
@@ -780,11 +780,11 @@ function ivr_delete($id) {
     global $db;
     $foo = $db->query('DELETE FROM ivr_details WHERE id = ?', array($id));
     if($db->IsError($foo)) {
-        die_issabelpbx($foo->getDebugInfo());
+        die_tlaniapbx($foo->getDebugInfo());
     }
     $foo = $db->query('DELETE FROM ivr_entries WHERE ivr_id = ?', array($id));
     if($db->IsError($foo)) {
-        die_issabelpbx($foo->getDebugInfo());
+        die_tlaniapbx($foo->getDebugInfo());
     }
 }
 //----------------------------------------------------------------------------
@@ -806,7 +806,7 @@ function ivr_check_destinations($dest=true) {
     $sql .= "ORDER BY name";
     $results = $db->getAll($sql, $params, DB_FETCHMODE_ASSOC);
     if ($db->IsError($results)) {
-        die_issabelpbx($results->getDebugInfo());
+        die_tlaniapbx($results->getDebugInfo());
     }
 
     foreach ($results as $result) {
@@ -829,7 +829,7 @@ function ivr_change_destination($old_dest, $new_dest) {
     $sql = 'UPDATE ivr_entries SET dest = ? WHERE dest = ?';
     $foo = $db->query($sql, array($new_dest, $old_dest));
     if($db->IsError($foo)) {
-        die_issabelpbx($foo->getDebugInfo());
+        die_tlaniapbx($foo->getDebugInfo());
     }
 }
 
@@ -866,7 +866,7 @@ function ivr_recordings_usage($recording_id) {
     $sql = "SELECT `id`, `name` FROM `ivr_details` WHERE `announcement` = ? OR `invalid_retry_recording` = ? OR `invalid_recording` = ? OR `timeout_recording` = ? OR `timeout_retry_recording` = ?";
     $results = $db->getAll($sql, array($recording_id, $recording_id, $recording_id, $recording_id, $recording_id), DB_FETCHMODE_ASSOC);
     if ($db->IsError($results)) {
-        die_issabelpbx($results->getDebugInfo());
+        die_tlaniapbx($results->getDebugInfo());
     }
     if (empty($results)) {
         return array();

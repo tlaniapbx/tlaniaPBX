@@ -1,4 +1,4 @@
-# Paso 7: módulos de Issabel
+# Paso 7: módulos de Tlania
 
 Con Asterisk, MariaDB, Apache y PHP-FPM activos, los `%post` de los módulos
 fusionan sus menús y ejecutan sus scripts de instalación directamente (en Docker se
@@ -7,9 +7,9 @@ la imagen).
 
 ## Antes: no usar los repositorios Issabel EL8
 
-`issabel-framework` hasta 5.0.0-15 instalaba `/etc/yum.repos.d/Issabel.repo` e
-`Issabel5.repo` (repositorios de **EL8**) habilitados. Al instalar `issabel-security`
-(que requiere `issabel-portknock`) `dnf` intentó bajar `issabel-portknock-4.0.0-2`
+`tlania-framework` hasta 5.0.0-15 instalaba `/etc/yum.repos.d/Issabel.repo` e
+`Issabel5.repo` (repositorios de **EL8**) habilitados. Al instalar `tlania-security`
+(que requiere `tlania-portknock`) `dnf` intentó bajar `tlania-portknock-4.0.0-2`
 de EL8 y solo lo impidió la política criptográfica de EL10:
 
 ```
@@ -18,29 +18,29 @@ error: Verifying a signature, but no certificate was provided:
 Error: FALLÓ la verificación de GPG
 ```
 
-Corregido en issabel-framework 5.0.0-16 (ya no instala esos archivos; al actualizar
+Corregido en tlania-framework 5.0.0-16 (ya no instala esos archivos; al actualizar
 se borran). Comprobación:
 
 ```sh
-ls /etc/yum.repos.d/ | grep -i issabel || echo "sin repositorios Issabel"
+ls /etc/yum.repos.d/ | grep -i tlania || echo "sin repositorios Tlania"
 ```
 
 ## Instalación (en este orden, con los RPM locales)
 
-`issabel-security` requiere `issabel-portknock`: se instala el RPM local en la misma
+`tlania-security` requiere `tlania-portknock`: se instala el RPM local en la misma
 transacción.
 
 ```sh
-cd /root/issabel-install/rpmbuild/RPMS
-dnf -y install noarch/issabel-pbx-*.rpm noarch/issabel-system-*.rpm \
-    noarch/issabel-my_extension-*.rpm noarch/issabel-reports-*.rpm \
-    noarch/issabel-security-*.rpm x86_64/issabel-portknock-5*.el10.x86_64.rpm
-dnf -y install noarch/issabel-agenda-*.rpm noarch/issabel-email_admin-*.rpm \
-    noarch/issabel-endpointconfig2-*.rpm
-dnf -y install x86_64/issabel-geoip-1*.x86_64.rpm noarch/issabel-prosody-auth-*.rpm \
-    noarch/issabel-storage-*.rpm noarch/issabel-extras-*.rpm \
-    x86_64/issabel-packetbl-1*.el10.x86_64.rpm noarch/issabel-control-panel-*.rpm
-rpm -qa 'issabel*' | wc -l     # 19 (más issabelPBX)
+cd /root/tlania-install/rpmbuild/RPMS
+dnf -y install noarch/tlania-pbx-*.rpm noarch/tlania-system-*.rpm \
+    noarch/tlania-my_extension-*.rpm noarch/tlania-reports-*.rpm \
+    noarch/tlania-security-*.rpm x86_64/tlania-portknock-5*.el10.x86_64.rpm
+dnf -y install noarch/tlania-agenda-*.rpm noarch/tlania-email_admin-*.rpm \
+    noarch/tlania-endpointconfig2-*.rpm
+dnf -y install x86_64/tlania-geoip-1*.x86_64.rpm noarch/tlania-prosody-auth-*.rpm \
+    noarch/tlania-storage-*.rpm noarch/tlania-extras-*.rpm \
+    x86_64/tlania-packetbl-1*.el10.x86_64.rpm noarch/tlania-control-panel-*.rpm
+rpm -qa 'tlania*' | wc -l     # 19 (más tlaniaPBX)
 ```
 
 `dnf` trae de EPEL/AppStream/Remi: fail2ban, prosody, cyrus-imapd, postfix,
@@ -52,7 +52,7 @@ Recorrido de las 83 entradas de `menu.db` como `admin` (mismo script que
 `docker/tests/gui_modules_test.sh`, adaptado para leer la contraseña de
 `credentials.txt`): cada página debe responder 200, no mostrar el formulario de
 login ni texto de error PHP/SQL, y no agregar líneas de error a los logs de
-PHP-FPM, Apache ni issabelPBX.
+PHP-FPM, Apache ni tlaniaPBX.
 
 ```
 RESUMEN: PASS=83 FAIL=0

@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 global $db, $amp_conf;
 
 $autoincrement=(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) ? "AUTOINCREMENT":"AUTO_INCREMENT";
@@ -49,7 +49,7 @@ if(DB::IsError($check)) {
   $result = $db->query($sql);
   if(DB::IsError($result)) { 
     out(__("fatal error"));
-    die_issabelpbx($result->getDebugInfo()); 
+    die_tlaniapbx($result->getDebugInfo()); 
   } else {
     out(__("ok"));
   }
@@ -108,7 +108,7 @@ if (count($res) == 0) {
 //verifica si hace falta migrar desde el directorio legacy
 $migrated = $db->getOne("SELECT value FROM `admin` WHERE `variable` = 'directory28_migrated'");
 
-// TODO: reestructurar sin die_issabelpbx() donde no sea crítico (p. ej. fallos al crear un directorio nuevo
+// TODO: reestructurar sin die_tlaniapbx() donde no sea crítico (p. ej. fallos al crear un directorio nuevo
 //       no debería abortar la instalación
 if (!$migrated) {
 	//migra los directorios legacy al nuevo directorio
@@ -136,7 +136,7 @@ if (!$migrated) {
 					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 		$new = $db->query($sql, $vals);
 		if(DB::IsError($new)) { 
-			die_issabelpbx(__('Error migrating to new directory! ERROR: Could not create new Directory.' . $new->getDebugInfo()));
+			die_tlaniapbx(__('Error migrating to new directory! ERROR: Could not create new Directory.' . $new->getDebugInfo()));
 		}
 		//obtiene el id del nuevo directorio
 		$sql = ( ($amp_conf["AMPDBENGINE"] == "sqlite3") ? 'SELECT last_insert_rowid()' : 'SELECT LAST_INSERT_ID()');
@@ -152,7 +152,7 @@ if (!$migrated) {
 					VALUES (?, ?, ?, ?, ?)';
 			$q = $db->query($sql, $vals);
 			if(DB::IsError($q)) { 
-				die_issabelpbx(__('Error migrating to new directory! ERROR: Could not populate new Directory ' . $q->getDebugInfo()));
+				die_tlaniapbx(__('Error migrating to new directory! ERROR: Could not populate new Directory ' . $q->getDebugInfo()));
 			}
 		}
 	
@@ -168,7 +168,7 @@ if (!$migrated) {
 	$migrated_dir = (isset($newdir) && $newdir != "") ? $newdir : 'true';
 	$q = $db->query("REPLACE INTO `admin` (`variable`, value) VALUES ('directory28_migrated', '$migrated_dir')");
 	if(DB::IsError($q)) { 
-		die_issabelpbx(__('Error migrating to new directory! ERROR: Unable to mark Directory as migrated. Migration will probably be run again at next install/upgrade of this module. ' . $q->getDebugInfo()));
+		die_tlaniapbx(__('Error migrating to new directory! ERROR: Unable to mark Directory as migrated. Migration will probably be run again at next install/upgrade of this module. ' . $q->getDebugInfo()));
 	}
 	out(__('Migration Complete!'));
 }

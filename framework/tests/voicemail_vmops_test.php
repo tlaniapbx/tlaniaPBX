@@ -17,7 +17,7 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 });
 $php_messages = 0;
 
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 $file = __DIR__.'/../../voicemail/functions.inc.php';
 require $file;
 

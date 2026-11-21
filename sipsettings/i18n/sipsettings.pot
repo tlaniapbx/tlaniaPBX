@@ -1,4 +1,4 @@
-# IssabelPBX language template
+# TlaniaPBX language template
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""
@@ -382,7 +382,7 @@ msgstr ""
 
 msgid ""
 "Asterisk: context. Default context for incoming calls if not specified. "
-"IssabelPBX sets this to from-sip-external which is used in conjunction with the "
+"TlaniaPBX sets this to from-sip-external which is used in conjunction with the "
 "Allow Anonymous SIP calls. If you change this you will effect that behavior. "
 "It is recommended to leave this blank."
 msgstr ""

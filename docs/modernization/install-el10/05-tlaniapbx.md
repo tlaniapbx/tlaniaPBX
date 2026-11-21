@@ -1,12 +1,12 @@
-# Paso 5: issabelPBX
+# Paso 5: tlaniaPBX
 
 Con Asterisk y MariaDB corriendo, el `%posttrans` del RPM (al terminar la transacción,
-con issabel-framework ya instalado) ejecuta `install_amp` (unos minutos):
+con tlania-framework ya instalado) ejecuta `install_amp` (unos minutos):
 
 ```sh
 systemctl is-active asterisk mariadb     # active active
-cd /root/issabel-install/rpmbuild/RPMS
-dnf -y install noarch/issabelPBX-*.rpm
+cd /root/tlania-install/rpmbuild/RPMS
+dnf -y install noarch/tlaniaPBX-*.rpm
 ```
 
 Salida esperada del `%post`:
@@ -16,16 +16,16 @@ asterisk is up and running
 mariadb is up and running
 perform installation
 ...
-Installing new IssabelPBX files..OK (199 files copied, 0 skipped)
+Installing new TlaniaPBX files..OK (199 files copied, 0 skipped)
 Checking ODBC DSNs in /etc/odbc.ini..added
 ...
 Generating AMP configs..OK
 ```
 
 Si Asterisk o MariaDB no están activos (o `install_amp` falla), el `%posttrans` no instala y
-deja el archivo `/installamp`: `issabel-firstboot.service` lo ejecuta en el siguiente arranque
+deja el archivo `/installamp`: `tlania-firstboot.service` lo ejecuta en el siguiente arranque
 (y borra el marcador solo si termina bien). No hace falta ningún comando manual; para hacerlo
-sin reiniciar: `/usr/libexec/issabel-firstboot` en la consola.
+sin reiniciar: `/usr/libexec/tlania-firstboot` en la consola.
 
 Verificación:
 

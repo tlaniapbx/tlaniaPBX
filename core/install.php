@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 //solo para traducción
 if (false) {
@@ -41,7 +41,7 @@ function did_migrate($incoming){
 	}
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 $fcc = new featurecode('core', 'userlogon');
 $fcc->setDescription('User Logon');
@@ -126,7 +126,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'Display CallerID on Calling Phone';
 $set['description'] = "When set to true and when CONNECTEDLINE() capabilities are configured and supported by your handset, the CID value being transmitted on this call will be updated on your handset in the CNAM field prepended with CID: so you know what is being presented to the caller if the outbound trunk supports and honors setting the transmitted CID.";
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('OUTBOUND_CID_UPDATE',$set);
+$tlaniapbx_conf->define_conf_setting('OUTBOUND_CID_UPDATE',$set);
 
 // OUTBOUND_DIAL_UPDATE
 //
@@ -142,7 +142,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'Display Dialed Number on Calling Phone';
 $set['description'] = "When set to true and when CONNECTEDLINE() capabilities are configured and supported by your handset, the number actually dialled will be updated on your handset in the CNUM field. This allows you to see the final manipulation of your number after outbound route and trunk dial manipulation rules have been applied. For example, if you have configured 7 digit dialing on a North America dialplan, the ultimate 10 or 11 digit transmission will be displayed back. Any 'Outbound Dial Prefixes' configured at the trunk level will NOT be shown as these are foten analog line pauses (w) or other characters that distort the CNUM field on updates.";
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('OUTBOUND_DIAL_UPDATE',$set);
+$tlaniapbx_conf->define_conf_setting('OUTBOUND_DIAL_UPDATE',$set);
 
 // La actualización 2.5 debe migrar la información de usuario directdid a la tabla incoming
 //
@@ -238,7 +238,7 @@ if(DB::IsError($check)) {
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
 		out(__("fatal error"));
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	} else {
 		out(__("added"));
 	}
@@ -254,7 +254,7 @@ if(DB::IsError($check)) {
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
 		out(__("fatal error"));
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	} else {
 		out(__("added"));
 	}
@@ -305,7 +305,7 @@ function __migrate_trunks_to_table() {
 			//echo ("already exists\n");
 			return false;
 		} else {
-			die_issabelpbx($check->getDebugInfo());
+			die_tlaniapbx($check->getDebugInfo());
 		}
 	}
 
@@ -477,7 +477,7 @@ $check = $db->query('SELECT pmmaxretries FROM incoming');
 if(DB::IsError($check)){
 	$result = $db->query('alter table incoming add pmmaxretries varchar(2), add pmminlength varchar(2);');
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo().'fatal error adding fields to incoming table');
+		die_tlaniapbx($result->getDebugInfo().'fatal error adding fields to incoming table');
 	} else {
 	  out(__("Added pmmaxretries and pmminlength"));
   }
@@ -498,7 +498,7 @@ foreach ($new_cols as $col) {
     // agregar campo nuevo
     $sql = "ALTER TABLE `users` ADD `$col` VARCHAR( 20 ) DEFAULT '';";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
     out(__("added"));
   } else {
     out(__("already exists"));
@@ -514,7 +514,7 @@ foreach ($new_cols as $col) {
     // agregar campo nuevo
     $sql = "ALTER TABLE `users` ADD `$col` VARCHAR( 255 ) DEFAULT '';";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
     out(__("added"));
   } else {
     out(__("already exists"));
@@ -537,7 +537,7 @@ foreach ($core_index_wanted as $core_index) {
 	$result = $db->query($core_index_sql);
 	if(DB::IsError($result)) {
 		out(sprintf(__("Unable to add index %s to table %s"), $core_index_key, $core_index_table));
-		issabelpbx_log(IPBX_LOG_ERROR, "Failed to add index $core_index_key to the $core_index_table table: ".$result->getMessage());
+		tlaniapbx_log(IPBX_LOG_ERROR, "Failed to add index $core_index_key to the $core_index_table table: ".$result->getMessage());
 	} else {
 		out($core_index_msg);
 	}
@@ -581,7 +581,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'VMX Default Context';
 $set['description'] = 'Used to do extremely advanced and customized changes to the macro-vm VmX locater. Check the dialplan for a thorough understanding of how to use this.';
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('VMX_CONTEXT',$set);
+$tlaniapbx_conf->define_conf_setting('VMX_CONTEXT',$set);
 
 // VMX_PRI
 //
@@ -597,7 +597,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'VMX Default Priority';
 $set['description'] = 'Used to do extremely advanced and customized changes to the macro-vm VmX locater. Check the dialplan for a thorough understanding of how to use this.';
 $set['type'] = CONF_TYPE_INT;
-$issabelpbx_conf->define_conf_setting('VMX_PRI',$set);
+$tlaniapbx_conf->define_conf_setting('VMX_PRI',$set);
 
 // VMX_TIMEDEST_CONTEXT
 //
@@ -613,7 +613,7 @@ $set['emptyok'] = 1;
 $set['name'] = 'VMX Default Timeout Context';
 $set['description'] = "Used to do extremely advanced and customized changes to the macro-vm VmX locater. Check the dialplan for a thorough understanding of how to use this. The default location that a caller will be sent if they don't press any key (timeout) or press # which is interpreted as a timeout. Set this to 'dovm' to go to voicemail (default).";
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('VMX_TIMEDEST_CONTEXT',$set);
+$tlaniapbx_conf->define_conf_setting('VMX_TIMEDEST_CONTEXT',$set);
 
 // VMX_TIMEDEST_EXT
 //
@@ -629,7 +629,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'VMX Default Timeout Extension';
 $set['description'] = "Used to do extremely advanced and customized changes to the macro-vm VmX locater. Check the dialplan for a thorough understanding of how to use this. The default location that a caller will be sent if they don't press any key (timeout) or press # which is interpreted as a timeout. Set this to 'dovm' to go to voicemail (default).";
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('VMX_TIMEDEST_EXT',$set);
+$tlaniapbx_conf->define_conf_setting('VMX_TIMEDEST_EXT',$set);
 
 // VMX_TIMEDEST_PRI
 //
@@ -645,7 +645,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'VMX Default Timeout Priority';
 $set['description'] = "Used to do extremely advanced and customized changes to the macro-vm VmX locater. Check the dialplan for a thorough understanding of how to use this. The default location that a caller will be sent if they don't press any key (timeout) or press # which is interpreted as a timeout. Set this to 'dovm' to go to voicemail (default).";
 $set['type'] = CONF_TYPE_INT;
-$issabelpbx_conf->define_conf_setting('VMX_TIMEDEST_PRI',$set);
+$tlaniapbx_conf->define_conf_setting('VMX_TIMEDEST_PRI',$set);
 
 // VMX_LOOPDEST_CONTEXT
 //
@@ -661,7 +661,7 @@ $set['emptyok'] = 1;
 $set['name'] = 'VMX Default Loop Exceed Context';
 $set['description'] = "Used to do extremely advanced and customized changes to the macro-vm VmX locater. Check the dialplan for a thorough understanding of how to use this. The default location that a caller will be sent if they press an invalid options too many times, as defined by the Maximum Loops count.";
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('VMX_LOOPDEST_CONTEXT',$set);
+$tlaniapbx_conf->define_conf_setting('VMX_LOOPDEST_CONTEXT',$set);
 
 // VMX_LOOPDEST_EXT
 //
@@ -677,7 +677,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'VMX Default Loop Exceed Extension';
 $set['description'] = "Used to do extremely advanced and customized changes to the macro-vm VmX locater. Check the dialplan for a thorough understanding of how to use this. The default location that a caller will be sent if they press an invalid options too many times, as defined by the Maximum Loops count.";
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('VMX_LOOPDEST_EXT',$set);
+$tlaniapbx_conf->define_conf_setting('VMX_LOOPDEST_EXT',$set);
 
 // VMX_LOOPDEST_PRI
 //
@@ -693,7 +693,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'VMX Default Loop Exceed Priority';
 $set['description'] = "Used to do extremely advanced and customized changes to the macro-vm VmX locater. Check the dialplan for a thorough understanding of how to use this. The default location that a caller will be sent if they press an invalid options too many times, as defined by the Maximum Loops count.";
 $set['type'] = CONF_TYPE_INT;
-$issabelpbx_conf->define_conf_setting('VMX_LOOPDEST_PRI',$set);
+$tlaniapbx_conf->define_conf_setting('VMX_LOOPDEST_PRI',$set);
 
 // MIXMON_DIR
 //
@@ -709,7 +709,7 @@ $set['emptyok'] = 1;
 $set['name'] = 'Override Call Recording Location';
 $set['description'] = "Override the default location where asterisk will store call recordings. Be sure to set proper permissions on the directory for the asterisk user.";
 $set['type'] = CONF_TYPE_DIR;
-$issabelpbx_conf->define_conf_setting('MIXMON_DIR',$set);
+$tlaniapbx_conf->define_conf_setting('MIXMON_DIR',$set);
 
 // MIXMON_POST
 //
@@ -725,7 +725,7 @@ $set['emptyok'] = 1;
 $set['name'] = 'Post Call Recording Script';
 $set['description'] = "An optional script to be run after the call is hangup. You can include channel and MixMon variables like \${CALLFILENAME}, \${MIXMON_FORMAT} and \${MIXMON_DIR}. To ensure that you variables are properly escaped, use the following notation: ^{MY_VAR}";
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('MIXMON_POST',$set);
+$tlaniapbx_conf->define_conf_setting('MIXMON_POST',$set);
 
 
 // MIXMON_FORMAT
@@ -741,7 +741,7 @@ $set['module'] = '';
 $set['category'] = 'System Setup';
 $set['emptyok'] = 0;
 $set['type'] = CONF_TYPE_SELECT;
-$issabelpbx_conf->define_conf_setting('MIXMON_FORMAT',$set);
+$tlaniapbx_conf->define_conf_setting('MIXMON_FORMAT',$set);
 
 // DIAL_OPTIONS
 //
@@ -757,7 +757,7 @@ $set['emptyok'] = 1;
 $set['name'] = 'Asterisk Dial Options';
 $set['description'] = "Options to be passed to the Asterisk Dial Command when making internal calls or for calls ringing internal phones. The options are documented in Asterisk documentation, a subset of which are described here. The default options T and t allow the calling and called users to transfer a call with ##. The r option allows Asterisk to generate ringing back to the calling phones which is needed by some phones and sometimes needed in complex dialplan features that may otherwise result in silence to the caller.";
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('DIAL_OPTIONS',$set);
+$tlaniapbx_conf->define_conf_setting('DIAL_OPTIONS',$set);
 
 // TRUNK_OPTIONS
 //
@@ -773,7 +773,7 @@ $set['emptyok'] = 1;
 $set['name'] = 'Asterisk Outbound Trunk Dial Options';
 $set['description'] = "Options to be passed to the Asterisk Dial Command when making outbound calls on your trunks when not part of an Intra-Company Route. The options are documented in Asterisk documentation, a subset of which are described here. The default options T and t allow the calling and called users to transfer a call with ##. It is HIGHLY DISCOURAGED to use the r option here as this will prevent early media from being delivered from the PSTN and can result in the inability to interact with some external IVRs";
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('TRUNK_OPTIONS',$set);
+$tlaniapbx_conf->define_conf_setting('TRUNK_OPTIONS',$set);
 
 // INBOUND_NOTRANS
 //
@@ -789,7 +789,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'Disallow transfer features for inbound callers';
 $set['description'] = "Disallow transfer features (Normally ## and *2) for callers who passthrough inbound routes (Such as external callers)";
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('INBOUND_NOTRANS',$set);
+$tlaniapbx_conf->define_conf_setting('INBOUND_NOTRANS',$set);
 
 // RINGTIMER
 $opts = array();
@@ -807,7 +807,7 @@ $set['category'] = 'Dialplan and Operational';
 $set['name'] = 'Ringtime Default';
 $set['description'] = 'Default number of seconds to ring phones before sending callers to voicemail or other extension destinations. This can be set per extension/user. Phones with no voicemail or other destination options will ring indefinitely.';
 $set['type'] = CONF_TYPE_SELECT;
-$issabelpbx_conf->define_conf_setting('RINGTIMER',$set);
+$tlaniapbx_conf->define_conf_setting('RINGTIMER',$set);
 unset($opts);
 
 // CONNECTEDLINE_PRESENCESTATE
@@ -824,7 +824,7 @@ $set['emptyok'] = 0;
 $set['name'] = 'Display Presence State of Callee';
 $set['description'] = "When set to true and when CONNECTEDLINE() capabilities are configured and supported by your handset, the name displayed will include the presence state of the callee.";
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('CONNECTEDLINE_PRESENCESTATE',$set);
+$tlaniapbx_conf->define_conf_setting('CONNECTEDLINE_PRESENCESTATE',$set);
 
 // TONEZONE
 // Esta función asegura que la tabla exista y luego crea/configura el Advanced Setting
@@ -832,7 +832,7 @@ $issabelpbx_conf->define_conf_setting('CONNECTEDLINE_PRESENCESTATE',$set);
 _core_create_update_tonezones($globals_convert['TONEZONE'],false);
 
 // Obtener todos los globales que deben migrarse y luego preparar el
-// arreglo de actualización para fijar los ajustes actuales en issabelpbx_conf antes de
+// arreglo de actualización para fijar los ajustes actuales en tlaniapbx_conf antes de
 // eliminarlos.
 //
 $sql = "SELECT `variable`, `value`";
@@ -840,7 +840,7 @@ $sql_where = " FROM globals WHERE `variable` IN ('".implode("','",array_keys($gl
 $sql .= $sql_where;
 $globals = $db->getAll($sql,DB_FETCHMODE_ASSOC);
 if(DB::IsError($globals)) {
-  die_issabelpbx($globals->getMessage());
+  die_tlaniapbx($globals->getMessage());
 }
 outn(__("Checking for General Setting migrations.."));
 if (count($globals)) {
@@ -850,11 +850,11 @@ if (count($globals)) {
     out(sprintf(__("%s prepared"),$global['variable']));
   }
   // Ahora fijar los valores que difieren de los predeterminados y confirmar
-  $issabelpbx_conf->set_conf_values($update_arr,true);
+  $tlaniapbx_conf->set_conf_values($update_arr,true);
 } else {
   out(__("not needed"));
   // confirmar las definiciones previas si no actualizamos nada
-  $issabelpbx_conf->commit_conf_settings();
+  $tlaniapbx_conf->commit_conf_settings();
 }
 
 // Agregar aquí los globales que deban eliminarse mientras
@@ -903,14 +903,14 @@ if(DB::IsError($globals)) {
 $log_level = strtoupper($amp_conf['AMPSYSLOGLEVEL']);
 if ($log_level == 'SQL' || $log_level == 'LOG_SQL') {
   outn(sprintf(__("Discontinued logging type %s changing to %s.."),$log_level,'FILE'));
-  $issabelpbx_conf->set_conf_values(array('AMPSYSLOGLEVEL' => 'FILE'));
+  $tlaniapbx_conf->set_conf_values(array('AMPSYSLOGLEVEL' => 'FILE'));
   out(__("ok"));
 }
 // AMPSYSLOGLEVEL
 unset($set);
 $set['value'] = 'FILE';
 $set['options'] = 'FILE, LOG_EMERG, LOG_ALERT, LOG_CRIT, LOG_ERR, LOG_WARNING, LOG_NOTICE, LOG_INFO, LOG_DEBUG';
-$issabelpbx_conf->define_conf_setting('AMPSYSLOGLEVEL',$set,true);
+$tlaniapbx_conf->define_conf_setting('AMPSYSLOGLEVEL',$set,true);
 
 // Convertir IAX notransfer a transfer (desde 1.4)
 //
@@ -943,7 +943,7 @@ if(DB::IsError($check)) {
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
 		out(__("fatal error trying to add field"));
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	} else {
 		out(__("added"));
 	}
@@ -959,7 +959,7 @@ if(DB::IsError($check)) {
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
 		out(__("fatal error trying to add field"));
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	} else {
 		out(__("added"));
 	}
@@ -1088,7 +1088,7 @@ if ($res[0]['Type'] == 'varchar(20)') {
 }
 
 function _core_create_update_tonezones($tz = 'us', $commit = true) {
-	global $db, $issabelpbx_conf;
+	global $db, $tlaniapbx_conf;
 
 	$sql = " CREATE TABLE IF NOT EXISTS `indications_zonelist` (
   	`name` VARCHAR (80) NOT NULL,
@@ -1104,10 +1104,10 @@ function _core_create_update_tonezones($tz = 'us', $commit = true) {
 	$compiled = $db->prepare('REPLACE INTO `indications_zonelist` (`name`, `iso`, `conf`) values (?,?,?)');
 	$result = $db->executeMultiple($compiled,$zonelist);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo()."<br><br>".'error initializing indications_zonelist');
+		die_tlaniapbx($result->getDebugInfo()."<br><br>".'error initializing indications_zonelist');
 	}
 
-	// Ahora obtener lo que tengamos y actualizarlo en las opciones de IssabelPBX Settings por si la BD fue modificada
+	// Ahora obtener lo que tengamos y actualizarlo en las opciones de TlaniaPBX Settings por si la BD fue modificada
 	//
 	$sql = 'SELECT `name`, `iso` FROM `indications_zonelist` ORDER BY `name`';
 	$zl = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
@@ -1133,7 +1133,7 @@ function _core_create_update_tonezones($tz = 'us', $commit = true) {
 	$set['name'] = 'Country Indication Tones';
 	$set['description'] = 'Choose the country tonezone that you would like Asterisk to use when creating the different standard telephony tones such as ringing, busy, congetstion, etc.';
 	$set['type'] = CONF_TYPE_FSELECT;
-	$issabelpbx_conf->define_conf_setting('TONEZONE',$set,$commit);
+	$tlaniapbx_conf->define_conf_setting('TONEZONE',$set,$commit);
 	unset($zlist);
 }
 
@@ -1203,18 +1203,18 @@ unset($set);
 $set['module'] = '';
 $set['category'] = 'Asterisk Builtin mini-HTTP server';
 
-if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
+if(!$tlaniapbx_conf->conf_setting_exists('HTTPENABLED')) {
 	// HTTPENABLED
 	$set['value'] = false;
 	$set['defaultval'] =& $set['value'];
 	$set['options'] = '';
 	$set['name'] = 'Enable the mini-HTTP Server';
-	$set['description'] = 'Whether the Asterisk HTTP interface is enabled or not. This is for Asterisk, it is not directly related for IssabelPBX usage and the value of this setting is irrelevant for accessing core IssabelPBX settings. Default is no.';
+	$set['description'] = 'Whether the Asterisk HTTP interface is enabled or not. This is for Asterisk, it is not directly related for TlaniaPBX usage and the value of this setting is irrelevant for accessing core TlaniaPBX settings. Default is no.';
 	$set['emptyok'] = 0;
 	$set['level'] = 1;
 	$set['readonly'] = 0;
 	$set['type'] = CONF_TYPE_BOOL;
-	$issabelpbx_conf->define_conf_setting('HTTPENABLED',$set);
+	$tlaniapbx_conf->define_conf_setting('HTTPENABLED',$set);
 
 	// HTTPENABLESTATIC
 	$set['value'] = false;
@@ -1226,7 +1226,7 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
 	$set['level'] = 2;
 	$set['readonly'] = 0;
 	$set['type'] = CONF_TYPE_BOOL;
-	$issabelpbx_conf->define_conf_setting('HTTPENABLESTATIC',$set);
+	$tlaniapbx_conf->define_conf_setting('HTTPENABLESTATIC',$set);
 
 	// HTTPBINDADDRESS
 	$set['value'] = '0.0.0.0';
@@ -1238,7 +1238,7 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
 	$set['type'] = CONF_TYPE_TEXT;
 	$set['level'] = 2;
 	$set['readonly'] = 0;
-	$issabelpbx_conf->define_conf_setting('HTTPBINDADDRESS',$set);
+	$tlaniapbx_conf->define_conf_setting('HTTPBINDADDRESS',$set);
 
 	// HTTPBINDPORT
 	$set['value'] = '8088';
@@ -1251,7 +1251,7 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
 	$set['type'] = CONF_TYPE_INT;
 	$set['level'] = 2;
 	$set['readonly'] = 0;
-	$issabelpbx_conf->define_conf_setting('HTTPBINDPORT',$set);
+	$tlaniapbx_conf->define_conf_setting('HTTPBINDPORT',$set);
 
 	// HTTPPREFIX
 	$set['value'] = '';
@@ -1263,9 +1263,9 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
 	$set['type'] = CONF_TYPE_TEXT;
 	$set['level'] = 2;
 	$set['readonly'] = 0;
-	$issabelpbx_conf->define_conf_setting('HTTPPREFIX',$set);
+	$tlaniapbx_conf->define_conf_setting('HTTPPREFIX',$set);
 
-	$issabelpbx_conf->commit_conf_settings();
+	$tlaniapbx_conf->commit_conf_settings();
 
 	if(file_exists($amp_conf['ASTETCDIR'].'/http.conf')) {
 		$settings = array();
@@ -1287,7 +1287,7 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
 		}
 
 		if(!empty($settings)) {
-			$issabelpbx_conf->set_conf_values($settings,true);
+			$tlaniapbx_conf->set_conf_values($settings,true);
 		}
 	}
 } else {
@@ -1311,7 +1311,7 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
 		}
 
 		if(!empty($settings)) {
-			$issabelpbx_conf->set_conf_values($settings,true);
+			$tlaniapbx_conf->set_conf_values($settings,true);
 		}
 	}
 }
@@ -1323,9 +1323,9 @@ unset($set);
 $set['module'] = '';
 $set['category'] = 'Asterisk Builtin mini-HTTP server';
 
-$issabelpbx_conf->set_conf_values(array('HTTPENABLED' => true),true,true);
+$tlaniapbx_conf->set_conf_values(array('HTTPENABLED' => true),true,true);
 
-if(!$issabelpbx_conf->conf_setting_exists('HTTPSENABLED')) {
+if(!$tlaniapbx_conf->conf_setting_exists('HTTPSENABLED')) {
     // HTTPSENABLED
     $set['value'] = false;
     $set['defaultval'] =& $set['value'];
@@ -1336,12 +1336,12 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPSENABLED')) {
     $set['level'] = 1;
     $set['readonly'] = 0;
     $set['type'] = CONF_TYPE_BOOL;
-    $issabelpbx_conf->define_conf_setting('HTTPSENABLED',$set);
+    $tlaniapbx_conf->define_conf_setting('HTTPSENABLED',$set);
 } else {
-    $issabelpbx_conf->set_conf_values(array('HTTPSENABLED' => true),true,true);
+    $tlaniapbx_conf->set_conf_values(array('HTTPSENABLED' => true),true,true);
 }
 
-if(!$issabelpbx_conf->conf_setting_exists('HTTPSBINDADDR')) {
+if(!$tlaniapbx_conf->conf_setting_exists('HTTPSBINDADDR')) {
     // HTTPSBINDADDRESS
     $set['value'] = '0.0.0.0:8089';
     $set['defaultval'] =& $set['value'];
@@ -1352,12 +1352,12 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPSBINDADDR')) {
     $set['type'] = CONF_TYPE_TEXT;
     $set['level'] = 2;
     $set['readonly'] = 0;
-    $issabelpbx_conf->define_conf_setting('HTTPSBINDADDRESS',$set);
+    $tlaniapbx_conf->define_conf_setting('HTTPSBINDADDRESS',$set);
 } else {
-    $issabelpbx_conf->set_conf_values(array('HTTPSBINDADDR' => '0.0.0.0:8089'),true,true);
+    $tlaniapbx_conf->set_conf_values(array('HTTPSBINDADDR' => '0.0.0.0:8089'),true,true);
 }
 
-if(!$issabelpbx_conf->conf_setting_exists('HTTPSCERTFILE')) {
+if(!$tlaniapbx_conf->conf_setting_exists('HTTPSCERTFILE')) {
     // HTTPSCERTFILE
     $set['value'] = '/etc/asterisk/keys/asterisk.pem';
     $set['defaultval'] =& $set['value'];
@@ -1368,12 +1368,12 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPSCERTFILE')) {
     $set['type'] = CONF_TYPE_TEXT;
     $set['level'] = 2;
     $set['readonly'] = 0;
-    $issabelpbx_conf->define_conf_setting('HTTPSCERTFILE',$set);
+    $tlaniapbx_conf->define_conf_setting('HTTPSCERTFILE',$set);
 } else {
-    $issabelpbx_conf->set_conf_values(array('HTTPSCERTFILE' => '/etc/asterisk/keys/asterisk.pem'),true,true);
+    $tlaniapbx_conf->set_conf_values(array('HTTPSCERTFILE' => '/etc/asterisk/keys/asterisk.pem'),true,true);
 }
 
-if(!$issabelpbx_conf->conf_setting_exists('HTTPSPRIVATEKEY')) {
+if(!$tlaniapbx_conf->conf_setting_exists('HTTPSPRIVATEKEY')) {
     // HTTPSPRIVATEKEY
     $set['value'] = '';
     $set['defaultval'] =& $set['value'];
@@ -1384,12 +1384,12 @@ if(!$issabelpbx_conf->conf_setting_exists('HTTPSPRIVATEKEY')) {
     $set['type'] = CONF_TYPE_TEXT;
     $set['level'] = 2;
     $set['readonly'] = 0;
-    $issabelpbx_conf->define_conf_setting('HTTPSPRIVATEKEY',$set);
+    $tlaniapbx_conf->define_conf_setting('HTTPSPRIVATEKEY',$set);
 } else {
-    $issabelpbx_conf->set_conf_values(array('HTTPSPRIVATEKEY' => ''),true,true);
+    $tlaniapbx_conf->set_conf_values(array('HTTPSPRIVATEKEY' => ''),true,true);
 }
 
-if(!$issabelpbx_conf->conf_setting_exists('CERTLISTFILE')) {
+if(!$tlaniapbx_conf->conf_setting_exists('CERTLISTFILE')) {
     // CERTLISTFILE
     $set['value'] = '/etc/pki/tls/certs/ca-bundle.crt';
     $set['defaultval'] =& $set['value'];
@@ -1400,13 +1400,13 @@ if(!$issabelpbx_conf->conf_setting_exists('CERTLISTFILE')) {
     $set['type'] = CONF_TYPE_TEXT;
     $set['level'] = 2;
     $set['readonly'] = 0;
-    $issabelpbx_conf->define_conf_setting('CERTLISTFILE',$set);
+    $tlaniapbx_conf->define_conf_setting('CERTLISTFILE',$set);
 } else {
-    $issabelpbx_conf->set_conf_values(array('CERTLISTFILE' => '/etc/pki/tls/certs/ca-bundle.crt'),true,true);
+    $tlaniapbx_conf->set_conf_values(array('CERTLISTFILE' => '/etc/pki/tls/certs/ca-bundle.crt'),true,true);
 }
 
 
-$issabelpbx_conf->commit_conf_settings();
+$tlaniapbx_conf->commit_conf_settings();
 
 
 if (preg_match("/mysql/",$amp_conf["AMPDBENGINE"])) {
@@ -1476,8 +1476,8 @@ $tables = array(
 'incoming,utf8mb4',
 'indications_zonelist,utf8mb4',
 'inventorydb,utf8mb4',
-'issabelpbx_log,utf8mb4',
-'issabelpbx_settings,utf8mb4',
+'tlaniapbx_log,utf8mb4',
+'tlaniapbx_settings,utf8mb4',
 'ivr_details,utf8mb4',
 'ivr_entries,utf8mb4',
 'language_incoming,utf8mb4',

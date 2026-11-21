@@ -1,7 +1,7 @@
-IssabelPBX
+TlaniaPBX
 ==========
 
-IssabelPBX es una interfaz gráfica de código abierto que controla y administra Asterisk (PBX).
+TlaniaPBX es una interfaz gráfica de código abierto que controla y administra Asterisk (PBX).
 Deriva de FreePBX 2.x, que a su vez deriva del AMP original publicado en 2004 por Coalescent
 Systems Inc. El repositorio contiene el framework (instalador, motor de generación del dialplan,
 interfaz `/admin`) y los módulos (`core`, `voicemail`, `queues`, `ringgroups`, etc.).
@@ -11,8 +11,8 @@ Versión: 2.12.0.
 Modernización (este fork)
 ----
 
-Este fork ([tlaniapbx/issabelPBX](https://github.com/tlaniapbx/issabelPBX), privado) es
-parte del port de Issabel a una plataforma actual, junto con
+Este fork ([tlaniapbx/tlaniaPBX](https://github.com/tlaniapbx/tlaniaPBX), privado) es
+parte del port de Tlania a una plataforma actual, junto con
 [tlaniapbx/framework](https://github.com/tlaniapbx/framework),
 [tlaniapbx/firstboot](https://github.com/tlaniapbx/firstboot) y
 [tlaniapbx/config_helpers](https://github.com/tlaniapbx/config_helpers).
@@ -30,32 +30,32 @@ Cambios respecto del original
 
 ### Empaquetado e instalación
 
-- **Spec RPM para EL10** (`issabelPBX.spec`, release 7):
+- **Spec RPM para EL10** (`tlaniaPBX.spec`, release 7):
   - quita `Requires(pre): asterisk` (Asterisk se compila desde las fuentes; ningún RPM lo
     provee) y `php-pear-DB`, que solo existe para el8;
   - pide `/usr/bin/mysql`, `(mariadb-server or mariadb-server-any)`, `php-pear`,
     `php-process`, `php-xml`, `psmisc`, `procps-ng`, `gettext`, `sudo` y `cronie`, sin
     dependencias de archivo en `/bin` (dnf no las resuelve con usrmerge);
   - `%post` detecta el servidor con `pgrep mariadbd|mysqld`, corrige la comprobación de `$?`
-    de la contraseña root de `/etc/issabel.conf` y ya no ejecuta `pear install DB` por red.
+    de la contraseña root de `/etc/tlania.conf` y ya no ejecuta `pear install DB` por red.
 - **`install_amp`:** acepta Asterisk 13 a 24 (antes fallaba con 21 o superior; menos de 13 se
   rechaza porque el dialplan usa `CDR_PROP` y PJSIP); corrige tres
   llamadas a `implode()` con los argumentos invertidos; `create_function` pasa a closure;
   `AMPSBIN` por defecto es `/usr/sbin`; oculta en la salida las contraseñas de la base de
   datos y el secreto de AMI. Se eliminan las referencias a `cdr_mysql`, que ya no existe en
   Asterisk.
-- **`amportal`, `issabelpbx_engine`, `start_asterisk`:** localizan la unidad de systemd con
+- **`amportal`, `tlaniapbx_engine`, `start_asterisk`:** localizan la unidad de systemd con
   `systemctl cat asterisk.service`. Para detener Asterisk primero piden `core stop gracefully`
   y esperan `ASTSTOPTIMEOUT` (las llamadas activas terminan), después ejecutan
   `systemctl stop`, y avisan si no se detuvo. `safe_asterisk` solo se usa sin systemd, así que
   nunca se inicia un segundo Asterisk. Si la unidad tiene `Restart=always` u `on-success`,
   se detiene solo con `systemctl stop` (un `core stop` limpio la reiniciaría).
-  `amportal` y `issabelpbx_engine` cargan la configuración con `gen_amp_conf.php`, que exporta
+  `amportal` y `tlaniapbx_engine` cargan la configuración con `gen_amp_conf.php`, que exporta
   cada valor con `escapeshellarg()` en una sola línea, omite nombres que alteran el shell de
   root o de los intérpretes que lanza (`PATH`, `IFS`, `BASH_ENV`, `LD_*`, `PERL5OPT`, `PYTHONPATH`, etc.) y termina con una línea de cierre; la salida
   solo se evalúa si cada línea tiene la forma `export NOMBRE='...'` y está la línea de cierre.
   Cuando no se usa `gen_amp_conf.php` (no hay
-  `issabelpbx.conf`, `amportal.conf` no es escribible, `FORCE_AMPORTAL_CONF` o salida
+  `tlaniapbx.conf`, `amportal.conf` no es escribible, `FORCE_AMPORTAL_CONF` o salida
   rechazada) y para leer `LANGUAGE`, ninguno de los dos scripts hace `source` ni `eval` de
   `/etc/amportal.conf` (lo puede modificar el usuario `asterisk`): `load_amportal_conf` lo lee
   como datos `NOMBRE=valor` (formato de `amportal_generate`, con `\ ` para los espacios; acepta
@@ -65,29 +65,29 @@ Cambios respecto del original
   de las líneas no válidas. A diferencia del `source` anterior, un valor no puede referirse a
   otra variable (`$ASTVARLIBDIR/...` queda literal); `amportal_generate` nunca lo escribe así.
 - **Lo que ejecuta root:** `AMPBIN` (`/var/lib/asterisk/bin`), `AMPWEBROOT` e
-  `/etc/issabelpbx.conf` los puede modificar el usuario `asterisk`, así que root ya no ejecuta
-  código de esas rutas. El RPM instala `issabelpbx_engine` y `gen_amp_conf.php` como
-  `root:root` (0755) en `/usr/libexec/issabelpbx/`; `install_amp` instala las mismas copias si
+  `/etc/tlaniapbx.conf` los puede modificar el usuario `asterisk`, así que root ya no ejecuta
+  código de esas rutas. El RPM instala `tlaniapbx_engine` y `gen_amp_conf.php` como
+  `root:root` (0755) en `/usr/libexec/tlaniapbx/`; `install_amp` instala las mismas copias si
   faltan o son distintas (instalaciones desde el árbol de fuentes). `amportal` solo ejecuta
-  `/usr/libexec/issabelpbx/issabelpbx_engine` (si falta, termina con error, sin buscar en
-  `AMPBIN`) y ejecuta `/usr/libexec/issabelpbx/gen_amp_conf.php` como el usuario `asterisk`
+  `/usr/libexec/tlaniapbx/tlaniapbx_engine` (si falta, termina con error, sin buscar en
+  `AMPBIN`) y ejecuta `/usr/libexec/tlaniapbx/gen_amp_conf.php` como el usuario `asterisk`
   (`AMPASTERISKUSER`) con `runuser` (o `su -s /bin/sh` si no existe), porque incluye
-  `issabelpbx.conf` y `bootstrap.php`; su salida se valida como antes. `gen_amp_conf.php`
+  `tlaniapbx.conf` y `bootstrap.php`; su salida se valida como antes. `gen_amp_conf.php`
   acepta root o ese usuario. Las copias de `AMPBIN` se siguen instalando para los módulos y
   la documentación anterior, pero root no las usa y las actualizaciones de módulos ya no
-  cambian lo que ejecuta root. En `issabelpbx_engine`, `amportal admin` ejecuta
-  `module_admin`, `issabelpbx_setting`, `mysql` y el `php` de `unlock` como el usuario
+  cambian lo que ejecuta root. En `tlaniapbx_engine`, `amportal admin` ejecuta
+  `module_admin`, `tlaniapbx_setting`, `mysql` y el `php` de `unlock` como el usuario
   `asterisk` (se rechaza un usuario con uid 0); ya no mueve un `amportal` dejado en `AMPBIN`
   a `AMPSBIN`, `PIDOF` ya no sale de la configuración y los *hooks*
-  `issabelpbx_engine_hook_*` solo se cargan del directorio del motor: un *hook* que un módulo
+  `tlaniapbx_engine_hook_*` solo se cargan del directorio del motor: un *hook* que un módulo
   copia en `AMPBIN` (por ejemplo `dahdiconfig`) se anuncia pero no se carga; para usarlo hay
-  que copiarlo como root a `/usr/libexec/issabelpbx/`.
+  que copiarlo como root a `/usr/libexec/tlaniapbx/`.
   Todo lo que se ejecuta como `asterisk` corre con `setsid -w` en una sesión propia, sin la
   terminal de root (no puede inyectar teclas en ella con `TIOCSTI`); sin `setsid` no se
   ejecuta nada. Ese usuario debe ser el dueño de `/etc/amportal.conf` y no tener gid 0; si no,
   `amportal` no ejecuta nada como él y usa los datos de `amportal.conf`.
 - **Instalación (`install_amp`, `%post` del RPM):** `install_amp` corre como root, pero
-  `module_admin` (`install`, `enable`, `checkdepends`), `issabelpbx_setting`, `retrieve_conf`
+  `module_admin` (`install`, `enable`, `checkdepends`), `tlaniapbx_setting`, `retrieve_conf`
   y la creación de los `#include` que faltan corren como el usuario de `--uid` (por defecto
   `asterisk`) con `setsid -w runuser`, con cada argumento sin pasar por el shell: cargan
   `bootstrap.php` y los `install.php` de los módulos desde `AMPWEBROOT`. También corren como
@@ -101,24 +101,24 @@ Cambios respecto del original
   (`amp_mkdir`), `ASTETCDIR/version` (0444), `asterisk.conf` si falta, la contraseña de
   `manager.conf` (lectura y escritura) y el `manager.conf` de la migración desde 2.10 se
   hacen en un proceso PHP que corre como `asterisk` (lee el árbol de fuentes, que debe ser
-  legible por ese usuario, como el de `/usr/src/issabelPBX` del RPM). Cada archivo se escribe
+  legible por ese usuario, como el de `/usr/src/tlaniaPBX` del RPM). Cada archivo se escribe
   en un temporal nuevo (`O_EXCL`) y se renombra sobre el destino: un enlace simbólico puesto
   ahí se reemplaza, no se sigue, y los archivos nuevos ya son de `asterisk`. Root solo escribe
   `amportal` en `AMPSBIN` si su ruta real es `/usr/sbin`, `/usr/local/sbin` o `/sbin` y
   ningún componente es de otro usuario ni tiene escritura de grupo u otros; los directorios
   que se escriben en las preguntas interactivas los crea root. Root entrega la propiedad de lo
-  que dejaron instalaciones anteriores con `/usr/libexec/issabelpbx/issabelpbx_engine chown`
+  que dejaron instalaciones anteriores con `/usr/libexec/tlaniapbx/tlaniapbx_engine chown`
   (antes y después de instalar los módulos; ya no con `AMPSBIN/amportal`, cuya ruta sale de
-  `amportal.conf`) y carga `issabelpbx_conf.class.php` y `cronmanager.class.php` del árbol de
-  fuentes (`/usr/src/issabelPBX`), no de `AMPWEBROOT`; las migraciones desde versiones
+  `amportal.conf`) y carga `tlaniapbx_conf.class.php` y `cronmanager.class.php` del árbol de
+  fuentes (`/usr/src/tlaniaPBX`), no de `AMPWEBROOT`; las migraciones desde versiones
   anteriores a 2.12.0.0 también. Ya no da el directorio de módulos del árbol de fuentes a
   `asterisk` ni crea ahí un `_cache` 0777. `module_admin` ejecutado como root llama a
-  `/usr/libexec/issabelpbx/issabelpbx_engine chown`, no a la copia de `AMPBIN`.
-  Si falla un paso (`issabelpbx_setting`, `module_admin install/enable` de la segunda
+  `/usr/libexec/tlaniapbx/tlaniapbx_engine chown`, no a la copia de `AMPBIN`.
+  Si falla un paso (`tlaniapbx_setting`, `module_admin install/enable` de la segunda
   vuelta, la copia de `voicemail.conf`, una operación de archivo o un cambio de usuario
   rechazado, código 126), se imprime `ERROR: ...`, la instalación sigue y al final se listan
   los errores y `install_amp` termina con código 1. En una instalación nueva,
-  `issabelpbx_setting` no se ejecuta antes de crear la tabla de ajustes (fallaba siempre con
+  `tlaniapbx_setting` no se ejecuta antes de crear la tabla de ajustes (fallaba siempre con
   "Unknown Setting"); esos valores salen de `amportal.conf` y de los valores por defecto. La
   copia de `amp_conf` ya no crea `/htdocs` ni copia sonidos a `/sounds` (van a
   `ASTDATADIR/sounds`). `apply_conf.sh`, al correr como `asterisk`, no puede ejecutar
@@ -137,14 +137,14 @@ Cambios respecto del original
   `*_custom.conf` no se tocan nunca y `--force-overwrite` reemplaza todo (antes la copia lo
   ignoraba). Ya no se crean copias `.old_<fecha>` ni en `ASTETCDIR` ni en las copias de los
   módulos en `AMPWEBROOT/admin/modules` (las que dejaron versiones anteriores no se borran).
-  El secreto de AMI (`AMPMGRPASS`) llega a `issabelpbx_setting` por la entrada estándar
-  (`issabelpbx_setting AMPMGRPASS -`), no como argumento visible en `ps`.
+  El secreto de AMI (`AMPMGRPASS`) llega a `tlaniapbx_setting` por la entrada estándar
+  (`tlaniapbx_setting AMPMGRPASS -`), no como argumento visible en `ps`.
 - **Permisos (`amportal chown`, `start`, `restart`):** las rutas de `chown_asterisk` salen de
   la configuración (`ASTETCDIR`, `AMPWEBROOT`, `AMPBIN`...), que puede cambiar `asterisk`.
   Root solo cambia dueño o permisos si la ruta real (enlaces resueltos) es uno de estos
   directorios o está dentro: `/etc/asterisk`, `/var/lib/asterisk`, `/usr/share/asterisk`,
   `/var/spool/asterisk`, `/var/log/asterisk`, `/run/asterisk` (`/var/run/asterisk`), debajo de
-  `/var/www` (no `/var/www` en sí), `/var/lib/php/session` y `/tmp/issabelpbx_debug.log`; las
+  `/var/www` (no `/var/www` en sí), `/var/lib/php/session` y `/tmp/tlaniapbx_debug.log`; las
   demás se omiten con un aviso. Los nombres de usuario y grupo deben ser nombres o números.
   `chown -R` no sigue enlaces (`-P`), los `chown` de un solo archivo usan `-h`, los `chmod` de
   archivos sueltos (AGI, clave SSH, `MOHDIR`) y la limpieza de enlaces rotos (`find -L ...
@@ -158,7 +158,7 @@ Cambios respecto del original
   `asterisk` y `MySQL-asteriskcdrdb` (sin credenciales; `res_odbc` las pasa) sin tocar
   secciones existentes, con modo 0640, e incluye `cdr_adaptive_odbc.conf`. El spec requiere
   `unixODBC` y `mariadb-connector-odbc`.
-- **Cron horario:** el RPM instala `/etc/cron.hourly/issabelPBX` (al actualizar desde el8,
+- **Cron horario:** el RPM instala `/etc/cron.hourly/tlaniaPBX` (al actualizar desde el8,
   un `%pretrans` reemplaza el archivo viejo que escribía `retrieve_conf`), que ejecuta el planificador
   como `asterisk` con `runuser`.
 - **PEAR DB 1.12.3 incluido** en `framework/amp_conf/htdocs/admin/libraries/pear/`: EL10, EPEL10
@@ -251,7 +251,7 @@ PJSIP es la única tecnología SIP en Asterisk 21 o superior.
   AMI `PJSIPNotify`.
 - **trunkbalance:** helper `AGIDB` portado a mysqli; el filtro de CDR reconoce `PJSIP/<troncal>-`.
 - **fax:** `fax2mail.php` sin `each()`; `continue 2` dentro de `switch`.
-- **cidlookup, dynroute:** las fuentes MySQL usan el AGI `issabelpbx-mysql-lookup.php` en lugar de
+- **cidlookup, dynroute:** las fuentes MySQL usan el AGI `tlaniapbx-mysql-lookup.php` en lugar de
   `MYSQL()` (ver *Limitaciones conocidas*).
 - **paging, parking, bosssecretary, accountcodepreserve, conferences:** variables y cabeceras
   adaptadas a Gosub y PJSIP (ver la tabla anterior).
@@ -265,27 +265,27 @@ responde 200 sin mensajes de PHP.
 Compilar e instalar
 ----
 
-**Compilar el RPM** (desde el directorio que contiene el repositorio `issabelPBX`):
+**Compilar el RPM** (desde el directorio que contiene el repositorio `tlaniaPBX`):
 
 ```bash
-ver=$(rpmspec -q --srpm --qf '%{version}' issabelPBX/issabelPBX.spec)
-tar --exclude=.git --exclude=.github --transform "s,^issabelPBX,issabelPBX-$ver," \
-    -czf ~/rpmbuild/SOURCES/issabelPBX-$ver.tar.gz issabelPBX
-rpmbuild -bb issabelPBX/issabelPBX.spec
+ver=$(rpmspec -q --srpm --qf '%{version}' tlaniaPBX/tlaniaPBX.spec)
+tar --exclude=.git --exclude=.github --transform "s,^tlaniaPBX,tlaniaPBX-$ver," \
+    -czf ~/rpmbuild/SOURCES/tlaniaPBX-$ver.tar.gz tlaniaPBX
+rpmbuild -bb tlaniaPBX/tlaniaPBX.spec
 ```
 
-**Instalar** con `dnf` (sin `--nodeps`) sobre `issabel-framework`, con Asterisk 24 instalado y
+**Instalar** con `dnf` (sin `--nodeps`) sobre `tlania-framework`, con Asterisk 24 instalado y
 MariaDB en marcha:
 
 ```bash
-dnf install ~/rpmbuild/RPMS/noarch/issabelPBX-*.rpm
+dnf install ~/rpmbuild/RPMS/noarch/tlaniaPBX-*.rpm
 ```
 
 **Primer arranque:** si `%post` no pudo ejecutar el instalador (Asterisk o la base de datos
-detenidos), se ejecuta antes de `issabel-admin-passwords --cli init`:
+detenidos), se ejecuta antes de `tlania-admin-passwords --cli init`:
 
 ```bash
-cd /usr/src/issabelPBX/framework
+cd /usr/src/tlaniaPBX/framework
 ./install_amp --dbuser=root --installdb --scripted
 ```
 
@@ -294,14 +294,14 @@ módulos. Reemplaza los archivos de `/etc/asterisk/*.conf`: la configuración lo
 los archivos `*_custom.conf`.
 
 **Entorno de pruebas con contenedores:** el espacio de trabajo del proyecto (fuera de este
-repositorio) tiene una pila de imágenes en capas: `issabel/base:alma10` →
-`issabel/pbx` (Asterisk) → `issabel/framework:alma10` → `issabel/issabelpbx:alma10`. Esta
+repositorio) tiene una pila de imágenes en capas: `tlania/base:alma10` →
+`tlania/pbx` (Asterisk) → `tlania/framework:alma10` → `tlania/tlaniapbx:alma10`. Esta
 última compila el RPM desde este repositorio, lo instala con `dnf` y ejecuta `install_amp` en
 el primer arranque. Los puertos se publican solo en `127.0.0.1`. Si Docker necesita sudo:
 
 ```bash
-make -C docker issabelpbx DOCKER="sudo docker"
-make -C docker up smoke PBX_IMAGE=issabel/issabelpbx:alma10 DOCKER="sudo docker"
+make -C docker tlaniapbx DOCKER="sudo docker"
+make -C docker up smoke PBX_IMAGE=tlania/tlaniapbx:alma10 DOCKER="sudo docker"
 ```
 
 Estado de la verificación
@@ -336,8 +336,8 @@ Prueba en vivo sobre imágenes reconstruidas desde cero (AlmaLinux 10.2, PHP 8.5
 
 | Comprobación | Resultado |
 |---|---|
-| Build de las 5 capas y `dnf install` de `issabelPBX-2.12.0-7` sin `--nodeps` | OK, 0 errores de permisos |
-| Smoke `issabel/framework:alma10` / `issabel/issabelpbx:alma10` | 19/19 y 27/27 |
+| Build de las 5 capas y `dnf install` de `tlaniaPBX-2.12.0-7` sin `--nodeps` | OK, 0 errores de permisos |
+| Smoke `tlania/framework:alma10` / `tlania/tlaniapbx:alma10` | 19/19 y 27/27 |
 | `retrieve_conf`, `dialplan reload`, `module reload` | rc 0; sin aplicaciones ni funciones inexistentes |
 | Dialplan generado | 0 `Macro(`, `MacroExit`, `NoCDR`, `SetMusicOnHold`, `SIPPEER`, `SIPAddHeader`, `M()`; el 888 usa `ChanSpy(DAHDI,B)` |
 | Llamada SIPp 1001 → 1002 sin respuesta | `macro-exten-vm` → `macro-dial-one` → `VoiceMail(1002@default)` y desapilado de `h` sin errores |
@@ -366,7 +366,7 @@ Limitaciones conocidas y pendientes
 ----
 
 **Fuentes MySQL de cidlookup y dynroute:** `MYSQL()` (`app_mysql`) ya no existe desde
-Asterisk 21. El dialplan llama ahora a `AGI(issabelpbx-mysql-lookup.php,<módulo>,<id>,<variable>)`:
+Asterisk 21. El dialplan llama ahora a `AGI(tlaniapbx-mysql-lookup.php,<módulo>,<id>,<variable>)`:
 el script PHP lee la fuente por su id en la base `asterisk` (credenciales de `/etc/amportal.conf`),
 se conecta con mysqli al host, usuario, contraseña y base que ya guarda la fuente, sustituye
 `[NUMBER]` (y en dynroute `[INPUT]`, `[DID]`, `[NOMBRE]`) y cualquier `${...}` por el valor del canal
@@ -387,7 +387,7 @@ suyo (se cambia en *Settings → Asterisk PJSIP Settings*).
 **Seguridad (corregido en este fork):**
 
 - Contraseñas fijas del original en `res_mysql.conf` y `cbmysql.conf`: quedaron en blanco.
-- Contraseñas a la vista: `install_amp`, `apply_conf.sh`, `issabelpbx_setting`, `retrieve_conf`,
+- Contraseñas a la vista: `install_amp`, `apply_conf.sh`, `tlaniapbx_setting`, `retrieve_conf`,
   `bootstrap.php` y los mensajes de error de conexión a AMI de core y de los módulos ya no
   las muestran ni las escriben en el log.
 - Inyección SQL en `callback` y en todo el reporte de `cdr`: filtros con *placeholders*,
@@ -395,7 +395,7 @@ suyo (se cambia en *Settings → Asterisk PJSIP Settings*).
 - Inyección de comandos:
   - `ipbx_ami_update()` armaba un `sed` con la contraseña de AMI; ahora reescribe
     `manager.conf` en PHP.
-  - `install_amp` pasaba la contraseña sin comillas a `issabelpbx_setting`.
+  - `install_amp` pasaba la contraseña sin comillas a `tlaniapbx_setting`.
   - `apply_conf.sh` hacía `source` de `amportal.conf`; ahora lo lee como datos.
   - `enumlookup.agi` usaba comillas invertidas con un número sin escapar.
 - Contraseñas con caracteres especiales (`/ & \ | @ : ? # %`, espacios, comillas) funcionan en
@@ -412,9 +412,9 @@ suyo (se cambia en *Settings → Asterisk PJSIP Settings*).
 
 - El controlador `rqlite` (`build/5.0/files/rqlite.php`, solo para `AMPDBENGINE=rqlite`) no
   está portado a PHP 8 y el spec no lo instala.
-- Sin inicio de sesión único desde la interfaz de Issabel hacia `/admin` hasta que se porte el
+- Sin inicio de sesión único desde la interfaz de Tlania hacia `/admin` hasta que se porte el
   repositorio del módulo `pbx`.
-- `issabel-framework` instala `/etc/yum.repos.d/Issabel5.repo`, que habilita en EL10 un
+- `tlania-framework` instala `/etc/yum.repos.d/Issabel5.repo`, que habilita en EL10 un
   repositorio con paquetes el8; se corrige en el repositorio `framework`.
 - Con systemd, `amportal stop/restart` detiene Asterisk con `systemctl stop`, que corta las
   llamadas activas en lugar de esperar a que terminen.
@@ -426,7 +426,7 @@ suyo (se cambia en *Settings → Asterisk PJSIP Settings*).
 Componentes y créditos
 ----
 
-IssabelPBX usa, entre otros: [Asterisk], [Pear DB], [Pear Console::Getopt], [jQuery],
+TlaniaPBX usa, entre otros: [Asterisk], [Pear DB], [Pear Console::Getopt], [jQuery],
 [CDR (Call Detail Records) Application] (de Arezqui Belaid, GPL; depende de JPGraph, QPL),
 [CssMin] (MIT), los helpers/librerías de [Codeigniter] y el [Silk Icon Set] (Mark James,
 Creative Commons Attribution 2.5).

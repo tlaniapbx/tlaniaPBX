@@ -1,4 +1,4 @@
-# IssabelPBX language template for asterisk info
+# TlaniaPBX language template for asterisk info
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""
@@ -134,7 +134,7 @@ msgstr ""
 msgid ""
 "Custom Extensions provides you with a facility to register any custom "
 "extensions or feature codes that you have created in a custom file and "
-"IssabelPBX doesn't otherwise know about them. This allows the Extension "
+"TlaniaPBX doesn't otherwise know about them. This allows the Extension "
 "Registry to be aware of your own extensions so that it can detect conflicts "
 "or report back information about your custom extensions to other modules "
 "that may make use of the information. You should not put extensions that you "
@@ -152,7 +152,7 @@ msgstr ""
 
 msgid ""
 "This is the Extension or Feature Code you are using in your dialplan that "
-"you want the IssabelPBX Extension Registry to be aware of."
+"you want the TlaniaPBX Extension Registry to be aware of."
 msgstr ""
 
 msgid ""

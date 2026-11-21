@@ -58,7 +58,7 @@ class Superfecta_Cache extends superfecta_base {
             $sql = "SELECT callerid FROM superfectacache WHERE number = '$thenumber'";
             $sres = $this->db->getOne($sql);
             if (DB::IsError($sres)) {
-                die_issabelpbx("Error: " . $sres->getMessage() . "<br>");
+                die_tlaniapbx("Error: " . $sres->getMessage() . "<br>");
             }
 
             //check to see if there is a valid return and that it's not numeric

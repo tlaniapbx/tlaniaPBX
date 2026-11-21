@@ -7,11 +7,11 @@ $out .= '<div id="header">';
 $out .= '<nav class="navbar has-shadow is-dark is-fixed-top" aria-label="main navigation">';
 //logo del lado izquierdo
 $out .= '<div class="navbar-brand">'
-	. "<a class='navbar-item' href='".htmlspecialchars(ipbx_brand_link('BRAND_IMAGE_ISSABELPBX_LINK_LEFT'), ENT_QUOTES)."'>";
+	. "<a class='navbar-item' href='".htmlspecialchars(ipbx_brand_link('BRAND_IMAGE_TLANIAPBX_LINK_LEFT'), ENT_QUOTES)."'>";
 
 $out .= '<img src="' . $amp_conf['BRAND_IMAGE_TANGO_LEFT']
-    . '" alt="' . $amp_conf['BRAND_ISSABELPBX_ALT_LEFT']
-    . '" title="' . $amp_conf['BRAND_ISSABELPBX_ALT_LEFT']
+    . '" alt="' . $amp_conf['BRAND_TLANIAPBX_ALT_LEFT']
+    . '" title="' . $amp_conf['BRAND_TLANIAPBX_ALT_LEFT']
     . '" id="MENU_BRAND_IMAGE_TANGO_LEFT" /></a>';
 
 $out .= '<a id="button_reload" href="#" data-button-icon-primary="ui-icon-gear" class="mt-2 button is-danger animate__animated animate__tada">' . __("Apply Config") .'</a>';
@@ -24,10 +24,10 @@ $out .= '<a role="button" class="navbar-burger" aria-label="menu" aria-expanded=
 $out .= '  <div id="mainnavbar" class="navbar-menu">
     <div class="navbar-start">';
 
-// Si issabelpbx_menu.conf existe, usarlo para definir/redefinir categorías
+// Si tlaniapbx_menu.conf existe, usarlo para definir/redefinir categorías
 //
-if ($amp_conf['USE_ISSABELPBX_MENU_CONF']) {
-    $fd = $amp_conf['ASTETCDIR'].'/issabelpbx_menu.conf';
+if ($amp_conf['USE_TLANIAPBX_MENU_CONF']) {
+    $fd = $amp_conf['ASTETCDIR'].'/tlaniapbx_menu.conf';
     if (file_exists($fd)) {
         $favorites = @parse_ini_file($fd,true);
         if ($favorites !== false) foreach ($favorites as $menuitem => $setting) {
@@ -59,7 +59,7 @@ if ($amp_conf['USE_ISSABELPBX_MENU_CONF']) {
                 }
             }
         } else {
-            issabelpbx_log('IPBX_LOG_ERROR', __("Syntax error in your issabelpbx_menu.conf file"));
+            tlaniapbx_log('IPBX_LOG_ERROR', __("Syntax error in your tlaniapbx_menu.conf file"));
         }
     }
 }
@@ -68,7 +68,7 @@ if ($amp_conf['USE_ISSABELPBX_MENU_CONF']) {
 // TODO: estas categorías no son localizables
 //
 $menu = array();
-if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf no definido
+if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && tlaniapbx_menu.conf no definido
     if (empty($favorites)) foreach ($ipbx_menu as $mod => $deets) {
         switch(strtolower($deets['category'])) {
         case 'admin':

@@ -12,14 +12,14 @@ extensions widly used)
 
 1) Creating the initial tables
 ------------------------------
-The first step will be creating a default "database" for issabelpbx to use. We cannot use the 
+The first step will be creating a default "database" for tlaniapbx to use. We cannot use the 
 standard newinstall.sql file, because of these reasons:
 
 a) Syntax for auto_increment is (for example)
 	  `id` integer NOT NULL PRIMARY KEY AUTOINCREMENT
    ALL OTHER FORMS WILL NOT WORK. Note that this code is supported
    by php5, but php4 does not like AUTOINCREMENT since it uses AUTO_INCREMENT.
-   Look at the install.php of the IssabelPBX modules to see a work-around.
+   Look at the install.php of the TlaniaPBX modules to see a work-around.
 b) Only  one primary key per table is supported
 c) ALTER is not supported (really? I am not sure)
 d) SUBSTRING is not supported
@@ -34,17 +34,17 @@ standard file for mysql, execept of this changes:
 
 
 To create the initial DB run this command:
-	cat newinstall.sqlite.sql | sqlite3 /var/lib/asterisk/issabelpbx.db
+	cat newinstall.sqlite.sql | sqlite3 /var/lib/asterisk/tlaniapbx.db
 
 
-2) Configuring issabelpbx to use sqlite3 instead of mysql
+2) Configuring tlaniapbx to use sqlite3 instead of mysql
 ------------------------------------------------------
 You will need to add 2 new entries in /etc/amportal.conf:
 
 	AMPDBENGINE=sqlite3
-	AMPDBFILE=/var/lib/asterisk/issabelpbx.db
+	AMPDBFILE=/var/lib/asterisk/tlaniapbx.db
 
-These new entries, will cause the following entries to be obsolete (you can safely remove them from amportal.conf/issabelpbx.conf):
+These new entries, will cause the following entries to be obsolete (you can safely remove them from amportal.conf/tlaniapbx.conf):
 	AMPDBHOST
 	AMPDBUSER
 	AMPDBPASS
@@ -52,8 +52,8 @@ These new entries, will cause the following entries to be obsolete (you can safe
 That's it. Be sure that apache (or whatever web server you are using) has
 write access to the sqlite3 databse file. Usually, these commands will be enough:
 
-	chown www-data.www-data /var/lib/asterisk/issabelpbx.db
-	chmod g+rw /var/lib/issabelpbx/issabelpbx.db
+	chown www-data.www-data /var/lib/asterisk/tlaniapbx.db
+	chmod g+rw /var/lib/tlaniapbx/tlaniapbx.db
 
 You also must confirm that the web server has write access to the library
 as well:

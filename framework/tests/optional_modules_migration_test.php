@@ -96,7 +96,7 @@ echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 }
 
 /* ---- child ---- */
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 if (!defined('DB_FETCHMODE_ASSOC')) {
 	define('DB_FETCHMODE_ASSOC', 2);
 }
@@ -117,7 +117,7 @@ case 'motif':
 	}
 	$db = new StubDB();
 	$died = null;
-	function die_issabelpbx($m) { $GLOBALS['died'] = $m; throw new Exception($m); }
+	function die_tlaniapbx($m) { $GLOBALS['died'] = $m; throw new Exception($m); }
 	function sql($s, $t = 'query', $m = null) { $GLOBALS['db']->q[] = $s; return array(); }
 	$amp_conf = array('AMPDBENGINE' => 'mysqli', 'ASTETCDIR' => $scratch);
 	ob_start();
@@ -126,7 +126,7 @@ case 'motif':
 	} catch (Exception $e) {
 	}
 	$out = ob_get_clean();
-	check('motif install: AMPDBENGINE=mysqli is accepted (no die_issabelpbx)', $died === null, (string)$died);
+	check('motif install: AMPDBENGINE=mysqli is accepted (no die_tlaniapbx)', $died === null, (string)$died);
 	check('motif install: the motif table is created', (bool)preg_grep('/CREATE TABLE IF NOT EXISTS `motif`/', $db->q));
 	break;
 
@@ -272,7 +272,7 @@ case 'dahdiconfig':
 		&& strpos($cards, "is_readable(\$amp_conf['DAHDIMODULESLOC']) ? file_get_contents(\$amp_conf['DAHDIMODULESLOC']) : ''") !== false);
 	$page = file_get_contents($root.'/dahdiconfig/page.dahdi.php');
 	check('dahdiconfig page: brand and dahdi version read without undefined keys',
-		strpos($page, "!empty(\$amp_conf['DASHBOARD_ISSABELPBX_BRAND'])") !== false
+		strpos($page, "!empty(\$amp_conf['DASHBOARD_TLANIAPBX_BRAND'])") !== false
 		&& strpos($page, "\$dahdi_info[1] ?? ''") !== false);
 	break;
 
@@ -294,7 +294,7 @@ case 'digium_phones':
 	}
 	$db = new StubDB();
 	$amp_conf = array('AMPWEBROOT' => $scratch);
-	function die_issabelpbx($m) { throw new Exception($m); }
+	function die_tlaniapbx($m) { throw new Exception($m); }
 	require $root.'/digium_phones/functions.inc.php';
 	require_once $root.'/digium_phones/classes/digium_phones.php';
 	$rc = new ReflectionClass('digium_phones');

@@ -6,7 +6,7 @@ Generado 2026-11-15, HEAD `bca33d33`, rama `modernization`. Fuente: `git ls-file
 
 - **Archivos versionados: 1921** — ninguno sin clasificar.
 - PHP instalable/versionado: **571** (`.php`); el estándar phpcs cubre además `.inc/.agi/.module` (mismo lenguaje).
-- Árboles en top-level: **82** (81 módulos de aplicación + `build/` legacy, incluyendo `framework/` — núcleo: generador de dialplan, install_amp, librerías, PEAR vendor) + `issabelPBX.spec` (empaquetado raíz).
+- Árboles en top-level: **82** (81 módulos de aplicación + `build/` legacy, incluyendo `framework/` — núcleo: generador de dialplan, install_amp, librerías, PEAR vendor) + `tlaniaPBX.spec` (empaquetado raíz).
 
 ## Por extensión (top 25)
 

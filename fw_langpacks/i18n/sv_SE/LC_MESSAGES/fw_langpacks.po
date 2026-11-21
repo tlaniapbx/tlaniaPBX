@@ -13,12 +13,12 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX Swedish language for fw_langpacks
+# TlaniaPBX Swedish language for fw_langpacks
 # Copyright (C) 2009, 2010 Mikael Carlsson
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX\n"
+"Project-Id-Version: TlaniaPBX\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2008-09-13 23:07+0100\n"
@@ -30,15 +30,15 @@ msgstr ""
 "X-Poedit-Language: Swedish\n"
 "X-Poedit-Country: SWEDEN\n"
 
-msgid "IssabelPBX Localization Updates"
-msgstr "IssabelPBX språkuppdatering"
+msgid "TlaniaPBX Localization Updates"
+msgstr "TlaniaPBX språkuppdatering"
 
 msgid "Admin"
 msgstr ""
 
 msgid ""
 "This module provides a facility to install new and updated localization "
-"translations for all components in IssabelPBX. Localization i18n translations "
+"translations for all components in TlaniaPBX. Localization i18n translations "
 "are still kept with each module and other components such as the User Portal "
 "(ARI). This provides an easy ability to bring all components up-to-date "
 "without the need of publishing dozens of modules for every minor change. The "
@@ -46,7 +46,7 @@ msgid ""
 "will not consider the current version you are running."
 msgstr ""
 "Denna modul installerar nya och uppdaterade översättningar för alla "
-"komponeneter i IssabelPBX. Översättningar finns fortfarande i varje modul och i "
+"komponeneter i TlaniaPBX. Översättningar finns fortfarande i varje modul och i "
 "andra komponenter såsom ARI. Denna modul gör det enkelt att uppdatera "
 "översättningar utan att publicera uppdatering för moduler"
 

@@ -1,11 +1,11 @@
 # MODERNIZATION_STATUS — continuidad entre sesiones
 
-> Verificar contra el estado real de Git antes de continuar: `git -C issabelPBX status --short --branch && git log -1 --oneline`. Nunca asumir que una tarea está terminada porque aparece aquí (misión §17). Estados permitidos (misión §15): **Verificado**, **Corregido, pendiente de validación**, **No probado**, **Bloqueado**, **No compatible**.
+> Verificar contra el estado real de Git antes de continuar: `git -C tlaniaPBX status --short --branch && git log -1 --oneline`. Nunca asumir que una tarea está terminada porque aparece aquí (misión §17). Estados permitidos (misión §15): **Verificado**, **Corregido, pendiente de validación**, **No probado**, **Bloqueado**, **No compatible**.
 
 Última actualización: 2026-11-19 (cierre de documentación, tras la validación en el servidor real y la CI). Este documento reemplaza el "informe final" anterior, que marcaba como cumplidos criterios sin evidencia (registro PJSIP, actualización RPM, escenarios esenciales).
 
 ## Objetivo actual
-Modernización integral de issabelPBX para Tlania: AlmaLinux 10 x86_64 / Asterisk 24 / PHP 8.5 (piso 8.3) / MariaDB 11.8 / Apache 2.4 + PHP-FPM / PJSIP / CDR-CEL ODBC / systemd / RPM-DNF.
+Modernización integral de tlaniaPBX para Tlania: AlmaLinux 10 x86_64 / Asterisk 24 / PHP 8.5 (piso 8.3) / MariaDB 11.8 / Apache 2.4 + PHP-FPM / PJSIP / CDR-CEL ODBC / systemd / RPM-DNF.
 
 El trabajo de código está terminado y validado en Docker y en un servidor real AlmaLinux 10. **No se declara compatibilidad total**: quedan pruebas que necesitan cosas que el laboratorio no tiene (ver Pendientes).
 
@@ -53,7 +53,7 @@ El trabajo de código está terminado y validado en Docker y en un servidor real
 Commits `32d5a185` y `f8f98e10` (ver TEST_RESULTS.md, "Revisión y verificación en Docker"):
 - TD-32 (cron aleatorio de colas) **seguía roto** tras `8687b080`; corregido y cubierto por `framework/tests/queues_cron_test.php` (RED 9 fallos → GREEN); verificado en runtime (crontab `38 21 25 3 * ... --id=800`).
 - `tests/sipp/mission_scenarios.sh`: preflight contra datos ajenos, limpieza acotada, clave por `MYSQL_PWD`, sondeos en lugar de esperas fijas. 15/15 PASS en dos corridas.
-- Smoke 27/27 en `issabel-dev`. Contra `issabel-runtime` las llamadas SIPp del smoke fallan porque el endpoint de prueba `sipp` de la imagen se identifica por `172.30.0.0/24` y ese stack usa `172.31.0.0/24` (configuración de laboratorio, no del producto).
+- Smoke 27/27 en `tlania-dev`. Contra `tlania-runtime` las llamadas SIPp del smoke fallan porque el endpoint de prueba `sipp` de la imagen se identifica por `172.30.0.0/24` y ese stack usa `172.31.0.0/24` (configuración de laboratorio, no del producto).
 
 ## Pendientes
 
@@ -61,7 +61,7 @@ Ninguno de código abierto. Quedan pruebas que necesitan algo que el laboratorio
 
 | Pendiente | Qué hace falta |
 |---|---|
-| Migración desde Issabel en EL8 | un respaldo de un servidor EL8 |
+| Migración desde Tlania en EL8 | un respaldo de un servidor EL8 |
 | DAHDI con hardware (TD-13) | una tarjeta DAHDI. Sin tarjeta ya se verificó en la VM: compila, carga, crea spans dinámicos, la GUI los muestra y descarga limpio; faltan los drivers de tarjetas |
 | Teléfonos Digium serie D (TD-15) | un teléfono; DPMA 3.6.13 existe para Asterisk 24 |
 | Correo hacia Internet | un relay de salida (el correo se validó dentro de la red: puerto 587, webmail, fax a correo). Ya se validaron la llamada saliente real por una pasarela SIP y WebRTC con un navegador real (2026-11-19, ver install-el10/12-pruebas-modulos.md); falta un proveedor SIP de Internet |
@@ -71,10 +71,10 @@ Fuera de alcance: `callcenter` (archivado upstream).
 ## Decisiones tomadas (2026-11-17)
 
 1. **TD-16** (partir `core/functions.inc.php`, 9.4k líneas): diferido. No hay defecto funcional asociado y es la mayor superficie de regresión del producto; se aborda solo con cobertura de pruebas previa por área.
-2. **`issabelpbx-mysql-lookup`**: se acepta la segunda conexión por búsqueda (cada AGI es un proceso: no hay caché entre invocaciones; el costo es una conexión local).
+2. **`tlaniapbx-mysql-lookup`**: se acepta la segunda conexión por búsqueda (cada AGI es un proceso: no hay caché entre invocaciones; el costo es una conexión local).
 3. **`.ipbx-orig` en instalación nueva**: no se crea. Lo reemplazado son los ejemplos del paquete de Asterisk, reproducibles desde el paquete; en actualizaciones los archivos editados se conservan y la versión nueva va como `.ipbxnew`.
 4. **DAHDI con hardware real (TD-13)**: el build EL10 compila y el módulo carga y funciona con spans dinámicos en la VM (2026-11-19); la validación de los drivers de tarjetas queda para el equipo con hardware.
-5. **Laboratorio**: el endpoint de prueba `sipp` de la imagen identifica `172.30.0.0/24`; el smoke se corre en `issabel-dev` y las baterías en `issabel-runtime` (limitación solo del laboratorio).
+5. **Laboratorio**: el endpoint de prueba `sipp` de la imagen identifica `172.30.0.0/24`; el smoke se corre en `tlania-dev` y las baterías en `tlania-runtime` (limitación solo del laboratorio).
 6. **Publicación**: `main` = `modernization` en el fork, por fast-forward tras cada commit (autorizado por el humano).
 
 ## Decisiones tomadas (2026-11-19)
@@ -87,4 +87,4 @@ Fuera de alcance: `callcenter` (archivado upstream).
 Prueba de migración desde un Issabel EL8, cuando haya un respaldo. Después, las validaciones de hardware de la tabla de pendientes, a medida que haya equipos.
 
 ## Historial
-Detalle de las olas anteriores (SEC, F4-A..E, entrega con 4 PRs apilados por área y fast-forward de `main`): CHANGELOG.md, COMMITS.md y `odd/tasks/issabelpbx-modernization.md` (nivel workspace).
+Detalle de las olas anteriores (SEC, F4-A..E, entrega con 4 PRs apilados por área y fast-forward de `main`): CHANGELOG.md, COMMITS.md y `odd/tasks/tlaniapbx-modernization.md` (nivel workspace).

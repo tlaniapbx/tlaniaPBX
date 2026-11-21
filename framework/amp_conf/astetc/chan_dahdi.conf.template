@@ -15,7 +15,7 @@
 [channels]
 language=en
 
-; include dahdi extensions defined in IssabelPBX
+; include dahdi extensions defined in TlaniaPBX
 #include chan_dahdi_additional.conf
 
 ; XTDM20B Port #1,2 plugged into PSTN

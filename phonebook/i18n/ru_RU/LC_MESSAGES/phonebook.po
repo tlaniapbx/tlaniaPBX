@@ -1,4 +1,4 @@
-# Russian IssabelPBX ver. translation
+# Russian TlaniaPBX ver. translation
 # Copyright (c) 2006-2008 PostMet Corporation
 # This file is distributed under the same license as the IssabelPBX package.
 # Alexander Kozyrev <ceo@postmet.com>, Sergey Nikolayev <sergey@postmet.com>, 2006-2008.
@@ -125,8 +125,8 @@ msgstr "Телефонная книга"
 msgid "Admin"
 msgstr "Администратор"
 
-msgid "Provides a phonebook for IssabelPBX, it can be used as base for Caller ID Lookup and Speed Dial"
-msgstr "Предоставляет телефонную книгу для IssabelPBX, она может быть использована как база для поиска по Caller ID и быстрого набора"
+msgid "Provides a phonebook for TlaniaPBX, it can be used as base for Caller ID Lookup and Speed Dial"
+msgstr "Предоставляет телефонную книгу для TlaniaPBX, она может быть использована как база для поиска по Caller ID и быстрого набора"
 
 msgid "Asterisk Phonebook"
 msgstr "Телефонная книга Asterisk"

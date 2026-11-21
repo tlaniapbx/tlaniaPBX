@@ -3,8 +3,8 @@
 //  Copyright 2013 Schmooze Com Inc.
 //  Copyright 2022 Issabel Foundation
 
-if(is_file("issabel_issabelpbx_auth.php")) {
-    require_once("issabel_issabelpbx_auth.php");
+if(is_file("tlania_tlaniapbx_auth.php")) {
+    require_once("tlania_tlaniapbx_auth.php");
 }
 
 //establecer variables
@@ -100,9 +100,9 @@ if (isset($_REQUEST['handler'])) {
     }
 }
 
-// llamar a bootstrap.php a través de issabelpbx.conf
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-           include_once('/etc/asterisk/issabelpbx.conf');
+// llamar a bootstrap.php a través de tlaniapbx.conf
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+           include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 /* Si hay una petición de acción, normalmente se está haciendo algún tipo de actualización.
@@ -233,7 +233,7 @@ if(!$admin_auth && $display=='modules') {
 }
 
 
-// No se permite el acceso directo si no lo permite la seguridad de issabel
+// No se permite el acceso directo si no lo permite la seguridad de tlania
 if(isset($allow_direct_access)) {
     if($allow_direct_access==0) {
         $display = 'noaccess';
@@ -363,7 +363,7 @@ switch($display) {
 	    if($username != '' || $password != '') {
             $ip = whatsMyIP();
             if($ip!='') {
-	            issabelpbx_log(IPBX_LOG_SECURITY, "Invalid Login ($username) from $ip");
+	            tlaniapbx_log(IPBX_LOG_SECURITY, "Invalid Login ($username) from $ip");
             }
 	    }
 

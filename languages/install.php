@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 
@@ -24,7 +24,7 @@ foreach($sql as $t=>$s){
     if(preg_match("/mysql/",$amp_conf["AMPDBENGINE"]))  { $s.=" DEFAULT CHARSET=utf8mb4";   }
 	$check = $db->query($s);
 	if(DB::IsError($check)) {
-		die_issabelpbx("Can not create $t table\n");
+		die_tlaniapbx("Can not create $t table\n");
 	}
 }
 

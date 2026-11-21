@@ -6,7 +6,7 @@
 # the Free Software Foundation.
 # amportal config parser for retrieve_*.pl
 
-# misma decodificación que load_amportal_conf de issabelpbx_engine: se quitan las comillas envolventes; de lo
+# misma decodificación que load_amportal_conf de tlaniapbx_engine: se quitan las comillas envolventes; de lo
 # contrario se descartan los espacios finales (uno escapado se queda) y \c -> c
 sub amportal_unescape
 {

@@ -1,5 +1,5 @@
 <?php /* $Id$ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 ?>
 
 <script src='/admin/modules/core/assets/js/extensions/copy2clipboard.js'></script>

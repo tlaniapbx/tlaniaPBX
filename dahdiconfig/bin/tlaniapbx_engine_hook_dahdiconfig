@@ -2,7 +2,7 @@
 # Este script se llama cuando el usuario ejecuta 'amportal start/stop/chown'
 #
 # El motor lo carga (source) como root solo desde la copia del paquete, propiedad de root, en
-# /usr/libexec/issabelpbx. DAHDIEXEC y los demás ajustes DAHDI* vienen de
+# /usr/libexec/tlaniapbx. DAHDIEXEC y los demás ajustes DAHDI* vienen de
 # amportal.conf, que el usuario asterisk (la GUI web) puede modificar, así que como root:
 #  - DAHDIEXEC se ejecuta solo cuando él y cada directorio por encima pertenecen a root
 #    y nadie más puede escribirlos (dahdiconfig_trusted_path), y se ejecuta la ruta resuelta;

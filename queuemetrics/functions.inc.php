@@ -1,6 +1,6 @@
 <?php /* $Id */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2013 Schmooze Com Inc.
 //
 function queuemetrics_hookGet_config($engine) {
@@ -89,7 +89,7 @@ function queuemetrics_put_details($options) {
     $ret = $db->executeMultiple($sql, $data);
     
     if($db->IsError($ret)) {
-            die_issabelpbx($ret->getDebugInfo()."\n".$ret->getUserInfo()."\n".$db->last_query);
+            die_tlaniapbx($ret->getDebugInfo()."\n".$ret->getUserInfo()."\n".$db->last_query);
         }
     return TRUE;
 }
@@ -105,7 +105,7 @@ function queuemetrics_get_details($keyword = '') {
 
     $res = $db->getAll($sql, DB_FETCHMODE_ASSOC);
         if($db->IsError($res)) {
-                die_issabelpbx($res->getDebugInfo());
+                die_tlaniapbx($res->getDebugInfo());
         }
 
         return (isset($keyword) && $keyword != '') ? $res[0] : $res;    

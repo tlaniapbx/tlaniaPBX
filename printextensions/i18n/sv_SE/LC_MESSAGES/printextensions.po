@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX printextensions\n"
+"Project-Id-Version: TlaniaPBX printextensions\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2016-01-06 11:52-0800\n"
 "PO-Revision-Date: 2008-10-12 15:07+0100\n"
@@ -32,7 +32,7 @@ msgid "Extension"
 msgstr "Anknytning/funktionskod"
 
 #: page.printextensions.php:55
-msgid "IssabelPBX Extension Layout"
+msgid "TlaniaPBX Extension Layout"
 msgstr "Anknytningar och funktionskoder"
 
 #: page.printextensions.php:111

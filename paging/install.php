@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //solo para traducción
 if (false) {
 __("Intercom prefix");
@@ -34,12 +34,12 @@ unset($fcc);
 $sql = "DROP TABLE IF EXISTS paging_phones";
 $result = $db->query($sql);
 if(DB::IsError($result)) {
-	die_issabelpbx($result->getDebugInfo());
+	die_tlaniapbx($result->getDebugInfo());
 }
 $sql = "DROP TABLE IF EXISTS paging_overview";
 $result = $db->query($sql);
 if(DB::IsError($result)) {
-	die_issabelpbx($result->getDebugInfo());
+	die_tlaniapbx($result->getDebugInfo());
 }
 
 $sql = "CREATE TABLE IF NOT EXISTS paging_groups 
@@ -49,7 +49,7 @@ $sql = "CREATE TABLE IF NOT EXISTS paging_groups
 	)";
 $result = $db->query($sql);
 if(DB::IsError($result)) {
-	die_issabelpbx($result->getDebugInfo());
+	die_tlaniapbx($result->getDebugInfo());
 }
 
 // Crear la tabla usada para cambiar los valores predeterminados y personalizar
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS `paging_autoanswer` (
 )";
 $result = $db->query($sql);
 if(DB::IsError($result)) {
-	die_issabelpbx($result->getDebugInfo());
+	die_tlaniapbx($result->getDebugInfo());
 }
 
 // actualización de la versión 1.6
@@ -75,7 +75,7 @@ if(DB::IsError($check)) {
 	$sql = "DROP TABLE IF EXISTS paging_config;";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	
 	$sql = "CREATE TABLE IF NOT EXISTS paging_config 
@@ -87,14 +87,14 @@ if(DB::IsError($check)) {
 		)";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 
 	// insertar valores predeterminados
 	$sql = "INSERT INTO paging_config (page_group, force_page, duplex, description)  SELECT DISTINCT page_number, 0, 0, '' FROM paging_groups";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 }
 
@@ -129,7 +129,7 @@ if (DB::IsError($result)) {
 	$sql = "ALTER TABLE paging_config ADD duplex INTEGER(1) NOT NULL default '0'";
 	$results = $db->query($sql);
 	if(DB::IsError($results)) {
-	        die_issabelpbx($results->getMessage());
+	        die_tlaniapbx($results->getMessage());
 	}
 }
 
@@ -141,7 +141,7 @@ if (DB::IsError($result)) {
 	$sql = "ALTER TABLE paging_config ADD description VARCHAR(255) NOT NULL default ''";
 	$results = $db->query($sql);
 	if(DB::IsError($results)) {
-	        die_issabelpbx($results->getMessage());
+	        die_tlaniapbx($results->getMessage());
 	}
 }
 // Asegurar que las claves primarias estén definidas, originalmente no lo estaban. No comprobar el error,

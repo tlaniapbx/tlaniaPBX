@@ -5,12 +5,12 @@
 #
 # This translation is a culmination of the hard work of
 # several outstanding individuals, which started in 2009 with the 
-# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi 
-# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+# first-ever Japanese localization of TlaniaPBX by Kenichi Fukaumi 
+# and Kazuhiro Tokuyama (TlaniaPBX Japanized Project).
 #
 # Beginning in 2013, with the approval of the original authors, 
 # QLOOG undertook a large scale overhaul of the translation to 
-# expand it for compatibility with IssabelPBX 2.11. Our work is, 
+# expand it for compatibility with TlaniaPBX 2.11. Our work is, 
 # of course, released under the same GPLv2 license as IssabelPBX. 
 # We only ask that you kindly retain these credits in honor of 
 # the time and effort that all of us have contributed. Enjoy!
@@ -30,12 +30,12 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for cdr
+# TlaniaPBX language template for cdr
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.10.0.7\n"
+"Project-Id-Version: TlaniaPBX 2.10.0.7\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2015-03-10 07:28+1000\n"
 "PO-Revision-Date: 2014-05-28 17:28+0200\n"
@@ -473,12 +473,12 @@ msgid ""
 "Setting this true will enable the CDR module to drill down on CEL data for "
 "each CDR. Although the CDR module will assure there is a CEL table "
 "available, the reporting functionality in Asterisk and associated ODBC "
-"database and CEL configuration must be done outside of IssabelPBX either by the "
+"database and CEL configuration must be done outside of TlaniaPBX either by the "
 "user or at the Distro level."
 msgstr ""
 "trueに設定すると、CDRごとにCDRモジュールがCELデータを深堀することを可能にしま"
 "す。CDRモジュールは、利用できるCELテーブルの有無を確証しますが、Asteriskのレ"
-"ポーティング機能や関連するODBCデータベース、又はCELの設定はIssabelPBXの外部で完"
+"ポーティング機能や関連するODBCデータベース、又はCELの設定はTlaniaPBXの外部で完"
 "結する為、ユーザー、若しくはディストリビューションレベルで行う必要がありま"
 "す。"
 

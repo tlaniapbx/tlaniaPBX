@@ -1,4 +1,4 @@
-# Russian IssabelPBX ver. translation
+# Russian TlaniaPBX ver. translation
 # Copyright (c) 2006-2008 PostMet Corporation
 # This file is distributed under the same license as the IssabelPBX package.
 # Alexander Kozyrev <ceo@postmet.com>, Sergey Nikolayev <sergey@postmet.com>, 2006-2008.
@@ -24,8 +24,8 @@ msgstr "Приложения"
 msgid "Applications"
 msgstr "Приложения"
 
-msgid "Adds the ability to create feature codes that can go to any IssabelPBX destination (such as an IVR or queue)"
-msgstr "Добавляет возможность создания функциональных кодов, которые могут быть направлены на любое направление IssabelPBX (например, IVR или очередь)"
+msgid "Adds the ability to create feature codes that can go to any TlaniaPBX destination (such as an IVR or queue)"
+msgstr "Добавляет возможность создания функциональных кодов, которые могут быть направлены на любое направление TlaniaPBX (например, IVR или очередь)"
 
 msgid "Add Misc Application"
 msgstr "Добавить приложение"
@@ -33,8 +33,8 @@ msgstr "Добавить приложение"
 msgid "Edit Misc Application"
 msgstr "Редактировать приложение"
 
-msgid "Misc Applications are for adding feature codes that you can dial from internal phones that go to various destinations available in IssabelPBX. This is in contrast to the <strong>Misc Destinations</strong> module, which is for creating destinations that can be used by other IssabelPBX modules to dial internal numbers or feature codes."
-msgstr "Приложения предназначены для добавления функциональных кодов, которые можно набрать с внутренних телефонов и которые направляют на различные направления, доступные в IssabelPBX. Это в отличие от модуля <strong>Misc Destinations</strong>, который предназначен для создания направлений, которые могут быть использованы другими модулями IssabelPBX для набора внутренних номеров или функциональных кодов."
+msgid "Misc Applications are for adding feature codes that you can dial from internal phones that go to various destinations available in TlaniaPBX. This is in contrast to the <strong>Misc Destinations</strong> module, which is for creating destinations that can be used by other TlaniaPBX modules to dial internal numbers or feature codes."
+msgstr "Приложения предназначены для добавления функциональных кодов, которые можно набрать с внутренних телефонов и которые направляют на различные направления, доступные в TlaniaPBX. Это в отличие от модуля <strong>Misc Destinations</strong>, который предназначен для создания направлений, которые могут быть использованы другими модулями TlaniaPBX для набора внутренних номеров или функциональных кодов."
 
 msgid "Conflicting Extensions"
 msgstr "Конфликтующие номера"

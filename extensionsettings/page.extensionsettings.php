@@ -1,5 +1,5 @@
 <?php /* $Id */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 // Copyright (C) 2008 Philippe Lindheimer & Bandwidth.com (plindheimer at bandwidth dot com)
 // Copyright (C) 2011 Mikael Carlsson (mickecarlsson at gmail dot com)
 //
@@ -32,7 +32,7 @@ global $active_modules;
 $html_txt = '<div class="content">';
 
 if (!$extdisplay) {
-        $html_txt .= '<h2>'.__("IssabelPBX Extension Settings").'</h2>';
+        $html_txt .= '<h2>'.__("TlaniaPBX Extension Settings").'</h2>';
 }
 $full_list = framework_check_extension_usage(true);
 // No desperdiciar llamadas a astman, obtener todas las claves de familia en una sola llamada

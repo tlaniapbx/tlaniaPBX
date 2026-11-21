@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 function miscapps_contexts() {
@@ -45,7 +45,7 @@ function miscapps_list($get_ext = false) {
 	$sql = "SELECT miscapps_id, description, dest FROM miscapps ORDER BY description ";
 	$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($results)) {
-		die_issabelpbx($results->getMessage()."<br><br>Error selecting from miscapps");	
+		die_tlaniapbx($results->getMessage()."<br><br>Error selecting from miscapps");	
 	}
 	
 	if ($get_ext) {
@@ -64,7 +64,7 @@ function miscapps_get($miscapps_id) {
 	$sql = "SELECT miscapps_id, description, ext, dest FROM miscapps WHERE miscapps_id = ".$db->escapeSimple($miscapps_id);
 	$row = $db->getRow($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($row)) {
-		die_issabelpbx($row->getMessage()."<br><br>Error selecting row from miscapps");	
+		die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from miscapps");	
 	}
 	
 	// queremos obtener la ext de featurecodes
@@ -83,7 +83,7 @@ function miscapps_add($description, $ext, $dest) {
 		"'".$db->escapeSimple($dest)."')";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 	//obtener id..
 	$sql = ( preg_match("/qlite/",$amp_conf["AMPDBENGINE"]) ? 'SELECT last_insert_rowid()' : 'SELECT LAST_INSERT_ID()');
@@ -104,7 +104,7 @@ function miscapps_delete($miscapps_id) {
 	$sql = "DELETE FROM miscapps WHERE miscapps_id = ".$db->escapeSimple($miscapps_id);
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 	
 	$fc = new featurecode('miscapps', 'miscapp_'.$miscapps_id);
@@ -120,7 +120,7 @@ function miscapps_edit($miscapps_id, $description, $ext, $dest, $enabled=true) {
 		"WHERE miscapps_id = ".$db->escapeSimple($miscapps_id);
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 	
 	$fc = new featurecode('miscapps', 'miscapp_'.$miscapps_id);

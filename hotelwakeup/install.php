@@ -41,7 +41,7 @@ $sql .= "PRIMARY KEY (maxretries))";
 $check = $db->query($sql);
 if (DB::IsError($check))
 {
-	die_issabelpbx( "Can not create hotelwakeup table: ".$sql." - ".$check->getMessage() .  "<br>");
+	die_tlaniapbx( "Can not create hotelwakeup table: ".$sql." - ".$check->getMessage() .  "<br>");
 }
 
 // crear la tabla hotelwakeup_calls si no existe
@@ -54,7 +54,7 @@ $sql .= "PRIMARY KEY (time))";
 $check = $db->query($sql);
 if (DB::IsError($check))
 {
-	die_issabelpbx( "Can not create hotelwakeup_calls table: ".$sql." - ".$check->getMessage() .  "<br>");
+	die_tlaniapbx( "Can not create hotelwakeup_calls table: ".$sql." - ".$check->getMessage() .  "<br>");
 }
 
 //revisar el estado de las columnas existentes en la tabla hotelwakup y cambiar/eliminar según se requiera
@@ -71,7 +71,7 @@ while($row = $res->fetchRow())
 		$check = $db->query($sql);
 		if (DB::IsError($check))
 		{
-			die_issabelpbx( "Can not update column ".$row[0].": " . $check->getMessage());
+			die_tlaniapbx( "Can not update column ".$row[0].": " . $check->getMessage());
 		}
 	}
 	else
@@ -81,7 +81,7 @@ while($row = $res->fetchRow())
 		$check = $db->query($sql);
 		if(DB::IsError($check))
 		{
-			die_issabelpbx( "Can not remove column ".$row[0].": " . $check->getMessage());
+			die_tlaniapbx( "Can not remove column ".$row[0].": " . $check->getMessage());
 		}
 		else
 		{
@@ -98,7 +98,7 @@ foreach($cols as $key=>$val)
 		$check = $db->query($sql);
 		if (DB::IsError($check))
 		{
-			// die_issabelpbx( "Can not add column ".$key.": " . $check->getMessage());
+			// die_tlaniapbx( "Can not add column ".$key.": " . $check->getMessage());
 		}
 		else
 		{
@@ -121,7 +121,7 @@ while($row = $res->fetchRow())
 		$check = $db->query($sql);
 		if (DB::IsError($check))
 		{
-			die_issabelpbx( "Can not update column ".$row[0].": " . $check->getMessage() .  "<br>");
+			die_tlaniapbx( "Can not update column ".$row[0].": " . $check->getMessage() .  "<br>");
 		}
 	}
 	else
@@ -131,7 +131,7 @@ while($row = $res->fetchRow())
 		$check = $db->query($sql);
 		if(DB::IsError($check))
 		{
-			die_issabelpbx( "Can not remove column ".$row[0].": " . $check->getMessage() .  "<br>");
+			die_tlaniapbx( "Can not remove column ".$row[0].": " . $check->getMessage() .  "<br>");
 		}
 		else
 		{
@@ -148,7 +148,7 @@ foreach($sc_cols as $key=>$val)
 		$check = $db->query($sql);
 		if (DB::IsError($check))
 		{
-			//die_issabelpbx( "Can not add column ".$key.": " . $check->getMessage() .  "<br>");
+			//die_tlaniapbx( "Can not add column ".$key.": " . $check->getMessage() .  "<br>");
 		}
 		else
 		{
@@ -166,7 +166,7 @@ $check = $db->query($sql);
 
 //  Se quitó la siguiente verificación porque impide la instalación si la consulta anterior no logra sobrescribir los valores existentes.
 //if (DB::IsError($check)) {
-//        die_issabelpbx( "Can not create default values in `hotelwakeup` table: " . $check->getMessage() .  "\n");
+//        die_tlaniapbx( "Can not create default values in `hotelwakeup` table: " . $check->getMessage() .  "\n");
 //}
 
 // Registrar el FeatureCode - Hotel Wakeup;

@@ -1,4 +1,4 @@
-### bosssecretary module for IssabelPBX
+### bosssecretary module for TlaniaPBX
 
 The boss-secretary module creates a special **ring group** which includes
 one or more "bosses" and one or more secretaries". When someone calls

@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db, $amp_conf;
 
@@ -63,7 +63,7 @@ $sql[] = 'CREATE TABLE IF NOT EXISTS `backup_template_details` (
             )';
 
 foreach($sql as $q) {
-    db_e($db->query($q), 'die_issabelpbx', 0, __("Can not create backup tables"));
+    db_e($db->query($q), 'die_tlaniapbx', 0, __("Can not create backup tables"));
 }
 unset($sql);
 //#5751
@@ -77,7 +77,7 @@ if($amp_conf["AMPDBENGINE"] == "mysqli") {
     //migración a 2.7
     $migrate=$db->getAll('show tables like "Backup"');
     if($db->IsError($migrate)) {
-        die_issabelpbx(__("Can't check for Backup table")."\n".$migrate->getMessage());
+        die_tlaniapbx(__("Can't check for Backup table")."\n".$migrate->getMessage());
     }
     if(count($migrate) > 0){//migra a la nueva estructura de backup
         $sql=$db->query('insert into backup (name, voicemail, recordings, configurations, cdr, fop, minutes, hours, days, months, weekdays, command, method, id) select * from Backup;');
@@ -127,7 +127,7 @@ if($amp_conf["AMPDBENGINE"] == "mysqli") {
                 $sql='UPDATE backup set '.$data;
                 $check = $db->query($sql);
                 if($db->IsError($check)) {
-                    die_issabelpbx(__('Can not migrate Backup table'));
+                    die_tlaniapbx(__('Can not migrate Backup table'));
                 }
 
                 out(__('Backup migration completed'));
@@ -682,14 +682,14 @@ if ($ex = 'N;') {
 }
 
 //corrección para #6083
-$full_issabelpbx_conf = $db->getOne('select path FROM backup_template_details '
-            . 'WHERE template_id = 2 AND path = "/etc/issabelpbx.conf"');
+$full_tlaniapbx_conf = $db->getOne('select path FROM backup_template_details '
+            . 'WHERE template_id = 2 AND path = "/etc/tlaniapbx.conf"');
 
-if ($full_issabelpbx_conf) {
-    sql('DELETE FROM backup_template_details WHERE type = "file" and path = "/etc/issabelpbx.conf" and template_id = 2');
+if ($full_tlaniapbx_conf) {
+    sql('DELETE FROM backup_template_details WHERE type = "file" and path = "/etc/tlaniapbx.conf" and template_id = 2');
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 // AMPBACKUPEMAILFROM
 //
@@ -704,5 +704,5 @@ $set['emptyok'] = 1;
 $set['name'] = 'Email "From:" Address';
 $set['description'] = 'The From: field for emails when using the backup email feature.';
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('AMPBACKUPEMAILFROM',$set,true);
+$tlaniapbx_conf->define_conf_setting('AMPBACKUPEMAILFROM',$set,true);
 //TODO: delete sudo option

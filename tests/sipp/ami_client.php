@@ -110,9 +110,9 @@ if ($mode === 'events') {
     exit(0);
 }
 
-// modos del framework: $astman viene del bootstrap de IssabelPBX (AMPMGRUSER)
-$bootstrap_settings['issabelpbx_auth'] = false;
-require '/etc/issabelpbx.conf';
+// modos del framework: $astman viene del bootstrap de TlaniaPBX (AMPMGRUSER)
+$bootstrap_settings['tlaniapbx_auth'] = false;
+require '/etc/tlaniapbx.conf';
 if (!$astman) { say('BOOTSTRAP: no $astman'); exit(4); }
 
 if ($mode === 'getvar') {

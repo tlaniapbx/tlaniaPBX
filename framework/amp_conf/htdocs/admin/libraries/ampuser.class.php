@@ -59,7 +59,7 @@ class ampuser {
         $sql = "SELECT username, password_sha1, extension_low, extension_high, deptname, sections FROM ampusers WHERE username = '".$db->escapeSimple($username)."'";
         $results = $db->getAll($sql);
         if($db->IsError($results)) {
-           die_issabelpbx($sql."<br>\n".$results->getMessage());
+           die_tlaniapbx($sql."<br>\n".$results->getMessage());
         }
 
         if (count($results) > 0) {

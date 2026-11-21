@@ -1,17 +1,17 @@
 <?php
 
-// Este archivo recopila las configuraciones de usuario del módulo de llamadas de despertador (Wakeup) de IssabelPBX
+// Este archivo recopila las configuraciones de usuario del módulo de llamadas de despertador (Wakeup) de TlaniaPBX
 // inicialmente el usuario las fijaba aquí, pero este archivo se ha
 // modificado para obtener las configuraciones de usuario desde el módulo
 // last edited Sept 26, 2011 by lgaetz
 
-// Incluir la configuración del bootstrap de IssabelPBX
-$bootstrap_settings['issabelpbx_auth'] = false;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-	include_once('/etc/asterisk/issabelpbx.conf');
+// Incluir la configuración del bootstrap de TlaniaPBX
+$bootstrap_settings['tlaniapbx_auth'] = false;
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+	include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
-//  Con el bootstrap de IssabelPBX, podemos reutilizar esta función que obtiene la configuración del módulo dada por el usuario
+//  Con el bootstrap de TlaniaPBX, podemos reutilizar esta función que obtiene la configuración del módulo dada por el usuario
 	$date = hotelwakeup_getconfig();
 
    	// ------------

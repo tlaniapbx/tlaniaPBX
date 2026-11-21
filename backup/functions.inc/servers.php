@@ -150,7 +150,7 @@ function backup_put_server($var) {
 	}
 	$ret = $db->query($sql, $sql_params);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
     // Si ya tenemos el id (edición), lo usa; de lo contrario usa PDO para obtener el último id insertado
@@ -161,7 +161,7 @@ function backup_put_server($var) {
 	$sql = 'DELETE FROM backup_server_details WHERE server_id = ?';
 	$ret = $db->query($sql, $var['id']);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
 	
@@ -220,7 +220,7 @@ function backup_put_server($var) {
 	$sql = $db->prepare('INSERT INTO backup_server_details (server_id, `key`, value) VALUES (?, ?, ?)');
 	$ret = $db->executeMultiple($sql, $data);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 	
 	return $var['id'];
@@ -281,7 +281,7 @@ function backup_get_server($id = '') {
 			$sql = 'SELECT * FROM backup_servers WHERE id = ?';
 			$ret = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
 			if ($db->IsError($ret)){
-				die_issabelpbx($ret->getDebugInfo());
+				die_tlaniapbx($ret->getDebugInfo());
 			}
 			
 			//devuelve un conjunto vacío si se ingresó un id inválido
@@ -293,7 +293,7 @@ function backup_get_server($id = '') {
 			$sql = 'SELECT `key`, value FROM backup_server_details WHERE server_id = ?';
 			$ret1 = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
 			if ($db->IsError($ret1)){
-				die_issabelpbx($ret1->getDebugInfo());
+				die_tlaniapbx($ret1->getDebugInfo());
 			}
 
 			foreach ($ret1 as $key => $r) {

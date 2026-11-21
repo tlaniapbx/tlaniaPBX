@@ -1,4 +1,4 @@
-# IssabelPBX language template for backup
+# TlaniaPBX language template for backup
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""
@@ -19,7 +19,7 @@ msgstr ""
 msgid "Admin"
 msgstr ""
 
-msgid "Backup & Restore for your IssabelPBX environment"
+msgid "Backup & Restore for your TlaniaPBX environment"
 msgstr ""
 
 msgid "Can not create backup tables"

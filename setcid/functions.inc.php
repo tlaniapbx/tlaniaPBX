@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2018 Issabel Foundation
 //    Copyright 2013 Schmooze Com Inc.
 //    Copyright 2008 by Moshe Brevda mbrevda=>gmail[com]
@@ -9,7 +9,7 @@ function setcid_get_config($engine) {
     global $ext;
     switch ($engine) {
         case 'asterisk':
-            //Lo de abajo se quitó en ISSABELPBX-6740; consultar antes de volver a agregarlo
+            //Lo de abajo se quitó en TLANIAPBX-6740; consultar antes de volver a agregarlo
             //$ext->addInclude('from-internal-additional', 'app-setcid');
             foreach (setcid_list() as $row) {
                     $ext->add('app-setcid',$row['cid_id'], '', new ext_noop('('.$row['description'].') Changing cid to '.$row['cid_name'].' <'. $row['cid_num'].'>'));
@@ -49,7 +49,7 @@ function setcid_list() {
     $sql = "SELECT cid_id, description, cid_name, cid_num, dest, variables FROM setcid ORDER BY description ";
     $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($results)) {
-        die_issabelpbx($results->getMessage()."<br><br>Error selecting from setcid");
+        die_tlaniapbx($results->getMessage()."<br><br>Error selecting from setcid");
     }
     return $results;
 }
@@ -75,7 +75,7 @@ function setcid_get($cid_id) {
     $sql = "SELECT cid_id, description, cid_name, cid_num, dest, variables FROM setcid WHERE cid_id = ".$db->escapeSimple($cid_id);
     $row = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($row)) {
-        die_issabelpbx($row->getMessage()."<br><br>Error selecting row from setcid");
+        die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from setcid");
     }
 
     return $row;
@@ -91,7 +91,7 @@ function setcid_add($description, $cid_name, $cid_num, $dest, $variables) {
         "'".$db->escapeSimple($dest)."')";
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -100,7 +100,7 @@ function setcid_delete($cid_id) {
     $sql = "DELETE FROM setcid WHERE cid_id = ".$db->escapeSimple($cid_id);
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -115,7 +115,7 @@ function setcid_edit($cid_id, $description, $cid_name, $cid_num, $dest, $variabl
         "WHERE cid_id = ".$db->escapeSimple($cid_id);
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 

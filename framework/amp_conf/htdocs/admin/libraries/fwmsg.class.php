@@ -1,6 +1,6 @@
 <?php
 /**
- * Clase de mensajería y mensajes de error de IssabelPBX
+ * Clase de mensajería y mensajes de error de TlaniaPBX
  *
  * short sistema de mensajería y reporte de errores de módulos / framework
  *

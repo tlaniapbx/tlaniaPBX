@@ -432,7 +432,7 @@ if (!$easymode) {
 <table style="border-collapse:collapse; border-style:outset; border-width: 1px; ">
 <tr>
 	<th style="border-style:inset; border-width:1px; "><a href="#" class="info">Phone Name<span>A name for this phone, usually the name of the person who's using it.</span></a></th>
-	<th style="border-style:inset; border-width:1px; "><a href="#" class="info"><?php echo ($easymode)?'Ext. #':'Extension(s)'?><span>The IssabelPBX extension that is assigned to a particular line key.</span></a></th>
+	<th style="border-style:inset; border-width:1px; "><a href="#" class="info"><?php echo ($easymode)?'Ext. #':'Extension(s)'?><span>The TlaniaPBX extension that is assigned to a particular line key.</span></a></th>
 	<th style="border-style:inset; border-width:1px; "><a href="#" class="info">Phone Info<span>Information about this device, such as IP address, model, and MAC address.</span></a></th>
 	<th style="border-style:inset; border-width:1px; "><a href="#" class="info">Presence<span>The current user presence information for this device, indicating availability.</span></a></th>
 	<th style="border-style:inset; border-width:1px; "><a href="#" class="info">Actions<span>Three actions are available. "Edit" allows customization of a particular phone. "Delete" will delete a phone, but not the underlying extension. "Reconfigure" will notify the phone that it should request new configuration information from Asterisk.</span></a></th>
@@ -672,7 +672,7 @@ if (!empty($devices['externallines'])) foreach( $devices['externallines'] as $de
 
 echo '<div class="dragdropFrame">';
 echo '<div class="dragdrop">';
-echo ipbx_label('Available Extensions', 'Displays IssabelPBX extensions that may be assigned to a phone. Extensions that are greyed out are in use by another phone already and may not be re-assigned without being first unassigned.');
+echo ipbx_label('Available Extensions', 'Displays TlaniaPBX extensions that may be assigned to a phone. Extensions that are greyed out are in use by another phone already and may not be re-assigned without being first unassigned.');
 echo '<ul id="availableExtensions" class="ext ui-menu ui-widget ui-widget-content ui-corner-all ui-sortable">';
 foreach ($digium_phones->get_core_devices() as $user) {
 	if (strtolower($user['tech']) == 'sip' && empty($used[$user[0]])) {

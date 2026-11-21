@@ -10,16 +10,16 @@ dentro del equipo), como `admin`:
   masiva, QR, voicemail, monitoreo, conferencias, CLI, editor de archivos,
   grabaciones) y my_extension.
 - **B:** reports, security (+portknock, geoip), agenda, email_admin (+packetbl),
-  endpointconfig2, storage, extras, prosody-auth y panel-issabel5.
+  endpointconfig2, storage, extras, prosody-auth y tlania-control-panel.
 
 Cada petición falla con un código HTTP inesperado, el formulario de login, texto de
-error PHP/SQL o líneas nuevas de error en los logs de PHP-FPM, Apache o issabelPBX.
+error PHP/SQL o líneas nuevas de error en los logs de PHP-FPM, Apache o tlaniaPBX.
 Los datos de prueba llevan la marca `GUITEST` y se borran al terminar.
 
 ## Adaptación al servidor real
 
 - Contraseñas en un archivo `0600` (`test.env`, generado de `credentials.txt` y
-  `/etc/issabel.conf`), no en la línea de comandos: el login usa
+  `/etc/tlania.conf`), no en la línea de comandos: el login usa
   `--data-urlencode input_pass@-` y MariaDB `MYSQL_PWD` (corregido también en las
   baterías del laboratorio).
 - Partes que en un servidor real serían destructivas ya estaban hechas para no
@@ -29,7 +29,7 @@ Los datos de prueba llevan la marca `GUITEST` y se borran al terminar.
   `ens19`), esa parte se omite.
 
 ```sh
-cd /root/issabel-install && ./runfunc.sh
+cd /root/tlania-install && ./runfunc.sh
 ```
 
 ## Primera vuelta: 6 fallos (A 359/360, B 464/469)
@@ -79,11 +79,11 @@ Defectos encontrados y corregidos:
 
 | Defecto | Corrección |
 |---|---|
-| Paginación/intercomunicador: nadie sonaba (`macro-autoanswer` caía al vacío tras el paso de Macro a Gosub) | issabelPBX 2.12.0-10: `Return()` explícito |
-| IVR: con MariaDB estricto se perdían las opciones (`''` en `ivr_ret`, tinyint) | issabelPBX 2.12.0-10 |
-| TLS en 5067 mientras el firewall abre 5061 | issabelPBX 2.12.0-10 + sipsettings 2.12.0.1 (migra 5067 → 5061) |
-| CEL: eventos de puentes con varios canales rechazados (`peer` varchar(80)) | issabelPBX 2.12.0-11 + cdr 2.12.0.1 (`peer`, `appdata` → 1024) |
-| Condiciones de horario sin `</select>`; aviso en sígueme sin usuarios | issabelPBX 2.12.0-10 |
+| Paginación/intercomunicador: nadie sonaba (`macro-autoanswer` caía al vacío tras el paso de Macro a Gosub) | tlaniaPBX 2.12.0-10: `Return()` explícito |
+| IVR: con MariaDB estricto se perdían las opciones (`''` en `ivr_ret`, tinyint) | tlaniaPBX 2.12.0-10 |
+| TLS en 5067 mientras el firewall abre 5061 | tlaniaPBX 2.12.0-10 + sipsettings 2.12.0.1 (migra 5067 → 5061) |
+| CEL: eventos de puentes con varios canales rechazados (`peer` varchar(80)) | tlaniaPBX 2.12.0-11 + cdr 2.12.0.1 (`peer`, `appdata` → 1024) |
+| Condiciones de horario sin `</select>`; aviso en sígueme sin usuarios | tlaniaPBX 2.12.0-10 |
 | XMPP: ningún login funcionaba (SELinux, `prosody_t` → `acl.db`) | framework 5.0.0-20 |
 | fail2ban: ningún baneo llegaba a nftables (opcache de CLI bajo `fail2ban_t`; estado en `/run`, `runuser`) | security 5.0.0-9 + framework 5.0.0-20 |
 | fail2ban detenido tras desactivar firewalld (`PartOf=firewalld.service`) | documentado en el paso 10 |
@@ -114,8 +114,8 @@ salientes al 5550100 (eco y ruta saliente normal) y entrante desde un celular al
 - endpointconfig2: solo configura teléfonos con la IP detectada por el escaneo de
   red; sin ninguno, la configuración ahora da un error claro (endpointconfig2 5.0.0-7).
 - Borrar una grabación del sistema no borra el archivo (comportamiento original).
-- Módulos de issabelPBX sin `embedcategory` (bulkdids, hotelwakeup, manager...) no
-  se muestran dentro de Issabel (diseño de la integración).
+- Módulos de tlaniaPBX sin `embedcategory` (bulkdids, hotelwakeup, manager...) no
+  se muestran dentro de Tlania (diseño de la integración).
 - La agenda de contactos de los teléfonos (phonesrv) verifica la contraseña con
   PBKDF2 en cada consulta: 0,225 s de CPU en este servidor (los 0,8 s eran del
   laboratorio Docker). Es el mismo costo que el login web y frena la fuerza bruta;
@@ -132,8 +132,8 @@ una extensión registrada con SIPp. Resultado 29/29:
 
 ```
 callfile: Application: AGI
-callfile: Data: issabel-tts.agi,"GUITEST reminder",flite,L3Vzci9iaW4vZmxpdGU=,
-res_agi.c: Launched AGI Script /var/lib/asterisk/agi-bin/issabel-tts.agi
+callfile: Data: tlania-tts.agi,"GUITEST reminder",flite,L3Vzci9iaW4vZmxpdGU=,
+res_agi.c: Launched AGI Script /var/lib/asterisk/agi-bin/tlania-tts.agi
 res_agi.c: ... Generated WAV file: /var/lib/asterisk/sounds/custom/tts/flite-tts-....wav
 ```
 
@@ -141,8 +141,8 @@ Defectos encontrados y corregidos:
 
 | Defecto | Corrección |
 |---|---|
-| El recordatorio usaba siempre Festival (no existe en EL10): llamada muda | agenda 5.0.0-9: mismo motor que la prueba de voz (flite vía `issabel-tts.agi`) |
-| `picotts.agi` lo instala el módulo announcement de issabelPBX, pero `pico2wave` no existe en EL10: la agenda lo elegía y la llamada era muda | agenda 5.0.0-9: picotts solo con `pico2wave` instalado |
+| El recordatorio usaba siempre Festival (no existe en EL10): llamada muda | agenda 5.0.0-9: mismo motor que la prueba de voz (flite vía `tlania-tts.agi`) |
+| `picotts.agi` lo instala el módulo announcement de tlaniaPBX, pero `pico2wave` no existe en EL10: la agenda lo elegía y la llamada era muda | agenda 5.0.0-9: picotts solo con `pico2wave` instalado |
 | Tras actualizar un RPM, PHP-FPM seguía ejecutando el código anterior: `rpmbuild` fija las fechas de los archivos a la del changelog y el opcache no ve el cambio | framework 5.0.0-21: *file trigger* que recarga php-fpm cuando un paquete instala archivos en `/var/www/html` |
 
 ## Segunda regresión completa (2026-11-19, con flite y fail2ban activos)
@@ -172,9 +172,9 @@ prueba (se guarda la página y luego se busca).
 
 Aprovisionado desde **PBX → Configurador de equipos**: escaneo `172.16.20.180/32`,
 asignación de la extensión de prueba 7904, IP fija y **Configurar**. Resultado: el
-teléfono quedó registrado en Issabel (`pjsip show contacts` → `7904 ... Avail`),
+teléfono quedó registrado en Tlania (`pjsip show contacts` → `7904 ... Avail`),
 recibe llamadas (`PJSIP/7904 is ringing` → `answered`) y su configuración apunta al
-servidor (`P47`, `P237` = IP de Issabel; descarga por TFTP).
+servidor (`P47`, `P237` = IP de Tlania; descarga por TFTP).
 
 El teléfono venía registrado en otra central (cuentas 160 y 161); el aprovisionamiento
 reemplaza toda su configuración. Para volver a la central anterior hay que
@@ -188,7 +188,7 @@ Defectos encontrados y corregidos (endpointconfig2 5.0.0-8 a 5.0.0-14, agenda 5.
 | Al actualizar el RPM no se aplicaba ninguna actualización de base de datos: `%pre` guarda la versión sin salto de línea y `read -r preversion < archivo \|\| preversion=""` la borraba | Se lee con `$(cat ...)` (también en agenda) |
 | "There is a network scan in progress" / "There is an endpoint configuration in progress" para siempre si la página no seguía el progreso (pestaña cerrada); cancelar no lo limpiaba | El estado se da por terminado cuando el escaneo o la configuración ya acabaron; el registro de la configuración se guarda igual |
 | `HTTP Error 403: Forbidden` al configurar: el firmware 1.0.7.x exige `Referer` en `/cgi-bin/dologin` | Se envía `Referer` |
-| fail2ban baneaba el teléfono: conservaba como servidor de respaldo (`P2312`, `P2412`) la central anterior y lo registraba a través del proxy de Issabel; ese registro fallaba | Se vacía el servidor de respaldo de cada cuenta |
+| fail2ban baneaba el teléfono: conservaba como servidor de respaldo (`P2312`, `P2412`) la central anterior y lo registraba a través del proxy de Tlania; ese registro fallaba | Se vacía el servidor de respaldo de cada cuenta |
 
 El teléfono quedó en **Seguridad → Lista blanca** (nota "Test phone GXP1610 (ext
 7904)"): la lista blanca va en nftables antes del bloqueo de fail2ban. Comprobado
@@ -204,10 +204,10 @@ AOR). Ahora solo borra sus propias extensiones 1001-1003; tras la corrección, B
 
 ## Webmail (Roundcube)
 
-EPEL 10 trae Roundcube (`roundcubemail` 1.6.20). issabel-email_admin 5.0.0-9/-10 lo
+EPEL 10 trae Roundcube (`roundcubemail` 1.6.20). tlania-email_admin 5.0.0-9/-10 lo
 integra: `Recommends: roundcubemail` (dnf lo instala con el paquete), menú **Email →
-Webmail** (todos los grupos) que muestra `https://<servidor>/mail/` dentro de Issabel.
-`/usr/lib/issabel-email/issabel-webmail-config` (en el `%post` y cada vez que se
+Webmail** (todos los grupos) que muestra `https://<servidor>/mail/` dentro de Tlania.
+`/usr/lib/tlania-email/tlania-webmail-config` (en el `%post` y cada vez que se
 instala o actualiza `roundcubemail`):
 
 - base `roundcubedb` (el nombre de Issabel 5) y usuario `roundcube@localhost` con
@@ -221,7 +221,7 @@ instala o actualiza `roundcubemail`):
 - `/mail` publica solo `public_html` (config, SQL, `bin`, instalador y logs no se
   sirven: 404);
 - fail2ban: jail `roundcube-auth` sobre `/var/log/roundcubemail/userlogins.log`,
-  banea por el firewall de Issabel (5 intentos, 12 h).
+  banea por el firewall de Tlania (5 intentos, 12 h).
 
 ```sh
 dnf -y install roundcubemail      # si no se instaló con email_admin
@@ -248,7 +248,7 @@ antes), B 459/459, SELinux sin rechazos nuevos.
 
 | Punto | Resultado |
 |---|---|
-| Avisos al recargar el plan de marcado: `Unable to register extension 's' ... in 'macro-hangupcall', already in use` | Esperado: `extensions_override_issabel.conf` (paquete pbx) reemplaza `[macro-hangupcall]` y se carga antes. Su versión trae el manejo de grabaciones y `Return()`; la extensión `h` generada (desapila el Gosub) sí se registra. Sin cambios |
+| Avisos al recargar el plan de marcado: `Unable to register extension 's' ... in 'macro-hangupcall', already in use` | Esperado: `extensions_override_tlania.conf` (paquete pbx) reemplaza `[macro-hangupcall]` y se carga antes. Su versión trae el manejo de grabaciones y `Return()`; la extensión `h` generada (desapila el Gosub) sí se registra. Sin cambios |
 | `Context 'vm-callme' tries to include nonexistent context 'vm-callme-custom'` | Cada contexto generado incluye su `-custom` para personalizarlo; faltan unos 100 y Asterisk solo avisa del primero. Es el mecanismo previsto; sin cambios |
 | `The use of '_.' ... Please use '_X.'` | Patrones comodín intencionales; `_X.` cambiaría qué marcaciones coinciden. Sin cambios |
 | phonesrv: PBKDF2 por consulta | 0,225 s; sin cambios (ver arriba) |
@@ -258,10 +258,10 @@ antes), B 459/459, SELinux sin rechazos nuevos.
 
 | Punto | Resultado |
 |---|---|
-| `generic-cloexec` (sudo para `asterisk`) podía detener o deshabilitar cualquier servicio (firewall, nftables, fail2ban) | framework 5.0.0-23: solo cambia el estado de los servicios que administra la interfaz; consultar sigue permitido. Verificado en la VM: `fail2ban stop` e `issabel-firewall disable` rechazados |
+| `generic-cloexec` (sudo para `asterisk`) podía detener o deshabilitar cualquier servicio (firewall, nftables, fail2ban) | framework 5.0.0-23: solo cambia el estado de los servicios que administra la interfaz; consultar sigue permitido. Verificado en la VM: `fail2ban stop` e `tlania-firewall disable` rechazados |
 | `hardware_detector` (root) seguía enlaces simbólicos en `/etc/asterisk` (dueño `asterisk`) | system 5.0.0-18: escribe con archivo temporal + `mv`, lee con `O_NOFOLLOW` |
 | portknock (root) abría `acl.db` / `iptables.db` (dueño `asterisk`) | security 5.0.0-12: las consultas corren en un proceso hijo como `asterisk`. Golpes reales en la VM: 30/30 |
-| Acceso directo a issabelPBX desactivado pero el login propio funcionaba | pbx 5.0.0-13: sin sesión de Issabel, `/admin/config.php` redirige al login de Issabel. Verificado en la VM |
+| Acceso directo a tlaniaPBX desactivado pero el login propio funcionaba | pbx 5.0.0-13: sin sesión de Tlania, `/admin/config.php` redirige al login de Tlania. Verificado en la VM |
 | email_admin guardaba en claro las contraseñas de buzones y del relay SMTP | email_admin 5.0.0-12: buzones solo en `sasldb2` (la carpeta Spam se suscribe con el administrador de Cyrus actuando por el usuario), relay solo en `/etc/postfix/sasl/passwd`; copias existentes borradas al actualizar; la exportación CSV ya no incluye contraseñas |
 | Agenda: un contacto privado cambiaba el nombre de llamada entrante de todos | agenda 5.0.0-11 |
 | DHCP "solo teléfonos" sin prefijos MAC válidos abría el rango a todos | system 5.0.0-19: se rechaza (solo prueba unitaria: un DHCP real en la red de la oficina no es seguro) |
@@ -278,13 +278,13 @@ Batería B 459/459 tras todos los cambios; SELinux sin rechazos nuevos.
 |---|---|
 | Carpeta "spam" duplicada | No ocurre en la práctica: los buzones los crea el administrador y el autocreate de Cyrus nunca actúa (verificado en la VM). El ajuste quedó en "Spam" (email_admin 5.0.0-13) |
 | Firewalls actualizados sin SIP-TCP 5060 / SIP-TLS 5061 | security 5.0.0-13: la actualización agrega puertos y reglas antes del rechazo final. Transporte 13/13 |
-| GeoLite2 sin actualización periódica | Sin cambio: `issabel-geoip-update.timer` (diario) está activo; falta solo la clave de MaxMind |
+| GeoLite2 sin actualización periódica | Sin cambio: `tlania-geoip-update.timer` (diario) está activo; falta solo la clave de MaxMind |
 | Flujos de eventos bloqueaban la sesión hasta 2 min | endpointconfig2 5.0.0-16: la sesión se libera mientras esperan. En la VM otra petición respondió en 0,07 s durante un flujo abierto |
 | Panel: respuestas AMI emparejadas por orden de llegada | panel 5.0.0-5: cada acción espera su `ActionID`; una respuesta tardía se descarta |
 | Panel: troncales con registro saliente sin estado | panel 5.0.0-5: `PJSIPShowRegistrationsOutbound` al iniciar y eventos `Registry` |
 | Cambio de contraseña de la base no atómico | security 5.0.0-14: si un paso falla se deshacen los anteriores |
 | Reimportación masiva PJSIP perdía ajustes | pbx 5.0.0-14: lo que el CSV no trae conserva el valor guardado |
-| reports sin dependencia de issabel-pbx | reports 5.0.0-8: `Requires: issabel-pbx` |
+| reports sin dependencia de tlania-pbx | reports 5.0.0-8: `Requires: tlania-pbx` |
 | `%post` de pbx con éxito aunque falle `installer.php` | Sin cambio: avisar sin fallar es la convención de todos los módulos (un `%post` fallido deja el paquete a medias) |
 | "Mi extensión": error con DND/desvío ya aplicado | my_extension 5.0.0-4: si falla el estado del dispositivo se deshace el cambio |
 | Migración desde EL8: mapas `hash:` | email_admin 5.0.0-13: pasan a `lmdb:`. El `sasldb2` de EL8 (Berkeley DB) no se lee en EL10: las contraseñas vuelven restaurando un respaldo de EL8 |
@@ -298,7 +298,7 @@ Durante esta revisión aparecieron dos problemas más:
   0640) antes del login del administrador. Verificado en la VM: respaldo → borrar
   buzón → restaurar → la cuenta entra con su contraseña y conserva su correo.
 - **`/etc` con dueño `asterisk`** en la VM (`rpm -V filesystem`): escalada a root para
-  el usuario de la web. No se encontró la causa en el código (el motor de issabelPBX
+  el usuario de la web. No se encontró la causa en el código (el motor de tlaniaPBX
   se niega explícitamente a entregar `/etc`; otra sesión trabajaba en la VM al mismo
   tiempo). Se restauró a `root:root` y la etapa 10 de `tests/real-server` ahora falla
   si un directorio del sistema no es de root.
@@ -337,8 +337,8 @@ Las pruebas destaparon tres fallas que no tenían que ver con las llamadas:
   `ValueError` en PHP 8 y la página se corta tras el título. Se corrigieron siete traducciones así
   (findmefollow es/pt_BR, customcontexts pt_BR, ringgroups he_IL, amp ru_RU) y
   `framework/tests/i18n_printf_test.php` revisa todos los `.po` (2253 textos con formato).
-- **Dashboard de issabelPBX**: cada refresco AJAX fallaba (`Undefined constant
-  NOTIFICATION_TYPE_CRITICAL`, 106 veces en el log). Corregido en issabelPBX 2.12.0-13.
+- **Dashboard de tlaniaPBX**: cada refresco AJAX fallaba (`Undefined constant
+  NOTIFICATION_TYPE_CRITICAL`, 106 veces en el log). Corregido en tlaniaPBX 2.12.0-13.
 - **Portugués (br)**: `sec_advanced_settings` (security 5.0.0-17) y `asterisk_log` (reports
   5.0.0-10) tenían errores de sintaxis en su `br.lang`; todo el módulo fallaba en ese idioma.
   Las pruebas de empaquetado ahora compilan cada `.lang`.
@@ -350,25 +350,25 @@ de prueba pasó a 7905.
 
 | Punto | Resultado |
 |---|---|
-| TD-14 lecturas de `/proc` en EL10 | Correctas: carga, CPU (0 % en reposo, 100 % con carga), memoria, swap, discos y red coinciden con el sistema. Las tasas de red marcaban 0 con refrescos de 10 s o más (la configuración ofrece de 6 a 600 s); corregido en issabelPBX 2.12.0-14 y comprobado con 20 s entre lecturas (7,2 MB/s) |
+| TD-14 lecturas de `/proc` en EL10 | Correctas: carga, CPU (0 % en reposo, 100 % con carga), memoria, swap, discos y red coinciden con el sistema. Las tasas de red marcaban 0 con refrescos de 10 s o más (la configuración ofrece de 6 a 600 s); corregido en tlaniaPBX 2.12.0-14 y comprobado con 20 s entre lecturas (7,2 MB/s) |
 | TD-15 `res_digium_phone` | Existe para Asterisk 24 (DPMA 3.6.13, x86_64). `digium_phones` viene en el RPM y se instala a mano (TD-55); sin teléfonos serie D no hay prueba funcional |
 
 **Incidente del laboratorio**: el teléfono GXP1610 estaba aprovisionado sobre la extensión
 "GUITEST 7904", que la limpieza de la batería borraba. Se recreó la 7904 como "GXP1610 lab phone"
-(contraseña nueva en `/root/issabel-install/phone_7904_secret`, 0600) y se reaprovisionó; la
+(contraseña nueva en `/root/tlania-install/phone_7904_secret`, 0600) y se reaprovisionó; la
 batería ahora usa 7907 y nunca toca `PHONE_EXT` (7904 por defecto).
 
 
 ## Módulos que `install_amp` no instalaba (TD-55, 2026-11-19)
 
 El RPM traía 78 módulos y `install_amp` instalaba 60. Los otros 18 se probaron uno por uno
-en la VM (copiados de `/usr/src/issabelPBX`, `module_admin install`, aplicar cambios): los 18
+en la VM (copiados de `/usr/src/tlaniaPBX`, `module_admin install`, aplicar cambios): los 18
 instalan y la configuración se aplica sin error.
 
 | Punto | Resultado |
 |---|---|
-| Actualización a issabelPBX 2.12.0-15 | Instala los 16 nuevos una vez (`admin.pkg_modules_batch` = 1); `motif` y `digium_phones` no; 76 módulos habilitados |
-| Páginas dentro de Issabel | Las 12 páginas de esos módulos abren con el usuario de Issabel, sin errores PHP. Antes respondían "No encontrado": el login de Issabel solo da acceso a módulos con `<embedcategory>` |
+| Actualización a tlaniaPBX 2.12.0-15 | Instala los 16 nuevos una vez (`admin.pkg_modules_batch` = 1); `motif` y `digium_phones` no; 76 módulos habilitados |
+| Páginas dentro de Tlania | Las 12 páginas de esos módulos abren con el usuario de Tlania, sin errores PHP. Antes respondían "No encontrado": el login de Tlania solo da acceso a módulos con `<embedcategory>` |
 | Módulo borrado | `phpinfo` borrado con Module Admin no vuelve al correr `install_amp` de nuevo; reinstalado a mano |
 | Códigos de función nuevos | `*34`/`*35` (dictate), `666` (fax), `411` (pbdirectory): sin choques con los existentes |
 | Registros | Sin avisos PHP nuevos (se corrigieron dos del módulo `fax`) y 0 AVC de SELinux |

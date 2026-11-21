@@ -10,7 +10,7 @@
  *    el registrado en admin.pkg_modules_batch: todos en una instalación nueva o en la
  *    primera actualización, ninguno una vez registrado (un módulo eliminado sigue eliminado).
  *  - Cada uno de esos módulos con página, y motif/digium_phones, declara un
- *    <embedcategory>: el puente de login de Issabel (pbx issabel_issabelpbx_auth.php)
+ *    <embedcategory>: el puente de login de Tlania (pbx tlania_tlaniapbx_auth.php)
  *    concede solo páginas de módulos que tienen uno, el resto responde "not found".
  *  - fax: retrieve_conf leía $default_address[0] de una fila fax_details
  *    inexistente e install.php indexaba $detection_type con una respuesta vacía.
@@ -19,7 +19,7 @@
  */
 error_reporting(E_ALL);
 $root = dirname(__DIR__, 2);
-require_once $root.'/framework/libissabelpbx.install.php';
+require_once $root.'/framework/libtlaniapbx.install.php';
 $fails = 0;
 function check($name, $ok, $detail = '') {
     global $fails;

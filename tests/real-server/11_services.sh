@@ -1,25 +1,25 @@
 #!/bin/bash
-# T6 de odd/tasks/real-server-validation.md: servicios del sistema Issabel de extremo a extremo en la VM real.
+# T6 de odd/tasks/real-server-validation.md: servicios del sistema Tlania de extremo a extremo en la VM real.
 #   ./11_services.sh SECCIÓN...   secciones: xmpp_pk mail f2b fw backup reports agenda endpoint panel rec
-# Se ejecuta como root en la VM desde /root/issabel-install/t45 (vm.sh lo sube). Todo objeto que crea
+# Se ejecuta como root en la VM desde /root/tlania-install/t45 (vm.sh lo sube). Todo objeto que crea
 # se marca como GUITEST y lo elimina la misma sección (también ante fallo, mediante un trap de EXIT).
 # Contraseñas: generadas en archivos 0600 bajo $W6 y pasadas a curl/python como archivos, nunca por argv.
-# Nunca toca las reglas de SSH/HTTP(S)/SIP, $TRUNK, DID 400, [issabel-test-echo] ni la red de administración.
+# Nunca toca las reglas de SSH/HTTP(S)/SIP, $TRUNK, DID 400, [tlania-test-echo] ni la red de administración.
 set -u
 . ./lib.sh
 . $IW/test.env
 export LC_ALL=C
 base=https://127.0.0.1
 W6=$(mktemp -d $T45/t6.XXXXXX); jar=$W6/jar; OUT=$W6/out
-my() { MYSQL_PWD="$ISSABEL_MYSQL_PW" mariadb -uroot -N -B "$@" 2>/dev/null; }
-logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/asterisk/issabelpbx.log)
+my() { MYSQL_PWD="$TLANIA_MYSQL_PW" mariadb -uroot -N -B "$@" 2>/dev/null; }
+logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/asterisk/tlaniapbx.log)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
 new_log_lines() { local i=0 f n; read -ra before <<< "$1"
     for f in "${logs[@]}"; do n=${before[$i]:-0}; i=$((i+1)); [ -f "$f" ] || continue
         tail -n "+$((n+1))" "$f" | grep -E "$logpat" | sed "s|^|$(basename "$f"): |"; done; }
 login() { rm -f $jar; curl -sk -c $jar -b $jar -o /dev/null $base/
-  printf '%s' "$ISSABEL_ADMIN_PW" | curl -sk -c $jar -b $jar -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass@-" --data-urlencode submit_login= $base/index.php
+  printf '%s' "$TLANIA_ADMIN_PW" | curl -sk -c $jar -b $jar -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass@-" --data-urlencode submit_login= $base/index.php
   curl -sk -b $jar -c $jar -o $W6/l.html $base/index.php; grep -q logout=yes $W6/l.html; }
 # req LABEL CODE-REGEX curl-args: body in $OUT; fails on HTTP code, PHP error in page or new log line
 req() { local label=$1 exp=$2; shift 2; local before; before=$(count_logs)
@@ -47,23 +47,23 @@ IPT=/var/www/db/iptables.db; ACL=/var/www/db/acl.db
 IFACE=$(ip -o route get 192.0.2.1 | grep -oE 'dev [^ ]+' | cut -d' ' -f2)   # interface of the default route
 
 ########################################################################## 1 + 4
-# GUITEST web user -> XMPP (prosody + mod_auth_issabel) -> portknock authorization, md5 key,
-# un toque armado por el cliente de ejemplo en Go, issabel-portknock-validate y la regla nft generada.
+# GUITEST web user -> XMPP (prosody + mod_auth_tlania) -> portknock authorization, md5 key,
+# un toque armado por el cliente de ejemplo en Go, tlania-portknock-validate y la regla nft generada.
 s_xmpp_pk() {
   echo "=== xmpp + portknock"
   local UN=guitest6 PW=$W6/pw6 PW2=$W6/pw6b BAD=$W6/bad uid pid gid
   [ -z "$(sqlite3 $ACL "select id from acl_user where name='$UN'")" ] || { fail "user $UN already exists (foreign?)"; return; }
   newpw $PW; newpw $PW2; printf 'wrong-password' > $BAD
   gid=$(sqlite3 $ACL "select id from acl_group where name<>'administrator' order by id limit 1")
-  CLEAN+=("u=\$(sqlite3 $ACL \"select id from acl_user where name='$UN' and description='GUITEST'\"); [ -n \"\$u\" ] && { sqlite3 $IPT \"delete from portknock_user_current_rule where id_portknock_auth in (select id from portknock_user_auth where id_user=\$u); delete from portknock_user_auth where id_user=\$u\"; curl -sk -b $jar -o /dev/null '$(Ux userlist)' --data \"delete=Delete&id_user=\$u\"; sqlite3 $ACL \"delete from acl_membership where id_user=\$u; delete from acl_user where id=\$u\"; }; sed -i '/^$UN /d' /run/issabel-portknock/last-knock 2>/dev/null; true")
+  CLEAN+=("u=\$(sqlite3 $ACL \"select id from acl_user where name='$UN' and description='GUITEST'\"); [ -n \"\$u\" ] && { sqlite3 $IPT \"delete from portknock_user_current_rule where id_portknock_auth in (select id from portknock_user_auth where id_user=\$u); delete from portknock_user_auth where id_user=\$u\"; curl -sk -b $jar -o /dev/null '$(Ux userlist)' --data \"delete=Delete&id_user=\$u\"; sqlite3 $ACL \"delete from acl_membership where id_user=\$u; delete from acl_user where id=\$u\"; }; sed -i '/^$UN /d' /run/tlania-portknock/last-knock 2>/dev/null; true")
   req "userlist: create $UN" "302|200" "$(Ux userlist action=new)" --data-urlencode name=$UN --data-urlencode description=GUITEST --data-urlencode password1@$PW --data-urlencode password2@$PW --data "group=$gid&extension=&id_user=&save=Save"
   uid=$(sqlite3 $ACL "select id from acl_user where name='$UN'"); expect "userlist: $UN stored" test -n "$uid"
   [ -n "$uid" ] || return
   expect "acl: PBKDF2 hash, no md5 (not a portknock user yet)" test "$(sqlite3 $ACL "select substr(password_hash,1,14)||'|'||coalesce(md5_password,'') from acl_user where id=$uid")" = 'pbkdf2_sha256$|'
   local x
-  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 issabel $UN $PW); echo "  xmpp good: $x"
+  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 tlania $UN $PW); echo "  xmpp good: $x"
   expect "xmpp: STARTTLS + SASL PLAIN with the web password succeeds" grep -q SUCCESS <<< "$x"
-  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 issabel $UN $BAD); echo "  xmpp bad: $x"
+  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 tlania $UN $BAD); echo "  xmpp bad: $x"
   expect "xmpp: wrong password refused (not-authorized)" grep -q 'FAILURE' <<< "$x"
   # port knocking: GUITEST port TCP 9 (discard), authorize the user for it
   secst sec_ports || { fail "no sec_csrf"; return; }
@@ -76,40 +76,40 @@ s_xmpp_pk() {
   local md5; md5=$(sqlite3 $ACL "select md5_password from acl_user where id=$uid")
   expect "acl: md5_password = md5(new password) and PBKDF2 hash kept" test "$md5|$(sqlite3 $ACL "select substr(password_hash,1,14) from acl_user where id=$uid")" = "$(md5sum < $PW2 | cut -c1-32)|pbkdf2_sha256\$"
   printf '%s' "$md5" > $W6/md5; chmod 600 $W6/md5
-  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 issabel $UN $PW2); echo "  xmpp new pw: $x"
+  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 tlania $UN $PW2); echo "  xmpp new pw: $x"
   expect "xmpp: new web password accepted" grep -q SUCCESS <<< "$x"
-  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 issabel $UN $W6/md5); echo "  xmpp md5: $x"
+  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 tlania $UN $W6/md5); echo "  xmpp md5: $x"
   expect "xmpp: stored MD5 refused as a password" grep -q FAILURE <<< "$x"
-  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 issabel $UN $PW); echo "  xmpp old pw: $x"
+  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 tlania $UN $PW); echo "  xmpp old pw: $x"
   expect "xmpp: old password refused after the change" grep -q FAILURE <<< "$x"
   # knock: the Go sample client's crypto (harness copy knockgen), source = TEST-NET 192.0.2.77
   local KIP=192.0.2.77 k payload rc
-  CLEAN+=("sqlite3 $IPT \"delete from portknock_user_current_rule where ip_source='$KIP'\"; /usr/share/issabel/privileged/fwconfig --load >/dev/null 2>&1; true")
+  CLEAN+=("sqlite3 $IPT \"delete from portknock_user_current_rule where ip_source='$KIP'\"; /usr/share/tlania/privileged/fwconfig --load >/dev/null 2>&1; true")
   k=$($T45/knockgen -user $UN -password-file $PW2 -ip $KIP -servicios GUITEST9); payload=${k#*:}
-  /usr/bin/issabel-portknock-validate $IFACE $KIP $UN "$payload"; rc=$?
+  /usr/bin/tlania-portknock-validate $IFACE $KIP $UN "$payload"; rc=$?
   expect "portknock: valid knock accepted (validate rc=$rc)" test $rc = 0
   expect "portknock: current rule recorded" test "$(sqlite3 $IPT "select eth_in||'|'||ip_source from portknock_user_current_rule where ip_source='$KIP'")" = "$IFACE|$KIP"
-  nft list chain inet issabel issabel_input 2>/dev/null | grep -E "$KIP" | head -3 | sed 's/^/  nft: /'
-  expect "portknock: nft accepts $KIP -> tcp 9 on $IFACE" sh -c "nft list table inet issabel | grep -E 'iifname \"$IFACE\".*ip saddr $KIP.*tcp dport 9.*accept' -q"
-  /usr/bin/issabel-portknock-validate $IFACE $KIP $UN "$payload"; rc=$?
+  nft list chain inet tlania tlania_input 2>/dev/null | grep -E "$KIP" | head -3 | sed 's/^/  nft: /'
+  expect "portknock: nft accepts $KIP -> tcp 9 on $IFACE" sh -c "nft list table inet tlania | grep -E 'iifname \"$IFACE\".*ip saddr $KIP.*tcp dport 9.*accept' -q"
+  /usr/bin/tlania-portknock-validate $IFACE $KIP $UN "$payload"; rc=$?
   expect "portknock: replayed knock refused (rc=$rc)" test $rc = 6
-  k=$($T45/knockgen -user $UN -password-file $PW -ip $KIP -servicios GUITEST9 -offset 1); /usr/bin/issabel-portknock-validate $IFACE $KIP $UN "${k#*:}"; rc=$?
+  k=$($T45/knockgen -user $UN -password-file $PW -ip $KIP -servicios GUITEST9 -offset 1); /usr/bin/tlania-portknock-validate $IFACE $KIP $UN "${k#*:}"; rc=$?
   expect "portknock: knock with the old password refused (rc=$rc)" test $rc = 6
-  k=$($T45/knockgen -user $UN -password-file $PW2 -ip 192.0.2.78 -servicios GUITEST9 -offset 2); /usr/bin/issabel-portknock-validate $IFACE $KIP $UN "${k#*:}"; rc=$?
+  k=$($T45/knockgen -user $UN -password-file $PW2 -ip 192.0.2.78 -servicios GUITEST9 -offset 2); /usr/bin/tlania-portknock-validate $IFACE $KIP $UN "${k#*:}"; rc=$?
   expect "portknock: knock for another source IP refused (rc=$rc)" test $rc = 6
-  k=$($T45/knockgen -user $UN -password-file $PW2 -ip $KIP -servicios GUITEST9 -offset -400); /usr/bin/issabel-portknock-validate $IFACE $KIP $UN "${k#*:}"; rc=$?
+  k=$($T45/knockgen -user $UN -password-file $PW2 -ip $KIP -servicios GUITEST9 -offset -400); /usr/bin/tlania-portknock-validate $IFACE $KIP $UN "${k#*:}"; rc=$?
   expect "portknock: knock 400 s old refused (rc=$rc)" test $rc = 6
   # revocar desde la GUI; después el permiso debe salir de nft
   req "sec_portknock_users: revoke $UN" "200|302" "$(Ux sec_portknock_users)" -d sec_csrf=$ST -d delete=1 -d id_user=$uid
   expect "portknock: authorization revoked" test "$(sqlite3 $IPT "select count(*) from portknock_user_auth where id_user=$uid")" = 0
-  sqlite3 $IPT "delete from portknock_user_current_rule where ip_source='$KIP'"; /usr/share/issabel/privileged/fwconfig --load >/dev/null 2>&1
-  expect "portknock: nft grant gone" sh -c "! nft list table inet issabel | grep -q '$KIP'"
+  sqlite3 $IPT "delete from portknock_user_current_rule where ip_source='$KIP'"; /usr/share/tlania/privileged/fwconfig --load >/dev/null 2>&1
+  expect "portknock: nft grant gone" sh -c "! nft list table inet tlania | grep -q '$KIP'"
   echo "  md5 after revoke: '$(sqlite3 $ACL "select coalesce(md5_password,'') from acl_user where id=$uid" | sed -E 's/[0-9a-f]{32}/<md5 kept>/')'"
   req "sec_ports: delete GUITEST9" "200|302" "$(Ux sec_ports)" -d sec_csrf=$ST -d delete=Delete -d "$pid=on"
   expect "sec_ports: GUITEST9 gone" test -z "$(sqlite3 $IPT "select id from port where name='GUITEST9'")"
   req "userlist: delete $UN" "200|302" "$(Ux userlist)" --data "delete=Delete&id_user=$uid"
   expect "userlist: $UN gone" test -z "$(sqlite3 $ACL "select id from acl_user where name='$UN'")"
-  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 issabel $UN $PW2); expect "xmpp: deleted user refused" grep -q FAILURE <<< "$x"
+  x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 tlania $UN $PW2); expect "xmpp: deleted user refused" grep -q FAILURE <<< "$x"
 }
 
 ########################################################################## 2 mail
@@ -141,7 +141,7 @@ s_mail() {
   x=$(python3 -I $T45/mail_e2e.py imapbad $A $PW); echo "$x" | sed 's/^/  /'
   expect "mail: wrong IMAP password refused on 143 and 993" test "$(grep -c LOGIN-REFUSED <<< "$x")/$(grep -c ACCEPTED <<< "$x")" = 2/0
   req "email_accounts: list shows the account and its usage" 200 "$(Ux email_accounts "domain=$did")"; expect "email_accounts: list has $A" has "$A"
-  sed -n '/issabel_framework_webCommon/,$p' $OUT | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -E "$A" | head -2 | cut -c1-160 | sed 's/^/  /'
+  sed -n '/tlania_framework_webCommon/,$p' $OUT | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -E "$A" | head -2 | cut -c1-160 | sed 's/^/  /'
   req "email_accounts: quota form" 200 "$(Ux email_accounts "action=viewFormEditQuota&username=guitest%40$DOM&domain=$did")"; ET=$(etok)
   req "email_accounts: set quota 20480" "200|302" "$(Ux email_accounts)" -d edit_quota=Save -d email_csrf=$ET -d username=$A -d quota=20480 -d old_quota=10240 -d domain=$did
   expect "cyrus: quota 20480 applied" sh -c "su -s /bin/sh cyrus -c cyr_quota | grep 'user/$A' | grep -q 20480"
@@ -175,31 +175,31 @@ s_fw() {
   local DBf=$IPT pid id
   secst sec_rules || { fail "no sec_csrf"; return; }
   local SH=(-H "X-CSRF-Token: $ST")
-  CLEAN+=("i=\$(sqlite3 $DBf \"select id from filter where ip_source='192.0.2.0/24'\"); [ -n \"\$i\" ] && { curl -sk -b $jar -o /dev/null -H 'X-CSRF-Token: $ST' $base/index.php -d menu=sec_rules -d action=deleterules -d rawmode=yes -d rules=\$i; sqlite3 $DBf \"delete from filter where ip_source='192.0.2.0/24'\"; }; sqlite3 $DBf \"delete from port where name='GUITEST9'\"; /usr/share/issabel/privileged/fwconfig --load >/dev/null 2>&1; true")
+  CLEAN+=("i=\$(sqlite3 $DBf \"select id from filter where ip_source='192.0.2.0/24'\"); [ -n \"\$i\" ] && { curl -sk -b $jar -o /dev/null -H 'X-CSRF-Token: $ST' $base/index.php -d menu=sec_rules -d action=deleterules -d rawmode=yes -d rules=\$i; sqlite3 $DBf \"delete from filter where ip_source='192.0.2.0/24'\"; }; sqlite3 $DBf \"delete from port where name='GUITEST9'\"; /usr/share/tlania/privileged/fwconfig --load >/dev/null 2>&1; true")
   req "sec_ports: define GUITEST9 TCP 9" "200|302" "$(Ux sec_ports)" -d sec_csrf=$ST -d save=Save -d mode=new -d name=GUITEST9 -d protocol=TCP -d port=9 -d port2= -d comment=GUITEST
   pid=$(sqlite3 $DBf "select id from port where name='GUITEST9'"); expect "sec_ports: stored" test -n "$pid"
   # set elements with a timeout (portknock/whitelist) print a countdown
   # ("expires 10h1m31s"): leave it out or the table never compares equal
-  nftlist() { nft list table inet issabel | sed -E 's/ expires [0-9a-z]+//g'; }
+  nftlist() { nft list table inet tlania | sed -E 's/ expires [0-9a-z]+//g'; }
   local nft0; nft0=$(mktemp); nftlist > "$nft0"
   req "sec_rules: save DROP 192.0.2.0/24 -> TCP 9" 200 $base/index.php "${SH[@]}" -d menu=sec_rules -d rawmode=yes -d save=1 -d id_traffic=INPUT -d interface_in=ANY -d interface_out= -d ip_source=192.0.2.0 -d mask_source=24 -d ip_destin=0.0.0.0 -d mask_destin=0 -d id_protocol=TCP -d port_in=ANY -d port_out=$pid -d target=DROP -d orden=; head -c 200 $OUT; echo
   id=$(sqlite3 $DBf "select id from filter where ip_source='192.0.2.0/24'"); expect "sec_rules: stored" test -n "$id"
   sqlite3 $DBf "select id,traffic,ip_source,protocol,sport,dport,target,rule_order from filter where id=${id:-0}" | sed 's/^/  filter: /'
-  expect "nft: not loaded yet before Apply (exec_in_sys pending)" sh -c "! nft list table inet issabel | grep -q '192.0.2.0/24'"
+  expect "nft: not loaded yet before Apply (exec_in_sys pending)" sh -c "! nft list table inet tlania | grep -q '192.0.2.0/24'"
   req "sec_rules: isexecute reports pending changes" 200 $base/index.php -d menu=sec_rules -d action=isexecute -d rawmode=yes; echo "  $(cat $OUT)"
   req "sec_rules: apply (activatefirewall = Execute rules)" 200 $base/index.php "${SH[@]}" -d menu=sec_rules -d activatefirewall=1 -d rawmode=yes; echo "  $(head -c 150 $OUT)"
-  nft list table inet issabel | grep -n '192.0.2.0/24' | sed 's/^/  nft: /'
-  expect "nft: rule present after apply" sh -c "nft list table inet issabel | grep -qE 'ip saddr 192.0.2.0/24 tcp dport 9 .*drop'"
+  nft list table inet tlania | grep -n '192.0.2.0/24' | sed 's/^/  nft: /'
+  expect "nft: rule present after apply" sh -c "nft list table inet tlania | grep -qE 'ip saddr 192.0.2.0/24 tcp dport 9 .*drop'"
   req "sec_rules: delete" 200 $base/index.php "${SH[@]}" -d menu=sec_rules -d action=deleterules -d rawmode=yes -d rules=$id
   expect "sec_rules: gone from DB" test -z "$(sqlite3 $DBf "select id from filter where ip_source='192.0.2.0/24'")"
   req "sec_rules: apply after delete" 200 $base/index.php "${SH[@]}" -d menu=sec_rules -d activatefirewall=1 -d rawmode=yes
-  expect "nft: rule gone after delete" sh -c "! nft list table inet issabel | grep -q '192.0.2.0/24'"
+  expect "nft: rule gone after delete" sh -c "! nft list table inet tlania | grep -q '192.0.2.0/24'"
   req "sec_ports: delete GUITEST9" "200|302" "$(Ux sec_ports)" -d sec_csrf=$ST -d delete=Delete -d "$pid=on"
   expect "sec_ports: GUITEST9 gone" test -z "$(sqlite3 $DBf "select id from port where name='GUITEST9'")"
   nftsame() { local d; d=$(nftlist | diff "$nft0" -) && return 0; echo "$d" | sed 's/^/  nft diff: /'; return 1; }
   expect "nft table identical to before" nftsame
   rm -f "$nft0"
-  expect "SSH still accepted in nft (tcp dport 22 accept)" sh -c "nft list table inet issabel | grep -qE 'tcp dport 22 .*accept'"
+  expect "SSH still accepted in nft (tcp dport 22 accept)" sh -c "nft list table inet tlania | grep -qE 'tcp dport 22 .*accept'"
 }
 
 ########################################################################## 3 fail2ban
@@ -213,10 +213,10 @@ s_f2b() {
   local m; m=$(wc -l < /var/log/fail2ban.log)
   fail2ban-client set sshd banip 192.0.2.66 >/dev/null; sleep 2
   expect "fail2ban: 192.0.2.66 banned in jail sshd" sh -c "fail2ban-client status sshd | grep -q 192.0.2.66"
-  expect "nft: 192.0.2.66 in set f2b_v4 (action nftables-issabel)" sh -c "nft list set inet issabel f2b_v4 | grep -q 192.0.2.66"
+  expect "nft: 192.0.2.66 in set f2b_v4 (action nftables-tlania)" sh -c "nft list set inet tlania f2b_v4 | grep -q 192.0.2.66"
   tail -n +$((m+1)) /var/log/fail2ban.log | grep -E 'ERROR' | head -3 | cut -c1-220 | sed 's/^/  f2b.log: /'
   fail2ban-client set sshd unbanip 192.0.2.66 >/dev/null; sleep 1
-  expect "fail2ban: unbanned" sh -c "! nft list set inet issabel f2b_v4 | grep -q 192.0.2.66 && ! fail2ban-client status sshd | grep -q 192.0.2.66"
+  expect "fail2ban: unbanned" sh -c "! nft list set inet tlania f2b_v4 | grep -q 192.0.2.66 && ! fail2ban-client status sshd | grep -q 192.0.2.66"
 }
 
 ########################################################################## 6 backup/restore
@@ -225,7 +225,7 @@ s_backup() {
   local BR before BK sumb suma; BR=$(Ux backup_restore)
   ck() { my -e "CHECKSUM TABLE asterisk.users, asterisk.devices, asterisk.trunks, asterisk.incoming, asterisk.outbound_routes, asterisk.pjsip, asterisk.ringgroups, asterisk.queues_config, asterisk.ivr_details, asterisk.recordings, asterisk.music, asterisk.admin" | awk '{print $1"="$2}' | paste -sd' '; }
   before=$(ls /var/www/backup | sort)
-  CLEAN+=("for f in \$(comm -13 <(echo '$before') <(ls /var/www/backup | sort)); do case \$f in issabelbackup-*) rm -f /var/www/backup/\$f;; esac; done")
+  CLEAN+=("for f in \$(comm -13 <(echo '$before') <(ls /var/www/backup | sort)); do case \$f in tlaniabackup-*) rm -f /var/www/backup/\$f;; esac; done")
   sumb=$(ck); echo "  before: ${sumb:0:200}..."
   req "backup: full backup (config files + every database)" 200 "$BR" --data "process=Process&option_url=backup&as_config_files=on&as_db=on&em_db=on&ep_db=on&ep_config_files=on&menus_permissions=on&calendar_db=on&address_db=on&conference_db=on&eop_db=on"
   expect "backup: Backup Complete!" has 'Backup Complete!\|Respaldo Completado!'
@@ -233,13 +233,13 @@ s_backup() {
   expect "backup: tar holds mysqldb_asterisk" sh -c "tar tf /var/www/backup/$BK | grep -q mysqldb_asterisk"
   tar tf /var/www/backup/$BK | grep -oE 'backup/[^/]+' | sort -u | head -20 | paste -sd' ' | sed 's/^/  tar: /'
   req "restore: form" 200 "$BR" --data "submit_restore[$BK]=Restore"
-  local rsts0; rsts0=$(my -e "select count(*) from mysql.user where user like 'issabel\\_rst\\_%'")
+  local rsts0; rsts0=$(my -e "select count(*) from mysql.user where user like 'tlania\\_rst\\_%'")
   req "restore: asterisk database only" 200 "$BR" --data "process=Process&option_url=restore&backup_file=$BK&as_db=on"
   expect "restore: Restore Complete!" has 'Restore Complete!\|restauración Completado!'
   local i; for i in $(seq 1 60); do asterisk -rx 'core show uptime' >/dev/null 2>&1 && break; sleep 1; done
   suma=$(ck)
   expect "restore: asterisk tables identical (CHECKSUM TABLE)" test "$suma" = "$sumb"
-  expect "restore: no issabel_rst_ MariaDB account left (before=$rsts0)" test "$(my -e "select count(*) from mysql.user where user like 'issabel\\_rst\\_%'")" = 0
+  expect "restore: no tlania_rst_ MariaDB account left (before=$rsts0)" test "$(my -e "select count(*) from mysql.user where user like 'tlania\\_rst\\_%'")" = 0
   expect "asterisk running after restore" sh -c "asterisk -rx 'core show uptime' | grep -q 'System uptime'"
   sleep 8; asterisk -rx 'pjsip show registrations' | grep -E "$TRUNK" | head -1 | sed 's/^/  /'
   req "backup: delete file" 200 "$BR" --data "delete_backup=Delete&chk[$BK]=on"
@@ -303,13 +303,13 @@ s_agenda() {
   logslice $m | grep -E 'Local/7901@from-internal|PJSIP/7901|picotts|Festival|pbx_spool|outgoing' | head -8 | cut -c1-220 | sed 's/^/  ast: /'
   expect "reminder: Asterisk originated the call to 7901" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -qE 'Local/7901@from-internal|Called (PJSIP/)?7901'"
   expect "reminder: 7901 (SIPp) received the INVITE" sh -c "grep -q 'INVITE sip:7901' $W/uas_7901.msg 2>/dev/null"
-  # spoken reminder (flite installed): the call file runs issabel-tts.agi and the audio is played
+  # spoken reminder (flite installed): the call file runs tlania-tts.agi and the audio is played
   if [ -x /usr/bin/flite ]; then
-    expect "reminder: call file uses flite through issabel-tts.agi" sh -c "[ -z '$cf' ] || grep -q 'issabel-tts.agi' $W6/cf.copy"
-    expect "reminder: issabel-tts.agi ran and generated the audio" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -q 'Launched AGI Script /var/lib/asterisk/agi-bin/issabel-tts.agi' && tail -n +$((m+1)) /var/log/asterisk/full | grep -q 'Generated WAV file'"
+    expect "reminder: call file uses flite through tlania-tts.agi" sh -c "[ -z '$cf' ] || grep -q 'tlania-tts.agi' $W6/cf.copy"
+    expect "reminder: tlania-tts.agi ran and generated the audio" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -q 'Launched AGI Script /var/lib/asterisk/agi-bin/tlania-tts.agi' && tail -n +$((m+1)) /var/log/asterisk/full | grep -q 'Generated WAV file'"
     expect "reminder: synthesized audio played" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -qE 'Playing .*(tts|flite)'"
-    expect "reminder: no AGI error" sh -c "! tail -n +$((m+1)) /var/log/asterisk/full | grep -qiE 'issabel-tts.agi.*(fail|error)|AGI Script issabel-tts.agi completed, returning -1'"
-    tail -n +$((m+1)) /var/log/asterisk/full | grep -E 'issabel-tts|Playing' | head -4 | cut -c1-200 | sed 's/^/  tts: /'
+    expect "reminder: no AGI error" sh -c "! tail -n +$((m+1)) /var/log/asterisk/full | grep -qiE 'tlania-tts.agi.*(fail|error)|AGI Script tlania-tts.agi completed, returning -1'"
+    tail -n +$((m+1)) /var/log/asterisk/full | grep -E 'tlania-tts|Playing' | head -4 | cut -c1-200 | sed 's/^/  tts: /'
   else skip "reminder audio: flite not installed (dnf install flite)"; fi
   expect "reminder: call file consumed" sh -c "[ -z '$cf' ] || [ ! -e /var/spool/asterisk/outgoing/$cf ]"
   uas_stop 7901
@@ -349,7 +349,7 @@ s_endpoint() {
   req "endpoint_configurator page" 200 "$(Ux endpoint_configurator)"
   ECT=$(grep -aoE "endpointconfig_csrf['\"][^>]*value=['\"][a-f0-9]+" $OUT | grep -oE '[a-f0-9]{32,}' | head -1); [ -z "$ECT" ] && ECT=$(grep -aoE 'CSRF_TOKEN[^;]{0,20}"[a-f0-9]{32,}' $OUT | grep -oE '[a-f0-9]{32,}' | head -1)
   P() { curl -sk -b $jar -c $jar -o $OUT -w '%{http_code}' -H "X-CSRF-Token: $ECT" "$base/index.php?menu=endpoint_configurator&rawmode=yes" -d menu=endpoint_configurator -d rawmode=yes "$@"; }
-  CLEAN+=("i=\$(MYSQL_PWD=\"\$ISSABEL_MYSQL_PW\" mariadb -uroot -N -B -e \"select id from endpointconfig.endpoint where mac_address='$MAC'\"); [ -n \"\$i\" ] && curl -sk -b $jar -o /dev/null -H 'X-CSRF-Token: $ECT' '$base/index.php?menu=endpoint_configurator&rawmode=yes' -d menu=endpoint_configurator -d rawmode=yes -d action=forgetSelected -d \"selection[]=\$i\"; find /tftpboot /var/www/html/provisioning* -maxdepth 2 -iname '*00005e005301*' -delete 2>/dev/null; true")
+  CLEAN+=("i=\$(MYSQL_PWD=\"\$TLANIA_MYSQL_PW\" mariadb -uroot -N -B -e \"select id from endpointconfig.endpoint where mac_address='$MAC'\"); [ -n \"\$i\" ] && curl -sk -b $jar -o /dev/null -H 'X-CSRF-Token: $ECT' '$base/index.php?menu=endpoint_configurator&rawmode=yes' -d menu=endpoint_configurator -d rawmode=yes -d action=forgetSelected -d \"selection[]=\$i\"; find /tftpboot /var/www/html/provisioning* -maxdepth 2 -iname '*00005e005301*' -delete 2>/dev/null; true")
   echo "  scan: skipped on purpose (only TEST-NET allowed; nothing to discover there)"
   printf 'Vendor,Model,MAC,Ext,IP,Mask,GW,DNS1,Bridge,Time_Zone,DNS2\nGrandstream,GXP2160,%s,%s,192.0.2.51,255.255.255.0,192.0.2.1,192.0.2.1,1,,\n' $MAC $ext > $W6/ep.csv
   req "endpoint: upload CSV (Grandstream GXP2160, $MAC -> $ext)" 200 "$(Ux endpoint_configurator "rawmode=yes&action=upload")" -H "X-CSRF-Token: $ECT" -F "endpointfile=@$W6/ep.csv;type=text/csv"; echo "  $(head -c 200 $OUT)"
@@ -390,15 +390,15 @@ s_panel() {
   expect "control_panel: live data lists extensions" sh -c "grep -aqE '\"(extension|ext|peer)[^\"]*\"|PJSIP/' $OUT"
   expect "control_panel: live data shows $TRUNK" sh -c "grep -aq $TRUNK $OUT"
   grep -aoE "\{[^{}]*$TRUNK[^{}]*\}" $OUT | head -1 | cut -c1-250 | sed "s/^/  $TRUNK: /"
-  systemctl status issabel-geoip-update.service --no-pager 2>/dev/null | sed -n '3p;$p' | cut -c1-160 | sed 's/^/  geoip-update: /'
+  systemctl status tlania-geoip-update.service --no-pager 2>/dev/null | sed -n '3p;$p' | cut -c1-160 | sed 's/^/  geoip-update: /'
   systemctl list-timers --all --no-pager 2>/dev/null | grep -i geoip | cut -c1-160 | sed 's/^/  timer: /'
   req "control_panel: queueStats" 200 "$(Ux control_panel "rawmode=yes&action=queueStats")"
   req "sec_geoip_key page" 200 "$(Ux sec_geoip_key)"
   req "sec_geoip_map page" 200 "$(Ux sec_geoip_map)"
   echo "  geoip db: $(ls -l --time-style=+%F /usr/share/GeoIP/ 2>/dev/null | grep -iE 'mmdb|dat' | awk '{print $6, $7}' | head -3 | paste -sd' ')"
   echo "  geoip update: $(systemctl list-timers --all 2>/dev/null | grep -i geoip | awk '{print $NF}' | paste -sd' ') $(ls /etc/cron.*/*geo* 2>/dev/null | paste -sd' ')"
-  /usr/sbin/issabel-helper fwconfig --isactivegeoip 2>&1 | head -2 | sed 's/^/  isactivegeoip: /'
-  req "storage page" 200 "$(Ux storage)"; sed -n '/issabel_framework_webCommon/,$p' $OUT | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -E '/dev/|sd[a-z]|vd[a-z]|nvme' | head -3 | cut -c1-150 | sed 's/^/  /'
+  /usr/sbin/tlania-helper fwconfig --isactivegeoip 2>&1 | head -2 | sed 's/^/  isactivegeoip: /'
+  req "storage page" 200 "$(Ux storage)"; sed -n '/tlania_framework_webCommon/,$p' $OUT | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -E '/dev/|sd[a-z]|vd[a-z]|nvme' | head -3 | cut -c1-150 | sed 's/^/  /'
   req "meet (extras) page" 200 "$(Ux meet)"
   local m; for m in $(sqlite3 /var/www/db/menu.db "select id from menu where id like '%extra%' or id in ('meet','vtigercrm','a2billing','sugarcrm')" 2>/dev/null); do req "extras menu $m" "200|302" "$(Ux $m)"; done
 }
@@ -410,7 +410,7 @@ s_rec() {
   mkwav() { php -r '$n=8000*(int)$argv[2];$d="";for($i=0;$i<$n;$i++)$d.=pack("v",(int)(3000*sin(2*M_PI*440*$i/8000))&0xFFFF);file_put_contents($argv[1],"RIFF".pack("V",36+strlen($d))."WAVEfmt ".pack("VvvVVvv",16,1,1,8000,16000,2,16)."data".pack("V",strlen($d)).$d);' "$1" "$2"; }
   mkwav $R 2; cp $R $W6/guitest_t6moh.wav
   [ -z "$(mx "select id from recordings where displayname='guitest_t6rec'")" ] || { fail "recording exists"; return; }
-  CLEAN+=("for i in \$(MYSQL_PWD=\"\$ISSABEL_MYSQL_PW\" mariadb -uroot -N -B -e \"select id from asterisk.recordings where displayname='guitest_t6rec'\"); do $IW/web.sh $W6/rd.html '$A?display=recordings&action=delete&id='\$i -e '$base$A' >/dev/null; done; rm -f /var/lib/asterisk/sounds/custom/guitest_t6rec.wav; [ -d /var/lib/asterisk/moh/guitestt6 ] && $IW/web.sh $W6/md.html '$A?display=music&extdisplay=guitestt6&action=delete' -e '$base$A' >/dev/null; rm -rf /var/lib/asterisk/moh/guitestt6; true")
+  CLEAN+=("for i in \$(MYSQL_PWD=\"\$TLANIA_MYSQL_PW\" mariadb -uroot -N -B -e \"select id from asterisk.recordings where displayname='guitest_t6rec'\"); do $IW/web.sh $W6/rd.html '$A?display=recordings&action=delete&id='\$i -e '$base$A' >/dev/null; done; rm -f /var/lib/asterisk/sounds/custom/guitest_t6rec.wav; [ -d /var/lib/asterisk/moh/guitestt6 ] && $IW/web.sh $W6/md.html '$A?display=music&extdisplay=guitestt6&action=delete' -e '$base$A' >/dev/null; rm -rf /var/lib/asterisk/moh/guitestt6; true")
   web $W6/r1.html "$A?display=recordings" -e "$base$A" >/dev/null
   local c; c=$(web $W6/r2.html "$A?display=recordings" -e "$base$A?display=recordings" -F display=recordings -F action=recordings_start -F usersnum= -F "ivrfile=@$R;filename=guitest_t6rec.wav;type=audio/wav")
   expect "recordings: upload accepted (HTTP $c)" sh -c "grep -q 'successfully uploaded\|fue subido correctamente' $W6/r2.html"

@@ -1,4 +1,4 @@
-# IssabelPBX language template for callforward
+# TlaniaPBX language template for callforward
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""

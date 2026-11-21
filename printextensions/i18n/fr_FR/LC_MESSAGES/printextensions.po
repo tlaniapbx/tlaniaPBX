@@ -25,7 +25,7 @@ msgid "Extension"
 msgstr "Extension"
 
 #: page.printextensions.php:55
-msgid "IssabelPBX Extension Layout"
+msgid "TlaniaPBX Extension Layout"
 msgstr "Liste des extensions"
 
 #: page.printextensions.php:111

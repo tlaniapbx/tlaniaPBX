@@ -19,7 +19,7 @@ function check($name, $ok, $detail = '')
     if (!$ok) $failures++;
 }
 $repo = dirname(__DIR__, 2);
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 function engine_getinfo($force_read = false) { return array('engine' => 'asterisk', 'version' => '24.0.0'); }
 require $repo.'/framework/amp_conf/htdocs/admin/libraries/utility.functions.php';
 require $repo.'/framework/amp_conf/htdocs/admin/libraries/extensions.class.php';

@@ -126,7 +126,7 @@ if ($case === null) {
 }
 
 /* ---- Hijo: stubs, el drawListMenu() real y luego el código de construcción de filas ---- */
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 function __($s) { return $s; }
 function _dgettext($d, $s) { return $s; }
 

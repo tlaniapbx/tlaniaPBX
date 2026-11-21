@@ -2,19 +2,19 @@
 <?php
 
 //incluir el bootstrapper
-$bootstrap_settings['issabelpbx_auth'] = false;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-    include_once('/etc/asterisk/issabelpbx.conf');
+$bootstrap_settings['tlaniapbx_auth'] = false;
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+    include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 if (!$bootstrap_settings['astman_connected']) {
     fatal(sprintf(__("Unable to connect to Asterisk Manager from %s, aborting"),__FILE__));
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 // Establecer idioma
-$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+$lang = $tlaniapbx_conf->get_conf_setting('LANGUAGE');
 if($lang!='') {
     T_setlocale(LC_MESSAGES,  $lang);
     //putenv("LANGUAGE=".$lang);
@@ -80,7 +80,7 @@ class connectdirs {
             // p. ej. ln -s /var/www/html/admin/modules/ringgroups/assets /var/www/html/admin/assets/ringgroups
             //
             if (!symlink($dir, $targetdir)) {
-                issabelpbx_log(IPBX_LOG_ERROR, "Can Not $dir to $targetdir");
+                tlaniapbx_log(IPBX_LOG_ERROR, "Can Not $dir to $targetdir");
             }
 
         }
@@ -151,7 +151,7 @@ class connectdirs {
         $modules_dir = addslash($amp_conf['AMPWEBROOT']).'admin/modules/';
         if (strpos((string)readlink($dest), $modules_dir) === 0) {
             if (!@unlink($dest)) {
-                issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot remove the stale symlink %s. Check Permissions."),$dest));
+                tlaniapbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot remove the stale symlink %s. Check Permissions."),$dest));
             }
         }
     }
@@ -189,24 +189,24 @@ class connectdirs {
                     $f = $amp_conf['ASTETCDIR'].'/backup/'.basename($dest).".bk.".time();
                     rename($dest,$f);
                     if (!symlink($src, $dest)) {
-                        issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot symlink %s to %s. Check Permissions."),$src,$dest));
+                        tlaniapbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot symlink %s to %s. Check Permissions."),$src,$dest));
                     } else {
                         $this->symlink_notice_modules .= "<br />&nbsp;&nbsp;&nbsp;".$dest;
                     }
                 } else {
-                    issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("%s already exists, and it is not a symlink!"),$dest));
+                    tlaniapbx_log(IPBX_LOG_ERROR, sprintf(__("%s already exists, and it is not a symlink!"),$dest));
                     $this->symlink_error_modules .= "<br />&nbsp;&nbsp;&nbsp;";
                     $this->symlink_error_modules .= sprintf(__("%s from %s/%s (Already exists, not a link)"),$dest,basename($moduledir),$subdir);
                 }
             } else if (readlink($dest) != $src) {
                 //los usuarios deben ser conscientes de los conflictos de enlaces simbólicos. Aun así deberíamos intentar resolverlos correctamente. Así que hagámoslo.
-                issabelpbx_log(IPBX_LOG_ERROR, sprintf(__('%s already exists, and is linked to something else!'),$dest));
+                tlaniapbx_log(IPBX_LOG_ERROR, sprintf(__('%s already exists, and is linked to something else!'),$dest));
                 $this->symlink_error_modules .= "<br />&nbsp;&nbsp;&nbsp;";
                 $this->symlink_error_modules .= sprintf(__("%s from %s/%s (Already exists, linked to something else)"),$dest,basename($moduledir),$subdir);
             }
         } else {
             if (!symlink($src, $dest)) {
-                issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot symlink %s to %s. Check Permissions."),$src,$dest));
+                tlaniapbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot symlink %s to %s. Check Permissions."),$src,$dest));
             }
         }
     }
@@ -235,7 +235,7 @@ class connectdirs {
                     if (file_exists_wrapper($targetfile)) {
                         if (is_link($targetfile)) {
                             if (!$this->err_unlink($targetfile)) {
-                                issabelpbx_log(IPBX_LOG_ERROR, "$targetfile is a symblolic link, failed to unlink!");
+                                tlaniapbx_log(IPBX_LOG_ERROR, "$targetfile is a symblolic link, failed to unlink!");
                                 break;
                             }
                         }
@@ -247,7 +247,7 @@ class connectdirs {
                         chmod($targetfile,0754);
                         chown($targetfile,'asterisk');
                     } else {
-                        issabelpbx_log(IPBX_LOG_ERROR, "$targetfile failed to copy from module directory");
+                        tlaniapbx_log(IPBX_LOG_ERROR, "$targetfile failed to copy from module directory");
                     }
                 }
             }
@@ -297,14 +297,14 @@ class connectdirs {
 function report_errors($errno, $errstr, $errfile, $errline) {
     global $db;
     $escaped_string = $db->escapeSimple($errstr);
-    issabelpbx_log(IPBX_LOG_ERROR, "php reported: '$escaped_string' after copy or unlink attempt!");
+    tlaniapbx_log(IPBX_LOG_ERROR, "php reported: '$escaped_string' after copy or unlink attempt!");
     $conn_dirs = new connectdirs;
     $conn_dirs->create();
     $conn_dirs->add_cp_error($errstr."\n");
 }
 
 //define("ASTERISK_CONF", "/etc/asterisk/asterisk.conf");
-define("WARNING_BANNER", __(";--------------------------------------------------------------------------------;\n; Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications ;\n; to this file must be done via the web gui. There are alternative files to make ;\n; custom modifications in the matching *_custom.conf file.                       ;\n;--------------------------------------------------------------------------------;\n;\n\n"));
+define("WARNING_BANNER", __(";--------------------------------------------------------------------------------;\n; Do NOT edit this file as it is auto-generated by TlaniaPBX. All modifications ;\n; to this file must be done via the web gui. There are alternative files to make ;\n; custom modifications in the matching *_custom.conf file.                       ;\n;--------------------------------------------------------------------------------;\n;\n\n"));
 
 function showHelp() {
     out(__("Optional parameters:"),false);
@@ -358,7 +358,7 @@ if ($argc > 1) {
             $dryrun = true;
             break;
         case "--debug":
-            // se establece en false temporalmente, no con issabelpbx_conf porque no queremos que se confirme después
+            // se establece en false temporalmente, no con tlaniapbx_conf porque no queremos que se confirme después
             //
             $amp_conf['IPBXDBUGDISABLE'] = false;
             debug(__("Debug mode enabled"),false);
@@ -395,7 +395,7 @@ if ($current_memory_limit < $proper_memory_limit) {
     if (ini_set('memory_limit',$proper_memory_limit.'M') !== false) {
         $nt->add_notice('core', 'MEMLIMIT', __("Memory Limit Changed"), sprintf(__("Your memory_limit, %sM, is set too low and has been increased to %sM. You may want to change this in you php.ini config file"),$current_memory_limit,$proper_memory_limit));
     } else {
-        $nt->add_warning('core', 'MEMERR', __("Low Memory Limit"), sprintf(__("Your memory_limit, %sM, is set too low and may cause problems. IssabelPBX is not able to change this on your system. You should increase this to %sM in you php.ini config file"),$current_memory_limit,$proper_memory_limit));
+        $nt->add_warning('core', 'MEMERR', __("Low Memory Limit"), sprintf(__("Your memory_limit, %sM, is set too low and may cause problems. TlaniaPBX is not able to change this on your system. You should increase this to %sM in you php.ini config file"),$current_memory_limit,$proper_memory_limit));
     }
 } else {
     $nt->delete('core', 'MEMLIMIT');
@@ -486,12 +486,12 @@ $chan_dahdi = ast_with_dahdi();
 // Si BROWSER_STATS está en true (por defecto) y nunca dimos un aviso (NOTICE_BROWSER_STATS en false), hacerlo una sola vez para que
 // lo sepan y puedan optar por desactivarlo.
 if (!$amp_conf['NOTICE_BROWSER_STATS'] && $amp_conf['BROWSER_STATS']) {
-    $nt->add_notice('framework', 'BROWSER_STATS', __("Collecting Anonymous Browser Stats"), __("The IssabelPBX project is collecting anonymous browser statistics using google analytics. These are used to focus development efforts based on real user input. All information is anonymous. You can disable this in Advanced Settings with the Browser Stats setting."));
-    $issabelpbx_conf->set_conf_values(array('NOTICE_BROWSER_STATS' => true), true, true);
+    $nt->add_notice('framework', 'BROWSER_STATS', __("Collecting Anonymous Browser Stats"), __("The TlaniaPBX project is collecting anonymous browser statistics using google analytics. These are used to focus development efforts based on real user input. All information is anonymous. You can disable this in Advanced Settings with the Browser Stats setting."));
+    $tlaniapbx_conf->set_conf_values(array('NOTICE_BROWSER_STATS' => true), true, true);
 }
 
 
-if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_DEVICE_STATE')) {
+if (!$tlaniapbx_conf->conf_setting_exists('AST_FUNC_DEVICE_STATE')) {
     // AST_FUNC_DEVICE_STATE
     //
     $set['value'] = '';
@@ -506,9 +506,9 @@ if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_DEVICE_STATE')) {
     $set['name'] = 'Asterisk Function DEVICE_STATE';
     $set['description'] = "Set to the function name if the function is present in this Asterisk install";
     $set['type'] = CONF_TYPE_TEXT;
-    $issabelpbx_conf->define_conf_setting('AST_FUNC_DEVICE_STATE',$set);
+    $tlaniapbx_conf->define_conf_setting('AST_FUNC_DEVICE_STATE',$set);
 }
-if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_EXTENSION_STATE')) {
+if (!$tlaniapbx_conf->conf_setting_exists('AST_FUNC_EXTENSION_STATE')) {
     // AST_FUNC_EXTENSION_STATE
     //
     $set['value'] = '';
@@ -523,9 +523,9 @@ if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_EXTENSION_STATE')) {
     $set['name'] = 'Asterisk Function EXTENSION_STATE';
     $set['description'] = "Set to the function name if the function is present in this Asterisk install";
     $set['type'] = CONF_TYPE_TEXT;
-    $issabelpbx_conf->define_conf_setting('AST_FUNC_EXTENSION_STATE',$set);
+    $tlaniapbx_conf->define_conf_setting('AST_FUNC_EXTENSION_STATE',$set);
 }
-if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_PRESENCE_STATE')) {
+if (!$tlaniapbx_conf->conf_setting_exists('AST_FUNC_PRESENCE_STATE')) {
     // AST_FUNC_PRESENCE_STATE
     //
     $set['value'] = '';
@@ -540,9 +540,9 @@ if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_PRESENCE_STATE')) {
     $set['name'] = 'Asterisk Function PRESENCE_STATE';
     $set['description'] = "Set to the function name if the function is present in this Asterisk install";
     $set['type'] = CONF_TYPE_TEXT;
-    $issabelpbx_conf->define_conf_setting('AST_FUNC_PRESENCE_STATE',$set);
+    $tlaniapbx_conf->define_conf_setting('AST_FUNC_PRESENCE_STATE',$set);
 }
-if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_SHARED')) {
+if (!$tlaniapbx_conf->conf_setting_exists('AST_FUNC_SHARED')) {
     // AST_FUNC_SHARED
     //
     $set['value'] = '';
@@ -557,9 +557,9 @@ if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_SHARED')) {
     $set['name'] = 'Asterisk Function SHARED';
     $set['description'] = "Set to the function name if the function is present in this Asterisk install";
     $set['type'] = CONF_TYPE_TEXT;
-    $issabelpbx_conf->define_conf_setting('AST_FUNC_SHARED',$set);
+    $tlaniapbx_conf->define_conf_setting('AST_FUNC_SHARED',$set);
 }
-if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_CONNECTEDLINE')) {
+if (!$tlaniapbx_conf->conf_setting_exists('AST_FUNC_CONNECTEDLINE')) {
     // AST_FUNC_CONNECTEDLINE
     //
     $set['value'] = '';
@@ -574,9 +574,9 @@ if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_CONNECTEDLINE')) {
     $set['name'] = 'Asterisk Function CONNECTEDLINE';
     $set['description'] = "Set to the function name if the function is present in this Asterisk install";
     $set['type'] = CONF_TYPE_TEXT;
-    $issabelpbx_conf->define_conf_setting('AST_FUNC_CONNECTEDLINE',$set);
+    $tlaniapbx_conf->define_conf_setting('AST_FUNC_CONNECTEDLINE',$set);
 }
-if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_MASTER_CHANNEL')) {
+if (!$tlaniapbx_conf->conf_setting_exists('AST_FUNC_MASTER_CHANNEL')) {
     // AST_FUNC_MASTER_CHANNEL
     //
     $set['value'] = '';
@@ -591,9 +591,9 @@ if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_MASTER_CHANNEL')) {
     $set['name'] = 'Asterisk Function MASTER_CHANNEL';
     $set['description'] = "Set to the function name if the function is present in this Asterisk install";
     $set['type'] = CONF_TYPE_TEXT;
-    $issabelpbx_conf->define_conf_setting('AST_FUNC_MASTER_CHANNEL',$set);
+    $tlaniapbx_conf->define_conf_setting('AST_FUNC_MASTER_CHANNEL',$set);
 }
-if (!$issabelpbx_conf->conf_setting_exists('AST_APP_VQA')) {
+if (!$tlaniapbx_conf->conf_setting_exists('AST_APP_VQA')) {
     // AST_APP_VQA
     //
     $set['value'] = '';
@@ -608,7 +608,7 @@ if (!$issabelpbx_conf->conf_setting_exists('AST_APP_VQA')) {
     $set['name'] = 'Asterisk Application VQA';
     $set['description'] = "Set to the application name if the application is present in this Asterisk install";
     $set['type'] = CONF_TYPE_TEXT;
-    $issabelpbx_conf->define_conf_setting('AST_APP_VQA',$set);
+    $tlaniapbx_conf->define_conf_setting('AST_APP_VQA',$set);
 }
 // Como los módulos pueden cargarse en una versión actual, comprobamos esto cada
 // vez. DEVICE_STATE existe en dos variantes, DEVSTATE y DEVICE_STATE; la segunda es la oficial, pero
@@ -632,7 +632,7 @@ $app_arr = array('VQA');
 foreach ($app_arr as $app) {
     $update_arr['AST_APP_'.$app] = $astman->app_exists($app) ? $app : '';
 }
-$issabelpbx_conf->set_conf_values($update_arr, true, true);
+$tlaniapbx_conf->set_conf_values($update_arr, true, true);
 
 $nt = notifications::create($db);
 
@@ -645,7 +645,7 @@ $conf_missing_desc = __("Neither app_meetme nor app_confbridge is configured in 
 if (!$bootstrap_settings['astman_connected']) {
     if ($amp_conf['ASTCONFAPP'] == 'app_meetme' && !$astman->app_exists('meetme')) {
         if ($astman->app_exists('confbridge')) {
-            $issabelpbx_conf->set_conf_values(array('ASTCONFAPP' => 'app_confbridge'), true, true);
+            $tlaniapbx_conf->set_conf_values(array('ASTCONFAPP' => 'app_confbridge'), true, true);
             $nt->add_notice('framework', 'ASTCONFAPPCHG', $conf_change, sprintf($conf_change_desc,'app_meetme','app_confbridge','app_meetme'));
             $nt->delete('framework', 'ASTCONFAPPMISSING');
         } else {
@@ -653,7 +653,7 @@ if (!$bootstrap_settings['astman_connected']) {
         }
     } elseif ($amp_conf['ASTCONFAPP'] == 'app_confbridge' && !$astman->app_exists('confbridge')) {
         if ($astman->app_exists('meetme')) {
-            $issabelpbx_conf->set_conf_values(array('ASTCONFAPP' => 'app_meetme'), true, true);
+            $tlaniapbx_conf->set_conf_values(array('ASTCONFAPP' => 'app_meetme'), true, true);
             $nt->add_notice('framework', 'ASTCONFAPPCHG', $conf_change, sprintf($conf_change_desc,'app_confbridge','app_meetme','app_confbridge'));
             $nt->delete('framework', 'ASTCONFAPPMISSING');
         } else {
@@ -825,13 +825,13 @@ if(isset($module_list) && is_array($module_list)){
 }
 // Ahora escribimos en amportal.conf si es escribible, lo que permite que las aplicaciones heredadas del
 // ecosistema aprovechen los ajustes. Escribimos el mensaje
-// de error aquí en lugar de en issabelpbx_settings para no consultar la base de datos en cada carga de página
+// de error aquí en lugar de en tlaniapbx_settings para no consultar la base de datos en cada carga de página
 //
-if ($issabelpbx_conf->amportal_canwrite()) {
-    file_put_contents('/etc/amportal.conf',$issabelpbx_conf->amportal_generate(true));
+if ($tlaniapbx_conf->amportal_canwrite()) {
+    file_put_contents('/etc/amportal.conf',$tlaniapbx_conf->amportal_generate(true));
     $nt->delete('framework', 'AMPORTAL_NO_WRITE');
 } elseif (!$nt->exists('framework', 'AMPORTAL_NO_WRITE')) {
-    $nt->add_error('framework', 'AMPORTAL_NO_WRITE', __("amportal.conf not writeable"), __("Your amportal.conf file is not writeable. IssabelPBX is running in a crippled mode until changed. You can run 'amportal chown' from the Linux command line to rectify this."),true);
+    $nt->add_error('framework', 'AMPORTAL_NO_WRITE', __("amportal.conf not writeable"), __("Your amportal.conf file is not writeable. TlaniaPBX is running in a crippled mode until changed. You can run 'amportal chown' from the Linux command line to rectify this."),true);
 }
 
 // Movamos más comprobaciones a retrieve_conf para no hacerlas constantemente en cada carga de página
@@ -839,7 +839,7 @@ if ($issabelpbx_conf->amportal_canwrite()) {
 
 // Avisar de la contraseña por defecto de Manager Interface
 //
-if ($amp_conf['AMPMGRPASS'] == $issabelpbx_conf->get_conf_default_setting('AMPMGRPASS')) {
+if ($amp_conf['AMPMGRPASS'] == $tlaniapbx_conf->get_conf_default_setting('AMPMGRPASS')) {
     if (!$nt->exists('core', 'AMPMGRPASS')) {
         $nt->add_warning('core', 'AMPMGRPASS', __("Default Asterisk Manager Password Used"), __("You are using the default Asterisk Manager password that is widely known, you should set a secure password"));
     }
@@ -849,7 +849,7 @@ if ($amp_conf['AMPMGRPASS'] == $issabelpbx_conf->get_conf_default_setting('AMPMG
 
 // Avisar de la contraseña por defecto del administrador de ARI
 //
-if ($amp_conf['ARI_ADMIN_PASSWORD'] == $issabelpbx_conf->get_conf_default_setting('ARI_ADMIN_PASSWORD')) {
+if ($amp_conf['ARI_ADMIN_PASSWORD'] == $tlaniapbx_conf->get_conf_default_setting('ARI_ADMIN_PASSWORD')) {
     if (!$nt->exists('ari', 'ARI_ADMIN_PASSWORD')) {
         $nt->add_warning('ari', 'ARI_ADMIN_PASSWORD', __("Default ARI Admin password Used"), __("You are using the default ARI Admin password that is widely known, you should change to a new password. Do this in Advanced Settings"));
     }
@@ -859,7 +859,7 @@ if ($amp_conf['ARI_ADMIN_PASSWORD'] == $issabelpbx_conf->get_conf_default_settin
 
 // Avisar de la contraseña por defecto de la base de datos
 //
-if ($amp_conf['AMPDBPASS'] == $issabelpbx_conf->get_conf_default_setting('AMPDBPASS')) {
+if ($amp_conf['AMPDBPASS'] == $tlaniapbx_conf->get_conf_default_setting('AMPDBPASS')) {
     if (!$nt->exists('core', 'AMPDBPASS')) {
         $nt->add_warning('core', 'AMPDBPASS', __("Default SQL Password Used"), __("You are using the default SQL password that is widely known, you should set a secure password"));
     }
@@ -949,7 +949,7 @@ function install_cron_scheduler() {
     global $amp_conf;
     global $nt;
 
-    $cron_file = "/etc/cron.hourly/issabelPBX";
+    $cron_file = "/etc/cron.hourly/tlaniaPBX";
     if (file_exists($cron_file)) {
         return;
     }
@@ -959,11 +959,11 @@ function install_cron_scheduler() {
         out(sprintf(__("Cron scheduler %s is missing and %s is not writable by this user; it must be installed as root"), $cron_file, dirname($cron_file)));
         return;
     }
-    file_put_contents($cron_file, "#!/bin/sh\nsudo -u asterisk ".$amp_conf['AMPBIN']."/issabelpbx-cron-scheduler.php\n");
+    file_put_contents($cron_file, "#!/bin/sh\nsudo -u asterisk ".$amp_conf['AMPBIN']."/tlaniapbx-cron-scheduler.php\n");
     chmod($cron_file, 0755);
 }
 
-// Comprobar e instalar el administrador issabelpbx-cron-scheduler.php
+// Comprobar e instalar el administrador tlaniapbx-cron-scheduler.php
 //
 install_cron_scheduler();
 

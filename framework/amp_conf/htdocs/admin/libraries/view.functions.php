@@ -18,7 +18,7 @@ function frameworkPasswordCheck() {
         if (ini_set('memory_limit',$proper_memory_limit.'M') !== false) {
             $nt->add_notice('core', 'MEMLIMIT', __("Memory Limit Changed"), sprintf(__("Your memory_limit, %sM, is set too low and has been increased to %sM. You may want to change this in you php.ini config file"),$current_memory_limit,$proper_memory_limit));
         } else {
-            $nt->add_warning('core', 'MEMERR', __("Low Memory Limit"), sprintf(__("Your memory_limit, %sM, is set too low and may cause problems. IssabelPBX is not able to change this on your system. You should increase this to %sM in you php.ini config file"),$current_memory_limit,$proper_memory_limit));
+            $nt->add_warning('core', 'MEMERR', __("Low Memory Limit"), sprintf(__("Your memory_limit, %sM, is set too low and may cause problems. TlaniaPBX is not able to change this on your system. You should increase this to %sM in you php.ini config file"),$current_memory_limit,$proper_memory_limit));
         }
     } else {
         $nt->delete('core', 'MEMLIMIT');
@@ -28,7 +28,7 @@ function frameworkPasswordCheck() {
 
 // configurar locale
 function set_language() {
-    global $issabelpbx_conf;
+    global $tlaniapbx_conf;
 //    if (extension_loaded('gettext')) {
         if (empty($_COOKIE['lang']) || !preg_match('/^[\w\._@-]+$/', $_COOKIE['lang'])) {
             $_COOKIE['lang'] = 'en_US';
@@ -40,7 +40,7 @@ function set_language() {
         _bind_textdomain_codeset('amp', 'utf8');
         _textdomain('amp');
 
-        if (!$issabelpbx_conf->conf_setting_exists('LANGUAGE')) {
+        if (!$tlaniapbx_conf->conf_setting_exists('LANGUAGE')) {
             $value = $_COOKIE['lang'];
             $set['value'] = $value;
             $set['defaultval'] = 'en_US';
@@ -54,7 +54,7 @@ function set_language() {
             $set['name'] = 'Language';
             $set['description'] = 'General Language Setting for Web Admin';
             $set['type'] = CONF_TYPE_TEXT;
-            $issabelpbx_conf->define_conf_setting('LANGUAGE',$set,true);
+            $tlaniapbx_conf->define_conf_setting('LANGUAGE',$set,true);
         } 
 //    }
 }
@@ -79,11 +79,11 @@ function fileRequestHandler($handler, $module = false, $file = false){
         /** Manejador para pasar peticiones de archivos.
          * Busca las variables "module" y "file", elimina .. y solo permite caracteres normales de nombre de archivo.
          * Acepta solo los archivos de los tipos listados en $allowed_exts más abajo, envía el tipo mime correspondiente
-         * y siempre interpreta los archivos con el intérprete de PHP. (¿La mayor parte de?) el entorno de issabelpbx está
+         * y siempre interpreta los archivos con el intérprete de PHP. (¿La mayor parte de?) el entorno de tlaniapbx está
          * disponible, incluidos $db y $astman, y el usuario está autenticado.
          */
         if (!$module || !$file) {
-            die_issabelpbx("unknown");
+            die_tlaniapbx("unknown");
         }
         //TODO: esto probablemente podría ser más eficiente
         $module = str_replace('..','.', preg_replace('/[^a-zA-Z0-9-\_\.]/','',$module));
@@ -127,22 +127,22 @@ function fileRequestHandler($handler, $module = false, $file = false){
                 break;
             }
         }
-        die_issabelpbx("../view/not allowed");
+        die_tlaniapbx("../view/not allowed");
         break;
     case 'api':
         // Cualquier función a la que se quiera acceder mediante el manejador api debe agregarse al array
         // de abajo. NOTA: si agrega alguna función aquí, compruebe que no haga falta alguna
         //       comprobación de seguridad sobre el argumento para evitar una inyección
-        // indirecta. Re: ISSABELPBX-7117
+        // indirecta. Re: TLANIAPBX-7117
         $allowed_functions = array(
             'framework_get_conflict_url_helper' => 'framework_get_conflict_url_helper',
         );
 
         $function_key = $_REQUEST['function'];
 
-        //ISSABELPBX-7117 - Permitir ciertas funciones php y verificar que tengamos autenticación antes
-        if (!isset($allowed_functions[$function_key]) || !defined('ISSABELPBX_IS_AUTH')) {
-            die_issabelpbx("../view/not allowed");
+        //TLANIAPBX-7117 - Permitir ciertas funciones php y verificar que tengamos autenticación antes
+        if (!isset($allowed_functions[$function_key]) || !defined('TLANIAPBX_IS_AUTH')) {
+            die_tlaniapbx("../view/not allowed");
         }
 
         if (function_exists($allowed_functions[$function_key])) {
@@ -255,7 +255,7 @@ function redirect($url, $stop_processing = true) {
 }
 
 /** Abortar toda la salida y redirigir la ubicación del navegador usando las variables
- * estándar de la interfaz de usuario de IssabelPBX. Por defecto tomará las variables POST/GET
+ * estándar de la interfaz de usuario de TlaniaPBX. Por defecto tomará las variables POST/GET
  * 'type' y 'display' y las pasará en la URL.
  * También acepta un número variable de parámetros, cada uno con el nombre de una variable
  * a pasar.
@@ -557,25 +557,25 @@ function framework_obe_intialize_validate($username, $password, $confirm_passwor
  *
  */
 function framework_obe_intialize_admin($username, $password, $confirm_password, $email, $confirm_email) {
-    $issabelpbx_conf =& issabelpbx_conf::create();
+    $tlaniapbx_conf =& tlaniapbx_conf::create();
 
     //crear usuario admin
     framework_add_amp_admin($username, $password);
 
     //establecer la contraseña de ari
-    if ($issabelpbx_conf->conf_setting_exists('ARI_ADMIN_USERNAME')
-        && $issabelpbx_conf->conf_setting_exists('ARI_ADMIN_PASSWORD')
+    if ($tlaniapbx_conf->conf_setting_exists('ARI_ADMIN_USERNAME')
+        && $tlaniapbx_conf->conf_setting_exists('ARI_ADMIN_PASSWORD')
     ) {
-        $issabelpbx_conf->set_conf_values(
+        $tlaniapbx_conf->set_conf_values(
             array('ARI_ADMIN_USERNAME' => $username,
             'ARI_ADMIN_PASSWORD' => $password),
             true);
-        if ($issabelpbx_conf->get_last_update_status
-            != $issabelpbx_conf->get_conf_default_setting('ARI_ADMIN_PASSWORD')) {
+        if ($tlaniapbx_conf->get_last_update_status
+            != $tlaniapbx_conf->get_conf_default_setting('ARI_ADMIN_PASSWORD')) {
                 $nt = notifications::create($db);
                 $nt->delete('ari', 'ARI_ADMIN_PASSWORD');
             }
-        $nt->delete('issabelpbx', 'NEWMODS');
+        $nt->delete('tlaniapbx', 'NEWMODS');
     }
 
     //establecer la dirección de correo

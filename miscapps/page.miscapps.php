@@ -1,6 +1,6 @@
 <?php 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2006-2014 Schmooze Com Inc.
 //  Copyright 2022 Issabel Foundation
 
@@ -73,7 +73,7 @@ drawListMenu($rnaventries, $type, $display, $extdisplay);
 <div class='content'>
 <?php
 
-$helptext = __("Misc Applications are for adding feature codes that you can dial from internal phones that go to various destinations available in IssabelPBX. This is in contrast to the <strong>Misc Destinations</strong> module, which is for creating destinations that can be used by other IssabelPBX modules to dial internal numbers or feature codes.");
+$helptext = __("Misc Applications are for adding feature codes that you can dial from internal phones that go to various destinations available in TlaniaPBX. This is in contrast to the <strong>Misc Destinations</strong> module, which is for creating destinations that can be used by other TlaniaPBX modules to dial internal numbers or feature codes.");
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 if ($extdisplay) {

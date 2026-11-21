@@ -56,6 +56,6 @@ if (!isset($_SESSION['AMP_user'])) {
 }
 
 if (isset($_SESSION['AMP_user'])) {
-    define('ISSABELPBX_IS_AUTH', 'TRUE');
+    define('TLANIAPBX_IS_AUTH', 'TRUE');
 }
 ?>

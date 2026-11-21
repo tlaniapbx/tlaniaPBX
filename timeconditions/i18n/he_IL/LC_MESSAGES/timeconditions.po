@@ -1,11 +1,11 @@
-# Hebrew version for Time Conditions IssabelPBX Module.
+# Hebrew version for Time Conditions TlaniaPBX Module.
 # Copyright (C) 2006
 # This file is distributed under the same license as the PACKAGE package.
 # Shimi <shimi@shimi.net>, 2006.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.2.0\n"
+"Project-Id-Version: TlaniaPBX 2.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2015-03-18 16:15-0500\n"
 "PO-Revision-Date: 2014-09-11 01:58+0200\n"

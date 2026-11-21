@@ -3,22 +3,22 @@
 /*
  * sip2pjsip: convierte los dispositivos chan_sip (devices.tech = 'sip') en dispositivos PJSIP.
  *
- * Asterisk 21+ no tiene chan_sip: tras restaurar un respaldo de un Issabel anterior los dispositivos
+ * Asterisk 21+ no tiene chan_sip: tras restaurar un respaldo de un Tlania anterior los dispositivos
  * tech=sip siguen en la base pero no generan ningún endpoint y la extensión no funciona. Este script
- * reescribe las palabras clave de la tabla `sip` de cada dispositivo al formato que usa issabelPBX para
+ * reescribe las palabras clave de la tabla `sip` de cada dispositivo al formato que usa tlaniaPBX para
  * PJSIP (las mismas que escribe el formulario de la GUI) y cambia devices.tech a pjsip.
  *
  * Por defecto solo muestra el plan (no cambia nada). Con --apply guarda antes las filas originales en un
  * archivo JSON de modo 0600 (contiene los secretos de las extensiones) y hace el cambio en una transacción.
  * Las troncales no se convierten: tienen otra estructura (registro, servidor) y se recrean a mano.
  *
- *   runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip [--apply] [--id=<extensión>] [--backup-dir=<directorio>]
+ *   runuser -u asterisk -- /usr/libexec/tlaniapbx/sip2pjsip [--apply] [--id=<extensión>] [--backup-dir=<directorio>]
  *
- * Se ejecuta como el usuario asterisk, con la copia propiedad de root de /usr/libexec/issabelpbx: la de
+ * Se ejecuta como el usuario asterisk, con la copia propiedad de root de /usr/libexec/tlaniapbx: la de
  * AMPBIN la escribe asterisk y root no debe ejecutarla.
  * Después de --apply: /var/lib/asterisk/bin/retrieve_conf (como asterisk) y "core reload".
  *
- *   runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip --upgrade [--log=<archivo>] [--backup-dir=<directorio>]
+ *   runuser -u asterisk -- /usr/libexec/tlaniapbx/sip2pjsip --upgrade [--log=<archivo>] [--backup-dir=<directorio>]
  *
  * --upgrade es el modo del %posttrans del paquete (tras install_amp): escribe el plan (dry run) en
  * /var/log/asterisk/sip2pjsip-<AAAAMMDD>.log, convierte solo si hay dispositivos convertibles (con la misma
@@ -151,7 +151,7 @@ function sip2pjsip_apply(PDO $pdo, array $plan)
         $upd = $pdo->prepare("UPDATE devices SET tech = 'pjsip', dial = ? WHERE id = ? AND tech = 'sip'");
         foreach ($plan as $id => $p) {
             $del->execute(array($id));
-            $flag = 2;   // issabelPBX omite las filas con flags = 1 al generar pjsip.conf
+            $flag = 2;   // tlaniaPBX omite las filas con flags = 1 al generar pjsip.conf
             foreach ($p[1] as $k => $val) $ins->execute(array($id, $k, $val, $flag++));
             $upd->execute(array('PJSIP/'.$id, $id));
         }
@@ -230,7 +230,7 @@ function sip2pjsip_run(array $cmd)
 }
 
 /*
- * Aviso del dashboard (tabla notifications de issabelPBX, la que escribe la clase notifications): módulo core,
+ * Aviso del dashboard (tabla notifications de tlaniaPBX, la que escribe la clase notifications): módulo core,
  * id SIP2PJSIP, borrable por el administrador. $level NULL borra el aviso. extended_text se imprime sin escapar
  * (dashboard/page.index.php, views/welcome.php): los ids van con htmlspecialchars.
  */
@@ -301,7 +301,7 @@ function sip2pjsip_upgrade(PDO $pdo, $log, $backupDir, callable $run, $ampbin)
     try {
         if ($rc) {
             sip2pjsip_notify($pdo, 400, 'chan_sip to PJSIP conversion failed',
-                "The automatic conversion of the chan_sip devices failed and nothing was changed. See $log and run /usr/libexec/issabelpbx/sip2pjsip by hand.");
+                "The automatic conversion of the chan_sip devices failed and nothing was changed. See $log and run /usr/libexec/tlaniapbx/sip2pjsip by hand.");
         } elseif (count($notes)) {
             sip2pjsip_notify($pdo, 500, 'chan_sip devices and trunks after the upgrade', implode("\n", $notes)."\nReport: $log");
         } else {

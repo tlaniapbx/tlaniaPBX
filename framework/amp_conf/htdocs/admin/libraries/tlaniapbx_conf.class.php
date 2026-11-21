@@ -1,19 +1,19 @@
 <?php /* $Id */
-/** Clase issabelpbx_conf. Esta clase
+/** Clase tlaniapbx_conf. Esta clase
  * representa la evolución de los ajustes de $amp_conf que originalmente
  * se analizaban de la tabla amportal.conf. Es una parte integral de
- * la capacidad de bootstrap de IssabelPBX, que ahora depende de un
- * archivo de bootstrap issabelpbx.conf muy corto que contiene las credenciales de la
+ * la capacidad de bootstrap de TlaniaPBX, que ahora depende de un
+ * archivo de bootstrap tlaniapbx.conf muy corto que contiene las credenciales de la
  * base de datos y alguna información básica de rutas necesaria para
  * comenzar.
  *
  * La clase se usa para ayudar con muchos de los
  * parámetros de configuración avanzados y detallados que pueden ajustar todo tipo
- * de comportamientos en IssabelPBX, así como ajustes críticos como las ubicaciones de
+ * de comportamientos en TlaniaPBX, así como ajustes críticos como las ubicaciones de
  * directorios y las credenciales del Asterisk manager.
  *
  * Estos ajustes se pueden ver y cambiar en la página de Advanced
- * Settings de IssabelPBX Core.
+ * Settings de TlaniaPBX Core.
  */
 /**
  * tipos de configuración; aquí y en todas las funciones que
@@ -34,7 +34,7 @@ if (false) {
   __('Undefined Category');
 }
 
-class issabelpbx_conf {
+class tlaniapbx_conf {
   /** $legacy_conf_defaults los usa parse_amprotal_conf para
    * asegurar que un sistema que se migra tenga definidos todos los ajustes esperados
    * de $amp_conf, ya que el código espera que estén ahí.
@@ -74,7 +74,7 @@ class issabelpbx_conf {
   'AMPSBIN'        => array(CONF_TYPE_DIR, '/usr/sbin'),
   'AMPWEBROOT'     => array(CONF_TYPE_DIR, '/var/www/html'),
   'MOHDIR'         => array(CONF_TYPE_DIR, 'mohmp3'),
-  'IPBXDBUGFILE'    => array(CONF_TYPE_DIR, '/tmp/issabelpbx_debug.log'),
+  'IPBXDBUGFILE'    => array(CONF_TYPE_DIR, '/tmp/tlaniapbx_debug.log'),
 
   'ENABLECW'       => array(CONF_TYPE_BOOL, true),
   'CWINUSEBUSY'    => array(CONF_TYPE_BOOL, true),
@@ -111,7 +111,7 @@ class issabelpbx_conf {
   );
 
   /** $db_conf_store es el almacén interno residente de ajustes
-   * y está respaldada por la tabla SQL issabelpbx_settings.
+   * y está respaldada por la tabla SQL tlaniapbx_settings.
    *
    * indexado por keyword; los campos incluyen:
    *
@@ -170,24 +170,24 @@ class issabelpbx_conf {
    * cree y se use una sola copia en todo el sistema.
    *
    * @return obj devuelve un objeto de una instancia nueva o la actual
-   *              de una clase issabelpbx_conf.
+   *              de una clase tlaniapbx_conf.
    */
   static function &create() {
     static $obj;
     global $db;
     if (!isset($obj) || !is_object($obj)) {
-      $obj = new issabelpbx_conf();
+      $obj = new tlaniapbx_conf();
     }
     return $obj;
   }
 
   /** constructor de php4
    */
-  function issabelpbx_conf() {
+  function tlaniapbx_conf() {
     $this->__construct();
   }
 
-  /** constructor de issabelpbx_conf. La
+  /** constructor de tlaniapbx_conf. La
    * clase, al inicializarse, se puebla desde el almacén SQL con
    * cierto nivel de validación por si se colocaron datos corruptos
    * en el almacén desde fuentes externas. Sin embargo, no escribe
@@ -201,9 +201,9 @@ class issabelpbx_conf {
   function __construct() {
     global $db;
 
-    if(!is_array($db->tableInfo('issabelpbx_settings'))) {
+    if(!is_array($db->tableInfo('tlaniapbx_settings'))) {
        // la tabla no existe, crearla
-       $sql = "CREATE TABLE `issabelpbx_settings` (
+       $sql = "CREATE TABLE `tlaniapbx_settings` (
           `keyword` varchar(50) NOT NULL DEFAULT '',
           `value` varchar(255) DEFAULT NULL,
           `name` varchar(80) DEFAULT NULL,
@@ -233,10 +233,10 @@ class issabelpbx_conf {
         }
     }
 
-    $sql = 'SELECT * FROM issabelpbx_settings ORDER BY category, sortorder, name';
+    $sql = 'SELECT * FROM tlaniapbx_settings ORDER BY category, sortorder, name';
     $db_raw = $db->getAll($sql, array(), DB_FETCHMODE_ASSOC);
     if(DB::IsError($db_raw)) {
-      die_issabelpbx(__('fatal error reading issabelpbx_settings'));
+      die_tlaniapbx(__('fatal error reading tlaniapbx_settings'));
     }
     unset($this->last_update_status);
     foreach($db_raw as $setting) {
@@ -266,7 +266,7 @@ class issabelpbx_conf {
   }
 
   /** Este método devuelve una copia del hash conf equivalente al hash de configuración $amp_conf que
-   * se usa en todo IssabelPBX para muchos ajustes. El método determinará si necesita analizar el $filename
+   * se usa en todo TlaniaPBX para muchos ajustes. El método determinará si necesita analizar el $filename
    * pasado para obtener información autoritativa sobre los ajustes o si la información almacenada en la
    * base de datos es la autoritativa. Se considera que la base de datos es la
    * autoridad si el archivo pasado es escribible, a menos que $file_is_authority sea true, en cuyo caso
@@ -275,14 +275,14 @@ class issabelpbx_conf {
    *
    * Cuando sí lee del archivo amportal.conf suministrado, también se asegurará de que todos los
    * valores de $legacy_conf_defaults estén presentes y, si no, los establecerá. También analizará el archivo
-   * asterisk.conf y establecerá los valores correspondientes. Esto se hace porque en todo IssabelPBX se
+   * asterisk.conf y establecerá los valores correspondientes. Esto se hace porque en todo TlaniaPBX se
    * espera que estos valores heredados estén establecidos y disponibles, ya que antes estaban presentes
    * mediante un array por defecto similar.
    *
-   * También hay un array opcional $bootstrap_conf que se puede pasar. IssabelPBX lo usa para suministrar los
-   * valores del array bootstrap $amp_conf, configurado normalmente en /etc/issabelpbx.conf. Estos valores se agregan al hash
+   * También hay un array opcional $bootstrap_conf que se puede pasar. TlaniaPBX lo usa para suministrar los
+   * valores del array bootstrap $amp_conf, configurado normalmente en /etc/tlaniapbx.conf. Estos valores se agregan al hash
    * $conf, que es el que se devuelve y se usa en el resto del código
-   * para $amp_conf. Esto se hace para que IssabelPBX tenga acceso a estas credenciales de base de datos que necesita
+   * para $amp_conf. Esto se hace para que TlaniaPBX tenga acceso a estas credenciales de base de datos que necesita
    * para configurar y pasar en lugares como retrieve_conf al generar el dialplan, donde se proporcionan algunas de
    * estas credenciales para que el código del dialplan, como los scripts AGI, pueda acceder a ellas.
    *
@@ -335,7 +335,7 @@ class issabelpbx_conf {
                   $this->commit_conf_settings();
               }
           } else {
-              die_issabelpbx(sprintf(__("Missing or unreadable config file [%s]...cannot continue"), $filename));
+              die_tlaniapbx(sprintf(__("Missing or unreadable config file [%s]...cannot continue"), $filename));
           }
           // Hay que manejar el período de transición en que los módulos agregan nuevos ajustes. Así que, una vez analizado el archivo,
           // igualmente leemos de la base de datos y agregamos lo que no esté allí desde el archivo conf.
@@ -437,7 +437,7 @@ class issabelpbx_conf {
       // texto, no caracteres especiales, y no agregar el ";" final, ya que el texto localizado puede tener cualquier longitud
       $conf_string  = "#;--------------------------------------------------------------------------------\n";
       $conf_string .= "#; ";
-      $conf_string .= __("Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications to");
+      $conf_string .= __("Do NOT edit this file as it is auto-generated by TlaniaPBX. All modifications to");
       $conf_string .= "\n#; ";
       $conf_string .= __("this file must be done via the Web GUI. There are alternative files to make");
       $conf_string .= "\n#; ";
@@ -445,7 +445,7 @@ class issabelpbx_conf {
       $conf_string .= "\n";
       $conf_string .= "#;--------------------------------------------------------------------------------\n\n\n";
       $conf_string .= "#;--------------------------------------------------------------------------------\n#; ";
-      $conf_string .= __("All settings can be set from the Advanced Settings page accessible in IssabelPBX");
+      $conf_string .= __("All settings can be set from the Advanced Settings page accessible in TlaniaPBX");
       $conf_string .=  "\n#;--------------------------------------------------------------------------------\n\n\n\n";
       $comments = '';
 
@@ -489,7 +489,7 @@ class issabelpbx_conf {
   }
 
   /** Escapar un valor de amportal.conf para que sus lectores lo recuperen
-   * exactamente: load_amportal_conf (issabelpbx_engine, amportal), apply_conf.sh y las copias de issabelpbx_amportal_setting() en los
+   * exactamente: load_amportal_conf (tlaniapbx_engine, amportal), apply_conf.sh y las copias de tlaniapbx_amportal_setting() en los
    * AGI leen "\c" como "c" y quitan un par de comillas
    * envolventes. Una barra invertida se escribe "\\", un espacio en blanco
    * "\ " o "\<tab>" (también conserva los espacios iniciales/finales) y una comilla
@@ -535,8 +535,8 @@ class issabelpbx_conf {
     }
   }
 
-  /** Devuelve el hash que se usa en varias partes de IssabelPBX como $asterisk_conf. Este hash y su uso
-   * deberían quedar obsoletos y eliminarse de IssabelPBX, ya que toda la información está disponible en el principal
+  /** Devuelve el hash que se usa en varias partes de TlaniaPBX como $asterisk_conf. Este hash y su uso
+   * deberían quedar obsoletos y eliminarse de TlaniaPBX, ya que toda la información está disponible en el principal
    * array $conf como ha estado en $amp_conf.
    *
    * @return array devuelve el hash que se usa para $asterisk_conf.
@@ -583,7 +583,7 @@ class issabelpbx_conf {
             // existe para poder devolver false (booleano) si no?
             //
             global $db;
-            $sql = "SELECT `value` FROM issabelpbx_settings WHERE `keyword` = '$keyword'";
+            $sql = "SELECT `value` FROM tlaniapbx_settings WHERE `keyword` = '$keyword'";
             $value = $db->getOne($sql);
             if (isset($this->db_conf_store[$keyword])) {
                 $this->db_conf_store[$keyword]['value'] = $value;
@@ -644,12 +644,12 @@ class issabelpbx_conf {
         global $amp_conf;
     $cnt = 0;
     if (!is_array($update_arr)) {
-      die_issabelpbx(__("called set_conf_values with a non-array"));
+      die_tlaniapbx(__("called set_conf_values with a non-array"));
     }
     unset($this->last_update_status);
     foreach($update_arr as $keyword => $value) {
       if (!isset($this->db_conf_store[$keyword])) {
-        die_issabelpbx(sprintf(__("trying to set keyword [%s] to [%s] on uninitialized setting"),$keyword, $value));
+        die_tlaniapbx(sprintf(__("trying to set keyword [%s] to [%s] on uninitialized setting"),$keyword, $value));
       }
       $this->last_update_status[$keyword]['validated'] = false;
       $this->last_update_status[$keyword]['saved'] = false;
@@ -662,7 +662,7 @@ class issabelpbx_conf {
       // un comentario y un salto de línea termina la línea: Asterisk leería otro
       // usuario o secret distinto del almacenado y todo login AMI fallaría. Se rechaza (no
       // se almacena ni se aplica nada) sea cual sea la regex de
-      // validación que lleve una fila antigua de issabelpbx_settings.
+      // validación que lleve una fila antigua de tlaniapbx_settings.
       if (($keyword == 'AMPMGRUSER' || $keyword == 'AMPMGRPASS') && preg_match('/[;\r\n]/', (string) $value)) {
         $this->_last_update_status['saved_value'] = null;
         $this->_last_update_status['msg'] = __("Invalid value: ';' and line breaks are not allowed (';' starts a comment in manager.conf)");
@@ -817,10 +817,10 @@ class issabelpbx_conf {
       }
     }
     if (!$new_setting && $vars['type'] != $this->db_conf_store[$keyword]['type']) {
-      die_issabelpbx(sprintf(__("you can't convert an existing type, keyword [%s]"),$keyword));
+      die_tlaniapbx(sprintf(__("you can't convert an existing type, keyword [%s]"),$keyword));
     }
     if (!isset($vars['value']) || !isset($vars['defaultval'])) {
-      die_issabelpbx(sprintf(__("missing value and/or defaultval required for [%s]"),$keyword));
+      die_tlaniapbx(sprintf(__("missing value and/or defaultval required for [%s]"),$keyword));
     } else {
       $attributes['keyword'] = $keyword;
       $attributes['type'] = $vars['type'];
@@ -828,7 +828,7 @@ class issabelpbx_conf {
     switch ($vars['type']) {
     case CONF_TYPE_SELECT:
       if (!isset($vars['options']) || $vars['options'] == '') {
-        die_issabelpbx(sprintf(__("missing options for keyword [%s] required if type is select"),$keyword));
+        die_tlaniapbx(sprintf(__("missing options for keyword [%s] required if type is select"),$keyword));
       } else {
         $opt_array =  is_array($vars['options']) ? $vars['options'] : explode(',',$vars['options']);
         foreach($opt_array as $av) {
@@ -841,7 +841,7 @@ class issabelpbx_conf {
     break;
     case CONF_TYPE_FSELECT:
       if (!isset($vars['options']) || !is_array($vars['options'])) {
-        die_issabelpbx(sprintf(__("missing options array for keyword [%s] required if type is select"),$keyword));
+        die_tlaniapbx(sprintf(__("missing options array for keyword [%s] required if type is select"),$keyword));
       } else {
         $attributes['options'] = serialize($vars['options']);
             }
@@ -850,7 +850,7 @@ class issabelpbx_conf {
       if (isset($vars['options']) && $vars['options'] != '') {
         $validate_options = !is_array($vars['options']) ? explode(',',$vars['options']) : $vars['options'];
         if (count($validate_options) != 2 || !is_numeric($validate_options[0]) || !is_numeric($validate_options[1])) {
-          die_issabelpbx(sprintf(__("invalid validation options provided for keyword %s: %s"),$keyword,implode(',',$validate_options)));
+          die_tlaniapbx(sprintf(__("invalid validation options provided for keyword %s: %s"),$keyword,implode(',',$validate_options)));
         } else {
           $attributes['options'] = (int) $validate_options[0] . ',' . (int) $validate_options[1];
         }
@@ -895,7 +895,7 @@ class issabelpbx_conf {
     // solo se llama para definir ajustes nuevos, esto detecta errores de programación desde el principio.
     //
     if (!$this->_last_update_status['validated']) {
-      die_issabelpbx(
+      die_tlaniapbx(
         sprintf(__("method define_conf_setting() failed to pass validation for keyword [%s] setting value [%s], error msg if supplied [%s]"),
         $keyword, $vars['value'], $this->_last_update_status['msg'])
       );
@@ -944,10 +944,10 @@ class issabelpbx_conf {
         unset($amp_conf[$setting]);
       }
     }
-    $sql = "DELETE FROM issabelpbx_settings WHERE keyword in ('".implode("','",$settings)."')";
+    $sql = "DELETE FROM tlaniapbx_settings WHERE keyword in ('".implode("','",$settings)."')";
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-      die_issabelpbx(__('fatal error deleting rows from issabelpbx_settings, sql query: %s').$sql);
+      die_tlaniapbx(__('fatal error deleting rows from tlaniapbx_settings, sql query: %s').$sql);
     }
   }
 
@@ -969,10 +969,10 @@ class issabelpbx_conf {
    */
   function remove_module_settings($module) {
     global $db;
-    $sql = "DELETE FROM issabelpbx_settings WHERE module = '$module'";
+    $sql = "DELETE FROM tlaniapbx_settings WHERE module = '$module'";
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-      die_issabelpbx(__('fatal error deleting rows from issabelpbx_settings, sql query: %s').$sql);
+      die_tlaniapbx(__('fatal error deleting rows from tlaniapbx_settings, sql query: %s').$sql);
     }
   }
 
@@ -1012,13 +1012,13 @@ class issabelpbx_conf {
     if (empty($update_array)) {
       return 0;
     }
-    $sql = 'REPLACE INTO issabelpbx_settings
+    $sql = 'REPLACE INTO tlaniapbx_settings
       (keyword, value, name, level, description, type, options, defaultval, readonly, hidden, category, module, emptyok, sortorder)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
     $compiled = $db->prepare($sql);
     $result = $db->executeMultiple($compiled,$update_array);
     if(DB::IsError($result)) {
-      die_issabelpbx(__('fatal error updating issabelpbx_settings table'));
+      die_tlaniapbx(__('fatal error updating tlaniapbx_settings table'));
     }
     return count($update_array);
   }
@@ -1144,7 +1144,7 @@ class issabelpbx_conf {
       break;
 
     default:
-      die_issabelpbx(sprintf(__("unknown type: [%s]"),$type));
+      die_tlaniapbx(sprintf(__("unknown type: [%s]"),$type));
       break;
     }
     $this->_last_update_status['saved_value'] = $ret;
@@ -1179,7 +1179,7 @@ class issabelpbx_conf {
     }
 }
 
-/** OBSOLETO: usar $amp_conf proporcionado por bootstrap o la clase issabelpbx_conf.
+/** OBSOLETO: usar $amp_conf proporcionado por bootstrap o la clase tlaniapbx_conf.
  * Esto debe estar en un if (!function_exists('parse_amportal_conf')) porque al actualizar de
  * 2.8 a 2.9 el antiguo functions.inc.php está cargado actualmente y
  * llama a funciones que incluyen esto.
@@ -1195,15 +1195,15 @@ if (!function_exists('parse_amportal_conf')) {
     if (!is_object($db)) {
       $restrict_mods = true;
       $bootstrap_settings['skip_astman'] = true;
-      if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-          include_once('/etc/asterisk/issabelpbx.conf');
+      if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+          include_once('/etc/asterisk/tlaniapbx.conf');
       }
     }
 
-    $issabelpbx_conf =& issabelpbx_conf::create();
+    $tlaniapbx_conf =& tlaniapbx_conf::create();
 
-    issabelpbx_log(IPBX_LOG_ERROR,'parse_amportal_conf() is deprecated. Use of bootstrap.php creates $amp_conf');
-    return $issabelpbx_conf->parse_amportal_conf($conf);
+    tlaniapbx_log(IPBX_LOG_ERROR,'parse_amportal_conf() is deprecated. Use of bootstrap.php creates $amp_conf');
+    return $tlaniapbx_conf->parse_amportal_conf($conf);
   }
 }
 ?>

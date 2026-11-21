@@ -1,8 +1,8 @@
 <?php
 /**
-* Notificaciones de IssabelPBX
+* Notificaciones de TlaniaPBX
 *
-* @package IssabelPBX
+* @package TlaniaPBX
 */
 
 define("NOTIFICATION_TYPE_CRITICAL", 100);
@@ -13,9 +13,9 @@ define("NOTIFICATION_TYPE_WARNING" , 500);
 define("NOTIFICATION_TYPE_NOTICE",   600);
 
 /**
-* Clase de notificaciones de IssabelPBX
+* Clase de notificaciones de TlaniaPBX
 *
-* @package IssabelPBX
+* @package TlaniaPBX
 */
 class notifications{
 
@@ -72,7 +72,7 @@ class notifications{
       */
 	function add_critical($module, $id, $display_text, $extended_text="", $link="", $reset=true, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_CRITICAL, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
-        $this->_issabelpbx_log(IPBX_LOG_CRITICAL, $module, $id, $display_text, $extended_text);
+        $this->_tlaniapbx_log(IPBX_LOG_CRITICAL, $module, $id, $display_text, $extended_text);
 	}
 	/**
       * Agregar un mensaje de notificación de seguridad
@@ -88,7 +88,7 @@ class notifications{
       */
 	function add_security($module, $id, $display_text, $extended_text="", $link="", $reset=true, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_SECURITY, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
-        $this->_issabelpbx_log(IPBX_LOG_SECURITY, $module, $id, $display_text, $extended_text);
+        $this->_tlaniapbx_log(IPBX_LOG_SECURITY, $module, $id, $display_text, $extended_text);
 	}
 	/**
       * Agregar un mensaje de notificación de actualización
@@ -104,7 +104,7 @@ class notifications{
       */
 	function add_update($module, $id, $display_text, $extended_text="", $link="", $reset=false, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_UPDATE, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
-        $this->_issabelpbx_log(IPBX_LOG_UPDATE, $module, $id, $display_text, $extended_text);
+        $this->_tlaniapbx_log(IPBX_LOG_UPDATE, $module, $id, $display_text, $extended_text);
 	}
 	/**
       * Agregar un mensaje de notificación de error
@@ -120,7 +120,7 @@ class notifications{
       */
 	function add_error($module, $id, $display_text, $extended_text="", $link="", $reset=false, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_ERROR, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
-        $this->_issabelpbx_log(IPBX_LOG_ERROR, $module, $id, $display_text, $extended_text);
+        $this->_tlaniapbx_log(IPBX_LOG_ERROR, $module, $id, $display_text, $extended_text);
 	}
 	/**
       * Agregar un mensaje de notificación de advertencia
@@ -136,7 +136,7 @@ class notifications{
       */
 	function add_warning($module, $id, $display_text, $extended_text="", $link="", $reset=false, $candelete=false) {
 		$this->_add_type(NOTIFICATION_TYPE_WARNING, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
-        $this->_issabelpbx_log(IPBX_LOG_WARNING, $module, $id, $display_text, $extended_text);
+        $this->_tlaniapbx_log(IPBX_LOG_WARNING, $module, $id, $display_text, $extended_text);
 	}
 	/**
       * Agregar un mensaje de notificación de aviso
@@ -152,7 +152,7 @@ class notifications{
       */
 	function add_notice($module, $id, $display_text, $extended_text="", $link="", $reset=false, $candelete=true) {
 		$this->_add_type(NOTIFICATION_TYPE_NOTICE, $module, $id, $display_text, $extended_text, $link, $reset, $candelete);
-        $this->_issabelpbx_log(IPBX_LOG_NOTICE, $module, $id, $display_text, $extended_text);
+        $this->_tlaniapbx_log(IPBX_LOG_NOTICE, $module, $id, $display_text, $extended_text);
 	}
 
     /**
@@ -285,10 +285,10 @@ class notifications{
 		 */
 	function ignore_forever($module, $id) {
 
-		$issabelpbx_conf =& issabelpbx_conf::create();
+		$tlaniapbx_conf =& tlaniapbx_conf::create();
 		$setting = "NOTIFICATION_IGNORE_{$module}_{$id}";
 
-		if (!$issabelpbx_conf->conf_setting_exists($setting)) {
+		if (!$tlaniapbx_conf->conf_setting_exists($setting)) {
 			$set['value'] = true;
 			$set['defaultval'] =& $set['value'];
 			$set['options'] = '';
@@ -301,9 +301,9 @@ class notifications{
 			$set['name'] = "Ignore Notifications $module-$id";
 			$set['description'] = "Always ignore notifications for $module-$id";
 			$set['type'] = CONF_TYPE_BOOL;
-			$issabelpbx_conf->define_conf_setting($setting,$set,true);
+			$tlaniapbx_conf->define_conf_setting($setting,$set,true);
 		} else {
-			$issabelpbx_conf->set_conf_values(array($setting => true), true, true);
+			$tlaniapbx_conf->set_conf_values(array($setting => true), true, true);
 		}
 		$this->delete($module, $id);
 		return true;
@@ -319,10 +319,10 @@ class notifications{
 		 */
 	function undo_ignore_forever($module, $id) {
 
-		$issabelpbx_conf =& issabelpbx_conf::create();
+		$tlaniapbx_conf =& tlaniapbx_conf::create();
 		$setting = "NOTIFICATION_IGNORE_{$module}_{$id}";
 
-		$issabelpbx_conf->remove_conf_setting($setting);
+		$tlaniapbx_conf->remove_conf_setting($setting);
 	}
 
 
@@ -457,7 +457,7 @@ class notifications{
 	}
 
 	/**
-      * Registro (logging) de IssabelPBX
+      * Registro (logging) de TlaniaPBX
       * 
       * @param const $level Nivel de notificación a mostrar (puede estar vacío para todos)
       * @param string $module Nombre raw del módulo que lo solicita
@@ -465,13 +465,13 @@ class notifications{
       * @param string $display_text El texto que se mostrará como asunto/encabezado del mensaje
       * @ignore
       */
-  function _issabelpbx_log($level, $module, $id, $display_text, $extended_text=null) {
+  function _tlaniapbx_log($level, $module, $id, $display_text, $extended_text=null) {
     global $amp_conf;
     if ($amp_conf['LOG_NOTIFICATIONS']) {
 			if ($extended_text) {
 				$display_text .= " ($extended_text)";
 			}
-			issabelpbx_log($level,"[NOTIFICATION]-[$module]-[$id] - $display_text");
+			tlaniapbx_log($level,"[NOTIFICATION]-[$module]-[$id] - $display_text");
 		}
 	}
 	/** 

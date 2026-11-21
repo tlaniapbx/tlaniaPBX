@@ -1,4 +1,4 @@
-# Paso 10: firewall (firewalld → firewall de Issabel)
+# Paso 10: firewall (firewalld → firewall de Tlania)
 
 AlmaLinux 10 trae firewalld activo con la zona `public` permitiendo solo `ssh`,
 `cockpit` y `dhcpv6-client`. Con eso, desde la red **no se llega a la web ni a SIP
@@ -8,16 +8,16 @@ ni a RTP** (todo lo demás termina en `reject with icmpx admin-prohibited`):
 curl -sk -o /dev/null -w '%{http_code}\n' https://<servidor>/     # 000 desde otra máquina
 ```
 
-El firewall de Issabel (módulo security, `issabel-firewall.service`, tabla nftables
-`inet issabel`) no convive con firewalld: si firewalld está activo, `fwconfig` solo
+El firewall de Tlania (módulo security, `tlania-firewall.service`, tabla nftables
+`inet tlania`) no convive con firewalld: si firewalld está activo, `fwconfig` solo
 carga la ruta de bloqueo de fail2ban y avisa:
 
 ```
-firewalld is active. The Issabel firewall manages nftables directly and cannot run
+firewalld is active. The Tlania firewall manages nftables directly and cannot run
 together with firewalld ... Stop and disable firewalld (systemctl disable --now firewalld)
 ```
 
-## Reglas por defecto del firewall de Issabel
+## Reglas por defecto del firewall de Tlania
 
 Antes de activarlo conviene revisarlas (`/var/www/db/iptables.db`). Aceptan desde
 cualquier origen: SSH (22), HTTP/HTTPS, SIP UDP 5004-5082, SIP TCP 5060, SIP-TLS
@@ -35,7 +35,7 @@ sqlite3 -header /var/www/db/iptables.db "select id,name,details from port"
 1. Desactivar firewalld: `systemctl disable --now firewalld`. **fail2ban se detiene con
    él** (su unidad tiene `PartOf=firewalld.service`): volver a iniciarlo con
    `systemctl start fail2ban` (en el siguiente arranque inicia solo).
-2. Activar el firewall de Issabel: en la web, **Seguridad → Firewall → Activate
+2. Activar el firewall de Tlania: en la web, **Seguridad → Firewall → Activate
    FireWall**. Sin navegador, la misma acción con la sesión de admin y su token
    CSRF (la página lo publica como `var sec_csrf = "..."`):
 
@@ -49,9 +49,9 @@ curl -sk -b cookies -H "X-CSRF-Token: $ST" \
 ## Verificación
 
 ```sh
-systemctl is-active firewalld issabel-firewall    # inactive active
-nft list tables                                    # table inet issabel
+systemctl is-active firewalld tlania-firewall    # inactive active
+nft list tables                                    # table inet tlania
 curl -sk -o /dev/null -w '%{http_code}\n' https://<servidor>/   # 200 desde otra máquina
 ```
 
-`issabel-firewall.service` vuelve a cargar las reglas en cada arranque.
+`tlania-firewall.service` vuelve a cargar las reglas en cada arranque.

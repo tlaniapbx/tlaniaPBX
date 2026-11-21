@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 global $amp_conf;
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS `outroutemsg`
 ";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx(__("Can not create outroutemsg table"));
+	die_tlaniapbx(__("Can not create outroutemsg table"));
 }
 
 ?>

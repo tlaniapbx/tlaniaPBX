@@ -16,10 +16,10 @@ switch($_REQUEST['type']) {
 		break;
     case "write":
         if(isset($_REQUEST['mode'])) {
-            $issabelpbx_conf =& issabelpbx_conf::create();
+            $tlaniapbx_conf =& tlaniapbx_conf::create();
             $array = array();
             $array['DAHDIDISABLEWRITE'] = ($_REQUEST['mode'] == 'enable') ? false : true;
-            $issabelpbx_conf->set_conf_values($array,true);
+            $tlaniapbx_conf->set_conf_values($array,true);
             $json = array("status" => true);
         }
         break;

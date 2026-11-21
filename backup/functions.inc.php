@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 $dir = dirname(__FILE__);
@@ -86,7 +86,7 @@ function backup_log($msg) {
 
 function backup_email_log($to, $from, $subject) {
 	$tmp = (function_exists('sys_get_temp_dir')) ? sys_get_temp_dir() : '/tmp';
-	$email_options = array('useragent' => 'issabelpbx', 'protocol' => 'mail');
+	$email_options = array('useragent' => 'tlaniapbx', 'protocol' => 'mail');
 	$email = new CI_Email();
 	$msg[] = __('BACKUP LOG ATTACHED');
 	$email->from($from);

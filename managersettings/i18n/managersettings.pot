@@ -1,4 +1,4 @@
-# IssabelPBX language template
+# TlaniaPBX language template
 # Copyright 2018 Issabel Foundation
 #
 # This file is distributed under the same license as the PACKAGE package.
@@ -7,7 +7,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX\n"
+"Project-Id-Version: TlaniaPBX\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2018-07-12 19:24-0400\n"
 "Language: \n"

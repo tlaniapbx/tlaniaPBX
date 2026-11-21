@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 global $db;
 global $amp_conf;
 
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS `meetme`
 ";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create meetme table");
+	die_tlaniapbx("Can not create meetme table");
 }
 outn(__("Checking if music field present.."));
 $sql = "SELECT music FROM meetme";
@@ -35,7 +35,7 @@ if(DB::IsError($check)) {
   $result = $db->query($sql);
   if(DB::IsError($result)) {
 		out(__("fatal error"));
-		die_issabelpbx($result->getDebugInfo()); 
+		die_tlaniapbx($result->getDebugInfo()); 
 	} else {
 		out(__("ok"));
 	}
@@ -57,7 +57,7 @@ if(DB::IsError($check)) {
   $result = $db->query($sql);
   if(DB::IsError($result)) {
 		out(__("fatal error"));
-		die_issabelpbx($result->getDebugInfo()); 
+		die_tlaniapbx($result->getDebugInfo()); 
 	} else {
 		out(__("ok"));
 	}
@@ -69,7 +69,7 @@ if(DB::IsError($check)) {
 	$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($results)) {
 		out(__("fatal error"));
-		die_issabelpbx($results->getDebugInfo());	
+		die_tlaniapbx($results->getDebugInfo());	
 	}
 	$migrate_arr = array();
 	$count = 0;
@@ -85,7 +85,7 @@ if(DB::IsError($check)) {
 		$result = $db->executeMultiple($compiled,$migrate_arr);
 		if(DB::IsError($result)) {
 			out(__("fatal error"));
-			die_issabelpbx($result->getDebugInfo());	
+			die_tlaniapbx($result->getDebugInfo());	
 		}
 	}
 	out(sprintf(__("migrated %s entries"),$count));

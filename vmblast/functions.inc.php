@@ -1,6 +1,6 @@
 <?php /* $Id: functions.inc.php 3396 2006-12-21 02:40:16Z p_lindheimer $ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 
@@ -159,7 +159,7 @@ function vmblast_add($grpnum,$grplist,$description,$audio_label= -1, $password =
 	$compiled = $db->prepare("INSERT INTO vmblast_groups (grpnum, ext) values ('$grpnum',?)");
 	$result   = $db->executeMultiple($compiled,$xtns);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to vmblast_groups table');	
+		die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to vmblast_groups table');	
 	}
 	$sql = "INSERT INTO vmblast (grpnum, description, audio_label, password) VALUES (".$grpnum.", '".$db->escapeSimple($description)."', '$audio_label', '".$db->escapeSimple($password)."')";
 	$results = sql($sql);
@@ -200,7 +200,7 @@ function vmblast_get($grpnum) {
 	$results = sql("SELECT grpnum, description, audio_label, password FROM vmblast WHERE grpnum = '$grpnum'","getRow",DB_FETCHMODE_ASSOC);
 	$grplist = $db->getCol("SELECT ext FROM vmblast_groups WHERE grpnum = '$grpnum'");
 	if(DB::IsError($grplist)) {
-		die_issabelpbx($grplist->getDebugInfo()."<br><br>".'selecting from vmblast_groups table');	
+		die_tlaniapbx($grplist->getDebugInfo()."<br><br>".'selecting from vmblast_groups table');	
 	}
 	$results['grplist'] = $grplist;
 

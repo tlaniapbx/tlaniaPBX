@@ -21,7 +21,7 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 });
 $php_messages = 0;
 
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 /* recordings/functions.inc.php lee $amp_conf en el momento del include */
 $amp_conf = array('ASTSPOOLDIR' => '/var/spool/asterisk');
 require __DIR__.'/../../callback/functions.inc.php';

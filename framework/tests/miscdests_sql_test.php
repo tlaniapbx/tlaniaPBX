@@ -16,7 +16,7 @@ function check($name, $ok, $detail = '') {
 		$failures++;
 	}
 }
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 define('DB_FETCHMODE_ASSOC', 2);
 $queries = array();
 function sql($q, $type = 'query', $mode = null) { $GLOBALS['queries'][] = $q; return array(); }

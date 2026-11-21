@@ -1,7 +1,7 @@
 <?php
 global $amp_conf;
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed');}
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed');}
 
 $sql[] = 'CREATE TABLE IF NOT EXISTS `logfile_settings` (
   `key` varchar(100) NOT NULL default "",

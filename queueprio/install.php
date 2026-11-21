@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 
@@ -13,7 +13,7 @@ $sql = "CREATE TABLE IF NOT EXISTS queueprio (
 
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create queueprio table\n");
+	die_tlaniapbx("Can not create queueprio table\n");
 }
 
 ?>

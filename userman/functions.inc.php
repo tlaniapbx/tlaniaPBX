@@ -3,8 +3,8 @@
 //	Copyright 2013 Schmooze Com Inc.
 //
 function setup_userman() {
-	if(version_compare(getVersion(), '12.0', '>=') && class_exists('IssabelPBX')) {
-		return IssabelPBX::create()->Userman;
+	if(version_compare(getVersion(), '12.0', '>=') && class_exists('TlaniaPBX')) {
+		return TlaniaPBX::create()->Userman;
 	} else {
 		if(!interface_exists('BMO')) {
 			include(dirname(__FILE__).'/BMO.class.php');

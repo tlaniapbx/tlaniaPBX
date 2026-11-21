@@ -1,5 +1,5 @@
 <?php /* $Id: page.findmefollow.php 1197 2006-03-19 17:59:02Z mheydon1973 $ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $tabindex = 0;
 
 global $followme_exten;
@@ -231,7 +231,7 @@ if ($extdisplay == "") {
                     <b><?php echo __("ringall")?></b>:  <?php echo __("ring Extension for duration set in Initial Ring Time, and then terminate call to Extension and ring Follow-Me List for duration set in Ring Time.")?><br>
                     <b><?php echo __("hunt")?></b>: <?php echo __("take turns ringing each available extension")?><br>
                     <b><?php echo __("memoryhunt")?></b>: <?php echo __("ring first extension in the list, then ring the 1st and 2nd extension, then ring 1st 2nd and 3rd extension in the list.... etc.")?><br>
-                    <b><?php echo __("*-prim")?></b>:  <?php echo __("these modes act as described above. However, if the primary extension (first in list) is occupied, the other extensions will not be rung. If the primary is IssabelPBX DND, it won't be rung. If the primary is IssabelPBX CF unconditional, then all will be rung")?><br>
+                    <b><?php echo __("*-prim")?></b>:  <?php echo __("these modes act as described above. However, if the primary extension (first in list) is occupied, the other extensions will not be rung. If the primary is TlaniaPBX DND, it won't be rung. If the primary is TlaniaPBX CF unconditional, then all will be rung")?><br>
                     <b><?php echo __("firstavailable")?></b>:  <?php echo __("ring only the first available channel")?><br>
                     <b><?php echo __("firstnotonphone")?></b>:  <?php echo __("ring only the first channel which is not off hook - ignore CW")?><br>
                 </span>

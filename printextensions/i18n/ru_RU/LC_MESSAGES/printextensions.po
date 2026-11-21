@@ -31,7 +31,7 @@ msgid "Extension"
 msgstr "Номер"
 
 #: page.printextensions.php:55
-msgid "IssabelPBX Extension Layout"
+msgid "TlaniaPBX Extension Layout"
 msgstr "Список внутренних абонентов"
 
 #: page.printextensions.php:111

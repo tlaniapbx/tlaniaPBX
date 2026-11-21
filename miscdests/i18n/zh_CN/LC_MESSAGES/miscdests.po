@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.5 Chinese Translation\n"
+"Project-Id-Version: TlaniaPBX 2.5 Chinese Translation\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2009-02-01 12:31+0800\n"
@@ -45,11 +45,11 @@ msgstr "已删除"
 
 msgid ""
 "Misc Destinations are for adding destinations that can be used by other "
-"IssabelPBX modules, generally used to route incoming calls. If you want to "
+"TlaniaPBX modules, generally used to route incoming calls. If you want to "
 "create feature codes that can be dialed by internal users and go to various "
 "destinations, please see the <strong>Misc Applications</strong> module."
 msgstr ""
-"杂项目的地是用来添加额外的目的地的。这些目的地可以被其他的IssabelPBX模块使用。它"
+"杂项目的地是用来添加额外的目的地的。这些目的地可以被其他的TlaniaPBX模块使用。它"
 "一般被用与路由入局呼叫。如果你希望创建可以由内线用户拨打的功能代码，并且将呼"
 "叫引导到各种目的地去，请查看<strong>杂项应用</strong>模块。"
 

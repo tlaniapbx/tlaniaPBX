@@ -1,7 +1,7 @@
 ; This is an optional configuration file used to rearrange your menu navigation
-; in the IssabelPBX GUI. To enable it, change the name to issabelpbx_menu.conf and put
+; in the TlaniaPBX GUI. To enable it, change the name to tlaniapbx_menu.conf and put
 ; in the desired configuration. Lines starting with ";" are comments.
-; You must also enable the Advanced Setting "Use issabelpbx_menu.conf Configuration"
+; You must also enable the Advanced Setting "Use tlaniapbx_menu.conf Configuration"
 ;
 ; It provdes the followming options:
 ;

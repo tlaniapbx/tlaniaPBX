@@ -2,7 +2,7 @@
 
 /**
  * \file
- * IssabelPBX Digium Phones Config Module
+ * TlaniaPBX Digium Phones Config Module
  *
  * Copyright (c) 2011, Digium, Inc.
  *
@@ -59,7 +59,7 @@ class digium_phones_firmware_package {
 		$sql = "SELECT * FROM digium_phones_firmware_packages ORDER BY name";
 		$presults = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($presults)) {
-			die_issabelpbx($presults->getDebugInfo());
+			die_tlaniapbx($presults->getDebugInfo());
 			return false;
 		}
 
@@ -74,13 +74,13 @@ class digium_phones_firmware_package {
 				$sql = "DELETE from digium_phones_firmware_packages where unique_id=\"{$package->unique_id}\";";
 				$result = $db->query($sql);
 				if (DB::IsError($presults)) {
-					die_issabelpbx($presults->getDebugInfo());
+					die_tlaniapbx($presults->getDebugInfo());
 					return false;
 				}
 				$sql = "DELETE from digium_phones_firmware where package_id=\"{$package->unique_id}\";";
 				$result = $db->query($sql);
 				if (DB::IsError($presults)) {
-					die_issabelpbx($presults->getDebugInfo());
+					die_tlaniapbx($presults->getDebugInfo());
 					return false;
 				}
 				unset($package);
@@ -91,7 +91,7 @@ class digium_phones_firmware_package {
 			$sql = "SELECT * FROM digium_phones_firmware WHERE package_id=\"{$package->unique_id}\" ORDER BY file_name";
 			$fresults = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 			if (DB::IsError($fresults)) {
-				die_issabelpbx($fresults->getDebugInfo());
+				die_tlaniapbx($fresults->getDebugInfo());
 				return array();
 			}
 			foreach ($fresults as $frow) {

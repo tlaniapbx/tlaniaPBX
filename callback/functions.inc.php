@@ -1,6 +1,6 @@
 <?php /* $Id */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 // devuelve un arreglo asociativo con las claves 'destination' y 'description'
@@ -83,7 +83,7 @@ function callback_db_query($sql, $params, $type = 'query') {
 		$results = $db->query($sql, $params);
 	}
 	if (DB::IsError($results)) {
-		die_issabelpbx($results->getDebugInfo() . "SQL - <br /> $sql");
+		die_tlaniapbx($results->getDebugInfo() . "SQL - <br /> $sql");
 	}
 	return $results;
 }

@@ -1,6 +1,6 @@
 <?php
 /*
- * sip2pjsip convierte los dispositivos chan_sip en PJSIP. Tras restaurar un respaldo de un Issabel en EL8,
+ * sip2pjsip convierte los dispositivos chan_sip en PJSIP. Tras restaurar un respaldo de un Tlania en EL8,
  * los dispositivos tech=sip quedaban en la base sin ningún endpoint PJSIP y la extensión no funcionaba
  * (se vio con un respaldo sintético en la VM: la 7950 sin endpoint). Aquí se prueban las reglas de
  * conversión; la parte de base de datos se probó en la VM con una extensión real.
@@ -26,7 +26,7 @@ $gui = array('secret', 'dtmfmode', 'context', 'trustrpid', 'sendrpid', 'qualifyf
     'subscribe_context', 'allow_subscribe', 'stir_shaken', 'nat', 'max_contacts', 'remove_existing', 'qualify_timeout',
     'authenticate_qualify', 'direct_media', 'media_use_received_transport', 'outbound_proxy', 'account', 'callerid');
 
-// una extensión chan_sip típica, como la deja un Issabel en EL8
+// una extensión chan_sip típica, como la deja un Tlania en EL8
 $old = array('secret' => 'LegacySecret.7950', 'dtmfmode' => 'rfc2833', 'canreinvite' => 'no', 'context' => 'from-internal',
     'host' => 'dynamic', 'type' => 'friend', 'nat' => 'yes', 'port' => '5060', 'qualify' => 'yes', 'callgroup' => '',
     'pickupgroup' => '', 'disallow' => '', 'allow' => '', 'dial' => 'SIP/7950', 'accountcode' => '', 'mailbox' => '7950@device',
@@ -66,10 +66,10 @@ check('the plan lists what changes', strpos(sip2pjsip_describe('7950', $old, $ne
 $out = array(); exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($bin).' --nope 2>&1', $out, $rc);
 check('an unknown option exits with 2 and prints the usage', $rc === 2 && strpos(implode("\n", $out), 'usage: sip2pjsip') !== false);
 check('the script is executable', is_executable($bin));
-$spec = file_get_contents(dirname(__DIR__, 2).'/issabelPBX.spec');
+$spec = file_get_contents(dirname(__DIR__, 2).'/tlaniaPBX.spec');
 check('the spec installs it root-owned in libexec and lists it in %files (never run the asterisk-writable AMPBIN copy as root)',
-    strpos($spec, 'install -m 0755 framework/amp_conf/bin/sip2pjsip %{buildroot}%{_libexecdir}/issabelpbx/sip2pjsip') !== false
-    && strpos($spec, '%attr(0755,root,root) %{_libexecdir}/issabelpbx/sip2pjsip') !== false);
+    strpos($spec, 'install -m 0755 framework/amp_conf/bin/sip2pjsip %{buildroot}%{_libexecdir}/tlaniapbx/sip2pjsip') !== false
+    && strpos($spec, '%attr(0755,root,root) %{_libexecdir}/tlaniapbx/sip2pjsip') !== false);
 check('the ids are validated before they reach the Asterisk CLI', strpos(file_get_contents($bin), "preg_match('/^[0-9A-Za-z_-]+$/D'") !== false);
 
 // --apply: la transacción, con SQLite en memoria (las mismas sentencias SQL que en MariaDB)

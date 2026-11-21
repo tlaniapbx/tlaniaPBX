@@ -2,9 +2,9 @@
 <?php
 //incluir bootstrap
 $restrict_mods = true;
-$bootstrap_settings['issabelpbx_auth'] = false;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-	include_once('/etc/asterisk/issabelpbx.conf');
+$bootstrap_settings['tlaniapbx_auth'] = false;
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+	include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 // Si se establece en nointercom, no generar ningún hint

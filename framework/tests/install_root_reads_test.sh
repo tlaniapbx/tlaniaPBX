@@ -20,7 +20,7 @@
 
 here=$(cd "$(dirname "$0")" && pwd)
 installamp="${IPBX_TEST_INSTALL_AMP:-$here/../install_amp}"
-lib="${IPBX_TEST_LIB:-$here/../libissabelpbx.install.php}"
+lib="${IPBX_TEST_LIB:-$here/../libtlaniapbx.install.php}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

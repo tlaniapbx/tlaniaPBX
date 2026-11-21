@@ -1,5 +1,5 @@
 <?php 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /* $Id:$ */
 
 //usado para obtener información del módulo
@@ -297,7 +297,7 @@ function customcontexts_get_config($engine) {
             }
         }
         //estos van en un formato extraño "exten => s,1,Macro(hangupcall,)"
-        //preferiría usar la clase base de extensiones para escribirlo normalmente, pero hay un bug en la clase (ticket 1453 del trac de Issabel)
+        //preferiría usar la clase base de extensiones para escribirlo normalmente, pero hay un bug en la clase (ticket 1453 del trac de Tlania)
         $ext->add($context,'s', '', new ext_macro('hangupcall')); 
         $ext->add($context,'h', '', new ext_macro('hangupcall'));
         $ext->addInclude($context,$context.'_bad-number');

@@ -24,34 +24,34 @@ $sql = "DROP TABLE IF EXISTS superfectaconfig";
 $check = $db->query($sql);
 if (DB::IsError($check))
 {
-	die_issabelpbx( "Can not delete superfectaconfig table: " . $check->getMessage() .  "\n");
+	die_tlaniapbx( "Can not delete superfectaconfig table: " . $check->getMessage() .  "\n");
 }
 
 $sql = "DROP TABLE IF EXISTS superfectacache";
 $check = $db->query($sql);
 if (DB::IsError($check))
 {
-	die_issabelpbx( "Can not delete superfectacache table: " . $check->getMessage() .  "\n");
+	die_tlaniapbx( "Can not delete superfectacache table: " . $check->getMessage() .  "\n");
 }
 
 $sql = "DROP TABLE IF EXISTS superfecta_to_incoming";
 $check = $db->query($sql);
 if (DB::IsError($check))
 {
-	die_issabelpbx( "Can not delete superfecta_to_incoming table: " . $check->getMessage() .  "\n");
+	die_tlaniapbx( "Can not delete superfecta_to_incoming table: " . $check->getMessage() .  "\n");
 }
 
 $sql = "DROP TABLE IF EXISTS superfecta_mf";
 $check = $db->query($sql);
 if (DB::IsError($check))
 {
-	die_issabelpbx( "Can not delete superfecta_mf table: " . $check->getMessage() .  "\n");
+	die_tlaniapbx( "Can not delete superfecta_mf table: " . $check->getMessage() .  "\n");
 }
 
 $sql = "DROP TABLE IF EXISTS superfecta_mf_child";
 $check = $db->query($sql);
 if (DB::IsError($check))
 {
-	die_issabelpbx( "Can not delete superfecta_mf_child table: " . $check->getMessage() .  "\n");
+	die_tlaniapbx( "Can not delete superfecta_mf_child table: " . $check->getMessage() .  "\n");
 }
 ?>

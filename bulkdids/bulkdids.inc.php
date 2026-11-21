@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //  Copyright 2006 Seth Sargent, Steven Ward
 //  Portions Copyright 2009, 2011 Mikael Carlsson, mickecamino@gmail.com
 //	Copyright 2013 Schmooze Com Inc.

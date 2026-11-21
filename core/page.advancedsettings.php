@@ -1,5 +1,5 @@
 <?php /* $Id */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $getvars = array('action', 'keyword', 'value');
 foreach ($getvars as $v){
@@ -9,7 +9,7 @@ foreach ($getvars as $v){
 if($var['action'] === 'setkey') {
     header("Content-type: application/json");
     $keyword = $var['keyword'];
-    if ($issabelpbx_conf->conf_setting_exists($keyword)) {
+    if ($tlaniapbx_conf->conf_setting_exists($keyword)) {
         //detecciones especiales del gestor de cron
         if($keyword == 'CRONMAN_UPDATES_CHECK') {
             $cm =& cronmanager::create($db);
@@ -19,10 +19,10 @@ if($var['action'] === 'setkey') {
                 $cm->disable_updates();
             }
         }
-        $issabelpbx_conf->set_conf_values(array($keyword => trim($var['value'])),true,$amp_conf['AS_OVERRIDE_READONLY']);
-        $status = $issabelpbx_conf->get_last_update_status();
+        $tlaniapbx_conf->set_conf_values(array($keyword => trim($var['value'])),true,$amp_conf['AS_OVERRIDE_READONLY']);
+        $status = $tlaniapbx_conf->get_last_update_status();
         if ($status[$keyword]['saved']) {
-            issabelpbx_log(IPBX_LOG_INFO,sprintf(__("Advanced Settings changed issabelpbx_conf setting: [$keyword] => [%s]"),$var['value']));
+            tlaniapbx_log(IPBX_LOG_INFO,sprintf(__("Advanced Settings changed tlaniapbx_conf setting: [$keyword] => [%s]"),$var['value']));
             needreload();
         }
         echo json_encode($status[$keyword]);
@@ -30,7 +30,7 @@ if($var['action'] === 'setkey') {
     }
     exit;
 }
-$amportal_canwrite = $issabelpbx_conf->amportal_canwrite() ? 'true' : 'false';
+$amportal_canwrite = $tlaniapbx_conf->amportal_canwrite() ? 'true' : 'false';
 echo '<script>';
 echo 'can_write_amportalconf = ' . $amportal_canwrite . '; ';
 echo 'amportalconf_error = "' . __("You must run 'amportal restart' from the Linux command line before you can save setting here.") . '";';
@@ -88,10 +88,10 @@ echo '</script>';
 
 echo '<div class="content">';
 echo '<div id="main_page">';
-echo "<h2>".__("IssabelPBX Advanced Settings")."</h2>";
+echo "<h2>".__("TlaniaPBX Advanced Settings")."</h2>";
 echo '<div class="notification is-warning"><p>'.__("<b>IMPORTANT:</b> Use extreme caution when making changes!").'</p><p>'.__("Some of these settings can render your system inoperable. You are urged to backup before making any changes. Readonly settings are usually more volatile, they can be changed by changing 'Override Readonly Settings' to true. Once changed you must save the setting by checking the green check box that appears. You can restore the default setting by clicking on the icon to the right of the values if not set at default.").'</p></div>';
 
-$conf                    = $issabelpbx_conf->get_conf_settings();
+$conf                    = $tlaniapbx_conf->get_conf_settings();
 
 $display_level            = 10; // DEMASIADO confuso con múltiples niveles $conf['AS_DISPLAY_DETAIL_LEVEL']['value'];
 $display_hidden            = $conf['AS_DISPLAY_HIDDEN_SETTINGS']['value'];

@@ -18,7 +18,7 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX - Portuguese translation\n"
+"Project-Id-Version: TlaniaPBX - Portuguese translation\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -1036,7 +1036,7 @@ msgstr "Crie dicas para correio de voz"
 
 msgid ""
 "Setting this flag with generate the required dialplan to integrate with "
-"res_mwi_blf which is included with the Official IssabelPBX Distro. It allows "
+"res_mwi_blf which is included with the Official TlaniaPBX Distro. It allows "
 "users to subscribe to other voicemail box and be notified via BLF of changes."
 msgstr ""
 "Se ativado, o plano de discagem necessário será gerado para integração com "

@@ -17,7 +17,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.5 Chinese Translation\n"
+"Project-Id-Version: TlaniaPBX 2.5 Chinese Translation\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2010-01-23 00:00+0800\n"
@@ -39,7 +39,7 @@ msgstr ""
 msgid ""
 "DISA Allows you 'Direct Inward System Access'. This gives you the ability to "
 "have an option on an IVR that gives you a dial tone, and you're able to dial "
-"out from the IssabelPBX machine as if you were connected to a standard "
+"out from the TlaniaPBX machine as if you were connected to a standard "
 "extension. It appears as a Destination."
 msgstr ""
 

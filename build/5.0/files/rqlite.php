@@ -5,7 +5,7 @@
 /**
  * PEAR DB driver for PHP's rqlite databases
  * https://github.com/rqlite/rqlite
- * based on the PEAR sqlite extension, with special hacks for IssabelPBX
+ * based on the PEAR sqlite extension, with special hacks for TlaniaPBX
  *
  * LICENSE: MIT
  *

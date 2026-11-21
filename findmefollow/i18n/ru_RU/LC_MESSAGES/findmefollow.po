@@ -1,4 +1,4 @@
-# Russian IssabelPBX ver. translation
+# Russian TlaniaPBX ver. translation
 # Copyright (c) 2006-2011 PostMet Corporation
 # This file is distributed under the same license as the IssabelPBX package.
 # Alexander Kozyrev <ceo@postmet.com>, Sergey Nikolayev <sergey@postmet.com>, 2006-2011.
@@ -233,7 +233,7 @@ msgstr "*-прим"
 msgid ""
 "these modes act as described above. However, if the primary extension (first "
 "in list) is occupied, the other extensions will not be rung. If the primary "
-"is IssabelPBX DND, it won't be rung. If the primary is IssabelPBX CF "
+"is TlaniaPBX DND, it won't be rung. If the primary is TlaniaPBX CF "
 "unconditional, then all will be rung"
 msgstr ""
 "Этот режим работает так же, как вышеописанные, за исключением того, что если "

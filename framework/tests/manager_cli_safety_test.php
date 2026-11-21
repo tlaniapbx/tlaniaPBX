@@ -49,7 +49,7 @@ if (!function_exists('sql')) {
 	}
 }
 
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 require __DIR__.'/../../manager/functions.inc.php';
 require __DIR__.'/../../asterisk-cli/functions.inc.php';
 
@@ -247,7 +247,7 @@ function manager_page_render($row) {
 	$db->rows = array();
 	$db->row = $row;
 	$_REQUEST = array('action' => '', 'extdisplay' => $row['name']);
-	$GLOBALS['amp_conf']['AMPMGRUSER'] = 'issabelpbxmanager';
+	$GLOBALS['amp_conf']['AMPMGRUSER'] = 'tlaniapbxmanager';
 	$type = $display = '';
 	ob_start();
 	require __DIR__.'/../../manager/page.manager.php';

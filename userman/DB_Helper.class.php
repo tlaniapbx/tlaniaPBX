@@ -266,7 +266,7 @@ if (!class_exists('Database')) {
 		/**
 		 * COMPAT: Consulta la base de datos usando PDO
 		 *
-		 * Este es un hook de compatibilidad de IssabelPBX para la función global 'sql' que
+		 * Este es un hook de compatibilidad de TlaniaPBX para la función global 'sql' que
 		 * antes usaba PEAR::DB
 		 *
 		 * @param $sql string Cadena SQL a ejecutar

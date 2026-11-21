@@ -21,7 +21,7 @@
 #    Copyright 2009 Mikael Carlsson, mickecamino@gmail.com
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX bulkextensions\n"
+"Project-Id-Version: TlaniaPBX bulkextensions\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2009-03-18 21:57+0100\n"
@@ -60,11 +60,11 @@ msgstr "Anknytning:"
 msgid "Voicemail Password: "
 msgstr "Lösenord för röstbrevlåda"
 
-msgid "You are running IssabelPBX in <b>deviceanduser</b> mode"
-msgstr "Du kör IssabelPBX i läget <b>deviceanduser</b>"
+msgid "You are running TlaniaPBX in <b>deviceanduser</b> mode"
+msgstr "Du kör TlaniaPBX i läget <b>deviceanduser</b>"
 
-msgid "This module is only supported when IssabelPBX is in <b>extensions</b> mode"
-msgstr "Denna modul fungerar bara om IssabelPBX körs i läget <b>extensions</b>"
+msgid "This module is only supported when TlaniaPBX is in <b>extensions</b> mode"
+msgstr "Denna modul fungerar bara om TlaniaPBX körs i läget <b>extensions</b>"
 
 msgid "Manage Extensions in bulk using CSV files."
 msgstr "Hantera anknytningar genom CSV-filer."

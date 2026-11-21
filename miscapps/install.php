@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 global $amp_conf;
@@ -15,7 +15,7 @@ $sql = "CREATE TABLE IF NOT EXISTS miscapps (
 
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create miscdests table\n");
+	die_tlaniapbx("Can not create miscdests table\n");
 }
 $results = array();
 $sql = "SELECT miscapps_id, dest FROM miscapps";
@@ -30,7 +30,7 @@ if (!DB::IsError($results)) { // error: la tabla no debe existir
 			$sql = "UPDATE miscapps SET dest = '$new_dest' WHERE miscapps_id = $miscapps_id  AND dest = '$old_dest'";
 			$results = $db->query($sql);
 			if(DB::IsError($results)) {
-				die_issabelpbx($results->getMessage());
+				die_tlaniapbx($results->getMessage());
 			}
 		}
 	}

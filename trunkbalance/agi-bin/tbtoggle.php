@@ -17,7 +17,7 @@ GNU General Public License for more details.
 
 This script works in conjunction with the IssabelPBX Trunk Balancing Module version 1.1.2 and higher,
 the module must be installed and enabled with defined balanced trunks. Running this script on the 
-IssabelPBX host, will allow a user to enable or disable a defined balanced trunk.
+TlaniaPBX host, will allow a user to enable or disable a defined balanced trunk.
 
 Usage:
 First argument: 	Balanced Trunk #, integer as reported in GUI - REQUIRED
@@ -31,9 +31,9 @@ Script version: 0.0.2
 /*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***/
 
 
-// incluir el bootstrap de IssabelPBX, requiere IssabelPBX 2.9+
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) { 
-      include_once('/etc/asterisk/issabelpbx.conf'); 
+// incluir el bootstrap de TlaniaPBX, requiere TlaniaPBX 2.9+
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) { 
+      include_once('/etc/asterisk/tlaniapbx.conf'); 
 }
 
 If ($argc == 1) {

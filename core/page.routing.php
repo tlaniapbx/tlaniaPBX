@@ -3,7 +3,7 @@
 //	Copyright 2006-2014 Schmooze Com Inc.
 //    Copyright (C) 2005 Ron Hartmann (rhartmann@vercomsystems.com)
 //
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $tabindex = 0;
 $display='routing'; 
 $extdisplay=isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
@@ -223,7 +223,7 @@ switch ($action) {
 			$ch = curl_init();
 			curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 			curl_setopt($ch, CURLOPT_URL, "http://www.localcallingguide.com/xmllocalprefix.php?npa=".$matches[1]."&nxx=".$matches[2]);
-			curl_setopt($ch, CURLOPT_USERAGENT, "Mozilla/5.0 (Linux; IssabelPBX Local Trunks Configuration)");
+			curl_setopt($ch, CURLOPT_USERAGENT, "Mozilla/5.0 (Linux; TlaniaPBX Local Trunks Configuration)");
 			$str = curl_exec($ch);
 			unset($ch); // curl_close() no hace nada desde PHP 8.0 y está obsoleto desde 8.5
 

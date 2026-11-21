@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 global $amp_conf;
@@ -34,18 +34,18 @@ if(DB::IsError($check)) {
 	$sql = 'ALTER TABLE disa ADD COLUMN digittimeout INT DEFAULT "5"';
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	// Response Timeout
 	$sql = 'ALTER TABLE disa ADD COLUMN resptimeout INT DEFAULT "10"';
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	$sql = 'ALTER TABLE disa ADD COLUMN needconf VARCHAR ( 10 )  DEFAULT ""';
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 }
 
@@ -58,7 +58,7 @@ if(DB::IsError($check)) {
 	$sql = 'ALTER TABLE `disa` ADD COLUMN `hangup` VARCHAR( 10 )';
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 }
 
@@ -69,7 +69,7 @@ if(DB::IsError($check)) {
         $sql = 'ALTER TABLE disa ADD COLUMN keepcid TINYINT(1) NOT NULL DEFAULT "1"';
         $result = $db->query($sql);
         if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
         }
 }
 ?>

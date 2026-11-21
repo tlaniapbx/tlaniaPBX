@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2006-2014 Schmooze Com Inc.
 //
 global $db;
@@ -19,7 +19,7 @@ $sql = "CREATE TABLE IF NOT EXISTS announcement (
 )";
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create announcement table");
+	die_tlaniapbx("Can not create announcement table");
 }
 
 // La versión 0.3 agrega retorno automático al IVR
@@ -29,7 +29,7 @@ if(DB::IsError($check)) {
 	// agregar nuevo campo
     $sql = "ALTER TABLE announcement ADD return_ivr TINYINT(1) NOT NULL DEFAULT 0;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 }
 
 // La versión 0.4 agrega retorno automático al IVR
@@ -39,7 +39,7 @@ if(DB::IsError($check)) {
 	// agregar nuevo campo
     $sql = "ALTER TABLE announcement ADD noanswer TINYINT(1) NOT NULL DEFAULT 0;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 }
 
 // Actualización a la versión 0.8
@@ -52,7 +52,7 @@ if(! DB::IsError($check)) {
     $sql = "ALTER TABLE announcement CHANGE $repeat repeat_msg VARCHAR( 2 ) NOT NULL DEFAULT '' ;"; 
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-            die_issabelpbx($result->getDebugInfo());
+            die_tlaniapbx($result->getDebugInfo());
     }
 }
 
@@ -63,7 +63,7 @@ if(DB::IsError($check)) {
 	// agregar nuevo campo
     $sql = "ALTER TABLE announcement ADD repeat_msg VARCHAR(2) NOT NULL DEFAULT '';";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 }
 
 $results = array();
@@ -79,7 +79,7 @@ if (!DB::IsError($results)) { // error: la tabla no debe existir
 			$sql = "UPDATE announcement SET post_dest = '$new_dest' WHERE announcement_id = $announcement_id  AND post_dest = '$old_dest'";
 			$results = $db->query($sql);
 			if(DB::IsError($results)) {
-				die_issabelpbx($results->getMessage());
+				die_tlaniapbx($results->getMessage());
 			}
 		}
 	}
@@ -99,7 +99,7 @@ if(DB::IsError($check)) {
   $result = $db->query($sql);
   if(DB::IsError($result)) {
 		out(__("fatal error"));
-		die_issabelpbx($result->getDebugInfo()); 
+		die_tlaniapbx($result->getDebugInfo()); 
 	} else {
 		out(__("ok"));
 	}
@@ -111,7 +111,7 @@ if(DB::IsError($check)) {
 	$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($results)) {
 		out(__("fatal error"));
-		die_issabelpbx($results->getDebugInfo());	
+		die_tlaniapbx($results->getDebugInfo());	
 	}
 	$migrate_arr = array();
 	$count = 0;
@@ -127,7 +127,7 @@ if(DB::IsError($check)) {
 		$result = $db->executeMultiple($compiled,$migrate_arr);
 		if(DB::IsError($result)) {
 			out(__("fatal error"));
-			die_issabelpbx($result->getDebugInfo());	
+			die_tlaniapbx($result->getDebugInfo());	
 		}
 	}
 	out(sprintf(__("migrated %s entries"),$count));
@@ -155,11 +155,11 @@ if(DB::IsError($check)) {
 	outn(__("adding tts_lang and tts_text fields.."));
     $sql = "ALTER TABLE announcement ADD `tts_lang` VARCHAR( 10 ) NOT NULL DEFAULT 'en-US'";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 
     $sql = "ALTER TABLE announcement ADD `tts_text` TEXT NOT NULL DEFAULT ('')";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 }
 
 

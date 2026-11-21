@@ -6,7 +6,7 @@
  * Reemplaza la aplicación MYSQL() del dialplan (app_mysql, de asterisk-addons, eliminada en
  * Asterisk 21). Se invoca desde el dialplan generado como
  *
- *   AGI(issabelpbx-mysql-lookup.php,<cidlookup|dynroute>,<source id>,<target>)
+ *   AGI(tlaniapbx-mysql-lookup.php,<cidlookup|dynroute>,<source id>,<target>)
  *
  * Lee la fila de origen (host, usuario, contraseña, base de datos, consulta) por id desde
  * la base de datos asterisk, de modo que las credenciales del origen nunca aparecen
@@ -19,7 +19,7 @@
  * y la llamada continúa. El escape protege los valores entre comillas ('[NUMBER]'); un marcador
  * sin comillas en una consulta sigue siendo responsabilidad del administrador.
  *
- * El script no carga /etc/issabelpbx.conf (el bootstrap completo) ni phpagi: lee las credenciales
+ * El script no carga /etc/tlaniapbx.conf (el bootstrap completo) ni phpagi: lee las credenciales
  * de la base de datos asterisk de /etc/amportal.conf y habla por sí mismo
  * los pocos comandos AGI que necesita (el analizador de respuestas de phpagi elimina
  * '=' y los espacios repetidos de los valores devueltos).
@@ -28,9 +28,9 @@
  * el script ejecutado.
  */
 
-if (!function_exists('issabelpbx_amportal_setting')) {
+if (!function_exists('tlaniapbx_amportal_setting')) {
 	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
-	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * tlaniapbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
 	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
 	 * alrededor de "="), gana la última; un valor dentro de un único
 	 * par de comillas dobles o simples se toma literalmente; de lo contrario
@@ -41,7 +41,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
 	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
 	 * nunca un valor. */
-	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+	function tlaniapbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
 		$value = '';
@@ -68,7 +68,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 			$why = $lines === false ? "$file is not readable" : "$key is empty or not set in $file";
 			$stderr = defined('STDERR') ? STDERR : @fopen('php://stderr', 'w');
 			if ($stderr) {
-				@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
+				@fwrite($stderr, "tlaniapbx_amportal_setting: $key not loaded: $why\n");
 			}
 		}
 		return $value;
@@ -79,7 +79,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
  * Orígenes de consulta: módulo => tabla, columna id y las variables destino que
  * el dialplan del módulo puede solicitar.
  */
-function issabelpbx_mysql_lookup_sources() {
+function tlaniapbx_mysql_lookup_sources() {
 	return array(
 		'cidlookup' => array('table' => 'cidlookup', 'id' => 'cidlookup_id', 'targets' => array('CALLERID(name)', 'CDR(userfield)')),
 		'dynroute'  => array('table' => 'dynroute', 'id' => 'dynroute_id', 'targets' => array('dynroute')),
@@ -91,7 +91,7 @@ function issabelpbx_mysql_lookup_sources() {
  * canal, exactamente como lo hacían los módulos para MYSQL(): [NUMBER] para ambos; [INPUT],
  * [DID] y cualquier otro [NAME] (como ${DYNROUTE_NAME}) para dynroute.
  */
-function issabelpbx_mysql_lookup_template($module, $query) {
+function tlaniapbx_mysql_lookup_template($module, $query) {
 	$query = str_replace('[NUMBER]', '${CALLERID(num)}', (string) $query);
 	if ($module === 'dynroute') {
 		$query = str_replace('[INPUT]', '${dtmfinput}', $query);
@@ -115,7 +115,7 @@ function issabelpbx_mysql_lookup_template($module, $query) {
  * comentario de bloque distinto de las formas ejecutables "/*!" y "/*+") se descarta. Las cadenas siguen a MySQL: '' y "" son comillas duplicadas, \
  * escapa el carácter siguiente.
  */
-function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
+function tlaniapbx_mysql_lookup_build_query($template, $resolve, $escape) {
 	$out = '';
 	$len = strlen($template);
 	$i = 0;
@@ -201,11 +201,11 @@ function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
 
 /**
  * Claves de conexión (host, port, socket) para un valor de
- * host, con las formas que acepta issabelpbx_db_host_dsn(): unix(/socket), [ipv6]:port, host:port.
+ * host, con las formas que acepta tlaniapbx_db_host_dsn(): unix(/socket), [ipv6]:port, host:port.
  */
-function issabelpbx_mysql_lookup_host($host) {
+function tlaniapbx_mysql_lookup_host($host) {
 	$host = trim((string) $host);
-	$dsn = function_exists('issabelpbx_db_host_dsn') ? issabelpbx_db_host_dsn($host) : array('hostspec' => $host);
+	$dsn = function_exists('tlaniapbx_db_host_dsn') ? tlaniapbx_db_host_dsn($host) : array('hostspec' => $host);
 	return array(
 		'host'   => $dsn['hostspec'],
 		'port'   => isset($dsn['port']) ? (int) $dsn['port'] : null,
@@ -217,28 +217,28 @@ function issabelpbx_mysql_lookup_host($host) {
  * Parámetros de conexión de la base de datos asterisk desde amportal.conf, o
  * una cadena de error. También carga db_host_dsn.php desde AMPWEBROOT.
  */
-function issabelpbx_mysql_lookup_asterisk_db($conf_file) {
-	$engine = issabelpbx_amportal_setting('AMPDBENGINE', $conf_file);
+function tlaniapbx_mysql_lookup_asterisk_db($conf_file) {
+	$engine = tlaniapbx_amportal_setting('AMPDBENGINE', $conf_file);
 	if ($engine !== '' && $engine !== 'mysql' && $engine !== 'mysqli') {
 		return "AMPDBENGINE '$engine' is not MySQL";
 	}
-	$webroot = issabelpbx_amportal_setting('AMPWEBROOT', $conf_file);
+	$webroot = tlaniapbx_amportal_setting('AMPWEBROOT', $conf_file);
 	$lib = ($webroot !== '' ? rtrim($webroot, '/') : '/var/www/html').'/admin/libraries/db_host_dsn.php';
-	if (!function_exists('issabelpbx_db_host_dsn')) {
+	if (!function_exists('tlaniapbx_db_host_dsn')) {
 		if (!is_readable($lib)) {
 			return "cannot read $lib";
 		}
 		require_once $lib;
 	}
-	$user = issabelpbx_amportal_setting('AMPDBUSER', $conf_file);
+	$user = tlaniapbx_amportal_setting('AMPDBUSER', $conf_file);
 	if ($user === '') {
 		return "AMPDBUSER is not set in $conf_file";
 	}
-	$host = issabelpbx_amportal_setting('AMPDBHOST', $conf_file);
-	$name = issabelpbx_amportal_setting('AMPDBNAME', $conf_file);
-	return issabelpbx_mysql_lookup_host($host !== '' ? $host : 'localhost') + array(
+	$host = tlaniapbx_amportal_setting('AMPDBHOST', $conf_file);
+	$name = tlaniapbx_amportal_setting('AMPDBNAME', $conf_file);
+	return tlaniapbx_mysql_lookup_host($host !== '' ? $host : 'localhost') + array(
 		'user'     => $user,
-		'password' => issabelpbx_amportal_setting('AMPDBPASS', $conf_file),
+		'password' => tlaniapbx_amportal_setting('AMPDBPASS', $conf_file),
 		'database' => $name !== '' ? $name : 'asterisk',
 		'charset'  => 'utf8mb4',
 	);
@@ -247,8 +247,8 @@ function issabelpbx_mysql_lookup_asterisk_db($conf_file) {
 /**
  * La fila de origen de $module con id $id ($link tipo mysqli), o un error.
  */
-function issabelpbx_mysql_lookup_load_source($link, $module, $id) {
-	$sources = issabelpbx_mysql_lookup_sources();
+function tlaniapbx_mysql_lookup_load_source($link, $module, $id) {
+	$sources = tlaniapbx_mysql_lookup_sources();
 	$s = $sources[$module];
 	$res = $link->query(sprintf('SELECT * FROM `%s` WHERE `%s` = %d LIMIT 1', $s['table'], $s['id'], (int) $id));
 	if (!$res) {
@@ -262,8 +262,8 @@ function issabelpbx_mysql_lookup_load_source($link, $module, $id) {
 /**
  * Parámetros de conexión de la base de datos de origen almacenada en $row.
  */
-function issabelpbx_mysql_lookup_source_db($row) {
-	return issabelpbx_mysql_lookup_host($row['mysql_host']) + array(
+function tlaniapbx_mysql_lookup_source_db($row) {
+	return tlaniapbx_mysql_lookup_host($row['mysql_host']) + array(
 		'user'     => (string) $row['mysql_username'],
 		'password' => (string) $row['mysql_password'],
 		'database' => (string) $row['mysql_dbname'],
@@ -274,7 +274,7 @@ function issabelpbx_mysql_lookup_source_db($row) {
 /**
  * Abre una conexión mysqli (timeout de conexión de 3 s), o devuelve una cadena de error.
  */
-function issabelpbx_mysql_lookup_connect($p) {
+function tlaniapbx_mysql_lookup_connect($p) {
 	if (!function_exists('mysqli_init')) {
 		return 'the PHP mysqli extension is not loaded';
 	}
@@ -301,10 +301,10 @@ function issabelpbx_mysql_lookup_connect($p) {
  * La consulta en sí. Devuelve una cadena de error, o null cuando se ejecutó (se
  * haya encontrado una fila o no). Establece $target y fetchid=1 si hay fila.
  */
-function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect) {
-	$sources = issabelpbx_mysql_lookup_sources();
+function tlaniapbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect) {
+	$sources = tlaniapbx_mysql_lookup_sources();
 	if (count($args) < 3) {
-		return 'usage: issabelpbx-mysql-lookup.php,<cidlookup|dynroute>,<id>,<target>';
+		return 'usage: tlaniapbx-mysql-lookup.php,<cidlookup|dynroute>,<id>,<target>';
 	}
 	list($module, $id, $target) = array_map('strval', array_slice($args, 0, 3));
 	if (!isset($sources[$module])) {
@@ -317,7 +317,7 @@ function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect
 		return "target $target is not allowed for $module";
 	}
 
-	$params = issabelpbx_mysql_lookup_asterisk_db($conf_file);
+	$params = tlaniapbx_mysql_lookup_asterisk_db($conf_file);
 	if (is_string($params)) {
 		return $params;
 	}
@@ -325,7 +325,7 @@ function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect
 	if (is_string($link)) {
 		return "asterisk database: $link";
 	}
-	$row = issabelpbx_mysql_lookup_load_source($link, $module, $id);
+	$row = tlaniapbx_mysql_lookup_load_source($link, $module, $id);
 	$link->close();
 	if (is_string($row)) {
 		return $row;
@@ -337,13 +337,13 @@ function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect
 		return 'the source has no host or no query';
 	}
 
-	$link = call_user_func($connect, issabelpbx_mysql_lookup_source_db($row));
+	$link = call_user_func($connect, tlaniapbx_mysql_lookup_source_db($row));
 	if (is_string($link)) {
 		return $link;
 	}
 	$undecodable = null;
-	$query = issabelpbx_mysql_lookup_build_query(
-		issabelpbx_mysql_lookup_template($module, $row['mysql_query']),
+	$query = tlaniapbx_mysql_lookup_build_query(
+		tlaniapbx_mysql_lookup_template($module, $row['mysql_query']),
 		function ($token) use ($agi, &$undecodable) {
 			// leer el valor codificado en base64: la respuesta AGI es una sola línea y
 			// no se escapa, por lo que un valor con un salto de
@@ -386,19 +386,19 @@ function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect
 /**
  * Punto de entrada: primero fetchid=0, luego la consulta; una línea de log en caso de error.
  */
-function issabelpbx_mysql_lookup_run(array $args, $agi, $conf_file = '/etc/amportal.conf', $connect = 'issabelpbx_mysql_lookup_connect') {
+function tlaniapbx_mysql_lookup_run(array $args, $agi, $conf_file = '/etc/amportal.conf', $connect = 'tlaniapbx_mysql_lookup_connect') {
 	$agi->set_variable('fetchid', '0');
-	$error = issabelpbx_mysql_lookup_execute($args, $agi, $conf_file, $connect);
+	$error = tlaniapbx_mysql_lookup_execute($args, $agi, $conf_file, $connect);
 	if ($error !== null) {
 		$what = isset($args[0], $args[1]) ? preg_replace('/[^A-Za-z0-9_ -]/', '?', $args[0].' '.$args[1]) : '?';
-		$agi->verbose("issabelpbx-mysql-lookup: $what: $error", 1);
+		$agi->verbose("tlaniapbx-mysql-lookup: $what: $error", 1);
 	}
 }
 
 /**
  * Los comandos AGI que necesita la consulta, por stdin/stdout.
  */
-class IssabelpbxMysqlLookupAgi {
+class TlaniapbxMysqlLookupAgi {
 	private $in;
 	private $out;
 	public $request = array();
@@ -456,6 +456,6 @@ class IssabelpbxMysqlLookupAgi {
 }
 
 if (PHP_SAPI === 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__) {
-	issabelpbx_mysql_lookup_run(array_slice($argv, 1), new IssabelpbxMysqlLookupAgi());
+	tlaniapbx_mysql_lookup_run(array_slice($argv, 1), new TlaniapbxMysqlLookupAgi());
 	exit(0);
 }

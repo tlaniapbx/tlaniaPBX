@@ -1,4 +1,4 @@
-# IssabelPBX language template for cdr
+# TlaniaPBX language template for cdr
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""
@@ -425,7 +425,7 @@ msgid ""
 "Setting this true will enable the CDR module to drill down on CEL data for "
 "each CDR. Although the CDR module will assure there is a CEL table "
 "available, the reporting functionality in Asterisk and associated ODBC "
-"database and CEL configuration must be done outside of IssabelPBX either by the "
+"database and CEL configuration must be done outside of TlaniaPBX either by the "
 "user or at the Distro level."
 msgstr ""
 

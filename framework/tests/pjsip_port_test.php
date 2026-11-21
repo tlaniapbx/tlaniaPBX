@@ -37,7 +37,7 @@ class FakeAstman {
 }
 $astman = null;
 $amp_conf = array('AMPENGINE' => 'asterisk');
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 require $repo.'/framework/amp_conf/htdocs/admin/libraries/utility.functions.php';
 require $repo.'/framework/amp_conf/htdocs/admin/libraries/extensions.class.php';
 require $repo.'/core/functions.inc.php';

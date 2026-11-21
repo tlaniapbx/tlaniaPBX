@@ -6,7 +6,7 @@
     <license>GPLv2</license>
     <publisher>POSSA</publisher>
     <category>Applications</category>
-        <description>IssabelPBX module for generating reminder and wakeup calls</description>
+        <description>TlaniaPBX module for generating reminder and wakeup calls</description>
     <info>https://github.com/POSSA/Hotel-Style-Wakeup-Calls</info>
     <changelog>
          *2.12.0.0* Newer GUI, standarize module components

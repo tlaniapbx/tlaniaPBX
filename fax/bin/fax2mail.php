@@ -1,14 +1,14 @@
 #!/usr/bin/php
 <?php
-//include issabelpbx configuration 
+//include tlaniapbx configuration 
 $restrict_mods = array('fax' => true);
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-    include_once('/etc/asterisk/issabelpbx.conf');
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+    include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 $var['hostname'] 	= gethostname();
 $var['from']		= sql('SELECT value FROM fax_details WHERE `key` = "sender_address"','getOne');
-$var['from']		= $var['from'] ? $var['from'] : 'fax@issabel.pbx';
+$var['from']		= $var['from'] ? $var['from'] : 'fax@tlania.pbx';
 $var['subject']		= '';
 $var 				= array_merge($var, get_opt());
 // opciones sin las cuales se puede llamar a fax2mail

@@ -18,7 +18,7 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX - Spanish translation\n"
+"Project-Id-Version: TlaniaPBX - Spanish translation\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -112,7 +112,7 @@ msgid ""
 "Message to be played to the caller. To add additional recordings please use "
 "the \"System Recordings\" MENU above"
 msgstr ""
-"Mensaje a reproducir. Para agregar nuevas grabaciones elija \"Grabaciones del Sistema\" del menú de IssabelPBX"
+"Mensaje a reproducir. Para agregar nuevas grabaciones elija \"Grabaciones del Sistema\" del menú de TlaniaPBX"
 
 msgid "None"
 msgstr "Ninguna"

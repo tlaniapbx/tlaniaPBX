@@ -2,7 +2,7 @@
 #
 # For licensing information, please see the file named LICENSE located in the module directory
 #
-# IssabelPBX language template for printextensions
+# TlaniaPBX language template for printextensions
 # Copyright (C) 2008-2016 Sangoma, Inc.
 # Copyright 2013 Schmooze Com Inc
 #
@@ -33,7 +33,7 @@ msgid "Extension"
 msgstr ""
 
 #: page.printextensions.php:55
-msgid "IssabelPBX Extension Layout"
+msgid "TlaniaPBX Extension Layout"
 msgstr ""
 
 #: page.printextensions.php:111

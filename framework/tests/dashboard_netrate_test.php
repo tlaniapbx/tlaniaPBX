@@ -6,7 +6,7 @@
  * Ejecutar: php framework/tests/dashboard_netrate_test.php   (exit 1 si falla)
  */
 $root = dirname(__DIR__, 2);
-define('ISSABELPBX_IS_AUTH', TRUE);
+define('TLANIAPBX_IS_AUTH', TRUE);
 $src = file_get_contents("$root/dashboard/page.index.php");
 $fails = 0;
 function check($n, $ok, $d = '') { global $fails; echo ($ok ? 'PASS' : 'FAIL').": $n".($ok ? '' : " -- $d")."\n"; if (!$ok) $fails++; }

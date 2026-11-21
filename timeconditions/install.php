@@ -1,5 +1,5 @@
 <?php /* $Id: install.php $ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 	function _timeconditions_timegroups_add_group_timestrings($description,$timestrings) {
 		global $db;
@@ -69,7 +69,7 @@ else  {
 }
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-		die_issabelpbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
+		die_tlaniapbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
 }
 if(preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 
@@ -92,7 +92,7 @@ else  {
 }
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
+	die_tlaniapbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
 }
 
 if(preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
@@ -116,7 +116,7 @@ else  {
 }
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
+	die_tlaniapbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
 }
 
 // Fusionar los destinos antiguos de findmefollow a la extensión
@@ -136,7 +136,7 @@ if (!DB::IsError($results)) { // error: la tabla no debe existir
 			$sql = "UPDATE timeconditions SET truegoto = '$new_true_dest', falsegoto = '$new_false_dest' WHERE timeconditions_id = $timeconditions_id  AND truegoto = '$old_true_dest' AND falsegoto ='$old_false_dest'";
 			$results = $db->query($sql);
 			if(DB::IsError($results)) {
-				die_issabelpbx($results->getMessage());
+				die_tlaniapbx($results->getMessage());
 			}
 		}
 	}
@@ -169,7 +169,7 @@ if(DB::IsError($check)) {
 	$sql = "ALTER TABLE timeconditions ADD `generate_hint` TINYINT( 1 ) DEFAULT 0";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	out(__("OK"));
 } else {
@@ -206,7 +206,7 @@ out(__("OK"));
 //
 function timeconditions_updatedb() {
 	$ver = modules_getversion('timeconditions');
-	if ($ver !== null && version_compare_issabel($ver,'2.5','lt')) { 
+	if ($ver !== null && version_compare_tlania($ver,'2.5','lt')) { 
 		outn(__("Checking for old timeconditions to upgrade.."));
 		$upgradelist = timeconditions_list_forupgrade();
 		if (isset($upgradelist)) { 
@@ -248,7 +248,7 @@ function timeconditions_set_timegroupid($id, $timegroup) {
 	sql("UPDATE timeconditions SET time = $timegroup WHERE timeconditions_id = $id;");
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 // TCINTERVAL
 //
@@ -264,7 +264,7 @@ $set['name'] = 'Maintenance Polling Interval';
 $set['description'] = 'The polling interval in seconds used by the Time Conditions manintenace task, launched by an Asterisk call file used to update Time Conditions override states as well as keep custom device state hint values up-to-date when being used with BLF. A shorter interval will assure that BLF keys states are accurate. The interval should be less than the shortest configured span between two time condition states, so that a manual overide during such a period is properly reset when the new period starts.';
 $set['type'] = CONF_TYPE_SELECT;
 $set['options'] = '60, 120, 180, 240, 300, 600, 900';
-$issabelpbx_conf->define_conf_setting('TCINTERVAL',$set);
+$tlaniapbx_conf->define_conf_setting('TCINTERVAL',$set);
 
 // TCMAINT
 //
@@ -279,9 +279,9 @@ $set['emptyok'] = 0;
 $set['name'] = 'Enable Maintenance Polling';
 $set['description'] = 'If set to false, this will override the execution of the Time Conditons maintenace task launched by call files. If all the feature codes for time conditions are disabled, the maintenance task will not be launched anyhow. Setting this to false would be fairly un-common. You may want to set this temporarily if debugging a system to avoid the periodic dialplan running through the CLI that the maintenance task launches and can be distracting.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('TCMAINT',$set);
+$tlaniapbx_conf->define_conf_setting('TCMAINT',$set);
 
-$issabelpbx_conf->commit_conf_settings();
+$tlaniapbx_conf->commit_conf_settings();
 
 if (!$db->getAll('SHOW COLUMNS FROM timeconditions WHERE FIELD = "priority"')) {
 	out("Adding Time Conditions Priority");

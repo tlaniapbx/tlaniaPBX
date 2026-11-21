@@ -21,7 +21,7 @@ function backup_del_template($id) {
 	$sql = 'DELETE FROM backup_details WHERE server = ?';
 	$ret = $db->query($sql, $id);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}*/
 	
 	return '';
@@ -112,7 +112,7 @@ function backup_get_template($id = '') {
 			$sql = 'SELECT * FROM backup_templates WHERE id = ?';
 			$ret = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
 			if ($db->IsError($ret)){
-				die_issabelpbx($ret->getDebugInfo());
+				die_tlaniapbx($ret->getDebugInfo());
 			}
 			
 			//devuelve un conjunto vacío si se ingresó un id inválido
@@ -124,7 +124,7 @@ function backup_get_template($id = '') {
 			$sql = 'SELECT type, path, exclude FROM backup_template_details WHERE template_id = ?';
 			$ret1 = $db->getAll($sql, array($id), DB_FETCHMODE_ASSOC);
 			if ($db->IsError($ret1)){
-				die_issabelpbx($ret1->getDebugInfo());
+				die_tlaniapbx($ret1->getDebugInfo());
 			}
 			
 			if ($ret1) {
@@ -170,7 +170,7 @@ function backup_put_template($var) {
 	}
 	$ret = $db->query($sql, $sql_params);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 
     // Si ya tenemos el id (edición), lo usa; de lo contrario usa PDO para obtener el último id insertado
@@ -181,7 +181,7 @@ function backup_put_template($var) {
 	$sql = 'DELETE FROM backup_template_details WHERE template_id = ?';
 	$ret = $db->query($sql, $var['id']);
 	if ($db->IsError($ret)){
-		die_issabelpbx($ret->getDebugInfo());
+		die_tlaniapbx($ret->getDebugInfo());
 	}
 	
 	//prepara el arreglo para la inserción
@@ -210,7 +210,7 @@ function backup_put_template($var) {
 		$sql = $db->prepare('INSERT INTO backup_template_details (template_id, type, path, exclude) VALUES (?, ?, ?, ?)');
 		$ret = $db->executeMultiple($sql, $data);
 		if ($db->IsError($ret)){
-			die_issabelpbx($ret->getDebugInfo());
+			die_tlaniapbx($ret->getDebugInfo());
 		}
 	}
 

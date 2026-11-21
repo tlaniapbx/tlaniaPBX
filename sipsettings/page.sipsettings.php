@@ -1,5 +1,5 @@
 <?php /* $Id:$ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 // chan_sip no está disponible (eliminado en Asterisk 21+): sus configuraciones nunca se cargarían.
 // Las configuraciones guardadas se conservan; PJSIP se configura desde la página PJSIP Settings.
@@ -588,7 +588,7 @@ echo '</ul>';
 
   <tr>
     <td>
-      <a href="#" class="info"><?php echo __("Default Context")?><span><?php echo __("Asterisk: context. Default context for incoming calls if not specified. IssabelPBX sets this to from-sip-external which is used in conjunction with the Allow Anonymous SIP calls. If you change this you will effect that behavior. It is recommended to leave this blank.")?></span></a>
+      <a href="#" class="info"><?php echo __("Default Context")?><span><?php echo __("Asterisk: context. Default context for incoming calls if not specified. TlaniaPBX sets this to from-sip-external which is used in conjunction with the Allow Anonymous SIP calls. If you change this you will effect that behavior. It is recommended to leave this blank.")?></span></a>
     </td>
     <td>
       <input type="text" class="input" id="default-context" name="context" class="validate-alphanumeric" value="<?php echo $context ?>" tabindex="<?php echo ++$tabindex;?>">
@@ -641,7 +641,7 @@ if (version_compare($amp_conf['ASTVERSION'],'1.8','ge')) {
 
   <tr>
     <td>
-      <a href="#" class="info"><?php echo __("Allow Anonymous Inbound SIP Calls")?><span><?php echo __("Allowing Inbound Anonymous SIP calls means that you will allow any call coming in form an un-known IP source to be directed to the 'from-pstn' side of your dialplan. This is where inbound calls come in. Although IssabelPBX severely restricts access to the internal dialplan, allowing Anonymous SIP calls does introduced additional security risks. If you allow SIP URI dialing to your PBX or use services like ENUM, you will be required to set this to Yes for Inbound traffic to work. This is NOT an Asterisk sip.conf setting, it is used in the dialplan in conjuction with the Default Context. If that context is changed above to something custom this setting may be rendered useless as well as if 'Allow SIP Guests' is set to no.")?></span></a>
+      <a href="#" class="info"><?php echo __("Allow Anonymous Inbound SIP Calls")?><span><?php echo __("Allowing Inbound Anonymous SIP calls means that you will allow any call coming in form an un-known IP source to be directed to the 'from-pstn' side of your dialplan. This is where inbound calls come in. Although TlaniaPBX severely restricts access to the internal dialplan, allowing Anonymous SIP calls does introduced additional security risks. If you allow SIP URI dialing to your PBX or use services like ENUM, you will be required to set this to Yes for Inbound traffic to work. This is NOT an Asterisk sip.conf setting, it is used in the dialplan in conjuction with the Default Context. If that context is changed above to something custom this setting may be rendered useless as well as if 'Allow SIP Guests' is set to no.")?></span></a>
     </td>
     <td>
 <?php echo ipbx_radio('ALLOW_SIP_ANON',array(array('value'=>'yes','text'=>__("Yes")),array('value'=>'no','text'=>__("No"))),$ALLOW_SIP_ANON,false); ?>

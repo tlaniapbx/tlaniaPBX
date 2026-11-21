@@ -1,6 +1,6 @@
 <?php /* $Id: function.inc.php  $ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2018 Issabel Foundation
 //	Copyright 2013 Schmooze Com Inc.
 //  Copyright (C) 2010 Mikael Carlsson
@@ -130,7 +130,7 @@ function outroutemsg_add($default_msg_id, $intracompany_msg_id, $emergency_msg_i
 	$sql = "DELETE FROM outroutemsg WHERE `keyword` IN  ('default_msg_id', 'intracompany_msg_id', 'emergency_msg_id', 'no_answer_msg_id', 'invalidnmbr_msg_id', 'unallocated_msg_id')";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
 	}
 
 	$insert_fields =array(
@@ -145,7 +145,7 @@ function outroutemsg_add($default_msg_id, $intracompany_msg_id, $emergency_msg_i
 	$compiled = $db->prepare('INSERT INTO outroutemsg (keyword, data) values (?,?)');
 	$result = $db->executeMultiple($compiled,$insert_fields);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to outroutemsg table');
+		die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to outroutemsg table');
 	}
 }
 

@@ -17,7 +17,7 @@ Fuente: mapa de riesgos del explorador (Fase 2, 2026-11-15, evidencia path:line 
 | `NoCDR` | corregido → `Set(CDR_PROP(disable)=1)` (ext_nocdr :915-920; core :2272,2283,3542,2602,4538) | explorador |
 | `SetMusicOnHold` | corregido → `Set(CHANNEL(musicclass)=…)` (:1732-1736); `MusicOnHold()` app sigue existiendo en 24 | explorador |
 | `DeadAGI` | clase `ext_deadagi` (:1402-1404) **sin llamadores** — código muerto, candidato a borrado (TD-11) | explorador |
-| `MYSQL(` | clases `ext_mysql_*` (:1614-1696) **sin llamadores** — cidlookup/dynroute usan AGI `issabelpbx-mysql-lookup.php` (tests :98-112) | explorador |
+| `MYSQL(` | clases `ext_mysql_*` (:1614-1696) **sin llamadores** — cidlookup/dynroute usan AGI `tlaniapbx-mysql-lookup.php` (tests :98-112) | explorador |
 | `VALID_EXTEN` | 0 uso; los hits grep eran nombres de variable | explorador |
 | `Monitor()/StopMonitor()` | solo helpers AMI (php-asmanager.php:606,830; copias phpagi) — sin emisor de dialplan; `Record()` OK en 24 | explorador |
 | `MeetMe` | `ext_meetme` conmuta por `ASTCONFAPP` (default `app_confbridge`, initial_settings.csv:50); `retrieve_conf` auto-corrige si falta el app (:646-663). Residuales: TD-12/TD-13 | explorador |

@@ -1,5 +1,5 @@
 <?php 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $tabindex = 0;
 $display = 'customextens';
@@ -80,7 +80,7 @@ if ($extdisplay != '') {
     $disp_description = $row['description'] != '' ? $row['description'] : $row['custom_exten'];
 }
 
-$helptext = __("Custom Extensions provides you with a facility to register any custom extensions or feature codes that you have created in a custom file and IssabelPBX doesn't otherwise know about them. This allows the Extension Registry to be aware of your own extensions so that it can detect conflicts or report back information about your custom extensions to other modules that may make use of the information. You should not put extensions that you create in the Misc Apps Module as those are not custom.");
+$helptext = __("Custom Extensions provides you with a facility to register any custom extensions or feature codes that you have created in a custom file and TlaniaPBX doesn't otherwise know about them. This allows the Extension Registry to be aware of your own extensions so that it can detect conflicts or report back information about your custom extensions to other modules that may make use of the information. You should not put extensions that you create in the Misc Apps Module as those are not custom.");
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 
 echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Custom Extension').': '.$disp_description : __("Add Custom Extension"))."</h2>$help</div>\n";
@@ -97,7 +97,7 @@ if (!empty($conflict_url)) {
 	<table>
 	<tr><td colspan="2"><h5><?php  echo _dgettext("amp","General Settings")?></h5></td></tr>
     <tr>
-        <td><a href="#" class="info"><?php echo __("Custom Extension")?><span><?php echo __("This is the Extension or Feature Code you are using in your dialplan that you want the IssabelPBX Extension Registry to be aware of.")?></span></a></td>
+        <td><a href="#" class="info"><?php echo __("Custom Extension")?><span><?php echo __("This is the Extension or Feature Code you are using in your dialplan that you want the TlaniaPBX Extension Registry to be aware of.")?></span></a></td>
         <td><input class="input w100" type="text" name="extdisplay" id="extdisplay" value="<?php  echo $extdisplay; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
     </tr>
 

@@ -238,8 +238,8 @@ if(file_exists($wavefile)) {
 if($gui==0) debug("TTS AGI end", 1);
 
 function tts_amportal_unescape($value) {
-    // misma decodificación que load_amportal_conf de issabelpbx_engine y cada
-    // copia de issabelpbx_amportal_setting(): se quitan las comillas envolventes,
+    // misma decodificación que load_amportal_conf de tlaniapbx_engine y cada
+    // copia de tlaniapbx_amportal_setting(): se quitan las comillas envolventes,
     // de lo contrario se descartan los blancos finales (uno escapado se conserva) y \c se convierte en c
     $value = ltrim(rtrim($value, "\r\n"));
     $q = substr($value, 0, 1);

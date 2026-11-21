@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2013 Schmooze Com Inc.
 //
 function customappsreg_destinations() {
@@ -65,7 +65,7 @@ function customappsreg_customdests_list() {
     $sql = "SELECT custom_dest, description, notes FROM custom_destinations ORDER BY description";
     $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
     if(DB::IsError($results)) {
-        die_issabelpbx($results->getMessage()."<br><br>Error selecting from custom_destinations");    
+        die_tlaniapbx($results->getMessage()."<br><br>Error selecting from custom_destinations");    
     }
     return $results;
 }
@@ -75,7 +75,7 @@ function customappsreg_customextens_list() {
     $sql = "SELECT custom_exten, description, notes FROM custom_extensions ORDER BY custom_exten";
     $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
     if(DB::IsError($results)) {
-        die_issabelpbx($results->getMessage()."<br><br>Error selecting from custom_extensions");    
+        die_tlaniapbx($results->getMessage()."<br><br>Error selecting from custom_extensions");    
     }
     return $results;
 }
@@ -85,7 +85,7 @@ function customappsreg_customdests_get($custom_dest) {
     $sql = "SELECT custom_dest, description, notes FROM custom_destinations WHERE custom_dest = ".q($custom_dest);
     $row = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if(DB::IsError($row)) {
-        die_issabelpbx($row->getMessage()."<br><br>Error selecting row from custom_destinations");    
+        die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from custom_destinations");    
     }
     return $row;
 }
@@ -95,7 +95,7 @@ function customappsreg_customextens_get($custom_exten) {
     $sql = "SELECT custom_exten, description, notes FROM custom_extensions WHERE custom_exten = ".q($custom_exten);
     $row = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if(DB::IsError($row)) {
-        die_issabelpbx($row->getMessage()."<br><br>Error selecting row from custom_extensions");    
+        die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from custom_extensions");    
     }
     return $row;
 }
@@ -127,7 +127,7 @@ function customappsreg_customdests_add($custom_dest, $description, $notes) {
             echo "<script>javascript:alert('".__('DUPLICATE Destination: This destination is in use or potentially used by another module')."')</script>";
             return false;
         } else {
-            die_issabelpbx($results->getMessage()."<br><br>".$sql);
+            die_tlaniapbx($results->getMessage()."<br><br>".$sql);
         }
     }
     return true;
@@ -155,7 +155,7 @@ function customappsreg_customextens_add($custom_exten, $description, $notes) {
             echo "<script>javascript:alert('".__('DUPLICATE Extension: This extension already in use')."')</script>";
             return false;
         } else {
-            die_issabelpbx($results->getMessage()."<br><br>".$sql);
+            die_tlaniapbx($results->getMessage()."<br><br>".$sql);
         }
     }
     return true;
@@ -167,7 +167,7 @@ function customappsreg_customdests_delete($custom_dest) {
     $sql = "DELETE FROM custom_destinations WHERE custom_dest = ".q($custom_dest);
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -177,7 +177,7 @@ function customappsreg_customextens_delete($custom_exten) {
     $sql = "DELETE FROM custom_extensions WHERE custom_exten = ".q($custom_exten);
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -199,7 +199,7 @@ function customappsreg_customdests_edit($old_custom_dest, $custom_dest,  $descri
         "WHERE custom_dest = ".sql_formattext($old_custom_dest);
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -213,7 +213,7 @@ function customappsreg_customextens_edit($old_custom_exten, $custom_exten,  $des
         "WHERE custom_exten = ".sql_formattext($old_custom_exten);
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 

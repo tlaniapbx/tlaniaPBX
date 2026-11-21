@@ -1,15 +1,15 @@
 <?php
 
 // Tlania T3.9: sitio público del proyecto (logos, pie de página, bienvenida). Un solo lugar; lo fija T11.
-defined('ISSABELPBX_PROJECT_URL') || define('ISSABELPBX_PROJECT_URL', 'https://github.com/tlaniapbx/tlania-distro');
+defined('TLANIAPBX_PROJECT_URL') || define('TLANIAPBX_PROJECT_URL', 'https://github.com/tlaniapbx/tlania-distro');
 
-/** Destino de un logo (BRAND_IMAGE_ISSABELPBX_LINK_LEFT/FOOT): el valor del ajuste, o el sitio del
+/** Destino de un logo (BRAND_IMAGE_TLANIAPBX_LINK_LEFT/FOOT): el valor del ajuste, o el sitio del
  *  proyecto cuando está vacío (el valor por defecto).
  */
 function ipbx_brand_link($key) {
     global $amp_conf;
     $v = isset($amp_conf[$key]) ? trim((string)$amp_conf[$key]) : '';
-    return ($v === '') ? ISSABELPBX_PROJECT_URL : $v;
+    return ($v === '') ? TLANIAPBX_PROJECT_URL : $v;
 }
 
 /** Remitente por defecto de los correos de la PBX cuando no hay uno configurado: <usuario>@<este equipo>. */
@@ -30,13 +30,13 @@ define("IPBX_LOG_NOTICE",   "NOTICE");
 define("IPBX_LOG_INFO",     "INFO");
 define("IPBX_LOG_PHP",      "PHP");
 
-/** Facilidad de logging de IssabelPBX a ARCHIVO o syslog
+/** Facilidad de logging de TlaniaPBX a ARCHIVO o syslog
  * @param string El nivel/severidad del error. Los
  *                  niveles válidos usan constantes: IPBX_LOG_FATAL, IPBX_LOG_CRITICAL,
  *                  IPBX_LOG_SECURITY, IPBX_LOG_UPDATE, IPBX_LOG_ERROR, IPBX_LOG_WARNING, IPBX_LOG_NOTICE, IPBX_LOG_INFO.
  * @param string El mensaje de error
  */
-function issabelpbx_log($level, $message) {
+function tlaniapbx_log($level, $message) {
     global $amp_conf;
     global $runas_uid;
     global $runas_gid;
@@ -51,9 +51,9 @@ function issabelpbx_log($level, $message) {
     */
 
     if (isset($bt[1])) {
-        if($bt[1]['function'] == 'issabelpbx_error_handler') {
+        if($bt[1]['function'] == 'tlaniapbx_error_handler') {
             $php_error_handler = true;
-        } elseif ($bt[1]['function'] == 'out' || $bt[1]['function'] == 'die_issabelpbx') {
+        } elseif ($bt[1]['function'] == 'out' || $bt[1]['function'] == 'die_tlaniapbx') {
             $file_full = $bt[1]['file'];
             $line = $bt[1]['line'];
         } elseif (basename($bt[0]['file']) == 'notifications.class.php') {
@@ -94,7 +94,7 @@ function issabelpbx_log($level, $message) {
             case 'LOG_NOTICE':
             case 'LOG_INFO':
             case 'LOG_DEBUG':
-                syslog(constant($log_type),"IssabelPBX - $txt");
+                syslog(constant($log_type),"TlaniaPBX - $txt");
                 break;
             case 'SQL':     // Core eliminará estos ajustes una vez migrados,
             case 'LOG_SQL': // por defecto ARCHIVO durante cualquier paso intermedio.
@@ -103,7 +103,7 @@ function issabelpbx_log($level, $message) {
                 // durante la instalación inicial puede que no haya un archivo de log porque el script no ha hecho bootstrap por completo, así
                 // que usaremos por defecto un nombre de archivo de log de preinstalación. Haremos obligatorio un nombre de archivo con un valor
                 // por defecto adecuado en IPBX_LOG_FILE
-                $log_file    = isset($amp_conf['IPBX_LOG_FILE']) ? $amp_conf['IPBX_LOG_FILE'] : '/tmp/issabelpbx_pre_install.log';
+                $log_file    = isset($amp_conf['IPBX_LOG_FILE']) ? $amp_conf['IPBX_LOG_FILE'] : '/tmp/tlaniapbx_pre_install.log';
         
                 // PHP lanza un error al ejecutar install_amp en la instalación porque la zona horaria
                 // no está establecida. Esto debería hacerse en el archivo php.ini, pero intentaremos establecer algo
@@ -143,9 +143,9 @@ function issabelpbx_log($level, $message) {
     }
 }
 
-/* version_compare que funciona con los números de versión de IssabelPBX
+/* version_compare que funciona con los números de versión de TlaniaPBX
 */
-function version_compare_issabel($version1, $version2, $op = null) {
+function version_compare_tlania($version1, $version2, $op = null) {
     $version1 = str_replace("rc","RC", strtolower($version1));
     $version2 = str_replace("rc","RC", strtolower($version2));
     if (!is_null($op)) {
@@ -188,16 +188,16 @@ function compress_framework_css() {
         // Necesitamos establecer el valor además de definir el ajuste, ya que
         //si ya está definido el valor no se restablecerá.
         if ($ret) {
-            $issabelpbx_conf =& issabelpbx_conf::create();
+            $tlaniapbx_conf =& tlaniapbx_conf::create();
             $val_update['mainstyle_css_generated'] = str_replace($wwwroot . '/', '', $mainstyle_css_generated);
 
             // Actualizar los valores (por si son nuevos) y confirmar
-            $issabelpbx_conf->set_conf_values($val_update, true, true);
+            $tlaniapbx_conf->set_conf_values($val_update, true, true);
 
 
             // Si es un archivo normal (podría haber sido la primera vez y el anterior estaba en blanco), eliminar el antiguo
             if (is_file($mainstyle_css_gen) && !unlink($mainstyle_css_gen)) {
-                issabelpbx_log(IPBX_LOG_WARNING,
+                tlaniapbx_log(IPBX_LOG_WARNING,
                             sprintf(__('failed to delete %s from assets/css directory after '
                                     . 'creating updated CSS file.'),
                                     $mainstyle_css_gen));
@@ -207,15 +207,15 @@ function compress_framework_css() {
 
 }
 
-function die_issabelpbx($text, $extended_text="", $type="FATAL") {
+function die_tlaniapbx($text, $extended_text="", $type="FATAL") {
     global $amp_conf;
 
-    if(!isset($amp_conf['DIE_ISSABELPBX_VERBOSE'])) {
-        $amp_conf['DIE_ISSABELPBX_VERBOSE'] = true;
+    if(!isset($amp_conf['DIE_TLANIAPBX_VERBOSE'])) {
+        $amp_conf['DIE_TLANIAPBX_VERBOSE'] = true;
     }
 
     $bt = debug_backtrace();
-    issabelpbx_log(IPBX_LOG_FATAL, "die_issabelpbx(): ".$text);
+    tlaniapbx_log(IPBX_LOG_FATAL, "die_tlaniapbx(): ".$text);
 
     if (isset($_SERVER['REQUEST_METHOD'])) {
 
@@ -276,7 +276,7 @@ function die_issabelpbx($text, $extended_text="", $type="FATAL") {
     }
     echo $trace . $tail;
 
-    if ($amp_conf['DIE_ISSABELPBX_VERBOSE']) {
+    if ($amp_conf['DIE_TLANIAPBX_VERBOSE']) {
         $trace = print_r($bt,true);
         if (isset($_SERVER['REQUEST_METHOD'])) {
             echo '<pre>' .$trace. '</pre>';
@@ -302,7 +302,7 @@ function getversion($cached=true) {
     $sql        = "SELECT value FROM admin WHERE variable = 'version'";
     $results    = $db->getRow($sql);
     if($db->IsError($results)) {
-        die_issabelpbx($sql."<br>\n".$results->getMessage());
+        die_tlaniapbx($sql."<br>\n".$results->getMessage());
     }
     return $results[0];
 }
@@ -317,7 +317,7 @@ function get_framework_version($cached=true) {
     $sql        = "SELECT version FROM modules WHERE modulename = 'framework' AND enabled = 1";
     $version    = $db->getOne($sql);
     if($db->IsError($version)) {
-        die_issabelpbx($sql."<br>\n".$version->getMessage());
+        die_tlaniapbx($sql."<br>\n".$version->getMessage());
     }
     return $version;
 }
@@ -328,7 +328,7 @@ function needreload() {
     $sql    = "UPDATE admin SET value = 'true' WHERE variable = 'need_reload'";
     $result    = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($sql.$result->getMessage());
+        die_tlaniapbx($sql.$result->getMessage());
     }
 }
 
@@ -338,7 +338,7 @@ function check_reload_needed() {
     $sql = "SELECT value FROM admin WHERE variable = 'need_reload'";
     $row = $db->getRow($sql);
     if($db->IsError($row)) {
-        die_issabelpbx($sql.$row->getMessage());
+        die_tlaniapbx($sql.$row->getMessage());
     }
     //comprobar desde el usuario amp si se nos permite ejecutar aplicar cambios
     if(!isset($_SESSION["AMP_user"]) || !is_object($_SESSION["AMP_user"]) || !(get_class($_SESSION["AMP_user"]) == 'ampuser') || !$_SESSION["AMP_user"]->checkSection(99)) {
@@ -352,12 +352,12 @@ function check_reload_needed() {
  * @param string obsoleto
  * @param string obsoleto
  */
-function issabelpbx_debug($string, $option='', $filename='') {
+function tlaniapbx_debug($string, $option='', $filename='') {
     dbug($string);
 }
 
 /**
- * Función de depuración de IssabelPBX.
+ * Función de depuración de TlaniaPBX.
  * Esta función se puede llamar así:
  * dbug() - solo imprimirá una marca de tiempo en el archivo de log de depuración ($amp_conf['IPBXDBUGFILE'])
  * dbug('string') - igual que arriba + imprimirá la cadena
@@ -430,7 +430,7 @@ function dbug(){
 }
 
 //http://php.net/manual/en/function.set-error-handler.php
-function issabelpbx_error_handler($errno, $errstr, $errfile, $errline,  $errcontext=array()) {
+function tlaniapbx_error_handler($errno, $errstr, $errfile, $errline,  $errcontext=array()) {
         global $amp_conf;
 
         // Respetar error_reporting(): en PHP 8 el operador @ ya no lo establece en 0,
@@ -463,9 +463,9 @@ function issabelpbx_error_handler($errno, $errstr, $errfile, $errline,  $errcont
         $errormsg = isset($errortype[$errno])?$errortype[$errno]:'Undefined Error';
 
         switch($amp_conf['PHP_ERROR_HANDLER_OUTPUT']) {
-                case 'issabelpbxlog':
+                case 'tlaniapbxlog':
                         $txt = sprintf("%s] (%s:%s) - %s", $errormsg, $errfile, $errline, $errstr);
-                        issabelpbx_log(IPBX_LOG_PHP,$txt);
+                        tlaniapbx_log(IPBX_LOG_PHP,$txt);
                         break;
                 case 'off':
                         break;
@@ -492,7 +492,7 @@ function out($text,$log=true) {
     // si no está establecido, podría estar en bootstrap, así que por defecto true
     if ($log && (!isset($amp_conf['LOG_OUT_MESSAGES']) || $amp_conf['LOG_OUT_MESSAGES'])) {
         $outn_function_buffer .= $text;
-        issabelpbx_log(IPBX_LOG_INFO,$outn_function_buffer);
+        tlaniapbx_log(IPBX_LOG_INFO,$outn_function_buffer);
         $outn_function_buffer = '';
      }
 }
@@ -511,17 +511,17 @@ function outn($text,$log=true) {
 function error($text,$log=true) {
     echo "[ERROR] ".$text.EOL;
     if ($log) {
-        issabelpbx_log(IPBX_LOG_ERROR,$text);
+        tlaniapbx_log(IPBX_LOG_ERROR,$text);
     }
 }
 
 // TODO: se usa en retrieve_conf; revisar la base de código y eliminar
-//       si corresponde, reemplazándolo con logging y die_issabelpbx (que también debería registrar)
+//       si corresponde, reemplazándolo con logging y die_tlaniapbx (que también debería registrar)
 //
 function fatal($text,$log=true) {
     echo "[FATAL] ".$text.EOL;
     if ($log) {
-        issabelpbx_log(IPBX_LOG_FATAL,$text);
+        tlaniapbx_log(IPBX_LOG_FATAL,$text);
     }
     exit(1);
 }
@@ -563,7 +563,7 @@ function file_get_contents_url($file_url) {
             if ($retcode) {
                 // si el servidor no está disponible por alguna razón, debe devolver distinto de cero
                 // para que retornemos y no establezcamos la marca de abajo
-                issabelpbx_log(IPBX_LOG_ERROR,sprintf(__('Failed to get remote file, mirror site may be down: %s'),$fn));
+                tlaniapbx_log(IPBX_LOG_ERROR,sprintf(__('Failed to get remote file, mirror site may be down: %s'),$fn));
                 continue;
 
                 // Llegamos aquí si el contenido estaba en blanco. Es posible que lo que obteníamos debiera estar en blanco,
@@ -571,13 +571,13 @@ function file_get_contents_url($file_url) {
                 // con filtros de contenido que esto está diseñado para sortear, eventualmente obtendremos un archivo no vacío que lo
                 // activará, por ahora y en el futuro.
             } elseif (!empty($data_arr) && !$amp_conf['MODULEADMINWGET']) {
-                $issabelpbx_conf =& issabelpbx_conf::create();
-                $issabelpbx_conf->set_conf_values(array('MODULEADMINWGET' => true),true);
+                $tlaniapbx_conf =& tlaniapbx_conf::create();
+                $tlaniapbx_conf->set_conf_values(array('MODULEADMINWGET' => true),true);
 
                 $nt =& notifications::create($db);
                 $text = sprintf(__("Forced %s to true"),'MODULEADMINWGET');
                 $extext = sprintf(__("The system detected a problem trying to access external server data and changed internal setting %s (Use wget For Module Admin) to true, see the tooltip in Advanced Settings for more details."),'MODULEADMINWGET');
-                $nt->add_warning('issabelpbx', 'MODULEADMINWGET', $text, $extext, '', false, true);
+                $nt->add_warning('tlaniapbx', 'MODULEADMINWGET', $text, $extext, '', false, true);
             }
             $contents = implode("\n",$data_arr);
             return $contents;
@@ -739,7 +739,7 @@ function dbug_write($txt, $check = false){
     // se establece aquí con un valor por defecto.
     //
     if (!isset($amp_conf['IPBXDBUGFILE'])) {
-        $amp_conf['IPBXDBUGFILE'] = '/var/log/asterisk/issabelpbx_dbug';
+        $amp_conf['IPBXDBUGFILE'] = '/var/log/asterisk/tlaniapbx_dbug';
     }
 
 // Si no se comprueba, establecer el tamaño máximo justo por debajo de 2G, que es el límite de php antes de que se queje
@@ -936,8 +936,8 @@ function ipbx_which($app) {
     // no sé si siempre tendremos una clase abierta y ni siquiera estoy seguro de si
     // $amp_conf estará establecido, así que por seguridad se trata todo aquí.
     //
-    $issabelpbx_conf =& issabelpbx_conf::create();
-     $which = $issabelpbx_conf->get_conf_setting('WHICH_' . $app);
+    $tlaniapbx_conf =& tlaniapbx_conf::create();
+     $which = $tlaniapbx_conf->get_conf_setting('WHICH_' . $app);
 
     //si tenemos la ubicación en caché, devolverla
     if ($which) {
@@ -964,7 +964,7 @@ function ipbx_which($app) {
         }
 
         if(!empty($path[0])) {
-            //si tenemos una ruta, agregarla a los ajustes de issabelpbx
+            //si tenemos una ruta, agregarla a los ajustes de tlaniapbx
             $set = array(
                     'value'            => $path[0],
                     'defaultval'    => $path[0],
@@ -980,8 +980,8 @@ function ipbx_which($app) {
                                     . ' Overwrite as necessary.',
                     'type'            => CONF_TYPE_TEXT
             );
-            $issabelpbx_conf->define_conf_setting('WHICH_' . $app, $set);
-            $issabelpbx_conf->commit_conf_settings();
+            $tlaniapbx_conf->define_conf_setting('WHICH_' . $app, $set);
+            $tlaniapbx_conf->commit_conf_settings();
 
             //devolver la ruta
             return $path[0];
@@ -1292,7 +1292,7 @@ function download_file($file, $name = '', $type = '', $force_download = false) {
  * @pram mixed $writetimeout false significa no cambiar
  * @returns boolean
  *
- * permite a IssabelPBX actualizar las credenciales del manager, usadas principalmente por Advanced Settings y Backup and Restore.
+ * permite a TlaniaPBX actualizar las credenciales del manager, usadas principalmente por Advanced Settings y Backup and Restore.
  */
 /**
  * Reescribir manager.conf línea por línea con $edit (un callable que devuelve la línea nueva), conservando una
@@ -1376,9 +1376,9 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
         if ($ret) {
             dbug($output);
             dbug($ret);
-            issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("Failed changing AMI user to [%s], internal failure details follow:"),$amp_conf['AMPMGRUSER']));
+            tlaniapbx_log(IPBX_LOG_ERROR,sprintf(__("Failed changing AMI user to [%s], internal failure details follow:"),$amp_conf['AMPMGRUSER']));
             foreach ($output as $line) {
-                issabelpbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
+                tlaniapbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
             }
         }
     }
@@ -1392,19 +1392,19 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
         if ($ret2) {
             dbug($output);
             dbug($ret2);
-            issabelpbx_log(IPBX_LOG_ERROR,__("Failed changing AMI password, internal failure details follow:"));
+            tlaniapbx_log(IPBX_LOG_ERROR,__("Failed changing AMI password, internal failure details follow:"));
             foreach ($output as $line) {
-                issabelpbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
+                tlaniapbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
             }
         }
 
-        if(!is_array($db->tableInfo('issabelpbx_settings'))) {
+        if(!is_array($db->tableInfo('tlaniapbx_settings'))) {
             // Cambiamos la contraseña, actualicemos la notificación
             //
             require_once $amp_conf['AMPWEBROOT'] . '/admin/libraries/notifications.class.php';
             $nt = notifications::create($db);
-            $issabelpbx_conf =& issabelpbx_conf::create();
-            if ($amp_conf['AMPMGRPASS'] == $issabelpbx_conf->get_conf_default_setting('AMPMGRPASS')) {
+            $tlaniapbx_conf =& tlaniapbx_conf::create();
+            if ($amp_conf['AMPMGRPASS'] == $tlaniapbx_conf->get_conf_default_setting('AMPMGRPASS')) {
                 if (!$nt->exists('core', 'AMPMGRPASS')) {
                     $nt->add_warning('core', 'AMPMGRPASS', __("Default Asterisk Manager Password Used"), __("You are using the default Asterisk Manager password that is widely known, you should set a secure password"));
                 }
@@ -1424,9 +1424,9 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
         if ($ret3) {
             dbug($output);
             dbug($ret3);
-            issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("Failed changing AMI writetimout to [%s], internal failure details follow:"),$amp_conf['ASTMGRWRITETIMEOUT']));
+            tlaniapbx_log(IPBX_LOG_ERROR,sprintf(__("Failed changing AMI writetimout to [%s], internal failure details follow:"),$amp_conf['ASTMGRWRITETIMEOUT']));
             foreach ($output as $line) {
-                issabelpbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
+                tlaniapbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
             }
         }
     }
@@ -1443,7 +1443,7 @@ function ipbx_ami_update($user=false, $pass=false, $writetimeout = false) {
         if ($ret2) {
             dbug($output);
             dbug($ret2);
-            issabelpbx_log(IPBX_LOG_ERROR,__("Failed to reload AMI, manual reload will be necessary, try: [asterisk -rx 'module reload manager']"));
+            tlaniapbx_log(IPBX_LOG_ERROR,__("Failed to reload AMI, manual reload will be necessary, try: [asterisk -rx 'module reload manager']"));
         }
     }
     return true;
@@ -1601,14 +1601,14 @@ function varsub($string, $del = '$') {
 }
 
 /**
- * Función empty de IssabelPBX que comprueba si el valor es numérico para determinar
+ * Función empty de TlaniaPBX que comprueba si el valor es numérico para determinar
  *      con qué profundidad hay que comprobarlo. Surgió por la necesidad de
  *      permitir extensiones que sean 0
  * @author Bryan Walters
  * @param string
  * @return boolean
  */
-function empty_issabelpbx($var) {
+function empty_tlaniapbx($var) {
         if (!is_numeric($var)) {
                 return empty($var);
         } else if (!isset($var) || $var === false) {

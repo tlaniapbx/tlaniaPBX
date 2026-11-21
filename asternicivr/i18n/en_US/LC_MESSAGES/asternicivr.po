@@ -2,13 +2,13 @@
 #
 # For licensing information, please see the file named LICENSE located in the module directory
 #
-# IssabelPBX language template for asternic ivr module
+# TlaniaPBX language template for asternic ivr module
 # Copyright (C) 2021 Asternic Corp
 #
 
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX - asternicivr\n"
+"Project-Id-Version: TlaniaPBX - asternicivr\n"
 "PO-Revision-Date: 2026-11-16 00:00+0000\n"
 "Last-Translator: Issabel Foundation\n"
 "Language-Team: Issabel Foundation\n"

@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 global $amp_conf;
@@ -34,7 +34,7 @@ if(preg_match("/mysql/",$amp_conf["AMPDBENGINE"]))  { $sql.=" DEFAULT CHARSET=ut
 
 $check = $db->query($sql);
 if (DB::IsError($check)) {
-	die_issabelpbx( "Can not create `cidlookup` table: " . $check->getMessage() .  "\n");
+	die_tlaniapbx( "Can not create `cidlookup` table: " . $check->getMessage() .  "\n");
 	return false;
 } else {
 
@@ -66,7 +66,7 @@ if(preg_match("/mysql/",$amp_conf["AMPDBENGINE"]))  { $sql.=" DEFAULT CHARSET=ut
 
 $check = $db->query($sql);
 if (DB::IsError($check)) {
-        die_issabelpbx( "Can not create `cidlookup_incomming` table: " . $check->getMessage() .  "\n");
+        die_tlaniapbx( "Can not create `cidlookup_incomming` table: " . $check->getMessage() .  "\n");
 }
 
 // primera actualización
@@ -77,7 +77,7 @@ if (DB::IsError($check)) {
 	$sql = "ALTER TABLE cidlookup ADD cache INTEGER NOT NULL DEFAULT 0;";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage());
+		die_tlaniapbx($result->getMessage());
 	}
 }
 
@@ -88,7 +88,7 @@ if (DB::IsError($check)) {
 	$sql = "ALTER TABLE cidlookup ADD setvariable VARCHAR(20) not null default 'cidname';";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getMessage());
+		die_tlaniapbx($result->getMessage());
 	}
 }
 

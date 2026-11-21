@@ -7,16 +7,16 @@ Last edited by lgaetz 2014-11-16
 **********************************/
 
 
-// Usando el bootstrap de IssabelPBX para algunas funciones posteriores; requiere IssabelPBX 2.9 o superior
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-include_once('/etc/asterisk/issabelpbx.conf');
+// Usando el bootstrap de TlaniaPBX para algunas funciones posteriores; requiere TlaniaPBX 2.9 o superior
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+include_once('/etc/asterisk/tlaniapbx.conf');
 }
-// establecer los globales de IssabelPBX
-global $db;  // conector de la base de datos asterisk de IssabelPBX
+// establecer los globales de TlaniaPBX
+global $db;  // conector de la base de datos asterisk de TlaniaPBX
 global $amp_conf;  // arreglo con la configuración de Asterisk
 global $astman;  // AMI
 
-// las funciones originales no usan el Bootstrap de IssabelPBX para recopilar parámetros del usuario
+// las funciones originales no usan el Bootstrap de TlaniaPBX para recopilar parámetros del usuario
 set_time_limit(5);
 require('phpagi.php');
 require('sqltrunkbal.php');

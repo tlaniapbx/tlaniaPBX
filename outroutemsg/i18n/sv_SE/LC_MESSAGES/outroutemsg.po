@@ -13,12 +13,12 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for announcement
+# TlaniaPBX language template for announcement
 # Copyright (C) 2010 Mikael Carlsson, mickecamino@gmail.com
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX outroutemsg\n"
+"Project-Id-Version: TlaniaPBX outroutemsg\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2010-01-17 18:45+0100\n"

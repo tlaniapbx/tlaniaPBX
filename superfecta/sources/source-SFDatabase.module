@@ -30,7 +30,7 @@ class SFDatabase extends superfecta_base {
 	            'default' => 'mysql'
         ),
         'DB_Host' => array(
-                'description' => 'Host address of the database. (localhost if the database is on the same server as IssabelPBX)',
+                'description' => 'Host address of the database. (localhost if the database is on the same server as TlaniaPBX)',
                 'type' => 'text',
 				'default' => 'localhost'
         ),

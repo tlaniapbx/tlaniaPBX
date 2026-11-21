@@ -17,7 +17,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX cidlookup\n"
+"Project-Id-Version: TlaniaPBX cidlookup\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2015-05-05 21:35-0400\n"
 "PO-Revision-Date: 2011-04-14 00:00+0100\n"

@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Russian IssabelPBX ver. translation
+# Russian TlaniaPBX ver. translation
 # Copyright (c) 2006-2011 PostMet Corporation
 # This file is distributed under the same license as the IssabelPBX package.
 # Alexander Kozyrev <ceo@postmet.com>, Sergey Nikolayev <sergey@postmet.com>, 2006-2011.
@@ -498,12 +498,12 @@ msgstr "Дефолтный контекст"
 
 msgid ""
 "Asterisk: context. Default context for incoming calls if not specified. "
-"IssabelPBX sets this to from-sip-external which is used in conjunction with the "
+"TlaniaPBX sets this to from-sip-external which is used in conjunction with the "
 "Allow Anonymous SIP calls. If you change this you will effect that behavior. "
 "It is recommended to leave this blank."
 msgstr ""
 "Параметр Asterisk: context. Дефолтный контекст для входящих звонков если не "
-"указан во IssabelPBX на from-sip-external, в котором обрабатываются входяшие в "
+"указан во TlaniaPBX на from-sip-external, в котором обрабатываются входяшие в "
 "соответствии с опцией Разрешить анонимные SIP звонки."
 
 msgid ""

@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright (C) 2005, Xorcom
 //	Copyright 2013 Schmooze Com Inc.
 // Un comando de la CLI de Asterisk es de una sola línea: se eliminan CR/LF para que no se

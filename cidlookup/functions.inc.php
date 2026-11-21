@@ -1,6 +1,6 @@
 <?php /* $Id */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//  License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //  Copyright 2024 Issabel Foundation
 //  Copyright 2013 Schmooze Com Inc.
 //  Copyright (C) 2006 WeBRainstorm S.r.l. (ask@webrainstorm.it)
@@ -54,7 +54,7 @@ function cidlookup_did_add($cidlookupid, $extension, $cidnum) {
         $results = $db->query('INSERT INTO cidlookup_incoming (cidlookup_id, extension, cidnum) VALUES (?, ?, ?)',
         array($cidlookupid, $extension, $cidnum));
         if ($db->IsError($results)) {
-            die_issabelpbx($results->getDebugInfo());
+            die_tlaniapbx($results->getDebugInfo());
         }
 }
 
@@ -63,7 +63,7 @@ function cidlookup_did_del($extension, $cidnum) {
         $results = $db->query('DELETE FROM cidlookup_incoming WHERE extension = ? AND cidnum = ?',
         array($extension, $cidnum));
         if ($db->IsError($results)) {
-            die_issabelpbx($results->getDebugInfo());
+            die_tlaniapbx($results->getDebugInfo());
         }
 }
 
@@ -113,8 +113,8 @@ function cidlookup_hookGet_config($engine) {
                         }
                         $context = ($pricid) ? "ext-did-0001":"ext-did-0002";
 
-                        if (function_exists('empty_issabelpbx')) {
-                            $exten = (empty_issabelpbx($exten)?"s":$exten);
+                        if (function_exists('empty_tlaniapbx')) {
+                            $exten = (empty_tlaniapbx($exten)?"s":$exten);
                         } else {
                             $exten = (empty($exten)?"s":$exten);
                         }
@@ -182,7 +182,7 @@ function cidlookup_get_config($engine) {
                                 $auth = '';
                             }
 
-                            $url = sprintf('https://%sapi.opencnam.com/v2/phone/${CALLERID(num)}?format=pbx&ref=issabelpbx', $auth);
+                            $url = sprintf('https://%sapi.opencnam.com/v2/phone/${CALLERID(num)}?format=pbx&ref=tlaniapbx', $auth);
                             $curl = sprintf('${CURL(%s)}', $url);
 
                             // Fijo por ahora, agregar una opción de configuración en el futuro. Valor 7 =~ 1 timbre
@@ -253,7 +253,7 @@ function cidlookup_get_config($engine) {
                             // MYSQL() (app_mysql) ya no existe desde Asterisk 21: el AGI lee esta
                             // fuente por id, así que sus credenciales quedan fuera del dialplan
                             $target = ($item['setvariable']=='cidname') ? 'CALLERID(name)' : 'CDR(userfield)';
-                            $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_agi('issabelpbx-mysql-lookup.php,cidlookup,'.$item['cidlookup_id'].','.$target));
+                            $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_agi('tlaniapbx-mysql-lookup.php,cidlookup,'.$item['cidlookup_id'].','.$target));
                         break;
 
                         // TODO: implementar la búsqueda en SugarCRM; ver el fragmento de código en http://nerdvittles.com/index.php?p=82
@@ -287,7 +287,7 @@ function cidlookup_did_get($did){
         $sql = "SELECT cidlookup_id FROM cidlookup_incoming WHERE extension = ? AND cidnum = ?";
         $result = $db->getRow($sql, array($extarray[0], $extarray[1]), DB_FETCHMODE_ASSOC);
         if($db->IsError($result)) {
-            die_issabelpbx($result->getDebugInfo());
+            die_tlaniapbx($result->getDebugInfo());
         }
         if(is_array($result)){
             return $result['cidlookup_id'];
@@ -335,7 +335,7 @@ function cidlookup_get($id){
     global $db;
     $results = $db->getRow("SELECT * FROM cidlookup WHERE cidlookup_id = ?", array($id), DB_FETCHMODE_ASSOC);
     if($db->IsError($results)) {
-        die_issabelpbx($results->getDebugInfo());
+        die_tlaniapbx($results->getDebugInfo());
     }
     return isset($results)?$results:null;
 }
@@ -345,11 +345,11 @@ function cidlookup_del($id){
     global $db;
     $results = $db->query("DELETE FROM cidlookup WHERE cidlookup_id = ?", array($id));
     if($db->IsError($results)) {
-        die_issabelpbx($results->getDebugInfo());
+        die_tlaniapbx($results->getDebugInfo());
     }
     $results = $db->query("DELETE FROM cidlookup_incoming WHERE cidlookup_id = ?", array($id));
     if($db->IsError($results)) {
-        die_issabelpbx($results->getDebugInfo());
+        die_tlaniapbx($results->getDebugInfo());
     }
 }
 

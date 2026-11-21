@@ -1,5 +1,5 @@
 <?php
-//    dynroute - Dynamic Route Module for IssabelPBX
+//    dynroute - Dynamic Route Module for TlaniaPBX
 //    Copyright (C) 2009-2014 John Fawcett john@voipsupport.it
 //
 //    This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
 //    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 sql('DROP TABLE IF EXISTS dynroute');
 sql('DROP TABLE IF EXISTS dynroute_dests');

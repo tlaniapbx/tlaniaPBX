@@ -1,6 +1,6 @@
 <?php
 
-class issabelpbx_db extends DB {
+class tlaniapbx_db extends DB {
     static function &connect($dsn, $options = array())
     {
         $dsninfo = DB::parseDSN($dsn);
@@ -36,9 +36,9 @@ class issabelpbx_db extends DB {
             return $tmp;
         }
 
-        include(dirname(__FILE__).'/issabelpbx_DB_extends.php');
+        include(dirname(__FILE__).'/tlaniapbx_DB_extends.php');
 
-        $classname = class_exists('issabelpbx_'.$classname) ? 'issabelpbx_'.$classname : $classname;
+        $classname = class_exists('tlaniapbx_'.$classname) ? 'tlaniapbx_'.$classname : $classname;
         @$obj = new $classname;
 
         foreach ($options as $option => $value) {

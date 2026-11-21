@@ -37,8 +37,8 @@ if ($mode !== '') {
 
 /* ---- stubs compartidos para los casos de módulos ---------------------------------- */
 if ($mode !== '' && $mode !== 'install_amp') {
-	if (!defined('ISSABELPBX_IS_AUTH')) {
-		define('ISSABELPBX_IS_AUTH', true);
+	if (!defined('TLANIAPBX_IS_AUTH')) {
+		define('TLANIAPBX_IS_AUTH', true);
 	}
 	if (!defined('DB_FETCHMODE_ASSOC')) {
 		define('DB_FETCHMODE_ASSOC', 2);

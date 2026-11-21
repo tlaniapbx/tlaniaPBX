@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2006-2013 Schmooze Com Inc.s
 //
 //solo para traducción
@@ -56,7 +56,7 @@ $sql_where = " FROM globals WHERE `variable` IN ('".implode("','",array_keys($gl
 $sql .= $sql_where;
 $globals = $db->getAll($sql,DB_FETCHMODE_ASSOC);
 if(DB::IsError($globals)) {
-  die_issabelpbx($globals->getMessage());
+  die_tlaniapbx($globals->getMessage());
 }
 outn(__("Checking for General Setting migrations.."));
 if (count($globals)) {
@@ -192,7 +192,7 @@ if (!isset($modules['vmailadmin'])) {
   }
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 // VM_SHOW_IMAP
 //
@@ -208,7 +208,7 @@ $set['sortorder'] = 100;
 $set['name'] = 'Provide IMAP Voicemail Fields';
 $set['description'] = 'Installations that have configured Voicemail with IMAP should set this to true so that the IMAP username and password fields are provided in the Voicemail setup screen for extensions. If an extension alread has these fields populated, they will be displayed even if this is set to false.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('VM_SHOW_IMAP',$set,true);
+$tlaniapbx_conf->define_conf_setting('VM_SHOW_IMAP',$set,true);
 
 // USERESMWIBLF
 //
@@ -222,9 +222,9 @@ $set['category'] = 'Voicemail Module';
 $set['emptyok'] = 0;
 $set['sortorder'] = 100;
 $set['name'] = 'Create Voicemail Hints';
-$set['description'] = 'Setting this flag with generate the required dialplan to integrate with res_mwi_blf which is included with the Official IssabelPBX Distro. It allows users to subscribe to other voicemail box and be notified via BLF of changes.';
+$set['description'] = 'Setting this flag with generate the required dialplan to integrate with res_mwi_blf which is included with the Official TlaniaPBX Distro. It allows users to subscribe to other voicemail box and be notified via BLF of changes.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('USERESMWIBLF',$set,true);
+$tlaniapbx_conf->define_conf_setting('USERESMWIBLF',$set,true);
 
 /*
    actualizar modules.conf para asegurar que precargue res_mwi_blf.so si lo tienen
@@ -236,7 +236,7 @@ if (file_exists($amp_conf['ASTMODDIR']."/res_mwi_blf.so")) {
     exec("grep -e '^[[:space:]]*preload[[:space:]]*=.*res_mwi_blf.so' $mod_conf",$output,$ret);
     if ($ret) {
       outn(__("adding preload for res_mwi_blf.so to modules.conf.."));
-      exec('sed -i.2.8.0-1.bak "s/\s*preload\s*=>\s*chan_local.so/&\npreload => res_mwi_blf.so ;auto-inserted by IssabelPBX/" '.$mod_conf,$output,$ret);
+      exec('sed -i.2.8.0-1.bak "s/\s*preload\s*=>\s*chan_local.so/&\npreload => res_mwi_blf.so ;auto-inserted by TlaniaPBX/" '.$mod_conf,$output,$ret);
       exec("grep -e '^[[:space:]]*preload[[:space:]]*=.*res_mwi_blf.so' $mod_conf",$output,$ret);
       if ($ret) {
         out(__("FAILED"));

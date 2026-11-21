@@ -1,7 +1,7 @@
 <?php
 // vim: :set filetype=php tabstop=4 shiftwidth=4 autoindent smartindent:
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2006-2014 Schmooze Com Inc.
 //    Copyright 2018 Issabel Foundation
 //
@@ -216,25 +216,25 @@ class core_conf {
     }
 
     function generate_http_additional($ast_version) {
-        $issabelpbx_conf =& issabelpbx_conf::create();
+        $tlaniapbx_conf =& tlaniapbx_conf::create();
 
         $output = "[general]\n";
-        $output .= "enabled=".($issabelpbx_conf->get_conf_setting('HTTPENABLED') ? 'yes' : 'no')."\n";
-        $output .= "enablestatic=".($issabelpbx_conf->get_conf_setting('HTTPENABLESTATIC') ? 'yes' : 'no')."\n";
-        $output .= "bindaddr=".$issabelpbx_conf->get_conf_setting('HTTPBINDADDRESS')."\n";
-        $output .= "bindport=".$issabelpbx_conf->get_conf_setting('HTTPBINDPORT')."\n";
-        $output .= "prefix=".$issabelpbx_conf->get_conf_setting('HTTPPREFIX')."\n";
+        $output .= "enabled=".($tlaniapbx_conf->get_conf_setting('HTTPENABLED') ? 'yes' : 'no')."\n";
+        $output .= "enablestatic=".($tlaniapbx_conf->get_conf_setting('HTTPENABLESTATIC') ? 'yes' : 'no')."\n";
+        $output .= "bindaddr=".$tlaniapbx_conf->get_conf_setting('HTTPBINDADDRESS')."\n";
+        $output .= "bindport=".$tlaniapbx_conf->get_conf_setting('HTTPBINDPORT')."\n";
+        $output .= "prefix=".$tlaniapbx_conf->get_conf_setting('HTTPPREFIX')."\n";
         // Habilitar TLS solo cuando existan el certificado y la clave: de lo contrario el
         // tcptls de Asterisk registra un ERROR en cada recarga y el listener TLS falla de todos modos.
-        $https_cert = $issabelpbx_conf->get_conf_setting('HTTPSCERTFILE');
-        $https_key  = $issabelpbx_conf->get_conf_setting('HTTPSPRIVATEKEY');
-        $https_ok   = $issabelpbx_conf->get_conf_setting('HTTPSENABLED')
+        $https_cert = $tlaniapbx_conf->get_conf_setting('HTTPSCERTFILE');
+        $https_key  = $tlaniapbx_conf->get_conf_setting('HTTPSPRIVATEKEY');
+        $https_ok   = $tlaniapbx_conf->get_conf_setting('HTTPSENABLED')
             && $https_cert != '' && is_readable($https_cert)
             && ($https_key == '' || is_readable($https_key));
         $output .= "tlsenable=".($https_ok ? 'yes' : 'no')."\n";
-        $output .= "tlsbindaddr=".$issabelpbx_conf->get_conf_setting('HTTPSBINDADDRESS')."\n";
-        $output .= "tlscertfile=".$issabelpbx_conf->get_conf_setting('HTTPSCERTFILE')."\n";
-        $output .= "tlsprivatekey=".$issabelpbx_conf->get_conf_setting('HTTPSPRIVATEKEY')."\n";
+        $output .= "tlsbindaddr=".$tlaniapbx_conf->get_conf_setting('HTTPSBINDADDRESS')."\n";
+        $output .= "tlscertfile=".$tlaniapbx_conf->get_conf_setting('HTTPSCERTFILE')."\n";
+        $output .= "tlsprivatekey=".$tlaniapbx_conf->get_conf_setting('HTTPSPRIVATEKEY')."\n";
         return $output;
     }
 
@@ -1647,7 +1647,7 @@ function core_pjsip_default_bindport($force = false) {
 }
 
 /**
- * Puerto TLS de PJSIP predeterminado: 5061 (el estándar SIP, y el puerto que el firewall de Issabel
+ * Puerto TLS de PJSIP predeterminado: 5061 (el estándar SIP, y el puerto que el firewall de Tlania
  * abre para SIP-TLS) salvo que chan_sip pueda ocuparlo, en cuyo caso 5067.
  */
 function core_pjsip_default_tlsbindport($force = false) {
@@ -1789,7 +1789,7 @@ function core_custom_macro_scan($files) {
 /**
  * Emitir (o limpiar) una notificación de advertencia que lista el código de macro personalizado
  * encontrado por core_custom_macro_scan() en los archivos *_custom.conf y
- * extensions_override_issabelpbx.conf. Nunca edita los archivos.
+ * extensions_override_tlaniapbx.conf. Nunca edita los archivos.
  *
  * @return array los hallazgos
  */
@@ -1801,7 +1801,7 @@ function core_check_custom_macros() {
     if (!is_array($files)) {
         $files = array();
     }
-    $files[] = rtrim($etc, '/').'/extensions_override_issabelpbx.conf';
+    $files[] = rtrim($etc, '/').'/extensions_override_tlaniapbx.conf';
     $findings = core_custom_macro_scan($files);
 
     $nt = notifications::create($db);
@@ -2028,7 +2028,7 @@ function core_getdestinfo($dest) {
  * dialplan, salvo que la tabla globals los defina. Las contraseñas nunca se
  * exportan: Asterisk imprime cada global con su valor en el log completo en
  * cada recarga. Los scripts AGI que necesitan AMPDBPASS/AMPMGRPASS los leen de
- * /etc/amportal.conf (ver issabelpbx_amportal_setting() en core/agi-bin/dialparties.agi).
+ * /etc/amportal.conf (ver tlaniapbx_amportal_setting() en core/agi-bin/dialparties.agi).
  */
 /**
  * Agregar las filas de la tabla globals al dialplan y devolver los
@@ -2082,7 +2082,7 @@ function core_amp_conf_globals() {
         "AMPDBUSER",
         "AMPDBFILE",
 
-        // Antes eran globales migrados a issabelpbx_conf
+        // Antes eran globales migrados a tlaniapbx_conf
         "VMX_CONTEXT",
         "VMX_PRI",
         "VMX_TIMEDEST_CONTEXT",
@@ -2336,7 +2336,7 @@ function core_do_get_config($engine) {
               ; extensión contesta la línea. Esto se encarga de limpiar la clave de la base de datos que se usa para informar a
               ; otros posibles rezagados que la extensión ya fue contestada por otra persona.
               ;
-              ; ALERT_INFO está obsoleto en Asterisk 1.4 pero aún se usa en todo el dialplan de IssabelPBX y
+              ; ALERT_INFO está obsoleto en Asterisk 1.4 pero aún se usa en todo el dialplan de TlaniaPBX y
               ; normalmente lo establece dialparties.agi. Esto permite la herencia. Como aquí no hay dialparties.agi, establecer la
               ; cabecera si está establecida.
               ;
@@ -3071,7 +3071,7 @@ function core_do_get_config($engine) {
                         $value = ($value) ? 'true':'false';
                     }
                     $ext->addGlobal($global, $value);
-                    // nunca mostrar credenciales: out() también escribe en issabelpbx.log
+                    // nunca mostrar credenciales: out() también escribe en tlaniapbx.log
                     $shown = preg_match('/PASS|SECRET/i', $global) ? '********' : $value;
                     out(sprintf(__("Added to globals: %s"),"$global = $shown"));
                 }
@@ -6029,7 +6029,7 @@ function core_devices_add($id,$tech,$dial,$devicetype,$user,$description,$emerge
         }
 
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+        die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     // crear un enlace simbólico de voicemail si hace falta
@@ -6117,7 +6117,7 @@ function core_devices_del($account,$editmode=false){
         //enlace simbólico de voicemail
         exec("rm -f /var/spool/asterisk/voicemail/device/".$account);
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+        die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     //encargarse de la configuración sip/iax/zap
@@ -6332,7 +6332,7 @@ function core_devices_addsip($account,$pjsip='') {
     $compiled = $db->prepare('INSERT INTO sip (id, keyword, data, flags) values (?,?,?,?)');
     $result = $db->executeMultiple($compiled,$sipfields);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to SIP table');
+        die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to SIP table');
     }
 }
 
@@ -6343,7 +6343,7 @@ function core_devices_delsip($account) {
     $result = $db->query($sql);
 
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -6409,7 +6409,7 @@ function core_devices_addiax2($account) {
     $compiled = $db->prepare('INSERT INTO iax (id, keyword, data, flags) values (?,?,?,?)');
     $result = $db->executeMultiple($compiled,$iaxfields);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage()."<br><br>error adding to IAX table");
+        die_tlaniapbx($result->getMessage()."<br><br>error adding to IAX table");
     }
 }
 
@@ -6420,7 +6420,7 @@ function core_devices_deliax2($account) {
     $result = $db->query($sql);
 
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -6480,7 +6480,7 @@ function core_devices_addzap($account) {
     $compiled = $db->prepare('INSERT INTO zap (id, keyword, data) values (?,?,?)');
     $result = $db->executeMultiple($compiled,$zapfields);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage()."<br><br>error adding to ZAP table");
+        die_tlaniapbx($result->getMessage()."<br><br>error adding to ZAP table");
     }
 }
 
@@ -6529,7 +6529,7 @@ function core_devices_adddahdi($account) {
     $compiled = $db->prepare('INSERT INTO dahdi (id, keyword, data) values (?,?,?)');
     $result = $db->executeMultiple($compiled,$dahdifields);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage()."<br><br>error adding to DAHDi table");
+        die_tlaniapbx($result->getMessage()."<br><br>error adding to DAHDi table");
     }
 }
 
@@ -6539,7 +6539,7 @@ function core_devices_delzap($account) {
     $sql = "DELETE FROM zap WHERE id = '$account'";
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -6549,7 +6549,7 @@ function core_devices_deldahdi($account) {
     $sql = "DELETE FROM dahdi WHERE id = '$account'";
     $result = $db->query($sql);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -6767,7 +6767,7 @@ function core_sipname_check($sipname, $extension) {
     $sql = "SELECT sipname FROM users WHERE sipname = '$sipname' AND extension != '$extension'";
     $results = $db->getRow($sql,DB_FETCHMODE_ASSOC);
     if(DB::IsError($results)) {
-        die_issabelpbx($results->getMessage().$sql);
+        die_tlaniapbx($results->getMessage().$sql);
     }
 
     if (isset($results['sipname']) && trim($results['sipname']) == $sipname)
@@ -6993,7 +6993,7 @@ function core_users_add($vars, $editmode=false) {
         // La configuración de VmX se movió al módulo voicemail, ya que es parte de voicemail
         //
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+        die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     // OK - hasta aquí, si ingresaron un nuevo DID/CID entrante, ocupémonos de él ahora
@@ -7028,7 +7028,7 @@ function core_users_get($extension){
     $sql = "SELECT * FROM users WHERE extension = '$extension'";
     $results = $db->getRow($sql,DB_FETCHMODE_ASSOC);
     if(DB::IsError($results)) {
-        die_issabelpbx($results->getMessage().$sql);
+        die_tlaniapbx($results->getMessage().$sql);
     }
     if (empty($results)) {
         return array();
@@ -7069,7 +7069,7 @@ function core_users_get($extension){
         $results['recording_priority'] = (int) $astman->database_get("AMPUSER",$extension."/recording/priority");
 
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+        die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     return $results;
@@ -7084,7 +7084,7 @@ function core_users_del($extension, $editmode=false){
     $sql="DELETE FROM users WHERE extension = ".q($extension);
     $results = $db->query($sql);
     if(DB::IsError($results)) {
-        die_issabelpbx($results->getMessage().$sql);
+        die_tlaniapbx($results->getMessage().$sql);
     }
 
     //eliminar los detalles de astdb
@@ -7117,7 +7117,7 @@ function core_users_cleanastdb($extension) {
         $astman->database_del("CFU",$extension);
         $astman->database_del("DND",$extension);
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+        die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 }
 
@@ -7133,7 +7133,7 @@ function core_users_edit($extension, $vars){
         $new_vmcontext = isset($vars['vmcontext']) ? $vars['vmcontext'] : 'novm';
         $vars['device'] = $ud;
     } else {
-        die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+        die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
 
     // limpiar y comprobar el did para asegurar que no lo use otra extensión o el enrutamiento de did
@@ -7205,7 +7205,7 @@ function core_dahdichandids_add($description, $channel, $did) {
             echo "<script>javascript:alert('".__("Error Duplicate Channel Entry")."')</script>";
             return false;
         } else {
-            die_issabelpbx($results->getMessage()."<br><br>".$sql);
+            die_tlaniapbx($results->getMessage()."<br><br>".$sql);
         }
     }
     return true;
@@ -7221,7 +7221,7 @@ function core_dahdichandids_edit($description, $channel, $did) {
     $sql = "UPDATE dahdichandids SET description = $description, did = $did WHERE channel = $channel";
     $results = $db->query($sql);
     if (DB::IsError($results)) {
-        die_issabelpbx($results->getMessage()."<br><br>".$sql);
+        die_tlaniapbx($results->getMessage()."<br><br>".$sql);
     }
     return true;
 }
@@ -7234,7 +7234,7 @@ function core_dahdichandids_delete($channel) {
     $sql = "DELETE FROM dahdichandids WHERE channel = $channel";
     $results = $db->query($sql);
     if (DB::IsError($results)) {
-        die_issabelpbx($results->getMessage()."<br><br>".$sql);
+        die_tlaniapbx($results->getMessage()."<br><br>".$sql);
     }
     return true;
 }
@@ -7539,7 +7539,7 @@ function core_trunks_addSipOrIax($config,$table,$channelid,$trunknum,$disable_fl
     $compiled = $db->prepare("INSERT INTO $table (id, keyword, data, flags) values ('$trunknum',?,?,?)");
     $result = $db->executeMultiple($compiled,$dbconfitem);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getMessage()."<br><br>INSERT INTO $table (id, keyword, data, flags) values ('$trunknum',?,?,'$disable_flag')");
+        die_tlaniapbx($result->getMessage()."<br><br>INSERT INTO $table (id, keyword, data, flags) values ('$trunknum',?,?,'$disable_flag')");
     }
 }
 
@@ -7693,7 +7693,7 @@ function core_trunks_update_dialrules($trunknum, &$patterns, $delete = false) {
     $compiled = $db->prepare('INSERT INTO `trunk_dialpatterns` (`trunkid`, `match_pattern_prefix`, `match_pattern_pass`, `prepend_digits`, `seq`) VALUES ('.$trunknum.',?,?,?,?)');
     $result = $db->executeMultiple($compiled,$insert_pattern);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getDebugInfo()."<br><br>".'error updating trunk_dialpatterns');
+        die_tlaniapbx($result->getDebugInfo()."<br><br>".'error updating trunk_dialpatterns');
     }
 }
 
@@ -7857,7 +7857,7 @@ function core_trunks_delete_dialrules($trunknum) {
 function core_trunks_addDialRules($trunknum, $dialrules) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 
 function core_trunk_has_registrations($type = ''){
@@ -7874,19 +7874,19 @@ function core_trunk_has_registrations($type = ''){
 function core_trunks_deleteDialRules($trunknum) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 
 function core_trunks_getDialRules($trunknum) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 
 function core_trunks_readDialRulesFile() {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 
 
@@ -7924,7 +7924,7 @@ function core_routing_setrouteorder($route_id, $seq) {
     $sql = "SELECT `route_id` FROM `outbound_route_sequence` ORDER BY `seq`";
     $sequence = $db->getCol($sql);
     if(DB::IsError($sequence)) {
-        die_issabelpbx($sequence->getDebugInfo());
+        die_tlaniapbx($sequence->getDebugInfo());
     }
 
     if ($seq != 'new') {
@@ -7993,7 +7993,7 @@ function core_routing_setrouteorder($route_id, $seq) {
     $compiled = $db->prepare('INSERT INTO `outbound_route_sequence` (`route_id`, `seq`) VALUES (?,?)');
     $result = $db->executeMultiple($compiled,$insert_array);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getDebugInfo()."<br><br>".'error reordering outbound_route_sequence');
+        die_tlaniapbx($result->getDebugInfo()."<br><br>".'error reordering outbound_route_sequence');
     }
     return $final_seq;
 }
@@ -8065,7 +8065,7 @@ function core_routing_getroutetrunksbyid($route_id) {
   $sql = "SELECT `trunk_id` FROM `outbound_route_trunks` WHERE `route_id` = $route_id ORDER BY `seq`";
     $trunks = $db->getCol($sql);
     if(DB::IsError($trunks)) {
-        die_issabelpbx($trunks->getDebugInfo());
+        die_tlaniapbx($trunks->getDebugInfo());
     }
   return $trunks;
 }
@@ -8160,7 +8160,7 @@ function core_routing_updatepatterns($route_id, &$patterns, $delete = false) {
     $compiled = $db->prepare('INSERT INTO `outbound_route_patterns` (`route_id`, `match_pattern_prefix`, `match_pattern_pass`, `match_cid`, `prepend_digits`) VALUES ('.$route_id.',?,?,?,?)');
     $result = $db->executeMultiple($compiled,$insert_pattern);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getDebugInfo()."<br><br>".'error updating outbound_route_patterns');
+        die_tlaniapbx($result->getDebugInfo()."<br><br>".'error updating outbound_route_patterns');
     }
 }
 
@@ -8180,7 +8180,7 @@ function core_routing_updatetrunks($route_id, &$trunks, $delete = false) {
     $compiled = $db->prepare("INSERT INTO `outbound_route_trunks` (`route_id`, `trunk_id`, `seq`) VALUES ($route_id,?,?)");
     $result = $db->executeMultiple($compiled,$insert_trunk);
     if(DB::IsError($result)) {
-        die_issabelpbx($result->getDebugInfo()."<br><br>".'error updating outbound_route_trunks');
+        die_tlaniapbx($result->getDebugInfo()."<br><br>".'error updating outbound_route_trunks');
     }
 }
 
@@ -8210,78 +8210,78 @@ function core_timegroups_usage($group_id) {
 function core_routing_getroutenames() {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_setroutepriority($routepriority, $reporoutedirection, $reporoutekey) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_setroutepriorityvalue($key)
 {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_add($name, $patterns, $trunks, $method, $pass, $emergency = "", $intracompany = "", $mohsilence = "", $routecid = "", $routecid_mode = "") {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_edit($name, $patterns, $trunks, $pass, $emergency="", $intracompany = "", $mohsilence="", $routecid = "", $routecid_mode="") {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_del($name) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_trunk_del($trunknum) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_rename($oldname, $newname) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_getroutepatterns($route) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_getroutetrunks($route) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_getroutepassword($route) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_getrouteemergency($route) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_getrouteintracompany($route) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_getroutemohsilence($route) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 function core_routing_getroutecid($route) {
   $trace = debug_backtrace();
   $function = $trace[0]['function'];
-  die_issabelpbx("function: $function has been deprecated and removed");
+  die_tlaniapbx("function: $function has been deprecated and removed");
 }
 
 /* fin de las rutas de salida */
@@ -8320,7 +8320,7 @@ function general_generate_indications() {
     $notify->delete('core', 'INDICATIONS');
 
     $indication_warning = ";--------------------------------------------------------------------------------;
-; Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications    ;
+; Do NOT edit this file as it is auto-generated by TlaniaPBX. All modifications    ;
 ; to this file must be done via the web gui.                                        ;
 ;--------------------------------------------------------------------------------;\n\n";
      fwrite($fd, $indication_warning);

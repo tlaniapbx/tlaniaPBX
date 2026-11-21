@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
 # Prueba determinista de la frontera root/asterisk en la instalación y en
-# chown_asterisk de issabelpbx_engine:
-#  - install_amp (root, %post del RPM) ejecuta module_admin, issabelpbx_setting,
+# chown_asterisk de tlaniapbx_engine:
+#  - install_amp (root, %post del RPM) ejecuta module_admin, tlaniapbx_setting,
 #    retrieve_conf y touch solo mediante install_run_as_user (setsid -w
 #    runuser), ejecuta el motor de /usr/libexec propiedad de root en lugar de
 #    AMPSBIN/amportal, y carga sus clases desde el árbol fuente;
 #  - setPerms de module_admin ejecuta el motor de /usr/libexec, solo como root;
 #  - chown_asterisk solo cambia rutas cuya ruta real está dentro de los
-#    directorios de IssabelPBX, rechaza nombres de propietario que no son nombres, y
+#    directorios de TlaniaPBX, rechaza nombres de propietario que no son nombres, y
 #    remove_dangling_links ejecuta find -L como el usuario asterisk.
 # chown_asterisk se ejecuta contra comandos simulados chown/chmod/find/readlink/php
 # que registran su argv (nada en el host cambia).
@@ -17,9 +17,9 @@
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
 
 here=$(cd "$(dirname "$0")" && pwd)
-engine="$here/../amp_conf/bin/issabelpbx_engine"
+engine="$here/../amp_conf/bin/tlaniapbx_engine"
 installamp="$here/../install_amp"
-lib="$here/../libissabelpbx.install.php"
+lib="$here/../libtlaniapbx.install.php"
 module_admin="$here/../amp_conf/bin/module_admin"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -43,14 +43,14 @@ extract() { # script, function name
 code=$(grep -vE '^[[:space:]]*(//|\*|/\*)' "$installamp")
 
 # --- install_amp: herramientas de AMPBIN solo como el usuario asterisk ---------------------
-bad=$(printf '%s\n' "$code" | grep -E '(exec|system|passthru)\(' | grep -E 'module_admin|issabelpbx_setting|retrieve_conf')
-# el subcomando "admin issabelpbx_setting" del motor libexec cambia de privilegios por sí mismo
-bad=$(printf '%s\n' "$bad" | grep -v 'ipbx_libexec."/issabelpbx_engine")." admin issabelpbx_setting' | sed '/^$/d')
+bad=$(printf '%s\n' "$code" | grep -E '(exec|system|passthru)\(' | grep -E 'module_admin|tlaniapbx_setting|retrieve_conf')
+# el subcomando "admin tlaniapbx_setting" del motor libexec cambia de privilegios por sí mismo
+bad=$(printf '%s\n' "$bad" | grep -v 'ipbx_libexec."/tlaniapbx_engine")." admin tlaniapbx_setting' | sed '/^$/d')
 [ -z "$bad" ]
-check "install_amp: no exec/system/passthru of module_admin, issabelpbx_setting or retrieve_conf as root" $? "$bad"
-for tool in module_admin issabelpbx_setting retrieve_conf; do
+check "install_amp: no exec/system/passthru of module_admin, tlaniapbx_setting or retrieve_conf as root" $? "$bad"
+for tool in module_admin tlaniapbx_setting retrieve_conf; do
 	# install_step = install_run_as_user más la comprobación del estado de salida
-	# (issabelpbx_setting AMPMGRPASS: install_set_manager_password, el
+	# (tlaniapbx_setting AMPMGRPASS: install_set_manager_password, el
 	# install_step_stdin de la biblioteca con la contraseña por stdin)
 	printf '%s\n' "$code" | grep -qE "install_(run_as_user|step)\(.*AMPBIN.*/$tool|install_set_manager_password\(.*AMPBIN"
 	check "install_amp: $tool runs through install_run_as_user/install_step" $?
@@ -65,10 +65,10 @@ check "install_amp: never runs AMPSBIN/amportal (path from amportal.conf) as roo
 n=$(printf '%s\n' "$code" | grep -c 'install_engine_chown();')
 [ "$n" -ge 4 ]
 check "install_amp: ownership fixed by the libexec engine (install_engine_chown)" $? "found $n"
-printf '%s\n' "$code" | grep -qE "exec\(escapeshellarg\(IPBX_LIBEXEC\.'/issabelpbx_engine'\)\.' chown 2>&1'"
-check "install_amp: install_engine_chown runs IPBX_LIBEXEC/issabelpbx_engine chown" $?
-grep -qF 'define("IPBX_LIBEXEC",  "/usr/libexec/issabelpbx");' "$installamp"
-check "install_amp: IPBX_LIBEXEC is the fixed /usr/libexec/issabelpbx" $?
+printf '%s\n' "$code" | grep -qE "exec\(escapeshellarg\(IPBX_LIBEXEC\.'/tlaniapbx_engine'\)\.' chown 2>&1'"
+check "install_amp: install_engine_chown runs IPBX_LIBEXEC/tlaniapbx_engine chown" $?
+grep -qF 'define("IPBX_LIBEXEC",  "/usr/libexec/tlaniapbx");' "$installamp"
+check "install_amp: IPBX_LIBEXEC is the fixed /usr/libexec/tlaniapbx" $?
 ! printf '%s\n' "$code" | grep -qE 'exec\("chmod 755 '
 check "install_amp: no shell chmod with AMPBIN/AMPSBIN paths" $?
 printf '%s\n' "$code" | grep -qF "install_run_as_user(array('touch', '--', \$target)"
@@ -83,12 +83,12 @@ check "install_modules: copy (as asterisk), engine chown, then module_admin inst
 ! printf '%s\n' "$im" | grep -qE '(^|[^a-z_])(chown|chgrp)\('
 check "install_modules: root does not chown the module directory (created as asterisk)" $?
 
-# --- libissabelpbx.install.php: clases desde el árbol fuente -----------------
+# --- libtlaniapbx.install.php: clases desde el árbol fuente -----------------
 libcode=$(grep -vE '^[[:space:]]*(//|\*|/\*)' "$lib")
 ! printf '%s\n' "$libcode" | grep -qE "(include|require)(_once)? ?\(\\\$amp_conf\[.AMPWEBROOT.\]"
 check "lib: install never includes PHP from AMPWEBROOT" $?
-printf '%s\n' "$libcode" | grep -qF "include_once (__DIR__.'/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');"
-check "lib: issabelpbx_conf.class.php from the root-owned source tree" $?
+printf '%s\n' "$libcode" | grep -qF "include_once (__DIR__.'/amp_conf/htdocs/admin/libraries/tlaniapbx_conf.class.php');"
+check "lib: tlaniapbx_conf.class.php from the root-owned source tree" $?
 
 # --- install_as_user_command -------------------------------------------------
 if command -v php >/dev/null 2>&1; then
@@ -117,7 +117,7 @@ fi
 
 # --- setPerms de module_admin ---------------------------------------------------
 sp=$(sed -n '/^function setPerms() {$/,/^}$/p' "$module_admin" | grep -vE '^[[:space:]]*//')
-printf '%s\n' "$sp" | grep -qF "system('/usr/libexec/issabelpbx/issabelpbx_engine chown');" &&
+printf '%s\n' "$sp" | grep -qF "system('/usr/libexec/tlaniapbx/tlaniapbx_engine chown');" &&
 	! printf '%s\n' "$sp" | grep -q 'AMPBIN' &&
 	printf '%s\n' "$sp" | grep -qF 'if (posix_geteuid() === 0) {'
 check "module_admin: setPerms runs the /usr/libexec engine chown, only as root" $? "$sp"
@@ -166,7 +166,7 @@ run_engine() { # función, ajustes...
 		AMPASTERISKUSER=asterisk AMPASTERISKGROUP=asterisk
 		AMPASTERISKWEBUSER=asterisk AMPASTERISKWEBGROUP=asterisk
 		AMPDEVUSER=asterisk AMPDEVGROUP=asterisk
-		ISSABELPBX_CONF=/etc/issabelpbx.conf
+		TLANIAPBX_CONF=/etc/tlaniapbx.conf
 		ASTRUNDIR=/var/run/asterisk ASTETCDIR=/etc/asterisk ASTVARLIBDIR=/var/lib/asterisk
 		ASTDATADIR=/var/lib/asterisk ASTLOGDIR=/var/log/asterisk ASTSPOOLDIR=/var/spool/asterisk/
 		AMPWEBROOT=/var/www/html AMPBIN=/var/lib/asterisk/bin ASTAGIDIR=/var/lib/asterisk/agi-bin
@@ -206,15 +206,15 @@ done
 [[ $got == rc=0* ]]
 check "chown_asterisk defaults: returns 0" $? "$got"
 
-# ajustes hostiles: nada fuera de los directorios de IssabelPBX cambia
+# ajustes hostiles: nada fuera de los directorios de TlaniaPBX cambia
 printf '%s\n' '/var/www/html/admin /etc' '/var/lib/asterisk/agi-bin /usr/bin' >"$tmp/map"
 got=$(run_engine chown_asterisk ASTETCDIR=/etc AMPWEBROOT=/ ASTVARLIBDIR=/var ASTDATADIR=/usr \
 	ASTLOGDIR=/var/log ASTSPOOLDIR=/var/spool/../.. AMPBIN=/usr/bin ASTRUNDIR=/run \
 	IPBXDBUGFILE=/etc/passwd MOHDIR=../../../etc/shadow)
-outside=$(printf '%s\n' "$got" | grep -E '^(chown|chmod)\|' | grep -vE '\|(/etc/amportal\.conf|/etc/issabelpbx\.conf|/var/lib/php/session|/dev/[A-Za-z0-9]+)\|$')
+outside=$(printf '%s\n' "$got" | grep -E '^(chown|chmod)\|' | grep -vE '\|(/etc/amportal\.conf|/etc/tlaniapbx\.conf|/var/lib/php/session|/dev/[A-Za-z0-9]+)\|$')
 [ -z "$outside" ]
 check "chown_asterisk: ASTETCDIR=/etc, AMPWEBROOT=/, /var, /usr, symlinked admin -> /etc: no chown/chmod as root" $? "$outside"
-grep -q "outside the IssabelPBX directories" "$tmp/err"
+grep -q "outside the TlaniaPBX directories" "$tmp/err"
 check "chown_asterisk: refused paths are reported on stderr" $?
 : >"$tmp/map"
 got=$(run_engine chown_asterisk AMPWEBROOT=/var/www)
@@ -291,9 +291,9 @@ check "install_amp: the web modules dir is created as asterisk, never chown'ed b
 # --- directorio de sesiones PHP del framework permitido; el %post mantiene la contraseña de BD fuera de argv -
 # (la ruta no existe en un host de compilación, así que se comprueba la propia lista de permitidos)
 grep -qF '/var/lib/php/session-asterisk | /var/lib/php/session-asterisk/* |' "$engine"
-check "allowlist: the Issabel framework session dir /var/lib/php/session-asterisk" $?
-! grep -qE 'install_amp[^#]*--dbpass=' "$here/../../issabelPBX.spec" &&
-	grep -q 'IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"' "$here/../../issabelPBX.spec" &&
+check "allowlist: the Tlania framework session dir /var/lib/php/session-asterisk" $?
+! grep -qE 'install_amp[^#]*--dbpass=' "$here/../../tlaniaPBX.spec" &&
+	grep -q 'IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"' "$here/../../tlaniaPBX.spec" &&
 	grep -q "getenv('IPBX_INSTALL_DBPASS')" "$installamp"
 check "spec %post passes the MariaDB root password in the environment, not argv" $?
 

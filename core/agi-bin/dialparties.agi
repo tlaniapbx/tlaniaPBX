@@ -13,9 +13,9 @@
 
 require_once "phpagi.php";
 
-if (!function_exists('issabelpbx_amportal_setting')) {
+if (!function_exists('tlaniapbx_amportal_setting')) {
 	/* Lee un ajuste de amportal.conf como lo hace load_amportal_conf de
-	 * issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+	 * tlaniapbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
 	 * recarga): líneas KEY=value (se acepta un prefijo "export " y espacios
 	 * alrededor de "="), gana la última; un valor dentro de un único
 	 * par de comillas dobles o simples se toma literalmente; de lo contrario
@@ -26,7 +26,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 	 * o el valor está vacío, y entonces lo informa una vez por clave y archivo en
 	 * stderr (el log de Asterisk para un AGI), nombrando la clave y el archivo,
 	 * nunca un valor. */
-	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+	function tlaniapbx_amportal_setting($key, $file = '/etc/amportal.conf') {
 		static $reported = array();
 		$lines = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : false;
 		$value = '';
@@ -53,7 +53,7 @@ if (!function_exists('issabelpbx_amportal_setting')) {
 			$why = $lines === false ? "$file is not readable" : "$key is empty or not set in $file";
 			$stderr = defined('STDERR') ? STDERR : @fopen('php://stderr', 'w');
 			if ($stderr) {
-				@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
+				@fwrite($stderr, "tlaniapbx_amportal_setting: $key not loaded: $why\n");
 			}
 		}
 		return $value;
@@ -86,7 +86,7 @@ $has_extension_state = (get_var( $AGI, "HAS_EXTENSION_STATE" ) || $ast_ge_16);
 if (!$has_extension_state) {
   require_once "phpagi-asmanager.php";
   $ampmgruser  = get_var( $AGI, "AMPMGRUSER" );
-  $ampmgrpass  = issabelpbx_amportal_setting("AMPMGRPASS");
+  $ampmgrpass  = tlaniapbx_amportal_setting("AMPMGRPASS");
   $astman = $AGI->new_AsteriskManager();
     if (!$astman->connect("127.0.0.1", $ampmgruser , $ampmgrpass,'off')) {
         exit (1);

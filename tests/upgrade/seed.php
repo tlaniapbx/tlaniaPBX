@@ -1,12 +1,12 @@
 <?php
-// Siembra los fixtures de la prueba de actualización mediante las funciones reales de issabelPBX,
+// Siembra los fixtures de la prueba de actualización mediante las funciones reales de tlaniaPBX,
 // las que llaman las páginas de Extensions y Trunks: una extensión PJSIP 7001 con un
 // buzón de voz y una troncal PJSIP "upgtrunk". Se ejecuta dentro del contenedor como el
 // usuario asterisk (como php-fpm): runuser -u asterisk -- php seed.php
 // Idempotente: no hace nada cuando los fixtures ya existen.
-$bootstrap_settings['issabelpbx_auth'] = false;
-if (!@include_once('/etc/issabelpbx.conf')) {
-    fwrite(STDERR, "seed: cannot bootstrap issabelPBX\n");
+$bootstrap_settings['tlaniapbx_auth'] = false;
+if (!@include_once('/etc/tlaniapbx.conf')) {
+    fwrite(STDERR, "seed: cannot bootstrap tlaniaPBX\n");
     exit(1);
 }
 

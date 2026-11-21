@@ -30,7 +30,7 @@ foreach ($cols as $key => $val) {
 $sql .= "PRIMARY KEY (source, field))";
 $check = $db->query($sql);
 if (DB::IsError($check)) {
-	die_issabelpbx("Can not create superfectaconfig table: " . $sql . " - " . $check->getMessage() . "<br>");
+	die_tlaniapbx("Can not create superfectaconfig table: " . $sql . " - " . $check->getMessage() . "<br>");
 }
 
 //crea la tabla de caché
@@ -42,7 +42,7 @@ $sql = "CREATE TABLE IF NOT EXISTS superfectacache (
 )";
 $check = $db->query($sql);
 if (DB::IsError($check)) {
-	die_issabelpbx("Can not create superfectacache table: " . $check->getMessage() . "<br>");
+	die_tlaniapbx("Can not create superfectacache table: " . $check->getMessage() . "<br>");
 }
 
 //crea la tabla de búsqueda entrante
@@ -56,7 +56,7 @@ if(preg_match("/mysql/",$amp_conf["AMPDBENGINE"]))  { $sql.=" DEFAULT CHARSET=ut
 
 $check = $db->query($sql);
 if (DB::IsError($check)) {
-	die_issabelpbx("Can not create superfecta_to_incoming table: " . $check->getMessage() . "<br>");
+	die_tlaniapbx("Can not create superfecta_to_incoming table: " . $check->getMessage() . "<br>");
 }
 
 if(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
@@ -82,7 +82,7 @@ $sql = "CREATE TABLE IF NOT EXISTS superfecta_mf (
 )";
 $check = $db->query($sql);
 if (DB::IsError($check)) {
-	die_issabelpbx("Can not create superfecta_mf table: " . $check->getMessage() . "<br>");
+	die_tlaniapbx("Can not create superfecta_mf table: " . $check->getMessage() . "<br>");
 }
 if(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
 	$sql = "CREATE INDEX start_time ON superfecta_mf(`timestamp_start`)";
@@ -108,7 +108,7 @@ $sql = "CREATE TABLE IF NOT EXISTS superfecta_mf_child (
 )";
 $check = $db->query($sql);
 if (DB::IsError($check)) {
-	die_issabelpbx("Can not create superfecta_mf_child table: " . $check->getMessage() . "<br>");
+	die_tlaniapbx("Can not create superfecta_mf_child table: " . $check->getMessage() . "<br>");
 }
 
 if(preg_match("/qlite/",$amp_conf["AMPDBENGINE"])) {
@@ -138,14 +138,14 @@ foreach($res as $idx=>$row) {
 		$sql = "ALTER TABLE superfectaconfig MODIFY " . $row['name'] . " " . $cols[$row['name']];
 		$check = $db->query($sql);
 		if (DB::IsError($check)) {
-			die_issabelpbx("Can not update column " . $row['name'] . ": " . $check->getMessage() . "<br>");
+			die_tlaniapbx("Can not update column " . $row['name'] . ": " . $check->getMessage() . "<br>");
 		}
 	} else {
 		//elimina la columna
 		$sql = "ALTER TABLE superfectaconfig DROP COLUMN " . $row['name'];
 		$check = $db->query($sql);
 		if (DB::IsError($check)) {
-			die_issabelpbx("Can not remove column " . $row['name'] . ": " . $check->getMessage() . "<br>");
+			die_tlaniapbx("Can not remove column " . $row['name'] . ": " . $check->getMessage() . "<br>");
 		} else {
 			print 'Removed no longer needed column ' . $row['name'] . ' from superfectaconfig table.<br>';
 		}
@@ -159,7 +159,7 @@ foreach ($cols as $key => $val) {
 		$sql = "ALTER TABLE superfectaconfig ADD " . $key . " " . $val;
 		$check = $db->query($sql);
 		if (DB::IsError($check)) {
-			die_issabelpbx("Can not add column " . $key . ": " . $check->getMessage() . "<br>");
+			die_tlaniapbx("Can not add column " . $key . ": " . $check->getMessage() . "<br>");
 		} else {
 			print 'Added column ' . $key . ' to superfectaconfig table.<br>';
 		}
@@ -222,7 +222,7 @@ if (!DB::IsError($res)) {
 			}
 			$check = $db->query($sql);
 			if (DB::IsError($check)) {
-				die_issabelpbx("Can not copy value into superfectaconfig table: " . $check->getMessage() . "\n");
+				die_tlaniapbx("Can not copy value into superfectaconfig table: " . $check->getMessage() . "\n");
 			}
 		}
 	}
@@ -231,7 +231,7 @@ if (!DB::IsError($res)) {
 	$sql = "DROP TABLE IF EXISTS superfectaoptions";
 	$check = $db->query($sql);
 	if (DB::IsError($check)) {
-		die_issabelpbx("Can not delete superfectaoptions table: " . $check->getMessage() . "\n");
+		die_tlaniapbx("Can not delete superfectaoptions table: " . $check->getMessage() . "\n");
 	}
 }
 

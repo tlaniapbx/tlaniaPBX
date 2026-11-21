@@ -11,7 +11,7 @@
  * Este script se copia automáticamente desde $ASTMODULES/core/agi-bin y será 
  * sobrescrito cada vez que haga cambios en los módulos. Para evitarlo, ponga este
  * archivo en SOLO LECTURA (chmod a-w enumlookup.agi) o modifique el archivo en core.
- * Probablemente sea mejor enviar cualquier cambio o mejora al tracker de issabelpbx
+ * Probablemente sea mejor enviar cualquier cambio o mejora al tracker de tlaniapbx
  * ¡y se incorporarán a core!
  *
  * --------WARNING---------

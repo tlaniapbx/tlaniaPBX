@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 
@@ -18,8 +18,8 @@ if(!DB::IsError($check)) {
 	foreach ($sql as $q) {
 	        $result = $db->query($q);
             if($db->IsError($result)){
-	                //die_issabelpbx($result->getDebugInfo());
-	                die_issabelpbx('could not create table');
+	                //die_tlaniapbx($result->getDebugInfo());
+	                die_tlaniapbx('could not create table');
 	        }
 	}
 
@@ -35,7 +35,7 @@ if($db->IsError($check) || empty($check)) {
         $sql = "INSERT INTO `queuemetrics_options` (`keyword`, value) VALUES ('ivr_logging', '0');";
         $result = $db->query($sql);
         if($db->IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
         }
         out(__("OK"));
 } else {

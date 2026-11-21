@@ -74,11 +74,11 @@ class cronmanager {
 		$nt =& notifications::create($db);
 		$nt->delete('core', 'UPDATES_OFF');
 
-		$issabelpbx_conf =& issabelpbx_conf::create();
+		$tlaniapbx_conf =& tlaniapbx_conf::create();
 		//Asegurar que no se establezca el valor de nuevo porque no hace falta,
 		//y también para evitar bucles
-		if(!$issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {
-			$issabelpbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => true),true,true);
+		if(!$tlaniapbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {
+			$tlaniapbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => true),true,true);
 		}
 	}
 
@@ -91,11 +91,11 @@ class cronmanager {
 		$extext = __("Online updates are disabled in Advanced Settings. When disabled, you will not be notified of bug fixes and Security issues without manually checking for updates online. You are advised to enable the update checking. Updates are never downloaded automatically, they are only checked and reported in the notification panel and log if enabled.");
 		$nt->add_notice('core', 'UPDATES_OFF', $text, $extext, '', true, true);
 
-		$issabelpbx_conf =& issabelpbx_conf::create();
+		$tlaniapbx_conf =& tlaniapbx_conf::create();
 		//Asegurar que no se establezca el valor de nuevo porque no hace falta,
 		//y también para evitar bucles
-		if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {
-			$issabelpbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => false),true,true);
+		if($tlaniapbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {
+			$tlaniapbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => false),true,true);
 		}
 	}
 

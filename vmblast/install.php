@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 // TODO:
 // TODO: MOVER AQUÍ LA CREACIÓN DE TABLAS
@@ -16,7 +16,7 @@ if (!DB::IsError($confs)) { // sin error... ya está hecho
 	$sql = "ALTER TABLE vmblast ADD audio_label INT ( 11 ) NOT NULL DEFAULT -1";
 	$results = $db->query($sql);
 	if(DB::IsError($results)) {
-	        die_issabelpbx($results->getMessage());
+	        die_tlaniapbx($results->getMessage());
 	}
 	out(__("Done"));
 }
@@ -30,7 +30,7 @@ if (!DB::IsError($confs)) { // sin error... ya está hecho
 	$sql = "ALTER TABLE vmblast ADD password VARCHAR ( 20 ) NOT NULL";
 	$results = $db->query($sql);
 	if(DB::IsError($results)) {
-	        die_issabelpbx($results->getMessage());
+	        die_tlaniapbx($results->getMessage());
 	}
 	out(__("Done"));
 }

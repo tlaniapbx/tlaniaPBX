@@ -1,8 +1,8 @@
 <?php
 
 /**
- * short Generador de etiquetas de IssabelPBX. long
- * Función usada para generar 'etiquetas' de IssabelPBX que pueden mostrar una ventana de
+ * short Generador de etiquetas de TlaniaPBX. long
+ * Función usada para generar 'etiquetas' de TlaniaPBX que pueden mostrar una ventana de
  * ayuda al pasar el ratón por encima
  *
  * @author Moshe Brevda <mbrevda@gmail.com>

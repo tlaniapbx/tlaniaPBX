@@ -47,7 +47,7 @@ if ($page === null) {
 }
 
 /* Hijo: stubs, y luego incluye la página. */
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 function __($s) { return $s; }
 function _dgettext($d, $s) { return $s; }
 function redirect_standard() { }

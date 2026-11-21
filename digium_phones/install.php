@@ -4,8 +4,8 @@ global $db;
 global $amp_conf;
 global $asterisk_conf;
 
-if (version_compare_issabel(getVersion(), '12', '>=')) {
-	IssabelPBX::create()->ModulesConf->removenoload('res_digium_phone.so');
+if (version_compare_tlania(getVersion(), '12', '>=')) {
+	TlaniaPBX::create()->ModulesConf->removenoload('res_digium_phone.so');
 }
 
 $sql = "CREATE TABLE IF NOT EXISTS digium_phones_general (
@@ -16,7 +16,7 @@ $sql = "CREATE TABLE IF NOT EXISTS digium_phones_general (
 
 $result = $db->query($sql);
 if (DB::IsError($result)) {
-	die_issabelpbx($result->getDebugInfo());
+	die_tlaniapbx($result->getDebugInfo());
 }
 unset($result);
 
@@ -269,7 +269,7 @@ $queries[] = "CREATE TABLE IF NOT EXISTS digium_phones_voicemail_translations (
 foreach ($queries as $sql) {
 	$result = $db->query($sql);
 	if (DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	unset($result);
 }
@@ -281,7 +281,7 @@ unset($result);
 $sql = "SELECT * FROM digium_phones_phonebook_entries WHERE extension LIKE '%;%'";
 $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 if (DB::IsError($results)) {
-	die_issabelpbx($results->getDebugInfo());
+	die_tlaniapbx($results->getDebugInfo());
 	return false;
 }
 

@@ -7,7 +7,7 @@
  *     y _module_setenabled(): module_getinfo(false, MODULE_STATUS_ENABLED)
  *     seguía devolviendo el módulo, así que retrieve_conf ejecutaba sus *_check_extensions()
  *     contra tablas eliminadas.
- *  2. die_issabelpbx() formateaba cada argumento del backtrace con trim()/
+ *  2. die_tlaniapbx() formateaba cada argumento del backtrace con trim()/
  *     htmlspecialchars(); un argumento arreglo u objeto lanzaba un TypeError en
  *     PHP 8 y ocultaba el mensaje de error real.
  *
@@ -25,19 +25,19 @@ function check($name, $ok, $detail = '') {
 $lib = dirname(__DIR__).'/amp_conf/htdocs/admin/libraries';
 
 if (($argv[1] ?? '') === 'die') {
-	/* hijo: die_issabelpbx() alcanzado mediante marcos cuyos argumentos son un arreglo y un objeto */
-	$amp_conf = array('DIE_ISSABELPBX_VERBOSE' => false);
+	/* hijo: die_tlaniapbx() alcanzado mediante marcos cuyos argumentos son un arreglo y un objeto */
+	$amp_conf = array('DIE_TLANIAPBX_VERBOSE' => false);
 	function __($s) { return $s; }
 	require $lib.'/utility.functions.php';
-	function failing_lookup(array $rows, $obj) { die_issabelpbx('Table asterisk.queues_config doesn\'t exist'); }
+	function failing_lookup(array $rows, $obj) { die_tlaniapbx('Table asterisk.queues_config doesn\'t exist'); }
 	failing_lookup(array('a' => 1), new ArrayObject(array()));
 	exit(0);
 }
 
 $out = shell_exec(escapeshellarg(PHP_BINARY).' -d error_reporting=-1 '.escapeshellarg(__FILE__).' die 2>&1');
-check('die_issabelpbx() with array/object frame args shows the real message',
+check('die_tlaniapbx() with array/object frame args shows the real message',
 	strpos($out, "Table asterisk.queues_config doesn't exist") !== false, substr($out, 0, 300));
-check('die_issabelpbx() does not throw a TypeError while formatting the trace',
+check('die_tlaniapbx() does not throw a TypeError while formatting the trace',
 	strpos($out, 'TypeError') === false && strpos($out, 'Uncaught') === false, substr($out, 0, 300));
 
 $src = file_get_contents($lib.'/module.functions.php');

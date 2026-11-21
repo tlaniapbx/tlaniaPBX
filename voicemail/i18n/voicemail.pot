@@ -1,4 +1,4 @@
-# IssabelPBX language template
+# TlaniaPBX language template
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""
@@ -781,7 +781,7 @@ msgstr ""
 
 msgid ""
 "Setting this flag with generate the required dialplan to integrate with "
-"res_mwi_blf which is included with the Official IssabelPBX Distro. It allows "
+"res_mwi_blf which is included with the Official TlaniaPBX Distro. It allows "
 "users to subscribe to other voicemail box and be notified via BLF of changes."
 msgstr ""
 

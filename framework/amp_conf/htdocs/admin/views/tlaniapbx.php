@@ -1,5 +1,5 @@
 <?php
-/** Vista principal de IssabelPBX: configura la página HTML base y el encabezado de IssabelPBX
+/** Vista principal de TlaniaPBX: configura la página HTML base y el encabezado de TlaniaPBX
  */
 // COMPONENTES PERSONALIZABLES
 //

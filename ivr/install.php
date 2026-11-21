@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 require_once dirname(__FILE__)."/functions.inc.php";
 
 global $db;
@@ -73,7 +73,7 @@ if($db->IsError($res)) {
         $result = $db->query($sql);
         if($db->IsError($result)) {
             out(__("fatal error"));
-            die_issabelpbx($result->getDebugInfo());
+            die_tlaniapbx($result->getDebugInfo());
         } else {
             out(__("added"));
         }
@@ -98,7 +98,7 @@ if($db->IsError($res)) {
             $sql = 'ALTER TABLE ivr ADD COLUMN dircontext VARCHAR ( 50 ) DEFAULT "default"';
             $result = $db->query($sql);
             if($db->IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
             }
         }
 
@@ -115,7 +115,7 @@ if($db->IsError($res)) {
                         $sql = "UPDATE ivr SET announcement = '".str_replace("'", "''", $filename)."' WHERE announcement = '$recid'";
                         $upcheck = $db->query($sql);
                         if($db->IsError($upcheck))
-                        die_issabelpbx($upcheck->getDebugInfo());
+                        die_tlaniapbx($upcheck->getDebugInfo());
                     }
                 }
             }
@@ -128,7 +128,7 @@ if($db->IsError($res)) {
         // agregar campo nuevo
         $sql = "ALTER TABLE ivr_dests ADD ivr_ret TINYINT(1) NOT NULL DEFAULT 0;";
         $result = $db->query($sql);
-        if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+        if($db->IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
     }
 
     $results = array();
@@ -145,7 +145,7 @@ if($db->IsError($res)) {
                 $sql = "UPDATE ivr_dests SET dest = '$new_dest' WHERE ivr_id = $ivr_id AND selection = '$selection' AND dest = '$old_dest'";
                 $results = $db->query($sql);
                 if($db->IsError($results)) {
-                    die_issabelpbx($results->getMessage());
+                    die_tlaniapbx($results->getMessage());
                 }
             }
         }
@@ -158,7 +158,7 @@ if($db->IsError($res)) {
         // agregar campo nuevo
         $sql = "ALTER TABLE ivr ADD alt_timeout VARCHAR(8);";
         $result = $db->query($sql);
-        if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+        if($db->IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
     }
     $sql = "SELECT alt_invalid FROM ivr";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
@@ -166,7 +166,7 @@ if($db->IsError($res)) {
         // agregar campo nuevo
         $sql = "ALTER TABLE ivr ADD alt_invalid VARCHAR(8);";
         $result = $db->query($sql);
-        if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+        if($db->IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
     }
     $sql = "SELECT `loops` FROM ivr";
     $check = $db->getRow($sql, DB_FETCHMODE_ASSOC);
@@ -174,7 +174,7 @@ if($db->IsError($res)) {
         // agregar campo nuevo
         $sql = "ALTER TABLE ivr ADD `loops` TINYINT(1) NOT NULL DEFAULT 2;";
         $result = $db->query($sql);
-        if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+        if($db->IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
     }
 
 
@@ -193,7 +193,7 @@ if($db->IsError($res)) {
         $result = $db->query($sql);
         if($db->IsError($result)) {
             out(__("fatal error"));
-            die_issabelpbx($result->getDebugInfo());
+            die_tlaniapbx($result->getDebugInfo());
         } else {
             out(__("ok"));
         }
@@ -205,7 +205,7 @@ if($db->IsError($res)) {
         $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
         if($db->IsError($results)) {
             out(__("fatal error"));
-            die_issabelpbx($results->getDebugInfo());
+            die_tlaniapbx($results->getDebugInfo());
         }
         $migrate_arr = array();
         $count = 0;
@@ -221,7 +221,7 @@ if($db->IsError($res)) {
             $result = $db->executeMultiple($compiled,$migrate_arr);
             if($db->IsError($result)) {
                 out(__("fatal error"));
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
             }
         }
         out(sprintf(__("migrated %s entries"),$count));
@@ -253,7 +253,7 @@ if($db->IsError($res)) {
         $result = $db->query($sql);
         if($db->IsError($result)) {
             out(__("fatal error"));
-            die_issabelpbx($result->getDebugInfo());
+            die_tlaniapbx($result->getDebugInfo());
         } else {
             out(__("added"));
         }
@@ -270,7 +270,7 @@ if($db->IsError($res)) {
         $result = $db->query($sql);
         if($db->IsError($result)) {
             out(__("fatal error"));
-            die_issabelpbx($result->getDebugInfo());
+            die_tlaniapbx($result->getDebugInfo());
         } else {
             out(__("added"));
         }
@@ -288,7 +288,7 @@ if($db->IsError($res)) {
         $result = $db->query($sql);
         if($db->IsError($result)) {
             out(__("fatal error"));
-            die_issabelpbx($result->getDebugInfo());
+            die_tlaniapbx($result->getDebugInfo());
         } else {
             out(__("added"));
         }
@@ -349,12 +349,12 @@ if($db->IsError($res)) {
     sql('UPDATE ivr_details SET timeout_loops = invalid_loops');
     $ivr = $db->getAll('SELECT * FROM ivr_details', DB_FETCHMODE_ASSOC);
     if($db->IsError($ivr)) {
-        die_issabelpbx($ivr->getDebugInfo());
+        die_tlaniapbx($ivr->getDebugInfo());
     }
 
     $entires = $db->getAll('SELECT * FROM ivr_entries', DB_FETCHMODE_ASSOC);
     if($db->IsError($ivr)) {
-        die_issabelpbx($ivr->getDebugInfo());
+        die_tlaniapbx($ivr->getDebugInfo());
     }
     foreach ($entires as $entrie) {
         $e[$entrie['ivr_id']][$entrie['selection']] = 
@@ -453,7 +453,7 @@ if($db->IsError($res)) {
     $res = $db->executeMultiple($sql, $ivr);
     if ($db->IsError($res)){
         print_r($db->last_query);
-        die_issabelpbx($res->getDebugInfo());
+        die_tlaniapbx($res->getDebugInfo());
     }
     
     //quitar todos los destinos t o i heredados
@@ -475,7 +475,7 @@ if($db->IsError($check)) {
     $result = $db->query($sql);
     if($db->IsError($result)) {
         out(__("fatal error"));
-        die_issabelpbx($result->getDebugInfo());
+        die_tlaniapbx($result->getDebugInfo());
     } else {
         out(__("added"));
     }
@@ -493,7 +493,7 @@ if($db->IsError($check)) {
     $result = $db->query($sql);
     if($db->IsError($result)) {
         out(__("fatal error"));
-        die_issabelpbx($result->getDebugInfo());
+        die_tlaniapbx($result->getDebugInfo());
     } else {
         out(__("added"));
     }
@@ -513,7 +513,7 @@ if($db->IsError($check)) {
     $result = $db->query($sql);
     if($db->IsError($result)) {
         out(__("fatal error"));
-        die_issabelpbx($result->getDebugInfo());
+        die_tlaniapbx($result->getDebugInfo());
     } else {
         out(__("added"));
     }
@@ -531,7 +531,7 @@ if($db->IsError($check)) {
     $result = $db->query($sql);
     if($db->IsError($result)) {
         out(__("fatal error"));
-        die_issabelpbx($result->getDebugInfo());
+        die_tlaniapbx($result->getDebugInfo());
     } else {
         out(__("added"));
     }
@@ -540,7 +540,7 @@ if($db->IsError($check)) {
 }
 
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 // Sección de configuración
 $set = array();
 $set['value'] = false;
@@ -555,6 +555,6 @@ $set['sortorder'] = 40;
 $set['name'] = 'Use Vosk Grammar';
 $set['description'] = "When enabled, IVR will activate a grammar (word list) to limit vosk recognition to the options word list, increasing accuracy";
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('IVR_USE_VOSK_GRAMMAR',$set,true);
+$tlaniapbx_conf->define_conf_setting('IVR_USE_VOSK_GRAMMAR',$set,true);
 
 ?>

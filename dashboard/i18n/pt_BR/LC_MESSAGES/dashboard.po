@@ -19,7 +19,7 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX - Portuguese translation\n"
+"Project-Id-Version: TlaniaPBX - Portuguese translation\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -70,17 +70,17 @@ msgid ""
 "CPU, Memory, Disks, Network, and processes."
 msgstr ""
 
-msgid "IssabelPBX System Status"
-msgstr "Status do IssabelPBX"
+msgid "TlaniaPBX System Status"
+msgstr "Status do TlaniaPBX"
 
 msgid "%s System Status"
-msgstr "Status do IssabelPBX"
+msgstr "Status do TlaniaPBX"
 
 msgid "%s Statistics"
 msgstr "Estatísticas do sistema"
 
 msgid "%s Connections"
-msgstr "Conexões IssabelPBX"
+msgstr "Conexões TlaniaPBX"
 
 msgid "%s Notices"
 msgstr "Notificação"
@@ -170,8 +170,8 @@ msgstr "média rx"
 msgid "transmit"
 msgstr "média tx"
 
-msgid "IssabelPBX Statistics"
-msgstr "Estatísticas do IssabelPBX"
+msgid "TlaniaPBX Statistics"
+msgstr "Estatísticas do TlaniaPBX"
 
 msgid "Total active calls"
 msgstr "Total de chamadas ativas"
@@ -185,8 +185,8 @@ msgstr "Chamadas externas"
 msgid "Total active channels"
 msgstr "Total de canais ativos"
 
-msgid "IssabelPBX Connections"
-msgstr "Conexões IssabelPBX"
+msgid "TlaniaPBX Connections"
+msgstr "Conexões TlaniaPBX"
 
 msgid "IP Phones Online"
 msgstr "Telefones IP Online"
@@ -231,10 +231,10 @@ msgid "Asterisk Manager Proxy is running"
 msgstr "O Manager Proxy está rodando"
 
 msgid ""
-"Asterisk Manager Proxy is not running, IssabelPBX will fall back to using "
+"Asterisk Manager Proxy is not running, TlaniaPBX will fall back to using "
 "Asterisk directly, which may result in poor performance"
 msgstr ""
-"O Manager Proxy não está rodando, o IssabelPBX acessará o Asterisk "
+"O Manager Proxy não está rodando, o TlaniaPBX acessará o Asterisk "
 "diretamente,o que pode resultar uma performance fraca"
 
 msgid "Op Panel"
@@ -296,8 +296,8 @@ msgstr "Alerta"
 msgid "Notice"
 msgstr "Notificação"
 
-msgid "IssabelPBX Notices"
-msgstr "Notificações do IssabelPBX"
+msgid "TlaniaPBX Notices"
+msgstr "Notificações do TlaniaPBX"
 
 msgid "Delete this"
 msgstr "Excluír este"

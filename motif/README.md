@@ -1,4 +1,4 @@
-# MOTIF (GoogleVoice) IssabelPBX Module #
+# MOTIF (GoogleVoice) TlaniaPBX Module #
 
 #### Notes ####
-This Module was designed by the IssabelPBX team.
+This Module was designed by the TlaniaPBX team.

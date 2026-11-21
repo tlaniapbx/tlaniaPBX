@@ -18,28 +18,28 @@ class FOP2_Phonebook extends superfecta_base {
 	public $description = "Look up First Name, Last Name, Company Name in the FOP2 visual address book MySQL table";
 	public $version_requirement = "2.11";
 	public $source_param = array(
-		'Use_Native_IssabelPBX_Connection' => array(
-				'description' => '<b>This setting is recommended</b>. Database connection is automatically configured using native IssabelPBX connection to the `asterisk` MySQL database. If this setting does not work, disable and manually configure database access fields below.',
+		'Use_Native_TlaniaPBX_Connection' => array(
+				'description' => '<b>This setting is recommended</b>. Database connection is automatically configured using native TlaniaPBX connection to the `asterisk` MySQL database. If this setting does not work, disable and manually configure database access fields below.',
 				'type' => 'checkbox',
 				'default' => 'on',
 		),
 		'DB_Host' => array(
-				'description' => 'Host address of the FOP2 database. (localhost if the database is on the same server as IssabelPBX). Only required when the `Native IssabelPBX Connection` above is not enabled.',
+				'description' => 'Host address of the FOP2 database. (localhost if the database is on the same server as TlaniaPBX). Only required when the `Native TlaniaPBX Connection` above is not enabled.',
 				'type' => 'text',
 				'default' => 'localhost',
 		),
 		'DB_Name' => array(
-				'description' => 'Database name of the FOP2 database. Only required when the `Native IssabelPBX Connection` above is not enabled.',
+				'description' => 'Database name of the FOP2 database. Only required when the `Native TlaniaPBX Connection` above is not enabled.',
 				'type' => 'text',
 				'default' => 'fop2',
 		),
 		'DB_User' => array(
-				'description' => 'Username used to connect to the FOP2 database. Only required when the `Native IssabelPBX Connection` above is not enabled.',
+				'description' => 'Username used to connect to the FOP2 database. Only required when the `Native TlaniaPBX Connection` above is not enabled.',
 				'type' => 'text',
 				'default' => 'root',
 		),
 		'DB_Password' => array(
-				'description' => 'Password used to connect to the FOP2 database. Only required when the `Native IssabelPBX Connection` above is not enabled.',
+				'description' => 'Password used to connect to the FOP2 database. Only required when the `Native TlaniaPBX Connection` above is not enabled.',
 				'type' => 'password',
 				'default' => 'passw0rd',
 		),
@@ -83,8 +83,8 @@ class FOP2_Phonebook extends superfecta_base {
 		$regex = $regex.(substr($thenumber,-1))."([^0-9]+|$)";
 
 
-		// Two different access methods to database. It was discovered that if IssabelPBX mysql credentials are used in Superfecta, it would error out because of the mysql_close line
-		if ($run_param['Use_Native_IssabelPBX_Connection'] != 'on') {
+		// Two different access methods to database. It was discovered that if TlaniaPBX mysql credentials are used in Superfecta, it would error out because of the mysql_close line
+		if ($run_param['Use_Native_TlaniaPBX_Connection'] != 'on') {
 			$sql_params[':regex'] = $regex;
 			$wquery_string = 'SELECT firstname, lastname, company FROM visual_phonebook WHERE (phone1 REGEXP :regex) OR (phone2 REGEXP :regex) ORDER BY id DESC';
 			//  Connect to database using user mysql settings
@@ -119,8 +119,8 @@ class FOP2_Phonebook extends superfecta_base {
 			}
 		} else {
 			global $db;
-			// search database using IssabelPBX settings
-			$this->DebugPrint("Connecting to Database with native IssabelPBX credentials ....");
+			// search database using TlaniaPBX settings
+			$this->DebugPrint("Connecting to Database with native TlaniaPBX credentials ....");
 			$wquery_string = "SELECT firstname, lastname, company FROM visual_phonebook WHERE (phone1 REGEXP '".$db->escapeSimple($regex)."') OR (phone2 REGEXP '".$db->escapeSimple($regex)."') ORDER BY id DESC";
 			$wquery_row = sql($wquery_string, "getAll", DB_FETCHMODE_ASSOC);
 			if (is_array($wquery_row)) {

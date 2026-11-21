@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for fw_langpacks
+# TlaniaPBX language template for fw_langpacks
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
@@ -28,7 +28,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-msgid "IssabelPBX Localization Updates"
+msgid "TlaniaPBX Localization Updates"
 msgstr ""
 
 msgid "Admin"
@@ -36,7 +36,7 @@ msgstr ""
 
 msgid ""
 "This module provides a facility to install new and updated localization "
-"translations for all components in IssabelPBX. Localization i18n translations "
+"translations for all components in TlaniaPBX. Localization i18n translations "
 "are still kept with each module and other components such as the User Portal "
 "(ARI). This provides an easy ability to bring all components up-to-date "
 "without the need of publishing dozens of modules for every minor change. The "

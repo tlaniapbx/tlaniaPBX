@@ -29,5 +29,5 @@ No hay Asterisk, MariaDB, Apache ni PHP instalados.
 Directorio de trabajo:
 
 ```sh
-mkdir -p /root/issabel-install
+mkdir -p /root/tlania-install
 ```

@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 //solo para traducción
 if (false) {
@@ -36,7 +36,7 @@ $sql[]='CREATE TABLE IF NOT EXISTS `fax_users` (
 foreach ($sql as $statement){
 	$check = $db->query($statement);
 	if (DB::IsError($check)){
-		die_issabelpbx( "Can not execute $statement : " . $check->getMessage() .  "\n");
+		die_tlaniapbx( "Can not execute $statement : " . $check->getMessage() .  "\n");
 	}
 }
 
@@ -110,7 +110,7 @@ if(isset($sql)){
 	foreach ($sql as $statement){
 		$check = $db->query($statement);
 		if (DB::IsError($check)){
-			die_issabelpbx( "Can not execute $statement : " . $check->getMessage() .  "\n");
+			die_tlaniapbx( "Can not execute $statement : " . $check->getMessage() .  "\n");
 		}
 	}
 }
@@ -164,7 +164,7 @@ if(!DB::IsError($legacy_settings)) {
 	$result = $db->executeMultiple($compiled,$global_migrate);
 	if(DB::IsError($result)) {
     out(__("failed"));
-		die_issabelpbx( "Fatal error during migration: " . $result->getMessage() .  "\n");
+		die_tlaniapbx( "Fatal error during migration: " . $result->getMessage() .  "\n");
 	} else {
     out(__("migrated"));
   }
@@ -228,7 +228,7 @@ if(!DB::IsError($legacy_settings)) {
     }
 		if(!empty($insert_array) && DB::IsError($result)) {
       out("Fatal error migrating to fax module..legacy data retained in incoming and globals tables");
-		  die_issabelpbx( "Fatal error during migration: " . $result->getMessage() .  "\n");
+		  die_tlaniapbx( "Fatal error during migration: " . $result->getMessage() .  "\n");
 		} else {
 			$migrate_array = array('faxexten', 'faxemail', 'wait', 'answer');
 			foreach ($migrate_array as $field) {
@@ -300,7 +300,7 @@ if (!array_key_exists('faxattachformat', $fields)){
 	}
 }
 
-$set['value'] = 'IssabelPBX';
+$set['value'] = 'TlaniaPBX';
 $set['defaultval'] =& $set['value'];
 $set['readonly'] = 1;
 $set['hidden'] = 1;
@@ -310,6 +310,6 @@ $set['emptyok'] = 0;
 $set['name'] = 'tiff2pdf Author';
 $set['description'] = "Author to pass to tiff2pdf's -a option";
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf =& issabelpbx_conf::create();
-$issabelpbx_conf->define_conf_setting('PDFAUTHOR', $set, true);
+$tlaniapbx_conf =& tlaniapbx_conf::create();
+$tlaniapbx_conf->define_conf_setting('PDFAUTHOR', $set, true);
 ?>

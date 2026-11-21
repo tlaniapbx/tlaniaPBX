@@ -7,12 +7,12 @@
  *     al de la base de datos. initial_settings.csv lleva la misma regla como
  *     expresión regular de validación de ambos ajustes.
  *  2. amportal_generate() -> amportal.conf -> todo lector devuelve el valor
- *     exactamente: load_amportal_conf de issabelpbx_engine (ejecutado en bash),
- *     el cargador de apply_conf.sh y cada copia de issabelpbx_amportal_setting() de
+ *     exactamente: load_amportal_conf de tlaniapbx_engine (ejecutado en bash),
+ *     el cargador de apply_conf.sh y cada copia de tlaniapbx_amportal_setting() de
  *     los AGI (barras invertidas, comillas, espacios, $ & ! # ' y UTF-8).
  *  3. phpagi.conf escrito por phpagiconf_gen_conf() es leído de vuelta por el
  *     AGI_AsteriskManager de phpagi con el secreto y el usuario exactos.
- *  4. issabelpbx-mysql-lookup.php: un valor de canal sustituido fuera de una
+ *  4. tlaniapbx-mysql-lookup.php: un valor de canal sustituido fuera de una
  *     cadena SQL entrecomillada se convierte en un literal entrecomillado, nunca en código SQL.
  *
  * Usage: php framework/tests/ami_password_special_chars_test.php
@@ -59,18 +59,18 @@ $passwords = array(
 	'a\\ b', '\\', 'x\\', '\\"', "t\tab", '${HOME}', '$(id)', '`id`', 'a=b', '#start', 'plain',
 );
 
-/* ---- issabelpbx_conf con stubs (sin base de datos) ---------------------------- */
+/* ---- tlaniapbx_conf con stubs (sin base de datos) ---------------------------- */
 
 $ami_calls = array();
 $amp_conf = array();
 function __($s) { return $s; }
-function issabelpbx_log($level, $msg) { }
-function die_issabelpbx($msg) { throw new Exception($msg); }
+function tlaniapbx_log($level, $msg) { }
+function die_tlaniapbx($msg) { throw new Exception($msg); }
 function ipbx_ami_update($user = false, $pass = false, $wt = false) {
 	global $ami_calls;
 	$ami_calls[] = array($user, $pass);
 }
-require $fw.'/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php';
+require $fw.'/amp_conf/htdocs/admin/libraries/tlaniapbx_conf.class.php';
 
 $csv = array();
 foreach (file($fw.'/initial_settings.csv') as $line) {
@@ -80,7 +80,7 @@ foreach (file($fw.'/initial_settings.csv') as $line) {
 
 function make_conf(array $values) {
 	global $csv;
-	$r = new ReflectionClass('issabelpbx_conf');
+	$r = new ReflectionClass('tlaniapbx_conf');
 	$c = $r->newInstanceWithoutConstructor();
 	$c->conf = array();
 	$c->db_conf_store = array();
@@ -135,7 +135,7 @@ foreach (array('AMPMGRPASS', 'AMPMGRUSER') as $k) {
 
 /* ---- 2. ida y vuelta de amportal.conf ----------------------------------------- */
 
-$engine = $fw.'/amp_conf/bin/issabelpbx_engine';
+$engine = $fw.'/amp_conf/bin/tlaniapbx_engine';
 $apply = $fw.'/apply_conf.sh';
 $extract = function ($file, array $names) {
 	$src = file_get_contents($file);
@@ -149,7 +149,7 @@ $extract = function ($file, array $names) {
 };
 $engine_fn = $extract($engine, array('ipbx_setting_name_allowed', 'load_amportal_conf'));
 $apply_fn = $extract($apply, array('set_setting', 'amportal_conf_value', 'load_amportal_conf'));
-check('issabelpbx_engine: load_amportal_conf extracted', strpos($engine_fn, 'load_amportal_conf()') !== false);
+check('tlaniapbx_engine: load_amportal_conf extracted', strpos($engine_fn, 'load_amportal_conf()') !== false);
 check('apply_conf.sh: load_amportal_conf extracted', strpos($apply_fn, 'load_amportal_conf()') !== false);
 file_put_contents("$tmp/engine.sh", $engine_fn.'load_amportal_conf "$1" AMPMGRPASS; printf "%s" "$AMPMGRPASS"'."\n");
 file_put_contents("$tmp/apply.sh", $apply_fn.'load_amportal_conf "$1"; printf "%s" "$AMPMGRPASS"'."\n");
@@ -162,13 +162,13 @@ $readers = array(
 	'queues/agi-bin/queue_devstate.agi',
 	'trunkbalance/agi-bin/sqltrunkbal.php',
 	'pbdirectory/agi-bin/pbdirectory',
-	'framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php',
+	'framework/amp_conf/agi-bin/tlaniapbx-mysql-lookup.php',
 );
-$block_re = '/^if \(!function_exists\(\'issabelpbx_amportal_setting\'\)\) \{\n.*?^\}\n/ms';
+$block_re = '/^if \(!function_exists\(\'tlaniapbx_amportal_setting\'\)\) \{\n.*?^\}\n/ms';
 foreach ($readers as $i => $f) {
 	preg_match($block_re, (string) @file_get_contents($repo.'/'.$f), $m);
 	file_put_contents("$tmp/reader$i.php", '<?php '.(isset($m[0]) ? $m[0] : '').
-		'echo base64_encode(issabelpbx_amportal_setting("AMPMGRPASS", $argv[1]));'."\n");
+		'echo base64_encode(tlaniapbx_amportal_setting("AMPMGRPASS", $argv[1]));'."\n");
 }
 
 /* Los demás lectores de amportal.conf deben decodificar las mismas secuencias de escape: el
@@ -183,7 +183,7 @@ foreach (array('install_amportal_unescape', 'install_parse_amportal_conf') as $f
 }
 file_put_contents("$tmp/install_amp_reader.php", '<?php function out($s) { } '.$ia_fns.
 	'$c = install_parse_amportal_conf($argv[1]); echo base64_encode(isset($c["AMPMGRPASS"]) ? $c["AMPMGRPASS"] : "");'."\n");
-$tts_src = (string) @file_get_contents($repo.'/tts/agi-bin/issabel-tts.agi');
+$tts_src = (string) @file_get_contents($repo.'/tts/agi-bin/tlania-tts.agi');
 $tts_fns = '';
 foreach (array('tts_amportal_unescape', 'parse_amportal_conf') as $fn) {
 	if (preg_match('/^function '.$fn.'\(.*?^}\n/ms', $tts_src, $mm)) {
@@ -204,7 +204,7 @@ foreach ($passwords as $n => $pw) {
 	$label = show($pw);
 
 	list($rc, $out) = run(array('bash', "$tmp/engine.sh", $file));
-	check("$label: issabelpbx_engine load_amportal_conf reads it back", $rc === 0 && $out === $pw, show($out));
+	check("$label: tlaniapbx_engine load_amportal_conf reads it back", $rc === 0 && $out === $pw, show($out));
 
 	if (strpos($pw, ';') === false) { // apply_conf.sh se detiene en ';' (rechazado de todos modos para AMI)
 		list($rc, $out) = run(array('bash', "$tmp/apply.sh", $file));
@@ -218,7 +218,7 @@ foreach ($passwords as $n => $pw) {
 			$got[$f] = base64_decode($out);
 		}
 	}
-	check("$label: every issabelpbx_amportal_setting() copy reads it back", empty($got), show($got));
+	check("$label: every tlaniapbx_amportal_setting() copy reads it back", empty($got), show($got));
 	if (strpos($pw, ';') === false && strpos($pw, '#') === false) { // estos lectores se detienen en ';' (y los de tts/perl en '#')
 		list($rc, $out) = run(array(PHP_BINARY, "$tmp/install_amp_reader.php", $file));
 		check("$label: install_amp install_parse_amportal_conf reads it back", base64_decode($out) === $pw, show(base64_decode($out)));
@@ -236,8 +236,8 @@ check('amportal_generate: a value without special characters is written unchange
 
 /* ---- 3. phpagi.conf ------------------------------------------------------- */
 
-if (!defined('ISSABELPBX_IS_AUTH')) {
-	define('ISSABELPBX_IS_AUTH', true);
+if (!defined('TLANIAPBX_IS_AUTH')) {
+	define('TLANIAPBX_IS_AUTH', true);
 }
 class FakePhpagiDb {
 	public $row;
@@ -273,7 +273,7 @@ foreach ($passwords as $n => $pw) {
 
 /* ---- 4. marcadores de posición de mysql lookup ---------------------------------------- */
 
-require_once $fw.'/amp_conf/agi-bin/issabelpbx-mysql-lookup.php';
+require_once $fw.'/amp_conf/agi-bin/tlaniapbx-mysql-lookup.php';
 $hostile = "1 OR 1=1 -- '\"`\n";
 $resolve = function ($t) use ($hostile) { return $hostile; };
 $escape = function ($s) { return addcslashes($s, "\\'\"\n\r\0\x1a"); };
@@ -293,7 +293,7 @@ $cases = array(
 	array('a--b is not a comment', "SELECT 5--[NUMBER]", "SELECT 5--'$esc'"),
 );
 foreach ($cases as $case) {
-	$q = issabelpbx_mysql_lookup_build_query(issabelpbx_mysql_lookup_template('cidlookup', $case[1]), $resolve, $escape);
+	$q = tlaniapbx_mysql_lookup_build_query(tlaniapbx_mysql_lookup_template('cidlookup', $case[1]), $resolve, $escape);
 	check('mysql lookup: '.$case[0], $q === $case[2], show($q));
 }
 

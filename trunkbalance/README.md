@@ -1,7 +1,7 @@
-The IssabelPBX Trunk Balancing Module
+The TlaniaPBX Trunk Balancing Module
 =====================================
 
-The IssabelPBX Trunk Balancing module can be used to limit usage of IssabelPBX trunks after defined thresholds
+The TlaniaPBX Trunk Balancing module can be used to limit usage of TlaniaPBX trunks after defined thresholds
 have been exceeded or to balance usage over multiple trunks. This module is used primarily to help users
 create a "least-cost" route environment. 
 
@@ -12,7 +12,7 @@ Manually download the latest version of the module tarball from here:
 
 http://pbxossa.org/files/trunkbalance/
 
-Don't decompress the archive. In IssabelPBX, Module Admin, upload modules, browse to the tarball and upload
+Don't decompress the archive. In TlaniaPBX, Module Admin, upload modules, browse to the tarball and upload
 it to the PBX. The module will now be available to install/disable/uninstall in module admin like any other module.
 
 Wiki:

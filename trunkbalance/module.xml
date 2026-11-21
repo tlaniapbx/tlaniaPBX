@@ -9,7 +9,7 @@
     <repo>extended</repo>
     <category>Advanced</category>
     <changelog>
-        *1.1.6* Revised to work with IssabelPBX 2.12.0.0
+        *1.1.6* Revised to work with TlaniaPBX 2.12.0.0
         *1.1.5* Accept Self Signed Certs in URL
         *1.1.4* Remove auto check for updates
         *1.1.2* Added trunk disable toggle
@@ -24,7 +24,7 @@
         *0.0.4* added time condition
         *0.0.3.3* bug fix
         *0.0.3.2* bug fix
-        *0.0.3* IssabelPBX 2.6 dependency
+        *0.0.3* TlaniaPBX 2.6 dependency
         *0.0.2* display bug with Freepbx 2.5; improved uninstall. 
         *0.0.1* alpha release
     </changelog>    

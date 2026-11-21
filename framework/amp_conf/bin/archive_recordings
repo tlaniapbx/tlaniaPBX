@@ -3,10 +3,10 @@
 // TODO: ¿sin módulos y sin manager?
 //
 //incluir bootstrap
-$bootstrap_settings['issabelpbx_auth'] = false;
+$bootstrap_settings['tlaniapbx_auth'] = false;
 $bootstrap_settings['cdrdb'] = true;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-	include_once('/etc/asterisk/issabelpbx.conf');
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+	include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 // TODO: codificado a mano, ¿sacar esto del bootstrap ahora?

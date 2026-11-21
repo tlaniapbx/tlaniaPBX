@@ -2,7 +2,7 @@
 #
 # For licensing information, please see the file named LICENSE located in the module directory
 #
-# IssabelPBX language template for pbdirectory
+# TlaniaPBX language template for pbdirectory
 # Copyright (C) 2008-2016 Sangoma, Inc.
 # Copyright 2013 Schmooze Com Inc
 #

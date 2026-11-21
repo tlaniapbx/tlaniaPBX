@@ -30,12 +30,12 @@ if($amp_conf["AMPDBENGINE"] == "mysql" || $amp_conf["AMPDBENGINE"] == "mysqli") 
 ";
 	$check = $db->query($sql);
 	if(DB::IsError($check)) {
-		die_issabelpbx(__("Can not create Google Voice/Motif table"));
+		die_tlaniapbx(__("Can not create Google Voice/Motif table"));
 	} else {
 		out("Database table for Google Voice/Motif installed");
 	}
 } else {
-	die_issabelpbx(__("Unknown/Not Supported database type: ".$amp_conf["AMPDBENGINE"]));
+	die_tlaniapbx(__("Unknown/Not Supported database type: ".$amp_conf["AMPDBENGINE"]));
 }
 
 out('Updating Route Settings');
@@ -64,7 +64,7 @@ if (!$db->getAll('SHOW COLUMNS FROM motif WHERE FIELD = "statusmessage"')) {
 
 if(file_exists($amp_conf['ASTETCDIR'].'/rtp.conf') && !is_link($amp_conf['ASTETCDIR'].'/rtp.conf')) {
 	$rtp_contents = file_get_contents($amp_conf['ASTETCDIR'].'/rtp.conf');
-	if(preg_match('/rtp settings are defined in the chan_motif issabelpbx module/i',$rtp_contents)) {
+	if(preg_match('/rtp settings are defined in the chan_motif tlaniapbx module/i',$rtp_contents)) {
 		out('Removing old motif controlled rtp.conf file');
 		unlink($amp_conf['ASTETCDIR'].'/rtp.conf');
 	}

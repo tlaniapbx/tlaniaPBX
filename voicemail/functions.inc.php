@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2006-2013 Schmooze Com Inc.
 //
 
@@ -169,7 +169,7 @@ function voicemail_get_config($engine) {
             $settings = voicemail_admin_get();
             foreach ($settings as $k => $v) {
                 $ext->addGlobal($k, $v);
-                // Nunca mostrar credenciales en la consola ni en issabelpbx.log; el global conserva el valor real.
+                // Nunca mostrar credenciales en la consola ni en tlaniapbx.log; el global conserva el valor real.
                 $shown = preg_match('/PASS|SECRET/i', $k) ? '********' : $v;
                 out(sprintf(__("Added to globals: %s"),"$k = $shown"));
             }
@@ -837,7 +837,7 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
     //comprobar si el buzón VM ya existe
     if ( voicemail_mailbox_get($mbox) != null ) {
         trigger_error("Voicemail mailbox '$mbox' already exists, call to voicemail_mailbox_add failed");
-        die_issabelpbx('voicemail_mailbox_add failed: the voicemail mailbox already exists');
+        die_tlaniapbx('voicemail_mailbox_add failed: the voicemail mailbox already exists');
     }
     
     $uservm = voicemail_getVoicemail();
@@ -949,7 +949,7 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
 
 function voicemail_check_correct_voicemailconf() {
     // La instalación de Asterisk puede escribir un voicemail.conf con datos de ejemplo; queremos reemplazarlo por 
-    // el archivo .template de issabelPBX
+    // el archivo .template de tlaniaPBX
     global $amp_conf;
 
     $vmtemplate = rtrim($amp_conf["ASTETCDIR"],"/")."/voicemail.conf.template";
@@ -968,7 +968,7 @@ function voicemail_saveVoicemail($vmconf) {
     global $amp_conf;
 
     // por si alguien intenta ser astuto y no llama primero a getVoicemail()..
-    if ($vmconf == null) die_issabelpbx('Error: Trying to write null Voicemail file! I refuse to contiune!');
+    if ($vmconf == null) die_tlaniapbx('Error: Trying to write null Voicemail file! I refuse to contiune!');
     
     // sí, esto está fijo en el código.. ¿es algo malo?
     write_voicemailconf(rtrim($amp_conf["ASTETCDIR"],"/")."/voicemail.conf", $vmconf, $section);

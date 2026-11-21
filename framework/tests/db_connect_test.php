@@ -1,7 +1,7 @@
 <?php
 /*
- * Prueba determinista del reporte de errores de issabelpbx_db::connect()
- * (libraries/issabelpbx_DB.php) con PEAR DB incluido: un DSN que nombra un
+ * Prueba determinista del reporte de errores de tlaniapbx_db::connect()
+ * (libraries/tlaniapbx_DB.php) con PEAR DB incluido: un DSN que nombra un
  * driver no instalado debe dar un DB_Error sin mensajes de PHP y
  * sin imprimir la contraseña, tanto para DSN en arreglo como en cadena.
  *
@@ -22,7 +22,7 @@ set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 $libraries = __DIR__.'/../amp_conf/htdocs/admin/libraries';
 set_include_path($libraries.'/pear'.PATH_SEPARATOR.get_include_path());
 require_once 'DB.php';
-require_once $libraries.'/issabelpbx_DB.php';
+require_once $libraries.'/tlaniapbx_DB.php';
 
 $failures = 0;
 function check($name, $ok, $detail = '') {
@@ -47,7 +47,7 @@ $dsns = array(
 
 foreach ($dsns as $label => $dsn) {
 	$php_messages = array();
-	$db = issabelpbx_db::connect($dsn);
+	$db = tlaniapbx_db::connect($dsn);
 	$is_error = is_object($db) && DB::isError($db);
 	check("$label: missing driver returns DB_Error", $is_error, is_object($db) ? get_class($db) : gettype($db));
 	$text = $is_error ? $db->getMessage().' '.$db->getUserInfo().' '.$db->getDebugInfo() : '';
@@ -62,7 +62,7 @@ foreach ($dsns as $label => $dsn) {
 // contraseña de un DSN en cadena en la información de usuario del error.
 if (extension_loaded('mysqli')) {
 	$php_messages = array();
-	$db = issabelpbx_db::connect("mysqli://asteriskuser:$secret@127.0.0.1:1/asterisk");
+	$db = tlaniapbx_db::connect("mysqli://asteriskuser:$secret@127.0.0.1:1/asterisk");
 	$is_error = is_object($db) && DB::isError($db);
 	check('string DSN: refused connection returns DB_Error', $is_error, is_object($db) ? get_class($db) : gettype($db));
 	$text = $is_error ? $db->getMessage().' '.$db->getUserInfo().' '.$db->getDebugInfo() : '';
@@ -72,14 +72,14 @@ if (extension_loaded('mysqli')) {
 	echo "SKIP: mysqli extension not loaded, refused-connection case not run\n";
 }
 
-// db_connect.php debe dividir AMPDBHOST con issabelpbx_db_host_dsn() (compartido
+// db_connect.php debe dividir AMPDBHOST con tlaniapbx_db_host_dsn() (compartido
 // con la conexión CDR): unix(socket), [ipv6]:puerto, [ipv6], host:puerto y
 // un host simple. Nada escucha en las direcciones usadas, la conexión falla
-// y die_issabelpbx() (simulado para lanzar excepción) detiene el include; se inspecciona el DSN
+// y die_tlaniapbx() (simulado para lanzar excepción) detiene el include; se inspecciona el DSN
 // en arreglo que construyó.
 if (extension_loaded('mysqli')) {
-	if (!function_exists('die_issabelpbx')) {
-		function die_issabelpbx($text) { throw new RuntimeException((string) $text); }
+	if (!function_exists('die_tlaniapbx')) {
+		function die_tlaniapbx($text) { throw new RuntimeException((string) $text); }
 	}
 	function db_connect_datasource($host, &$died) {
 		global $libraries, $secret;
@@ -95,8 +95,8 @@ if (extension_loaded('mysqli')) {
 		return $datasource;
 	}
 	$hosts = array(
-		'unix(socket)' => array('unix(/nonexistent/issabelpbx-test.sock)',
-			array('protocol' => 'unix', 'hostspec' => 'localhost', 'socket' => '/nonexistent/issabelpbx-test.sock')),
+		'unix(socket)' => array('unix(/nonexistent/tlaniapbx-test.sock)',
+			array('protocol' => 'unix', 'hostspec' => 'localhost', 'socket' => '/nonexistent/tlaniapbx-test.sock')),
 		'[ipv6]:port'  => array('[::1]:1', array('hostspec' => '::1', 'port' => 1)),
 		'bare [ipv6]'  => array('[::1]', array('hostspec' => '::1')),
 		'host:port'    => array('127.0.0.1:1', array('hostspec' => '127.0.0.1', 'port' => 1)),

@@ -1,13 +1,13 @@
 # CHANGELOG — programa de modernización Tlania
 
-Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
+Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/tlaniapbx-el10.md`, no se duplica aquí.
 
 ## [1.3.1] — 2026-11-20 — Migración: avisos al restaurar un respaldo antiguo, y log de Asterisk sin ruido
 
 - **Respaldo sintético estilo EL8 restaurado en la VM** (ver MIGRATION_GUIDE.md §3.2): el restore funciona, pero dejaba sin aviso las extensiones y troncales `chan_sip` (sin endpoint PJSIP) y el dialplan custom con `Macro()`. `backupengine` ahora lo avisa (`system 5.0.0-24`); no reescribe nada.
 - **Log de Asterisk sin `tries to include nonexistent context`** (`2.12.0-20`): cada contexto generado incluye su `-custom` y varios módulos incluyen contextos que solo existen con colas, conferencias o grupos, así que cada recarga dejaba entre 8 y 20 avisos (decenas de miles de líneas al día). El generador crea un encabezado vacío para los includes que nadie define y `extensions.conf` trae los suyos. De paso, `callforward` y `parking` construyen los hints de dispositivo también para PJSIP (antes solo `sip` e `iax2`). Medido en la VM: 0 avisos por recarga.
-- **`sip2pjsip`: conversor de dispositivos `chan_sip` a PJSIP** (`2.12.0-22`, `/usr/libexec/issabelpbx/sip2pjsip`): simulación por defecto, `--apply` guarda las filas originales y convierte en una transacción; probado en la VM hasta el registro SIP con el secreto original. El aviso de `backupengine` (`system 5.0.0-25`) lo menciona. No convierte troncales. Desde `2.12.0-23` la actualización del paquete lo ejecuta (`--upgrade`: plan en `/var/log/asterisk/sip2pjsip-<fecha>.log`, aplica solo si hay algo que convertir, aviso en el dashboard con los ids omitidos; idempotente).
-- **`res_phoneprov` descargado** (`2.12.0-21`): ningún módulo usa el provisionamiento HTTP de Asterisk (los teléfonos van por `endpointconfig2`) y sin `serveraddr` avisaba en cada carga. `modules.conf` descarga `res_phoneprov.so` y `res_pjsip_phoneprov_provider.so`; un sitio que lo quiera lo reactiva con `load =>` en `modules_custom.conf`. Solo aplica a instalaciones nuevas o con `modules.conf` sin modificar. Quedan, a propósito, los avisos de arranque de `res_hep` (desactivado por diseño) y el override `macro-hangupcall` de Issabel.
+- **`sip2pjsip`: conversor de dispositivos `chan_sip` a PJSIP** (`2.12.0-22`, `/usr/libexec/tlaniapbx/sip2pjsip`): simulación por defecto, `--apply` guarda las filas originales y convierte en una transacción; probado en la VM hasta el registro SIP con el secreto original. El aviso de `backupengine` (`system 5.0.0-25`) lo menciona. No convierte troncales. Desde `2.12.0-23` la actualización del paquete lo ejecuta (`--upgrade`: plan en `/var/log/asterisk/sip2pjsip-<fecha>.log`, aplica solo si hay algo que convertir, aviso en el dashboard con los ids omitidos; idempotente).
+- **`res_phoneprov` descargado** (`2.12.0-21`): ningún módulo usa el provisionamiento HTTP de Asterisk (los teléfonos van por `endpointconfig2`) y sin `serveraddr` avisaba en cada carga. `modules.conf` descarga `res_phoneprov.so` y `res_pjsip_phoneprov_provider.so`; un sitio que lo quiera lo reactiva con `load =>` en `modules_custom.conf`. Solo aplica a instalaciones nuevas o con `modules.conf` sin modificar. Quedan, a propósito, los avisos de arranque de `res_hep` (desactivado por diseño) y el override `macro-hangupcall` de Tlania.
 
 ## [1.3.0] — 2026-11-19 — Tlania: basada en Issabel, comentarios en español, tema `tenant` eliminado
 
@@ -25,13 +25,13 @@ Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commit
 Commits citados como `repo hash`.
 
 **Validación en el servidor real (VM AlmaLinux 10.3, SELinux enforcing)**
-- Batería de punta a punta para un servidor instalado (`issabelPBX c6a5da65`, `fa0a368f`, `ecc075bf`, `b009ff43`, `5db97e3d`): GUI, llamadas, CDR, grabaciones, servicios, webmail y SELinux. Etapa 11 sin falsos negativos por contadores de nftables (`24eb2f8b`). La extensión del teléfono físico (7904) queda fuera del rango de prueba (`69254706`).
+- Batería de punta a punta para un servidor instalado (`tlaniaPBX c6a5da65`, `fa0a368f`, `ecc075bf`, `b009ff43`, `5db97e3d`): GUI, llamadas, CDR, grabaciones, servicios, webmail y SELinux. Etapa 11 sin falsos negativos por contadores de nftables (`24eb2f8b`). La extensión del teléfono físico (7904) queda fuera del rango de prueba (`69254706`).
 - Validados con llamadas reales: `Alert-Info` en los INVITE (TD-30), fax con identificador de llamada hostil (TD-17), `cbmysql.conf` inerte (TD-12).
 - SELinux: prosody y el helper de fail2ban (`framework 61356eb`), desinstalación limpia (`fd1198f`), montajes FAT del spool (`storage 067256d`).
 - php-fpm se recarga cuando un paquete instala archivos web (`framework 08e7da8`); el reloj de rpm dejaba código viejo en opcache.
 
-**issabelPBX**
-- `install_amp` instala 76 de los 78 módulos (16 nuevos; una sola vez en actualizaciones); 12 páginas que el login de Issabel no mostraba (TD-55, `d508a161`). `installed-config.md5` con modo fijo (`ea12e217`).
+**tlaniaPBX**
+- `install_amp` instala 76 de los 78 módulos (16 nuevos; una sola vez en actualizaciones); 12 páginas que el login de Tlania no mostraba (TD-55, `d508a161`). `installed-config.md5` con modo fijo (`ea12e217`).
 - Dashboard: refresco AJAX roto y tasas de red en 0 con refresco ≥ 10 s (TD-14, `3326c684`, `3782f837`).
 - Traducciones con `%S` que mataban páginas en PHP 8; `%S` en el changelog del spec que rompía rpmbuild (`3326c684`, `2fd4849a`, `6880e5cf`).
 - Paging bajo Gosub, retorno de IVR, PJSIP TLS en 5061 (`6d997087`, `030fbf66`); CEL con MariaDB estricta (`46602d5b`); troncales PJSIP con registro (`bca5c241`); grabaciones solo con id entero (`1771f5d9`).
@@ -45,7 +45,7 @@ Commits citados como `repo hash`.
 **Seguridad y firewall**
 - Reglas nuevas antes del reject final; reglas SIP TCP/TLS en actualizaciones (`security 0a3f4a2`, `b76254f`, `cfcb831`).
 - Portknock: los scripts de root no abren bases de asterisk (`security 29790ee`); IPv4 detrás de PPP (`portknock e0efc48`, licencia GPLv3).
-- Cambio de contraseña de base de datos con vuelta atrás (`security 5216824`); hardware_detector sin seguir symlinks y DHCP solo-teléfonos cerrado (`system 41559d0`, `053557b`); acceso directo a issabelPBX bloqueado cuando está deshabilitado (`pbx 9253142`); invitaciones de Meet limitadas (`extras edf6f61`); contactos privados (`agenda 10f303c`).
+- Cambio de contraseña de base de datos con vuelta atrás (`security 5216824`); hardware_detector sin seguir symlinks y DHCP solo-teléfonos cerrado (`system 41559d0`, `053557b`); acceso directo a tlaniaPBX bloqueado cuando está deshabilitado (`pbx 9253142`); invitaciones de Meet limitadas (`extras edf6f61`); contactos privados (`agenda 10f303c`).
 
 **Teléfonos (endpointconfig2)**
 - Grandstream actuales y GXP16xx detectados, `Referer` en su interfaz JSON, servidores de respaldo limpiados al aprovisionar (`f758733`, `21fecd6`, `79c6937`); sesión liberada durante los event streams (`fd142a7`).
@@ -55,8 +55,8 @@ Commits citados como `repo hash`.
 - Traducciones al portugués que no compilaban (`security ae8d2ab`, `reports b942d4d`); colores del visor de log (`reports 66a5d98`); varios fixes menores (`security 3b59265`, `system dc5903f`, `pbx 464bfc9`).
 
 **Empaquetado y CI**
-- Actualizaciones de RPM que salteaban las migraciones de base de datos (`endpointconfig2 65a7ec0`, `agenda 9fcf2bb`); `reports` requiere `issabel-pbx` (`d7a462b`).
-- CI propia en los 19 forks: RPM y pruebas en `almalinux:10` en cada push a `main`, PHP 8.5 y bajo pedido 8.3 (ver TEST_PLAN.md). Destapó pruebas que solo pasaban en la máquina de desarrollo (`pbx 8c543dd`, `reports 03813d3`, `prosody-auth 4972011`, `issabelPBX 80f4dada`).
+- Actualizaciones de RPM que salteaban las migraciones de base de datos (`endpointconfig2 65a7ec0`, `agenda 9fcf2bb`); `reports` requiere `tlania-pbx` (`d7a462b`).
+- CI propia en los 19 forks: RPM y pruebas en `almalinux:10` en cada push a `main`, PHP 8.5 y bajo pedido 8.3 (ver TEST_PLAN.md). Destapó pruebas que solo pasaban en la máquina de desarrollo (`pbx 8c543dd`, `reports 03813d3`, `prosody-auth 4972011`, `tlaniaPBX 80f4dada`).
 
 ## [1.1.0] — 2026-11-18 — Contraseñas, jQuery 3 y endurecimiento
 

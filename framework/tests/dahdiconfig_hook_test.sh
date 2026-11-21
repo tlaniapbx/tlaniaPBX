@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Prueba determinista del hook del motor de dahdiconfig (I104):
-#  - el paquete lo instala con propietario root en /usr/libexec/issabelpbx, el
+#  - el paquete lo instala con propietario root en /usr/libexec/tlaniapbx, el
 #    único directorio desde el que el motor carga hooks como root;
 #  - como root, DAHDIEXEC (un ajuste escribible por asterisk) se ejecuta solo cuando él y
 #    los directorios que lo contienen son de root y no escribibles por otros;
@@ -15,8 +15,8 @@
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
 
 here=$(cd "$(dirname "$0")" && pwd)
-spec="${IPBX_TEST_SPEC:-$here/../../issabelPBX.spec}"
-hook="${IPBX_TEST_HOOK:-$here/../../dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig}"
+spec="${IPBX_TEST_SPEC:-$here/../../tlaniaPBX.spec}"
+hook="${IPBX_TEST_HOOK:-$here/../../dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -32,9 +32,9 @@ check() { # name, condition result (0 = ok), detail
 }
 
 # --- especificación ---------------------------------------------------------------------
-grep -qE '^install -m 0755 dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig %\{buildroot\}%\{_libexecdir\}/issabelpbx/issabelpbx_engine_hook_dahdiconfig$' "$spec" &&
-	grep -qxF '%attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig' "$spec"
-check "spec: hook installed root:root 0755 into %{_libexecdir}/issabelpbx and listed in %files" $?
+grep -qE '^install -m 0755 dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig %\{buildroot\}%\{_libexecdir\}/tlaniapbx/tlaniapbx_engine_hook_dahdiconfig$' "$spec" &&
+	grep -qxF '%attr(0755,root,root) %{_libexecdir}/tlaniapbx/tlaniapbx_engine_hook_dahdiconfig' "$spec"
+check "spec: hook installed root:root 0755 into %{_libexecdir}/tlaniapbx and listed in %files" $?
 
 # --- comportamiento del hook -------------------------------------------------------------
 stub="$tmp/stub"; mkdir -p "$stub"

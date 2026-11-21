@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for printextensions
+# TlaniaPBX language template for printextensions
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
@@ -43,7 +43,7 @@ msgid "Extension"
 msgstr ""
 
 #: page.printextensions.php:55
-msgid "IssabelPBX Extension Layout"
+msgid "TlaniaPBX Extension Layout"
 msgstr ""
 
 #: page.printextensions.php:111

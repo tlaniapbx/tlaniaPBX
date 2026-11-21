@@ -1,7 +1,7 @@
 <?php
 /* $Id:$ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2018 Issabel Foundation.
 //    Copyright 2013 Schmooze Com Inc.
 //
@@ -661,13 +661,13 @@ function sipsettings_edit($sip_settings) {
         $compiled = $db->prepare('INSERT INTO `sipsettings` (`keyword`, `data`, `seq`, `type`) VALUES (?,?,?,?)');
         $result = $db->executeMultiple($compiled,$save_settings);
         if(DB::IsError($result)) {
-            die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to sipsettings table');
+            die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to sipsettings table');
         }
         if (!empty($save_to_admin)) {
             $compiled = $db->prepare("REPLACE INTO `admin` (`variable`, `value`) VALUES (?,?)");
             $result = $db->executeMultiple($compiled,$save_to_admin);
             if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to sipsettings table');
+                die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to sipsettings table');
             }
         }
 
@@ -682,7 +682,7 @@ function sipsettings_edit($sip_settings) {
                 $sql = "UPDATE sip SET data='".$bindport."' WHERE keyword='port' AND id='".$result['id']."'";
                 $results = $db->query($sql);
                 if (DB::IsError($results)) {
-                    die_issabelpbx($results->getMessage()."<br><br>".$sql);
+                    die_tlaniapbx($results->getMessage()."<br><br>".$sql);
                 }
             }
         }
@@ -832,14 +832,14 @@ function pjsipsettings_edit($pjsip_settings) {
         $compiled = $db->prepare('INSERT INTO `pjsipsettings` (`keyword`, `data`, `seq`, `type`) VALUES (?,?,?,?)');
         $result = $db->executeMultiple($compiled,$save_settings);
         if(DB::IsError($result)) {
-            die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to pjsipsettings table');
+            die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to pjsipsettings table');
         }
 
         if (!empty($save_to_admin)) {
             $compiled = $db->prepare("REPLACE INTO `admin` (`variable`, `value`) VALUES (?,?)");
             $result = $db->executeMultiple($compiled,$save_to_admin);
             if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to pjsipsettings table');
+                die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to pjsipsettings table');
             }
         }
 

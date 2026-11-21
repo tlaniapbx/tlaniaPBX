@@ -2,7 +2,7 @@
 /*
  * Prueba de regresión de las advertencias/obsolescencias de PHP 8 que el recorrido de
  * module_pages_test.sh (tests/web) encontró en los módulos por defecto una vez que las etiquetas
- * [PHP-WARNING]/[PHP-DEPRECATED] de issabelpbx.log se cotejaron. Cada
+ * [PHP-WARNING]/[PHP-DEPRECATED] de tlaniapbx.log se cotejaron. Cada
  * caso renderiza la página/vista o ejecuta la función generadora/de guardado con stubs
  * bajo E_ALL y comprueba que el resultado observable se mantiene:
  *
@@ -79,7 +79,7 @@ if ($case === null) {
 }
 
 /* ---- child ---- */
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 define('DB_FETCHMODE_ASSOC', 2);
 define('MODULE_STATUS_ENABLED', 2);
 function __($s) { return $s; }
@@ -126,7 +126,7 @@ $answers = array();
 $db = new StubDB();
 function sql($q, $type = 'query', $mode = null) { $GLOBALS['sqllog'][] = $q; return $type == 'getAll' ? array() : true; }
 function needreload() { }
-function die_issabelpbx($m = '') { echo "DIED: $m\n"; }
+function die_tlaniapbx($m = '') { echo "DIED: $m\n"; }
 function form_dropdown($n, $o = array(), $s = '', $x = '') { return "<select name='$n'></select>"; }
 function form_checkbox($d) { return '<input type="checkbox">'; }
 function form_label($l, $f = '') { return "<label>$l</label>"; }

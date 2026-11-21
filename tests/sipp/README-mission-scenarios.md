@@ -2,7 +2,7 @@
 
 `mission_scenarios.sh` ejecuta los escenarios de misión pendientes de la Fase 6
 (medios de 2 canales y DTMF) contra el proyecto compose dedicado
-`issabel-runtime` (`docker/tests/runtime-compose.yaml`), inmune al churn del lab
+`tlania-runtime` (`docker/tests/runtime-compose.yaml`), inmune al churn del lab
 compartido (TD-57), más los escenarios G (auth rechazada, misión 16), H
 (transferencia ciega, misión 9), I (saliente por troncal, misión 4), J
 (entrante por DID, misión 3), K (cola con agente, misión 7), L (música en
@@ -33,12 +33,12 @@ seguidas dan el mismo resultado).
 Se prueba la transferencia ciega por **SIP REFER** porque es el mecanismo que
 usan los teléfonos SIP reales (botón "Transfer") y ejercita la parte del
 producto que depende del dialplan generado: Asterisk (`res_pjsip_refer`)
-lleva al transferido al contexto de `TRANSFER_CONTEXT`, que IssabelPBX fija a
+lleva al transferido al contexto de `TRANSFER_CONTEXT`, que TlaniaPBX fija a
 `from-internal-xfer`; el escenario verifica que ese contexto sigue resolviendo
 extensiones tras el port `Macro`→`Gosub` (`602@from-internal-xfer` →
 `macro-exten-vm` → `macro-dial-one` → `PJSIP/602`). La transferencia por código
 DTMF (`##` de `features.conf`, opción `t/T` de Dial) depende de inband/RFC 4733
-desde un UAS sipp y no aporta cobertura adicional del dialplan de IssabelPBX.
+desde un UAS sipp y no aporta cobertura adicional del dialplan de TlaniaPBX.
 
 Asterisk 22+ **no envía BYE** al transferidor tras una transferencia ciega
 correcta: manda los NOTIFY sipfrag (100 Trying, 180 Ringing, 200 OK +
@@ -48,7 +48,7 @@ llegar NOTIFY.
 
 ### Troncal y ruta de prueba (I)
 
-`trunk_fixture apply|clean` arranca IssabelPBX con `/etc/issabelpbx.conf`
+`trunk_fixture apply|clean` arranca TlaniaPBX con `/etc/tlaniapbx.conf`
 dentro del contenedor (`php` como usuario `asterisk`) y llama a
 `core_trunks_backendAdd()`, `core_routing_addbyid()`, `core_trunks_del()` y
 `core_routing_delbyid()` (`core/functions.inc.php`) con el mismo `userconfig`
@@ -71,7 +71,7 @@ que construye `page.trunks.php` (`authentication=none`, `registration=none`,
   (`$server_hostport`, prueba `framework/tests/pjsip_trunk_port_test.php`),
   así que el escenario I lo prueba de punta a punta.
 
-Los IVR de IssabelPBX no ocupan extensión propia en `from-internal`; el fixture
+Los IVR de TlaniaPBX no ocupan extensión propia en `from-internal`; el fixture
 miscapp 6777 (→ `ivr-1,s,1`) es la ruta de acceso SIP para el escenario F. El
 miscapp exige además su fila en `featurecodes` (`miscapp_<id>`, habilitado) o
 `miscapps_list(true)` no lo genera (7777 colisiona con el echo-test de
@@ -218,7 +218,7 @@ troncal `batt-carrier` sin nombre `Battery carrier`, un patrón `0055501990`
 de otra ruta y una ruta entrante `0044401230` sin descripción `Battery DID`). La
 limpieza solo borra filas con esa marca (comparación NULL-safe `<=>`: una fila
 ajena sin descripción también bloquea). La clave root de MariaDB se lee y se usa
-dentro del contenedor (`/etc/issabel.conf`, `mysqlrootpwd`); nunca aparece en el
+dentro del contenedor (`/etc/tlania.conf`, `mysqlrootpwd`); nunca aparece en el
 argv del host.
 
 ## Uso
@@ -228,8 +228,8 @@ cd tests/sipp
 DOCKER="sudo docker" ./mission_scenarios.sh
 ```
 
-Requiere los contenedores `issabel-runtime-pbx-1` y `issabel-runtime-sipptest-1`
-del proyecto `issabel-runtime` en ejecución. Código de salida = número de
+Requiere los contenedores `tlania-runtime-pbx-1` y `tlania-runtime-sipptest-1`
+del proyecto `tlania-runtime` en ejecución. Código de salida = número de
 comprobaciones fallidas.
 
 ## Identificación de troncales sin autenticación (J0)

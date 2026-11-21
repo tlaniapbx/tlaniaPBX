@@ -1,5 +1,5 @@
 <?php 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /* $Id: page.daynight.php 3790 2007-02-16 18:52:53Z p_lindheimer $ */
 // Copyright 2022 Issabel Foundation
 

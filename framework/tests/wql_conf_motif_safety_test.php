@@ -25,7 +25,7 @@ $php_messages = 0;
 
 $version = '24.0.0'; // extensions.class.php y los ayudantes de módulos lo leen
 $repo = dirname(__DIR__, 2);
-define('ISSABELPBX_IS_AUTH', true); // guarda de include de functions.inc.php del módulo
+define('TLANIAPBX_IS_AUTH', true); // guarda de include de functions.inc.php del módulo
 require $repo.'/writequeuelog/functions.inc.php';
 require $repo.'/conferences/functions.inc.php';
 require $repo.'/motif/functions.inc.php';

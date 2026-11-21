@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for userman
+# TlaniaPBX language template for userman
 # Copyright (C) 2008, 2009, 2010 Bandwith.com
 #
 msgid ""
@@ -211,7 +211,7 @@ msgid "Admin"
 msgstr ""
 
 msgid ""
-"This Module manages all IssabelPBX users excluding Administrators (at this "
+"This Module manages all TlaniaPBX users excluding Administrators (at this "
 "time).\t\tIt allows an Administrator to create a User Account that can be "
 "used by other applications for login or API purposes.\t\tModules like "
 "iSymphony or Rest API or the Upcoming User Control Panel will use this "

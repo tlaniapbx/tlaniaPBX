@@ -3,7 +3,7 @@
 // Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
 // Copyright 2022 Issabel Foundation
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $tabindex = 0;
 //usado para el switch en config.php
 $dispnum = 'queues';
@@ -415,7 +415,7 @@ if ($extdisplay != '') {
     </tr>
 
     <tr>
-    <td><a href="#" class="info"><?php echo __("Agent Restrictions")?><span><?php echo __("When set to 'Call as Dialed' the queue will call an extension just as if the queue were another user. Any Follow-Me or Call Forward states active on the extension will result in the queue call following these call paths. This behavior has been the standard queue behavior on past IssabelPBX versions. <br />When set to 'No Follow-Me or Call Forward', all agents that are extensions on the system will be limited to ringing their extensions only. Follow-Me and Call Forward settings will be ignored. Any other agent will be called as dialed. This behavior is similar to how extensions are dialed in ringgroups. <br />When set to 'Extensions Only' the queue will dial Extensions as described for 'No Follow-Me or Call Forward'. Any other number entered for an agent that is NOT a valid extension will be ignored. No error checking is provided when entering a static agent or when logging on as a dynamic agent, the call will simply be blocked when the queue tries to call it. For dynamic agents, see the 'Agent Regex Filter' to provide some validation.")?></span></a></td>
+    <td><a href="#" class="info"><?php echo __("Agent Restrictions")?><span><?php echo __("When set to 'Call as Dialed' the queue will call an extension just as if the queue were another user. Any Follow-Me or Call Forward states active on the extension will result in the queue call following these call paths. This behavior has been the standard queue behavior on past TlaniaPBX versions. <br />When set to 'No Follow-Me or Call Forward', all agents that are extensions on the system will be limited to ringing their extensions only. Follow-Me and Call Forward settings will be ignored. Any other agent will be called as dialed. This behavior is similar to how extensions are dialed in ringgroups. <br />When set to 'Extensions Only' the queue will dial Extensions as described for 'No Follow-Me or Call Forward'. Any other number entered for an agent that is NOT a valid extension will be ignored. No error checking is provided when entering a static agent or when logging on as a dynamic agent, the call will simply be blocked when the queue tries to call it. For dynamic agents, see the 'Agent Regex Filter' to provide some validation.")?></span></a></td>
         <td>
             <select name="use_queue_context" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
             <?php
@@ -665,7 +665,7 @@ t type="radio" id="skip_joinannounce-free" name="skip_joinannounce" value="free"
     <tr><td colspan="2"><h5><?php echo __("Queue Members")?></h5></td></tr>
 
     <tr>
-    <td valign="top"><a href="#" class="info"><?php echo __("Static Agents") ?><span><br><?php echo __("Static agents are extensions that are assumed to always be on the queue.  Static agents do not need to 'log in' to the queue, and cannot 'log out' of the queue.<br><br>List extensions to ring, one per line.<br><br>You can include an extension on a remote system, or an external number (Outbound Routing must contain a valid route for external numbers). You can put a \",\" after the agent followed by a penalty value, see Asterisk documentation concerning penalties.<br /><br /> An advanced mode has been added which allows you to prefix an agent number with S, P, X, Z, D or A. This will force the agent number to be dialed as an Asterisk device of type SIP, PJSIP, IAX2, ZAP, DAHDi or Agent respectively. This mode is for advanced users and can cause known issues in IssabelPBX as you are by-passing the normal dialplan. If your 'Agent Restrictions' are not set to 'Extension Only' you will have problems with subsequent transfers to voicemail and other issues may also exist. (Channel Agent is deprecated starting with Asterisk 1.4 and gone in 1.6+.)") ?><br><br></span></a></td>
+    <td valign="top"><a href="#" class="info"><?php echo __("Static Agents") ?><span><br><?php echo __("Static agents are extensions that are assumed to always be on the queue.  Static agents do not need to 'log in' to the queue, and cannot 'log out' of the queue.<br><br>List extensions to ring, one per line.<br><br>You can include an extension on a remote system, or an external number (Outbound Routing must contain a valid route for external numbers). You can put a \",\" after the agent followed by a penalty value, see Asterisk documentation concerning penalties.<br /><br /> An advanced mode has been added which allows you to prefix an agent number with S, P, X, Z, D or A. This will force the agent number to be dialed as an Asterisk device of type SIP, PJSIP, IAX2, ZAP, DAHDi or Agent respectively. This mode is for advanced users and can cause known issues in TlaniaPBX as you are by-passing the normal dialplan. If your 'Agent Restrictions' are not set to 'Extension Only' you will have problems with subsequent transfers to voicemail and other issues may also exist. (Channel Agent is deprecated starting with Asterisk 1.4 and gone in 1.6+.)") ?><br><br></span></a></td>
         <td valign="top">
             <textarea style='width:100%;' id="members" cols="15" name="members" onkeyup="textAreaAdjust(this)" tabindex="<?php echo ++$tabindex;?>"><?php echo implode("\n",$mem_array) ?></textarea>
         </td>
@@ -959,7 +959,7 @@ if ($ast_ge_16) {
         if ($ast_ge_162) {
           $tt .= '<li><b>'.__("Ultra Strict").'</b> '.__("Same as Strict plus a queue member must be able to answer the phone 'now' to let them in. Simply speaking, any 'available' agents that could answer but are currently on the phone or ringing on behalf of another caller will be considered unavailable.").'</li>';
         }
-        $tt .= '<li><b>'.__("No").'</b> '.__("Callers will not be admitted if all agents are paused, show an invalid state for their device, or have penalty values less then QUEUE_MAX_PENALTY (not currently set in IssabelPBX dialplan).").'</li>';
+        $tt .= '<li><b>'.__("No").'</b> '.__("Callers will not be admitted if all agents are paused, show an invalid state for their device, or have penalty values less then QUEUE_MAX_PENALTY (not currently set in TlaniaPBX dialplan).").'</li>';
         if ($ast_ge_16) {
           $tt .= '<li><b>'.__("Loose").'</b> '.__("Same as No except Callers will be admitted if their are paused agents who could become available.").'</li>';
         }
@@ -993,7 +993,7 @@ if ($ast_ge_16) {
 <?php
         $tt = __("Determines if callers should be exited prematurely from the queue in situations where it appears no one is currently available to take the call. The options include:");
         $tt .= '<ul>';
-        $tt .= '<li><b>'.__("Yes").'</b> '.__("Callers will exit if all agents are paused, show an invalid state for their device or have penalty values less then QUEUE_MAX_PENALTY (not currently set in IssabelPBX dialplan)..").'</li>';
+        $tt .= '<li><b>'.__("Yes").'</b> '.__("Callers will exit if all agents are paused, show an invalid state for their device or have penalty values less then QUEUE_MAX_PENALTY (not currently set in TlaniaPBX dialplan)..").'</li>';
         $tt .= '<li><b>'.__("Strict").'</b> '.__("Same as Yes but more strict.  Simply speaking, if no agent could answer the phone then have them leave the queue. If agents are inuse or ringing someone else, caller will still be held.").'</li>';
         if ($ast_ge_162) {
           $tt .= '<li><b>'.__("Ultra Strict").'</b> '.__("Same as Strict plus a queue member must be able to answer the phone 'now' to let them remain. Simply speaking, any 'available' agents that could answer but are currently on the phone or ringing on behalf of another caller will be considered unavailable.").'</li>';

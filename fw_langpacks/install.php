@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 // FUNCIONES AUXILIARES:
@@ -8,10 +8,10 @@ if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
 function fw_langpacks_print_errors($src, $dst, $errors) {
 	out("error copying files:");
 	out(sprintf(__("'cp -ru' from src: '%s' to dst: '%s'...details follow"), $src, $dst));
-	issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("fw_langpacks couldn't copy file to %s"),$dst));
+	tlaniapbx_log(IPBX_LOG_ERROR, sprintf(__("fw_langpacks couldn't copy file to %s"),$dst));
 	foreach ($errors as $error) {
 		out("$error");
-		issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("cp error output: %s"), $error));
+		tlaniapbx_log(IPBX_LOG_ERROR, sprintf(__("cp error output: %s"), $error));
 	}
 }
 global $amp_conf;
@@ -19,12 +19,12 @@ global $amp_conf;
 $debug = false;
 $dryrun = false;
 
-/** version_compare que funciona con los números de versión de IssabelPBX
+/** version_compare que funciona con los números de versión de TlaniaPBX
  *  incluida aquí porque hay algunas versiones antiguas de functions.inc.php que no la tienen
  *  incluida, ya que se agregó durante 2.3.0beta1
  */
-if (!function_exists('version_compare_issabel')) {
-	function version_compare_issabel($version1, $version2, $op = null) {
+if (!function_exists('version_compare_tlania')) {
+	function version_compare_tlania($version1, $version2, $op = null) {
 		$version1 = str_replace("rc","RC", strtolower($version1));
 		$version2 = str_replace("rc","RC", strtolower($version2));
 		if (!is_null($op)) {

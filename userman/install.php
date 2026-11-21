@@ -1,6 +1,6 @@
 <?php
 $sqls = array();
-$sqls[] = "CREATE TABLE IF NOT EXISTS `issabelpbx_users` (
+$sqls[] = "CREATE TABLE IF NOT EXISTS `tlaniapbx_users` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `username` varchar(255) DEFAULT NULL,
   `description` varchar(250) DEFAULT NULL,
@@ -17,7 +17,7 @@ $sqls[] = "CREATE TABLE IF NOT EXISTS `issabelpbx_users` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `username_UNIQUE` (`username`)
 )";
-$sqls[] = "CREATE TABLE IF NOT EXISTS `issabelpbx_users_settings` (
+$sqls[] = "CREATE TABLE IF NOT EXISTS `tlaniapbx_users_settings` (
   `uid` int(11) NOT NULL,
   `module` char(65) NOT NULL,
   `key` char(255) NOT NULL,
@@ -30,23 +30,23 @@ $sqls[] = "CREATE TABLE IF NOT EXISTS `issabelpbx_users_settings` (
 foreach($sqls as $sql) {
 	$result = $db->query($sql);
 	if (DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 }
 
-if (!$db->getAll('SHOW COLUMNS FROM `issabelpbx_users` WHERE FIELD = "default_extension"')) {
+if (!$db->getAll('SHOW COLUMNS FROM `tlaniapbx_users` WHERE FIELD = "default_extension"')) {
 	out("Adding default extension column");
-    $sql = "ALTER TABLE `issabelpbx_users` ADD COLUMN `default_extension` VARCHAR(45) NOT NULL DEFAULT 'none' AFTER `password`";
+    $sql = "ALTER TABLE `tlaniapbx_users` ADD COLUMN `default_extension` VARCHAR(45) NOT NULL DEFAULT 'none' AFTER `password`";
     $result = $db->query($sql);
 }
 
-if (!$db->getAll('SHOW COLUMNS FROM `issabelpbx_users` WHERE FIELD = "fname"')) {
+if (!$db->getAll('SHOW COLUMNS FROM `tlaniapbx_users` WHERE FIELD = "fname"')) {
     out("Adding additional fields");
-    $sql = "ALTER TABLE `issabelpbx_users` ADD COLUMN `fname` VARCHAR(100) NULL DEFAULT NULL AFTER `default_extension`, ADD COLUMN `lname` VARCHAR(100) NULL DEFAULT NULL AFTER `fname`, ADD COLUMN `title` VARCHAR(100) NULL DEFAULT NULL AFTER `lname`, ADD COLUMN `department` VARCHAR(100) NULL DEFAULT NULL AFTER `title`, ADD COLUMN `email` VARCHAR(100) NULL DEFAULT NULL AFTER `department`, ADD COLUMN `cell` VARCHAR(100) NULL DEFAULT NULL AFTER `email`, ADD COLUMN `work` VARCHAR(100) NULL DEFAULT NULL AFTER `cell`, ADD COLUMN `home` VARCHAR(100) NULL DEFAULT NULL AFTER `work`";
+    $sql = "ALTER TABLE `tlaniapbx_users` ADD COLUMN `fname` VARCHAR(100) NULL DEFAULT NULL AFTER `default_extension`, ADD COLUMN `lname` VARCHAR(100) NULL DEFAULT NULL AFTER `fname`, ADD COLUMN `title` VARCHAR(100) NULL DEFAULT NULL AFTER `lname`, ADD COLUMN `department` VARCHAR(100) NULL DEFAULT NULL AFTER `title`, ADD COLUMN `email` VARCHAR(100) NULL DEFAULT NULL AFTER `department`, ADD COLUMN `cell` VARCHAR(100) NULL DEFAULT NULL AFTER `email`, ADD COLUMN `work` VARCHAR(100) NULL DEFAULT NULL AFTER `cell`, ADD COLUMN `home` VARCHAR(100) NULL DEFAULT NULL AFTER `work`";
     $result = $db->query($sql);
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 $set = array();
 $set['value'] = '';
@@ -60,4 +60,4 @@ $set['emptyok'] = 1;
 $set['name'] = 'Email "From:" Address';
 $set['description'] = 'The From: field for emails when using the user management email feature.';
 $set['type'] = CONF_TYPE_TEXT;
-$issabelpbx_conf->define_conf_setting('AMPUSERMANEMAILFROM',$set,true);
+$tlaniapbx_conf->define_conf_setting('AMPUSERMANEMAILFROM',$set,true);

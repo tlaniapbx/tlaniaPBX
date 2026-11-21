@@ -139,7 +139,7 @@ case "$1" in
 		kill_amp
 	;;
 	*)
-		echo "-------------IssabelPBX Control Script-----------------------------------------------"
+		echo "-------------TlaniaPBX Control Script-----------------------------------------------"
 		echo
 		echo "Usage:       amportal start|stop|restart|start_fop|stop_fop|restart_fop|kill|chown"
 		echo

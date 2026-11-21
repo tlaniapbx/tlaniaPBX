@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 
@@ -21,7 +21,7 @@ $sql[] = 'alter table setcid change column cid_num cid_num varchar(150);';
 foreach ($sql as $q) {
     $check = $db->query($q);
     if($db->IsError($check)) {
-        die_issabelpbx("Can not create setcid table\n");
+        die_tlaniapbx("Can not create setcid table\n");
     }
 }
 

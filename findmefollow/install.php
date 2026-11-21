@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //solo para traducción
 if (false) {
 __("Findme Follow Toggle");
@@ -31,7 +31,7 @@ if(preg_match("/mysql/",$amp_conf["AMPDBENGINE"]))  { $sql.=" DEFAULT CHARSET=ut
 
 $check = $db->query($sql);
 if(DB::IsError($check)) {
-	die_issabelpbx("Can not create annoucment table");
+	die_tlaniapbx("Can not create annoucment table");
 }
 
 //TODO: También hay que crear todos los estados si está habilitado
@@ -49,7 +49,7 @@ if(DB::IsError($check)) {
 	// agregar nuevo campo
     $sql = "ALTER TABLE findmefollow ADD pre_ring SMALLINT( 6 ) NOT NULL DEFAULT 0 ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 }
 // Si no hay needsconf, esto es una actualización muy antigua. Se crean los 2 campos antiguos
 // aquí y luego el código de migración de abajo los cambiará según sea necesario y funcionará correctamente
@@ -61,15 +61,15 @@ if(DB::IsError($check)) {
 	// agregar nuevo campo
     $sql = "ALTER TABLE findmefollow ADD remotealert VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 
     $sql = "ALTER TABLE findmefollow ADD needsconf VARCHAR( 10 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 
     $sql = "ALTER TABLE findmefollow ADD toolate VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 }
 // Actualización a la versión 2.1. Agregar soporte para reemplazo de ${DIALOPTS}, reproducir MOH
 $sql = "SELECT ringing FROM findmefollow";
@@ -78,7 +78,7 @@ if(DB::IsError($check)) {
 	// agregar nuevo campo
     $sql = "ALTER TABLE findmefollow ADD ringing VARCHAR( 80 ) NULL ;";
     $result = $db->query($sql);
-    if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+    if(DB::IsError($result)) { die_tlaniapbx($result->getDebugInfo()); }
 }
 // aumentar el tamaño en instalaciones antiguas; se ignora sqlite3, que no soporta la sintaxis ALTER...CHANGE, la tabla se creó correctamente arriba
 if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
@@ -97,7 +97,7 @@ if (!DB::IsError($results)) { // error: la tabla no debe existir
 			$sql = "UPDATE findmefollow SET postdest = '$new_dest' WHERE grpnum = '$grpnum'  AND postdest = '$old_dest'";
 			$results = $db->query($sql);
 			if(DB::IsError($results)) {
-				die_issabelpbx($results->getMessage());
+				die_tlaniapbx($results->getMessage());
 			}
 		}
 	}
@@ -159,7 +159,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
   	$result = $db->query($sql);
   	if(DB::IsError($result)) {
 			out(__("fatal error"));
-			die_issabelpbx($result->getDebugInfo()); 	
+			die_tlaniapbx($result->getDebugInfo()); 	
 		} else {
 			out(__("ok"));
 		}
@@ -168,7 +168,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
   	$result = $db->query($sql);
   	if(DB::IsError($result)) {
 			out(__("fatal error"));
-			die_issabelpbx($result->getDebugInfo()); 
+			die_tlaniapbx($result->getDebugInfo()); 
 		} else {
 			out(__("ok"));
 		}
@@ -177,7 +177,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 		  $result = $db->query($sql);
  		 if(DB::IsError($result)) {
 				out(__("fatal error"));
-				die_issabelpbx($result->getDebugInfo()); 
+				die_tlaniapbx($result->getDebugInfo()); 
 			} else {
 				out(__("ok"));
 			}
@@ -189,7 +189,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if(DB::IsError($results)) {
 			out(__("fatal error"));
-			die_issabelpbx($results->getDebugInfo());	
+			die_tlaniapbx($results->getDebugInfo());	
 		}
 		$migrate_arr = array();
 		$count = 0;
@@ -205,7 +205,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 			$result = $db->executeMultiple($compiled,$migrate_arr);
 			if(DB::IsError($result)) {
 				out(__("fatal error"));
-				die_issabelpbx($result->getDebugInfo());	
+				die_tlaniapbx($result->getDebugInfo());	
 			}
 		}
 		out(sprintf(__("migrated %s entries"),$count));
@@ -215,7 +215,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if(DB::IsError($results)) {
 			out(__("fatal error"));
-			die_issabelpbx($results->getDebugInfo());	
+			die_tlaniapbx($results->getDebugInfo());	
 		}
 		$migrate_arr = array();
 		$count = 0;
@@ -231,7 +231,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 			$result = $db->executeMultiple($compiled,$migrate_arr);
 			if(DB::IsError($result)) {
 				out(__("fatal error"));
-				die_issabelpbx($result->getDebugInfo());	
+				die_tlaniapbx($result->getDebugInfo());	
 			}
 		}
 		out(sprintf(__("migrated %s entries"),$count));	
@@ -241,7 +241,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if(DB::IsError($results)) {
 			out(__("fatal error"));
-			die_issabelpbx($results->getDebugInfo());	
+			die_tlaniapbx($results->getDebugInfo());	
 		}
 		$migrate_arr = array();
 		$count = 0;
@@ -257,7 +257,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 			$result = $db->executeMultiple($compiled,$migrate_arr);
 			if(DB::IsError($result)) {
 				out(__("fatal error"));
-				die_issabelpbx($result->getDebugInfo());	
+				die_tlaniapbx($result->getDebugInfo());	
 			}
 		}
 		out(sprintf(__("migrated %s entries"),$count));
@@ -294,7 +294,7 @@ if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
 	}
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 // FOLLOWME_AUTO_CREATE
 //
@@ -310,7 +310,7 @@ $set['sortorder'] = 30;
 $set['name'] = 'Create Follow Me at Extension Creation Time';
 $set['description'] = 'When creating a new user or extension, setting this to true will automatically create a new Follow Me for that user using the default settings listed below';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('FOLLOWME_AUTO_CREATE',$set);
+$tlaniapbx_conf->define_conf_setting('FOLLOWME_AUTO_CREATE',$set);
 
 // FOLLOWME_DISABLED
 //
@@ -326,7 +326,7 @@ $set['sortorder'] = 40;
 $set['name'] = 'Disable Follow Me Upon Creation';
 $set['description'] = 'This is the default value for the Follow Me "Disable" setting. When first creating a Follow Me or if auto-created with a new extension, setting this to true will disable the Follow Me setting which can be changed by the user or admin in multiple locations.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('FOLLOWME_DISABLED',$set);
+$tlaniapbx_conf->define_conf_setting('FOLLOWME_DISABLED',$set);
 
 // FOLLOWME_TIME
 //
@@ -347,7 +347,7 @@ $set['sortorder'] = 50;
 $set['name'] = "Default Follow Me Ring Time";
 $set['description'] = "The default Ring Time for a Follow Me set upon creation and used if auto-created with a new extension.";
 $set['type'] = CONF_TYPE_SELECT;
-$issabelpbx_conf->define_conf_setting('FOLLOWME_TIME',$set);
+$tlaniapbx_conf->define_conf_setting('FOLLOWME_TIME',$set);
 
 // FOLLOWME_PRERING
 //
@@ -368,7 +368,7 @@ $set['sortorder'] = 60;
 $set['name'] = "Default Follow Me Initial Ring Time";
 $set['description'] = "The default Initial Ring Time for a Follow Me set upon creation and used if auto-created with a new extension.";
 $set['type'] = CONF_TYPE_SELECT;
-$issabelpbx_conf->define_conf_setting('FOLLOWME_PRERING',$set);
+$tlaniapbx_conf->define_conf_setting('FOLLOWME_PRERING',$set);
 
 // FOLLOWME_RG_STRATEGY
 //
@@ -385,6 +385,6 @@ $set['sortorder'] = 70;
 $set['name'] = 'Default Follow Me Ring Strategy';
 $set['description'] = "The default Ring Strategy selected for a Follow Me set upon creation and used if auto-created with an extension.";
 $set['type'] = CONF_TYPE_SELECT;
-$issabelpbx_conf->define_conf_setting('FOLLOWME_RG_STRATEGY',$set);
+$tlaniapbx_conf->define_conf_setting('FOLLOWME_RG_STRATEGY',$set);
 
-$issabelpbx_conf->commit_conf_settings();
+$tlaniapbx_conf->commit_conf_settings();

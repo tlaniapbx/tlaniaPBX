@@ -8,7 +8,7 @@
 //do not hold me responsible.
 //INSTALLATION INSTRUCTIONS
 //
-// 1. Open IssabelPBX and goto the CID Superfecta Module. You can get this API Key from here:  http://www.voipcnam.com/index.php?page=account_api
+// 1. Open TlaniaPBX and goto the CID Superfecta Module. You can get this API Key from here:  http://www.voipcnam.com/index.php?page=account_api
 //
 // 2. Check the 'Check for Data Source File updates online', and choose this source in dropdown list.
 //

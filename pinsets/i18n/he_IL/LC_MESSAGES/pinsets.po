@@ -13,15 +13,15 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language template for printextensions
+# TlaniaPBX language template for printextensions
 # Copyright (C) 2008, 2009, 2010, 2011 Bandwith.com
-# Hebrew version for PIN Sets IssabelPBX Module.
+# Hebrew version for PIN Sets TlaniaPBX Module.
 # Copyright (C) 2011
 # This file is distributed under the same license as the PACKAGE package.
 # Isaac Gal <gal@allegronet.co.il>, 2011.
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.2.0\n"
+"Project-Id-Version: TlaniaPBX 2.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2006-10-17 17:30+0300\n"

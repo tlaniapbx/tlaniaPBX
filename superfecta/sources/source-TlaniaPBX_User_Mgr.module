@@ -2,7 +2,7 @@
 
 /*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
  * Developer Notes:
- * This module developed and tested using PIAF "black" IssabelPBX 12/Asterisk 12. Needs additional testing\
+ * This module developed and tested using PIAF "black" TlaniaPBX 12/Asterisk 12. Needs additional testing\
  * on other distros.
  *
  * Version History:-
@@ -11,8 +11,8 @@
  *
  *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***/
 
-class IssabelPBX_User_Mgr extends superfecta_base {
-    public $description = "Look up name from the IssabelPBX User Management module";
+class TlaniaPBX_User_Mgr extends superfecta_base {
+    public $description = "Look up name from the TlaniaPBX User Management module";
     public $version_requirement = "2.11";
     public $source_param = array(
 		'CNAM_Format' => array(
@@ -33,7 +33,7 @@ class IssabelPBX_User_Mgr extends superfecta_base {
 
 	function get_caller_id($thenumber, $run_param=array()) {
 
-		$this->DebugPrint("Searching IssabelPBX UCP ... ");
+		$this->DebugPrint("Searching TlaniaPBX UCP ... ");
 
 		// Initialize variables
 		$caller_id = null;

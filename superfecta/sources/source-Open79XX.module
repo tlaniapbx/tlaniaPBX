@@ -16,7 +16,7 @@ class Open79XX extends superfecta_base {
     public $version_requirement = "2.11";
     public $source_param = array(
         'DB_Host' => array(
-                'description' => 'Host address of the Open79XX MySQL database. (localhost if the database is on the same server as IssabelPBX)',
+                'description' => 'Host address of the Open79XX MySQL database. (localhost if the database is on the same server as TlaniaPBX)',
                 'type' => 'text',
 				'default' => 'localhost'
         ),

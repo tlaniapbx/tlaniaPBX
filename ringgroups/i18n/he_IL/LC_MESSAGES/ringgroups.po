@@ -1,4 +1,4 @@
-# Hebrew version for Ring Groups IssabelPBX Module.
+# Hebrew version for Ring Groups TlaniaPBX Module.
 # Copyright (C) 2006
 # This file is distributed under the same license as the PACKAGE package.
 # Isaac Gal <gal@allegronet.co.il>, 2011.
@@ -168,7 +168,7 @@ msgid "*-prim"
 msgstr "*-ראשוני"
 
 #, fuzzy
-msgid "These modes act as described above. However, if the primary extension (first in list) is occupied, the other extensions will not be rung. If the primary is IssabelPBX DND, it won't be rung. If the primary is IssabelPBX CF unconditional, then all will be rung"
+msgid "These modes act as described above. However, if the primary extension (first in list) is occupied, the other extensions will not be rung. If the primary is TlaniaPBX DND, it won't be rung. If the primary is TlaniaPBX CF unconditional, then all will be rung"
 msgstr "מצבים אלה יפעלו כמתואר לעיל. אך, אם השלוחה הראשית (הראשונה ברשימה) תפוסה, השלוחות האחרות לא תצלצלנה. אם השלוחה הראשית נמצאת במצב נא-לא-להפריע במרכזיה, לא יהיה נסיון לצלצל. אם השלוחה הראשית מוגדרת במרכזיה במצב עקוב אחרי ללא תנאים, כל השלוחות תצלצלנה"
 
 msgid "firstavailable"

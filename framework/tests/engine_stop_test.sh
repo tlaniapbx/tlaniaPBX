@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Prueba determinista de stop_asterisk() en amp_conf/bin/issabelpbx_engine.
+# Prueba determinista de stop_asterisk() en amp_conf/bin/tlaniapbx_engine.
 # Las funciones se extraen del script y se ejecutan contra stubs de
 # pidof, asterisk, systemctl, killall y sleep, un escenario por subshell.
 #
@@ -8,7 +8,7 @@
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
 
 here=$(cd "$(dirname "$0")" && pwd)
-engine="$here/../amp_conf/bin/issabelpbx_engine"
+engine="$here/../amp_conf/bin/tlaniapbx_engine"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -86,7 +86,7 @@ run_scenario() {
 }
 
 [ -s "$funcs" ] && grep -q '^stop_asterisk() {$' "$funcs"
-check "stop_asterisk extracted from issabelpbx_engine" $?
+check "stop_asterisk extracted from tlaniapbx_engine" $?
 grep -q '^asterisk_unit_restarts_on_clean_exit() {$' "$funcs"
 check "asterisk_unit_restarts_on_clean_exit defined" $?
 

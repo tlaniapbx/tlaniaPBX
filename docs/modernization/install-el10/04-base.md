@@ -3,7 +3,7 @@
 ## MariaDB 11.8
 
 AppStream de EL10 trae dos versiones: `mariadb-server` (10.11) y
-`mariadb11.8-server`. Los RPM de Issabel aceptan cualquiera
+`mariadb11.8-server`. Los RPM de Tlania aceptan cualquiera
 (`mariadb-server or mariadb-server-any`); si no se elige, `dnf` instala la 10.11.
 Para usar la 11.8 (la versión objetivo) hay que instalarla antes:
 
@@ -19,9 +19,9 @@ hasta el paso 6.
 ## Framework, firstboot y config_helpers
 
 ```sh
-cd /root/issabel-install/rpmbuild/RPMS
-dnf -y install noarch/issabel-framework-5*.rpm noarch/issabel-firstboot-*.rpm \
-    noarch/issabel-config_helpers-*.rpm
+cd /root/tlania-install/rpmbuild/RPMS
+dnf -y install noarch/tlania-framework-5*.rpm noarch/tlania-firstboot-*.rpm \
+    noarch/tlania-config_helpers-*.rpm
 ```
 
 `dnf` trae Apache, `mod_ssl`, PHP 8.5.12 de Remi (php-fpm, gd, intl, mbstring,
@@ -29,12 +29,12 @@ mysqlnd, pdo, soap, sodium, xml...), sudo, sqlite y perl. El `%post` del
 framework:
 
 - crea el usuario `asterisk` si no existe (aquí ya existía, ver paso 2);
-- configura Apache (`/etc/httpd/conf.d/issabel.conf`: `User/Group asterisk`) y
+- configura Apache (`/etc/httpd/conf.d/tlania.conf`: `User/Group asterisk`) y
   PHP-FPM (`user = asterisk`, `listen.acl_users = asterisk,apache`);
 - crea las bases SQLite en `/var/www/db` (`acl.db`, `menu.db`, `settings.db`...);
-- crea `/etc/issabel.conf` (0600, `asterisk`) con `amiadminpwd`, `cyrususerpwd` y
+- crea `/etc/tlania.conf` (0600, `asterisk`) con `amiadminpwd`, `cyrususerpwd` y
   `pbxapijwtsecret`, y el usuario `admin` en `/etc/asterisk/manager.conf`;
-- habilita `httpd`, `php-fpm` e `issabel-firstboot`.
+- habilita `httpd`, `php-fpm` e `tlania-firstboot`.
 
 Mensaje esperado (instalación nueva): `WARN: database settings already exists,
 renaming to settings_<fecha>...`. No es un error: el instalador encuentra la
@@ -60,9 +60,9 @@ avc:  denied  { write } for comm="php-fpm" name="var" scontext=system_u:system_r
       tcontext=system_u:object_r:httpd_sys_content_t:s0 tclass=dir permissive=0
 ```
 
-Issabel necesita escribir en varios lugares (`/var/www/db`, `/var/www/html/var`,
+Tlania necesita escribir en varios lugares (`/var/www/db`, `/var/www/html/var`,
 respaldos...), ejecutar ayudantes con `sudo` y conectarse a MariaDB y a la AMI
-desde PHP. Desde issabel-framework 5.0.0-17 el propio paquete lo resuelve (PHP-FPM y
+desde PHP. Desde tlania-framework 5.0.0-17 el propio paquete lo resuelve (PHP-FPM y
 Asterisk como servicios no confinados, ver [paso 9](selinux.md)); no hay que hacer
 nada aquí. Con versiones anteriores se usó, solo para depurar:
 

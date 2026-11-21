@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 //This file is part of FreePBX.
 //
@@ -55,7 +55,7 @@ $sql = "CREATE TABLE IF NOT EXISTS `$tablename` (
 	trunkbalance_id INTEGER NOT NULL PRIMARY KEY $autoincrement)";
 $check = $db->query($sql);
 if (DB::IsError($check)) {
-        die_issabelpbx( "Can not create `$tablename` table: " . $check->getMessage() .  "\n");
+        die_tlaniapbx( "Can not create `$tablename` table: " . $check->getMessage() .  "\n");
 }
 
 //verificar que las columnas estén definidas correctamente
@@ -69,7 +69,7 @@ while($row = $res->fetchRow()) {
 		$sql = "ALTER TABLE `$tablename` MODIFY ".$row[0]." ".$cols[$row[0]];
 		$check = $db->query($sql);
 		if (DB::IsError($check)) {
-			die_issabelpbx( "Can not update column ".$row[0].": " . $check->getMessage() .  "<br>");
+			die_tlaniapbx( "Can not update column ".$row[0].": " . $check->getMessage() .  "<br>");
 		}
 	}
 /*	else {
@@ -92,7 +92,7 @@ foreach($cols as $key=>$val) {
 		$sql = "ALTER TABLE `$tablename` ADD ".$key." ".$val;
 		$check = $db->query($sql);
 		if (DB::IsError($check)) {
-			die_issabelpbx( "Can not add column ".$key.": " . $check->getMessage() .  "<br>");
+			die_tlaniapbx( "Can not add column ".$key.": " . $check->getMessage() .  "<br>");
 		}
 		else {
             out(__("Added column $key to $tablename table"));

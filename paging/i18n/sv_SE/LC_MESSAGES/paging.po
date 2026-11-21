@@ -13,12 +13,12 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX language for paging
+# TlaniaPBX language for paging
 # Copyright (C) 2009, 2010, 2011 Mikael Carlsson
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX paging\n"
+"Project-Id-Version: TlaniaPBX paging\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2011-03-20 00:00+0100\n"
@@ -204,7 +204,7 @@ msgid ""
 "Extensions (or Devices) tab.<br />Making this group the default will uncheck "
 "the option from the current default group if specified."
 msgstr ""
-"Varje instans av IssabelPBX kan ha en standard anropsgrupp. Om denna är "
+"Varje instans av TlaniaPBX kan ha en standard anropsgrupp. Om denna är "
 "angiven, kan anknytningar automatiskt läggas till (eller tas bort från) "
 "denna grupp i Anknytningar (eller Enheter)<br>Om denna grupp sätts som "
 "standard kommer den grupp som tidigare var standard att avmarkeras."

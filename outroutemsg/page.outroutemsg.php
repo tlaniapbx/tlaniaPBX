@@ -1,5 +1,5 @@
 <?php /* $Id: page.outroutemsg.php  $ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 define (DEFAULT_MSG, -1);
 define (CONGESTION_TONE, -2);

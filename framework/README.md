@@ -1,9 +1,9 @@
-IssabelPBX
+TlaniaPBX
 ==========
 
-IssabelPBX is an opensource GUI (graphical user interface) that controls and manages Asterisk (PBX). 
+TlaniaPBX is an opensource GUI (graphical user interface) that controls and manages Asterisk (PBX). 
 
-IssabelPBX is derived/forked from FreePBX that was also forked/renamed from the original AMP released
+TlaniaPBX is derived/forked from FreePBX that was also forked/renamed from the original AMP released
 on 2004 by Coalescent Systems Inc.
 
 
@@ -15,7 +15,7 @@ Version
 Tech
 ----
 
-IssabelPBX uses a number of open source projects to work properly:
+TlaniaPBX uses a number of open source projects to work properly:
 
 * [Asterisk] - Asterisk is a software implementation of a telephone private branch exchange (PBX) (Supported Versions 1.8 through 12). License GPL
 * [Pear DB] - A database abstraction layer. License PHP License
@@ -29,14 +29,14 @@ IssabelPBX uses a number of open source projects to work properly:
 Visuals
 -------
 
-IssabelPBX uses a number of visual graphics packages to render properly:
+TlaniaPBX uses a number of visual graphics packages to render properly:
 
 * [Silk Icon Set] - Version 1.3, Creative Commons Attribution 2.5 License: http://creativecommons.org/licenses/by/2.5/, Originally by Mark James
 
 Music
 -----
 
-IssabelPBX incorporates a number of royalty-free, creative commons licensed music files. These files are distributed under the Creative Commons Attribution-ShareAlike 3.0 license through explicit permission from their authors. The license can be found at: http://creativecommons.org/licenses/by-sa/3.0/
+TlaniaPBX incorporates a number of royalty-free, creative commons licensed music files. These files are distributed under the Creative Commons Attribution-ShareAlike 3.0 license through explicit permission from their authors. The license can be found at: http://creativecommons.org/licenses/by-sa/3.0/
 
 * [macroform-cold_day] - Paul Shuler (Macroform), paulshuler@gmail.com
 

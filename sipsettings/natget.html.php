@@ -1,6 +1,6 @@
 <?php
 /* $Id:$ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
     global $amp_conf;
     $output = array();

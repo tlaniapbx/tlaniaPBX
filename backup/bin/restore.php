@@ -2,9 +2,9 @@
 <?php
 $restrict_mods						= array('backup' => true, 'core' => true);
 $bootstrap_settings['cdrdb']		= true;
-$bootstrap_settings['issabelpbx_auth']	= false;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-	include_once('/etc/asterisk/issabelpbx.conf');
+$bootstrap_settings['tlaniapbx_auth']	= false;
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+	include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 
@@ -23,8 +23,8 @@ $vars = $getopt($short = '', $long = array('restore::', 'items::', 'manifest::',
 //por lo que solo se ejecutan cuando se permite explícitamente (ver --allow-restore-hooks)
 $allow_restore_hooks = isset($vars['allow-restore-hooks']);
 
-$issabelpbx_conf =& issabelpbx_conf::create();
-$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+$tlaniapbx_conf =& tlaniapbx_conf::create();
+$lang = $tlaniapbx_conf->get_conf_setting('LANGUAGE');
 $module = 'backup';
 if($lang!='') {
     T_setlocale(LC_MESSAGES,  $lang);
@@ -115,7 +115,7 @@ if (isset($vars['restore'], $vars['items'])) {
 		 //crea el manejador de cdrdb
 		// mismo DSN que el $cdrdb del bootstrap (ajustes CDRDB*, con AMPDB* como respaldo,
 		// mysql -> mysqli, hosts unix(socket) / [ipv6]:puerto / host:puerto)
-		$dsn = issabelpbx_cdrdb_dsn($amp_conf);
+		$dsn = tlaniapbx_cdrdb_dsn($amp_conf);
 		$cdrdb = DB::connect($dsn);
 		$path = $amp_conf['ASTSPOOLDIR'] . '/tmp/' . time() . '.sql';
 		
@@ -356,9 +356,9 @@ if (isset($vars['restore'], $vars['items'])) {
 	//asegura que el usuario y la contraseña del manager sean los que esperamos
 	//la DB es la fuente de verdad: toma lo que esté configurado allí
 	backup_log(__('Cleaning up...'));
-	$issabelpbx_conf =& issabelpbx_conf::create();
-	ipbx_ami_update($issabelpbx_conf->get_conf_setting('AMPMGRUSER', true), 
-					$issabelpbx_conf->get_conf_setting('AMPMGRPASS', true));
+	$tlaniapbx_conf =& tlaniapbx_conf::create();
+	ipbx_ami_update($tlaniapbx_conf->get_conf_setting('AMPMGRUSER', true), 
+					$tlaniapbx_conf->get_conf_setting('AMPMGRPASS', true));
 	
 	// Actualiza la AstDB
 	core_users2astdb();

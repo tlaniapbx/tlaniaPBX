@@ -2,14 +2,14 @@
 
 ROOT_UID=0	 # el uid de root es 0
 E_NOTROOT=67	 # Error de salida por no ser root
-# definir el archivo de configuración de issabelpbx si aún no está definido
-if [ -z "$ISSABELPBX_CONF" ]; then
-	if [ -e "/etc/issabelpbx.conf" ]; then
-		ISSABELPBX_CONF="/etc/issabelpbx.conf"
-	elif [ -e "/etc/asterisk/issabelpbx.conf" ]; then
-		ISSABELPBX_CONF="/etc/asterisk/issabelpbx.conf"
+# definir el archivo de configuración de tlaniapbx si aún no está definido
+if [ -z "$TLANIAPBX_CONF" ]; then
+	if [ -e "/etc/tlaniapbx.conf" ]; then
+		TLANIAPBX_CONF="/etc/tlaniapbx.conf"
+	elif [ -e "/etc/asterisk/tlaniapbx.conf" ]; then
+		TLANIAPBX_CONF="/etc/asterisk/tlaniapbx.conf"
 	else
-		ISSABELPBX_CONF="/etc/issabelpbx.conf"
+		TLANIAPBX_CONF="/etc/tlaniapbx.conf"
 	fi
 fi
 
@@ -22,10 +22,10 @@ then
 	exit $E_NOTROOT
 fi
 
-# Copias propiedad de root de issabelpbx_engine y gen_amp_conf.php, instaladas por el paquete
-# issabelPBX. Las copias en AMPBIN son escribibles por el usuario asterisk, por lo
+# Copias propiedad de root de tlaniapbx_engine y gen_amp_conf.php, instaladas por el paquete
+# tlaniaPBX. Las copias en AMPBIN son escribibles por el usuario asterisk, por lo
 # que root nunca las ejecuta. Ruta fija: no se toma del entorno.
-IPBX_LIBEXEC=/usr/libexec/issabelpbx
+IPBX_LIBEXEC=/usr/libexec/tlaniapbx
 
 # Cargar como datos los ajustes KEY=value de un archivo amportal.conf ($1). El archivo es
 # escribible por el usuario asterisk, por lo que root nunca lo ejecuta con source
@@ -41,9 +41,9 @@ IPBX_LIBEXEC=/usr/libexec/issabelpbx
 # (_acp_deny es la misma lista que la regex de gen_amp_conf.php; framework/tests/amportal_conf_parse_test.sh la comprueba). Con
 # más argumentos, solo se cargan esos nombres. Devuelve 1,
 # con un error por stderr, cuando no se puede leer el archivo. Ajustes
-# que root toma de IssabelPBX (salida de gen_amp_conf o amportal.conf), ambos bajo el control
+# que root toma de TlaniaPBX (salida de gen_amp_conf o amportal.conf), ambos bajo el control
 # del usuario asterisk: solo estos nombres se establecen alguna vez en el shell
-# de root. AMP* y AST* son los ajustes de IssabelPBX que usan los scripts;
+# de root. AMP* y AST* son los ajustes de TlaniaPBX que usan los scripts;
 # el resto los lee el engine o el hook de dahdiconfig.
 ipbx_setting_name_allowed() {
 	case $1 in
@@ -62,7 +62,7 @@ load_amportal_conf() {
 	local _acp_re='^(export[[:space:]]+)?([^=]*)=(.*)$'
 	shift
 	if [ ! -r "$_acp_file" ] || [ -d "$_acp_file" ]; then
-		echo "ERROR: cannot read $_acp_file, IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: cannot read $_acp_file, TlaniaPBX settings not loaded from it" >&2
 		return 1
 	fi
 	while IFS= read -r _acp_line || [ -n "$_acp_line" ]; do
@@ -137,7 +137,7 @@ TEXTDOMAIN=amp TEXTDOMAINDIR=/var/www/html/admin/i18n LC_ALL=$LANGUAGE.UTF-8 get
 
 # Ejecutar un comando como el usuario asterisk sin privilegios (AMPASTERISKUSER, por defecto asterisk). Se usa
 # para código que root no debe ejecutar: las herramientas de AMPBIN y el PHP de
-# /etc/issabelpbx.conf y AMPWEBROOT son escribibles por ese usuario. El nombre viene de ajustes que ese
+# /etc/tlaniapbx.conf y AMPWEBROOT son escribibles por ese usuario. El nombre viene de ajustes que ese
 # usuario puede cambiar, por lo que se rechaza un valor que no sea un nombre
 # de usuario simple, que sea desconocido o que resuelva a uid 0 (exit 126,
 # no se ejecuta nada). runuser conserva el entorno; su -s /bin/sh se usa sin él.
@@ -177,7 +177,7 @@ run_as_asterisk() {
 }
 
 # Cargar los ajustes que imprime gen_amp_conf.php, ejecutado como el comando "$@" (p. ej.
-# run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) desde "/". Su salida solo se evalúa cuando el comando termina
+# run_as_asterisk /usr/libexec/tlaniapbx/gen_amp_conf.php) desde "/". Su salida solo se evalúa cuando el comando termina
 # con 0, acaba con la marca de fin y cada otra línea es
 # `export NAME=value` con un valor TRUE, FALSE o literales entre comillas simples (escapeshellarg,
 # saltos de línea como $'\n'): un aviso de PHP o el texto de un
@@ -191,11 +191,11 @@ load_amp_conf_settings() {
 	_gac_out=$(cd / && "$@")
 	_gac_rc=$?
 	if [ $_gac_rc -ne 0 ]; then
-		echo "ERROR: $_gac_name failed (exit $_gac_rc), IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: $_gac_name failed (exit $_gac_rc), TlaniaPBX settings not loaded from it" >&2
 		return 1
 	fi
 	if [ "${_gac_out##*$'\n'}" != "$_gac_end" ]; then
-		echo "ERROR: $_gac_name output is incomplete (no end marker), IssabelPBX settings not loaded from it" >&2
+		echo "ERROR: $_gac_name output is incomplete (no end marker), TlaniaPBX settings not loaded from it" >&2
 		return 1
 	fi
 	_gac_body=${_gac_out%"$_gac_end"}
@@ -203,7 +203,7 @@ load_amp_conf_settings() {
 		_gac_n=$((_gac_n + 1))
 		[ -z "$_gac_line" ] && continue
 		if ! [[ $_gac_line =~ $_gac_re ]]; then
-			echo "ERROR: $_gac_name printed unexpected output (line $_gac_n), IssabelPBX settings not loaded from it" >&2
+			echo "ERROR: $_gac_name printed unexpected output (line $_gac_n), TlaniaPBX settings not loaded from it" >&2
 			return 1
 		fi
 	done <<<"$_gac_body"
@@ -216,12 +216,12 @@ load_amp_conf_settings() {
 	done <<<"$_gac_body"
 }
 
-if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then        # Comprobar si el archivo existe.
+if [[ -e $TLANIAPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then        # Comprobar si el archivo existe.
 
 	# gen_amp_conf.php incluye PHP que el usuario asterisk puede
-	# escribir (/etc/issabelpbx.conf, AMPWEBROOT): ejecutarlo como ese usuario
+	# escribir (/etc/tlaniapbx.conf, AMPWEBROOT): ejecutarlo como ese usuario
 	if [ -e "$IPBX_LIBEXEC/gen_amp_conf.php" ]; then
-		echotr "Fetching IssabelPBX settings with gen_amp_conf.php.."
+		echotr "Fetching TlaniaPBX settings with gen_amp_conf.php.."
 		echo
 		# cuando no se pueda confiar en la salida, recurrir a amportal.conf
 		if ! load_amp_conf_settings run_as_asterisk "$IPBX_LIBEXEC/gen_amp_conf.php"; then
@@ -234,9 +234,9 @@ if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF
 		load_amportal_conf /etc/amportal.conf
 	else
 		echo;
-		echotr "IssabelPBX settings could not be fetched and no backup config file found!";
+		echotr "TlaniaPBX settings could not be fetched and no backup config file found!";
 		echo
-		echotr "Have you installed IssabelPBX?";
+		echotr "Have you installed TlaniaPBX?";
 		echo
 		exit;
 	fi
@@ -244,18 +244,18 @@ elif [ -e "/etc/amportal.conf" ]; then # Comprobar si el archivo existe.
 	load_amportal_conf /etc/amportal.conf
 else 
 	echo;
-	echotr "IssabelPBX config file not found!";
+	echotr "TlaniaPBX config file not found!";
 	echo
-	echotr "Have you installed IssabelPBX?";
+	echotr "Have you installed TlaniaPBX?";
 	echo
 	exit;
 fi
 
 # ejecutar el engine propiedad de root
-if [ -x "$IPBX_LIBEXEC/issabelpbx_engine" ]; then
-	"$IPBX_LIBEXEC/issabelpbx_engine" "$@"
+if [ -x "$IPBX_LIBEXEC/tlaniapbx_engine" ]; then
+	"$IPBX_LIBEXEC/tlaniapbx_engine" "$@"
 else
-	echotr "FATAL: can not find issabelpbx_engine to start Asterisk"
-	echo " ($IPBX_LIBEXEC/issabelpbx_engine is missing, reinstall the issabelPBX package)" >&2
+	echotr "FATAL: can not find tlaniapbx_engine to start Asterisk"
+	echo " ($IPBX_LIBEXEC/tlaniapbx_engine is missing, reinstall the tlaniaPBX package)" >&2
 	exit 1
 fi

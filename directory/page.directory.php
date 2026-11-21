@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 //verifica si hay una solicitud ajax y la procesa de inmediato
 if(isset($_REQUEST['ajaxgettr'])){//se recibió una solicitud ajax

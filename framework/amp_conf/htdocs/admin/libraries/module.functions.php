@@ -4,7 +4,7 @@
                                        Funciones de módulos
 ************************************************************************************************************/
 
-/** Obtener el último archivo module.xml para esta versión de IssabelPBX. Se guarda
+/** Obtener el último archivo module.xml para esta versión de TlaniaPBX. Se guarda
  * en caché en la base de datos durante
  * 5 minutos. Si se especifica $module, solo devuelve los datos de ese módulo.
  * Si el módulo no se encuentra (o no hay ninguno disponible por la razón
@@ -49,7 +49,7 @@ function module_getonlinexml($module = false, $override_xml = false, &$sec_array
     // se usa para depuración, el tiempo en 0 para que siempre continúe
     $skip_cache |= $amp_conf['MODULEADMIN_SKIP_CACHE'];
     $version = getversion();
-    // necesitamos conocer la versión mayor de issabelpbx en ejecución (p. ej. 2.1.2 es 2.1)
+    // necesitamos conocer la versión mayor de tlaniapbx en ejecución (p. ej. 2.1.2 es 2.1)
     preg_match('/(\d+\.\d+)/',$version,$matches);
     $base_version = $matches[1];
     if((time() - $result['time']) > 300 || $skip_cache || strlen($data) < 100 ) {
@@ -62,7 +62,7 @@ function module_getonlinexml($module = false, $override_xml = false, &$sec_array
             $fn = generate_module_repo_url("/modules-" . $base_version . ".xml", true);
             // echo "(From default)"; //debug
         }
-        //$fn = "/usr/src/issabelpbx-modules/modules.xml";
+        //$fn = "/usr/src/tlaniapbx-modules/modules.xml";
 
 
         $data = file_get_contents_url($fn);
@@ -133,14 +133,14 @@ function module_getonlinexml($module = false, $override_xml = false, &$sec_array
  * presente en el xmlarray
  *
  * @param array el array xml analizado que contiene la información de seguridad
- * @param string la versión base actual de issabelpbx si ya está disponible, o dejarla fuera
+ * @param string la versión base actual de tlaniapbx si ya está disponible, o dejarla fuera
  * @return array un array de módulos vulnerables junto con algunos datos de la vulnerabilidad
  */
 function module_get_security($xmlarray, $base_version=null) {
 
     if ($base_version === null) {
         $version = getversion();
-        // necesitamos conocer la versión mayor de issabelpbx en ejecución (p. ej. 2.1.2 es 2.1)
+        // necesitamos conocer la versión mayor de tlaniapbx en ejecución (p. ej. 2.1.2 es 2.1)
         preg_match('/(\d+\.\d+)/',$version,$matches);
         $base_version = $matches[1];
     }
@@ -164,7 +164,7 @@ function module_get_security($xmlarray, $base_version=null) {
                         //
                         if (!empty($modinfo[trim($rmod)])) {
                             $thisver = isset($modinfo[$rmod]['dbversion']) ? $modinfo[$rmod]['dbversion'] : $modinfo[$rmod]['version'];
-                            if (version_compare_issabel($thisver, $mver, 'lt')) {
+                            if (version_compare_tlania($thisver, $mver, 'lt')) {
                                 if (!isset($exposures[$rmod])) {
                                     // Primera exposición que vemos que afecta a este módulo, así que se guarda en el hash
                                     //
@@ -174,7 +174,7 @@ function module_get_security($xmlarray, $base_version=null) {
                                     // ya registrada para asegurar este módulo
                                     //
                                     $exposures[$rmod]['vul'][] = $vul;
-                                    if (version_compare_issabel($mver, $exposures[$rmod]['minver'], 'gt')) {
+                                    if (version_compare_tlania($mver, $exposures[$rmod]['minver'], 'gt')) {
                                         $exposures[$rmod]['minver'] = $mver;
                                     }
                                 }
@@ -233,7 +233,7 @@ function module_update_notifications(&$old_xml, &$xmlarray, $passive) {
                 }
             }
             if ($cnt) {
-                $notifications->add_notice('issabelpbx', 'NEWMODS', sprintf(__('%s New modules are available'),$cnt), $extext, '', $reset_value, true);
+                $notifications->add_notice('tlaniapbx', 'NEWMODS', sprintf(__('%s New modules are available'),$cnt), $extext, '', $reset_value, true);
             }
         }
     }
@@ -257,7 +257,7 @@ function module_upgrade_notifications(&$new_modules, $passive_value) {
     $modules_upgradable = array();
     foreach (array_keys($modules_local) as $name) {
         if (isset($new_modules[$name])) {
-            if (version_compare_issabel($modules_local[$name]['version'], $new_modules[$name]['version']) < 0) {
+            if (version_compare_tlania($modules_local[$name]['version'], $new_modules[$name]['version']) < 0) {
                 $modules_upgradable[] = array(
                     'name' => $name,
                     'local_version' => $modules_local[$name]['version'],
@@ -277,9 +277,9 @@ function module_upgrade_notifications(&$new_modules, $passive_value) {
         foreach ($modules_upgradable as $mod) {
             $extext .= sprintf(__("%s (current: %s)"), $mod['name'].' '.$mod['online_version'], $mod['local_version'])."\n";
         }
-        $notifications->add_update('issabelpbx', 'NEWUPDATES', $text, $extext, '', $passive_value);
+        $notifications->add_update('tlaniapbx', 'NEWUPDATES', $text, $extext, '', $passive_value);
     } else {
-        $notifications->delete('issabelpbx', 'NEWUPDATES');
+        $notifications->delete('tlaniapbx', 'NEWUPDATES');
     }
 }
 
@@ -307,9 +307,9 @@ function module_update_security_notifications($exposures) {
                 $m, $vinfo['curver'], $vinfo['minver'], implode(', ',$vinfo['vul'])
             );
         }
-        $notifications->add_security('issabelpbx', 'VULNERABILITIES', $text, $extext, '');
+        $notifications->add_security('tlaniapbx', 'VULNERABILITIES', $text, $extext, '');
     } else {
-        $notifications->delete('issabelpbx', 'VULNERABILITIES');
+        $notifications->delete('tlaniapbx', 'VULNERABILITIES');
     }
 }
 
@@ -411,7 +411,7 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
     if ($module || !$modulelist->is_loaded()) {
         $results = $db->getAll($sql,DB_FETCHMODE_ASSOC);
         if(DB::IsError($results)) {
-            die_issabelpbx($sql."<br>\n".$results->getMessage());
+            die_tlaniapbx($sql."<br>\n".$results->getMessage());
         }
 
         if (is_array($results)) {
@@ -421,7 +421,7 @@ function module_getinfo($module = false, $status = false, $forceload = false) {
 
                         // comprobar si el archivo y las versiones registradas son la
                         // misma versión; version_compare devuelve 0 si no hay diferencia
-                        if (version_compare_issabel($row['version'], $modules[ $row['modulename'] ]['version']) == 0) {
+                        if (version_compare_tlania($row['version'], $modules[ $row['modulename'] ]['version']) == 0) {
                             $modules[ $row['modulename'] ]['status'] = MODULE_STATUS_ENABLED;
                         } else {
                             $modules[ $row['modulename'] ]['status'] = MODULE_STATUS_NEEDUPGRADE;
@@ -511,10 +511,10 @@ function module_checkdepends($modulename) {
                         $installed_ver = getversion();
                         $operator = (!empty($matches[1]) ? $matches[1] : 'ge'); // por defecto >=
                         $compare_ver = $matches[2];
-                        if (version_compare_issabel($installed_ver, $compare_ver, $operator) ) {
+                        if (version_compare_tlania($installed_ver, $compare_ver, $operator) ) {
                             // la versión es correcta
                         } else {
-                            $errors[] = _module_comparison_error_message('IssabelPBX', $compare_ver, $installed_ver, $operator);
+                            $errors[] = _module_comparison_error_message('TlaniaPBX', $compare_ver, $installed_ver, $operator);
                         }
                     }
                     break;
@@ -594,7 +594,7 @@ function module_checkdepends($modulename) {
                                     $compare_ver = $matches[4];
                                     $operator = (!empty($matches[3]) ? $matches[3] : 'ge'); // por defecto >=
 
-                                    if (version_compare_issabel($installed_ver, $compare_ver, $operator) ) {
+                                    if (version_compare_tlania($installed_ver, $compare_ver, $operator) ) {
                                         // la versión es correcta
                                     } else {
                                         $errors[] = _module_comparison_error_message($needed_module.' module', $compare_ver, $installed_ver, $operator);
@@ -860,12 +860,12 @@ function module_download($modulename, $force = false, $progress_callback = null,
             }
             exec("tar zxf ".escapeshellarg($filename)." -C ".escapeshellarg($amp_conf['AMPWEBROOT'].'/admin/modules/_cache/'), $output, $exitcode);
             if ($exitcode != 0) {
-                issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
+                tlaniapbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
                 return array(sprintf(__('Could not untar %s to %s'), $filename, $amp_conf['AMPWEBROOT'].'/admin/modules/_cache'));
             } else {
                 // como la descompresión tuvo éxito, eliminar el tarball para que no se acumulen
                 if (unlink($filename) === false) {
-                    issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
+                    tlaniapbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
                 }
             }
             exec("rm -rf ".$amp_conf['AMPWEBROOT']."/admin/modules/$modulename", $output, $exitcode);
@@ -908,7 +908,7 @@ function module_download($modulename, $force = false, $progress_callback = null,
             $url = $u;
             break;
         }
-        issabelpbx_log(IPBX_LOG_ERROR,sprintf(__('Failed download module tarball from %s, server may be down'),$u));
+        tlaniapbx_log(IPBX_LOG_ERROR,sprintf(__('Failed download module tarball from %s, server may be down'),$u));
     }
     if (!$headers || !$url) {
         return array(sprintf(__("Unable to connect to servers from URLs provided: %s"), implode(',',$url_list)));
@@ -982,12 +982,12 @@ function module_download($modulename, $force = false, $progress_callback = null,
     }
     exec("tar zxf ".escapeshellarg($filename)." -C ".escapeshellarg($amp_conf['AMPWEBROOT'].'/admin/modules/_cache/'), $output, $exitcode);
     if ($exitcode != 0) {
-        issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
+        tlaniapbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
         return array(sprintf(__('Could not untar %s to %s'), $filename, $amp_conf['AMPWEBROOT'].'/admin/modules/_cache'));
     } else {
         // como la descompresión tuvo éxito, eliminar el tarball para que no se acumulen
         if (unlink($filename) === false) {
-            issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
+            tlaniapbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
         }
     }
     exec("rm -rf ".$amp_conf['AMPWEBROOT']."/admin/modules/$modulename", $output, $exitcode);
@@ -1067,12 +1067,12 @@ function module_handleupload($uploaded_file) {
     }
     exec("tar ".$tar_z_arg."xf ".escapeshellarg($filename)." -C ".escapeshellarg($amp_conf['AMPWEBROOT'].'/admin/modules/_cache/'), $output, $exitcode);
     if ($exitcode != 0) {
-        issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
+        tlaniapbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
         return array(sprintf(__('Could not untar %s to %s'), $filename, $amp_conf['AMPWEBROOT'].'/admin/modules/_cache'));
     } else {
         // como la descompresión tuvo éxito, eliminar el tarball para que no se acumulen
         if (unlink($filename) === false) {
-            issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
+            tlaniapbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
         }
     }
     exec("rm -rf ".$amp_conf['AMPWEBROOT']."/admin/modules/$modulename", $output, $exitcode);
@@ -1294,8 +1294,8 @@ function module_uninstall($modulename, $force = false) {
     require_once(dirname(__FILE__) . '/featurecodes.class.php'); //TODO: ¿hace falta esto, ahora que tenemos bootstrap? -MB
     featurecodes_delModuleFeatures($modulename);
 
-    $issabelpbx_conf =& issabelpbx_conf::create();
-    $issabelpbx_conf->remove_module_settings($modulename);
+    $tlaniapbx_conf =& tlaniapbx_conf::create();
+    $tlaniapbx_conf->remove_module_settings($modulename);
     $mod_asset_dir = $amp_conf['AMPWEBROOT'] . "/admin/assets/" . $modulename;
     if (is_link($mod_asset_dir)) {
         @unlink($mod_asset_dir);
@@ -1331,7 +1331,7 @@ function module_delete($modulename, $force = false) {
         return array(sprintf(__("Cannot delete directory %s"), $dir));
     }
     if (strpos($dir,"..") !== false) {
-        die_issabelpbx("Security problem, denying delete");
+        die_tlaniapbx("Security problem, denying delete");
     }
     exec("rm -r ".escapeshellarg($dir),$output, $exitcode);
     if ($exitcode != 0) {
@@ -1348,7 +1348,7 @@ function _module_setenabled($modulename, $enabled) {
     $sql = 'UPDATE modules SET enabled = '.($enabled ? '1' : '0').' WHERE modulename = "'.$db->escapeSimple($modulename).'"';
     $results = $db->query($sql);
     if(DB::IsError($results)) {
-        die_issabelpbx($sql."<br>\n".$results->getMessage());
+        die_tlaniapbx($sql."<br>\n".$results->getMessage());
     }
     $modulelist =& modulelist::create($db);
     $modulelist->invalidate();
@@ -1526,13 +1526,13 @@ function _module_runscripts_include($modulexml, $type) {
             if(!is_array($items['fileinclude'][$type])) {
                 $ret = _modules_doinclude($moduledir.'/'.$items['fileinclude'][$type], $modulename);
                 if (!$ret) {
-                    issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to include %s during %s of the %s module."),$items['fileinclude'][$type],$type,$modulename));
+                    tlaniapbx_log(IPBX_LOG_WARNING,sprintf(__("failed to include %s during %s of the %s module."),$items['fileinclude'][$type],$type,$modulename));
                 }
             } else {
                 foreach($items['fileinclude'][$type] as $key => $filename) {
                     $ret = _modules_doinclude($moduledir.'/'.$filename, $modulename);
                     if (!$ret) {
-                        issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to include %s during %s of the %s module."),$filename,$type,$modulename));
+                        tlaniapbx_log(IPBX_LOG_WARNING,sprintf(__("failed to include %s during %s of the %s module."),$filename,$type,$modulename));
                     }
                 }
             }
@@ -1613,7 +1613,7 @@ function _modules_doinclude($filename, $modulename) {
 
 /* module_get_annoucements()
 
-    Obtiene los anuncios, advertencias de seguridad, etc. que puedan estar relacionados con la versión actual de issabelpbx
+    Obtiene los anuncios, advertencias de seguridad, etc. que puedan estar relacionados con la versión actual de tlaniapbx
     desde MODULE_REPO (nada si está vacío). No transmite ningún identificador (Tlania T3.2).
  */
 function module_get_annoucements() {
@@ -1627,7 +1627,7 @@ function module_get_annoucements() {
 
 /* Tlania T3.2: se eliminaron _module_generate_random_id(), _module_generate_unique_id() y
  * _module_regenerate_unique_id(), que calculaban un identificador de instalación (hash de la
- * MAC) que se enviaba al repositorio de módulos de Issabel. */
+ * MAC) que se enviaba al repositorio de módulos de Tlania. */
 
 function module_run_notification_checks() {
     global $db;
@@ -1639,17 +1639,17 @@ function module_run_notification_checks() {
         $text = (($cnt > 1) ? sprintf(__('You have %s disabled modules'), $cnt) : __('You have a disabled module'));
         $desc = __('The following modules are disabled because they need to be upgraded:')."\n".implode(", ",array_keys($modules_needup));
         $desc .= "\n\n".__('You should go to the module admin page to fix these.');
-        $notifications->add_error('issabelpbx', 'modules_disabled', $text, $desc, '?type=tool&display=modules');
+        $notifications->add_error('tlaniapbx', 'modules_disabled', $text, $desc, '?type=tool&display=modules');
     } else {
-        $notifications->delete('issabelpbx', 'modules_disabled');
+        $notifications->delete('tlaniapbx', 'modules_disabled');
     }
     if ($cnt = count($modules_broken)) {
         $text = (($cnt > 1) ? sprintf(__('You have %s broken modules'), $cnt) : __('You have a broken module'));
         $desc = __('The following modules are disabled because they are broken:')."\n".implode(", ",array_keys($modules_broken));
         $desc .= "\n\n".__('You should go to the module admin page to fix these.');
-        $notifications->add_critical('issabelpbx', 'modules_broken', $text, $desc, '?type=tool&display=modules', false);
+        $notifications->add_critical('tlaniapbx', 'modules_broken', $text, $desc, '?type=tool&display=modules', false);
     } else {
-        $notifications->delete('issabelpbx', 'modules_broken');
+        $notifications->delete('tlaniapbx', 'modules_broken');
     }
 }
 
@@ -1657,12 +1657,12 @@ function module_run_notification_checks() {
  * p. ej., "%AMPWEBROOT%/admin" => "/var/www/html/admin"
  */
 function _module_ampconf_string_replace($string) {
-    $issabelpbx_conf =& issabelpbx_conf::create();
+    $tlaniapbx_conf =& tlaniapbx_conf::create();
 
     $target = array();
     $replace = array();
 
-    foreach ($issabelpbx_conf->conf as $key=>$value) {
+    foreach ($tlaniapbx_conf->conf as $key=>$value) {
         $target[] = '%'.$key.'%';
         $replace[] = $value;
     }
@@ -1683,7 +1683,7 @@ function _module_brandid($brand_override=false) {
         return $brand;
     }
 
-    $brandfile = "/etc/issabel/pbx-brand";
+    $brandfile = "/etc/tlania/pbx-brand";
     // TODO: ¿registrar un error si el archivo no se puede leer o está en blanco?
     if (file_exists($brandfile)) {
         return strtolower(trim(file_get_contents($brandfile)));
@@ -1754,13 +1754,13 @@ function _module_distro_id() {
         if (!$pbx_version) {
             $pbx_version = '2.X+';
         }
-        // Issabel
-    } elseif (is_dir('/usr/share/issabel')) {
-        $pbx_type = 'issabel';
+        // Tlania
+    } elseif (is_dir('/usr/share/tlania')) {
+        $pbx_type = 'tlania';
         $pbx_version = '';
         if (class_exists('PDO') && file_exists('/var/www/db/settings.db')) {
-            $issabel_db = new PDO('sqlite:/var/www/db/settings.db');
-            $result = $issabel_db->query("SELECT value FROM settings WHERE key='issabel_version_release'");
+            $tlania_db = new PDO('sqlite:/var/www/db/settings.db');
+            $result = $tlania_db->query("SELECT value FROM settings WHERE key='tlania_version_release'");
             if ($result !== false) foreach ($result as $row) {
                 if (isset($row['value'])) {
                     $pbx_version = $row['value'];
@@ -1768,8 +1768,8 @@ function _module_distro_id() {
                 }
             }
         }
-        if (!$pbx_version && file_exists('/usr/share/issabel/pre_issabel_version.info')) {
-            $pbx_version = trim(file_get_contents('/usr/share/issabel/pre_issabel_version.info'));
+        if (!$pbx_version && file_exists('/usr/share/tlania/pre_tlania_version.info')) {
+            $pbx_version = trim(file_get_contents('/usr/share/tlania/pre_tlania_version.info'));
         }
         if (!$pbx_version) {
             $pbx_version = '4.0.0';

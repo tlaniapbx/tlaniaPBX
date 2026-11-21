@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //solo para traducción
 if (false) {
 __("Info Services");
@@ -67,7 +67,7 @@ if(!DB::IsError($globals)) {
 //"kM"  => "24 Hour"
 $val = $current_format == 'kM' ? '24 Hour Format' : '12 Hour Format';
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 // TIMEFORMAT
 $set['value'] = $val;
@@ -82,4 +82,4 @@ $set['module'] = 'infoservices';
 $set['category'] = 'Dialplan and Operational';
 $set['emptyok'] = 0;
 $set['type'] = CONF_TYPE_SELECT;
-$issabelpbx_conf->define_conf_setting('TIMEFORMAT',$set,true);
+$tlaniapbx_conf->define_conf_setting('TIMEFORMAT',$set,true);

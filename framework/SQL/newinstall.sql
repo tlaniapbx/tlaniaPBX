@@ -133,7 +133,7 @@ INSERT INTO `featurecodes` VALUES("bosssecretary","bsc_toggle","Bosssecretary To
 INSERT INTO `featurecodes` VALUES("bosssecretary","bsc_on","Bosssecretary On","*153","","1","0");
 INSERT INTO `featurecodes` VALUES("bosssecretary","bsc_off","Bosssecretary Off","*154","","1","0");
 
-CREATE TABLE `issabelpbx_log` (
+CREATE TABLE `tlaniapbx_log` (
 `id` INTEGER PRIMARY KEY AUTO_INCREMENT NOT NULL,
 `time` datetime NOT NULL,
 `section` varchar(50) ,
@@ -142,7 +142,7 @@ CREATE TABLE `issabelpbx_log` (
 `message` TEXT NOT NULL
 ) DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE `issabelpbx_settings` (
+CREATE TABLE `tlaniapbx_settings` (
 `keyword` varchar(50) PRIMARY KEY NOT NULL,
 `value` varchar(255) ,
 `name` varchar(80) ,

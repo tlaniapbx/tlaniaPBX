@@ -2,12 +2,12 @@
 #
 # Prueba determinista de amp_conf/bin/gen_amp_conf.php y del cargador de shell
 # (load_amp_conf_settings) que amp_conf/sbin/amportal y
-# amp_conf/bin/issabelpbx_engine usan para importar su salida.
+# amp_conf/bin/tlaniapbx_engine usan para importar su salida.
 #
 # gen_amp_conf.php se ejecuta como root o como el usuario asterisk (AMPASTERISKUSER,
 # por defecto asterisk): se ejecuta dentro de un espacio de nombres de usuario (unshare -r) y como el
 # usuario actual nombrado en AMPASTERISKUSER, contra una configuración simulada dada en
-# ISSABELPBX_CONF. El cargador se
+# TLANIAPBX_CONF. El cargador se
 # extrae de cada script y se alimenta con la salida real y con salidas contaminadas.
 #
 # Usage: bash framework/tests/gen_amp_conf_test.sh
@@ -59,13 +59,13 @@ cat >"$tmp/conf.php" <<EOF
 );
 EOF
 
-printf '#!/bin/sh\nISSABELPBX_CONF=%s exec unshare -r php %s\n' "$tmp/conf.php" "$gen" >"$tmp/gen_ok"
+printf '#!/bin/sh\nTLANIAPBX_CONF=%s exec unshare -r php %s\n' "$tmp/conf.php" "$gen" >"$tmp/gen_ok"
 printf '#!/bin/sh\necho "PHP Notice:  Undefined variable in x.php on line 3"\nexec %s\n' "$tmp/gen_ok" >"$tmp/gen_notice"
 printf '#!/bin/sh\necho "Forbidden - must be root"\nexit 0\n' >"$tmp/gen_die"
 printf '#!/bin/sh\n%s | head -n 3\n' "$tmp/gen_ok" >"$tmp/gen_truncated"
 printf '#!/bin/sh\necho "export X='"'"'a'"'"'; touch %s"\necho "# gen_amp_conf.php: end of settings"\n' "$tmp/pwned5" >"$tmp/gen_inject"
 printf '#!/bin/sh\n%s\nexit 3\n' "$tmp/gen_ok" >"$tmp/gen_fail"
-printf '#!/bin/sh\nunset AMPASTERISKUSER\nISSABELPBX_CONF=%s exec php %s\n' "$tmp/conf.php" "$gen" >"$tmp/gen_notroot"
+printf '#!/bin/sh\nunset AMPASTERISKUSER\nTLANIAPBX_CONF=%s exec php %s\n' "$tmp/conf.php" "$gen" >"$tmp/gen_notroot"
 chmod +x "$tmp"/gen_*
 
 # --- salida de gen_amp_conf.php ---------------------------------------------
@@ -84,7 +84,7 @@ check "shell-control names (PATH, BASH_ENV, LD_*) are never exported" $? "$out"
 
 me=$(id -un)
 out_root=$("$tmp/gen_ok" 2>/dev/null)
-out=$(AMPASTERISKUSER=$me ISSABELPBX_CONF="$tmp/conf.php" php "$gen" 2>"$tmp/gen.err")
+out=$(AMPASTERISKUSER=$me TLANIAPBX_CONF="$tmp/conf.php" php "$gen" 2>"$tmp/gen.err")
 rc=$?
 [ $rc -eq 0 ] && [ "$out" = "$out_root" ]
 check "as the asterisk user (AMPASTERISKUSER=$me): exit 0, same output as root" $? "rc=$rc $(cat "$tmp/gen.err")"
@@ -98,14 +98,14 @@ else
 	echo "SKIP: other-user refusal (running as root or as a user named asterisk exists)"
 fi
 for who in root nosuchuser_t20; do
-	out=$(AMPASTERISKUSER=$who ISSABELPBX_CONF="$tmp/conf.php" php "$gen" 2>"$tmp/gen.err")
+	out=$(AMPASTERISKUSER=$who TLANIAPBX_CONF="$tmp/conf.php" php "$gen" 2>"$tmp/gen.err")
 	rc=$?
 	[ $rc -ne 0 ] && [ -z "$out" ] && grep -q Forbidden "$tmp/gen.err"
 	check "AMPASTERISKUSER=$who as $me: refused, nothing on stdout" $? "rc=$rc out=$out"
 done
 
 # --- el cargador en cada script --------------------------------------------
-for script in amp_conf/sbin/amportal amp_conf/bin/issabelpbx_engine; do
+for script in amp_conf/sbin/amportal amp_conf/bin/tlaniapbx_engine; do
 	name=$(basename "$script")
 	loader="$tmp/loader.$name"
 	sed -n '/^ipbx_setting_name_allowed() {$/,/^}$/p;/^load_amp_conf_settings() {$/,/^}$/p' "$here/../$script" >"$loader"
@@ -155,16 +155,16 @@ exported=padded value"
 
 	# salida bien formada pero hostil (gen_amp_conf se ejecuta como asterisk e
 	# incluye archivos que asterisk puede escribir): solo se asignan los nombres permitidos
-	printf '#!/bin/sh\nprintf "%%s\\n" "export LD_PRELOAD='"'"'/tmp/evil.so'"'"'" "export BASH_ENV='"'"'/tmp/evil'"'"'" "export PATH='"'"'/tmp/evil'"'"'" "export ISSABELPBX_CONF='"'"'/etc/profile.d/x.sh'"'"'" "export PIDOF='"'"'/tmp/evil'"'"'" "export AMPOK='"'"'yes'"'"'" "# gen_amp_conf.php: end of settings"\n' >"$tmp/gen_hostile"
+	printf '#!/bin/sh\nprintf "%%s\\n" "export LD_PRELOAD='"'"'/tmp/evil.so'"'"'" "export BASH_ENV='"'"'/tmp/evil'"'"'" "export PATH='"'"'/tmp/evil'"'"'" "export TLANIAPBX_CONF='"'"'/etc/profile.d/x.sh'"'"'" "export PIDOF='"'"'/tmp/evil'"'"'" "export AMPOK='"'"'yes'"'"'" "# gen_amp_conf.php: end of settings"\n' >"$tmp/gen_hostile"
 	chmod +x "$tmp/gen_hostile"
 	got=$(
 		. "$loader"
-		unset LD_PRELOAD BASH_ENV ISSABELPBX_CONF PIDOF AMPOK
+		unset LD_PRELOAD BASH_ENV TLANIAPBX_CONF PIDOF AMPOK
 		path_before=$PATH
 		load_amp_conf_settings "$tmp/gen_hostile" 2>/dev/null
-		echo "rc=$? LD_PRELOAD=${LD_PRELOAD-unset} BASH_ENV=${BASH_ENV-unset} ISSABELPBX_CONF=${ISSABELPBX_CONF-unset} PIDOF=${PIDOF-unset} AMPOK=${AMPOK-unset} PATH=$([ "$PATH" = "$path_before" ] && echo kept || echo changed)"
+		echo "rc=$? LD_PRELOAD=${LD_PRELOAD-unset} BASH_ENV=${BASH_ENV-unset} TLANIAPBX_CONF=${TLANIAPBX_CONF-unset} PIDOF=${PIDOF-unset} AMPOK=${AMPOK-unset} PATH=$([ "$PATH" = "$path_before" ] && echo kept || echo changed)"
 	)
-	[ "$got" = "rc=0 LD_PRELOAD=unset BASH_ENV=unset ISSABELPBX_CONF=unset PIDOF=unset AMPOK=yes PATH=kept" ]
+	[ "$got" = "rc=0 LD_PRELOAD=unset BASH_ENV=unset TLANIAPBX_CONF=unset PIDOF=unset AMPOK=yes PATH=kept" ]
 	check "$name: well-formed hostile output sets only allowed names" $? "got: $got"
 done
 

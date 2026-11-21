@@ -1,4 +1,4 @@
-#    dynroute - Dynamic Route Module for IssabelPBX
+#    dynroute - Dynamic Route Module for TlaniaPBX
 #    Copyright (C) 2009-2014 John Fawcett john@voipsupport.it
 #
 #    This program is free software: you can redistribute it and/or modify
@@ -14,12 +14,12 @@
 #    You should have received a copy of the GNU General Public License
 #    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
-#    This file was originally a derived work of the issabelpbx ivr 
+#    This file was originally a derived work of the tlaniapbx ivr 
 #    and calleridlookup modules in September 2009
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX dynroute module\n"
+"Project-Id-Version: TlaniaPBX dynroute module\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2013-05-19 23:09+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"

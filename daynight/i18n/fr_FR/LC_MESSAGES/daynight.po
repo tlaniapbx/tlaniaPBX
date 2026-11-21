@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# IssabelPBX French language for daynight
+# TlaniaPBX French language for daynight
 # Copyright (C) 2010 Thomas Gagniere
 #
 msgid ""

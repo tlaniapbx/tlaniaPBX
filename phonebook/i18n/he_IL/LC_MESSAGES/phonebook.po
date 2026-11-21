@@ -1,4 +1,4 @@
-# Hebrew version for phonebook module of IssabelPBX
+# Hebrew version for phonebook module of TlaniaPBX
 # Copyright (C) 2006
 # This file is distributed under the same license as the PACKAGE package.
 # Shimi <shimi@shimi.net>, 2006
@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX 2.2.0\n"
+"Project-Id-Version: TlaniaPBX 2.2.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2011-09-23 09:52+0000\n"
 "PO-Revision-Date: 2006-09-28 17:30+0300\n"
@@ -145,7 +145,7 @@ msgid "Admin"
 msgstr ""
 
 msgid ""
-"Provides a phonebook for IssabelPBX, it can be used as base for Caller ID "
+"Provides a phonebook for TlaniaPBX, it can be used as base for Caller ID "
 "Lookup and Speed Dial"
 msgstr ""
 

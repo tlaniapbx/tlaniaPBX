@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 
@@ -20,7 +20,7 @@ $sql[] = "CREATE TABLE IF NOT EXISTS writequeuelog (
 foreach ($sql as $q) {
     $check = $db->query($q);
     if($db->IsError($check)) {
-        die_issabelpbx("Can not create writequeuelog table\n");
+        die_tlaniapbx("Can not create writequeuelog table\n");
     }
 }
 

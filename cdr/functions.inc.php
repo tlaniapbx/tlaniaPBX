@@ -1,6 +1,6 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //  Portions Copyright (C) 2011 Igor Okunev
 //  Portions Copyright (C) 2011 Mikael Carlsson
 //	Copyright 2013 Schmooze Com Inc.
@@ -75,7 +75,7 @@ function cdr_get_config($engine) {
 }
 
 
-// NOTE: Esta función probablemente debería estar en una biblioteca de IssabelPBX
+// NOTE: Esta función probablemente debería estar en una biblioteca de TlaniaPBX
 // la función empty() de php trata 0 como vacío, por eso se necesita la función de abajo
 // para poder buscar cualquier número que empiece con 0
 function is_blank($value) {
@@ -201,7 +201,7 @@ function cdr_get_cel($uid, $cel_table = 'asteriskcdrdb.cel') {
 	$sql_start = $sql_base . "uniqueid = ? OR linkedid = ?" . $sql_order;
 	$pass = $dbcdr->getAll($sql_start, array((string) $uid, (string) $uid), DB_FETCHMODE_ASSOC);
 	if(DB::IsError($pass)) {
-		die_issabelpbx($pass->getDebugInfo() . "SQL - <br /> " . htmlspecialchars($sql_start));
+		die_tlaniapbx($pass->getDebugInfo() . "SQL - <br /> " . htmlspecialchars($sql_start));
 	}
 
 	$last_criteria = array();
@@ -238,7 +238,7 @@ function cdr_get_cel($uid, $cel_table = 'asteriskcdrdb.cel') {
 		$next = array();
 		$pass = $dbcdr->getAll($sql_next, $params, DB_FETCHMODE_ASSOC);
 		if(DB::IsError($pass)) {
-			die_issabelpbx($pass->getDebugInfo() . "SQL - <br /> " . htmlspecialchars($sql_next));
+			die_tlaniapbx($pass->getDebugInfo() . "SQL - <br /> " . htmlspecialchars($sql_next));
 		}
 	}
 	return $pass;

@@ -28,7 +28,7 @@ if (!function_exists('__')) {
 		return $msgid;
 	}
 }
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 require __DIR__.'/../../fax/functions.inc.php';
 
 $failures = 0;

@@ -1,7 +1,7 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /* $Id:$ */
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2018 Issabel Foundation
 //
 
@@ -231,7 +231,7 @@ function managersettings_edit($manager_settings) {
     $compiled = $db->prepare('INSERT INTO `managersettings` (`keyword`, `data`, `seq`, `type`) VALUES (?,?,?,?)');
     $result = $db->executeMultiple($compiled,$save_settings);
     if(DB::IsError($result)) {
-      die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to managersettings table');    }
+      die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to managersettings table');    }
     return true;
   }
 }

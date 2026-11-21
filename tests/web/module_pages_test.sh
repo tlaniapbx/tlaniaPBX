@@ -1,6 +1,6 @@
 #!/bin/bash
-# Recorrido de las páginas de todos los módulos habilitados de IssabelPBX
-# (/admin/config.php) sobre el stack docker por defecto (issabel-dev-pbx-1):
+# Recorrido de las páginas de todos los módulos habilitados de TlaniaPBX
+# (/admin/config.php) sobre el stack docker por defecto (tlania-dev-pbx-1):
 #
 #   - lee de MariaDB los módulos con enabled=1 y, de su module.xml instalado,
 #     cada display= de <menuitems> (incluidos los ocultos);
@@ -11,37 +11,37 @@
 #     módulo (no "Not found", no cuerpo vacío), ningún mensaje de error PHP en el
 #     HTML y ninguna línea nueva de error/warning/deprecación PHP en
 #     /var/log/php-fpm/*.log, /var/log/httpd/*error_log y
-#     /var/log/asterisk/issabelpbx.log (marcas de líneas antes/después de cada
+#     /var/log/asterisk/tlaniapbx.log (marcas de líneas antes/después de cada
 #     página, para atribuir cada línea a la página que la produjo). En
-#     issabelpbx.log los avisos PHP llevan la etiqueta [PHP-WARNING],
+#     tlaniapbx.log los avisos PHP llevan la etiqueta [PHP-WARNING],
 #     [PHP-DEPRECATED]...; el patrón \[PHP[A-Z-]*\] los cubre.
 #
 # Solo hace GET: no crea, modifica ni borra datos.
 #
 # Credenciales: la clave root de MariaDB se lee y se usa solo dentro del
-# contenedor (/etc/issabel.conf, mysqlrootpwd). La clave web de admin sale de
-# ISSABEL_ADMIN_PW (por defecto la de desarrollo de docker/README.md) y se pasa
+# contenedor (/etc/tlania.conf, mysqlrootpwd). La clave web de admin sale de
+# TLANIA_ADMIN_PW (por defecto la de desarrollo de docker/README.md) y se pasa
 # a curl por stdin, nunca en el argv.
 #
 # Uso: DOCKER="sudo docker" tests/web/module_pages_test.sh
-#      Variables: PBX_CONTAINER, PBX_URL, ISSABEL_ADMIN_USER, ISSABEL_ADMIN_PW,
+#      Variables: PBX_CONTAINER, PBX_URL, TLANIA_ADMIN_USER, TLANIA_ADMIN_PW,
 #      MAX_SUBPAGES (enlaces extra por página, 8), MODULES (lista separada por
 #      espacios para limitar el recorrido), WEB_TEST_TMP (directorio para
 #      cookies/HTML; si no, mktemp -d y se borra).
-#      Servidor Issabel real (sin docker, corriendo en el propio servidor como
+#      Servidor Tlania real (sin docker, corriendo en el propio servidor como
 #      root): PBX_CONTAINER=local ejecuta los comandos en el host;
-#      ISSABEL_SSO=1 inicia sesión por el login de Issabel (index.php) y no por
-#      el de issabelPBX, como hace la integración (issabel_issabelpbx_auth.php).
+#      TLANIA_SSO=1 inicia sesión por el login de Tlania (index.php) y no por
+#      el de tlaniaPBX, como hace la integración (tlania_tlaniapbx_auth.php).
 set -u
 D="${DOCKER:-sudo docker}"
-P="${PBX_CONTAINER:-issabel-dev-pbx-1}"
+P="${PBX_CONTAINER:-tlania-dev-pbx-1}"
 BASE="${PBX_URL:-https://127.0.0.1:18443}"
 U="$BASE/admin/config.php"
-ADMIN_USER="${ISSABEL_ADMIN_USER:-admin}"
-ADMIN_PW="${ISSABEL_ADMIN_PW:-IssabelDev.2026}"
+ADMIN_USER="${TLANIA_ADMIN_USER:-admin}"
+ADMIN_PW="${TLANIA_ADMIN_PW:-TlaniaDev.2026}"
 MAX_SUB="${MAX_SUBPAGES:-8}"
 MODDIR=/var/www/html/admin/modules
-SSO="${ISSABEL_SSO:-0}"
+SSO="${TLANIA_SSO:-0}"
 # PBX_CONTAINER=local: "$D exec [-i] local CMD..." ejecuta CMD en este host
 pbx_local() { shift; [ "${1:-}" = -i ] && shift; shift; "$@"; }
 [ "$P" = local ] && D=pbx_local
@@ -54,22 +54,22 @@ fi
 JAR="$T/cookies.txt"
 trap '[ "$KEEP_T" = 0 ] && rm -rf "$T"' EXIT
 trap 'exit 130' INT TERM
-export ISSABEL_SSO="$SSO"
+export TLANIA_SSO="$SSO"
 
 PASSED=0; FAILED=0; FAILS=""
 pass() { PASSED=$((PASSED+1)); [ -n "${VERBOSE:-}" ] && echo "PASS: $1"; return 0; }
 fail() { echo "FAIL: $1"; FAILED=$((FAILED+1)); FAILS="$FAILS
   $1"; }
 
-sqlq() { $D exec "$P" sh -c 'MYSQL_PWD=$(sed -n "s/^mysqlrootpwd=//p" /etc/issabel.conf) exec mariadb -N -u root asterisk -e "$1"' _ "$1" 2>/dev/null; }
+sqlq() { $D exec "$P" sh -c 'MYSQL_PWD=$(sed -n "s/^mysqlrootpwd=//p" /etc/tlania.conf) exec mariadb -N -u root asterisk -e "$1"' _ "$1" 2>/dev/null; }
 
-if ! $D exec "$P" grep -q '^mysqlrootpwd=' /etc/issabel.conf 2>/dev/null; then
-    echo "ABORT: $P no responde o no hay mysqlrootpwd en /etc/issabel.conf"; exit 2
+if ! $D exec "$P" grep -q '^mysqlrootpwd=' /etc/tlania.conf 2>/dev/null; then
+    echo "ABORT: $P no responde o no hay mysqlrootpwd en /etc/tlania.conf"; exit 2
 fi
 if ! command -v python3 >/dev/null; then echo "ABORT: falta python3"; exit 2; fi
 
 # --- logs PHP (mismos archivos y patrones que crud_test.sh, más DEPRECATED) --
-LOGFILES='/var/log/php-fpm/*.log /var/log/httpd/*error_log /var/log/asterisk/issabelpbx.log'
+LOGFILES='/var/log/php-fpm/*.log /var/log/httpd/*error_log /var/log/asterisk/tlaniapbx.log'
 log_marks() { $D exec "$P" sh -c "for f in $LOGFILES; do [ -f \"\$f\" ] && echo \"\$f \$(wc -l < \"\$f\")\"; done" 2>/dev/null; }
 new_php_errors() {
     $D exec -i "$P" sh -c '
@@ -80,7 +80,7 @@ new_php_errors() {
             cur=$(wc -l < "$f")
             [ -n "$n" ] && [ "$cur" -ge "$n" ] || n=0
             case "$f" in
-                */issabelpbx.log) pat="\[(PHP[A-Z-]*|ERROR|WARNING|FATAL|CRITICAL|DEPRECATED)\]" ;;
+                */tlaniapbx.log) pat="\[(PHP[A-Z-]*|ERROR|WARNING|FATAL|CRITICAL|DEPRECATED)\]" ;;
                 *) pat="PHP (Warning|Fatal|Parse|Notice|Deprecated|Recoverable|Error|Stack)|AH01071" ;;
             esac
             tail -n +$((n+1)) "$f" | grep -E "$pat" | sed "s|^|$f: |"
@@ -108,9 +108,9 @@ def check(path):
     s = open(path, encoding='utf-8', errors='replace').read()
     if 'id="loginform"' in s:
         return 'muestra el login (sesión perdida)'
-    # con ISSABEL_SSO no hay cabecera user_logout (la sesión es la de Issabel):
+    # con TLANIA_SSO no hay cabecera user_logout (la sesión es la de Tlania):
     # una sesión perdida se ve como "Not found" (vista noaccess), abajo
-    if os.environ.get('ISSABEL_SSO', '0') != '1' and 'user_logout' not in s:
+    if os.environ.get('TLANIA_SSO', '0') != '1' and 'user_logout' not in s:
         return 'sin la cabecera de sesión (página incompleta o en blanco)'
     m = ERR.search(s)
     if m:
@@ -172,10 +172,10 @@ else:
 PY
 
 # menuitems MODULE: display= de cada <menuitems> del module.xml instalado.
-# Con ISSABEL_SSO=1 imprime "!NOEMBED" si el módulo no tiene <embedcategory>:
-# issabel_issabelpbx_auth.php (pbx) solo habilita las secciones de módulos con
+# Con TLANIA_SSO=1 imprime "!NOEMBED" si el módulo no tiene <embedcategory>:
+# tlania_tlaniapbx_auth.php (pbx) solo habilita las secciones de módulos con
 # embedcategory y quita core/ampusers, así que esas páginas muestran "noaccess"
-# por diseño dentro de Issabel.
+# por diseño dentro de Tlania.
 menuitems() {
     $D exec "$P" cat "$MODDIR/$1/module.xml" 2>/dev/null | python3 -c '
 import os, sys, xml.etree.ElementTree as ET
@@ -184,7 +184,7 @@ try:
 except Exception as e:
     print("!XML " + str(e)); sys.exit()
 m = r.find("menuitems")
-sso = os.environ.get("ISSABEL_SSO", "0") == "1"
+sso = os.environ.get("TLANIA_SSO", "0") == "1"
 if sso and m is not None and len(m) and r.find("embedcategory") is None:
     print("!NOEMBED"); sys.exit()
 for c in (m if m is not None else []):
@@ -256,7 +256,7 @@ done
 
 echo '----------------------------------------'
 echo "Módulos habilitados: $NMOD ($NNOMENU sin páginas propias); páginas visitadas: $NPAGE"
-[ "$NNOEMBED" -gt 0 ] && echo "SKIP: $NNOEMBED módulos sin <embedcategory>, no accesibles con la sesión de Issabel:$NOEMBED (y core/ampusers)"
+[ "$NNOEMBED" -gt 0 ] && echo "SKIP: $NNOEMBED módulos sin <embedcategory>, no accesibles con la sesión de Tlania:$NOEMBED (y core/ampusers)"
 [ "$FAILED" = 0 ] || printf 'Fallos:%s\n' "$FAILS"
 echo "RESUMEN: PASS=$PASSED FAIL=$FAILED"
 [ "$KEEP_T" = 1 ] && echo "Artefactos: $T"

@@ -1,6 +1,6 @@
 <?php
 /**
- * IssabelPBX module based gettext class
+ * TlaniaPBX module based gettext class
  *
  * short translates based on a modules domain self initializing
  *
@@ -112,7 +112,7 @@ class modgettext {
      * we use the static array $tdhash to determine if we have bound a directory
      * to a domain yet. If not, we check to see if that i18n directory exists for the given
      * module and if so we do the binding. If not, we set it to 'amp' which is core's domain.
-     * We also special case core's domain since currenlty IssabelPBX does that. (something that
+     * We also special case core's domain since currenlty TlaniaPBX does that. (something that
      * should be changed one of these days...).
      */
     static private function _bindtextdomain($module) {

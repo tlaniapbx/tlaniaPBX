@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 class procinfo {
 	var $distro;
@@ -11,7 +11,7 @@ class procinfo {
 	function check_port($port, $server = "localhost") {
 		$timeout = 2;
 		// Un puerto cerrado es una respuesta esperada aquí, no un error: fsockopen()
-		// siempre genera una advertencia al fallar y el manejador de errores de IssabelPBX
+		// siempre genera una advertencia al fallar y el manejador de errores de TlaniaPBX
 		// la registra incluso con @, así que se silencia solo para esta llamada y se confía en
 		// el valor de retorno.
 		set_error_handler(function () { return true; }, E_WARNING);

@@ -80,7 +80,7 @@ $ipbx['msg']['framework']['next'] = __("Next");
 $ipbx['msg']['framework']['selectoption'] = __("Select an option");
 $ipbx['msg']['framework']['selectoptions'] = __("Select some options");
 $ipbx['msg']['framework']['selectfile'] = __("Please select a file");
-$ipbx['msg']['framework']['confirmreload'] = __("Reloading will apply all configuration changes made in IssabelPBX to your PBX engine and make them active.");
+$ipbx['msg']['framework']['confirmreload'] = __("Reloading will apply all configuration changes made in TlaniaPBX to your PBX engine and make them active.");
 $ipbx['msg']['framework']['previous'] = __("Previous");
 $ipbx['msg']['framework']['continuemsg'] = __("Continue");//¡continue es una palabra reservada!
 $ipbx['msg']['framework']['cancel'] = __("Cancel");
@@ -150,7 +150,7 @@ if ($amp_conf['USE_PACKAGED_JS'] && file_exists("assets/js/pbxlib.js")) {
 	/*
 	 * archivos de
 	 * abajo: jquery.cookie.js - para establecer
-	 * cookies script.legacy.js - biblioteca de issabelpbx
+	 * cookies script.legacy.js - biblioteca de tlaniapbx
 	 * jquery.toggleval.3.0.js - similar al placeholder de formularios html5. obsoleto tabber-minimized.js -
 	 * se usa en la administración de módulos (ocultar contenido)
 	 */

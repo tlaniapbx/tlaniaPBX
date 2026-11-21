@@ -8,7 +8,7 @@
 chdir(__DIR__);
 
 date_default_timezone_set('America/Los_Angeles');
-require_once ("libissabelpbx.install.php");
+require_once ("libtlaniapbx.install.php");
 require_once(dirname(__FILE__) . '/amp_conf/htdocs/admin/libraries/php-upgrade.functions.php');
 require_once(dirname(__FILE__) . '/amp_conf/htdocs/admin/libraries/sql.functions.php');
 require_once(dirname(__FILE__) . '/amp_conf/htdocs/admin/libraries/utility.functions.php');
@@ -18,10 +18,10 @@ define("AMP_CONF",      "/etc/amportal.conf");
 define("ASTERISK_CONF", "/etc/asterisk/asterisk.conf");
 define("UPGRADE_DIR",   dirname(__FILE__)."/upgrades");
 define("MODULE_DIR",    dirname(__FILE__)."/amp_conf/htdocs/admin/modules/");
-// copias propiedad de root de issabelpbx_engine y gen_amp_conf.php (amportal solo ejecuta estas);
+// copias propiedad de root de tlaniapbx_engine y gen_amp_conf.php (amportal solo ejecuta estas);
 // todo lo que está en AMPBIN y AMPWEBROOT es escribible por el
 // usuario asterisk y se ejecuta como ese usuario (install_run_as_user)
-define("IPBX_LIBEXEC",  "/usr/libexec/issabelpbx");
+define("IPBX_LIBEXEC",  "/usr/libexec/tlaniapbx");
 
 # semi constantes
 $webroot       = "/var/www/html";
@@ -44,8 +44,8 @@ function showHelp() {
     out("  --dbfile <path>          Use file for sqlite engine","/etc/asterisk/sqldata.db");
     out("  --dbuser <user>          Use <user> to connect to db and write config",false);
     out("  --dbpass <pass>          Use <pass> to connect to db and write config",false);
-    out("  --issabelpbxip <ip>      IssabelPBX web interface is accessed from <ip>",false);
-    out("  --webroot <path>         Web root where IssabelPBX will be installed",false);
+    out("  --tlaniapbxip <ip>      TlaniaPBX web interface is accessed from <ip>",false);
+    out("  --webroot <path>         Web root where TlaniaPBX will be installed",false);
     out("  --cgibin <path>          Path where cgi-bin's lives",false);
     out("  --bin <path>             Path of asterisk binaries",false);
     out("  --sbin <path>            Path of system admin binaries",false);
@@ -70,12 +70,12 @@ function showHelp() {
     out("  --gid <group>            Set ownership of files to group",false);
     out("  --scripted               Scripted install. Do not ask any questions.",false);
     out("                           (Intended for unattended installers only)",false);
-    out("  --set-issabelpbx-settings   Force set the internal IssabelPBX DB Settings with install time parameters",false);
-    out("  --installdb              Set up the IssabelPBX database",false);
+    out("  --set-tlaniapbx-settings   Force set the internal TlaniaPBX DB Settings with install time parameters",false);
+    out("  --installdb              Set up the TlaniaPBX database",false);
     out("  --language <lang>        Set up the default GUI language",false);
     out("  --createinstalldb        Exports a newinstall.sql file from current system",false);
     out("  --cleaninstall           Like 'make clean' will clean up any previous settings or previous setup while installing a-new",false);
-    out("  --uninstall              Completely Uninstall IssabelPBX",false);
+    out("  --uninstall              Completely Uninstall TlaniaPBX",false);
 }
 
 function randomPass($length) {
@@ -84,7 +84,7 @@ function randomPass($length) {
 }
 
 function install_amportal_unescape($value) {
-    // misma decodificación que load_amportal_conf de issabelpbx_engine y cada copia de issabelpbx_amportal_setting():
+    // misma decodificación que load_amportal_conf de tlaniapbx_engine y cada copia de tlaniapbx_amportal_setting():
     // se quitan las comillas envolventes; de lo contrario se descartan los
     // espacios finales (uno escapado se conserva) y \c se convierte en c
     $value = ltrim(rtrim($value, "\r\n"));
@@ -293,7 +293,7 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
     global $manager_pass;
     global $database_pass;
     global $scripted;
-    global $issabelpbxip;
+    global $tlaniapbxip;
     global $asteriskip;
     global $runas_uid;
     global $runas_gid;
@@ -313,7 +313,7 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
         $amp_conf["AMPMGRUSER"] ='admin';
         $amp_conf["AMPMGRPASS"] = $manager_pass;
         $amp_conf["AMPWEBROOT"] = $webroot;
-        $amp_conf["AMPWEBADDRESS"] = $issabelpbxip;
+        $amp_conf["AMPWEBADDRESS"] = $tlaniapbxip;
         $amp_conf["ASTMANAGERHOST"] = $asteriskip;
         $amp_conf["AMPEXTENSIONS"] = "extensions";
         $amp_conf["AMPBIN"] = $ampbin_dir;
@@ -383,9 +383,9 @@ function collect_settings($filename, $dbhost = '', $dbuser = '', $dbpass = '', $
     } while(1);
 
     /*
-    outn("Enter the IP ADDRESS or hostname used to access the AMP web-admin:\n [$issabelpbxip] ");
+    outn("Enter the IP ADDRESS or hostname used to access the AMP web-admin:\n [$tlaniapbxip] ");
     $key = trim(fgets(STDIN,1024));
-    if (preg_match('/^$/',$key)) $amp_conf["AMPWEBADDRESS"] = $issabelpbxip;
+    if (preg_match('/^$/',$key)) $amp_conf["AMPWEBADDRESS"] = $tlaniapbxip;
     else $amp_conf["AMPWEBADDRESS"] = $key;
      */
 
@@ -468,8 +468,8 @@ function set_base_version() {
     }
 }
 
-/** Instalar en $dir las copias propiedad de root de issabelpbx_engine y gen_amp_conf.php que
- *  ejecuta amportal (como root y como el usuario asterisk). El paquete issabelPBX
+/** Instalar en $dir las copias propiedad de root de tlaniapbx_engine y gen_amp_conf.php que
+ *  ejecuta amportal (como root y como el usuario asterisk). El paquete tlaniaPBX
  *  instala los mismos archivos allí; esto mantiene funcionando las instalaciones ejecutadas desde un
  *  árbol de código fuente. Las copias de AMPBIN son escribibles por el usuario
  *  asterisk y root nunca las ejecuta. Devuelve false cuando falló una copia.
@@ -483,7 +483,7 @@ function install_root_libexec($dir) {
     chown($dir, 0);
     chgrp($dir, 0);
     chmod($dir, 0755);
-    foreach (array('issabelpbx_engine', 'gen_amp_conf.php') as $name) {
+    foreach (array('tlaniapbx_engine', 'gen_amp_conf.php') as $name) {
         $src = dirname(__FILE__).'/amp_conf/bin/'.$name;
         $dst = $dir.'/'.$name;
         if (!is_link($dst) && is_file($dst) && md5_file($dst) === md5_file($src)) {
@@ -701,15 +701,15 @@ function install_module_enable_status($retval, array $output, $module) {
     return $retval;
 }
 
-/** Ejecutar "issabelpbx_engine chown" (chown_asterisk) como root desde la copia
+/** Ejecutar "tlaniapbx_engine chown" (chown_asterisk) como root desde la copia
  *  propiedad de root en IPBX_LIBEXEC, nunca AMPSBIN/amportal ni AMPBIN: sus rutas
  *  vienen de amportal.conf, que es escribible por asterisk. Devuelve su estado.
  */
 function install_engine_chown() {
     $output = array();
-    exec(escapeshellarg(IPBX_LIBEXEC.'/issabelpbx_engine').' chown 2>&1', $output, $retval);
+    exec(escapeshellarg(IPBX_LIBEXEC.'/tlaniapbx_engine').' chown 2>&1', $output, $retval);
     if ($retval) {
-        out("[WARNING] issabelpbx_engine chown failed (exit $retval)");
+        out("[WARNING] tlaniapbx_engine chown failed (exit $retval)");
         foreach ($output as $line) {
             out($line);
         }
@@ -719,7 +719,7 @@ function install_engine_chown() {
 
 /** Establecer el número de versión del módulo a la versión empaquetada y
  *  habilitarlo; el módulo no debe requerir script install.php ni install.sql;
- *  esto es principalmente para empaquetar core y framework con los tarballs de IssabelPBX
+ *  esto es principalmente para empaquetar core y framework con los tarballs de TlaniaPBX
  *
  */
 function set_module_version($module) {
@@ -756,7 +756,7 @@ function set_module_version($module) {
         // insertar pero deshabilitado, ya que primero hay que ejecutar los scripts de instalación, que vienen después
         $sql = "INSERT INTO modules (modulename, version, enabled) VALUES ('$module', '$version', 0)";
     } else if ($result[0] != $version) {
-        if (version_compare_issabel($version, $result[0], "gt")) {
+        if (version_compare_tlania($version, $result[0], "gt")) {
             // si la versión nueva es mayor que la antigua, deshabilitamos el módulo y se habilitará a continuación al instalarse
             //
             $sql = "UPDATE modules SET version = '$version', enabled = 0 WHERE modulename = '$module'";
@@ -913,12 +913,12 @@ function grant_mysql() {
 // TODO: ¿funcionará esto, básicamente usando bootstrap una vez instalado si se usa para actualizar, etc.?
 /*
 $bootstrap_settings['skip_astman']) = true;
-$bootstrap_settings['issabelpbx_auth'] = false;
+$bootstrap_settings['tlaniapbx_auth'] = false;
 $restrict_mods = true;
-if (@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-  out(_("IssabelPBX already installed, bootstrapping"));
-} else if (@include_once('/etc/asterisk/issabelpbx.conf')) {
-  out(_("IssabelPBX already installed, bootstrapping"));
+if (@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+  out(_("TlaniaPBX already installed, bootstrapping"));
+} else if (@include_once('/etc/asterisk/tlaniapbx.conf')) {
+  out(_("TlaniaPBX already installed, bootstrapping"));
 } else {
   // toda la inicialización aquí en su lugar
 }
@@ -975,7 +975,7 @@ $longopts = array(
     "fopwebroot=",
     "force-overwrite",
     "force-version=",
-    "issabelpbxip=",
+    "tlaniapbxip=",
     "gid=",
     "help",
     "install-fop",
@@ -989,7 +989,7 @@ $longopts = array(
     "dbpass=",
     "sbin=",
     "scripted",
-    "set-issabelpbx-settings",
+    "set-tlaniapbx-settings",
     "skip-module-install",
     "uid=",
     "uninstall",
@@ -1018,12 +1018,12 @@ $make_links = false;
 $update_links = false;
 $compile_gettext = false;
 $module_install = true;
-$set_issabelpbx_settings = false;
+$set_tlaniapbx_settings = false;
 
 $installamp_clean = false;
 $uninstallamp = false;
 $installdb = false;
-$install_config_fresh = false; // se establece cuando la BD de IssabelPBX está vacía (instalación nueva)
+$install_config_fresh = false; // se establece cuando la BD de TlaniaPBX está vacía (instalación nueva)
 $createinstalldb = false;
 $language = "";
 
@@ -1044,7 +1044,7 @@ unset($env_dbpass);
 
 $runas_uid = "asterisk";
 $runas_gid = "asterisk";
-$issabelpbxip = "";
+$tlaniapbxip = "";
 $asteriskip = "localhost";
 $admin_user = 'admin';
 $admin_pass = 'admin';
@@ -1111,8 +1111,8 @@ foreach ($args[0] as $arg) {
     case "--install-moh":
         $install_moh = true;
         break;
-    case "--set-issabelpbx-settings":
-        $set_issabelpbx_settings = true;
+    case "--set-tlaniapbx-settings":
+        $set_tlaniapbx_settings = true;
         break;
     case "--fopwebroot":
     case "--install-fop":
@@ -1166,9 +1166,9 @@ foreach ($args[0] as $arg) {
         $scripted = true;
         out("Unattended installation. No questions will be asked");
         break;
-    case "--issabelpbxip":
-        $issabelpbxip = $arg[1];
-        out("Setting IP address of web interface to $issabelpbxip");
+    case "--tlaniapbxip":
+        $tlaniapbxip = $arg[1];
+        out("Setting IP address of web interface to $tlaniapbxip");
         break;
     case "--asteriskip":
         $asteriskip = $arg[1];
@@ -1242,8 +1242,8 @@ if($installamp_clean || $uninstallamp) {
         break;
         }
     }
-    if(file_exists('/etc/issabelpbx.conf')) {
-        outn("Remove /etc/issabelpbx.conf?:\n [y] ");
+    if(file_exists('/etc/tlaniapbx.conf')) {
+        outn("Remove /etc/tlaniapbx.conf?:\n [y] ");
         $key = trim(fgets(STDIN,1024));
         switch($key) {
         case "n":
@@ -1252,8 +1252,8 @@ if($installamp_clean || $uninstallamp) {
         case "y":
         case "yes":
         default:
-        outn("Removing /etc/issabelpbx.conf.....");
-        unlink('/etc/issabelpbx.conf');
+        outn("Removing /etc/tlaniapbx.conf.....");
+        unlink('/etc/tlaniapbx.conf');
         out("Done!");
         break;
         }
@@ -1275,9 +1275,9 @@ if($installamp_clean || $uninstallamp) {
         }
     }
     if(!empty($oldampconf['AMPBIN']) && file_exists($oldampconf['AMPBIN'])) {
-        outn("Remove All IssabelPBX Tools in ".$oldampconf['AMPBIN']."?:\n [y] ");
+        outn("Remove All TlaniaPBX Tools in ".$oldampconf['AMPBIN']."?:\n [y] ");
         $key = trim(fgets(STDIN,1024));
-        $files = array("archive_recordings","issabelpbx_engine", "gen_amp_conf.php", "libissabelpbx.confgen.php", "retrieve_conf", "issabelpbx-cron-scheduler.php", "issabelpbx_setting", "generate_hints.php", "module_admin", "retrieve_parse_amportal_conf.pl");
+        $files = array("archive_recordings","tlaniapbx_engine", "gen_amp_conf.php", "libtlaniapbx.confgen.php", "retrieve_conf", "tlaniapbx-cron-scheduler.php", "tlaniapbx_setting", "generate_hints.php", "module_admin", "retrieve_parse_amportal_conf.pl");
         foreach (glob($oldampconf['AMPBIN']."/*") as $filename) {
             if(is_link($filename)) {
                 if(preg_match('/'.preg_quote($oldampconf['AMPWEBROOT'],'/').'/i',readlink($filename))) {
@@ -1319,7 +1319,7 @@ if($installamp_clean || $uninstallamp) {
         }
     }
     if(!$uninstallamp && !empty($oldampconf) && $oldampconf['AMPDBENGINE'] == 'mysql') {
-        outn("Reinitalize & Reinstall IssabelPBX's Asterisk Database?:\n [y] ");
+        outn("Reinitalize & Reinstall TlaniaPBX's Asterisk Database?:\n [y] ");
         $key = trim(fgets(STDIN,1024));
         switch($key) {
         case "n":
@@ -1334,7 +1334,7 @@ if($installamp_clean || $uninstallamp) {
 
         if(DB::IsError($cleandb)) {
             out("FAILED");
-            fatal("Try not selecting 'y' on Reinitalize & Reinstall IssabelPBX's Asterisk Database");
+            fatal("Try not selecting 'y' on Reinitalize & Reinstall TlaniaPBX's Asterisk Database");
         } else {
             $sql = "SHOW TABLES FROM ".$oldampconf['AMPDBNAME'];
             $tables = $cleandb->getAll($sql);
@@ -1351,7 +1351,7 @@ if($installamp_clean || $uninstallamp) {
         }
     }
     if($uninstallamp && (!empty($oldampconf) || !empty($new_username))) {
-        outn("Uninstall IssabelPBX's Asterisk Database?:\n [y] ");
+        outn("Uninstall TlaniaPBX's Asterisk Database?:\n [y] ");
         $u_username = !empty($oldampconf["AMPDBUSER"]) ? $oldampconf["AMPDBUSER"] : $new_username;
         $u_password = !empty($oldampconf["AMPDBPASS"]) ? $oldampconf["AMPDBPASS"] : (!empty($new_password) ? $new_password : '');
         $u_host = !empty($oldampconf["AMPDBHOST"]) ? $oldampconf["AMPDBHOST"] : (!empty($dbhost) ? $dbhost : 'localhost');
@@ -1389,7 +1389,7 @@ if($installamp_clean || $uninstallamp) {
     }
     if($uninstallamp) {
         install_finish(); // termina con 1 cuando falló un paso de desinstalación
-        die("Successfully Uninstalled IssabelPBX\n");
+        die("Successfully Uninstalled TlaniaPBX\n");
     }
 }
 
@@ -1420,7 +1420,7 @@ out("running with PID: ".$pid_val[0]."..OK");
 
 // **** Comprobar amportal.conf, crearlo si hace falta
 
-// TODO: comprobar si issabelpbx_settings se ha configurado; si es así, ni siquiera queremos tocar amportal.conf, eso solo debería
+// TODO: comprobar si tlaniapbx_settings se ha configurado; si es así, ni siquiera queremos tocar amportal.conf, eso solo debería
 //       ser en la primera instalación.
 //
 out("Checking for ".AMP_CONF."..");
@@ -1502,7 +1502,7 @@ if(isset($dbfile)) {
 //
 // escribir amportal.conf. TODO:
 // si hicimos bootstrap no queremos escribir amportal.conf, ¿o sí? p. ej. si ejecutamos desde el archivo en lugar
-//       de la base de datos, probablemente queremos escribir, aunque debería haber una clase issabelpbx_conf que haga eso y
+//       de la base de datos, probablemente queremos escribir, aunque debería haber una clase tlaniapbx_conf que haga eso y
 //       sepa tomar esa decisión, así como qué escribir.
 //
 write_amportal_conf(AMP_CONF, $amp_conf);
@@ -1582,25 +1582,25 @@ if ((preg_match('/^Asterisk (\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) ||
     // El dialplan generado necesita Asterisk 13 o más nuevo: CDR_PROP(disable) existe desde
     // 12 y PJSIP es el único controlador de canal SIP configurado.
     if (version_compare($matches[1], "13", "lt")) {
-        fatal("Asterisk 13 to 24 is required for this version of IssabelPBX (the dialplan uses CDR_PROP() and PJSIP). Detected version is: ".$matches[1]);
+        fatal("Asterisk 13 to 24 is required for this version of TlaniaPBX (the dialplan uses CDR_PROP() and PJSIP). Detected version is: ".$matches[1]);
     }
     // Asterisk 21+ ya no incluye app_macro/chan_sip; el dialplan generado usa Gosub y
     // PJSIP. Se rechazan las versiones más nuevas que la última LTS probada.
     if (version_compare($matches[1], "25", "ge")) {
-        fatal("Asterisk 13 to 24 is required for this version of IssabelPBX (newer releases are not tested yet). Detected version is: ".$matches[1]);
+        fatal("Asterisk 13 to 24 is required for this version of TlaniaPBX (newer releases are not tested yet). Detected version is: ".$matches[1]);
     }
     out("{$matches[1]}");
     $asterisk_version = $matches[1];
 
 } elseif (preg_match('/^Asterisk ([ABC]\.\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) {
     // Las ediciones Business A/B/C se basan en Asterisk 1.2/1.4
-    fatal("Asterisk 13 to 24 is required for this version of IssabelPBX; Asterisk Business Edition is not supported. Detected version is: ".$matches[1]);
+    fatal("Asterisk 13 to 24 is required for this version of TlaniaPBX; Asterisk Business Edition is not supported. Detected version is: ".$matches[1]);
 
 } elseif ($asterisk_version = preg_match('/^Asterisk SVN.+/', $verinfo)) {
     out("FAIL");
     out("*** WARNING ***");
     out("You are not using a released version of Asterisk. We are unable to verify");
-    out("that your Asterisk version is compatible with IssabelPBX. Whilst this probably");
+    out("that your Asterisk version is compatible with TlaniaPBX. Whilst this probably");
     out("won't cause any problems, YOU NEED TO BE CERTAIN that it is compatible");
     out("with the released Asterisk versions 13 to 24" );
     if ($override_astvers==false) {
@@ -1625,7 +1625,7 @@ if (isset($tmpoutput[0]) && strtolower($tmpoutput[0]) === "enabled") {
     // en ejecución, el otro método requiere un reinicio para que selinuxenabled funcione tras editar
     // la configuración de selinux; esto permitirá usar setenforce 0, que pone selinux en modo permissive,
     // que no aplica, solo advierte.
-    fatal("selinux is ENABLED. This is not supported. Please disable selinux before using IssabelPBX");
+    fatal("selinux is ENABLED. This is not supported. Please disable selinux before using TlaniaPBX");
 }
 out("OK");
 
@@ -1747,7 +1747,7 @@ function escapeDouble($val) {
 }
 if($createinstalldb) {
     $final_output= "";
-    $tables = array('admin', 'ampusers', 'cronmanager', 'dahdi', 'devices', 'extensions', 'featurecodes', 'issabelpbx_log', 'issabelpbx_settings', 'globals', 'iax', 'incoming', 'module_xml', 'modules', 'notifications', 'outbound_route_patterns', 'outbound_route_sequence', 'outbound_route_trunks', 'outbound_routes', 'sip', 'trunk_dialpatterns', 'users', 'dahdichandids', 'pjsipsettings');
+    $tables = array('admin', 'ampusers', 'cronmanager', 'dahdi', 'devices', 'extensions', 'featurecodes', 'tlaniapbx_log', 'tlaniapbx_settings', 'globals', 'iax', 'incoming', 'module_xml', 'modules', 'notifications', 'outbound_route_patterns', 'outbound_route_sequence', 'outbound_route_trunks', 'outbound_routes', 'sip', 'trunk_dialpatterns', 'users', 'dahdichandids', 'pjsipsettings');
     out("Creating newinstall.sql file");
     foreach($tables as $table) {
 
@@ -1796,7 +1796,7 @@ if($createinstalldb) {
         }
         $final_output.="\n);\n\n";
 
-        if($table!='issabelpbx_settings' && !preg_match("/module/",$table) && $table!='notifications' && $table!="ampusers") {
+        if($table!='tlaniapbx_settings' && !preg_match("/module/",$table) && $table!='notifications' && $table!="ampusers") {
             $data = $db->getAll("SELECT * FROM $table");
             foreach($data as $idx=>$row) {
                 $fields = count($row);
@@ -1811,9 +1811,9 @@ if($createinstalldb) {
 }
 
 if($installdb) {
-    outn("Checking state of IssabelPBX DB...");
+    outn("Checking state of TlaniaPBX DB...");
     if(!is_array($db->tableInfo('notifications'))) {
-        outn("IssabelPBX DB is empty, inserting standard rows...");
+        outn("TlaniaPBX DB is empty, inserting standard rows...");
         // una instalación nueva: las configuraciones incluidas reemplazan lo que el
         // paquete de Asterisk haya dejado en ASTETCDIR (install_config_overwrite)
         $install_config_fresh = true;
@@ -1824,7 +1824,7 @@ if($installdb) {
         out("Done!");
         $final_restart = true;
     } else {
-        out("IssabelPBX DB is already populated skipping");
+        out("TlaniaPBX DB is already populated skipping");
     }
 }
 
@@ -1851,12 +1851,12 @@ if (!isset($version)) {
     }
 }
 
-// Comprobar si issabelpbx_settings existe y se ha inicializado; si tiene
+// Comprobar si tlaniapbx_settings existe y se ha inicializado; si tiene
 // menos de unos 5 ajustes (y eso probablemente es
 // muy poco), algo está mal, así que asumir que
 // no existe.
 //
-$sql = "SELECT count(*) FROM issabelpbx_settings";
+$sql = "SELECT count(*) FROM tlaniapbx_settings";
 $num_settings = $db->getOne($sql);
 $force_amportal_conf = DB::IsError($num_settings) || $num_settings < 5;
 
@@ -1864,7 +1864,7 @@ $force_amportal_conf = DB::IsError($num_settings) || $num_settings < 5;
 
 if ($install_files)
 {
-    outn("Installing new IssabelPBX files..");
+    outn("Installing new TlaniaPBX files..");
     $check_md5s = !$force_overwrite;
     $md5sums = read_md5_file(UPGRADE_DIR."/".$version.".md5");
     // los archivos de configuración se comportan como %config(noreplace) del RPM: los
@@ -1965,7 +1965,7 @@ if (!$dryrun) {
             outn("no $name..");
         }
     }
-    foreach (array('issabelpbx_engine', 'issabelpbx_setting', 'gen_amp_conf.php', 'retrieve_conf', 'module_admin') as $name) {
+    foreach (array('tlaniapbx_engine', 'tlaniapbx_setting', 'gen_amp_conf.php', 'retrieve_conf', 'module_admin') as $name) {
         $path = $amp_conf["AMPBIN"]."/".$name;
         if (file_exists($path)) {
             // recursive_copy los dejó en 0755 como el usuario asterisk; un archivo
@@ -1982,28 +1982,28 @@ if (!$dryrun) {
     out("done");
 
     // Asegurar que los UID estén correctamente establecidos antes de
-    // que ocurra cualquier chown. Nota: issabelpbx_engine debe usarse la primera vez para asegurar que exista
-    // issabelpbx.conf. Antes de issabelpbx_settings_init() (instalación nueva: issabelpbx_settings vacío) los ajustes aún no existen
-    // e issabelpbx_setting termina con 10: sus valores salen entonces de amportal.conf
+    // que ocurra cualquier chown. Nota: tlaniapbx_engine debe usarse la primera vez para asegurar que exista
+    // tlaniapbx.conf. Antes de tlaniapbx_settings_init() (instalación nueva: tlaniapbx_settings vacío) los ajustes aún no existen
+    // e tlaniapbx_setting termina con 10: sus valores salen entonces de amportal.conf
     // y los valores por defecto, así que solo se ejecuta la
-    // llamada al engine (para issabelpbx.conf) y no se espera ningún fallo.
+    // llamada al engine (para tlaniapbx.conf) y no se espera ningún fallo.
     $engine_out = array();
-    exec(escapeshellarg($ipbx_libexec."/issabelpbx_engine")." admin issabelpbx_setting AMPASTERISKWEBGROUP ".escapeshellarg($runas_gid)." 2>&1", $engine_out, $retval);
+    exec(escapeshellarg($ipbx_libexec."/tlaniapbx_engine")." admin tlaniapbx_setting AMPASTERISKWEBGROUP ".escapeshellarg($runas_gid)." 2>&1", $engine_out, $retval);
     if ($force_amportal_conf) {
-        out("issabelpbx_settings not initialized yet: user/group settings are set from ".AMP_CONF." and the defaults later");
+        out("tlaniapbx_settings not initialized yet: user/group settings are set from ".AMP_CONF." and the defaults later");
     } else {
         if ($retval != 0) {
-            install_error("issabelpbx_engine admin issabelpbx_setting AMPASTERISKWEBGROUP failed (exit $retval)");
+            install_error("tlaniapbx_engine admin tlaniapbx_setting AMPASTERISKWEBGROUP failed (exit $retval)");
             foreach ($engine_out as $line) {
                 out("  ".$line);
             }
         }
-        // issabelpbx_setting carga el bootstrap escribible por asterisk: como ese usuario
-        $ipbx_setting = $amp_conf["AMPBIN"]."/issabelpbx_setting";
+        // tlaniapbx_setting carga el bootstrap escribible por asterisk: como ese usuario
+        $ipbx_setting = $amp_conf["AMPBIN"]."/tlaniapbx_setting";
         foreach (array('AMPASTERISKWEBUSER' => $runas_uid, 'AMPASTERISKGROUP' => $runas_gid,
             'AMPASTERISKUSER' => $runas_uid, 'AMPDEVGROUP' => $runas_gid,
             'AMPDEVUSER' => $runas_uid, 'ASTMANAGERHOST' => $asteriskip) as $setting => $value) {
-            install_step(array($ipbx_setting, $setting, $value), "issabelpbx_setting $setting");
+            install_step(array($ipbx_setting, $setting, $value), "tlaniapbx_setting $setting");
         }
     }
     // editar las contraseñas del archivo
@@ -2019,7 +2019,7 @@ if (!$dryrun) {
             out("running apply_conf.sh from " . AMP_CONF);
             $retval = install_run_as_user(array('env', 'FORCE_AMPORTAL_CONF=1', dirname(__FILE__)."/apply_conf.sh", AMP_CONF), 'exec', $apply_conf_out);
         } else {
-            out("running apply_conf.sh from issabelpbx_settings");
+            out("running apply_conf.sh from tlaniapbx_settings");
             $retval = install_run_as_user(array(dirname(__FILE__)."/apply_conf.sh"), 'exec', $apply_conf_out);
         }
         foreach ($apply_conf_out as $line) {
@@ -2131,8 +2131,8 @@ if(!$db->getOne($sql)) {
 }
 // **** Establecer permisos en todos los archivos
 
-// decirle a amportal/issabelpbx_engine que use amportal.conf y no bootstrap si
-// issabelpbx_settings aún no se ha configurado, o se producirá un error.
+// decirle a amportal/tlaniapbx_engine que use amportal.conf y no bootstrap si
+// tlaniapbx_settings aún no se ha configurado, o se producirá un error.
 //
 if ($install_files)
 {
@@ -2154,11 +2154,11 @@ if ($install_files)
 upgrade_all($version);
 
 // Guardar las variables $amp_conf para poder establecer los valores configurados
-if (($set_issabelpbx_settings && $force_amportal_conf) || (!file_exists('/etc/redhat-release')))  {
+if (($set_tlaniapbx_settings && $force_amportal_conf) || (!file_exists('/etc/redhat-release')))  {
     $amp_conf_file = $amp_conf;
 }
-outn("Creating or updating issabelpbx_conf settings..");
-issabelpbx_settings_init(true);
+outn("Creating or updating tlaniapbx_conf settings..");
+tlaniapbx_settings_init(true);
 out("..OK");
 
 outn("Setting manager password..");
@@ -2166,7 +2166,7 @@ outn("Setting manager password..");
 out(install_set_manager_password($amp_conf["AMPBIN"], $manager_pass) ? "..FAILED" : "..OK");
 
 
-/* /tmp/ipbx.lang (escrito por issabel-change-language como root) solo es de confianza como archivo normal
+/* /tmp/ipbx.lang (escrito por tlania-change-language como root) solo es de confianza como archivo normal
    propiedad de root que nadie más puede escribir: /tmp es escribible por todos */
 function ipbx_lang_file_trusted($f) {
     clearstatcache();
@@ -2183,26 +2183,26 @@ if(ipbx_lang_file_trusted("/tmp/ipbx.lang")) {
 if($language!="") {
     if(in_array($language,$valid_langs)) {
         outn("Setting language to $language...");
-        $issabelpbx_conf =& issabelpbx_conf::create();
-        if ($issabelpbx_conf->conf_setting_exists('LANGUAGE')) {
-            $issabelpbx_conf->set_conf_values(array('LANGUAGE' => $language),true,true);
+        $tlaniapbx_conf =& tlaniapbx_conf::create();
+        if ($tlaniapbx_conf->conf_setting_exists('LANGUAGE')) {
+            $tlaniapbx_conf->set_conf_values(array('LANGUAGE' => $language),true,true);
             out("..OK");
         }
     }
 }
 
-// TODO: si el archivo es $force_amportal_conf, vamos a establecer cualquier ajuste en issabelpbx_settings; la
+// TODO: si el archivo es $force_amportal_conf, vamos a establecer cualquier ajuste en tlaniapbx_settings; la
 //       pregunta es: ¿deberíamos hacer esto más arriba???
 //
-if (($set_issabelpbx_settings && $force_amportal_conf) || (!file_exists('/etc/redhat-release'))) {
-    out("Setting issabelpbx settings from " . AMP_CONF);
-    $issabelpbx_conf =& issabelpbx_conf::create();
+if (($set_tlaniapbx_settings && $force_amportal_conf) || (!file_exists('/etc/redhat-release'))) {
+    out("Setting tlaniapbx settings from " . AMP_CONF);
+    $tlaniapbx_conf =& tlaniapbx_conf::create();
     foreach ($amp_conf_file as $keyword => $value) {
-        if ($issabelpbx_conf->conf_setting_exists($keyword)) {
-            $issabelpbx_conf->set_conf_values(array($keyword => $value),true,true);
-            out("issabelpbx setting [$keyword] set to [$value]");
+        if ($tlaniapbx_conf->conf_setting_exists($keyword)) {
+            $tlaniapbx_conf->set_conf_values(array($keyword => $value),true,true);
+            out("tlaniapbx setting [$keyword] set to [$value]");
         } else {
-            out("issabelpbx setting [$keyword] DOES NOT EXIST, can't set to [$value]");
+            out("tlaniapbx setting [$keyword] DOES NOT EXIST, can't set to [$value]");
         }
     }
 } else {
@@ -2210,10 +2210,10 @@ if (($set_issabelpbx_settings && $force_amportal_conf) || (!file_exists('/etc/re
     //Significa que lo están instalando en CentOS manualmente, así que las comprobaciones de arriba fallan
     global $webroot;
     if(isset($webroot) && !empty($webroot) && ($webroot != $amp_conf['AMPWEBROOT'])) {
-        $issabelpbx_conf =& issabelpbx_conf::create();
+        $tlaniapbx_conf =& tlaniapbx_conf::create();
         outn("Noticed Irregular AMPWEBROOT setting....");
-        if ($issabelpbx_conf->conf_setting_exists('AMPWEBROOT')) {
-            $issabelpbx_conf->set_conf_values(array('AMPWEBROOT' => $webroot),true,true);
+        if ($tlaniapbx_conf->conf_setting_exists('AMPWEBROOT')) {
+            $tlaniapbx_conf->set_conf_values(array('AMPWEBROOT' => $webroot),true,true);
         }
         $amportalconf = file_get_contents('/etc/amportal.conf');
         $amportalconf = preg_replace('/AMPWEBROOT=.*/', 'AMPWEBROOT='.$webroot, $amportalconf);
@@ -2274,7 +2274,7 @@ else
 
 out("",false);
 if($final_restart) {
-    exec(escapeshellarg(IPBX_LIBEXEC.'/issabelpbx_engine').' a r');
+    exec(escapeshellarg(IPBX_LIBEXEC.'/tlaniapbx_engine').' a r');
     out("Install complete!",false);
 } else {
     out("*************************************************************************",false);

@@ -61,8 +61,8 @@ $moduleaction = isset($_REQUEST['moduleaction'])?$_REQUEST['moduleaction']:false
 	local uninstall - desinstalar módulo local
 */
 
-$issabelpbx_version = get_framework_version();
-$issabelpbx_version = $issabelpbx_version ? $issabelpbx_version : getversion();
+$tlaniapbx_version = get_framework_version();
+$tlaniapbx_version = $tlaniapbx_version ? $tlaniapbx_version : getversion();
 
 if (!$quietmode) {
 	$cm =& cronmanager::create($db);
@@ -75,7 +75,7 @@ if (!$quietmode) {
 		$shield_class = $update_email ? 'updates_full' : 'updates_partial';
 	}
 
-	$update_blurb   = htmlspecialchars(__("Add your email here to receive important security and module updates. The email address you provide is NEVER transmitted to the IssabelPBX remote servers. The email is ONLY used by your local PBX to send notifications of updates that are available as well as IMPORTANT Security Notifications. It is STRONGLY advised that you keep this enabled and keep updated of these important notifications to avoid costly security vulnerabilities."));
+	$update_blurb   = htmlspecialchars(__("Add your email here to receive important security and module updates. The email address you provide is NEVER transmitted to the TlaniaPBX remote servers. The email is ONLY used by your local PBX to send notifications of updates that are available as well as IMPORTANT Security Notifications. It is STRONGLY advised that you keep this enabled and keep updated of these important notifications to avoid costly security vulnerabilities."));
 	$ue = htmlspecialchars((string)$update_email);
 ?>
 <div class='content responsive'>
@@ -485,7 +485,7 @@ case 'confirm':
                         $modules[$module]['name'],
                         '<ul><li>'.implode('</li><li>',$errors).'</li></ul>');
                 } else {
-                    switch ( version_compare_issabel($modules[$module]['dbversion'], $modules_online[$module]['version'])) {
+                    switch ( version_compare_tlania($modules[$module]['dbversion'], $modules_online[$module]['version'])) {
                     case '-1':
                         $actionstext[] = sprintf(__("%s %s will be upgraded to online version %s"), _dgettext($module,$modules[$module]['name']), $modules[$module]['dbversion'], $modules_online[$module]['version']);
                         break;
@@ -643,7 +643,7 @@ case 'upload':
 
     } else {
         echo "<div class='box mt-2'>";
-        echo "<p>".__('You can upload a tar gzip file containing a IssabelPBX module from your local system. If a module with the same name already exists, it will be overwritten.')."</p>\n";
+        echo "<p>".__('You can upload a tar gzip file containing a TlaniaPBX module from your local system. If a module with the same name already exists, it will be overwritten.')."</p>\n";
 
         echo "<form name=\"modulesGUI-upload\" action=\"config.php\" method=\"post\" enctype=\"multipart/form-data\">";
         echo "<input type=\"hidden\" name=\"display\" value=\"".$display."\" />";
@@ -730,7 +730,7 @@ default:
 
     $category = false;
     $numdisplayed = 0;
-    $fd = $amp_conf['ASTETCDIR'].'/issabelpbx_module_admin.conf';
+    $fd = $amp_conf['ASTETCDIR'].'/tlaniapbx_module_admin.conf';
     if (file_exists($fd)) {
         $module_filter = parse_ini_file($fd);
     } else {
@@ -827,7 +827,7 @@ default:
             break;
         case MODULE_STATUS_DISABLED:
             if (isset($modules_online[$name]['version'])) {
-                $vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+                $vercomp = version_compare_tlania($modules_local[$name]['version'], $modules_online[$name]['version']);
                 if ($vercomp < 0) {
                     echo '<span class="alert">'.sprintf(__('Disabled; Online upgrade available (%s)'),$modules_online[$name]['version']).'</span>';
                 } else if ($vercomp > 0) {
@@ -848,7 +848,7 @@ default:
         default:
             // comprobar si hay actualización en línea
             if (isset($modules_online[$name]['version'])) {
-                $vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+                $vercomp = version_compare_tlania($modules_local[$name]['version'], $modules_online[$name]['version']);
                 if ($vercomp < 0) {
                     echo '<span class="alert">'.sprintf(__('Online upgrade available (%s)'), $modules_online[$name]['version']).'</span>';
                 } else if ($vercomp > 0) {
@@ -905,7 +905,7 @@ default:
                 echo '<input type="radio" id="uninstall_'.prep_id($name).'" name="moduleaction['.prep_id($name).']" value="uninstall" /> '.
                     '<label for="uninstall_'.prep_id($name).'">'.__('Uninstall').'</label> <br />';
                 if (isset($modules_online[$name]['version'])) {
-                    $vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+                    $vercomp = version_compare_tlania($modules_local[$name]['version'], $modules_online[$name]['version']);
                     if ($vercomp < 0) {
                         echo '<input type="radio" id="upgrade_'.prep_id($name).'" name="moduleaction['.prep_id($name).']" value="upgrade" /> '.
                             '<label for="upgrade_'.prep_id($name).'">'.sprintf(__('Download %s, keep Disabled'),$modules_online[$name]['version']).'</label> <br />';
@@ -919,7 +919,7 @@ default:
                     '<label for="install_'.prep_id($name).'">'.sprintf(__('Upgrade to %s and Enable'),$modules_local[$name]['version']).'</label> <br />';
 
                 if (isset($modules_online[$name]['version'])) {
-                    $vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+                    $vercomp = version_compare_tlania($modules_local[$name]['version'], $modules_online[$name]['version']);
                     if ($vercomp < 0) {
                         echo '<input type="radio" id="upgrade_'.prep_id($name).'" name="moduleaction['.prep_id($name).']" value="upgrade" /> '.
                             '<label for="upgrade_'.prep_id($name).'">'.sprintf(__('Download and Upgrade to %s'), $modules_online[$name]['version']).'</label> <br />';
@@ -940,7 +940,7 @@ default:
         default:
             // comprobar si hay actualización en línea
             if (isset($modules_online[$name]['version'])) {
-                $vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+                $vercomp = version_compare_tlania($modules_local[$name]['version'], $modules_online[$name]['version']);
                 if (!EXTERNAL_PACKAGE_MANAGEMENT) {
                     if ($vercomp < 0) {
                         echo '<input type="radio" id="upgrade_'.prep_id($name).'" name="moduleaction['.prep_id($name).']" value="upgrade" /> '.
@@ -1189,7 +1189,7 @@ function enable_option($module_name, $option) {
 /* Reemplazar números de ticket tipo '#nnn', 'bug nnn', 'ticket nnn' en el changelog por un enlace, tomado del filtro drupal de Greg
 */
 function trac_replace_ticket($match) {
-  // el trac de Issabel ya no existe: la referencia queda como texto
+  // el trac de Tlania ya no existe: la referencia queda como texto
   return $match[0];
 }
 
@@ -1229,7 +1229,7 @@ function displayRepoSelect($buttons,$modify_notification='') {
   }
 
   $tooltip  = __("Choose the repositories that you want to check for new modules. Any updates available for modules you have on your system will be detected even if the repository is not checked. If you are installing a new system, you may want to start with the Basic repository and update all modules, then go back and review the others.").' ';
-  $tooltip .= __(" The modules in the Extended repository are less common and may receive lower levels of support. The Unsupported repository has modules that are not supported by the IssabelPBX team but may receive some level of support by the authors.").' ';
+  $tooltip .= __(" The modules in the Extended repository are less common and may receive lower levels of support. The Unsupported repository has modules that are not supported by the TlaniaPBX team but may receive some level of support by the authors.").' ';
   $tooltip .= __("The Commercial repository is reserved for modules that are available for purchase and commercially supported.").' ';
   if (MODULE_REPO_DISABLED) {
       echo "<div class='notification is-info is-light'>".__("Online module updates are disabled: modules are updated with dnf.")."</div>\n";

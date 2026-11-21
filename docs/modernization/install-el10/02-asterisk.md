@@ -5,7 +5,7 @@ Asterisk no está empaquetado para EL10; se compila (unos 20 minutos con 2 vCPU)
 ## Compilación
 
 ```sh
-cd /root/issabel-install
+cd /root/tlania-install
 dnf -y install gcc gcc-c++ make patch bzip2 diffutils file pkgconf-pkg-config python3 \
     libedit-devel jansson-devel libuuid-devel sqlite-devel libxml2-devel openssl-devel \
     ncurses-devel libsrtp-devel speexdsp-devel spandsp-devel libcurl-devel unixODBC-devel \
@@ -32,15 +32,15 @@ make -j"$(nproc)" && make install
 ## Configuración base, usuario y servicio
 
 `make install` no instala configuración ni servicio de systemd. Asterisk necesita
-una configuración para arrancar; `install_amp` (paso de issabelPBX) la reemplaza
+una configuración para arrancar; `install_amp` (paso de tlaniaPBX) la reemplaza
 después.
 
 ```sh
 make samples              # configuración de ejemplo en /etc/asterisk
 make install-logrotate
 
-# El RPM issabel-framework crea este usuario si no existe; se crea aquí porque
-# Asterisk tiene que correr antes de instalar issabelPBX.
+# El RPM tlania-framework crea este usuario si no existe; se crea aquí porque
+# Asterisk tiene que correr antes de instalar tlaniaPBX.
 getent group asterisk >/dev/null || groupadd -r asterisk
 getent passwd asterisk >/dev/null || \
     useradd -r -g asterisk -c "Asterisk PBX" -s /bin/bash -d /var/lib/asterisk asterisk

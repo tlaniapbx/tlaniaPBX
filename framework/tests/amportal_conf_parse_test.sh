@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
 # Prueba determinista del analizador de /etc/amportal.conf (load_amportal_conf)
-# en amp_conf/sbin/amportal y amp_conf/bin/issabelpbx_engine. El archivo es
+# en amp_conf/sbin/amportal y amp_conf/bin/tlaniapbx_engine. El archivo es
 # escribible por el usuario asterisk, así que root debe leerlo como datos CLAVE=valor y
 # nunca ejecutarlo ni evaluarlo con source.
 #
 # El analizador se extrae de cada script y se ejecuta contra un fixture
 # hostil; luego amportal se ejecuta de extremo a extremo (como root dentro de un espacio
 # de nombres de usuario, unshare -r) con sus rutas apuntando al fixture y un
-# issabelpbx_engine de prueba (en lugar de /usr/libexec/issabelpbx) que imprime lo que
+# tlaniapbx_engine de prueba (en lugar de /usr/libexec/tlaniapbx) que imprime lo que
 # recibió; un motor de prueba en AMPBIN no debe ejecutarse.
 #
 # Usage: bash framework/tests/amportal_conf_parse_test.sh
@@ -16,7 +16,7 @@
 
 here=$(cd "$(dirname "$0")" && pwd)
 amportal="$here/../amp_conf/sbin/amportal"
-engine="$here/../amp_conf/bin/issabelpbx_engine"
+engine="$here/../amp_conf/bin/tlaniapbx_engine"
 gen="$here/../amp_conf/bin/gen_amp_conf.php"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -62,7 +62,7 @@ check "skipped names: shell list equals the gen_amp_conf.php regex" $? "php: $ph
 
 # --- unit_restart es local ---------------------------------------------------
 extract "$engine" asterisk_unit_restarts_on_clean_exit | grep -qE '^[[:space:]]*local[[:space:]]+unit_restart'
-check "issabelpbx_engine: unit_restart is local" $?
+check "tlaniapbx_engine: unit_restart is local" $?
 
 # --- fixture hostil -----------------------------------------------------------
 cr=$'\r'
@@ -155,27 +155,27 @@ exported=a b c"
 	check "$name: unreadable file returns 1 with an error" $? "got: $got"
 done
 
-# --- amportal de extremo a extremo (rama de respaldo: sin issabelpbx.conf) -------------
+# --- amportal de extremo a extremo (rama de respaldo: sin tlaniapbx.conf) -------------
 if unshare -r true 2>/dev/null; then
 	mkdir -p "$tmp/bin"
-	cat >"$tmp/bin/issabelpbx_engine" <<'EOF'
+	cat >"$tmp/bin/tlaniapbx_engine" <<'EOF'
 #!/usr/bin/env bash
 printf 'engine args=%s\n' "$*"
 printf 'AMPX=[%s] AMPSPACED=[%s] LANGUAGE=[%s] AMPDUP=[%s] LD_PRELOAD=%s\n' "$AMPX" "$AMPSPACED" "$LANGUAGE" "$AMPDUP" "${LD_PRELOAD-unset}"
 EOF
-	chmod +x "$tmp/bin/issabelpbx_engine"
+	chmod +x "$tmp/bin/tlaniapbx_engine"
 	# un motor en AMPBIN (escribible por asterisk) nunca debe ser ejecutado por root
 	mkdir -p "$tmp/ampbin"
-	printf '#!/bin/sh\ntouch %s\n' "$tmp/pwned_ampbin" >"$tmp/ampbin/issabelpbx_engine"
-	chmod +x "$tmp/ampbin/issabelpbx_engine"
+	printf '#!/bin/sh\ntouch %s\n' "$tmp/pwned_ampbin" >"$tmp/ampbin/tlaniapbx_engine"
+	chmod +x "$tmp/ampbin/tlaniapbx_engine"
 	cp "$tmp/amportal.conf" "$tmp/e2e.conf"
 	echo "AMPBIN=$tmp/ampbin" >>"$tmp/e2e.conf"
 	sed -e "s#/etc/amportal.conf#$tmp/e2e.conf#g" -e "s#^IPBX_LIBEXEC=.*#IPBX_LIBEXEC=$tmp/bin#" "$amportal" >"$tmp/amportal.sh"
 	rm -f "$tmp"/pwned*
-	out=$(env -u LD_PRELOAD ISSABELPBX_CONF="$tmp/none.conf" unshare -r bash "$tmp/amportal.sh" status 2>"$tmp/e2e.err")
+	out=$(env -u LD_PRELOAD TLANIAPBX_CONF="$tmp/none.conf" unshare -r bash "$tmp/amportal.sh" status 2>"$tmp/e2e.err")
 	echo "$out" | grep -qxF "engine args=status" &&
 		echo "$out" | grep -qxF "AMPX=[\$(touch $tmp/pwned1)] AMPSPACED=[a b c] LANGUAGE=[es_ES] AMPDUP=[last] LD_PRELOAD=unset"
-	check "amportal: settings parsed from amportal.conf reach issabelpbx_engine" $? "$out
+	check "amportal: settings parsed from amportal.conf reach tlaniapbx_engine" $? "$out
   stderr: $(cat "$tmp/e2e.err")"
 	ls "$tmp"/pwned* >/dev/null 2>&1
 	[ $? -ne 0 ]
@@ -185,12 +185,12 @@ else
 fi
 
 # --- solo los nombres permitidos llegan al shell de root ---------------------------------
-printf 'ISSABELPBX_CONF=/etc/profile.d/x.sh\nPIDOF=/tmp/evil\nFORCE_AMPORTAL_CONF=1\nFOO=1\nAMPOK=1\nASTOK=2\nampLower=3\nDAHDIEXEC=/usr/sbin/dahdi\n' >"$tmp/names.conf"
-got=$( eval "$p_amportal"; unset ISSABELPBX_CONF PIDOF FORCE_AMPORTAL_CONF FOO AMPOK ASTOK ampLower DAHDIEXEC
+printf 'TLANIAPBX_CONF=/etc/profile.d/x.sh\nPIDOF=/tmp/evil\nFORCE_AMPORTAL_CONF=1\nFOO=1\nAMPOK=1\nASTOK=2\nampLower=3\nDAHDIEXEC=/usr/sbin/dahdi\n' >"$tmp/names.conf"
+got=$( eval "$p_amportal"; unset TLANIAPBX_CONF PIDOF FORCE_AMPORTAL_CONF FOO AMPOK ASTOK ampLower DAHDIEXEC
 	load_amportal_conf "$tmp/names.conf" 2>/dev/null
-	echo "${ISSABELPBX_CONF-u} ${PIDOF-u} ${FORCE_AMPORTAL_CONF-u} ${FOO-u} ${AMPOK-u} ${ASTOK-u} ${ampLower-u} ${DAHDIEXEC-u}" )
+	echo "${TLANIAPBX_CONF-u} ${PIDOF-u} ${FORCE_AMPORTAL_CONF-u} ${FOO-u} ${AMPOK-u} ${ASTOK-u} ${ampLower-u} ${DAHDIEXEC-u}" )
 [ "$got" = "u u u u 1 2 u /usr/sbin/dahdi" ]
-check "only AMP*/AST* and the listed names are loaded (ISSABELPBX_CONF, PIDOF, FOO never)" $? "got: $got"
+check "only AMP*/AST* and the listed names are loaded (TLANIAPBX_CONF, PIDOF, FOO never)" $? "got: $got"
 
 # --- los valores largos se analizan en tiempo lineal (el amportal de root no debe colgarse) ---------
 printf 'AMPLONGWS=x%*s\nAMPLONGBS=%s\n' 20000 '' "$(printf '\\\\%.0s' $(seq 5000))" >"$tmp/long.conf"
@@ -235,19 +235,19 @@ exec ok" ] && [ "$(grep -c 'too long' "$tmp/bulk.err")" -eq 8 ]
 	check "$name: values loaded (and exported) stop at 256 KiB in total" $? "$got / $(grep -c 'too long' "$tmp/bulk.err") warnings"
 done
 
-# --- issabelpbx.conf escrito por el motor: los valores siguen siendo datos de cadena PHP ----
-wfn=$(sed -n '/^php_single_quoted() {$/,/^}$/p;/^write_issabelpbxconf() {$/,/^}$/p' "$engine")
+# --- tlaniapbx.conf escrito por el motor: los valores siguen siendo datos de cadena PHP ----
+wfn=$(sed -n '/^php_single_quoted() {$/,/^}$/p;/^write_tlaniapbxconf() {$/,/^}$/p' "$engine")
 (
 	eval "$wfn"
-	ISSABELPBX_CONF="$tmp/ipbx.conf" AMPDBUSER="u'x" \
+	TLANIAPBX_CONF="$tmp/ipbx.conf" AMPDBUSER="u'x" \
 	AMPDBPASS="p'; touch('$tmp/pwned_php'); \$x='\\" \
 	AMPDBHOST=localhost AMPDBNAME=asterisk AMPDBENGINE=mysql AMPWEBROOT=/nonexistent \
-	write_issabelpbxconf
+	write_tlaniapbxconf
 ) >/dev/null 2>&1
 sed 's/^require_once.*$//' "$tmp/ipbx.conf" >"$tmp/ipbx_noboot.php"
 got=$(php -r 'include $argv[1]; echo $amp_conf["AMPDBUSER"], "|", $amp_conf["AMPDBPASS"];' "$tmp/ipbx_noboot.php" 2>&1)
 [ "$got" = "u'x|p'; touch('$tmp/pwned_php'); \$x='\\" ] && [ ! -e "$tmp/pwned_php" ]
-check "write_issabelpbxconf keeps quotes/backslashes as PHP string data" $? "$got"
+check "write_tlaniapbxconf keeps quotes/backslashes as PHP string data" $? "$got"
 
 echo
 if [ $failures -gt 0 ]; then

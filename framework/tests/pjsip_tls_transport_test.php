@@ -24,7 +24,7 @@ function check($name, $ok, $detail = '') {
 	if (!$ok) { $failures++; }
 }
 $repo = dirname(__DIR__, 2);
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 function engine_getinfo($force_read = false) { return array('engine' => 'asterisk', 'version' => '24.0.0'); }
 require $repo.'/framework/amp_conf/htdocs/admin/libraries/utility.functions.php';
 require $repo.'/framework/amp_conf/htdocs/admin/libraries/extensions.class.php';
@@ -73,7 +73,7 @@ $t = tls_section($base + array('certtfile' => "$tmp/asterisk.pem"));
 check('a legacy certtfile row still enables TLS with its path', strpos($t, "cert_file=$tmp/asterisk.pem") !== false, $t);
 
 /* Puerto TLS por defecto (hallado en el servidor real: PJSIP escuchaba en 5067 mientras
- * la regla SIP-TLS del firewall de Issabel abre 5061): 5061 sin chan_sip */
+ * la regla SIP-TLS del firewall de Tlania abre 5061): 5061 sin chan_sip */
 check('PJSIP default TLS port is 5061 on Asterisk 24 (no chan_sip)', core_pjsip_default_tlsbindport() === '5061', core_pjsip_default_tlsbindport());
 $repo = dirname(__DIR__, 2);
 foreach (array('sipsettings/functions.inc.php', 'sipsettings/page.pjsipsettings.php', 'core/functions.inc.php') as $f) {

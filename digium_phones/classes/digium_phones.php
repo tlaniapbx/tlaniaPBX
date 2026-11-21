@@ -2,7 +2,7 @@
 
 /**
  * \file
- * IssabelPBX Digium Phones Config Module
+ * TlaniaPBX Digium Phones Config Module
  *
  * Copyright (c) 2011, Digium, Inc.
  *
@@ -396,7 +396,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -452,7 +452,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -480,7 +480,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -502,7 +502,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -529,7 +529,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -555,7 +555,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -579,7 +579,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -607,7 +607,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -631,7 +631,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -655,7 +655,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -679,7 +679,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -703,7 +703,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -727,7 +727,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -888,7 +888,7 @@ class digium_phones {
 			$sql = "SELECT * FROM digium_phones_devices WHERE id=\"{$db->escapeSimple($lineid)}\"";
 			$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 			if (DB::IsError($results)) {
-				die_issabelpbx($results->getDebugInfo());
+				die_tlaniapbx($results->getDebugInfo());
 				return false;
 			}
 			if (!$results) {
@@ -912,7 +912,7 @@ class digium_phones {
 
 			$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 			if (DB::IsError($results)) {
-				die_issabelpbx($results->getDebugInfo());
+				die_tlaniapbx($results->getDebugInfo());
 				return false;
 			}
 
@@ -1110,7 +1110,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -1176,7 +1176,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -1271,7 +1271,7 @@ class digium_phones {
 
 			$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 			if (DB::IsError($results)) {
-				die_issabelpbx($results->getDebugInfo());
+				die_tlaniapbx($results->getDebugInfo());
 				return false;
 			}
 
@@ -1337,7 +1337,7 @@ class digium_phones {
 		$sql.= "(SELECT * FROM digium_phones_ringtones WHERE builtin = 0 ORDER BY id DESC)";
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -1446,7 +1446,7 @@ class digium_phones {
 		$sql = "SELECT DISTINCT(`locale`) FROM digium_phones_voicemail_translations ORDER BY locale";
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 		}
 
 		$this->locales = array();
@@ -1468,7 +1468,7 @@ class digium_phones {
 		$sql .= "WHERE locale='{$db->escapeSimple($locale)}'";
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return NULL;
 		}
 
@@ -1504,7 +1504,7 @@ class digium_phones {
 		$sql.= "ORDER BY alerts.id";
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -1624,7 +1624,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -1702,7 +1702,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -1721,7 +1721,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -1808,7 +1808,7 @@ class digium_phones {
 
 			$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 			if (DB::IsError($results)) {
-				die_issabelpbx($results->getDebugInfo());
+				die_tlaniapbx($results->getDebugInfo());
 				return false;
 			}
 
@@ -1873,7 +1873,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -1958,7 +1958,7 @@ class digium_phones {
 
 			$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 			if (DB::IsError($results)) {
-				die_issabelpbx($results->getDebugInfo());
+				die_tlaniapbx($results->getDebugInfo());
 				return false;
 			}
 
@@ -2011,7 +2011,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -2115,7 +2115,7 @@ class digium_phones {
 
 			$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 			if (DB::IsError($results)) {
-				die_issabelpbx($results->getDebugInfo());
+				die_tlaniapbx($results->getDebugInfo());
 				return false;
 			}
 
@@ -2159,7 +2159,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 
@@ -2236,7 +2236,7 @@ class digium_phones {
 
 			$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 			if (DB::IsError($results)) {
-				die_issabelpbx($results->getDebugInfo());
+				die_tlaniapbx($results->getDebugInfo());
 				return false;
 			}
 
@@ -2279,7 +2279,7 @@ class digium_phones {
 
 		$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 		if (DB::IsError($results)) {
-			die_issabelpbx($results->getDebugInfo());
+			die_tlaniapbx($results->getDebugInfo());
 			return false;
 		}
 

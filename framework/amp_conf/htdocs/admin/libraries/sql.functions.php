@@ -22,7 +22,7 @@ function sql($sql,$type="query",$fetchmode=null) {
 	}
 	*/
 	if(DB::IsError($results)) {
-		die_issabelpbx($results->getDebugInfo() . "SQL - <br /> $sql" );
+		die_tlaniapbx($results->getDebugInfo() . "SQL - <br /> $sql" );
 	}
 	return $results;
 }
@@ -94,7 +94,7 @@ function execSQL( $file ) {
  *	//hacer el manejo de errores aquí
  * }
  */
-function db_e($obj, $action = 'die_issabelpbx', $debug_level = 4, $args = '') {
+function db_e($obj, $action = 'die_tlaniapbx', $debug_level = 4, $args = '') {
 	global $db;
 	if ($db->isError($obj)) {
 		if ($action) {

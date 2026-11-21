@@ -13,7 +13,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Russian IssabelPBX ver. translation
+# Russian TlaniaPBX ver. translation
 # Copyright (c) 2006-2008 PostMet Corporation
 # This file is distributed under the same license as the IssabelPBX package.
 # Alexander Kozyrev <ceo@postmet.com>, Sergey Nikolayev <sergey@postmet.com>, 2006-2008.
@@ -37,8 +37,8 @@ msgstr "Резервное копирование и восстановлени�
 msgid "Admin"
 msgstr "Админ"
 
-msgid "Backup & Restore for your IssabelPBX environment"
-msgstr "Резервное копирование и восстановление для вашего IssabelPBX"
+msgid "Backup & Restore for your TlaniaPBX environment"
+msgstr "Резервное копирование и восстановление для вашего TlaniaPBX"
 
 #, fuzzy
 msgid "Backup & Restore - Servers"

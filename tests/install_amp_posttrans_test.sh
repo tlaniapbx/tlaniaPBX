@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# install_amp is a packaged step (install-el10/05-issabelpbx.md was a manual one): the RPM runs
-# it from %posttrans, when the whole transaction is installed (/etc/issabel.conf comes from
-# issabel-framework), if Asterisk and MariaDB are running; otherwise it leaves the /installamp
-# marker and issabel-firstboot runs it on first boot. Idempotent: a later successful run
+# install_amp is a packaged step (install-el10/05-tlaniapbx.md was a manual one): the RPM runs
+# it from %posttrans, when the whole transaction is installed (/etc/tlania.conf comes from
+# tlania-framework), if Asterisk and MariaDB are running; otherwise it leaves the /installamp
+# marker and tlania-firstboot runs it on first boot. Idempotent: a later successful run
 # removes a stale marker, a failed run leaves it for the next boot.
-# The password goes in IPBX_INSTALL_DBPASS only when /etc/issabel.conf has one (an inherited
-# value is dropped). The path seams (IPBX_SRC, IPBX_MARKER, ISSABEL_CONF) are honoured only with
+# The password goes in IPBX_INSTALL_DBPASS only when /etc/tlania.conf has one (an inherited
+# value is dropped). The path seams (IPBX_SRC, IPBX_MARKER, TLANIA_CONF) are honoured only with
 # TLANIA_SCRIPTLET_TEST=1: rpm runs the scriptlet as root in the caller's environment.
 # After a successful install_amp the same scriptlet runs sip2pjsip --upgrade as asterisk (dry
 # run, report in /var/log/asterisk, apply only when there are chan_sip devices); a failed
@@ -13,7 +13,7 @@
 # Runs the %posttrans fragment of the spec against stub commands. Any user.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-spec=$here/../issabelPBX.spec
+spec=$here/../tlaniaPBX.spec
 frag=$(sed -n '/^%posttrans$/,/^%files$/p' "$spec" | sed -e '1d' -e '$d' -e 's/%%/%/g')
 post=$(sed -n '/^%post$/,/^%posttrans$/p' "$spec")
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -55,10 +55,10 @@ chmod +x "$tmp/bin/pgrep" "$tmp/bin/runuser" "$tmp/sip2pjsip" "$tmp/src/framewor
 run() { # <running processes> [mysqlrootpwd] [install_amp rc]
     rm -f "$tmp/calls" "$tmp/calls.env" "$tmp/calls.runuser" "$tmp/calls.sip2pjsip"
     printf 'amiadminpwd=x\n%s' "${2:+mysqlrootpwd=$2
-}" > "$tmp/issabel.conf"
+}" > "$tmp/tlania.conf"
     out=$(cd "$tmp" && RUNNING="$1" AMP_RC="${3:-0}" CALLS="$tmp/calls" PATH="$tmp/bin:$PATH" \
         TLANIA_SCRIPTLET_TEST=1 IPBX_INSTALL_DBPASS="${INHERITED-}" \
-        IPBX_SRC="$tmp/src" IPBX_MARKER="$tmp/installamp" ISSABEL_CONF="$tmp/issabel.conf" \
+        IPBX_SRC="$tmp/src" IPBX_MARKER="$tmp/installamp" TLANIA_CONF="$tmp/tlania.conf" \
         IPBX_SIP2PJSIP="${CONV-$tmp/sip2pjsip}" CONV_RC="${CONV_RC:-0}" bash -c "$frag" 2>&1)
     rc=$?
 }
@@ -117,15 +117,15 @@ rm -f "$tmp/installamp"; CONV="$tmp/missing" run "asterisk mariadbd"
 # (asterisk "stopped" so nothing runs; the resolved paths are printed instead)
 seams() { # [TLANIA_SCRIPTLET_TEST value]
     env -u TLANIA_SCRIPTLET_TEST ${1:+TLANIA_SCRIPTLET_TEST=$1} RUNNING= PATH="$tmp/bin:$PATH" \
-        IPBX_SRC=/evil/src IPBX_MARKER=/evil/marker ISSABEL_CONF=/evil/conf \
+        IPBX_SRC=/evil/src IPBX_MARKER=/evil/marker TLANIA_CONF=/evil/conf \
         bash -c "touch() { :; }; $frag
-echo \"SRC=\$IPBX_SRC MARKER=\$IPBX_MARKER CONF=\$ISSABEL_CONF\"" 2>&1 | tail -1
+echo \"SRC=\$IPBX_SRC MARKER=\$IPBX_MARKER CONF=\$TLANIA_CONF\"" 2>&1 | tail -1
 }
 r=$(seams)
-[ "$r" = "SRC=/usr/src/issabelPBX MARKER=/installamp CONF=/etc/issabel.conf" ] \
-    && ok "environment IPBX_SRC/IPBX_MARKER/ISSABEL_CONF ignored without TLANIA_SCRIPTLET_TEST=1" || bad "seams leak: $r"
+[ "$r" = "SRC=/usr/src/tlaniaPBX MARKER=/installamp CONF=/etc/tlania.conf" ] \
+    && ok "environment IPBX_SRC/IPBX_MARKER/TLANIA_CONF ignored without TLANIA_SCRIPTLET_TEST=1" || bad "seams leak: $r"
 r=$(seams 0)
-[ "$r" = "SRC=/usr/src/issabelPBX MARKER=/installamp CONF=/etc/issabel.conf" ] \
+[ "$r" = "SRC=/usr/src/tlaniaPBX MARKER=/installamp CONF=/etc/tlania.conf" ] \
     && ok "TLANIA_SCRIPTLET_TEST=0: seams ignored" || bad "seams with 0: $r"
 r=$(seams 1)
 [ "$r" = "SRC=/evil/src MARKER=/evil/marker CONF=/evil/conf" ] \
@@ -137,7 +137,7 @@ conv_seam() { # [TLANIA_SCRIPTLET_TEST value]
 echo \"CONV=\$IPBX_SIP2PJSIP\"" 2>&1 | tail -1
 }
 r=$(conv_seam)
-[ "$r" = "CONV=/usr/libexec/issabelpbx/sip2pjsip" ] \
+[ "$r" = "CONV=/usr/libexec/tlaniapbx/sip2pjsip" ] \
     && ok "environment IPBX_SIP2PJSIP ignored without TLANIA_SCRIPTLET_TEST=1" || bad "converter seam leaks: $r"
 r=$(conv_seam 1)
 [ "$r" = "CONV=/evil/conv" ] && ok "TLANIA_SCRIPTLET_TEST=1: converter seam honoured (tests)" || bad "converter seam with 1: $r"

@@ -66,7 +66,7 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
                 <a href="#" class="info"><?php echo __("Source type")?>
                     <span><?php echo __("Select the source type, you can choose between:<ul>
                     <li>OpenCNAM: Use OpenCNAM [https://www.opencnam.com/]</li>
-                    <li>Internal: use astdb as lookup source, use Issabel address book to populate it</li>
+                    <li>Internal: use astdb as lookup source, use Tlania address book to populate it</li>
                     <li>ENUM: Use DNS to lookup caller names, it uses ENUM lookup zones as configured in enum.conf</li>
                     <li>HTTP: It executes an HTTP GET passing the caller number as argument to retrieve the correct name</li>
                     <li>MySQL: It queries a MySQL database to retrieve caller name</li>

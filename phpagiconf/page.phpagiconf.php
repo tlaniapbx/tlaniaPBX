@@ -1,6 +1,6 @@
 <?php /* $Id:$ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //  Xavier Ourciere xourciere[at]propolys[dot]com
 //
@@ -11,7 +11,7 @@ $id = isset($_REQUEST['id'])?$_REQUEST['id']:'';
 $debug = isset($_REQUEST['debug'])?$_REQUEST['debug']:'0';
 $error_handler = isset($_REQUEST['error_handler'])?$_REQUEST['error_handler']:'0';
 $err_email = isset($_REQUEST['err_email'])?$_REQUEST['err_email']:'admin@example.com';
-$hostname = isset($_REQUEST['hostname'])?$_REQUEST['hostname']:'issabelpbx.example.com';
+$hostname = isset($_REQUEST['hostname'])?$_REQUEST['hostname']:'tlaniapbx.example.com';
 $tempdir = isset($_REQUEST['tempdir'])?$_REQUEST['tempdir']:'/tmp';
 $festival_text2wave = isset($_REQUEST['festival_text2wave'])?$_REQUEST['festival_text2wave']:'/usr/bin/text2wave';
 $asman_server = isset($_REQUEST['asman_server'])?$_REQUEST['asman_server']:'localhost';

@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 global $db;
 global $amp_conf;
 
@@ -45,7 +45,7 @@ if (!DB::IsError($results)) { // error: la tabla no debe existir
 			$sql = "UPDATE extensions SET args = '$new_dest' WHERE extension = '$extension' AND priority = '$priority' AND context = 'ext-queues' AND descr = 'jump' AND args = '$old_dest'";
 			$results = $db->query($sql);
 			if(DB::IsError($results)) {
-				die_issabelpbx($results->getMessage());
+				die_tlaniapbx($results->getMessage());
 			}
 		}
 	}
@@ -368,7 +368,7 @@ if(DB::IsError($results)) {
 		$sql = "ALTER TABLE queues_config ADD `qregex` VARCHAR( 255 ) NULL ;";
 		$result = $db->query($sql);
 		if(DB::IsError($result)) {
-			die_issabelpbx($result->getDebugInfo());
+			die_tlaniapbx($result->getDebugInfo());
 		}
 		out(__("OK"));
 	} else {
@@ -382,7 +382,7 @@ if(DB::IsError($results)) {
                 $sql = "ALTER TABLE queues_config ADD `destcontinue` VARCHAR( 50 ) NOT NULL DEFAULT ''";
                 $result = $db->query($sql);
                 if(DB::IsError($result)) {
-                        die_issabelpbx($result->getDebugInfo());
+                        die_tlaniapbx($result->getDebugInfo());
                 }
                 out(__("OK"));
         } else {
@@ -408,7 +408,7 @@ if(DB::IsError($check)) {
   $result = $db->query($sql);
   if(DB::IsError($result)) {
 		out(__("fatal error"));
-		die_issabelpbx($result->getDebugInfo()); 
+		die_tlaniapbx($result->getDebugInfo()); 
 	} else {
 		out(__("ok"));
 	}
@@ -417,7 +417,7 @@ if(DB::IsError($check)) {
   $result = $db->query($sql);
   if(DB::IsError($result)) {
 		out(__("fatal error"));
-		die_issabelpbx($result->getDebugInfo()); 
+		die_tlaniapbx($result->getDebugInfo()); 
 	} else {
 		out(__("ok"));
 	}
@@ -429,7 +429,7 @@ if(DB::IsError($check)) {
 	$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($results)) {
 		out(__("fatal error"));
-		die_issabelpbx($results->getDebugInfo());	
+		die_tlaniapbx($results->getDebugInfo());	
 	}
 	$migrate_arr = array();
 	$count = 0;
@@ -445,7 +445,7 @@ if(DB::IsError($check)) {
 		$result = $db->executeMultiple($compiled,$migrate_arr);
 		if(DB::IsError($result)) {
 			out(__("fatal error"));
-			die_issabelpbx($result->getDebugInfo());	
+			die_tlaniapbx($result->getDebugInfo());	
 		}
 	}
 	out(sprintf(__("migrated %s entries"),$count));
@@ -455,7 +455,7 @@ if(DB::IsError($check)) {
 	$results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
 	if(DB::IsError($results)) {
 		out(__("fatal error"));
-		die_issabelpbx($results->getDebugInfo());	
+		die_tlaniapbx($results->getDebugInfo());	
 	}
 	$migrate_arr = array();
 	$count = 0;
@@ -471,7 +471,7 @@ if(DB::IsError($check)) {
 		$result = $db->executeMultiple($compiled,$migrate_arr);
 		if(DB::IsError($result)) {
 			out(__("fatal error"));
-			die_issabelpbx($result->getDebugInfo());	
+			die_tlaniapbx($result->getDebugInfo());	
 		}
 	}
 	out(sprintf(__("migrated %s entries"),$count));
@@ -509,7 +509,7 @@ if(DB::IsError($check)) {
 	$sql = "ALTER TABLE queues_config ADD `queuewait` TINYINT( 1 ) DEFAULT 0";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	out(__("OK"));
 } else {
@@ -524,7 +524,7 @@ if(DB::IsError($check)) {
 	$sql = "ALTER TABLE queues_config ADD `use_queue_context` TINYINT( 1 ) DEFAULT 0";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	out(__("OK"));
 } else {
@@ -539,7 +539,7 @@ if(DB::IsError($check)) {
 	$sql = "ALTER TABLE queues_config ADD `togglehint` TINYINT( 1 ) DEFAULT 0";
 	$result = $db->query($sql);
 	if(DB::IsError($result)) {
-		die_issabelpbx($result->getDebugInfo());
+		die_tlaniapbx($result->getDebugInfo());
 	}
 	out(__("OK"));
 } else {
@@ -554,7 +554,7 @@ if(DB::IsError($check)) {
 	$sql = "ALTER TABLE queues_config ADD `qnoanswer` TINYINT( 1 ) DEFAULT 0";
         $result = $db->query($sql);
         if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
         }
         out(__("OK"));
 } else {
@@ -569,7 +569,7 @@ if(DB::IsError($check)) {
         $sql = "ALTER TABLE queues_config ADD `callconfirm` TINYINT( 1 ) DEFAULT 0";
         $result = $db->query($sql);
         if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
         }
         out(__("OK"));
 } else {
@@ -584,7 +584,7 @@ if(DB::IsError($check)) {
         $sql = "ALTER TABLE queues_config ADD `callconfirm_id` INT";
         $result = $db->query($sql);
         if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
         }
         out(__("OK"));
 } else {
@@ -599,7 +599,7 @@ if(DB::IsError($check)) {
         $sql = "ALTER TABLE queues_config ADD `monitor_type` VARCHAR(5) DEFAULT NULL";
         $result = $db->query($sql);
         if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
         }
         out(__("OK"));
 } else {
@@ -614,7 +614,7 @@ if(DB::IsError($check)) {
         $sql = "ALTER TABLE queues_config ADD `monitor_heard` INT";
         $result = $db->query($sql);
         if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
         }
         out(__("OK"));
 } else {
@@ -629,7 +629,7 @@ if(DB::IsError($check)) {
         $sql = "ALTER TABLE queues_config ADD `monitor_spoken` INT";
         $result = $db->query($sql);
         if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
         }
         out(__("OK"));
 } else {
@@ -644,14 +644,14 @@ if(DB::IsError($check)) {
         $sql = "ALTER TABLE queues_config ADD `callback_id` varchar(8) NOT NULL default ''";
         $result = $db->query($sql);
         if(DB::IsError($result)) {
-                die_issabelpbx($result->getDebugInfo());
+                die_tlaniapbx($result->getDebugInfo());
         }
         out(__("OK"));
 } else {
         out(__("already exists"));
 }
 
-$issabelpbx_conf =& issabelpbx_conf::create();
+$tlaniapbx_conf =& tlaniapbx_conf::create();
 
 // QUEUES_PESISTENTMEMBERS
 //
@@ -667,7 +667,7 @@ $set['sortorder'] = 10;
 $set['name'] = 'Persistent Members';
 $set['description'] = 'Queues: persistentmembers. Store each dynamic member in each queue in the astdb so that when asterisk is restarted, each member will be automatically read into their recorded queues.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('QUEUES_PESISTENTMEMBERS',$set);
+$tlaniapbx_conf->define_conf_setting('QUEUES_PESISTENTMEMBERS',$set);
 
 // QUEUES_LOGMEMBERNAME
 //
@@ -683,7 +683,7 @@ $set['sortorder'] = 10;
 $set['name'] = 'Log Member Name';
 $set['description'] = 'Queues: log_membername_as_agent. Use member names on login/logout/pause/unapause events in queue_log';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('QUEUES_LOGMEMBERNAME',$set);
+$tlaniapbx_conf->define_conf_setting('QUEUES_LOGMEMBERNAME',$set);
 
 
 // QUEUES_SHARED_LASTCALL
@@ -700,7 +700,7 @@ $set['sortorder'] = 20;
 $set['name'] = 'Honor Wrapup Time Across Queues';
 $set['description'] = 'Queues: shared_lastcall, only valid with Asterisk 1.6+. This will make the lastcall and calls received be the same in members logged in more than one queue. This is useful to make the queue respect the wrapuptime of another queue for a shared member.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('QUEUES_SHARED_LASTCALL',$set);
+$tlaniapbx_conf->define_conf_setting('QUEUES_SHARED_LASTCALL',$set);
 
 // QUEUES_UPDATECDR
 //
@@ -716,7 +716,7 @@ $set['sortorder'] = 30;
 $set['name'] = 'Set Agent Name in CDR dstchannel';
 $set['description'] = 'Queues: updatecdr, only valid with Asterisk 1.6+. This option is implemented to mimic chan_agents behavior of populating CDR dstchannel field of a call with an agent name, which is set if available at the login time with AddQueueMember membername parameter, or with static members.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('QUEUES_UPDATECDR',$set);
+$tlaniapbx_conf->define_conf_setting('QUEUES_UPDATECDR',$set);
 
 // QUEUES_MIX_MONITOR
 //
@@ -732,7 +732,7 @@ $set['sortorder'] = 40;
 $set['name'] = 'Use MixMonitor for Recordings';
 $set['description'] = "Queues: monitor-type = MixMonitor. Setting true will use the MixMonitor application instead of Monitor so the concept of 'joining/mixing' the in/out files now goes away when this is enabled.";
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('QUEUES_MIX_MONITOR',$set);
+$tlaniapbx_conf->define_conf_setting('QUEUES_MIX_MONITOR',$set);
 
 // QUEUES_HIDE_NOANSWER
 //
@@ -748,7 +748,7 @@ $set['sortorder'] = 50;
 $set['name'] = 'Hide Queue No Answer Option';
 $set['description'] = 'It is possible for a queue to NOT Answer a call and still enter callers to the queue. The normal behavior is that all  allers are answered before entering the queue. If the call is not answered, it is possible that some early media delivery would still allow callers to hear recordings, MoH, etc. but this can be inconsistent and vary. Because of the volatility of this option, it is not displayed by default. If a queue is set to not answer, the setting will be displayed for that queue regardless of this setting.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('QUEUES_HIDE_NOANSWER',$set);
+$tlaniapbx_conf->define_conf_setting('QUEUES_HIDE_NOANSWER',$set);
 
 // USEQUEUESTATE
 //
@@ -764,7 +764,7 @@ $set['sortorder'] = 100;
 $set['name'] = 'Asterisk Queues Patch 15168 Installed';
 $set['description'] = 'Setting this flag will generate the required dialplan to integrate with the following Asterisk patch: <b>https://issues.asterisk.org/view.php?id=15168</b>. This setting is obsolete on Asterisk 1.8+ systems where the hint state is now standard and always used. This asterisk patch is only available on Asterisk 1.4, trying to use this setting on Asterisk 1.6 will break some queue behavior and should be avoided';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('USEQUEUESTATE',$set,true);
+$tlaniapbx_conf->define_conf_setting('USEQUEUESTATE',$set,true);
 
 // GENERATE_LEGACY_QUEUE_CODES
 //
@@ -780,7 +780,7 @@ $set['sortorder'] = 120;
 $set['name'] = 'Generate queuenum*/** Login/off Codes';
 $set['description'] = 'Queue login and out codes were historically queunum* and queunum**. These have been largely replaced by the *45 queue toggle codes. The legacy codes are required to login or out a third party user that is not the extension dialing. These can be removed from the system by setting this to false.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('GENERATE_LEGACY_QUEUE_CODES',$set,true);
+$tlaniapbx_conf->define_conf_setting('GENERATE_LEGACY_QUEUE_CODES',$set,true);
 
 
 // QUEUES_EVENTS_WHEN_CALLED_DEFAULT
@@ -796,7 +796,7 @@ $set['sortorder'] = 120;
 $set['name'] = 'Agent Called Events Default';
 $set['description'] = 'Default state for AMI emit events related to an agent\'s call. This setting will only affect the default for NEW queues, it won\'t change existing queues or enfore the option on in new ones.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('QUEUES_EVENTS_WHEN_CALLED_DEFAULT', $set, true);
+$tlaniapbx_conf->define_conf_setting('QUEUES_EVENTS_WHEN_CALLED_DEFAULT', $set, true);
 
 
 // QUEUES_EVENTS_MEMBER_STATUS_DEFAULT
@@ -812,7 +812,7 @@ $set['sortorder'] = 120;
 $set['name'] = 'Member Status Event Default';
 $set['description'] = 'Default state for AMI to emit the QueueMemberStatus event. This setting will only affect the default for NEW queues, it won\'t change existing queues or enfore the option on in new ones.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('QUEUES_EVENTS_MEMBER_STATUS_DEFAULT', $set, true);
+$tlaniapbx_conf->define_conf_setting('QUEUES_EVENTS_MEMBER_STATUS_DEFAULT', $set, true);
 
 // QUEUES_LOG_TRANSFERS
 $set['value'] = true;
@@ -827,4 +827,4 @@ $set['sortorder'] = 120;
 $set['name'] = 'Log Transfers';
 $set['description'] = 'Register a TRANSFER event in the queue_log file if a Blind Transfer is detected. Useful for queue reporting tools like Asternic Call Center Stats PRO. Set it to false if you use direct device queue members instead of the default local channels.';
 $set['type'] = CONF_TYPE_BOOL;
-$issabelpbx_conf->define_conf_setting('QUEUES_LOG_TRANSFERS', $set, true);
+$tlaniapbx_conf->define_conf_setting('QUEUES_LOG_TRANSFERS', $set, true);

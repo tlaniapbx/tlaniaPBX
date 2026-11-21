@@ -1,4 +1,4 @@
-# IssabelPBX language template
+# TlaniaPBX language template
 # Copyright 2013 Schmooze Com Inc
 #
 msgid ""
@@ -22,7 +22,7 @@ msgstr ""
 msgid ""
 "DISA Allows you 'Direct Inward System Access'. This gives you the ability to "
 "have an option on an IVR that gives you a dial tone, and you're able to dial "
-"out from the IssabelPBX machine as if you were connected to a standard "
+"out from the TlaniaPBX machine as if you were connected to a standard "
 "extension. It appears as a Destination."
 msgstr ""
 

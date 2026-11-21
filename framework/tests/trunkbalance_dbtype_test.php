@@ -1,7 +1,7 @@
 <?php
 /*
  * El AGI de trunkbalance (sqltrunkbal.php) solo aceptaba AMPDBENGINE "mysql". Desde que
- * issabelPBX usa PEAR DB 1.12 el único motor es "mysqli", así que en cada llamada saliente por una
+ * tlaniaPBX usa PEAR DB 1.12 el único motor es "mysqli", así que en cada llamada saliente por una
  * troncal con trunkbalance el log decía:
  *   "SEVERE: Unknown database type: mysqli" / "SEVERE: Unable to connect to database."
  * y las reglas de balanceo nunca se leían (siempre "No balancing rules are defined"). Se vio en el

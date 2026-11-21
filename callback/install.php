@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
 global $amp_conf;
@@ -17,7 +17,7 @@ $sql = "CREATE TABLE IF NOT EXISTS callback (
 
 $check = $db->query($sql);
 if (DB::IsError($check)) {
-	die_issabelpbx( "Can not create `callback` table: " . $check->getMessage() .  "\n");
+	die_tlaniapbx( "Can not create `callback` table: " . $check->getMessage() .  "\n");
 }
 
 
@@ -42,7 +42,7 @@ if (!DB::IsError($results)) { // error: la tabla no debe existir
 			$sql = "UPDATE callback SET destination = '$new_dest' WHERE callback_id = $callback_id  AND destination = '$old_dest'";
 			$results = $db->query($sql);
 			if(DB::IsError($results)) {
-				die_issabelpbx($results->getMessage());
+				die_tlaniapbx($results->getMessage());
 			}
 		}
 	}

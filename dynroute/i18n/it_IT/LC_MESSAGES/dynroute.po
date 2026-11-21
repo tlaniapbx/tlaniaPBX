@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX dynroute module\n"
+"Project-Id-Version: TlaniaPBX dynroute module\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2013-05-19 23:09+0200\n"
 "PO-Revision-Date: 2013-05-19 23:11+0100\n"
@@ -110,7 +110,7 @@ msgid ""
 "the \"System Recordings\" MENU above"
 msgstr ""
 "Messaggio da riprodurre. Per aggiungere nuove registrazioni, utilizzo il "
-"menu di \"System recordings\" (registrazione di sistema) nel menu IssabelPBX "
+"menu di \"System recordings\" (registrazione di sistema) nel menu TlaniaPBX "
 "sopra"
 
 msgid "None"

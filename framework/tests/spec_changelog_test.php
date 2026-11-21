@@ -4,7 +4,7 @@
  * falle al analizar el spec ("%S: argument expected"). Un signo de porcentaje literal se
  * escribe "%%" (un nombre indefinido más largo como %post se deja tal cual). Ejecutar: php framework/tests/spec_changelog_test.php
  */
-$spec = file_get_contents(dirname(__DIR__, 2).'/issabelPBX.spec');
+$spec = file_get_contents(dirname(__DIR__, 2).'/tlaniaPBX.spec');
 $cl = substr($spec, (int)strpos($spec, "\n%changelog"));
 $bad = array();
 foreach (explode("\n", $cl) as $i => $l) {

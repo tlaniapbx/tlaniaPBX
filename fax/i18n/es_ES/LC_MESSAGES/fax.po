@@ -18,7 +18,7 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: IssabelPBX - Spanish translation\n"
+"Project-Id-Version: TlaniaPBX - Spanish translation\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -145,8 +145,8 @@ msgstr " escucharán timbrar la extensión por esta cantidad de tiempo (el siste
 msgid "Fax Email Destination"
 msgstr "Email de Destino del Fax"
 
-msgid "Address to email faxes to on fax detection.<br />PLEASE NOTE: In this version of IssabelPBX, you can now set the fax destination from a list of destinations. Extensions/Users can be fax enabled in the user/extension screen and set an email address there. This will create a new destination type that can be selected. To upgrade this option to the full destination list, select YES to Detect Faxes and select a destination. After clicking submit, this route will be upgraded. This Legacy option will no longer be available after the change, it is provided to handle legacy migrations from previous versions of IssabelPBX only."
-msgstr "Dirección para enviar faxes por correo electrónico cuando se detecte un fax. <br /> TENGA EN CUENTA: En esta versión de IssabelPBX, ahora puede configurar el destino del fax a partir de una lista de destinos. Las extensiones / usuarios pueden habilitarse por fax en la pantalla de usuario / extensión y establecer una dirección de correo electrónico allí. Esto creará un nuevo tipo de destino que se puede seleccionar. Para actualizar esta opción a la lista de destinos completa, seleccione SI para Detectar faxes y seleccione un destino. Después de hacer clic en enviar, esta ruta se actualizará. Esta opción heredada ya no estará disponible después del cambio, se proporciona para manejar migraciones heredadas de versiones anteriores de IssabelPBX solamente."
+msgid "Address to email faxes to on fax detection.<br />PLEASE NOTE: In this version of TlaniaPBX, you can now set the fax destination from a list of destinations. Extensions/Users can be fax enabled in the user/extension screen and set an email address there. This will create a new destination type that can be selected. To upgrade this option to the full destination list, select YES to Detect Faxes and select a destination. After clicking submit, this route will be upgraded. This Legacy option will no longer be available after the change, it is provided to handle legacy migrations from previous versions of TlaniaPBX only."
+msgstr "Dirección para enviar faxes por correo electrónico cuando se detecte un fax. <br /> TENGA EN CUENTA: En esta versión de TlaniaPBX, ahora puede configurar el destino del fax a partir de una lista de destinos. Las extensiones / usuarios pueden habilitarse por fax en la pantalla de usuario / extensión y establecer una dirección de correo electrónico allí. Esto creará un nuevo tipo de destino que se puede seleccionar. Para actualizar esta opción a la lista de destinos completa, seleccione SI para Detectar faxes y seleccione un destino. Después de hacer clic en enviar, esta ruta se actualizará. Esta opción heredada ya no estará disponible después del cambio, se proporciona para manejar migraciones heredadas de versiones anteriores de TlaniaPBX solamente."
 
 msgid "Fax Destination"
 msgstr "Destino de Fax"

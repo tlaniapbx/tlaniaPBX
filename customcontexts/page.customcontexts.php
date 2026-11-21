@@ -1,5 +1,5 @@
 <?php /* $Id: page.customcontexts.php $ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //
 //This program is free software; you can redistribute it and/or
 //modify it under the terms of the GNU General Public License

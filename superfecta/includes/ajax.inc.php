@@ -86,7 +86,7 @@ case "options":
     $sql = "SELECT * FROM superfectaconfig WHERE source = ?";
     $settings = $db->getAll($sql, array($scheme . "_" . $source));
     if ($db->IsError($settings)) {
-        die_issabelpbx($settings->getDebugInfo());
+        die_tlaniapbx($settings->getDebugInfo());
     }
 
     foreach($settings as $data) {
@@ -170,7 +170,7 @@ case "save_options":
             $result = $db->query($sql, array($scheme . "_" . $source, $key));
         }
         if ($db->IsError($result)) {
-            die_issabelpbx($result->getDebugInfo());
+            die_tlaniapbx($result->getDebugInfo());
         }
     }
     break;

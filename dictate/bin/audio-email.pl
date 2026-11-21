@@ -98,7 +98,7 @@ $attachment =~ s/\.\.//g;
 
 # Y eso es prácticamente todo el trabajo duro. Ahora solo creamos las
 # cabeceras de la encapsulación MIME:
-my $boundary = '------ISSABELPBX_AUDIO_MAIL:'; 
+my $boundary = '------TLANIAPBX_AUDIO_MAIL:'; 
 my $dtime = `date`;
 chomp $dtime;
 my @chrs = ('0' .. '9', 'A' .. 'Z', 'a' .. 'z'); 

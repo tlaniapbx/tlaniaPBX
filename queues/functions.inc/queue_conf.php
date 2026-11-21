@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 class queues_conf {
 
@@ -7,7 +7,7 @@ class queues_conf {
 	var $_queues_general = array();
 	var $_queues_additional = array();
 
-	// llamada ::create() mágica de IssabelPBX
+	// llamada ::create() mágica de TlaniaPBX
 	public static function create() {
 		if (!isset(self::$obj))
 			self::$obj = new queues_conf();
@@ -186,7 +186,7 @@ class queues_conf {
             
 						$qnostate = queues_get_qnostate($matches[1]);
 						if ($qnostate == 'ignorestate') {
-							issabelpbx_log(IPBX_LOG_NOTICE,"Ignoring State information for Queue Member: ".$matches[1]);
+							tlaniapbx_log(IPBX_LOG_NOTICE,"Ignoring State information for Queue Member: ".$matches[1]);
 							$output .= "member=$member,$name\n";
 						} else {
 							$output .= "member=$member,$name,hint:".$matches[1]."@ext-local\n";
@@ -203,7 +203,7 @@ class queues_conf {
 						$name = str_replace(',','\,',$name);
 						$qnostate = queues_get_qnostate($matches[1]);
 						if ($qnostate == 'ignorestate') {
-							issabelpbx_log(IPBX_LOG_NOTICE,"Ignoring State information for Queue Member: ".$matches[1]);
+							tlaniapbx_log(IPBX_LOG_NOTICE,"Ignoring State information for Queue Member: ".$matches[1]);
 							$output .= "member=$member,$name\n";
 						} else {
 							$output .= "member=$member,$name,".$devices[$matches[1]]."\n";

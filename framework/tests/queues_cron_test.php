@@ -25,7 +25,7 @@ $amp_conf = array('AMPBIN' => '/var/lib/asterisk/bin');
 $fixture_queues = array();
 $crontab_adds = array();
 
-/* Stubs de las funciones de issabelPBX de las que depende queues_set_backup_cron(). */
+/* Stubs de las funciones de tlaniaPBX de las que depende queues_set_backup_cron(). */
 function queues_list($listall = false) {
 	$list = array();
 	foreach (array_keys($GLOBALS['fixture_queues']) as $id) {

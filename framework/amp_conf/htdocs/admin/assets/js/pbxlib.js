@@ -588,7 +588,7 @@ function ipbx_reload() {
                 if (data.num_errors) {
                     r += '<div>' + data.num_errors + ipbx.msg.framework.reload_unidentified_error + "</div>";
                 }
-                issabelpbx_reload_error(r);
+                tlaniapbx_reload_error(r);
             } else {
                 if (ipbx.conf.DEVELRELOAD != 'true') {
                     toggle_reload_button('hide');
@@ -600,12 +600,12 @@ function ipbx_reload() {
             $('#button_reload').removeClass('is-loading');
             var moreinfo = '<a href="#" id="error_more_info">'+ipbx.msg.framework.xhr_response_text+'</a><div class="box" style="display:none; width:99%; overflow: scroll; max-height:200px;">' + reqObj.responseText + '</div>';
             var r = '<div class="my-2">' + ipbx.msg.framework.invalid_response + '</div><div class="my-2">' + ipbx.msg.framework.xhr_response_code + ": " + reqObj.status + '</div>'+moreinfo+'<div class="my-2">' + ipbx.msg.framework.jquery_status + ': ' + status + '</div>';
-            issabelpbx_reload_error(r);
+            tlaniapbx_reload_error(r);
         }
     });
 }
 
-function issabelpbx_reload_error(txt) {
+function tlaniapbx_reload_error(txt) {
     Swal.fire({
         title: ipbx.msg.framework.error,
         html: txt,
@@ -671,10 +671,10 @@ $(function() {
 
     $('body').on('click','#login_admin',function() {
         Swal.fire({
-          imageUrl: './images/issabelpbx_small.png',
+          imageUrl: './images/tlaniapbx_small.png',
           imageWidth: 244,
           imageHeight: 81,
-          imageAlt: 'Issabel Logo',
+          imageAlt: 'Tlania Logo',
           html: `<div>${ipbx.msg.framework.enter_crendentials}</div><input type="text" id="login" class="swal2-input" placeholder="${ipbx.msg.framework.username}">
           <input type="password" id="password" class="swal2-input" placeholder="${ipbx.msg.framework.password}">`,
           confirmButtonText: ipbx.msg.framework.continuemsg,
@@ -873,7 +873,7 @@ function doready() {
     });
 
     $('#MENU_BRAND_IMAGE_TANGO_LEFT').on('click',function() {
-        window.open($(this).data('brand_image_issabelpbx_link_left'), '_newtab');
+        window.open($(this).data('brand_image_tlaniapbx_link_left'), '_newtab');
     });
 
     var extselector = $('input.extdisplay,input[type=text][name=extension],input[type=text][name=extdisplay],input[type=text][name=account]').not('input.noextmap');

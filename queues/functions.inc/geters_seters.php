@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 function queues_add(
 	$account,
@@ -145,7 +145,7 @@ function queues_add(
 	$result = $db->executeMultiple($compiled,$fields);
 	
 	if($db->IsError($result)) {
-		die_issabelpbx($result->getMessage()."<br><br>error adding to queues_details table");
+		die_tlaniapbx($result->getMessage()."<br><br>error adding to queues_details table");
 	}
 	$extension		= $account;
 	$descr			= isset($name) ? $db->escapeSimple($name):'';
@@ -253,12 +253,12 @@ function queues_del($account) {
 	$sql = "DELETE FROM queues_details WHERE id = '$account'";
 	$result = $db->query($sql);
 	if($db->IsError($result)) {
-		die_issabelpbx($result->getMessage().$sql);
+		die_tlaniapbx($result->getMessage().$sql);
     }
 	$sql = "DELETE FROM queues_config WHERE extension = '$account'";
 	$result = $db->query($sql);
 	if($db->IsError($result)) {
- 		die_issabelpbx($result->getMessage().$sql);
+ 		die_tlaniapbx($result->getMessage().$sql);
     }
 
 	//eliminar los miembros dinámicos de astDB

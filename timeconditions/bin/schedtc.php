@@ -3,9 +3,9 @@
 
 //incluir bootstrap
 $restrict_mods = true;
-$bootstrap_settings['issabelpbx_auth'] = false;
-if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
-    include_once('/etc/asterisk/issabelpbx.conf');
+$bootstrap_settings['tlaniapbx_auth'] = false;
+if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+    include_once('/etc/asterisk/tlaniapbx.conf');
 }
 
 $tmp = $amp_conf['ASTSPOOLDIR'] . '/tmp';
@@ -55,15 +55,15 @@ if ($next_time < ($now + 30)) {
 $sched_script = "Channel: Local/s@tc-maint\nCallerID: \"$next_index\" <$next_index>\nApplication: Set\nData: CDR_PROP(disable)=1\n";
 
 if (file_put_contents("$tmp/$call_file", $sched_script) === false) {
-    error_log("FATAL: IssabelPBX Time Conditions {$argv[0]} failed to create temporary file: $tmp/$call_file");
+    error_log("FATAL: TlaniaPBX Time Conditions {$argv[0]} failed to create temporary file: $tmp/$call_file");
     exit(1);
 }
 if (touch("$tmp/$call_file",$next_time, $next_time) === false) {
-    error_log("ERROR: IssabelPBX Time Conditions {$argv[0]} failed to set time on temporary file: $tmp/$call_file");
+    error_log("ERROR: TlaniaPBX Time Conditions {$argv[0]} failed to set time on temporary file: $tmp/$call_file");
     exit(1);
 }
 if (rename("$tmp/$call_file","$call_spool/$call_file") === false) {
-    error_log("FATAL: IssabelPBX Time Conditions {$argv[0]} failed to install call file: $call_spool/$call_file");
+    error_log("FATAL: TlaniaPBX Time Conditions {$argv[0]} failed to install call file: $call_spool/$call_file");
     exit(1);
 }
 exit(0);

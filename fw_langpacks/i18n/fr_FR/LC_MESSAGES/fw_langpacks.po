@@ -29,15 +29,15 @@ msgstr ""
 "X-Poedit-Language: French\n"
 "X-Poedit-Country: FRANCE\n"
 
-msgid "IssabelPBX Localization Updates"
-msgstr "MAJ d'internationalisation IssabelPBX"
+msgid "TlaniaPBX Localization Updates"
+msgstr "MAJ d'internationalisation TlaniaPBX"
 
 msgid "Admin"
 msgstr ""
 
 msgid ""
 "This module provides a facility to install new and updated localization "
-"translations for all components in IssabelPBX. Localization i18n translations "
+"translations for all components in TlaniaPBX. Localization i18n translations "
 "are still kept with each module and other components such as the User Portal "
 "(ARI). This provides an easy ability to bring all components up-to-date "
 "without the need of publishing dozens of modules for every minor change. The "

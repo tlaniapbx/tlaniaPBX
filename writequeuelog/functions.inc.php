@@ -1,7 +1,7 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2018 Issabel Foundation
 
 /**
@@ -59,7 +59,7 @@ function writequeuelog_list() {
     $sql = "SELECT qlog_id, description, qlog_uniqueid, qlog_queue, qlog_agent, qlog_event, qlog_extra, dest FROM writequeuelog ORDER BY description ";
     $results = $db->getAll($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($results)) {
-        die_issabelpbx($results->getMessage()."<br><br>Error selecting from writequeuelog");
+        die_tlaniapbx($results->getMessage()."<br><br>Error selecting from writequeuelog");
     }
     return $results;
 }
@@ -85,7 +85,7 @@ function writequeuelog_get($qlog_id) {
     $sql = "SELECT qlog_id, description, qlog_uniqueid, qlog_event, qlog_queue, qlog_agent, qlog_extra, dest FROM writequeuelog WHERE qlog_id = ".$db->escapeSimple($qlog_id);
     $row = $db->getRow($sql, DB_FETCHMODE_ASSOC);
     if($db->IsError($row)) {
-        die_issabelpbx($row->getMessage()."<br><br>Error selecting row from writequeuelog");
+        die_tlaniapbx($row->getMessage()."<br><br>Error selecting row from writequeuelog");
     }
 
     return $row;
@@ -103,7 +103,7 @@ function writequeuelog_add($description, $qlog_uniqueid, $qlog_queue, $qlog_agen
         "'".$db->escapeSimple($dest)."')";
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -112,7 +112,7 @@ function writequeuelog_delete($qlog_id) {
     $sql = "DELETE FROM writequeuelog WHERE qlog_id = ".$db->escapeSimple($qlog_id);
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 
@@ -129,7 +129,7 @@ function writequeuelog_edit($qlog_id, $description, $qlog_uniqueid, $qlog_queue,
         "WHERE qlog_id = ".$db->escapeSimple($qlog_id);
     $result = $db->query($sql);
     if($db->IsError($result)) {
-        die_issabelpbx($result->getMessage().$sql);
+        die_tlaniapbx($result->getMessage().$sql);
     }
 }
 

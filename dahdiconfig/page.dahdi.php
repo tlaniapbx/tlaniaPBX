@@ -1,5 +1,5 @@
 <?php
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 if (isset($_POST['reloaddahdi'])) {
     exec('asterisk -rx "module unload chan_dahdi.so"');
@@ -15,7 +15,7 @@ if (isset($_POST['restartamportal'])) {
 $dahdi_info = dahdiconfig_getinfo();
 $dahdi_ge_260 = version_compare(dahdiconfig_getinfo('version'),'2.6.0','ge');
 global $amp_conf;
-$brand = !empty($amp_conf['DASHBOARD_ISSABELPBX_BRAND'])?$amp_conf['DASHBOARD_ISSABELPBX_BRAND']:'IssabelPBX';
+$brand = !empty($amp_conf['DASHBOARD_TLANIAPBX_BRAND'])?$amp_conf['DASHBOARD_TLANIAPBX_BRAND']:'TlaniaPBX';
 
 echo "<div class='content'>";
 

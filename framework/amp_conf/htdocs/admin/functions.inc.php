@@ -18,12 +18,12 @@ if (!defined('PHP_VERSION_ID')) {
 
 spl_autoload_register('ipbx_framework_autoloader');
 
-//clase que maneja el ajuste global de issabelpbx. No cargar automáticamente: SIEMPRE la necesitamos de todos modos
-require_once($dirname . '/libraries/issabelpbx_conf.class.php');
+//clase que maneja el ajuste global de tlaniapbx. No cargar automáticamente: SIEMPRE la necesitamos de todos modos
+require_once($dirname . '/libraries/tlaniapbx_conf.class.php');
 
 //----------incluir archivos de funciones----------
 
-//helpers de issabelpbx para depuración/registro/comparación
+//helpers de tlaniapbx para depuración/registro/comparación
 require_once($dirname . '/libraries/utility.functions.php');
 
 //funciones de manipulación del estado de los módulos
@@ -32,7 +32,7 @@ require_once($dirname . '/libraries/module.functions.php');
 //registro dinámico de qué extensiones están en uso y por quién
 require_once($dirname . '/libraries/usage_registry.functions.php');
 
-//compatibilidad emulada para versiones anteriores de issabelpbx
+//compatibilidad emulada para versiones anteriores de tlaniapbx
 require_once($dirname . '/libraries/php-upgrade.functions.php');
 
 //Biblioteca PHP Restful
@@ -55,8 +55,8 @@ require_once($dirname . '/libraries/featurecodes.functions.php');
 
 //----------incluir helpers----------
 
-//helpers de GUI específicos de issabelpbx
-require_once($dirname . '/helpers/issabelpbx_helpers.php');
+//helpers de GUI específicos de tlaniapbx
+require_once($dirname . '/helpers/tlaniapbx_helpers.php');
 
 //helpers html generales
 require_once($dirname . '/helpers/html_helper.php');
@@ -84,7 +84,7 @@ if (!function_exists('config_item')) {
 }
 require_once($dirname . '/helpers/form_helper.php');
 
-//autoloader de issabelpbx
+//autoloader de tlaniapbx
 function ipbx_framework_autoloader($class) {
     global $amp_conf;
     $dirname = $amp_conf['AMPWEBROOT'] . '/admin';
@@ -224,12 +224,12 @@ function ast_with_dahdi() {
     } elseif (version_compare($version,'1.4.21','ge')) {
         // solo teníamos dahdi en este punto, así que forzar el ajuste
         //
-        $issabelpbx_conf =& issabelpbx_conf::create();
-        if ($issabelpbx_conf->conf_setting_exists('ZAP2DAHDICOMPAT')) {
-            $issabelpbx_conf->set_conf_values(array('ZAP2DAHDICOMPAT' => true), true, true);
-            issabelpbx_log(IPBX_LOG_NOTICE, __("Auto set ZAP2DAHDICOMPAT to true because we are running a version of Asterisk greater than 1.4.21"));
+        $tlaniapbx_conf =& tlaniapbx_conf::create();
+        if ($tlaniapbx_conf->conf_setting_exists('ZAP2DAHDICOMPAT')) {
+            $tlaniapbx_conf->set_conf_values(array('ZAP2DAHDICOMPAT' => true), true, true);
+            tlaniapbx_log(IPBX_LOG_NOTICE, __("Auto set ZAP2DAHDICOMPAT to true because we are running a version of Asterisk greater than 1.4.21"));
         } else {
-            issabelpbx_log(IPBX_LOG_ERROR, __("issabelpbx setting  ZAP2DAHDICOMPAT not found, somethng is corrupt in the conf database?"));
+            tlaniapbx_log(IPBX_LOG_ERROR, __("tlaniapbx setting  ZAP2DAHDICOMPAT not found, somethng is corrupt in the conf database?"));
         }
 
         $ast_with_dahdi = true;
@@ -313,14 +313,14 @@ function engine_getinfo($force_read=false) {
             $engine_info['version'] = $amp_conf['FORCED_ASTVERSION'];
         }
 
-        // Ahora nos aseguramos de que el valor ASTVERSION de issabelpbx_setting/amp_conf esté definido y establecido
+        // Ahora nos aseguramos de que el valor ASTVERSION de tlaniapbx_setting/amp_conf esté definido y establecido
 
         // esto no se inicializa en el instalador porque creo que hay escenarios donde Asterisk puede no
         // estar en ejecución y algún día podríamos no necesitar que lo esté, así que simplemente
         // se resuelve aquí.
         //
-        $issabelpbx_conf =& issabelpbx_conf::create();
-        if (!$issabelpbx_conf->conf_setting_exists('ASTVERSION')) {
+        $tlaniapbx_conf =& tlaniapbx_conf::create();
+        if (!$tlaniapbx_conf->conf_setting_exists('ASTVERSION')) {
             // ASTVERSION
             //
             $set['value'] = $engine_info['version'];
@@ -335,13 +335,13 @@ function engine_getinfo($force_read=false) {
             $set['name'] = 'Asterisk Version';
             $set['description'] = "Last Asterisk Version detected (or forced)";
             $set['type'] = CONF_TYPE_TEXT;
-            $issabelpbx_conf->define_conf_setting('ASTVERSION',$set,true);
+            $tlaniapbx_conf->define_conf_setting('ASTVERSION',$set,true);
             unset($set);
             $amp_conf['ASTVERSION'] = $engine_info['version'];
         }
 
         if ($engine_info['version'] != $amp_conf['ASTVERSION']) {
-            $issabelpbx_conf->set_conf_values(array('ASTVERSION' => $engine_info['version']), true, true);
+            $tlaniapbx_conf->set_conf_values(array('ASTVERSION' => $engine_info['version']), true, true);
         }
 
         return $engine_info;
@@ -353,11 +353,11 @@ function engine_getinfo($force_read=false) {
 
 function do_reload($passthru=false) {
     global $amp_conf, $asterisk_conf, $db, $astman, $version;
-    $issabelpbx_conf =& issabelpbx_conf::create();
+    $tlaniapbx_conf =& tlaniapbx_conf::create();
 
-    $setting_pre_reload = $issabelpbx_conf->get_conf_setting('PRE_RELOAD', $passthru);
-    $setting_ampbin = $issabelpbx_conf->get_conf_setting('AMPBIN', $passthru);
-    $setting_post_reload = $issabelpbx_conf->get_conf_setting('POST_RELOAD', $passthru);
+    $setting_pre_reload = $tlaniapbx_conf->get_conf_setting('PRE_RELOAD', $passthru);
+    $setting_ampbin = $tlaniapbx_conf->get_conf_setting('AMPBIN', $passthru);
+    $setting_post_reload = $tlaniapbx_conf->get_conf_setting('POST_RELOAD', $passthru);
 
     if (empty($version)) {
         $engine_info = engine_getinfo();
@@ -374,16 +374,16 @@ function do_reload($passthru=false) {
 
         if ($exit_val != 0) {
             $desc = sprintf(__("Exit code was %s and output was: %s"), $exit_val, "\n\n".implode("\n",$output));
-            $notify->add_error('issabelpbx','reload_pre_script', sprintf(__('Could not run %s script.'), $setting_pre_reload), $desc);
+            $notify->add_error('tlaniapbx','reload_pre_script', sprintf(__('Could not run %s script.'), $setting_pre_reload), $desc);
 
             $return['num_errors']++;
         } else {
-            $notify->delete('issabelpbx', 'reload_pre_script');
+            $notify->delete('tlaniapbx', 'reload_pre_script');
         }
     }
 
     $retrieve = $setting_ampbin . '/retrieve_conf 2>&1';
-    //exec($retrieve.'&>'.$asterisk_conf['astlogdir'].'/issabelpbx-retrieve.log', $output, $exit_val);
+    //exec($retrieve.'&>'.$asterisk_conf['astlogdir'].'/tlaniapbx-retrieve.log', $output, $exit_val);
     exec($retrieve, $output, $exit_val);
 
     // salida html de retrieve_conf
@@ -393,18 +393,18 @@ function do_reload($passthru=false) {
         $return['status'] = false;
         $return['message'] = sprintf(__('Reload failed because retrieve_conf encountered an error: %s'),$exit_val);
         $return['num_errors']++;
-        $notify->add_critical('issabelpbx','RCONFFAIL', __("retrieve_conf failed, config not applied"), $return['message']);
+        $notify->add_critical('tlaniapbx','RCONFFAIL', __("retrieve_conf failed, config not applied"), $return['message']);
         return $return;
     }
 
     if (!isset($astman) || !$astman) {
         $return['status'] = false;
-        $return['message'] = __('Reload failed because IssabelPBX could not connect to the asterisk manager interface.');
+        $return['message'] = __('Reload failed because TlaniaPBX could not connect to the asterisk manager interface.');
         $return['num_errors']++;
-        $notify->add_critical('issabelpbx','RCONFFAIL', __("retrieve_conf failed, config not applied"), $return['message']);
+        $notify->add_critical('tlaniapbx','RCONFFAIL', __("retrieve_conf failed, config not applied"), $return['message']);
         return $return;
     }
-    $notify->delete('issabelpbx', 'RCONFFAIL');
+    $notify->delete('tlaniapbx', 'RCONFFAIL');
 
     //recargar MOH para sortear que 'reload' en realidad no lo hace.
 
@@ -433,11 +433,11 @@ function do_reload($passthru=false) {
 
         if ($exit_val != 0) {
             $desc = sprintf(__("Exit code was %s and output was: %s"), $exit_val, "\n\n".implode("\n",$output));
-            $notify->add_error('issabelpbx','reload_post_script', sprintf(__('Could not run %s script.'), $setting_post_reload), $desc);
+            $notify->add_error('tlaniapbx','reload_post_script', sprintf(__('Could not run %s script.'), $setting_post_reload), $desc);
 
             $return['num_errors']++;
         } else {
-            $notify->delete('issabelpbx', 'reload_post_script');
+            $notify->delete('tlaniapbx', 'reload_post_script');
         }
     }
 
@@ -589,7 +589,7 @@ function runModuleSQL($moddir,$type){
 //se eliminarán sus ajustes, 'extension' => sirve para etiquetar con una extensión para
 //checkRange($extension), 'dept' => sirve para etiquetar con un departamento para checkDept($dept);
 //    por defecto es false para módulos deshabilitados.
-function issabelpbx_get_contexts() {
+function tlaniapbx_get_contexts() {
     $modules = module_getinfo(false, array(MODULE_STATUS_ENABLED, MODULE_STATUS_DISABLED, MODULE_STATUS_NEEDUPGRADE));
 
     $contexts = array();

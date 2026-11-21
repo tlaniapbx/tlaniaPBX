@@ -20,7 +20,7 @@
  *   L4  página de phpagiconf: form_action_bar($extdisplay) sobre una variable sin definir ->
  *       $extdisplay ?? ''; se eliminó el echo de REQUEST_URI de asternic junto con el formulario.
  *
- * Las páginas necesitan un bootstrap completo de IssabelPBX, así que las formas corregidas se fijan
+ * Las páginas necesitan un bootstrap completo de TlaniaPBX, así que las formas corregidas se fijan
  * a nivel de código fuente; el CRUD de phpagiconf se carga con una BD simulada y
  * se ejercita directamente (fusión que conserva lo almacenado, enlace con ?, valores por defecto de add()).
  *
@@ -82,7 +82,7 @@ check('h3: page degrades to an explicit admin notice and returns',
 	&& strpos($ast, 'IVR_REGISTER_OPTIONS_ASTERNIC') !== false
 	&& strpos($ast, 'return;') !== false);
 check('h3: auth guard still the first statement of the page',
-	strpos($ast, "if (!defined('ISSABELPBX_IS_AUTH'))") !== false
+	strpos($ast, "if (!defined('TLANIAPBX_IS_AUTH'))") !== false
 	&& strpos($ast, 'asternicivr_get_details') === false);
 /* L4b: el formulario muerto desapareció junto con su echo de REQUEST_URI sin escapar */
 check('l4: no unescaped $_SERVER[\'REQUEST_URI\'] echo remains in the page',
@@ -135,8 +135,8 @@ if ($add !== null) {
 }
 check('m2: both CRUD helpers go through $db->query with IsError handling',
 	$upd !== null && $add !== null
-	&& strpos($upd, '$db->query(') !== false && strpos($upd, 'IsError') !== false && strpos($upd, 'die_issabelpbx') !== false
-	&& strpos($add, '$db->query(') !== false && strpos($add, 'IsError') !== false && strpos($add, 'die_issabelpbx') !== false);
+	&& strpos($upd, '$db->query(') !== false && strpos($upd, 'IsError') !== false && strpos($upd, 'die_tlaniapbx') !== false
+	&& strpos($add, '$db->query(') !== false && strpos($add, 'IsError') !== false && strpos($add, 'die_tlaniapbx') !== false);
 
 /* ---- L4a: la página de phpagiconf define un valor por defecto para $extdisplay ---- */
 check('l4: form_action_bar receives a defaulted $extdisplay',
@@ -152,7 +152,7 @@ class twp_stub_db {
 }
 $db = new twp_stub_db();
 $amp_conf = array('AMPDBUSER' => 'ampuser', 'AMPDBPASS' => 'amppass');
-define('ISSABELPBX_IS_AUTH', true);
+define('TLANIAPBX_IS_AUTH', true);
 if (!defined('DB_FETCHMODE_ASSOC')) {
 	define('DB_FETCHMODE_ASSOC', 2);
 }

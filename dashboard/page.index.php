@@ -1,15 +1,15 @@
 <?php /* $Id: page.parking.php 2243 2006-08-12 17:13:17Z p_lindheimer $ */
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-if (!defined('DASHBOARD_ISSABELPBX_BRAND')) {
-    if (!empty($_SESSION['DASHBOARD_ISSABELPBX_BRAND'])) {
-        define('DASHBOARD_ISSABELPBX_BRAND', $_SESSION['DASHBOARD_ISSABELPBX_BRAND']);
+if (!defined('DASHBOARD_TLANIAPBX_BRAND')) {
+    if (!empty($_SESSION['DASHBOARD_TLANIAPBX_BRAND'])) {
+        define('DASHBOARD_TLANIAPBX_BRAND', $_SESSION['DASHBOARD_TLANIAPBX_BRAND']);
     } else {
-        define('DASHBOARD_ISSABELPBX_BRAND', 'IssabelPBX');
+        define('DASHBOARD_TLANIAPBX_BRAND', 'TlaniaPBX');
     }
 } else {
-    $_SESSION['DASHBOARD_ISSABELPBX_BRAND'] = DASHBOARD_ISSABELPBX_BRAND;
+    $_SESSION['DASHBOARD_TLANIAPBX_BRAND'] = DASHBOARD_TLANIAPBX_BRAND;
 }
 
 $dashboard_debug = false;
@@ -20,7 +20,7 @@ $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 $quietmode = isset($_REQUEST['quietmode'])?$_REQUEST['quietmode']:'';
 $info = isset($_REQUEST['info'])?$_REQUEST['info']:false;
 
-$title=sprintf("%s: Sysinfo Info", DASHBOARD_ISSABELPBX_BRAND);
+$title=sprintf("%s: Sysinfo Info", DASHBOARD_TLANIAPBX_BRAND);
 $message="System Info";
 
 if (isset($_REQUEST['showall'])) {
@@ -267,13 +267,13 @@ function show_aststats() {
     $classes = array(0=>'graphok');
     $max_chans = $max_calls * 2;
 
-    $out .= "<h3 class=\"ui-widget-header ui-corner-all has-text-light\">".sprintf(__("%s Statistics"), DASHBOARD_ISSABELPBX_BRAND)."</h3>";
+    $out .= "<h3 class=\"ui-widget-header ui-corner-all has-text-light\">".sprintf(__("%s Statistics"), DASHBOARD_TLANIAPBX_BRAND)."</h3>";
     $out .= draw_graph(__('Total active calls'), '', $channels['total_calls'], $max_calls, $classes , false, BAR_WIDTH_LEFT);
     $out .= draw_graph(__('Internal calls'), '', $channels['internal_calls'], $max_calls, $classes , false, BAR_WIDTH_LEFT);
     $out .= draw_graph(__('External calls'), '', $channels['external_calls'], $max_calls, $classes , false, BAR_WIDTH_LEFT);
     $out .= draw_graph(__('Total active channels'), '', $channels['total_channels'], $max_chans, $classes , false, BAR_WIDTH_LEFT);
 
-    $out .= "<br/><h4>".sprintf(__("%s Connections"), DASHBOARD_ISSABELPBX_BRAND)."</h4>";
+    $out .= "<br/><h4>".sprintf(__("%s Connections"), DASHBOARD_TLANIAPBX_BRAND)."</h4>";
 
     /* Esto es en general muy mal estilo y habría que considerar agregarlo a core_devices_list u otra función de core.
      * Sin embargo, como esto está en código Ajax ligero, actualmente es la forma más limpia de obtener los dispositivos sip e iax2
@@ -348,7 +348,7 @@ function show_procinfo() {
         if ($procinfo->check_port($amp_conf['ASTMANAGERPROXYPORT'])) {
             $out .= draw_status_box(__("Manager Proxy"), "ok", __('Asterisk Manager Proxy is running'));
         } else {
-            $out .= draw_status_box(__("Manager Proxy"), "warn", sprintf(__('Asterisk Manager Proxy is not running, %s will fall back to using Asterisk directly, which may result in poor performance'), DASHBOARD_ISSABELPBX_BRAND));
+            $out .= draw_status_box(__("Manager Proxy"), "warn", sprintf(__('Asterisk Manager Proxy is not running, %s will fall back to using Asterisk directly, which may result in poor performance'), DASHBOARD_TLANIAPBX_BRAND));
         }
     }
 
@@ -419,7 +419,7 @@ function show_syslog(&$md5_checksum) {
 
     $items = $notify->list_all($showall);
 
-    $out .= "<h3 class=\"ui-widget-header ui-corner-all has-text-light\">".sprintf(__("%s Notices"), DASHBOARD_ISSABELPBX_BRAND)."</h3>";
+    $out .= "<h3 class=\"ui-widget-header ui-corner-all has-text-light\">".sprintf(__("%s Notices"), DASHBOARD_TLANIAPBX_BRAND)."</h3>";
 
     if (count($items)) {
         $out .= '<ul>';
@@ -647,7 +647,7 @@ if (!$quietmode) {
     }
     </script>
     <div class='content'>
-    <h2><?php echo sprintf(__("%s System Status"), DASHBOARD_ISSABELPBX_BRAND);?></h2>
+    <h2><?php echo sprintf(__("%s System Status"), DASHBOARD_TLANIAPBX_BRAND);?></h2>
     <div id="dashboard">
     <?php
     echo '<div id="sysinfo-left">';

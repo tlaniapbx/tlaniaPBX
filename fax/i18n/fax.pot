@@ -1,4 +1,4 @@
-# IssabelPBX language template
+# TlaniaPBX language template
 # Copyright 2013 Schmooze Com Inc
 #
 
@@ -162,14 +162,14 @@ msgstr ""
 
 msgid ""
 "Address to email faxes to on fax detection.<br />PLEASE NOTE: In this "
-"version of IssabelPBX, you can now set the fax destination from a list of "
+"version of TlaniaPBX, you can now set the fax destination from a list of "
 "destinations. Extensions/Users can be fax enabled in the user/extension "
 "screen and set an email address there. This will create a new destination "
 "type that can be selected. To upgrade this option to the full destination "
 "list, select YES to Detect Faxes and select a destination. After clicking "
 "submit, this route will be upgraded. This Legacy option will no longer be "
 "available after the change, it is provided to handle legacy migrations from "
-"previous versions of IssabelPBX only."
+"previous versions of TlaniaPBX only."
 msgstr ""
 
 msgid "Fax Destination"

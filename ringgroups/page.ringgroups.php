@@ -4,7 +4,7 @@
 //  Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
 //  Copyright 2022 Issabel Foundation
 
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $tabindex = 0;
 $dispnum = 'ringgroups'; //usado para el switch en config.php
@@ -228,7 +228,7 @@ if(count($gresult)==0) {
                     <b><?php echo __("ringall")?></b>:  <?php echo __("Ring all available channels until one answers (default)")?><br>
                     <b><?php echo __("hunt")?></b>: <?php echo __("Take turns ringing each available extension")?><br>
                     <b><?php echo __("memoryhunt")?></b>: <?php echo __("Ring first extension in the list, then ring the 1st and 2nd extension, then ring 1st 2nd and 3rd extension in the list.... etc.")?><br>
-                    <b><?php echo __("*-prim")?></b>:  <?php echo __("These modes act as described above. However, if the primary extension (first in list) is occupied, the other extensions will not be rung. If the primary is IssabelPBX DND, it won't be rung. If the primary is IssabelPBX CF unconditional, then all will be rung")?><br>
+                    <b><?php echo __("*-prim")?></b>:  <?php echo __("These modes act as described above. However, if the primary extension (first in list) is occupied, the other extensions will not be rung. If the primary is TlaniaPBX DND, it won't be rung. If the primary is TlaniaPBX CF unconditional, then all will be rung")?><br>
                     <b><?php echo __("firstavailable")?></b>:  <?php echo __("ring only the first available channel")?><br>
                     <b><?php echo __("firstnotonphone")?></b>:  <?php echo __("ring only the first channel which is not offhook - ignore CW")?><br>
                 </span>

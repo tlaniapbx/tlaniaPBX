@@ -1,7 +1,7 @@
 <?php 
 /* $Id $ */
-if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
+//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //    Copyright 2013 Schmooze Com Inc.
 //
 
@@ -271,7 +271,7 @@ function paging_get_config($engine) {
 
                 Esta macro hace lo siguiente:
 
-                Entrada:  número de dispositivo de IssabelPBX a llamar que requiere autoanswer
+                Entrada:  número de dispositivo de TlaniaPBX a llamar que requiere autoanswer
                 Salida: variable de canal ${DIAL} con la cadena de marcación a llamar
                         Cabeceras SIP apropiadas agregadas
                                 Otros requisitos especiales que pueden ser personalizados para este dispositivo
@@ -502,7 +502,7 @@ function paging_get_config($engine) {
                 $sql = 'SELECT ext FROM paging_groups WHERE page_number = ?';
                 $all_exts = $db->getCol($sql, 0, array($grp));
                 if ($db->IsError($all_exts)) {
-                    die_issabelpbx($all_exts->getDebugInfo());
+                    die_tlaniapbx($all_exts->getDebugInfo());
                 }
                     
                 // Crear el contexto de paging usado en la aplicación de paging para que cada teléfono haga auto-answer
@@ -792,14 +792,14 @@ function paging_del($xtn) {
     $res = $db->query($sql);
     if (DB::isError($res)) {
         var_dump($res);
-        die_issabelpbx("Error in paging_del(): ");
+        die_tlaniapbx("Error in paging_del(): ");
     }
     
     $sql = "DELETE FROM paging_config WHERE page_group='$xtn'";
     $res = $db->query($sql);
     if (DB::isError($res)) {
         var_dump($res);
-        die_issabelpbx("Error in paging_del(): ");
+        die_tlaniapbx("Error in paging_del(): ");
     }
     sql("DELETE FROM `admin` WHERE variable = 'default_page_grp' AND value = '$xtn'");
     
