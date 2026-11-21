@@ -11,6 +11,9 @@ if (!isset($amp_conf['AMPEXTERNPACKAGES']) || ($amp_conf['AMPEXTERNPACKAGES'] !=
 } else {
 	define('EXTERNAL_PACKAGE_MANAGEMENT', 1);
 }
+// Tlania T3.2: sin repositorio de módulos (MODULE_REPO vacío, el valor por defecto) la
+// consulta en línea está desactivada: los módulos se actualizan con dnf.
+define('MODULE_REPO_DISABLED', trim((string)$amp_conf['MODULE_REPO']) === '');
 
 // Manejar el postback ajax de actualizar el array de correos de actualizaciones en línea y el estado
 //
@@ -34,12 +37,12 @@ $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:'';
 
 global $active_repos;
 $loc_domain = 'amp';
-if (isset($_REQUEST['check_online'])) {
+if (isset($_REQUEST['check_online']) && !MODULE_REPO_DISABLED) {
   $online = 1;
   $active_repos = $_REQUEST['active_repos'];
   module_set_active_repos($active_repos);
 } else {
-  $online = (isset($_REQUEST['online']) && $_REQUEST['online'] && !EXTERNAL_PACKAGE_MANAGEMENT) ? 1 : 0;
+  $online = (isset($_REQUEST['online']) && $_REQUEST['online'] && !EXTERNAL_PACKAGE_MANAGEMENT && !MODULE_REPO_DISABLED) ? 1 : 0;
   $active_repos = module_get_active_repos();
 }
 
@@ -60,7 +63,6 @@ $moduleaction = isset($_REQUEST['moduleaction'])?$_REQUEST['moduleaction']:false
 
 $issabelpbx_version = get_framework_version();
 $issabelpbx_version = $issabelpbx_version ? $issabelpbx_version : getversion();
-$issabelpbx_help_url = "http://www.issabel.org/issabelpbx-help-system?issabelpbx_version=".urlencode($issabelpbx_version);
 
 if (!$quietmode) {
 	$cm =& cronmanager::create($db);
@@ -978,8 +980,6 @@ default:
         }
         if (isset($modules[$name]['info']) && !empty($modules[$name]['info'])) {
             echo '<p>'.__('More info').': <a href="'.$modules[$name]['info'].'" target="_new">'.$modules[$name]['info'].'</a></p>';
-        } else {
-            echo '<p>'.__('More info').': <a href="'."$issabelpbx_help_url&issabelpbx_module=".urlencode($name).'" target="help">'.sprintf(__("Get help for %s"),$name_text).'</a></p>';
         }
         echo "\t\t\t\t</div>\n";
 
@@ -1189,15 +1189,14 @@ function enable_option($module_name, $option) {
 /* Reemplazar números de ticket tipo '#nnn', 'bug nnn', 'ticket nnn' en el changelog por un enlace, tomado del filtro drupal de Greg
 */
 function trac_replace_ticket($match) {
-  $baseurl = 'http://issabel.org/trac/ticket/';
-  return '<a target="tractickets" href="'.$baseurl.$match[1].'" title="ticket '.$match[1].'">'.$match[0].'</a>';
+  // el trac de Issabel ya no existe: la referencia queda como texto
+  return $match[0];
 }
 
 /* Reemplazar referencias de changeset 'rnnn' por un enlace, tomado del filtro drupal de Greg
 */
 function trac_replace_changeset($match) {
-  $baseurl = 'http://issabel.org/trac/changeset/';
-  return '<a target="tractickets" href="'.$baseurl.$match[1].'" title="changeset '.$match[1].'">'.$match[0].'</a>';
+  return $match[0];
 }
 
 function pageReload(){
@@ -1232,7 +1231,12 @@ function displayRepoSelect($buttons,$modify_notification='') {
   $tooltip  = __("Choose the repositories that you want to check for new modules. Any updates available for modules you have on your system will be detected even if the repository is not checked. If you are installing a new system, you may want to start with the Basic repository and update all modules, then go back and review the others.").' ';
   $tooltip .= __(" The modules in the Extended repository are less common and may receive lower levels of support. The Unsupported repository has modules that are not supported by the IssabelPBX team but may receive some level of support by the authors.").' ';
   $tooltip .= __("The Commercial repository is reserved for modules that are available for purchase and commercially supported.").' ';
-  $tooltip .= '<br /><br /><small><i>('.__("Checking for updates will transmit your IssabelPBX, Distro, Asterisk and PHP version numbers along with a unique but random identifier. This is used to provide proper update information and track version usage to focus development and maintenance efforts. No private information is transmitted.").')</i></small>';
+  if (MODULE_REPO_DISABLED) {
+      echo "<div class='notification is-info is-light'>".__("Online module updates are disabled: modules are updated with dnf.")."</div>\n";
+      echo $modify_notification;
+      echo $button_display;
+      return;
+  }
 ?>
   <form name="onlineRepo" action="config.php" method="post" onsubmit="$.LoadingOverlay('show')">
     <input type="hidden" name="display" value="<?php echo $display ?>"/>

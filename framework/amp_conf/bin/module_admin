@@ -445,7 +445,7 @@ function showHelp() {
 	out("  showupgrades",false);
 	out("      Show a list of upgradable modules",false);
 	out("  showannounce",false);
-	out("      Shows any annoucements that maybe displayed at issabel.org for this version",false);
+	out("      Shows any announcements of the module repository (MODULE_REPO) for this version",false);
 	out("  uninstall <module>",false);
 	out("      Disable and uninstall the specified module",false);
 	out("  upgrade <module>",false);

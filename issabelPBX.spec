@@ -1,6 +1,6 @@
 Name:           issabelPBX
 Version:        2.12.0
-Release:        22
+Release:        23
 Summary:        issabelPBX
 
 License:        GPL
@@ -145,6 +145,13 @@ chmod 644 /etc/logrotate.d/issabelpbx.logrotate
 %doc
 
 %changelog
+* Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-23
+- BREAKING: Module Admin no longer contacts the Issabel module repository. MODULE_REPO is empty
+  by default (an upgrade empties a value pointing at cloud.issabel.org/cloud2.issabel.org; an
+  own repository is kept); with it empty nothing is fetched online and the page says modules
+  are updated with dnf (local upload unchanged). The install id, first-install flag and the
+  version/user-count parameters are no longer sent to any repository.
+
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-22
 - sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a
   migrated install into PJSIP devices (dry run by default, --apply saves the original rows first).

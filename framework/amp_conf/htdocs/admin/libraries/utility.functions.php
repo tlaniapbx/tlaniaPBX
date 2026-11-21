@@ -575,117 +575,24 @@ function file_get_contents_url($file_url) {
  * function generate_module_repo_url. short crea un array
  * de URLs completas para obtener un archivo del repositorio; use
  * esta función para generar un array de URLs para todos los REPOs configurados
+ * (MODULE_REPO, separados por comas). Sin repositorio configurado (el valor por
+ * defecto en Tlania: los módulos se actualizan con dnf) devuelve un array vacío.
+ * Tlania T3.2: ya no se agregan parámetros de identificación (installid,
+ * firstinstall, type, brandid, versiones, cantidad de usuarios); $add_options se
+ * conserva solo por compatibilidad de la firma.
  * @author Philippe Lindheimer
  *
  * @pram string
- * @returns string
+ * @returns array
  */
 function generate_module_repo_url($path, $add_options=false) {
-    global $db;
     global $amp_conf;
     $urls = array();
-
-    if ($add_options) {
-        $firstinstall=false;
-        $type=null;
-
-        $sql = "SELECT * FROM module_xml WHERE id = 'installid'";
-        $result = sql($sql,'getRow',DB_FETCHMODE_ASSOC);
-
-        // si no está establecido, es una primera instalación;
-        // obtener un hash nuevo para contemplar la primera instalación
-        //
-        $install_hash = _module_generate_unique_id();
-        $installid = $install_hash['uniqueid'];
-        $type = $install_hash['type'];
-        if (!isset($result['data']) || trim($result['data']) == "" || ($installid != $result['data'])) {
-            //Sí, hacen lo mismo, pero está bien
-            if(!isset($result['data']) || trim($result['data']) == "") {
-                $firstinstall=true;
-            } else {
-                $install_hash = _module_regenerate_unique_id();
-                $installid = $install_hash['uniqueid'];
-                $type = $install_hash['type'];
-            }
-
-            // guardar el hash para recordar que es una primera instalación
-            //
-            $data4sql = $db->escapeSimple($installid);
-            sql("REPLACE INTO module_xml (id,time,data) VALUES ('installid',".time().",'".$data4sql."')");
-            $data4sql = $db->escapeSimple($type);
-            sql("REPLACE INTO module_xml (id,time,data) VALUES ('type',".time().",'".$data4sql."')");
-
-        // No es la primera vez, así que guardar el hash consultado y comprobar si hay un tipo establecido
-        //
-        } else {
-            $installid=$result['data'];
-            $sql = "SELECT * FROM module_xml WHERE id = 'type'";
-            $result = sql($sql,'getRow',DB_FETCHMODE_ASSOC);
-
-            if (isset($result['data']) && trim($result['data']) != "") {
-                $type=$result['data'];
-            }
+    foreach (explode(',', (string)$amp_conf['MODULE_REPO']) as $repo) {
+        $repo = trim($repo);
+        if ($repo !== '') {
+            $urls[] = $repo . $path;
         }
-
-        // Ahora tenemos el id y sabemos si es una primera instalación, así que podemos obtener el anuncio
-        //
-        $options = "?installid=".urlencode($installid);
-
-        $options .= "&sv=2";
-
-        if (trim($type) != "") {
-            $options .= "&type=".urlencode($type);
-        }
-        if ($firstinstall) {
-            $options .= "&firstinstall=yes";
-        }
-
-        // Comprobamos específicamente false porque, aunque esté en blanco, significa que el archivo estaba
-        // allí, así que queremos que module.xml haga las acciones apropiadas
-      $brandid = _module_brandid();
-        if ($brandid !== false) {
-            $options .= "&brandid=" . urlencode($brandid);
-        }
-
-        $deploymentid = _module_deploymentid();
-        if ($deploymentid !== false) {
-            $options .= "&depolymentid=" . urlencode($deploymentid);
-        }
-
-        $engver=engine_getinfo();
-        if ($engver['engine'] == 'asterisk' && trim($engver['engine']) != "") {
-            $options .="&astver=".urlencode($engver['version']);
-        } else {
-            $options .="&astver=".urlencode($engver['raw']);
-        }
-      $options .= "&phpver=".urlencode(phpversion());
-
-      $distro_info = _module_distro_id();
-      $options .= "&distro=".urlencode($distro_info['pbx_type']);
-      $options .= "&distrover=".urlencode($distro_info['pbx_version']);
-      $options .= "&ipbxver=".urlencode(getversion());
-      if (function_exists('core_users_list')) {
-            $options .= "&ucount=".urlencode(count(core_users_list()));
-        }
-        $path .= $options;
-
-        // Otros módulos pueden necesitar agregar parámetros 'get' a la llamada al repositorio. Comprobar y agregarlos aquí
-        // si agregamos parámetros. El módulo debe devolver un array de pares clave/valor, cada uno de los cuales se
-        // agregará a los parámetros GET. El nombre de la variable llevará como prefijo el nombre del módulo
-        // al enviarse.
-        //
-        $repo_params = array();
-        foreach (mod_func_iterator('module_repo_parameters_callback', $path) as $mod => $res) {
-            if (is_array($res)) {
-                foreach ($res as $p => $v) {
-                    $path .= '&' . urlencode($mod) . '_' . urlencode($p) . '=' . urlencode($v);
-                }
-            }
-        }
-    }
-    $repos = explode(',', $amp_conf['MODULE_REPO']);
-    foreach ($repos as $repo) {
-        $urls[] = $repo . $path;
     }
     return $urls;
 }

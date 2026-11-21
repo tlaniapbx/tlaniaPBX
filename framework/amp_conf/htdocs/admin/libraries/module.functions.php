@@ -22,6 +22,11 @@ function module_getonlinexml($module = false, $override_xml = false, &$sec_array
     $got_new = false;
     $skip_cache = false;
 
+    // Tlania T3.2: sin repositorio de módulos (por defecto) no se consulta nada en línea
+    if ($override_xml === false && trim((string)$amp_conf['MODULE_REPO']) === '') {
+        return null;
+    }
+
     $result = sql("SELECT * FROM module_xml WHERE id = 'xml'",'getRow',DB_FETCHMODE_ASSOC);
     $data = $result['data'];
 
@@ -1608,9 +1613,8 @@ function _modules_doinclude($filename, $modulename) {
 
 /* module_get_annoucements()
 
-    Obtiene los anuncios, advertencias de seguridad, etc. que puedan estar relacionados con la versión actual de issabelpbx. También transmite un
-    uniqueid para ayudar a rastrear el número de instalaciones que usan el sistema de administración de módulos en
-    línea. El uniqueid usado es completamente anónimo y no es rastreable.
+    Obtiene los anuncios, advertencias de seguridad, etc. que puedan estar relacionados con la versión actual de issabelpbx
+    desde MODULE_REPO (nada si está vacío). No transmite ningún identificador (Tlania T3.2).
  */
 function module_get_annoucements() {
     global $db;
@@ -1621,134 +1625,9 @@ function module_get_annoucements() {
     return $announcement;
 }
 
-/* Asume una entrada con el formato correcto, lo cual está bien
-   ya que esta es una función privada y la comprobación de errores
-     se hace mediante el escaneo regex de arriba
-
-     Devuelve: un hash md5 aleatorio
- */
-function _module_generate_random_id($type=null, $mac=null) {
-    global $db;
-    if (trim($mac) == "") {
-        $sql = "SELECT * FROM module_xml WHERE id = 'randomid'";
-        $result = sql($sql,'getRow',DB_FETCHMODE_ASSOC);
-        if(!empty($result['data'])) {
-            $id['uniqueid'] = $result['data'];
-        } else {
-            $id['uniqueid'] = md5(mt_rand());
-            $data4sql = $db->escapeSimple($id['uniqueid']);
-            sql("INSERT INTO module_xml (id,time,data) VALUES ('randomid',".time().",'".$data4sql."')");
-        }
-    } else {
-        // Hash MD5 de la MAC para que no sea identificable
-        //
-        $id['uniqueid'] = md5($mac);
-    }
-    $id['type'] = $type;
-
-    return $id;
-}
-
-function _module_regenerate_unique_id() {
-    global $db;
-    $install_hash = _module_generate_unique_id();
-    $installid = $install_hash['uniqueid'];
-    $type = $install_hash['type'];
-    sql("DELETE FROM module_xml WHERE id = 'installid' OR id = 'type'");
-    $data4sql = $db->escapeSimple($installid);
-    sql("INSERT INTO module_xml (id,time,data) VALUES ('installid',".time().",'".$data4sql."')");
-    $data4sql = $db->escapeSimple($type);
-    sql("INSERT INTO module_xml (id,time,data) VALUES ('type',".time().",'".$data4sql."')");
-    return $install_hash;
-}
-
-/* _module_generate_unique_id
-
-    El propósito de esta función es generar un id único que intente regenerar
-    el mismo id único en un sistema si se llama varias veces.
-    El id es único pero no es identificable de ninguna manera, para que
-    no se comprometa la privacidad.
-
-    Devuelve:
-
-    Array: ["uniqueid"] => unique_md5_hash
-           ["type"]     => type_passed_in
-
- */
-function _module_generate_unique_id($type=null) {
-
-    // Array de macs que requieren identificación para saber que no son
-    // sistemas 'reales'. Ya sean configuraciones domésticas o entornos de prueba
-    //
-    $ids = array('080027' => 'virtualbox',
-        '001C42' => 'parallels',
-        '001C14' => 'vmware',
-        '005056' => 'vmware',
-        '000C29' => 'vmware',
-        '000569' => 'vmware',
-        '00163E' => 'xensource',
-        '000F4B' => 'virtualiron4',
-        '0003FF' => 'hyper-v'
-    );
-    $mac_address = array();
-    $chosen_mac = null;
-
-    // TODO: poner la ruta correcta en los lugares para ifconfig; probar varias ubicaciones donde pueda estar si el código de
-    //       retorno no es 0.
-    //
-    exec('/sbin/ifconfig',$output, $return);
-
-    if ($return != '0') {
-
-        // OK, probar otra ruta
-        //
-        exec('ifconfig',$output, $return);
-
-        if ($return != '0') {
-            // No hay semilla disponible, así que devolver con una semilla aleatoria
-            return _module_generate_random_id($type);
-        }
-    }
-
-    // analizar la salida de ifconfig para obtener la lista de MACs devueltas
-    //
-    foreach ($output as $str) {
-        // asegurar que cada línea contenga una MAC y una dirección IP válidas y luego
-        //
-        if (preg_match("/([0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5})/", $str, $mac)) {
-            $mac_address[] = strtoupper(preg_replace("/:/","",$mac[0]));
-        }
-    }
-
-    if (trim($type) == "") {
-        foreach ($mac_address as $mac) {
-            $id = substr($mac,0,6);
-
-            // Si nos importa este id, elegirlo y establecer el tipo;
-            // solo elegimos el primero que vemos
-            //
-            if (array_key_exists($id,$ids)) {
-                $chosen_mac = $mac;
-                $type = $ids[$id];
-                break;
-            }
-        }
-    }
-
-    // Ahora, o tenemos una chosen_mac, o usaremos la primera mac, o, si algo salió mal y
-    // no hay nada en el array (no se pudo encontrar una mac), lo haremos puramente aleatorio
-    //
-    if ($type == "vmware" || $type == "xensource") {
-        // las máquinas vmware y xensource tendrán macs repetidas, así que hacerlo aleatorio
-        return _module_generate_random_id($type);
-    } else if ($chosen_mac != "") {
-        return _module_generate_random_id($type, $chosen_mac);
-    } else if (isset($mac_address[0])) {
-        return _module_generate_random_id($type, $mac_address[0]);
-    } else {
-        return _module_generate_random_id($type);
-    }
-}
+/* Tlania T3.2: se eliminaron _module_generate_random_id(), _module_generate_unique_id() y
+ * _module_regenerate_unique_id(), que calculaban un identificador de instalación (hash de la
+ * MAC) que se enviaba al repositorio de módulos de Issabel. */
 
 function module_run_notification_checks() {
     global $db;

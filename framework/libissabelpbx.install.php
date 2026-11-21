@@ -1289,6 +1289,19 @@ function install_sqlupdate( $version, $file )
 //
 // select category,keyword,value,options,name,description,emptyok,level,readonly,type from issabelpbx_settings where module ='' order by category,keyword INTO OUTFILE '/tmp/settings.csv' FIELDS ENCLOSED BY '"' TERMINATED BY ',' ESCAPED BY '"' LINES TERMINATED BY '\n';
 //
+/** Tlania T3.2: true si algún URL de MODULE_REPO (separados por comas) apunta a los servidores de
+ *  Issabel (issabel.org, issabel.com o un subdominio), el valor que traen los sistemas actualizados.
+ */
+function module_repo_points_to_issabel($value) {
+    foreach (explode(',', (string)$value) as $url) {
+        $host = strtolower((string)parse_url(trim($url), PHP_URL_HOST));
+        if ($host !== '' && preg_match('/(^|\.)issabel\.(org|com)$/', $host)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function issabelpbx_settings_init($commit_to_db = false) {
     global $amp_conf;
 
@@ -1368,6 +1381,13 @@ case 'off':
             $mod_set['type'] = $type;
             $issabelpbx_conf->define_conf_setting($setting,$mod_set);
         }
+    }
+
+    // Tlania T3.2: un sistema actualizado conserva el repositorio de módulos de Issabel; se vacía
+    // para que Module Admin no lo consulte (los módulos se actualizan con dnf). Un repositorio
+    // propio del administrador se respeta.
+    if (module_repo_points_to_issabel($issabelpbx_conf->get_conf_setting('MODULE_REPO'))) {
+        $issabelpbx_conf->set_conf_values(array('MODULE_REPO' => ''), false, true);
     }
 
     if ($commit_to_db) {
