@@ -17,6 +17,13 @@
  * Se ejecuta como el usuario asterisk, con la copia propiedad de root de /usr/libexec/issabelpbx: la de
  * AMPBIN la escribe asterisk y root no debe ejecutarla.
  * Después de --apply: /var/lib/asterisk/bin/retrieve_conf (como asterisk) y "core reload".
+ *
+ *   runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip --upgrade [--log=<archivo>] [--backup-dir=<directorio>]
+ *
+ * --upgrade es el modo del %posttrans del paquete (tras install_amp): escribe el plan (dry run) en
+ * /var/log/asterisk/sip2pjsip-<AAAAMMDD>.log, convierte solo si hay dispositivos convertibles (con la misma
+ * copia 0600 y transacción de --apply), ejecuta retrieve_conf y "core reload", y deja en el dashboard
+ * (tabla notifications, core/SIP2PJSIP) los ids omitidos, las troncales sip o el fallo. Idempotente.
  */
 
 /* Palabras clave de chan_sip que PJSIP no usa: no se copian. */
@@ -155,38 +162,25 @@ function sip2pjsip_apply(PDO $pdo, array $plan)
     }
 }
 
-function sip2pjsip_main(array $argv)
+/*
+ * Plan de conversión (no cambia nada). $say(stream, mensaje) recibe los avisos con el mismo texto que imprime
+ * el modo manual. Devuelve plan, copia de las filas originales, ids omitidos y número de troncales sip.
+ */
+function sip2pjsip_plan(PDO $pdo, $only, callable $say)
 {
-    $apply = false; $only = null; $backupDir = '/var/lib/asterisk';
-    foreach (array_slice($argv, 1) as $a) {
-        if ($a === '--apply') $apply = true;
-        elseif (strpos($a, '--id=') === 0) $only = substr($a, 5);
-        elseif (strpos($a, '--backup-dir=') === 0) $backupDir = substr($a, 13);
-        else { fwrite(STDERR, "usage: sip2pjsip [--apply] [--id=<extension>] [--backup-dir=<dir>]\n"); return 2; }
-    }
-    $conf = sip2pjsip_amportal();
-    try {
-        $pdo = new PDO('mysql:host='.($conf['AMPDBHOST'] ?? 'localhost').';dbname='.($conf['AMPDBNAME'] ?? 'asterisk').';charset=utf8mb4',
-            $conf['AMPDBUSER'] ?? '', $conf['AMPDBPASS'] ?? '');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    } catch (PDOException $e) {
-        fwrite(STDERR, "ERROR: cannot connect to the asterisk database (check /etc/amportal.conf)\n");
-        return 1;
-    }
     $ids = $pdo->query("SELECT id FROM devices WHERE tech = 'sip' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
     // el id llega a la CLI de Asterisk: solo ids con la forma de una extensión
     $valid = array_values(array_filter($ids, function ($id) { return preg_match('/^[0-9A-Za-z_-]+$/D', (string)$id) === 1; }));
-    foreach (array_diff($ids, $valid) as $skipped) {
-        fwrite(STDERR, "WARN: device '$skipped' has an id that is not extension-shaped (letters, digits, _ and -): it is NOT converted, fix it by hand\n");
+    $skipped = array_values(array_diff($ids, $valid));
+    foreach ($skipped as $s) {
+        $say('err', "WARN: device '$s' has an id that is not extension-shaped (letters, digits, _ and -): it is NOT converted, fix it by hand");
     }
     $ids = $valid;
     if (!is_null($only)) $ids = array_values(array_intersect($ids, array($only)));
     $trunks = (int)$pdo->query("SELECT COUNT(*) FROM trunks WHERE tech = 'sip'")->fetchColumn();
     if ($trunks > 0) {
-        echo "NOTE: $trunks trunk(s) use tech=sip; they are not converted, recreate them as PJSIP trunks.\n";
+        $say('out', "NOTE: $trunks trunk(s) use tech=sip; they are not converted, recreate them as PJSIP trunks.");
     }
-    if (!count($ids)) { echo "No chan_sip devices to convert.\n"; return 0; }
-
     $plan = array(); $backup = array();
     $sel = $pdo->prepare('SELECT keyword, data FROM sip WHERE id = ?');
     foreach ($ids as $id) {
@@ -195,38 +189,182 @@ function sip2pjsip_main(array $argv)
         foreach ($sel->fetchAll(PDO::FETCH_ASSOC) as $r) $old[$r['keyword']] = $r['data'];
         $plan[$id] = array($old, sip2pjsip_convert($id, $old));
         $backup[$id] = $old;
-        echo sip2pjsip_describe($id, $old, $plan[$id][1])."\n";
+        $say('out', sip2pjsip_describe($id, $old, $plan[$id][1]));
     }
-    if (!$apply) {
-        echo count($ids)." device(s) would be converted. Run again with --apply to do it.\n";
-        return 0;
-    }
+    return array('plan' => $plan, 'backup' => $backup, 'skipped' => $skipped, 'trunks' => $trunks);
+}
 
+/*
+ * Guarda las filas originales (JSON 0600, contiene los secretos), convierte en una transacción y actualiza
+ * DEVICE/<id>/dial en la astdb con $run(argv) (devuelve el código de salida). Devuelve TRUE si convirtió.
+ */
+function sip2pjsip_commit(PDO $pdo, array $p, $backupDir, callable $run, callable $say)
+{
     $file = rtrim($backupDir, '/').'/sip2pjsip-'.date('YmdHis').'.json';
     $old = umask(0177);
-    $ok = @file_put_contents($file, json_encode($backup, JSON_PRETTY_PRINT));
+    $ok = @file_put_contents($file, json_encode($p['backup'], JSON_PRETTY_PRINT));
     umask($old);
-    if ($ok === false) { fwrite(STDERR, "ERROR: cannot write the backup $file, nothing was changed\n"); return 1; }
-    echo "Original rows saved in $file (mode 0600, it contains the extension secrets).\n";
+    if ($ok === false) { $say('err', "ERROR: cannot write the backup $file, nothing was changed"); return false; }
+    $say('out', "Original rows saved in $file (mode 0600, it contains the extension secrets).");
 
     try {
-        sip2pjsip_apply($pdo, $plan);
+        sip2pjsip_apply($pdo, $p['plan']);
     } catch (PDOException $e) {
-        fwrite(STDERR, "ERROR: the conversion failed and was rolled back: ".$e->getMessage()."\n");
-        return 1;
+        $say('err', "ERROR: the conversion failed and was rolled back: ".$e->getMessage());
+        return false;
     }
     // el marcador DEVICE/<id>/dial de la base de Asterisk (astdb) lo usan los planes de marcado: si no se puede
     // actualizar (Asterisk parado, sin permiso) se avisa con el comando a ejecutar a mano
-    $astdbFailed = array();
-    foreach (array_keys($plan) as $id) {
-        $p = proc_open(array('asterisk', '-rx', 'database put DEVICE '.$id.'/dial PJSIP/'.$id),
-            array(1 => array('file', '/dev/null', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes);
-        if (!is_resource($p) || proc_close($p) !== 0) $astdbFailed[] = $id;
+    foreach (array_keys($p['plan']) as $id) {
+        if ($run(array('asterisk', '-rx', 'database put DEVICE '.$id.'/dial PJSIP/'.$id)) !== 0) {
+            $say('err', "WARN: could not update the Asterisk database for $id; run: asterisk -rx 'database put DEVICE $id/dial PJSIP/$id'");
+        }
     }
-    foreach ($astdbFailed as $id) {
-        fwrite(STDERR, "WARN: could not update the Asterisk database for $id; run: asterisk -rx 'database put DEVICE $id/dial PJSIP/$id'\n");
+    return true;
+}
+
+function sip2pjsip_run(array $cmd)
+{
+    $p = proc_open($cmd, array(1 => array('file', '/dev/null', 'w'), 2 => array('file', '/dev/null', 'w')), $pipes);
+    return is_resource($p) ? proc_close($p) : 1;
+}
+
+/*
+ * Aviso del dashboard (tabla notifications de issabelPBX, la que escribe la clase notifications): módulo core,
+ * id SIP2PJSIP, borrable por el administrador. $level NULL borra el aviso. extended_text se imprime sin escapar
+ * (dashboard/page.index.php, views/welcome.php): los ids van con htmlspecialchars.
+ */
+function sip2pjsip_notify(PDO $pdo, $level, $display = '', $extended = '')
+{
+    $pdo->prepare("DELETE FROM notifications WHERE module = 'core' AND id = 'SIP2PJSIP'")->execute();
+    if (is_null($level)) return;
+    $pdo->prepare("INSERT INTO notifications (module, id, level, display_text, extended_text, link, reset, candelete, timestamp)
+        VALUES ('core', 'SIP2PJSIP', ?, ?, ?, '', 0, 1, ?)")->execute(array($level, $display, $extended, time()));
+}
+
+/*
+ * --upgrade: lo ejecuta el %posttrans del paquete (como asterisk) después de install_amp. Primero el plan
+ * (dry run) en el log; solo si hay dispositivos convertibles los convierte (misma copia y transacción que
+ * --apply), regenera la configuración (AMPBIN/retrieve_conf) y recarga Asterisk. Los ids omitidos, las
+ * troncales sip y un fallo quedan en el log y en un aviso del dashboard. Idempotente: sin dispositivos sip
+ * no hace nada más que registrarlo.
+ */
+function sip2pjsip_upgrade(PDO $pdo, $log, $backupDir, callable $run, $ampbin)
+{
+    $lines = array();
+    $say = function ($stream, $msg) use (&$lines) { $lines[] = $msg; };
+    $flush = function () use (&$lines, $log) {
+        $old = umask(0027);
+        @file_put_contents($log, implode('', array_map(function ($l) { return $l."\n"; }, $lines)), FILE_APPEND);
+        umask($old);
+        $lines = array();
+    };
+    $say('out', '== '.date('Y-m-d H:i:s').' sip2pjsip --upgrade: dry run');
+    try {
+        $p = sip2pjsip_plan($pdo, null, $say);
+    } catch (PDOException $e) {
+        $say('err', 'ERROR: cannot read the devices: '.$e->getMessage());
+        $flush();
+        echo "sip2pjsip: ERROR, see $log\n";
+        return 1;
     }
-    echo count($ids)." device(s) converted. Now run /var/lib/asterisk/bin/retrieve_conf as asterisk and 'core reload'.\n";
+    $notes = array();
+    if (count($p['skipped'])) {
+        $notes[] = count($p['skipped']).' device(s) with an id that is not extension-shaped were NOT converted: '
+            .implode(', ', array_map(function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES); }, $p['skipped']))
+            .'. Convert them by hand (Extensions).';
+    }
+    if ($p['trunks'] > 0) {
+        $notes[] = $p['trunks'].' trunk(s) use tech=sip (chan_sip, not in Asterisk 21+): recreate them as PJSIP trunks.';
+    }
+    $rc = 0;
+    if (!count($p['plan'])) {
+        $say('out', 'No chan_sip devices to convert.');
+    } else {
+        $say('out', count($p['plan']).' device(s) to convert: applying');
+        if (sip2pjsip_commit($pdo, $p, $backupDir, $run, $say)) {
+            $say('out', count($p['plan']).' device(s) converted.');
+            foreach (array(array(rtrim($ampbin, '/').'/retrieve_conf'), array('asterisk', '-rx', 'core reload')) as $cmd) {
+                if ($run($cmd) !== 0) {
+                    $say('err', 'WARN: '.implode(' ', $cmd).' failed: apply the configuration from the web interface');
+                    $notes[] = 'The configuration was not regenerated: press Apply Config.';
+                    break;
+                }
+            }
+            array_unshift($notes, count($p['plan']).' chan_sip device(s) were converted to PJSIP: '
+                .implode(', ', array_map('htmlspecialchars', array_keys($p['plan']))).'.');
+        } else {
+            $rc = 1;
+        }
+    }
+    $flush();
+    try {
+        if ($rc) {
+            sip2pjsip_notify($pdo, 400, 'chan_sip to PJSIP conversion failed',
+                "The automatic conversion of the chan_sip devices failed and nothing was changed. See $log and run /usr/libexec/issabelpbx/sip2pjsip by hand.");
+        } elseif (count($notes)) {
+            sip2pjsip_notify($pdo, 500, 'chan_sip devices and trunks after the upgrade', implode("\n", $notes)."\nReport: $log");
+        } else {
+            sip2pjsip_notify($pdo, null);
+        }
+    } catch (PDOException $e) {
+        $say('err', 'WARN: cannot write the dashboard notification: '.$e->getMessage());
+        $flush();
+    }
+    echo 'sip2pjsip: '.($rc ? 'ERROR' : (count($p['plan']) ? count($p['plan']).' device(s) converted' : 'nothing to convert')).", see $log\n";
+    return $rc;
+}
+
+function sip2pjsip_connect()
+{
+    $conf = sip2pjsip_amportal();
+    try {
+        $pdo = new PDO('mysql:host='.($conf['AMPDBHOST'] ?? 'localhost').';dbname='.($conf['AMPDBNAME'] ?? 'asterisk').';charset=utf8mb4',
+            $conf['AMPDBUSER'] ?? '', $conf['AMPDBPASS'] ?? '');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    } catch (PDOException $e) {
+        fwrite(STDERR, "ERROR: cannot connect to the asterisk database (check /etc/amportal.conf)\n");
+        return null;
+    }
+    return array($pdo, $conf);
+}
+
+/* $pdo: solo para las pruebas (si no, la base de /etc/amportal.conf). */
+function sip2pjsip_main(array $argv, $pdo = null)
+{
+    $apply = false; $only = null; $backupDir = '/var/lib/asterisk'; $upgrade = false;
+    $log = '/var/log/asterisk/sip2pjsip-'.date('Ymd').'.log';
+    foreach (array_slice($argv, 1) as $a) {
+        if ($a === '--apply') $apply = true;
+        elseif ($a === '--upgrade') $upgrade = true;
+        elseif (strpos($a, '--id=') === 0) $only = substr($a, 5);
+        elseif (strpos($a, '--backup-dir=') === 0) $backupDir = substr($a, 13);
+        elseif (strpos($a, '--log=') === 0) $log = substr($a, 6);
+        else { fwrite(STDERR, "usage: sip2pjsip [--apply] [--id=<extension>] [--backup-dir=<dir>] | --upgrade [--log=<file>] [--backup-dir=<dir>]\n"); return 2; }
+    }
+    if ($upgrade && ($apply || !is_null($only))) {
+        fwrite(STDERR, "usage: --upgrade converts every device; it does not take --apply or --id\n");
+        return 2;
+    }
+    $conf = array();
+    if (is_null($pdo)) {
+        $c = sip2pjsip_connect();
+        if (is_null($c)) return 1;
+        list($pdo, $conf) = $c;
+    }
+    if ($upgrade) {
+        return sip2pjsip_upgrade($pdo, $log, $backupDir, 'sip2pjsip_run', $conf['AMPBIN'] ?? '/var/lib/asterisk/bin');
+    }
+    $say = function ($stream, $msg) { if ($stream === 'err') fwrite(STDERR, $msg."\n"); else echo $msg."\n"; };
+    $p = sip2pjsip_plan($pdo, $only, $say);
+    if (!count($p['plan'])) { echo "No chan_sip devices to convert.\n"; return 0; }
+    $n = count($p['plan']);
+    if (!$apply) {
+        echo "$n device(s) would be converted. Run again with --apply to do it.\n";
+        return 0;
+    }
+    if (!sip2pjsip_commit($pdo, $p, $backupDir, 'sip2pjsip_run', $say)) return 1;
+    echo "$n device(s) converted. Now run /var/lib/asterisk/bin/retrieve_conf as asterisk and 'core reload'.\n";
     return 0;
 }
 

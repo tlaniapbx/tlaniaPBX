@@ -83,7 +83,7 @@ Mientras no hay un respaldo real de un Issabel en EL8, se armó uno sintético e
 
 - **Funciona:** restore con salida 0, servicios activos, `/etc` sigue en `root:root`, la contraseña del administrador se conserva, las páginas de la GUI responden 200, 0 AVC de SELinux y `retrieve_conf` termina bien.
 - **No se porta solo:** la extensión `sip` sigue en la base pero no existe como endpoint PJSIP, y `Macro()` no existe en Asterisk 24 (`core show application Macro` falla). Antes el restore no decía nada; ahora `backupengine` avisa con líneas `WARN:` (`system 5.0.0-24`): cuántos dispositivos y troncales usan `tech=sip` y cada línea de `*_custom.conf` con una API retirada. Se avisa, no se reescribe.
-- **Dispositivos `chan_sip` → PJSIP:** `sip2pjsip` (`issabelPBX 2.12.0-22`) los convierte con las mismas palabras clave que guarda el formulario de la GUI. Es una acción explícita del administrador, nunca automática:
+- **Dispositivos `chan_sip` → PJSIP:** `sip2pjsip` (`issabelPBX 2.12.0-22`) los convierte con las mismas palabras clave que guarda el formulario de la GUI. En una actualización del paquete (`issabelPBX 2.12.0-23`) el `%posttrans` lo ejecuta solo tras un `install_amp` correcto (`sip2pjsip --upgrade`, como asterisk): deja el plan en `/var/log/asterisk/sip2pjsip-<AAAAMMDD>.log`, convierte únicamente si hay dispositivos convertibles, ejecuta `retrieve_conf` y `core reload`, y deja en el dashboard un aviso (`core/SIP2PJSIP`) con los ids omitidos, las troncales `sip` o el fallo; una segunda ejecución no hace nada. Si `install_amp` se difiere al primer arranque, o tras un restore con `backupengine`, la conversión es manual:
 
   ```bash
   runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip              # solo muestra el plan, no cambia nada

@@ -117,8 +117,10 @@ if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
     IPBX_SRC=${IPBX_SRC:-/usr/src/issabelPBX}
     IPBX_MARKER=${IPBX_MARKER:-/installamp}
     ISSABEL_CONF=${ISSABEL_CONF:-/etc/issabel.conf}
+    IPBX_SIP2PJSIP=${IPBX_SIP2PJSIP:-/usr/libexec/issabelpbx/sip2pjsip}
 else
     IPBX_SRC=/usr/src/issabelPBX IPBX_MARKER=/installamp ISSABEL_CONF=/etc/issabel.conf
+    IPBX_SIP2PJSIP=/usr/libexec/issabelpbx/sip2pjsip
 fi
 ipbx_defer() {
     echo "$1, installation process has been skipped (first boot runs it: $IPBX_MARKER)"
@@ -140,6 +142,15 @@ else
     [ -n "$MYSQL_ROOTPWD" ] && export IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"
     if "$IPBX_SRC/framework/install_amp" --dbuser=root --installdb --scripted --language=en; then
         rm -f "$IPBX_MARKER"
+        # Asterisk 21+ has no chan_sip: devices still stored as tech=sip (an upgraded or restored
+        # Issabel) get no endpoint. sip2pjsip --upgrade logs the dry run in
+        # /var/log/asterisk/sip2pjsip-<date>.log, converts only when there is something to convert
+        # and leaves skipped ids on the dashboard; a second run does nothing. Never fails the
+        # transaction.
+        if [ -x "$IPBX_SIP2PJSIP" ]; then
+            runuser -u asterisk -- "$IPBX_SIP2PJSIP" --upgrade \
+                || echo "sip2pjsip --upgrade failed: see /var/log/asterisk/sip2pjsip-*.log"
+        fi
     else
         ipbx_defer "install_amp failed"
     fi
@@ -192,6 +203,15 @@ fi
   TLANIA_SCRIPTLET_TEST=1.
 - tests/logrotate_test.sh fails in CI (CI set) instead of skipping when
   logrotate is missing or the root-only control cannot run.
+- Upgrade converts stored chan_sip devices: after a successful install_amp,
+  %%posttrans runs 'sip2pjsip --upgrade' as asterisk. It writes the dry run
+  plan to /var/log/asterisk/sip2pjsip-<date>.log, converts (0600 backup of the
+  original rows, one transaction) only when there are convertible devices,
+  then runs retrieve_conf and 'core reload'. Skipped ids, tech=sip trunks or a
+  failed conversion become a dashboard notification (core/SIP2PJSIP). A
+  second run does nothing. A failure never fails the transaction; when
+  install_amp is deferred to first boot the conversion is not run (run
+  'sip2pjsip --upgrade' by hand). Manual dry run and --apply unchanged.
 
 * Fri Nov 20 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-22
 - sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a

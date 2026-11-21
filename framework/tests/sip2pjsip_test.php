@@ -123,5 +123,94 @@ $src = file_get_contents($bin);
 check('devices with an id that is not extension-shaped are reported, not dropped silently', strpos($src, 'is NOT converted, fix it by hand') !== false);
 check('a failed astdb update is reported with the command to run by hand', strpos($src, 'could not update the Asterisk database') !== false && strpos($src, "asterisk -rx 'database put DEVICE") !== false);
 
+// --upgrade (T4.5): el %posttrans lo ejecuta tras install_amp. Plan (dry run) en el log, aplica solo si hay
+// dispositivos convertibles, avisa al administrador con la tabla notifications y es idempotente.
+function upgrade_db()
+{
+    $pdo = new PDO('sqlite::memory:');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->exec('CREATE TABLE sip (id VARCHAR(20), keyword VARCHAR(30), data VARCHAR(255), flags INT)');
+    $pdo->exec('CREATE TABLE devices (id VARCHAR(20), tech VARCHAR(10), dial VARCHAR(50))');
+    $pdo->exec("CREATE TABLE trunks (trunkid INT, tech VARCHAR(20))");
+    // el esquema de framework/SQL/newinstall.sqlite3.sql
+    $pdo->exec("CREATE TABLE notifications (module varchar(24) NOT NULL default '', id varchar(24) NOT NULL default '',
+        level int(11) NOT NULL default '0', display_text varchar(255) NOT NULL default '', extended_text blob NOT NULL,
+        link varchar(255) NOT NULL default '', reset tinyint(4) NOT NULL default '0', candelete tinyint(4) NOT NULL default '0',
+        timestamp int(11) NOT NULL default '0', PRIMARY KEY (module,id))");
+    foreach (array('7950', '7951') as $id) {
+        $pdo->exec("INSERT INTO devices VALUES ('$id', 'sip', 'SIP/$id')");
+        $pdo->exec("INSERT INTO sip VALUES ('$id', 'secret', 's-$id', 1), ('$id', 'type', 'friend', 2), ('$id', 'host', 'dynamic', 3), ('$id', 'mailbox', '$id@device', 4)");
+    }
+    $pdo->exec("INSERT INTO devices VALUES ('bad id<b>', 'sip', 'SIP/bad')");
+    $pdo->exec("INSERT INTO devices VALUES ('9000', 'pjsip', 'PJSIP/9000')");
+    $pdo->exec("INSERT INTO sip VALUES ('9000', 'secret', 'keepme', 2)");
+    $pdo->exec("INSERT INTO trunks VALUES (1, 'sip')");
+    return $pdo;
+}
+$tmp = sys_get_temp_dir().'/sip2pjsip_test.'.getmypid();
+@mkdir($tmp, 0700);
+$log = "$tmp/sip2pjsip.log";
+$calls = array();
+$runner = function (array $cmd) use (&$calls) { $calls[] = implode(' ', $cmd); return 0; };
+$pdo = upgrade_db();
+ob_start(); $rc = sip2pjsip_upgrade($pdo, $log, $tmp, $runner, '/AMPBIN'); ob_end_clean();
+$text = (string)@file_get_contents($log);
+check('upgrade: exits 0', $rc === 0);
+check('upgrade: every extension-shaped chan_sip device becomes pjsip',
+    $pdo->query("SELECT GROUP_CONCAT(id||'='||tech||'/'||dial, ' ') FROM devices WHERE id IN ('7950','7951') ORDER BY id")->fetchColumn() === '7950=pjsip/PJSIP/7950 7951=pjsip/PJSIP/7951');
+check('upgrade: their sip rows are the 39 pjsip rows', (int)$pdo->query("SELECT COUNT(*) FROM sip WHERE id='7950'")->fetchColumn() === 39);
+check('upgrade: a pjsip device is untouched', $pdo->query("SELECT data FROM sip WHERE id='9000'")->fetchColumn() === 'keepme');
+check('upgrade: the device with a bad id is left as sip', $pdo->query("SELECT tech FROM devices WHERE id='bad id<b>'")->fetchColumn() === 'sip');
+check('upgrade: the log has the dry run plan before the apply',
+    ($a = strpos($text, '7950: ')) !== false && ($b = strpos($text, '2 device(s) converted')) !== false && $a < $b && strpos($text, 'dry run') !== false);
+check('upgrade: the log lists the skipped id and the sip trunk', strpos($text, "'bad id<b>'") !== false && strpos($text, '1 trunk(s) use tech=sip') !== false);
+check('upgrade: the log has no secret', strpos($text, 's-7950') === false);
+check('upgrade: the original rows are saved first (0600 JSON backup)',
+    count($b = glob("$tmp/sip2pjsip-*.json")) === 1 && (fileperms($b[0]) & 0777) === 0600 && strpos(file_get_contents($b[0]), 's-7950') !== false);
+check('upgrade: astdb dial updated, then retrieve_conf and core reload, in that order',
+    $calls === array('asterisk -rx database put DEVICE 7950/dial PJSIP/7950', 'asterisk -rx database put DEVICE 7951/dial PJSIP/7951',
+        '/AMPBIN/retrieve_conf', 'asterisk -rx core reload'), implode(' | ', $calls));
+$n = $pdo->query("SELECT * FROM notifications WHERE module='core' AND id='SIP2PJSIP'")->fetch(PDO::FETCH_ASSOC);
+check('upgrade: the admin gets a dashboard warning (notifications, level 500, deletable)',
+    $n && (int)$n['level'] === 500 && (int)$n['candelete'] === 1 && strpos($n['extended_text'], $log) !== false, var_export($n, true));
+check('upgrade: the warning names the skipped id (HTML-escaped: the dashboard prints extended_text raw) and the trunks',
+    $n && strpos($n['extended_text'], 'bad id&lt;b&gt;') !== false && strpos($n['extended_text'], '<b>') === false && strpos($n['extended_text'], '1 trunk') !== false);
+
+// segunda ejecución: nada que hacer, nada cambia, ni retrieve_conf ni reload
+$calls = array(); $before = $pdo->query("SELECT GROUP_CONCAT(id||keyword||data||flags) FROM sip")->fetchColumn();
+ob_start(); $rc = sip2pjsip_upgrade($pdo, $log, $tmp, $runner, '/AMPBIN'); ob_end_clean();
+check('upgrade again: exits 0 and changes nothing', $rc === 0 && $pdo->query("SELECT GROUP_CONCAT(id||keyword||data||flags) FROM sip")->fetchColumn() === $before);
+check('upgrade again: no retrieve_conf, no reload, no new backup', $calls === array() && count(glob("$tmp/sip2pjsip-*.json")) === 1, implode(' | ', $calls));
+check('upgrade again: the log says there is nothing to convert', substr_count((string)file_get_contents($log), 'No chan_sip devices to convert.') === 1);
+
+// sin dispositivos chan_sip ni nada omitido: ningún aviso, y uno anterior se borra
+$pdo = upgrade_db();
+$pdo->exec("DELETE FROM devices WHERE tech = 'sip'"); $pdo->exec("DELETE FROM trunks");
+$pdo->exec("INSERT INTO notifications VALUES ('core', 'SIP2PJSIP', 500, 'old', 'old', '', 0, 1, 0)");
+$calls = array();
+ob_start(); $rc = sip2pjsip_upgrade($pdo, "$tmp/clean.log", $tmp, $runner, '/AMPBIN'); ob_end_clean();
+check('clean system: exits 0, runs nothing, clears the old warning',
+    $rc === 0 && $calls === array() && (int)$pdo->query("SELECT COUNT(*) FROM notifications")->fetchColumn() === 0);
+
+// la conversión falla: se revierte, se registra y el administrador ve un error
+$pdo = upgrade_db();
+$pdo->exec("CREATE TRIGGER boom BEFORE INSERT ON sip WHEN NEW.id = '7951' AND NEW.keyword = 'callerid' BEGIN SELECT RAISE(ABORT, 'boom'); END");
+$calls = array();
+ob_start(); $rc = sip2pjsip_upgrade($pdo, "$tmp/fail.log", $tmp, $runner, '/AMPBIN'); ob_end_clean();
+$n = $pdo->query("SELECT level FROM notifications WHERE module='core' AND id='SIP2PJSIP'")->fetchColumn();
+check('failed apply: exits 1, rolled back, error notification (400), no reload',
+    $rc === 1 && $pdo->query("SELECT tech FROM devices WHERE id='7950'")->fetchColumn() === 'sip' && (int)$n === 400 && $calls === array()
+    && strpos((string)file_get_contents("$tmp/fail.log"), 'rolled back') !== false);
+
+// sin cambios en el modo manual: el dry run de siempre (sin --upgrade) no toca la base ni escribe log
+$pdo = upgrade_db();
+ob_start(); $rc = sip2pjsip_main(array('sip2pjsip'), $pdo); $o = ob_get_clean();
+check('manual dry run as before: prints the plan and "would be converted", changes nothing',
+    $rc === 0 && strpos($o, '2 device(s) would be converted. Run again with --apply to do it.') !== false
+    && strpos($o, 'NOTE: 1 trunk(s) use tech=sip') !== false
+    && (int)$pdo->query("SELECT COUNT(*) FROM devices WHERE tech='sip'")->fetchColumn() === 3
+    && (int)$pdo->query("SELECT COUNT(*) FROM notifications")->fetchColumn() === 0);
+array_map('unlink', glob("$tmp/*")); @rmdir($tmp);
+
 echo $failures ? "$failures FAILED\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);

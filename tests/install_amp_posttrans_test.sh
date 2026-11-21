@@ -7,6 +7,9 @@
 # The password goes in IPBX_INSTALL_DBPASS only when /etc/issabel.conf has one (an inherited
 # value is dropped). The path seams (IPBX_SRC, IPBX_MARKER, ISSABEL_CONF) are honoured only with
 # TLANIA_SCRIPTLET_TEST=1: rpm runs the scriptlet as root in the caller's environment.
+# After a successful install_amp the same scriptlet runs sip2pjsip --upgrade as asterisk (dry
+# run, report in /var/log/asterisk, apply only when there are chan_sip devices); a failed
+# conversion never fails the transaction. IPBX_SIP2PJSIP is a seam like the others.
 # Runs the %posttrans fragment of the spec against stub commands. Any user.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -36,14 +39,27 @@ printf '%s\n' "$*" > "$CALLS"
 printf '%s' "${IPBX_INSTALL_DBPASS-<unset>}" > "$CALLS.env"
 exit "${AMP_RC:-0}"
 EOF
-chmod +x "$tmp/bin/pgrep" "$tmp/src/framework/install_amp"
+# runuser stub: records its arguments, then runs the command (as this user)
+cat > "$tmp/bin/runuser" <<'EOF'
+#!/bin/bash
+printf '%s\n' "$*" >> "$CALLS.runuser"
+[ "$1" = -u ] && [ "$3" = -- ] && shift 3
+exec "$@"
+EOF
+cat > "$tmp/sip2pjsip" <<'EOF'
+#!/bin/bash
+printf '%s\n' "$*" >> "$CALLS.sip2pjsip"
+exit "${CONV_RC:-0}"
+EOF
+chmod +x "$tmp/bin/pgrep" "$tmp/bin/runuser" "$tmp/sip2pjsip" "$tmp/src/framework/install_amp"
 run() { # <running processes> [mysqlrootpwd] [install_amp rc]
-    rm -f "$tmp/calls" "$tmp/calls.env"
+    rm -f "$tmp/calls" "$tmp/calls.env" "$tmp/calls.runuser" "$tmp/calls.sip2pjsip"
     printf 'amiadminpwd=x\n%s' "${2:+mysqlrootpwd=$2
 }" > "$tmp/issabel.conf"
     out=$(cd "$tmp" && RUNNING="$1" AMP_RC="${3:-0}" CALLS="$tmp/calls" PATH="$tmp/bin:$PATH" \
         TLANIA_SCRIPTLET_TEST=1 IPBX_INSTALL_DBPASS="${INHERITED-}" \
-        IPBX_SRC="$tmp/src" IPBX_MARKER="$tmp/installamp" ISSABEL_CONF="$tmp/issabel.conf" bash -c "$frag" 2>&1)
+        IPBX_SRC="$tmp/src" IPBX_MARKER="$tmp/installamp" ISSABEL_CONF="$tmp/issabel.conf" \
+        IPBX_SIP2PJSIP="${CONV-$tmp/sip2pjsip}" CONV_RC="${CONV_RC:-0}" bash -c "$frag" 2>&1)
     rc=$?
 }
 
@@ -78,6 +94,25 @@ rm -f "$tmp/installamp"; run "asterisk mariadbd" "" 1
 [ "$rc" = 0 ] && ok "failed install_amp does not fail the transaction" || bad "rc $rc"
 [ -e "$tmp/installamp" ] && ok "failed install_amp leaves the marker for first boot" || bad "no marker after a failure"
 
+# sip2pjsip on upgrade (T4.5): after a successful install_amp, as asterisk, in --upgrade mode
+rm -f "$tmp/installamp"; run "asterisk mariadbd"
+[ "$(cat "$tmp/calls.runuser" 2>/dev/null)" = "-u asterisk -- $tmp/sip2pjsip --upgrade" ] \
+    && ok "after install_amp: runuser -u asterisk -- sip2pjsip --upgrade" || bad "runuser call: $(cat "$tmp/calls.runuser" 2>/dev/null)"
+[ "$(cat "$tmp/calls.sip2pjsip" 2>/dev/null)" = "--upgrade" ] && ok "the converter ran once with --upgrade" \
+    || bad "converter calls: $(cat "$tmp/calls.sip2pjsip" 2>/dev/null)"
+[ -s "$tmp/calls" ] && ok "install_amp still runs before the converter" || bad "install_amp not run"
+CONV_RC=1 run "asterisk mariadbd"
+[ "$rc" = 0 ] && ok "a failed conversion does not fail the transaction" || bad "rc $rc with a failed conversion"
+grep -q 'sip2pjsip --upgrade failed' <<< "$out" && ok "a failed conversion is reported" || bad "output: $out"
+[ ! -e "$tmp/installamp" ] && ok "a failed conversion does not leave the install_amp marker" || bad "marker after a failed conversion"
+run "asterisk mariadbd" "" 1
+[ ! -e "$tmp/calls.sip2pjsip" ] && ok "install_amp failed: the converter does not run" || bad "converter ran after a failed install_amp"
+rm -f "$tmp/installamp"; run "mariadbd"
+[ ! -e "$tmp/calls.sip2pjsip" ] && ok "deferred (asterisk stopped): the converter does not run" || bad "converter ran while deferred"
+rm -f "$tmp/installamp"; CONV="$tmp/missing" run "asterisk mariadbd"
+[ "$rc" = 0 ] && [ -s "$tmp/calls" ] && [ ! -e "$tmp/calls.runuser" ] && [ ! -e "$tmp/installamp" ] \
+    && ok "no converter installed: install_amp as before, nothing else" || bad "missing converter: rc $rc"
+
 # path seams: without TLANIA_SCRIPTLET_TEST=1 the environment cannot redirect the scriptlet
 # (asterisk "stopped" so nothing runs; the resolved paths are printed instead)
 seams() { # [TLANIA_SCRIPTLET_TEST value]
@@ -95,6 +130,17 @@ r=$(seams 0)
 r=$(seams 1)
 [ "$r" = "SRC=/evil/src MARKER=/evil/marker CONF=/evil/conf" ] \
     && ok "TLANIA_SCRIPTLET_TEST=1: seams honoured (tests)" || bad "seams with 1: $r"
+
+conv_seam() { # [TLANIA_SCRIPTLET_TEST value]
+    env -u TLANIA_SCRIPTLET_TEST ${1:+TLANIA_SCRIPTLET_TEST=$1} RUNNING= PATH="$tmp/bin:$PATH" IPBX_SIP2PJSIP=/evil/conv \
+        bash -c "touch() { :; }; $frag
+echo \"CONV=\$IPBX_SIP2PJSIP\"" 2>&1 | tail -1
+}
+r=$(conv_seam)
+[ "$r" = "CONV=/usr/libexec/issabelpbx/sip2pjsip" ] \
+    && ok "environment IPBX_SIP2PJSIP ignored without TLANIA_SCRIPTLET_TEST=1" || bad "converter seam leaks: $r"
+r=$(conv_seam 1)
+[ "$r" = "CONV=/evil/conv" ] && ok "TLANIA_SCRIPTLET_TEST=1: converter seam honoured (tests)" || bad "converter seam with 1: $r"
 
 echo "pass=$pass fail=$fail"
 [ "$fail" = 0 ]
