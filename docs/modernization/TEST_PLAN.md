@@ -73,9 +73,9 @@ Cada repo puede agregar:
 | `.github/ci/skip` | pruebas que no corren en CI, con el motivo (necesitan la VM, el stack Docker o SIPp) |
 | `.github/ci/asroot` | pruebas que corren como root |
 
-Las pruebas que leen otro fork como directorio vecino (`../framework`, `../email_admin`) lo
-reciben con una deploy key de solo lectura, guardada en los secretos `FRAMEWORK_DEPLOY_KEY` y
-`EMAIL_ADMIN_DEPLOY_KEY`. Otra versión de PHP (`remi-8.4`, o `appstream`, que es PHP 8.3 de
+Las pruebas que leen otro repositorio como directorio vecino (`../tlania-framework`,
+`../tlania-email_admin`) lo reciben con una deploy key de solo lectura, guardada en los secretos
+`TLANIA_FRAMEWORK_DEPLOY_KEY` y `TLANIA_EMAIL_ADMIN_DEPLOY_KEY`. Otra versión de PHP (`remi-8.4`, o `appstream`, que es PHP 8.3 de
 AlmaLinux) se corre a mano desde *Run workflow*. Si algo falla, el log de compilación y la
 salida de las pruebas quedan como artefacto 7 días; los RPM no se suben.
 
