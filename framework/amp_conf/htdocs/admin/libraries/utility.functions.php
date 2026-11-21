@@ -12,6 +12,33 @@ function ipbx_brand_link($key) {
     return ($v === '') ? TLANIAPBX_PROJECT_URL : $v;
 }
 
+// Tlania T6.11: sección 13 de la AGPL-3.0. Cinco módulos (callforward, iaxsettings, managersettings,
+// sipsettings, userman) son AGPL-3.0 y están modificados, así que cada página ofrece a sus usuarios
+// el código fuente correspondiente: el repositorio público y la versión exacta del paquete, en el pie.
+defined('TLANIAPBX_SOURCE_URL') || define('TLANIAPBX_SOURCE_URL', 'https://github.com/tlaniapbx/tlaniaPBX');
+// Lo escribe el RPM al construirse (%install): "<versión>-<release>" del paquete tlaniaPBX.
+defined('TLANIAPBX_PACKAGE_VERSION_FILE') || define('TLANIAPBX_PACKAGE_VERSION_FILE', '/usr/src/tlaniaPBX/PACKAGE-VERSION');
+
+/** Versión del paquete tlaniaPBX instalado ("2.12.0-25"), o '' si no se puede leer. */
+function tlaniapbx_package_version() {
+    static $version = null;
+    if ($version === null) {
+        $text = is_readable(TLANIAPBX_PACKAGE_VERSION_FILE) ? trim((string)file_get_contents(TLANIAPBX_PACKAGE_VERSION_FILE)) : '';
+        $version = preg_match('/^[0-9A-Za-z][0-9A-Za-z.+~_-]{0,63}$/D', $text) ? $text : '';
+    }
+    return $version;
+}
+
+/** Línea del pie con la oferta de código fuente de la sección 13 de la AGPL-3.0: enlace al
+ *  repositorio público y la versión exacta que corre (la del paquete; si no, la del módulo framework). */
+function tlaniapbx_source_offer_html($fallback_version = '') {
+    $version = tlaniapbx_package_version();
+    if ($version === '') $version = trim((string)$fallback_version);
+    return '<a id="footer_source" href="' . htmlspecialchars(TLANIAPBX_SOURCE_URL, ENT_QUOTES) . '" target="_blank" rel="noopener">'
+        . 'Código fuente / Source code</a>'
+        . ($version === '' ? '' : ' (tlaniaPBX ' . htmlspecialchars($version, ENT_QUOTES) . ')');
+}
+
 /** Remitente por defecto de los correos de la PBX cuando no hay uno configurado: <usuario>@<este equipo>. */
 function ipbx_default_mail_from($user) {
     $host = gethostname();

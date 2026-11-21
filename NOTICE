@@ -10,10 +10,14 @@ respective authors.
 Tlania is distributed with packages of AlmaLinux OS 10. Tlania is not AlmaLinux OS
 and is not endorsed by the AlmaLinux OS Foundation.
 
-License: GPL-2.0-or-later AND GPL-3.0-or-later
+License: GPL-2.0-or-later AND GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only
 Module headers of the FreePBX 2.x lineage are GPL-2.0-or-later; Issabel files are
 GPL-3.0-or-later. Several modules carry their own LICENSE file (GPL-2.0, GPL-3.0 or
-AGPL-3.0); see THIRD_PARTY.md.
+AGPL-3.0); see THIRD_PARTY.md. The AGPL-3.0 modules are callforward, sipsettings and
+userman (AGPL-3.0-or-later) and iaxsettings and managersettings (AGPL-3.0-only).
+As AGPL-3.0 section 13 requires, the footer of every admin page offers the Corresponding
+Source: a "Código fuente / Source code" link to https://github.com/tlaniapbx/tlaniaPBX
+and the exact package version that runs.
 Nothing was relicensed: every file keeps its original license and copyright header.
 License text: LICENSE, and the LICENSE file of each module.
 Third-party components bundled in this repository and their licenses:

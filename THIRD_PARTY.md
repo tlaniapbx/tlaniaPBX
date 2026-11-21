@@ -36,22 +36,23 @@ from the files themselves; "not stated" means the bundled file does not say it.
 | ToggleVal (Aaron Kuzemchak) | 3.0 | MIT (header) | `admin/assets/js/jquery.toggleval.3.0.js` |
 | jQuery LoadingOverlay | 2.1.7 | MIT (header) | `admin/assets/js/loadingoverlay.js` |
 | fg.menu (Michael Lang) | not stated | MIT or GPL (header) | `admin/assets/js/menu.js` |
-| SweetAlert2 | 11.4.23 | not stated | `admin/assets/js/sweetalert2.min.js`, `admin/assets/css/sweetalert2.min.css` |
-| Unpoly | 2.6.1 | not stated | `admin/assets/js/unpoly.min.js`, `admin/assets/css/unpoly.min.css` |
-| progress-polyfill | not stated | not stated | `admin/assets/js/progress-polyfill.min.js`, `admin/assets/css/progress-polyfill.css` |
-| Tabber (Patrick Fitzgerald) | not stated | not stated (copyright header only) | `admin/assets/js/tabber-minimized.js` |
+| SweetAlert2 | 11.4.23 | MIT (upstream `LICENSE` of tag v11.4.23; `js/sweetalert2.LICENSE.txt`) | `admin/assets/js/sweetalert2.min.js`, `admin/assets/css/sweetalert2.min.css` |
+| Unpoly (Henning Koch) | 2.6.1 | MIT (upstream `LICENSE` of tag v2.6.1; `js/unpoly.LICENSE.txt`) | `admin/assets/js/unpoly.min.js`, `admin/assets/css/unpoly.min.css` |
+| HTML5 Progress polyfill (Lea Verou) | not stated | MIT (upstream `LICENSE`; `js/progress-polyfill.LICENSE.txt`) | `admin/assets/js/progress-polyfill.min.js`, `admin/assets/css/progress-polyfill.css` |
+| Tabber (Patrick Fitzgerald) | 1.9 | MIT (header of the unminified upstream `tabber.js`; `js/tabber.LICENSE.txt`) | `admin/assets/js/tabber-minimized.js` |
 | Bulma | 0.9.4 | MIT (header) | `admin/assets/css/bulma.min.css` |
-| Bulma extensions (switch, tooltip, checkbox) | not stated | not stated | `admin/assets/css/bulma-*.css` |
+| bulma-switch, bulma-tooltip (Wikiki) | 2.0.4, 3.0.2 (identical to the npm files) | MIT (npm package `LICENSE`; `css/bulma-switch.LICENSE.txt`, `css/bulma-tooltip.LICENSE.txt`) | `admin/assets/css/bulma-switch.min.css`, `admin/assets/css/bulma-tooltip.min.css` |
+| `label.is-checkbox` styles (origin not identified) | not stated | not stated | `admin/assets/css/bulma-checkbox.css` |
 | Animate.css | 4.1.1 | MIT (header) | `admin/assets/css/animate.min.css` |
 | SortableJS | 1.15.0 | MIT (header) | `*/assets/js/Sortable.min.js`, `core/assets/js/{routing,trunks}/Sortable.min.js` |
-| jsTree (Ivan Bozhanov) | 1.0-rc3 | not stated | `backup/assets/js/views/jquery.jstree.min.js` |
+| jsTree (Ivan Bozhanov) | 1.0-rc3 | MIT (upstream `LICENSE-MIT`; 1.0 was MIT or GPL; `jquery.jstree.LICENSE.txt`) | `backup/assets/js/views/jquery.jstree.min.js` |
 | Moment.js (with locales) | 2.15.0 | MIT (header) | `cdr/assets/js/moment-with-locales.min.js` |
 | Date Range Picker | 2.1.24 | MIT (header) | `cdr/assets/js/zdaterangepicker.js` |
-| jquery.alphanum (Kevin Sheedy) | not stated | not stated | `{cidlookup,hotelwakeup,parking,superfecta}/assets/js/jquery.alphanum.js` |
+| jquery.alphanum (Kevin Sheedy) | not stated | MIT (upstream `MIT-LICENSE.txt`; `jquery.alphanum.LICENSE.txt` next to each copy) | `{cidlookup,hotelwakeup,parking,superfecta}/assets/js/jquery.alphanum.js` |
 | jQuery Form plugin | 2.96 | MIT or GPL (header) | `{dahdiconfig,superfecta}/assets/js/jquery.form.js` |
 | HTML5 Sortable | not stated | MIT (header) | `dahdiconfig/assets/js/jquery.sortable.min.js` |
 | CodeMirror (core, active-line, javascript mode, json-lint) | not stated | MIT (header) | `tts/assets/js/` |
-| Recorder.js | not stated | not stated | `recordings/assets/js/recorder.js` |
+| Recorder.js (Matt Diamond) | `dist/recorder.js` of the upstream master (identical) | MIT (upstream README and `package.json`; `recorder.LICENSE.txt`) | `recordings/assets/js/recorder.js` |
 
 ## Module license files
 
@@ -66,14 +67,22 @@ modules, not of vendored code:
 
 ## Notes for review
 
-- **Not stated:** SweetAlert2 and Unpoly (MIT upstream), progress-polyfill, Tabber, the Bulma
-  extensions, jsTree, jquery.alphanum and Recorder.js carry no license in the bundled file. Confirm
-  their upstream license before a release.
-- **AGPL-3.0 modules:** five modules ship the AGPL-3.0 text (their `module.xml` says AGPLv3 or
-  AGPLv3+). The repository license expression in `NOTICE` does not list AGPL-3.0; review it.
+- **Upstream licenses confirmed (T6.11):** SweetAlert2, Unpoly, the HTML5 Progress polyfill, Tabber,
+  bulma-switch, bulma-tooltip, jsTree, jquery.alphanum and Recorder.js are MIT; each upstream
+  license text ships next to the vendored copy as `<name>.LICENSE.txt` (Recorder.js has no license
+  file upstream: its text comes from the README; Tabber's from the header of the unminified file).
+- **Open:** `admin/assets/css/bulma-checkbox.css` (`label.is-checkbox` styles, added upstream in
+  issabelPBX 2.12) matches no published Bulma extension; its origin and license are unknown.
+  Replace it with own CSS or find its source before the public release.
+- **AGPL-3.0 modules:** `callforward`, `sipsettings` and `userman` say AGPLv3+ in `module.xml`
+  (AGPL-3.0-or-later); `iaxsettings` and `managersettings` link the AGPL-3.0 text without "or
+  later" (AGPL-3.0-only). The spec `License:` tag and `NOTICE` list both. Section 13 (network use)
+  is met by the "Código fuente / Source code" link in the footer of every admin page, which points
+  to the public repository and shows the exact package version (T6.11).
 
 ## Cross-check
 
 Every `LICENSE*` and `COPYING*` file of the repository, except the root `LICENSE`, maps to an
 entry above: `framework/amp_conf/htdocs/admin/libraries/pear/LICENSE` is PEAR DB; the 70
-`<module>/LICENSE` files are the module license files of the table above.
+`<module>/LICENSE` files are the module license files of the table above; every
+`<name>.LICENSE.txt` is the upstream license of the vendored file next to it.

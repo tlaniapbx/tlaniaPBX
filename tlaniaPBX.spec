@@ -1,9 +1,9 @@
 Name:           tlaniaPBX
 Version:        2.12.0
-Release:        24
+Release:        25
 Summary:        tlaniaPBX
 
-License:        GPL-2.0-or-later AND GPL-3.0-or-later
+License:        GPL-2.0-or-later AND GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only
 URL:            https://github.com/tlaniapbx/tlania-distro
 Source0:        tlaniaPBX-2.12.0.tar.gz
 BuildArch:      noarch
@@ -52,6 +52,8 @@ tlaniaPBX
 %install
 mkdir -p %{buildroot}/usr/src/tlaniaPBX
 cp -a * %{buildroot}/usr/src/tlaniaPBX
+# versión exacta del paquete para la oferta de código fuente del pie de la GUI (sección 13 de la AGPL-3.0, T6.11)
+echo '%{version}-%{release}' > %{buildroot}/usr/src/tlaniaPBX/PACKAGE-VERSION
 # estado de instalación por host (install_amp lo escribe al instalar), nunca se empaqueta
 rm -f %{buildroot}/usr/src/tlaniaPBX/framework/upgrades/installed-config.md5
 
@@ -174,6 +176,14 @@ fi
 %doc
 
 %changelog
+* Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-25
+- License tag lists the AGPL-3.0 modules: AGPL-3.0-or-later (callforward, sipsettings,
+  userman) and AGPL-3.0-only (iaxsettings, managersettings).
+- AGPL-3.0 section 13: every admin page footer links the public source repository and
+  shows the exact package version (/usr/src/tlaniaPBX/PACKAGE-VERSION, written at build).
+- Upstream license texts of the vendored JavaScript/CSS files whose bundled copy states
+  none ship next to them (<name>.LICENSE.txt) (T6.11).
+
 * Sat Nov 21 2026 Evert Daniel Romero Garrido <taniapbx@gmail.com> - 2.12.0-24
 - Renamed from issabelPBX; part of Tlania 0.1.0 alpha.
 
