@@ -10,6 +10,11 @@
 #  - chown_asterisk solo cambia rutas cuya ruta real está dentro de los
 #    directorios de TlaniaPBX, rechaza nombres de propietario que no son nombres, y
 #    remove_dangling_links ejecuta find -L como el usuario asterisk.
+#  - el directorio de sesiones PHP permitido es dir.php_sessions de la capa de plataforma
+#    (T14.4), y la comprobación de SELinux de install_amp (T14.6) rechaza solo "Enforcing"
+#    y dice "OK" en un sistema sin las herramientas de SELinux (Debian 13).
+# La capa de plataforma viene del checkout hermano ../tlania-config_helpers (D42); la prueba
+# falla si no está.
 # chown_asterisk se ejecuta contra comandos simulados chown/chmod/find/readlink/php
 # que registran su argv (nada en el host cambia).
 #
@@ -23,6 +28,16 @@ lib="$here/../libtlaniapbx.install.php"
 module_admin="$here/../amp_conf/bin/module_admin"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+layer=$(cd "$here/../../.." && pwd)/tlania-config_helpers
+PSH=$layer/platform/platform.sh
+DATA=$layer/platform/platform.d/debian13.conf
+for f in "$PSH" "$DATA"; do
+	if [ ! -f "$f" ]; then
+		echo "FAIL: platform layer file $f is missing: clone tlania-config_helpers next to tlaniaPBX"
+		exit 1
+	fi
+done
+export TLANIA_PLATFORM_FILE=$DATA
 
 failures=0
 check() { # name, condition result (0 = ok), detail
@@ -124,11 +139,16 @@ check "module_admin: setPerms runs the /usr/libexec engine chown, only as root" 
 
 # --- chown_asterisk / remove_dangling_links con stubs -----------------------
 fns="$tmp/fns.sh"
-for f in ipbx_owned_path ipbx_owner_name_ok ipbx_cd_real ipbx_chown_r ipbx_chmod_r ipbx_chown_h chown_asterisk remove_dangling_links; do
+for f in ipbx_platform_get ipbx_owned_path ipbx_owner_name_ok ipbx_cd_real ipbx_chown_r ipbx_chmod_r ipbx_chown_h chown_asterisk remove_dangling_links; do
 	extract "$engine" "$f" >>"$fns"
 done
 grep -q '^chown_asterisk() {$' "$fns" && grep -q '^ipbx_owned_path() {$' "$fns"
 check "engine: chown_asterisk and ipbx_owned_path defined" $?
+grep -q '^ipbx_platform_get() {$' "$fns"
+check "engine: ipbx_platform_get defined (platform layer reader)" $?
+# the layer is read from its installed root-owned path only; the test points it at the sibling
+grep -qF '/usr/share/tlania/platform.sh' "$fns" && sed -i "s#/usr/share/tlania/platform.sh#$PSH#g" "$fns"
+check "engine: the platform layer comes from /usr/share/tlania/platform.sh" $?
 
 mkdir -p "$tmp/bin"
 for c in chown chmod find mv mkdir; do
@@ -288,10 +308,63 @@ grep -qF "amp_mkdir(\$amp_conf['AMPWEBROOT'].'/admin/modules/_cache',\"0777\",tr
 	! grep -qE "^[[:space:]]*l?chown\(\\\$amp_conf\['AMPWEBROOT'\]\.'/admin/modules'" "$here/../install_amp"
 check "install_amp: the web modules dir is created as asterisk, never chown'ed by root" $?
 
-# --- directorio de sesiones PHP del framework permitido; el %post mantiene la contraseña de BD fuera de argv -
-# (la ruta no existe en un host de compilación, así que se comprueba la propia lista de permitidos)
-grep -qF '/var/lib/php/session-asterisk | /var/lib/php/session-asterisk/* |' "$engine"
-check "allowlist: the Tlania framework session dir /var/lib/php/session-asterisk" $?
+# --- directorio de sesiones PHP de la capa (dir.php_sessions, T14.4); el %post mantiene la contraseña de BD fuera de argv -
+owned() { # data file, path -> printed real path or "REFUSED"
+	( . "$fns"; export TLANIA_PLATFORM_FILE=$1 READLINK_MAP=/dev/null
+	  PATH="$tmp/bin:$PATH" ipbx_owned_path "$2" 2>/dev/null || echo REFUSED )
+}
+sed 's#^dir.php_sessions=.*#dir.php_sessions=/var/lib/php/sessions-custom#' "$DATA" >"$tmp/custom.conf"
+[ "$(owned "$DATA" /var/lib/php/session-asterisk)" = /var/lib/php/session-asterisk ] &&
+	[ "$(owned "$DATA" /var/lib/php/session-asterisk/sess_1)" = /var/lib/php/session-asterisk/sess_1 ]
+check "allowlist: dir.php_sessions of Debian (/var/lib/php/session-asterisk) and below" $?
+[ "$(owned "$tmp/custom.conf" /var/lib/php/sessions-custom/a)" = /var/lib/php/sessions-custom/a ] &&
+	[ "$(owned "$tmp/custom.conf" /var/lib/php/session-asterisk)" = REFUSED ]
+check "allowlist: the session dir follows the platform data (not a literal)" $?
+[ "$(owned "$DATA" /var/lib/php/session)" = /var/lib/php/session ] &&
+	[ "$(owned "$DATA" /var/lib/php/sessions-custom-evil)" = REFUSED ] &&
+	[ "$(owned "$DATA" /var/lib/php)" = REFUSED ]
+check "allowlist: php.ini default /var/lib/php/session kept, siblings and the parent refused" $?
+[ "$(owned "$tmp/missing.conf" /var/lib/php/session-asterisk)" = REFUSED ] &&
+	[ "$(owned "$tmp/missing.conf" /etc/asterisk)" = /etc/asterisk ]
+check "allowlist: without platform data the session dir is refused, the rest unchanged" $?
+bad_ok=0
+for bad in / // '' relative/dir; do
+	sed "s#^dir.php_sessions=.*#dir.php_sessions=$bad#" "$DATA" >"$tmp/bad.conf"
+	for target in / /etc/shadow; do
+		if [ "$(owned "$tmp/bad.conf" "$target")" != REFUSED ]; then
+			echo "dir.php_sessions='$bad' allowed $target"; bad_ok=1
+		fi
+	done
+done
+[ "$bad_ok" = 0 ]
+check "allowlist: a session dir of /, // (cut to /), empty or relative allows nothing" $?
+
+# --- install_amp: comprobación de SELinux (T14.6) ------------------------------------------------
+sel=$(sed -n '/^outn("Checking for selinux..");$/,/^out("OK");$/p' "$installamp")
+[ -n "$sel" ]
+check "install_amp: SELinux check block found" $?
+printf '%s\n' "$sel" >"$tmp/sel.php"
+phpbin=$(command -v php)
+selrun() { # PATH -> "rc|stdout|stderr"
+	local o e rc
+	o=$(PATH=$1 "$phpbin" -r 'function out($t) { echo "$t\n"; } function outn($t) { echo $t; }
+		function fatal($t) { echo "FATAL: $t\n"; exit(1); } eval(file_get_contents($argv[1]));' "$tmp/sel.php" 2>"$tmp/sel.err")
+	rc=$?; e=$(cat "$tmp/sel.err")
+	printf '%s|%s|%s' "$rc" "$o" "$e"
+}
+mkdir -p "$tmp/nosel" "$tmp/sel"
+for t in sh dash bash; do command -v $t >/dev/null && ln -sf "$(command -v $t)" "$tmp/nosel/$t"; done
+[ "$(selrun "$tmp/nosel")" = "0|Checking for selinux..OK|" ]
+check "install_amp SELinux: no getenforce/restorecon/semanage/selinuxenabled/matchpathcon: OK, rc 0, no stderr" $? "$(selrun "$tmp/nosel")"
+for mode in Enforcing Permissive Disabled; do
+	printf '#!/bin/sh\necho %s\n' "$mode" >"$tmp/sel/getenforce"; chmod +x "$tmp/sel/getenforce"
+	got=$(selrun "$tmp/sel:$tmp/nosel")
+	case $mode in
+		Enforcing) [[ $got == 1\|*"FATAL: selinux is ENABLED"*\| ]] ;;
+		*) [ "$got" = "0|Checking for selinux..OK|" ] ;;
+	esac
+	check "install_amp SELinux: getenforce prints $mode" $? "$got"
+done
 ! grep -qE 'install_amp[^#]*--dbpass=' "$here/../../tlaniaPBX.spec" &&
 	grep -q 'IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"' "$here/../../tlaniaPBX.spec" &&
 	grep -q "getenv('IPBX_INSTALL_DBPASS')" "$installamp"

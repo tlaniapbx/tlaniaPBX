@@ -10,7 +10,13 @@ con el directorio de trabajo anterior).
 La capa de plataforma se elige en el servidor a partir de `/etc/os-release`
 (`lib.sh`): gestor de paquetes, rutas de logs, herramientas de Cyrus, paquete de
 webmail y sistema de control de acceso obligatorio (SELinux en EL, AppArmor en
-Debian). Un sistema que no sea Debian ni EL detiene la etapa con `ABORT`.
+Debian). Un sistema que no sea Debian ni EL detiene la etapa con `ABORT`. En Debian
+con Tlania instalado, el log de correo, el log de errores de Apache, el directorio de
+las herramientas de Cyrus (el de `bin.reconstruct`) y la consulta de paquetes salen de
+la capa de plataforma del servidor (`/usr/share/tlania/platform.sh`, paquete
+`tlania-config-helpers`); si la capa existe pero no se puede leer, la etapa se detiene con
+`ABORT`. En un Debian sin Tlania (la base de docker) se usan los mismos valores escritos en
+`lib.sh`. `tests/real_server_lib_test.sh` comprueba los tres casos.
 
 ## Requisitos
 

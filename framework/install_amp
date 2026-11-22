@@ -1619,7 +1619,8 @@ if ((preg_match('/^Asterisk (\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) ||
 outn("Checking for selinux..");
 $tmpoutput = array();
 $tmpout = exec("getenforce 2>/dev/null", $tmpoutput, $sereturn);
-if (isset($tmpoutput[0]) && strtolower($tmpoutput[0]) === "enabled") {
+// getenforce prints Enforcing, Permissive or Disabled; without SELinux tools (Debian 13) nothing
+if (isset($tmpoutput[0]) && strtolower(trim($tmpoutput[0])) === "enforcing") {
     // este método parece mejor porque disabled y permissive son lo mismo; si
     // un usuario instala y se da cuenta de que selinux está
     // en ejecución, el otro método requiere un reinicio para que selinuxenabled funcione tras editar

@@ -6,7 +6,7 @@
  *    tlaniapbx_settings_init() empties an existing value that points at old upstream hosts.
  *  - With MODULE_REPO empty, module_getonlinexml() makes no HTTP request (the transport
  *    file_get_contents_url() is a counting stub here) and the module page shows
- *    "modules are updated with dnf" instead of "Check Online"; local upload stays.
+ *    "modules are updated with apt" instead of "Check Online"; local upload stays (T14.2).
  *  - generate_module_repo_url() no longer appends installid/firstinstall/type/brandid/
  *    version parameters; an administrator's own MODULE_REPO is still fetched as before.
  * Usage: php -d error_reporting=-1 framework/tests/module_repo_offline_test.php
@@ -108,7 +108,8 @@ eval(fn_source($page, 'displayRepoSelect'));
 $display = 'modules'; $type = 'setup'; $online = 0; $tabindex = 0; $active_repos = array();
 define('MODULE_REPO_DISABLED', true);
 ob_start(); displayRepoSelect(array('upload')); $html = ob_get_clean();
-check('repository empty: page says modules are updated with dnf', strpos($html, 'Online module updates are disabled: modules are updated with dnf.') !== false, $html);
+check('repository empty: page says modules are updated with apt', strpos($html, 'Online module updates are disabled: modules are updated with apt.') !== false, $html);
+check('repository empty: no dnf wording left', strpos($html, 'dnf') === false, $html);
 check('repository empty: no "Check Online" button', strpos($html, 'check_online') === false, $html);
 check('repository empty: "Upload modules" button kept', strpos($html, 'Upload modules') !== false && strpos($html, 'extdisplay=upload') !== false, $html);
 

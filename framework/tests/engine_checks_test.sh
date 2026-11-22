@@ -4,6 +4,9 @@
 #    arranque fallido nunca se informaba; pidof no imprime nada cuando no está en ejecución.
 #  - cd "$progdir"/"$sv_pwd" entrecomillado con || exit; los argumentos de module_admin y el
 #    glob extensions* entrecomillados.
+#  - dbug (T14.4): tails the web server error log named by the platform layer
+#    (file.apache_error_log), only when it exists; the layer comes from the sibling checkout
+#    ../tlania-config_helpers (the test fails when it is missing).
 # Usage: bash framework/tests/engine_checks_test.sh
 fails=0
 check() { if [ "$2" = 0 ]; then echo "PASS: $1"; else echo "FAIL: $1${3:+ — $3}"; fails=$((fails+1)); fi; }
@@ -55,6 +58,34 @@ out=$(PATH="$tmp/bin:$PATH" NAT_IP_DETECTION_URL=https://ip.example.net/ bash -c
 check "externalip asks the configured NAT_IP_DETECTION_URL" $? "out=$out"
 grep -q 'touch "\$IPBXDBUGFILE"' "$ENGINE" && ! grep -q 'touch tail -f' "$ENGINE"
 check "dbug: touches the debug file, not files named tail/-f" $?
+
+# dbug: debug file plus the platform's web server error log (T14.4)
+LAYER=$(cd "$(dirname "$0")/../../.." && pwd)/tlania-config_helpers
+PSH=$LAYER/platform/platform.sh; DATA=$LAYER/platform/platform.d/debian13.conf
+if [ ! -f "$PSH" ] || [ ! -f "$DATA" ]; then
+	check "platform layer present (clone tlania-config_helpers next to tlaniaPBX)" 1 "$LAYER"
+else
+	dbug=$(sed -n '/^[[:space:]]*dbug)$/,/^[[:space:]]*;;$/p' "$ENGINE" | sed '1d;$d')
+	pg=$(sed -n '/^ipbx_platform_get() {$/,/^}$/p' "$ENGINE" | sed "s#/usr/share/tlania/platform.sh#$PSH#g")
+	[ -n "$dbug" ] && [ -n "$pg" ]; check "dbug block and ipbx_platform_get() found" $?
+	printf '#!/bin/sh\necho "tail $*"\n' > "$tmp/bin/tail"; chmod +x "$tmp/bin/tail"
+	touch "$tmp/debug.log" "$tmp/apache-error.log"
+	run_dbug() { # data file
+		PATH="$tmp/bin:$PATH" TLANIA_PLATFORM_FILE=$1 IPBXDBUGFILE="$tmp/debug.log" bash -c "$pg"'
+run_as_asterisk() { :; }
+'"$dbug" 2>&1
+	}
+	sed "s#^file.apache_error_log=.*#file.apache_error_log=$tmp/apache-error.log#" "$DATA" > "$tmp/p.conf"
+	out=$(run_dbug "$tmp/p.conf")
+	[ "$out" = "tail -f $tmp/debug.log $tmp/apache-error.log" ]
+	check "dbug: tails the debug file and file.apache_error_log" $? "$out"
+	sed "s#^file.apache_error_log=.*#file.apache_error_log=$tmp/absent.log#" "$DATA" > "$tmp/p.conf"
+	out=$(run_dbug "$tmp/p.conf")
+	[ "$out" = "tail -f $tmp/debug.log" ]
+	check "dbug: an absent web server log is left out" $? "$out"
+	! grep -q '/var/log/httpd' "$ENGINE"
+	check "engine: no /var/log/httpd literal" $?
+fi
 
 [ "$fails" = 0 ] && echo "ALL PASS" || echo "FAILED: $fails"
 exit $([ "$fails" = 0 ] && echo 0 || echo 1)

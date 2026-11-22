@@ -19,6 +19,8 @@ then
 	echo
 	exit $E_NOTROOT
 fi
+# as root only the installed platform data file counts (tlania-config-helpers, D42)
+unset TLANIA_PLATFORM_FILE
 
 # función para eventualmente llevar tlaniapbx.conf a /etc
 move_tlaniapbxconf() {
@@ -400,6 +402,21 @@ call_hook() {
 	return ${RETCODE}
 }
 
+# ipbx_platform_get KEY: value of KEY in the Tlania platform layer (tlania-config-helpers, D42),
+# loaded only from its root-owned installed location. Exit 2 with a message on stderr when the layer
+# is missing or the key is unknown.
+ipbx_platform_get() {
+	if ! declare -F platform_get >/dev/null; then
+		if [ ! -r /usr/share/tlania/platform.sh ]; then
+			echo "tlaniapbx_engine: the Tlania platform layer (/usr/share/tlania/platform.sh) is missing" >&2
+			return 2
+		fi
+		# shellcheck source=/dev/null
+		. /usr/share/tlania/platform.sh || return 2
+	fi
+	platform_get "$1"
+}
+
 # chown_asterisk entrega los archivos de TlaniaPBX al usuario asterisk. Los directorios vienen de
 # ajustes que ese usuario puede cambiar (salida de gen_amp_conf o amportal.conf),
 # por lo que root solo actúa sobre una ruta cuya ruta real
@@ -412,10 +429,19 @@ call_hook() {
 # el directorio de sesiones de PHP y el IPBXDBUGFILE por defecto. Imprime la
 # ruta real; en caso contrario devuelve 1.
 ipbx_owned_path() {
-	local _iop_real
+	local _iop_real _iop_sess
 	if [ -z "$1" ] || ! _iop_real=$(readlink -f -- "$1") || [ -z "$_iop_real" ]; then
 		echo "WARNING: not changing permissions of '$1': the path cannot be resolved" >&2
 		return 1
+	fi
+	# PHP session directory of the platform (dir.php_sessions), never / or a relative path
+	_iop_sess=$(ipbx_platform_get dir.php_sessions) || _iop_sess=
+	case $_iop_sess in /?*) _iop_sess=${_iop_sess%/} ;; *) _iop_sess= ;; esac
+	# re-check after the trailing slash is cut: "//" must not become "/"
+	case $_iop_sess in /?*) ;; *) _iop_sess= ;; esac
+	if [ -n "$_iop_sess" ] && { [ "$_iop_real" = "$_iop_sess" ] || [[ $_iop_real == "$_iop_sess"/* ]]; }; then
+		printf '%s\n' "$_iop_real"
+		return 0
 	fi
 	case $_iop_real in
 		/etc/asterisk | /etc/asterisk/* | \
@@ -426,7 +452,6 @@ ipbx_owned_path() {
 		/run/asterisk | /run/asterisk/* | /var/run/asterisk | /var/run/asterisk/* | \
 		/var/www/?* | \
 		/var/lib/php/session | /var/lib/php/session/* | \
-		/var/lib/php/session-asterisk | /var/lib/php/session-asterisk/* | \
 		/tmp/tlaniapbx_debug.log)
 			printf '%s\n' "$_iop_real"
 			;;
@@ -856,9 +881,9 @@ case "$1" in
 					touch "$IPBXDBUGFILE"
 					chown "$AMPASTERISKUSER:$AMPASTERISKGROUP" "$IPBXDBUGFILE"
 				fi
-				if [ -f '/var/log/httpd/error_log' ]; then
-					httpd_error='/var/log/httpd/error_log'
-				fi 
+				# error log of the web server of the platform (file.apache_error_log), when present
+				httpd_error=$(ipbx_platform_get file.apache_error_log) || httpd_error=
+				[ -n "$httpd_error" ] && [ -f "$httpd_error" ] || httpd_error=
 				#habilitar dbug por si está deshabilitado
 				run_as_asterisk "$AMPBIN/tlaniapbx_setting" IPBXDBUGDISABLE 0
 				tail -f "$IPBXDBUGFILE" ${httpd_error:+"$httpd_error"}

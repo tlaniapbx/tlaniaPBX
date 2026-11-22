@@ -1384,7 +1384,7 @@ case 'off':
     }
 
     // Tlania T3.2: un sistema actualizado conserva el repositorio de módulos del upstream anterior; se vacía
-    // para que Module Admin no lo consulte (los módulos se actualizan con dnf). Un repositorio
+    // para que Module Admin no lo consulte (los módulos se actualizan con apt). Un repositorio
     // propio del administrador se respeta.
     if (module_repo_points_to_old_upstream($tlaniapbx_conf->get_conf_setting('MODULE_REPO'))) {
         $tlaniapbx_conf->set_conf_values(array('MODULE_REPO' => ''), false, true);
@@ -1470,10 +1470,14 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
         'MySQL-asteriskcdrdb' => !empty($amp_conf['CDRDBNAME']) ? $amp_conf['CDRDBNAME'] : 'asteriskcdrdb',
     );
 
-    // MariaDB Connector/ODBC (mariadb-connector-odbc); recurrir al nombre de driver que
-    // registra para él el odbcinst.ini estándar de unixODBC.
-    $driver = 'MariaDB';
-    foreach (array('/usr/lib64/libmaodbc.so', '/usr/lib/libmaodbc.so', '/usr/lib64/mariadb/libmaodbc.so') as $lib) {
+    // MariaDB Connector/ODBC: the driver library of the platform layer first
+    // (file.odbc_mariadb_driver, odbc-mariadb on Debian 13), then the former candidates; without
+    // any of them, the driver name odbc-mariadb registers in odbcinst.ini (spike S-DB).
+    if (!class_exists('TlaniaPlatform', false)) {
+        require_once '/usr/share/tlania/libs/TlaniaPlatform.class.php';
+    }
+    $driver = 'MariaDB Unicode';
+    foreach (array(TlaniaPlatform::get('file.odbc_mariadb_driver'), '/usr/lib64/libmaodbc.so', '/usr/lib/libmaodbc.so', '/usr/lib64/mariadb/libmaodbc.so') as $lib) {
         if (file_exists($lib)) {
             $driver = $lib;
             break;
@@ -1481,7 +1485,7 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
     }
     $socket = '';
     if ($host == 'localhost') {
-        foreach (array('/var/lib/mysql/mysql.sock', '/run/mysqld/mysqld.sock') as $sock) {
+        foreach (array(TlaniaPlatform::get('file.mariadb_socket'), '/var/lib/mysql/mysql.sock', '/run/mysqld/mysqld.sock') as $sock) {
             if (file_exists($sock)) {
                 $socket = $sock;
                 break;

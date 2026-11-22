@@ -426,9 +426,15 @@ class core_conf {
     function generate_pjsip_transport_additional($ast_version) {
         global $db, $amp_conf;
 
-        $certlistfile = "/etc/pki/tls/certs/ca-bundle.crt";
-        if(isset($amp_conf['CERTLISTFILE'])) {
+        // the stored CERTLISTFILE while it exists; otherwise (unset, or a path of another
+        // platform, such as the CA bundle path of EL) the CA bundle of this platform
+        if (isset($amp_conf['CERTLISTFILE']) && $amp_conf['CERTLISTFILE'] !== '' && is_file($amp_conf['CERTLISTFILE'])) {
             $certlistfile = $amp_conf['CERTLISTFILE'];
+        } else {
+            if (!class_exists('TlaniaPlatform', false)) {
+                require_once '/usr/share/tlania/libs/TlaniaPlatform.class.php';
+            }
+            $certlistfile = TlaniaPlatform::get('file.ca_bundle');
         }
 
         $output1 = array();

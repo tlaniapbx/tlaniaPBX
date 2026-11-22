@@ -59,8 +59,9 @@ class tlaniapbx_conf {
   'AMPASTERISKWEBGROUP'    => array(CONF_TYPE_TEXT, 'asterisk'),
   'AMPASTERISKUSER'    => array(CONF_TYPE_TEXT, 'asterisk'),
   'AMPASTERISKGROUP'    => array(CONF_TYPE_TEXT, 'asterisk'),
-  'AMPDEVUSER'       => array(CONF_TYPE_TEXT, 'apache'),
-  'AMPDEVGROUP'    => array(CONF_TYPE_TEXT, 'apache'),
+  // NULL: the default comes from the platform layer ($platform_conf_defaults)
+  'AMPDEVUSER'       => array(CONF_TYPE_TEXT, null),
+  'AMPDEVGROUP'    => array(CONF_TYPE_TEXT, null),
 
   'ASTETCDIR'      => array(CONF_TYPE_DIR, '/etc/asterisk'),
   'ASTMODDIR'      => array(CONF_TYPE_DIR, '/usr/lib/asterisk/modules'),
@@ -108,6 +109,15 @@ class tlaniapbx_conf {
 
   // Music
   'AMPMPG123'      => array(CONF_TYPE_BOOL, true),
+  );
+
+  /** Legacy defaults that differ per platform: keyword => key of the Tlania platform layer
+   * (tlania-config-helpers). Read only when the setting is missing, so the stored values of an
+   * existing install never depend on the layer.
+   */
+  var $platform_conf_defaults = array(
+    'AMPDEVUSER'  => 'group.web',
+    'AMPDEVGROUP' => 'group.web',
   );
 
   /** $db_conf_store es el almacén interno residente de ajustes
@@ -179,6 +189,16 @@ class tlaniapbx_conf {
       $obj = new tlaniapbx_conf();
     }
     return $obj;
+  }
+
+  /** Value of a key of the Tlania platform layer. The class is loaded only from its
+   * root-owned location (install_amp runs this file as root); tests load it beforehand.
+   */
+  static function platform_get($key) {
+    if (!class_exists('TlaniaPlatform', false)) {
+      require_once '/usr/share/tlania/libs/TlaniaPlatform.class.php';
+    }
+    return TlaniaPlatform::get($key);
   }
 
   /** constructor de php4
@@ -388,7 +408,8 @@ class tlaniapbx_conf {
               break;
           default:
               if (!isset($this->conf[$key])) {
-                  $this->conf[$key] = $arr[1];
+                  $this->conf[$key] = isset($this->platform_conf_defaults[$key])
+                      ? self::platform_get($this->platform_conf_defaults[$key]) : $arr[1];
               } else {
                   $this->conf[$key] = trim($this->conf[$key]);
               }

@@ -179,7 +179,9 @@ $set['description'] = 'By default the DAHDi configuration module will NOT write 
 $set['type'] = CONF_TYPE_BOOL;
 $tlaniapbx_conf->define_conf_setting('DAHDIDISABLEWRITE',$set,true);
 
-$set['value'] = '/etc/init.d/dahdi';
+// root-owned wrapper that runs systemctl <verb> on the DAHDI unit (T14.7, D33); an install that
+// already has DAHDIEXEC keeps its stored value
+$set['value'] = '/usr/libexec/tlaniapbx/dahdi-service';
 $set['defaultval'] =& $set['value'];
 $set['readonly'] = 0;
 $set['hidden'] = 0;

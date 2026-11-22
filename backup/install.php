@@ -220,6 +220,10 @@ if (!array_key_exists('remotesshhost',$fields) && array_key_exists('command',$fi
 
 //migra los backups anteriores a 2.10
 if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
+    // TFTP directory of the "Full Backup" template: dir.tftp_root of the Tlania platform layer
+    if (!class_exists('TlaniaPlatform', false)) {
+        require_once '/usr/share/tlania/libs/TlaniaPlatform.class.php';
+    }
     // No sé cuál de estos hace falta, pero incluir functions.inc.php no funcionará al actualizar desde versiones anteriores, ya que la versión antigua
     // ya estará allí.
     $dir = dirname(__FILE__);
@@ -339,7 +343,7 @@ if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
     $temp['full']['exclude'][]    = '';
 
     $temp['full']['type'][]        = 'dir';
-    $temp['full']['path'][]        = '/tftpboot';
+    $temp['full']['path'][]        = TlaniaPlatform::get('dir.tftp_root');
     $temp['full']['exclude'][]    = '';
 
 

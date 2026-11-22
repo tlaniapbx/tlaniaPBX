@@ -9,6 +9,11 @@
 #    /etc/dahdi/modules, modprobe.d/dahdi.conf y wanpipe siguen siendo de root;
 #  - sin los ajustes del módulo (módulo no instalado) el hook no
 #    hace nada; como usuario normal DAHDIEXEC se ejecuta como antes.
+#  - DAHDIEXEC por defecto (T14.7, D33) es /usr/libexec/tlaniapbx/dahdi-service: ejecuta
+#    systemctl <verbo> sobre unit.dahdi de la capa de plataforma; acepta solo start, stop,
+#    restart, reload y status, rechaza todo lo demás con estado 2 sin ejecutar nada, y como
+#    root ignora TLANIA_PLATFORM_FILE. La capa viene del checkout hermano
+#    ../tlania-config_helpers (la prueba falla si no está).
 # Root se simula con unshare -r; chown es un stub que registra su argv.
 #
 # Usage: bash framework/tests/dahdiconfig_hook_test.sh
@@ -105,6 +110,59 @@ out=$(run_hook 1 start 'stop_asterisk_hook_dahdiconfig; chown_asterisk_hook_dahd
 [ -z "$out" ] && [ ! -e "$tmp/chown.log" ]
 check "module not installed (no DAHDIEXEC): start/stop/chown do nothing" $? "out: $out
   log: $(cat "$tmp/chown.log" 2>&1)"
+
+# --- envoltorio dahdi-service (DAHDIEXEC por defecto, T14.7) ------------------------------
+wrapper="${IPBX_TEST_DAHDI_SERVICE:-$here/../../dahdiconfig/bin/dahdi-service}"
+layer=$(cd "$here/../../.." && pwd)/tlania-config_helpers
+PSH=$layer/platform/platform.sh
+DATA=$layer/platform/platform.d/debian13.conf
+EL10=$layer/tests/fixtures/platform.d/test-el10.conf
+if [ ! -f "$PSH" ] || [ ! -f "$DATA" ] || [ ! -f "$EL10" ]; then
+	check "platform layer present: clone tlania-config_helpers next to tlaniaPBX ($layer)" 1
+elif [ ! -f "$wrapper" ]; then
+	check "dahdiconfig/bin/dahdi-service exists" 1
+else
+	printf '#!/bin/sh\necho "systemctl $*"\n' > "$stub/systemctl"; chmod 0755 "$stub/systemctl"
+	sed -e "s#/usr/share/tlania/platform.sh#$PSH#g" -e "s#/usr/bin/systemctl#$stub/systemctl#g" "$wrapper" > "$tmp/dahdi-service"
+	chmod 0755 "$tmp/dahdi-service"
+	cp "$DATA" "$tmp/deb.conf"; cp "$EL10" "$tmp/el.conf"
+	sed 's/^unit.dahdi=.*/unit.dahdi=evil/' "$DATA" > "$tmp/evil.conf"
+	chmod 0644 "$tmp/deb.conf" "$tmp/el.conf" "$tmp/evil.conf"
+	run_wrap() { # <as_root:0|1> <data file> args...
+		local r=$1 f=$2 o rc
+		shift 2
+		if [ "$r" = 1 ]; then
+			o=$(env TLANIA_PLATFORM_FILE="$f" $as_root sh "$tmp/dahdi-service" "$@" 2>"$tmp/wrap.err")
+		else
+			o=$(env TLANIA_PLATFORM_FILE="$f" $as_user sh "$tmp/dahdi-service" "$@" 2>"$tmp/wrap.err")
+		fi
+		rc=$?
+		printf '%s|%s' "$rc" "$o"
+	}
+	for v in start stop restart reload status; do
+		got=$(run_wrap 0 "$tmp/deb.conf" "$v")
+		[ "$got" = "0|systemctl $v dahdi.service" ]
+		check "dahdi-service $v: systemctl $v dahdi.service" $? "$got $(cat "$tmp/wrap.err")"
+	done
+	got=$(run_wrap 0 "$tmp/el.conf" stop)
+	[ "$got" = "0|systemctl stop dahdi.service" ]
+	check "dahdi-service: EL10 platform data, same unit" $? "$got"
+	got=$(run_wrap 0 "$tmp/evil.conf" start)
+	[ "$got" = "0|systemctl start evil.service" ]
+	check "dahdi-service: the unit comes from unit.dahdi of the platform data" $? "$got"
+	for bad in '' enable disable mask --help -h 'start;id' 'start stop' 'status x'; do
+		# shellcheck disable=SC2086  # word splitting gives the extra-argument cases
+		got=$(run_wrap 0 "$tmp/deb.conf" $bad)
+		[ "$got" = "2|" ] && grep -q 'usage' "$tmp/wrap.err"
+		check "dahdi-service refuses '$bad' (exit 2, usage, systemctl not run)" $? "$got $(cat "$tmp/wrap.err")"
+	done
+	got=$(run_wrap 0 "$tmp/missing.conf" start)
+	[[ $got == 2\|* ]] && [[ $got != *systemctl* ]]
+	check "dahdi-service: no platform data, exit 2 and systemctl not run" $? "$got"
+	got=$(run_wrap 1 "$tmp/evil.conf" start)
+	[[ $got != *evil* ]]
+	check "dahdi-service as root ignores TLANIA_PLATFORM_FILE" $? "$got"
+fi
 
 echo
 if [ $failures -gt 0 ]; then

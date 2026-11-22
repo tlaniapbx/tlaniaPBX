@@ -1389,9 +1389,12 @@ if(!$tlaniapbx_conf->conf_setting_exists('HTTPSPRIVATEKEY')) {
     $tlaniapbx_conf->set_conf_values(array('HTTPSPRIVATEKEY' => ''),true,true);
 }
 
+if (!class_exists('TlaniaPlatform', false)) {
+    require_once '/usr/share/tlania/libs/TlaniaPlatform.class.php';
+}
 if(!$tlaniapbx_conf->conf_setting_exists('CERTLISTFILE')) {
-    // CERTLISTFILE
-    $set['value'] = '/etc/pki/tls/certs/ca-bundle.crt';
+    // CERTLISTFILE: the CA bundle of the platform (file.ca_bundle of the Tlania platform layer)
+    $set['value'] = TlaniaPlatform::get('file.ca_bundle');
     $set['defaultval'] =& $set['value'];
     $set['options'] = '';
     $set['name'] = 'Certificate List file';
@@ -1402,7 +1405,7 @@ if(!$tlaniapbx_conf->conf_setting_exists('CERTLISTFILE')) {
     $set['readonly'] = 0;
     $tlaniapbx_conf->define_conf_setting('CERTLISTFILE',$set);
 } else {
-    $tlaniapbx_conf->set_conf_values(array('CERTLISTFILE' => '/etc/pki/tls/certs/ca-bundle.crt'),true,true);
+    $tlaniapbx_conf->set_conf_values(array('CERTLISTFILE' => TlaniaPlatform::get('file.ca_bundle')),true,true);
 }
 
 

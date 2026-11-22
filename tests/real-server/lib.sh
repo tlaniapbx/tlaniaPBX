@@ -8,16 +8,32 @@ PSTN_NUMBER=${PSTN_NUMBER:-5550100}; TRUNK=${TRUNK:-trunk2}
 IW=${TLANIA_INSTALL_DIR:-/root/tlania-install}; T45=$IW/t45; FP=$IW/ipbxweb/formpost.py
 U=https://127.0.0.1/admin/config.php
 W=$T45/w; mkdir -p $W; umask 077
-# Platform layer of the target: every distribution-specific name the stages use is set here, nowhere else.
-# OS=debian (Debian 13) or OS=el (AlmaLinux 10); anything else stops the stage instead of guessing.
+# Distribution-specific names the stages use are set here, nowhere else. OS=debian (Debian 13) or OS=el
+# (AlmaLinux 10); anything else stops the stage instead of guessing. On Debian with Tlania installed
+# they come from the platform layer of the target (/usr/share/tlania/platform.sh).
 OS=unknown; if [ -r /etc/os-release ]; then OS=$(. /etc/os-release; case " ${ID:-} ${ID_LIKE:-} " in
     *" debian "*) echo debian ;; *" rhel "*|*" fedora "*|*" centos "*) echo el ;; *) echo unknown ;; esac); fi
 case $OS in
-debian) MAILLOG=/var/log/mail.log; WEBMAIL_PKG=roundcube
-    CYR_MBOXLIST=/usr/lib/cyrus/bin/ctl_mboxlist; CYR_QUOTA=/usr/lib/cyrus/bin/quota
+debian) WEBMAIL_PKG=roundcube
+    if [ -r /usr/share/tlania/platform.sh ]; then
+        # Tlania installed: the names come from its platform layer (tlania-config-helpers, D42);
+        # the Cyrus tools live beside bin.reconstruct
+        # shellcheck source=/dev/null
+        . /usr/share/tlania/platform.sh
+        if ! { MAILLOG=$(platform_get file.mail_log) && APACHE_LOG=$(platform_get file.apache_error_log) &&
+            CYR_RECONSTRUCT=$(platform_get bin.reconstruct); }; then
+            echo "ABORT: the platform layer of the server (/usr/share/tlania/platform.sh) cannot be read"; exit 2
+        fi
+        CYR_BIN=${CYR_RECONSTRUCT%/*}
+        pkg_has() { platform_pkg_installed "$1"; }
+    else
+        # bare Debian 13 (no Tlania packages yet, e.g. the docker base): the same values, written here
+        MAILLOG=/var/log/mail.log; APACHE_LOG=/var/log/apache2/error.log; CYR_BIN=/usr/lib/cyrus/bin
+        pkg_has() { dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null | grep -qx installed; }
+    fi
+    CYR_MBOXLIST=$CYR_BIN/ctl_mboxlist; CYR_QUOTA=$CYR_BIN/quota
     # php-fpm pool tlania (php_admin_value[error_log]), the FPM master, Apache (all vhosts), tlaniaPBX
-    WEBLOGS=(/var/log/tlania-php/error.log /var/log/php*-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
-    pkg_has() { dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null | grep -qx installed; } ;;
+    WEBLOGS=(/var/log/tlania-php/error.log /var/log/php*-fpm.log "$APACHE_LOG" /var/log/asterisk/tlaniapbx.log) ;;
 el) MAILLOG=/var/log/maillog; WEBMAIL_PKG=roundcubemail
     CYR_MBOXLIST=ctl_mboxlist; CYR_QUOTA=cyr_quota
     WEBLOGS=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/asterisk/tlaniapbx.log)

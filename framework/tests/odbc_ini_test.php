@@ -4,6 +4,12 @@
  * cadenas de resultado, modos de archivo y el respaldo in situ usado cuando el
  * directorio de odbc.ini no es escribible pero el archivo sí.
  *
+ * Driver and socket (T14.7, spike S-DB): the platform layer's file.odbc_mariadb_driver and
+ * file.mariadb_socket are probed first, then the former candidates; without any driver file the
+ * DSN names the driver unixODBC registers on Debian 13, "MariaDB Unicode". The layer comes from
+ * the sibling checkout ../tlania-config_helpers (in-process, values injected through
+ * $GLOBALS['TLANIA_PLATFORM']); the test fails when that checkout is missing.
+ *
  * Usage: php framework/tests/odbc_ini_test.php
  * Ejecútela como usuario normal (root ignora los permisos de directorio).
  * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
@@ -11,6 +17,13 @@
 
 error_reporting(E_ALL);
 function out($text) { echo "  out: $text\n"; }
+$layer = dirname(__DIR__, 3).'/tlania-config_helpers/platform';
+if (!is_file("$layer/TlaniaPlatform.class.php") || !is_file("$layer/platform.d/debian13.conf")) {
+	echo "FAIL: platform layer missing: clone tlania-config_helpers next to tlaniaPBX ($layer)\n";
+	exit(1);
+}
+require_once "$layer/TlaniaPlatform.class.php";
+$GLOBALS['TLANIA_PLATFORM_FILE'] = "$layer/platform.d/debian13.conf";
 require_once __DIR__.'/../libtlaniapbx.install.php';
 
 $failures = 0;
@@ -110,6 +123,34 @@ file_put_contents("$dir/fail.ini", $original);
 $ok = function_exists('install_odbc_ini_write_in_place')
 	&& install_odbc_ini_write_in_place("$dir/fail.ini", $new, $original);
 check("in place, default writer: written and verified", $ok === true && file_get_contents("$dir/fail.ini") === $new);
+
+// T14.7 / S-DB: driver and socket from the platform layer first
+$legacy = array_filter(array('/usr/lib64/libmaodbc.so', '/usr/lib/libmaodbc.so', '/usr/lib64/mariadb/libmaodbc.so'), 'file_exists');
+$layerdrv = TlaniaPlatform::get('file.odbc_mariadb_driver');
+check("layer: Debian driver path is the odbc-mariadb one", $layerdrv === '/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so', $layerdrv);
+touch("$dir/libmaodbc.so");
+touch("$dir/mysqld.sock");
+$GLOBALS['TLANIA_PLATFORM'] = array('file.odbc_mariadb_driver' => "$dir/libmaodbc.so", 'file.mariadb_socket' => "$dir/mysqld.sock");
+$local = array('AMPDBHOST' => 'localhost', 'AMPDBNAME' => 'asterisk');
+$r = install_odbc_ini($local, "$dir/layer.ini");
+$content = (string)@file_get_contents("$dir/layer.ini");
+check("layer driver present: Driver = the layer path", $r === 'added' && substr_count($content, "Driver = $dir/libmaodbc.so\n") === 2, $content);
+check("layer socket present: Socket = the layer path", substr_count($content, "Socket = $dir/mysqld.sock\n") === 2, $content);
+unlink("$dir/libmaodbc.so");
+unlink("$dir/mysqld.sock");
+$r = install_odbc_ini($local, "$dir/fallback.ini");
+$content = (string)@file_get_contents("$dir/fallback.ini");
+if ($legacy) {
+	$first = reset($legacy);
+	check("layer driver absent: the first existing former candidate", strpos($content, "Driver = $first\n") !== false, $content);
+} else {
+	check("no driver file at all: Driver = MariaDB Unicode (the name odbc-mariadb registers)",
+		$r === 'added' && substr_count($content, "Driver = MariaDB Unicode\n") === 2, $content);
+}
+$r = install_odbc_ini($conf, "$dir/remote.ini");
+$content = (string)@file_get_contents("$dir/remote.ini");
+check("remote host: Port = 3306, no Socket line (unchanged)", strpos($content, "Port = 3306\n") !== false && strpos($content, 'Socket') === false, $content);
+unset($GLOBALS['TLANIA_PLATFORM']);
 
 array_map('unlink', glob("$dir/{,.}*.ini*", GLOB_BRACE));
 rmdir($dir);

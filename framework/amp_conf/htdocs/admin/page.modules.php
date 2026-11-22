@@ -12,7 +12,7 @@ if (!isset($amp_conf['AMPEXTERNPACKAGES']) || ($amp_conf['AMPEXTERNPACKAGES'] !=
 	define('EXTERNAL_PACKAGE_MANAGEMENT', 1);
 }
 // Tlania T3.2: sin repositorio de módulos (MODULE_REPO vacío, el valor por defecto) la
-// consulta en línea está desactivada: los módulos se actualizan con dnf.
+// consulta en línea está desactivada: los módulos se actualizan con apt.
 define('MODULE_REPO_DISABLED', trim((string)$amp_conf['MODULE_REPO']) === '');
 
 // Manejar el postback ajax de actualizar el array de correos de actualizaciones en línea y el estado
@@ -1232,7 +1232,7 @@ function displayRepoSelect($buttons,$modify_notification='') {
   $tooltip .= __(" The modules in the Extended repository are less common and may receive lower levels of support. The Unsupported repository has modules that are not supported by the TlaniaPBX team but may receive some level of support by the authors.").' ';
   $tooltip .= __("The Commercial repository is reserved for modules that are available for purchase and commercially supported.").' ';
   if (MODULE_REPO_DISABLED) {
-      echo "<div class='notification is-info is-light'>".__("Online module updates are disabled: modules are updated with dnf.")."</div>\n";
+      echo "<div class='notification is-info is-light'>".__("Online module updates are disabled: modules are updated with apt.")."</div>\n";
       echo $modify_notification;
       echo $button_display;
       return;
