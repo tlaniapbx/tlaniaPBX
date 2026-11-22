@@ -1423,6 +1423,55 @@ case 'off':
 
 }
 
+/** Estado de tlaniapbx_settings para install_amp: false si la tabla no se puede leer; si no,
+ *  array('present' => palabras clave guardadas, 'missing' => las de initial_settings.csv que faltan,
+ *  'initialized' => true solo si no falta ninguna). commit_conf_settings() escribe un REPLACE por
+ *  ajuste con autocommit: un install_amp matado a mitad de camino (corte de luz, kill -9) deja la
+ *  tabla vacía o a medio llenar, y la ejecución siguiente debe tratarla como no inicializada
+ *  (antes un count(*) >= 5 la daba por inicializada y fallaba con "Unknown Setting").
+ */
+function tlaniapbx_settings_state() {
+    global $db;
+
+    $present = $db->getCol("SELECT keyword FROM tlaniapbx_settings");
+    if (DB::IsError($present) || !is_array($present)) {
+        return false;
+    }
+    $wanted = array();
+    // relativo como en tlaniapbx_settings_init(): install_amp hace chdir(__DIR__)
+    foreach (file('initial_settings.csv') as $line) {
+        $row = str_getcsv($line, ',', '"', '\\');
+        if (isset($row[1]) && $row[1] !== '') {
+            $wanted[] = $row[1];
+        }
+    }
+    $missing = array_values(array_diff($wanted, $present));
+    return array('present' => $present, 'missing' => $missing, 'initialized' => empty($missing));
+}
+
+/** --set-tlaniapbx-settings: pasa a tlaniapbx_settings los valores de amportal.conf, solo de las
+ *  palabras clave que no estaban guardadas antes de esta ejecución ($present): un valor que ya
+ *  existía (de una instalación completa o de una ejecución anterior interrumpida) nunca se pisa.
+ *  Devuelve las palabras clave establecidas.
+ */
+function tlaniapbx_settings_import($amp_conf_file, $present) {
+    $tlaniapbx_conf =& tlaniapbx_conf::create();
+    $present = array_flip($present);
+    $set = array();
+    foreach ($amp_conf_file as $keyword => $value) {
+        if (isset($present[$keyword])) {
+            out("tlaniapbx setting [$keyword] already stored, kept");
+        } elseif ($tlaniapbx_conf->conf_setting_exists($keyword)) {
+            $tlaniapbx_conf->set_conf_values(array($keyword => $value),true,true);
+            out("tlaniapbx setting [$keyword] set to [$value]");
+            $set[] = $keyword;
+        } else {
+            out("tlaniapbx setting [$keyword] DOES NOT EXIST, can't set to [$value]");
+        }
+    }
+    return $set;
+}
+
 /** Asegurar que /etc/odbc.ini defina los DSN de unixODBC a
  *  los que apunta res_odbc.conf: core genera res_odbc_additional.conf con las
  *  conexiones "asterisk" (dsn "asterisk") y "asteriskcdrdb" (dsn "MySQL-asteriskcdrdb"), que

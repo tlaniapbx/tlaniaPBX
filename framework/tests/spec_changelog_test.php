@@ -15,7 +15,9 @@ function check($name, $ok, $detail = '') {
 }
 check('debian/changelog exists', is_file($cl));
 $out = array();
-exec('dpkg-parsechangelog -l '.escapeshellarg($cl).' --all -S Version 2>&1', $out, $rc);
+// --format rfc822: with the default dpkg format, --all -S Version prints only the newest entry
+exec('dpkg-parsechangelog -l '.escapeshellarg($cl).' --all --format rfc822 -S Version 2>&1', $out, $rc);
+$out = array_values(array_filter($out, 'strlen'));
 check('dpkg-parsechangelog reads every entry', $rc === 0 && count($out) > 0, implode("\n  ", $out));
 $versions = $rc === 0 ? $out : array();
 $sorted = true;

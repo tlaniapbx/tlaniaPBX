@@ -1863,14 +1863,17 @@ if (!isset($version)) {
     }
 }
 
-// Comprobar si tlaniapbx_settings existe y se ha inicializado; si tiene
-// menos de unos 5 ajustes (y eso probablemente es
-// muy poco), algo está mal, así que asumir que
-// no existe.
+// Comprobar si tlaniapbx_settings existe y se ha inicializado: solo cuenta como inicializada
+// si guarda todas las palabras clave de initial_settings.csv. Un install_amp matado a mitad de
+// camino (corte de luz, kill -9) la deja vacía o a medio llenar; entonces esta ejecución toma
+// el camino "not initialized yet" (valores de amportal.conf) y tlaniapbx_settings_init() completa
+// los valores por defecto que falten sin tocar los guardados, en una sola ejecución.
 //
-$sql = "SELECT count(*) FROM tlaniapbx_settings";
-$num_settings = $db->getOne($sql);
-$force_amportal_conf = DB::IsError($num_settings) || $num_settings < 5;
+$settings_state = tlaniapbx_settings_state();
+$force_amportal_conf = $settings_state === false || !$settings_state['initialized'];
+if ($settings_state !== false && $settings_state['present'] && $force_amportal_conf) {
+    out("tlaniapbx_settings incomplete (".count($settings_state['missing'])." of the initial settings missing, an interrupted run?): completing it");
+}
 
 // **** Copiar archivos
 
@@ -2208,15 +2211,8 @@ if($language!="") {
 //
 if ($set_tlaniapbx_settings && $force_amportal_conf) {
     out("Setting tlaniapbx settings from " . AMP_CONF);
-    $tlaniapbx_conf =& tlaniapbx_conf::create();
-    foreach ($amp_conf_file as $keyword => $value) {
-        if ($tlaniapbx_conf->conf_setting_exists($keyword)) {
-            $tlaniapbx_conf->set_conf_values(array($keyword => $value),true,true);
-            out("tlaniapbx setting [$keyword] set to [$value]");
-        } else {
-            out("tlaniapbx setting [$keyword] DOES NOT EXIST, can't set to [$value]");
-        }
-    }
+    // solo las palabras clave que faltaban antes de esta ejecución: un valor guardado no se pisa
+    tlaniapbx_settings_import($amp_conf_file, $settings_state === false ? array() : $settings_state['present']);
 } else {
     //Estamos aquí principalmente por el bug #6159.
     //Significa que lo están instalando en CentOS manualmente, así que las comprobaciones de arriba fallan
