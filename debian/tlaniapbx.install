@@ -6,3 +6,4 @@ framework/amp_conf/bin/tlaniapbx_engine usr/libexec/tlaniapbx
 usr/libexec/tlaniapbx/post-install-amp usr/libexec/tlaniapbx
 usr/libexec/tlaniapbx/run-install-amp usr/libexec/tlaniapbx
 usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron usr/share/tlania/post-install-amp.d
+usr/share/tlania/post-install-amp.d/90-tlania-module-sync usr/share/tlania/post-install-amp.d

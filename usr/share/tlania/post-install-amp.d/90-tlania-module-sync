@@ -1,0 +1,18 @@
+#!/bin/sh
+# 90-tlania-module-sync: post-install-amp hook of tlaniapbx (run as root, after a successful
+# install_amp, by run-install-amp and by tlania-firstboot). In one dpkg run the tlania-framework
+# trigger is processed before the tlaniapbx-install-amp trigger, so a module whose SQL needs
+# an account that install_amp creates (asteriskuser) stays pending in that pass. Running the
+# framework module pass again here applies it in the same run (and at first boot when
+# install_amp was deferred). Nothing happens when tlania-framework is not installed; the pass
+# is idempotent and never fails the caller.
+# The seam TLANIA_MODULE_SYNC is honoured only with TLANIA_SCRIPTLET_TEST=1
+# (tests/post_install_amp_test.sh).
+set -u
+SYNC=/usr/sbin/tlania-module-sync
+if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
+    SYNC=${TLANIA_MODULE_SYNC:-$SYNC}
+fi
+[ -x "$SYNC" ] || exit 0
+"$SYNC" || true
+exit 0

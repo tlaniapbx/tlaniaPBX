@@ -1,3 +1,11 @@
+tlaniapbx (2.12.0.28) trixie; urgency=medium
+
+  * post-install-amp hook 90-tlania-module-sync: runs the tlania-framework module
+    pass after install_amp, so a module whose SQL needs the asteriskuser account
+    is applied in the same dpkg run (and at first boot when install_amp waited).
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sun, 22 Nov 2026 12:30:45 -0600
+
 tlaniapbx (2.12.0.27) trixie; urgency=medium
 
   * First Debian package (Phase 15, T15.4a). Version 2.12.0.27 continues the

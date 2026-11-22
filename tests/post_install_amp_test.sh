@@ -90,6 +90,19 @@ out=$(env -u TLANIA_SCRIPTLET_TEST TLANIA_POST_INSTALL_AMP_DIR=/evil TLANIA_POST
 # php and runuser (records its arguments and whether /dev/tty is reachable); the hook runs on
 # a pseudo terminal (script). TLANIA_BACKUP_CRON_CONF is a seam honoured only with
 # TLANIA_SCRIPTLET_TEST=1.
+# 90-tlania-module-sync: a module whose SQL needs an account install_amp creates (asteriskuser)
+# stays pending in the framework pass of the same dpkg run; this hook runs the pass again after
+# install_amp (T15.2c). It calls tlania-module-sync when installed and is silent otherwise.
+mhook=$here/../usr/share/tlania/post-install-amp.d/90-tlania-module-sync
+mkdir -p "$tmp/mbin"
+printf '#!/bin/sh\necho "sync $*" >> "%s/msync.log"\nexit 1\n' "$tmp" > "$tmp/mbin/tlania-module-sync"
+chmod +x "$tmp/mbin/tlania-module-sync"
+rm -f "$tmp/msync.log"
+out=$(PATH="$tmp/mbin:$PATH" TLANIA_SCRIPTLET_TEST=1 TLANIA_MODULE_SYNC="$tmp/mbin/tlania-module-sync" sh "$mhook" 2>&1); rc=$?
+[ "$rc" = 0 ] && [ "$(cat "$tmp/msync.log" 2>/dev/null)" = "sync " ] \
+    && ok "module-sync hook: runs the framework pass once, never fails the caller" || bad "module-sync hook rc $rc: $out / $(cat "$tmp/msync.log" 2>/dev/null)"
+out=$(TLANIA_SCRIPTLET_TEST=1 TLANIA_MODULE_SYNC="$tmp/none/tlania-module-sync" sh "$mhook" 2>&1); rc=$?
+[ "$rc" = 0 ] && [ -z "$out" ] && ok "module-sync hook: framework not installed: silent, exit 0" || bad "module-sync hook without the tool rc $rc: $out"
 bhook=$here/../usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron
 mkdir -p "$tmp/hbin"
 printf '#!/bin/sh\nexit 0\n' > "$tmp/hbin/getent"
@@ -128,10 +141,12 @@ if deb_open; then
         || bad "deb: runner entry: $(deb_entry /usr/libexec/tlaniapbx/post-install-amp)"
     [ "$(deb_entry /usr/share/tlania/post-install-amp.d)" = "drwxr-xr-x root/root" ] \
         && ok "deb: hook directory root:root 0755" || bad "deb: hook directory: $(deb_entry /usr/share/tlania/post-install-amp.d)"
-    # exactly one hook of its own (the backup cron restore); the others belong to other packages
+    # exactly its own hooks (backup cron restore, module pass after install_amp); the others
+    # belong to other packages
     hooks=$(awk '$3 ~ "^/usr/share/tlania/post-install-amp.d/." { print $1, $2, $3 }' "$DEB_LIST")
-    [ "$hooks" = "-rwxr-xr-x root/root /usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron" ] \
-        && ok "deb: the directory ships exactly its own hook 20-tlaniapbx-backup-cron root:root 0755" \
+    [ "$hooks" = "-rwxr-xr-x root/root /usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron
+-rwxr-xr-x root/root /usr/share/tlania/post-install-amp.d/90-tlania-module-sync" ] \
+        && ok "deb: the directory ships exactly its hooks 20-tlaniapbx-backup-cron and 90-tlania-module-sync root:root 0755" \
         || bad "deb: hook directory content: ${hooks:-(empty)}"
     deb_cat /usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron \
         | cmp -s - "$here/../usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron" \
