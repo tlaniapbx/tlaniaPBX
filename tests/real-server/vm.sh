@@ -25,8 +25,9 @@ if [ -n "${SSHPASS_FILE:-}" ]; then
     SSHPASS=$(head -n1 "$SSHPASS_FILE")
 fi
 [ -n "${SSHPASS:-}" ] || { echo "set SSHPASS_FILE (or export SSHPASS) first"; exit 2; }; export SSHPASS
-# SIPp is built from this pinned release on both platforms: Debian's sip-tester 3.7.3 links wolfSSL and its TLS
-# client fails the handshake against an OpenSSL server (Asterisk), which stage 06 needs; EL has no package at all.
+# SIPp is built from this pinned release on both platforms: Debian 13's sip-tester (1:3.7.3-2) has PCAP but its TLS
+# is wolfSSL (libwolfssl42t64), whose client fails the handshake against an OpenSSL server (Asterisk), which
+# stage 06 needs; EL has no package at all.
 SIPP_VER=3.7.3; SIPP_SHA256=f7cf9ced5e2915c6aa8d88b48a32869ce5bc1f23b0b8da0de4df928db4925bf7
 # shellcheck disable=SC2206  # VMSSHOPTS is a list of ssh options on purpose
 SSHO=(-o PubkeyAuthentication=no ${VMSSHOPTS:-})
@@ -39,16 +40,17 @@ push() {
         K=$(mktemp -d); cp "$H/../../../tlania-security/setup/usr/src/portknock-client-sample/portknock-client.go" "$K/sample.go" 2>/dev/null &&
         sed -i 's/^func main() {/func sampleMain() {/' "$K/sample.go" && cp "$H/portknock/knockgen.go" "$K/" &&
         printf 'module knockgen\ngo 1.21\n' > "$K/go.mod" && (cd "$K" && CGO_ENABLED=0 go build -o knockgen .) || { rm -rf "$K"; K=""; }; fi
-    rsh 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && rcp -r "$H"/*.sh "$H"/*.py "$H/xml" ${K:+$K/knockgen} "$VMUSER@$VM:/tmp/t45push/" || return 9
+    # the stage 03 call scenario uac_call.xml is shared with tests/sipp/ and lives there
+    rsh 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && rcp -r "$H"/*.sh "$H"/*.py "$H/xml" "$H/../sipp/uac_call.xml" ${K:+$K/knockgen} "$VMUSER@$VM:/tmp/t45push/" || return 9
     [ -n "$K" ] && rm -rf "$K"
-    root "mkdir -p $LAB/t45/xml && cd /tmp/t45push && install -m700 *.sh $LAB/t45/ && install -m600 *.py $LAB/t45/ && install -m600 xml/* $LAB/t45/xml/ && { [ ! -f knockgen ] || install -m700 knockgen $LAB/t45/; } && rm -rf /tmp/t45push"
+    root "mkdir -p $LAB/t45/xml && cd /tmp/t45push && install -m700 *.sh $LAB/t45/ && install -m600 *.py $LAB/t45/ && install -m600 xml/* uac_call.xml $LAB/t45/xml/ && { [ ! -f knockgen ] || install -m700 knockgen $LAB/t45/; } && rm -rf /tmp/t45push"
 }
 setup() { # build dependencies and the tools the stages call, from the server's own package manager
     root "[ -x $LAB/t45/sipp-$SIPP_VER/sipp ]" && return 0
     local T; T=$(mktemp -d)
     curl -sSL -o "$T/sipp.tar.gz" "https://github.com/SIPp/sipp/releases/download/v$SIPP_VER/sipp-$SIPP_VER.tar.gz" || { rm -rf "$T"; return 9; }
     echo "$SIPP_SHA256  $T/sipp.tar.gz" | sha256sum -c --quiet - || { echo "sipp tarball: SHA-256 mismatch"; rm -rf "$T"; return 9; }
-    rsh 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && rcp "$T/sipp.tar.gz" "$VMUSER@$VM:/tmp/t45push/"; rm -rf "$T"
+    rsh 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && rcp "$T/sipp.tar.gz" "$VMUSER@$VM:/tmp/t45push/" || { rm -rf "$T"; return 9; }; rm -rf "$T"
     root "set -e; mkdir -p $LAB/t45; cd $LAB/t45
 if command -v apt-get >/dev/null; then export DEBIAN_FRONTEND=noninteractive; apt-get -qq update
   apt-get -y -qq install --no-install-recommends cmake make g++ libssl-dev libpcap-dev libncurses-dev python3 sqlite3 curl openssl iproute2 procps >/dev/null

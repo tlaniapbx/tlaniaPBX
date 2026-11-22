@@ -58,8 +58,8 @@ Orden de la batería (el predeterminado de `vm.sh`): `setup 00 01 02 03 04 05 06
 
 | Etapa | Contenido |
 |---|---|
-| setup | Instala con el gestor de paquetes del servidor (`apt-get` en Debian, `dnf` en EL) las dependencias de compilación y las herramientas que usan las etapas, y compila SIPp 3.7.3 desde el tarball fijado (SHA-256 comprobado en local) |
-| 00 | Marca de inicio (ventana de la etapa 10) y comprobación de SIPp; informa si Tlania está instalado |
+| setup | Instala con el gestor de paquetes del servidor (`apt-get` en Debian, `dnf` en EL) las dependencias de compilación y las herramientas que usan las etapas, compila SIPp 3.7.3 desde el tarball fijado (SHA-256 comprobado en local) y sube las etapas y los escenarios XML (incluido `../sipp/uac_call.xml`, el de la etapa 03) |
+| 00 | Marca de inicio (época en `t45/start`, ventana de la etapa 10; en Debian también se escribe en el journal con la etiqueta `tlania-battery`) y comprobación de SIPp; informa si Tlania está instalado |
 | 01 | Extensiones GUITEST 7901-7903 y 7905-7907 creadas por la GUI de tlaniaPBX (7904 queda libre para un teléfono físico: `PHONE_EXT`, que ninguna etapa crea, cambia ni borra) |
 | 02 | Registro con autenticación y rechazo de clave errónea |
 | 03 | Llamada interna, CDR/CEL y grabación |
@@ -68,7 +68,7 @@ Orden de la batería (el predeterminado de `vm.sh`): `setup 00 01 02 03 04 05 06
 | 06 | TLS, SRTP, WebRTC (WSS), AMI, IAX2 |
 |  — | `webrtc/run.sh` (en su máquina, no en el servidor): WebRTC con un navegador real, registra la 7906 por WSS y llama al `*43` comprobando ICE y DTLS-SRTP; necesita chromium y node, y las etapas `00 01` hechas |
 | 11 | Servicios (`T11="xmpp_pk mail fw f2b backup reports agenda endpoint panel rec"`) |
-| 10 | Plataforma (`10_platform.sh`): 0 unidades systemd fallidas, 0 rechazos nuevos del control de acceso obligatorio desde la etapa 00 (EL: SELinux enforcing y AVC en `audit.log`; Debian: líneas `apparmor="DENIED"` en el journal del kernel) y directorios del sistema propiedad de root |
+| 10 | Plataforma (`10_platform.sh`): imprime `systemctl --failed` y exige 0 unidades fallidas y estado `running`; 0 rechazos nuevos del control de acceso obligatorio desde la marca de la etapa 00 (EL: SELinux enforcing y AVC/USER_AVC en `audit.log`; Debian: AppArmor habilitado, resumen de modos de `aa-status`, registros `apparmor="DENIED"` en `journalctl -k` y, si auditd está instalado, en `/var/log/audit/audit.log`, agrupados por perfil y operación); directorios del sistema propiedad de root |
 | 09 | Limpieza: borra todo lo GUITEST por la GUI y verifica que no quede nada |
 
 **Fax (TD-17), aparte:** el módulo `fax` no se empaqueta todavía (TD-55). `fax_td17.sh <árbol tlaniaPBX>`
@@ -99,9 +99,10 @@ y PCAP (`-DUSE_SSL=1 -DUSE_PCAP=1`), como antes en EL. El audio de prueba sigue 
 | `dnf -y install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++` (`vm.sh`, setup) | `apt-get install cmake make g++ libssl-dev libpcap-dev libncurses-dev` más `python3 sqlite3 curl openssl iproute2 procps`, que un servidor Debian mínimo no trae |
 | "EPEL no trae `sipp`" (`vm.sh`) | Existe `sip-tester`, descartado por su TLS con wolfSSL (ver arriba); se compila el tarball fijado, ahora con SHA-256 |
 | `VMUSER` con valor por defecto del laboratorio; `SSHPASS` solo por variable (`vm.sh`) | `VM` y `VMUSER` obligatorias; contraseña desde `SSHPASS_FILE` (o `SSHPASS`); `VMPORT` y `VMSSHOPTS` opcionales |
-| `grep -c denied /var/log/audit/audit.log` (`00_start.sh`) | Cuenta de `apparmor="DENIED"` en `journalctl -k -b` |
-| AVC de `audit.log` desde la marca de inicio (`10_selinux.sh`) | `10_platform.sh`: `journalctl -k --since @inicio`, líneas `apparmor="DENIED"` (decisión D32: AppArmor tal como lo entrega Debian) |
-| `getenforce` (`10_selinux.sh`) | Sin equivalente: no hay modo enforcing que exigir. Se comprueba que AppArmor esté habilitado (`/sys/module/apparmor/parameters/enabled`); si no lo está (contenedor), la cuenta queda como `SKIP` visible, no como `PASS` |
+| `grep -c denied /var/log/audit/audit.log` (`00_start.sh`) | La marca de inicio se escribe también en el journal (`logger -t tlania-battery`); cuenta informativa de `apparmor="DENIED"` en `journalctl -k -b` y en `audit.log` si existe |
+| AVC de `audit.log` desde la marca de inicio (`10_selinux.sh`) | `10_platform.sh`: registros `apparmor="DENIED"` en `journalctl -k --since @inicio` y, cuando auditd está instalado (entonces recibe él los registros de auditoría del kernel en lugar del log del kernel), en `audit.log` desde la marca; agrupados por perfil y operación (decisión D32: AppArmor tal como lo entrega Debian). En un contenedor no hay log del kernel propio: sin auditd la cuenta queda como `SKIP` visible |
+| `getenforce` (`10_selinux.sh`) | Sin modo enforcing que exigir: se exige que AppArmor esté habilitado (`/sys/module/apparmor/parameters/enabled`; `FAIL` en un servidor, `SKIP` en un contenedor, que comparte el kernel del anfitrión) y se imprime el resumen de modos de `aa-status` (o de `/sys/kernel/security/apparmor/profiles` si `aa-status` no está instalado) |
+| La ventana de AVC de `audit.log` leía el campo de los milisegundos (`awk -F'[(:.]'`, `$3`) en lugar de la época: ninguna denegación entraba nunca en la cuenta (`10_selinux.sh`, también en EL) | Las dos plataformas toman la época de `msg=audit(ÉPOCA.ms:serie)` |
 | La etapa 10 solo imprimía cifras: `audit.log` ausente daba "0 AVC" | Las dos plataformas usan `check`; sin evidencia (log ilegible, falta la marca de 00) la etapa falla |
 | — (no existía) | Nueva comprobación en las dos plataformas: 0 unidades systemd fallidas y estado `running` |
 | `/etc/sasl2` entre los directorios propiedad de root (`10_selinux.sh`) | Se mantiene (se omite si no existe); se añaden `/etc/apache2` y `/etc/php` |
@@ -112,6 +113,8 @@ y PCAP (`-DUSE_SSL=1 -DUSE_PCAP=1`), como antes en EL. El audio de prueba sigue 
 | `rpm -q roundcubemail` (`11_services.sh`) | `dpkg-query` del paquete `roundcube` |
 | Tipo SELinux de la grabación subida distinto de `*tmp_t` (`11_services.sh`) | Sin SELinux: se comprueba que el usuario `asterisk` pueda leer el archivo (misma intención, misma cuenta) |
 | Mensajes "dnf install flite/roundcubemail" en los `SKIP` (`11_services.sh`) | Mensajes neutros con el nombre del paquete |
+| `uac_call.xml` de la etapa 03 no se subía (estaba en el servidor de referencia de ejecuciones anteriores) (`vm.sh`) | `vm.sh` lo sube desde `tests/sipp/` a `t45/xml/` |
+| Los logs vigilados que no existen se ignoran en silencio (`11_services.sh`) | Nueva comprobación: el log de errores del servidor web de la plataforma existe (`/var/log/apache2/error.log` en Debian, `/var/log/httpd/ssl_error_log` en EL) |
 | `/var/log/maillog` (`fax_td17.sh`) | `/var/log/mail.log` (lo escribe rsyslog, decisión D31) |
 | `restorecon` tras copiar el módulo fax (`fax_td17.sh`) | No-op: el error se descarta y no hay SELinux |
 | Unidades `postfix`, `cyrus-imapd`, `saslauthd`, `fail2ban` (`11_services.sh`) | Mismos nombres en Debian; sin cambio |
@@ -125,17 +128,32 @@ Línea base EL10: AlmaLinux 10 con SELinux enforcing, 2026-11
 
 | Etapa | EL10 (referencia) | Debian 13 (esperado) | Diferencia |
 |---|---|---|---|
-| 00 | sin verificaciones | sin verificaciones | Cuenta informativa de AppArmor en lugar de `audit.log` |
+| 00 | sin verificaciones | sin verificaciones | Marca en el journal y cuenta informativa de AppArmor en lugar de `audit.log` |
 | 01 | sin verificaciones (crea extensiones) | igual | — |
 | 02 | 5/5 | 5/5 | — |
 | 03 | 3/3 | 3/3 | — |
 | 04 | sin cifra publicada | igual que EL | — |
 | 05 | 26/26 | 26/26 | — |
 | 06 | 13/13 | 13/13 | Requiere el SIPp compilado con OpenSSL (ver arriba) |
-| 11 | 186/186 | 186/186 | El tipo SELinux de la grabación se sustituye por la lectura como `asterisk` (1 por 1); el webmail depende de cómo se empaquete `roundcube` en Debian |
-| 10 | 0 AVC y directorios de root (solo impreso) | 3/3 en un servidor (unidades, AppArmor, directorios); 2/2 + 1 `SKIP` en un contenedor sin AppArmor | El modo SELinux enforcing no tiene equivalente en Debian; en EL la etapa da ahora 4/4 (se añade la de unidades) |
+| 11 | 186/186 | 187/187 | Nueva comprobación de que existe el log de errores del servidor web (EL: 187/187 también); el tipo SELinux de la grabación se sustituye por la lectura como `asterisk` (1 por 1); el webmail depende de cómo se empaquete `roundcube` en Debian |
+| 10 | 0 AVC y directorios de root (solo impreso) | 4/4 en un servidor (unidades, AppArmor habilitado, 0 denegaciones, directorios); en un contenedor sin auditd 2/2 + 2 `SKIP` (AppArmor habilitado y denegaciones) | En EL la etapa da ahora 4/4 (unidades, enforcing, AVC, directorios) |
 | 09 | sin verificaciones | igual | — |
 
-Ensayo contra el contenedor `tlania/base:deb13` (solo la plataforma, sin paquetes de
-Tlania): `setup`, `00` y `10` pasan (10: 2/2 + 1 `SKIP` de AppArmor); 01-06, 09 y 11
-terminan con `ABORT` y código 3 hasta que existan los paquetes Debian de Tlania.
+Ensayo contra un contenedor systemd de `tlania/base:deb13-clean` (solo la plataforma, sin
+paquetes de Tlania): `setup`, `00` y `10` pasan (10: 2/2 + 2 `SKIP`); 01-06, 09 y 11
+terminan con `ABORT` y código 3.
+
+## Controles negativos de la etapa 10
+
+Una etapa que no puede fallar no prueba nada. Después de `00`, en el servidor (o en un
+contenedor de prueba):
+
+```sh
+# una denegación con fecha posterior a la marca (si auditd no está instalado, en un contenedor
+# basta con crear /var/log/audit/audit.log; en un servidor sin auditd sirve
+# printf '<5>apparmor="DENIED" operation="open" profile="prueba" ...\n' > /dev/kmsg)
+printf 'type=AVC msg=audit(%s.100:77): apparmor="DENIED" operation="open" class="file" profile="/usr/sbin/prueba" name="/etc/shadow"\n' "$(date +%s)" >> /var/log/audit/audit.log
+systemd-run --unit=prueba-fallida /bin/false     # una unidad transitoria fallida
+./10_platform.sh   # FAIL de "0 failed units" y de "0 new DENIED records" con "1 denials" y su grupo perfil/operación
+systemctl reset-failed prueba-fallida            # y quitar la línea añadida al audit.log
+```

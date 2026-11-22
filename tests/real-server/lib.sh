@@ -34,9 +34,9 @@ debian) WEBMAIL_PKG=roundcube
     CYR_MBOXLIST=$CYR_BIN/ctl_mboxlist; CYR_QUOTA=$CYR_BIN/quota
     # php-fpm pool tlania (php_admin_value[error_log]), the FPM master, Apache (all vhosts), tlaniaPBX
     WEBLOGS=(/var/log/tlania-php/error.log /var/log/php*-fpm.log "$APACHE_LOG" /var/log/asterisk/tlaniapbx.log) ;;
-el) MAILLOG=/var/log/maillog; WEBMAIL_PKG=roundcubemail
+el) MAILLOG=/var/log/maillog; WEBMAIL_PKG=roundcubemail; APACHE_LOG=/var/log/httpd/ssl_error_log
     CYR_MBOXLIST=ctl_mboxlist; CYR_QUOTA=cyr_quota
-    WEBLOGS=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/asterisk/tlaniapbx.log)
+    WEBLOGS=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log "$APACHE_LOG" /var/log/asterisk/tlaniapbx.log)
     pkg_has() { rpm -q "$1" >/dev/null 2>&1; } ;;
 *) echo "ABORT: unsupported target (/etc/os-release is neither Debian nor EL)"; exit 2 ;;
 esac

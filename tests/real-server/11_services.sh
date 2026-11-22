@@ -43,6 +43,9 @@ cleanup_all() { local c; for ((c=${#CLEAN[@]}-1; c>=0; c--)); do eval "${CLEAN[$
   echo "== T6 RESULT: PASS=$PASSED FAIL=$FAILED SKIP=$SKIPPED"; }
 trap cleanup_all EXIT
 login || { echo "ABORT: admin login"; exit 2; }
+# req ignores a watched log that does not exist: a wrong platform path would hide every web error, so the
+# web server error log (always present while Apache runs) must be there
+expect "web logs: web server error log $APACHE_LOG exists (watched: ${logs[*]})" test -f "$APACHE_LOG"
 IPT=/var/www/db/iptables.db; ACL=/var/www/db/acl.db
 IFACE=$(ip -o route get 192.0.2.1 | grep -oE 'dev [^ ]+' | cut -d' ' -f2)   # interface of the default route
 
