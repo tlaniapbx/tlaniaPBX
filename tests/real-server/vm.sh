@@ -1,46 +1,73 @@
 #!/bin/bash
-# Batería de pruebas en servidor real (telefonía, transporte, servicios) para un Tlania instalado
-# en la propia VM de Tlania, nunca en Docker. Necesita sshpass en local y en la VM los archivos que
-# web.sh / credentials.txt del procedimiento de instalación dejan en el directorio de trabajo del servidor,
-# $TLANIA_INSTALL_DIR (por defecto /root/tlania-install; en un servidor instalado antes del cambio de nombre
-# y aún no migrado, apúntela al directorio de trabajo anterior).
-#   SSHPASS=... ./vm.sh [etapa ...]      etapas: setup 00 01 02 03 04 05 06 09 10 11 (por defecto: todas menos 11)
-#   PSTN=1 PSTN_NUMBER=<número> añade la única llamada saliente real mediante $TRUNK (troncal por defecto trunk2)
-#   en la etapa 05; T05="ivr cf ..." limita
-#   la etapa 05 a esos escenarios (nombres en 05_telephony.sh). T11="xmpp_pk mail ..." limita la etapa 11
-#   (servicios T6, 11_services.sh); setup también compila portknock/knockgen (necesita go en local).
-# La contraseña de SSH/sudo viene solo de $SSHPASS (sshpass -e y stdin de sudo -S), nunca por argv.
+# Real-server battery (telephony, transport, services) for an installed Tlania server: Debian 13 (the target)
+# or AlmaLinux 10 (the EL baseline). It runs from another machine over SSH; on the server everything lives in
+# $TLANIA_INSTALL_DIR/t45 (default /root/tlania-install/t45), next to the web.sh / credentials files that the
+# install procedure leaves there. The platform layer (package manager, log paths, MAC system) is chosen on the
+# server from /etc/os-release (lib.sh); nothing here is specific to a lab.
+#
+# Target and credentials come from the environment only, never from argv or the repository:
+#   VM=<address> VMUSER=<sudo user> SSHPASS_FILE=<0600 file with the ssh/sudo password> ./vm.sh [stage ...]
+#   (SSHPASS=... exported works too; VMPORT=<port> for a non-default ssh port; VMSSHOPTS="-o ..." adds ssh options)
+# Stages, in battery order: setup 00 01 02 03 04 05 06 11 10 09 (the default runs all of them in that order).
+#   PSTN=1 PSTN_NUMBER=<number> adds the only real outbound call through $TRUNK in stage 05;
+#   T05="ivr cf ..." limits stage 05 to those scenarios (names in 05_telephony.sh); T11="xmpp_pk mail ..."
+#   limits stage 11 (11_services.sh). setup also builds portknock/knockgen when go is installed locally.
+# The password reaches ssh through sshpass -e and sudo through stdin (sudo -S), never through argv.
+# Exit code: 0 only when every stage ran and passed; a summary table lists each stage's exit code.
 set -u
 LAB=${TLANIA_INSTALL_DIR:-/root/tlania-install}
 case $LAB in /*) ;; *) echo "TLANIA_INSTALL_DIR must be an absolute path"; exit 2;; esac
 case $LAB in *[!A-Za-z0-9/._-]*) echo "TLANIA_INSTALL_DIR: only letters, digits and / . _ -"; exit 2;; esac
-VM=${VM:?set VM to the server address}; VMUSER=${VMUSER:-usuario}; H=$(cd "$(dirname "$0")" && pwd)
-[ -n "${SSHPASS:-}" ] || { echo "export SSHPASS first"; exit 2; }; export SSHPASS
-SSH="sshpass -e ssh -o PubkeyAuthentication=no $VMUSER@$VM"; SCP="sshpass -e scp -q -o PubkeyAuthentication=no"
-root() { $SSH "sudo -S -p '' bash -c '$1'" <<< "$SSHPASS"; }
+VM=${VM:?set VM to the server address}; VMUSER=${VMUSER:?set VMUSER to a sudo-capable user on the server}
+H=$(cd "$(dirname "$0")" && pwd)
+if [ -n "${SSHPASS_FILE:-}" ]; then
+    [ -r "$SSHPASS_FILE" ] || { echo "SSHPASS_FILE is not readable"; exit 2; }
+    SSHPASS=$(head -n1 "$SSHPASS_FILE")
+fi
+[ -n "${SSHPASS:-}" ] || { echo "set SSHPASS_FILE (or export SSHPASS) first"; exit 2; }; export SSHPASS
+# SIPp is built from this pinned release on both platforms: Debian's sip-tester 3.7.3 links wolfSSL and its TLS
+# client fails the handshake against an OpenSSL server (Asterisk), which stage 06 needs; EL has no package at all.
+SIPP_VER=3.7.3; SIPP_SHA256=f7cf9ced5e2915c6aa8d88b48a32869ce5bc1f23b0b8da0de4df928db4925bf7
+# shellcheck disable=SC2206  # VMSSHOPTS is a list of ssh options on purpose
+SSHO=(-o PubkeyAuthentication=no ${VMSSHOPTS:-})
+[ -n "${VMPORT:-}" ] && SSHO+=(-o "Port=$VMPORT")
+rsh() { sshpass -e ssh "${SSHO[@]}" "$VMUSER@$VM" "$@"; }
+rcp() { sshpass -e scp -q "${SSHO[@]}" "$@"; }
+root() { rsh "sudo -S -p '' bash -c '$1'" <<< "$SSHPASS"; }
 push() {
     local K=""; if command -v go >/dev/null; then # knockgen: Go sample client crypto, see portknock/README
         K=$(mktemp -d); cp "$H/../../../tlania-security/setup/usr/src/portknock-client-sample/portknock-client.go" "$K/sample.go" 2>/dev/null &&
         sed -i 's/^func main() {/func sampleMain() {/' "$K/sample.go" && cp "$H/portknock/knockgen.go" "$K/" &&
         printf 'module knockgen\ngo 1.21\n' > "$K/go.mod" && (cd "$K" && CGO_ENABLED=0 go build -o knockgen .) || { rm -rf "$K"; K=""; }; fi
-    $SSH 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && $SCP -r "$H"/*.sh "$H"/*.py "$H/xml" ${K:+$K/knockgen} "$VMUSER@$VM:/tmp/t45push/" || exit 9
+    rsh 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && rcp -r "$H"/*.sh "$H"/*.py "$H/xml" ${K:+$K/knockgen} "$VMUSER@$VM:/tmp/t45push/" || return 9
     [ -n "$K" ] && rm -rf "$K"
     root "mkdir -p $LAB/t45/xml && cd /tmp/t45push && install -m700 *.sh $LAB/t45/ && install -m600 *.py $LAB/t45/ && install -m600 xml/* $LAB/t45/xml/ && { [ ! -f knockgen ] || install -m700 knockgen $LAB/t45/; } && rm -rf /tmp/t45push"
 }
-setup() { # SIPp 3.7.3 (TLS+PCAP) from the release tarball: AlmaLinux 10/EPEL has no sipp package
-    root "[ -x $LAB/t45/sipp-3.7.3/sipp ]" && return 0
-    T=$(mktemp -d); curl -sSL -o "$T/sipp.tar.gz" https://github.com/SIPp/sipp/releases/download/v3.7.3/sipp-3.7.3.tar.gz || exit 9
-    $SSH 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && $SCP "$T/sipp.tar.gz" "$VMUSER@$VM:/tmp/t45push/"; rm -rf "$T"
-    root "set -e; mkdir -p $LAB/t45; cd $LAB/t45; dnf -y -q install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++ >/dev/null; tar xzf /tmp/t45push/sipp.tar.gz; rm -rf /tmp/t45push; cd sipp-3.7.3; cmake . -DUSE_SSL=1 -DUSE_PCAP=1 -DUSE_GSL=0 -DUSE_SCTP=0 >cmake.log 2>&1; make -j4 >make.log 2>&1; ./sipp -v | head -1"
+setup() { # build dependencies and the tools the stages call, from the server's own package manager
+    root "[ -x $LAB/t45/sipp-$SIPP_VER/sipp ]" && return 0
+    local T; T=$(mktemp -d)
+    curl -sSL -o "$T/sipp.tar.gz" "https://github.com/SIPp/sipp/releases/download/v$SIPP_VER/sipp-$SIPP_VER.tar.gz" || { rm -rf "$T"; return 9; }
+    echo "$SIPP_SHA256  $T/sipp.tar.gz" | sha256sum -c --quiet - || { echo "sipp tarball: SHA-256 mismatch"; rm -rf "$T"; return 9; }
+    rsh 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && rcp "$T/sipp.tar.gz" "$VMUSER@$VM:/tmp/t45push/"; rm -rf "$T"
+    root "set -e; mkdir -p $LAB/t45; cd $LAB/t45
+if command -v apt-get >/dev/null; then export DEBIAN_FRONTEND=noninteractive; apt-get -qq update
+  apt-get -y -qq install --no-install-recommends cmake make g++ libssl-dev libpcap-dev libncurses-dev python3 sqlite3 curl openssl iproute2 procps >/dev/null
+else dnf -y -q install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++ >/dev/null; fi
+tar xzf /tmp/t45push/sipp.tar.gz; rm -rf /tmp/t45push; cd sipp-$SIPP_VER
+cmake . -DUSE_SSL=1 -DUSE_PCAP=1 -DUSE_GSL=0 -DUSE_SCTP=0 >cmake.log 2>&1; make -j4 >make.log 2>&1; ./sipp -v | grep -m1 SIPp"
 }
 run() { root "cd $LAB/t45 && TLANIA_INSTALL_DIR=$LAB PSTN=${PSTN:-0} PSTN_NUMBER=${PSTN_NUMBER:-5550100} TRUNK=${TRUNK:-trunk2} ./$1"; }
-STAGES=${*:-setup 00 01 02 03 04 05 06 09 10}
+STAGES=${*:-setup 00 01 02 03 04 05 06 11 10 09}
+RESULTS=(); BAD=0
 for s in $STAGES; do
     case $s in
-        setup) setup; push ;;
+        setup) setup && push ;;
         00) run 00_start.sh ;; 01) run 01_extensions.sh ;; 02) run 02_register.sh ;;
         03) run 03_call_cdr_recording.sh ;; 04) run 04_objects.sh ;; 05) run "05_telephony.sh ${T05:-}" ;;
-        06) run 06_transport.sh ;; 09) run 09_cleanup.sh ;; 10) run 10_selinux.sh ;; 11) run "11_services.sh ${T11:-}" ;;
+        06) run 06_transport.sh ;; 09) run 09_cleanup.sh ;; 10) run 10_platform.sh ;; 11) run "11_services.sh ${T11:-}" ;;
         *) echo "unknown stage $s"; exit 2 ;;
     esac
+    rc=$?; RESULTS+=("$s=$rc"); [ $rc = 0 ] || BAD=1
 done
+echo "== stages (exit code; 0 = passed, 3 = Tlania not installed): ${RESULTS[*]}"
+exit $BAD

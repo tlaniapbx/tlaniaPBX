@@ -11,6 +11,8 @@ BIN=/var/lib/asterisk/bin
 SPOOL=/var/spool/asterisk/tmp
 CUSTOM=/etc/asterisk/extensions_custom.conf
 W=$(mktemp -d)
+# mail log of the platform: Debian (rsyslog) writes mail.log, EL writes maillog
+MAILLOG=/var/log/maillog; [ -f /etc/debian_version ] && MAILLOG=/var/log/mail.log
 MA="runuser -u asterisk -- $BIN/module_admin"
 MYSQL_PWD=$(sed -n 's/^[[:space:]]*mysqlrootpwd[[:space:]]*=[[:space:]]*//p' /etc/tlania.conf | head -1); export MYSQL_PWD
 sqlq() { mariadb -uroot -N asterisk -e "$1"; }
@@ -60,15 +62,15 @@ exten => s,1,Set(CALLERID(name)=x$(touch /var/spool/asterisk/tmp/td17_a)y)
  same => n,Dial(Local/7902@ext-fax/n)
 EOF
 asterisk -rx "dialplan reload" >/dev/null
-L0=$(wc -l < /var/log/asterisk/full); M0=$(wc -l < /var/log/maillog)
+L0=$(wc -l < /var/log/asterisk/full); M0=$(wc -l < $MAILLOG)
 asterisk -rx "channel originate Local/s@td17-src/n application SendFAX $SPOOL/td17.tif" >/dev/null
-for i in $(seq 1 90); do
+for _ in $(seq 1 90); do
     tail -n +$((L0+1)) /var/log/asterisk/full | grep -q 'fax2mail.php' && break
     sleep 2
 done
 sleep 5
 tail -n +$((L0+1)) /var/log/asterisk/full > $W/full.txt
-tail -n +$((M0+1)) /var/log/maillog > $W/mail.txt
+tail -n +$((M0+1)) $MAILLOG > $W/mail.txt
 check "the fax was received (statusstr OK, TIFF present at hangup)" "$(grep -q 'statusstr: OK' $W/full.txt && grep -q 'h@ext-fax:1\] GotoIf(.*"0?failed")' $W/full.txt && echo 0 || echo 1)" "$(grep -m1 -o 'statusstr: [^"]*' $W/full.txt)"
 sysline=$(grep -m1 'System(.*fax2mail.php' $W/full.txt)
 check "fax2mail.php ran from System()" "$([ -n "$sysline" ] && echo 0 || echo 1)" ""

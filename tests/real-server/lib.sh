@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2034  # sourced by the stages, which use the variables set here
 # PSTN_NUMBER: número real para la única llamada saliente de prueba (sin llamada real si está vacío;
 PHONE_EXT=${PHONE_EXT:-7904}   # el teléfono físico del laboratorio: nunca creado, cambiado ni eliminado por las etapas
 # la ruta GUITEST entonces coincide con el ficticio 5550100). TRUNK: troncal saliente.
@@ -7,6 +8,26 @@ PSTN_NUMBER=${PSTN_NUMBER:-5550100}; TRUNK=${TRUNK:-trunk2}
 IW=${TLANIA_INSTALL_DIR:-/root/tlania-install}; T45=$IW/t45; FP=$IW/ipbxweb/formpost.py
 U=https://127.0.0.1/admin/config.php
 W=$T45/w; mkdir -p $W; umask 077
+# Platform layer of the target: every distribution-specific name the stages use is set here, nowhere else.
+# OS=debian (Debian 13) or OS=el (AlmaLinux 10); anything else stops the stage instead of guessing.
+OS=unknown; if [ -r /etc/os-release ]; then OS=$(. /etc/os-release; case " ${ID:-} ${ID_LIKE:-} " in
+    *" debian "*) echo debian ;; *" rhel "*|*" fedora "*|*" centos "*) echo el ;; *) echo unknown ;; esac); fi
+case $OS in
+debian) MAILLOG=/var/log/mail.log; WEBMAIL_PKG=roundcube
+    CYR_MBOXLIST=/usr/lib/cyrus/bin/ctl_mboxlist; CYR_QUOTA=/usr/lib/cyrus/bin/quota
+    # php-fpm pool tlania (php_admin_value[error_log]), the FPM master, Apache (all vhosts), tlaniaPBX
+    WEBLOGS=(/var/log/tlania-php/error.log /var/log/php*-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
+    pkg_has() { dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null | grep -qx installed; } ;;
+el) MAILLOG=/var/log/maillog; WEBMAIL_PKG=roundcubemail
+    CYR_MBOXLIST=ctl_mboxlist; CYR_QUOTA=cyr_quota
+    WEBLOGS=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/asterisk/tlaniapbx.log)
+    pkg_has() { rpm -q "$1" >/dev/null 2>&1; } ;;
+*) echo "ABORT: unsupported target (/etc/os-release is neither Debian nor EL)"; exit 2 ;;
+esac
+# need_tlania: the PBX stages stop here, loudly, on a server without an installed Tlania (never a silent pass)
+need_tlania() { local m=""; [ -r /etc/tlania.conf ] || m="$m /etc/tlania.conf"; [ -x $IW/web.sh ] || m="$m $IW/web.sh"
+  command -v asterisk >/dev/null || m="$m asterisk"; [ -f /var/log/asterisk/full ] || m="$m /var/log/asterisk/full"
+  [ -z "$m" ] || { echo "ABORT: Tlania is not installed on this server (missing:$m); stage $(basename "$0") needs it"; exit 3; }; }
 sqlq() { MYSQL_PWD=$(sed -n 's/^mysqlrootpwd=//p' /etc/tlania.conf) mariadb -N -u root "$1" -e "$2" 2>&1; }
 mx() { sqlq asterisk "$1"; }
 cdrq() { sqlq asteriskcdrdb "$1"; }
@@ -23,6 +44,8 @@ pass() { echo "PASS: $1"; PASSED=$((PASSED+1)); }
 fail() { echo "FAIL: $1"; FAILED=$((FAILED+1)); }
 skip() { echo "SKIP: $1"; SKIPPED=$((SKIPPED+1)); }
 check() { if [ "$2" = 0 ]; then pass "$1"; else fail "$1 — $3"; fi; }
+# summary: closing line of a stage; the exit code is non-zero when any check failed (vm.sh reports it)
+summary() { echo "RESUMEN PASS=$PASSED FAIL=$FAILED SKIP=$SKIPPED"; [ "$FAILED" = 0 ]; }
 logmark() { wc -l < /var/log/asterisk/full; }
 logslice() { tail -n "+$(( $1 + 1 ))" /var/log/asterisk/full; }
 wait_until() { local t=$(( $1 * 2 )); shift; while [ $t -gt 0 ]; do "$@" && return 0; sleep 0.5; t=$((t-1)); done; return 1; }
@@ -36,27 +59,27 @@ infof() { printf 'SEQUENTIAL\n%s;\n' "$1" > $W/inf_$1; echo $W/inf_$1; }
 sport() { echo $((17000 + ${1: -2} * 10 + ${2:-0})); }   # puerto de señalización por ext (+desplazamiento)
 mport() { echo $((30000 + ${1: -2} * 100 + ${2:-0} * 10)); }
 # sreg EXT [desplazamiento] [bad]: REGISTER; imprime el rc de sipp
-sreg() { local x; x=$(xmlfor reg_auth.xml $1 ${3:-}); (cd $W && timeout 20 $SIPP -sf $x -inf $(infof $1) -i 127.0.0.1 -p $(sport $1 ${2:-0}) -m 1 -timeout 10s -trace_err -error_file $W/reg_$1.err $PBX >$W/reg_$1.log 2>&1); echo $?; }
+sreg() { local x; x=$(xmlfor reg_auth.xml $1 ${3:-}); (cd $W && timeout 20 $SIPP -sf $x -inf "$(infof $1)" -i 127.0.0.1 -p "$(sport $1 ${2:-0})" -m 1 -timeout 10s -trace_err -error_file $W/reg_$1.err $PBX >$W/reg_$1.log 2>&1); echo $?; }
 uas_start() { sed "s#/root/tlania-install/#$IW/#g" $X/uas_media.xml > $W/uas_media.xml.$$ && mv -f $W/uas_media.xml.$$ $W/uas_media.xml  # ruta del pcap en $IW
-  (cd $W && nohup $SIPP -aa -sf $W/uas_media.xml -i 127.0.0.1 -p $(sport $1 ${2:-0}) -mp $(mport $1 ${2:-0}) -timeout 1200s -trace_msg -message_file $W/uas_$1.msg -bg $PBX >$W/uas_$1.log 2>&1); sleep 0.5; }
+  (cd $W && nohup $SIPP -aa -sf $W/uas_media.xml -i 127.0.0.1 -p "$(sport $1 ${2:-0})" -mp "$(mport $1 ${2:-0})" -timeout 1200s -trace_msg -message_file $W/uas_$1.msg -bg $PBX >$W/uas_$1.log 2>&1); sleep 0.5; }
 uas_stop() { pkill -f "uas_media.xml -i 127.0.0.1 -p $(sport $1 ${2:-0}) " 2>/dev/null; true; }
 # scall XML EXT DIAL [args extra de sipp]: llamada UAC desde EXT; imprime rc
 scall() { local xml=$1 e=$2 d=$3; shift 3; local x; x=$(xmlfor $xml $e)
-  (cd $W && timeout 90 $SIPP -sf $x -i 127.0.0.1 -p $(sport $e 5) -mp $(mport $e 5) -m 1 -timeout 60s -s "$d" -key caller $e -trace_err -error_file $W/call_${e}.err "$@" $PBX >$W/call_$e.log 2>&1); echo $?; }
+  (cd $W && timeout 90 $SIPP -sf $x -i 127.0.0.1 -p "$(sport $e 5)" -mp "$(mport $e 5)" -m 1 -timeout 60s -s "$d" -key caller $e -trace_err -error_file $W/call_${e}.err "$@" $PBX >$W/call_$e.log 2>&1); echo $?; }
 has_contact() { ast "pjsip show contacts" | grep -q "$1"; }
 has_channel() { ast "core show channels concise" | grep -q "^$1"; }
 no_channels() { ! ast "core show channels concise" | grep -qE "^(PJSIP/79|Local/)"; }
 
 # online EXT: UAS (responde OPTIONS automáticamente) en sport, luego REGISTER desde sport+1 con Contact -> puerto del UAS
 online() { local e=$1 x; uas_stop $e; uas_start $e; x=$(xmlfor reg_contact.xml $e)
-  (cd $W && timeout 20 $SIPP -sf $x -inf $(infof $e) -i 127.0.0.1 -p $(sport $e 1) -key cport $(sport $e) -m 1 -timeout 10s $PBX >$W/regc_$e.log 2>&1)
+  (cd $W && timeout 20 $SIPP -sf $x -inf "$(infof $e)" -i 127.0.0.1 -p "$(sport $e 1)" -key cport "$(sport $e)" -m 1 -timeout 10s $PBX >$W/regc_$e.log 2>&1)
   # un OPTIONS enviado antes de que el UAS estuviera activo expira 3 s después y devuelve el contacto a
   # Unreachable: dejar que expire, luego calificar de nuevo y exigir Avail
-  local ok="asterisk -rx 'pjsip show contacts' | grep -qE '$e/sip:$e@127.0.0.1:$(sport $e) +[0-9a-f]+ +Avail '"
+  local ok; ok="asterisk -rx 'pjsip show contacts' | grep -qE '$e/sip:$e@127.0.0.1:$(sport $e) +[0-9a-f]+ +Avail '"
   ast "pjsip qualify $e" >/dev/null; wait_until 10 bash -c "$ok" || return 1
   sleep 3.5; ast "pjsip qualify $e" >/dev/null; wait_until 10 bash -c "$ok"; }
 # gform QUERY: GET de una página de la GUI (con Referer: CHECKREFERER también protege los GET que llevan action=)
-gform() { local f=$W/g_$(echo "$1" | tr -c 'A-Za-z0-9\n' '_').html; web $f "/admin/config.php?$1" -e "$U" >/dev/null; echo $f; }
+gform() { local f; f=$W/g_$(echo "$1" | tr -c 'A-Za-z0-9\n' '_').html; web $f "/admin/config.php?$1" -e "$U" >/dev/null; echo $f; }
 # gpost QUERY FORMID [anulaciones...] -> imprime el código HTTP; la respuesta queda en $W/last.html
 gpost() { local q=$1 id=$2; shift 2; local f; f=$(gform "$q")
   python3 $FP $f $id "$@" > $W/body || { echo "formpost-fail"; return 1; }
@@ -89,7 +112,7 @@ sys.exit(1)' "$@"; }
 gen() { local n=$1 s=$2; shift 2; python3 $T45/mkuac.py $X/gen_$n.xml "$s" "$@"; }
 # ucall EXT DIAL XML [desplazamiento] [args extra de sipp]: llamada UAC; imprime el rc de sipp; log en $W/uc_EXT_OFF.log
 ucall() { local e=$1 d=$2 xml=$3 o=${4:-5}; if [ $# -ge 4 ]; then shift 4; else shift $#; fi; local x; x=$(xmlfor $xml $e)
-  (cd $W && timeout 120 $SIPP -aa -sf $x -i 127.0.0.1 -p $(sport $e $o) -mp $(mport $e $o) -m 1 -timeout 90s -s "$d" -key caller $e -trace_err -error_file $W/uc_${e}_$o.err "$@" $PBX >$W/uc_${e}_$o.log 2>&1); echo $?; }
+  (cd $W && timeout 120 $SIPP -aa -sf $x -i 127.0.0.1 -p "$(sport $e $o)" -mp "$(mport $e $o)" -m 1 -timeout 90s -s "$d" -key caller $e -trace_err -error_file $W/uc_${e}_$o.err "$@" $PBX >$W/uc_${e}_$o.log 2>&1); echo $?; }
 ours() { ast "core show channels concise" | grep -E "^(PJSIP/(79|$TRUNK)|Local/[^!]*79)" | cut -d'!' -f1; }
 hangup_ours() { local c; for c in $(ours); do ast "channel request hangup $c" >/dev/null; done; sleep 1; }
 msgmark() { wc -l < $W/uas_$1.msg 2>/dev/null || echo 0; }

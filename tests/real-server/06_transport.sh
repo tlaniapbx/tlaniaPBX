@@ -3,21 +3,21 @@
 # WebRTC sobre WSS :8089/ws (ws_sip.py, cliente WebSocket de la biblioteca estándar), AMI (ami.py, AMPMGRUSER desde
 # /etc/amportal.conf, nunca impreso), loopback IAX2 mediante un par [gtiaxloop] temporal en
 # iax_custom.conf (solo host=127.0.0.1; el archivo se restaura después).
-. ./lib.sh
+. ./lib.sh; need_tlania
 TLSP=$(mx "SELECT data FROM pjsipsettings WHERE keyword='tlsbindport'"); TLSP=${TLSP:-5067}
-cd $W; [ -s tlsc.pem ] || openssl req -x509 -newkey rsa:2048 -nodes -keyout tlsc.key -out tlsc.pem -days 2 -subj '/CN=guitest-sipp-client' 2>/dev/null
+cd $W || exit 2; [ -s tlsc.pem ] || openssl req -x509 -newkey rsa:2048 -nodes -keyout tlsc.key -out tlsc.pem -days 2 -subj '/CN=guitest-sipp-client' 2>/dev/null
 echo "== TLS listener: $(ss -lnt | grep -c ":$TLSP ") on :$TLSP; firewall SIP-TLS rule port: $(sqlite3 /var/www/db/iptables.db "select details from port where name='SIP-TLS'" 2>/dev/null)"
 hs=$(timeout 6 openssl s_client -connect 127.0.0.1:$TLSP </dev/null 2>&1 | grep -E '^ *Protocol *:|^subject=|New, ' | tr -s ' ' | tr '\n' ' ')
 check "TLS handshake on transport-tls :$TLSP ($hs)" "$(grep -qE 'TLSv1\.[23]' <<< "$hs" && echo 0 || echo 1)" "$hs"
 TLSA="-t l1 -tls_cert $W/tlsc.pem -tls_key $W/tlsc.key"
-x=$(xmlfor tls_register.xml 7905); rc=$(timeout 30 $SIPP -sf $x $TLSA -inf $(infof 7905) -i 127.0.0.1 -p $(sport 7905) -m 1 -timeout 15s 127.0.0.1:$TLSP >$W/tlsreg.log 2>&1; echo $?)
+x=$(xmlfor tls_register.xml 7905); rc=$(timeout 30 $SIPP -sf $x $TLSA -inf "$(infof 7905)" -i 127.0.0.1 -p "$(sport 7905)" -m 1 -timeout 15s 127.0.0.1:$TLSP >$W/tlsreg.log 2>&1; echo $?)
 ct=$(ast "pjsip show contacts" | grep -oE "7905/sip:7905@127.0.0.1:[0-9]+;transport=[A-Za-z]+")
 check "TLS REGISTER 7905 (GUI endpoint transport-tls, digest) → contact over TLS" "$([ $rc = 0 ] && grep -qi 'transport=tls' <<< "$ct" && echo 0 || echo 1)" "rc=$rc contact='$ct' $(tail -2 $W/tlsreg.log | tr '\n' ' ')"
 LOG0=$(logmark)
-x=$(xmlfor srtp_call.xml 7905); (timeout 40 $SIPP -sf $x $TLSA -i 127.0.0.1 -p $(sport 7905 2) -mp $(mport 7905 2) -m 1 -timeout 25s -s '*43' -key caller 7905 127.0.0.1:$TLSP >$W/srtp.log 2>&1; echo $? > $W/srtp.rc) &
+x=$(xmlfor srtp_call.xml 7905); (timeout 40 $SIPP -sf $x $TLSA -i 127.0.0.1 -p "$(sport 7905 2)" -mp "$(mport 7905 2)" -m 1 -timeout 25s -s '*43' -key caller 7905 127.0.0.1:$TLSP >$W/srtp.log 2>&1; echo $? > $W/srtp.rc) &
 sleep 4; ch=$(ours | grep '^PJSIP/7905-' | head -1); sec=$(python3 $T45/ami.py Getvar Channel=$ch 'Variable=CHANNEL(rtp,secure,audio)' | grep -o 'Value=[^ |]*'); wait; rc=$(cat $W/srtp.rc)
 check "SRTP (SDES) call over TLS 7905→*43: 200 with RTP/SAVP + a=crypto, CHANNEL(rtp,secure,audio)=1" "$([ "$rc" = 0 ] && [ "$sec" = Value=1 ] && echo 0 || echo 1)" "sipp rc=$rc channel=$ch $sec $(grep -m1 -i 'unexpected\|failed' $W/srtp.log)"
-x=$(xmlfor tls_call.xml 7905); rc=$(timeout 30 $SIPP -sf $x $TLSA -i 127.0.0.1 -p $(sport 7905 3) -mp $(mport 7905 3) -m 1 -timeout 15s -s '*43' -key caller 7905 -trace_err -error_file $W/tlsplain.err 127.0.0.1:$TLSP >$W/tlsplain.log 2>&1; echo $?)
+x=$(xmlfor tls_call.xml 7905); rc=$(timeout 30 $SIPP -sf $x $TLSA -i 127.0.0.1 -p "$(sport 7905 3)" -mp "$(mport 7905 3)" -m 1 -timeout 15s -s '*43' -key caller 7905 -trace_err -error_file $W/tlsplain.err 127.0.0.1:$TLSP >$W/tlsplain.log 2>&1; echo $?)
 r488=$(grep -c 'SIP/2.0 488' $W/tlsplain.err 2>/dev/null)
 check "SRTP required: plain RTP/AVP offer from 7905 rejected (488)" "$([ $rc != 0 ] && [ "${r488:-0}" -ge 1 ] && echo 0 || echo 1)" "rc=$rc 488=$r488"
 # WebRTC sobre WSS
@@ -46,4 +46,4 @@ ich=$(ast 'iax2 show channels' | grep -c '127.0.0.1'); wait; sleep 1
 check "IAX2 loopback call IAX2/gtiaxloop/7902 → from-internal → 7902 answered" "$([ "$ich" -ge 1 ] && logslice $LOG0 | grep -qE 'IAX2/gtiaxloop-[0-9]+' && logslice $LOG0 | grep -qE 'PJSIP/7902-[0-9a-f]+ answered IAX2/' && echo 0 || echo 1)" "iaxchans=$ich $(logslice $LOG0 | grep -m2 -E 'answered|Dial\(' | cut -c60-180 | tr '\n' ' ')"
 if [ -f $W/iax_custom.none ]; then rm -f $IC $W/iax_custom.none; else cp -p $W/iax_custom.bak $IC; fi; ast 'iax2 reload' >/dev/null
 hangup_ours
-echo "RESUMEN PASS=$PASSED FAIL=$FAILED"
+summary

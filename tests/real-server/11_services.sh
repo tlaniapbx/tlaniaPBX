@@ -6,13 +6,13 @@
 # Contraseñas: generadas en archivos 0600 bajo $W6 y pasadas a curl/python como archivos, nunca por argv.
 # Nunca toca las reglas de SSH/HTTP(S)/SIP, $TRUNK, DID 400, [tlania-test-echo] ni la red de administración.
 set -u
-. ./lib.sh
+. ./lib.sh; need_tlania
 . $IW/test.env
 export LC_ALL=C
 base=https://127.0.0.1
 W6=$(mktemp -d $T45/t6.XXXXXX); jar=$W6/jar; OUT=$W6/out
 my() { MYSQL_PWD="$TLANIA_MYSQL_PW" mariadb -uroot -N -B "$@" 2>/dev/null; }
-logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/asterisk/tlaniapbx.log)
+logs=("${WEBLOGS[@]}")   # PHP, web server and tlaniaPBX logs of the platform (lib.sh)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
 new_log_lines() { local i=0 f n; read -ra before <<< "$1"
@@ -127,13 +127,13 @@ s_mail() {
   req "email_accounts: new form" 200 "$(Ux email_accounts)" -d submit_create_account=1 -d domain=$did; ET=$(etok)
   req "email_accounts: create $A" "200|302" "$(Ux email_accounts)" -d save=Save -d email_csrf=$ET -d id_domain=$did -d domain_name=$DOM -d option_create_account=by_account -d address=guitest --data-urlencode password1@$PW --data-urlencode password2@$PW -d quota=10240
   expect "email_accounts: stored" test -n "$(sqlite3 $EDB "select username from accountuser where username='$A'")"
-  expect "cyrus: mailbox created" sh -c "su -s /bin/sh cyrus -c 'ctl_mboxlist -d' | grep -q '$DOM!user.guitest'"
+  expect "cyrus: mailbox created" sh -c "su -s /bin/sh cyrus -c '$CYR_MBOXLIST -d' | grep -q '$DOM!user.guitest'"
   postconf -h virtual_mailbox_domains mydestination virtual_alias_maps 2>/dev/null | head -3 | sed 's/^/  postconf: /'
   subj="GUITEST-$(date +%s)-smtp"
   python3 -I $T45/mail_e2e.py smtp $A "$subj" | sed 's/^/  /'
   printf 'Subject: GUITEST-sendmail-%s\nFrom: root@localhost\n\nGUITEST\n' "${subj#GUITEST-}" | /usr/sbin/sendmail -i $A; echo "  sendmail rc=$?"
   local i; for i in $(seq 1 20); do mailq | grep -q 'Mail queue is empty' && break; sleep 1; done
-  journalctl -u postfix --since "-2min" --no-pager 2>/dev/null | grep -E "to=<$A>" | tail -3 | sed -E 's/^.*(postfix\/[a-z]+)/  \1/' | cut -c1-200
+  journalctl -u "postfix*" --since "-2min" --no-pager 2>/dev/null | grep -E "to=<$A>" | tail -3 | sed -E 's/^.*(postfix\/[a-z]+)/  \1/' | cut -c1-200
   local x; x=$(python3 -I $T45/mail_e2e.py imap $A $PW "$subj"); echo "$x" | sed 's/^/  /'
   expect "mail: SMTP message read over IMAP 143/STARTTLS" grep -q '143-starttls LOGIN-OK messages-with-subject=1' <<< "$x"
   expect "mail: SMTP message read over IMAPS 993" grep -q '993-ssl LOGIN-OK messages-with-subject=1' <<< "$x"
@@ -144,10 +144,10 @@ s_mail() {
   sed -n '/tlania_framework_webCommon/,$p' $OUT | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -E "$A" | head -2 | cut -c1-160 | sed 's/^/  /'
   req "email_accounts: quota form" 200 "$(Ux email_accounts "action=viewFormEditQuota&username=guitest%40$DOM&domain=$did")"; ET=$(etok)
   req "email_accounts: set quota 20480" "200|302" "$(Ux email_accounts)" -d edit_quota=Save -d email_csrf=$ET -d username=$A -d quota=20480 -d old_quota=10240 -d domain=$did
-  expect "cyrus: quota 20480 applied" sh -c "su -s /bin/sh cyrus -c cyr_quota | grep 'user/$A' | grep -q 20480"
-  su -s /bin/sh cyrus -c cyr_quota 2>/dev/null | grep "user/$A" | sed 's/^/  cyr_quota: /'
+  expect "cyrus: quota 20480 applied" sh -c "su -s /bin/sh cyrus -c $CYR_QUOTA | grep 'user/$A' | grep -q 20480"
+  su -s /bin/sh cyrus -c $CYR_QUOTA 2>/dev/null | grep "user/$A" | sed 's/^/  cyr_quota: /'
   req "email_stats page" 200 "$(Ux email_stats)"
-  if rpm -q roundcubemail >/dev/null 2>&1; then
+  if pkg_has $WEBMAIL_PKG; then
     req "webmail: Email -> Webmail menu frames /mail/" 200 "$(Ux webmail)"; expect "webmail: menu page has the /mail/ iframe" has 'src="/mail/"'
     x=$(python3 -I $T45/webmail_e2e.py https://127.0.0.1/mail/ $A $PW "$subj"); echo "$x" | sed 's/^/  /'
     expect "webmail: login with the mail account" grep -q 'WEBMAIL LOGIN-OK' <<< "$x"
@@ -157,7 +157,7 @@ s_mail() {
     for p in /mail/config/config.inc.php /mail/SQL/mysql.initial.sql /mail/installer/ /mail/bin/updatedb.sh /mail/logs/; do
       expect "webmail: $p not served" test "$(curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1$p)" = 404
     done
-  else skip "webmail: roundcubemail not installed (dnf install roundcubemail)"; fi
+  else skip "webmail: package $WEBMAIL_PKG not installed"; fi
   # removal through the GUI
   req "email_accounts: view" 200 "$(Ux email_accounts "action=view&username=guitest%40$DOM")"; ET=$(etok)
   req "email_accounts: delete $A" "200|302" "$(Ux email_accounts)" -d delete=Delete -d email_csrf=$ET -d username=$A -d domain=$did -d id_domain=$did
@@ -166,7 +166,7 @@ s_mail() {
   req "email_domains: delete $DOM" "200|302" "$(Ux email_domains)" -d delete=Delete -d email_csrf=$ET -d id=$did
   expect "email_domains: gone" test -z "$(sqlite3 $EDB "select id from domain where domain_name='$DOM'")"
   # Cyrus 3 delete_mode=delayed: the name stays as a tombstone (mbtype with "d") plus DELETED.* until cyr_expire
-  expect "cyrus: live mailbox gone (only delayed-delete tombstones left)" sh -c "! su -s /bin/sh cyrus -c 'ctl_mboxlist -d' | grep '\"$DOM!user.guitest\":' | grep -qv '\"mbtype\": \"[a-z]*d'"
+  expect "cyrus: live mailbox gone (only delayed-delete tombstones left)" sh -c "! su -s /bin/sh cyrus -c '$CYR_MBOXLIST -d' | grep '\"$DOM!user.guitest\":' | grep -qv '\"mbtype\": \"[a-z]*d'"
 }
 
 ########################################################################## 5 firewall
@@ -249,7 +249,7 @@ s_backup() {
 ########################################################################## 7 reports
 s_reports() {
   echo "=== reports"
-  local T D1 D2; T=$(date '+%d %b %Y'); D1=$(date -d '-7 day' '+%d %b %Y')
+  local T D1; T=$(date '+%d %b %Y'); D1=$(date -d '-7 day' '+%d %b %Y')
   local n; n=$(my -e "select count(*) from asteriskcdrdb.cdr where calldate > now() - interval 7 day"); echo "  CDR rows last 7 days: $n"
   req "cdrreport: list" 200 "$(Ux cdrreport)"
   req "cdrreport: filter last 7 days, src 79xx" 200 "$(Ux cdrreport)" --data-urlencode "date_start=$D1" --data-urlencode "date_end=$T" -d field_name=src -d field_pattern=79 -d status=ALL -d filter=Filter
@@ -261,7 +261,7 @@ s_reports() {
   done
   req "billing_report: export pdf (again, checked)" 200 "$(Ux billing_report "date_start=$(date -d '-7 day' '+%d+%b+%Y')&date_end=$(date '+%d+%b+%Y')&exportpdf=yes&rawmode=yes")"
   expect "billing_report: %PDF- header" test "$(head -c 5 $OUT)" = "%PDF-"
-  local DS="$(date -d '-7 day' '+%d+%b+%Y')+00%3A00" DE="$(date '+%d+%b+%Y')+23%3A59"
+  local DS DE; DS="$(date -d '-7 day' '+%d+%b+%Y')+00%3A00"; DE="$(date '+%d+%b+%Y')+23%3A59"
   req "missed_calls: filter" 200 "$(Ux missed_calls "filter_field=&filter_value=&date_start=$DS&date_end=$DE&show=Show")"
   req "missed_calls: export pdf" 200 "$(Ux missed_calls "filter_field=&filter_value=&date_start=$DS&date_end=$DE&exportpdf=yes&rawmode=yes")"
   expect "missed_calls: %PDF- header" test "$(head -c 5 $OUT)" = "%PDF-"; echo "  $(file -b $OUT | cut -c1-60) $(stat -c %s $OUT)B"
@@ -271,7 +271,7 @@ s_reports() {
   req "summary_by_extension" 200 "$(Ux summary_by_extension "option_fil=Ext&value_fil=79&date_from=$(date -d '-7 day' '+%d+%b+%Y')&date_to=$(date '+%d+%b+%Y')&show=Show")"
   req "summary_by_extension: graph" 200 "$(Ux summary_by_extension "action=graph&rawmode=yes&ext=7901&dini=$(date -d '-7 day' +%F)+00%3A00%3A00&dfin=$(date +%F)+23%3A59%3A59")"
   req "asterisk_log: today" 200 "$(Ux asterisk_log "filter=$(date +%F)&show=Show")"; expect "asterisk_log: shows log lines" sh -c "grep -aqE 'VERBOSE|NOTICE|WARNING' $OUT"
-  req "asterisk_log: search" 200 "$(Ux asterisk_log)" --data-urlencode filter=$(date +%F) --data-urlencode busqueda=PJSIP --data-urlencode searchnext=Search --data-urlencode offset=0
+  req "asterisk_log: search" 200 "$(Ux asterisk_log)" --data-urlencode filter="$(date +%F)" --data-urlencode busqueda=PJSIP --data-urlencode searchnext=Search --data-urlencode offset=0
   req "channelusage" 200 "$(Ux channelusage)"
 }
 
@@ -310,7 +310,7 @@ s_agenda() {
     expect "reminder: synthesized audio played" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -qE 'Playing .*(tts|flite)'"
     expect "reminder: no AGI error" sh -c "! tail -n +$((m+1)) /var/log/asterisk/full | grep -qiE 'tlania-tts.agi.*(fail|error)|AGI Script tlania-tts.agi completed, returning -1'"
     tail -n +$((m+1)) /var/log/asterisk/full | grep -E 'tlania-tts|Playing' | head -4 | cut -c1-200 | sed 's/^/  tts: /'
-  else skip "reminder audio: flite not installed (dnf install flite)"; fi
+  else skip "reminder audio: flite not installed (package flite)"; fi
   expect "reminder: call file consumed" sh -c "[ -z '$cf' ] || [ ! -e /var/spool/asterisk/outgoing/$cf ]"
   uas_stop 7901
   req "calendar: delete event" "200|204" -X DELETE -H "X-CSRF-Token: $CT" "$base/rest.php/calendar/CalendarEvent/$id"
@@ -389,13 +389,13 @@ s_panel() {
   head -c 400 $OUT | tr '\n' ' ' | sed 's/^/  /'; echo
   expect "control_panel: live data lists extensions" sh -c "grep -aqE '\"(extension|ext|peer)[^\"]*\"|PJSIP/' $OUT"
   expect "control_panel: live data shows $TRUNK" sh -c "grep -aq $TRUNK $OUT"
-  grep -aoE "\{[^{}]*$TRUNK[^{}]*\}" $OUT | head -1 | cut -c1-250 | sed "s/^/  $TRUNK: /"
+  grep -aoE "\{[^{}]*${TRUNK}[^{}]*\}" $OUT | head -1 | cut -c1-250 | sed "s/^/  $TRUNK: /"
   systemctl status tlania-geoip-update.service --no-pager 2>/dev/null | sed -n '3p;$p' | cut -c1-160 | sed 's/^/  geoip-update: /'
   systemctl list-timers --all --no-pager 2>/dev/null | grep -i geoip | cut -c1-160 | sed 's/^/  timer: /'
   req "control_panel: queueStats" 200 "$(Ux control_panel "rawmode=yes&action=queueStats")"
   req "sec_geoip_key page" 200 "$(Ux sec_geoip_key)"
   req "sec_geoip_map page" 200 "$(Ux sec_geoip_map)"
-  echo "  geoip db: $(ls -l --time-style=+%F /usr/share/GeoIP/ 2>/dev/null | grep -iE 'mmdb|dat' | awk '{print $6, $7}' | head -3 | paste -sd' ')"
+  echo "  geoip db: $(find /usr/share/GeoIP/ -maxdepth 1 -type f \( -iname '*mmdb*' -o -iname '*dat*' \) -printf '%TF %f\n' 2>/dev/null | head -3 | paste -sd' ')"
   echo "  geoip update: $(systemctl list-timers --all 2>/dev/null | grep -i geoip | awk '{print $NF}' | paste -sd' ') $(ls /etc/cron.*/*geo* 2>/dev/null | paste -sd' ')"
   /usr/sbin/tlania-helper fwconfig --isactivegeoip 2>&1 | head -2 | sed 's/^/  isactivegeoip: /'
   req "storage page" 200 "$(Ux storage)"; sed -n '/tlania_framework_webCommon/,$p' $OUT | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -E '/dev/|sd[a-z]|vd[a-z]|nvme' | head -3 | cut -c1-150 | sed 's/^/  /'
@@ -419,7 +419,8 @@ s_rec() {
   local f=/var/lib/asterisk/sounds/custom/guitest_t6rec.wav
   expect "recordings: file in sounds/custom" test -s $f
   ls -lZ $f 2>/dev/null | sed 's/^/  /'
-  expect "recordings: SELinux type is asterisk-readable (not tmp_t/user_tmp_t/httpd_tmp_t)" sh -c "ls -Z $f | grep -vqE 'tmp_t'"
+  if [ "$OS" = el ]; then expect "recordings: SELinux type is asterisk-readable (not tmp_t/user_tmp_t/httpd_tmp_t)" sh -c "ls -Z $f | grep -vqE 'tmp_t'"
+  else expect "recordings: file readable by the asterisk user (no SELinux on $OS)" runuser -u asterisk -- test -r $f; fi
   m=$(logmark)
   ast "channel originate Local/musiconhold@app-blackhole application Playback custom/guitest_t6rec" >/dev/null; sleep 4
   logslice $m | grep -E "guitest_t6rec|Playback" | head -3 | cut -c1-200 | sed 's/^/  ast: /'
@@ -449,3 +450,4 @@ s_rec() {
 }
 
 for s in "${@:-xmpp_pk mail fw f2b backup reports agenda endpoint panel rec}"; do for t in $s; do s_$t; done; done
+[ "$FAILED" = 0 ]

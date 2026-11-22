@@ -5,7 +5,7 @@
 #   7901/7902 con buzón de voz (7901 graba llamadas internas), 7903/7907 simples,
 #   7905 transport-tls + SRTP SDES, 7906 dispositivo "PJSIP WebRTC" (WSS, DTLS).
 # 7904 se deja intacta: es el teléfono físico del laboratorio (PHONE_EXT, no un usuario GUITEST).
-. ./lib.sh
+. ./lib.sh; need_tlania
 touch $SEC; chmod 600 $SEC
 for n in 7901 7902 7903 7905 7906 7907; do grep -q "^$n=" $SEC || echo "$n=Gt$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')" >> $SEC; done
 n=$(mx "SELECT COUNT(*) FROM users WHERE extension BETWEEN '7900' AND '7999' AND name NOT LIKE 'GUITEST%' AND extension <> '$PHONE_EXT'")

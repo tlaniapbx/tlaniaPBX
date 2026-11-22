@@ -1,52 +1,135 @@
 # Batería de pruebas en un servidor real
 
-Pruebas de punta a punta de un Tlania modernizado **instalado en un servidor**
-(AlmaLinux 10, SELinux enforcing), no en Docker. Se ejecutan desde otra máquina por
-SSH; todo corre en el servidor bajo `$TLANIA_INSTALL_DIR/t45` (por defecto
-`/root/tlania-install/t45`; en un servidor instalado antes del cambio de nombre y aún no
-migrado, exporte `TLANIA_INSTALL_DIR` con el directorio de trabajo anterior).
+Pruebas de punta a punta de un Tlania **instalado en un servidor** (no en Docker):
+Debian 13 es la plataforma objetivo y AlmaLinux 10 sigue soportado como línea base.
+Se ejecutan desde otra máquina por SSH; en el servidor todo corre bajo
+`$TLANIA_INSTALL_DIR/t45` (por defecto `/root/tlania-install/t45`; en un servidor
+instalado antes del cambio de nombre y aún no migrado, exporte `TLANIA_INSTALL_DIR`
+con el directorio de trabajo anterior).
 
-Requisitos: el servidor instalado según `docs/modernization/install-el10/` (deja
-`$TLANIA_INSTALL_DIR/{credentials.txt,web.sh}`), `sshpass` en la máquina local y,
-para la prueba de portknock, `go` (opcional).
+La capa de plataforma se elige en el servidor a partir de `/etc/os-release`
+(`lib.sh`): gestor de paquetes, rutas de logs, herramientas de Cyrus, paquete de
+webmail y sistema de control de acceso obligatorio (SELinux en EL, AppArmor en
+Debian). Un sistema que no sea Debian ni EL detiene la etapa con `ABORT`.
+
+## Requisitos
+
+- El servidor instalado con Tlania (deja `$TLANIA_INSTALL_DIR/{credentials.txt,web.sh}`
+  y `test.env`). Sin Tlania instalado, las etapas que lo necesitan se detienen con
+  `ABORT: Tlania is not installed on this server (...)` y código de salida 3: nunca
+  pasan en silencio.
+- Un usuario con `sudo` en el servidor y `sshpass` en la máquina local; `go`
+  (opcional) para la prueba de portknock.
+- El destino y las credenciales llegan solo por el entorno, nunca por la línea de
+  comandos ni desde el repositorio:
+
+| Variable | Uso |
+|---|---|
+| `VM` | Dirección del servidor (obligatoria) |
+| `VMUSER` | Usuario con `sudo` en el servidor (obligatoria) |
+| `SSHPASS_FILE` | Archivo 0600 con la contraseña de SSH/sudo (o bien `SSHPASS` exportada) |
+| `VMPORT` | Puerto SSH si no es el 22 |
+| `VMSSHOPTS` | Opciones extra de `ssh`, por ejemplo un `UserKnownHostsFile` propio |
+| `TLANIA_INSTALL_DIR` | Directorio de trabajo en el servidor |
+| `PSTN`, `PSTN_NUMBER`, `TRUNK` | Llamada saliente real de la etapa 05 (solo con `PSTN=1`) |
+| `T05`, `T11` | Limitan las etapas 05 y 11 a los escenarios o secciones indicados |
 
 ```sh
-export SSHPASS='<contraseña ssh/sudo>'   # nunca en la línea de comandos
-VM=<ip-del-servidor> VMUSER=<usuario-con-sudo> ./vm.sh            # etapas por defecto
-VM=... ./vm.sh setup 00 01 11 09 10                               # servicios (etapa 11)
-VM=... PSTN=1 PSTN_NUMBER=<número> TRUNK=<troncal> T05=outbound ./vm.sh setup 00 01 02 04 05 09
-# la troncal debe poder marcar: con servidor (el contacto del AOR). Una troncal solo de entrada, como trunk2 (la pasarela se
-# registra con nosotros), no marca ("Could not create dialog to invalid URI"). gw160: autenticación none, registro none,
-# servidor = IP de la pasarela, identificada por IP
+umask 077; printf '%s\n' '<contraseña ssh/sudo>' > ~/.tlania-ssh   # nunca en la línea de comandos
+VM=<servidor> VMUSER=<usuario-con-sudo> SSHPASS_FILE=~/.tlania-ssh ./vm.sh          # toda la batería
+VM=... VMUSER=... SSHPASS_FILE=... ./vm.sh setup 00 01 11 10 09                      # servicios (etapa 11)
+VM=... VMUSER=... SSHPASS_FILE=... PSTN=1 PSTN_NUMBER=<número> TRUNK=<troncal> T05=outbound ./vm.sh setup 00 01 02 04 05 09
+# la troncal debe poder marcar: con servidor (el contacto del AOR). Una troncal solo de entrada (la pasarela se
+# registra con nosotros) no marca ("Could not create dialog to invalid URI").
 ```
+
+`vm.sh` termina con una línea `== stages (...)` con el código de salida de cada etapa
+(0 = pasó, 3 = Tlania no instalado) y devuelve 0 solo si todas pasaron.
+
+## Etapas
+
+Orden de la batería (el predeterminado de `vm.sh`): `setup 00 01 02 03 04 05 06 11 10 09`.
 
 | Etapa | Contenido |
 |---|---|
-| setup | Compila SIPp 3.7.3 en el servidor (EPEL 10 no trae `sipp`) |
-| 00 | Línea base, marca del log de auditoría |
+| setup | Instala con el gestor de paquetes del servidor (`apt-get` en Debian, `dnf` en EL) las dependencias de compilación y las herramientas que usan las etapas, y compila SIPp 3.7.3 desde el tarball fijado (SHA-256 comprobado en local) |
+| 00 | Marca de inicio (ventana de la etapa 10) y comprobación de SIPp; informa si Tlania está instalado |
 | 01 | Extensiones GUITEST 7901-7903 y 7905-7907 creadas por la GUI de tlaniaPBX (7904 queda libre para un teléfono físico: `PHONE_EXT`, que ninguna etapa crea, cambia ni borra) |
 | 02 | Registro con autenticación y rechazo de clave errónea |
 | 03 | Llamada interna, CDR/CEL y grabación |
 | 04 | Objetos por la GUI: grupo, cola, conferencia, IVR, anuncio, horarios, día/noche, DISA, callback, sígueme, paginación, ruta saliente GUITEST-OUT... |
 | 05 | Escenarios de telefonía (`T05="ivr paging ..."` limita); `outbound` hace UNA llamada real solo con `PSTN=1` y `PSTN_NUMBER` |
 | 06 | TLS, SRTP, WebRTC (WSS), AMI, IAX2 |
-|  — | `webrtc/run.sh` (en tu máquina, no en la VM): WebRTC con un navegador real, registra la 7906 por WSS y llama al `*43` comprobando ICE y DTLS-SRTP; necesita chromium y node, y las etapas `00 01` hechas |
-| 09 | Limpieza: borra todo lo GUITEST por la GUI y verifica que no quede nada |
-| 10 | SELinux: rechazos AVC nuevos desde la etapa 00 (deben ser 0) |
+|  — | `webrtc/run.sh` (en su máquina, no en el servidor): WebRTC con un navegador real, registra la 7906 por WSS y llama al `*43` comprobando ICE y DTLS-SRTP; necesita chromium y node, y las etapas `00 01` hechas |
 | 11 | Servicios (`T11="xmpp_pk mail fw f2b backup reports agenda endpoint panel rec"`) |
+| 10 | Plataforma (`10_platform.sh`): 0 unidades systemd fallidas, 0 rechazos nuevos del control de acceso obligatorio desde la etapa 00 (EL: SELinux enforcing y AVC en `audit.log`; Debian: líneas `apparmor="DENIED"` en el journal del kernel) y directorios del sistema propiedad de root |
+| 09 | Limpieza: borra todo lo GUITEST por la GUI y verifica que no quede nada |
 
 **Fax (TD-17), aparte:** el módulo `fax` no se empaqueta todavía (TD-55). `fax_td17.sh <árbol tlaniaPBX>`
 (como root en el servidor, con las extensiones GUITEST de la etapa 01) lo instala temporalmente,
 manda un fax real (SendFAX → ReceiveFAX por canales Local) con un identificador de llamada que
 contiene `$(...)` y comillas invertidas, y comprueba que `fax2mail.php` corre sin ejecutar nada;
-al salir deja todo como estaba.
-
+al salir deja todo como estaba. Lee el log de correo de la plataforma (`/var/log/mail.log` en
+Debian, `/var/log/maillog` en EL).
 
 No toca la troncal indicada en `TRUNK`, la ruta entrante DID 400 ni
-`[tlania-test-echo]`, no reinicia nada, no desactiva SELinux ni el firewall y no
+`[tlania-test-echo]`, no reinicia nada, no desactiva SELinux/AppArmor ni el firewall y no
 cambia reglas de SSH/HTTP(S)/SIP. Las contraseñas se pasan por archivos 0600 o por la
 entrada estándar, nunca como argumentos.
 
-Resultado de referencia (2026-11-19): registro 5/5, llamada 3/3, telefonía 26/26,
-transporte 13/13, servicios 171/171, 0 rechazos SELinux
+## SIPp en Debian
+
+Debian 13 empaqueta SIPp 3.7.3 como `sip-tester`, pero enlazado con wolfSSL: su cliente
+TLS no completa el handshake contra un servidor OpenSSL (`SSL_connect failed ...
+SSL_ERROR_WANT_READ`), y Asterisk usa OpenSSL, así que la etapa 06 (TLS, SRTP sobre TLS)
+fallaría. Por eso `setup` compila en las dos plataformas el mismo SIPp 3.7.3 con OpenSSL
+y PCAP (`-DUSE_SSL=1 -DUSE_PCAP=1`), como antes en EL. El audio de prueba sigue en
+`t45/sipp-3.7.3/pcap/g711a.pcap`.
+
+## Supuestos de EL y su tratamiento en Debian
+
+| Supuesto de EL (archivo) | Tratamiento en Debian |
+|---|---|
+| `dnf -y install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++` (`vm.sh`, setup) | `apt-get install cmake make g++ libssl-dev libpcap-dev libncurses-dev` más `python3 sqlite3 curl openssl iproute2 procps`, que un servidor Debian mínimo no trae |
+| "EPEL no trae `sipp`" (`vm.sh`) | Existe `sip-tester`, descartado por su TLS con wolfSSL (ver arriba); se compila el tarball fijado, ahora con SHA-256 |
+| `VMUSER` con valor por defecto del laboratorio; `SSHPASS` solo por variable (`vm.sh`) | `VM` y `VMUSER` obligatorias; contraseña desde `SSHPASS_FILE` (o `SSHPASS`); `VMPORT` y `VMSSHOPTS` opcionales |
+| `grep -c denied /var/log/audit/audit.log` (`00_start.sh`) | Cuenta de `apparmor="DENIED"` en `journalctl -k -b` |
+| AVC de `audit.log` desde la marca de inicio (`10_selinux.sh`) | `10_platform.sh`: `journalctl -k --since @inicio`, líneas `apparmor="DENIED"` (decisión D32: AppArmor tal como lo entrega Debian) |
+| `getenforce` (`10_selinux.sh`) | Sin equivalente: no hay modo enforcing que exigir. Se comprueba que AppArmor esté habilitado (`/sys/module/apparmor/parameters/enabled`); si no lo está (contenedor), la cuenta queda como `SKIP` visible, no como `PASS` |
+| La etapa 10 solo imprimía cifras: `audit.log` ausente daba "0 AVC" | Las dos plataformas usan `check`; sin evidencia (log ilegible, falta la marca de 00) la etapa falla |
+| — (no existía) | Nueva comprobación en las dos plataformas: 0 unidades systemd fallidas y estado `running` |
+| `/etc/sasl2` entre los directorios propiedad de root (`10_selinux.sh`) | Se mantiene (se omite si no existe); se añaden `/etc/apache2` y `/etc/php` |
+| `ls -Z` de la grabación (`03_call_cdr_recording.sh`, informativo) | Solo en EL |
+| Logs `/var/log/php-fpm/www-error.log`, `/var/log/php-fpm/error.log`, `/var/log/httpd/ssl_error_log` (`11_services.sh`) | `/var/log/tlania-php/error.log` (pool `tlania`), `/var/log/php*-fpm.log` (maestro de FPM), `/var/log/apache2/error.log`; `/var/log/asterisk/tlaniapbx.log` igual |
+| `ctl_mboxlist`, `cyr_quota` en el `PATH` (`11_services.sh`) | `/usr/lib/cyrus/bin/ctl_mboxlist`, `/usr/lib/cyrus/bin/quota` |
+| `journalctl -u postfix` (`11_services.sh`) | `journalctl -u "postfix*"` (en Debian el servicio real es `postfix@-.service`) |
+| `rpm -q roundcubemail` (`11_services.sh`) | `dpkg-query` del paquete `roundcube` |
+| Tipo SELinux de la grabación subida distinto de `*tmp_t` (`11_services.sh`) | Sin SELinux: se comprueba que el usuario `asterisk` pueda leer el archivo (misma intención, misma cuenta) |
+| Mensajes "dnf install flite/roundcubemail" en los `SKIP` (`11_services.sh`) | Mensajes neutros con el nombre del paquete |
+| `/var/log/maillog` (`fax_td17.sh`) | `/var/log/mail.log` (lo escribe rsyslog, decisión D31) |
+| `restorecon` tras copiar el módulo fax (`fax_td17.sh`) | No-op: el error se descarta y no hay SELinux |
+| Unidades `postfix`, `cyrus-imapd`, `saslauthd`, `fail2ban` (`11_services.sh`) | Mismos nombres en Debian; sin cambio |
+| `/var/log/fail2ban.log`, tabla nft `inet tlania` (`11_services.sh`) | Mismas rutas en Debian; sin cambio |
+| Etapas de PBX sobre un servidor sin Tlania: errores dispersos, "foreign 79xx users", "7910 in use" | `need_tlania` en 01-06, 09 y 11: `ABORT` explícito y código 3 |
+
+## Cifras esperadas por etapa
+
+Línea base EL10: AlmaLinux 10 con SELinux enforcing, 2026-11
 (`docs/modernization/install-el10/12-pruebas-modulos.md`).
+
+| Etapa | EL10 (referencia) | Debian 13 (esperado) | Diferencia |
+|---|---|---|---|
+| 00 | sin verificaciones | sin verificaciones | Cuenta informativa de AppArmor en lugar de `audit.log` |
+| 01 | sin verificaciones (crea extensiones) | igual | — |
+| 02 | 5/5 | 5/5 | — |
+| 03 | 3/3 | 3/3 | — |
+| 04 | sin cifra publicada | igual que EL | — |
+| 05 | 26/26 | 26/26 | — |
+| 06 | 13/13 | 13/13 | Requiere el SIPp compilado con OpenSSL (ver arriba) |
+| 11 | 186/186 | 186/186 | El tipo SELinux de la grabación se sustituye por la lectura como `asterisk` (1 por 1); el webmail depende de cómo se empaquete `roundcube` en Debian |
+| 10 | 0 AVC y directorios de root (solo impreso) | 3/3 en un servidor (unidades, AppArmor, directorios); 2/2 + 1 `SKIP` en un contenedor sin AppArmor | El modo SELinux enforcing no tiene equivalente en Debian; en EL la etapa da ahora 4/4 (se añade la de unidades) |
+| 09 | sin verificaciones | igual | — |
+
+Ensayo contra el contenedor `tlania/base:deb13` (solo la plataforma, sin paquetes de
+Tlania): `setup`, `00` y `10` pasan (10: 2/2 + 1 `SKIP` de AppArmor); 01-06, 09 y 11
+terminan con `ABORT` y código 3 hasta que existan los paquetes Debian de Tlania.

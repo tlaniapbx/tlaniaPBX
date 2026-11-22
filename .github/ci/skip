@@ -1,5 +1,5 @@
-# necesitan la VM de laboratorio AlmaLinux 10, el stack Docker o SIPp contra una PBX en vivo
-tests/real-server/   # arnés de la VM (vm.sh)
+# necesitan un servidor Tlania instalado (Debian 13 o AlmaLinux 10), el stack Docker o SIPp contra una PBX en vivo
+tests/real-server/   # batería contra un servidor instalado por SSH (vm.sh)
 tests/sipp/          # escenarios SIPp contra el stack Docker
 tests/web/           # pruebas web contra una GUI en ejecución
 tests/upgrade/       # prueba de dnf upgrade dentro del stack Docker

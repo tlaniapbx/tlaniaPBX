@@ -1,4 +1,6 @@
 #!/bin/bash
+# dest/dpick print two form overrides ("gotoN=sel sel=value"): their unquoted $(...) splits on purpose
+# shellcheck disable=SC2046
 # Etapa 4: cada objeto GUITEST mediante los formularios de la GUI de tlaniaPBX: grupo de timbre 7910, cola 7920,
 # conferencia 7930, anuncio, IVR, grupo horario + condición horaria, control de flujo de llamadas (día/noche),
 # destino misceláneo, destino personalizado, DISA, callback, vmblast 7960, set CallerID, paging 7950,
@@ -6,7 +8,7 @@
 # ruta saliente GUITEST-OUT (solo $PSTN_NUMBER, mediante $TRUNK, primera en el orden).
 # Defecto conocido del producto sorteado aquí: las entradas de IVR con "Return to IVR" desactivado fallan en MariaDB
 # en modo estricto (ivr/functions.inc.php:708 inserta '' en ivr_ret tinyint) -> entries[ivr_ret][]=0.
-. ./lib.sh
+. ./lib.sh; need_tlania
 EXT="from-did-direct,7902,1"; EXT3="from-did-direct,7903,1"; HUP="app-blackhole,hangup,1"
 row() { echo "  db: $(mx "$1" | tr '\n' ' ' | cut -c1-200)"; }
 mk() { local label=$1; shift; local code; code=$(gpost "$@"); echo "$label HTTP $code $(grep -o 'class="[^"]*error[^"]*"[^<]*<[^>]*>[^<]*' $W/last.html | head -1 | cut -c1-150)"; }
@@ -89,4 +91,4 @@ check "DASHBOARD AJAX info: JSON with procinfo/sysinfo/syslog" "$(python3 -c 'im
 # Página de follow-me en el idioma del servidor (es: "Modificar %s %S" hacía que sprintf lanzara excepción en PHP 8)
 gget "display=findmefollow&extdisplay=GRP-7905" $W/fm_page.html
 check "FOLLOW-ME page renders its form in the server language" "$(grep -q 'mainform' $W/fm_page.html && echo 0 || echo 1)" "$(wc -c < $W/fm_page.html) bytes"
-echo "RESUMEN PASS=$PASSED FAIL=$FAILED"
+summary

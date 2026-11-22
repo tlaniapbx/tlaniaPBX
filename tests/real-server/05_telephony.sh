@@ -5,7 +5,7 @@
 #   cf dnd cw vm vmblast speeddial blind park atxfer blacklist outbound
 # "outbound" realiza UNA llamada real mediante $TRUNK a $PSTN_NUMBER (<= 30 s): solo con PSTN=1, PSTN_NUMBER definido y cuando se nombra
 # explícitamente o con PSTN=1.
-. ./lib.sh
+. ./lib.sh; need_tlania
 ONLY=" $* "; want() { [[ "$ONLY" == *" $1 "* ]] && return 0; [ "$ONLY" = "  " ] || return 1; [ "$1" != outbound ] || [ "${PSTN:-0}" = 1 ]; }
 gen hold4 "p4000"; gen hold12 "p12000"; gen hold20 "p20000"; gen fc "p3000"
 dialed() { logslice $LOG0 | grep -qE "Dial\(\"[^\"]*\", \"[^\"]*PJSIP/$1"; }   # ocurrió un Dial a PJSIP/$1
@@ -68,8 +68,8 @@ if want dnd; then start; ucall 7903 '*78' gen_fc.xml >/dev/null; dnd=$(ast "data
   check "DND *78 → DB DND/7903=YES, call to 7903 not delivered, *79 clears" "$([ "$dnd" = YES ] && [ $rc != 0 ] && [ $i3 = 0 ] && [ -z "$dnd2" ] && echo 0 || echo 1)" "dnd=$dnd rc=$rc invites=$i3 after*79='$dnd2'"; fi
 if want cw; then gen hold15 "p15000"
   start; ucall 7902 '*71' gen_fc.xml >/dev/null; cw=$(ast "database get CW 7902" | sed -n 's/^Value: //p')
-  M=$(msgmark 7902); (ucall 7901 7902 gen_hold15.xml 5 >/dev/null &); sleep 4; rcb=$(ucall 7903 7902 gen_hold4.xml 6); sleep 1
-  busy=$(logslice $LOG0 | grep -c 'Goto (macro-dial-one,s,[0-9]*)' ); cwb=$(logslice $LOG0 | grep -c 'Set(DIALSTATUS_CW=BUSY)\|"1?Set(DIALSTATUS_CW=BUSY)"'); inv_off=$(msgslice 7902 $M | grep -c '^INVITE sip:7902')
+  M=$(msgmark 7902); (ucall 7901 7902 gen_hold15.xml 5 >/dev/null &); sleep 4; ucall 7903 7902 gen_hold4.xml 6 >/dev/null; sleep 1
+  cwb=$(logslice $LOG0 | grep -c 'Set(DIALSTATUS_CW=BUSY)\|"1?Set(DIALSTATUS_CW=BUSY)"'); inv_off=$(msgslice 7902 $M | grep -c '^INVITE sip:7902')
   sleep 12; start; ucall 7902 '*70' gen_fc.xml >/dev/null; cw2=$(ast "database get CW 7902" | sed -n 's/^Value: //p')
   M=$(msgmark 7902); (ucall 7901 7902 gen_hold15.xml 5 >/dev/null &); sleep 4; rcw=$(ucall 7903 7902 gen_hold4.xml 6); inv_on=$(msgslice 7902 $M | grep -c '^INVITE sip:7902'); sleep 12
   check "CALL WAITING *71 off → 2nd call not offered to busy 7902 (goes busy→VM); *70 on → 2nd call offered" "$([ -z "$cw" ] && [ "$inv_off" = 1 ] && [ "$cw2" = ENABLED ] && [ "$inv_on" = 2 ] && [ $rcw = 0 ] && echo 0 || echo 1)" "cw_after*71='$cw' invites_off=$inv_off cwbusy=$cwb cw_after*70=$cw2 invites_on=$inv_on rc2nd_on=$rcw"; fi
@@ -82,10 +82,10 @@ if want vmblast; then start; gen vmleave "p7000,d1,p12000" --pcap; a0=$(vmcount 
 if want speeddial; then start; gen sdset "p3500,dS:11#,p3500,dS:7902#,p4000"; ucall 7901 '*75' gen_sdset.xml >/dev/null; sd=$(ast "database get AMPUSER/7901/speeddials 11" | sed -n 's/^Value: //p')
   start; rc=$(ucall 7901 '*011' gen_hold4.xml)
   check "SPEED DIAL *75 set 11=7902 (DTMF) then *011 → 7902" "$([ "$sd" = 7902 ] && [ $rc = 0 ] && dialed 7902 && echo 0 || echo 1)" "db=$sd rc=$rc"; ast "database del AMPUSER/7901/speeddials 11" >/dev/null; fi
-if want blind; then start; x=$(xmlfor refer_uac.xml 7901); rc=$(cd $W && timeout 60 $SIPP -aa -sf $x -i 127.0.0.1 -p $(sport 7901 7) -mp $(mport 7901 7) -m 1 -timeout 40s -s 7902 -key caller 7901 -key xfer 7903 $PBX >$W/xfer.log 2>&1; echo $?)
+if want blind; then start; x=$(xmlfor refer_uac.xml 7901); rc=$(cd $W && timeout 60 $SIPP -aa -sf $x -i 127.0.0.1 -p "$(sport 7901 7)" -mp "$(mport 7901 7)" -m 1 -timeout 40s -s 7902 -key caller 7901 -key xfer 7903 $PBX >$W/xfer.log 2>&1; echo $?)
   sleep 2; b2=$(ast "core show channels concise" | awk -F'!' '$1 ~ /^PJSIP\/7902-/ {print $13}'); b3=$(ast "core show channels concise" | awk -F'!' '$1 ~ /^PJSIP\/7903-/ {print $13}')
   check "BLIND TRANSFER (SIP REFER) 7901→7902, REFER to 7903 → 7902+7903 bridged" "$([ $rc = 0 ] && [ -n "$b2" ] && [ "$b2" = "$b3" ] && logslice $LOG0 | grep -q '7903@from-internal-xfer' && echo 0 || echo 1)" "rc=$rc bridge7902=$b2 bridge7903=$b3"; fi
-if want park; then start; x=$(xmlfor refer_uac.xml 7901); rc=$(cd $W && timeout 60 $SIPP -aa -sf $x -i 127.0.0.1 -p $(sport 7901 8) -mp $(mport 7901 8) -m 1 -timeout 40s -s 7902 -key caller 7901 -key xfer 70 $PBX >$W/park.log 2>&1; echo $?)
+if want park; then start; x=$(xmlfor refer_uac.xml 7901); rc=$(cd $W && timeout 60 $SIPP -aa -sf $x -i 127.0.0.1 -p "$(sport 7901 8)" -mp "$(mport 7901 8)" -m 1 -timeout 40s -s 7902 -key caller 7901 -key xfer 70 $PBX >$W/park.log 2>&1; echo $?)
   sleep 2; slot=$(logslice $LOG0 | grep -oE "Parking 'PJSIP/7902-[0-9a-f]+' in 'default' at space [0-9]+" | grep -oE '[0-9]+$' | head -1)
   rc2=1; [ -n "$slot" ] && rc2=$(ucall 7903 $slot gen_hold4.xml)
   check "PARKING: REFER to 70 → 7902 parked at $slot; 7903 dials $slot → ParkedCall bridged" "$([ $rc = 0 ] && [ -n "$slot" ] && [ "$rc2" = 0 ] && logslice $LOG0 | grep -q 'ParkedCall(' && echo 0 || echo 1)" "rc=$rc slot=$slot rc2=$rc2"; fi
@@ -104,4 +104,4 @@ if want outbound; then RID=$(mx "SELECT route_id FROM outbound_routes WHERE name
   check "OUTBOUND ROUTE GUITEST-OUT (GUI) 7901→$PSTN_NUMBER via $TRUNK (real PSTN)" "$(ast "dialplan show $PSTN_NUMBER@outbound-allroutes" | grep -q "Included context 'outrt-$RID'" && logslice $LOG0 | grep -qE "macro-dialout-trunk,s,1\\([0-9]+,$PSTN_NUMBER" && [[ "$cdr" == *"|PJSIP/$TRUNK-"* ]] && echo 0 || echo 1)" "rc=$rc cdr=$cdr"
   echo "  cdr: $cdr"; echo "  route: $(logslice $LOG0 | grep -m1 -oE "Executing \\[$PSTN_NUMBER@outrt-[0-9]+" ) $(logslice $LOG0 | grep -m1 -oE 'Dial\("PJSIP/7901[^)]*' | cut -c1-120)"; fi
 hangup_ours
-echo "RESUMEN PASS=$PASSED FAIL=$FAILED SKIP=$SKIPPED"
+summary

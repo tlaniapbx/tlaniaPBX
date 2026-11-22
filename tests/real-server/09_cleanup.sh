@@ -2,7 +2,7 @@
 # Elimina cada objeto GUITEST mediante la GUI (página de edición + su formulario enviado con la acción de borrado),
 # Apply Config, luego descarta los residuos de AstDB/registrar y las grabaciones de prueba de las llamadas 79xx hechas
 # desde 00_start, y lista los sobrantes (la consulta "leftovers" no debe imprimir nada). Las filas de CDR/CEL permanecen.
-. ./lib.sh
+. ./lib.sh; need_tlania
 pkill -f "$X/" 2>/dev/null; hangup_ours
 del() { # consulta formid [anulaciones]
   local q=$1 id=$2; shift 2; local code; code=$(gpost "$q" "$id" "$@"); echo "del $q HTTP $code"; }
@@ -43,7 +43,7 @@ mx "SELECT 'users',extension FROM users WHERE extension BETWEEN '7900' AND '7999
  UNION ALL SELECT 'miscdests',description FROM miscdests WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'customdest',description FROM custom_destinations WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'daynight',ext FROM daynight WHERE dest='GUITEST DN'
  UNION ALL SELECT 'tc',displayname FROM timeconditions WHERE displayname LIKE 'GUITEST%' UNION ALL SELECT 'tg',description FROM timegroups_groups WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'ivr',name FROM ivr_details WHERE name LIKE 'GUITEST%' UNION ALL SELECT 'ivr_entries',ivr_id FROM ivr_entries WHERE ivr_id NOT IN (SELECT id FROM ivr_details)
  UNION ALL SELECT 'ann',description FROM announcement WHERE description LIKE 'GUITEST%' UNION ALL SELECT 'featurecode',featurename FROM featurecodes WHERE featurename LIKE 'miscapp_%' AND featurename NOT IN (SELECT CONCAT('miscapp_',miscapps_id) FROM miscapps)"
-ast "database show" | grep -E "/(AMPUSER|DEVICE|CW|CF|CFB|CFU|DND|DAYNIGHT|blacklist|TC|RINGGROUP|QPENALTY)/?[^ ]*79[0-9][0-9]|5550199123|/DAYNIGHT/C0|/TC/1 " | grep -v "/$PHONE_EXT[/ ]" | head
-ls -d /var/spool/asterisk/voicemail/default/79* /var/spool/asterisk/voicemail/device/79* 2>/dev/null | grep -v "/$PHONE_EXT$"
-ast "pjsip show endpoints" | grep -E "Endpoint: +79" | grep -v "Endpoint: +$PHONE_EXT[ /]" ; ast "dialplan show $PSTN_NUMBER@outbound-allroutes" | grep -c outrt
+ast "database show" | grep -E "/(AMPUSER|DEVICE|CW|CF|CFB|CFU|DND|DAYNIGHT|blacklist|TC|RINGGROUP|QPENALTY)/?[^ ]*79[0-9][0-9]|5550199123|/DAYNIGHT/C0|/TC/1 " | grep -v "/${PHONE_EXT}[/ ]" | head
+for d in /var/spool/asterisk/voicemail/default/79* /var/spool/asterisk/voicemail/device/79*; do [ -e "$d" ] && [ "${d##*/}" != "$PHONE_EXT" ] && echo "$d"; done
+ast "pjsip show endpoints" | grep -E "Endpoint: +79" | grep -v "Endpoint: +${PHONE_EXT}[ /]" ; ast "dialplan show $PSTN_NUMBER@outbound-allroutes" | grep -c outrt
 echo "== preserved: $TRUNK $(ast 'pjsip show contacts' | grep -o "$TRUNK/[^ ]* *[0-9a-f]* *[A-Za-z]*" | tr -s ' ') | DID 400 $(mx "SELECT destination FROM incoming WHERE extension='400'") | test-echo $(grep -c '^\[tlania-test-echo\]' /etc/asterisk/extensions_custom.conf) | route 9_outside $(mx "SELECT COUNT(*) FROM outbound_routes WHERE name='9_outside'")"
