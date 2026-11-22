@@ -57,6 +57,76 @@ define("IPBX_LOG_NOTICE",   "NOTICE");
 define("IPBX_LOG_INFO",     "INFO");
 define("IPBX_LOG_PHP",      "PHP");
 
+/**
+ * Effective uid of this process; 0 (treated as root) when the posix extension is missing, so
+ * a root process without it never opens the log files itself.
+ */
+function tlaniapbx_log_euid() {
+    return function_exists('posix_geteuid') ? posix_geteuid() : 0;
+}
+
+/**
+ * Append $txt to the log file $file from a root process (install_amp run by run-install-amp
+ * or tlania-firstboot). The TlaniaPBX logs live in /var/log/asterisk, a directory the asterisk
+ * user owns: root opening a path there would follow a symlink that user planted (appending to,
+ * or creating, any file of the system). So root never opens it: the text goes through a pipe to
+ * "cat >> FILE" run as the installation user ($runas_uid, set by root on the install_amp command
+ * line; default asterisk) with setsid runuser (no controlling terminal) and a minimal
+ * environment (never IPBX_INSTALL_DBPASS). That user opens the path with its own rights, so a
+ * planted link only reaches what it could already write. One writer per file and process,
+ * closed at shutdown. Nothing is written when the user is unknown, not a plain name, or has
+ * uid/gid 0, or the writer cannot start. Never raises an error (it runs inside the logger).
+ *
+ * @return bool whether the text was handed to the writer
+ */
+function tlaniapbx_log_append($file, $txt) {
+    static $writers = array();
+    global $runas_uid;
+    $file = (string) $file;
+    if ($file === '' || $txt === '') {
+        return $file !== '';
+    }
+    if (!array_key_exists($file, $writers)) {
+        $writers[$file] = false;
+        $user = (isset($runas_uid) && (string) $runas_uid !== '') ? (string) $runas_uid : 'asterisk';
+        $pw = (preg_match('/^[A-Za-z_][A-Za-z0-9_.-]*$/', $user) && function_exists('posix_getpwnam'))
+            ? @posix_getpwnam($user) : false;
+        if (is_array($pw) && $pw['uid'] !== 0 && $pw['gid'] !== 0) {
+            $proc = @proc_open(
+                array('setsid', '-w', 'runuser', '-u', $user, '--', 'sh', '-c', 'exec cat >> "$1"', 'tlaniapbx-log', $file),
+                array(0 => array('pipe', 'r'), 1 => array('file', '/dev/null', 'w'), 2 => array('file', '/dev/null', 'w')),
+                $pipes, '/', array('PATH' => '/usr/sbin:/usr/bin:/sbin:/bin', 'LC_ALL' => 'C')
+            );
+            if (is_resource($proc)) {
+                $writers[$file] = array($proc, $pipes[0]);
+                if (count($writers) === 1) {
+                    register_shutdown_function(function () use (&$writers) {
+                        foreach ($writers as $f => $w) {
+                            if ($w !== false) {
+                                @fclose($w[1]);
+                                @proc_close($w[0]);
+                            }
+                            $writers[$f] = false;
+                        }
+                    });
+                }
+            }
+        }
+    }
+    if ($writers[$file] === false) {
+        return false;
+    }
+    if (@fwrite($writers[$file][1], $txt) !== strlen($txt)) {
+        // the writer died (no permission, disk full): stop using it
+        @fclose($writers[$file][1]);
+        @proc_close($writers[$file][0]);
+        $writers[$file] = false;
+        return false;
+    }
+    @fflush($writers[$file][1]);
+    return true;
+}
+
 /** Facilidad de logging de TlaniaPBX a ARCHIVO o syslog
  * @param string El nivel/severidad del error. Los
  *                  niveles válidos usan constantes: IPBX_LOG_FATAL, IPBX_LOG_CRITICAL,
@@ -142,6 +212,16 @@ function tlaniapbx_log($level, $message) {
                 }
                 date_default_timezone_set($tz);
                 $tstamp        = date("Y-m-d H:i:s");
+
+                // As root (install_amp, the first boot) the file is never opened here: it lives
+                // in a directory the asterisk user owns (see tlaniapbx_log_append()).
+                if (tlaniapbx_log_euid() === 0) {
+                    $size = file_exists($log_file) ? sprintf("%u", filesize($log_file)) + strlen($txt) : 0;
+                    if ($size < 2000000000) {
+                        tlaniapbx_log_append($log_file, "[$tstamp] $txt");
+                    }
+                    break;
+                }
 
                 $dir = dirname($log_file);
                 if(!file_exists($dir)) {
@@ -773,6 +853,14 @@ function dbug_write($txt, $check = false){
     if($check) { $max_size = 52428800; } else { $max_size = 2000000000; }
     //opcionalmente asegurar que el archivo de dbug sea menor que $max_size
     $size = file_exists($amp_conf['IPBXDBUGFILE']) ? sprintf("%u", filesize($amp_conf['IPBXDBUGFILE'])) + strlen($txt) : 0;
+    if (tlaniapbx_log_euid() === 0) {
+        // root never opens the file (an asterisk-owned directory): appended by the
+        // installation user, nothing when it is over the limit
+        if ($size <= $max_size) {
+            tlaniapbx_log_append($amp_conf['IPBXDBUGFILE'], $txt);
+        }
+        return;
+    }
     if ($size > $max_size) {
         file_put_contents($amp_conf['IPBXDBUGFILE'], $txt);
     } else {

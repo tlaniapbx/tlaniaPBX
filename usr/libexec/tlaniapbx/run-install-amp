@@ -11,6 +11,10 @@
 # tlaniapbx half-configured, the marker keeps it for the next boot.
 # dpkg runs this as root in the caller's environment: the path seams of
 # tests/install_amp_posttrans_test.sh are honoured only with TLANIA_SCRIPTLET_TEST=1.
+# The MariaDB root password reaches install_amp only, on its own environment: an inherited
+# value is dropped here, before anything runs, so sip2pjsip (as asterisk) and the
+# post-install-amp hooks (they load PHP from the asterisk-writable web root) never get it.
+unset IPBX_INSTALL_DBPASS MYSQL_ROOTPWD
 if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
     IPBX_SRC=${IPBX_SRC:-/usr/src/tlaniaPBX}
     IPBX_MARKER=${IPBX_MARKER:-/installamp}
@@ -36,20 +40,30 @@ else
     echo "asterisk is up and running"
     echo "mariadb is up and running"
     echo "perform installation"
-    MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' "$TLANIA_CONF" 2>/dev/null | head -n 1)
-    # through the environment, only when there is a password: a --dbpass argument shows in ps
-    unset IPBX_INSTALL_DBPASS
-    [ -n "$MYSQL_ROOTPWD" ] && export IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"
-    # stdin from /dev/null: a dpkg frontend's terminal is never prompted (--scripted)
-    if "$IPBX_SRC/framework/install_amp" --dbuser=root --installdb --scripted --language=en </dev/null; then
+    ipbx_pw=$(sed -n 's/^mysqlrootpwd=//p' "$TLANIA_CONF" 2>/dev/null | head -n 1)
+    # The password goes in IPBX_INSTALL_DBPASS on install_amp's own environment only (never
+    # exported, so nothing run later inherits it), and only when there is one: a --dbpass
+    # argument would show in ps. stdin from /dev/null: a dpkg frontend's terminal is never
+    # prompted (--scripted).
+    if [ -n "$ipbx_pw" ]; then
+        IPBX_INSTALL_DBPASS=$ipbx_pw "$IPBX_SRC/framework/install_amp" \
+            --dbuser=root --installdb --scripted --language=en </dev/null
+    else
+        "$IPBX_SRC/framework/install_amp" --dbuser=root --installdb --scripted --language=en </dev/null
+    fi
+    ipbx_rc=$?
+    unset ipbx_pw
+    if [ "$ipbx_rc" = 0 ]; then
         rm -f "$IPBX_MARKER"
         # Asterisk 21+ has no chan_sip: devices still stored as tech=sip (an upgraded or restored
         # Tlania) get no endpoint. sip2pjsip --upgrade logs the dry run in
         # /var/log/asterisk/sip2pjsip-<date>.log, converts only when there is something to convert
         # and leaves skipped ids on the dashboard; a second run does nothing. Never fails the
         # package.
+        # setsid -w: detached from the caller's controlling terminal (asterisk-writable code
+        # must not reach root's terminal: TIOCSTI), with its exit status (install_as_user_command)
         if [ -x "$IPBX_SIP2PJSIP" ]; then
-            runuser -u asterisk -- "$IPBX_SIP2PJSIP" --upgrade \
+            setsid -w runuser -u asterisk -- "$IPBX_SIP2PJSIP" --upgrade \
                 || echo "sip2pjsip --upgrade failed: see /var/log/asterisk/sip2pjsip-*.log"
         fi
         # hooks of other packages that need the web root install_amp just created (the SSO

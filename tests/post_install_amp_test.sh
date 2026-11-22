@@ -84,6 +84,42 @@ out=$(env -u TLANIA_SCRIPTLET_TEST TLANIA_POST_INSTALL_AMP_DIR=/evil TLANIA_POST
 [ "$out" = "DIR=/usr/share/tlania/post-install-amp.d UID=0" ] \
     && ok "seams ignored without TLANIA_SCRIPTLET_TEST=1" || bad "seams leak: $out"
 
+# --- the hook of this package: 20-tlaniapbx-backup-cron (m1) ---
+# Its PHP runs as asterisk from the asterisk-writable web root, detached from the caller's
+# controlling terminal (setsid -w runuser: no TIOCSTI into root's terminal). Stubs: getent,
+# php and runuser (records its arguments and whether /dev/tty is reachable); the hook runs on
+# a pseudo terminal (script). TLANIA_BACKUP_CRON_CONF is a seam honoured only with
+# TLANIA_SCRIPTLET_TEST=1.
+bhook=$here/../usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron
+mkdir -p "$tmp/hbin"
+printf '#!/bin/sh\nexit 0\n' > "$tmp/hbin/getent"
+printf '#!/bin/sh\nexit 0\n' > "$tmp/hbin/php"
+cat > "$tmp/hbin/runuser" <<'EOF2'
+#!/bin/bash
+printf '%s\n' "${@:1:4}" > "$HCALLS.argv"
+{ (: </dev/tty) 2>/dev/null && echo tty || echo notty; } > "$HCALLS.tty"
+exit 0
+EOF2
+chmod +x "$tmp/hbin/getent" "$tmp/hbin/php" "$tmp/hbin/runuser"
+: > "$tmp/tlaniapbx.conf"
+if command -v script >/dev/null 2>&1; then
+    rm -f "$tmp/h.argv" "$tmp/h.tty"
+    HCALLS=$tmp/h PATH="$tmp/hbin:$PATH" TLANIA_SCRIPTLET_TEST=1 TLANIA_BACKUP_CRON_CONF="$tmp/tlaniapbx.conf" \
+        script -qec "sh '$bhook'" /dev/null >/dev/null 2>&1 < /dev/null
+    [ "$(tr '\n' ' ' < "$tmp/h.argv" 2>/dev/null)" = "-u asterisk -- php " ] \
+        && ok "backup-cron hook: its PHP runs through runuser -u asterisk" || bad "backup-cron hook runuser argv: $(cat "$tmp/h.argv" 2>/dev/null)"
+    [ "$(cat "$tmp/h.tty" 2>/dev/null)" = notty ] \
+        && ok "backup-cron hook: the asterisk PHP has no controlling terminal (setsid)" \
+        || bad "backup-cron hook: the asterisk PHP reaches the controlling terminal: $(cat "$tmp/h.tty" 2>/dev/null)"
+    rm -f "$tmp/h.argv"
+    HCALLS=$tmp/h PATH="$tmp/hbin:$PATH" TLANIA_BACKUP_CRON_CONF="$tmp/tlaniapbx.conf" sh "$bhook" >/dev/null 2>&1 < /dev/null
+    [ ! -e "$tmp/h.argv" ] || [ -r /etc/tlaniapbx.conf ] \
+        && ok "backup-cron hook: TLANIA_BACKUP_CRON_CONF ignored without TLANIA_SCRIPTLET_TEST=1" \
+        || bad "backup-cron hook: the configuration seam leaks"
+else
+    bad "script (util-linux) not installed: the controlling-terminal check cannot run"
+fi
+
 # --- the built package ---
 if deb_open; then
     [ "$(deb_entry /usr/libexec/tlaniapbx/post-install-amp)" = "-rwxr-xr-x root/root" ] \
@@ -92,8 +128,14 @@ if deb_open; then
         || bad "deb: runner entry: $(deb_entry /usr/libexec/tlaniapbx/post-install-amp)"
     [ "$(deb_entry /usr/share/tlania/post-install-amp.d)" = "drwxr-xr-x root/root" ] \
         && ok "deb: hook directory root:root 0755" || bad "deb: hook directory: $(deb_entry /usr/share/tlania/post-install-amp.d)"
-    [ -z "$(awk '$3 ~ "^/usr/share/tlania/post-install-amp.d/." { print $3 }' "$DEB_LIST")" ] \
-        && ok "deb: the directory ships empty (other packages own the hooks)" || bad "deb: files in the hook directory"
+    # exactly one hook of its own (the backup cron restore); the others belong to other packages
+    hooks=$(awk '$3 ~ "^/usr/share/tlania/post-install-amp.d/." { print $1, $2, $3 }' "$DEB_LIST")
+    [ "$hooks" = "-rwxr-xr-x root/root /usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron" ] \
+        && ok "deb: the directory ships exactly its own hook 20-tlaniapbx-backup-cron root:root 0755" \
+        || bad "deb: hook directory content: ${hooks:-(empty)}"
+    deb_cat /usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron \
+        | cmp -s - "$here/../usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron" \
+        && ok "deb: shipped hook is the source file" || bad "deb: shipped 20-tlaniapbx-backup-cron differs from the source"
 else
     bad "$DEB_ERR"
 fi

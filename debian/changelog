@@ -30,5 +30,13 @@ tlaniapbx (2.12.0.27) trixie; urgency=medium
   * Depends on tlania-asterisk, tlania-asterisk-odbc (CDR/CEL through
     res_odbc), odbc-mariadb, tlania-config-helpers (platform layer, D42) and
     tlania-framework; no Provides/Replaces/Breaks/Conflicts relation (R3).
+  * Root never writes the install_amp/dbug logs itself: the text goes through
+    setsid runuser as the run-as user (an asterisk-planted symlink at
+    /var/log/asterisk/tlaniapbx.log no longer redirects root's appends).
+  * run-install-amp passes the MariaDB root password only on install_amp's
+    own command; sip2pjsip and the post-install-amp hooks never see it, and
+    both run under setsid (no controlling terminal).
+  * /etc/asterisk and generated configs lose every bit for other users;
+    amportal.conf is written without them from the first install_amp.
 
  -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sun, 22 Nov 2026 12:00:00 +0000

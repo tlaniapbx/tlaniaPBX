@@ -209,6 +209,7 @@ for want in \
 	'chown|-R|-P|--|asterisk:asterisk|/var/run/asterisk|' \
 	'chown|-R|-P|--|asterisk:asterisk|/etc/asterisk|' \
 	'run_as_asterisk|chmod|-R|--|g+w|/etc/asterisk|' \
+	'run_as_asterisk|chmod|-R|--|o-rwx|/etc/asterisk|' \
 	'chown|-R|-P|--|asterisk:asterisk|/var/lib/asterisk|' \
 	'chown|-R|-P|--|asterisk:asterisk|/var/log/asterisk|' \
 	'chown|-R|-P|--|asterisk:asterisk|/var/spool/asterisk|' \
@@ -383,9 +384,10 @@ done
 if deb_open; then
 	runner=$(deb_cat /usr/libexec/tlaniapbx/run-install-amp)
 	! grep -qE 'install_amp[^#]*--dbpass=' <<<"$runner" &&
-		grep -q 'export IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"' <<<"$runner" &&
+		grep -q 'IPBX_INSTALL_DBPASS=$ipbx_pw "$IPBX_SRC/framework/install_amp"' <<<"$runner" &&
+		! grep -q '^[^#]*export IPBX_INSTALL_DBPASS' <<<"$runner" &&
 		grep -q "getenv('IPBX_INSTALL_DBPASS')" "$installamp"
-	check "run-install-amp passes the MariaDB root password in the environment, not argv" $?
+	check "run-install-amp passes the MariaDB root password in install_amp's own environment (never exported), not argv" $?
 	deb_close
 else
 	check "run-install-amp: built package readable" 1 "$DEB_ERR"

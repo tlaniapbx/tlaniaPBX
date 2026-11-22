@@ -533,6 +533,9 @@ chown_asterisk() {
 	ipbx_chown_r "$_ca_ast" "$ASTRUNDIR"
 	ipbx_chown_r "$_ca_ast" "$ASTETCDIR"
 	ipbx_chmod_r g+w "$ASTETCDIR"
+	# /etc/asterisk holds secrets (AMI secret, database and PJSIP credentials): no access for
+	# other users (directory 0770 as tlania-asterisk sets it, files 0660/0640)
+	ipbx_chmod_r o-rwx "$ASTETCDIR"
 	ipbx_chown_r "$_ca_ast" "$ASTVARLIBDIR"
 	ipbx_chown_r "$_ca_ast" "$ASTDATADIR"
 	[ -e "$ASTDATADIR/sounds/custom" ] && ipbx_chown_r "$_ca_ast" "$ASTDATADIR/sounds/custom"

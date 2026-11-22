@@ -7,15 +7,21 @@
 # when the crontab holds no backup line, the schedule of every kept backup is written again
 # with the function a save uses (backup_set_backup_cron). Nothing happens when a line is there,
 # so an upgrade never moves a random schedule.
-# The PHP runs as asterisk (it loads the asterisk-writable web root, like module_admin).
-# Never fails the caller.
+# The PHP runs as asterisk (it loads the asterisk-writable web root, like module_admin),
+# detached from the caller's controlling terminal (setsid -w: it cannot push input into root's
+# terminal, TIOCSTI), as install_as_user_command does. Never fails the caller.
+# The seam TLANIA_BACKUP_CRON_CONF is honoured only with TLANIA_SCRIPTLET_TEST=1
+# (tests/post_install_amp_test.sh).
 set -u
 CONF=/etc/tlaniapbx.conf
+if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
+    CONF=${TLANIA_BACKUP_CRON_CONF:-$CONF}
+fi
 [ -r "$CONF" ] || exit 0
 getent passwd asterisk >/dev/null 2>&1 || exit 0
 command -v php >/dev/null 2>&1 || exit 0
 # shellcheck disable=SC2016  # PHP code: its $ variables are not shell expansions
-runuser -u asterisk -- php -d display_errors=stderr -r '
+setsid -w runuser -u asterisk -- php -d display_errors=stderr -r '
     $restrict_mods = array("backup" => true);
     $bootstrap_settings["tlaniapbx_auth"] = false;
     $bootstrap_settings["skip_astman"] = true;

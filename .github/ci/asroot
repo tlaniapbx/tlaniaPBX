@@ -1,2 +1,3 @@
 framework/tests/dahdiconfig_hook_test.sh   # como usuario común necesita unshare -r, que el runner rechaza; como root corre directo
 tests/logrotate_test.sh   # logrotate checks the permissions of the log directory only as root (as logrotate.service runs)
+framework/tests/root_log_link_test.sh   # root logging must not follow links planted in the asterisk-owned log directory: needs root, runuser and a second user

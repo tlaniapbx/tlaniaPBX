@@ -92,24 +92,30 @@ EOF
 cat > "$tmp/bin/runuser" <<'EOF'
 #!/bin/bash
 printf '%s\n' "$*" >> "$CALLS.runuser"
+# whether the caller's controlling terminal is still reachable (m1: TIOCSTI)
+{ (: </dev/tty) 2>/dev/null && echo tty || echo notty; } > "$CALLS.runuser.tty"
 [ "$1" = -u ] && [ "$3" = -- ] && shift 3
 exec "$@"
 EOF
 cat > "$tmp/sip2pjsip" <<'EOF'
 #!/bin/bash
 printf '%s\n' "$*" >> "$CALLS.sip2pjsip"
+env > "$CALLS.sip2pjsip.env"
 exit "${CONV_RC:-0}"
 EOF
 # post-install-amp runner stub (F1): records its call and whether the converter ran before it
 cat > "$tmp/hooks" <<'EOF'
 #!/bin/bash
 printf 'hooks %s\n' "$*" >> "$CALLS.hooks"
+env > "$CALLS.hooks.env"
+{ (: </dev/tty) 2>/dev/null && echo tty || echo notty; } > "$CALLS.hooks.tty"
 [ -e "$CALLS.sip2pjsip" ] && echo after-sip2pjsip >> "$CALLS.hooks"
 exit "${HOOKS_RC:-0}"
 EOF
 chmod +x "$tmp/bin/pgrep" "$tmp/bin/runuser" "$tmp/sip2pjsip" "$tmp/src/framework/install_amp" "$tmp/hooks"
 run() { # <running processes> [mysqlrootpwd] [install_amp rc]
-    rm -f "$tmp/calls" "$tmp/calls.env" "$tmp/calls.stdin" "$tmp/calls.runuser" "$tmp/calls.sip2pjsip" "$tmp/calls.hooks"
+    rm -f "$tmp/calls" "$tmp/calls.env" "$tmp/calls.stdin" "$tmp/calls.runuser" "$tmp/calls.sip2pjsip" "$tmp/calls.hooks" \
+        "$tmp/calls.sip2pjsip.env" "$tmp/calls.hooks.env"
     printf 'amiadminpwd=x\n%s' "${2:+mysqlrootpwd=$2
 }" > "$tmp/tlania.conf"
     out=$(cd "$tmp" && RUNNING="$1" AMP_RC="${3:-0}" CALLS="$tmp/calls" PATH="$tmp/bin:$PATH" \
@@ -137,6 +143,21 @@ run "asterisk mysqld" 's3cr.t-pw'
 [ "$(cat "$tmp/calls.env")" = 's3cr.t-pw' ] && ok "mysqlrootpwd passed in IPBX_INSTALL_DBPASS" || bad "env: $(cat "$tmp/calls.env")"
 grep -q 's3cr' "$tmp/calls" && bad "password in argv" || ok "password not in argv"
 grep -q 's3cr' <<< "$out" && bad "password in the output" || ok "password not in the output"
+# M1: the password reaches install_amp only; sip2pjsip (as asterisk) and the hooks (they run PHP
+# from the asterisk-writable web root) never see it, not even through an inherited variable
+for f in sip2pjsip hooks; do
+    if [ ! -s "$tmp/calls.$f.env" ]; then bad "$f did not record its environment"
+    elif grep -q 's3cr' "$tmp/calls.$f.env"; then bad "$f got the MariaDB root password: $(grep -c s3cr "$tmp/calls.$f.env") variable(s)"
+    else ok "$f runs without the MariaDB root password in its environment"; fi
+done
+MYSQL_ROOTPWD=inherited-pw INHERITED=leaked-pw run "asterisk mariadbd" 's3cr.t-pw'
+# (INHERITED is this test's own variable that run() turns into an inherited IPBX_INSTALL_DBPASS)
+leak=$(cat "$tmp/calls.sip2pjsip.env" "$tmp/calls.hooks.env" 2>/dev/null | grep -v '^INHERITED=' \
+    | grep -E 's3cr|inherited-pw|leaked-pw' | cut -d= -f1 | sort -u | xargs)
+[ -s "$tmp/calls.hooks.env" ] && [ -z "$leak" ] \
+    && ok "inherited MYSQL_ROOTPWD/IPBX_INSTALL_DBPASS never reach sip2pjsip or the hooks" \
+    || bad "inherited passwords reach sip2pjsip or the hooks: ${leak:-(no environment recorded)}"
+[ "$(cat "$tmp/calls.env")" = 's3cr.t-pw' ] && ok "install_amp still gets the password of /etc/tlania.conf" || bad "install_amp env: $(cat "$tmp/calls.env")"
 
 touch "$tmp/installamp"; run "asterisk mariadbd"
 [ ! -e "$tmp/installamp" ] && ok "a successful run removes a stale marker" || bad "stale marker kept"
@@ -190,6 +211,26 @@ rm -f "$tmp/installamp"; run "mariadbd"
 rm -f "$tmp/installamp"; HOOKS="$tmp/missing" run "asterisk mariadbd"
 [ "$rc" = 0 ] && [ -s "$tmp/calls" ] && [ ! -e "$tmp/installamp" ] \
     && ok "no runner installed: install_amp as before" || bad "missing runner: rc $rc"
+
+# m1: sip2pjsip runs as asterisk detached from the caller's controlling terminal (setsid -w
+# runuser), so asterisk-writable code cannot push input into root's terminal (TIOCSTI). The
+# helper runs on a pseudo terminal (script); the root hooks runner still has it (control).
+if command -v script >/dev/null 2>&1; then
+    rm -f "$tmp/installamp" "$tmp/calls.runuser.tty" "$tmp/calls.hooks.tty" "$tmp/calls.runuser"
+    printf 'amiadminpwd=x\n' > "$tmp/tlania.conf"
+    (cd "$tmp" && RUNNING="asterisk mariadbd" CALLS="$tmp/calls" PATH="$tmp/bin:$PATH" TLANIA_SCRIPTLET_TEST=1 \
+        IPBX_SRC="$tmp/src" IPBX_MARKER="$tmp/installamp" TLANIA_CONF="$tmp/tlania.conf" \
+        IPBX_SIP2PJSIP="$tmp/sip2pjsip" IPBX_POST_HOOKS="$tmp/hooks" \
+        script -qec "sh '$helper'" /dev/null >/dev/null 2>&1 < /dev/null)
+    [ "$(cat "$tmp/calls.hooks.tty" 2>/dev/null)" = tty ] \
+        && ok "control: the helper ran on a terminal (the root hooks runner reaches it)" \
+        || bad "control: no terminal under script (hooks tty: $(cat "$tmp/calls.hooks.tty" 2>/dev/null))"
+    [ "$(cat "$tmp/calls.runuser.tty" 2>/dev/null)" = notty ] \
+        && ok "sip2pjsip as asterisk runs without the caller's controlling terminal (setsid)" \
+        || bad "runuser for sip2pjsip reaches the controlling terminal: $(cat "$tmp/calls.runuser.tty" 2>/dev/null)"
+else
+    bad "script (util-linux) not installed: the controlling-terminal check cannot run"
+fi
 
 # path seams: without TLANIA_SCRIPTLET_TEST=1 the environment cannot redirect the scriptlet
 # (asterisk "stopped" so nothing runs; the resolved paths are printed instead)

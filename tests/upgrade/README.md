@@ -27,7 +27,10 @@ copia temporal.
    mismos pasos que `tlania-firstboot`); `/admin/config.php` responde 200;
    `root_layout_test.sh`, `install_root_reads_test.sh` e `install_privilege_test.sh` pasan contra
    `/usr/src/tlaniaPBX`. Se guarda la lista de rutas que generó `install_amp` y que no son de
-   ningún paquete (`generated.txt`).
+   ningún paquete (`generated.txt`). Ni `nobody` ni `www-data` leen los archivos con secretos
+   (`manager.conf`, `res_odbc_additional.conf`, `res_mysql.conf`, `cbmysql.conf`,
+   `pjsip_additional.conf`, `/etc/amportal.conf`, `/etc/tlaniapbx.conf`) ni listan
+   `/etc/asterisk`; nada ahí tiene permisos para otros (se repite tras C).
 3. **Datos sembrados** (`seed.php`, con las funciones de las páginas): extensión PJSIP 7001 con
    buzón, troncal PJSIP `upgtrunk`, cola 7100 y tres registros CDR; líneas propias en
    `extensions_custom.conf` y `pjsip_custom.conf`, ediciones del administrador en
@@ -37,7 +40,9 @@ copia temporal.
    corre después de que la sonda está configurada. Filas sembradas, secretos (como sha256
    truncado), archivos del administrador y endpoints cargados iguales; ninguna tabla de
    `asterisk` ni `asteriskcdrdb` pierde filas; diferencias del plan de marcación generado
-   informadas. Después, `--reinstall` sin cambios.
+   informadas. Después, `--reinstall` sin cambios, con `install_amp` corriendo como root
+   mientras `asterisk` plantó enlaces simbólicos en `/var/log/asterisk/tlaniapbx.log` y
+   `tlaniapbx_dbug` hacia archivos de root: sus destinos quedan idénticos byte a byte.
 5. **D. Remove:** bases, `/etc/asterisk` y archivos generados intactos; los conffiles quedan y
    el cron horario no hace nada.
 6. **E. Purge:** se van la marca, los conffiles y el código desplegado (`/var/www/html/admin`,

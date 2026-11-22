@@ -199,8 +199,18 @@ function write_amportal_conf($filename, $conf) {
     if (!$fd = fopen($filename, "w")) {
         fatal("Could not open ".$filename." for writing");
     }
+    // it holds the database and AMI passwords: no access for other users, before the content
+    install_amp_conf_restrict($filename);
     fwrite($fd, implode("",$file));
     fclose($fd);
+}
+
+/** Drop the access of other users to amportal.conf (a regular file in root-owned /etc). */
+function install_amp_conf_restrict($filename) {
+    clearstatcache(true, $filename);
+    if (!is_link($filename) && ($perms = @fileperms($filename)) !== false && ($perms & 0007)) {
+        @chmod($filename, $perms & 0770);
+    }
 }
 
 function ask_overwrite($file1, $file2) {
@@ -1428,6 +1438,7 @@ out("Checking for ".AMP_CONF."..");
 if (!file_exists(AMP_CONF)) {
     out(AMP_CONF." does not exist, copying default");
     copy("amportal.conf", AMP_CONF);
+    install_amp_conf_restrict(AMP_CONF);
 
     chown(AMP_CONF, $runas_uid);
     chgrp(AMP_CONF, $runas_gid);
@@ -2219,6 +2230,7 @@ if ($set_tlaniapbx_settings && $force_amportal_conf) {
         $amportalconf = file_get_contents('/etc/amportal.conf');
         $amportalconf = preg_replace('/AMPWEBROOT=.*/', 'AMPWEBROOT='.$webroot, $amportalconf);
         file_put_contents('/etc/amportal.conf',$amportalconf);
+        install_amp_conf_restrict('/etc/amportal.conf');
         out("Fixed");
     }
 }

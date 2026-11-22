@@ -180,6 +180,29 @@ web_dirs() { # <phase>
     [[ -n $asset && $code == 200 ]] && pass "$1: static asset /$asset answers 200" || bad "$1: static asset '/$asset' answers $code"
 }
 web_dirs B
+# /etc/asterisk, amportal.conf and tlaniapbx.conf hold the AMI secret and the database and PJSIP
+# credentials: no other local user (nobody, Apache's www-data) reads them (M2)
+secrets_closed() { # <phase>
+    local r open missing
+    r=$(incsh 'for f in /etc/asterisk/manager.conf /etc/asterisk/res_odbc_additional.conf /etc/asterisk/res_mysql.conf \
+            /etc/asterisk/cbmysql.conf /etc/asterisk/pjsip_additional.conf /etc/amportal.conf /etc/tlaniapbx.conf; do
+        [ -e "$f" ] || { echo "missing $f"; continue; }
+        for u in nobody www-data; do runuser -u "$u" -- cat "$f" >/dev/null 2>&1 && echo "open $u:$f"; done
+    done
+    runuser -u nobody -- ls /etc/asterisk >/dev/null 2>&1 && echo "open nobody:ls /etc/asterisk"
+    # the directory and the secret files themselves: no bits for other users (0770, 0660/0640)
+    for f in /etc/asterisk /etc/asterisk/manager.conf /etc/asterisk/res_odbc_additional.conf /etc/asterisk/res_mysql.conf \
+            /etc/asterisk/cbmysql.conf /etc/asterisk/pjsip_additional.conf /etc/amportal.conf /etc/tlaniapbx.conf; do
+        [ -e "$f" ] && [ -n "$(find "$f" -maxdepth 0 ! -type l -perm /o=rwx)" ] && echo "open mode:$(stat -c %a "$f"):$f"
+    done
+    echo "other $(find /etc/asterisk -mindepth 1 ! -type l -perm /o=rwx 2>/dev/null | wc -l)"' | tr -d '\r')
+    open=$(sed -n 's/^open //p' <<<"$r" | xargs); missing=$(sed -n 's/^missing //p' <<<"$r" | xargs)
+    [[ -z $open ]] && pass "$1: nobody and www-data neither list /etc/asterisk nor read the secret files; /etc/asterisk and the secret files have no bits for other users" \
+        || bad "$1: secrets open to other users: $open"
+    [[ -z $missing ]] || info "$1: not present (nothing to check): $missing"
+    info "$1: other files below /etc/asterisk with bits for other users (closed by the 0770 directory): $(sed -n 's/^other //p' <<<"$r")"
+}
+secrets_closed B
 inv >"$WORK/fs-1.txt"; owned >"$WORK/owned-1.txt"
 comm -13 "$WORK/fs-0.txt" "$WORK/fs-1.txt" | comm -23 - "$WORK/owned-1.txt" >"$WORK/generated.txt"
 info "B: $(wc -l <"$WORK/generated.txt") paths created after A and owned by no package ($WORK/generated.txt)"
@@ -284,6 +307,7 @@ inc test -e /installamp && bad "C: marker after a successful upgrade" || pass "C
 apply_conf upgrade && pass "C: retrieve_conf exit 0" || bad "C: retrieve_conf failed ($WORK/retrieve_conf-upgrade.log)"
 inc bash /opt/upgrade-test/state.sh >"$WORK/state-post.txt"
 check_after upgrade "$WORK/state-post.txt" "$WORK/state-pre.txt"
+secrets_closed C
 inc cat /etc/asterisk/extensions_additional.conf >"$WORK/extensions_additional-post.conf"
 if diff -I '^;' "$WORK/extensions_additional-pre.conf" "$WORK/extensions_additional-post.conf" >"$WORK/dialplan.diff"; then
     pass "C: generated dialplan identical after the upgrade (comment lines aside)"
@@ -295,7 +319,21 @@ d=$(diff "$WORK/etc-asterisk-pre.sha" "$WORK/etc-asterisk-post.sha" | grep '^[<>
 info "C: /etc/asterisk files rewritten by install_amp/retrieve_conf: ${d:-none}"
 nf=$(grep -m1 '^newfiles=' "$WORK/state-post.txt" | cut -d= -f2-)
 info "C: .dpkg-new/.dpkg-old/.dpkg-dist/.ipbxnew present: ${nf:-none}"
+# The reinstall runs install_amp as root with links the asterisk user planted in its own log
+# directory: root must never write through them (B2). The targets are root-owned files.
+incsh 'for v in log dbug; do printf "keep\n" > /etc/upgrade-victim-$v; chmod 0644 /etc/upgrade-victim-$v; done
+runuser -u asterisk -- sh -c "rm -f /var/log/asterisk/tlaniapbx.log /var/log/asterisk/tlaniapbx_dbug
+ln -s /etc/upgrade-victim-log /var/log/asterisk/tlaniapbx.log; ln -s /etc/upgrade-victim-dbug /var/log/asterisk/tlaniapbx_dbug"'
+victims() { incsh 'for v in log dbug; do printf "%s %s\n" "$(stat -c "%U:%G %a" /etc/upgrade-victim-$v)" "$(sha256sum < /etc/upgrade-victim-$v | cut -c1-16)"; done'; }
+victims_pre=$(victims)
 if incsh 'DEBIAN_FRONTEND=noninteractive apt-get install -y --reinstall /opt/upgrade-test/new.deb' >"$WORK/apt-reinstall.log" 2>&1; then
+    grep -q 'perform installation' "$WORK/apt-reinstall.log" && pass "C: reinstall ran install_amp (services up)" \
+        || bad "C: reinstall did not run install_amp"
+    victims_post=$(victims)
+    [[ $victims_post == "$victims_pre" ]] \
+        && pass "C: links planted by asterisk at tlaniapbx.log and tlaniapbx_dbug: their root-owned targets byte-identical" \
+        || bad "C: root wrote through the planted log links: '$victims_pre' -> '$victims_post'"
+    incsh 'runuser -u asterisk -- rm -f /var/log/asterisk/tlaniapbx.log /var/log/asterisk/tlaniapbx_dbug; rm -f /etc/upgrade-victim-log /etc/upgrade-victim-dbug'
     apply_conf reinstall >/dev/null
     inc bash /opt/upgrade-test/state.sh >"$WORK/state-reinstall.txt"
     check_after reinstall "$WORK/state-reinstall.txt" "$WORK/state-post.txt"
