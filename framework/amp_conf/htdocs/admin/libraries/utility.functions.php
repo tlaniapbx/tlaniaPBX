@@ -621,7 +621,7 @@ function file_get_contents_url($file_url) {
  * de URLs completas para obtener un archivo del repositorio; use
  * esta función para generar un array de URLs para todos los REPOs configurados
  * (MODULE_REPO, separados por comas). Sin repositorio configurado (el valor por
- * defecto en Tlania: los módulos se actualizan con dnf) devuelve un array vacío.
+ * defecto en Tlania: los módulos se actualizan con apt) devuelve un array vacío.
  * Tlania T3.2: ya no se agregan parámetros de identificación (installid,
  * firstinstall, type, brandid, versiones, cantidad de usuarios); $add_options se
  * conserva solo por compatibilidad de la firma.

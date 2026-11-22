@@ -339,6 +339,16 @@ done
 [ "$bad_ok" = 0 ]
 check "allowlist: a session dir of /, // (cut to /), empty or relative allows nothing" $?
 
+# --- install_amp: amportal.conf -> tlaniapbx_settings only with --force, on every distribution -
+# (FreePBX copied it always when /etc/redhat-release was absent: on Debian that sniff made every
+# install_amp run overwrite the settings; on EL it only happened with --force)
+grep -n 'redhat-release' "$installamp" >"$tmp/rh" 2>&1
+! [ -s "$tmp/rh" ]
+check "install_amp: no /etc/redhat-release sniffing (amportal.conf copied only with --force)" $? "$(cat "$tmp/rh")"
+n=$(grep -c 'if (\$set_tlaniapbx_settings && \$force_amportal_conf)' "$installamp")
+[ "$n" = 2 ]
+check "install_amp: both amportal.conf copies depend only on --force" $? "found $n"
+
 # --- install_amp: comprobación de SELinux (T14.6) ------------------------------------------------
 sel=$(sed -n '/^outn("Checking for selinux..");$/,/^out("OK");$/p' "$installamp")
 [ -n "$sel" ]

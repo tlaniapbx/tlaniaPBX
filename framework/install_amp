@@ -2155,7 +2155,7 @@ if ($install_files)
 upgrade_all($version);
 
 // Guardar las variables $amp_conf para poder establecer los valores configurados
-if (($set_tlaniapbx_settings && $force_amportal_conf) || (!file_exists('/etc/redhat-release')))  {
+if ($set_tlaniapbx_settings && $force_amportal_conf) {
     $amp_conf_file = $amp_conf;
 }
 outn("Creating or updating tlaniapbx_conf settings..");
@@ -2195,7 +2195,7 @@ if($language!="") {
 // TODO: si el archivo es $force_amportal_conf, vamos a establecer cualquier ajuste en tlaniapbx_settings; la
 //       pregunta es: ¿deberíamos hacer esto más arriba???
 //
-if (($set_tlaniapbx_settings && $force_amportal_conf) || (!file_exists('/etc/redhat-release'))) {
+if ($set_tlaniapbx_settings && $force_amportal_conf) {
     out("Setting tlaniapbx settings from " . AMP_CONF);
     $tlaniapbx_conf =& tlaniapbx_conf::create();
     foreach ($amp_conf_file as $keyword => $value) {
