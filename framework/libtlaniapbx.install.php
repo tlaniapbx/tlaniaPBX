@@ -1472,11 +1472,12 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
 
     // MariaDB Connector/ODBC: the driver library of the platform layer first
     // (file.odbc_mariadb_driver, odbc-mariadb on Debian 13), then the former candidates; without
-    // any of them, the driver name odbc-mariadb registers in odbcinst.ini (spike S-DB).
+    // any of them, the driver section name registered in odbcinst.ini (odbc.mariadb_driver_name:
+    // "MariaDB Unicode" on Debian 13, spike S-DB).
     if (!class_exists('TlaniaPlatform', false)) {
         require_once '/usr/share/tlania/libs/TlaniaPlatform.class.php';
     }
-    $driver = 'MariaDB Unicode';
+    $driver = TlaniaPlatform::get('odbc.mariadb_driver_name');
     foreach (array(TlaniaPlatform::get('file.odbc_mariadb_driver'), '/usr/lib64/libmaodbc.so', '/usr/lib/libmaodbc.so', '/usr/lib64/mariadb/libmaodbc.so') as $lib) {
         if (file_exists($lib)) {
             $driver = $lib;

@@ -6,7 +6,8 @@
  *
  * Driver and socket (T14.7, spike S-DB): the platform layer's file.odbc_mariadb_driver and
  * file.mariadb_socket are probed first, then the former candidates; without any driver file the
- * DSN names the driver unixODBC registers on Debian 13, "MariaDB Unicode". The layer comes from
+ * DSN names the driver section of odbc.mariadb_driver_name ("MariaDB Unicode" on Debian 13,
+ * "MariaDB" in the EL10 fixture). The layer comes from
  * the sibling checkout ../tlania-config_helpers (in-process, values injected through
  * $GLOBALS['TLANIA_PLATFORM']); the test fails when that checkout is missing.
  *
@@ -146,6 +147,25 @@ if ($legacy) {
 } else {
 	check("no driver file at all: Driver = MariaDB Unicode (the name odbc-mariadb registers)",
 		$r === 'added' && substr_count($content, "Driver = MariaDB Unicode\n") === 2, $content);
+}
+// the driver name used without a driver file comes from odbc.mariadb_driver_name of the layer
+if (!$legacy) {
+	$GLOBALS['TLANIA_PLATFORM']['odbc.mariadb_driver_name'] = 'Test ODBC Driver';
+	$r = install_odbc_ini($local, "$dir/drvname.ini");
+	$content = (string)@file_get_contents("$dir/drvname.ini");
+	check("no driver file: Driver = odbc.mariadb_driver_name of the layer",
+		$r === 'added' && substr_count($content, "Driver = Test ODBC Driver\n") === 2, $content);
+	unset($GLOBALS['TLANIA_PLATFORM']['odbc.mariadb_driver_name']);
+	$GLOBALS['TLANIA_PLATFORM_FILE'] = dirname($layer).'/tests/fixtures/platform.d/test-el10.conf';
+	$GLOBALS['TLANIA_PLATFORM']['file.odbc_mariadb_driver'] = "$dir/absent-libmaodbc.so";
+	$r = install_odbc_ini($local, "$dir/el10.ini");
+	$content = (string)@file_get_contents("$dir/el10.ini");
+	check("EL10 data, no driver file: Driver = MariaDB (the EL10 odbcinst.ini name)",
+		$r === 'added' && substr_count($content, "Driver = MariaDB\n") === 2, $content);
+	$GLOBALS['TLANIA_PLATFORM_FILE'] = "$layer/platform.d/debian13.conf";
+	$GLOBALS['TLANIA_PLATFORM']['file.odbc_mariadb_driver'] = "$dir/libmaodbc.so";
+} else {
+	echo "SKIP: driver name cases (a former driver candidate exists on this host: ".implode(' ', $legacy).")\n";
 }
 $r = install_odbc_ini($conf, "$dir/remote.ini");
 $content = (string)@file_get_contents("$dir/remote.ini");
