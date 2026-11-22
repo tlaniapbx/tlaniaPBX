@@ -7,8 +7,8 @@ Issabel is derived from Elastix, Copyright (C) PaloSanto Solutions S.A.
 This component (formerly issabelPBX) is derived from FreePBX 2.x, Copyright (C) its
 respective authors.
 
-Tlania is distributed with packages of AlmaLinux OS 10. Tlania is not AlmaLinux OS
-and is not endorsed by the AlmaLinux OS Foundation.
+Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
+endorsed by the Debian project.
 
 License: GPL-2.0-or-later AND GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only
 Module headers of the FreePBX 2.x lineage are GPL-2.0-or-later; Issabel files are
