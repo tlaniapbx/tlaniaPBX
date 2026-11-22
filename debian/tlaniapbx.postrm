@@ -1,0 +1,80 @@
+#!/bin/sh
+# postrm of tlaniapbx (T15.4a; R4, D40). remove and upgrade keep everything: the asterisk and
+# asteriskcdrdb databases, /etc/asterisk and every file install_amp generated (the cron
+# conffile stays until purge but does nothing once the package is gone).
+# purge removes what this package created and no other package owns:
+#   - the /installamp marker (install_amp deferred to the first boot);
+#   - the code install_amp deployed from /usr/src/tlaniaPBX: the web admin tree
+#     /var/www/html/admin, AMPBIN /var/lib/asterisk/bin and /usr/sbin/amportal;
+#   - the install state install_amp keeps in /usr/src/tlaniaPBX (installed-config.md5 and an
+#     empty admin/modules directory, which keep that tree after remove);
+#   - its logs /var/log/asterisk/tlaniapbx.log* and tlaniapbx_dbug;
+#   - the "ID=tlaniapbx_*" jobs it wrote in the crontab of asterisk (they run AMPBIN scripts);
+# and keeps the data and what reaches it: both databases, their credentials
+# (/etc/tlaniapbx.conf, /etc/amportal.conf), /etc/asterisk, sounds, AGI scripts (agi-bin is a
+# directory of tlania-asterisk), recordings, voicemail and the ODBC DSNs in /etc/odbc.ini (a
+# unixodbc-common file). A reinstall finds them intact; the backup cron lines do not come back
+# until the backup is saved again (the backup module writes them only on save or first install).
+# The deployed trees are writable by asterisk: root never walks them (a link planted there
+# would redirect root); asterisk empties them and root only removes the empty directory.
+# Nothing else is assumed installed here (R4): literal paths, command -v guards.
+set -e
+
+# drop_tree <dir>: empties an asterisk-writable tree as asterisk, then removes the directory
+drop_tree() {
+    if [ -L "$1" ] || [ ! -d "$1" ]; then
+        return 0
+    fi
+    if dpkg-query -S "$1" >/dev/null 2>&1; then
+        echo "tlaniapbx: $1 is owned by an installed package, kept"
+        return 0
+    fi
+    if command -v runuser >/dev/null && getent passwd asterisk >/dev/null; then
+        runuser -u asterisk -- find "$1" -xdev -mindepth 1 -delete 2>/dev/null || true
+    fi
+    rmdir "$1" 2>/dev/null || echo "tlaniapbx: $1 is not empty (files not owned by asterisk), kept"
+}
+
+case "$1" in
+    purge)
+        rm -f /installamp
+        drop_tree /var/www/html/admin
+        drop_tree /var/lib/asterisk/bin
+        # /usr/sbin is root-only: root removes the copy install_amp wrote there
+        if [ -f /usr/sbin/amportal ] && ! dpkg-query -S /usr/sbin/amportal >/dev/null 2>&1; then
+            rm -f /usr/sbin/amportal
+        fi
+        # install state inside the package tree (root-only directories)
+        rm -f /usr/src/tlaniaPBX/framework/upgrades/installed-config.md5
+        for dir in /usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/modules \
+                   /usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin /usr/src/tlaniaPBX/framework/amp_conf/htdocs \
+                   /usr/src/tlaniaPBX/framework/amp_conf /usr/src/tlaniaPBX/framework/upgrades \
+                   /usr/src/tlaniaPBX/framework /usr/src/tlaniaPBX; do
+            rmdir "$dir" 2>/dev/null || true
+        done
+        # logs in the asterisk-writable /var/log/asterisk: removed as asterisk
+        if command -v runuser >/dev/null && getent passwd asterisk >/dev/null && [ -d /var/log/asterisk ]; then
+            runuser -u asterisk -- find /var/log/asterisk -maxdepth 1 \( -name 'tlaniapbx.log*' -o -name tlaniapbx_dbug \) -delete 2>/dev/null || true
+        fi
+        # cron jobs tlaniaPBX wrote for asterisk; every other line of that crontab is kept
+        if command -v crontab >/dev/null && getent passwd asterisk >/dev/null \
+           && crontab -l -u asterisk 2>/dev/null | grep -q 'ID=tlaniapbx_'; then
+            crontab -l -u asterisk | grep -v 'ID=tlaniapbx_' | crontab -u asterisk - || true
+        fi
+        echo "tlaniapbx purged. Kept: the MariaDB databases asterisk and asteriskcdrdb, their"
+        echo "credentials in /etc/tlaniapbx.conf and /etc/amportal.conf, /etc/asterisk, and the"
+        echo "sounds, recordings and voicemail under /var/lib/asterisk and /var/spool/asterisk."
+        ;;
+
+    remove|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        ;;
+
+    *)
+        echo "postrm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

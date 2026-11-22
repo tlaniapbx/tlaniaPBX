@@ -1,68 +1,51 @@
-# Prueba de actualización del RPM (`rpm_upgrade_test.sh`)
+# Prueba de ciclo de vida y actualización del paquete Debian (`deb_upgrade_test.sh`)
 
-Comprueba que actualizar tlaniaPBX en el lugar (`dnf upgrade` de un RPM viejo
-a uno nuevo) conserva los datos y la configuración del administrador.
+Comprueba, en un contenedor systemd desechable de `tlania/base:deb13`, que el paquete
+`tlaniapbx` se instala, se actualiza con datos, se quita, se purga y se reinstala sin perder
+datos ni configuración del administrador. No corre en la CI (`.github/ci/skip`): necesita
+Docker y los `.deb` de `tlania-asterisk`, cuyo repositorio el flujo no clona.
 
 ```bash
-tests/upgrade/rpm_upgrade_test.sh                       # DOCKER="sudo docker" por defecto
-WORK=/ruta/logs KEEP=1 tests/upgrade/rpm_upgrade_test.sh # logs en WORK, contenedor sin borrar
-OLD_REF=2ff60f56 tests/upgrade/rpm_upgrade_test.sh      # otra versión vieja
+DEP_DEBS=/ruta/debs tests/upgrade/deb_upgrade_test.sh          # DOCKER="sudo docker" por defecto
+DEP_DEBS=/ruta/debs WORK=/ruta/logs KEEP=1 tests/upgrade/deb_upgrade_test.sh
+OLD_DEB=… NEW_DEB=… DEP_DEBS=… tests/upgrade/deb_upgrade_test.sh # paquetes ya construidos
 ```
 
-## Qué hace
+`DEP_DEBS` contiene `tlania-config-helpers`, `tlania-framework`, `tlania-asterisk`,
+`tlania-asterisk-odbc`, `tlania-asterisk-sounds-core-en` y `tlania-asterisk-moh`. Sin
+`OLD_DEB`/`NEW_DEB` la prueba construye los dos desde el árbol de trabajo en
+`tlania/deb-build:13`; NUEVO lleva la versión siguiente solo en el `debian/changelog` de la
+copia temporal.
 
-1. **RPMs.** Exporta `OLD_REF` (por defecto `bca33d33`) y `NEW_REF` (por defecto
-   `HEAD`) con `git archive` (no toca el árbol de trabajo) y los compila con
-   `rpmbuild` en un contenedor descartable de `tlania/framework:alma10`. Si los
-   dos spec tienen el mismo `Version-Release` (hoy ambos son `2.12.0-7`), sube el
-   `Release` del NUEVO **solo en la copia del spec en `WORK`** (`7.1.upgradetest`);
-   `tlaniaPBX.spec` no se modifica.
-2. **Instalación vieja.** Contenedor nuevo `tlania-upgrade-test` (systemd, sin
-   puertos publicados) desde `tlania/framework:alma10`, con
-   `tlania-docker-init` retenido (un drop-in con `ConditionPathExists`; la
-   imagen trae la unidad en `/etc/systemd/system`, así que no se puede
-   enmascarar) hasta instalar el RPM: igual que la imagen
-   `tlaniapbx`, el RPM viejo se instala con `dnf` (sin `--nodeps`) con Asterisk
-   detenido (el `%post` deja `/installamp`) y el primer arranque
-   (`tlania-docker-init`) corre `install_amp` y fija las contraseñas.
-3. **Datos de prueba** (`seed.php`, con las funciones reales que usan las
-   páginas Extensions y Trunks): extensión PJSIP 7001 con buzón de voz
-   (`core_users_add`, `core_devices_add`, `voicemail_mailbox_add`) y troncal
-   PJSIP `upgtrunk` (`core_trunks_add`); líneas propias en
-   `extensions_custom.conf` y `pjsip_custom.conf`; una edición del
-   administrador en `musiconhold.conf` (archivo entregado, no `_custom`) y en
-   `/etc/logrotate.d/tlaniapbx.logrotate` (`%config(noreplace)` del RPM);
-   `retrieve_conf` y recarga de Asterisk.
-4. **Actualización.** `dnf upgrade` al RPM nuevo: el `%post` corre `install_amp`
-   con la clave de root de `/etc/tlania.conf`; luego `retrieve_conf` y recarga.
-5. **Idempotencia.** `dnf reinstall` del RPM nuevo y las mismas comprobaciones,
-   comparando contra el estado tras la primera actualización.
+## Fases
 
-`state.sh` corre dentro del contenedor y escribe el estado como `clave=valor`;
-los secretos salen solo como sha256 truncado.
+1. **A. Instalación con los servicios detenidos** (como una imagen): una sola ejecución de
+   `apt-get install` con todas las dependencias y `tlaniapbx` VIEJO, con `policy-rc.d` en 101 y
+   MariaDB detenido. El activador propio corre una vez, después del último `Setting up`, y deja
+   `/installamp`.
+2. **B. Primer arranque:** arrancan MariaDB y Asterisk y corre el `install_amp` diferido (los
+   mismos pasos que `tlania-firstboot`); `/admin/config.php` responde 200;
+   `root_layout_test.sh`, `install_root_reads_test.sh` e `install_privilege_test.sh` pasan contra
+   `/usr/src/tlaniaPBX`. Se guarda la lista de rutas que generó `install_amp` y que no son de
+   ningún paquete (`generated.txt`).
+3. **Datos sembrados** (`seed.php`, con las funciones de las páginas): extensión PJSIP 7001 con
+   buzón, troncal PJSIP `upgtrunk`, cola 7100 y tres registros CDR; líneas propias en
+   `extensions_custom.conf` y `pjsip_custom.conf`, ediciones del administrador en
+   `musiconhold.conf` y en `/etc/logrotate.d/tlaniapbx`.
+4. **C. Actualización VIEJO → NUEVO con los servicios en marcha,** en la misma ejecución que un
+   paquete sonda con un hook en `post-install-amp.d`: `install_amp` corre una vez y el hook
+   corre después de que la sonda está configurada. Filas sembradas, secretos (como sha256
+   truncado), archivos del administrador y endpoints cargados iguales; ninguna tabla de
+   `asterisk` ni `asteriskcdrdb` pierde filas; diferencias del plan de marcación generado
+   informadas. Después, `--reinstall` sin cambios.
+5. **D. Remove:** bases, `/etc/asterisk` y archivos generados intactos; los conffiles quedan y
+   el cron horario no hace nada.
+6. **E. Purge:** se van la marca, los conffiles y el código desplegado (`/var/www/html/admin`,
+   `/var/lib/asterisk/bin`, `/usr/sbin/amportal`); los enlaces plantados por `asterisk` en esos
+   árboles no se siguen; quedan las bases, sus credenciales y `/etc/asterisk`.
+7. **F. Reinstalación tras el purge:** `install_amp` corre sobre las bases conservadas, los datos
+   siguen ahí y `/admin/config.php` responde 200.
 
-## Comprobaciones
-
-- filas de `users`, `devices`, `sip` (extensión y troncal) y `trunks` iguales;
-  la configuración generada (`[7001]`, `[upgtrunk]`) sigue en los mismos
-  archivos y Asterisk carga los endpoints 7001 y `upgtrunk`;
-- `*_custom.conf`, `musiconhold.conf`, el logrotate y el cron horario idénticos
-  byte a byte;
-- secretos sin cambios: `AMPDBUSER`/`AMPDBPASS` (`/etc/tlaniapbx.conf`),
-  `AMPMGRUSER`/`AMPMGRPASS` (base) y `secret` de `manager.conf`, `mysqlrootpwd`,
-  usuario/clave de `res_odbc_additional.conf` y el hash de `admin` en `ampusers`;
-- buzón 7001 en `voicemail.conf` y en `voicemail show users`;
-- `install_amp` informa `musiconhold.conf` como conservado; lista de
-  `.rpmnew`/`.rpmsave`/`.ipbxnew` (hoy ninguno: los archivos entregados no
-  cambian entre `bca33d33` y `HEAD`, así que no hay versión nueva que dejar al
-  lado);
-- `retrieve_conf` sale con 0; ningún `Macro(` en el plan de marcación cargado ni
-  en `extensions_additional.conf`; ningún `PHP Fatal` en `/var/log` ni en la
-  salida de `dnf`;
-- segunda pasada: sin líneas duplicadas (DSN ODBC, crontab de `asterisk`,
-  `tlania.conf`, `amportal.conf`) y cada `/etc/asterisk/*.conf` igual al de la
-  primera actualización.
-
-El contenedor se borra al salir (`trap`), salvo con `KEEP=1`. Los logs (`dnf`,
-`retrieve_conf`, journal, `tlaniapbx.log`, estados y `result.txt`) quedan en
-`WORK`. Resultado: `RESULT: PASS` o `RESULT: FAIL` (código de salida 0/1).
+`state.sh` corre dentro del contenedor y escribe el estado como `clave=valor`. Resultado:
+`RESULT: PASS` o `RESULT: FAIL` (código 0/1); registros en `WORK`. El contenedor se borra al
+salir salvo con `KEEP=1`.

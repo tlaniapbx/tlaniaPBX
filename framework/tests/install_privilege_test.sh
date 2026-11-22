@@ -231,7 +231,8 @@ printf '%s\n' '/var/www/html/admin /etc' '/var/lib/asterisk/agi-bin /usr/bin' >"
 got=$(run_engine chown_asterisk ASTETCDIR=/etc AMPWEBROOT=/ ASTVARLIBDIR=/var ASTDATADIR=/usr \
 	ASTLOGDIR=/var/log ASTSPOOLDIR=/var/spool/../.. AMPBIN=/usr/bin ASTRUNDIR=/run \
 	IPBXDBUGFILE=/etc/passwd MOHDIR=../../../etc/shadow)
-outside=$(printf '%s\n' "$got" | grep -E '^(chown|chmod)\|' | grep -vE '\|(/etc/amportal\.conf|/etc/tlaniapbx\.conf|/var/lib/php/session|/dev/[A-Za-z0-9]+)\|$')
+# /etc/odbc.ini: a fixed path the engine hands to asterisk when it exists (never from the settings)
+outside=$(printf '%s\n' "$got" | grep -E '^(chown|chmod)\|' | grep -vE '\|(/etc/amportal\.conf|/etc/tlaniapbx\.conf|/etc/odbc\.ini|/var/lib/php/session|/dev/[A-Za-z0-9]+)\|$')
 [ -z "$outside" ]
 check "chown_asterisk: ASTETCDIR=/etc, AMPWEBROOT=/, /var, /usr, symlinked admin -> /etc: no chown/chmod as root" $? "$outside"
 grep -q "outside the TlaniaPBX directories" "$tmp/err"
@@ -375,10 +376,20 @@ for mode in Enforcing Permissive Disabled; do
 	esac
 	check "install_amp SELinux: getenforce prints $mode" $? "$got"
 done
-! grep -qE 'install_amp[^#]*--dbpass=' "$here/../../tlaniaPBX.spec" &&
-	grep -q 'IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"' "$here/../../tlaniaPBX.spec" &&
-	grep -q "getenv('IPBX_INSTALL_DBPASS')" "$installamp"
-check "spec %post passes the MariaDB root password in the environment, not argv" $?
+# the install_amp runner of the built package (/usr/libexec/tlaniapbx/run-install-amp, read from
+# the .deb in $TLANIA_DEB_DIR: fails when it is unset)
+# shellcheck source=../../tests/lib/deb.sh
+. "$here/../../tests/lib/deb.sh"
+if deb_open; then
+	runner=$(deb_cat /usr/libexec/tlaniapbx/run-install-amp)
+	! grep -qE 'install_amp[^#]*--dbpass=' <<<"$runner" &&
+		grep -q 'export IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"' <<<"$runner" &&
+		grep -q "getenv('IPBX_INSTALL_DBPASS')" "$installamp"
+	check "run-install-amp passes the MariaDB root password in the environment, not argv" $?
+	deb_close
+else
+	check "run-install-amp: built package readable" 1 "$DEB_ERR"
+fi
 
 echo
 if [ $failures -gt 0 ]; then

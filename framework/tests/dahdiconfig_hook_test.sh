@@ -20,7 +20,6 @@
 # Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
 
 here=$(cd "$(dirname "$0")" && pwd)
-spec="${IPBX_TEST_SPEC:-$here/../../tlaniaPBX.spec}"
 hook="${IPBX_TEST_HOOK:-$here/../../dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -36,10 +35,19 @@ check() { # name, condition result (0 = ok), detail
 	fi
 }
 
-# --- especificación ---------------------------------------------------------------------
-grep -qE '^install -m 0755 dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig %\{buildroot\}%\{_libexecdir\}/tlaniapbx/tlaniapbx_engine_hook_dahdiconfig$' "$spec" &&
-	grep -qxF '%attr(0755,root,root) %{_libexecdir}/tlaniapbx/tlaniapbx_engine_hook_dahdiconfig' "$spec"
-check "spec: hook installed root:root 0755 into %{_libexecdir}/tlaniapbx and listed in %files" $?
+# --- paquete .deb ($TLANIA_DEB_DIR; la prueba falla si no está definido) -----------------
+# shellcheck source=../../tests/lib/deb.sh
+. "$here/../../tests/lib/deb.sh"
+if deb_open; then
+	for f in tlaniapbx_engine_hook_dahdiconfig dahdi-service; do
+		[ "$(deb_entry "/usr/libexec/tlaniapbx/$f")" = "-rwxr-xr-x root/root" ] &&
+			deb_cat "/usr/libexec/tlaniapbx/$f" | cmp -s - "$here/../../dahdiconfig/bin/$f"
+		check "deb: dahdiconfig/bin/$f installed root:root 0755 as /usr/libexec/tlaniapbx/$f" $? "$(deb_entry "/usr/libexec/tlaniapbx/$f")"
+	done
+	deb_close
+else
+	check "deb: built package readable" 1 "$DEB_ERR"
+fi
 
 # --- comportamiento del hook -------------------------------------------------------------
 stub="$tmp/stub"; mkdir -p "$stub"

@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # /usr/libexec/tlaniapbx/post-install-amp (F1): after every successful install_amp (the
-# %posttrans of tlaniaPBX and the install_amp deferred to the first boot by tlania-firstboot)
+# trigger of the tlaniapbx package, run-install-amp, and the install_amp deferred to the first
+# boot by tlania-firstboot)
 # it runs, as root, every executable hook in /usr/share/tlania/post-install-amp.d in lexical
 # order. A hook (or the directory) that is not owned by root or is group/world writable is
-# skipped and logged; so are names outside [A-Za-z0-9_-] (*.rpmnew, *.rpmsave, editor
+# skipped and logged; so are names outside [A-Za-z0-9_-] (*.dpkg-new, *.rpmnew, editor
 # backups) and symlinks. A failing hook is logged and never fails the caller (exit 0).
 # The seams (TLANIA_POST_INSTALL_AMP_DIR, TLANIA_POST_INSTALL_AMP_UID: the "root" uid) are
-# honoured only with TLANIA_SCRIPTLET_TEST=1. Runs as any user.
+# honoured only with TLANIA_SCRIPTLET_TEST=1. The last part reads the built .deb
+# ($TLANIA_DEB_DIR; fails when it is unset). Runs as any user.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-runner=$here/../build/5.0/files/post-install-amp
-spec=$here/../tlaniaPBX.spec
-tmp=$(mktemp -d); trap 'chmod -R u+w "$tmp" 2>/dev/null; rm -rf "$tmp"' EXIT
+runner=$here/../usr/libexec/tlaniapbx/post-install-amp
+tmp=$(mktemp -d); trap 'chmod -R u+w "$tmp" 2>/dev/null; rm -rf "$tmp"; deb_close' EXIT
+# shellcheck source=lib/deb.sh
+. "$here/lib/deb.sh"
 pass=0; fail=0
 ok()  { pass=$((pass+1)); echo "PASS $*"; }
 bad() { fail=$((fail+1)); echo "FAIL $*"; }
@@ -59,14 +62,14 @@ grep -v '^logger' <<< "$log" | grep -q . && bad "hooks not owned by the expected
     || ok "hooks (and directory) not owned by root are skipped"
 grep -q 'not owned by' <<< "$out" && ok "foreign owner is logged" || bad "owner not logged: $out"
 
-hook 40-x; mv "$tmp/d/40-x" "$tmp/d/40-x.rpmnew"; hook 41-y; mv "$tmp/d/41-y" "$tmp/d/41-y~"
+hook 40-x; mv "$tmp/d/40-x" "$tmp/d/40-x.dpkg-new"; hook 41-y; mv "$tmp/d/41-y" "$tmp/d/41-y~"
 ln -s "$tmp/d/90-last" "$tmp/d/45-link"
 printf '#!/bin/bash\necho noexec >> "$LOG"\n' > "$tmp/d/46-noexec"; chmod 0644 "$tmp/d/46-noexec"
 run
-grep -q '^40-x\|^41-y\|^noexec' <<< "$log" && bad "rpmnew/backup/non-executable ran: $log" \
-    || ok "*.rpmnew, backups and non-executable files are not run"
+grep -q '^40-x\|^41-y\|^noexec' <<< "$log" && bad "dpkg-new/backup/non-executable ran: $log" \
+    || ok "*.dpkg-new, backups and non-executable files are not run"
 [ "$(grep -c '^90-last' <<< "$log")" = 1 ] && ok "a symlinked hook is not run" || bad "symlink ran: $log"
-rm -f "$tmp/d/40-x.rpmnew" "$tmp/d/41-y~" "$tmp/d/45-link" "$tmp/d/46-noexec"
+rm -f "$tmp/d/40-x.dpkg-new" "$tmp/d/41-y~" "$tmp/d/45-link" "$tmp/d/46-noexec"
 
 chmod 0777 "$tmp/d"; run; chmod 0755 "$tmp/d"
 grep -v '^logger' <<< "$log" | grep -q . && bad "hooks ran from a world-writable directory" \
@@ -81,14 +84,19 @@ out=$(env -u TLANIA_SCRIPTLET_TEST TLANIA_POST_INSTALL_AMP_DIR=/evil TLANIA_POST
 [ "$out" = "DIR=/usr/share/tlania/post-install-amp.d UID=0" ] \
     && ok "seams ignored without TLANIA_SCRIPTLET_TEST=1" || bad "seams leak: $out"
 
-# --- spec ---
-body=$(sed '/^%changelog/,$d' "$spec")
-grep -Eq 'install -m 0?755 .*build/5\.0/files/post-install-amp %\{buildroot\}%\{_libexecdir\}/tlaniapbx/post-install-amp' <<< "$body" \
-    && ok "spec: runner installed mode 0755 in libexec" || bad "spec: runner not installed"
-grep -Eq '^%attr\(0755,root,root\) %\{_libexecdir\}/tlaniapbx/post-install-amp$' <<< "$body" \
-    && ok "%files: runner root:root 0755" || bad "%files: runner missing"
-grep -Eq '^%dir %attr\(0755,root,root\) /usr/share/tlania/post-install-amp\.d$' <<< "$body" \
-    && ok "%files: hook directory root:root 0755" || bad "%files: hook directory missing"
+# --- the built package ---
+if deb_open; then
+    [ "$(deb_entry /usr/libexec/tlaniapbx/post-install-amp)" = "-rwxr-xr-x root/root" ] \
+        && deb_cat /usr/libexec/tlaniapbx/post-install-amp | cmp -s - "$runner" \
+        && ok "deb: runner shipped root:root 0755 in /usr/libexec/tlaniapbx" \
+        || bad "deb: runner entry: $(deb_entry /usr/libexec/tlaniapbx/post-install-amp)"
+    [ "$(deb_entry /usr/share/tlania/post-install-amp.d)" = "drwxr-xr-x root/root" ] \
+        && ok "deb: hook directory root:root 0755" || bad "deb: hook directory: $(deb_entry /usr/share/tlania/post-install-amp.d)"
+    [ -z "$(awk '$3 ~ "^/usr/share/tlania/post-install-amp.d/." { print $3 }' "$DEB_LIST")" ] \
+        && ok "deb: the directory ships empty (other packages own the hooks)" || bad "deb: files in the hook directory"
+else
+    bad "$DEB_ERR"
+fi
 
 echo "pass=$pass fail=$fail"
 [ "$fail" = 0 ]

@@ -1,0 +1,192 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tlaniaPBX
+Upstream-Contact: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Source: https://github.com/tlaniapbx/tlaniaPBX
+Comment: Generated from LICENSE, NOTICE and THIRD_PARTY.md of the repository (R10).
+ License of the component (RPM License field kept): GPL-2.0-or-later AND
+ GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only.
+ Module headers of the FreePBX 2.x lineage are GPL-2.0-or-later; files of the Issabel Foundation
+ are GPL-3.0-or-later; several modules carry their own LICENSE file.
+ As AGPL-3.0 section 13 requires, the footer of every admin page offers the
+ Corresponding Source (https://github.com/tlaniapbx/tlaniaPBX) and shows the
+ exact package version (/usr/src/tlaniaPBX/PACKAGE-VERSION).
+ Nothing was relicensed: every file keeps its original license and copyright header.
+ Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
+ endorsed by the Debian project.
+
+Files: *
+Copyright: 2026 Evert Daniel Romero Garrido
+           Issabel Foundation and contributors
+           PaloSanto Solutions S.A.
+           FreePBX 2.x authors
+License: GPL-2.0-or-later AND GPL-3.0-or-later
+
+Files: callforward/* sipsettings/* userman/*
+Copyright: FreePBX 2.x authors
+           Issabel Foundation and contributors
+           2026 Evert Daniel Romero Garrido
+License: AGPL-3.0-or-later
+
+Files: iaxsettings/* managersettings/*
+Copyright: FreePBX 2.x authors
+           Issabel Foundation and contributors
+           2026 Evert Daniel Romero Garrido
+License: AGPL-3.0-only
+
+Files: customcontexts/* queues/* superfecta/*
+Copyright: FreePBX 2.x authors
+           Issabel Foundation and contributors
+           2026 Evert Daniel Romero Garrido
+License: GPL-2.0-or-later
+
+Files: framework/amp_conf/htdocs/admin/libraries/pear/DB.php framework/amp_conf/htdocs/admin/libraries/pear/DB/*
+Copyright: Stig Bakken, Tomas V.V.Cox, Daniel Convissor and the PEAR DB authors (file headers)
+License: PHP-3.0
+ The full text of the PHP License 3.0 ships in
+ /usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/libraries/pear/LICENSE.
+
+Files: framework/amp_conf/htdocs/admin/libraries/pear/PEAR.php
+Copyright: Sterling Hughes, Stig Bakken, Tomas V.V.Cox and the PEAR authors (file header)
+License: BSD-3-Clause
+
+Files: framework/amp_conf/htdocs/admin/libraries/pest/* framework/amp_conf/htdocs/admin/libraries/cssmin.class.php
+Copyright: the Pest authors (file header)
+           2008-2010 Joe Scylla
+License: Expat
+
+Files: framework/amp_conf/htdocs/admin/libraries/gettext.php framework/amp_conf/htdocs/admin/libraries/gettextinc.php framework/amp_conf/htdocs/admin/libraries/streams.php
+Copyright: 2003, 2009 Danilo Segan
+           2005 Nico Kaiser
+           Steven Armstrong
+License: GPL-2.0-or-later
+
+Files: framework/amp_conf/agi-bin/phpagi.php superfecta/agi/phpagi.php
+Copyright: 2003-2005 Matthew Asham, David Eder
+License: LGPL-2.1
+
+Files: framework/amp_conf/agi-bin/phpagi-asmanager.php superfecta/agi/phpagi-asmanager.php
+Copyright: 2003-2005 Matthew Asham, David Eder
+           2013 Schmooze Com Inc.
+License: GPL-2.0-or-later
+ The header points to the license of the module it ships in.
+
+Files: framework/amp_conf/htdocs/admin/libraries/php-asmanager.php
+Copyright: 2004 Matthew Asham
+License: GPL-2.0
+
+Files: dashboard/phpsysinfo/*
+Copyright: phpSysInfo authors
+License: GPL-2.0-or-later
+
+Files: superfecta/includes/rain.tpl.class.php
+Copyright: the RainTPL authors (file header)
+License: LGPL-3.0
+
+Files: superfecta/includes/pear/Net/*
+Copyright: Laurent Laville (file header)
+License: BSD-3-Clause
+
+Files: announcement/agi-bin/picotts.agi
+Copyright: 2011-2015 Lefteris Zafiris
+           2015 Steven Mirabito
+License: GPL-2.0
+
+Files: framework/amp_conf/htdocs/admin/assets/js/jquery-*.min.js framework/amp_conf/htdocs/admin/assets/js/jquery-migrate-3.4.0.js
+       framework/amp_conf/htdocs/admin/assets/js/chosen.jquery.js framework/amp_conf/htdocs/admin/assets/css/chosen*
+       framework/amp_conf/htdocs/admin/assets/js/jquery.dirty.js framework/amp_conf/htdocs/admin/assets/js/jquery.toggleval.3.0.js
+       framework/amp_conf/htdocs/admin/assets/js/loadingoverlay.js
+       framework/amp_conf/htdocs/admin/assets/js/sweetalert2.min.js framework/amp_conf/htdocs/admin/assets/css/sweetalert2.min.css
+       framework/amp_conf/htdocs/admin/assets/js/unpoly.min.js framework/amp_conf/htdocs/admin/assets/css/unpoly.min.css
+       framework/amp_conf/htdocs/admin/assets/js/progress-polyfill.min.js framework/amp_conf/htdocs/admin/assets/css/progress-polyfill.css
+       framework/amp_conf/htdocs/admin/assets/js/tabber-minimized.js
+       framework/amp_conf/htdocs/admin/assets/css/bulma.min.css framework/amp_conf/htdocs/admin/assets/css/bulma-switch.min.css
+       framework/amp_conf/htdocs/admin/assets/css/bulma-tooltip.min.css framework/amp_conf/htdocs/admin/assets/css/animate.min.css
+       */assets/js/Sortable.min.js core/assets/js/*/Sortable.min.js
+       backup/assets/js/views/jquery.jstree.min.js
+       cdr/assets/js/moment-with-locales.min.js cdr/assets/js/zdaterangepicker.js
+       */assets/js/jquery.alphanum.js
+       dahdiconfig/assets/js/jquery.sortable.min.js
+       tts/assets/js/* tts/assets/css/codemirror.css
+       recordings/assets/js/recorder.js
+Copyright: the authors named in each file header or in the <name>.LICENSE.txt
+ file shipped next to it (component list: THIRD_PARTY.md of the repository)
+License: Expat
+
+Files: framework/amp_conf/htdocs/admin/assets/js/jquery.cookie.js framework/amp_conf/htdocs/admin/assets/js/jquery.hotkeys.js
+       framework/amp_conf/htdocs/admin/assets/js/menu.js */assets/js/jquery.form.js
+Copyright: Klaus Hartl, John Resig, Michael Lang and the jQuery Form authors (file headers)
+License: Expat or GPL-2.0
+ Dual licensed; this package uses it under the Expat license.
+
+License: GPL-2.0
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 can be found in /usr/share/common-licenses/GPL-2.
+
+License: GPL-2.0-or-later
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 can be found in /usr/share/common-licenses/GPL-2.
+
+License: GPL-2.0-or-later AND GPL-3.0-or-later
+ On Debian systems, the complete texts of the GNU General Public License
+ versions 2 and 3 can be found in /usr/share/common-licenses/GPL-2 and
+ /usr/share/common-licenses/GPL-3.
+
+License: AGPL-3.0-or-later
+ The complete text of the GNU Affero General Public License version 3 ships
+ as the LICENSE file of each of these modules in /usr/src/tlaniaPBX.
+
+License: AGPL-3.0-only
+ The complete text of the GNU Affero General Public License version 3 ships
+ as the LICENSE file of each of these modules in /usr/src/tlaniaPBX.
+
+License: LGPL-2.1
+ On Debian systems, the complete text of the GNU Lesser General Public
+ License version 2.1 can be found in /usr/share/common-licenses/LGPL-2.1.
+
+License: LGPL-3.0
+ On Debian systems, the complete text of the GNU Lesser General Public
+ License version 3 can be found in /usr/share/common-licenses/LGPL-3.
+
+License: BSD-3-Clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ .
+ 1. Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+ 3. Neither the name of the copyright holder nor the names of its
+    contributors may be used to endorse or promote products derived from this
+    software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.

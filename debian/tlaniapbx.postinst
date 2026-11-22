@@ -1,0 +1,38 @@
+#!/bin/sh
+# postinst of tlaniapbx (T15.4a; R4; packaging guide 6.6). install_amp writes the asterisk and
+# asteriskcdrdb databases, /etc/asterisk and the web root, and needs every package of the same
+# dpkg run configured first (the RPM %posttrans guarantee: e.g. the post-install-amp.d hook of
+# tlania-pbx). So configure only activates the self trigger tlaniapbx-install-amp, and dpkg
+# runs "triggered" once, after the other packages of the run are configured.
+# Nothing here edits a file of another package.
+set -e
+
+case "$1" in
+    configure)
+        # first install ($2 empty) and every upgrade or reinstall, as the RPM %posttrans did
+        dpkg-trigger --no-await tlaniapbx-install-amp
+        ;;
+
+    triggered)
+        # $2: the names of the triggers that fired, separated by spaces
+        for trigger in $2; do
+            if [ "$trigger" = tlaniapbx-install-amp ]; then
+                # Asterisk and MariaDB running: install_amp; otherwise the /installamp marker
+                # for the first boot. Always exits 0.
+                /usr/libexec/tlaniapbx/run-install-amp
+            fi
+        done
+        ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+
+    *)
+        echo "postinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

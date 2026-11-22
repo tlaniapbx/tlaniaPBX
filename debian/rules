@@ -1,0 +1,44 @@
+#!/usr/bin/make -f
+# tlaniapbx: PHP, Perl and shell sources; nothing to compile. The repository tests run in CI
+# (.github/ci/deb13.sh), never during the package build.
+
+PKG := debian/tlaniapbx
+SRC := $(PKG)/usr/src/tlaniaPBX
+VERSION := $(shell dpkg-parsechangelog -S Version)
+# install_amp reads the whole repository tree (modules, framework) from /usr/src/tlaniaPBX, as
+# the RPM did (cp -a *: top-level dotfiles excluded). Not part of it: the packaging itself and
+# usr/, the sources of the files installed under /usr/libexec below.
+TREE := $(filter-out debian usr ci-out,$(wildcard *))
+
+%:
+	dh $@
+
+override_dh_auto_build override_dh_auto_test:
+	:
+
+execute_after_dh_install:
+	install -d $(SRC)
+	cp -a $(TREE) $(SRC)/
+	# exact package version for the source offer in the GUI footer (AGPL-3.0 section 13)
+	echo '$(VERSION)' > $(SRC)/PACKAGE-VERSION
+	# per-host install state (install_amp writes it), never packaged
+	rm -f $(SRC)/framework/upgrades/installed-config.md5
+	# git attributes and placeholders of the repository are not part of the program
+	find $(SRC) \( -name .gitattributes -o -name .gitignore -o -name .gitkeep \) -delete
+
+# /etc/cron.hourly/tlaniaPBX keeps its name: run-parts of /etc/crontab (without --lsbsysinit)
+# accepts mixed case (packaging guide 9 row 15)
+override_dh_installcron:
+	dh_installcron --name=tlaniaPBX
+
+# the staging tree holds a copy of the repository tests; remove it once the .deb is built so that
+# a test run over the source tree (.github/ci/deb13.sh) does not find a second copy
+execute_after_dh_builddeb:
+	rm -rf $(PKG)
+
+# root-owned copies that amportal and the first boot run as root (never the asterisk-writable
+# AMPBIN copies); dh_fixperms keeps them, this states the mode
+execute_after_dh_fixperms:
+	chmod 0755 $(PKG)/usr/libexec/tlaniapbx/*
+	# included, never executed (no interpreter line)
+	chmod 0644 $(SRC)/framework/libtlaniapbx.install.php $(SRC)/tests/real-server/lib.sh

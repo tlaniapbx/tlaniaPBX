@@ -1,2 +1,9 @@
 # packages the tests need
-logrotate   # tests/logrotate_test.sh
+logrotate        # tests/logrotate_test.sh
+shellcheck       # tests/deb_package_test.sh, tests/install_amp_posttrans_test.sh (maintainer scripts, run-install-amp)
+php8.4-cli       # php -l and the PHP tests
+php8.4-mbstring  # mb_* in the framework libraries
+php8.4-xml       # simplexml (module.xml) in the module tests
+php8.4-sqlite3   # pdo_sqlite: tests/sip2pjsip_test.php and the other in-memory SQL tests
+php8.4-mysql     # mysqli/PEAR DB classes the tests load
+php8.4-curl      # curl constants of the modules the tests load

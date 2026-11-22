@@ -94,9 +94,12 @@ $pn = @file_get_contents($fw.'/amp_conf/astetc/pjsip_notify.conf');
 check('astetc ships pjsip_notify.conf with check-cfg/reboot entries',
 	$pn !== false && strpos($pn, '[polycom-check-cfg]') !== false && strpos($pn, '[yealink-reboot]') !== false
 	&& strpos($pn, '#tryinclude pjsip_notify_custom.conf') !== false);
-$spec = file_get_contents(dirname($fw).'/tlaniaPBX.spec');
-check('spec recommends ghostscript and libtiff-tools for fax PDF attachments',
-	preg_match('/^Recommends:.*ghostscript.*libtiff-tools/m', $spec) === 1);
+// the built .deb ($TLANIA_DEB_DIR; fails when it is unset)
+require_once dirname($fw).'/tests/lib/deb.php';
+$rec = array_map('trim', explode(',', tlaniapbx_deb_field('Recommends')));
+check('the package recommends ghostscript and libtiff-tools for fax PDF attachments',
+	is_array(tlaniapbx_deb()) && in_array('ghostscript', $rec, true) && in_array('libtiff-tools', $rec, true),
+	is_string(tlaniapbx_deb()) ? tlaniapbx_deb() : 'Recommends: '.implode(', ', $rec));
 
 $util = file_get_contents($lib.'/utility.functions.php');
 check('edit_crontab() starts $cron_add as an array (false -> array is deprecated)',

@@ -21,9 +21,11 @@ parte del port de Tlania a una plataforma actual, junto con
 - `master` es una copia sin cambios del original (IssabelFoundation, commit `0f77edaa`).
 - `upstream` apunta a [IssabelFoundation/issabelPBX](https://github.com/IssabelFoundation/issabelPBX).
 
-**Plataforma destino:** AlmaLinux 10 (x86_64), PHP 8.5 (Remi `php:remi-8.5`; el código se
-mantiene compatible con el PHP 8.3 de AppStream), MariaDB 11.8, Apache 2.4 + PHP-FPM y
-Asterisk 24, que ya no incluye `app_macro` ni `chan_sip`.
+**Plataforma destino:** Debian 13 "trixie" (amd64) con el PHP 8.4 y el MariaDB 11.8 de Debian,
+Apache 2.4 + PHP-FPM y Asterisk 24 (`tlania-asterisk`), que ya no incluye `app_macro` ni
+`chan_sip`; paquete `.deb` `tlaniapbx` (ver *Compilar e instalar*). La línea AlmaLinux 10/RPM
+quedó congelada en la etiqueta `el10-final`; las secciones siguientes que hablan del spec RPM
+describen esa historia.
 
 Cambios respecto del original
 ----
@@ -224,7 +226,7 @@ PJSIP es la única tecnología SIP en Asterisk 21 o superior.
 ### PHP 8.5
 
 - `php -d error_reporting=-1 -l` sobre 682 archivos PHP: 0 mensajes en 680; los otros dos están
-  en `build/5.0/files/rqlite.php`, que el spec no instala.
+  en `build/5.0/files/rqlite.php` (ya retirado), que ningún paquete instalaba.
 - PHPCompatibility 8.3-8.4: 0 errores reales en el código instalado (los restantes están en
   `rqlite.php` o son falsos positivos).
 - Correcciones típicas: `case X;`, comillas invertidas → `shell_exec()` con
@@ -265,29 +267,55 @@ responde 200 sin mensajes de PHP.
 Compilar e instalar
 ----
 
-**Compilar el RPM** (desde el directorio que contiene el repositorio `tlaniaPBX`):
+**Paquete Debian 13** (`tlaniapbx`, `debian/`, formato `3.0 (native)`). Construir en un
+contenedor `debian:13` (o en `tlania/deb-build:13`) desde la raíz del repositorio:
 
 ```bash
-ver=$(rpmspec -q --srpm --qf '%{version}' tlaniaPBX/tlaniaPBX.spec)
-tar --exclude=.git --exclude=.github --transform "s,^tlaniaPBX,tlaniaPBX-$ver," \
-    -czf ~/rpmbuild/SOURCES/tlaniaPBX-$ver.tar.gz tlaniaPBX
-rpmbuild -bb tlaniaPBX/tlaniaPBX.spec
+apt-get build-dep ./          # solo debhelper
+dpkg-buildpackage -us -uc -b  # ../tlaniapbx_<versión>_all.deb
+lintian --info ../tlaniapbx_*_amd64.changes
 ```
 
-**Instalar** con `dnf` (sin `--nodeps`) sobre `tlania-framework`, con Asterisk 24 instalado y
-MariaDB en marcha:
+**Instalar** con `apt` junto a sus dependencias de Tlania (`tlania-config-helpers`,
+`tlania-framework`, `tlania-asterisk`, `tlania-asterisk-odbc`):
 
 ```bash
-dnf install ~/rpmbuild/RPMS/noarch/tlaniaPBX-*.rpm
+apt-get install ./tlaniapbx_*_all.deb
 ```
 
-**Primer arranque:** si `%post` no pudo ejecutar el instalador (Asterisk o la base de datos
-detenidos), se ejecuta antes de `tlania-admin-passwords --cli init`:
+El paquete instala el árbol fuente en `/usr/src/tlaniaPBX` y los ayudantes propiedad de root en
+`/usr/libexec/tlaniapbx` (`tlaniapbx_engine`, `gen_amp_conf.php`, `sip2pjsip`,
+`post-install-amp`, `run-install-amp`, el hook de dahdiconfig y `dahdi-service`, el
+`DAHDIEXEC` por defecto). `install_amp` corre una sola vez por ejecución de dpkg, cuando ya están
+configurados todos los paquetes de esa ejecución: `postinst configure` solo activa el
+activador propio `tlaniapbx-install-amp` y `postinst triggered` ejecuta
+`/usr/libexec/tlaniapbx/run-install-amp` (el antiguo `%posttrans` del RPM). Con Asterisk y MariaDB
+en marcha ejecuta `install_amp`, `sip2pjsip --upgrade` y los hooks de
+`/usr/share/tlania/post-install-amp.d`; si alguno está detenido (imagen, instalador) deja la
+marca `/installamp` y `tlania-firstboot` ejecuta `install_amp` en el primer arranque. A mano:
 
 ```bash
 cd /usr/src/tlaniaPBX/framework
 ./install_amp --dbuser=root --installdb --scripted
 ```
+
+Archivos de configuración del paquete: `/etc/logrotate.d/tlaniapbx` y
+`/etc/cron.hourly/tlaniaPBX` (planificador horario; `run-parts` acepta el nombre).
+
+**Quitar y purgar:** `apt-get remove tlaniapbx` conserva las bases `asterisk` y
+`asteriskcdrdb`, `/etc/asterisk` y todo lo que generó `install_amp`; el cron horario queda
+inactivo. `apt-get purge tlaniapbx` borra además la marca `/installamp`, los archivos de
+configuración del paquete y el código que desplegó `install_amp` (árbol web
+`/var/www/html/admin`, `/var/lib/asterisk/bin`, `/usr/sbin/amportal`), y conserva las bases de
+datos, sus credenciales (`/etc/tlaniapbx.conf`, `/etc/amportal.conf`), `/etc/asterisk`,
+grabaciones, buzones y sonidos: una reinstalación vuelve a encontrar los datos. Para borrar las
+bases, hacerlo a mano con `mariadb`.
+
+**Pruebas del paquete:** `tests/deb_package_test.sh` y `tests/install_amp_posttrans_test.sh`
+leen el `.deb` construido (`TLANIA_DEB_DIR`); la CI (`.github/workflows/deb13.yml`) los
+construye y ejecuta las pruebas en `debian:13`. El ciclo completo (instalación con los servicios
+detenidos, primer arranque, actualización con datos sembrados, remove, purge y reinstalación)
+está en `tests/upgrade/deb_upgrade_test.sh` (ver `tests/upgrade/README.md`).
 
 Crea las bases `asterisk` y `asteriskcdrdb`, el usuario `admin` de `ampusers` y habilita los
 módulos. Reemplaza los archivos de `/etc/asterisk/*.conf`: la configuración local debe ir en
@@ -410,8 +438,8 @@ suyo (se cambia en *Settings → Asterisk PJSIP Settings*).
 
 **Otros:**
 
-- El controlador `rqlite` (`build/5.0/files/rqlite.php`, solo para `AMPDBENGINE=rqlite`) no
-  está portado a PHP 8 y el spec no lo instala.
+- El controlador `rqlite` (solo para `AMPDBENGINE=rqlite`) se retiró con el árbol `build/`: no
+  estaba portado a PHP 8 y ningún paquete lo instalaba.
 - Sin inicio de sesión único desde la interfaz de Tlania hacia `/admin` hasta que se porte el
   repositorio del módulo `pbx`.
 - `tlania-framework` instala `/etc/yum.repos.d/Issabel5.repo`, que habilita en EL10 un
@@ -420,8 +448,6 @@ suyo (se cambia en *Settings → Asterisk PJSIP Settings*).
   llamadas activas en lugar de esperar a que terminen.
 - Los dispositivos y troncales `chan_sip` guardados siguen generando `SIP/` en *hints* y
   cadenas de marcado (sin efecto en Asterisk 24 más allá de "canal no disponible").
-- Al actualizar desde una versión el8, el cron horario nuevo queda como `.rpmnew` si existía
-  el que escribía `retrieve_conf`.
 
 Componentes y créditos
 ----

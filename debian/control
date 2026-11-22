@@ -1,0 +1,53 @@
+Source: tlaniapbx
+Section: comm
+Priority: optional
+Maintainer: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/tlaniapbx/tlaniaPBX
+Vcs-Browser: https://github.com/tlaniapbx/tlaniaPBX
+Vcs-Git: https://github.com/tlaniapbx/tlaniaPBX.git -b debian13
+
+Package: tlaniapbx
+Architecture: all
+Depends: ${misc:Depends},
+         cron,
+         gettext,
+         libwww-perl,
+         liblwp-protocol-https-perl,
+         liburi-perl,
+         mariadb-client,
+         mariadb-server,
+         mpg123,
+         odbc-mariadb,
+         perl,
+         php-cli,
+         php-pear,
+         php8.4-cli,
+         php8.4-curl,
+         php8.4-mbstring,
+         php8.4-mysql,
+         php8.4-xml,
+         procps,
+         psmisc,
+         sox,
+         sudo,
+         tlania-asterisk,
+         tlania-asterisk-odbc,
+         tlania-config-helpers (>= 5.0.0.10),
+         tlania-framework (>= 5.0.0.30),
+         unixodbc
+Recommends: flite,
+            ghostscript,
+            libtiff-tools
+Description: PBX engine and administration pages of the Tlania distribution
+ tlaniaPBX (derived from FreePBX 2.x) generates the Asterisk
+ dialplan and configuration from its MariaDB database and provides the PBX
+ pages of the Tlania web interface: extensions, trunks, routes, queues, IVR,
+ voicemail, CDR reports and the other PBX modules.
+ .
+ The package installs the source tree in /usr/src/tlaniaPBX; install_amp
+ deploys it into the web root, AMPBIN and /etc/asterisk once Asterisk and
+ MariaDB run (at the end of the dpkg run, or on the first boot through the
+ /installamp marker).

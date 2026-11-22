@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# logrotate policy shipped by tlaniaPBX (/etc/logrotate.d/tlaniapbx.logrotate).
+# logrotate policy shipped by tlaniapbx (/etc/logrotate.d/tlaniapbx, source debian/tlaniapbx.logrotate).
 #
 # On the reference server /var/log/asterisk is 0775 asterisk:asterisk (group writable by a
 # group other than root): without a "su" directive logrotate refuses every log in it
@@ -11,7 +11,7 @@
 # logrotate run when logrotate is not installed, except in CI (CI set), where that fails.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-lr=$here/../build/5.0/files/tlaniapbx.logrotate
+lr=$here/../debian/tlaniapbx.logrotate
 ast=${TLANIA_ASTERISK_LOGROTATE:-$here/../../tlania-asterisk/sources/asterisk.logrotate}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 pass=0; fail=0

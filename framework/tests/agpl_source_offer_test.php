@@ -2,10 +2,12 @@
 /*
  * Tlania T6.11: licensing of tlaniaPBX before going public.
  *  - five modules are AGPL-3.0 (callforward, sipsettings, userman: AGPLv3+; iaxsettings,
- *    managersettings: AGPLv3); the spec License tag and NOTICE list both expressions;
+ *    managersettings: AGPLv3); debian/copyright of the built package and NOTICE list both
+ *    expressions;
  *  - AGPL-3.0 section 13: the footer of every admin page offers the Corresponding Source, a
  *    "Código fuente / Source code" link to the public repository with the exact package
- *    version, which the RPM writes to /usr/src/tlaniaPBX/PACKAGE-VERSION;
+ *    version, which the package build writes to /usr/src/tlaniaPBX/PACKAGE-VERSION (read from
+ *    the built .deb in $TLANIA_DEB_DIR: the test fails when it is unset);
  *  - vendored JavaScript/CSS whose bundled copy states no license ships the upstream text.
  * Usage: php -d error_reporting=-1 framework/tests/agpl_source_offer_test.php
  */
@@ -40,9 +42,14 @@ function offer($versionFile, $fallback) {
 }
 
 /* license expression */
-$spec = file_get_contents("$repo/tlaniaPBX.spec");
+require_once "$repo/tests/lib/deb.php";
+$deb = tlaniapbx_deb();
+check('built tlaniapbx package readable', is_array($deb), is_string($deb) ? $deb : '');
+$copyright = tlaniapbx_deb_cat('/usr/share/doc/tlaniapbx/copyright');
 $expr = 'GPL-2.0-or-later AND GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only';
-check('spec License lists AGPL-3.0-or-later and AGPL-3.0-only', preg_match('/^License:\s+'.preg_quote($expr, '/').'$/m', $spec) === 1);
+check('debian/copyright of the package lists AGPL-3.0-or-later and AGPL-3.0-only',
+	strpos($copyright, " License of the component (RPM License field kept): GPL-2.0-or-later AND\n GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only.\n") !== false
+	&& preg_match('/^License: AGPL-3\.0-or-later$/m', $copyright) === 1 && preg_match('/^License: AGPL-3\.0-only$/m', $copyright) === 1);
 check('NOTICE License lists AGPL-3.0-or-later and AGPL-3.0-only', strpos(file_get_contents("$repo/NOTICE"), "License: $expr\n") !== false);
 foreach (array('callforward' => 'AGPLv3+', 'sipsettings' => 'AGPLv3+', 'iaxsettings' => 'AGPLv3', 'managersettings' => 'AGPLv3') as $m => $l) {
 	check("$m: module.xml says $l and the module ships the AGPL text",
@@ -52,8 +59,9 @@ foreach (array('callforward' => 'AGPLv3+', 'sipsettings' => 'AGPLv3+', 'iaxsetti
 check('userman: module.xml says AGPLv3+', strpos(file_get_contents("$repo/userman/module.xml.disabled"), '<license>AGPLv3+</license>') !== false);
 
 /* AGPL section 13 source offer */
-check('spec writes the exact package version for the footer',
-	strpos($spec, "echo '%{version}-%{release}' > %{buildroot}/usr/src/tlaniaPBX/PACKAGE-VERSION") !== false);
+check('the package ships the exact package version for the footer (PACKAGE-VERSION = Version of the .deb)',
+	is_array($deb) && tlaniapbx_deb_cat('/usr/src/tlaniaPBX/PACKAGE-VERSION') === tlaniapbx_deb_field('Version')."\n"
+	&& tlaniapbx_deb_field('Version') === $deb['version']);
 $util = file_get_contents("$lib/utility.functions.php");
 check('TLANIAPBX_SOURCE_URL defined once',
 	substr_count($util, "defined('TLANIAPBX_SOURCE_URL') || define('TLANIAPBX_SOURCE_URL', 'https://github.com/tlaniapbx/tlaniaPBX');") === 1);

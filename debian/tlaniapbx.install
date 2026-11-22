@@ -1,0 +1,7 @@
+dahdiconfig/bin/dahdi-service usr/libexec/tlaniapbx
+dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig usr/libexec/tlaniapbx
+framework/amp_conf/bin/gen_amp_conf.php usr/libexec/tlaniapbx
+framework/amp_conf/bin/sip2pjsip usr/libexec/tlaniapbx
+framework/amp_conf/bin/tlaniapbx_engine usr/libexec/tlaniapbx
+usr/libexec/tlaniapbx/post-install-amp usr/libexec/tlaniapbx
+usr/libexec/tlaniapbx/run-install-amp usr/libexec/tlaniapbx

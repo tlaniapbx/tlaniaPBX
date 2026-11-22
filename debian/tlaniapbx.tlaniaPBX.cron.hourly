@@ -1,0 +1,7 @@
+#!/bin/sh
+# Hourly cron scheduler of TlaniaPBX (installed by the tlaniapbx package). retrieve_conf runs
+# as asterisk and cannot write /etc/cron.hourly; this is the file it used to write.
+# A removed package keeps this conffile until purge: then it does nothing.
+[ -x /usr/libexec/tlaniapbx/tlaniapbx_engine ] || exit 0
+[ -x /var/lib/asterisk/bin/tlaniapbx-cron-scheduler.php ] || exit 0
+exec runuser -u asterisk -- /var/lib/asterisk/bin/tlaniapbx-cron-scheduler.php

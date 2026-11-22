@@ -1,0 +1,370 @@
+#!/usr/bin/env bash
+# Lifecycle and upgrade test of the tlaniapbx .deb (T15.4a; see README.md in this directory).
+# In a throwaway systemd container from tlania/base:deb13 (Debian 13):
+#   A. install tlania-config-helpers, tlania-framework, tlania-asterisk(-odbc, sounds, moh) and
+#      tlaniapbx OLD in ONE apt run with every service stopped (image build): the self trigger
+#      runs once after every package of the run is configured and leaves /installamp;
+#   B. first-boot-like path: MariaDB and Asterisk start, the deferred install_amp runs (the same
+#      helper tlania-firstboot runs), /admin/config.php answers 200, the root-layout tests pass
+#      against the installed tree;
+#   C. seeds an extension, a trunk, a queue and CDR rows plus admin edits, then upgrades OLD ->
+#      NEW with services running, in one apt run together with a probe package that ships a
+#      post-install-amp.d hook: install_amp runs once, after the probe is configured, and every
+#      seeded row, secret and admin file survives; a reinstall changes nothing;
+#   D. remove: databases, /etc/asterisk and generated files kept, conffiles inert;
+#   E. purge: marker, conffiles and the deployed code go; databases, their credentials and
+#      /etc/asterisk stay; a reinstall after purge finds the data intact.
+# Usage: DEP_DEBS=<dir with the dependency .debs> tests/upgrade/deb_upgrade_test.sh
+#   OLD_DEB/NEW_DEB  built packages to use (default: both built from the working tree in
+#                    $BUILD_IMAGE, NEW with the next version in a scratch changelog)
+#   WORK (logs), KEEP=1 (keep the container), DOCKER ("sudo docker"), IMAGE, BUILD_IMAGE, CTR
+set -uo pipefail
+# sort (in the container) and comm (here) must collate the same way
+export LC_ALL=C
+
+DOCKER=${DOCKER:-sudo docker}
+REPO=$(cd "$(dirname "$0")/../.." && pwd)
+HERE=$REPO/tests/upgrade
+IMAGE=${IMAGE:-tlania/base:deb13}
+BUILD_IMAGE=${BUILD_IMAGE:-tlania/deb-build:13}
+CTR=${CTR:-tlania-deb-upgrade-test}
+WORK=${WORK:-$(mktemp -d)}
+KEEP=${KEEP:-0}
+DEP_DEBS=${DEP_DEBS:-}
+mkdir -p "$WORK"; WORK=$(cd "$WORK" && pwd)
+
+fail=0
+pass() { printf 'PASS  %s\n' "$1" | tee -a "$WORK/result.txt"; }
+bad()  { printf 'FAIL  %s\n' "$1" | tee -a "$WORK/result.txt"; fail=1; }
+info() { printf -- '----  %s\n' "$1" | tee -a "$WORK/result.txt"; }
+die()  { bad "$1"; exit 1; }
+inc()  { $DOCKER exec "$CTR" "$@"; }
+incsh() { $DOCKER exec "$CTR" bash -c "$1"; }
+
+cleanup() {
+    local rc=$?
+    if $DOCKER inspect "$CTR" >/dev/null 2>&1; then
+        $DOCKER exec "$CTR" journalctl --no-pager -b >"$WORK/journal.txt" 2>&1 || true
+        $DOCKER exec "$CTR" cat /var/log/asterisk/tlaniapbx.log >"$WORK/log-tlaniapbx.log" 2>/dev/null || true
+        if [[ $KEEP == 1 ]]; then echo "container $CTR kept (KEEP=1)"; else $DOCKER rm -f "$CTR" >/dev/null 2>&1 || true; fi
+    fi
+    echo "logs: $WORK"
+    exit "$rc"
+}
+trap cleanup EXIT
+: >"$WORK/result.txt"
+info "work dir $WORK"
+[[ -n $DEP_DEBS && -d $DEP_DEBS ]] || die "DEP_DEBS must name the directory with the dependency .debs"
+$DOCKER inspect "$CTR" >/dev/null 2>&1 && die "container $CTR already exists; remove it first"
+
+# ---------------------------------------------------------------- packages
+build() { # <dir> [new version]: tlaniapbx from the working tree (tracked and untracked, not ignored)
+    local d=$1
+    mkdir -p "$d/src"
+    (cd "$REPO" && git ls-files -co --exclude-standard -z | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done \
+        | tar --null -T - -cf -) | tar -x -C "$d/src"
+    $DOCKER run --rm -u 0 --network none -v "$d:/w" -w /w/src -e NV="${2:-}" -e HU="$(id -u):$(id -g)" "$BUILD_IMAGE" bash -c '
+        trap "chown -R $HU /w" EXIT
+        set -e
+        if [ -n "$NV" ]; then
+            DEBEMAIL=taniapbx@gmail.com DEBFULLNAME="Evert Daniel Romero Garrido" \
+                dch -v "$NV" -D trixie "Upgrade test build (tests/upgrade/deb_upgrade_test.sh)." >/dev/null
+        fi
+        dpkg-buildpackage -us -uc -b >/w/build.log 2>&1 || { tail -30 /w/build.log; exit 1; }'
+}
+if [[ -z ${OLD_DEB:-} || -z ${NEW_DEB:-} ]]; then
+    ver=$(cd "$REPO" && dpkg-parsechangelog -S Version 2>/dev/null) \
+        || ver=$($DOCKER run --rm -v "$REPO/debian:/d:ro" "$BUILD_IMAGE" dpkg-parsechangelog -l /d/changelog -S Version)
+    next=${ver%.*}.$(( ${ver##*.} + 1 ))
+    build "$WORK/old" >"$WORK/build-old.log" 2>&1 || die "build OLD failed ($WORK/build-old.log)"
+    build "$WORK/new" "$next" >"$WORK/build-new.log" 2>&1 || die "build NEW failed ($WORK/build-new.log)"
+    OLD_DEB=$WORK/old/tlaniapbx_${ver}_all.deb; NEW_DEB=$WORK/new/tlaniapbx_${next}_all.deb
+fi
+[[ -f $OLD_DEB && -f $NEW_DEB ]] || die "packages not found: $OLD_DEB $NEW_DEB"
+OLD_V=$(basename "$OLD_DEB" | cut -d_ -f2); NEW_V=$(basename "$NEW_DEB" | cut -d_ -f2)
+pass "packages: OLD $OLD_V, NEW $NEW_V"
+
+# ---------------------------------------------------------------- container
+$DOCKER run -d --name "$CTR" --hostname tlania-deb-upgrade-test --cgroupns=host \
+    --tmpfs /run --tmpfs /run/lock --tmpfs /tmp -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+    --stop-signal SIGRTMIN+3 "$IMAGE" >/dev/null || die "cannot start container from $IMAGE"
+for _ in $(seq 60); do
+    st=$(inc systemctl is-system-running 2>/dev/null | tr -d '\r')
+    [[ $st == running || $st == degraded ]] && break
+    sleep 2
+done
+info "systemd: ${st:-unknown}"
+mkdir -p "$WORK/payload/debs" "$WORK/payload/probe/DEBIAN" "$WORK/payload/probe/usr/share/tlania/post-install-amp.d"
+cp "$DEP_DEBS"/*.deb "$WORK/payload/debs/"
+cp "$OLD_DEB" "$WORK/payload/old.deb"; cp "$NEW_DEB" "$WORK/payload/new.deb"
+cp "$HERE/seed.php" "$HERE/state.sh" "$WORK/payload/"
+# probe package: its postinst records that it is configured; its hook records whether install_amp
+# ran after that (the RPM %posttrans guarantee the self trigger must keep)
+cat >"$WORK/payload/probe/DEBIAN/control" <<EOF
+Package: tlaniapbx-hook-probe
+Version: 1.0
+Architecture: all
+Maintainer: test <test@example.invalid>
+Depends: tlaniapbx
+Description: upgrade test probe
+ Ships a post-install-amp.d hook.
+EOF
+printf '#!/bin/sh\nset -e\n[ "$1" = configure ] && date +%%s.%%N > /var/tmp/probe-configured\nexit 0\n' >"$WORK/payload/probe/DEBIAN/postinst"
+printf '#!/bin/sh\nif [ -e /var/tmp/probe-configured ]; then echo configured-before-hook; else echo hook-before-configure; fi >> /var/tmp/probe-hook\n' \
+    >"$WORK/payload/probe/usr/share/tlania/post-install-amp.d/90-probe"
+chmod 0755 "$WORK/payload/probe/DEBIAN/postinst" "$WORK/payload/probe/usr/share/tlania/post-install-amp.d/90-probe"
+tar --owner=0 --group=0 -C "$WORK" --transform "s,^payload,upgrade-test," -cf - payload | $DOCKER cp - "$CTR:/opt/" || die "cannot copy payload"
+inc dpkg-deb -b --root-owner-group /opt/upgrade-test/probe /opt/upgrade-test/probe.deb >/dev/null || die "probe package"
+incsh 'command -v curl >/dev/null || apt-get -qq -o=Dpkg::Use-Pty=0 install -y curl >/dev/null 2>&1' || true
+incsh 'apt-get -qq update >/dev/null 2>&1' || die "apt-get update"
+# file inventory before the Tlania packages (to list what install_amp generates)
+inv() { incsh "find / -xdev \\( -path /proc -o -path /sys -o -path /opt -o -path /run -o -path /tmp -o -path /var/lib/mysql -o -path /var/cache -o -path /var/lib/apt -o -path /var/lib/dpkg -o -path /var/log/journal \\) -prune -o -print 2>/dev/null | sort"; }
+owned() { incsh "dpkg-query -W -f='\${Package}\n' | xargs dpkg-query -L 2>/dev/null | sort -u"; }
+inv >"$WORK/fs-0.txt"
+
+# ---------------------------------------------------------------- A. install, services stopped
+inc systemctl stop mariadb asterisk >/dev/null 2>&1 || true
+incsh 'cp /usr/sbin/policy-rc.d /opt/upgrade-test/policy-rc.d.orig && printf "#!/bin/sh\nexit 101\n" >/usr/sbin/policy-rc.d'
+# --force-confnew: tlania/base:deb13 already carries /etc/php/8.4/fpm/pool.d/tlania.conf (a docker
+# workaround of the image), which tlania-framework ships as a conffile; tlaniapbx has no
+# conffile on the system yet, so this only settles the image's file
+if incsh 'DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::=--force-confnew /opt/upgrade-test/debs/*.deb /opt/upgrade-test/old.deb' >"$WORK/apt-install.log" 2>&1; then
+    pass "A: one apt run installs the dependencies and tlaniapbx $OLD_V with services stopped"
+else
+    tail -20 "$WORK/apt-install.log"; die "A: apt install failed ($WORK/apt-install.log)"
+fi
+[[ $(inc dpkg-query -W -f='${Status} ${Version}' tlaniapbx) == "install ok installed $OLD_V" ]] \
+    && pass "A: tlaniapbx installed" || bad "A: tlaniapbx status $(inc dpkg-query -W -f='${Status}' tlaniapbx)"
+inc test -e /installamp && pass "A: /installamp marker left for the first boot" || bad "A: no /installamp marker"
+n=$(grep -c 'installation process has been skipped' "$WORK/apt-install.log")
+[[ $n == 1 ]] && grep -q 'asterisk is not running, installation process has been skipped' "$WORK/apt-install.log" \
+    && pass "A: run-install-amp ran once and deferred (asterisk is not running)" || bad "A: run-install-amp runs: $n"
+last_setup=$(grep -n '^Setting up ' "$WORK/apt-install.log" | tail -1 | cut -d: -f1)
+trig=$(grep -n '^Processing triggers for tlaniapbx' "$WORK/apt-install.log" | cut -d: -f1 | tr '\n' ' ')
+[[ -n $trig && ${trig%% *} -gt ${last_setup:-0} && $(wc -w <<<"$trig") == 1 ]] \
+    && pass "A: one 'Processing triggers for tlaniapbx', after the last 'Setting up' of the run (line $trig > $last_setup)" \
+    || bad "A: trigger lines '$trig' vs last Setting up $last_setup"
+grep -nE '^(Setting up|Processing triggers for) (tlania|tlaniapbx)' "$WORK/apt-install.log" | sed 's/^/      /' >>"$WORK/result.txt"
+inc pgrep -x asterisk >/dev/null && bad "A: asterisk started inside the image build" || pass "A: no service started (policy-rc.d 101)"
+
+# ---------------------------------------------------------------- B. first boot
+inc cp /opt/upgrade-test/policy-rc.d.orig /usr/sbin/policy-rc.d
+inc systemctl start mariadb asterisk || die "B: cannot start mariadb/asterisk"
+wait_ast() { for _ in $(seq 60); do inc asterisk -rx 'core waitfullybooted' >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
+wait_ast || die "B: asterisk not running"
+# the deferred install_amp: tlania-firstboot runs the same steps (install_amp, sip2pjsip, hooks)
+if inc /usr/libexec/tlaniapbx/run-install-amp >"$WORK/first-boot.log" 2>&1 && grep -q 'perform installation' "$WORK/first-boot.log" \
+   && ! grep -qE 'install_amp failed|installation process has been skipped' "$WORK/first-boot.log"; then
+    pass "B: first boot: install_amp ran (Asterisk and MariaDB running)"
+else
+    tail -30 "$WORK/first-boot.log"; die "B: install_amp failed on first boot ($WORK/first-boot.log)"
+fi
+inc test -e /installamp && bad "B: marker still present" || pass "B: marker removed after a successful install_amp"
+# Asterisk started with an empty /etc/asterisk (tlania-asterisk ships no configuration): it
+# declined pbx_config and app_queue, and a reload never loads a declined module. Restart it so
+# the configuration install_amp wrote is loaded (open item of the first-boot contract, T15.4b)
+inc systemctl restart asterisk && wait_ast && pass "B: asterisk restarted on the generated configuration" \
+    || die "B: asterisk restart failed"
+http() { inc curl -sk -o /dev/null -w '%{http_code}' "$1"; }
+code=$(http http://127.0.0.1/admin/config.php)
+[[ $code == 200 ]] && pass "B: /admin/config.php answers 200" || bad "B: /admin/config.php answers $code"
+inv >"$WORK/fs-1.txt"; owned >"$WORK/owned-1.txt"
+comm -13 "$WORK/fs-0.txt" "$WORK/fs-1.txt" | comm -23 - "$WORK/owned-1.txt" >"$WORK/generated.txt"
+info "B: $(wc -l <"$WORK/generated.txt") paths created after A and owned by no package ($WORK/generated.txt)"
+# these tests take the platform layer from a tlania-config_helpers checkout next to the tree
+# (/usr/src here), run as a regular user as in CI (as root the platform layer ignores
+# TLANIA_PLATFORM_FILE) and create stub executables in TMPDIR (the container's /tmp is noexec)
+inc useradd -m tltest >/dev/null 2>&1 || true
+(cd "$REPO/../tlania-config_helpers" && git archive --prefix=tlania-config_helpers/ HEAD) | $DOCKER exec -i "$CTR" tar -x -C /usr/src \
+    || bad "B: cannot copy the tlania-config_helpers checkout for the installed-tree tests"
+for t in framework/tests/root_layout_test.sh framework/tests/install_root_reads_test.sh framework/tests/install_privilege_test.sh; do
+    if inc bash -c "mkdir -p /opt/upgrade-test/debs-old && cp /opt/upgrade-test/old.deb /opt/upgrade-test/debs-old/tlaniapbx_${OLD_V}_all.deb && runuser -u tltest -- env TMPDIR=/var/tmp TLANIA_DEB_DIR=/opt/upgrade-test/debs-old bash /usr/src/tlaniaPBX/$t" >"$WORK/installed-$(basename "$t").log" 2>&1; then
+        pass "B: $t passes against the installed tree"
+    else
+        bad "B: $t fails against the installed tree: $(grep -m3 FAIL "$WORK/installed-$(basename "$t").log" | tr '\n' ' ')"
+    fi
+done
+
+inc rm -rf /usr/src/tlania-config_helpers
+
+# ---------------------------------------------------------------- seed
+if inc runuser -u asterisk -- php /opt/upgrade-test/seed.php >"$WORK/seed.log" 2>&1 && ! grep -qiE 'fatal|failed' "$WORK/seed.log"; then
+    pass "seed: $(tail -1 "$WORK/seed.log")"
+else
+    cat "$WORK/seed.log"; die "seed.php failed"
+fi
+grep -qi warning "$WORK/seed.log" && info "seed: PHP warnings ($WORK/seed.log)"
+incsh 'cat >>/etc/asterisk/extensions_custom.conf <<EOF
+
+; upgrade-test custom line
+[upgrade-test-custom]
+exten => 7999,1,NoOp(upgrade-test custom line)
+ same => n,Hangup()
+EOF
+cat >>/etc/asterisk/pjsip_custom.conf <<EOF
+
+; upgrade-test custom line
+[upgtest-custom-aor]
+type=aor
+max_contacts=1
+EOF
+printf "\n; upgrade-test: edited by the admin (shipped, non-custom file)\n" >>/etc/asterisk/musiconhold.conf
+printf "# upgrade-test: edited by the admin (dpkg conffile)\n" >>/etc/logrotate.d/tlaniapbx'
+apply_conf() { # what Apply Config does: retrieve_conf, then reload
+    local rc=0
+    inc runuser -u asterisk -- /var/lib/asterisk/bin/retrieve_conf >"$WORK/retrieve_conf-$1.log" 2>&1 || rc=$?
+    inc asterisk -rx 'core reload' >/dev/null 2>&1; sleep 3
+    return $rc
+}
+apply_conf seed || die "retrieve_conf failed after seeding ($WORK/retrieve_conf-seed.log)"
+inc bash /opt/upgrade-test/state.sh >"$WORK/state-pre.txt"
+for k in ast.endpoint.7001=1 ast.endpoint.upgtrunk=1 ast.queue.7100=1 db.cdr.upgtest.rows=3 vm.conf.7001=1; do
+    grep -qx "$k" "$WORK/state-pre.txt" || { cat "$WORK/state-pre.txt"; die "seed: expected $k"; }
+done
+pass "seeded: extension 7001 (PJSIP + voicemail), trunk upgtrunk, queue 7100, 3 CDR rows loaded"
+inc cat /etc/asterisk/extensions_additional.conf >"$WORK/extensions_additional-pre.conf"
+asha() { incsh 'cd /etc/asterisk && find . -type f | sort | xargs sha256sum'; }
+
+check_after() { # <label> <state> <reference state>
+    local label=$1 st=$2 ref=$3 k a b
+    for k in file.extensions_custom.conf file.pjsip_custom.conf file.musiconhold.conf \
+             file.tlaniapbx.logrotate file.cron.hourly.tlaniaPBX \
+             secret.AMPDBPASS secret.AMPDBUSER secret.AMPMGRPASS.db secret.AMPMGRUSER.db \
+             secret.manager.conf secret.ampusers.admin secret.res_odbc \
+             db.users.7001 db.devices.7001 db.sip.7001 db.sip.7001.rows db.trunks.upgtrunk \
+             db.sip.trunk db.sip.trunk.rows db.queues_config.7100 db.queues_details.7100 \
+             db.queues_details.7100.rows db.cdr.upgtest db.cdr.upgtest.rows db.cdr.rows \
+             gen.files.7001 gen.files.upgtrunk vm.conf.7001; do
+        a=$(grep -m1 "^$k=" "$ref" | cut -d= -f2-); b=$(grep -m1 "^$k=" "$st" | cut -d= -f2-)
+        if [[ -n $a && $a != e3b0c44298fc1c14 && $a == "$b" ]]; then pass "$label: $k unchanged"; else bad "$label: $k changed: '$a' -> '$b'"; fi
+    done
+    for k in ast.endpoint.7001=1 ast.endpoint.upgtrunk=1 ast.queue.7100=1 ast.dialplan.custom7999=1 \
+             ast.macro.calls=0 gen.macro.extensions_additional=0 vm.ast.7001=1 dup.odbc.dsn=1 \
+             dup.crontab.asterisk=0 dup.extensions_custom.include=1 dup.amportal.conf=0; do
+        grep -qx "$k" "$st" && pass "$label: $k" || bad "$label: expected $k, got $(grep -m1 "^${k%%=*}=" "$st")"
+    done
+    # no table of either database lost a row (tables that grew are listed)
+    local lost="" grew=""
+    while IFS='=' read -r k a; do
+        b=$(grep -m1 "^$k=" "$st" | cut -d= -f2-)
+        if [[ -z $b ]] || (( b < a )); then lost+=" ${k#rows.}($a->${b:-gone})"; elif (( b > a )); then grew+=" ${k#rows.}($a->$b)"; fi
+    done < <(grep '^rows\.' "$ref")
+    [[ -z $lost ]] && pass "$label: no table of asterisk/asteriskcdrdb lost a row ($(grep -c '^rows\.' "$ref") tables)" || bad "$label: rows lost:$lost"
+    [[ -n $grew ]] && info "$label: tables that grew:$grew"
+    return 0
+}
+
+# ---------------------------------------------------------------- C. upgrade with services running
+asha >"$WORK/etc-asterisk-pre.sha"
+if incsh 'DEBIAN_FRONTEND=noninteractive apt-get install -y /opt/upgrade-test/new.deb /opt/upgrade-test/probe.deb' >"$WORK/apt-upgrade.log" 2>&1; then
+    pass "C: apt upgrade $OLD_V -> $NEW_V (with the probe package in the same run) exit 0"
+else
+    tail -20 "$WORK/apt-upgrade.log"; bad "C: apt upgrade failed ($WORK/apt-upgrade.log)"
+fi
+[[ $(inc dpkg-query -W -f='${Version}' tlaniapbx) == "$NEW_V" ]] && pass "C: installed version is $NEW_V" || bad "C: version $(inc dpkg-query -W -f='${Version}' tlaniapbx)"
+[[ $(grep -c 'perform installation' "$WORK/apt-upgrade.log") == 1 ]] && pass "C: install_amp ran exactly once in the run" \
+    || bad "C: install_amp runs: $(grep -c 'perform installation' "$WORK/apt-upgrade.log")"
+grep -qE 'install_amp failed|\[FATAL\]|^FATAL|PHP Fatal' "$WORK/apt-upgrade.log" && bad "C: install_amp errors in the apt output" || pass "C: install_amp output without errors"
+[[ $(inc cat /var/tmp/probe-hook 2>/dev/null | tr -d '\r') == configured-before-hook ]] \
+    && pass "C: the hook of a package of the same run ran once, after that package was configured (posttrans guarantee)" \
+    || bad "C: probe hook record: '$(inc cat /var/tmp/probe-hook 2>/dev/null)'"
+inc test -e /installamp && bad "C: marker after a successful upgrade" || pass "C: no marker"
+apply_conf upgrade && pass "C: retrieve_conf exit 0" || bad "C: retrieve_conf failed ($WORK/retrieve_conf-upgrade.log)"
+inc bash /opt/upgrade-test/state.sh >"$WORK/state-post.txt"
+check_after upgrade "$WORK/state-post.txt" "$WORK/state-pre.txt"
+inc cat /etc/asterisk/extensions_additional.conf >"$WORK/extensions_additional-post.conf"
+if diff -I '^;' "$WORK/extensions_additional-pre.conf" "$WORK/extensions_additional-post.conf" >"$WORK/dialplan.diff"; then
+    pass "C: generated dialplan identical after the upgrade (comment lines aside)"
+else
+    info "C: generated dialplan differs ($(grep -c '^[<>]' "$WORK/dialplan.diff") lines, $WORK/dialplan.diff)"
+fi
+asha >"$WORK/etc-asterisk-post.sha"
+d=$(diff "$WORK/etc-asterisk-pre.sha" "$WORK/etc-asterisk-post.sha" | grep '^[<>]' | awk '{print $3}' | sort -u | tr '\n' ' ')
+info "C: /etc/asterisk files rewritten by install_amp/retrieve_conf: ${d:-none}"
+nf=$(grep -m1 '^newfiles=' "$WORK/state-post.txt" | cut -d= -f2-)
+info "C: .dpkg-new/.dpkg-old/.dpkg-dist/.ipbxnew present: ${nf:-none}"
+if incsh 'DEBIAN_FRONTEND=noninteractive apt-get install -y --reinstall /opt/upgrade-test/new.deb' >"$WORK/apt-reinstall.log" 2>&1; then
+    apply_conf reinstall >/dev/null
+    inc bash /opt/upgrade-test/state.sh >"$WORK/state-reinstall.txt"
+    check_after reinstall "$WORK/state-reinstall.txt" "$WORK/state-post.txt"
+else
+    bad "C: reinstall failed ($WORK/apt-reinstall.log)"
+fi
+
+# ---------------------------------------------------------------- D. remove
+asha >"$WORK/etc-asterisk-before-remove.sha"
+inc bash /opt/upgrade-test/state.sh >"$WORK/state-before-remove.txt"
+if incsh 'DEBIAN_FRONTEND=noninteractive apt-get remove -y tlaniapbx' >"$WORK/apt-remove.log" 2>&1; then
+    pass "D: apt-get remove tlaniapbx exit 0 (the probe goes with it)"
+else
+    tail -20 "$WORK/apt-remove.log"; bad "D: remove failed"
+fi
+[[ $(inc dpkg-query -W -f='${db:Status-Status}' tlaniapbx) == config-files ]] && pass "D: state config-files" || bad "D: state $(inc dpkg-query -W -f='${db:Status-Status}' tlaniapbx)"
+left=$(incsh 'find /usr/src/tlaniaPBX -type f 2>/dev/null' | tr -d '\r' | tr '\n' ' ')
+[[ $left == "/usr/src/tlaniaPBX/framework/upgrades/installed-config.md5 " ]] && ! inc test -e /usr/libexec/tlaniapbx \
+    && pass "D: the source tree and /usr/libexec/tlaniapbx gone; only the install_amp state file stays until purge" \
+    || bad "D: left in /usr/src/tlaniaPBX: $left"
+inc test -f /etc/cron.hourly/tlaniaPBX && inc test -f /etc/logrotate.d/tlaniapbx && pass "D: conffiles kept until purge" || bad "D: conffiles gone on remove"
+out=$(inc env PATH=/nonexistent:/usr/bin:/bin sh -x /etc/cron.hourly/tlaniaPBX 2>&1); rc=$?
+[[ $rc == 0 && $out != *runuser* ]] && pass "D: the kept cron script exits 0 without running the scheduler" || bad "D: cron script after remove: rc $rc $out"
+inc bash /opt/upgrade-test/state.sh >"$WORK/state-removed.txt"
+for k in db.users.7001 db.trunks.upgtrunk db.queues_config.7100 db.cdr.upgtest db.cdr.rows secret.AMPDBPASS; do
+    a=$(grep -m1 "^$k=" "$WORK/state-before-remove.txt" | cut -d= -f2-); b=$(grep -m1 "^$k=" "$WORK/state-removed.txt" | cut -d= -f2-)
+    [[ -n $a && $a == "$b" ]] && pass "D: $k kept" || bad "D: $k: '$a' -> '$b'"
+done
+asha >"$WORK/etc-asterisk-removed.sha"
+cmp -s "$WORK/etc-asterisk-before-remove.sha" "$WORK/etc-asterisk-removed.sha" && pass "D: /etc/asterisk byte-identical" || bad "D: /etc/asterisk changed on remove"
+inc test -d /var/www/html/admin && inc test -f /etc/tlaniapbx.conf && pass "D: generated web tree and /etc/tlaniapbx.conf kept" || bad "D: generated files removed on remove"
+
+# ---------------------------------------------------------------- E. purge
+inc touch /installamp
+# T15.2 verifier finding: links planted by asterisk in the trees purge empties must never lead
+# root outside them (a victim directory and file owned by root)
+incsh 'mkdir -p /opt/victim && echo keep >/opt/victim/file && echo keep >/opt/victim-file
+runuser -u asterisk -- ln -s /opt/victim /var/www/html/admin/zz-planted-dir
+runuser -u asterisk -- ln -s /opt/victim-file /var/lib/asterisk/bin/zz-planted-file'
+if inc dpkg --purge tlaniapbx >"$WORK/dpkg-purge.log" 2>&1; then pass "E: dpkg --purge exit 0"; else cat "$WORK/dpkg-purge.log"; bad "E: purge failed"; fi
+inc dpkg-query -W tlaniapbx >/dev/null 2>&1 && bad "E: package still known to dpkg" || pass "E: package gone from the dpkg database"
+inc test -e /installamp && bad "E: /installamp left" || pass "E: /installamp removed"
+inc test -e /usr/src/tlaniaPBX && bad "E: /usr/src/tlaniaPBX left" || pass "E: /usr/src/tlaniaPBX gone (install state removed)"
+incsh 'ls /var/log/asterisk/tlaniapbx.log* /var/log/asterisk/tlaniapbx_dbug 2>/dev/null | grep -q .' && bad "E: tlaniapbx logs left" || pass "E: tlaniapbx logs removed"
+incsh 'crontab -l -u asterisk 2>/dev/null | grep -q ID=tlaniapbx_' && bad "E: tlaniapbx cron jobs left in the asterisk crontab" || pass "E: tlaniapbx cron jobs removed from the asterisk crontab"
+inc test -e /etc/cron.hourly/tlaniaPBX -o -e /etc/logrotate.d/tlaniapbx && bad "E: conffiles left" || pass "E: conffiles removed"
+grep -q 'asteriskcdrdb' "$WORK/dpkg-purge.log" && pass "E: purge says where the databases stay" || bad "E: no purge message"
+inc bash /opt/upgrade-test/state.sh >"$WORK/state-purged.txt" 2>/dev/null
+for k in db.users.7001 db.trunks.upgtrunk db.queues_config.7100 db.queues_details.7100 db.cdr.upgtest db.cdr.rows; do
+    a=$(grep -m1 "^$k=" "$WORK/state-before-remove.txt" | cut -d= -f2-); b=$(grep -m1 "^$k=" "$WORK/state-purged.txt" | cut -d= -f2-)
+    [[ -n $a && $a == "$b" ]] && pass "E: $k kept (databases are never dropped)" || bad "E: $k: '$a' -> '$b'"
+done
+asha >"$WORK/etc-asterisk-purged.sha"
+cmp -s "$WORK/etc-asterisk-before-remove.sha" "$WORK/etc-asterisk-purged.sha" && pass "E: /etc/asterisk byte-identical" || bad "E: /etc/asterisk changed on purge"
+inc test -f /etc/tlaniapbx.conf && inc test -f /etc/amportal.conf && pass "E: database credentials kept (/etc/tlaniapbx.conf, /etc/amportal.conf)" || bad "E: credentials removed"
+inv >"$WORK/fs-2.txt"; owned >"$WORK/owned-2.txt"
+comm -13 "$WORK/fs-0.txt" "$WORK/fs-2.txt" | comm -23 - "$WORK/owned-2.txt" >"$WORK/left-after-purge.txt"
+info "E: $(wc -l <"$WORK/left-after-purge.txt") unowned paths left after purge ($WORK/left-after-purge.txt)"
+comm -12 "$WORK/generated.txt" "$WORK/left-after-purge.txt" | grep -E '^/var/www/html/admin(/|$)|^/var/lib/asterisk/bin(/|$)|^/usr/sbin/amportal$' >"$WORK/deployed-left.txt"
+[[ $(inc cat /opt/victim/file /opt/victim-file 2>/dev/null | tr -d '\r' | tr '\n' ' ') == "keep keep " ]] \
+    && pass "E: links planted by asterisk in the purged trees were not followed (targets intact)" || bad "E: a planted link was followed"
+[[ ! -s $WORK/deployed-left.txt ]] && pass "E: deployed code removed (web admin tree, AMPBIN, amportal)" || bad "E: deployed code left: $(head -3 "$WORK/deployed-left.txt" | tr '\n' ' ')"
+
+# ---------------------------------------------------------------- F. reinstall after purge
+if incsh 'DEBIAN_FRONTEND=noninteractive apt-get install -y /opt/upgrade-test/new.deb' >"$WORK/apt-reinstall-purged.log" 2>&1 \
+   && grep -q 'perform installation' "$WORK/apt-reinstall-purged.log" && ! grep -q 'install_amp failed' "$WORK/apt-reinstall-purged.log"; then
+    pass "F: reinstall after purge: install_amp ran on the kept databases"
+else
+    tail -20 "$WORK/apt-reinstall-purged.log"; bad "F: reinstall after purge failed"
+fi
+apply_conf reinstall-purged >/dev/null || bad "F: retrieve_conf failed"
+inc bash /opt/upgrade-test/state.sh >"$WORK/state-reinstall-purged.txt"
+for k in db.users.7001 db.trunks.upgtrunk db.queues_config.7100 db.cdr.upgtest secret.AMPDBPASS; do
+    a=$(grep -m1 "^$k=" "$WORK/state-before-remove.txt" | cut -d= -f2-); b=$(grep -m1 "^$k=" "$WORK/state-reinstall-purged.txt" | cut -d= -f2-)
+    [[ -n $a && $a == "$b" ]] && pass "F: $k intact" || bad "F: $k: '$a' -> '$b'"
+done
+incsh 'crontab -l -u asterisk 2>/dev/null | grep -q ID=tlaniapbx_' && pass "F: the backup job is back in the asterisk crontab" || bad "F: no tlaniapbx cron job after reinstall"
+grep -qx 'ast.endpoint.7001=1' "$WORK/state-reinstall-purged.txt" && pass "F: extension 7001 loaded again" || bad "F: 7001 not loaded"
+code=$(http http://127.0.0.1/admin/config.php)
+[[ $code == 200 ]] && pass "F: /admin/config.php answers 200" || bad "F: /admin/config.php answers $code"
+
+echo
+if [[ $fail -eq 0 ]]; then echo "RESULT: PASS" | tee -a "$WORK/result.txt"; else echo "RESULT: FAIL" | tee -a "$WORK/result.txt"; fi
+exit $fail

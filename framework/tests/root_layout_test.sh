@@ -7,7 +7,8 @@
 #    y ejecuta /usr/libexec/tlaniapbx/gen_amp_conf.php como el usuario asterisk;
 #  - el motor ejecuta las herramientas de AMPBIN y el PHP que incluye tlaniapbx.conf como el
 #    usuario asterisk (run_as_asterisk), nunca como root;
-#  - tlaniaPBX.spec instala ambos scripts root:root bajo %{_libexecdir}.
+#  - el paquete .deb ($TLANIA_DEB_DIR; la prueba falla si no está definido) instala ambos
+#    scripts root:root 0755 en /usr/libexec/tlaniapbx.
 # run_as_asterisk se extrae de cada script y se ejecuta contra comandos simulados runuser,
 # su, setsid e id que registran su argv.
 #
@@ -17,7 +18,6 @@
 here=$(cd "$(dirname "$0")" && pwd)
 amportal="$here/../amp_conf/sbin/amportal"
 engine="$here/../amp_conf/bin/tlaniapbx_engine"
-spec="$here/../../tlaniaPBX.spec"
 installamp="$here/../install_amp"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -37,16 +37,20 @@ extract() { # script, function name
 	sed -n "/^$2() {\$/,/^}\$/p" "$1"
 }
 
-# comandos simulados: id conoce a asterisk (998), pbx (1500) y root (0)
+# comandos simulados: id conoce a asterisk (998), pbx (1500) y root (0). En un sistema
+# instalado, run_as_asterisk exige que asterisk sea el dueño de /etc/amportal.conf: el uid
+# simulado de asterisk es entonces el del dueño de ese archivo
+ast_uid=998
+[ -e /etc/amportal.conf ] && ast_uid=$(stat -c %u /etc/amportal.conf)
 mkdir -p "$tmp/with_runuser" "$tmp/with_su" "$tmp/no_setsid"
-cat >"$tmp/id" <<'EOF'
+cat >"$tmp/id" <<EOF
 #!/bin/sh
-case "$1" in -u|-g) ;; *) exit 1 ;; esac
-case "$2" in
-	asterisk) echo 998 ;;
+case "\$1" in -u|-g) ;; *) exit 1 ;; esac
+case "\$2" in
+	asterisk) echo $ast_uid ;;
 	pbx) echo 1500 ;;
 	root|toor) echo 0 ;;
-	*) echo "id: $2: no such user" >&2; exit 1 ;;
+	*) echo "id: \$2: no such user" >&2; exit 1 ;;
 esac
 EOF
 printf '#!/bin/sh\nprintf "%%s|" runuser "$@" >>"$STUBLOG"\n' >"$tmp/runuser"
@@ -56,6 +60,8 @@ chmod +x "$tmp/id" "$tmp/runuser" "$tmp/su" "$tmp/setsid"
 cp "$tmp/id" "$tmp/runuser" "$tmp/setsid" "$tmp/with_runuser/"
 cp "$tmp/id" "$tmp/su" "$tmp/setsid" "$tmp/with_su/"
 cp "$tmp/id" "$tmp/runuser" "$tmp/su" "$tmp/no_setsid/"
+# el stat real: run_as_asterisk lee el dueño de /etc/amportal.conf cuando existe
+for d in with_runuser with_su no_setsid; do ln -s "$(command -v stat)" "$tmp/$d/stat"; done
 
 # --- run_as_asterisk en cada script ------------------------------------------
 for script in "$amportal" "$engine"; do
@@ -166,15 +172,22 @@ check "engine: gen_amp_conf.php runs through run_as_asterisk" $?
 grep -qx 'PIDOF=pidof' "$engine" && ! grep -q 'if \[ -z \$PIDOF \]' "$engine"
 check "engine: PIDOF is not taken from settings" $?
 
-# --- tlaniaPBX.spec instala ambos scripts root:root en %{_libexecdir} -------
-for f in tlaniapbx_engine gen_amp_conf.php; do
-	grep -qE "^install -m 0755 framework/amp_conf/bin/$f %\{buildroot\}%\{_libexecdir\}/tlaniapbx/$f$" "$spec"
-	check "spec: %install copies $f to %{_libexecdir}/tlaniapbx" $?
-	grep -qxF "%attr(0755,root,root) %{_libexecdir}/tlaniapbx/$f" "$spec"
-	check "spec: %files lists $f as root:root 0755" $?
-done
-grep -qxF '%dir %attr(0755,root,root) %{_libexecdir}/tlaniapbx' "$spec"
-check "spec: %files owns %{_libexecdir}/tlaniapbx as root:root" $?
+# --- el paquete .deb instala ambos scripts root:root en /usr/libexec/tlaniapbx ---------
+# shellcheck source=../../tests/lib/deb.sh
+. "$here/../../tests/lib/deb.sh"
+if deb_open; then
+	for f in tlaniapbx_engine gen_amp_conf.php; do
+		[ "$(deb_entry "/usr/libexec/tlaniapbx/$f")" = "-rwxr-xr-x root/root" ]
+		check "deb: /usr/libexec/tlaniapbx/$f is root:root 0755" $? "$(deb_entry "/usr/libexec/tlaniapbx/$f")"
+		deb_cat "/usr/libexec/tlaniapbx/$f" | cmp -s - "$here/../amp_conf/bin/$f"
+		check "deb: /usr/libexec/tlaniapbx/$f is amp_conf/bin/$f" $?
+	done
+	[ "$(deb_entry /usr/libexec/tlaniapbx)" = "drwxr-xr-x root/root" ]
+	check "deb: /usr/libexec/tlaniapbx is root:root 0755" $? "$(deb_entry /usr/libexec/tlaniapbx)"
+	deb_close
+else
+	check "deb: built package readable" 1 "$DEB_ERR"
+fi
 
 # --- install_amp: sin ejecución como root del motor de AMPBIN ---------------------------
 ! grep -qE 'exec\(\$amp_conf\["AMPBIN"\]\."/tlaniapbx_engine' "$installamp"

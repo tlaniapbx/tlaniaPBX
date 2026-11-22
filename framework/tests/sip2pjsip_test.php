@@ -66,10 +66,13 @@ check('the plan lists what changes', strpos(sip2pjsip_describe('7950', $old, $ne
 $out = array(); exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($bin).' --nope 2>&1', $out, $rc);
 check('an unknown option exits with 2 and prints the usage', $rc === 2 && strpos(implode("\n", $out), 'usage: sip2pjsip') !== false);
 check('the script is executable', is_executable($bin));
-$spec = file_get_contents(dirname(__DIR__, 2).'/tlaniaPBX.spec');
-check('the spec installs it root-owned in libexec and lists it in %files (never run the asterisk-writable AMPBIN copy as root)',
-    strpos($spec, 'install -m 0755 framework/amp_conf/bin/sip2pjsip %{buildroot}%{_libexecdir}/tlaniapbx/sip2pjsip') !== false
-    && strpos($spec, '%attr(0755,root,root) %{_libexecdir}/tlaniapbx/sip2pjsip') !== false);
+// the built .deb ($TLANIA_DEB_DIR; fails when it is unset)
+require_once dirname(__DIR__, 2).'/tests/lib/deb.php';
+$deb = tlaniapbx_deb();
+check('the package installs it root-owned 0755 in /usr/libexec/tlaniapbx, the same file (never run the asterisk-writable AMPBIN copy as root)',
+    is_array($deb) && ($deb['entries']['/usr/libexec/tlaniapbx/sip2pjsip'] ?? '') === '-rwxr-xr-x root/root'
+    && tlaniapbx_deb_cat('/usr/libexec/tlaniapbx/sip2pjsip') === file_get_contents($bin),
+    is_string($deb) ? $deb : ($deb['entries']['/usr/libexec/tlaniapbx/sip2pjsip'] ?? 'missing'));
 check('the ids are validated before they reach the Asterisk CLI', strpos(file_get_contents($bin), "preg_match('/^[0-9A-Za-z_-]+$/D'") !== false);
 
 // --apply: la transacción, con SQLite en memoria (las mismas sentencias SQL que en MariaDB)

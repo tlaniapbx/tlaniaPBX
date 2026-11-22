@@ -1,0 +1,64 @@
+#!/bin/sh
+# run-install-amp: runs install_amp once the whole dpkg run is configured. Called, as root,
+# by "postinst triggered" of tlaniapbx through its self trigger tlaniapbx-install-amp
+# (postinst configure only activates it), so every package of the same run is already
+# configured (the hooks of tlania-pbx included), as the RPM %posttrans guaranteed.
+# install_amp needs a running Asterisk and MariaDB. Otherwise (image build, installer, services
+# stopped, or install_amp failed) it is deferred to first boot with the /installamp marker:
+# tlania-firstboot runs it then. Idempotent: --installdb only loads the schema into an empty
+# asterisk database. install_amp compiles the .po files into the asterisk-owned web root,
+# never into the root-owned /usr/src/tlaniaPBX. Always exits 0: a failure never leaves
+# tlaniapbx half-configured, the marker keeps it for the next boot.
+# dpkg runs this as root in the caller's environment: the path seams of
+# tests/install_amp_posttrans_test.sh are honoured only with TLANIA_SCRIPTLET_TEST=1.
+if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
+    IPBX_SRC=${IPBX_SRC:-/usr/src/tlaniaPBX}
+    IPBX_MARKER=${IPBX_MARKER:-/installamp}
+    TLANIA_CONF=${TLANIA_CONF:-/etc/tlania.conf}
+    IPBX_SIP2PJSIP=${IPBX_SIP2PJSIP:-/usr/libexec/tlaniapbx/sip2pjsip}
+    IPBX_POST_HOOKS=${IPBX_POST_HOOKS:-/usr/libexec/tlaniapbx/post-install-amp}
+else
+    IPBX_SRC=/usr/src/tlaniaPBX IPBX_MARKER=/installamp TLANIA_CONF=/etc/tlania.conf
+    IPBX_SIP2PJSIP=/usr/libexec/tlaniapbx/sip2pjsip
+    IPBX_POST_HOOKS=/usr/libexec/tlaniapbx/post-install-amp
+fi
+ipbx_defer() {
+    echo "$1, installation process has been skipped (first boot runs it: $IPBX_MARKER)"
+    touch "$IPBX_MARKER"
+}
+if ! pgrep -x asterisk >/dev/null 2>&1; then
+    ipbx_defer "asterisk is not running"
+# MariaDB >= 10.5 runs as mariadbd; older servers as mysqld
+elif ! pgrep -x 'mariadbd|mysqld' >/dev/null 2>&1; then
+    echo "asterisk is up and running"
+    ipbx_defer "mariadb is not running"
+else
+    echo "asterisk is up and running"
+    echo "mariadb is up and running"
+    echo "perform installation"
+    MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' "$TLANIA_CONF" 2>/dev/null | head -n 1)
+    # through the environment, only when there is a password: a --dbpass argument shows in ps
+    unset IPBX_INSTALL_DBPASS
+    [ -n "$MYSQL_ROOTPWD" ] && export IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD"
+    # stdin from /dev/null: a dpkg frontend's terminal is never prompted (--scripted)
+    if "$IPBX_SRC/framework/install_amp" --dbuser=root --installdb --scripted --language=en </dev/null; then
+        rm -f "$IPBX_MARKER"
+        # Asterisk 21+ has no chan_sip: devices still stored as tech=sip (an upgraded or restored
+        # Tlania) get no endpoint. sip2pjsip --upgrade logs the dry run in
+        # /var/log/asterisk/sip2pjsip-<date>.log, converts only when there is something to convert
+        # and leaves skipped ids on the dashboard; a second run does nothing. Never fails the
+        # package.
+        if [ -x "$IPBX_SIP2PJSIP" ]; then
+            runuser -u asterisk -- "$IPBX_SIP2PJSIP" --upgrade \
+                || echo "sip2pjsip --upgrade failed: see /var/log/asterisk/sip2pjsip-*.log"
+        fi
+        # hooks of other packages that need the web root install_amp just created (the SSO
+        # file of tlania-pbx, whose postinst ran before it existed); never fails the package
+        if [ -x "$IPBX_POST_HOOKS" ]; then
+            "$IPBX_POST_HOOKS" || echo "post-install-amp hooks failed"
+        fi
+    else
+        ipbx_defer "install_amp failed"
+    fi
+fi
+:

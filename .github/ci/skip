@@ -1,6 +1,5 @@
-# necesitan un servidor Tlania instalado (Debian 13 o AlmaLinux 10), el stack Docker o SIPp contra una PBX en vivo
-tests/real-server/   # batería contra un servidor instalado por SSH (vm.sh)
-tests/sipp/          # escenarios SIPp contra el stack Docker
-tests/web/           # pruebas web contra una GUI en ejecución
-tests/upgrade/       # prueba de dnf upgrade dentro del stack Docker
-framework/tests/dahdi_el10_build_test.sh   # compila dahdi-linux en Docker desde un tarball local de upstream
+# need an installed Tlania server (Debian 13), the Docker stack or SIPp against a live PBX
+tests/real-server/   # battery against a server installed over SSH (vm.sh)
+tests/sipp/          # SIPp scenarios against the Docker stack
+tests/web/           # web tests against a running GUI
+tests/upgrade/       # tlaniapbx lifecycle and upgrade with seeded data in a tlania/base:deb13 systemd container (needs docker and the tlania-asterisk packages; run by hand, see tests/upgrade/README.md)

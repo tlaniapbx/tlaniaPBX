@@ -1,0 +1,27 @@
+tlaniapbx (2.12.0.27) trixie; urgency=medium
+
+  * First Debian package (Phase 15, T15.4a). Version 2.12.0.27 continues the
+    RPM numbering (last RPM: 2.12.0-26, decision D24); package name tlaniapbx
+    (Debian package names are lower case), source tree still installed in
+    /usr/src/tlaniaPBX.
+  * install_amp runs once per dpkg run, after every package of the run is
+    configured: postinst configure activates the self trigger
+    tlaniapbx-install-amp and postinst triggered runs the old %posttrans body,
+    now /usr/libexec/tlaniapbx/run-install-amp (unchanged in behaviour;
+    install_amp reads stdin from /dev/null). Asterisk or MariaDB not running:
+    /installamp is left for the first boot.
+  * /usr/libexec/tlaniapbx/dahdi-service, the default DAHDIEXEC of the
+    dahdiconfig module (D33), is shipped root:root 0755.
+  * /etc/logrotate.d/tlaniapbx (was tlaniapbx.logrotate) and
+    /etc/cron.hourly/tlaniaPBX are conffiles; the cron script does nothing
+    once the package is removed. The Lua %pretrans clean-up of el8 cron files
+    is dropped.
+  * Remove keeps the asterisk and asteriskcdrdb databases, /etc/asterisk and
+    every generated file; purge removes the /installamp marker and the code
+    install_amp deployed (web admin tree, AMPBIN scripts, amportal) and keeps
+    the databases, their credentials and the Asterisk configuration.
+  * Depends on tlania-asterisk, tlania-asterisk-odbc (CDR/CEL through
+    res_odbc), odbc-mariadb, tlania-config-helpers (platform layer, D42) and
+    tlania-framework; no Provides/Replaces/Breaks/Conflicts relation (R3).
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sun, 22 Nov 2026 12:00:00 +0000
