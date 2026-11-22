@@ -126,10 +126,9 @@ License: GPL-2.0-or-later
  On Debian systems, the complete text of the GNU General Public License
  version 2 can be found in /usr/share/common-licenses/GPL-2.
 
-License: GPL-2.0-or-later AND GPL-3.0-or-later
- On Debian systems, the complete texts of the GNU General Public License
- versions 2 and 3 can be found in /usr/share/common-licenses/GPL-2 and
- /usr/share/common-licenses/GPL-3.
+License: GPL-3.0-or-later
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
 
 License: AGPL-3.0-or-later
  The complete text of the GNU Affero General Public License version 3 ships
