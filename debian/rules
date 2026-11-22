@@ -40,5 +40,6 @@ execute_after_dh_builddeb:
 # AMPBIN copies); dh_fixperms keeps them, this states the mode
 execute_after_dh_fixperms:
 	chmod 0755 $(PKG)/usr/libexec/tlaniapbx/*
+	chmod 0755 $(PKG)/usr/share/tlania/post-install-amp.d/*
 	# included, never executed (no interpreter line)
 	chmod 0644 $(SRC)/framework/libtlaniapbx.install.php $(SRC)/tests/real-server/lib.sh

@@ -19,7 +19,14 @@ tlaniapbx (2.12.0.27) trixie; urgency=medium
   * Remove keeps the asterisk and asteriskcdrdb databases, /etc/asterisk and
     every generated file; purge removes the /installamp marker and the code
     install_amp deployed (web admin tree, AMPBIN scripts, amportal) and keeps
-    the databases, their credentials and the Asterisk configuration.
+    the databases, their credentials and the Asterisk configuration. A
+    reinstall after purge writes the backup cron lines again from the kept
+    backup rows: the post-install-amp hook 20-tlaniapbx-backup-cron, only
+    when the asterisk crontab holds none.
+  * install_amp creates the directories of the web tree 0755 (was 0750):
+    Apache runs as www-data and must search them, or it answers 403.
+  * queues_add() no longer throws a TypeError on PHP 8 when the dynamic
+    members are left out (default '') or empty (null).
   * Depends on tlania-asterisk, tlania-asterisk-odbc (CDR/CEL through
     res_odbc), odbc-mariadb, tlania-config-helpers (platform layer, D42) and
     tlania-framework; no Provides/Replaces/Breaks/Conflicts relation (R3).

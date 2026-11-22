@@ -1,5 +1,9 @@
 # Instalación de Tlania en AlmaLinux 10
 
+> **Histórico.** La línea AlmaLinux 10/RPM quedó congelada en la etiqueta `el10-final`. Tlania se
+> empaqueta ahora para Debian 13 (paquete `.deb` `tlaniapbx`, directorio `debian/`; ver
+> *Compilar e instalar* en el README). Esta guía y `install-el10/` describen esa línea.
+
 Guía de instalación del stack modernizado: AlmaLinux 10 x86_64, PHP 8.5 (compatible
 con PHP 8.3/8.4 de AppStream), Asterisk 24 LTS, MariaDB 11.8 y los paquetes RPM de
 los repositorios `tlaniapbx/*` (rama `main`).

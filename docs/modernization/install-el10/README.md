@@ -1,5 +1,8 @@
 # Instalación paso a paso en AlmaLinux 10 (servidor real)
 
+> **Histórico** (etiqueta `el10-final`). Tlania se empaqueta ahora para Debian 13: ver
+> `debian/` y *Compilar e instalar* en el README del repositorio.
+
 Registro reproducible de una instalación completa de Tlania modernizado sobre un
 AlmaLinux 10 instalado desde cero (no Docker). Cada archivo es un paso que se
 completó con éxito, con los comandos exactos, lo que se verificó y los problemas

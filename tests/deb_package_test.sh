@@ -54,6 +54,16 @@ for f in tlaniapbx_engine gen_amp_conf.php sip2pjsip post-install-amp run-instal
 done
 check "L17 G5: dahdi-service is dahdiconfig/bin/dahdi-service" 'deb_cat /usr/libexec/tlaniapbx/dahdi-service | cmp -s - "$top/dahdiconfig/bin/dahdi-service"'
 check "/usr/libexec/tlaniapbx holds only the seven root helpers" '[ "$(awk "\$3 ~ \"^/usr/libexec/tlaniapbx/.\"" "$DEB_LIST" | wc -l)" = 7 ]'
+# post-install-amp hook: after install_amp, the backup schedules of the kept backup rows come back
+# to the asterisk crontab (reinstall after purge)
+hook=/usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron
+check "$hook root:root 0755 (post-install-amp runs only root-owned hooks)" '[ "$(deb_entry "$hook")" = "-rwxr-xr-x root/root" ]'
+check "$hook is usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron" 'deb_cat "$hook" | cmp -s - "$top$hook"'
+check "$hook reuses the backup module (backup_cron_present, backup_set_backup_cron) as asterisk" \
+    'deb_cat "$hook" | grep -q "runuser -u asterisk -- php" && deb_cat "$hook" | grep -q "backup_set_backup_cron()"'
+if command -v shellcheck >/dev/null 2>&1; then
+    check "$hook: shellcheck -s sh clean" 'shellcheck -s sh "$top$hook" >/dev/null'
+fi
 
 # conffiles: logrotate and the hourly cron script
 check "conffiles: exactly the logrotate policy and the hourly cron script" \

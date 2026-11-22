@@ -17,7 +17,8 @@
 # Usage: DEP_DEBS=<dir with the dependency .debs> tests/upgrade/deb_upgrade_test.sh
 #   OLD_DEB/NEW_DEB  built packages to use (default: both built from the working tree in
 #                    $BUILD_IMAGE, NEW with the next version in a scratch changelog)
-#   WORK (logs), KEEP=1 (keep the container), DOCKER ("sudo docker"), IMAGE, BUILD_IMAGE, CTR
+#   WORK (logs), KEEP=1 (keep the container), DOCKER ("sudo docker"), IMAGE, BUILD_IMAGE, CTR,
+#   RUN_OPTS (extra "docker run" options of the test container, e.g. a dpkg unsafe-io drop-in)
 set -uo pipefail
 # sort (in the container) and comm (here) must collate the same way
 export LC_ALL=C
@@ -46,6 +47,7 @@ cleanup() {
     if $DOCKER inspect "$CTR" >/dev/null 2>&1; then
         $DOCKER exec "$CTR" journalctl --no-pager -b >"$WORK/journal.txt" 2>&1 || true
         $DOCKER exec "$CTR" cat /var/log/asterisk/tlaniapbx.log >"$WORK/log-tlaniapbx.log" 2>/dev/null || true
+        $DOCKER exec "$CTR" bash -c 'tail -n 300 /var/log/apache2/error.log /var/log/apache2/ssl_error.log /var/log/php*-fpm.log 2>&1' >"$WORK/log-web.txt" 2>&1 || true
         if [[ $KEEP == 1 ]]; then echo "container $CTR kept (KEEP=1)"; else $DOCKER rm -f "$CTR" >/dev/null 2>&1 || true; fi
     fi
     echo "logs: $WORK"
@@ -87,7 +89,7 @@ pass "packages: OLD $OLD_V, NEW $NEW_V"
 # ---------------------------------------------------------------- container
 $DOCKER run -d --name "$CTR" --hostname tlania-deb-upgrade-test --cgroupns=host \
     --tmpfs /run --tmpfs /run/lock --tmpfs /tmp -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
-    --stop-signal SIGRTMIN+3 "$IMAGE" >/dev/null || die "cannot start container from $IMAGE"
+    --stop-signal SIGRTMIN+3 ${RUN_OPTS:-} "$IMAGE" >/dev/null || die "cannot start container from $IMAGE"
 for _ in $(seq 60); do
     st=$(inc systemctl is-system-running 2>/dev/null | tr -d '\r')
     [[ $st == running || $st == degraded ]] && break
@@ -168,6 +170,16 @@ inc systemctl restart asterisk && wait_ast && pass "B: asterisk restarted on the
 http() { inc curl -sk -o /dev/null -w '%{http_code}' "$1"; }
 code=$(http http://127.0.0.1/admin/config.php)
 [[ $code == 200 ]] && pass "B: /admin/config.php answers 200" || bad "B: /admin/config.php answers $code"
+# Apache (www-data) must search every directory of the web tree install_amp wrote (D28)
+web_dirs() { # <phase>
+    local closed asset code
+    closed=$(incsh 'find /var/www/html/admin -type d ! -perm -0005 2>/dev/null | head -3' | tr -d '\r' | tr '\n' ' ')
+    [[ -z $closed ]] && pass "$1: every directory of /var/www/html/admin is searchable by Apache" || bad "$1: web directories closed to Apache: $closed"
+    asset=$(incsh 'cd /var/www/html && find admin/assets -type f -name "*.js" 2>/dev/null | sort | head -1' | tr -d '\r')
+    code=$(http "http://127.0.0.1/$asset")
+    [[ -n $asset && $code == 200 ]] && pass "$1: static asset /$asset answers 200" || bad "$1: static asset '/$asset' answers $code"
+}
+web_dirs B
 inv >"$WORK/fs-1.txt"; owned >"$WORK/owned-1.txt"
 comm -13 "$WORK/fs-0.txt" "$WORK/fs-1.txt" | comm -23 - "$WORK/owned-1.txt" >"$WORK/generated.txt"
 info "B: $(wc -l <"$WORK/generated.txt") paths created after A and owned by no package ($WORK/generated.txt)"
@@ -317,6 +329,8 @@ cmp -s "$WORK/etc-asterisk-before-remove.sha" "$WORK/etc-asterisk-removed.sha" &
 inc test -d /var/www/html/admin && inc test -f /etc/tlaniapbx.conf && pass "D: generated web tree and /etc/tlaniapbx.conf kept" || bad "D: generated files removed on remove"
 
 # ---------------------------------------------------------------- E. purge
+incsh 'crontab -l -u asterisk 2>/dev/null | grep ID=tlaniapbx_backup_ | sort' >"$WORK/cron-backup-before-purge.txt"
+[[ -s $WORK/cron-backup-before-purge.txt ]] && pass "E: backup cron lines present before purge" || bad "E: no backup cron line before purge"
 inc touch /installamp
 # T15.2 verifier finding: links planted by asterisk in the trees purge empties must never lead
 # root outside them (a victim directory and file owned by root)
@@ -360,10 +374,14 @@ for k in db.users.7001 db.trunks.upgtrunk db.queues_config.7100 db.cdr.upgtest s
     a=$(grep -m1 "^$k=" "$WORK/state-before-remove.txt" | cut -d= -f2-); b=$(grep -m1 "^$k=" "$WORK/state-reinstall-purged.txt" | cut -d= -f2-)
     [[ -n $a && $a == "$b" ]] && pass "F: $k intact" || bad "F: $k: '$a' -> '$b'"
 done
-incsh 'crontab -l -u asterisk 2>/dev/null | grep -q ID=tlaniapbx_' && pass "F: the backup job is back in the asterisk crontab" || bad "F: no tlaniapbx cron job after reinstall"
+incsh 'crontab -l -u asterisk 2>/dev/null | grep ID=tlaniapbx_backup_ | sort' >"$WORK/cron-backup-reinstall-purged.txt"
+[[ -s $WORK/cron-backup-reinstall-purged.txt ]] && cmp -s "$WORK/cron-backup-before-purge.txt" "$WORK/cron-backup-reinstall-purged.txt" \
+    && pass "F: the backup cron lines are back, identical to those before the purge (from the kept backup rows)" \
+    || bad "F: backup cron lines after reinstall: '$(tr '\n' ' ' <"$WORK/cron-backup-reinstall-purged.txt")'"
 grep -qx 'ast.endpoint.7001=1' "$WORK/state-reinstall-purged.txt" && pass "F: extension 7001 loaded again" || bad "F: 7001 not loaded"
 code=$(http http://127.0.0.1/admin/config.php)
 [[ $code == 200 ]] && pass "F: /admin/config.php answers 200" || bad "F: /admin/config.php answers $code"
+web_dirs F
 
 echo
 if [[ $fail -eq 0 ]]; then echo "RESULT: PASS" | tee -a "$WORK/result.txt"; else echo "RESULT: FAIL" | tee -a "$WORK/result.txt"; fi

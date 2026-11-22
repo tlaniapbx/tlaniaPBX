@@ -314,6 +314,27 @@ function backup_put_backup($var) {
 	return $var['id'];
 }
 
+/**
+ * True when the crontab edit_crontab() writes (that of asterisk when running as root) holds an
+ * "ID=tlaniapbx_backup_" line, or when that crontab cannot be read (nothing to restore then).
+ */
+function backup_cron_present() {
+	global $amp_conf;
+
+	$user = '';
+	$me = posix_getpwuid(posix_geteuid());
+	if ($me['uid'] === 0) {
+		$user = ' -u ' . escapeshellarg($amp_conf['AMPASTERISKWEBUSER']);
+	}
+	$out = array();
+	exec('/usr/bin/crontab -l' . $user . ' 2>&1', $out, $ret);
+	$out = implode("\n", $out);
+	if ($ret > 0) {
+		return !preg_match('/no crontab for/', $out);
+	}
+	return strpos($out, 'ID=tlaniapbx_backup_') !== false;
+}
+
 function backup_set_backup_cron() {
 	global $amp_conf;
 

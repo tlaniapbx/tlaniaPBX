@@ -231,7 +231,8 @@ function queues_add(
 
   // almacenar los datos de miembros dinámicos en astDB
 	if ($astman) {
-		$dynmembers = array_unique($dynmembers);
+		// the default '' and the null the page passes for an empty field mean no dynamic members
+		$dynmembers = is_array($dynmembers) ? array_unique($dynmembers) : array();
 		foreach($dynmembers as $member){
 			$mem = explode(',',$member);
 			if (isset($mem[0]) && trim($mem[0]) != '') {

@@ -1,0 +1,31 @@
+#!/bin/sh
+# 20-tlaniapbx-backup-cron: post-install-amp hook of tlaniapbx (run as root, after a successful
+# install_amp, by run-install-amp and by tlania-firstboot). The backup module writes the
+# "ID=tlaniapbx_backup_<id>" lines of the asterisk crontab only when a backup is saved or on
+# its first install; the purge of tlaniapbx removes those lines but keeps the backup rows, and
+# install_amp does not run install.php again for a module the database lists as installed. So,
+# when the crontab holds no backup line, the schedule of every kept backup is written again
+# with the function a save uses (backup_set_backup_cron). Nothing happens when a line is there,
+# so an upgrade never moves a random schedule.
+# The PHP runs as asterisk (it loads the asterisk-writable web root, like module_admin).
+# Never fails the caller.
+set -u
+CONF=/etc/tlaniapbx.conf
+[ -r "$CONF" ] || exit 0
+getent passwd asterisk >/dev/null 2>&1 || exit 0
+command -v php >/dev/null 2>&1 || exit 0
+# shellcheck disable=SC2016  # PHP code: its $ variables are not shell expansions
+runuser -u asterisk -- php -d display_errors=stderr -r '
+    $restrict_mods = array("backup" => true);
+    $bootstrap_settings["tlaniapbx_auth"] = false;
+    $bootstrap_settings["skip_astman"] = true;
+    include $argv[1];
+    if (!function_exists("backup_cron_present") || !function_exists("backup_set_backup_cron")) {
+        exit(0);
+    }
+    if (!backup_cron_present()) {
+        backup_set_backup_cron();
+        echo "tlaniapbx: backup schedules written again to the asterisk crontab\n";
+    }
+' "$CONF" </dev/null || echo "tlaniapbx: could not restore the backup schedules (save a backup to write them)"
+exit 0

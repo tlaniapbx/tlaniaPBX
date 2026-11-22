@@ -2,7 +2,12 @@
 
 Repo: `tlaniapbx/tlaniaPBX` (fork privado del IssabelFoundation; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: Fases 1–4 completas (SEC-1..22, TD-1..52), Fase 6 runtime parcialmente verificada (TEST_RESULTS.md).
 
-## 1. Capas del sistema (empaquetado RPM)
+## 1. Capas del sistema
+
+> Empaquetado actual: Debian 13, paquete `.deb` `tlaniapbx` (`debian/`), que depende de
+> `tlania-framework` y `tlania-asterisk`; `install_amp` corre desde un trigger propio de dpkg
+> (`debian/tlaniapbx.triggers`) o, con los servicios detenidos, en el primer arranque. El esquema
+> siguiente es el de la línea AlmaLinux 10/RPM (etiqueta `el10-final`).
 
 ```
 AlmaLinux 10 x86_64 (kernel 6.12, PHP 8.5 remi, MariaDB 11.8, Apache 2.4 + PHP-FPM, Asterisk 24)
@@ -64,7 +69,7 @@ docker/tests/runtime-compose.yaml  (proyecto tlania-runtime, red 172.31.0.0/24 d
 ```
 
 - Smoke: `docker/tests/runtime_scenarios.sh` (fixtures idempotentes + originates + aserciones CDR/dialplan/logs).
-- Arnés de regresión: `framework/tests/` (30 runners: dialplan engine, privilegios install, DSN, E_ALL gate, DAHDI build EL10).
+- Arnés de regresión: `framework/tests/` (30 runners: dialplan engine, privilegios install, DSN, E_ALL gate). La prueba de compilación de DAHDI contra EL10 salió con la línea EL (`el10-final`).
 - El proyecto `tlania-dev` (otra sesión) usa 172.30.0.0/24 — no interferir.
 
 ## 4. Riesgos residuales (cierre, 2026-11-19)

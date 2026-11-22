@@ -35,13 +35,13 @@ El trabajo de código está terminado y validado en Docker y en un servidor real
 | MariaDB 11.8 integración | **Verificado** | stack con MariaDB 11.8.8; CDR por ODBC persistido |
 | CDR/CEL persistencia | **Verificado** (CDR); CEL habilitado | escenario B: CDR ANSWERED billsec>0 |
 | Instalación RPM sin `--nodeps` | **Verificado** en Docker y en el servidor real | capas RPM instaladas con dnf; smoke 27/27; instalación paso a paso en AlmaLinux 10.3 (install-el10/) |
-| Actualización preserva datos | **Verificado** | `tests/upgrade/rpm_upgrade_test.sh` 93/0: `dnf upgrade` desde `bca33d33` + reinstalación; en el servidor real, cada corrección se desplegó con `dnf upgrade` |
+| Actualización preserva datos | **Verificado** | Línea EL10: `tests/upgrade/rpm_upgrade_test.sh` 93/0 (`dnf upgrade` desde `bca33d33` + reinstalación). Debian 13: `tests/upgrade/deb_upgrade_test.sh` (actualización con datos, remove, purge y reinstalación del `.deb`) |
 | Migración desde Issabel 4/5 en EL8 | **No probado** | no hay un respaldo de un servidor EL8 para restaurar |
 | Módulos 100 % auditados | **Verificado** (auditoría); estado funcional runtime parcial | MODULE_AUDIT.md |
 | Seguridad sin críticas/altas sin mitigar | **Verificado** para SEC-1..22 y R1–R9 (regresiones de los propios fixes, corregidas); SEC-23 (LOW) corregido en `9bd1a107` | SECURITY_AUDIT.md |
 | Regresión sin fallos críticos | **Verificado** | arnés 37/37, batería 18/18, smoke 27/27, CRUD web 25/25; batería del servidor real (`tests/real-server/`) en verde; CI de los 19 forks en verde |
 | Documentación consistente | **Verificado** (2026-11-19) | estados de TECHNICAL_DEBT, SECURITY_AUDIT, este documento y el CHANGELOG conciliados; TEST_RESULTS.md conserva el historial de depuración, marcado como superado |
-| Evidencia reproducible | **Verificado** | comandos en TEST_RESULTS.md; `tests/sipp/mission_scenarios.sh`; `docker/tests/smoke.sh`; `tests/real-server/vm.sh`; CI `.github/workflows/el10.yml` (TEST_PLAN.md) |
+| Evidencia reproducible | **Verificado** | comandos en TEST_RESULTS.md; `tests/sipp/mission_scenarios.sh`; `docker/tests/smoke.sh`; `tests/real-server/vm.sh`; CI `.github/workflows/deb13.yml` (TEST_PLAN.md) |
 
 ## Escenarios funcionales (misión §11.4) — 17
 

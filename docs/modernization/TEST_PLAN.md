@@ -52,18 +52,22 @@ Login, navegación por módulo, CRUD (extensiones, troncales, IVR, cola, ringgro
 
 ## Nivel 6 — regresión y empaquetado
 
-RPM rebuild (`make tlaniapbx`) como parte de I1; instalación sobre imagen previa (actualización preservando `*_custom.conf`) → M10; ShellCheck y secret scanning → backlog M11.
+Construcción del `.deb` (`dpkg-buildpackage -us -uc -b`, ver README) y lintian en CI; instalación sobre imagen previa (actualización preservando `*_custom.conf`) → M10; ShellCheck y secret scanning → backlog M11.
 
-## Integración continua (AlmaLinux 10, 2026-11-19)
+## Integración continua (Debian 13)
 
-Los 19 forks activos tienen el mismo workflow, `.github/workflows/el10.yml`, y el mismo script,
-`.github/ci/el10.sh`. En cada push a `main` (salvo los que solo tocan documentación), en un
-contenedor `almalinux:10`:
+Los repositorios de Tlania tienen el mismo workflow, `.github/workflows/deb13.yml`, y el mismo
+script, `.github/ci/deb13.sh`. En cada push a `main` o `debian13` (salvo los que solo tocan
+documentación), en un contenedor `debian:13`:
 
-1. instala EPEL, CRB y PHP 8.5 de Remi, más las dependencias de compilación del spec;
-2. arma el RPM igual que el laboratorio (`Source0` = `<nombre>-<versión>.tar.gz` del árbol);
-3. corre las pruebas del repo como usuario común: `*_test.php`, `*_test.sh`, `check-*.sh`,
-   `check_*.sh`, `test_*.py` y `*_test.lua`.
+1. instala las dependencias de compilación de `debian/control` y las de `.github/ci/deps`;
+2. construye con `dpkg-buildpackage` el `.deb` `tlaniapbx` desde `debian/`;
+3. revisa los paquetes con `lintian` (un error hace fallar la CI; los avisos se informan);
+4. instala los paquetes que puede (`tlaniapbx` figura en `.github/ci/noinstall`: depende de
+   `tlania-asterisk`, cuyo repositorio la CI no clona) y corre las pruebas del repo como usuario
+   común: `*_test.php`, `*_test.sh`, `check-*.sh`, `check_*.sh`, `test_*.py` y `*_test.lua`.
+
+La CI de AlmaLinux 10 (`el10.yml`, `el10.sh`, RPM) quedó congelada en la etiqueta `el10-final`.
 
 Cada repo puede agregar:
 
@@ -72,12 +76,18 @@ Cada repo puede agregar:
 | `.github/ci/deps` | paquetes extra que necesitan sus pruebas |
 | `.github/ci/skip` | pruebas que no corren en CI, con el motivo (necesitan la VM, el stack Docker o SIPp) |
 | `.github/ci/asroot` | pruebas que corren como root |
+| `.github/ci/siblings` | repositorios vecinos cuyos paquetes se construyen e instalan antes |
+| `.github/ci/noinstall` | paquetes construidos y probados que no se instalan |
 
 Las pruebas que leen otro repositorio como directorio vecino (`../tlania-framework`,
 `../tlania-email_admin`) lo reciben con una deploy key de solo lectura, guardada en los secretos
-`TLANIA_FRAMEWORK_DEPLOY_KEY` y `TLANIA_EMAIL_ADMIN_DEPLOY_KEY`. Otra versión de PHP (`remi-8.4`, o `appstream`, que es PHP 8.3 de
-AlmaLinux) se corre a mano desde *Run workflow*. Si algo falla, el log de compilación y la
-salida de las pruebas quedan como artefacto 7 días; los RPM no se suben.
+`TLANIA_FRAMEWORK_DEPLOY_KEY` y `TLANIA_EMAIL_ADMIN_DEPLOY_KEY`. Debian 13 trae PHP 8.4. Si algo
+falla, el log de compilación, el informe de lintian y la salida de las pruebas quedan en
+`ci-out/` como artefacto.
+
+La prueba de ciclo de vida del paquete (`tests/upgrade/deb_upgrade_test.sh`: instalación con los
+servicios detenidos, primer arranque, actualización con datos, remove, purge y reinstalación)
+usa el stack Docker y no corre en CI.
 
 ## Bloqueos y limitaciones conocidas
 

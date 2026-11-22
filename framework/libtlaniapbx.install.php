@@ -980,7 +980,11 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
             if ($is_dir) {
                 if (!is_dir($destination)) {
                     if ((!$dryrun) && ($destination != "")) {
-                        $install_copy_queue[] = array('op' => 'mkdir', 'path' => $destination, 'mode' => 0750, 'recursive' => true);
+                        // Apache (www-data on Debian, D28) must search every directory of the
+                        // web tree PHP-FPM runs as asterisk: 0755 there, 0750 elsewhere
+                        $webroot = rtrim(trim($amp_conf['AMPWEBROOT']), '/');
+                        $in_web = $webroot !== '' && ($destination === $webroot || strpos($destination, $webroot.'/') === 0);
+                        $install_copy_queue[] = array('op' => 'mkdir', 'path' => $destination, 'mode' => $in_web ? 0755 : 0750, 'recursive' => true);
                     }
                 }
             }

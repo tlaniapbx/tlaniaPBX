@@ -13,8 +13,9 @@
 # and keeps the data and what reaches it: both databases, their credentials
 # (/etc/tlaniapbx.conf, /etc/amportal.conf), /etc/asterisk, sounds, AGI scripts (agi-bin is a
 # directory of tlania-asterisk), recordings, voicemail and the ODBC DSNs in /etc/odbc.ini (a
-# unixodbc-common file). A reinstall finds them intact; the backup cron lines do not come back
-# until the backup is saved again (the backup module writes them only on save or first install).
+# unixodbc-common file). A reinstall finds them intact; after its install_amp the hook
+# post-install-amp.d/20-tlaniapbx-backup-cron writes the backup cron lines again from the kept
+# backup rows.
 # The deployed trees are writable by asterisk: root never walks them (a link planted there
 # would redirect root); asterisk empties them and root only removes the empty directory.
 # Nothing else is assumed installed here (R4): literal paths, command -v guards.
