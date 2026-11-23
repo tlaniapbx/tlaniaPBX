@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/tania-logo.webp" alt="Logotipo de Tlania" width="280">
+  <img src="docs/images/tlania-logo.webp" alt="Logotipo oficial de Tlania: Tania junto al emblema de la T, la pirámide y la serpiente emplumada" width="360">
 </p>
 
 <h1 align="center">TlaniaPBX</h1>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/tania-greca-band.webp" alt="" width="371">
+  <img src="docs/images/cenefa-greca-escalonada-01.webp" alt="" width="820">
 </p>
 
 ## Presentación
@@ -22,11 +22,29 @@ mantiene con paquetes `.deb` firmados desde su propio repositorio apt.
 
 **TlaniaPBX** es el corazón de esa distribución: la interfaz gráfica `/admin` y el motor que
 genera la configuración y el dialplan de Asterisk. Desde el navegador se dan de alta
-extensiones, troncales, rutas entrantes y salientes, colas, grupos de timbrado, IVR,
-grabaciones y horarios, sin editar archivos de texto.
+extensiones, troncales, rutas, colas, IVR, grabaciones y horarios, sin editar archivos de texto.
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/icons/pbx.png" width="64" alt=""><br><sub>PBX</sub></td>
+    <td align="center"><img src="docs/images/icons/extensiones.png" width="64" alt=""><br><sub>Extensiones</sub></td>
+    <td align="center"><img src="docs/images/icons/troncales.png" width="64" alt=""><br><sub>Troncales</sub></td>
+    <td align="center"><img src="docs/images/icons/rutas-entrantes.png" width="64" alt=""><br><sub>Rutas</sub></td>
+    <td align="center"><img src="docs/images/icons/colas.png" width="64" alt=""><br><sub>Colas</sub></td>
+    <td align="center"><img src="docs/images/icons/ivr-menu.png" width="64" alt=""><br><sub>IVR</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/icons/buzon-de-voz.png" width="64" alt=""><br><sub>Buzón de voz</sub></td>
+    <td align="center"><img src="docs/images/icons/grabaciones.png" width="64" alt=""><br><sub>Grabaciones</sub></td>
+    <td align="center"><img src="docs/images/icons/conferencia.png" width="64" alt=""><br><sub>Conferencias</sub></td>
+    <td align="center"><img src="docs/images/icons/correo-electronico.png" width="64" alt=""><br><sub>Correo</sub></td>
+    <td align="center"><img src="docs/images/icons/reportes.png" width="64" alt=""><br><sub>Reportes</sub></td>
+    <td align="center"><img src="docs/images/icons/firewall.png" width="64" alt=""><br><sub>Firewall</sub></td>
+  </tr>
+</table>
 
 <p align="center">
-  <img src="docs/images/tania-hero.webp" alt="Tania, la mascota de Tlania, junto al logotipo" width="420">
+  <img src="docs/images/friso-serpientes-y-piramide.webp" alt="" width="820">
 </p>
 
 ### Basado en Issabel 5
@@ -58,6 +76,10 @@ el arranque inicial (`tlania-firstboot`), los módulos (`tlania-pbx`, `tlania-re
 distribución (`tlania-distro`: ISO, repositorio apt, instalador por red y documentación).
 
 Versión de TlaniaPBX: 2.12.0 (paquete `tlaniapbx` 2.12.0.29).
+
+<p align="center">
+  <img src="docs/images/divisor-rombos-puntos.webp" alt="" width="820">
+</p>
 
 ## Historia del código y ramas
 
@@ -534,6 +556,6 @@ registradas de Digium, Inc. FREEPBX es una marca registrada de Sangoma Technolog
 Créditos y licencia
 ----
 
-Tlania está basada en [Issabel 5](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete y las cabeceras de cada archivo).
+Tlania está basada en [Issabel 5](https://www.issabel.org/) y es software de código abierto. Las siluetas de los iconos de `docs/images/icons/` derivan de [Font Awesome Free](https://fontawesome.com/license/free) (Fonticons, Inc., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adaptadas a los emblemas de Tlania (ver `docs/images/icons/ATTRIBUTION.md`). Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete y las cabeceras de cada archivo).
 
 La modernización de esta versión (Debian 13, PHP 8.4, Asterisk 24 y MariaDB 11.8; antes AlmaLinux 10) fue realizada por **Evert Daniel Romero Garrido** ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)).
