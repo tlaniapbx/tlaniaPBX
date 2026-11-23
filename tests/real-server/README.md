@@ -160,7 +160,10 @@ terminan con `ABORT` y código 3.
 Ensayo contra la pila de docker sobre los `.deb` (`docker/deb/Dockerfile` de tlania-distro, todos
 los paquetes construidos desde su `HEAD`, 2026-11-23), con `sshd` y un usuario con `sudo` añadidos
 solo para la prueba: 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 184/186 + 1 `SKIP`,
-10 1/2 + 2 `SKIP`, 09 sin restos. Lo que no pasa es del entorno de docker, no de la batería:
+10 1/2 + 2 `SKIP`, 09 sin restos. Repetido el mismo día (T19.2a, imagen `tlania/pbx:deb13-b3`,
+anterior a FX-64): 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 186/186 + 1 `SKIP` (la
+restauración terminó a tiempo), 10 1/2 + 2 `SKIP` (`roundcube-gc`). Lo que no pasa es del entorno
+de docker, no de la batería:
 
 - 11, restauración: HTTP 504 de Apache (`Timeout 300`) porque la restauración por la GUI tardó
   unos 6 minutos en un anfitrión cargado; terminó bien (tablas idénticas, Asterisk en marcha).
@@ -179,7 +182,11 @@ acababa de tomar ese puerto para el RTP de la otra llamada de la conferencia.
 
 ## Controles negativos de la etapa 10
 
-Una etapa que no puede fallar no prueba nada. Después de `00`, en el servidor (o en un
+Una etapa que no puede fallar no prueba nada. `tests/real_server_lib_test.sh` los ejecuta sin
+servidor (etapas 00 y 10 sobre datos de prueba, con `systemctl`, `journalctl` y `logger` simulados):
+marca de inicio en el journal, denegación anterior a la marca no contada, denegación posterior en
+el journal del núcleo y en `audit.log` contada con su grupo perfil/operación y `FAIL`, unidad fallida
+`FAIL`, AppArmor deshabilitado `FAIL` y sin marca `FAIL`. A mano, después de `00`, en el servidor (o en un
 contenedor de prueba):
 
 ```sh

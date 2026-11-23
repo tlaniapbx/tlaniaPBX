@@ -124,5 +124,99 @@ bad=$(printf '%s\n' "$out" | tr ' ' '\n' | awk '!/^[0-9]+$/ || ($1 >= 10000 && $
 [ -n "$out" ] && [ -z "$bad" ] && rc_check=0 || rc_check=1
 check "SIPp signalling and media ports outside the Asterisk RTP range 10000-20000" "$rc_check" "in range: $bad"
 
+# Negative controls of stages 00 and 10 on Debian (T19.2a): a stage that cannot fail proves nothing.
+# The stages run on fixtures: their fixed paths (/etc/os-release, platform.sh, the AppArmor
+# securityfs files, /var/log/audit/audit.log) point into $tmp and systemctl, journalctl,
+# systemd-detect-virt, aa-status and logger are stubs. The journalctl stub keeps the "EPOCH line"
+# records of $tmp/kjournal at or after --since @EPOCH, as journald does; the logger stub appends
+# its tag and message to $tmp/logger.out.
+SB=$tmp/s10; mkdir -p "$SB/bin"
+printf 'ID=debian\nVERSION_ID="13"\n' > "$SB/os-release"
+for f in 00_start.sh 10_platform.sh lib.sh; do
+	sed -e "s#/etc/os-release#$SB/os-release#g" -e "s#/usr/share/tlania/platform.sh#$SB/absent-platform.sh#g" \
+	    -e "s#/sys/module/apparmor/parameters/enabled#$SB/aa-enabled#g" \
+	    -e "s#/sys/kernel/security/apparmor/profiles#$SB/aa-profiles#g" \
+	    -e "s#/var/log/audit/audit.log#$SB/audit/audit.log#g" "$top/tests/real-server/$f" > "$SB/$f"
+done
+cat > "$SB/bin/systemctl" <<'EOF'
+#!/bin/sh
+case "$*" in
+*--failed*) [ -n "${STUB_FAILED:-}" ] && printf '%s loaded failed failed stub\n' $STUB_FAILED; exit 0 ;;
+is-system-running*) if [ -n "${STUB_FAILED:-}" ]; then echo degraded; exit 1; fi; echo running ;;
+esac
+EOF
+cat > "$SB/bin/journalctl" <<'EOF'
+#!/bin/sh
+since=0
+while [ $# -gt 0 ]; do case $1 in --since) since=${2#@}; shift ;; esac; shift; done
+[ -f "$STUB_KJOURNAL" ] || exit 0
+awk -v s="$since" '$1 + 0 >= s { sub(/^[0-9]+ /, ""); print }' "$STUB_KJOURNAL"
+EOF
+printf '#!/bin/sh\necho none\n' > "$SB/bin/systemd-detect-virt"
+printf '#!/bin/sh\necho "38 profiles are loaded."\necho "36 profiles are in enforce mode."\necho "2 processes are in enforce mode."\n' > "$SB/bin/aa-status"
+printf '#!/bin/sh\necho "$*" >> "$STUB_LOGGER"\n' > "$SB/bin/logger"
+chmod +x "$SB/bin/"*
+# stage NAME: runs that stage on the fixtures; prints its output and "rc=N"
+stage() {
+	( cd "$SB" || exit 9
+	  export TLANIA_INSTALL_DIR=$SB/iw PATH="$SB/bin:$PATH" STUB_KJOURNAL=$SB/kjournal STUB_LOGGER=$SB/logger.out
+	  bash "./$1"; echo "rc=$?" ) 2>&1
+}
+# reset_s10: a healthy server: AppArmor enabled, no denial, no failed unit, no auditd, start mark of a run
+reset_s10() {
+	echo Y > "$SB/aa-enabled"; rm -rf "$SB/audit" "$SB/kjournal" "$SB/logger.out"; unset STUB_FAILED
+	mkdir -p "$SB/iw/t45/sipp-3.7.3"; MARK=$(( $(date +%s) - 100 )); echo "$MARK" > "$SB/iw/t45/start"
+}
+DENIAL='apparmor="DENIED" operation="open" class="file" profile="/usr/sbin/prueba" name="/etc/shadow" pid=4242 comm="prueba"'
+
+# stage 00 writes the start mark to the journal (tag tlania-battery) with the epoch of t45/start
+reset_s10; printf '#!/bin/sh\n' > "$SB/iw/t45/sipp-3.7.3/sipp"; chmod +x "$SB/iw/t45/sipp-3.7.3/sipp"
+out=$(stage 00_start.sh); m=$(cat "$SB/iw/t45/start")
+[[ $out == *rc=0 ]] && grep -qx -- "-t tlania-battery stage 00 start mark $m (.*)" "$SB/logger.out" && rc_check=0 || rc_check=1
+check "stage 00 (Debian): start mark $m written to the journal with tag tlania-battery" "$rc_check" "$out | logger: $(cat "$SB/logger.out" 2>/dev/null)"
+
+reset_s10
+out=$(stage 10_platform.sh)
+[[ $out == *"RESUMEN PASS=4 FAIL=0 SKIP=0"* ]] && [[ $out == *rc=0 ]] && [[ $out == *"aa-status: 36 profiles are in enforce mode."* ]] &&
+	[[ $out == *"0 new DENIED records since stage 00 (sources: kernel-journal)"* ]] && rc_check=0 || rc_check=1
+check "stage 10 (Debian): healthy server passes 4/4 with the aa-status mode summary" "$rc_check" "$out"
+
+# a denial before the mark does not count (another run's), one after it does
+reset_s10; printf '%s %s\n' $((MARK - 5)) "$DENIAL" > "$SB/kjournal"
+out=$(stage 10_platform.sh)
+[[ $out == *"RESUMEN PASS=4 FAIL=0"* ]] && [[ $out == *rc=0 ]] && rc_check=0 || rc_check=1
+check "stage 10: a kernel-journal denial before the start mark is not counted" "$rc_check" "$out"
+
+reset_s10; printf '%s %s\n' $((MARK - 5)) "$DENIAL" $((MARK + 10)) "audit: type=1400 audit(1.2:3): $DENIAL" > "$SB/kjournal"
+out=$(stage 10_platform.sh)
+[[ $out == *"FAIL: AppArmor: 0 new DENIED records since stage 00 (sources: kernel-journal) — 1 denials"* ]] &&
+	[[ $out == *'1 profile="/usr/sbin/prueba" operation="open"'* ]] && [[ $out == *"FAIL=1"* ]] && [[ $out != *rc=0 ]] && rc_check=0 || rc_check=1
+check "stage 10: a kernel-journal denial injected after the start mark: count 1, its profile/operation group, FAIL" "$rc_check" "$out"
+
+# auditd installed: the records go to audit.log (msg=audit(EPOCH.ms:serial)), windowed by the mark
+reset_s10; mkdir -p "$SB/audit"
+printf 'type=AVC msg=audit(%s.100:7): %s\n' $((MARK - 5)) "$DENIAL" $((MARK + 10)) "$DENIAL" $((MARK + 11)) "$DENIAL" > "$SB/audit/audit.log"
+out=$(stage 10_platform.sh)
+[[ $out == *"(sources: kernel-journal audit.log) — 2 denials"* ]] && [[ $out == *'2 profile="/usr/sbin/prueba" operation="open"'* ]] &&
+	[[ $out == *"FAIL=1"* ]] && [[ $out != *rc=0 ]] && rc_check=0 || rc_check=1
+check "stage 10: audit.log denials after the start mark counted (2), the one before it not, FAIL" "$rc_check" "$out"
+
+reset_s10; STUB_FAILED=prueba-fallida.service; export STUB_FAILED
+out=$(stage 10_platform.sh)
+[[ $out == *"systemctl --failed: prueba-fallida.service; is-system-running: degraded"* ]] &&
+	[[ $out == *"FAIL: systemd: 0 failed units, system running — failed: prueba-fallida.service; state 'degraded'"* ]] &&
+	[[ $out == *"FAIL=1"* ]] && [[ $out != *rc=0 ]] && rc_check=0 || rc_check=1
+check "stage 10: a failed transient unit makes it FAIL" "$rc_check" "$out"
+
+reset_s10; echo N > "$SB/aa-enabled"
+out=$(stage 10_platform.sh)
+[[ $out == *"FAIL: AppArmor not enabled on this kernel"* ]] && [[ $out != *rc=0 ]] && rc_check=0 || rc_check=1
+check "stage 10: AppArmor disabled on a server (not a container): FAIL" "$rc_check" "$out"
+
+reset_s10; rm -f "$SB/iw/t45/start"
+out=$(stage 10_platform.sh)
+[[ $out == *"FAIL: no start mark"* ]] && [[ $out != *rc=0 ]] && rc_check=0 || rc_check=1
+check "stage 10: no start mark of stage 00: FAIL, never a pass on missing evidence" "$rc_check" "$out"
+
 [ "$fails" = 0 ] && echo "ALL PASS" || echo "FAILED: $fails"
 [ "$fails" = 0 ]
