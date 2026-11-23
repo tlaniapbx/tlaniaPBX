@@ -2,7 +2,7 @@
 # tests/real-server/lib.sh picks the distribution-specific names the battery stages use (T14.9).
 # On Debian with Tlania installed they come from the platform layer of the target
 # (/usr/share/tlania/platform.sh: file.mail_log, file.apache_error_log, the Cyrus tools beside
-# bin.reconstruct, platform_pkg_installed); on a bare Debian target (no Tlania packages yet) and
+# bin.reconstruct, dir.tftp_root, platform_pkg_installed); on a bare Debian target (no Tlania packages yet) and
 # on EL they stay the values lib.sh had before; an unknown distribution aborts with exit 2.
 # The test sources a copy of lib.sh whose fixed paths (/etc/os-release, platform.sh) point at
 # fixtures and at the sibling checkout ../tlania-config_helpers (it fails when that is missing).
@@ -33,6 +33,7 @@ sed \
     -e "s#^file.mail_log=.*#file.mail_log=/x/mail.log#" \
     -e "s#^file.apache_error_log=.*#file.apache_error_log=/x/apache/error.log#" \
     -e "s#^bin.reconstruct=.*#bin.reconstruct=/x/cyrus/bin/reconstruct#" \
+    -e "s#^dir.tftp_root=.*#dir.tftp_root=/x/tftp#" \
     -e "s#^bin.pkg_query=.*#bin.pkg_query=$tmp/bin/dpkg-query#" "$DATA" > "$tmp/custom.conf"
 
 # show <os-release fixture> <platform.sh path> [data file]: the values lib.sh sets
@@ -42,8 +43,8 @@ show() {
 	  export TLANIA_INSTALL_DIR=$tmp/iw TLANIA_PLATFORM_FILE=${3:-$DATA} PATH="$tmp/bin:$PATH"
 	  # shellcheck source=/dev/null
 	  . ./lib.sh
-	  printf 'OS=%s\nMAILLOG=%s\nWEBMAIL_PKG=%s\nCYR_MBOXLIST=%s\nCYR_QUOTA=%s\nWEBLOGS=%s\n' \
-	      "$OS" "$MAILLOG" "$WEBMAIL_PKG" "$CYR_MBOXLIST" "$CYR_QUOTA" "${WEBLOGS[*]}"
+	  printf 'OS=%s\nMAILLOG=%s\nWEBMAIL_PKG=%s\nCYR_MBOXLIST=%s\nCYR_QUOTA=%s\nWEBLOGS=%s\nTFTP_ROOT=%s\n' \
+	      "$OS" "$MAILLOG" "$WEBMAIL_PKG" "$CYR_MBOXLIST" "$CYR_QUOTA" "${WEBLOGS[*]}" "${TFTP_ROOT:-}"
 	  pkg_has roundcube && echo "roundcube=yes" || echo "roundcube=no"
 	  pkg_has tlania-none && echo "none=yes" || echo "none=no" ) 2>&1
 }
@@ -55,6 +56,7 @@ WEBMAIL_PKG=roundcube
 CYR_MBOXLIST=/x/cyrus/bin/ctl_mboxlist
 CYR_QUOTA=/x/cyrus/bin/quota
 WEBLOGS=/var/log/tlania-php/error.log /var/log/php*-fpm.log /x/apache/error.log /var/log/asterisk/tlaniapbx.log
+TFTP_ROOT=/x/tftp
 roundcube=yes
 none=no"
 [ "$out" = "$want" ]
@@ -66,8 +68,9 @@ MAILLOG=/var/log/mail.log
 WEBMAIL_PKG=roundcube
 CYR_MBOXLIST=/usr/lib/cyrus/bin/ctl_mboxlist
 CYR_QUOTA=/usr/lib/cyrus/bin/quota
-WEBLOGS=/var/log/tlania-php/error.log /var/log/php*-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log"
-[ "$(printf '%s\n' "$out" | head -6)" = "$want" ]
+WEBLOGS=/var/log/tlania-php/error.log /var/log/php*-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log
+TFTP_ROOT=/srv/tftp"
+[ "$(printf '%s\n' "$out" | head -7)" = "$want" ]
 check "Debian with the shipped debian13.conf: the same values as before" $? "$out"
 
 # without the layer (bare Debian target): the previous values, pkg_has through dpkg-query
@@ -86,6 +89,7 @@ WEBMAIL_PKG=roundcubemail
 CYR_MBOXLIST=ctl_mboxlist
 CYR_QUOTA=cyr_quota
 WEBLOGS=/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/asterisk/tlaniapbx.log
+TFTP_ROOT=/tftpboot
 roundcube=no
 none=no"
 [ "$out" = "$want" ]
@@ -103,6 +107,10 @@ sed 's#^file.mail_log=.*#file.mail_log=#' "$DATA" > "$tmp/broken.conf"
 out=$(show "$tmp/debian" "$PSH" "$tmp/broken.conf")
 [[ $out == *"ABORT"* ]] && [[ $out != *MAILLOG=* ]]
 check "Debian with a broken platform layer: ABORT, never a guess" $? "$out"
+
+# the stages use the TFTP root lib.sh sets (dir.tftp_root), never a fixed /tftpboot (FX-47)
+! grep -n '/tftpboot' "$top/tests/real-server/11_services.sh"
+check "11_services.sh has no fixed /tftpboot path" $?
 
 [ "$fails" = 0 ] && echo "ALL PASS" || echo "FAILED: $fails"
 [ "$fails" = 0 ]

@@ -21,7 +21,7 @@ debian) WEBMAIL_PKG=roundcube
         # shellcheck source=/dev/null
         . /usr/share/tlania/platform.sh
         if ! { MAILLOG=$(platform_get file.mail_log) && APACHE_LOG=$(platform_get file.apache_error_log) &&
-            CYR_RECONSTRUCT=$(platform_get bin.reconstruct); }; then
+            CYR_RECONSTRUCT=$(platform_get bin.reconstruct) && TFTP_ROOT=$(platform_get dir.tftp_root); }; then
             echo "ABORT: the platform layer of the server (/usr/share/tlania/platform.sh) cannot be read"; exit 2
         fi
         CYR_BIN=${CYR_RECONSTRUCT%/*}
@@ -29,12 +29,14 @@ debian) WEBMAIL_PKG=roundcube
     else
         # bare Debian 13 (no Tlania packages yet, e.g. the docker base): the same values, written here
         MAILLOG=/var/log/mail.log; APACHE_LOG=/var/log/apache2/error.log; CYR_BIN=/usr/lib/cyrus/bin
+        TFTP_ROOT=/srv/tftp
         pkg_has() { dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null | grep -qx installed; }
     fi
     CYR_MBOXLIST=$CYR_BIN/ctl_mboxlist; CYR_QUOTA=$CYR_BIN/quota
     # php-fpm pool tlania (php_admin_value[error_log]), the FPM master, Apache (all vhosts), tlaniaPBX
     WEBLOGS=(/var/log/tlania-php/error.log /var/log/php*-fpm.log "$APACHE_LOG" /var/log/asterisk/tlaniapbx.log) ;;
 el) MAILLOG=/var/log/maillog; WEBMAIL_PKG=roundcubemail; APACHE_LOG=/var/log/httpd/ssl_error_log
+    TFTP_ROOT=/tftpboot   # dir.tftp_root of the EL layer
     CYR_MBOXLIST=ctl_mboxlist; CYR_QUOTA=cyr_quota
     WEBLOGS=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log "$APACHE_LOG" /var/log/asterisk/tlaniapbx.log)
     pkg_has() { rpm -q "$1" >/dev/null 2>&1; } ;;

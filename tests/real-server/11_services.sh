@@ -226,7 +226,10 @@ s_f2b() {
 s_backup() {
   echo "=== backup / restore"
   local BR before BK sumb suma; BR=$(Ux backup_restore)
-  ck() { my -e "CHECKSUM TABLE asterisk.users, asterisk.devices, asterisk.trunks, asterisk.incoming, asterisk.outbound_routes, asterisk.pjsip, asterisk.ringgroups, asterisk.queues_config, asterisk.ivr_details, asterisk.recordings, asterisk.music, asterisk.admin" | awk '{print $1"="$2}' | paste -sd' '; }
+  # asterisk.admin without need_reload: the restore reloads the PBX and clears it (backupengine
+  # postrestore_as_db), so an Apply Config pending before the backup is not a difference
+  ck() { { my -e "CHECKSUM TABLE asterisk.users, asterisk.devices, asterisk.trunks, asterisk.incoming, asterisk.outbound_routes, asterisk.pjsip, asterisk.ringgroups, asterisk.queues_config, asterisk.ivr_details, asterisk.recordings, asterisk.music" | awk '{print $1"="$2}'
+    echo "asterisk.admin-without-need_reload=$(my -e "SELECT variable, value FROM asterisk.admin WHERE variable <> 'need_reload' ORDER BY variable" | md5sum | cut -c1-32)"; } | paste -sd' '; }
   before=$(ls /var/www/backup | sort)
   CLEAN+=("for f in \$(comm -13 <(echo '$before') <(ls /var/www/backup | sort)); do case \$f in tlaniabackup-*) rm -f /var/www/backup/\$f;; esac; done")
   sumb=$(ck); echo "  before: ${sumb:0:200}..."
@@ -352,7 +355,7 @@ s_endpoint() {
   req "endpoint_configurator page" 200 "$(Ux endpoint_configurator)"
   ECT=$(grep -aoE "endpointconfig_csrf['\"][^>]*value=['\"][a-f0-9]+" $OUT | grep -oE '[a-f0-9]{32,}' | head -1); [ -z "$ECT" ] && ECT=$(grep -aoE 'CSRF_TOKEN[^;]{0,20}"[a-f0-9]{32,}' $OUT | grep -oE '[a-f0-9]{32,}' | head -1)
   P() { curl -sk -b $jar -c $jar -o $OUT -w '%{http_code}' -H "X-CSRF-Token: $ECT" "$base/index.php?menu=endpoint_configurator&rawmode=yes" -d menu=endpoint_configurator -d rawmode=yes "$@"; }
-  CLEAN+=("i=\$(MYSQL_PWD=\"\$TLANIA_MYSQL_PW\" mariadb -uroot -N -B -e \"select id from endpointconfig.endpoint where mac_address='$MAC'\"); [ -n \"\$i\" ] && curl -sk -b $jar -o /dev/null -H 'X-CSRF-Token: $ECT' '$base/index.php?menu=endpoint_configurator&rawmode=yes' -d menu=endpoint_configurator -d rawmode=yes -d action=forgetSelected -d \"selection[]=\$i\"; find /tftpboot /var/www/html/provisioning* -maxdepth 2 -iname '*00005e005301*' -delete 2>/dev/null; true")
+  CLEAN+=("i=\$(MYSQL_PWD=\"\$TLANIA_MYSQL_PW\" mariadb -uroot -N -B -e \"select id from endpointconfig.endpoint where mac_address='$MAC'\"); [ -n \"\$i\" ] && curl -sk -b $jar -o /dev/null -H 'X-CSRF-Token: $ECT' '$base/index.php?menu=endpoint_configurator&rawmode=yes' -d menu=endpoint_configurator -d rawmode=yes -d action=forgetSelected -d \"selection[]=\$i\"; find $TFTP_ROOT /var/www/html/provisioning* -maxdepth 2 -iname '*00005e005301*' -delete 2>/dev/null; true")
   echo "  scan: skipped on purpose (only TEST-NET allowed; nothing to discover there)"
   printf 'Vendor,Model,MAC,Ext,IP,Mask,GW,DNS1,Bridge,Time_Zone,DNS2\nGrandstream,GXP2160,%s,%s,192.0.2.51,255.255.255.0,192.0.2.1,192.0.2.1,1,,\n' $MAC $ext > $W6/ep.csv
   req "endpoint: upload CSV (Grandstream GXP2160, $MAC -> $ext)" 200 "$(Ux endpoint_configurator "rawmode=yes&action=upload")" -H "X-CSRF-Token: $ECT" -F "endpointfile=@$W6/ep.csv;type=text/csv"; echo "  $(head -c 200 $OUT)"
@@ -367,8 +370,8 @@ s_endpoint() {
     H2=$(python3 -c "import json; print(json.load(open('$OUT')).get('estadoClienteHash') or '')" 2>/dev/null); grep -q quit $OUT && break; [ -n "$H2" ] && [ "$H2" != mismatch ] && H=$H2; done
   for i in $(seq 1 60); do P -d action=loadStatus >/dev/null; python3 -c "import json,sys; sys.exit(0 if json.load(open('$OUT'))['configInProgress'] else 1)" 2>/dev/null || break; sleep 1; done
   P -d action=getConfigLog >/dev/null; python3 -c "import json; print(json.load(open('$OUT'))['log'])" 2>/dev/null | cut -c1-200 | sed 's/^/  log: /'
-  local f; f=$(find /tftpboot -maxdepth 2 -iname '*00005e005301*' | head -3); echo "  files: $f"
-  expect "endpoint: provisioning file cfg00005e005301xx generated in /tftpboot" test -n "$f"
+  local f; f=$(find "$TFTP_ROOT" -maxdepth 2 -iname '*00005e005301*' | head -3); echo "  files: $f"
+  expect "endpoint: provisioning file cfg00005e005301xx generated in $TFTP_ROOT" test -n "$f"
   for x in $f; do ls -lZ $x | sed 's/^/  /'; done
   local g; g=$(echo "$f" | head -1)
   expect "endpoint: config carries the SIP account $ext and the server" sh -c "[ -n '$g' ] && grep -aq 'P35=$ext' $g && grep -aqE 'P47=[0-9.]+' $g"
@@ -377,7 +380,7 @@ s_endpoint() {
   expect "endpoint: TFTP GET returns the same file" sh -c "[ -n '$g' ] && cmp -s $W6/tftp.bin $g"
   CODE=$(P -d action=forgetSelected -d "selection[]=$id"); echo "  forget $CODE $(head -c 100 $OUT)"
   expect "endpoint: forgotten" test -z "$(EPQ "select id from endpoint where mac_address='$MAC'")"
-  expect "endpoint: provisioning files removed" sh -c "! find /tftpboot -maxdepth 2 -iname '*00005e005301*' | grep -q ."
+  expect "endpoint: provisioning files removed" sh -c "! find $TFTP_ROOT -maxdepth 2 -iname '*00005e005301*' | grep -q ."
 }
 
 ########################################################################## 10 panel, geoip, storage, extras
@@ -390,8 +393,15 @@ s_panel() {
   CODE=$(curl -sk -b $jar -c $jar -o $OUT -w '%{http_code}' --max-time 8 "$(Ux control_panel "rawmode=yes&action=pbxStatus&clientstatehash=$h0&serverevents=true")"); echo "  pbxStatus SSE HTTP $CODE, $(stat -c %s $OUT) bytes"
   expect "control_panel: pbxStatus SSE answered" test "$CODE" = 200
   head -c 400 $OUT | tr '\n' ' ' | sed 's/^/  /'; echo
-  expect "control_panel: live data lists extensions" sh -c "grep -aqE '\"(extension|ext|peer)[^\"]*\"|PJSIP/' $OUT"
-  expect "control_panel: live data shows $TRUNK" sh -c "grep -aq $TRUNK $OUT"
+  # extensions are the "phones" objects (parking lots and queues carry an "extension" key too)
+  expect "control_panel: live data lists extensions" sh -c "grep -aq '\"objtype\":\"phones\"' $OUT"
+  # $TRUNK is a trunk of the lab server that no stage creates; a fresh install has none (the page
+  # still "mentions" it through icon_trunk2.png): check it only where it exists
+  if [ "$(mx "SELECT COUNT(*) FROM trunks WHERE channelid='$TRUNK'")" = 1 ]; then
+    expect "control_panel: live data shows $TRUNK" sh -c "grep -aq '$TRUNK' $OUT"
+  else
+    skip "control_panel: live data shows $TRUNK (no trunk $TRUNK in asterisk.trunks on this system)"
+  fi
   grep -aoE "\{[^{}]*${TRUNK}[^{}]*\}" $OUT | head -1 | cut -c1-250 | sed "s/^/  $TRUNK: /"
   systemctl status tlania-geoip-update.service --no-pager 2>/dev/null | sed -n '3p;$p' | cut -c1-160 | sed 's/^/  geoip-update: /'
   systemctl list-timers --all --no-pager 2>/dev/null | grep -i geoip | cut -c1-160 | sed 's/^/  timer: /'
