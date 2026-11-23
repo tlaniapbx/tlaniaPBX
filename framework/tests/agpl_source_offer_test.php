@@ -48,7 +48,7 @@ check('built tlaniapbx package readable', is_array($deb), is_string($deb) ? $deb
 $copyright = tlaniapbx_deb_cat('/usr/share/doc/tlaniapbx/copyright');
 $expr = 'GPL-2.0-or-later AND GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only';
 check('debian/copyright of the package lists AGPL-3.0-or-later and AGPL-3.0-only',
-	strpos($copyright, " License of the component (RPM License field kept): GPL-2.0-or-later AND\n GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only.\n") !== false
+	strpos($copyright, " License of the component: GPL-2.0-or-later AND\n GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only.\n") !== false
 	&& preg_match('/^License: AGPL-3\.0-or-later$/m', $copyright) === 1 && preg_match('/^License: AGPL-3\.0-only$/m', $copyright) === 1);
 check('NOTICE License lists AGPL-3.0-or-later and AGPL-3.0-only', strpos(file_get_contents("$repo/NOTICE"), "License: $expr\n") !== false);
 foreach (array('callforward' => 'AGPLv3+', 'sipsettings' => 'AGPLv3+', 'iaxsettings' => 'AGPLv3', 'managersettings' => 'AGPLv3') as $m => $l) {
