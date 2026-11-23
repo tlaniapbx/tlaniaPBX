@@ -180,6 +180,9 @@ GNU GPL v3.0 (ver `LICENSE` y <http://www.gnu.org/licenses/gpl.html>). Cada mód
 incluir sus propios archivos de licencia. PEAR DB incluido se distribuye bajo la PHP License
 3.01 y `PEAR.php` bajo la licencia BSD (New BSD License).
 
+Tlania se distribuye con paquetes de Debian 13; Tlania no es Debian ni está respaldada por el
+proyecto Debian.
+
 Aviso sobre terceros
 ----
 
