@@ -1,3 +1,11 @@
+tlaniapbx (2.12.0.34) trixie; urgency=medium
+
+  * debian/copyright: the music on hold in tgzassets/moh is the opsound set,
+    CC-BY-SA-3.0, with its credits and licence text (it was covered only by
+    Files: *). The package now ships the corrected copyright file.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Mon, 23 Nov 2026 20:30:00 +0000
+
 tlaniapbx (2.12.0.33) trixie; urgency=medium
 
   * Maintainer is the official project identity (FX-51); Homepage, Vcs and
