@@ -1,31 +1,72 @@
-TlaniaPBX
-==========
+<p align="center">
+  <img src="docs/images/tania-logo.webp" alt="Logotipo de Tlania" width="280">
+</p>
 
-TlaniaPBX es una interfaz gráfica de código abierto que controla y administra Asterisk (PBX).
-Deriva de FreePBX 2.x, que a su vez deriva del AMP original publicado en 2004 por Coalescent
-Systems Inc. El repositorio contiene el framework (instalador, motor de generación del dialplan,
-interfaz `/admin`) y los módulos (`core`, `voicemail`, `queues`, `ringgroups`, etc.).
+<h1 align="center">TlaniaPBX</h1>
 
-Versión: 2.12.0.
+<p align="center">
+  <strong>El motor de la central telefónica de Tlania: administra Asterisk desde el navegador.</strong><br>
+  Basado en <strong>Issabel 5</strong> · Debian 13 "trixie" · Asterisk 24 LTS · PHP 8.4 · Licencia GPL v3
+</p>
 
-Modernización (este fork)
-----
+<p align="center">
+  <img src="docs/images/tania-greca-band.webp" alt="" width="371">
+</p>
 
-Este fork ([tlaniapbx/tlaniaPBX](https://github.com/tlaniapbx/tlaniaPBX), privado) es
-parte del port de Tlania a una plataforma actual, junto con
-[tlaniapbx/framework](https://github.com/tlaniapbx/framework),
-[tlaniapbx/firstboot](https://github.com/tlaniapbx/firstboot) y
-[tlaniapbx/config_helpers](https://github.com/tlaniapbx/config_helpers).
+## Presentación
 
-- `main` (igual a `modernization`) contiene el trabajo.
-- `master` es una copia sin cambios del original (IssabelFoundation, commit `0f77edaa`).
-- `upstream` apunta a [IssabelFoundation/issabelPBX](https://github.com/IssabelFoundation/issabelPBX).
+**Tlania** es una distribución de código abierto para centrales telefónicas IP: instala en un
+equipo x86-64 todo lo necesario para tener una PBX lista para usar (Asterisk, la interfaz web de
+administración, correo de voz, colas, IVR, reportes de llamadas, firewall, correo y XMPP) y la
+mantiene con paquetes `.deb` firmados desde su propio repositorio apt.
 
-**Plataforma destino:** Debian 13 "trixie" (amd64) con el PHP 8.4 y el MariaDB 11.8 de Debian,
-Apache 2.4 + PHP-FPM y Asterisk 24 (`tlania-asterisk`), que ya no incluye `app_macro` ni
-`chan_sip`; paquete `.deb` `tlaniapbx` (ver *Compilar e instalar*). La línea AlmaLinux 10/RPM
-quedó congelada en la etiqueta `el10-final`; las secciones siguientes que hablan del spec RPM
-describen esa historia.
+**TlaniaPBX** es el corazón de esa distribución: la interfaz gráfica `/admin` y el motor que
+genera la configuración y el dialplan de Asterisk. Desde el navegador se dan de alta
+extensiones, troncales, rutas entrantes y salientes, colas, grupos de timbrado, IVR,
+grabaciones y horarios, sin editar archivos de texto.
+
+<p align="center">
+  <img src="docs/images/tania-hero.webp" alt="Tania, la mascota de Tlania, junto al logotipo" width="420">
+</p>
+
+### Basado en Issabel 5
+
+Tlania nace de **Issabel 5**: TlaniaPBX es la continuación de la interfaz de administración de Issabel 5, que a
+su vez deriva de FreePBX 2.x y del AMP original publicado en 2004 por Coalescent Systems Inc. Se conservan las
+licencias y los avisos de copyright del software original (ver *Créditos y licencia*); los
+nombres de la marca cambiaron a Tlania y el código se modernizó para una plataforma actual.
+
+### Qué cambió respecto de Issabel 5
+
+- **Plataforma actual:** Debian 13 "trixie" (amd64, cualquier CPU x86-64) con el PHP 8.4 y el
+  MariaDB 11.8 de Debian, Apache 2.4 + PHP-FPM y Asterisk 24 LTS (`tlania-asterisk`).
+- **Dialplan sin `app_macro` ni `chan_sip`:** las macros pasan a `Gosub` y PJSIP es el canal SIP.
+- **Paquete Debian:** `tlaniapbx` se instala con `apt`; `install_amp` corre una vez por
+  transacción de dpkg (o en el primer arranque) y nunca escribe como root sobre archivos que
+  pueda controlar el usuario `asterisk`.
+- **Seguridad:** sin secretos en la línea de comandos, permisos estrictos en `/etc/asterisk`,
+  ayudantes privilegiados con entradas validadas.
+- **Migración:** `tlania-export` / `tlania-import` llevan los datos de un Issabel 5 al sistema
+  nuevo, con reversión.
+
+### Componentes de Tlania
+
+TlaniaPBX es uno de los repositorios del proyecto en
+[github.com/tlaniapbx](https://github.com/tlaniapbx): el framework web (`tlania-framework`),
+el arranque inicial (`tlania-firstboot`), los módulos (`tlania-pbx`, `tlania-reports`,
+`tlania-security`, `tlania-email_admin`, `tlania-system`, …), Asterisk (`tlania-asterisk`) y la
+distribución (`tlania-distro`: ISO, repositorio apt, instalador por red y documentación).
+
+Versión de TlaniaPBX: 2.12.0 (paquete `tlaniapbx` 2.12.0.29).
+
+## Historia del código y ramas
+
+- `debian13` contiene el trabajo actual para Debian 13.
+- `main` contiene el código renombrado a Tlania sobre la línea anterior; `el10-final` es la
+  etiqueta congelada de la línea AlmaLinux 10/RPM (las secciones siguientes que hablan del spec
+  RPM describen esa historia).
+- El código de origen es [IssabelFoundation/issabelPBX](https://github.com/IssabelFoundation/issabelPBX)
+  (commit `0f77edaa`).
 
 Cambios respecto del original
 ----
@@ -493,6 +534,6 @@ registradas de Digium, Inc. FREEPBX es una marca registrada de Sangoma Technolog
 Créditos y licencia
 ----
 
-Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete y las cabeceras de cada archivo).
+Tlania está basada en [Issabel 5](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete y las cabeceras de cada archivo).
 
-La modernización de esta versión (AlmaLinux 10, PHP 8.5, Asterisk 24 y MariaDB 11.8) fue realizada por **Evert Daniel Romero Garrido** ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)).
+La modernización de esta versión (Debian 13, PHP 8.4, Asterisk 24 y MariaDB 11.8; antes AlmaLinux 10) fue realizada por **Evert Daniel Romero Garrido** ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)).
