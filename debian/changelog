@@ -1,3 +1,11 @@
+tlaniapbx (2.12.0.32) trixie; urgency=medium
+
+  * FX-45: TLANIAPBX_PROJECT_URL and TLANIAPBX_SOURCE_URL (footer project and
+    AGPL source-offer links) point at the official github.com/tlaniapbx
+    repositories; module READMEs file bugs at tlaniapbx/tlania-distro.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Mon, 23 Nov 2026 07:00:00 +0000
+
 tlaniapbx (2.12.0.31) trixie; urgency=medium
 
   * dahdiconfig (FX-30): the default DAHDI channel language of a new system
