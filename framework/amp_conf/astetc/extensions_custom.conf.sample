@@ -68,9 +68,6 @@ exten => s,33,Noop(MACRO_EXTEN=${MACRO_EXTEN})
 exten => s,34,Noop(MACRO_PRIORITY=${MACRO_PRIORITY})
 
 [weather-wakeup]
-exten => *61,1,Answer 
-exten => *61,2,AGI(nv-weather.php) 
-exten => *61,3,Hangup 
 exten => *62,1,Answer 
 exten => *62,2,AGI(wakeup.php) 
 exten => *62,3,Hangup 
