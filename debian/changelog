@@ -1,3 +1,12 @@
+tlaniapbx (2.12.0.31) trixie; urgency=medium
+
+  * dahdiconfig (FX-30): the default DAHDI channel language of a new system
+    is Spanish ("es"), as asterisk.conf "defaultlanguage = es" (T15.7): the
+    install seeds dahdi_advanced with it and dahdi_cards falls back to it.
+    A language already stored by an existing system is kept.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Mon, 23 Nov 2026 06:00:00 +0000
+
 tlaniapbx (2.12.0.30) trixie; urgency=medium
 
   * T18.5 D1: install_amp no longer dies on imported settings: __()

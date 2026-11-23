@@ -290,7 +290,8 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_advanced_modules"')) {
 
 	$globalsettings = array(		// arreglo global de valores
 		'tone_region'=>'us',
-	    'language'=>'en',
+	    // Spanish, as asterisk.conf "defaultlanguage = es" (T15.7, FX-30)
+	    'language'=>'es',
 	    'busydetect'=>'yes',
 	    'busycount'=>'10',
 	    'usecallerid'=>'yes',
