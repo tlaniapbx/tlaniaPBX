@@ -124,6 +124,21 @@ bad=$(printf '%s\n' "$out" | tr ' ' '\n' | awk '!/^[0-9]+$/ || ($1 >= 10000 && $
 [ -n "$out" ] && [ -z "$bad" ] && rc_check=0 || rc_check=1
 check "SIPp signalling and media ports outside the Asterisk RTP range 10000-20000" "$rc_check" "in range: $bad"
 
+# Stage 09 stops every SIPp of the battery (T19.2a). uas_start runs the UAS from $W/uas_media.xml
+# (-bg, -timeout 1200s), outside $X, so killing only the "$X/" command lines left it bound to its
+# port: a second run within 20 minutes failed stage 02 with "Unable to bind main socket, errno = 98".
+mkdir -p "$tmp/iw/t45/sipp-3.7.3"
+printf '#!/bin/bash\nsleep 60\n' > "$tmp/iw/t45/sipp-3.7.3/sipp"; chmod +x "$tmp/iw/t45/sipp-3.7.3/sipp"
+"$tmp/iw/t45/sipp-3.7.3/sipp" -aa -sf "$tmp/iw/t45/w/uas_media.xml" -i 127.0.0.1 -p 27020 -timeout 1200s > /dev/null 2>&1 &
+uas=$!
+out=$(cd "$tmp" && TLANIA_INSTALL_DIR=$tmp/iw bash -c '. ./lib.sh; sipp_stop_all' 2>&1)
+for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$uas" 2>/dev/null || break; sleep 0.2; done
+kill -0 "$uas" 2>/dev/null && rc_check=1 || rc_check=0
+kill "$uas" 2>/dev/null; wait "$uas" 2>/dev/null
+check "sipp_stop_all stops a UAS started from \$W (outside \$X)" "$rc_check" "$out"
+grep -qE '(^|[;&|] *)sipp_stop_all' "$top/tests/real-server/09_cleanup.sh" && rc_check=0 || rc_check=1
+check "09_cleanup.sh calls sipp_stop_all" "$rc_check"
+
 # Negative controls of stages 00 and 10 on Debian (T19.2a): a stage that cannot fail proves nothing.
 # The stages run on fixtures: their fixed paths (/etc/os-release, platform.sh, the AppArmor
 # securityfs files, /var/log/audit/audit.log) point into $tmp and systemctl, journalctl,

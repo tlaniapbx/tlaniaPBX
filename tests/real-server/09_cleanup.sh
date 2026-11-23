@@ -3,7 +3,7 @@
 # Apply Config, luego descarta los residuos de AstDB/registrar y las grabaciones de prueba de las llamadas 79xx hechas
 # desde 00_start, y lista los sobrantes (la consulta "leftovers" no debe imprimir nada). Las filas de CDR/CEL permanecen.
 . ./lib.sh; need_tlania
-pkill -f "$X/" 2>/dev/null; hangup_ours
+sipp_stop_all; hangup_ours
 del() { # consulta formid [anulaciones]
   local q=$1 id=$2; shift 2; local code; code=$(gpost "$q" "$id" "$@"); echo "del $q HTTP $code"; }
 for m in $(mx "SELECT miscapps_id FROM miscapps WHERE description LIKE 'GUITEST%'"); do del "display=miscapps&extdisplay=$m" mainform action=delete; done

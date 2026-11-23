@@ -69,7 +69,7 @@ Orden de la batería (el predeterminado de `vm.sh`): `setup 00 01 02 03 04 05 06
 |  — | `webrtc/run.sh` (en su máquina, no en el servidor): WebRTC con un navegador real, registra la 7906 por WSS y llama al `*43` comprobando ICE y DTLS-SRTP; necesita chromium y node, y las etapas `00 01` hechas |
 | 11 | Servicios (`T11="xmpp_pk mail fw f2b backup reports agenda endpoint panel rec"`) |
 | 10 | Plataforma (`10_platform.sh`): imprime `systemctl --failed` y exige 0 unidades fallidas y estado `running`; 0 rechazos nuevos del control de acceso obligatorio desde la marca de la etapa 00 (EL: SELinux enforcing y AVC/USER_AVC en `audit.log`; Debian: AppArmor habilitado, resumen de modos de `aa-status`, registros `apparmor="DENIED"` en `journalctl -k` y, si auditd está instalado, en `/var/log/audit/audit.log`, agrupados por perfil y operación); directorios del sistema propiedad de root |
-| 09 | Limpieza: borra todo lo GUITEST por la GUI y verifica que no quede nada |
+| 09 | Limpieza: detiene todos los SIPp de la batería (`sipp_stop_all`, también los UAS de `uas_start`, que corren desde `t45/w` con `-timeout 1200s`), borra todo lo GUITEST por la GUI y verifica que no quede nada |
 
 **Fax (TD-17), aparte:** el módulo `fax` no se empaqueta todavía (TD-55). `fax_td17.sh <árbol tlaniaPBX>`
 (como root en el servidor, con las extensiones GUITEST de la etapa 01) lo instala temporalmente,
@@ -162,8 +162,14 @@ los paquetes construidos desde su `HEAD`, 2026-11-23), con `sshd` y un usuario c
 solo para la prueba: 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 184/186 + 1 `SKIP`,
 10 1/2 + 2 `SKIP`, 09 sin restos. Repetido el mismo día (T19.2a, imagen `tlania/pbx:deb13-b3`,
 anterior a FX-64): 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 186/186 + 1 `SKIP` (la
-restauración terminó a tiempo), 10 1/2 + 2 `SKIP` (`roundcube-gc`). Lo que no pasa es del entorno
-de docker, no de la batería:
+restauración terminó a tiempo), 10 1/2 + 2 `SKIP` (`roundcube-gc`).
+
+Verificación de T19.2a (2026-11-23, `vm.sh setup 00 01 02 03 04 05 06 11 10 09`, contenedor de
+`tlania/pbx:deb13-b3` actualizado con `apt-get install` a los paquetes de la ISO de la ronda 4
+y con el drop-in `roundcube-docker.conf` de `docker/deb`, segunda ejecución seguida con la etapa
+09 corregida): 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 187/187 + 1 `SKIP`, 10 2/2 + 2
+`SKIP`, 09 sin restos ni SIPp vivos; todos los códigos de salida 0. Lo que no pasaba antes era del
+entorno de docker, no de la batería:
 
 - 11, restauración: HTTP 504 de Apache (`Timeout 300`) porque la restauración por la GUI tardó
   unos 6 minutos en un anfitrión cargado; terminó bien (tablas idénticas, Asterisk en marcha).
@@ -174,6 +180,11 @@ de docker, no de la batería:
 
 El repositorio `tlania-13-testing` de `/etc/apt/sources.list.d/tlania.sources` todavía no está
 publicado y hace fallar `apt-get update` de `setup`: en el ensayo se apartó durante la ejecución.
+
+Dos ejecuciones seguidas sobre el mismo servidor (T19.2a): antes, la etapa 09 solo mataba los
+SIPp cuya línea de órdenes contenía `t45/xml/`; los UAS de `uas_start` (`t45/w/uas_media.xml`)
+seguían vivos hasta 20 minutos y la etapa 02 de la ejecución siguiente fallaba con "Unable to
+bind main socket, errno = 98" en 7902, 7903 y 7907. `tests/real_server_lib_test.sh` lo comprueba.
 
 Los puertos de señalización de SIPp (`sport` en `lib.sh`, 27000-27999) y de medios (`mport`,
 30000-30999) quedan fuera del rango RTP de Asterisk (10000-20000): con la base anterior, 17000,

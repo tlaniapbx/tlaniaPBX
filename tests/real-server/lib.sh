@@ -132,6 +132,8 @@ gen() { local n=$1 s=$2; shift 2; python3 $T45/mkuac.py $X/gen_$n.xml "$s" "$@";
 ucall() { local e=$1 d=$2 xml=$3 o=${4:-5}; if [ $# -ge 4 ]; then shift 4; else shift $#; fi; local x; x=$(xmlfor $xml $e)
   (cd $W && timeout 120 $SIPP -aa -sf $x -i 127.0.0.1 -p "$(sport $e $o)" -mp "$(mport $e $o)" -m 1 -timeout 90s -s "$d" -key caller $e -trace_err -error_file $W/uc_${e}_$o.err "$@" $PBX >$W/uc_${e}_$o.log 2>&1); echo $?; }
 ours() { ast "core show channels concise" | grep -E "^(PJSIP/(79|$TRUNK)|Local/[^!]*79)" | cut -d'!' -f1; }
+# sipp_stop_all: every SIPp of the battery, UAC and UAS alike (uas_start runs from $W, outside $X)
+sipp_stop_all() { pkill -f -- "$SIPP " 2>/dev/null; true; }
 hangup_ours() { local c; for c in $(ours); do ast "channel request hangup $c" >/dev/null; done; sleep 1; }
 msgmark() { wc -l < $W/uas_$1.msg 2>/dev/null || echo 0; }
 msgslice() { tail -n "+$(( $2 + 1 ))" $W/uas_$1.msg 2>/dev/null; }
