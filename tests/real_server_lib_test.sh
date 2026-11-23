@@ -59,8 +59,8 @@ WEBLOGS=/var/log/tlania-php/error.log /var/log/php*-fpm.log /x/apache/error.log 
 TFTP_ROOT=/x/tftp
 roundcube=yes
 none=no"
-[ "$out" = "$want" ]
-check "Debian with the platform layer: names come from the layer data" $? "$out"
+[ "$out" = "$want" ] && rc_check=0 || rc_check=1
+check "Debian with the platform layer: names come from the layer data" "$rc_check" "$out"
 
 out=$(show "$tmp/debian" "$PSH")
 want="OS=debian
@@ -70,16 +70,16 @@ CYR_MBOXLIST=/usr/lib/cyrus/bin/ctl_mboxlist
 CYR_QUOTA=/usr/lib/cyrus/bin/quota
 WEBLOGS=/var/log/tlania-php/error.log /var/log/php*-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log
 TFTP_ROOT=/srv/tftp"
-[ "$(printf '%s\n' "$out" | head -7)" = "$want" ]
-check "Debian with the shipped debian13.conf: the same values as before" $? "$out"
+[ "$(printf '%s\n' "$out" | head -7)" = "$want" ] && rc_check=0 || rc_check=1
+check "Debian with the shipped debian13.conf: the same values as before" "$rc_check" "$out"
 
 # without the layer (bare Debian target): the previous values, pkg_has through dpkg-query
 out=$(show "$tmp/debian" "$tmp/absent-platform.sh")
 want="$want
 roundcube=yes
 none=no"
-[ "$out" = "$want" ]
-check "Debian without the platform layer: previous values kept" $? "$out"
+[ "$out" = "$want" ] && rc_check=0 || rc_check=1
+check "Debian without the platform layer: previous values kept" "$rc_check" "$out"
 
 printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/rpm"; chmod +x "$tmp/bin/rpm"
 out=$(show "$tmp/el" "$PSH")
@@ -92,25 +92,37 @@ WEBLOGS=/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd
 TFTP_ROOT=/tftpboot
 roundcube=no
 none=no"
-[ "$out" = "$want" ]
-check "EL: previous values kept (the layer is not read)" $? "$out"
+[ "$out" = "$want" ] && rc_check=0 || rc_check=1
+check "EL: previous values kept (the layer is not read)" "$rc_check" "$out"
 
 out=$(show "$tmp/arch" "$PSH"); rc=$?
-[[ $out == *"ABORT: unsupported target"* ]]
-check "unknown distribution: ABORT" $? "$out"
+[[ $out == *"ABORT: unsupported target"* ]] && rc_check=0 || rc_check=1
+check "unknown distribution: ABORT" "$rc_check" "$out"
 sed -e "s#/etc/os-release#$tmp/arch#g" -e "s#/usr/share/tlania/platform.sh#$PSH#g" "$LIB" > "$tmp/lib.sh"
 (cd "$tmp" && TLANIA_INSTALL_DIR=$tmp/iw bash -c '. ./lib.sh' >/dev/null 2>&1); rc=$?
-[ "$rc" = 2 ]
-check "unknown distribution: exit 2" $? "rc=$rc"
+[ "$rc" = 2 ] && rc_check=0 || rc_check=1
+check "unknown distribution: exit 2" "$rc_check" "rc=$rc"
 
 sed 's#^file.mail_log=.*#file.mail_log=#' "$DATA" > "$tmp/broken.conf"
 out=$(show "$tmp/debian" "$PSH" "$tmp/broken.conf")
-[[ $out == *"ABORT"* ]] && [[ $out != *MAILLOG=* ]]
-check "Debian with a broken platform layer: ABORT, never a guess" $? "$out"
+[[ $out == *"ABORT"* ]] && [[ $out != *MAILLOG=* ]] && rc_check=0 || rc_check=1
+check "Debian with a broken platform layer: ABORT, never a guess" "$rc_check" "$out"
 
 # the stages use the TFTP root lib.sh sets (dir.tftp_root), never a fixed /tftpboot (FX-47)
-! grep -n '/tftpboot' "$top/tests/real-server/11_services.sh"
-check "11_services.sh has no fixed /tftpboot path" $?
+! grep -n '/tftpboot' "$top/tests/real-server/11_services.sh" && rc_check=0 || rc_check=1
+check "11_services.sh has no fixed /tftpboot path" "$rc_check"
+
+# SIPp ports of the stages (sport: signalling, mport: media, ext 79xx, offsets 0-9) stay outside the
+# Asterisk RTP range of tlaniaPBX (rtpstart=10000, rtpend=20000 in rtp_additional.conf): a SIPp bind
+# inside it can collide with an RTP port Asterisk just took for a concurrent call (stage 05 conference,
+# "Unable to bind main socket, errno = 98")
+printf 'ID=debian\n' > "$tmp/debian-ports"
+sed -e "s#/etc/os-release#$tmp/debian-ports#g" -e "s#/usr/share/tlania/platform.sh#$tmp/absent-platform.sh#g" "$LIB" > "$tmp/lib.sh"
+out=$(cd "$tmp" && TLANIA_INSTALL_DIR=$tmp/iw bash -c '. ./lib.sh
+    for e in 7900 7999; do for o in 0 9; do echo "$(sport $e $o) $(mport $e $o)"; done; done' 2>&1)
+bad=$(printf '%s\n' "$out" | tr ' ' '\n' | awk '!/^[0-9]+$/ || ($1 >= 10000 && $1 <= 20000)' | paste -sd' ')
+[ -n "$out" ] && [ -z "$bad" ] && rc_check=0 || rc_check=1
+check "SIPp signalling and media ports outside the Asterisk RTP range 10000-20000" "$rc_check" "in range: $bad"
 
 [ "$fails" = 0 ] && echo "ALL PASS" || echo "FAILED: $fails"
 [ "$fails" = 0 ]

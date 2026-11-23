@@ -92,34 +92,48 @@ fallaría. Por eso `setup` compila en las dos plataformas el mismo SIPp 3.7.3 co
 y PCAP (`-DUSE_SSL=1 -DUSE_PCAP=1`), como antes en EL. El audio de prueba sigue en
 `t45/sipp-3.7.3/pcap/g711a.pcap`.
 
-## Supuestos de EL y su tratamiento en Debian
+## Supuestos de EL y su sustituto en Debian
 
-| Supuesto de EL (archivo) | Tratamiento en Debian |
-|---|---|
-| `dnf -y install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++` (`vm.sh`, setup) | `apt-get install cmake make g++ libssl-dev libpcap-dev libncurses-dev` más `python3 sqlite3 curl openssl iproute2 procps`, que un servidor Debian mínimo no trae |
-| "EPEL no trae `sipp`" (`vm.sh`) | Existe `sip-tester`, descartado por su TLS con wolfSSL (ver arriba); se compila el tarball fijado, ahora con SHA-256 |
-| `VMUSER` con valor por defecto del laboratorio; `SSHPASS` solo por variable (`vm.sh`) | `VM` y `VMUSER` obligatorias; contraseña desde `SSHPASS_FILE` (o `SSHPASS`); `VMPORT` y `VMSSHOPTS` opcionales |
-| `grep -c denied /var/log/audit/audit.log` (`00_start.sh`) | La marca de inicio se escribe también en el journal (`logger -t tlania-battery`); cuenta informativa de `apparmor="DENIED"` en `journalctl -k -b` y en `audit.log` si existe |
-| AVC de `audit.log` desde la marca de inicio (`10_selinux.sh`) | `10_platform.sh`: registros `apparmor="DENIED"` en `journalctl -k --since @inicio` y, cuando auditd está instalado (entonces recibe él los registros de auditoría del kernel en lugar del log del kernel), en `audit.log` desde la marca; agrupados por perfil y operación (decisión D32: AppArmor tal como lo entrega Debian). En un contenedor no hay log del kernel propio: sin auditd la cuenta queda como `SKIP` visible |
-| `getenforce` (`10_selinux.sh`) | Sin modo enforcing que exigir: se exige que AppArmor esté habilitado (`/sys/module/apparmor/parameters/enabled`; `FAIL` en un servidor, `SKIP` en un contenedor, que comparte el kernel del anfitrión) y se imprime el resumen de modos de `aa-status` (o de `/sys/kernel/security/apparmor/profiles` si `aa-status` no está instalado) |
-| La ventana de AVC de `audit.log` leía el campo de los milisegundos (`awk -F'[(:.]'`, `$3`) en lugar de la época: ninguna denegación entraba nunca en la cuenta (`10_selinux.sh`, también en EL) | Las dos plataformas toman la época de `msg=audit(ÉPOCA.ms:serie)` |
-| La etapa 10 solo imprimía cifras: `audit.log` ausente daba "0 AVC" | Las dos plataformas usan `check`; sin evidencia (log ilegible, falta la marca de 00) la etapa falla |
-| — (no existía) | Nueva comprobación en las dos plataformas: 0 unidades systemd fallidas y estado `running` |
-| `/etc/sasl2` entre los directorios propiedad de root (`10_selinux.sh`) | Se mantiene (se omite si no existe); se añaden `/etc/apache2` y `/etc/php` |
-| `ls -Z` de la grabación (`03_call_cdr_recording.sh`, informativo) | Solo en EL |
-| Logs `/var/log/php-fpm/www-error.log`, `/var/log/php-fpm/error.log`, `/var/log/httpd/ssl_error_log` (`11_services.sh`) | `/var/log/tlania-php/error.log` (pool `tlania`), `/var/log/php*-fpm.log` (maestro de FPM), `/var/log/apache2/error.log`; `/var/log/asterisk/tlaniapbx.log` igual |
-| `ctl_mboxlist`, `cyr_quota` en el `PATH` (`11_services.sh`) | `/usr/lib/cyrus/bin/ctl_mboxlist`, `/usr/lib/cyrus/bin/quota` |
-| `journalctl -u postfix` (`11_services.sh`) | `journalctl -u "postfix*"` (en Debian el servicio real es `postfix@-.service`) |
-| `rpm -q roundcubemail` (`11_services.sh`) | `dpkg-query` del paquete `roundcube` |
-| Tipo SELinux de la grabación subida distinto de `*tmp_t` (`11_services.sh`) | Sin SELinux: se comprueba que el usuario `asterisk` pueda leer el archivo (misma intención, misma cuenta) |
-| Mensajes "dnf install flite/roundcubemail" en los `SKIP` (`11_services.sh`) | Mensajes neutros con el nombre del paquete |
-| `uac_call.xml` de la etapa 03 no se subía (estaba en el servidor de referencia de ejecuciones anteriores) (`vm.sh`) | `vm.sh` lo sube desde `tests/sipp/` a `t45/xml/` |
-| Los logs vigilados que no existen se ignoran en silencio (`11_services.sh`) | Nueva comprobación: el log de errores del servidor web de la plataforma existe (`/var/log/apache2/error.log` en Debian, `/var/log/httpd/ssl_error_log` en EL) |
-| `/var/log/maillog` (`fax_td17.sh`) | `/var/log/mail.log` (lo escribe rsyslog, decisión D31) |
-| `restorecon` tras copiar el módulo fax (`fax_td17.sh`) | No-op: el error se descarta y no hay SELinux |
-| Unidades `postfix`, `cyrus-imapd`, `saslauthd`, `fail2ban` (`11_services.sh`) | Mismos nombres en Debian; sin cambio |
-| `/var/log/fail2ban.log`, tabla nft `inet tlania` (`11_services.sh`) | Mismas rutas en Debian; sin cambio |
-| Etapas de PBX sobre un servidor sin Tlania: errores dispersos, "foreign 79xx users", "7910 in use" | `need_tlania` en 01-06, 09 y 11: `ABORT` explícito y código 3 |
+Inventario de T14.9: una fila por cada línea de la batería que suponía EL en la etiqueta
+`el10-final` (`git diff el10-final debian13 -- tests/real-server`). La columna "Origen" dice de
+dónde sale el valor de Debian: una clave de la capa de plataforma (`/usr/share/tlania/platform.sh`
+con `platform.d/debian13.conf`, paquete `tlania-config-helpers`), que `lib.sh` lee cuando Tlania
+está instalado; `OS`, la distribución que `lib.sh` toma de `/etc/os-release`; o un valor escrito
+en el script cuando la capa no tiene clave para él. Sin Tlania instalado (la base de docker)
+`lib.sh` usa los mismos valores escritos en el propio `lib.sh`.
+
+| `el10-final` | Supuesto de EL | Sustituto en Debian | Origen |
+|---|---|---|---|
+| `vm.sh:34` | `dnf -y -q install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++` | `apt-get install --no-install-recommends cmake make g++ libssl-dev libpcap-dev libncurses-dev`, más `python3 sqlite3 curl openssl iproute2 procps`, que un Debian mínimo no trae y las etapas usan | `vm.sh` (setup) prueba `command -v apt-get` en el servidor; es el `bin.pkg_manager` de la capa (`/usr/bin/apt-get`), que todavía no está instalada cuando corre setup |
+| `vm.sh:30` | SIPp desde el tarball porque EPEL 10 no tiene `sipp` | El mismo tarball 3.7.3, ahora comprobado con SHA-256; el `sip-tester` de Debian se descarta (TLS con wolfSSL, ver "SIPp en Debian") | Medido, igual en las dos plataformas |
+| `vm.sh:17-18` | `VMUSER` con un valor por defecto del laboratorio; contraseña solo en `SSHPASS` | `VM` y `VMUSER` obligatorias; contraseña desde `SSHPASS_FILE` (o `SSHPASS`); `VMPORT` y `VMSSHOPTS` opcionales | Entorno de quien ejecuta (no depende de la plataforma) |
+| `vm.sh:26` | `uac_call.xml` de la etapa 03 no se subía (estaba en el servidor de referencia) | `vm.sh` lo sube desde `tests/sipp/` a `t45/xml/` | — |
+| `vm.sh:43` | Etapa 10 = `10_selinux.sh` | `10_platform.sh` | `OS` |
+| `00_start.sh:6` | `grep -c denied /var/log/audit/audit.log` | Marca de inicio también en el journal (`logger -t tlania-battery`); cuenta informativa de `apparmor="DENIED"` en `journalctl -k -b` y en `audit.log` si existe | `OS`; el control de acceso obligatorio no es una clave de la capa (D32: AppArmor tal como lo entrega Debian) |
+| `03_call_cdr_recording.sh:18` | `ls -Z` de la grabación (informativo) | No se imprime | `OS` (solo en EL) |
+| `10_selinux.sh:4-5` | AVC/USER_AVC de `/var/log/audit/audit.log` desde la marca, agrupados por contexto | Registros `apparmor="DENIED"` en `journalctl -k --since @marca` y, con auditd instalado, en `audit.log` desde la marca, agrupados por perfil y operación; en un contenedor sin auditd la cuenta queda como `SKIP` visible | `OS`; D32 |
+| `10_selinux.sh:4` | La ventana leía el campo de los milisegundos (`awk -F'[(:.]'`, `$3`), así que nunca entraba ninguna denegación | Las dos plataformas toman la época de `msg=audit(ÉPOCA.ms:serie)` | — (defecto de EL corregido también allí) |
+| `10_selinux.sh:6` | `getenforce` | AppArmor habilitado en `/sys/module/apparmor/parameters/enabled` (`FAIL` en un servidor, `SKIP` en un contenedor) y resumen de modos de `aa-status` o de `/sys/kernel/security/apparmor/profiles` | `OS`; D32 |
+| `10_selinux.sh:6`, `:13` | Solo imprimía cifras: sin `audit.log` daba "0 AVC" | `check` en las dos plataformas; sin evidencia (log ilegible, falta la marca de 00) la etapa falla | — |
+| `10_selinux.sh:10` | `/etc/sasl2` en la lista de directorios que deben ser de root | Se conserva y se omite si no existe (en Debian la base SASL es `/etc/sasldb2`, no hay `/etc/sasl2`); se añaden `/etc/apache2` y `/etc/php` | Directorios padre de `file.sasldb`, `dir.apache_conf` y `dir.php_fpm_confd`, escritos en `10_platform.sh` |
+| — | (no existía) | 0 unidades systemd fallidas y estado `running`, en las dos plataformas | — |
+| `11_services.sh:15` | `/var/log/php-fpm/www-error.log` (pool `www`) | `/var/log/tlania-php/error.log` (`php_admin_value[error_log]` del pool `tlania`) | Escrito en `lib.sh` (`WEBLOGS`): la capa no tiene clave para el log del pool |
+| `11_services.sh:15` | `/var/log/php-fpm/error.log` (maestro de FPM) | `/var/log/php*-fpm.log` | Escrito en `lib.sh`; el nombre sigue a `unit.php_fpm` (`php8.4-fpm`), de ahí el comodín de versión |
+| `11_services.sh:15` | `/var/log/httpd/ssl_error_log` | `/var/log/apache2/error.log` | `file.apache_error_log` (`APACHE_LOG`) |
+| `11_services.sh:121` | Unidades `postfix`, `cyrus-imapd`, `saslauthd` | Mismos nombres | `unit.postfix`, `unit.imap`; `saslauthd` no tiene clave |
+| `11_services.sh:130`, `:169` | `ctl_mboxlist` en el `PATH` | `/usr/lib/cyrus/bin/ctl_mboxlist` | Directorio de `bin.reconstruct` (`CYR_BIN`; la capa no tiene clave propia para `ctl_mboxlist`) |
+| `11_services.sh:136` | `journalctl -u postfix` | `journalctl -u "postfix*"` | `unit.postfix` es `postfix.service`, que en Debian solo agrupa: registra la instancia `postfix@-.service` |
+| `11_services.sh:147-148` | `cyr_quota` en el `PATH` | `/usr/lib/cyrus/bin/quota` | `CYR_BIN/quota`, el mismo valor que `bin.cyr_quota` |
+| `11_services.sh:150` | `rpm -q roundcubemail` | `platform_pkg_installed roundcube` (`dpkg-query`) | `bin.pkg_query`; el nombre `roundcube` es el de `pkg.RoundCubeMail` (`WEBMAIL_PKG` en `lib.sh`) |
+| `11_services.sh:160`, `:313` | `SKIP` con "dnf install roundcubemail" / "dnf install flite" | `SKIP` con el nombre del paquete, sin gestor | — |
+| `11_services.sh:367`, `:368`, `:377` | `/tftpboot` | `/srv/tftp` | `dir.tftp_root` (`TFTP_ROOT`, FX-47) |
+| `11_services.sh:422` | Tipo SELinux de la grabación subida distinto de `*tmp_t` | El usuario `asterisk` puede leer el archivo (`runuser -u asterisk -- test -r`): misma intención, misma cuenta | `OS` |
+| `11_services.sh:183-219` | Tabla nft `inet tlania`, `/var/log/fail2ban.log`, unidad `fail2ban` | Iguales | `unit.fail2ban`; el firewall es el de Tlania (nftables) en las dos |
+| — | Los logs vigilados que no existen se ignoraban en silencio | Nueva comprobación: el log de errores del servidor web existe | `file.apache_error_log` |
+| `fax_td17.sh:38`, `:41` | `restorecon` tras copiar el módulo fax | No-op (el error se descarta; no hay SELinux) | — |
+| `fax_td17.sh:63`, `:71` | `/var/log/maillog` | `/var/log/mail.log` | `file.mail_log` (`MAILLOG`) |
+| `lib.sh:10`, `11_services.sh:14`, `fax_td17.sh:16` | Cliente `mariadb` con root de MariaDB | Igual | — |
+| — | Etapas de PBX sobre un servidor sin Tlania: errores dispersos | `need_tlania` en 01-06, 09 y 11: `ABORT` y código 3 | — |
 
 ## Cifras esperadas por etapa
 
@@ -142,6 +156,26 @@ Línea base EL10: AlmaLinux 10 con SELinux enforcing, 2026-11
 Ensayo contra un contenedor systemd de `tlania/base:deb13-clean` (solo la plataforma, sin
 paquetes de Tlania): `setup`, `00` y `10` pasan (10: 2/2 + 2 `SKIP`); 01-06, 09 y 11
 terminan con `ABORT` y código 3.
+
+Ensayo contra la pila de docker sobre los `.deb` (`docker/deb/Dockerfile` de tlania-distro, todos
+los paquetes construidos desde su `HEAD`, 2026-11-23), con `sshd` y un usuario con `sudo` añadidos
+solo para la prueba: 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 184/186 + 1 `SKIP`,
+10 1/2 + 2 `SKIP`, 09 sin restos. Lo que no pasa es del entorno de docker, no de la batería:
+
+- 11, restauración: HTTP 504 de Apache (`Timeout 300`) porque la restauración por la GUI tardó
+  unos 6 minutos en un anfitrión cargado; terminó bien (tablas idénticas, Asterisk en marcha).
+- 11, `SKIP` del panel de operador: el contenedor no tiene la troncal `trunk2`.
+- 10, unidades: `roundcube-gc.service` falla con `217/USER` (sin `CAP_SYS_ADMIN` docker no deja
+  aplicar el endurecimiento de la unidad), igual que `polkit`, que la imagen enmascara.
+- 10, los dos `SKIP` de AppArmor: un contenedor comparte el núcleo del anfitrión.
+
+El repositorio `tlania-13-testing` de `/etc/apt/sources.list.d/tlania.sources` todavía no está
+publicado y hace fallar `apt-get update` de `setup`: en el ensayo se apartó durante la ejecución.
+
+Los puertos de señalización de SIPp (`sport` en `lib.sh`, 27000-27999) y de medios (`mport`,
+30000-30999) quedan fuera del rango RTP de Asterisk (10000-20000): con la base anterior, 17000,
+una llamada de la etapa 05 falló con "Unable to bind main socket, errno = 98" porque Asterisk
+acababa de tomar ese puerto para el RTP de la otra llamada de la conferencia.
 
 ## Controles negativos de la etapa 10
 

@@ -8,7 +8,7 @@ rc=$(scall uac_call.xml 7901 7902)
 sleep 2
 cdr=$(cdrq "SELECT CONCAT_WS('|',src,dst,disposition,billsec,dstchannel,recordingfile,uniqueid,linkedid) FROM cdr WHERE calldate>='$T0' AND src='7901' AND dst='7902' ORDER BY calldate DESC LIMIT 1")
 echo "cdr: $cdr"
-IFS='|' read -r s d disp bs dch rf _ lid <<< "$cdr"
+IFS='|' read -r _ _ disp bs dch rf _ lid <<< "$cdr"
 check "CALL 7901->7902 answered (sipp rc=$rc) CDR ANSWERED billsec>0 dstchannel PJSIP/7902" "$([ "$rc" = 0 ] && [ "$disp" = ANSWERED ] && [ "${bs:-0}" -gt 0 ] && [[ "$dch" == PJSIP/7902-* ]] && echo 0 || echo 1)" "$cdr; $(tail -2 $W/call_7901.log|tr '\n' ' ')"
 cel=$(cdrq "SELECT GROUP_CONCAT(DISTINCT eventtype ORDER BY id) FROM cel WHERE linkedid='$lid'")
 check "CEL events for linkedid $lid" "$(echo "$cel" | grep -q CHAN_START && echo "$cel" | grep -q ANSWER && echo "$cel" | grep -q BRIDGE_ENTER && echo "$cel" | grep -q LINKEDID_END && echo 0 || echo 1)" "cel='$cel'"

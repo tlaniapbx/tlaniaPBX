@@ -74,7 +74,7 @@ xmlfor() { local o=$W/x_$2_$1; local p; p=$(sec $2); [ -n "${3:-}" ] && p="wrong
   python3 -c 'import sys; s=open(sys.argv[1]).read(); u,p=sys.argv[3],open(sys.argv[4]).read().strip()
 s=s.replace("[authentication]","[authentication username=%s password=%s]"%(u,p)); open(sys.argv[2],"w").write(s)' $X/$1 $o $2 <(printf '%s' "$p"); echo $o; }
 infof() { printf 'SEQUENTIAL\n%s;\n' "$1" > $W/inf_$1; echo $W/inf_$1; }
-sport() { echo $((17000 + ${1: -2} * 10 + ${2:-0})); }   # puerto de señalización por ext (+desplazamiento)
+sport() { echo $((27000 + ${1: -2} * 10 + ${2:-0})); }   # puerto de señalización por ext (+desplazamiento); fuera del rango RTP de Asterisk (10000-20000)
 mport() { echo $((30000 + ${1: -2} * 100 + ${2:-0} * 10)); }
 # sreg EXT [desplazamiento] [bad]: REGISTER; imprime el rc de sipp
 sreg() { local x; x=$(xmlfor reg_auth.xml $1 ${3:-}); (cd $W && timeout 20 $SIPP -sf $x -inf "$(infof $1)" -i 127.0.0.1 -p "$(sport $1 ${2:-0})" -m 1 -timeout 10s -trace_err -error_file $W/reg_$1.err $PBX >$W/reg_$1.log 2>&1); echo $?; }
