@@ -64,6 +64,25 @@ México a los mensajes de la central.
 - **En español:** la interfaz y los mensajes de voz vienen en español de México de serie, con
   el inglés disponible.
 
+## La voz de Tania
+
+Tlania incluye de serie un juego completo de **mensajes de voz en español de México**,
+locutados con la voz de Tania. Son los audios que escuchan quienes llaman y los usuarios de la
+central:
+
+- **Más de 1,900 mensajes:** saludos, menús, buzón de voz ("tiene un mensaje nuevo…"),
+  números, fechas y horas, conferencias, colas de espera, desvíos, avisos del sistema y mucho
+  más.
+- **Español por defecto:** una instalación nueva ya contesta y guía en español; el inglés
+  sigue disponible para quien lo necesite.
+- **Calidad para telefonía:** en los formatos que usan los teléfonos y proveedores (GSM,
+  G.711 µ-law y A-law, y G.722 de alta definición).
+- **Se actualizan solos:** llegan como paquetes del sistema y se instalan y actualizan junto con
+  la central.
+
+Los audios viven en su propio repositorio,
+[tlania-sounds-es-mx](https://github.com/tlaniapbx/tlania-sounds-es-mx).
+
 ## Cómo obtenerlo
 
 Tlania se distribuye como un sistema completo listo para instalar:
@@ -152,7 +171,9 @@ Tlania está basada en [Issabel 5](https://www.issabel.org/) y es software de c�
 Las siluetas de los iconos de `docs/images/icons/` derivan de
 [Font Awesome Free](https://fontawesome.com/license/free) (Fonticons, Inc.,
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adaptadas a los emblemas de Tlania
-(ver `docs/images/icons/ATTRIBUTION.md`).
+(ver `docs/images/icons/ATTRIBUTION.md`). La voz de Tania en los mensajes en español fue
+generada con [ElevenLabs](https://elevenlabs.io) a partir de una voz propia del proyecto; los
+textos adaptan los mensajes originales de Asterisk (CC BY-SA 3.0).
 
 Tlania es desarrollada por **Evert Daniel Romero Garrido**
 ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)).
