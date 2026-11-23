@@ -6,8 +6,14 @@
 
 <p align="center">
   <strong>La central telefónica de Tlania, administrada desde el navegador.</strong><br>
-  Basada en <strong>Issabel 5</strong> · Software libre · Licencia GPL v3
+  Basada en <strong>Issabel 5</strong> · Software libre · Licencia GPL v3<br>
+  <strong>Versión 0.1.0-alpha.2 (alfa)</strong>
 </p>
+
+> **Versión alfa.** Tlania está en su primera etapa pública de pruebas: ya funciona de punta a
+> punta, pero todavía puede cambiar y tener errores. Recomendamos probarla en equipos de prueba
+> y no en una central que esté dando servicio. Los comentarios y reportes de errores son
+> bienvenidos.
 
 <p align="center">
   <img src="docs/images/cenefa-greca-escalonada-01.webp" alt="" width="820">
@@ -105,6 +111,21 @@ Tlania usa una base moderna y con soporte a largo plazo:
 - **Debian 13** como sistema operativo.
 - **Asterisk 24 LTS** como motor de telefonía.
 - **PHP 8.4** y **MariaDB** para la consola web y los datos.
+
+## Versiones
+
+Tlania numera sus versiones con [Versionado Semántico](https://semver.org/lang/es/)
+(`MAYOR.MENOR.PARCHE`):
+
+- **0.x — desarrollo inicial:** mientras la versión empiece con 0, cualquier cosa puede
+  cambiar entre una versión y otra.
+- **Etapas antes de cada versión estable:** `alpha` (primeras pruebas, funciones todavía en
+  cambio) → `beta` (funciones completas, se corrigen errores) → `rc` (candidata final) →
+  versión estable. Ejemplo: `0.1.0-alpha.2` < `0.1.0-beta.1` < `0.1.0-rc.1` < `0.1.0`.
+- **1.0.0** será la primera versión estable, recomendada para producción.
+
+En los paquetes del sistema la etapa se escribe con tilde, como manda Debian
+(`0.1.0~alpha2`), para que la versión estable `0.1.0` siempre se instale como actualización.
 
 ## Basado en Issabel 5
 
