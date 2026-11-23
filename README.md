@@ -140,6 +140,8 @@ TlaniaPBX es una de las piezas del proyecto, que vive en
 seguridad, correo, sistema y más), el motor de telefonía, las voces de Tania y la
 distribución completa con su instalador y su manual.
 
+**Para desarrolladores:** la guía para contribuir está en [CONTRIBUTING.md](CONTRIBUTING.md).
+
 <p align="center">
   <img src="docs/images/divisor-rombos-puntos.webp" alt="" width="820">
 </p>
