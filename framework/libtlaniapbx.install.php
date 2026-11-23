@@ -23,6 +23,16 @@
  * $dryrun = false;
  */
 
+// install_amp no hace bootstrap, así que gettextinc.php (que define __()) no está cargado; las
+// clases que usa (tlaniapbx_conf) llaman a __() en sus mensajes de validación. Sin esta versión sin
+// traducción, un ajuste importado que no valida (valor vacío con emptyok=0) era un error fatal en
+// lugar de un estado registrado (T18.5 D1). En la GUI gettextinc.php ya se cargó y se respeta.
+if (!function_exists('__')) {
+    function __($msgid) {
+        return $msgid;
+    }
+}
+
 function upgrade_all($version) {
 
     // **** Leer el directorio upgrades/

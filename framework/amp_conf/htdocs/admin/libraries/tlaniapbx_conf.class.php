@@ -1116,6 +1116,9 @@ class tlaniapbx_conf {
       //       V
     case CONF_TYPE_TEXT:
       if ($value == '' && !$emptyok) {
+        // el valor vacío se conserva tal cual (antes $ret quedaba sin definir y una fila
+        // importada pasaba a NULL); set_conf_values() no lo guarda porque emptyok=0
+        $ret = $value;
         $this->_last_update_status['validated'] = false;
         $this->_last_update_status['msg'] = __("Empty value not allowed for this field");
       } else if ($options != '' && $value != '') {
