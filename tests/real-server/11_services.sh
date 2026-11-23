@@ -34,6 +34,19 @@ req() { local label=$1 exp=$2; shift 2; local before; before=$(count_logs)
   if [ ${#p[@]} -eq 0 ]; then pass "$label"; else fail "$label — ${p[*]}"; fi; }
 expect() { local label=$1; shift; if "$@"; then pass "$label"; else fail "$label"; fi; }
 has() { grep -aq -- "$1" $OUT; }
+# restore_wait MODULE-URL SECONDS: the GUI restore runs detached (tlania-system FX-64), so its result
+# comes from the JSON endpoint the page polls (backup.tpl: GET action=restore_status&rawmode=yes with
+# the session cookie). Polls until a final state; prints "ok", "<state>: <answer>" for failed/none,
+# or the timeout with the last answer. A non-JSON answer or state "unknown" (web server restarting
+# during the restore) is retried until the deadline, as the page does.
+restore_wait() { local url="$1&action=restore_status&rawmode=yes" end=$((SECONDS + $2)) st; : > $W6/rs.json
+  while [ $SECONDS -lt $end ]; do
+    curl -sk -b $jar -c $jar -o $W6/rs.json --max-time 20 "$url"
+    st=$(grep -aoE '"state":"[a-z]+"' $W6/rs.json | head -1 | cut -d'"' -f4)
+    case $st in ok) echo ok; return 0 ;; failed|none) echo "$st: $(head -c 300 $W6/rs.json | tr '\n' ' ')"; return 1 ;; esac
+    sleep 2
+  done
+  echo "no final state after $2 s (last answer, $(stat -c %s $W6/rs.json) bytes: $(head -c 200 $W6/rs.json | tr '\n' ' '))"; return 1; }
 Ux() { echo "$base/index.php?menu=$1${2:+&$2}"; }
 jsonok() { python3 -c "import json,sys; d=json.load(open('$OUT')); sys.exit(0 if $1 else 1)"; }
 secst() { req "csrf page $1" 200 "$(Ux $1)"; ST=$(grep -aoE 'var sec_csrf = "[a-f0-9]{64}"' $OUT | grep -oE '[a-f0-9]{64}'); [ -n "$ST" ]; }
@@ -241,7 +254,9 @@ s_backup() {
   req "restore: form" 200 "$BR" --data "submit_restore[$BK]=Restore"
   local rsts0; rsts0=$(my -e "select count(*) from mysql.user where user like 'tlania\\_rst\\_%'")
   req "restore: asterisk database only" 200 "$BR" --data "process=Process&option_url=restore&backup_file=$BK&as_db=on"
-  expect "restore: Restore Complete!" has 'Restore Complete!\|restauración Completado!'
+  expect "restore: started (the page polls restore_status)" has 'id="restore_status"'
+  local rr; rr=$(restore_wait "$BR" 900)
+  if [ "$rr" = ok ]; then pass "restore: complete (restore_status state ok)"; else fail "restore: complete (restore_status state ok) — $rr"; fi
   local i; for i in $(seq 1 60); do asterisk -rx 'core show uptime' >/dev/null 2>&1 && break; sleep 1; done
   suma=$(ck)
   expect "restore: asterisk tables identical (CHECKSUM TABLE)" test "$suma" = "$sumb"

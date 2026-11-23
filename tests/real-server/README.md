@@ -110,7 +110,7 @@ en el script cuando la capa no tiene clave para él. Sin Tlania instalado (la ba
 | `vm.sh:26` | `uac_call.xml` de la etapa 03 no se subía (estaba en el servidor de referencia) | `vm.sh` lo sube desde `tests/sipp/` a `t45/xml/` | — |
 | `vm.sh:43` | Etapa 10 = `10_selinux.sh` | `10_platform.sh` | `OS` |
 | `00_start.sh:6` | `grep -c denied /var/log/audit/audit.log` | Marca de inicio también en el journal (`logger -t tlania-battery`); cuenta informativa de `apparmor="DENIED"` en `journalctl -k -b` y en `audit.log` si existe | `OS`; el control de acceso obligatorio no es una clave de la capa (D32: AppArmor tal como lo entrega Debian) |
-| `03_call_cdr_recording.sh:18` | `ls -Z` de la grabación (informativo) | No se imprime | `OS` (solo en EL) |
+| `03_call_cdr_recording.sh:22` | `ls -Z` de la grabación (informativo) | No se imprime | `OS` (solo en EL) |
 | `10_selinux.sh:4-5` | AVC/USER_AVC de `/var/log/audit/audit.log` desde la marca, agrupados por contexto | Registros `apparmor="DENIED"` en `journalctl -k --since @marca` y, con auditd instalado, en `audit.log` desde la marca, agrupados por perfil y operación; en un contenedor sin auditd la cuenta queda como `SKIP` visible | `OS`; D32 |
 | `10_selinux.sh:4` | La ventana leía el campo de los milisegundos (`awk -F'[(:.]'`, `$3`), así que nunca entraba ninguna denegación | Las dos plataformas toman la época de `msg=audit(ÉPOCA.ms:serie)` | — (defecto de EL corregido también allí) |
 | `10_selinux.sh:6` | `getenforce` | AppArmor habilitado en `/sys/module/apparmor/parameters/enabled` (`FAIL` en un servidor, `SKIP` en un contenedor) y resumen de modos de `aa-status` o de `/sys/kernel/security/apparmor/profiles` | `OS`; D32 |

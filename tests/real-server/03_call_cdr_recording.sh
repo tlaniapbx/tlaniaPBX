@@ -5,12 +5,16 @@
 for e in 7902 7903 7907; do online $e && echo "online $e" || echo "NOT online $e"; done
 LOG0=$(logmark); T0=$(date '+%F %T')
 rc=$(scall uac_call.xml 7901 7902)
-sleep 2
-cdr=$(cdrq "SELECT CONCAT_WS('|',src,dst,disposition,billsec,dstchannel,recordingfile,uniqueid,linkedid) FROM cdr WHERE calldate>='$T0' AND src='7901' AND dst='7902' ORDER BY calldate DESC LIMIT 1")
+# Asterisk writes the CDR row after the hangup, and later on a loaded host: poll for it (bounded)
+# instead of reading it after a fixed pause
+cdr_row() { cdr=$(cdrq "SELECT CONCAT_WS('|',src,dst,disposition,billsec,dstchannel,recordingfile,uniqueid,linkedid) FROM cdr WHERE calldate>='$T0' AND src='7901' AND dst='7902' ORDER BY calldate DESC LIMIT 1"); [ -n "$cdr" ]; }
+cdr=""; wait_until 30 cdr_row || echo "no CDR row for 7901->7902 after 30 s"
 echo "cdr: $cdr"
 IFS='|' read -r _ _ disp bs dch rf _ lid <<< "$cdr"
 check "CALL 7901->7902 answered (sipp rc=$rc) CDR ANSWERED billsec>0 dstchannel PJSIP/7902" "$([ "$rc" = 0 ] && [ "$disp" = ANSWERED ] && [ "${bs:-0}" -gt 0 ] && [[ "$dch" == PJSIP/7902-* ]] && echo 0 || echo 1)" "$cdr; $(tail -2 $W/call_7901.log|tr '\n' ' ')"
-cel=$(cdrq "SELECT GROUP_CONCAT(DISTINCT eventtype ORDER BY id) FROM cel WHERE linkedid='$lid'")
+# LINKEDID_END is the last CEL event of the call: wait for it the same way
+cel_done() { cel=$(cdrq "SELECT GROUP_CONCAT(DISTINCT eventtype ORDER BY id) FROM cel WHERE linkedid='$lid'"); echo "$cel" | grep -q LINKEDID_END; }
+cel=""; [ -n "$lid" ] && wait_until 30 cel_done
 check "CEL events for linkedid $lid" "$(echo "$cel" | grep -q CHAN_START && echo "$cel" | grep -q ANSWER && echo "$cel" | grep -q BRIDGE_ENTER && echo "$cel" | grep -q LINKEDID_END && echo 0 || echo 1)" "cel='$cel'"
 f=$(find /var/spool/asterisk/monitor -name "$rf" -newermt "$T0" 2>/dev/null | head -1)
 sz=$(stat -c %s "$f" 2>/dev/null || echo 0)
