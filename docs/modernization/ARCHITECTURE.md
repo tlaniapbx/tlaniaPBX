@@ -1,6 +1,6 @@
 # ARCHITECTURE — arquitectura actual de TlaniaPBX (modernización Tlania)
 
-Repo: `tlaniapbx/tlaniaPBX` (fork privado del IssabelFoundation; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: Fases 1–4 completas (SEC-1..22, TD-1..52), Fase 6 runtime parcialmente verificada (TEST_RESULTS.md).
+Repo: `tlaniapbx/tlaniaPBX` (derivado de IssabelFoundation/issabelPBX; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: Fases 1–4 completas (SEC-1..22, TD-1..52), Fase 6 runtime parcialmente verificada (TEST_RESULTS.md).
 
 ## 1. Capas del sistema
 
