@@ -3,7 +3,7 @@ Upstream-Name: tlaniaPBX
 Upstream-Contact: Evert Daniel Romero Garrido <taniapbx@gmail.com>
 Source: https://github.com/tlaniapbx/tlaniaPBX
 Comment: Generated from LICENSE, NOTICE and THIRD_PARTY.md of the repository (R10).
- License of the component (RPM License field kept): GPL-2.0-or-later AND
+ License of the component: GPL-2.0-or-later AND
  GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only.
  Module headers of the FreePBX 2.x lineage are GPL-2.0-or-later; files of the Issabel Foundation
  are GPL-3.0-or-later; several modules carry their own LICENSE file.
@@ -19,7 +19,7 @@ Copyright: 2026 Evert Daniel Romero Garrido
            Issabel Foundation and contributors
            PaloSanto Solutions S.A.
            FreePBX 2.x authors
-License: GPL-2.0-or-later AND GPL-3.0-or-later
+License: GPL-2.0-or-later and GPL-3.0-or-later
 
 Files: callforward/* sipsettings/* userman/*
 Copyright: FreePBX 2.x authors
@@ -62,7 +62,7 @@ License: GPL-2.0-or-later
 
 Files: framework/amp_conf/agi-bin/phpagi.php superfecta/agi/phpagi.php
 Copyright: 2003-2005 Matthew Asham, David Eder
-License: LGPL-2.1
+License: LGPL-2.1-only
 
 Files: framework/amp_conf/agi-bin/phpagi-asmanager.php superfecta/agi/phpagi-asmanager.php
 Copyright: 2003-2005 Matthew Asham, David Eder
@@ -72,7 +72,7 @@ License: GPL-2.0-or-later
 
 Files: framework/amp_conf/htdocs/admin/libraries/php-asmanager.php
 Copyright: 2004 Matthew Asham
-License: GPL-2.0
+License: GPL-2.0-only
 
 Files: dashboard/phpsysinfo/*
 Copyright: phpSysInfo authors
@@ -80,7 +80,7 @@ License: GPL-2.0-or-later
 
 Files: superfecta/includes/rain.tpl.class.php
 Copyright: the RainTPL authors (file header)
-License: LGPL-3.0
+License: LGPL-3.0-only
 
 Files: superfecta/includes/pear/Net/*
 Copyright: Laurent Laville (file header)
@@ -89,7 +89,7 @@ License: BSD-3-Clause
 Files: announcement/agi-bin/picotts.agi
 Copyright: 2011-2015 Lefteris Zafiris
            2015 Steven Mirabito
-License: GPL-2.0
+License: GPL-2.0-only
 
 Files: framework/amp_conf/htdocs/admin/assets/js/jquery-*.min.js framework/amp_conf/htdocs/admin/assets/js/jquery-migrate-3.4.0.js
        framework/amp_conf/htdocs/admin/assets/js/chosen.jquery.js framework/amp_conf/htdocs/admin/assets/css/chosen*
@@ -115,10 +115,12 @@ License: Expat
 Files: framework/amp_conf/htdocs/admin/assets/js/jquery.cookie.js framework/amp_conf/htdocs/admin/assets/js/jquery.hotkeys.js
        framework/amp_conf/htdocs/admin/assets/js/menu.js */assets/js/jquery.form.js
 Copyright: Klaus Hartl, John Resig, Michael Lang and the jQuery Form authors (file headers)
-License: Expat or GPL-2.0
- Dual licensed; this package uses it under the Expat license.
+License: Expat or GPL-2.0-only
+ Dual licensed; this package uses it under the Expat license. jquery.hotkeys.js
+ names the GPL version 2; jquery.cookie.js, menu.js and jquery.form.js name the GPL
+ without a version, which allows version 2.
 
-License: GPL-2.0
+License: GPL-2.0-only
  On Debian systems, the complete text of the GNU General Public License
  version 2 can be found in /usr/share/common-licenses/GPL-2.
 
@@ -138,11 +140,11 @@ License: AGPL-3.0-only
  The complete text of the GNU Affero General Public License version 3 ships
  as the LICENSE file of each of these modules in /usr/src/tlaniaPBX.
 
-License: LGPL-2.1
+License: LGPL-2.1-only
  On Debian systems, the complete text of the GNU Lesser General Public
  License version 2.1 can be found in /usr/share/common-licenses/LGPL-2.1.
 
-License: LGPL-3.0
+License: LGPL-3.0-only
  On Debian systems, the complete text of the GNU Lesser General Public
  License version 3 can be found in /usr/share/common-licenses/LGPL-3.
 
