@@ -49,21 +49,21 @@ show() {
 	  pkg_has tlania-none && echo "none=yes" || echo "none=no" ) 2>&1
 }
 
+# lib.sh lists the FPM master log by a glob (php*-fpm.log): it expands on a host that has one
+phpfpm=$(printf '%s ' /var/log/php*-fpm.log); phpfpm=${phpfpm% }
 out=$(show "$tmp/debian" "$PSH" "$tmp/custom.conf")
 want="OS=debian
 MAILLOG=/x/mail.log
 WEBMAIL_PKG=roundcube
 CYR_MBOXLIST=/x/cyrus/bin/ctl_mboxlist
 CYR_QUOTA=/x/cyrus/bin/quota
-WEBLOGS=/var/log/tlania-php/error.log /var/log/php*-fpm.log /x/apache/error.log /var/log/asterisk/tlaniapbx.log
+WEBLOGS=/var/log/tlania-php/error.log $phpfpm /x/apache/error.log /var/log/asterisk/tlaniapbx.log
 TFTP_ROOT=/x/tftp
 roundcube=yes
 none=no"
 [ "$out" = "$want" ] && rc_check=0 || rc_check=1
 check "Debian with the platform layer: names come from the layer data" "$rc_check" "$out"
 
-# lib.sh lists the FPM master log by a glob (php*-fpm.log): it expands on a host that has one
-phpfpm=$(printf '%s ' /var/log/php*-fpm.log); phpfpm=${phpfpm% }
 out=$(show "$tmp/debian" "$PSH")
 want="OS=debian
 MAILLOG=/var/log/mail.log
