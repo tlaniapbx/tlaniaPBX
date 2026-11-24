@@ -236,6 +236,10 @@ got=$(run_engine chown_asterisk ASTETCDIR=/etc AMPWEBROOT=/ ASTVARLIBDIR=/var AS
 outside=$(printf '%s\n' "$got" | grep -E '^(chown|chmod)\|' | grep -vE '\|(/etc/amportal\.conf|/etc/tlaniapbx\.conf|/etc/odbc\.ini|/var/lib/php/session|/dev/[A-Za-z0-9]+)\|$')
 [ -z "$outside" ]
 check "chown_asterisk: ASTETCDIR=/etc, AMPWEBROOT=/, /var, /usr, symlinked admin -> /etc: no chown/chmod as root" $? "$outside"
+# /etc/dahdi/modules and /etc/wanpipe are read by root (modprobe, wanrouter): never handed to the
+# web user; only /etc/dahdi/system.conf goes to asterisk, through the dahdiconfig hook
+! grep -nE '^[^#]*chown[^#]*/etc/(dahdi|wanpipe)' "$engine"
+check "the engine never hands /etc/dahdi or /etc/wanpipe to the web user (root reads them)" $? "$(grep -nE 'chown[^#]*/etc/(dahdi|wanpipe)' "$engine")"
 grep -q "outside the TlaniaPBX directories" "$tmp/err"
 check "chown_asterisk: refused paths are reported on stderr" $?
 : >"$tmp/map"

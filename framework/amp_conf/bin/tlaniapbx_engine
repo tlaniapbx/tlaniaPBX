@@ -584,9 +584,8 @@ chown_asterisk() {
 	[ -e /dev/mISDN ] && chown -R -- "$_ca_dev" /dev/mISDN
 	[ -e /dev/dsp ] && chown -R -- "$_ca_dev" /dev/dsp
 	
-	# Si existen directorios de hardware, asignarles el propietario correcto para que los módulos puedan crear las configuraciones
-	[ -e /etc/dahdi ] && chown -R -- "$_ca_webown" /etc/dahdi
-	[ -e /etc/wanpipe ] && chown -R -- "$_ca_webown" /etc/wanpipe
+	# /etc/dahdi and /etc/wanpipe stay root's: root reads them (modprobe reads /etc/dahdi/modules,
+	# wanrouter its configs); the dahdiconfig hook hands only /etc/dahdi/system.conf to asterisk
 
 	# Si hay un archivo odbc.ini, asegurar que podamos modificarlo
 	[ -e /etc/odbc.ini ] && chown -h -- "$_ca_webown" /etc/odbc.ini

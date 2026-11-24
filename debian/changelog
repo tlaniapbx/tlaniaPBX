@@ -1,3 +1,12 @@
+tlaniapbx (2.12.0.35) trixie; urgency=medium
+
+  * tlaniapbx_engine chown no longer hands /etc/dahdi and /etc/wanpipe to the
+    web user: root reads them (modprobe reads /etc/dahdi/modules), so the web
+    user could choose the kernel modules root loads. The dahdiconfig hook
+    keeps handing only /etc/dahdi/system.conf to asterisk.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Tue, 24 Nov 2026 07:51:17 +0000
+
 tlaniapbx (2.12.0.34) trixie; urgency=medium
 
   * debian/copyright: the music on hold in tgzassets/moh is the opsound set,
