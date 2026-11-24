@@ -62,13 +62,15 @@ none=no"
 [ "$out" = "$want" ] && rc_check=0 || rc_check=1
 check "Debian with the platform layer: names come from the layer data" "$rc_check" "$out"
 
+# lib.sh lists the FPM master log by a glob (php*-fpm.log): it expands on a host that has one
+phpfpm=$(printf '%s ' /var/log/php*-fpm.log); phpfpm=${phpfpm% }
 out=$(show "$tmp/debian" "$PSH")
 want="OS=debian
 MAILLOG=/var/log/mail.log
 WEBMAIL_PKG=roundcube
 CYR_MBOXLIST=/usr/lib/cyrus/bin/ctl_mboxlist
 CYR_QUOTA=/usr/lib/cyrus/bin/quota
-WEBLOGS=/var/log/tlania-php/error.log /var/log/php*-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log
+WEBLOGS=/var/log/tlania-php/error.log $phpfpm /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log
 TFTP_ROOT=/srv/tftp"
 [ "$(printf '%s\n' "$out" | head -7)" = "$want" ] && rc_check=0 || rc_check=1
 check "Debian with the shipped debian13.conf: the same values as before" "$rc_check" "$out"
