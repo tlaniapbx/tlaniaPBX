@@ -1,15 +1,15 @@
 # Paso 11: troncal PJSIP con un gateway FXO Grandstream GXW410x
 
 Prueba con un gateway real: Grandstream **GXW410x** (4 líneas FXO, firmware
-1.4.1.5) en `172.16.20.160`. Su cuenta 1 (`trunk1`) da servicio a otra central
-(`172.16.20.1`) y **no se toca**; la cuenta 2 (`trunk2`, canal/línea 2) se registra
-en el Tlania nuevo (`172.16.20.122`, interfaz `ens19`).
+1.4.1.5) en `<gateway>`. Su cuenta 1 (`trunk1`) da servicio a otra central
+(`<production-pbx>`) y **no se toca**; la cuenta 2 (`trunk2`, canal/línea 2) se registra
+en el Tlania nuevo (`<lab-vm-2>`, interfaz `ens19`).
 
 ## Configuración de partida (chan_sip, en la otra central)
 
 ```
-type=friend          username=trunk1   host=172.16.20.160
-fromuser=trunk1      fromdomain=172.16.20.160   context=from-pstn
+type=friend          username=trunk1   host=<gateway>
+fromuser=trunk1      fromdomain=<gateway>   context=from-pstn
 dtmfmode=rfc2833     canreinvite=no    transport=udp   qualify=yes
 insecure=port,invite disallow=all      allow=ulaw&alaw&gsm
 nat=yes              directmedia=no
@@ -28,7 +28,7 @@ nat=yes              directmedia=no
 | `directmedia=no` / `canreinvite=no` | Direct Media | `no` |
 | `allow=ulaw&alaw&gsm` | Codecs | ulaw, alaw, gsm |
 | `qualify=yes` | Qualify Frequency | `60` |
-| `fromuser` / `fromdomain` | From User / From Domain | `trunk2` / `172.16.20.160` |
+| `fromuser` / `fromdomain` | From User / From Domain | `trunk2` / `<gateway>` |
 | `host=` | SIP Server | (vacío: el gateway se registra) |
 
 Luego **Apply Config**. Verificación:
@@ -57,7 +57,7 @@ Ahora esa sección no se genera (con `match` se mantiene).
 
 Respaldo previo de las páginas de configuración (`config_a2*.htm`,
 `config_ch_uid.htm`). Valores originales de la cuenta 2: activa, `SIP Server` y
-`Outbound Proxy` = `172.16.20.1`, usuario y autenticación `trunk2`.
+`Outbound Proxy` = `<production-pbx>`, usuario y autenticación `trunk2`.
 
 Cambios (solo estos campos; en el formulario de usuarios están las contraseñas de
 las 4 cuentas, que la página muestra vacías, y enviarlo completo borraría la de la
@@ -65,23 +65,23 @@ cuenta 1):
 
 | Página | Campo | Valor |
 |---|---|---|
-| Accounts → Account 2 | `P402` SIP Server | `172.16.20.122` |
-| Accounts → Account 2 | `P403` Outbound Proxy | `172.16.20.122` |
+| Accounts → Account 2 | `P402` SIP Server | `<lab-vm-2>` |
+| Accounts → Account 2 | `P403` Outbound Proxy | `<lab-vm-2>` |
 | Accounts → SIP User ID | `P3121` Authenticate Password (cuenta 2) | contraseña de `trunk2` |
 
 ```sh
-curl -c j -b j --data-urlencode P2@archivo_clave_admin --data Login=Login --data gnkey=0b82 http://172.16.20.160/dologin.htm
-curl -b j -e http://172.16.20.160/config_a2.htm --data P402=172.16.20.122 --data P403=172.16.20.122 \
-     --data gnkey=0b82 http://172.16.20.160/update.htm
-curl -b j -e http://172.16.20.160/config_ch_uid.htm --data-urlencode P3121@archivo_clave_trunk2 \
-     --data gnkey=0b82 http://172.16.20.160/update.htm
+curl -c j -b j --data-urlencode P2@archivo_clave_admin --data Login=Login --data gnkey=0b82 http://<gateway>/dologin.htm
+curl -b j -e http://<gateway>/config_a2.htm --data P402=<lab-vm-2> --data P403=<lab-vm-2> \
+     --data gnkey=0b82 http://<gateway>/update.htm
+curl -b j -e http://<gateway>/config_ch_uid.htm --data-urlencode P3121@archivo_clave_trunk2 \
+     --data gnkey=0b82 http://<gateway>/update.htm
 ```
 
-Comprobado después: cuenta 1 sigue en `172.16.20.1`; cuenta 2 en `172.16.20.122`.
+Comprobado después: cuenta 1 sigue en `<production-pbx>`; cuenta 2 en `<lab-vm-2>`.
 
 El GXW410x (firmware 1.4.1.5) **no aplica los cambios de una cuenta SIP hasta
 reiniciarse**: sin reinicio no envía ningún REGISTER al servidor nuevo
-(`tcpdump -n -i ens19 udp port 5060 and host 172.16.20.160` → 0 paquetes).
+(`tcpdump -n -i ens19 udp port 5060 and host <gateway>` → 0 paquetes).
 
 ## Prueba de marcado sin reiniciar el gateway (2026-11-18)
 
@@ -91,20 +91,20 @@ GXW4104 (HW 2.3) 1.4.1.5`). Mientras la cuenta 2 no se registra, Asterisk puede
 llamar a esa cuenta con la URI explícita, usando la configuración de la troncal:
 
 ```sh
-asterisk -rx "pjsip set logger host 172.16.20.160"
-asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@172.16.20.160:5062 application Playback hello-world"
+asterisk -rx "pjsip set logger host <gateway>"
+asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@<gateway>:5062 application Playback hello-world"
 ```
 
 Resultado:
 
 ```
-INVITE sip:5550100@172.16.20.160:5062 SIP/2.0
+INVITE sip:5550100@<gateway>:5062 SIP/2.0
 SIP/2.0 100 Trying
 SIP/2.0 180 Ringing
 SIP/2.0 200 OK
 PJSIP/trunk2-00000000 answered
 Playing 'hello-world.gsm'
-BYE sip:trunk2@172.16.20.160:5062 SIP/2.0
+BYE sip:trunk2@<gateway>:5062 SIP/2.0
 SIP/2.0 200 OK
 ```
 
@@ -114,17 +114,17 @@ del gateway funciona desde el Tlania nuevo sin tocar la cuenta 1.
 ## Reinicio del gateway y registro
 
 Con autorización (corta la cuenta 1 durante el reinicio): Maintenance → Reboot, o
-`curl -b j http://172.16.20.160/rs.htm`. A los ~28 s:
+`curl -b j http://<gateway>/rs.htm`. A los ~28 s:
 
 ```
 asterisk -rx "pjsip show contacts"
-  Contact:  trunk2/sip:trunk2@172.16.20.160:5062   Avail   2.189
+  Contact:  trunk2/sip:trunk2@<gateway>:5062   Avail   2.189
 asterisk -rx "pjsip show endpoint trunk2"
  Endpoint:  trunk2   Not in use   0 of inf
 ```
 
 El estado del gateway muestra `Account 2 "trunk2" Registered: Yes`; la cuenta 1
-sigue como estaba (apunta a `172.16.20.1`, que la usa sin registro).
+sigue como estaba (apunta a `<production-pbx>`, que la usa sin registro).
 
 ## Prueba de audio en ambos sentidos (eco, 60 s, grabada)
 
@@ -146,7 +146,7 @@ exten => s,1,Answer()
 
 ```sh
 asterisk -rx "dialplan reload"
-asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@172.16.20.160:5062 extension s@tlania-test-echo"
+asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@<gateway>:5062 extension s@tlania-test-echo"
 asterisk -rx "pjsip show channelstats"      # durante la llamada
 ```
 
@@ -171,11 +171,11 @@ Settings → Unconditional Call Forward to VoIP**:
 | Campo | Original | Nuevo |
 |---|---|---|
 | User ID (`P3607`) | `ch1-4:400;` | sin cambio (las entrantes llegan al DID `400`) |
-| SIP Server (`P3306`) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = 172.16.20.1) | `ch1:p1;ch2:p2;ch3-4:p1;` (solo la línea 2 a la cuenta 2 = Tlania) |
+| SIP Server (`P3306`) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = <production-pbx>) | `ch1:p1;ch2:p2;ch3-4:p1;` (solo la línea 2 a la cuenta 2 = Tlania) |
 | SIP Destination Port (`P3307`) | `ch1-4:5060;` | sin cambio |
 
 Se envía solo `P3306` y se reinicia el gateway (corta la cuenta 1 durante el
-reinicio). Las líneas 1, 3 y 4 siguen entrando a 172.16.20.1.
+reinicio). Las líneas 1, 3 y 4 siguen entrando a <production-pbx>.
 
 ### Tlania: ruta entrante
 
@@ -184,25 +184,25 @@ grabación `Force`, destino **Feature Code Admin → Echo Test <*43>**.
 
 ### Las INVITE del gateway no traen el usuario de la troncal: Match por IP
 
-Primer intento: el gateway envía `INVITE sip:400@172.16.20.122` con
+Primer intento: el gateway envía `INVITE sip:400@<lab-vm-2>` con
 `From: <sip:unknown@...>` (el número de quien llama, aquí desconocido), no
 `trunk2`. PJSIP no puede asociar ese INVITE a la troncal (no coincide el usuario y
 la troncal no tenía identificación por IP), lo atiende el endpoint artificial y
 responde `401 Unauthorized` sin fin:
 
 ```
-INVITE sip:400@172.16.20.122 SIP/2.0
+INVITE sip:400@<lab-vm-2> SIP/2.0
 SIP/2.0 401 Unauthorized        (x3)
-NOTICE res_pjsip/pjsip_distributor.c: Request 'INVITE' from '<sip:unknown@172.16.20.122>' failed for '172.16.20.160:5062'
+NOTICE res_pjsip/pjsip_distributor.c: Request 'INVITE' from '<sip:unknown@<lab-vm-2>>' failed for '<gateway>:5062'
 ```
 
 Es el equivalente de `insecure=port,invite` + `host=` de chan_sip. En la troncal
-PJSIP: **Match (Permit) = `172.16.20.160`** (la IP del gateway). Se genera la
+PJSIP: **Match (Permit) = `<gateway>`** (la IP del gateway). Se genera la
 sección `identify` y la INVITE entra a `trunk2` (que sigue pidiendo la clave del
 registro: el gateway responde al desafío con `username="trunk2"`).
 
 ```sh
-asterisk -rx "pjsip show identify trunk2"     # match : 172.16.20.160/255.255.255.255
+asterisk -rx "pjsip show identify trunk2"     # match : <gateway>/255.255.255.255
 ```
 
 ### Resultado (2026-11-18 22:36, llamada desde un celular al 5550101)
@@ -225,14 +225,14 @@ valores del respaldo inicial, y el gateway se reinició para aplicarlos:
 
 | Campo | Valor restaurado |
 |---|---|
-| `P3306` (SIP Server de las entrantes) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = 172.16.20.1) |
-| `P402` / `P403` (cuenta 2: SIP Server / Outbound Proxy) | `172.16.20.1` |
+| `P3306` (SIP Server de las entrantes) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = <production-pbx>) |
+| `P402` / `P403` (cuenta 2: SIP Server / Outbound Proxy) | `<production-pbx>` |
 
 Estado después del reinicio: cuenta 1 `trunk1` y cuenta 2 `trunk2` sin registro,
 como al principio. La contraseña de autenticación de la cuenta 2 (`P3121`) no se pudo
 restaurar porque el gateway no la muestra; queda la que se usó con Tlania (la cuenta
-2 nunca estuvo registrada en 172.16.20.1).
+2 nunca estuvo registrada en <production-pbx>).
 
 En Tlania la troncal `trunk2` y la ruta entrante DID 400 siguen configuradas; el
 contacto registrado expira solo y la troncal queda no disponible hasta que el gateway
-vuelva a apuntar a 172.16.20.122.
+vuelva a apuntar a <lab-vm-2>.

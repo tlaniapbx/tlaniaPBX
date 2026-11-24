@@ -119,8 +119,8 @@ check('receive trunk without server: no identify section', strpos($conf, "[gw]\n
 check('receive trunk without server: endpoint, aor and auth still generated',
 	section($conf, 'gw', 'endpoint') !== '' && section($conf, 'gw', 'aor') !== '' && section($conf, 'gw', 'auth') !== '', $conf);
 $conf = trunk_conf('gw2', array('authentication' => 'inbound', 'registration' => 'receive', 'server' => '',
-	'match' => '172.16.20.160', 'username' => 'gw2', 'secret' => 'x', 'context' => 'from-pstn'));
-check('receive trunk with an explicit match keeps its identify', strpos(section($conf, 'gw2', 'identify'), 'match=172.16.20.160') !== false, $conf);
+	'match' => '192.0.2.10', 'username' => 'gw2', 'secret' => 'x', 'context' => 'from-pstn'));
+check('receive trunk with an explicit match keeps its identify', strpos(section($conf, 'gw2', 'identify'), 'match=192.0.2.10') !== false, $conf);
 
 check('no PHP warnings/notices/deprecations', $php_messages === 0, "$php_messages message(s)");
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";

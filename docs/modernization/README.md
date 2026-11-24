@@ -4,7 +4,7 @@ Programa de auditoría y modernización integral de tlaniaPBX: AlmaLinux 10 x86_
 
 Autor de la modernización: **Evert Daniel Romero Garrido** ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)). Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto: se conservan las licencias y los avisos de copyright del software original.
 
-Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature doc ODD: `../../odd` no está versionado en el repo — el tracking vive en `/home/desarrollo/github/PBX/odd/tasks/tlaniapbx-modernization.md`; este directorio contiene los entregables obligatorios de la misión (§13).
+Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature doc ODD: `../../odd` no está versionado en el repo — el tracking vive en `~/github/PBX/odd/tasks/tlaniapbx-modernization.md`; este directorio contiene los entregables obligatorios de la misión (§13).
 
 ## Documentos
 

@@ -60,12 +60,12 @@ function has_section($conf, $name, $type)
 }
 
 // como lo manda el formulario de la GUI: usuario y secreto vacíos
-$base = array('registration' => 'none', 'server' => '172.16.20.160', 'context' => 'from-pstn', 'username' => '', 'secret' => '');
+$base = array('registration' => 'none', 'server' => '192.0.2.10', 'context' => 'from-pstn', 'username' => '', 'secret' => '');
 
 $conf = trunk_conf('gwnone', $base + array('authentication' => 'none'));
 check('authentication=none: no auth section is written', !has_section($conf, 'gwnone', 'auth'), $conf);
 check('authentication=none: the endpoint is still written', has_section($conf, 'gwnone', 'endpoint'));
-check('authentication=none: the aor still has the server contact', strpos($conf, 'contact=sip:172.16.20.160') !== false);
+check('authentication=none: the aor still has the server contact', strpos($conf, 'contact=sip:192.0.2.10') !== false);
 check('authentication=none: no empty "password=" is written for it', !preg_match('/^\[gwnone\]\ntype=auth.*?password=\n/ms', $conf));
 
 foreach (array('inbound', 'outbound', 'both') as $a) {

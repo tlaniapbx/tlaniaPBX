@@ -13,7 +13,7 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 
 ### Compatibilidad PHP 8.3–8.5 (PHPCompatibility) — **Verificado (post-fix)**
 
-- Comando: `cd /home/desarrollo/github/PBX && tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary tlaniaPBX`
+- Comando: `cd ~/github/PBX && tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary tlaniaPBX`
 - Nota: `phpcs.xml` trae `testVersion 8.3-8.4` por defecto; la misión fija 8.5 como destino → override explícito 8.3-8.5.
 - Línea base (pre-fix): **3 ERROR + 22 WARNING en 14 archivos** (exit 2) — detalle crudo: `/tmp/tlaniapbx-baseline/phpcompat-detail-8.3-8.5.txt`.
 - Post-fix (2026-11-15): **1 ERROR + 22 WARNING en 13 archivos** (`/tmp/tlaniapbx-baseline/phpcompat-summary-postfix3.txt`):

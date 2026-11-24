@@ -168,9 +168,9 @@ prueba (se guarda la página y luego se busca).
 | Firewall: una regla nueva quedaba después del rechazo final de su cadena y no tenía efecto hasta reordenarla | security 5.0.0-10 y 5.0.0-11: se inserta antes del `REJECT`/`DROP` general de su cadena (uno limitado a una interfaz no cuenta; hallazgo de la revisión de gentle-ai) |
 | Configurador de equipos: "configurar" informaba éxito sin hacer nada si ningún equipo tenía IP conocida | endpointconfig2 5.0.0-7: error "None of the selected endpoints has a known IP address: scan the network first" |
 
-## Teléfono IP real: Grandstream GXP1610 (172.16.20.180)
+## Teléfono IP real: Grandstream GXP1610 (<phone>)
 
-Aprovisionado desde **PBX → Configurador de equipos**: escaneo `172.16.20.180/32`,
+Aprovisionado desde **PBX → Configurador de equipos**: escaneo `<phone>/32`,
 asignación de la extensión de prueba 7904, IP fija y **Configurar**. Resultado: el
 teléfono quedó registrado en Tlania (`pjsip show contacts` → `7904 ... Avail`),
 recibe llamadas (`PJSIP/7904 is ringing` → `answered`) y su configuración apunta al
@@ -184,7 +184,7 @@ Defectos encontrados y corregidos (endpointconfig2 5.0.0-8 a 5.0.0-14, agenda 5.
 
 | Defecto | Corrección |
 |---|---|
-| El escaneo veía el teléfono (`nmap`: `MAC Address: C0:74:AD:77:1A:BE (Grandstream Networks)`) pero lo descartaba: solo se conocía el prefijo `00:0B:82` | Prefijos `C0:74:AD` y `EC:74:D7`; modelos GXP1610/1615/1620/1628/1630 |
+| El escaneo veía el teléfono (`nmap`: `MAC Address: <mac> (Grandstream Networks)`) pero lo descartaba: solo se conocía el prefijo `00:0B:82` | Prefijos `C0:74:AD` y `EC:74:D7`; modelos GXP1610/1615/1620/1628/1630 |
 | Al actualizar el RPM no se aplicaba ninguna actualización de base de datos: `%pre` guarda la versión sin salto de línea y `read -r preversion < archivo \|\| preversion=""` la borraba | Se lee con `$(cat ...)` (también en agenda) |
 | "There is a network scan in progress" / "There is an endpoint configuration in progress" para siempre si la página no seguía el progreso (pestaña cerrada); cancelar no lo limpiaba | El estado se da por terminado cuando el escaneo o la configuración ya acabaron; el registro de la configuración se guarda igual |
 | `HTTP Error 403: Forbidden` al configurar: el firmware 1.0.7.x exige `Referer` en `/cgi-bin/dologin` | Se envía `Referer` |
@@ -192,7 +192,7 @@ Defectos encontrados y corregidos (endpointconfig2 5.0.0-8 a 5.0.0-14, agenda 5.
 
 El teléfono quedó en **Seguridad → Lista blanca** (nota "Test phone GXP1610 (ext
 7904)"): la lista blanca va en nftables antes del bloqueo de fail2ban. Comprobado
-baneándolo a propósito (`fail2ban-client set asterisk banip 172.16.20.180`): sigue
+baneándolo a propósito (`fail2ban-client set asterisk banip <phone>`): sigue
 `Avail` y accesible por HTTP.
 
 Después de estas correcciones: batería B 459/459, SELinux sin rechazos nuevos. Revisión de gentle-ai (con tu consentimiento): security aprobada tras una corrección, endpointconfig2 y agenda aprobadas.
