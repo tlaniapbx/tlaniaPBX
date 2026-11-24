@@ -237,7 +237,8 @@ outside=$(printf '%s\n' "$got" | grep -E '^(chown|chmod)\|' | grep -vE '\|(/etc/
 [ -z "$outside" ]
 check "chown_asterisk: ASTETCDIR=/etc, AMPWEBROOT=/, /var, /usr, symlinked admin -> /etc: no chown/chmod as root" $? "$outside"
 # /etc/dahdi/modules and /etc/wanpipe are read by root (modprobe, wanrouter): never handed to the
-# web user; only /etc/dahdi/system.conf goes to asterisk, through the dahdiconfig hook
+# web user; only /etc/dahdi/system.conf goes to asterisk, through the dahdiconfig hook. Text check
+# only: dahdiconfig_hook_test.sh runs chown_asterisk with the hook and an existing /etc/dahdi
 ! grep -nE '^[^#]*chown[^#]*/etc/(dahdi|wanpipe)' "$engine"
 check "the engine never hands /etc/dahdi or /etc/wanpipe to the web user (root reads them)" $? "$(grep -nE 'chown[^#]*/etc/(dahdi|wanpipe)' "$engine")"
 grep -q "outside the TlaniaPBX directories" "$tmp/err"

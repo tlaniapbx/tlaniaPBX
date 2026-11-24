@@ -1,3 +1,17 @@
+tlaniapbx (2.12.0.36) trixie; urgency=medium
+
+  * postinst configure gives /etc/dahdi and /etc/wanpipe, and everything under
+    them except /etc/dahdi/system.conf, back to root on upgraded systems: up to
+    2.12.0.34 tlaniapbx_engine chown handed them to the web user, and root acts
+    on their content (modprobe reads /etc/dahdi/modules, the dahdi udev scripts
+    source /etc/dahdi/init.conf). Links are changed themselves, never their
+    targets; the engine chown run from the install_amp trigger re-applies the
+    dahdiconfig hook for system.conf.
+  * dahdiconfig_hook_test: runs chown_asterisk with the hook against an existing
+    /etc/dahdi and /etc/wanpipe, and the postinst against an upgraded fake root.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Tue, 24 Nov 2026 07:59:55 +0000
+
 tlaniapbx (2.12.0.35) trixie; urgency=medium
 
   * tlaniapbx_engine chown no longer hands /etc/dahdi and /etc/wanpipe to the

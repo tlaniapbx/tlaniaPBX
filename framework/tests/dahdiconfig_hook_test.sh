@@ -119,6 +119,126 @@ out=$(run_hook 1 start 'stop_asterisk_hook_dahdiconfig; chown_asterisk_hook_dahd
 check "module not installed (no DAHDIEXEC): start/stop/chown do nothing" $? "out: $out
   log: $(cat "$tmp/chown.log" 2>&1)"
 
+# --- chown_asterisk del motor con el hook real: /etc/dahdi y /etc/wanpipe siguen siendo de root
+# Se ejecuta chown_asterisk de tlaniapbx_engine (funciones extraídas, como en
+# install_privilege_test.sh) con el hook cargado, comandos chown/chmod/find simulados y un
+# /etc/dahdi y /etc/wanpipe que existen: como root (CI) se crean de verdad si faltan y se
+# borran después; como usuario normal, en un espacio de nombres de usuario y montaje con /etc
+# cubierto por un overlay. Ninguna llamada puede tocar /etc/dahdi, /etc/wanpipe ni nada debajo,
+# salvo el "chown -h asterisk:asterisk /etc/dahdi/system.conf" del hook.
+engine="${IPBX_TEST_ENGINE:-$here/../amp_conf/bin/tlaniapbx_engine}"
+fns="$tmp/fns.sh"; : >"$fns"
+for f in ipbx_owned_path ipbx_owner_name_ok ipbx_chown_r ipbx_chmod_r ipbx_chown_h chown_asterisk call_hook; do
+	sed -n "/^$f() {\$/,/^}\$/p" "$engine" >>"$fns"
+done
+grep -q '^chown_asterisk() {$' "$fns" && grep -q '^call_hook() {$' "$fns"
+check "engine: chown_asterisk and call_hook defined" $?
+estub="$tmp/estub"; mkdir -p "$estub"
+for c in chown chmod find mv mkdir; do
+	printf '#!/bin/sh\nprintf "%%s|" %s "$@" >>"$STUBLOG"\necho >>"$STUBLOG"\n' "$c" >"$estub/$c"
+done
+printf '#!/bin/sh\necho /var/lib/php/session\n' >"$estub/php"
+# readlink -f de las rutas de los ajustes: la ruta sin barras finales (no existen aquí)
+printf '#!/bin/bash\np=${!#}\nwhile [ "${#p}" -gt 1 ] && [ "${p%%/}" != "$p" ]; do p=${p%%/}; done\necho "$p"\n' >"$estub/readlink"
+chmod 0755 "$estub"/*
+cat >"$tmp/engine_run.sh" <<'EOF'
+# $1: ns (usuario normal: overlay sobre /etc) | root (crea lo que falte y lo borra después)
+if [ "$1" = ns ]; then
+	mkdir -p "$T/up" "$T/work"
+	mount -t overlay overlay -o "lowerdir=/etc,upperdir=$T/up,workdir=$T/work" /etc || { echo "setup: overlay on /etc failed"; exit 3; }
+fi
+dirs="" files=""
+for d in /etc/dahdi /etc/wanpipe; do
+	[ -e "$d" ] || { mkdir "$d" && dirs="$d $dirs"; }
+done
+for f in /etc/dahdi/system.conf /etc/dahdi/modules /etc/dahdi/init.conf /etc/wanpipe/global.conf; do
+	[ -e "$f" ] || { : >"$f" && files="$files $f"; }
+done
+: >"$STUBLOG"
+. "$FNS"
+platform_get() { echo /var/lib/php/session; }
+run_as_asterisk() { printf '%s|' run_as_asterisk "$@" >>"$STUBLOG"; echo >>"$STUBLOG"; }
+ipbx_cd_real() { printf 'cd|%s|' "$1" >>"$STUBLOG"; }
+AMPASTERISKUSER=asterisk AMPASTERISKGROUP=asterisk AMPASTERISKWEBUSER=asterisk AMPASTERISKWEBGROUP=asterisk
+AMPDEVUSER=asterisk AMPDEVGROUP=asterisk TLANIAPBX_CONF=/etc/tlaniapbx.conf
+ASTRUNDIR=/var/run/asterisk ASTETCDIR=/etc/asterisk ASTVARLIBDIR=/var/lib/asterisk ASTDATADIR=/var/lib/asterisk
+ASTLOGDIR=/var/log/asterisk ASTSPOOLDIR=/var/spool/asterisk AMPWEBROOT=/var/www/html AMPBIN=/var/lib/asterisk/bin
+ASTAGIDIR=/var/lib/asterisk/agi-bin IPBXDBUGFILE= IPBX_LOG_FILE= MOHDIR=mohmp3
+DAHDIEXEC=$T/dahdi DAHDISYSTEMLOC=/etc/dahdi/system.conf
+. "$HOOK" chown
+PATH="$T/estub:$PATH" chown_asterisk >/dev/null 2>"$T/engine.err"
+echo "rc=$?"
+# shellcheck disable=SC2086
+{ [ -z "$files" ] || rm -f $files; [ -z "$dirs" ] || rmdir $dirs; }
+cat "$STUBLOG"
+EOF
+if [ "$(id -u)" = 0 ]; then
+	got=$(env T="$tmp" FNS="$fns" HOOK="$hook" STUBLOG="$tmp/engine.log" bash "$tmp/engine_run.sh" root 2>&1)
+else
+	got=$(env T="$tmp" FNS="$fns" HOOK="$hook" STUBLOG="$tmp/engine.log" unshare -r -m bash "$tmp/engine_run.sh" ns 2>&1)
+fi
+[[ $got == rc=0* ]]
+check "engine chown_asterisk with the dahdiconfig hook and an existing /etc/dahdi, /etc/wanpipe: runs (rc=0)" $? "$got"
+printf '%s\n' "$got" | grep -qxF 'chown|-h|asterisk:asterisk|/etc/dahdi/system.conf|'
+check "engine chown_asterisk: the hook hands /etc/dahdi/system.conf to asterisk with chown -h" $? "$got"
+etc_hits=$(printf '%s\n' "$got" | grep -E '\|/etc/(dahdi|wanpipe)(/[^|]*)?\|' |
+	grep -vxF 'chown|-h|asterisk:asterisk|/etc/dahdi/system.conf|')
+[ -z "$etc_hits" ]
+check "engine chown_asterisk: nothing else under /etc/dahdi or /etc/wanpipe changes (root reads them)" $? "$etc_hits"
+
+# --- postinst configure: los sistemas actualizados devuelven /etc/dahdi y /etc/wanpipe a root
+# Hasta 2.12.0.34 el motor daba ambos árboles al usuario web. Un root falso (TLANIA_TEST_ROOT,
+# solo con TLANIA_SCRIPTLET_TEST=1) donde todo es de un usuario no root (uid 1000, "asterisk")
+# debe acabar de root, salvo system.conf; los enlaces cambian ellos mismos, nunca su destino.
+# Como root (CI) se ejecuta directo; como usuario normal con unshare -r --map-auto (necesita
+# /etc/subuid), que da los uid 1.. al espacio de nombres.
+postinst="${IPBX_TEST_POSTINST:-$here/../../debian/tlaniapbx.postinst}"
+cat >"$tmp/postinst_run.sh" <<'EOF'
+set -u
+r=$T/root
+rm -rf "$r"; mkdir -p "$r/etc/dahdi/sub" "$r/etc/wanpipe" "$r/outside" "$T/pbin"
+for f in system.conf init.conf modules sub/x; do echo x >"$r/etc/dahdi/$f"; done
+echo x >"$r/etc/wanpipe/global.conf"; echo x >"$r/outside/target"
+ln -s ../../outside/target "$r/etc/dahdi/link"
+chown -hR 1000:1000 "$r/etc/dahdi" "$r/etc/wanpipe" "$r/outside"
+printf '#!/bin/sh\nexit 0\n' >"$T/pbin/dpkg-trigger"; chmod 0755 "$T/pbin/dpkg-trigger"
+run() { env TLANIA_SCRIPTLET_TEST=1 TLANIA_TEST_ROOT="$r" PATH="$T/pbin:$PATH" sh "$POSTINST" configure 2.12.0.35 2>&1; echo "rc=$?"; }
+echo "== first"; run
+echo "== owners"
+(cd "$r" && find -P etc/dahdi etc/wanpipe outside -printf '%U:%G %p\n' | sort)
+echo "== second"; run
+# los uid del espacio de nombres no son del usuario que borra $tmp
+rm -rf "$r"
+EOF
+if [ "$(id -u)" = 0 ]; then
+	got=$(env T="$tmp" POSTINST="$postinst" bash "$tmp/postinst_run.sh" 2>&1)
+else
+	got=$(env T="$tmp" POSTINST="$postinst" unshare -r --map-auto bash "$tmp/postinst_run.sh" 2>&1)
+fi
+owners=$(printf '%s\n' "$got" | sed -n '/^== owners$/,/^== second$/p' | sed '1d;$d')
+want='0:0 etc/dahdi
+0:0 etc/dahdi/init.conf
+0:0 etc/dahdi/link
+0:0 etc/dahdi/modules
+0:0 etc/dahdi/sub
+0:0 etc/dahdi/sub/x
+0:0 etc/wanpipe
+0:0 etc/wanpipe/global.conf
+1000:1000 etc/dahdi/system.conf
+1000:1000 outside
+1000:1000 outside/target'
+[ "$owners" = "$want" ]
+check "postinst configure: /etc/dahdi and /etc/wanpipe end root's except system.conf; a link's target is not touched" $? "$got"
+first=$(printf '%s\n' "$got" | sed -n '/^== first$/,/^== owners$/p' | sed '1d;$d')
+[ "$(printf '%s\n' "$first" | grep -c .)" = 2 ] && [[ $first == *"given back to root"* ]] && [[ $first == *rc=0 ]]
+check "postinst configure: one log line when it changes something, exit 0" $? "$first"
+second=$(printf '%s\n' "$got" | sed -n '/^== second$/,$p' | sed '1d')
+[ "$second" = rc=0 ]
+check "postinst configure again: nothing to change, silent, exit 0 (idempotent)" $? "$second"
+got=$(env TLANIA_SCRIPTLET_TEST=1 TLANIA_TEST_ROOT="$tmp/empty" PATH="$tmp/pbin:$PATH" sh "$postinst" configure 2.12.0.35 2>&1; echo "rc=$?")
+[ "$got" = rc=0 ]
+check "postinst configure: no /etc/dahdi or /etc/wanpipe, nothing happens" $? "$got"
+
 # --- envoltorio dahdi-service (DAHDIEXEC por defecto, T14.7) ------------------------------
 wrapper="${IPBX_TEST_DAHDI_SERVICE:-$here/../../dahdiconfig/bin/dahdi-service}"
 layer=$(cd "$here/../../.." && pwd)/tlania-config_helpers

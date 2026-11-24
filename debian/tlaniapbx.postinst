@@ -7,8 +7,35 @@
 # Nothing here edits a file of another package.
 set -e
 
+# Up to 2.12.0.34 "tlaniapbx_engine chown" ran chown -R to the web user on /etc/dahdi and
+# /etc/wanpipe. Root acts on their content (modprobe reads /etc/dahdi/modules; the udev scripts
+# of dahdi source /etc/dahdi/init.conf as shell code; wanrouter reads /etc/wanpipe), so give
+# root back both trees, except /etc/dahdi/system.conf: the dahdiconfig hook hands that one file
+# to asterisk (chown -h), and the engine chown that install_amp runs from the trigger below
+# re-applies it. find -P never follows a link, chown -h changes the link itself, and -exec \;
+# runs in pre-order, so a directory is root's before its entries are visited. Idempotent.
+# TLANIA_TEST_ROOT (a fake root) is honoured only with TLANIA_SCRIPTLET_TEST=1
+# (framework/tests/dahdiconfig_hook_test.sh).
+dahdi_config_to_root() {
+    etc_root=
+    if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
+        etc_root=${TLANIA_TEST_ROOT:-}
+    fi
+    changed=0
+    for dir in "$etc_root/etc/dahdi" "$etc_root/etc/wanpipe"; do
+        [ -d "$dir" ] || continue
+        n=$(find -P "$dir" ! -wholename "$etc_root/etc/dahdi/system.conf" \
+            \( ! -user 0 -o ! -group 0 \) -exec chown -h 0:0 {} \; -exec echo changed \; | wc -l)
+        changed=$((changed + n))
+    done
+    if [ "$changed" -gt 0 ]; then
+        echo "tlaniapbx: $changed entries under /etc/dahdi and /etc/wanpipe given back to root (only /etc/dahdi/system.conf stays with asterisk)"
+    fi
+}
+
 case "$1" in
     configure)
+        dahdi_config_to_root
         # first install ($2 empty) and every upgrade or reinstall, as the RPM %posttrans did
         dpkg-trigger --no-await tlaniapbx-install-amp
         ;;

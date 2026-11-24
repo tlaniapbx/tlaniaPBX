@@ -8,7 +8,8 @@
 #    y nadie más puede escribirlos (dahdiconfig_trusted_path), y se ejecuta la ruta resuelta;
 #  - solo /etc/dahdi/system.conf se entrega a asterisk, con chown -h (un enlace
 #    ahí cambia el enlace, nunca su destino). /etc/dahdi/modules (nombres de módulos
-#    que root carga con modprobe), /etc/modprobe.d/dahdi.conf (las líneas "install" ejecutan
+#    que root carga con modprobe), /etc/dahdi/init.conf (los scripts udev de dahdi lo
+#    ejecutan como código shell), /etc/modprobe.d/dahdi.conf (las líneas "install" ejecutan
 #    comandos como root) y /etc/wanpipe/global.conf siguen siendo de root: dárselos a
 #    el usuario web le daría root.
 
@@ -138,7 +139,7 @@ function chown_asterisk_hook_dahdiconfig() {
         return 0
     fi
     local f
-    for f in /etc/dahdi/modules /etc/modprobe.d/dahdi.conf /etc/wanpipe/global.conf; do
+    for f in /etc/dahdi/modules /etc/dahdi/init.conf /etc/modprobe.d/dahdi.conf /etc/wanpipe/global.conf; do
         [ -e "$f" ] && echo "not giving $f to $AMPASTERISKUSER: root acts on its content; edit it as root" >&2
     done
     return 0

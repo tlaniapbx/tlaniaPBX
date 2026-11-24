@@ -585,7 +585,8 @@ chown_asterisk() {
 	[ -e /dev/dsp ] && chown -R -- "$_ca_dev" /dev/dsp
 	
 	# /etc/dahdi and /etc/wanpipe stay root's: root reads them (modprobe reads /etc/dahdi/modules,
-	# wanrouter its configs); the dahdiconfig hook hands only /etc/dahdi/system.conf to asterisk
+	# the dahdi udev scripts source /etc/dahdi/init.conf as shell code, wanrouter reads its
+	# configs); the dahdiconfig hook hands only /etc/dahdi/system.conf to asterisk
 
 	# Si hay un archivo odbc.ini, asegurar que podamos modificarlo
 	[ -e /etc/odbc.ini ] && chown -h -- "$_ca_webown" /etc/odbc.ini
