@@ -1,0 +1,152 @@
+# This file is part of IssabelPBX.
+#
+#    IssabelPBX is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU General Public License as published by
+#    the Free Software Foundation, either version 2 of the License, or
+#    (at your option) any later version.
+#
+#    IssabelPBX is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU General Public License for more details.
+#
+#    You should have received a copy of the GNU General Public License
+#    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
+#
+#  Copyright 2023 Issabel Foundation
+#
+
+msgid ""
+msgstr ""
+"Project-Id-Version: TlaniaPBX - Spanish translation\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es_ES\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "deleted"
+msgstr "eliminado"
+
+msgid "Add a user"
+msgstr "Añadir un usuario"
+
+msgid "Delete inventory"
+msgstr "Eliminar inventario"
+
+msgid "Add inventory"
+msgstr "Añadir inventario"
+
+msgid "Edit inventory"
+msgstr "Modificar inventario"
+
+msgid "Employee #"
+msgstr "N.º de empleado"
+
+msgid "Employee Number"
+msgstr "Número de empleado"
+
+msgid "Employee Name"
+msgstr "Nombre del empleado"
+
+msgid "The Name for the Employee"
+msgstr "El nombre del empleado"
+
+msgid "Building Located"
+msgstr "Edificio"
+
+msgid "Building where the phone is located"
+msgstr "Edificio en el que se encuentra el teléfono"
+
+msgid "Floor #"
+msgstr "N.º de planta"
+
+msgid "Floor # phone is on"
+msgstr "N.º de la planta en la que está el teléfono"
+
+msgid "Room #"
+msgstr "N.º de sala"
+
+msgid "Room phone is in"
+msgstr "Sala en la que está el teléfono"
+
+msgid "Floor Section #"
+msgstr "N.º de sección de la planta"
+
+msgid "Floor Section # the phone is in"
+msgstr "N.º de la sección de la planta en la que está el teléfono"
+
+msgid "Cubicle #"
+msgstr "N.º de cubículo"
+
+msgid "Cubicle phone is in"
+msgstr "Cubículo en el que está el teléfono"
+
+msgid "Desk #"
+msgstr "N.º de escritorio"
+
+msgid "Desk Number phone is on"
+msgstr "Número del escritorio en el que está el teléfono"
+
+msgid "Extension #"
+msgstr "N.º de extensión"
+
+msgid "Exten Assigned to the phone"
+msgstr "Extensión asignada al teléfono"
+
+msgid "Phone UserName"
+msgstr "Usuario del teléfono"
+
+msgid "Phone Admin Username"
+msgstr "Usuario administrador del teléfono"
+
+msgid "Phone Password"
+msgstr "Contraseña del teléfono"
+
+msgid " Phone Admin Password"
+msgstr " Contraseña de administrador del teléfono"
+
+msgid "MAC Address"
+msgstr "Dirección MAC"
+
+msgid "MAC Address of the phone"
+msgstr "Dirección MAC del teléfono"
+
+msgid "Serial #"
+msgstr "N.º de serie"
+
+msgid "Serial Number of the phone"
+msgstr "Número de serie del teléfono"
+
+msgid "Phone/Device"
+msgstr "Teléfono/dispositivo"
+
+msgid "Device, example... Linksys PAP-2, Sipura"
+msgstr "Dispositivo, por ejemplo... Linksys PAP-2, Sipura"
+
+msgid "Distributed Date"
+msgstr "Fecha de entrega"
+
+msgid "Distribution Date"
+msgstr "Fecha de entrega"
+
+msgid "IP Address"
+msgstr "Dirección IP"
+
+msgid "IP Address Assigned If not DHCP"
+msgstr "Dirección IP asignada si no se usa DHCP"
+
+msgid "PBX Box Name"
+msgstr "Nombre del equipo PBX"
+
+msgid "Extra Info"
+msgstr "Información adicional"
+
+msgid "Extra Information"
+msgstr "Información adicional"
+
+msgid "Submit Changes"
+msgstr "Guardar Cambios"

@@ -1,0 +1,179 @@
+# This file is part of IssabelPBX.
+#
+#    IssabelPBX is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU General Public License as published by
+#    the Free Software Foundation, either version 2 of the License, or
+#    (at your option) any later version.
+#
+#    IssabelPBX is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU General Public License for more details.
+#
+#    You should have received a copy of the GNU General Public License
+#    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
+#
+#  Copyright 2023 Issabel Foundation
+#
+
+msgid ""
+msgstr ""
+"Project-Id-Version: TlaniaPBX - Spanish translation\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es_ES\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "Error opening %s for reading"
+msgstr "No se pudo abrir %s para leerlo"
+
+msgid "Error opening %s for writing"
+msgstr "Error al abrir %s para escribir en él"
+
+msgid "Checksum error retrieving %s"
+msgstr "Error de suma de comprobación al obtener %s"
+
+msgid "Digium Phones Contacts Options"
+msgstr "Opciones de contactos de los teléfonos Digium"
+
+msgid "Prefix"
+msgstr "Prefijo"
+
+msgid "The Prefix for use in Contacts application."
+msgstr "El prefijo que se usará en la aplicación Contactos."
+
+msgid "First Name"
+msgstr "Nombre"
+
+msgid "The First Name for use in Contacts application."
+msgstr "El nombre que se usará en la aplicación Contactos."
+
+msgid "Middle Name"
+msgstr "Segundo nombre"
+
+msgid "The Middle Name for use in Contacts application."
+msgstr "El segundo nombre que se usará en la aplicación Contactos."
+
+msgid "Last Name"
+msgstr "Apellidos"
+
+msgid "The Last Name for use in Contacts application."
+msgstr "Los apellidos que se usarán en la aplicación Contactos."
+
+msgid "Suffix"
+msgstr "Sufijo"
+
+msgid "The Suffix for use in Contacts application."
+msgstr "El sufijo que se usará en la aplicación Contactos."
+
+msgid "Organization"
+msgstr "Organización"
+
+msgid "The Organization for use in Contacts application."
+msgstr "La organización que se usará en la aplicación Contactos."
+
+msgid "Job Title"
+msgstr "Cargo"
+
+msgid "The Job Title for use in Contacts application."
+msgstr "El cargo que se usará en la aplicación Contactos."
+
+msgid "Location"
+msgstr "Ubicación"
+
+msgid "The Location for use in Contacts application."
+msgstr "La ubicación que se usará en la aplicación Contactos."
+
+msgid "E-Mail Address"
+msgstr "Dirección de correo electrónico"
+
+msgid "The E-Mail Address for use in Contacts application."
+msgstr "La dirección de correo electrónico que se usará en la aplicación Contactos."
+
+msgid "Notes"
+msgstr "Notas"
+
+msgid "Notes about the user, for use in Contacts application."
+msgstr "Notas sobre el usuario que se usarán en la aplicación Contactos."
+
+msgid "Digium Phones Line Options"
+msgstr "Opciones de línea de los teléfonos Digium"
+
+msgid "Line Label"
+msgstr "Etiqueta de la línea"
+
+msgid "The Line Label for this extension."
+msgstr "La etiqueta de la línea de esta extensión."
+
+msgid "Digit Map"
+msgstr "Mapa de dígitos"
+
+msgid "The Digit Map for this extension."
+msgstr "El mapa de dígitos de esta extensión."
+
+msgid "Voicemail URI"
+msgstr "URI del buzón de voz"
+
+msgid "The Voicemail URI for this extension.  Note that setting this option on a phone's primary line will disable visual voicemail."
+msgstr "La URI del buzón de voz de esta extensión.  Tenga en cuenta que configurar esta opción en la línea principal de un teléfono deshabilita el buzón de voz visual."
+
+msgid "UDP (Default)"
+msgstr "UDP (predeterminado)"
+
+msgid "TCP"
+msgstr "TCP"
+
+msgid "Transport"
+msgstr "Transporte"
+
+msgid "The Transport for this extension."
+msgstr "El transporte de esta extensión."
+
+msgid "Re-registration TImeout"
+msgstr "Tiempo de espera para el nuevo registro"
+
+msgid "The Re-registration Timeout for this extension."
+msgstr "El tiempo de espera para el nuevo registro de esta extensión."
+
+msgid "Registration Retry Interval"
+msgstr "Intervalo entre reintentos de registro"
+
+msgid "The Registration Retry Interval for this extension."
+msgstr "El intervalo entre reintentos de registro de esta extensión."
+
+msgid "Registration Max Retries"
+msgstr "Número máximo de reintentos de registro"
+
+msgid "The Registration Max Retries for this extension."
+msgstr "El número máximo de reintentos de registro de esta extensión."
+
+msgid "Phones"
+msgstr "Teléfonos"
+
+msgid "Phonebooks"
+msgstr "Agendas"
+
+msgid "Alerts"
+msgstr "Alertas"
+
+msgid "Ringtones"
+msgstr "Tonos de llamada"
+
+msgid "Phone Applications"
+msgstr "Aplicaciones del teléfono"
+
+msgid "Logos"
+msgstr "Logotipos"
+
+msgid "Networks"
+msgstr "Redes"
+
+msgid "External Lines"
+msgstr "Líneas externas"
+
+msgid "General Settings"
+msgstr "Opciones generales"
+
+msgid "Firmware"
+msgstr "Firmware"

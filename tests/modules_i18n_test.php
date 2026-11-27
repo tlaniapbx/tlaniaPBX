@@ -1,12 +1,12 @@
 <?php
 /*
  * Spanish coverage of more tlaniaPBX module pages (Tlania 0.1.0 alpha targets Spanish-speaking
- * users): CDR reports, the chan_sip and PJSIP settings, Google Voice (motif), Follow Me and the
- * company directory. Same rules as tests/first_pages_i18n_test.php: every literal msgid those
- * files pass to __() or _() must be translated in Spanish. modgettext binds a module to its own
- * textdomain only when the module has an i18n/es_ES directory (otherwise to amp.po); each of
- * these modules has its own es_ES catalog, so _() looks only there and __() there and then in
- * amp.po. A module gets its es_ES catalog complete at once: a partial one would hide the amp.po
+ * users): CDR reports, the chan_sip and PJSIP settings, Google Voice (motif), Follow Me, the
+ * company directory, User Management, the Digium phones and the inventory. Same rules as
+ * tests/first_pages_i18n_test.php: every literal msgid those files pass to __() or _() must be
+ * translated in Spanish. modgettext binds a module to its own textdomain only when the module
+ * has an i18n/es_ES directory (otherwise to amp.po); each of these modules has its own es_ES
+ * catalog, so _() looks only there and __() there and then in amp.po. A module gets its es_ES catalog complete at once: a partial one would hide the amp.po
  * translations from its _() calls. The translation keeps the printf conversions of the
  * msgid in the same order, and every catalog compiles with "msgfmt -c". PHP comments are ignored.
  *
@@ -31,6 +31,10 @@ $PAGES = array(
     'motif'         => array('page.motif.php', 'functions.inc.php', 'views/*.php'),
     'findmefollow'  => array('page.findmefollow.php', 'functions.inc.php', 'Findmefollow.class.php', 'guimodule.php'),
     'directory'     => array('page.directory.php', 'functions.inc.php'),
+    'userman'       => array('page.userman.php', 'functions.inc.php', 'functions.inc/*.php', 'functions.inc/*/*.php',
+                             'Userman.class.php', 'views/*.php'),
+    'digium_phones' => array('page.digium_phones.php', 'functions.inc.php', 'classes/*.php', 'views/*.php'),
+    'inventorydb'   => array('page.inventorydb.php', 'functions.inc.php'),
 );
 $amp = "$top/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po";
 
