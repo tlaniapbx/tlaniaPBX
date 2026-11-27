@@ -57,13 +57,13 @@ msgid "<br>Asterisk pattern matching<br>"
 msgstr "<br>coincidencia de patrones de Asterisk<br>"
 
 msgid "AMA"
-msgstr ""
+msgstr "AMA"
 
 msgid "AMA Flag"
-msgstr ""
+msgstr "Indicador AMA"
 
 msgid "ANI"
-msgstr ""
+msgstr "ANI"
 
 msgid "Account"
 msgstr "Cuenta"
@@ -103,7 +103,7 @@ msgid "App"
 msgstr "Apl."
 
 msgid "Application"
-msgstr ""
+msgstr "Aplicación"
 
 msgid "April"
 msgstr ""
@@ -121,7 +121,7 @@ msgid "Between"
 msgstr "Entre"
 
 msgid "Billing Duration"
-msgstr ""
+msgstr "Duración facturable"
 
 msgid "Busy"
 msgstr "Ocupadas"
@@ -137,10 +137,10 @@ msgid "CDR search"
 msgstr "Búsqueda CDR"
 
 msgid "CNAM"
-msgstr ""
+msgstr "CNAM"
 
 msgid "CNUM"
-msgstr ""
+msgstr "CNUM"
 
 msgid "CSV file"
 msgstr "Archivo CSV"
@@ -168,10 +168,10 @@ msgid "Call Graph"
 msgstr "Gráfica"
 
 msgid "Caller ID Name"
-msgstr ""
+msgstr "Nombre de identificador de llamada"
 
 msgid "Caller ID Number"
-msgstr ""
+msgstr "Número de identificador de llamada"
 
 msgid "CallerID"
 msgstr ""
@@ -197,7 +197,7 @@ msgid "Checking if field recordingfile is present in cdr table.."
 msgstr ""
 
 msgid "Concurrent Calls"
-msgstr ""
+msgstr "Llamadas simultáneas"
 
 msgid "Contains"
 msgstr "Contiene"
@@ -227,16 +227,16 @@ msgid "Destination CallerID Name"
 msgstr "Nombre CallerID destino"
 
 msgid "Destination Context"
-msgstr ""
+msgstr "Contexto de destino"
 
 msgid "Destination Number"
-msgstr ""
+msgstr "Número de destino"
 
 msgid "Dialplan context"
-msgstr ""
+msgstr "Contexto del plan de marcado"
 
 msgid "Dialplan exten"
-msgstr ""
+msgstr "Extensión del plan de marcado"
 
 msgid "Disposition"
 msgstr "Disposición"
@@ -312,10 +312,10 @@ msgid "May"
 msgstr ""
 
 msgid "Minute"
-msgstr ""
+msgstr "Minuto"
 
 msgid "Month"
-msgstr ""
+msgstr "Mes"
 
 msgid "Newest First"
 msgstr "Más nuevo primero"
@@ -343,10 +343,10 @@ msgid "Order By"
 msgstr "Ordenar por"
 
 msgid "Outbound Caller ID Name"
-msgstr ""
+msgstr "Nombre de identificador de llamada saliente"
 
 msgid "Outbound Caller ID Number"
-msgstr ""
+msgstr "Número de identificador de llamada saliente"
 
 msgid "Outbound CallerID"
 msgstr "CallerID saliente"
@@ -438,10 +438,10 @@ msgid "System"
 msgstr ""
 
 msgid "Tech info"
-msgstr ""
+msgstr "Información técnica"
 
 msgid "Telephone Number"
-msgstr ""
+msgstr "Número de teléfono"
 
 #: install.php:44
 msgid "This might take a while......"
@@ -451,7 +451,7 @@ msgid "Time"
 msgstr "Hora"
 
 msgid "To"
-msgstr ""
+msgstr "Hasta"
 
 msgid "Total Calls"
 msgstr "Total de llamadas"
@@ -464,7 +464,7 @@ msgid "Unable to add recordingfile field to cdr table"
 msgstr ""
 
 msgid "UniqueID"
-msgstr ""
+msgstr "UniqueID"
 
 msgid "User Field"
 msgstr "Campo de usuario"
@@ -476,7 +476,7 @@ msgid "Userfield"
 msgstr "Campo de usuario"
 
 msgid "Week ( Sun-Sat )"
-msgstr ""
+msgstr "Semana (dom-sáb)"
 
 msgid "channel"
 msgstr "Canal"
@@ -512,3 +512,33 @@ msgstr "Registro detallado de llamadas - La búsqueda arrojó %s llamadas"
 
 msgid "Search for calls based on CallerID Number. You can enter multiple numbers separated by a comma. This field support Asterisk regular expression. Example<br><b>_2XXN, _562., _.0075</b> = search for any match of these numbers<br><b>_!2XXN, _562., _.0075</b> = Search for any match <b>except</b> for these numbers<br>Asterisk pattern matching<br><b>X</b> = matches any digit from 0-9<br><b>Z</b> = matches any digit from 1-9<br><b>N</b> = matches any digit from 2-9<br><b>[1237-9]</b> = matches any digit or letter in the brackets<br>(in this example, 1,2,3,7,8,9)<br><b>.</b> = wildcard, matches one or more characters<br>"
 msgstr "hola"
+
+msgid "Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."
+msgstr "Tipo de base de datos CDR remota no admitido (CDRDBTYPE) '%s': solo se admite 'mysql' (MySQL/MariaDB). Corríjalo en Configuración avanzada."
+
+msgid "Database error, the CSV export could not be completed"
+msgstr "Error de base de datos: no se pudo completar la exportación CSV"
+
+msgid "Database error, the search could not be completed"
+msgstr "Error de base de datos: no se pudo completar la búsqueda"
+
+msgid "Uniqueid"
+msgstr "Uniqueid"
+
+msgid "Database error, the call graph could not be completed"
+msgstr "Error de base de datos: no se pudo completar la gráfica de llamadas"
+
+msgid "Database error, the concurrent calls graph could not be completed"
+msgstr "Error de base de datos: no se pudo completar la gráfica de llamadas simultáneas"
+
+msgid "Too many Asterisk patterns in one search field (at most %d)."
+msgstr "Demasiados patrones de Asterisk en un mismo campo de búsqueda (como máximo %d)."
+
+msgid "The Asterisk pattern \"%s\" is too long (at most %d characters)."
+msgstr "El patrón de Asterisk \"%s\" es demasiado largo (como máximo %d caracteres)."
+
+msgid "The Asterisk pattern \"%s\" has an invalid [...] character list (use digits, letters, * # + and ranges such as 7-9)."
+msgstr "El patrón de Asterisk \"%s\" tiene una lista de caracteres [...] no válida (use dígitos, letras, * # + y rangos como 7-9)."
+
+msgid "The Asterisk pattern \"%s\" has too many \".\" wildcards (at most %d)."
+msgstr "El patrón de Asterisk \"%s\" tiene demasiados comodines \".\" (como máximo %d)."

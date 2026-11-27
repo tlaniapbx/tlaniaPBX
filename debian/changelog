@@ -1,3 +1,13 @@
+tlaniapbx (2.12.0.45) trixie; urgency=medium
+
+  * Spanish translations for the CDR reports (33 msgids, 23 of them present
+    with an empty msgstr), chan_sip/PJSIP settings (17, 12 in place),
+    Follow Me (8, 7 in place), the directory (11) and a new es_ES catalog
+    for Google Voice/motif (28). New tests/modules_i18n_test.php checks
+    those modules like tests/first_pages_i18n_test.php.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 09:16:31 +0000
+
 tlaniapbx (2.12.0.44) trixie; urgency=medium
 
   * Spanish translations for the core pages (extensions, users, devices,

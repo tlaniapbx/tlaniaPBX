@@ -190,7 +190,7 @@ msgid "Ring Strategy"
 msgstr "Estrategia de Timbrado"
 
 msgid "ringallv2"
-msgstr ""
+msgstr "ringallv2"
 
 msgid ""
 "ring primary extension for initial ring time followed by all additional "
@@ -200,19 +200,19 @@ msgstr ""
 "extensiones de la lista hasta que alguna conteste"
 
 msgid "ringall"
-msgstr ""
+msgstr "ringall"
 
 msgid "ring all available channels until one answers (default)"
 msgstr "timbrar todos los canales simultáneamente hasta que uno conteste (opción por defecto)"
 
 msgid "hunt"
-msgstr ""
+msgstr "hunt"
 
 msgid "take turns ringing each available extension"
 msgstr "toma turnos timbrando a cada una de las extensiones"
 
 msgid "memoryhunt"
-msgstr ""
+msgstr "memoryhunt"
 
 msgid ""
 "ring first extension in the list, then ring the 1st and 2nd extension, then "
@@ -222,7 +222,7 @@ msgstr  ""
 "la 1era, 2da y 3ra en la lista, etc."
 
 msgid "*-prim"
-msgstr ""
+msgstr "*-prim"
 
 msgid ""
 "these modes act as described above. However, if the primary extension (first "
@@ -236,13 +236,13 @@ msgstr ""
 "activado, entonces todas sonarán."
 
 msgid "firstavailable"
-msgstr ""
+msgstr "firstavailable"
 
 msgid "ring only the first available channel"
 msgstr "timbrar sólo en el primer canal disponible"
 
 msgid "firstnotonphone"
-msgstr ""
+msgstr "firstnotonphone"
 
 msgid "ring only the first channel which is not off hook - ignore CW"
 msgstr "timbrar sólo el primer canal que no está descolgado - ignora llamada en espera"
@@ -504,3 +504,6 @@ msgstr "El tiempo de timbre inicial predeterminado para un Sígueme se establece
 
 msgid "The default Ring Strategy selected for a Follow Me set upon creation and used if auto-created with an extension."
 msgstr "La estrategia de timbre predeterminada seleccionada para un conjunto Sígueme en el momento de la creación y se usa si se crea automáticamente con una extensión."
+
+msgid "Follow Me: %s"
+msgstr "Sígueme: %s"

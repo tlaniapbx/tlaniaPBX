@@ -144,3 +144,36 @@ msgstr "Modificar %s: %s"
 
 msgid "Delete"
 msgstr "Eliminar"
+
+msgid "Add a new Directory"
+msgstr "Agregar un directorio nuevo"
+
+msgid "Directory Options"
+msgstr "Opciones del directorio"
+
+msgid "Edit Directory: %s"
+msgstr "Modificar directorio: %s"
+
+msgid "[default]"
+msgstr "[predeterminado]"
+
+msgid "Exclude"
+msgstr "Excluir"
+
+msgid "Include"
+msgstr "Incluir"
+
+msgid "Default Group Inclusion"
+msgstr "Inclusión en el directorio predeterminado"
+
+msgid "You can include or exclude this extension/user from being part of the default directory when creating or editing."
+msgstr "Puede incluir o excluir esta extensión/usuario del directorio predeterminado al crearla o modificarla."
+
+msgid "Directory: %s "
+msgstr "Directorio: %s "
+
+msgid "Directory %s: "
+msgstr "Directorio %s: "
+
+msgid "Directory: %s"
+msgstr "Directorio: %s"

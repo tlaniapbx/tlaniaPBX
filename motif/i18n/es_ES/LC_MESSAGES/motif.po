@@ -1,0 +1,110 @@
+# This file is part of IssabelPBX.
+#
+#    IssabelPBX is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU General Public License as published by
+#    the Free Software Foundation, either version 2 of the License, or
+#    (at your option) any later version.
+#
+#    IssabelPBX is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU General Public License for more details.
+#
+#    You should have received a copy of the GNU General Public License
+#    along with IssabelPBX.  If not, see <http://www.gnu.org/licenses/>.
+#
+#  Copyright 2023 Issabel Foundation
+#
+
+msgid ""
+msgstr ""
+"Project-Id-Version: TlaniaPBX - Spanish translation\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es_ES\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "Google Voice (Motif)"
+msgstr "Google Voice (Motif)"
+
+msgid "This feature requires chan_motif and res_xmpp, which were removed in Asterisk 21+. No Motif trunk or dialplan is generated."
+msgstr "Esta función requiere chan_motif y res_xmpp, que se eliminaron en Asterisk 21+. No se genera ninguna troncal ni plan de marcado de Motif."
+
+msgid "Please update the module named 'motif' or enable the module named 'core'."
+msgstr "Actualice el módulo llamado 'motif' o habilite el módulo llamado 'core'."
+
+msgid "Typical Settings"
+msgstr "Configuración típica"
+
+msgid "Google Voice Username"
+msgstr "Usuario de Google Voice"
+
+msgid "This is your google voice login.<br />If don't you supply '@domain' we will append @gmail.com"
+msgstr "Es su usuario de inicio de sesión de Google Voice.<br />Si no indica '@dominio', se agregará @gmail.com"
+
+msgid "Google Voice Password"
+msgstr "Contraseña de Google Voice"
+
+msgid "This is your Google Voice Password"
+msgstr "Es su contraseña de Google Voice"
+
+msgid "Google Voice Phone Number"
+msgstr "Número de teléfono de Google Voice"
+
+msgid "This is your Google Voice Phone Number <br />10 Digit Format"
+msgstr "Es su número de teléfono de Google Voice <br />Formato de 10 dígitos"
+
+msgid "Automatically Add this Account as a Trunk"
+msgstr "Agregar automáticamente esta cuenta como troncal"
+
+msgid "Automatically Add Outbound Route for this Account"
+msgstr "Agregar automáticamente una ruta saliente para esta cuenta"
+
+msgid "Automatically Add Inbound Routes for this Account"
+msgstr "Agregar automáticamente rutas entrantes para esta cuenta"
+
+msgid "Send Unanswered to Google Voicemail"
+msgstr "Enviar las no contestadas al buzón de voz de Google"
+
+msgid "Send unanswered calls to Google voicemail after 25 seconds<br />Note: You MUST route this to a device that can answer. Example: IVRs and Phone directories can NOT answer"
+msgstr "Envía las llamadas no contestadas al buzón de voz de Google después de 25 segundos<br />Nota: DEBE enrutar esto a un dispositivo que pueda contestar. Ejemplo: los IVR y los directorios telefónicos NO pueden contestar"
+
+msgid "Google Voice Status Message"
+msgstr "Mensaje de estado de Google Voice"
+
+msgid "This is your Google Voice Status Message that buddies will see"
+msgstr "Es el mensaje de estado de Google Voice que verán sus contactos"
+
+msgid "XMPP Priority"
+msgstr "Prioridad XMPP"
+
+msgid "This is the priority of where google will route an inbound call. A higher number has a higher priority. We believe that:<ul><li>Windows Gtalk client is 20</li><li>GMail is 24</li><li>Pidgin would be 0 or 1</li></ul>The range of acceptable values is -128 to +127. Anything else will be reset to the highest or lowest value."
+msgstr "Es la prioridad con la que Google enruta una llamada entrante. Un número mayor tiene más prioridad. Valores conocidos:<ul><li>Cliente Gtalk de Windows: 20</li><li>GMail: 24</li><li>Pidgin: 0 o 1</li></ul>El rango de valores aceptados es de -128 a +127. Cualquier otro valor se ajusta al máximo o al mínimo."
+
+msgid "Always Answer (IVR Mode)"
+msgstr "Contestar siempre (modo IVR)"
+
+msgid "Add a stealth greeting so Google Voice is forced to pass the call when you want unanswered calls to go to GoogleVoice Voicemail (above). WARNING: The PBX will always answer, however if the PBX goes offline then GoogleVoice Voicemail will pick the call up."
+msgstr "Agrega un saludo silencioso para que Google Voice pase la llamada cuando las llamadas no contestadas deban ir al buzón de voz de Google Voice (arriba). ADVERTENCIA: la PBX siempre contestará; sin embargo, si la PBX queda fuera de línea, el buzón de voz de Google Voice tomará la llamada."
+
+msgid "Detailed Status"
+msgstr "Estado detallado"
+
+msgid "Connected"
+msgstr "Conectado"
+
+msgid "Disconnected"
+msgstr "Desconectado"
+
+msgid "Buddies"
+msgstr "Contactos"
+
+msgid "Add Google Voice Account"
+msgstr "Agregar cuenta de Google Voice"
+
+msgid "Google Voice/Chan Motif"
+msgstr "Google Voice/Chan Motif"
+
+msgid "Manage Google Voice Trunks with Chan Motif"
+msgstr "Administra troncales de Google Voice con Chan Motif"

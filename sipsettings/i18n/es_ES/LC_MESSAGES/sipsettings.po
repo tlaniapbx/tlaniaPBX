@@ -27,16 +27,16 @@ msgstr ""
 
 #, php-format
 msgid "%s must be a non-negative integer"
-msgstr ""
+msgstr "%s debe ser un número entero no negativo"
 
 msgid "Bind Address (bindaddr) must be an IP address."
-msgstr ""
+msgstr "La dirección de enlace (bindaddr) debe ser una dirección IP."
 
 msgid "Bind Port (bindport) must be between 1024..65535, default 5060"
-msgstr ""
+msgstr "El puerto de enlace (bindport) debe estar entre 1024..65535; valor predeterminado 5060"
 
 msgid "rtpholdtimeout must be higher than rtptimeout"
-msgstr ""
+msgstr "rtpholdtimeout debe ser mayor que rtptimeout"
 
 #, php-format
 msgid "%s must be alphanumeric"
@@ -46,13 +46,13 @@ msgid "External IP can not be blank"
 msgstr "La dirección IP externa no puede quedar en blanco"
 
 msgid "Dynamic Host can not be blank"
-msgstr ""
+msgstr "El host dinámico no puede estar vacío"
 
 msgid "Localnet setting must be an IP address"
-msgstr ""
+msgstr "La red local (localnet) debe ser una dirección IP"
 
 msgid "Localnet netmask must be formatted properly (e.g. 255.255.255.0 or 24)"
-msgstr ""
+msgstr "La máscara de la red local debe tener un formato correcto (p. ej. 255.255.255.0 o 24)"
 
 msgid "checking for sipsettings table.."
 msgstr ""
@@ -103,7 +103,7 @@ msgid "NAT Settings"
 msgstr "Configuración NAT"
 
 msgid "NAT"
-msgstr ""
+msgstr "NAT"
 
 msgid ""
 "Asterisk NAT setting:<br /> yes = Always ignore info and assume NAT<br /> no "
@@ -260,7 +260,7 @@ msgid "Maximum bitrate for video calls in kb/s"
 msgstr "Tasa Máxima de bits a utilizar en video llamadas, especificado en kb/s"
 
 msgid "kb/s"
-msgstr ""
+msgstr "kb/s"
 
 msgid "MEDIA & RTP Settings"
 msgstr "Configuración Medios & RTP"
@@ -379,7 +379,7 @@ msgid "Jitter Buffer Settings"
 msgstr "Configuración Jitter Buffer"
 
 msgid "Jitter Buffer"
-msgstr ""
+msgstr "Búfer de jitter"
 
 msgid ""
 "Asterisk: jbenable. Enables the use of a jitterbuffer on the receiving side "
@@ -567,12 +567,12 @@ msgstr "Puede adicionar configuraciones SIP que no estén presentes en este "
 
 #, php-format
 msgid "Settings in %s may override these. Those settings should be removed."
-msgstr ""
+msgstr "La configuración de %s puede sobrescribir estos valores. Esa configuración debe eliminarse."
 
 #, php-format
 msgid ""
 "File %s should not have any settings in it. Those settings should be removed."
-msgstr ""
+msgstr "El archivo %s no debe contener ninguna configuración. Esa configuración debe eliminarse."
 
 msgid "Asterisk SIP Settings"
 msgstr ""
@@ -604,3 +604,18 @@ msgstr "Método"
 
 msgid "Method of SSL transport"
 msgstr "Método para el transporte SSL"
+
+msgid "chan_sip is not available on this Asterisk, so these settings are not used. Configure SIP from the PJSIP Settings page."
+msgstr "chan_sip no está disponible en este Asterisk, por lo que esta configuración no se usa. Configure SIP desde la página Configuración PJSIP."
+
+msgid "Set \"STUN/IP detection server\" (NAT_IP_DETECTION_URL) in Advanced Settings to enable Auto Configure, or enter the external IP address by hand."
+msgstr "Defina \"STUN/IP detection server\" (NAT_IP_DETECTION_URL) en Configuración avanzada para habilitar la configuración automática, o escriba la dirección IP externa manualmente."
+
+msgid "An Error occurred trying fetch network configuration and external IP address"
+msgstr "Ocurrió un error al obtener la configuración de red y la dirección IP externa"
+
+msgid "TLS Bind Port (tlsbindport) must be between 1024..65535, default 5061"
+msgstr "El puerto de enlace TLS (tlsbindport) debe estar entre 1024..65535; valor predeterminado 5061"
+
+msgid "No IP detection server configured: set \"STUN/IP detection server\" (NAT_IP_DETECTION_URL) in Advanced Settings, or enter the external IP address by hand."
+msgstr "No hay ningún servidor de detección de IP configurado: defina \"STUN/IP detection server\" (NAT_IP_DETECTION_URL) en Configuración avanzada, o escriba la dirección IP externa manualmente."
