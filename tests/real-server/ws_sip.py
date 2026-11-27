@@ -42,12 +42,16 @@ def wrecv(timeout=8):
 def recv_resp(cseq_method, num=r'\d+'):
     while True:
         m = wrecv()
+        if not m.strip(): continue   # keepalive "\r\n\r\n" de PJSIP (keep_alive_interval en transportes WS)
         first = m.split('\r\n', 1)[0]
         if first.startswith('SIP/2.0') and re.search(r'(?im)^CSeq:\s*' + str(num) + r'\s+' + cseq_method, m):
             if first.split()[1] in ('100', '180', '183'): continue
             return m
         if not first.startswith('SIP/2.0'):   # petición del servidor (OPTIONS/NOTIFY): responder 200
-            hv = lambda n: re.search(r'(?im)^' + n + r':.*$', m).group(0)
+            def hv(n):
+                h = re.search(r'(?im)^' + n + r':[^\r\n]*', m)
+                if not h: raise ValueError(f'server request without {n} header: {first!r}')
+                return h.group(0)
             wsend('SIP/2.0 200 OK\r\n' + '\r\n'.join(hv(n) for n in ('Via', 'From', 'To', 'Call-ID', 'CSeq')) + '\r\nContent-Length: 0\r\n\r\n')
 def digest(m, method, uri):
     ch = re.search(r'(?im)^WWW-Authenticate:\s*Digest\s+(.*)$', m).group(1)
