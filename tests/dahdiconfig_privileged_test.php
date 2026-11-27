@@ -127,6 +127,48 @@ check('modules: reset -> --write-modules --reset first, with no entries', last_c
     json_encode(last_call()));
 $cards->root_modules_file = "$T/root-modules";
 
+/* the module list the page shows follows the helper's line rule: "name  # note" is an active
+ * module whose comment is kept (it used to be skipped, so the helper dropped it as not in the
+ * list), "#name" a disabled one; a disabled name the helper does not know cannot be enabled */
+file_put_contents("$T/modules", "# Digium cards\nwctdm  # note\n#mylocal\n#wcte13xp\t# spare\n\n# UserDefined\nmymod\n");
+$mods = $cards->get_all_modules();
+check('list: modules in file order, comments are not modules', array_keys($mods) === array('wctdm', 'mylocal', 'wcte13xp', 'mymod'),
+    json_encode(array_keys($mods)));
+check('list: "wctdm  # note" is an active sys module', ($mods['wctdm'] ?? NULL) === array('status' => TRUE, 'type' => 'sys', 'can_enable' => TRUE),
+    json_encode($mods['wctdm'] ?? NULL));
+check('list: commented unknown "#mylocal" is disabled and cannot be enabled',
+    ($mods['mylocal'] ?? NULL) === array('status' => FALSE, 'type' => 'sys', 'can_enable' => FALSE), json_encode($mods['mylocal'] ?? NULL));
+check('list: commented known driver can be enabled', !empty($mods['wcte13xp']['can_enable']) && empty($mods['wcte13xp']['status']));
+check('list: module under "# UserDefined" is ud', ($mods['mymod']['type'] ?? '') === 'ud');
+$cards->root_modules_file = "$T/modules";
+$order = array();
+foreach ($mods as $n => $i) $order[$i['type'].'::'.$n] = $i['status'] ? 'true' : 'false';
+$GLOBALS['helper_calls'] = array();
+$cards->write_dahdi_modules(array('order' => $order));
+check('list: saving the list unchanged sends every module, "wctdm  # note" and "#mylocal" as sys:',
+    last_call() === array('--write-modules', 'sys:wctdm:1', 'sys:mylocal:0', 'sys:wcte13xp:0', 'ud:mymod:1'), json_encode(last_call()));
+$cards->root_modules_file = "$T/root-modules";
+ob_start();
+include "$root/views/dahdi_modules_settings.php";
+$html = ob_get_clean();
+check('view: the checkbox of "#mylocal" is disabled, the known driver\'s is not',
+    preg_match('/id="input-mylocal"[^>]*\bdisabled\b/', $html) === 1 && preg_match('/id="input-wcte13xp"[^>]*\bdisabled\b/', $html) === 0
+    && preg_match('/id="input-wctdm"[^>]*checked/', $html) === 1, $html);
+$GLOBALS['helper_result'] = array(1, 'ERR: unknown DAHDI module mylocal');
+$r = $cards->write_dahdi_modules(array('order' => array('sys::mylocal' => 'true')));
+check('list: the helper refusing to enable an unknown module -> FALSE and its message',
+    $r === FALSE && strpos(implode(' ', $nt->errors['MODULESCONF'] ?? array()), 'unknown DAHDI module mylocal') !== FALSE);
+$GLOBALS['helper_result'] = array(0, '');
+// the page's list of known drivers is the helper's (tlania-system, sibling checkout)
+$helper = dirname(dirname(__DIR__)).'/tlania-system/setup/usr/share/tlania/privileged/dahdiconfig';
+if (is_file($helper) && preg_match('/function dahdi_known_modules\(\)\s*\{\s*\$known = array\((.*?)\);/s', file_get_contents($helper), $hm)) {
+    preg_match_all("/'([a-z0-9_]+)'/", $hm[1], $hn);
+    $a = $hn[1]; $b = dahdi_cards::KNOWN_DRIVERS; sort($a); sort($b);
+    check('list: KNOWN_DRIVERS is the helper\'s built-in list', $a === $b, json_encode(array_values(array_diff($a, $b))).' '.json_encode(array_values(array_diff($b, $a))));
+} else {
+    echo "SKIP: ../tlania-system helper not found (KNOWN_DRIVERS not compared)\n";
+}
+
 /* ---------- write_modprobe ---------- */
 $GLOBALS['sql_rows'] = array(
     array('module_name' => 'wctdm24xxp', 'settings' => json_encode(array('opermode_checkbox' => 1, 'opermode' => 'FCC',

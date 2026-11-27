@@ -1,3 +1,15 @@
+tlaniapbx (2.12.0.39) trixie; urgency=medium
+
+  * DAHDI page, module list: lines are read with the helper's rule. An active
+    module with a trailing comment ("wctdm  # note") is listed and sent
+    (before, the page skipped it and the helper removed it from the file);
+    "#name" is a disabled module. A disabled module that is not a DAHDI
+    driver the helper knows cannot be enabled from the page (its checkbox is
+    disabled; root enables it in the file); the page's driver list is checked
+    against the helper's by tests/dahdiconfig_privileged_test.php.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 04:06:28 +0000
+
 tlaniapbx (2.12.0.38) trixie; urgency=medium
 
   * DAHDI page, modules: tlania-system 5.0.0.40 refuses a "sys:NAME:x" entry

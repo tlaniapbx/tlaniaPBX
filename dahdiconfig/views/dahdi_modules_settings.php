@@ -21,9 +21,9 @@
 			<li id="mod-<?php echo ($info['type'] == 'ud') ? 'ud-'.$mod_id : $modules ?>" >
 <i class="fa fa-arrows-v mr-2"></i>
 				<?php if($info['type'] == 'sys') {?>
-					<input class='mx-2 checkbox' type="checkbox" id="input-<?php echo $modules?>" value="on" <?php echo $info['status'] ? 'checked' : ''?>><?php echo $modules?>
+					<input class='mx-2 checkbox' type="checkbox" id="input-<?php echo $modules?>" value="on" <?php echo $info['status'] ? 'checked' : ''?> <?php echo empty($info['can_enable']) ? 'disabled title="'.htmlspecialchars(__('Not a known DAHDi driver: only root can enable it in /etc/dahdi/modules'), ENT_QUOTES).'"' : ''?>><?php echo $modules?>
 				<?php } elseif($info['type'] == 'ud') {?>
-					<input class='mx-2 checkbox' type="checkbox" name="mod-ud-checkbox-<?php echo $mod_id?>" id="mod-ud-checkbox-<?php echo $mod_id?>" value="on" <?php echo $info['status'] ? 'checked' : ''?>> <a href='javascript:void(0);'  onclick="mods_del_field('mod-ud-<?php echo $mod_id?>')"> <button type="button" class="mx-2 is-danger button is-small"><span class="icon is-small"><i class="fa fa-trash"></i></span></button></a> <input type="text" class="valueintput" id="mod-ud-name-<?php echo $mod_id?>" value="<?php echo $modules?>">
+					<input class='mx-2 checkbox' type="checkbox" name="mod-ud-checkbox-<?php echo $mod_id?>" id="mod-ud-checkbox-<?php echo $mod_id?>" value="on" <?php echo $info['status'] ? 'checked' : ''?> <?php echo empty($info['can_enable']) ? 'disabled title="'.htmlspecialchars(__('Not a known DAHDi driver: only root can enable it in /etc/dahdi/modules'), ENT_QUOTES).'"' : ''?>> <a href='javascript:void(0);'  onclick="mods_del_field('mod-ud-<?php echo $mod_id?>')"> <button type="button" class="mx-2 is-danger button is-small"><span class="icon is-small"><i class="fa fa-trash"></i></span></button></a> <input type="text" class="valueintput" id="mod-ud-name-<?php echo $mod_id?>" value="<?php echo $modules?>">
 				<?php $mod_id++; } ?>
 			</li>
 		<?php } ?>

@@ -212,22 +212,44 @@ class dahdi_cards {
 		}
 	}
 
+	/*
+	 * Controladores DAHDI que el helper de tlania-system conoce siempre (dahdi_known_modules() en
+	 * setup/usr/share/tlania/privileged/dahdiconfig; tests/dahdiconfig_privileged_test.php compara
+	 * las dos listas). Además conoce los módulos activos de /etc/dahdi/modules. Un módulo
+	 * comentado que no está aquí no se puede activar desde la página: lo agrega root a mano.
+	 */
+	const KNOWN_DRIVERS = array(
+		'dahdi', 'dahdi_dummy', 'dahdi_dynamic', 'dahdi_dynamic_eth', 'dahdi_dynamic_ethmf',
+		'dahdi_dynamic_loc', 'dahdi_transcode', 'dahdi_vpmadt032_loader',
+		'dahdi_echocan_hpec', 'dahdi_echocan_jpah', 'dahdi_echocan_kb1', 'dahdi_echocan_mg2',
+		'dahdi_echocan_oslec', 'dahdi_echocan_sec', 'dahdi_echocan_sec2',
+		'pciradio', 'tor2', 'wcopenpci', 'wctc4xxp', 'wcb4xxp', 'wcfxo', 'wctdm', 'wctdm24xxp',
+		'wcaxx', 'wct1xxp', 'wct4xxp', 'wcte11xp', 'wcte12xp', 'wcte13xp', 'wcte43x',
+		'xpp', 'xpp_usb', 'xpd_fxs', 'xpd_fxo', 'xpd_pri', 'xpd_bri', 'xpd_echo',
+		'opvxd115', 'opvxa24xx', 'opvxa1200', 'zaphfc', 'tor3e', 'r1t1', 'rxt1', 'rcbfx',
+	);
+
+	/**
+	 * Módulos de /etc/dahdi/modules en orden: NOMBRE => status (activo), type (ud si la línea de
+	 * arriba es "# UserDefined", si no sys) y can_enable (activo o controlador conocido por el
+	 * helper). Una línea de módulo es "nombre" o "#nombre" (comentado), con o sin comentario al
+	 * final ("nombre  # nota"), la misma regla que el helper; lo demás son comentarios.
+	 */
 	public function get_all_modules() {
 		global $amp_conf;
 		$module_file = is_readable($amp_conf['DAHDIMODULESLOC']) ? file_get_contents($amp_conf['DAHDIMODULESLOC']) : '';
-		$list = explode("\n",$module_file);
+		$list = explode("\n", str_replace("\r", '', $module_file));
 		$modules = array();
-		foreach($list as $key => $item) {
+		$prev = '';
+		foreach($list as $item) {
 			$item = trim($item);
-			if(!preg_match('/\s/',$item) && !empty($item) && ($item != '#')) {
-				if(preg_match('/^#/',$item)) {
-					$item = str_replace('#','',$item);
-					$modules[$item]['status'] = false;
-				} else {
-					//exec('modprobe '.$item,$out,$return_var);
-					$modules[$item]['status'] = true;
-				}
-				$modules[$item]['type'] = ($list[$key-1] == '# UserDefined') ? 'ud' : 'sys';
+			if(preg_match('/^(#?)([a-z0-9_]{1,64})(\s+#.*)?$/D', $item, $m) && !isset($modules[$m[2]])) {
+				$active = ($m[1] === '');
+				$modules[$m[2]] = array('status' => $active, 'type' => ($prev == '# UserDefined') ? 'ud' : 'sys',
+					'can_enable' => $active || in_array($m[2], self::KNOWN_DRIVERS, true));
+			}
+			if($item !== '') {
+				$prev = $item;
 			}
 		}
 		return $modules;
