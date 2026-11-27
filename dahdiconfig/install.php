@@ -396,7 +396,9 @@ if (!$db->getAll('SHOW COLUMNS FROM dahdi_analog WHERE FIELD = "txgain"')) {
 
 $mod_loc = $tlaniapbx_conf->get_conf_setting('DAHDIMODULESLOC');
 
-if(file_exists($mod_loc)) {
+// /etc/dahdi/modules es de root (FX-109): solo se completa cuando la instalación corre como root
+// (install_amp); desde la GUI la página lo cambia con el helper privilegiado de tlania-system.
+if(file_exists($mod_loc) && is_writable($mod_loc)) {
 	$contents = file_get_contents($mod_loc);
 	if((!preg_match('/^wcte43x/im',$contents) && !preg_match('/^#wcte43x/im',$contents))) {
 		out(sprintf(__("Detected new Dahdi Module: wcte43x, Appending to %s"),basename($mod_loc)));

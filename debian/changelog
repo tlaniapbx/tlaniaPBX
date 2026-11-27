@@ -1,3 +1,24 @@
+tlaniapbx (2.12.0.37) trixie; urgency=medium
+
+  * FX-110: the DAHDI config page no longer writes root's files nor runs
+    dahdi_genconf as the web user. /etc/dahdi (except system.conf),
+    /etc/modprobe.d/dahdi.conf and /etc/wanpipe stay root's since 2.12.0.35/.36,
+    so dahdi_genconf system (it renames inside /etc/dahdi), /etc/dahdi/modules,
+    the modprobe options and /etc/wanpipe/global.conf now go through
+    "tlania-helper dahdiconfig" of tlania-system (>= 5.0.0.39), which validates
+    every value; a refusal or failure shows a notification with its message.
+  * The ownership notice no longer says "amportal chown" for /etc/dahdi/modules
+    and /etc/modprobe.d/dahdi.conf: they must be root's (chown root:root);
+    system.conf keeps the "amportal chown" advice (the hook hands it over).
+  * The module install appends the wcte43x/wcaxx entries to /etc/dahdi/modules
+    only when it can write it (as root from install_amp).
+  * tests/dahdiconfig_privileged_test.php: the page's helper calls, refusals,
+    DAHDIDISABLEWRITE and the notice.
+
+  * Breaks tlania-system << 5.0.0.39: the DAHDI page needs its new
+    dahdiconfig helper actions.
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 02:12:22 +0000
+
 tlaniapbx (2.12.0.36) trixie; urgency=medium
 
   * postinst configure gives /etc/dahdi and /etc/wanpipe, and everything under

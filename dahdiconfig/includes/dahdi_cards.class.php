@@ -1,4 +1,27 @@
 <?php
+/*
+ * /etc/dahdi (salvo system.conf), /etc/modprobe.d/dahdi.conf y /etc/wanpipe son de root: root carga
+ * los módulos que lista /etc/dahdi/modules y modprobe aplica dahdi.conf (FX-109). La página no
+ * los escribe ni ejecuta dahdi_genconf (renombra dentro de /etc/dahdi) como el usuario web: se lo
+ * pide al helper privilegiado de tlania-system, que valida cada valor (FX-110).
+ * Devuelve el código de salida del helper; $output recibe lo que imprimió.
+ */
+if (!function_exists('dahdiconfig_privileged')) {
+	function dahdiconfig_privileged(array $args, &$output = NULL) {
+		$output = '';
+		$proc = @proc_open(array_merge(array('/usr/bin/tlania-helper', 'dahdiconfig'), $args),
+			array(0 => array('file', '/dev/null', 'r'), 1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes);
+		if (!is_resource($proc)) {
+			$output = 'cannot run /usr/bin/tlania-helper';
+			return -1;
+		}
+		$output = trim(stream_get_contents($pipes[1])."\n".stream_get_contents($pipes[2]));
+		fclose($pipes[1]);
+		fclose($pipes[2]);
+		return proc_close($proc);
+	}
+}
+
 /**
 * DAHDI CARDS
 *
@@ -113,34 +136,14 @@ class dahdi_cards {
 			if(file_exists('/etc/dahdi/system.conf') && is_readable('/etc/dahdi/system.conf')) {
 				$contents = file_get_contents('/etc/dahdi/system.conf');
 				if(empty($contents)) {
-					exec('/usr/sbin/dahdi_genconf system',$output,$return_var);
+					dahdiconfig_privileged(array('--genconf'));
 				}
 			} else {
-				exec('/usr/sbin/dahdi_genconf system',$output,$return_var);
+				dahdiconfig_privileged(array('--genconf'));
 			}
 		}
 
-		$check = array();
-		$me = $amp_conf['AMPASTERISKUSER'];
-		$check[] = $amp_conf['DAHDIMODULESLOC'];
-		$check[] = $amp_conf['DAHDISYSTEMLOC'];
-		$check[] = $amp_conf['DAHDIMODPROBELOC'];
-		global $db;
-		$nt =& notifications::create($db);
-		foreach($check as $list) {
-			// Sin DAHDI instalado los archivos no existen: no hay nada que asignar.
-			if (!file_exists($list)) {
-				continue;
-			}
-			$o = posix_getpwuid(fileowner($list));
-			if($me != $o['name']) {
-				$nt->add_error('dahdiconfig', str_replace("/","",$list), sprintf(__('File %s is not owned by %s'), $list, $me), sprintf(__("Please run '%s', then go back into the DAHDi Config Module"),'amportal chown'), "", false, true);
-			} else {
-				if($nt->exists('dahdiconfig', str_replace("/","",$list))) {
-					$nt->delete('dahdiconfig', str_replace("/","",$list));
-				}
-			}
-		}
+		$this->check_file_ownership();
 
 		//Lee los módulos activos disponibles
 		if(file_exists($amp_conf['DAHDIMODULESLOC'])) {
@@ -173,6 +176,38 @@ class dahdi_cards {
 		$this->original_system = array_keys($this->systemsettings);
 
 		$this->load();
+	}
+
+	/**
+	 * Aviso de dueño de los archivos DAHDI. system.conf es del usuario web (el hook de dahdiconfig
+	 * se lo da en 'amportal chown'); /etc/dahdi/modules y /etc/modprobe.d/dahdi.conf deben ser de
+	 * root y la página los cambia con el helper privilegiado, así que 'amportal chown' no aplica.
+	 */
+	public function check_file_ownership() {
+		global $amp_conf, $db;
+		$nt =& notifications::create($db);
+		$me = $amp_conf['AMPASTERISKUSER'];
+		$owners = array($amp_conf['DAHDISYSTEMLOC'] => $me, $amp_conf['DAHDIMODULESLOC'] => 'root',
+			$amp_conf['DAHDIMODPROBELOC'] => 'root');
+		$check = array_keys($owners);
+		foreach($check as $list) {
+			// Sin DAHDI instalado los archivos no existen: no hay nada que revisar.
+			if (!file_exists($list)) {
+				continue;
+			}
+			$owner = $owners[$list];
+			$id = str_replace("/","",$list);
+			$o = posix_getpwuid(fileowner($list));
+			if($o !== false && $o['name'] == $owner) {
+				if($nt->exists('dahdiconfig', $id)) {
+					$nt->delete('dahdiconfig', $id);
+				}
+			} elseif($owner == 'root') {
+				$nt->add_error('dahdiconfig', $id, sprintf(__('File %s is not owned by %s'), $list, 'root'), sprintf(__("Root loads kernel modules according to this file and the DAHDi Config Module changes it through the Tlania privileged helper. As root, run 'chown root:root %s'"), $list), "", false, true);
+			} else {
+				$nt->add_error('dahdiconfig', $id, sprintf(__('File %s is not owned by %s'), $list, $me), sprintf(__("Please run '%s', then go back into the DAHDi Config Module"),'amportal chown'), "", false, true);
+			}
+		}
 	}
 
 	public function get_all_modules() {
@@ -495,7 +530,7 @@ class dahdi_cards {
 
 		$this->hdwr_changes = $this->detect_hdwr_changes();
 		if ($this->hdwr_changes && file_exists('/usr/sbin/dahdi_genconf') && file_exists('/usr/sbin/dahdi_cfg')) {
-			exec('/usr/sbin/dahdi_genconf system');
+			dahdiconfig_privileged(array('--genconf'));
 			exec('/usr/sbin/dahdi_cfg');
 			$this->read_dahdi_scan();
 			$this->write_detected();
@@ -688,8 +723,8 @@ class dahdi_cards {
 				if(!file_exists('/usr/sbin/dahdi_genconf')) {
 					break;
 				}
-				exec('/usr/sbin/dahdi_genconf system',$output,$return_var);
-				if($return_var != '0') {
+				$return_var = dahdiconfig_privileged(array('--genconf'));
+				if($return_var != 0) {
 					//Si genconf devuelve un error debemos abortar; de lo contrario entraremos en un bucle infinito
 					break;
 				}
@@ -1419,14 +1454,17 @@ class dahdi_cards {
 		return true;
 	}
 
+	/**
+	 * Escribe /etc/dahdi/modules por medio del helper privilegiado: le pasa la lista ordenada
+	 * TIPO:NOMBRE:ESTADO (sys o ud, 1 activo, 0 comentado); el helper conserva los comentarios,
+	 * agrega los ud nuevos bajo "# UserDefined" y valida cada nombre.
+	 */
 	public function write_dahdi_modules($settings) {
-		global $amp_conf,$db;
-		$file = $amp_conf['DAHDIMODULESLOC'];
+		global $amp_conf;
 
 		if(!empty($settings['reset'])) {
-			$m = file_get_contents(dirname(__FILE__).'/modules.reset');
 			if(!$amp_conf['DAHDIDISABLEWRITE']) {
-				file_put_contents($file, $m);
+				return $this->run_privileged('MODULESCONF', '/etc/dahdi/modules', array('--write-modules', '--reset'));
 			}
 			return true;
 		}
@@ -1435,110 +1473,34 @@ class dahdi_cards {
 			return false;
 		}
 
-		$settings = $settings['order'];
-
-		//porque en la función parse_ini las marcas hash están obsoletas y este archivo las usa, se omite esa función
-		$contents = file_get_contents($file);
-
-		//Habilita/deshabilita los módulos que ya están en el archivo
-		$previous_module = '';
-
-		foreach($settings as $key => $state) {
-			$state = ($state == 'true') ? true : false;
-			$key_split = explode('::',$key);
-			$module = $key_split[1];
-			$type = $key_split[0];
-			switch($type) {
-				case "ud":
-				//verifica si el módulo existe y, si no, lo crea/agrega
-				if(!preg_match('/^#'.$module.'$/m', $contents) && !preg_match('/^'.$module.'$/m', $contents)) {
-					$contents = preg_replace('/'.$previous_module.'/', $previous_module."\n\n# UserDefined\n".$module, $contents);
-				}
-				//aquí no hay break porque queremos ejecutar esto también sobre los ajustes definidos por el usuario
-				case "sys":
-				//no permite guardar aquí módulos defectuosos
-				//exec('modprobe '.$module,$out,$return_var);
-				//$state = ($return_var == '0') ? $state : false;
-				if($state) {
-					//asegura que el módulo esté habilitado; si ya lo está lo omite, si no lo corrige
-					if(!preg_match('/^'.$module.'$/m', $contents) && preg_match('/^#'.$module.'$/m', $contents)) {
-						$contents = preg_replace('/^#'.$module.'$/m', $module, $contents);
-					}
-				} else {
-					//asegura que el módulo esté deshabilitado; si ya lo está lo omite, si no lo corrige
-					if(!preg_match('/^#'.$module.'$/m', $contents) && preg_match('/^'.$module.'$/m', $contents)) {
-						$contents = preg_replace('/^'.$module.'$/m', '#'.$module, $contents);
-					}
-				}
-				break;
-			}
-			$previous_module = $module;
-		}
-
-		//Encuentra todos los módulos UserDefined
-		preg_match_all('/# UserDefined\n(.*)\n/',$contents,$matches,PREG_SET_ORDER);
-		foreach($matches as $results) {
-			$mod = str_replace('#', '', trim($results[1]));
-			//Si no están en nuestro arreglo inicial como UD, los quita del archivo
-			if(!isset($settings['ud::'.$mod])) {
-				$contents = preg_replace('/# UserDefined\n'.$results[1].'\n/', '', $contents);
+		$args = array('--write-modules');
+		foreach($settings['order'] as $key => $state) {
+			if(preg_match('/^(sys|ud)::([a-z0-9_]{1,64})$/D', (string)$key, $m)) {
+				$args[] = $m[1].':'.$m[2].':'.($state == 'true' ? '1' : '0');
 			}
 		}
-
-		//ahora agrupa y ordena los comentarios con los módulos. Esto va a ser raro.
-		//Lo hacemos a la manera de digium: asumimos que los comentarios de cada módulo están encima de ese módulo
-		$lines = explode("\n",$contents);
-		$groups = array();
-		$i = 0;
-		foreach($lines as $key => $line) {
-			$line = trim($line); //recorta todo el espacio en blanco alrededor de cada línea
-
-			//Si la línea siguiente está completamente vacía
-			//o si nuestra línea no tiene espacios y la siguiente empieza con un comentario
-			//entonces asumimos que estamos por empezar un nuevo grupo
-			if(empty($line) || (preg_match('/\s/', $line) && preg_match('/^#/', $lines[$key+1])))
-			$i++;
-
-			if(!empty($line)) {
-				$groups[$i] = isset($groups[$i]) ? $groups[$i] . $line . "\n" : $line . "\n";
-			}
+		if(count($args) == 1) {
+			return false;
 		}
-
-		//Asigna comentarios de módulos y módulos a un grupo con una clave con el nombre del módulo.
-		//Esto es para ordenar
-		//Además, la forma en que se hace evitará colisiones de nombres. Nunca habrá dos módulos con el mismo nombre en el archivo
-		$i = 0;
-		foreach($groups as $key => $mods) {
-			$lines = explode("\n",$mods);
-			$is_mod = false;
-			foreach($lines as $line) {
-				$line = trim($line);
-				if(!preg_match('/\s/', $line) && !empty($line) && $line != '#') {
-					$is_mod = true;
-					$mod = str_replace('#','',$line);
-					$i++;
-				}
-			}
-			if($is_mod) {
-				$ngroups[$mod] = $mods;
-			}
-		}
-
-		//Ahora ordena los módulos
-		$file_output = '';
-		foreach($settings as $key => $state) {
-			$key_split = explode('::',$key);
-			$module = $key_split[1];
-
-			if(isset($ngroups[$module])) {
-				$file_output .= $ngroups[$module] . "\n";
-			}
-		}
-
 		if(!$amp_conf['DAHDIDISABLEWRITE']) {
-			file_put_contents($file, $this->header . "\n" . $file_output);
+			return $this->run_privileged('MODULESCONF', '/etc/dahdi/modules', $args);
 		}
+		return true;
+	}
 
+	/**
+	 * Ejecuta una acción del helper privilegiado; si falla deja un aviso con su mensaje.
+	 */
+	private function run_privileged($id, $file, array $args) {
+		global $db;
+		$nt =& notifications::create($db);
+		if(dahdiconfig_privileged($args, $output) != 0) {
+			$nt->add_error('dahdiconfig', $id, sprintf(__('Unable to write to %s'),$file), sprintf(__("The Tlania privileged helper (tlania-system) refused or failed: %s"), $output), "", false, true);
+			return false;
+		}
+		if($nt->exists('dahdiconfig', $id)) {
+			$nt->delete('dahdiconfig', $id);
+		}
 		return true;
 	}
 
@@ -1551,26 +1513,19 @@ class dahdi_cards {
 		global $amp_conf;
 
 		$dahdi_ge_260 = version_compare(dahdiconfig_getinfo('version'),'2.6.0','ge');
-		$file = $amp_conf['DAHDIMODPROBELOC'];
-
-		global $db;
-		$nt =& notifications::create($db);
-		if ( ! is_writable($file)) {
-			$nt->add_error('dahdiconfig', 'MODPROBECONF', sprintf(__('Unable to write to %s'),$file), sprintf(__("Please change permissions on %s"),$file), "", false, true);
-			return false;
-		} else {
-			if($nt->exists('dahdiconfig', 'MODPROBECONF')) {
-				$nt->delete('dahdiconfig', 'MODPROBECONF');
-			}
-		}
-
-		$content = '';
+		// el helper escribe siempre /etc/modprobe.d/dahdi.conf (nunca una ruta que dé el usuario web)
+		$file = '/etc/modprobe.d/dahdi.conf';
+		// MÓDULO:CLAVE=VALOR por opción; el helper las agrupa en líneas "options" y valida todo
+		$args = array('--write-modprobe');
 
 		$sql = "SELECT * FROM dahdi_advanced_modules";
 		$options = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
 
-		foreach($options as $data) {
+		foreach((array)$options as $data) {
 			$settings = json_decode($data['settings'],TRUE);
+			if (!is_array($settings)) {
+				continue;
+			}
 			$options = "";
 
 			$opts = array('opermode'=>'opermode', 'alawoverride'=>'alawoverride', 'boostringer'=>'boostringer', 'lowpower'=>'lowpower', 'fastringer'=>'fastringer', 'ringdetect'=>'fwringdetect', 'fxs_honor_mode'=>'fxshonormode', 'mode'=>'mode', 'defaultlinemode'=>'default_linemode');
@@ -1578,18 +1533,18 @@ class dahdi_cards {
 				unset($opts['ringdetect']);
 			}
 			foreach ($opts as $opt=>$name) {
-				if ($settings["{$opt}_checkbox"]) {
+				if (!empty($settings["{$opt}_checkbox"])) {
 					$options .= " {$name}={$settings[$opt]}";
 				}
 			}
 
-			if ($settings["mwi_checkbox"]) {
+			if (!empty($settings["mwi_checkbox"])) {
 				if ($settings['mwi'] == 'neon') {
 					$options .= " neonmwi_monitor=1";
-					if ($settings['neon_voltage']) {
+					if (!empty($settings['neon_voltage'])) {
 						$options .= " neonmwi_level={$settings['neon_voltage']}";
 					}
-					if ($settings['neon_offlimit']) {
+					if (!empty($settings['neon_offlimit'])) {
 						$options .= " neonmwi_offlimit={$settings['neon_offlimit']}";
 					}
 				} else {
@@ -1599,7 +1554,7 @@ class dahdi_cards {
 
 			$opts = array('echocan_nlp_type'=>'vpmnlptype', 'echocan_nlp_threshold'=>'vpmnlpthresh', 'echocan_nlp_max_supp'=>'vpmnlpmaxsupp');
 			foreach ($opts as $adv=>$opt) {
-				if ($settings[$adv]) {
+				if (!empty($settings[$adv])) {
 					$options .= " {$opt}={$settings[$adv]}";
 				}
 			}
@@ -1610,11 +1565,13 @@ class dahdi_cards {
 				}
 			}
 
-			$content .= !empty($options) ? "options ".$data['module_name'] .$options."\n" : '';
+			foreach (preg_split('/ +/', trim($options), -1, PREG_SPLIT_NO_EMPTY) as $kv) {
+				$args[] = $data['module_name'].':'.$kv;
+			}
 		}
 
 		if(!$amp_conf['DAHDIDISABLEWRITE']) {
-			file_put_contents($file, $this->header.$content);
+			return $this->run_privileged('MODPROBECONF', $file, $args);
 		}
 
 		return true;

@@ -1,0 +1,161 @@
+<?php
+/*
+ * FX-110: since 2.12.0.35/.36 /etc/dahdi and /etc/wanpipe stay root's (FX-109), and so does
+ * /etc/modprobe.d/dahdi.conf. The DAHDI page no longer writes them, nor runs dahdi_genconf
+ * (which renames inside /etc/dahdi), as the web user: it asks the root helper of tlania-system
+ * (/usr/bin/tlania-helper dahdiconfig --genconf | --write-modules | --write-modprobe |
+ * --write-wanpipe), which validates every value. The ownership notice no longer tells the user
+ * to run "amportal chown" for files that must stay root's.
+ *
+ * The class runs with stubs (notifications, sql, the helper call); no PBX is needed.
+ * Usage: php tests/dahdiconfig_privileged_test.php   (exit 1 on any FAIL)
+ */
+error_reporting(E_ALL);
+$fails = 0;
+function check($name, $ok, $detail = '')
+{
+    global $fails;
+    echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n";
+    if (!$ok) $fails++;
+}
+
+$root = dirname(__DIR__).'/dahdiconfig';
+$class = file_get_contents("$root/includes/dahdi_cards.class.php");
+$sangoma = file_get_contents("$root/modules/sangoma.module");
+
+/* ---------- source: nothing root-owned is written or regenerated as the web user ---------- */
+check('class: no exec of dahdi_genconf as the web user', strpos($class, "exec('/usr/sbin/dahdi_genconf") === FALSE);
+check('class: write_dahdi_modules/write_modprobe do not file_put_contents',
+    !preg_match('/function write_dahdi_modules.*?file_put_contents.*?function write_modprobe/s', $class)
+    && !preg_match('/function write_modprobe\(\).*file_put_contents/s', $class));
+check('sangoma.module: no file_put_contents of /etc/wanpipe/global.conf', strpos($sangoma, 'file_put_contents') === FALSE);
+
+/* ---------- stubs ---------- */
+function __($s) { return $s; }
+if (!function_exists('_')) { function _($s) { return $s; } }
+function dahdiconfig_getinfo($i) { return '2.11.1'; }
+$GLOBALS['helper_calls'] = array();
+$GLOBALS['helper_result'] = array(0, '');
+// the page's call to the root helper: recorded, never run
+function dahdiconfig_privileged(array $args, &$output = NULL)
+{
+    $GLOBALS['helper_calls'][] = $args;
+    $output = $GLOBALS['helper_result'][1];
+    return $GLOBALS['helper_result'][0];
+}
+class notifications
+{
+    public $errors = array();
+    static $inst;
+    public static function &create(&$db) { if (!self::$inst) self::$inst = new notifications(); return self::$inst; }
+    function add_error($m, $id, $t, $x = '', $l = '', $r = false, $c = false) { $this->errors[$id] = array($t, $x); }
+    function exists($m, $id) { return isset($this->errors[$id]); }
+    function delete($m, $id) { unset($this->errors[$id]); }
+}
+$GLOBALS['sql_rows'] = array();
+function sql($q, $type = 'query', $mode = NULL)
+{
+    if (strpos($q, 'dahdi_advanced_modules') !== FALSE) return $GLOBALS['sql_rows'];
+    if (strpos($q, "module_name` = 'sangoma'") !== FALSE) return $GLOBALS['sangoma_settings'];
+    return NULL;
+}
+define('DB_FETCHMODE_ASSOC', 2);
+$db = NULL;
+
+require "$root/includes/dahdi_cards.class.php";
+require "$root/modules/sangoma.module";
+$T = rtrim(sys_get_temp_dir(), '/').'/dahdiconfig-priv-test.'.bin2hex(random_bytes(6));
+mkdir($T, 0700);
+register_shutdown_function(function () use ($T) { exec('rm -rf '.escapeshellarg($T)); });
+$amp_conf = array('DAHDIDISABLEWRITE' => FALSE, 'AMPASTERISKUSER' => 'asterisk',
+    'DAHDIMODULESLOC' => "$T/modules", 'DAHDISYSTEMLOC' => "$T/system.conf", 'DAHDIMODPROBELOC' => "$T/dahdi.conf");
+$cards = (new ReflectionClass('dahdi_cards'))->newInstanceWithoutConstructor();
+$nt = notifications::create($db);
+
+function last_call() { $c = $GLOBALS['helper_calls']; return end($c); }
+
+/* ---------- write_dahdi_modules ---------- */
+$GLOBALS['helper_calls'] = array();
+$r = $cards->write_dahdi_modules(array('order' => array('sys::wctdm24xxp' => 'true', 'sys::wct4xxp' => 'false',
+    'ud::wcopenpci' => 'true')));
+check('modules: one helper call with the ordered entries',
+    $r === TRUE && $GLOBALS['helper_calls'] === array(array('--write-modules', 'sys:wctdm24xxp:1', 'sys:wct4xxp:0', 'ud:wcopenpci:1')),
+    json_encode($GLOBALS['helper_calls']));
+check('modules: modules file not written by the page', !file_exists("$T/modules"));
+$GLOBALS['helper_calls'] = array();
+$cards->write_dahdi_modules(array('reset' => '1'));
+check('modules: reset goes through the helper', last_call() === array('--write-modules', '--reset'));
+$GLOBALS['helper_calls'] = array();
+$cards->write_dahdi_modules(array('order' => array('bogus' => 'true', 'sys::wct;id' => 'true', 'sys::wctdm' => 'true')));
+check('modules: malformed keys are not passed on', last_call() === array('--write-modules', 'sys:wctdm:1'), json_encode(last_call()));
+$GLOBALS['helper_result'] = array(1, 'ERR: unknown DAHDI module x');
+$r = $cards->write_dahdi_modules(array('order' => array('ud::x' => 'true')));
+check('modules: helper failure -> FALSE and a notification with its message',
+    $r === FALSE && isset($nt->errors['MODULESCONF']) && strpos(implode(' ', $nt->errors['MODULESCONF']), 'unknown DAHDI module x') !== FALSE);
+$GLOBALS['helper_result'] = array(0, '');
+$cards->write_dahdi_modules(array('order' => array('sys::wctdm' => 'true')));
+check('modules: a later success clears the notification', !isset($nt->errors['MODULESCONF']));
+$amp_conf['DAHDIDISABLEWRITE'] = TRUE;
+$GLOBALS['helper_calls'] = array();
+$cards->write_dahdi_modules(array('order' => array('sys::wctdm' => 'true')));
+$cards->write_dahdi_modules(array('reset' => '1'));
+$amp_conf['DAHDIDISABLEWRITE'] = FALSE;
+check('modules: DAHDIDISABLEWRITE -> no helper call', $GLOBALS['helper_calls'] === array());
+
+/* ---------- write_modprobe ---------- */
+$GLOBALS['sql_rows'] = array(
+    array('module_name' => 'wctdm24xxp', 'settings' => json_encode(array('opermode_checkbox' => 1, 'opermode' => 'FCC',
+        'alawoverride_checkbox' => 0, 'mwi_checkbox' => 0, 'additionals' => array('debug' => '1')))),
+    array('module_name' => 'wcte13xp', 'settings' => json_encode(array('mwi_checkbox' => 0))));
+$GLOBALS['helper_calls'] = array();
+$r = $cards->write_modprobe();
+check('modprobe: one helper call with module:key=value entries',
+    $r === TRUE && $GLOBALS['helper_calls'] === array(array('--write-modprobe', 'wctdm24xxp:opermode=FCC', 'wctdm24xxp:debug=1')),
+    json_encode($GLOBALS['helper_calls']));
+check('modprobe: dahdi.conf not written by the page', !file_exists("$T/dahdi.conf"));
+$GLOBALS['helper_result'] = array(1, 'ERR: invalid modprobe entry');
+check('modprobe: helper failure -> FALSE and a notification',
+    $cards->write_modprobe() === FALSE && isset($nt->errors['MODPROBECONF']));
+$GLOBALS['helper_result'] = array(0, '');
+
+/* ---------- sangoma generateConf ---------- */
+$GLOBALS['sangoma_settings'] = json_encode(array('dahdimode' => 'yes', 't1mode' => 'E1'));
+$GLOBALS['helper_calls'] = array();
+(new dahdi_sangoma())->generateConf('/etc/wanpipe/global.conf');
+check('sangoma: DAHDI mode goes through the helper', last_call() === array('--write-wanpipe', 'yes', 'E1'), json_encode(last_call()));
+$GLOBALS['sangoma_settings'] = json_encode(array('dahdimode' => 'no', 't1mode' => 'T1'));
+(new dahdi_sangoma())->generateConf('/etc/wanpipe/global.conf');
+check('sangoma: leaving DAHDI mode goes through the helper', last_call() === array('--write-wanpipe', 'no'));
+$GLOBALS['sangoma_settings'] = json_encode(array('dahdimode' => 'yes', 't1mode' => 'X1;id'));
+$GLOBALS['helper_calls'] = array();
+(new dahdi_sangoma())->generateConf('/etc/wanpipe/global.conf');
+check('sangoma: an invalid T1/E1 value is not passed on', $GLOBALS['helper_calls'] === array());
+
+/* ---------- regenerating system.conf ---------- */
+check('class: genconf through the helper', substr_count($class, "dahdiconfig_privileged(array('--genconf')") >= 3);
+
+/* ---------- ownership notice ---------- */
+foreach (array('modules', 'system.conf', 'dahdi.conf') as $f) file_put_contents("$T/$f", "#\n");
+$me = posix_getpwuid(posix_geteuid())['name'];
+$amp_conf['AMPASTERISKUSER'] = $me;
+$nt->errors = array();
+$nt->errors[str_replace('/', '', "$T/modules")] = array('stale', "Please run 'amportal chown'");
+$cards->check_file_ownership();
+$idm = str_replace('/', '', "$T/modules");
+$ids = str_replace('/', '', "$T/system.conf");
+$idp = str_replace('/', '', "$T/dahdi.conf");
+if (posix_geteuid() != 0) {
+    check('notice: modules not owned by root -> a notice that does not say amportal chown',
+        isset($nt->errors[$idm]) && strpos(implode(' ', $nt->errors[$idm]), 'amportal chown') === FALSE
+        && strpos(implode(' ', $nt->errors[$idm]), 'root') !== FALSE, json_encode($nt->errors[$idm] ?? NULL));
+    check('notice: modprobe dahdi.conf not owned by root -> notice', isset($nt->errors[$idp])
+        && strpos(implode(' ', $nt->errors[$idp]), 'amportal chown') === FALSE);
+}
+check('notice: system.conf owned by the web user -> no notice', !isset($nt->errors[$ids]));
+$amp_conf['AMPASTERISKUSER'] = 'no-such-web-user';
+$cards->check_file_ownership();
+check('notice: system.conf not owned by the web user -> amportal chown advice (the hook gives it back)',
+    isset($nt->errors[$ids]) && strpos(implode(' ', $nt->errors[$ids]), 'amportal chown') !== FALSE);
+
+echo $fails ? "FAILED: $fails\n" : "ALL PASS\n";
+exit($fails ? 1 : 0);
