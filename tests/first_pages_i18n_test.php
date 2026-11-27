@@ -1,10 +1,12 @@
 <?php
 /*
  * Spanish coverage of the tlaniaPBX pages a new user sees first (Tlania 0.1.0 alpha targets
- * Spanish-speaking users): the DAHDI page (with its card modules), the dashboard and voicemail
- * (its settings page and the voicemail section of the extension page). Every literal msgid those
- * files pass to __() or _() must be translated in Spanish: __() looks in the module's catalog and
- * then in amp.po (gettextinc.php), _() only in the module's catalog. The translation keeps the
+ * Spanish-speaking users): the DAHDI page (with its card modules), the dashboard, voicemail
+ * (its settings page and the voicemail section of the extension page), the core pages
+ * (extensions, users, devices, trunks, outbound and inbound routes) and backup. Every literal
+ * msgid those files pass to __() or _() must be translated in Spanish: __() looks in the module's
+ * catalog and then in amp.po (gettextinc.php), _() only in the module's catalog. The core module
+ * has no catalog of its own: modgettext binds it to amp.po, for _() and __() alike. The translation keeps the
  * printf conversions of the msgid in the same order, and every touched catalog compiles with
  * "msgfmt -c" (the package compiles them at install time). PHP comments are ignored.
  *
@@ -27,8 +29,13 @@ $PAGES = array(
     'dahdiconfig' => array('page.dahdi.php', 'functions.inc.php', 'views/*.php', 'modules/*.module', 'includes/*.php'),
     'dashboard'   => array('page.index.php'),
     'voicemail'   => array('page.voicemail.php', 'functions.inc.php', 'views/*.php'),
+    'core'        => array('page.extensions.php', 'page.users.php', 'page.devices.php', 'page.trunks.php',
+                           'page.routing.php', 'page.did.php', 'functions.inc.php'),
+    'backup'      => array('page.*.php', 'functions.inc.php', 'functions.inc/*.php', 'views/*.php', 'views/*/*.php'),
 );
 $amp = "$top/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po";
+/* module => its Spanish catalog when it is not <module>/i18n/es_ES/LC_MESSAGES/<module>.po */
+$CATALOG = array('core' => $amp);
 
 function po_unquote($s)
 {
@@ -78,9 +85,22 @@ function source_msgids($src)
     foreach ($m as $x) {
         $lit = $x[2];
         $ids[] = array($x[1], $lit[0] === "'" ? str_replace(array("\\'", '\\\\'), array("'", '\\'), substr($lit, 1, -1))
-            : stripcslashes(substr($lit, 1, -1)));
+            : php_dq_unescape(substr($lit, 1, -1)));
     }
     return $ids;
+}
+
+/* the value of a double-quoted PHP literal (without interpolation): unlike stripcslashes(), an
+ * unknown escape such as \' keeps its backslash, as PHP does */
+function php_dq_unescape($s)
+{
+    return preg_replace_callback('/\\\\(?:([0-7]{1,3})|x([0-9A-Fa-f]{1,2})|(.))/s', function ($m) {
+        if ($m[1] !== '') return chr(octdec($m[1]) & 255);
+        if (isset($m[2]) && $m[2] !== '') return chr(hexdec($m[2]));
+        $map = array('n' => "\n", 't' => "\t", 'r' => "\r", 'v' => "\v", 'e' => "\x1b", 'f' => "\f",
+                     '\\' => '\\', '$' => '$', '"' => '"');
+        return isset($map[$m[3]]) ? $map[$m[3]] : '\\'.$m[3];
+    }, $s);
 }
 
 function conversions($s)
@@ -92,7 +112,7 @@ function conversions($s)
 $ampE = po_entries($amp);
 $msgfmt = trim((string)shell_exec('command -v msgfmt 2>/dev/null'));
 foreach ($PAGES as $mod => $globs) {
-    $po = "$top/$mod/i18n/es_ES/LC_MESSAGES/$mod.po";
+    $po = isset($CATALOG[$mod]) ? $CATALOG[$mod] : "$top/$mod/i18n/es_ES/LC_MESSAGES/$mod.po";
     check("$mod: Spanish catalog exists", is_file($po));
     if (!is_file($po)) continue;
     $own = po_entries($po);
@@ -122,7 +142,7 @@ foreach ($PAGES as $mod => $globs) {
         $out = array();
         exec(escapeshellarg($msgfmt).' -c -o '.escapeshellarg($mo).' '.escapeshellarg($po).' 2>&1', $out, $rc);
         @unlink($mo);
-        check("msgfmt -c es_ES/$mod.po", $rc === 0, implode("\n", $out));
+        check('msgfmt -c '.basename($po)." ($mod)", $rc === 0, implode("\n", $out));
     }
 }
 

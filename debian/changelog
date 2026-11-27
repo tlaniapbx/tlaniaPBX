@@ -1,3 +1,14 @@
+tlaniapbx (2.12.0.44) trixie; urgency=medium
+
+  * Spanish translations for the core pages (extensions, users, devices,
+    trunks, outbound and inbound routes: 98 msgids in amp.po, 18 of them
+    present with an empty msgstr) and the backup module (40 msgids). Fixed
+    two existing amp.po translations (a stray "100% s" and a missing ")").
+    tests/first_pages_i18n_test.php now covers core (amp.po) and backup and
+    reads double-quoted PHP literals as PHP does (\' keeps its backslash).
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 09:12:11 +0000
+
 tlaniapbx (2.12.0.43) trixie; urgency=medium
 
   * Spanish translations for the voicemail settings page and the voicemail
