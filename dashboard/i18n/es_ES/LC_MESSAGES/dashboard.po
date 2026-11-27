@@ -343,3 +343,10 @@ msgstr "ADVERTENCIA"
 
 msgid "NOTICE"
 msgstr "NOTIFICACION"
+
+msgid ""
+"Asterisk Manager Proxy is not running, %s will fall back to using Asterisk "
+"directly, which may result in poor performance"
+msgstr ""
+"Asterisk Manager Proxy no está en ejecución; %s usará Asterisk directamente, "
+"lo que puede reducir el rendimiento"

@@ -150,16 +150,16 @@ msgstr ""
 "siempre."
 
 msgid "IMAP Username"
-msgstr ""
+msgstr "Usuario IMAP"
 
 msgid "This is the IMAP username, if using IMAP storage"
-msgstr ""
+msgstr "Usuario IMAP, si se usa almacenamiento IMAP"
 
 msgid "IMAP Password"
-msgstr ""
+msgstr "Contraseña IMAP"
 
 msgid "This is the IMAP password, if using IMAP storage"
-msgstr ""
+msgstr "Contraseña IMAP, si se usa almacenamiento IMAP"
 
 msgid "VM Options"
 msgstr "Opciones del buzón de voz"
@@ -265,6 +265,10 @@ msgid ""
 "to use your Follow Me List, check \"Send to Follow Me\" and disable Follow "
 "Me above."
 msgstr ""
+"Ingrese aquí un número alternativo y luego cambie su saludo personal del "
+"buzón de voz para indicar a quienes llaman que presionen 1 para comunicarse "
+"con ese número. <br/><br/>Si desea usar su lista de Follow Me, marque "
+"\"Enviar a números de búsqueda (Follow Me)\" y deshabilite Follow Me arriba."
 
 msgid "Send to Follow-Me"
 msgstr "Enviar a números de búsqueda (Follow Me)"
@@ -360,29 +364,33 @@ msgid "Remove the timezone definition"
 msgstr "Eliminar definición de zona horaria"
 
 msgid "The ADSI feature descriptor number to download to"
-msgstr ""
+msgstr "Número del descriptor de funciones ADSI al que se descarga"
 
 msgid "The ADSI security lock code"
-msgstr ""
+msgstr "Código de bloqueo de seguridad ADSI"
 
 msgid "The ADSI Voicemail application version number."
-msgstr ""
+msgstr "Número de versión de la aplicación de buzón de voz ADSI."
 
 msgid "IMAP server master password."
-msgstr ""
+msgstr "Contraseña maestra del servidor IMAP."
 
 msgid "IMAP server master username."
-msgstr ""
+msgstr "Usuario maestro del servidor IMAP."
 
 msgid ""
 "No. of deleted messages saved per mailbox (can be a number or yes/no, yes "
 "meaning MAXMSG, no meaning 0)."
 msgstr ""
+"Número de mensajes eliminados que se guardan por buzón (puede ser un número "
+"o yes/no; yes equivale a MAXMSG, no equivale a 0)."
 
 msgid ""
 "Context to call back from; if not listed, calling the sender back will not "
 "be permitted."
 msgstr ""
+"Contexto desde el que se devuelve la llamada; si no se indica, no se "
+"permitirá devolver la llamada al remitente."
 
 msgid "UPDATE COMPLETED"
 msgstr "ACTUALIZACION EXITOSA"
@@ -391,21 +399,26 @@ msgid "UPDATE FAILED"
 msgstr "OCURRIO UN FALLO AL ACTUALIZAR"
 
 msgid "The character set for Voicemail messages"
-msgstr ""
+msgstr "Juego de caracteres de los mensajes de voz"
 
 msgid "Comma separated list of internal contexts to use caller ID."
 msgstr ""
+"Lista de contextos internos, separados por comas, en los que se usa el "
+"identificador de llamada."
 
 msgid ""
 "Context to dial out from [option 4 from the advanced menu] if not listed, "
 "dialing out will not be permitted."
 msgstr ""
+"Contexto desde el que se marca hacia afuera [opción 4 del menú avanzado]; si "
+"no se indica, no se permitirá marcar hacia afuera."
 
 msgid "Email body."
 msgstr "Cuerpo del mensaje"
 
 msgid "Load date format config for Voicemail mail."
 msgstr ""
+"Carga la configuración del formato de fecha para el correo del buzón de voz."
 
 msgid "Email subject"
 msgstr "Asunto del mensaje"
@@ -421,23 +434,30 @@ msgstr "Active/desactive la reproducción de remitente antes de la reproducción
 msgid ""
 "Context to check for handling * or 0 calls to operator. \"Operator Context\""
 msgstr ""
+"Contexto en el que se atienden las llamadas a la operadora con * o 0. "
+"\"Contexto de operadora\""
 
 msgid "Expunge on exit."
-msgstr ""
+msgstr "Purgar al salir."
 
 msgid "External Voicemail notify application."
-msgstr ""
+msgstr "Aplicación externa de notificación del buzón de voz."
 
 msgid "External password changing command (overrides externpassnotify)."
 msgstr ""
+"Comando externo para cambiar la contraseña (reemplaza a externpassnotify)."
 
 msgid "Command specified runs after a user changes his password."
 msgstr ""
+"El comando indicado se ejecuta después de que un usuario cambia su "
+"contraseña."
 
 msgid ""
 "Force new user to record greetings (the same as forcename, except for "
 "recording greetings).  The default is \"no\"."
 msgstr ""
+"Obliga a un usuario nuevo a grabar los saludos (igual que forcename, pero "
+"para los saludos).  El valor predeterminado es \"no\"."
 
 msgid ""
 "Force a new user to record their name.  A new user is determined by the "
@@ -448,98 +468,116 @@ msgid ""
 "Formats for writing Voicemail.  Note that when using IMAP storage for "
 "Voicemail, only the first format specified will be used."
 msgstr ""
+"Formatos en los que se graban los mensajes de voz.  Con almacenamiento IMAP "
+"solo se usa el primer formato indicado."
 
 msgid "From: string for email"
-msgstr ""
+msgstr "Cadena From: del correo electrónico"
 
 msgid "For IMAP storage"
-msgstr ""
+msgstr "Para almacenamiento IMAP"
 
 msgid "IMAP server flags."
-msgstr ""
+msgstr "Opciones (flags) del servidor IMAP."
 
 msgid "IMAP Voicemail folder."
-msgstr ""
+msgstr "Carpeta IMAP del buzón de voz."
 
 msgid ""
 "If using IMAP storage, specify whether Voicemail greetings should be stored "
 "via IMAP. If no, then greetings are stored as if IMAP storage were not "
 "enabled"
 msgstr ""
+"Con almacenamiento IMAP, indica si los saludos del buzón de voz se guardan "
+"en IMAP. Si es no, los saludos se guardan como si el almacenamiento IMAP no "
+"estuviera habilitado"
 
 msgid ""
 "(yes/no) If imapgreetings=yes, then specify which folder to store your "
 "greetings in. If you do not specify a folder, then INBOX will be used."
 msgstr ""
+"(yes/no) Si imapgreetings=yes, indica en qué carpeta se guardan los saludos. "
+"Si no se indica una carpeta, se usa INBOX."
 
 msgid "For IMAP storage - TCP open timeout in seconds"
-msgstr ""
+msgstr "Para almacenamiento IMAP: tiempo de espera de apertura TCP en segundos"
 
 msgid "Set the parent folder (default is to have no parent folder set)."
 msgstr ""
+"Define la carpeta superior (de forma predeterminada no hay carpeta "
+"superior)."
 
 msgid "IMAP server port."
-msgstr ""
+msgstr "Puerto del servidor IMAP."
 
 msgid "For IMAP storage - TCP read timeout in seconds"
-msgstr ""
+msgstr "Para almacenamiento IMAP: tiempo de espera de lectura TCP en segundos"
 
 msgid "IMAP server address."
-msgstr ""
+msgstr "Dirección del servidor IMAP."
 
 msgid "For IMAP storage - TCP write timeout in seconds"
 msgstr ""
+"Para almacenamiento IMAP: tiempo de espera de escritura TCP en segundos"
 
 msgid "Customize the key that fast-forwards message playback"
-msgstr ""
+msgstr "Personaliza la tecla que adelanta la reproducción del mensaje"
 
 msgid "Customize the key that pauses/unpauses message playback"
-msgstr ""
+msgstr "Personaliza la tecla que pausa o reanuda la reproducción del mensaje"
 
 msgid "Customize the key that restarts message playback"
-msgstr ""
+msgstr "Personaliza la tecla que reinicia la reproducción del mensaje"
 
 msgid "Customize the key that rewinds message playback"
-msgstr ""
+msgstr "Personaliza la tecla que retrocede la reproducción del mensaje"
 
 msgid "Customize the key that stops message playback"
-msgstr ""
+msgstr "Personaliza la tecla que detiene la reproducción del mensaje"
 
 msgid "Mail command."
-msgstr ""
+msgstr "Comando de correo."
 
 msgid "Max message greeting length."
-msgstr ""
+msgstr "Duración máxima del saludo."
 
 msgid "Max failed login attempts."
-msgstr ""
+msgstr "Número máximo de intentos de acceso fallidos."
 
 msgid "Max message time length."
-msgstr ""
+msgstr "Duración máxima del mensaje."
 
 msgid ""
 "Maximum number of messages per folder.  If not specified, a default value "
 "(100) is used.  Maximum value for this option is 9999."
 msgstr ""
+"Número máximo de mensajes por carpeta.  Si no se indica, se usa el valor "
+"predeterminado (100).  El valor máximo de esta opción es 9999."
 
 msgid ""
 "Min message time length - maxsilence should be less than minsecs or you may "
 "get empty messages."
 msgstr ""
+"Duración mínima del mensaje: maxsilence debe ser menor que minsecs o pueden "
+"quedar mensajes vacíos."
 
 msgid "Move heard messages to the 'Old' folder automatically.  Defaults to on."
 msgstr ""
 
 msgid "Skip to the next message after save/delete."
-msgstr ""
+msgstr "Pasa al siguiente mensaje después de guardar o eliminar."
 
 msgid ""
 "The value of odbcstorage is the database connection configured in res_odbc."
 "conf."
 msgstr ""
+"El valor de odbcstorage es la conexión de base de datos configurada en "
+"res_odbc.conf."
 
 msgid "The default table for ODBC Voicemail storage is voicemessages."
 msgstr ""
+"La tabla predeterminada para el almacenamiento ODBC del buzón de voz es "
+"voicemessages."
 
 msgid ""
 "Operator break. Allow sender to hit 0 before/after/during  leaving a "
@@ -547,21 +585,24 @@ msgid ""
 msgstr ""
 
 msgid "Body of message sent to pager."
-msgstr ""
+msgstr "Cuerpo del mensaje enviado al localizador."
 
 msgid "From: string sent to pager."
-msgstr ""
+msgstr "Cadena From: enviada al localizador."
 
 msgid "Subject sent to pager."
-msgstr ""
+msgstr "Asunto enviado al localizador."
 
 msgid "Skip the \"[PBX]:\" string from the message title"
-msgstr ""
+msgstr "Omite la cadena \"[PBX]:\" en el título del mensaje"
 
 msgid ""
 "If the \"pollmailboxes\" option is enabled, this option sets the polling "
 "frequency.  The default is once every 30 seconds."
 msgstr ""
+"Si la opción \"pollmailboxes\" está habilitada, esta opción define la "
+"frecuencia de consulta.  El valor predeterminado es una vez cada 30 "
+"segundos."
 
 msgid ""
 "If mailboxes are changed anywhere outside of app_voicemail, then this option "
@@ -571,11 +612,19 @@ msgid ""
 "would require this option are web interfaces to Voicemail or an email client "
 "in the case of using IMAP storage."
 msgstr ""
+"Si los buzones se modifican fuera de app_voicemail, esta opción debe estar "
+"habilitada para que MWI funcione.  Habilita la consulta periódica de cambios "
+"en los buzones.  Normalmente se espera que los cambios solo ocurran cuando "
+"alguien llama a una de las aplicaciones de buzón de voz. Ejemplos que "
+"requieren esta opción son las interfaces web del buzón de voz o un cliente "
+"de correo cuando se usa almacenamiento IMAP."
 
 msgid ""
 "Allow sender to review/rerecord their message before saving it [OFF by "
 "default]"
 msgstr ""
+"Permite que quien deja el mensaje lo revise o lo vuelva a grabar antes de "
+"guardarlo [desactivado de forma predeterminada]"
 
 msgid ""
 "Read back caller's telephone number prior to playing the incoming message, "
@@ -595,67 +644,93 @@ msgid ""
 "Yes to search all contexts, no to search current context (if one is not "
 "specified)."
 msgstr ""
+"Sí para buscar en todos los contextos, no para buscar en el contexto actual "
+"(si no se indica uno)."
 
 msgid ""
 "Send Voicemail message. If not listed, sending messages from inside "
 "Voicemail will not be permitted."
 msgstr ""
+"Enviar mensaje de voz. Si no se indica, no se permitirá enviar mensajes "
+"desde el buzón de voz."
 
 msgid "Who the e-mail notification should appear to come from"
-msgstr ""
+msgstr "Remitente que aparece en la notificación por correo electrónico"
 
 msgid ""
 "Silence threshold (what we consider silence: the lower, the more sensitive)"
 msgstr ""
+"Umbral de silencio (lo que se considera silencio: cuanto más bajo, más "
+"sensible)"
 
 msgid ""
 "How many milliseconds to skip forward/back when rew/ff in message playback"
 msgstr ""
+"Milisegundos que se avanzan o retroceden al adelantar o retroceder la "
+"reproducción del mensaje"
 
 msgid "Enable Simple Message Desk Interface (SMDI) integration"
-msgstr ""
+msgstr "Habilita la integración con Simple Message Desk Interface (SMDI)"
 
 msgid ""
 "Valid port as specified in smdi.conf for using smdi for external "
 "notification."
 msgstr ""
+"Puerto válido, según smdi.conf, para usar SMDI en la notificación externa."
 
 msgid "Temporary greeting reminder."
-msgstr ""
+msgstr "Recordatorio de saludo temporal."
 
 msgid "Permit finding entries for forward/compose from the directory"
 msgstr ""
+"Permite buscar destinatarios en el directorio al reenviar o redactar "
+"mensajes"
 
 msgid ""
 "User context is where entries from users.conf are registered.  The default "
 "value is 'default'"
 msgstr ""
+"El contexto de usuario es donde se registran las entradas de users.conf.  El "
+"valor predeterminado es 'default'"
 
 msgid ""
 "Customize which sound file is used instead of the default prompt that says: "
 "\"The passwords you entered and re-entered did not match.  Please try again."
 "\""
 msgstr ""
+"Personaliza el archivo de sonido que se usa en lugar del mensaje "
+"predeterminado que dice: \"Las contraseñas que ingresó no coinciden.  "
+"Inténtelo de nuevo.\""
 
 msgid ""
 "Customize which sound file is used instead of the default prompt that says: "
 "\"Please enter your new password followed by the pound key.\""
 msgstr ""
+"Personaliza el archivo de sonido que se usa en lugar del mensaje "
+"predeterminado que dice: \"Ingrese su nueva contraseña seguida de la tecla "
+"numeral.\""
 
 msgid ""
 "Customize which sound file is used instead of the default prompt that says: "
 "\"Your password has been changed.\""
 msgstr ""
+"Personaliza el archivo de sonido que se usa en lugar del mensaje "
+"predeterminado que dice: \"Su contraseña ha sido cambiada.\""
 
 msgid ""
 "Customize which sound file is used instead of the default prompt that says: "
 "\"password\""
 msgstr ""
+"Personaliza el archivo de sonido que se usa en lugar del mensaje "
+"predeterminado que dice: \"contraseña\""
 
 msgid ""
 "Customize which sound file is used instead of the default prompt that says: "
 "\"Please re-enter your password followed by the pound key\""
 msgstr ""
+"Personaliza el archivo de sonido que se usa en lugar del mensaje "
+"predeterminado que dice: \"Vuelva a ingresar su contraseña seguida de la "
+"tecla numeral\""
 
 msgid ""
 "Emails bearing the Voicemail may arrive in a volume too quiet to be heard.  "
@@ -663,6 +738,9 @@ msgid ""
 "when sending a Voicemail. NOTE: sox must be installed for this option to "
 "work."
 msgstr ""
+"Los correos con el mensaje de voz pueden llegar con un volumen demasiado "
+"bajo.  Este parámetro indica cuánta ganancia se agrega al mensaje al "
+"enviarlo. NOTA: sox debe estar instalado para que esta opción funcione."
 
 msgid ""
 "This is the password used to access the Voicemail system.<br /><br />This "
@@ -671,7 +749,7 @@ msgid ""
 msgstr ""
 
 msgid "Which format of audio file to attach to the email."
-msgstr ""
+msgstr "Formato del archivo de audio que se adjunta al correo electrónico."
 
 msgid ""
 "After notification, the Voicemail is deleted from the server. [per-mailbox "
@@ -681,12 +759,14 @@ msgid ""
 msgstr "Después de la notificación, el correo de voz se elimina del servidor. [solo por buzón] Está diseñado para usuarios que desean recibir su correo de voz SOLAMENTE por correo electrónico. Nota: deletevoicemail se proporciona como una opción equivalente para la configuración en tiempo real."
 
 msgid "Name of Voicemail account"
-msgstr ""
+msgstr "Nombre de la cuenta de buzón de voz"
 
 msgid ""
 "Hide this mailbox from the directory produced by app_directory. The default "
 "is \"no\"."
 msgstr ""
+"Oculta este buzón del directorio generado por app_directory. El valor "
+"predeterminado es \"no\"."
 
 msgid "IMAP password."
 msgstr "Clave IMAP"
@@ -759,13 +839,13 @@ msgid "The <i>values</i> supported in the timezone definition string include:"
 msgstr "Los <i>valores</i> soportados en esta campo son:"
 
 msgid "'filename'"
-msgstr ""
+msgstr "'filename'"
 
 msgid "The name of a sound file (the file name must be single-quoted)"
 msgstr "El nombre de un archivo de audio (el archivo debe entrecomillares con comilla simple)"
 
 msgid "variable"
-msgstr ""
+msgstr "variable"
 
 msgid "A variable to be substituted (see below for supported variable values)"
 msgstr "Una variable a sustituir (vea abajo para los valores de variable soportados)"
@@ -792,7 +872,7 @@ msgid "numeric day of month (first, second, ..., thirty-first)"
 msgstr "día del mes numérico (primero, segundo, ...)"
 
 msgid "Y"
-msgstr ""
+msgstr "Y"
 
 msgid "Year"
 msgstr "Año"
@@ -804,25 +884,25 @@ msgid "Hour, 12 hour clock"
 msgstr "Hora, reloj de 12 horas"
 
 msgid "H"
-msgstr ""
+msgstr "H"
 
 msgid "Hour, 24 hour clock (single digit hours preceded by \"oh\")"
 msgstr "Hora, reloj de 24 horas (digitos simples precedidos por cero)"
 
 msgid "k"
-msgstr ""
+msgstr "k"
 
 msgid "Hour, 24 hour clock (single digit hours NOT preceded by \"oh\")"
 msgstr "Hora, reloj de 24 horas (digitos simples sin preceder con cero)"
 
 msgid "M"
-msgstr ""
+msgstr "M"
 
 msgid "Minute, with 00 pronounced as \"o'clock\""
 msgstr "Minuto, con 00 pronunciado como 'en punto'"
 
 msgid "N"
-msgstr ""
+msgstr "N"
 
 msgid "Minute, with 00 pronounced as \"hundred\" (US military time)"
 msgstr "Minuto, con 9 pronunciado como 'ciento' (modo militar)"
@@ -834,19 +914,19 @@ msgid "AM or PM"
 msgstr "AM o PM"
 
 msgid "Q"
-msgstr ""
+msgstr "Q"
 
 msgid "\"today\", \"yesterday\" or ABdY"
 msgstr "\"hoy\", \"ayer\" o ABdY"
 
 msgid "q"
-msgstr ""
+msgstr "q"
 
 msgid "\"\" (for today), \"yesterday\", weekday, or ABdY"
 msgstr "\"\" (para hoy), \"ayer\", día de semana, or ABdY"
 
 msgid "R"
-msgstr ""
+msgstr "R"
 
 msgid "24 hour time, including minute"
 msgstr "Hora en formato 24 horas incluyendo minutos"
@@ -1183,3 +1263,48 @@ msgstr "Ocupado"
 
 msgid "No Message"
 msgstr "Sin Mensaje"
+
+msgid "File timestamp: "
+msgstr "Fecha del archivo: "
+
+msgid ""
+"Force a new user to record their name.  A new user is determined by the "
+"password being the same as the mailbox number.  The default is \"yes\"."
+msgstr ""
+"Obliga a un usuario nuevo a grabar su nombre.  Se considera usuario nuevo "
+"cuando la contraseña es igual al número del buzón.  El valor predeterminado "
+"es \"yes\"."
+
+msgid "Move heard messages to the 'Old' folder automatically.  Defaults to no."
+msgstr ""
+"Mueve automáticamente los mensajes escuchados a la carpeta 'Old'.  El valor "
+"predeterminado es no."
+
+msgid ""
+"Operator break. Allow sender to hit 0 before/after/during leaving a "
+"Voicemail to reach an operator [ON by default]"
+msgstr ""
+"Salida a operadora. Permite que quien deja el mensaje presione 0 antes, "
+"durante o después de dejarlo para comunicarse con la operadora [activado de "
+"forma predeterminada]"
+
+msgid "3 db"
+msgstr "3 dB"
+
+msgid "6 db"
+msgstr "6 dB"
+
+msgid "9 db"
+msgstr "9 dB"
+
+msgid "12 db"
+msgstr "12 dB"
+
+msgid "15 db"
+msgstr "15 dB"
+
+msgid "0 Sec"
+msgstr "0 s"
+
+msgid "%s Sec"
+msgstr "%s s"

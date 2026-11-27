@@ -355,7 +355,7 @@ msgstr "Archivo Configuración DAHDI (dahdi/system.conf)"
 
 #: page.dahdi.php:166
 msgid "DAHDi Write Disabled Disclaimer"
-msgstr ""
+msgstr "Aviso: escritura de DAHDi deshabilitada"
 
 #: page.dahdi.php:167
 msgid "DAHDi is DISABLED for writing"
@@ -532,7 +532,7 @@ msgstr "FSK- Ejecutar detección FSK"
 
 #: page.dahdi.php:146
 msgid "FXO Settings"
-msgstr ""
+msgstr "Configuración FXO"
 
 #: views/dahdi_advanced_settings.php:144 views/dahdi_modprobe_settings.php:133
 msgid "FXS Honor Mode"
@@ -540,7 +540,7 @@ msgstr "FXS Modo Honor"
 
 #: page.dahdi.php:149
 msgid "FXS Settings"
-msgstr ""
+msgstr "Configuración FXS"
 
 #: views/dahdi_advanced_settings.php:164 views/dahdi_modprobe_settings.php:163
 msgid "Fast Ringer (25hz)"
@@ -1843,7 +1843,7 @@ msgstr ""
 
 #: page.dahdi.php:450
 msgid "This will reload the page"
-msgstr ""
+msgstr "Esto recargará la página"
 
 #: views/dahdi_advanced_settings.php:11
 msgid "Tone Region"
@@ -1954,7 +1954,7 @@ msgstr "Si"
 msgid ""
 "You have new hardware! Please configure your new hardware using the edit "
 "button(s). Then reload DAHDi with the button below."
-msgstr "¡Hay nuevo hardware! Configure su nuevo hardware utilizando los botones de edición. Luego recarge DAHDi con el botón de abajo."
+msgstr "¡Hay nuevo hardware! Configure su nuevo hardware utilizando los botones de edición. Luego recargue DAHDi con el botón de abajo."
 
 #: install.php:370
 msgid "add additional column"
@@ -2048,3 +2048,9 @@ msgid "Not a known DAHDi driver: only root can enable it in /etc/dahdi/modules"
 msgstr ""
 "No es un controlador DAHDi conocido: solo root puede habilitarlo en /etc/dahdi/"
 "modules"
+
+msgid "Run Wanpipe In DAHDI/DIGIUM Mode"
+msgstr "Ejecutar Wanpipe en modo DAHDI/DIGIUM"
+
+msgid "T1/Mode"
+msgstr "T1/Modo"
