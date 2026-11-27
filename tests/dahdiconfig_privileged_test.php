@@ -161,7 +161,7 @@ check('list: the helper refusing to enable an unknown module -> FALSE and its me
 $GLOBALS['helper_result'] = array(0, '');
 // the page's list of known drivers is the helper's (tlania-system, sibling checkout)
 $helper = dirname(dirname(__DIR__)).'/tlania-system/setup/usr/share/tlania/privileged/dahdiconfig';
-if (is_file($helper) && preg_match('/function dahdi_known_modules\(\)\s*\{\s*\$known = array\((.*?)\);/s', file_get_contents($helper), $hm)) {
+if (is_file($helper) && preg_match('/function dahdi_known_modules\([^)]*\)\s*\{\s*\$known = array\((.*?)\);/s', file_get_contents($helper), $hm)) {
     preg_match_all("/'([a-z0-9_]+)'/", $hm[1], $hn);
     $a = $hn[1]; $b = dahdi_cards::KNOWN_DRIVERS; sort($a); sort($b);
     check('list: KNOWN_DRIVERS is the helper\'s built-in list', $a === $b, json_encode(array_values(array_diff($a, $b))).' '.json_encode(array_values(array_diff($b, $a))));
@@ -223,6 +223,42 @@ check('sangoma: an invalid T1/E1 value is not passed on', $GLOBALS['helper_calls
 
 /* ---------- regenerating system.conf ---------- */
 check('class: genconf through the helper', substr_count($class, "dahdiconfig_privileged(array('--genconf')") >= 3);
+
+/* ---------- applying the spans: dahdi_cfg through the helper (tlania-system 5.0.0.42) ---------- */
+// load() ran /usr/sbin/dahdi_cfg as the web user on new hardware: with /dev/dahdi/ctl not
+// writable by it, it failed silently and the spans were not applied
+check('class: no exec of /usr/sbin/dahdi_cfg', strpos($class, "exec('/usr/sbin/dahdi_cfg") === FALSE
+    && preg_match('/\b(exec|system|passthru|shell_exec|popen|proc_open|pcntl_exec)\s*\([^;]*dahdi_cfg/', $class) === 0
+    && preg_match('/`[^`]*dahdi_cfg/', $class) === 0);
+$direct = array();
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+foreach ($it as $f) {
+    if (!$f->isFile() || !preg_match('/\.(php|module|inc)$/', $f->getFilename())) continue;
+    foreach (file($f->getPathname()) as $n => $l) {
+        // grep: a line naming the dahdi_cfg binary is only a file_exists() check or a comment
+        if (strpos($l, 'sbin/dahdi_cfg') === FALSE) continue;
+        $rest = preg_replace("/file_exists\('\/usr\/sbin\/dahdi_cfg'\)/", '', $l);
+        if (preg_match('/^\s*(\*|\/\/|#|\/\*)/', $rest) || strpos($rest, 'sbin/dahdi_cfg') === FALSE) continue;
+        $direct[] = substr($f->getPathname(), strlen($root) + 1).':'.($n + 1).': '.trim($l);
+    }
+}
+check('grep: /usr/sbin/dahdi_cfg appears in the dahdiconfig module only in a file_exists() check', $direct === array(), implode(' | ', $direct));
+check('class: load() applies the spans through apply_dahdi_cfg()',
+    preg_match('/function load\(\).*?dahdiconfig_privileged\(array\(\'--genconf\'\)\);\s*\$this->apply_dahdi_cfg\(\);.*?function read_configured_hdwr/s', $class) === 1);
+$nt->errors = array();
+$GLOBALS['helper_calls'] = array();
+$GLOBALS['helper_result'] = array(0, 'OK: dahdi_cfg applied /etc/dahdi/system.conf');
+check('cfg: success -> TRUE', $cards->apply_dahdi_cfg() === TRUE);
+check('cfg: one helper call, exactly --cfg', $GLOBALS['helper_calls'] === array(array('--cfg')), json_encode($GLOBALS['helper_calls']));
+check('cfg: success leaves no notice', !isset($nt->errors['DAHDICFG']));
+$GLOBALS['helper_result'] = array(5, 'ERR: dahdi_cfg failed (exit 5): DAHDI_SPANCONFIG failed on span 1');
+check('cfg: helper failure -> FALSE', $cards->apply_dahdi_cfg() === FALSE);
+$msg = isset($nt->errors['DAHDICFG']) ? implode(' ', $nt->errors['DAHDICFG']) : '';
+check('cfg: helper failure -> a notice with the helper\'s message', strpos($msg, 'DAHDI_SPANCONFIG failed on span 1') !== FALSE
+    && strpos($msg, 'exit 5') !== FALSE, $msg);
+$GLOBALS['helper_result'] = array(0, '');
+$cards->apply_dahdi_cfg();
+check('cfg: a later success clears the notice', !isset($nt->errors['DAHDICFG']));
 
 /* ---------- ownership notice ---------- */
 foreach (array('modules', 'system.conf', 'dahdi.conf') as $f) file_put_contents("$T/$f", "#\n");

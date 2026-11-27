@@ -1,3 +1,13 @@
+tlaniapbx (2.12.0.41) trixie; urgency=medium
+
+  * FX-110: on new hardware the DAHDI page applies the spans through the root
+    helper (tlania-helper dahdiconfig --cfg) instead of running
+    /usr/sbin/dahdi_cfg as the web user, which failed silently when
+    /dev/dahdi/ctl was not writable by it; a failure leaves a notification
+    with the helper's message. Recommends tlania-system (>= 5.0.0.42).
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 06:39:19 +0000
+
 tlaniapbx (2.12.0.40) trixie; urgency=medium
 
   * The tlania-system (>= 5.0.0.40) requirement of the DAHDI page is a

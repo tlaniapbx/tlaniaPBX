@@ -555,7 +555,7 @@ class dahdi_cards {
 		$this->hdwr_changes = $this->detect_hdwr_changes();
 		if ($this->hdwr_changes && file_exists('/usr/sbin/dahdi_genconf') && file_exists('/usr/sbin/dahdi_cfg')) {
 			dahdiconfig_privileged(array('--genconf'));
-			exec('/usr/sbin/dahdi_cfg');
+			$this->apply_dahdi_cfg();
 			$this->read_dahdi_scan();
 			$this->write_detected();
 			$this->write_spans();
@@ -570,6 +570,29 @@ class dahdi_cards {
 		$this->read_dahdi_systemsettings();
 		$this->read_dahdi_analog();
 		$this->read_dahdi_spans();
+	}
+
+	/**
+	 * Apply DAHDi Config
+	 *
+	 * Aplica system.conf a los spans (dahdi_cfg) por medio del helper privilegiado: como usuario
+	 * web dahdi_cfg falla sin aviso si /dev/dahdi/ctl no es suyo. Si falla deja un aviso con el
+	 * mensaje del helper.
+	 *
+	 * @access public
+	 * @return bool
+	 */
+	public function apply_dahdi_cfg() {
+		global $db;
+		$nt =& notifications::create($db);
+		if(dahdiconfig_privileged(array('--cfg'), $output) != 0) {
+			$nt->add_error('dahdiconfig', 'DAHDICFG', __('Unable to apply the DAHDi configuration (dahdi_cfg)'), sprintf(__("The Tlania privileged helper (tlania-system) refused or failed: %s"), $output), "", false, true);
+			return false;
+		}
+		if($nt->exists('dahdiconfig', 'DAHDICFG')) {
+			$nt->delete('dahdiconfig', 'DAHDICFG');
+		}
+		return true;
 	}
 
 	/**
