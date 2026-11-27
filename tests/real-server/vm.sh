@@ -45,6 +45,36 @@ push() {
     [ -n "$K" ] && rm -rf "$K"
     root "mkdir -p $LAB/t45/xml && cd /tmp/t45push && install -m700 *.sh $LAB/t45/ && install -m600 *.py $LAB/t45/ && install -m600 xml/* uac_call.xml $LAB/t45/xml/ && { [ ! -f knockgen ] || install -m700 knockgen $LAB/t45/; } && rm -rf /tmp/t45push"
 }
+# apt_battery PKG...: on the server, as root, inside bash -c '...' (so no single quote in its body): apt-get
+# update, then install PKG. Until the public Tlania repository is published (T20.7) the online source that
+# tlania-release installs in sources.list.d answers 404 and fails the update: when every error of the update
+# names that source (apt's closing "Some index files failed to download" line names none), the update is repeated and the install run with it left out for these two calls only
+# (a temporary copy of sources.list.d without it, -o Dir::Etc::SourceParts), and one INFO line says so. The
+# server's apt configuration is never changed; an error of any other source stays fatal. T45_APT_ETC (the
+# test, tests/real_server_vm_setup_test.sh) replaces /etc/apt.
+apt_battery() {
+    local etc=${T45_APT_ETC:-/etc/apt} uri=https://tlaniapbx.github.io/tlania-repo/debian log parts="" f rc=0
+    local -a o=()
+    log=$(mktemp)
+    if ! apt-get -qq update > "$log" 2>&1; then
+        if ! grep -E "^(E|Err):" "$log" | grep -qF "$uri" ||
+            grep -E "^E:" "$log" | grep -vF "E: Some index files failed to download." | grep -vqF "$uri"; then
+            cat "$log" >&2; rm -f "$log"; return 1
+        fi
+        parts=$(mktemp -d)
+        for f in "$etc"/sources.list.d/*; do
+            if [ -f "$f" ] && ! grep -qF "$uri" "$f"; then cp -p "$f" "$parts/"; fi
+        done
+        o=(-o "Dir::Etc::SourceParts=$parts")
+        if ! apt-get -qq "${o[@]}" update > "$log" 2>&1; then
+            cat "$log" >&2; rm -rf "$log" "$parts"; return 1
+        fi
+        echo "INFO: online Tlania repository $uri unreachable or unpublished: left out of the battery setup apt calls only (the server apt sources are unchanged)"
+    fi
+    apt-get -y -qq "${o[@]}" install --no-install-recommends "$@" > /dev/null || rc=$?
+    rm -rf "$log" ${parts:+"$parts"}
+    return $rc
+}
 setup() { # build dependencies and the tools the stages call, from the server's own package manager
     root "[ -x $LAB/t45/sipp-$SIPP_VER/sipp ]" && return 0
     local T; T=$(mktemp -d)
@@ -52,8 +82,9 @@ setup() { # build dependencies and the tools the stages call, from the server's 
     echo "$SIPP_SHA256  $T/sipp.tar.gz" | sha256sum -c --quiet - || { echo "sipp tarball: SHA-256 mismatch"; rm -rf "$T"; return 9; }
     rsh 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && rcp "$T/sipp.tar.gz" "$VMUSER@$VM:/tmp/t45push/" || { rm -rf "$T"; return 9; }; rm -rf "$T"
     root "set -e; mkdir -p $LAB/t45; cd $LAB/t45
-if command -v apt-get >/dev/null; then export DEBIAN_FRONTEND=noninteractive; apt-get -qq update
-  apt-get -y -qq install --no-install-recommends cmake make g++ libssl-dev libpcap-dev libncurses-dev python3 sqlite3 curl openssl iproute2 procps >/dev/null
+$(declare -f apt_battery)
+if command -v apt-get >/dev/null; then export DEBIAN_FRONTEND=noninteractive
+  apt_battery cmake make g++ libssl-dev libpcap-dev libncurses-dev python3 sqlite3 curl openssl iproute2 procps
 else dnf -y -q install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++ >/dev/null; fi
 tar xzf /tmp/t45push/sipp.tar.gz; rm -rf /tmp/t45push; cd sipp-$SIPP_VER
 cmake . -DUSE_SSL=1 -DUSE_PCAP=1 -DUSE_GSL=0 -DUSE_SCTP=0 >cmake.log 2>&1; make -j4 >make.log 2>&1; ./sipp -v | grep -m1 SIPp"
