@@ -2004,3 +2004,47 @@ msgstr "Para que sus cambios surtan efecto, haga clic en el botón 'Aplicar Camb
 
 msgid "Do you want to enable configuration writes?"
 msgstr "¿Desea habilitar las escrituras de configuración?"
+
+#: includes/dahdi_cards.class.php:208
+#, php-format
+msgid ""
+"Root loads kernel modules according to this file and the DAHDi Config Module "
+"changes it through the Tlania privileged helper. As root, run 'chown root:root "
+"%s'"
+msgstr ""
+"El usuario root carga los módulos del kernel según este archivo y el módulo "
+"de configuración DAHDi lo modifica a través del asistente privilegiado de "
+"Tlania. Como root, ejecute 'chown root:root %s'"
+
+#: includes/dahdi_cards.class.php:589
+msgid "Unable to apply the DAHDi configuration (dahdi_cfg)"
+msgstr "No se pudo aplicar la configuración de DAHDi (dahdi_cfg)"
+
+#: includes/dahdi_cards.class.php:589 includes/dahdi_cards.class.php:1566
+#: modules/sangoma.module:125
+#, php-format
+msgid "The Tlania privileged helper (tlania-system) refused or failed: %s"
+msgstr ""
+"El asistente privilegiado de Tlania (tlania-system) rechazó la operación o "
+"falló: %s"
+
+#: includes/dahdi_cards.class.php:1653
+msgid "Some DAHDi module options were not saved"
+msgstr "Algunas opciones de los módulos DAHDi no se guardaron"
+
+#: includes/dahdi_cards.class.php:1653
+#, php-format
+msgid ""
+"These options are not valid (module and option names: lowercase letters, "
+"digits and _; values: letters, digits and . , + - _) and were left out of %s: "
+"%s. Fix them in the Modprobe Settings."
+msgstr ""
+"Estas opciones no son válidas (nombres de módulo y de opción: letras "
+"minúsculas, dígitos y _; valores: letras, dígitos y . , + - _) y se omitieron "
+"de %s: %s. Corríjalas en la Configuración Modprobe."
+
+#: views/dahdi_modules_settings.php:26
+msgid "Not a known DAHDi driver: only root can enable it in /etc/dahdi/modules"
+msgstr ""
+"No es un controlador DAHDi conocido: solo root puede habilitarlo en /etc/dahdi/"
+"modules"

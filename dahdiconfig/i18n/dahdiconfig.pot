@@ -1896,3 +1896,45 @@ msgstr ""
 #: views/dahdi_modprobe_settings.php:126
 msgid "ulaw"
 msgstr ""
+
+#: views/dahdi_modules_settings.php:34
+msgid "Add another field"
+msgstr ""
+
+#: views/dahdi_modules_settings.php:44
+msgid "Reset File to Defaults"
+msgstr ""
+
+#: includes/dahdi_cards.class.php:208
+#, php-format
+msgid ""
+"Root loads kernel modules according to this file and the DAHDi Config Module "
+"changes it through the Tlania privileged helper. As root, run 'chown root:root "
+"%s'"
+msgstr ""
+
+#: includes/dahdi_cards.class.php:589
+msgid "Unable to apply the DAHDi configuration (dahdi_cfg)"
+msgstr ""
+
+#: includes/dahdi_cards.class.php:589 includes/dahdi_cards.class.php:1566
+#: modules/sangoma.module:125
+#, php-format
+msgid "The Tlania privileged helper (tlania-system) refused or failed: %s"
+msgstr ""
+
+#: includes/dahdi_cards.class.php:1653
+msgid "Some DAHDi module options were not saved"
+msgstr ""
+
+#: includes/dahdi_cards.class.php:1653
+#, php-format
+msgid ""
+"These options are not valid (module and option names: lowercase letters, "
+"digits and _; values: letters, digits and . , + - _) and were left out of %s: "
+"%s. Fix them in the Modprobe Settings."
+msgstr ""
+
+#: views/dahdi_modules_settings.php:26
+msgid "Not a known DAHDi driver: only root can enable it in /etc/dahdi/modules"
+msgstr ""

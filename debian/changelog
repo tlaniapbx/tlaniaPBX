@@ -1,3 +1,12 @@
+tlaniapbx (2.12.0.42) trixie; urgency=medium
+
+  * FX-110: the DAHDI page notices added for the root helper (helper refusal
+    or failure, DAHDICFG, MODPROBESKIP, the "chown root:root" ownership notice
+    and the tooltip of a module only root can enable) are in the dahdiconfig
+    template and translated in its Spanish catalog.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 07:06:42 +0000
+
 tlaniapbx (2.12.0.41) trixie; urgency=medium
 
   * FX-110: on new hardware the DAHDI page applies the spans through the root
