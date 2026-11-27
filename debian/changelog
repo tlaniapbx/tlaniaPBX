@@ -1,3 +1,13 @@
+tlaniapbx (2.12.0.40) trixie; urgency=medium
+
+  * The tlania-system (>= 5.0.0.40) requirement of the DAHDI page is a
+    Recommends, not a Depends: the CI of tlania-pbx, tlania-my_extension and
+    tlania-control-panel installs tlaniapbx as a sibling without tlania-system,
+    which builds after them, and the hard dependency made their install step
+    fail. The Tlania ISO and the tlania metapackage install tlania-system.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 04:37:03 +0000
+
 tlaniapbx (2.12.0.39) trixie; urgency=medium
 
   * DAHDI page, module list: lines are read with the helper's rule. An active

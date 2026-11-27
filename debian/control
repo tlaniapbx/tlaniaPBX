@@ -37,11 +37,11 @@ Depends: ${misc:Depends},
          tlania-asterisk-odbc,
          tlania-config-helpers (>= 5.0.0.10),
          tlania-framework (>= 5.0.0.30),
-         tlania-system (>= 5.0.0.40),
          unixodbc
 Recommends: flite,
             ghostscript,
-            libtiff-tools
+            libtiff-tools,
+            tlania-system (>= 5.0.0.40)
 Description: PBX engine and administration pages of the Tlania distribution
  tlaniaPBX (derived from FreePBX 2.x) generates the Asterisk
  dialplan and configuration from its MariaDB database and provides the PBX
