@@ -32,6 +32,8 @@ class dahdi_cards {
 	public $original_modprobe = array();
 	public $original_system = array();
 	public $systemsettings_conf = '';
+	// el /etc/dahdi/modules de root que reescribe el helper (siempre esa ruta, no DAHDIMODULESLOC)
+	public $root_modules_file = '/etc/dahdi/modules';
 	public $has_echo_can = false;
 	private $analog_ports = array();	// almacena la información de todos los puertos analógicos
 	private $systemsettings = array(
@@ -1455,9 +1457,28 @@ class dahdi_cards {
 	}
 
 	/**
+	 * Nombres de módulo del /etc/dahdi/modules de root, activos ("nombre") o comentados
+	 * ("#nombre"), con o sin comentario al final ("nombre  # ..."): las líneas que el helper
+	 * ubica en el archivo. Vacío si no se puede leer.
+	 */
+	public function read_root_module_names() {
+		$names = array();
+		$text = is_readable($this->root_modules_file) ? (string)@file_get_contents($this->root_modules_file) : '';
+		foreach (explode("\n", str_replace("\r", '', $text)) as $line) {
+			if (preg_match('/^#?([a-z0-9_]{1,64})(\s+#.*)?$/D', trim($line), $m)) {
+				$names[$m[1]] = true;
+			}
+		}
+		return $names;
+	}
+
+	/**
 	 * Escribe /etc/dahdi/modules por medio del helper privilegiado: le pasa la lista ordenada
 	 * TIPO:NOMBRE:ESTADO (sys o ud, 1 activo, 0 comentado); el helper conserva los comentarios,
-	 * agrega los ud nuevos bajo "# UserDefined" y valida cada nombre.
+	 * agrega los ud nuevos bajo "# UserDefined" y valida cada nombre. Desde tlania-system
+	 * 5.0.0.40 un "sys" que no está en el archivo de root hace fallar la acción, así que un
+	 * módulo que la página no encuentra ahí (la página mostró otro DAHDIMODULESLOC, el archivo
+	 * cambió desde que se cargó la página) se manda como "ud".
 	 */
 	public function write_dahdi_modules($settings) {
 		global $amp_conf;
@@ -1474,9 +1495,11 @@ class dahdi_cards {
 		}
 
 		$args = array('--write-modules');
+		$in_root = $this->read_root_module_names();
 		foreach($settings['order'] as $key => $state) {
 			if(preg_match('/^(sys|ud)::([a-z0-9_]{1,64})$/D', (string)$key, $m)) {
-				$args[] = $m[1].':'.$m[2].':'.($state == 'true' ? '1' : '0');
+				$type = ($m[1] == 'sys' && isset($in_root[$m[2]])) ? 'sys' : 'ud';
+				$args[] = $type.':'.$m[2].':'.($state == 'true' ? '1' : '0');
 			}
 		}
 		if(count($args) == 1) {
@@ -1517,6 +1540,9 @@ class dahdi_cards {
 		$file = '/etc/modprobe.d/dahdi.conf';
 		// MÓDULO:CLAVE=VALOR por opción; el helper las agrupa en líneas "options" y valida todo
 		$args = array('--write-modprobe');
+		// las opciones que el helper rechazaría (mismas reglas que su --write-modprobe) se omiten
+		// y se avisan: una fila mala guardada en la base ya no impide guardar todas las demás
+		$skipped = array();
 
 		$sql = "SELECT * FROM dahdi_advanced_modules";
 		$options = sql($sql, 'getAll', DB_FETCHMODE_ASSOC);
@@ -1526,7 +1552,7 @@ class dahdi_cards {
 			if (!is_array($settings)) {
 				continue;
 			}
-			$options = "";
+			$options = array();
 
 			$opts = array('opermode'=>'opermode', 'alawoverride'=>'alawoverride', 'boostringer'=>'boostringer', 'lowpower'=>'lowpower', 'fastringer'=>'fastringer', 'ringdetect'=>'fwringdetect', 'fxs_honor_mode'=>'fxshonormode', 'mode'=>'mode', 'defaultlinemode'=>'default_linemode');
 			if($dahdi_ge_260 && $data['module_name'] != 'wctdm') {
@@ -1534,43 +1560,55 @@ class dahdi_cards {
 			}
 			foreach ($opts as $opt=>$name) {
 				if (!empty($settings["{$opt}_checkbox"])) {
-					$options .= " {$name}={$settings[$opt]}";
+					$options[] = array($name, $settings[$opt]);
 				}
 			}
 
 			if (!empty($settings["mwi_checkbox"])) {
 				if ($settings['mwi'] == 'neon') {
-					$options .= " neonmwi_monitor=1";
+					$options[] = array('neonmwi_monitor', 1);
 					if (!empty($settings['neon_voltage'])) {
-						$options .= " neonmwi_level={$settings['neon_voltage']}";
+						$options[] = array('neonmwi_level', $settings['neon_voltage']);
 					}
 					if (!empty($settings['neon_offlimit'])) {
-						$options .= " neonmwi_offlimit={$settings['neon_offlimit']}";
+						$options[] = array('neonmwi_offlimit', $settings['neon_offlimit']);
 					}
 				} else {
-					$options .= " neonmwi_monitor=0";
+					$options[] = array('neonmwi_monitor', 0);
 				}
 			}
 
 			$opts = array('echocan_nlp_type'=>'vpmnlptype', 'echocan_nlp_threshold'=>'vpmnlpthresh', 'echocan_nlp_max_supp'=>'vpmnlpmaxsupp');
 			foreach ($opts as $adv=>$opt) {
 				if (!empty($settings[$adv])) {
-					$options .= " {$opt}={$settings[$adv]}";
+					$options[] = array($opt, $settings[$adv]);
 				}
 			}
 
 			if(isset($settings['additionals'])) {
 				foreach($settings['additionals'] as $key=>$val) {
-					$options .= " {$key}={$val}";
+					$options[] = array($key, $val);
 				}
 			}
 
-			foreach (preg_split('/ +/', trim($options), -1, PREG_SPLIT_NO_EMPTY) as $kv) {
-				$args[] = $data['module_name'].':'.$kv;
+			foreach ($options as $kv) {
+				$entry = $data['module_name'].':'.$kv[0].'='.(is_scalar($kv[1]) ? (string)$kv[1] : '');
+				if (preg_match('/^[a-z0-9_]{1,64}:[a-z_][a-z0-9_]{0,63}=[A-Za-z0-9_.,+-]{1,64}$/D', $entry)) {
+					$args[] = $entry;
+				} else {
+					$skipped[] = $entry;
+				}
 			}
 		}
 
 		if(!$amp_conf['DAHDIDISABLEWRITE']) {
+			global $db;
+			$nt =& notifications::create($db);
+			if (count($skipped) > 0) {
+				$nt->add_error('dahdiconfig', 'MODPROBESKIP', __('Some DAHDi module options were not saved'), sprintf(__('These options are not valid (module and option names: lowercase letters, digits and _; values: letters, digits and . , + - _) and were left out of %s: %s. Fix them in the Modprobe Settings.'), $file, implode(', ', $skipped)), "", false, true);
+			} elseif ($nt->exists('dahdiconfig', 'MODPROBESKIP')) {
+				$nt->delete('dahdiconfig', 'MODPROBESKIP');
+			}
 			return $this->run_privileged('MODPROBECONF', $file, $args);
 		}
 

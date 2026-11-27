@@ -75,6 +75,9 @@ $nt = notifications::create($db);
 function last_call() { $c = $GLOBALS['helper_calls']; return end($c); }
 
 /* ---------- write_dahdi_modules ---------- */
+// root's /etc/dahdi/modules as the page reads it (a sys: entry names a module of this file)
+file_put_contents("$T/root-modules", "wctdm24xxp\nwct4xxp\nwctdm\n");
+$cards->root_modules_file = "$T/root-modules";
 $GLOBALS['helper_calls'] = array();
 $r = $cards->write_dahdi_modules(array('order' => array('sys::wctdm24xxp' => 'true', 'sys::wct4xxp' => 'false',
     'ud::wcopenpci' => 'true')));
@@ -102,6 +105,28 @@ $cards->write_dahdi_modules(array('reset' => '1'));
 $amp_conf['DAHDIDISABLEWRITE'] = FALSE;
 check('modules: DAHDIDISABLEWRITE -> no helper call', $GLOBALS['helper_calls'] === array());
 
+/* tlania-system 5.0.0.40: a "sys:NAME:x" entry whose module is not in root's /etc/dahdi/modules
+ * makes the helper fail with the file unchanged; the page sends such a module as "ud:" (it is
+ * added under "# UserDefined") and keeps "sys:" only for names it read from root's file. */
+file_put_contents("$T/root-modules", "# header\n\n# Digium TE205P\nwct4xxp\n\n#wctdm24xxp   # comment\n\n# UserDefined\nmymod\n");
+$cards->root_modules_file = "$T/root-modules";
+$GLOBALS['helper_calls'] = array();
+$cards->write_dahdi_modules(array('order' => array('sys::wctdm24xxp' => 'true', 'sys::wcte13xp' => 'false',
+    'sys::wct4xxp' => 'true', 'ud::mymod' => 'false', 'ud::newmod' => 'true')));
+check('modules: modules in root\'s file (active or commented) go as sys:, a stock module missing from it as ud:, order kept',
+    $GLOBALS['helper_calls'] === array(array('--write-modules', 'sys:wctdm24xxp:1', 'ud:wcte13xp:0', 'sys:wct4xxp:1',
+        'ud:mymod:0', 'ud:newmod:1')), json_encode($GLOBALS['helper_calls']));
+$cards->root_modules_file = "$T/no-such-file";
+$GLOBALS['helper_calls'] = array();
+$cards->write_dahdi_modules(array('order' => array('sys::wctdm' => 'true')));
+check('modules: unreadable root file -> every module goes as ud:', last_call() === array('--write-modules', 'ud:wctdm:1'),
+    json_encode(last_call()));
+$GLOBALS['helper_calls'] = array();
+$cards->write_dahdi_modules(array('reset' => '1', 'order' => array('sys::wctdm' => 'true')));
+check('modules: reset -> --write-modules --reset first, with no entries', last_call() === array('--write-modules', '--reset'),
+    json_encode(last_call()));
+$cards->root_modules_file = "$T/root-modules";
+
 /* ---------- write_modprobe ---------- */
 $GLOBALS['sql_rows'] = array(
     array('module_name' => 'wctdm24xxp', 'settings' => json_encode(array('opermode_checkbox' => 1, 'opermode' => 'FCC',
@@ -117,6 +142,29 @@ $GLOBALS['helper_result'] = array(1, 'ERR: invalid modprobe entry');
 check('modprobe: helper failure -> FALSE and a notification',
     $cards->write_modprobe() === FALSE && isset($nt->errors['MODPROBECONF']));
 $GLOBALS['helper_result'] = array(0, '');
+
+/* one option the helper would refuse no longer blocks every save: the page skips it (same
+ * rules as the helper: module ^[a-z0-9_]{1,64}$, key ^[a-z_][a-z0-9_]{0,63}$, value
+ * ^[A-Za-z0-9_.,+-]{1,64}$) and names it in a notice */
+$GLOBALS['sql_rows'] = array(
+    array('module_name' => 'wctdm24xxp', 'settings' => json_encode(array('opermode_checkbox' => 1, 'opermode' => 'FCC',
+        'additionals' => array('bad key' => '1', 'debug' => 'x;reboot', 'Upper' => '1', 'fine' => '2')))),
+    array('module_name' => 'Bad-Mod', 'settings' => json_encode(array('opermode_checkbox' => 1, 'opermode' => 'FCC'))),
+    array('module_name' => 'wcte13xp', 'settings' => json_encode(array('lowpower_checkbox' => 1, 'lowpower' => ''))));
+$nt->errors = array();
+$GLOBALS['helper_calls'] = array();
+$r = $cards->write_modprobe();
+check('modprobe: invalid options are skipped, the valid ones still saved',
+    $r === TRUE && $GLOBALS['helper_calls'] === array(array('--write-modprobe', 'wctdm24xxp:opermode=FCC', 'wctdm24xxp:fine=2')),
+    json_encode($GLOBALS['helper_calls']));
+$skip = isset($nt->errors['MODPROBESKIP']) ? implode(' ', $nt->errors['MODPROBESKIP']) : '';
+check('modprobe: the skipped options are named in a notice',
+    strpos($skip, 'wctdm24xxp:bad key=1') !== FALSE && strpos($skip, 'wctdm24xxp:debug=x;reboot') !== FALSE
+    && strpos($skip, 'wctdm24xxp:Upper=1') !== FALSE && strpos($skip, 'Bad-Mod:opermode=FCC') !== FALSE
+    && strpos($skip, 'wcte13xp:lowpower') !== FALSE, $skip);
+$GLOBALS['sql_rows'] = array(array('module_name' => 'wctdm24xxp', 'settings' => json_encode(array('opermode_checkbox' => 1, 'opermode' => 'FCC'))));
+$cards->write_modprobe();
+check('modprobe: a save with nothing skipped clears the notice', !isset($nt->errors['MODPROBESKIP']));
 
 /* ---------- sangoma generateConf ---------- */
 $GLOBALS['sangoma_settings'] = json_encode(array('dahdimode' => 'yes', 't1mode' => 'E1'));

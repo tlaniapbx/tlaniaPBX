@@ -1,3 +1,22 @@
+tlaniapbx (2.12.0.38) trixie; urgency=medium
+
+  * DAHDI page, modules: tlania-system 5.0.0.40 refuses a "sys:NAME:x" entry
+    whose module is not in root's /etc/dahdi/modules. The page now sends
+    "sys:" only for names it reads from that file (active or commented) and
+    "ud:" for any other module (added under "# UserDefined"), in the same
+    order; a refusal still shows the helper's message. --reset is sent alone,
+    right after --write-modules.
+  * DAHDI page, modprobe options: an option the helper would refuse (module or
+    option name outside [a-z0-9_], value outside [A-Za-z0-9_.,+-]) is left out
+    and named in a notification, instead of blocking the save of every other
+    option.
+  * debian/control: Depends: tlania-system (>= 5.0.0.40) replaces
+    "Breaks: tlania-system (<< 5.0.0.39)", which packaging rule R3 forbids
+    (tests/deb_package_test.sh); the DAHDI page needs the dahdiconfig actions
+    of tlania-helper from that version.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Fri, 27 Nov 2026 03:59:01 +0000
+
 tlaniapbx (2.12.0.37) trixie; urgency=medium
 
   * FX-110: the DAHDI config page no longer writes root's files nor runs
