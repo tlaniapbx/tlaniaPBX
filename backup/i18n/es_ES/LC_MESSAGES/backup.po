@@ -170,7 +170,7 @@ msgid "Delete"
 msgstr "Eliminar"
 
 msgid "Run now"
-msgstr ""
+msgstr "Ejecutar ahora"
 
 msgid "Download"
 msgstr "Descargar"
@@ -1017,3 +1017,120 @@ msgstr "CDRs"
 
 msgid "Restore CDR records stored in this backup"
 msgstr "Restaurar registros CDR almacenados en esta copia de seguridad"
+
+msgid "Error uploading file!"
+msgstr "¡Error al subir el archivo!"
+
+msgid "Error verifying uploaded file!"
+msgstr "¡Error al verificar el archivo subido!"
+
+msgid "Invalid backup for or undefined error"
+msgstr "Copia de seguridad no válida o error no definido"
+
+msgid "BACKUP LOG ATTACHED"
+msgstr "REGISTRO DE COPIA DE SEGURIDAD ADJUNTO"
+
+msgid "Backup Log:"
+msgstr "Registro de la copia de seguridad:"
+
+msgid "Backup"
+msgstr "Copia de seguridad"
+
+msgid "Mysql Db's"
+msgstr "Bases de datos MySQL"
+
+msgid "astDb's"
+msgstr "Bases de datos de Asterisk (astDB)"
+
+msgid "Error connecting to the FTP Server..."
+msgstr "Error al conectar con el servidor FTP..."
+
+msgid "error/not found!"
+msgstr "¡error/no encontrado!"
+
+msgid "FTP Connection error!"
+msgstr "¡Error de conexión FTP!"
+
+msgid "manifest not found"
+msgstr "manifiesto no encontrado"
+
+msgid "Backup Server not found!"
+msgstr "¡Servidor de copia de seguridad no encontrado!"
+
+msgid "Failed to retrieve file from server!"
+msgstr "¡No se pudo obtener el archivo del servidor!"
+
+msgid "Failed converting asterisk.sql to proper format, renaming to mysql-db.sql in current state"
+msgstr "No se pudo convertir asterisk.sql al formato adecuado; se renombra a mysql-db.sql en su estado actual"
+
+msgid "Failed converting asteriskcdr.sql to proper format, renaming to mysql-cdr.sql in current state"
+msgstr "No se pudo convertir asteriskcdr.sql al formato adecuado; se renombra a mysql-cdr.sql en su estado actual"
+
+msgid "Email Server "
+msgstr "Servidor de correo "
+
+msgid "FTP Server "
+msgstr "Servidor FTP "
+
+msgid "Local Server "
+msgstr "Servidor local "
+
+msgid "Mysql Server "
+msgstr "Servidor MySQL "
+
+msgid "SSH Server "
+msgstr "Servidor SSH "
+
+msgid "/path/to/file"
+msgstr "/path/to/file"
+
+msgid "/path/to/dir"
+msgstr "/path/to/dir"
+
+msgid "Mysql"
+msgstr "MySQL"
+
+msgid "{no servers available}"
+msgstr "{no hay servidores disponibles}"
+
+msgid "Asterisk DB"
+msgstr "Base de datos de Asterisk"
+
+msgid "Delete this entry. Don't forget to click Submit to save changes!"
+msgstr "Eliminar esta entrada. ¡No olvide hacer clic en Enviar para guardar los cambios!"
+
+msgid "Asterisk Database"
+msgstr "Base de datos de Asterisk"
+
+msgid "Items"
+msgstr "Elementos"
+
+msgid "New Template"
+msgstr "Nueva plantilla"
+
+msgid "Restore Here"
+msgstr "Restaurar aquí"
+
+msgid "Disable Registered Trunks"
+msgstr "Desactivar las troncales registradas"
+
+msgid "Apply Configs"
+msgstr "Aplicar configuración"
+
+msgid "New Backup"
+msgstr "Nueva copia de seguridad"
+
+msgid "IP address or FQDN of remote ftp host"
+msgstr "Dirección IP o FQDN del servidor FTP remoto"
+
+msgid "remote ftp port"
+msgstr "puerto del servidor FTP remoto"
+
+msgid "Transfer Mode"
+msgstr "Modo de transferencia"
+
+msgid "PBX Settings"
+msgstr "Configuración de la PBX"
+
+msgid "AstDB's"
+msgstr "Bases de datos de Asterisk (AstDB)"
