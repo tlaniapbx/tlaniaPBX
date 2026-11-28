@@ -202,7 +202,7 @@ generada con [ElevenLabs](https://elevenlabs.io) a partir de una voz propia del 
 textos adaptan los mensajes originales de Asterisk (CC BY-SA 3.0).
 
 Tlania es desarrollada por **Evert Daniel Romero Garrido**
-([taniapbx@gmail.com](mailto:taniapbx@gmail.com)).
+([tlaniapbx@gmail.com](mailto:tlaniapbx@gmail.com)).
 
 Para agilizar su construcción, el proyecto se apoyó en **Claude Opus 5.5** a través de
 **Claude Code**, como asistente en: la actualización del código, la adaptación a la plataforma
