@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # tests/real-server/vm.sh setup installs the battery's build tools with apt-get on the server. Before the
 # public Tlania repository is published (T20.7), the online source that tlania-release installs
 # (/etc/apt/sources.list.d/tlania.sources, https://tlaniapbx.github.io/tlania-repo/debian) answers 404 and

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Real-server battery (telephony, transport, services) for an installed Tlania server: Debian 13 (the target)
 # or AlmaLinux 10 (the EL baseline). It runs from another machine over SSH; on the server everything lives in
 # $TLANIA_INSTALL_DIR/t45 (default /root/tlania-install/t45), next to the web.sh / credentials files that the

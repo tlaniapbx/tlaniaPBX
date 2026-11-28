@@ -1,3 +1,9 @@
+/*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 // Prueba de WebRTC con un navegador real (Chromium sin cabeza, cámara y micrófono falsos) contra la VM:
 // registra una extensión PJSIP WebRTC por WSS y llama al *43 (prueba de eco), comprobando que el medio
 // va por DTLS-SRTP con ICE. La clave sale de la variable de entorno WS_SECRET, nunca de argv.

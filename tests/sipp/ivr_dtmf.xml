@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+
+  SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <!-- UAC hacia el miscapp 6777 (from-internal) que enruta a ivr-1; tras la
      respuesta envía el dígito 1 como INFO application/dtmf-relay (método
      independiente del dtmf_mode del endpoint) y espera el enrutado del IVR

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2319,SC2034  # check takes the status of the test just before it; the limit is read by the eval'd helpers
 # Stage 05's queue test (tests/real-server/05_telephony.sh, QUEUE 7920) measures the time from
 # ENTERQUEUE to CONNECT in queue_log and fails above QUEUE_CONNECT_MAX seconds (default 3), so a
