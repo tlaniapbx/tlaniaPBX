@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Aserciones de regresión de las correcciones de auditoría profunda de la Fase 4 en los módulos tts, cidlookup
  * y digium_phones:
  *   f1 (ALTA): fall-through del switch de motores de tlania-tts.agi: cada case debe

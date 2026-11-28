@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Prueba de regresión de los hallazgos de ShellCheck corregidos en los scripts de shell entregados:
 #  - dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig: "[ -f $DAHDIEXEC ]"

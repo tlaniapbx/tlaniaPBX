@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * debian/changelog (the RPM %changelog of tlaniaPBX.spec until 2.12.0-26; this test replaces
  * the check of its rpm macros): dpkg-parsechangelog reads every entry, the first Debian version
  * continues the RPM numbering (2.12.0-26 -> 2.12.0.27, decision D24), versions only go up,

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * El AGI de trunkbalance (sqltrunkbal.php) solo aceptaba AMPDBENGINE "mysql". Desde que
  * tlaniaPBX usa PEAR DB 1.12 el único motor es "mysqli", así que en cada llamada saliente por una
  * troncal con trunkbalance el log decía:

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Aserciones de regresión de las correcciones de la auditoría profunda de superfecta de la Fase 4:
  *
  *  f1  SELECT de ajustes de fuente del caso options parametrizado (antes interpolaba

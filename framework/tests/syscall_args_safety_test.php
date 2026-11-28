@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión de la sanitización de argumentos de System() en los módulos callback,
  * dictate y timeconditions (hallazgos de inyección de shell SEC-6, SEC-7
  * y SEC-8): los ayudantes aplican lista blanca a cada valor entregado a un comando System()

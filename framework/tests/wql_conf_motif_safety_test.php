@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Pruebas de comportamiento de las correcciones de seguridad de módulos (SEC-10, SEC-9, SEC-3):
  *  - writequeuelog: los valores provenientes de la BD se sanean a argumentos de QueueLog()/NoOp()
  *    seguros para el dialplan (no sobrevive ninguna coma, comilla, pipe ni ${...}).

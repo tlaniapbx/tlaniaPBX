@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # install_amp is a packaged step: /usr/libexec/tlaniapbx/run-install-amp (the body of the old
 # RPM %posttrans, unchanged in behaviour) runs once per dpkg run, after every package of the
 # same run is configured: postinst configure only activates the tlaniapbx self trigger

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * FX-110: the DAHDI page shows new notices (root helper refusal/failure, DAHDICFG, MODPROBESKIP,
  * the "chown root:root" ownership notice, the tooltip of a module checkbox only root can enable).
  * Every literal msgid the page passes to __() or _() in the files below must be in the module's

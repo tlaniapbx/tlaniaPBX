@@ -1,5 +1,17 @@
 <?php
 
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * Modified for Tlania: first modification 2026-11-16, last modification 2026-11-19.
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
 //	Superfecta code maintained by forummembers at PBXIAF.
 //  Development SVN is at projects.colsolgrp.net
 //	Caller ID Tricfecta / Superfecta was invented by Ward Mundy,
