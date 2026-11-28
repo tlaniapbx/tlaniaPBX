@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>La central telefónica de Tlania, administrada desde el navegador.</strong><br>
-  Basada en <strong>Issabel 5</strong> · Software libre · Licencia GPL v3<br>
+  Basada en <strong>Issabel 5</strong> · Software libre · Licencias GPL, LGPL y AGPL según cada archivo (ver NOTICE)<br>
   <strong>Versión 0.1.0-alpha.2 (alfa)</strong>
 </p>
 
@@ -176,8 +176,11 @@ Macroform), [manolo_camp-morning_coffee] (Manolo Camp) y [reno_project-system] (
 Licencia
 ----
 
-GNU GPL v3.0 (ver `LICENSE` y <http://www.gnu.org/licenses/gpl.html>). Cada módulo puede
-incluir sus propios archivos de licencia. PEAR DB incluido se distribuye bajo la PHP License
+Cada archivo conserva la licencia que indica su propia cabecera (principalmente GPL-2.0-or-later y
+GPL-3.0-or-later; módulos AGPL-3.0 listados en `NOTICE`; algunos archivos GPL-2.0-only). El archivo `LICENSE` de
+la raíz es el texto de la GNU GPL v3.0 (<http://www.gnu.org/licenses/gpl.html>) y no sustituye la
+licencia de cada archivo. Cada módulo puede incluir sus propios archivos de licencia. Ver `NOTICE`,
+`COPYRIGHT.md` y `THIRD_PARTY.md`. PEAR DB incluido se distribuye bajo la PHP License
 3.01 y `PEAR.php` bajo la licencia BSD (New BSD License).
 
 Tlania se distribuye con paquetes de Debian 13; Tlania no es Debian ni está respaldada por el
