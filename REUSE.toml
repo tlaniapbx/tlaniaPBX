@@ -1,0 +1,388 @@
+version = 1
+SPDX-PackageName = "tlaniaPBX"
+SPDX-PackageDownloadLocation = "https://github.com/tlaniapbx/tlaniaPBX"
+
+# This file annotates ONLY files that carry no SPDX tag of their own.
+# precedence = "closest": a tag written inside a file always wins over this file.
+# The licence of each group below is taken from the notice inside the files
+# (or the component's own LICENSE file), following docs/legal/LICENSE-POLICY
+# of tlania-distro (S19: the header text decides). Nothing here relicenses code.
+# Every file matched only by the final catch-all annotation has an UNDETERMINED
+# license: see docs/legal/PROVENANCE.md and COPYRIGHT.md. This is not a license grant.
+
+# ---------------------------------------------------------------------------
+# Catch-all placeholder (first, so that every later, more specific group wins).
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+
+# ---------------------------------------------------------------------------
+# First-party files whose own text carries a full GNU license notice but no SPDX
+# tag. The version wording of the notice decides the identifier (S19): "either
+# version 2 ... or any later version" is -or-later; "version 2" with no later
+# clause is -only. Copyright lines inside each file are kept as written; files
+# without one are NOASSERTION here. This block does not change any file.
+# The 10 digium_phones files whose own text names both "GNU General Public License
+# Version 2" and the GNU Affero General Public License contradict themselves (incident
+# UL-018): they are deliberately left under the Unresolved placeholder.
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = [
+  "accountcodepreserve/functions.inc.php",
+  "extensionsettings/page.extensionsettings.php",
+  "phpinfo/page.phpinfo.php",
+  "tts/agi-bin/googletts.pl",
+  "weakpasswords/i18n/sv_SE/LC_MESSAGES/weakpasswords.po",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = [
+  "announcement/i18n/fr_FR/LC_MESSAGES/announcement.po",
+  "blacklist/i18n/fr_FR/LC_MESSAGES/blacklist.po",
+  "bosssecretary/page.bosssecretary.php",
+  "callforward/i18n/es_ES/LC_MESSAGES/callforward.po",
+  "callforward/i18n/fr_FR/LC_MESSAGES/callforward.po",
+  "callforward/i18n/he_IL/LC_MESSAGES/callforward.po",
+  "callforward/i18n/ja_JP/LC_MESSAGES/callforward.po",
+  "callforward/i18n/pt_BR/LC_MESSAGES/callforward.po",
+  "callforward/i18n/ru_RU/LC_MESSAGES/callforward.po",
+  "callforward/i18n/sv_SE/LC_MESSAGES/callforward.po",
+  "callwaiting/i18n/fr_FR/LC_MESSAGES/callwaiting.po",
+  "cdr/etc/cel.conf",
+  "cdr/etc/cel_odbc.conf",
+  "cidlookup/i18n/fr_FR/LC_MESSAGES/cidlookup.po",
+  "cidlookup/i18n/hu_HU/LC_MESSAGES/cidlookup.po",
+  "cidlookup/i18n/it_IT/LC_MESSAGES/cidlookup.po",
+  "conferences/etc/confbridge.conf",
+  "conferences/i18n/fr_FR/LC_MESSAGES/conferences.po",
+  "conferences/i18n/hu_HU/LC_MESSAGES/conferences.po",
+  "conferences/i18n/it_IT/LC_MESSAGES/conferences.po",
+  "core/etc/http.conf",
+  "core/etc/res_odbc.conf",
+  "core/etc/rtp.conf",
+  "core/etc/udptl.conf",
+  "customcontexts/install.php",
+  "customcontexts/page.customcontexts.php",
+  "customcontexts/page.customcontextsadmin.php",
+  "customcontexts/uninstall.php",
+  "daynight/i18n/it_IT/LC_MESSAGES/daynight.po",
+  "dialplaninjection/install.php",
+  "dialplaninjection/page.dialplaninjection.php",
+  "dictate/i18n/fr_FR/LC_MESSAGES/dictate.po",
+  "donotdisturb/i18n/fr_FR/LC_MESSAGES/donotdisturb.po",
+  "featurecodeadmin/i18n/fr_FR/LC_MESSAGES/featurecodeadmin.po",
+  "hotelwakeup/README",
+  "iaxsettings/i18n/es_ES/LC_MESSAGES/iaxsettings.po",
+  "iaxsettings/i18n/he_IL/LC_MESSAGES/iaxsettings.po",
+  "iaxsettings/i18n/pt_BR/LC_MESSAGES/iaxsettings.po",
+  "iaxsettings/i18n/ru_RU/LC_MESSAGES/iaxsettings.po",
+  "infoservices/i18n/fr_FR/LC_MESSAGES/infoservices.po",
+  "infoservices/i18n/ru_RU/LC_MESSAGES/infoservices.po",
+  "ivr/i18n/fr_FR/LC_MESSAGES/ivr.po",
+  "logfiles/etc/logger.conf",
+  "logfiles/i18n/fr_FR/LC_MESSAGES/logfiles.po",
+  "logfiles/i18n/it_IT/LC_MESSAGES/logfiles.po",
+  "managersettings/i18n/es_ES/LC_MESSAGES/managersettings.po",
+  "managersettings/i18n/pt_BR/LC_MESSAGES/managersettings.po",
+  "music/i18n/fr_FR/LC_MESSAGES/music.po",
+  "paging/i18n/fr_FR/LC_MESSAGES/paging.po",
+  "pbdirectory/i18n/fr_FR/LC_MESSAGES/pbdirectory.po",
+  "phpagiconf/i18n/fr_FR/LC_MESSAGES/phpagiconf.po",
+  "recordings/i18n/fr_FR/LC_MESSAGES/recordings.po",
+  "restart/i18n/sv_SE/LC_MESSAGES/restart.po",
+  "sipsettings/i18n/es_ES/LC_MESSAGES/sipsettings.po",
+  "sipsettings/i18n/he_IL/LC_MESSAGES/sipsettings.po",
+  "sipsettings/i18n/pt_BR/LC_MESSAGES/sipsettings.po",
+  "sipsettings/i18n/ru_RU/LC_MESSAGES/sipsettings.po",
+  "speeddial/i18n/fr_FR/LC_MESSAGES/speeddial.po",
+  "superfecta/sources/source-Send_to_Growl.module",
+  "superfecta/sources/source-Send_to_MythTV.module",
+  "trunkbalance/agi-bin/tbtoggle.php",
+  "trunkbalance/install.php",
+  "userman/i18n/bg/LC_MESSAGES/userman.po",
+  "userman/i18n/en_US/LC_MESSAGES/userman.po",
+  "userman/i18n/es_ES/LC_MESSAGES/userman.po",
+  "userman/i18n/ja_JP/LC_MESSAGES/userman.po",
+  "userman/i18n/userman.pot",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = [
+  "dynroute/example.sql",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# ---------------------------------------------------------------------------
+# PEAR and PHP Group code (PHP License 3.0, header text)
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/libraries/pear/DB.php", "framework/amp_conf/htdocs/admin/libraries/pear/DB/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "1997-2007 The PHP Group"
+SPDX-License-Identifier = "PHP-3.0"
+
+[[annotations]]
+path = ["core/XML_Unserializer.php", "core/XML_Parser.php"]
+precedence = "closest"
+SPDX-FileCopyrightText = "1997-2005 The PHP Group"
+SPDX-License-Identifier = "PHP-3.0"
+
+# PEAR base class and Net_Growl: BSD (New BSD License per header)
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/libraries/pear/PEAR.php"
+precedence = "closest"
+SPDX-FileCopyrightText = ["1997-2010 The Authors", "1997-2006 The PHP Group"]
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = "superfecta/includes/pear/Net/**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2009-2012 Laurent Laville"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# ---------------------------------------------------------------------------
+# PHP and AGI libraries
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/libraries/pest/**"
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/libraries/cssmin.class.php"
+precedence = "closest"
+SPDX-FileCopyrightText = "2008-2010 Joe Scylla"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/libraries/gettext.php", "framework/amp_conf/htdocs/admin/libraries/gettextinc.php", "framework/amp_conf/htdocs/admin/libraries/streams.php"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2003, 2009 Danilo Segan", "2005 Nico Kaiser", "Steven Armstrong"]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = ["framework/amp_conf/agi-bin/phpagi.php", "superfecta/agi/phpagi.php"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2003-2005 Matthew Asham, David Eder"
+SPDX-License-Identifier = "LGPL-2.1-only"
+
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/libraries/php-asmanager.php"
+precedence = "closest"
+SPDX-FileCopyrightText = "2004 Matthew Asham"
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = "announcement/agi-bin/picotts.agi"
+precedence = "closest"
+SPDX-FileCopyrightText = ["2011-2015 Lefteris Zafiris", "2015 Steven Mirabito"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = "dashboard/phpsysinfo/**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2006 phpSysInfo"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = "superfecta/includes/rain.tpl.class.php"
+precedence = "closest"
+SPDX-FileCopyrightText = "Federico Ulfo (RainTPL)"
+SPDX-License-Identifier = "LGPL-3.0-only"
+
+# Unresolved with a named holder (license text not in the repository)
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/helpers/Email.php", "framework/amp_conf/htdocs/admin/helpers/Table.php", "framework/amp_conf/htdocs/admin/helpers/form_helper.php", "framework/amp_conf/htdocs/admin/helpers/html_helper.php"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2008-2011 EllisLab, Inc."
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+
+[[annotations]]
+path = ["framework/amp_conf/agi-bin/phpagi-asmanager.php", "superfecta/agi/phpagi-asmanager.php"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2003-2005 Matthew Asham, David Eder"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+
+[[annotations]]
+path = "superfecta/callerid.html.php"
+precedence = "closest"
+SPDX-FileCopyrightText = "Andrew Nagy"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+
+# ---------------------------------------------------------------------------
+# JavaScript and CSS components (MIT per header or upstream LICENSE; dual
+# "MIT or GPL" components are used under MIT, see THIRD_PARTY.md)
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/assets/js/jquery-1.6.2.min.js", "framework/amp_conf/htdocs/admin/assets/js/jquery-1.7.1.min.js", "framework/amp_conf/htdocs/admin/assets/js/jquery-3.6.0.min.js", "framework/amp_conf/htdocs/admin/assets/js/jquery-migrate-3.4.0.js"]
+precedence = "closest"
+SPDX-FileCopyrightText = "jQuery Foundation and OpenJS Foundation"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/assets/js/chosen.jquery.js", "framework/amp_conf/htdocs/admin/assets/css/chosen.css", "framework/amp_conf/htdocs/admin/assets/css/chosen-sprite.png"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Harvest (Patrick Filler)"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/assets/js/jquery.cookie.js"
+precedence = "closest"
+SPDX-FileCopyrightText = "Klaus Hartl"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/assets/js/jquery.dirty.js"
+precedence = "closest"
+SPDX-FileCopyrightText = "Simon Reynolds"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/assets/js/jquery.hotkeys.js"
+precedence = "closest"
+SPDX-FileCopyrightText = "John Resig"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/assets/js/jquery.toggleval.3.0.js"
+precedence = "closest"
+SPDX-FileCopyrightText = "Aaron Kuzemchak"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/assets/js/loadingoverlay.js"
+precedence = "closest"
+SPDX-FileCopyrightText = "Gaspare Sganga"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/assets/js/menu.js"
+precedence = "closest"
+SPDX-FileCopyrightText = "Michael Lang (Filament Group)"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/assets/js/sweetalert2.*", "framework/amp_conf/htdocs/admin/assets/css/sweetalert2.min.css"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Limon Monte"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/assets/js/unpoly.*", "framework/amp_conf/htdocs/admin/assets/css/unpoly.min.css"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Henning Koch"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/assets/js/progress-polyfill.*", "framework/amp_conf/htdocs/admin/assets/css/progress-polyfill.css"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Lea Verou"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/assets/js/tabber-minimized.js", "framework/amp_conf/htdocs/admin/assets/js/tabber.LICENSE.txt"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Patrick Fitzgerald"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/assets/css/bulma.min.css"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Jeremy Thomas"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["framework/amp_conf/htdocs/admin/assets/css/bulma-switch.*", "framework/amp_conf/htdocs/admin/assets/css/bulma-tooltip.*"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Wikiki (Jean-Philippe Bidegain)"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "framework/amp_conf/htdocs/admin/assets/css/animate.min.css"
+precedence = "closest"
+SPDX-FileCopyrightText = "Daniel Eden"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["core/assets/js/routing/Sortable.min.js", "core/assets/js/trunks/Sortable.min.js"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["Lebedev Konstantin", "SortableJS contributors"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "backup/assets/js/views/jquery.jstree*"
+precedence = "closest"
+SPDX-FileCopyrightText = "Ivan Bozhanov"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "cdr/assets/js/moment-with-locales.min.js"
+precedence = "closest"
+SPDX-FileCopyrightText = ["Tim Wood", "Iskren Chernev", "moment.js contributors"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "cdr/assets/js/zdaterangepicker.js"
+precedence = "closest"
+SPDX-FileCopyrightText = "Dan Grossman"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["*/assets/js/jquery.alphanum.js", "*/assets/js/jquery.alphanum.LICENSE.txt"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Kevin Sheedy"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "*/assets/js/jquery.form.js"
+precedence = "closest"
+SPDX-FileCopyrightText = "M. Alsup"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "dahdiconfig/assets/js/jquery.sortable.min.js"
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["tts/assets/js/0codemirror.js", "tts/assets/js/active-line.js", "tts/assets/js/javascript.js", "tts/assets/js/json-lint.js"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Marijn Haverbeke and others"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["recordings/assets/js/recorder.js", "recordings/assets/js/recorder.LICENSE.txt"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Matt Diamond"
+SPDX-License-Identifier = "MIT"
+
+# ---------------------------------------------------------------------------
+# Media with declared license evidence
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = "tgzassets/moh/*.wav"
+precedence = "closest"
+SPDX-FileCopyrightText = ["Paul Shuler (Macroform)", "Manolo Camp", "Reno Project"]
+SPDX-License-Identifier = "CC-BY-SA-3.0"
+
+# ---------------------------------------------------------------------------
+# Original Tlania documents written for the license audit (S6: category C)
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = ["COPYRIGHT.md", "docs/legal/PROVENANCE.md"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"

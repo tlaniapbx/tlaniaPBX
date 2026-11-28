@@ -15,27 +15,30 @@ from the files themselves; "not stated" means the bundled file does not say it.
 | Pest REST client | not stated | MIT (header) | `admin/libraries/pest/` |
 | CssMin (Joe Scylla) | not stated | MIT (header) | `admin/libraries/cssmin.class.php` |
 | php-gettext (Danilo Segan, Nico Kaiser, Steven Armstrong) | not stated | GPL-2.0-or-later (header) | `admin/libraries/gettext.php`, `gettextinc.php`, `streams.php` |
-| phpagi (Matthew Asham, David Eder) | 2.x (not stated) | LGPL-2.1 (header) | `framework/amp_conf/agi-bin/phpagi.php`, `superfecta/agi/phpagi.php` |
-| phpagi-asmanager (Matthew Asham) | not stated | module license (header points to the module LICENSE) | `framework/amp_conf/agi-bin/phpagi-asmanager.php`, `superfecta/agi/phpagi-asmanager.php` |
-| php-asmanager (Matthew Asham) | not stated | GPL-2.0 (header) | `admin/libraries/php-asmanager.php` |
+| phpagi (Matthew Asham, David Eder) | 2.x (not stated) | LGPL-2.1-only (header says "v2.1", no "or later") | `framework/amp_conf/agi-bin/phpagi.php`, `superfecta/agi/phpagi.php` |
+| phpagi-asmanager (Matthew Asham, David Eder) | not stated | NOASSERTION (the header only points to the module license file; the original terms are not stated) | `framework/amp_conf/agi-bin/phpagi-asmanager.php`, `superfecta/agi/phpagi-asmanager.php` |
+| php-asmanager (Matthew Asham) | not stated | GPL-2.0-only (header says "GNU Public License v2", no "or later") | `admin/libraries/php-asmanager.php` |
 | phpSysInfo (parts) | not stated | GPL-2.0-or-later (header) | `dashboard/phpsysinfo/` |
-| RainTPL | 2.6.4 | LGPL-3.0 (header) | `superfecta/includes/rain.tpl.class.php` |
-| PEAR Net_Growl (Laurent Laville) | 0.9.0 | BSD (header) | `superfecta/includes/pear/Net/` |
-| picotts.agi (Lefteris Zafiris, Steven Mirabito) | not stated | GPL-2.0 (header) | `announcement/agi-bin/picotts.agi` |
+| RainTPL (Federico Ulfo) | 2.6.4 | LGPL-3.0 (header says "GNU/LGPL 3"; "or later" not stated) | `superfecta/includes/rain.tpl.class.php` |
+| PEAR Net_Growl (Laurent Laville) | 0.9.0 | BSD-3-Clause (text of the header; the header says "BSD") | `superfecta/includes/pear/Net/` |
+| picotts.agi (Lefteris Zafiris, Steven Mirabito) | not stated | GPL-2.0-only (header says "Version 2", no "or later") | `announcement/agi-bin/picotts.agi` |
+| PEAR XML_Unserializer and XML_Parser (The PHP Group, Stephan Schmidt) | CVS Id 1.39 (2005) for XML_Unserializer; release not stated | PHP-3.0 (header) | `core/XML_Unserializer.php`, `core/XML_Parser.php` |
+| CodeIgniter helpers Email, Table, form_helper, html_helper (EllisLab, Inc., 2008-2011) | not stated | NOASSERTION (the header only points to `http://codeigniter.com/user_guide/license.html`; no license text in this repository) | `admin/helpers/{Email,Table,form_helper,html_helper}.php` |
+| Endpoint Manager `callerid.html.php` (Andrew Nagy) | not stated | NOASSERTION (header says "MPL / GPLv2 / LGPL", versions not stated) | `superfecta/callerid.html.php` |
 
 ## JavaScript and CSS
 
 | Component | Version | License | Path |
 |---|---|---|---|
-| jQuery | 1.6.2, 1.7.1, 3.6.0 | MIT (header) | `admin/assets/js/jquery-*.min.js` |
-| jQuery Migrate | 3.4.0 | MIT (OpenJS Foundation header) | `admin/assets/js/jquery-migrate-3.4.0.js` |
+| jQuery | 1.6.2, 1.7.1, 3.6.0 | 1.6.2: "MIT or GPL Version 2" dual (header; Sizzle: MIT, BSD or GPL). 1.7.1 and 3.6.0: the header only points to `jquery.org/license` (MIT upstream, not stated in the file) | `admin/assets/js/jquery-*.min.js` |
+| jQuery Migrate | 3.4.0 | not stated in the file (header names only "Copyright OpenJS Foundation and other contributors"; MIT upstream) | `admin/assets/js/jquery-migrate-3.4.0.js` |
 | Chosen | 1.8.7 | MIT (header) | `admin/assets/js/chosen.jquery.js`, `admin/assets/css/chosen*` |
-| jQuery Cookie (Klaus Hartl) | not stated | MIT or GPL (header) | `admin/assets/js/jquery.cookie.js` |
+| jQuery Cookie (Klaus Hartl) | not stated | MIT and GPL, GPL version not stated (header) | `admin/assets/js/jquery.cookie.js` |
 | jquery.dirty (Simon Reynolds) | not stated | MIT (header) | `admin/assets/js/jquery.dirty.js` |
-| jQuery Hotkeys (John Resig) | 0.8 | MIT or GPL (header) | `admin/assets/js/jquery.hotkeys.js` |
+| jQuery Hotkeys (John Resig) | 0.8 | MIT or GPL Version 2 (header) | `admin/assets/js/jquery.hotkeys.js` |
 | ToggleVal (Aaron Kuzemchak) | 3.0 | MIT (header) | `admin/assets/js/jquery.toggleval.3.0.js` |
 | jQuery LoadingOverlay | 2.1.7 | MIT (header) | `admin/assets/js/loadingoverlay.js` |
-| fg.menu (Michael Lang) | not stated | MIT or GPL (header) | `admin/assets/js/menu.js` |
+| fg.menu (Michael Lang) | not stated | MIT and GPL, GPL version not stated (header) | `admin/assets/js/menu.js` |
 | SweetAlert2 | 11.4.23 | MIT (upstream `LICENSE` of tag v11.4.23; `js/sweetalert2.LICENSE.txt`) | `admin/assets/js/sweetalert2.min.js`, `admin/assets/css/sweetalert2.min.css` |
 | Unpoly (Henning Koch) | 2.6.1 | MIT (upstream `LICENSE` of tag v2.6.1; `js/unpoly.LICENSE.txt`) | `admin/assets/js/unpoly.min.js`, `admin/assets/css/unpoly.min.css` |
 | HTML5 Progress polyfill (Lea Verou) | not stated | MIT (upstream `LICENSE`; `js/progress-polyfill.LICENSE.txt`) | `admin/assets/js/progress-polyfill.min.js`, `admin/assets/css/progress-polyfill.css` |
@@ -48,10 +51,18 @@ from the files themselves; "not stated" means the bundled file does not say it.
 | Moment.js (with locales) | 2.15.0 | MIT (header) | `cdr/assets/js/moment-with-locales.min.js` |
 | Date Range Picker | 2.1.24 | MIT (header) | `cdr/assets/js/zdaterangepicker.js` |
 | jquery.alphanum (Kevin Sheedy) | not stated | MIT (upstream `MIT-LICENSE.txt`; `jquery.alphanum.LICENSE.txt` next to each copy) | `{cidlookup,hotelwakeup,parking,superfecta}/assets/js/jquery.alphanum.js` |
-| jQuery Form plugin | 2.96 | MIT or GPL (header) | `{dahdiconfig,superfecta}/assets/js/jquery.form.js` |
+| jQuery Form plugin (M. Alsup) | 2.96 | MIT and GPL, GPL version not stated (header) | `{dahdiconfig,superfecta}/assets/js/jquery.form.js` |
 | HTML5 Sortable | not stated | MIT (header) | `dahdiconfig/assets/js/jquery.sortable.min.js` |
 | CodeMirror (core, active-line, javascript mode, json-lint) | not stated | MIT (header) | `tts/assets/js/` |
 | Recorder.js (Matt Diamond) | `dist/recorder.js` of the upstream master (identical) | MIT (upstream README and `package.json`; `recorder.LICENSE.txt`) | `recordings/assets/js/recorder.js` |
+
+## Data assets and attributions
+
+| Component | License | Path |
+|---|---|---|
+| Music on hold, asterisk-moh-opsound-wav 2.03 (Paul Shuler (Macroform), Manolo Camp, Reno Project; opsound.org) | CC-BY-SA-3.0 (credits in `debian/copyright`); data, not code, keep it separate from the GPL code | `tgzassets/moh/*.wav` |
+| Font Awesome Free solid icons (Fonticons, Inc.), adapted into the Tlania emblems | CC-BY-4.0 for the icon shapes (`docs/images/icons/ATTRIBUTION.md`); license of the emblem artwork: NOASSERTION | `docs/images/icons/` |
+| famfamfam Silk Icon Set 1.3 (Mark James) | CC-BY-2.5, attributed at `framework/README.md:34`; which image files come from it is not proven (name matches only) | module and framework images, for example `digium_phones/images/resultset_*.png` |
 
 ## Module license files
 
@@ -76,6 +87,14 @@ modules, not of vendored code:
   later" (AGPL-3.0-only). The spec `License:` tag and `NOTICE` list both. Section 13 (network use)
   is met by the "Código fuente / Source code" link in the footer of every admin page, which points
   to the public repository and shows the exact package version (T6.11).
+
+- **Open review items (not resolved by this file; see `COPYRIGHT.md` and the Tlania incident register `reports/license-audit/` in tlania-distro):**
+  PHP-3.0 code (PEAR DB, XML_Unserializer, XML_Parser) is linked into a GPL work, and the FSF lists
+  PHP-3.0 as GPL-incompatible; RainTPL (LGPL-3.0) is used by a module whose files include
+  GPL-2.0-only text; the CodeIgniter helpers have no license text here; `digium_phones` (10 files)
+  and `trunkbalance` (1 file) carry AGPL headers although `NOTICE` lists five AGPL modules;
+  about 10 first-party files say GPL "version 2" with no "or later" inside modules that ship a
+  GPLv3 `LICENSE`. These are recorded, not decided.
 
 ## Cross-check
 
