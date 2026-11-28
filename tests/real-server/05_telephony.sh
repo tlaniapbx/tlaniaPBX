@@ -20,10 +20,25 @@ if want rg; then start; M2=$(msgmark 7902); M3=$(msgmark 7903); rc=$(ucall 7901 
   check "RINGGROUP 7910 Alert-Info (GUI) in the INVITE to 7902 and 7903" "$([ "$a2" -ge 1 ] && [ "$a3" -ge 1 ] && echo 0 || echo 1)" "7902=$a2 7903=$a3 $(msgslice 7902 $M2 | grep -i -m1 '^Alert-Info' | cut -c1-120)"; fi
 # the queue answers the caller before it rings the member, so the caller's hold is the whole budget for
 # reaching 7903: with 4 s a ~2.5 s PBX stall made the caller abandon (rc2 VM 202 pass 2, RINGCANCELED 3488
-# then ABANDON); 12 s stays under the member's 15 s ring timeout
+# then ABANDON); 12 s stays under the member's 15 s ring timeout. The longer hold must not hide a stall:
+# ENTERQUEUE -> CONNECT (queue_log timestamps) must take at most QUEUE_CONNECT_MAX s (default 3; green
+# runs connect within the same second)
+QUEUE_CONNECT_MAX=${QUEUE_CONNECT_MAX:-3}
+[[ $QUEUE_CONNECT_MAX =~ ^[0-9]+$ ]] || { echo "ABORT: QUEUE_CONNECT_MAX must be whole seconds"; exit 2; }
+# queue_wait: seconds from a call's ENTERQUEUE to its first CONNECT in the queue_log lines on stdin
+# (epoch|callid|queue|agent|EVENT|...); empty when the call never connected
+queue_wait() {
+  awk -F'|' '$5 == "ENTERQUEUE" && !($2 in e) { e[$2] = $1 } $5 == "CONNECT" && ($2 in e) && !d { printf "%d\n", $1 - e[$2]; d = 1 }'
+}
+# queue_verdict RC QL: 0 when the caller's SIPp returned 0 and QL has ENTERQUEUE and a CONNECT within QUEUE_CONNECT_MAX s
+queue_verdict() {
+  local w; w=$(queue_wait <<< "$2")
+  [ "$1" = 0 ] && grep -q ENTERQUEUE <<< "$2" && grep -q '|CONNECT|' <<< "$2" && [ -n "$w" ] && [ "$w" -le "$QUEUE_CONNECT_MAX" ] && echo 0 || echo 1
+}
 if want queue; then start; QL0=$(wc -l < /var/log/asterisk/queue_log); rc=$(ucall 7901 7920 gen_hold12.xml); sleep 1
   ql=$(tail -n +$((QL0+1)) /var/log/asterisk/queue_log | grep '|7920|')
-  check "QUEUE 7920 (GUI, static member 7903) → ENTERQUEUE+CONNECT in queue_log" "$([ $rc = 0 ] && grep -q ENTERQUEUE <<< "$ql" && grep -q '|CONNECT|' <<< "$ql" && echo 0 || echo 1)" "rc=$rc ql=$(echo "$ql" | cut -d'|' -f3- | tr '\n' ' ')"
+  qw=$(queue_wait <<< "$ql")
+  check "QUEUE 7920 (GUI, static member 7903) → ENTERQUEUE+CONNECT in queue_log within ${QUEUE_CONNECT_MAX} s" "$(queue_verdict "$rc" "$ql")" "rc=$rc wait=${qw:-none}s (max ${QUEUE_CONNECT_MAX}s) ql=$(echo "$ql" | cut -d'|' -f3- | tr '\n' ' ')"
   echo "  queue_log: $(echo "$ql" | cut -d'|' -f3-5 | tr '\n' ' ')"; fi
 if want conf; then start; gen hold15 "p15000"
   (ucall 7901 7930 gen_hold15.xml 5 >/dev/null &) ; (ucall 7907 7930 gen_hold15.xml 6 >/dev/null &); sleep 8
