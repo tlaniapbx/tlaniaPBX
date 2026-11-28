@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión de los defectos hallados al recorrer y guardar los 60 módulos
  * por defecto en AlmaLinux 10 (PHP 8.5, MariaDB 11.8 con su sql_mode por defecto
  * STRICT_TRANS_TABLES, Asterisk 24):

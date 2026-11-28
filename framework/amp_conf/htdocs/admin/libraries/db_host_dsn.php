@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Helpers de host/DSN de base de datos compartidos por libraries/db_connect.php
  * (AMPDB, cargado antes de que bootstrap.php analice amportal.conf), bootstrap.php ($cdrdb),
  * backup/bin/restore.php y el módulo cdr. Solo definiciones de funciones, seguro para

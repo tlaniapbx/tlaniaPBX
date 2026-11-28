@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Platform health after the run: no failed systemd unit, no new mandatory-access-control denial since the
 # start mark of stage 00 and system directories still owned by root. Needs only the platform, not Tlania;
 # never passes on missing evidence.

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Spanish coverage of more tlaniaPBX module pages (Tlania 0.1.0 alpha targets Spanish-speaking
  * users): CDR reports, the chan_sip and PJSIP settings, Google Voice (motif), Follow Me, the
  * company directory, User Management, the Digium phones and the inventory. Same rules as

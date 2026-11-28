@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba determinista del reporte de errores de tlaniapbx_db::connect()
  * (libraries/tlaniapbx_DB.php) con PEAR DB incluido: un DSN que nombra un
  * driver no instalado debe dar un DB_Error sin mensajes de PHP y

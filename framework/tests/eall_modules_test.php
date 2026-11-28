@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Barrido de aceptación de la Fase 4: functions.inc.php de cada módulo de tlaniaPBX y el
  * conjunto de bibliotecas de bootstrap del framework deben incluirse limpiamente bajo E_ALL (PHP 8.5,
  * el objetivo de docker; los hallazgos ordenados con las obsolescencias primero alimentan las

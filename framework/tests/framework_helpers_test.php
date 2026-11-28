@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Defectos de ayudantes del framework hallados al migrar los módulos opcionales
  * (2026-11-16): cada uno emitía advertencias o fallaba en PHP 8.5.
  *  - ipbx_which(): leía $path[0] cuando `which` no encontraba nada.

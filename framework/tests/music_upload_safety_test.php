@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Pruebas de regresión de la corrección de seguridad del nombre de archivo en la subida de MoH (SEC-2, CWE-78 + CWE-22):
  * music_validate_filename() en music/functions.inc.php debe rechazar nombres de archivo
  * subidos que lleven recorrido de rutas, metacaracteres de shell, caracteres de control o

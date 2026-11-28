@@ -1,4 +1,10 @@
 <?php
+/*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 // Siembra los fixtures de la prueba de actualización mediante las funciones reales de tlaniaPBX,
 // las que llaman las páginas de Extensions, Trunks y Queues: una extensión PJSIP 7001 con un
 // buzón de voz, una troncal PJSIP "upgtrunk", una cola 7100 con 7001 como miembro y tres

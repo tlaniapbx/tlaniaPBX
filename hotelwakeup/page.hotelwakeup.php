@@ -1,4 +1,16 @@
 <?php
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * Modified for Tlania: first modification 2026-11-14, last modification 2026-11-21.
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
 /******************* Wakeup Calls Module  *********************
 This program is free software; you can redistribute it and/or
 modify it under the terms of the GNU General Public License

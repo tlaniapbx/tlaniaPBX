@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Tasas de red del dashboard: las muestras deben vivir lo bastante para contener dos
  * actualizaciones de estadísticas, para cada intervalo que ofrece DASHBOARD_STATS_UPDATE_TIME
  * (una ventana fija de 10 s dejaba una muestra desde los 10 s: las tasas siempre eran 0).

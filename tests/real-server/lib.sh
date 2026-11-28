@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash disable=SC2034  # sourced by the stages, which use the variables set here
 # PSTN_NUMBER: número real para la única llamada saliente de prueba (sin llamada real si está vacío;
 PHONE_EXT=${PHONE_EXT:-7904}   # el teléfono físico del laboratorio: nunca creado, cambiado ni eliminado por las etapas

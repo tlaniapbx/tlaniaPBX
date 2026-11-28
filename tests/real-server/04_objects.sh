@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # dest/dpick print two form overrides ("gotoN=sel sel=value"): their unquoted $(...) splits on purpose
 # shellcheck disable=SC2046
 # Etapa 4: cada objeto GUITEST mediante los formularios de la GUI de tlaniaPBX: grupo de timbre 7910, cola 7920,

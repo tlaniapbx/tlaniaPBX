@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # T4: llamada interna 7901->7902 (dos UA de SIPp), filas de CDR + CEL, grabación de llamada (7901 tiene
 # "record internal: always" configurado en la GUI): archivo en /var/spool/asterisk/monitor, MixMonitor en el log.
 . ./lib.sh; need_tlania

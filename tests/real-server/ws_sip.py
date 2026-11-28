@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """ws_sip.py EXT URL SECRETFILE [DIAL]
 SIP over WebSocket (RFC 7118) client, stdlib only: TLS (no verification: self-signed lab cert),
 RFC 6455 handshake with Sec-WebSocket-Protocol: sip, REGISTER with digest auth; with DIAL, an INVITE

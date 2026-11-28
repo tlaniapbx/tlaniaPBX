@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+
+  SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <!-- UAS con audio real: contesta INVITE (180 + 200 con SDP PCMA) y, al recibir
      el ACK, transmite en bucle /root/tlania-install/t45/sipp-3.7.3/pcap/g711a.pcap (play_pcap_audio;
      uas_start de lib.sh cambia /root/tlania-install por $TLANIA_INSTALL_DIR)

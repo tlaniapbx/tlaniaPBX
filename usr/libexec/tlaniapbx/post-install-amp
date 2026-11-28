@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # post-install-amp: runs, as root, the hooks other Tlania packages ship in
 # /usr/share/tlania/post-install-amp.d after a successful install_amp. Callers: the %posttrans
 # of tlaniaPBX and tlania-firstboot (install_amp deferred to the first boot). Example: the %post

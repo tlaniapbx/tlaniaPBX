@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión de las correcciones de seguridad de la Fase 4 del módulo backup:
  *
  *  F1 (ALTA, RCE): bin/restore.php ejecutaba hooks pre/post-restauración leídos del

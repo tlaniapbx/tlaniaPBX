@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Verificación en vivo de TD-17: un fax real (SendFAX -> ReceiveFAX sobre canales Local) cuyo
 # caller-ID lleva sintaxis de shell debe llegar a fax2mail.php sin ejecutarla.
 # Temporal: instala el módulo fax de tlaniaPBX desde el árbol del repo, habilita fax

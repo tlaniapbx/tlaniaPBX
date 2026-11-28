@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * install_amp killed partway (power loss, kill -9) can leave tlaniapbx_settings present but empty
  * or only partly filled: commit_conf_settings() writes one REPLACE per setting with autocommit.
  * The old guard (SELECT count(*) < 5) took a partly filled table for an initialized one, so the

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Tlania T3.6 (D12): the NAT "Auto Configure" of SIP/PJSIP settings and
  * "tlaniapbx_engine externalip" asked myip.issabel.org for the public IP. The server is
  * now the setting NAT_IP_DETECTION_URL ("STUN/IP detection server"), empty by default:

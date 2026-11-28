@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Pruebas deterministas de las correcciones diferidas del instalador/motor:
  * - install_root_prepare_parent(): un directorio que root creó pero no pudo
  *   entregar al usuario de instalación (fallo de lchown/lchgrp) se informa y se elimina

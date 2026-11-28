@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba determinista del puerto UDP de enlace por defecto de PJSIP (S11).
  * - core_pjsip_default_bindport() es 5060 cuando chan_sip no está disponible
  *   (Asterisk 21+, o chan_sip no cargado) y 5066 en caso contrario.

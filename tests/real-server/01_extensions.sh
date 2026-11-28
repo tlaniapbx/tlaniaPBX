@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # T4/T5 etapa 1: extensiones GUITEST 7901-7903 y 7905-7907 creadas mediante el formulario de la GUI de tlaniaPBX
 # (display=extensions, sesión de admin de Tlania desde web.sh). Los secretos son aleatorios, se guardan en el
 # archivo 0600 $T45/secrets y se inyectan en el cuerpo del POST desde ese archivo, nunca por argv.

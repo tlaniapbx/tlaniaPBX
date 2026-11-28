@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # tests/real-server/lib.sh picks the distribution-specific names the battery stages use (T14.9).
 # On Debian with Tlania installed they come from the platform layer of the target
 # (/usr/share/tlania/platform.sh: file.mail_log, file.apache_error_log, the Cyrus tools beside

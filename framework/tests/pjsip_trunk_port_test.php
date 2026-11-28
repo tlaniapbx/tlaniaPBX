@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión del "SIP Server Port" de troncales PJSIP (hallado por el escenario de misión I,
  * 2026-11-16). El formulario de troncal guarda una palabra clave `port`, pero
  * core_conf::generate_pjsip_additional() la ignoraba, así que toda troncal PJSIP se

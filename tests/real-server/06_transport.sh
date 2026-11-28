@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # T5 transporte: TLS en el puerto transport-tls (pjsipsettings tlsbindport), SDES-SRTP sobre TLS,
 # WebRTC sobre WSS :8089/ws (ws_sip.py, cliente WebSocket de la biblioteca estándar), AMI (ami.py, AMPMGRUSER desde
 # /etc/amportal.conf, nunca impreso), loopback IAX2 mediante un par [gtiaxloop] temporal en

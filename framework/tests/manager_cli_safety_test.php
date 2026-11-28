@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Pruebas deterministas de las correcciones de seguridad de manager y asterisk-cli
  * (SEC-4: interpolación SQL + secreto reflejado en HTML, SEC-5: inyección de comandos
  * AMI):

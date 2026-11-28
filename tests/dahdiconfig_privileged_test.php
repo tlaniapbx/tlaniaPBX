@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * FX-110: since 2.12.0.35/.36 /etc/dahdi and /etc/wanpipe stay root's (FX-109), and so does
  * /etc/modprobe.d/dahdi.conf. The DAHDI page no longer writes them, nor runs dahdi_genconf
  * (which renames inside /etc/dahdi), as the web user: it asks the root helper of tlania-system

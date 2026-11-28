@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión de la migración TD-30 de los usos activos de SIPAddHeader en
  * los AGI de enrutamiento de llamadas hacia el mecanismo HASH(__SIPHEADERS)/func-apply-sipheaders.
  * SIPAddHeader es una aplicación exclusiva de chan_sip (chan_sip se eliminó en

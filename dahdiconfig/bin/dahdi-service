@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # dahdi-service VERB: starts, stops or queries DAHDI through systemd. Installed root-owned as
 # /usr/libexec/tlaniapbx/dahdi-service, it is the default DAHDIEXEC of the dahdiconfig module
 # (T14.7, D33; it replaces the SysV dahdi init script, which Debian 13 does not ship). The engine hook

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * install_amp after tlania-import (T18.5 rehearsal, defect D1): an imported tlaniapbx_settings
  * row can hold an empty value with emptyok=0 (the source kept MODULE_REPO's old emptyok while the
  * migration statement M5p emptied its value). The tlaniapbx_conf constructor validates every stored

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * sip2pjsip convierte los dispositivos chan_sip en PJSIP. Tras restaurar un respaldo de un Tlania en EL8,
  * los dispositivos tech=sip quedaban en la base sin ningún endpoint PJSIP y la extensión no funcionaba
  * (se vio con un respaldo sintético en la VM: la 7950 sin endpoint). Aquí se prueban las reglas de

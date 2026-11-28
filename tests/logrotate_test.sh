@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # logrotate policy shipped by tlaniapbx (/etc/logrotate.d/tlaniapbx, source debian/tlaniapbx.logrotate).
 #
 # On the reference server /var/log/asterisk is 0775 asterisk:asterisk (group writable by a

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Aserciones de regresión de las correcciones de la auditoría de ruta de llamadas de la Fase 4 (11 hallazgos
  * + 2 guardas E_ALL) en ivr, queues, findmefollow, paging, voicemail,
  * ringgroups y extensions.class.php del framework, más la oleada F4-B:

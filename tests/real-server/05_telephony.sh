@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # T4 escenarios de telefonía sobre los objetos GUITEST de 01/04, UAC/UAS de SIPp en 127.0.0.1.
 # Usage: ./05_telephony.sh [scenario ...]   (default: all except the real PSTN call)
 #   rg queue conf ivr ann tc daynight miscdest customdest setcid disa callback paging followme

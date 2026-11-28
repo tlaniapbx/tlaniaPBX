@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """ami.py ACTION [Key=Value ...] | ami.py --badlogin | ami.py --events SECONDS
 Credentials: AMPMGRUSER/AMPMGRPASS from /etc/amportal.conf (never printed).
 Prints the response packet keys (no secrets)."""

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * show_syslog() del dashboard construye arreglos indexados por las constantes
  * NOTIFICATION_TYPE_*, definidas en notifications.class.php. El autoloader
  * del framework lee ese archivo solo cuando la clase se usa por primera vez, y la

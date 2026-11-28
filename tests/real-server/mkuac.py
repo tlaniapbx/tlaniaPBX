@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """mkuac.py OUT.xml SCRIPT [--wait200 MS] [--pcap] [--cancel]
 UAC from [caller] to [service] with digest auth ([authentication] filled per extension later).
 SCRIPT tokens after ACK, comma separated: pN = pause N ms, dX = SIP INFO dtmf-relay digit X,

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Prueba de WebRTC con un navegador real contra la VM: registra la extensión 7906 ("PJSIP WebRTC" que crea
 # la etapa 01 de la batería) por WSS y llama al *43 (eco), comprobando ICE y DTLS-SRTP.
 # Corre en ESTA máquina (necesita chromium y node), no en la VM. Uso:

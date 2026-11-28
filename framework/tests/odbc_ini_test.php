@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba determinista de install_odbc_ini() (libtlaniapbx.install.php):
  * cadenas de resultado, modos de archivo y el respaldo in situ usado cuando el
  * directorio de odbc.ini no es escribible pero el archivo sí.

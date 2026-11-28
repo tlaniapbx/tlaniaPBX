@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión de inyección SQL para miscdests (hallada por la revisión de la
  * prueba CRUD web del 2026-11-16): miscdests_get/del/update interpolaban $id, que proviene
  * del extdisplay de la petición, directamente en el SQL.

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+
+  SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <!-- Registro PJSIP con autenticación digest. Credenciales vía CLI:
        sipp ... -au <usuario> -ap <password>   (la etiqueta [authentication]
        sin atributos toma -au/-ap; los [fieldN] anidados no se expanden).

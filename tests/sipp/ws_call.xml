@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+
+  SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <!-- INVITE sobre WebSocket (sipp -t w1/x1) con oferta WebRTC (UDP/TLS/RTP/SAVPF, DTLS fingerprint, ICE, rtcp-mux): escenario W. El 200 debe contestar con DTLS-SRTP (a=fingerprint, a=setup) e ICE (a=ice-ufrag); el medio DTLS/ICE no lo completa sipp.
      Convenciones del lab: Call-ID literal [call_id], tags sin '@',
      [last_To:] con los dos puntos; auth digest por -au/-ap; usuario que llama

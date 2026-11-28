@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Prueba determinista de lo que root ejecuta desde amp_conf/sbin/amportal y
 # amp_conf/bin/tlaniapbx_engine. AMPBIN (/var/lib/asterisk/bin), AMPWEBROOT

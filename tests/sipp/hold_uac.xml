@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+
+  SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <!-- Llamada en espera (hold) por re-INVITE (RFC 3264 §8.4): el UAC 600 (auth
      digest por -au/-ap) llama a [service] (sipp -s, p. ej. 601), y tras 2 s
      puenteado envía un re-INVITE dentro del diálogo con a=sendonly. Asterisk

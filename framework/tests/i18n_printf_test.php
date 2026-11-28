@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Las traducciones se pasan a sprintf()/printf() con los argumentos del
  * msgid en inglés. PHP 7 ignoraba una conversión incorrecta; PHP 8 lanza excepción: una conversión
  * desconocida ("%S", "% s" con un espacio perdido...) lanza ValueError y una

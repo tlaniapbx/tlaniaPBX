@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Tlania T3.9 (D12): the PBX GUI and the files it generates no longer point at the
  * Issabel sites (www.issabel.org, forums, wiki, trac, issues, configuration_files page)
  * nor send mail as @issabel.org.

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Pruebas deterministas de pequeñas correcciones del framework/módulos:
  * - los detalles de fallos de AMI realmente se registran por ipbx_ami_update() y nunca
  *   llevan un secreto (utility.functions.php);

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Columnas CEL lo bastante anchas para lo que escribe Asterisk (hallado en un servidor real):
  * en un bridge con varios canales (paging, conferencias) cel.peer contiene la
  * lista separada por comas de los demás canales (~110 caracteres para un paging de

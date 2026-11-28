@@ -1,4 +1,9 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Raw XMPP c2s login: stream, STARTTLS, SASL PLAIN. No external modules (no slixmpp on EL10).
 Usage: xmpp_sasl.py HOST PORT DOMAIN USER PASSWORD_FILE
 Prints the offered mechanisms and SUCCESS or FAILURE(<condition>); exit 0 on SUCCESS, 1 on

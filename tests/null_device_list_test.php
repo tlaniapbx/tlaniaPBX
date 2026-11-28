@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * core_devices_list() and core_users_list() return null (not an empty array) when
  * there are no devices/users. On a fresh install with no phones that made
  * foreach() emit "foreach() argument must be of type array|object, null given":

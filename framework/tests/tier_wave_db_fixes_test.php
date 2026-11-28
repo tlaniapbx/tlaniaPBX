@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Aserciones de regresión de las correcciones de auditoría de customerdb/inventorydb de nivel 3:
  *
  *  ALTA  - llamadas a drawListMenu() remapeadas a la firma modernizada del framework

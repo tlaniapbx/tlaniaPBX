@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba determinista de la construcción del DSN de la base de datos CDR compartida por
  * libraries/db_connect.php (AMPDB), bootstrap.php ($cdrdb),
  * backup/bin/restore.php y el módulo cdr (page.cdr.php, install.php):

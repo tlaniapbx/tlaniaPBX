@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión XSS para las páginas de customerdb e inventorydb (R6 de la
  * revisión del 2026-11-16). SEC-17 escapó solo el nombre dentro del <h2>; el
  * mismo <h2> aún imprimía $extdisplay sin escapar (MySQL convierte "1<script>" en 1,

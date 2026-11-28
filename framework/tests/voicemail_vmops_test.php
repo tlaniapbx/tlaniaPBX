@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba determinista de las opciones de buzón de voz mostradas en la
  * página de extensión: attach/saycid/envelope/delete toman por defecto 'no' cuando las
  * opciones del buzón no las incluyen (voicemail/functions.inc.php), en lugar de

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+
+  SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <!-- UAC "operador": entrega una llamada entrante al DID [service] (sipp -s)
      por la troncal de prueba batt-carrier. Sin auth: el INVITE se identifica
      como el endpoint batt-carrier por el usuario del From

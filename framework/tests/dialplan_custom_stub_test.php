@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Cada contexto generado por tlaniaPBX lleva "include => <contexto>-custom", pero el contexto -custom
  * solo existe si el administrador lo define en extensions_custom.conf. Asterisk avisaba en cada recarga:
  *   WARNING pbx.c: Context 'from-pstn' tries to include nonexistent context 'from-pstn-custom'

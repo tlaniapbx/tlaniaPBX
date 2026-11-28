@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión de la eliminación de código muerto TD-11 en extensions.class.php:
  * las clases ext_deadagi, ext_mysql_* (x5), ext_meetmeadmin y ext_sipremoveheader
  * se eliminaron tras una auditoría de cero llamadores; DeadAGI() (eliminado en

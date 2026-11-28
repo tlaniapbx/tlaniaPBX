@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Phase 14 (Debian 13): defaults that depended on EL paths or names now come from the Tlania
  * platform layer (tlania-config-helpers, D42). Stored settings of existing installs are kept.
  *  - T14.4: tlaniapbx_conf legacy defaults of AMPDEVUSER/AMPDEVGROUP = group.web (was "apache");

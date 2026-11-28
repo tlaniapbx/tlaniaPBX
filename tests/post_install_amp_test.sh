@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # /usr/libexec/tlaniapbx/post-install-amp (F1): after every successful install_amp (the
 # trigger of the tlaniapbx package, run-install-amp, and the install_amp deferred to the first
 # boot by tlania-firstboot)

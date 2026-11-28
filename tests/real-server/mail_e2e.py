@@ -1,4 +1,9 @@
 #!/usr/bin/python3 -I
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Mail end to end against the local server.
   mail_e2e.py smtp ADDRESS SUBJECT          send one message to ADDRESS through 127.0.0.1:25
   mail_e2e.py imap ADDRESS PASSWORD_FILE SUBJECT

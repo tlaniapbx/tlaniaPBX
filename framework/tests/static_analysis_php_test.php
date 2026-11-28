@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión de los defectos que PHPStan (niveles 0-2) y el escaneo de secretos
  * hallaron en el código PHP de tlaniaPBX entregado. Cada comprobación ejecuta la función corregida
  * (extraída de su archivo con el tokenizer, contra stubs) o, donde el

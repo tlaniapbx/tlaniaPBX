@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Regression test of queues_add() (queues/functions.inc/geters_seters.php) with the default
  * $dynmembers = '': on PHP 8 array_unique('') threw a TypeError, so any caller that left the
  * dynamic members out (and the page, which passes null for an empty field) could not add a

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2016,SC2034,SC2317  # check() evaluates its condition text later, in eval
 # Built tlaniapbx .deb (T15.4a; R2-R4, R7, R9): control fields, contents, conffiles, modes and
 # maintainer scripts read with dpkg-deb from the package itself (no spec parsing). The trigger

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Elimina cada objeto GUITEST mediante la GUI (página de edición + su formulario enviado con la acción de borrado),
 # Apply Config, luego descarta los residuos de AstDB/registrar y las grabaciones de prueba de las llamadas 79xx hechas
 # desde 00_start, y lista los sobrantes (la consulta "leftovers" no debe imprimir nada). Las filas de CDR/CEL permanecen.

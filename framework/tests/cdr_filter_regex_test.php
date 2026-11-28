@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión del filtro de informes CDR: un cliente podía enviar <campo>_mod =
  * asterisk-regexp y enviar cualquier expresión regular (por ejemplo (a+)+$) al RLIKE de MariaDB
  * sobre toda la tabla CDR, y el conversor de patrones de Asterisk copiaba los

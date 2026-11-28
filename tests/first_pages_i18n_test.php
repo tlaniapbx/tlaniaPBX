@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Spanish coverage of the tlaniaPBX pages a new user sees first (Tlania 0.1.0 alpha targets
  * Spanish-speaking users): the DAHDI page (with its card modules), the dashboard, voicemail
  * (its settings page and the voicemail section of the extension page), the core pages

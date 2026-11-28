@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Manejo de entradas hallado al probar un servidor real:
  *  - recordings: el id de la petición llegaba al SQL sin escapar (DELETE ... WHERE id = "$id")
  *    y a la página sin escapar (campo oculto): solo se aceptan ids enteros, y los

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Lote de correcciones diferidas (2026-11-16):
  *  - cidlookup y dynroute devolvían la contraseña MySQL almacenada en el formulario
  *    de edición; ahora el campo queda vacío y un envío en blanco conserva el valor almacenado.

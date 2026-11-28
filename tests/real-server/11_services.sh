@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # T6 de odd/tasks/real-server-validation.md: servicios del sistema Tlania de extremo a extremo en la VM real.
 #   ./11_services.sh SECCIÓN...   secciones: xmpp_pk mail f2b fw backup reports agenda endpoint panel rec
 # Se ejecuta como root en la VM desde $TLANIA_INSTALL_DIR/t45 (vm.sh lo sube). Todo objeto que crea
