@@ -191,7 +191,7 @@ class Userman implements BMO {
 				$ipbxusers = array();
 				$dipbxusers = array();
 				$cul = array();
-				foreach(core_users_list() as $list) {
+				foreach((core_users_list() ?: array()) as $list) { // null cuando no hay extensiones
 					$cul[$list[0]] = array(
 						"name" => $list[1],
 						"vmcontext" => $list[2]

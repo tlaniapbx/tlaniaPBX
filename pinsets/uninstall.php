@@ -4,7 +4,7 @@ if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 global $db;
 global $amp_conf;
 
-$pinsets = pinsets_list();
+$pinsets = pinsets_list() ?: array();
 foreach ($pinsets as $item) {
 	echo "removing ".$item['description']."..";
 	pinsets_del($item['pinsets_id']);

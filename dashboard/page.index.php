@@ -253,7 +253,7 @@ function show_aststats() {
         if (isset($amp_conf['MAXCALLS'])) {
             $_SESSION["calculated_max_calls"] = $amp_conf["MAXCALLS"];
         } else if (function_exists('core_users_list')) {
-            $_SESSION["calculated_max_calls"] = count(core_users_list());
+            $_SESSION["calculated_max_calls"] = count(core_users_list() ?: array()); // null cuando no hay usuarios
         } else {
             $_SESSION["calculated_max_calls"] = 1;
         }

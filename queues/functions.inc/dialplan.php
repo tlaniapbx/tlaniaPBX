@@ -338,7 +338,8 @@ function queues_get_config($engine) {
 				// Limpiar el arreglo de miembros
 				if ($q['togglehint'] && $amp_conf['USEDEVSTATE'] && $que_code != '') {
 					if (!isset($device_list)) {
-				  	$device_list = core_devices_list("all", 'full', true);
+						// null cuando no hay dispositivos: cachear también la lista vacía
+						$device_list = core_devices_list("all", 'full', true) ?: array();
 					}
 					if ($astman) {
 						if (($dynmemberonly = strtolower($astman->database_get('QPENALTY/'.$exten,'dynmemberonly')) == 'yes') == true) {
@@ -405,7 +406,7 @@ function queues_get_config($engine) {
 				// Asegurar que tengamos todos los dispositivos
 				//
 				if (!isset($device_list)) {
-					$device_list = core_devices_list("all", 'full', true);
+					$device_list = core_devices_list("all", 'full', true) ?: array();
 				}
 			}
 
@@ -456,7 +457,8 @@ function queues_get_config($engine) {
 				//
 				$ext->add($c, '_' . $que_pause_code . '*X.', '', new ext_goto('1','s','app-all-queue-pause-toggle'));
 
-				foreach ($device_list as $device) {
+				// con DYNAMICHINTS y sin togglehint no se cargó la lista de dispositivos
+				foreach ($device_list ?? array() as $device) {
 					if ($device['user'] != '') {
 						$pause_all_hints = array();
 						if (isset($qc[$device['user']])) foreach($qc[$device['user']] as $q) {
@@ -519,7 +521,7 @@ function queues_get_config($engine) {
 					}
 				}
 
-				foreach ($device_list as $device) {
+				foreach ($device_list ?? array() as $device) {
 					if ($device['user'] != '') {
 						$callers_all = array();
 						$callers_all_hints = array();

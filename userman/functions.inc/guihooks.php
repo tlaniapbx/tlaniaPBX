@@ -61,7 +61,8 @@ function userman_configpageload() {
 	}
 
 	if ($action != 'del') {
-		foreach(core_users_list() as $user) {
+		$usersC = array();
+		foreach((core_users_list() ?: array()) as $user) { // null cuando no hay extensiones
 			$usersC[] = $user[0];
 		}
 		if($extdisplay != '') {

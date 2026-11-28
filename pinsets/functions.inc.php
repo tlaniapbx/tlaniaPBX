@@ -70,7 +70,7 @@ function pinsets_get_config($engine) {
 
 	$usage_list = pinsets_list_usage('routing');
 	if (is_array($usage_list) && count($usage_list)) {
-		$pinsets = pinsets_list(true);
+		$pinsets = pinsets_list(true) ?: array(); // null cuando no hay PIN sets
 		$addtocdr = array();
 		foreach ($pinsets as $pinset) {
 			$addtocdr[$pinset['pinsets_id']] = $pinset['addtocdr'];
@@ -81,7 +81,7 @@ function pinsets_get_config($engine) {
 			foreach ($patterns as $pattern) {
 				$fpattern = core_routing_formatpattern($pattern);
 				$exten = $fpattern['dial_pattern'];
-				$ext->splice($context, $exten, 1, new ext_macro('pinsets', $thisroute['pinsets_id'].','.$addtocdr[$thisroute['pinsets_id']]), 'pinsets');
+				$ext->splice($context, $exten, 1, new ext_macro('pinsets', $thisroute['pinsets_id'].','.($addtocdr[$thisroute['pinsets_id']] ?? '')), 'pinsets');
 			}
 		}
 	}

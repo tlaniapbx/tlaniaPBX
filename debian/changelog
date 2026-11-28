@@ -1,3 +1,17 @@
+tlaniapbx (2.12.0.48) trixie; urgency=medium
+
+  * More callers of the null-when-empty core_devices_list()/core_users_list()
+    now fall back to an empty array: queues hint generation (the empty list
+    is cached instead of re-queried per queue, and the *46/*47 loops no
+    longer read an unset list with DYNAMICHINTS), the User Management page
+    and its extension-page hook (in_array() TypeError), the Digium phones
+    users cache and the dashboard statistics (count() TypeError). Same for
+    timeconditions_list() in daynight (rsort() TypeError) and pinsets_list()
+    in the outbound route PIN hook. tests/null_device_list_test.php covers
+    them.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sat, 28 Nov 2026 02:45:25 +0000
+
 tlaniapbx (2.12.0.47) trixie; urgency=medium
 
   * core_devices_list()/core_users_list() return null when there are no

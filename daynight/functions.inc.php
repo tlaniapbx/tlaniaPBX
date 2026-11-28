@@ -592,16 +592,20 @@ function daynight_checkadd_timecondition() {
     //
     if (! empty($res)) {
 
-        $timeconditions_arr = timeconditions_list();
+        // null cuando no hay time conditions: entonces no hay id que asignar todavía
+        $timeconditions_arr = timeconditions_list() ?: array();
 
+        $timeconditions_ids = array();
         foreach ($timeconditions_arr as $item) {
             $timeconditions_ids[] = $item['timeconditions_id'];
         }
-        rsort($timeconditions_ids);
-        $viewing_extdisplay = $timeconditions_ids[0];
+        if (!empty($timeconditions_ids)) {
+            rsort($timeconditions_ids);
+            $viewing_extdisplay = $timeconditions_ids[0];
 
-        $sql = "UPDATE `daynight` SET `dest` = '$viewing_extdisplay' WHERE `dest` = 'add'";
-        sql($sql);
+            $sql = "UPDATE `daynight` SET `dest` = '$viewing_extdisplay' WHERE `dest` = 'add'";
+            sql($sql);
+        }
     }
 }
 
