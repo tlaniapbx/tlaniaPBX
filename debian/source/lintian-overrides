@@ -1,0 +1,4 @@
+# LICENSES/PHP-3.0.txt is the REUSE copy of the license text named in the headers of the
+# vendored PEAR packages (PEAR DB, XML_Unserializer, XML_Parser), which are copyright
+# The PHP Group (see REUSE.toml and debian/copyright). It does not license any Tlania file.
+tlaniapbx source: license-problem-php-license [LICENSES/PHP-3.0.txt]
