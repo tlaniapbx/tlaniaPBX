@@ -15,6 +15,20 @@ Module headers of the FreePBX 2.x lineage are GPL-2.0-or-later; Issabel files ar
 GPL-3.0-or-later. Several modules carry their own LICENSE file (GPL-2.0, GPL-3.0 or
 AGPL-3.0); see THIRD_PARTY.md. The AGPL-3.0 modules are callforward, sipsettings and
 userman (AGPL-3.0-or-later) and iaxsettings and managersettings (AGPL-3.0-only).
+One AGPL-3.0-or-later file lives inside a module that is not otherwise AGPL:
+trunkbalance/agi-bin/sqltrunkbal.php (SPDX tag at line 14; GNU Affero General Public
+License text at lines 25-34).
+Unresolved notice (not decided): the 10 digium_phones files (classes/digium_phones.php,
+classes/digium_phones_firmware.php, classes/digium_phones_firmware_conf.php,
+classes/digium_phones_firmware_manager.php, classes/digium_phones_firmware_package.php,
+conf/digium_phones_contacts.php, conf/res_digium_phone_applications.php,
+conf/res_digium_phone_devices.php, conf/res_digium_phone_firmware.php,
+conf/res_digium_phone_general.php) grant under "the GNU General Public License Version 2"
+(line 12) but name the GNU Affero General Public License in their warranty and copy
+paragraph (lines 17 and 19). Their module.xml says GPLv2 (line 9), their licenselink is
+the GPL-3.0 text (line 10) and their LICENSE file is GPLv3. They are not listed as AGPL
+here because the grant sentence says GPL version 2; they are referred to the legal review
+(tlania-distro, docs/legal/LEGAL-REVIEW-DOSSIER.md).
 As AGPL-3.0 section 13 requires, the footer of every admin page offers the Corresponding
 Source: a "Código fuente / Source code" link to https://github.com/tlaniapbx/tlaniaPBX
 and the exact package version that runs.
