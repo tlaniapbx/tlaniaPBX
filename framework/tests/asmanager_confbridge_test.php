@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba determinista de AGI_AsteriskManager::ConfbridgeUnmute() (N49):
  * la acción AMI necesita el Channel a desilenciar (como ConfbridgeMute); sin
  * él Asterisk responde "Error: Missing required parameter". ConfbridgeMute y

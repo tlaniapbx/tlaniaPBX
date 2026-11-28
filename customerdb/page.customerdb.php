@@ -1,4 +1,17 @@
 <?php
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * Modified for Tlania: first modification 2026-11-15, last modification 2026-11-19.
+ *
+ * SPDX-FileCopyrightText: Copyright (C) 2006 Keith Dowell (snowolfex@yahoo.com)
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
 //CustomerDB 1.00 escrito por Keith Dowell 2006-04-07
 //Copyright (C) 2006 Keith Dowell (snowolfex@yahoo.com)
 //

@@ -1,4 +1,18 @@
 <?php 
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modifications Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * Modified for Tlania: first modification 2026-11-15, last modification 2026-11-21.
+ *
+ * SPDX-FileCopyrightText: Copyright (C) 2009-2014 John Fawcett john@voipsupport.it
+ * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 //    dynroute - Dynamic Route Module for TlaniaPBX 
 //    Copyright (C) 2009-2014 John Fawcett john@voipsupport.it
 //

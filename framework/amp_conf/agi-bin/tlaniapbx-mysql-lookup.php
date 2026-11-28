@@ -1,6 +1,12 @@
 #!/usr/bin/env php
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Consulta MySQL para los módulos cidlookup y dynroute.
  *
  * Reemplaza la aplicación MYSQL() del dialplan (app_mysql, de asterisk-addons, eliminada en

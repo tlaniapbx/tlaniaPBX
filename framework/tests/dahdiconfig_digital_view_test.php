@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Un span digital recién detectado todavía no tiene guardados en la base los campos
  * framing, coding ni additional_groups: dahdi_scan solo trae los datos del hardware. La vista
  * de ajustes digitales (y page.dahdi.php) los leían sin comprobar, y la página dahdi de

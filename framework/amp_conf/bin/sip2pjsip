@@ -1,6 +1,12 @@
 #!/usr/bin/php -q
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * sip2pjsip: convierte los dispositivos chan_sip (devices.tech = 'sip') en dispositivos PJSIP.
  *
  * Asterisk 21+ no tiene chan_sip: tras restaurar un respaldo de un Tlania anterior los dispositivos

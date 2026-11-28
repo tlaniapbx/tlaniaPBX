@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * El usuario/contraseña de AMI (AMPMGRUSER/AMPMGRPASS) y otros secretos con
  * caracteres especiales, de extremo a extremo:
  *  1. set_conf_values() rechaza (no guarda ni aplica nada) un AMPMGRPASS o
