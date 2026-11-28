@@ -18,7 +18,10 @@ if want rg; then start; M2=$(msgmark 7902); M3=$(msgmark 7903); rc=$(ucall 7901 
   # sin chan_sip SIPAddHeader) y debe llegar al INVITE real de cada miembro
   a2=$(msgslice 7902 $M2 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-rg'); a3=$(msgslice 7903 $M3 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-rg')
   check "RINGGROUP 7910 Alert-Info (GUI) in the INVITE to 7902 and 7903" "$([ "$a2" -ge 1 ] && [ "$a3" -ge 1 ] && echo 0 || echo 1)" "7902=$a2 7903=$a3 $(msgslice 7902 $M2 | grep -i -m1 '^Alert-Info' | cut -c1-120)"; fi
-if want queue; then start; QL0=$(wc -l < /var/log/asterisk/queue_log); rc=$(ucall 7901 7920 gen_hold4.xml); sleep 1
+# the queue answers the caller before it rings the member, so the caller's hold is the whole budget for
+# reaching 7903: with 4 s a ~2.5 s PBX stall made the caller abandon (rc2 VM 202 pass 2, RINGCANCELED 3488
+# then ABANDON); 12 s stays under the member's 15 s ring timeout
+if want queue; then start; QL0=$(wc -l < /var/log/asterisk/queue_log); rc=$(ucall 7901 7920 gen_hold12.xml); sleep 1
   ql=$(tail -n +$((QL0+1)) /var/log/asterisk/queue_log | grep '|7920|')
   check "QUEUE 7920 (GUI, static member 7903) → ENTERQUEUE+CONNECT in queue_log" "$([ $rc = 0 ] && grep -q ENTERQUEUE <<< "$ql" && grep -q '|CONNECT|' <<< "$ql" && echo 0 || echo 1)" "rc=$rc ql=$(echo "$ql" | cut -d'|' -f3- | tr '\n' ' ')"
   echo "  queue_log: $(echo "$ql" | cut -d'|' -f3-5 | tr '\n' ' ')"; fi
