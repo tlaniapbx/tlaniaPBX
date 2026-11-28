@@ -30,6 +30,20 @@ Modified files keep the full original notice and add a "Modifications Copyright"
   PHP-3.0 as GPL-incompatible. Needs a documented decision.
 - `digium_phones` (10 files): the text of each file names both GPL version 2 and the GNU Affero GPL;
   `trunkbalance/agi-bin/sqltrunkbal.php` is AGPL-3.0-or-later; `NOTICE` lists five AGPL modules.
+  Evidence, path:line. `trunkbalance/agi-bin/sqltrunkbal.php:14` carries the tag AGPL-3.0-or-later and
+  lines 25-34 the GNU Affero General Public License text; it is listed in `NOTICE` as an AGPL file.
+  The 10 `digium_phones` files (`classes/digium_phones.php`, `classes/digium_phones_firmware.php`,
+  `classes/digium_phones_firmware_conf.php`, `classes/digium_phones_firmware_manager.php`,
+  `classes/digium_phones_firmware_package.php`, `conf/digium_phones_contacts.php`,
+  `conf/res_digium_phone_applications.php`, `conf/res_digium_phone_devices.php`,
+  `conf/res_digium_phone_firmware.php`, `conf/res_digium_phone_general.php`) all read the same:
+  line 12 "distributed under the terms of the GNU General Public License Version 2", lines 17 and 19
+  "GNU Affero General Public License". They are therefore not AGPL-3.0-or-later headers and are not
+  added to the AGPL list.
+- UNRESOLVED contradiction, `digium_phones`: `module.xml:9` says `GPLv2`, `module.xml:10` links the
+  GPL-3.0 text, the module `LICENSE` file is the GPLv3 text, and the file headers mix GPL version 2 with
+  the Affero GPL. Nothing was edited to resolve it; see `docs/legal/LEGAL-REVIEW-DOSSIER.md` in
+  tlania-distro (legal review).
 - `iaxsettings` and `managersettings` are labelled AGPL-3.0-only in `NOTICE`; the only in-repo text
   that names the version (a `.po` header) says GPL version 2 or later. Needs review.
 - About 10 first-party files are GPL-2.0-only inside modules that ship a GPLv3 `LICENSE`.
