@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Tlania T3.2 (D12): Module Admin no longer contacts the old upstream module repository
  * (cloud.issabel.org, cloud2.issabel.org) and never sends an install id.
  *  - MODULE_REPO is empty by default (initial_settings.csv, upgradefromfpbx.db) and

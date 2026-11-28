@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión de XSS almacenado para las etiquetas de la navegación derecha dibujadas por drawListMenu().
  *
  * drawListMenu() (functions.inc.php del framework) imprime "{$result[2]}: {$result[1]}"

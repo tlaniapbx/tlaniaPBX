@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba determinista del AGI de consulta MySQL (S12) que reemplaza a MYSQL()
  * (app_mysql, eliminado en Asterisk 21+) en los módulos cidlookup y dynroute.
  * - El dialplan generado llama a AGI(tlaniapbx-mysql-lookup.php,...) y

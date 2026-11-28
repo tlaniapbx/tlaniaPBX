@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión del manejo de nombres de archivo de recordings (R3 de la revisión del 2026-11-16).
  *
  *  - recordings_safe_filename() debe conservar las letras no ASCII: Tlania se usa

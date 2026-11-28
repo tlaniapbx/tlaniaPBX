@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Una troncal PJSIP con autenticación "none" (por ejemplo la que se crea hacia una pasarela FXO
  * que acepta por IP) se generaba con una sección [troncal] type=auth con "password=" vacío que
  * ningún endpoint usa. Asterisk 24 la rechaza en cada carga de configuración:

@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Pruebas deterministas del motor de dialplan (extensions.class.php):
  * conversión de Macro -> Gosub, manejo de Return(), el desenrollado h sintetizado,
  * el mapeo de aplicación de ExecIf() y el orden de argumentos de Queue().

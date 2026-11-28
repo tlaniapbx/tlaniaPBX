@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Prueba determinista de stop_asterisk() en amp_conf/bin/tlaniapbx_engine.
 # Las funciones se extraen del script y se ejecutan contra stubs de

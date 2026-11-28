@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión TD-56 (reproducido en Asterisk 24 / PHP 8.5: desinstalar
  * `queues` y ejecutar retrieve_conf moría).
  *  1. module_uninstall() eliminaba la fila del módulo pero no invalidaba la

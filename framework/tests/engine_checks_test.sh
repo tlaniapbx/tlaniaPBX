@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Comprobaciones de tlaniapbx_engine halladas por ShellCheck (2026-11-17):
 #  - check_asterisk(): `pid_length == "0" -a != ""` nunca podía ser verdadero, así que un
 #    arranque fallido nunca se informaba; pidof no imprime nada cuando no está en ejecución.

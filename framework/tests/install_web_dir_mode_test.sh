@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Regression test of the directory mode recursive_copy() (framework/libtlaniapbx.install.php)
 # gives the directories it creates. On Debian Apache runs as www-data and PHP-FPM as asterisk

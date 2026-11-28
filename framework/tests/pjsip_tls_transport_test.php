@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Generación del transporte TLS de PJSIP (core_conf::generate_pjsip_transport_additional),
  * defectos hallados por tests/sipp/transport_scenarios.sh en Asterisk 24 / EL10:
  *  - sin fila `method` no se escribía nada y el método por defecto de pjproject

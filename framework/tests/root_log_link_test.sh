@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # The TlaniaPBX log files (IPBX_LOG_FILE, /var/log/asterisk/tlaniapbx.log, and IPBXDBUGFILE,
 # /var/log/asterisk/tlaniapbx_dbug) live in a directory the asterisk user owns. install_amp
 # runs as root (run-install-amp, tlania-firstboot) and logs every out() line: root must never

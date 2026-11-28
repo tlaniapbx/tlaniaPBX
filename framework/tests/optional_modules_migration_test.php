@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * Prueba de regresión de los defectos de PHP 8 / EL10 / Asterisk 24 hallados al
  * instalar y ejercitar los 18 módulos opcionales (no instalados por defecto)
  * en el laboratorio de ejecución (2026-11-16):

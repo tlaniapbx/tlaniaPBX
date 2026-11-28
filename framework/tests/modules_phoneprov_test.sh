@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # res_phoneprov avisaba en cada carga de Asterisk "Unable to find a valid server address or name" (la
 # plantilla no define serveraddr y ningún módulo usa el provisionamiento de Asterisk). La plantilla de
 # modules.conf lo descarga junto con su proveedor PJSIP, que depende de él, y deja el include de

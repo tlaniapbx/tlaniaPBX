@@ -1,5 +1,11 @@
 <?php
 /*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * core escribía la opción de endpoint "stir_shaken=off" en pjsip_additional.conf cuando existe
  * /etc/asterisk/stir_shaken.conf (que trae el paquete de Asterisk). Asterisk 24 ya no soporta esa
  * opción (usa stir_shaken_profile) y avisaba en cada carga de configuración, por cada endpoint:
