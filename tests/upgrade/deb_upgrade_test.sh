@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Lifecycle and upgrade test of the tlaniapbx .deb (T15.4a; see README.md in this directory).
 # In a throwaway systemd container from tlania/base:deb13 (Debian 13):
 #   A. install tlania-config-helpers, tlania-framework, tlania-asterisk(-odbc, sounds, moh) and

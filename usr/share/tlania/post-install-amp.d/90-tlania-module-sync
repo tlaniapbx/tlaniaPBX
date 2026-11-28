@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # 90-tlania-module-sync: post-install-amp hook of tlaniapbx (run as root, after a successful
 # install_amp, by run-install-amp and by tlania-firstboot). In one dpkg run the tlania-framework
 # trigger is processed before the tlaniapbx-install-amp trigger, so a module whose SQL needs

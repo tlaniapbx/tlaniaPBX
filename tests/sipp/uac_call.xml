@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+
+  SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <!-- UAC genérico: la extensión [caller] (sipp -key caller 600; auth digest
      por -au/-ap) marca [service] (sipp -s <número>), espera el 200, mantiene la llamada 4 s y cuelga con
      BYE. Lo usan el escenario I (llamada saliente por troncal: el número cae

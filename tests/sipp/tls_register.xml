@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+
+  SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <!-- REGISTER con auth digest por cualquier transporte de sipp (-t l1 TLS,
      -t w1 WS, -t x1 WSS, -t u1 UDP): Via y Contact llevan [transport], así
      que el mismo escenario sirve a los escenarios T (TLS), W (WS/WSS) y al

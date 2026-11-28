@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # run-install-amp: runs install_amp once the whole dpkg run is configured. Called, as root,
 # by "postinst triggered" of tlaniapbx through its self trigger tlaniapbx-install-amp
 # (postinst configure only activates it), so every package of the same run is already

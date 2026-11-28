@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # 20-tlaniapbx-backup-cron: post-install-amp hook of tlaniapbx (run as root, after a successful
 # install_amp, by run-install-amp and by tlania-firstboot). The backup module writes the
 # "ID=tlaniapbx_backup_<id>" lines of the asterisk crontab only when a backup is saved or on

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Se ejecuta DENTRO del contenedor de pruebas (como root). Imprime el estado que la actualización debe
 # conservar como líneas "clave=valor"; los secretos se imprimen solo como sha256 truncado, de modo que
 # la salida pueda guardarse y compararse con diff en el host.

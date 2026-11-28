@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # CRUD web de la GUI de administración de TlaniaPBX (/admin/config.php) sobre
 # el stack docker por defecto (contenedor tlania-dev-pbx-1), con curl:
 #
