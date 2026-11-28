@@ -258,7 +258,7 @@ function daynight_toggle() {
             }
             */
 
-            $users = core_users_list();
+            $users = core_users_list() ?: array();
             foreach ($users as $user) {
                 $exten = $user[0];
 

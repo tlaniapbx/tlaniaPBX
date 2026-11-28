@@ -5911,10 +5911,13 @@ function core_devices_get_user_mappings() {
     if (isset($devices)) {
         return $devices;
     }
-    foreach (core_devices_list("all",'full', true) as $device) {
+    // core_devices_list()/core_users_list() devuelven null cuando no hay ninguno
+    $devices = array();
+    $users = array();
+    foreach ((core_devices_list("all",'full', true) ?: array()) as $device) {
         $devices[$device['id']] = $device;
     }
-    foreach (core_users_list(true) as $user) {
+    foreach ((core_users_list(true) ?: array()) as $user) {
         $users[$user[0]]['description'] = $user[1];
         $users[$user[0]]['vmcontext'] = $user[2];
     }
@@ -8555,7 +8558,7 @@ function core_users_configpageload() {
         //
         if ($display == 'users' && trim($extdisplay != '')) {
             $section = __("User Devices");
-            $device_list = core_devices_list('all','full');
+            $device_list = core_devices_list('all','full') ?: array();
 
             usort($device_list,'dev_grp');
 

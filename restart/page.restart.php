@@ -50,7 +50,7 @@ switch ($action) {
 	<select class='componentSelect' multiple="multiple" name="restartlist[]" id="xtnlist"  tabindex="<?php echo ++$tabindex;?>">
 	<?php 
 	if (is_null($selected)) $selected = array();
-	foreach (core_devices_list() as $device) {
+	foreach ((core_devices_list() ?: array()) as $device) {
 		if($ua = get_device_useragent($device[0]))  {
 			echo '<option value="'.$device[0].'" ';
 			if (array_search($device[0], $selected) !== false) echo ' selected="selected" ';

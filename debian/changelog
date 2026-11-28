@@ -1,3 +1,15 @@
+tlaniapbx (2.12.0.47) trixie; urgency=medium
+
+  * core_devices_list()/core_users_list() return null when there are no
+    devices/users; on a fresh install that made foreach() warn on the
+    Restart Phones page (restart), on every reload (accountcodepreserve),
+    in daynight's per-user toggle hints and in
+    core_devices_get_user_mappings(), and usort() fail on the user devices
+    list. Those callers now fall back to an empty array; both functions
+    keep returning null. New tests/null_device_list_test.php.
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sat, 28 Nov 2026 02:37:22 +0000
+
 tlaniapbx (2.12.0.46) trixie; urgency=medium
 
   * New es_ES catalogs for User Management/userman (71 msgids), the Digium

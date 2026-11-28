@@ -72,7 +72,7 @@ function accountcodepreserve_hookGet_config($engine) {
                que maneja el gui hook del usuario para el idioma en extensions/users.
        */
       $account_codes = array();
-      $devices = core_devices_list('all','full',true);
+      $devices = core_devices_list('all','full',true) ?: array(); // null cuando no hay dispositivos
       foreach ($devices as $device) {
         if ($device['user'] != 'none' && $device['tech'] != 'custom') {
           $dev_props = core_devices_get($device['user']);
