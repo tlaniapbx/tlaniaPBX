@@ -31,7 +31,7 @@ from the files themselves; "not stated" means the bundled file does not say it.
 | Component | Version | License | Path |
 |---|---|---|---|
 | jQuery | 1.6.2, 1.7.1, 3.6.0 | 1.6.2: "MIT or GPL Version 2" dual (header; Sizzle: MIT, BSD or GPL). 1.7.1 and 3.6.0: the header only points to `jquery.org/license` (MIT upstream, not stated in the file) | `admin/assets/js/jquery-*.min.js` |
-| jQuery Migrate | 3.4.0 | not stated in the file (header names only "Copyright OpenJS Foundation and other contributors"; MIT upstream) | `admin/assets/js/jquery-migrate-3.4.0.js` |
+| jQuery Migrate | 3.4.0 | MIT (upstream project license; the file header names only "Copyright OpenJS Foundation and other contributors" and does not restate it) | `admin/assets/js/jquery-migrate-3.4.0.js` |
 | Chosen | 1.8.7 | MIT (header) | `admin/assets/js/chosen.jquery.js`, `admin/assets/css/chosen*` |
 | jQuery Cookie (Klaus Hartl) | not stated | MIT and GPL, GPL version not stated (header) | `admin/assets/js/jquery.cookie.js` |
 | jquery.dirty (Simon Reynolds) | not stated | MIT (header) | `admin/assets/js/jquery.dirty.js` |
