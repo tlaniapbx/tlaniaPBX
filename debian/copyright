@@ -88,6 +88,10 @@ License: PHP-3.0
  The full text of the PHP License 3.0 ships in
  /usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/libraries/pear/LICENSE.
 
+Files: core/XML_Unserializer.php core/XML_Parser.php
+Copyright: The PHP Group, Stephan Schmidt (file headers)
+License: PHP-3.0
+
 Files: framework/amp_conf/htdocs/admin/libraries/pear/PEAR.php
 Copyright: Sterling Hughes, Stig Bakken, Tomas V.V.Cox and the PEAR authors (file header)
 License: BSD-3-Clause
@@ -859,3 +863,37 @@ License: PHP-3.0
  For more information on the PHP Group and the PHP project, please see <http://www.php.net>.
  .
  This product includes the Zend Engine, freely available at <http://www.zend.com>.
+
+Files: docs/images/icons/*
+Copyright: Fonticons, Inc. (icon shapes)
+License: CC-BY-4.0
+Comment: Only the icon shapes are CC-BY-4.0 (docs/images/icons/ATTRIBUTION.md); the license of
+ the Tlania emblem artwork built on them is not asserted.
+
+Files: digium_phones/images/resultset_first.png
+ digium_phones/images/resultset_last.png
+ digium_phones/images/resultset_left.png
+ digium_phones/images/resultset_right.png
+Copyright: Mark James
+License: CC-BY-2.5
+Comment: famfamfam Silk Icon Set 1.3, attributed in framework/README.md. THIRD_PARTY.md records
+ that which image files come from the set is not proven (the names match only).
+
+License: CC-BY-4.0
+ Creative Commons Attribution 4.0 International (CC BY 4.0).
+ .
+ You are free to share and adapt the material for any purpose, even commercially, under
+ the following terms: you must give appropriate credit, provide a link to the license, and
+ indicate if changes were made; you may not apply legal terms or technological measures
+ that legally restrict others from doing anything the license permits.
+ .
+ The full legal code is at https://creativecommons.org/licenses/by/4.0/legalcode
+
+License: CC-BY-2.5
+ Creative Commons Attribution 2.5 Generic (CC BY 2.5).
+ .
+ You are free to share and adapt the material for any purpose, even commercially, under
+ the following terms: you must give appropriate credit, provide a link to the license, and
+ indicate if changes were made.
+ .
+ The full legal code is at https://creativecommons.org/licenses/by/2.5/legalcode
