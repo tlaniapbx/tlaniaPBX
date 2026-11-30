@@ -1,0 +1,6 @@
+# LICENSES/PHP-3.0.txt is the license text of vendored PEAR code that really is under PHP-3.0 (PEAR DB,
+# XML_Unserializer, XML_Parser; THIRD_PARTY.md and debian/copyright). It is kept because REUSE needs the
+# text of every license the tree uses. The compatibility of PHP-3.0 code linked into a GPL work is an
+# open review item (THIRD_PARTY.md, "Open review items"); this override does not resolve it, it only
+# records that the text is shipped on purpose.
+tlaniapbx source: license-problem-php-license [LICENSES/PHP-3.0.txt]
