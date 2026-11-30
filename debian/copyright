@@ -897,3 +897,20 @@ License: CC-BY-2.5
  indicate if changes were made.
  .
  The full legal code is at https://creativecommons.org/licenses/by/2.5/legalcode
+
+Files: framework/amp_conf/htdocs/admin/helpers/Email.php
+ framework/amp_conf/htdocs/admin/helpers/Table.php
+ framework/amp_conf/htdocs/admin/helpers/form_helper.php
+ framework/amp_conf/htdocs/admin/helpers/html_helper.php
+Copyright: 2008-2011 EllisLab, Inc.
+License: LicenseRef-CodeIgniter-helpers-unstated
+Comment: CodeIgniter helpers. The file headers only point to
+ http://codeigniter.com/user_guide/license.html and this repository holds no license text for
+ them, so no license is asserted here (THIRD_PARTY.md records them as NOASSERTION). The
+ LicenseRef name is a placeholder for "license not stated in the files", not a license grant.
+
+License: LicenseRef-CodeIgniter-helpers-unstated
+ The files carry no license text; their headers only refer to
+ http://codeigniter.com/user_guide/license.html. The license that applies to them has not
+ been verified, so redistribution terms must be confirmed with the upstream project before
+ relying on them.
