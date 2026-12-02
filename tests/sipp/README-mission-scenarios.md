@@ -1,12 +1,11 @@
-# Batería de escenarios de misión (2 canales + DTMF)
+# Batería de escenarios funcionales (2 canales + DTMF)
 
-`mission_scenarios.sh` ejecuta los escenarios de misión pendientes de la Fase 6
-(medios de 2 canales y DTMF) contra el proyecto compose dedicado
-`tlania-runtime` (`docker/tests/runtime-compose.yaml`), inmune al churn del lab
-compartido (TD-57), más los escenarios G (auth rechazada, misión 16), H
-(transferencia ciega, misión 9), I (saliente por troncal, misión 4), J
-(entrante por DID, misión 3), K (cola con agente, misión 7), L (música en
-espera, misión 10) y M (aparcamiento, misión 13).
+`mission_scenarios.sh` ejecuta los escenarios funcionales que requieren medios de
+2 canales y DTMF contra el proyecto compose dedicado `tlania-runtime`
+(`docker/tests/runtime-compose.yaml`), que no se ve afectado por el uso
+concurrente del laboratorio compartido, más los escenarios G (auth rechazada),
+H (transferencia ciega), I (saliente por troncal), J (entrante por DID),
+K (cola con agente), L (música en espera) y M (aparcamiento).
 Resultado de referencia: 22 PASS / 0 FAIL, idempotente (dos ejecuciones
 seguidas dan el mismo resultado).
 
@@ -133,7 +132,7 @@ deja los hints vacíos; el fixture borra esas claves antiguas. Con hints reales
 600 está en uso durante su propia llamada, así que la entrada del IVR (F)
 apunta a 601: `600 → ext-local,600` daría BUSY. El resto:
 ringgroup 800 (`grplist 600`), queue 800 con `cron_random=true`/
-`cron_schedule=annually` (valida TD-32 en runtime) y miembro estático 601,
+`cron_schedule=annually` (valida en ejecución real la corrección del cron aleatorio) y miembro estático 601,
 IVR 1 con entrada `1 → ext-local,601,1`, paging 8001, sala meetme 8999 y
 miscapp 6777+featurecode; para G-M, device/user/sip 602 (mismas opciones que
 600/601), troncal `Battery carrier`, ruta `BatteryOut` (ver arriba) y ruta
@@ -198,7 +197,7 @@ logger PJSIP se apaga. El contacto de 601 expira solo (Expires 900).
   `Dial` (dst=600/601, billsec 0) y la pata puenteadas (dst vacío, billsec real):
   B verifica ambas.
 
-## TD-32 en runtime: cron aleatorio de la cola 800
+## Cron aleatorio de la cola 800 en ejecución real
 
 Con `cron_random=true` + `cron_schedule=annually`, `queues_set_backup_cron()`
 (`queues/functions.inc/cron.php`) acumula mes, día del mes (1..28, válido en
