@@ -1,31 +1,29 @@
-# Provenance of tlaniaPBX
+# Procedencia - tlaniaPBX
 
-Not legal advice and not a certification of license compliance. Unknown values are written
-`NOASSERTION`; none is guessed.
+Este documento no constituye asesoría legal. Registra de dónde proviene `tlaniaPBX` para poder
+rastrear la cadena de licencias. Los valores desconocidos se escriben `NOASSERTION`; ninguno se
+supone.
 
-| Item | Value | Evidence |
+| Dato | Valor | Evidencia |
 |---|---|---|
-| Upstream project | IssabelFoundation/issabelPBX (https://github.com/IssabelFoundation/issabelPBX) | `git remote -v`: `upstream` = `https://github.com/IssabelFoundation/issabelPBX.git` (confirmed) |
-| Lineage | issabelPBX (Issabel 5), derived from FreePBX 2.x; Issabel derived from Elastix (PaloSanto Solutions S.A.) | `NOTICE` lines 4-8 |
-| Tlania remotes | `origin` = `https://github.com/evertdaniel/tlaniaPBX.git`; `official` = `https://github.com/tlaniapbx/tlaniaPBX.git` | `git remote -v` |
-| Upstream branch | NOASSERTION | not derivable offline |
-| Fork-point commit | NOASSERTION | no `upstream/*` refs are fetched; history was rewritten once (filter-repo), so local first-commit dates are indicative only |
-| Import date | 2017-10-20 (first local commit, indicative) | `git log --reverse` |
-| Original license | Per file, by the text of each file's own header: mostly GPL-2.0-or-later (FreePBX 2.x lineage) and GPL-3.0-or-later (Issabel files); modules `callforward`, `sipsettings`, `userman` (AGPL-3.0-or-later) and `iaxsettings`, `managersettings` (AGPL-3.0-only) per `NOTICE`; a few files GPL-2.0-only; vendored components keep their own licenses | `NOTICE`, `THIRD_PARTY.md`, `REUSE.toml`, file headers |
+| Repositorio de Tlania | https://github.com/tlaniapbx/tlaniaPBX | `git remote -v`: `origin` = `https://github.com/evertdaniel/tlaniaPBX.git`; `official` = `https://github.com/tlaniapbx/tlaniaPBX.git` |
+| Proyecto original (upstream) | IssabelFoundation/issabelPBX (https://github.com/IssabelFoundation/issabelPBX) | `git remote -v`: `upstream` = `https://github.com/IssabelFoundation/issabelPBX.git` (confirmado) |
+| Rama del upstream | NOASSERTION | No se puede obtener sin conexión |
+| Commit del punto de bifurcación | NOASSERTION | No se descarga ninguna referencia `upstream/*`; el historial se reescribió una vez (filter-repo), por lo que las fechas del primer commit local son orientativas |
+| Primer commit local | 2017-10-20 (fecha de importación) | `git log --reverse` (solo orientativo) |
+| Licencia original (por evidencia) | Por archivo, según el texto de la cabecera de cada uno: sobre todo GPL-2.0-or-later (linaje de FreePBX 2.x) y GPL-3.0-or-later (archivos de Issabel); los módulos `callforward`, `sipsettings`, `userman` (AGPL-3.0-or-later) e `iaxsettings`, `managersettings` (AGPL-3.0-only) según `NOTICE`; algunos archivos GPL-2.0-only; los componentes incluidos conservan sus propias licencias | `NOTICE`, `THIRD_PARTY.md`, `REUSE.toml`, cabeceras de los archivos |
+| Linaje | issabelPBX (Issabel 5), derivado de FreePBX 2.x; Issabel deriva de Elastix (PaloSanto Solutions S.A.) | `NOTICE`, líneas 4-8 |
 
-## Tlania changes
+## Cambios de Tlania
 
-Tlania PBX is an independent open source project based on Issabel 5. The changes by Evert Daniel Romero Garrido
-`<tlaniapbx@gmail.com>` since the import are the PHP 8 port and the dialplan port that go with the
-Asterisk 22 and Debian 13 targets, Debian packaging (`debian/`), Tlania branding and documentation, the
-source-offer link in the admin footer required by AGPL-3.0 section 13, some bundled front-end
-libraries added or updated (see `THIRD_PARTY.md`), and tests. Files that Tlania modified carry a Tlania
-modification block in their header; the original notices were kept.
+Tlania PBX es un proyecto independiente de código abierto basado en Issabel 5. Los cambios de Evert Daniel Romero Garrido `<tlaniapbx@gmail.com>` desde la importación son la migración a PHP 8 y la migración del plan de marcado que acompañan a los objetivos Asterisk 22 y Debian 13, el empaquetado de Debian (`debian/`), la marca y la documentación de Tlania, el enlace de oferta del código fuente en el pie de la administración que exige la sección 13 de AGPL-3.0, algunas bibliotecas de interfaz incluidas o actualizadas (véase `THIRD_PARTY.md`) y pruebas. Los archivos que Tlania modificó llevan un bloque de modificación de Tlania en su cabecera; los avisos originales se conservaron.
 
-## Open points
+## Notas
 
-The license of the files that carry no notice of their own is not determined: they sit under the
-placeholder `LicenseRef-Tlania-Unresolved` in `REUSE.toml` and in the incident register
-`reports/license-audit/unresolved-licenses.csv` of the tlania-distro repository. Contradictory or
-unverified cases (digium_phones, trunkbalance, iaxsettings, managersettings, PHP-3.0 code, CodeIgniter
-helpers, audio prompts) are listed in `COPYRIGHT.md`.
+La cadena de origen es Elastix (PaloSanto Solutions S.A.), luego Issabel y luego Tlania PBX. Las
+licencias sin determinar se registran en `reports/license-audit/unresolved-licenses.csv` del
+repositorio [tlania-distro](https://github.com/tlaniapbx/tlania-distro); los archivos asignados a
+`LicenseRef-Tlania-Unresolved` en `REUSE.toml` forman parte de ese registro. Evidencia y puntos
+abiertos: `COPYRIGHT.md`, `REUSE.toml`, `NOTICE` y `THIRD_PARTY.md`.
+
+Puntos abiertos: la licencia de los archivos que no llevan aviso propio no está determinada; están bajo el marcador `LicenseRef-Tlania-Unresolved` en `REUSE.toml` y en el registro de casos `reports/license-audit/unresolved-licenses.csv` del repositorio tlania-distro. Los casos contradictorios o sin verificar (digium_phones, trunkbalance, iaxsettings, managersettings, código PHP-3.0, ayudantes de CodeIgniter, mensajes de audio) están listados en `COPYRIGHT.md`.
