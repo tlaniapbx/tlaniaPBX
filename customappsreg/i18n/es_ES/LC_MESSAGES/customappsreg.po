@@ -58,7 +58,7 @@ msgid "Custom Destination: %s"
 msgstr "Destino personalizado: %s"
 
 msgid "Custom Extension: "
-msgstr "Extensión personalizada: %s"
+msgstr "Extensión personalizada: "
 
 msgid ""
 "Invalid Destination, must not be blank, must be formatted as: context,exten,"
