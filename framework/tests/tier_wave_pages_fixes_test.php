@@ -23,7 +23,7 @@
  *       ASTERNIC) -> fatal de PHP 8 en ?display=asternic. El formulario muerto (cuyo
  *       procesador de guardado también desapareció) se reemplaza por un aviso
  *       de administrador explícito y escapado + return.
- *   L4  página de phpagiconf: form_action_bar($extdisplay) sobre una variable sin definir ->
+ *   - página de phpagiconf: form_action_bar($extdisplay) sobre una variable sin definir ->
  *       $extdisplay ?? ''; se eliminó el echo de REQUEST_URI de asternic junto con el formulario.
  *
  * Las páginas necesitan un bootstrap completo de TlaniaPBX, así que las formas corregidas se fijan

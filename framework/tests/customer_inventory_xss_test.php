@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión XSS para las páginas de customerdb e inventorydb (R6 de la
- * revisión de seguridad). Una corrección previa escapó solo el nombre dentro del <h2>; el
+ * Prueba de regresión XSS para las páginas de customerdb e inventorydb
+ * (revisión de seguridad). Una corrección previa escapó solo el nombre dentro del <h2>; el
  * mismo <h2> aún imprimía $extdisplay sin escapar (MySQL convierte "1<script>" en 1,
  * así que el registro carga), y cada input value="...", el campo oculto extdisplay,
  * las listas <option> y las etiquetas de la navegación derecha iban sin escapar.
