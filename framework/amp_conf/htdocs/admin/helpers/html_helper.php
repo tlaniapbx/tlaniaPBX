@@ -4,6 +4,12 @@
  *
  * An open source application development framework for PHP 4.3.2 or newer
  *
+ * Tlania notice: this file is derived from CodeIgniter 2.x (EllisLab, Inc.) and was
+ * modified by later downstream contributors, including Tlania. The changes include removing
+ * the BASEPATH guard so that it loads outside the CodeIgniter framework, PHP 4 and PHP 8
+ * compatibility edits and local markup. The authors and the exact changes are in the git
+ * history of this file. License: CodeIgniter License Agreement, see CodeIgniter-LICENSE.txt.
+ *
  * @package		CodeIgniter
  * @author		ExpressionEngine Dev Team
  * @copyright	Copyright (c) 2008 - 2010, EllisLab, Inc.

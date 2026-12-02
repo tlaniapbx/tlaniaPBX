@@ -51,3 +51,8 @@ Henning Koch (Unpoly), Jeremy Thomas (Bulma), the music authors of opsound.org
 (Paul Shuler (Macroform), Manolo Camp, Reno Project) and Fonticons, Inc. (Font
 Awesome Free).
 Provenance and holders per component: COPYRIGHT.md and docs/legal/PROVENANCE.md.
+
+The helpers framework/amp_conf/htdocs/admin/helpers/{Email,Table,form_helper,html_helper}.php
+are derived from CodeIgniter, Copyright (c) 2008 - 2011, EllisLab, Inc., and are used under the
+CodeIgniter License Agreement (helpers/CodeIgniter-LICENSE.txt). This product is derived from
+CodeIgniter in those files and is not called CodeIgniter.

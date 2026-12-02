@@ -23,7 +23,7 @@ from the files themselves; "not stated" means the bundled file does not say it.
 | PEAR Net_Growl (Laurent Laville) | 0.9.0 | BSD-3-Clause (text of the header; the header says "BSD") | `superfecta/includes/pear/Net/` |
 | picotts.agi (Lefteris Zafiris, Steven Mirabito) | not stated | GPL-2.0-only (header says "Version 2", no "or later") | `announcement/agi-bin/picotts.agi` |
 | PEAR XML_Unserializer and XML_Parser (The PHP Group, Stephan Schmidt) | CVS Id 1.39 (2005) for XML_Unserializer; release not stated | PHP-3.0 (header) | `core/XML_Unserializer.php`, `core/XML_Parser.php` |
-| CodeIgniter helpers Email, Table, form_helper, html_helper (EllisLab, Inc., 2008-2011) | not stated | NOASSERTION (the header only points to `http://codeigniter.com/user_guide/license.html`; no license text in this repository) | `admin/helpers/{Email,Table,form_helper,html_helper}.php` |
+| CodeIgniter helpers Email, Table, form_helper, html_helper (EllisLab, Inc., 2008-2011) | CodeIgniter License Agreement (`LicenseRef-CodeIgniter-2011`) | The text is in `LICENSES/` and next to the files (`helpers/CodeIgniter-LICENSE.txt`), copied from the license.txt of CodeIgniter 2.1.4, and the files carry a modification notice. Open point for counsel: its indemnity clause is a restriction that GPL-2.0 section 6 and GPL-3.0 section 10 do not allow, so it may not combine with the GPL work | `admin/helpers/{Email,Table,form_helper,html_helper}.php` |
 | Endpoint Manager `callerid.html.php` (Andrew Nagy) | not stated | NOASSERTION (header says "MPL / GPLv2 / LGPL", versions not stated) | `superfecta/callerid.html.php` |
 
 ## JavaScript and CSS
@@ -91,7 +91,7 @@ modules, not of vendored code:
 - **Open review items (not resolved by this file; see `COPYRIGHT.md` and the Tlania incident register `reports/license-audit/` in tlania-distro):**
   PHP-3.0 code (PEAR DB, XML_Unserializer, XML_Parser) is linked into a GPL work, and the FSF lists
   PHP-3.0 as GPL-incompatible; RainTPL (LGPL-3.0) is used by a module whose files include
-  GPL-2.0-only text; the CodeIgniter helpers have no license text here; `digium_phones` (10 files)
+  GPL-2.0-only text; the CodeIgniter helpers now ship their license text, but its indemnity clause is open for counsel; `digium_phones` (10 files)
   and `trunkbalance` (1 file) carry AGPL headers although `NOTICE` lists five AGPL modules;
   about 10 first-party files say GPL "version 2" with no "or later" inside modules that ship a
   GPLv3 `LICENSE`. These are recorded, not decided.
