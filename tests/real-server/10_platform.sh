@@ -3,18 +3,18 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Platform health after the run: no failed systemd unit, no new mandatory-access-control denial since the
-# start mark of stage 00 and system directories still owned by root. Needs only the platform, not Tlania;
-# never passes on missing evidence.
-#   EL:     SELinux enforcing; AVC/USER_AVC denials in /var/log/audit/audit.log.
-#   Debian: AppArmor enabled (D32: stock Debian AppArmor, as shipped); apparmor="DENIED" records in the
-#           kernel journal and, when auditd is installed (it then receives the kernel audit records instead
-#           of the kernel log), in /var/log/audit/audit.log. Grouped by profile and operation.
+# Salud de la plataforma tras la ejecución: ninguna unidad de systemd fallida, ninguna denegación nueva de control de acceso
+# obligatorio desde la marca de inicio de la etapa 00 y los directorios del sistema siguen siendo de root. Solo necesita
+# la plataforma, no Tlania; nunca pasa si falta evidencia.
+#   EL:     SELinux en modo enforcing; denegaciones AVC/USER_AVC en /var/log/audit/audit.log.
+#   Debian: AppArmor habilitado (el AppArmor estándar de Debian, tal como se distribuye); registros apparmor="DENIED" en el
+#           journal del kernel y, cuando auditd está instalado (entonces recibe los registros de auditoría del kernel en
+#           lugar del log del kernel), en /var/log/audit/audit.log. Agrupados por perfil y operación.
 . ./lib.sh
 S=$(cat "$T45/start" 2>/dev/null)
 case $S in ''|*[!0-9]*) fail "no start mark ($T45/start): run stage 00 first"; summary; exit;; esac
 echo "window: since $(date -d @"$S" '+%F %T') (stage 00 start mark)"
-# audit_since: records of /var/log/audit/audit.log stamped at or after the start mark (msg=audit(EPOCH.ms:serial))
+# audit_since: registros de /var/log/audit/audit.log con marca de tiempo igual o posterior a la marca de inicio (msg=audit(EPOCH.ms:serial))
 audit_since() { awk -v s="$S" 'match($0, /msg=audit\([0-9]+/) { if (substr($0, RSTART + 10, RLENGTH - 10) + 0 >= s) print }' /var/log/audit/audit.log; }
 
 f=$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | paste -sd' ')
@@ -42,8 +42,8 @@ debian)
     else echo "  aa-status not installed and securityfs not mounted: no profile mode summary"; fi
   elif [ -n "$ctr" ]; then skip "AppArmor: not enabled on the kernel this $ctr container shares, no profile modes"
   else fail "AppArmor not enabled on this kernel (/sys/module/apparmor/parameters/enabled), denials are not enforced"; fi
-  # denial sources: the kernel journal (not in a container: it shares the host kernel and gets no kernel
-  # log) and the audit log of auditd when it is installed
+  # fuentes de denegaciones: el journal del kernel (no en un contenedor: comparte el kernel del anfitrión y no recibe log
+  # del kernel) y el log de auditoría de auditd cuando está instalado
   src=(); : > "$W/mac_lines"
   if [ -z "$ctr" ] && journalctl -k -b -n 1 -q --no-pager >/dev/null 2>&1; then
     src+=(kernel-journal); journalctl -k --since "@$S" -o cat --no-pager 2>/dev/null | grep 'apparmor="DENIED"' >> "$W/mac_lines"
@@ -58,7 +58,7 @@ debian)
     if [ -n "$ctr" ]; then skip "AppArmor: no denial source in this $ctr container (no kernel journal, no auditd)"
     else fail "AppArmor: neither the kernel journal nor /var/log/audit/audit.log is readable, denials cannot be counted"; fi
   else
-    # profile and operation of each denial (the fields are matched by name, any order, any class)
+    # perfil y operación de cada denegación (los campos se buscan por nombre, en cualquier orden y clase)
     awk '{ p = "profile=?"; o = "operation=?"
            if (match($0, / profile="[^"]*"/)) p = substr($0, RSTART + 1, RLENGTH - 1)
            if (match($0, / operation="[^"]*"/)) o = substr($0, RSTART + 1, RLENGTH - 1)
@@ -68,8 +68,8 @@ debian)
   fi ;;
 esac
 cat "$W/mac.txt"
-# System directories must stay owned by root (found once on the real server: /etc owned by asterisk =
-# root escalation for the web user)
+# Los directorios del sistema deben seguir siendo de root (se encontró una vez en el servidor real: /etc propiedad de asterisk =
+# escalada a root para el usuario web)
 bad=$(for d in / /etc /usr /usr/bin /usr/sbin /var /var/www /etc/sasl2 /etc/sudoers.d /etc/systemd /etc/apache2 /etc/php; do
   [ -e "$d" ] && [ "$(stat -c %U "$d")" != root ] && echo "$d=$(stat -c %U:%G "$d")"; done)
 check "system directories owned by root" "$([ -z "$bad" ] && echo 0 || echo 1)" "$bad"

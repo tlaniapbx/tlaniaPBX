@@ -4,12 +4,12 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Mail end to end against the local server.
-  mail_e2e.py smtp ADDRESS SUBJECT          send one message to ADDRESS through 127.0.0.1:25
+"""Correo de extremo a extremo contra el servidor local.
+  mail_e2e.py smtp ADDRESS SUBJECT          envía un mensaje a ADDRESS por 127.0.0.1:25
   mail_e2e.py imap ADDRESS PASSWORD_FILE SUBJECT
-        log in over IMAP 143 (STARTTLS) and IMAPS 993, look for SUBJECT in INBOX
-  mail_e2e.py imapbad ADDRESS PASSWORD_FILE  wrong password must be refused on 143/STARTTLS
-The password is read from the file, never from argv. Prints one line per check."""
+        inicia sesión por IMAP 143 (STARTTLS) e IMAPS 993 y busca SUBJECT en INBOX
+  mail_e2e.py imapbad ADDRESS PASSWORD_FILE  una contraseña incorrecta debe rechazarse en 143/STARTTLS
+La contraseña se lee del archivo, nunca de argv. Imprime una línea por verificación."""
 import imaplib, smtplib, ssl, sys
 from email.message import EmailMessage
 

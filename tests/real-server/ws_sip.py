@@ -5,10 +5,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """ws_sip.py EXT URL SECRETFILE [DIAL]
-SIP over WebSocket (RFC 7118) client, stdlib only: TLS (no verification: self-signed lab cert),
-RFC 6455 handshake with Sec-WebSocket-Protocol: sip, REGISTER with digest auth; with DIAL, an INVITE
-with a WebRTC offer (UDP/TLS/RTP/SAVPF, DTLS fingerprint, ICE), checks the 200 answer, ACK, 4 s, BYE.
-The secret is read from SECRETFILE (EXT=secret lines), never from argv. Prints one line per step."""
+Cliente SIP sobre WebSocket (RFC 7118), solo biblioteca estándar: TLS (sin verificación: certificado autofirmado de laboratorio),
+handshake RFC 6455 con Sec-WebSocket-Protocol: sip, REGISTER con autenticación digest; con DIAL, un INVITE
+con una oferta WebRTC (UDP/TLS/RTP/SAVPF, huella DTLS, ICE), verifica la respuesta 200, ACK, 4 s, BYE.
+El secreto se lee de SECRETFILE (líneas EXT=secreto), nunca de argv. Imprime una línea por paso."""
 import base64, hashlib, os, random, re, socket, ssl, struct, sys, time, urllib.parse
 ext, url, secf = sys.argv[1:4]; dial = sys.argv[4] if len(sys.argv) > 4 else None
 pw = [l.split('=', 1)[1].strip() for l in open(secf) if l.startswith(ext + '=')][0]

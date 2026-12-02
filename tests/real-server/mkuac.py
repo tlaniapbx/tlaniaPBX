@@ -5,10 +5,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """mkuac.py OUT.xml SCRIPT [--wait200 MS] [--pcap] [--cancel]
-UAC from [caller] to [service] with digest auth ([authentication] filled per extension later).
-SCRIPT tokens after ACK, comma separated: pN = pause N ms, dX = SIP INFO dtmf-relay digit X,
-dS:DIGITS = several digits with 250 ms gaps. Ends with BYE. --pcap plays g711a after ACK
-(PCMA only offer). --cancel: if no 200 within --wait200, send CANCEL and end (call counted failed)."""
+UAC de [caller] a [service] con autenticación digest ([authentication] se completa después por extensión).
+Tokens de SCRIPT tras el ACK, separados por comas: pN = pausa de N ms, dX = dígito X de dtmf-relay por SIP INFO,
+dS:DIGITOS = varios dígitos con pausas de 250 ms. Termina con BYE. --pcap reproduce g711a tras el ACK
+(solo oferta PCMA). --cancel: si no llega un 200 dentro de --wait200, envía CANCEL y termina (la llamada cuenta como fallida)."""
 import os, sys
 LAB = os.environ.get('TLANIA_INSTALL_DIR', '/root/tlania-install')  # directorio de trabajo del servidor
 out, script = sys.argv[1], sys.argv[2]

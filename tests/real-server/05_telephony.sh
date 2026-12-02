@@ -3,8 +3,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# T4 escenarios de telefonía sobre los objetos GUITEST de 01/04, UAC/UAS de SIPp en 127.0.0.1.
-# Usage: ./05_telephony.sh [scenario ...]   (default: all except the real PSTN call)
+# Escenarios de telefonía sobre los objetos GUITEST de 01/04, UAC/UAS de SIPp en 127.0.0.1.
+# Uso: ./05_telephony.sh [escenario ...]   (por omisión: todos excepto la llamada real a la PSTN)
 #   rg queue conf ivr ann tc daynight miscdest customdest setcid disa callback paging followme
 #   cf dnd cw vm vmblast speeddial blind park atxfer blacklist outbound
 # "outbound" realiza UNA llamada real mediante $TRUNK a $PSTN_NUMBER (<= 30 s): solo con PSTN=1, PSTN_NUMBER definido y cuando se nombra
@@ -18,23 +18,23 @@ for e in 7902 7903; do online $e >/dev/null || echo "WARN $e not online"; done
 start() { hangup_ours; LOG0=$(logmark); T0=$(date '+%F %T'); }
 if want rg; then start; M2=$(msgmark 7902); M3=$(msgmark 7903); rc=$(ucall 7901 7910 gen_hold4.xml)
   check "RINGGROUP 7910 ringall (GUI) → 7902&7903 dialed, answered" "$([ $rc = 0 ] && dialed '7902[^&"]*&PJSIP/7903' && echo 0 || echo 1)" "rc=$rc $(logslice $LOG0 | grep -m1 'Dial(' | cut -c60-200)"
-  # TD-30: the group's Alert-Info goes through dialparties.agi set_alertinfo() (SIPHEADERS hash,
+  # la alerta Alert-Info del grupo pasa por dialparties.agi set_alertinfo() (hash SIPHEADERS,
   # sin chan_sip SIPAddHeader) y debe llegar al INVITE real de cada miembro
   a2=$(msgslice 7902 $M2 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-rg'); a3=$(msgslice 7903 $M3 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-rg')
   check "RINGGROUP 7910 Alert-Info (GUI) in the INVITE to 7902 and 7903" "$([ "$a2" -ge 1 ] && [ "$a3" -ge 1 ] && echo 0 || echo 1)" "7902=$a2 7903=$a3 $(msgslice 7902 $M2 | grep -i -m1 '^Alert-Info' | cut -c1-120)"; fi
-# the queue answers the caller before it rings the member, so the caller's hold is the whole budget for
-# reaching 7903: with 4 s a ~2.5 s PBX stall made the caller abandon (rc2 VM 202 pass 2, RINGCANCELED 3488
-# then ABANDON); 12 s stays under the member's 15 s ring timeout. The longer hold must not hide a stall:
-# ENTERQUEUE -> CONNECT (queue_log timestamps) must take at most QUEUE_CONNECT_MAX s (default 3; green
-# runs connect within the same second)
+# la cola contesta a quien llama antes de timbrar al miembro, así que la espera de quien llama es todo el presupuesto para
+# alcanzar 7903: con 4 s una detención de ~2.5 s de la PBX hacía que quien llamaba abandonara (RINGCANCELED 3488
+# y luego ABANDON); 12 s queda por debajo del tiempo de timbrado de 15 s del miembro. La espera más larga no debe ocultar una detención:
+# ENTERQUEUE -> CONNECT (marcas de tiempo de queue_log) debe tardar como máximo QUEUE_CONNECT_MAX s (3 por omisión; las
+# ejecuciones correctas conectan dentro del mismo segundo)
 QUEUE_CONNECT_MAX=${QUEUE_CONNECT_MAX:-3}
 [[ $QUEUE_CONNECT_MAX =~ ^[0-9]+$ ]] || { echo "ABORT: QUEUE_CONNECT_MAX must be whole seconds"; exit 2; }
-# queue_wait: seconds from a call's ENTERQUEUE to its first CONNECT in the queue_log lines on stdin
-# (epoch|callid|queue|agent|EVENT|...); empty when the call never connected
+# queue_wait: segundos desde el ENTERQUEUE de una llamada hasta su primer CONNECT en las líneas de queue_log de la entrada estándar
+# (época|callid|cola|agente|EVENTO|...); vacío cuando la llamada nunca conectó
 queue_wait() {
   awk -F'|' '$5 == "ENTERQUEUE" && !($2 in e) { e[$2] = $1 } $5 == "CONNECT" && ($2 in e) && !d { printf "%d\n", $1 - e[$2]; d = 1 }'
 }
-# queue_verdict RC QL: 0 when the caller's SIPp returned 0 and QL has ENTERQUEUE and a CONNECT within QUEUE_CONNECT_MAX s
+# queue_verdict RC QL: 0 cuando el SIPp de quien llama devolvió 0 y QL tiene ENTERQUEUE y un CONNECT dentro de QUEUE_CONNECT_MAX s
 queue_verdict() {
   local w; w=$(queue_wait <<< "$2")
   [ "$1" = 0 ] && grep -q ENTERQUEUE <<< "$2" && grep -q '|CONNECT|' <<< "$2" && [ -n "$w" ] && [ "$w" -le "$QUEUE_CONNECT_MAX" ] && echo 0 || echo 1

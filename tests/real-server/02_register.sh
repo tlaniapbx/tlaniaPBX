@@ -3,7 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# T4: registro PJSIP con autenticación digest para 7901-7903, 7907 y rechazo de una contraseña incorrecta
+# Registro PJSIP con autenticación digest para 7901-7903, 7907 y rechazo de una contraseña incorrecta
 # (401 de nuevo, línea "Failed to authenticate" de pjsip_distributor, sin contacto añadido).
 . ./lib.sh; need_tlania
 LOG0=$(logmark)
