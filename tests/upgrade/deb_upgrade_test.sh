@@ -3,28 +3,28 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Lifecycle and upgrade test of the tlaniapbx .deb (T15.4a; see README.md in this directory).
-# In a throwaway systemd container from tlania/base:deb13 (Debian 13):
-#   A. install tlania-config-helpers, tlania-framework, tlania-asterisk(-odbc, sounds, moh) and
-#      tlaniapbx OLD in ONE apt run with every service stopped (image build): the self trigger
-#      runs once after every package of the run is configured and leaves /installamp;
-#   B. first-boot-like path: MariaDB and Asterisk start, the deferred install_amp runs (the same
-#      helper tlania-firstboot runs), /admin/config.php answers 200, the root-layout tests pass
-#      against the installed tree;
-#   C. seeds an extension, a trunk, a queue and CDR rows plus admin edits, then upgrades OLD ->
-#      NEW with services running, in one apt run together with a probe package that ships a
-#      post-install-amp.d hook: install_amp runs once, after the probe is configured, and every
-#      seeded row, secret and admin file survives; a reinstall changes nothing;
-#   D. remove: databases, /etc/asterisk and generated files kept, conffiles inert;
-#   E. purge: marker, conffiles and the deployed code go; databases, their credentials and
-#      /etc/asterisk stay; a reinstall after purge finds the data intact.
-# Usage: DEP_DEBS=<dir with the dependency .debs> tests/upgrade/deb_upgrade_test.sh
-#   OLD_DEB/NEW_DEB  built packages to use (default: both built from the working tree in
-#                    $BUILD_IMAGE, NEW with the next version in a scratch changelog)
-#   WORK (logs), KEEP=1 (keep the container), DOCKER ("sudo docker"), IMAGE, BUILD_IMAGE, CTR,
-#   RUN_OPTS (extra "docker run" options of the test container, e.g. a dpkg unsafe-io drop-in)
+# Prueba de ciclo de vida y actualización del .deb de tlaniapbx (véase README.md en este directorio).
+# En un contenedor systemd desechable de tlania/base:deb13 (Debian 13):
+#   A. instala tlania-config-helpers, tlania-framework, tlania-asterisk(-odbc, sounds, moh) y
+#      tlaniapbx ANTERIOR en UNA sola ejecución de apt con todos los servicios detenidos (construcción
+#      de imagen): el disparador propio se ejecuta una vez, cuando todos los paquetes de la ejecución están configurados, y deja /installamp;
+#   B. ruta similar al primer arranque: arrancan MariaDB y Asterisk, se ejecuta el install_amp diferido (el mismo
+#      helper que ejecuta tlania-firstboot), /admin/config.php responde 200 y las pruebas de la
+#      disposición de root pasan contra el árbol instalado;
+#   C. siembra una extensión, una troncal, una cola y filas de CDR más ediciones del administrador, y luego actualiza ANTERIOR ->
+#      NUEVO con los servicios en ejecución, en una sola ejecución de apt junto con un paquete de prueba que distribuye un
+#      gancho de post-install-amp.d: install_amp se ejecuta una vez, después de configurar el paquete de prueba, y cada
+#      fila sembrada, secreto y archivo del administrador sobrevive; una reinstalación no cambia nada;
+#   D. remove: bases de datos, /etc/asterisk y archivos generados se conservan, los conffiles quedan inertes;
+#   E. purge: se van la marca, los conffiles y el código desplegado; las bases de datos, sus credenciales y
+#      /etc/asterisk permanecen; una reinstalación tras purge encuentra los datos intactos.
+# Uso: DEP_DEBS=<directorio con los .deb de dependencias> tests/upgrade/deb_upgrade_test.sh
+#   OLD_DEB/NEW_DEB  paquetes construidos por usar (por omisión: ambos construidos desde el árbol de trabajo en
+#                    $BUILD_IMAGE, NEW con la siguiente versión en un changelog temporal)
+#   WORK (bitácoras), KEEP=1 (conserva el contenedor), DOCKER ("sudo docker"), IMAGE, BUILD_IMAGE, CTR,
+#   RUN_OPTS (opciones adicionales de "docker run" del contenedor de prueba, por ejemplo un drop-in de dpkg unsafe-io)
 set -uo pipefail
-# sort (in the container) and comm (here) must collate the same way
+# sort (en el contenedor) y comm (aquí) deben ordenar igual
 export LC_ALL=C
 
 DOCKER=${DOCKER:-sudo docker}
@@ -64,7 +64,7 @@ info "work dir $WORK"
 $DOCKER inspect "$CTR" >/dev/null 2>&1 && die "container $CTR already exists; remove it first"
 
 # ---------------------------------------------------------------- packages
-build() { # <dir> [new version]: tlaniapbx from the working tree (tracked and untracked, not ignored)
+build() { # <dir> [versión nueva]: tlaniapbx desde el árbol de trabajo (con seguimiento y sin él, no ignorados)
     local d=$1
     mkdir -p "$d/src"
     (cd "$REPO" && git ls-files -co --exclude-standard -z | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done \
@@ -104,8 +104,8 @@ mkdir -p "$WORK/payload/debs" "$WORK/payload/probe/DEBIAN" "$WORK/payload/probe/
 cp "$DEP_DEBS"/*.deb "$WORK/payload/debs/"
 cp "$OLD_DEB" "$WORK/payload/old.deb"; cp "$NEW_DEB" "$WORK/payload/new.deb"
 cp "$HERE/seed.php" "$HERE/state.sh" "$WORK/payload/"
-# probe package: its postinst records that it is configured; its hook records whether install_amp
-# ran after that (the RPM %posttrans guarantee the self trigger must keep)
+# paquete de prueba: su postinst registra que está configurado; su gancho registra si install_amp
+# se ejecutó después de eso (la garantía de %posttrans de RPM que el disparador propio debe mantener)
 cat >"$WORK/payload/probe/DEBIAN/control" <<EOF
 Package: tlaniapbx-hook-probe
 Version: 1.0
@@ -123,7 +123,7 @@ tar --owner=0 --group=0 -C "$WORK" --transform "s,^payload,upgrade-test," -cf - 
 inc dpkg-deb -b --root-owner-group /opt/upgrade-test/probe /opt/upgrade-test/probe.deb >/dev/null || die "probe package"
 incsh 'command -v curl >/dev/null || apt-get -qq -o=Dpkg::Use-Pty=0 install -y curl >/dev/null 2>&1' || true
 incsh 'apt-get -qq update >/dev/null 2>&1' || die "apt-get update"
-# file inventory before the Tlania packages (to list what install_amp generates)
+# inventario de archivos antes de los paquetes de Tlania (para listar lo que install_amp genera)
 inv() { incsh "find / -xdev \\( -path /proc -o -path /sys -o -path /opt -o -path /run -o -path /tmp -o -path /var/lib/mysql -o -path /var/cache -o -path /var/lib/apt -o -path /var/lib/dpkg -o -path /var/log/journal \\) -prune -o -print 2>/dev/null | sort"; }
 owned() { incsh "dpkg-query -W -f='\${Package}\n' | xargs dpkg-query -L 2>/dev/null | sort -u"; }
 inv >"$WORK/fs-0.txt"
@@ -131,9 +131,9 @@ inv >"$WORK/fs-0.txt"
 # ---------------------------------------------------------------- A. install, services stopped
 inc systemctl stop mariadb asterisk >/dev/null 2>&1 || true
 incsh 'cp /usr/sbin/policy-rc.d /opt/upgrade-test/policy-rc.d.orig && printf "#!/bin/sh\nexit 101\n" >/usr/sbin/policy-rc.d'
-# --force-confnew: tlania/base:deb13 already carries /etc/php/8.4/fpm/pool.d/tlania.conf (a docker
-# workaround of the image), which tlania-framework ships as a conffile; tlaniapbx has no
-# conffile on the system yet, so this only settles the image's file
+# --force-confnew: tlania/base:deb13 ya incluye /etc/php/8.4/fpm/pool.d/tlania.conf (una solución
+# provisional de docker de la imagen), que tlania-framework distribuye como conffile; tlaniapbx aún no tiene
+# ningún conffile en el sistema, así que esto solo resuelve el archivo de la imagen
 if incsh 'DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::=--force-confnew /opt/upgrade-test/debs/*.deb /opt/upgrade-test/old.deb' >"$WORK/apt-install.log" 2>&1; then
     pass "A: one apt run installs the dependencies and tlaniapbx $OLD_V with services stopped"
 else
@@ -158,7 +158,7 @@ inc cp /opt/upgrade-test/policy-rc.d.orig /usr/sbin/policy-rc.d
 inc systemctl start mariadb asterisk || die "B: cannot start mariadb/asterisk"
 wait_ast() { for _ in $(seq 60); do inc asterisk -rx 'core waitfullybooted' >/dev/null 2>&1 && return 0; sleep 2; done; return 1; }
 wait_ast || die "B: asterisk not running"
-# the deferred install_amp: tlania-firstboot runs the same steps (install_amp, sip2pjsip, hooks)
+# el install_amp diferido: tlania-firstboot ejecuta los mismos pasos (install_amp, sip2pjsip, ganchos)
 if inc /usr/libexec/tlaniapbx/run-install-amp >"$WORK/first-boot.log" 2>&1 && grep -q 'perform installation' "$WORK/first-boot.log" \
    && ! grep -qE 'install_amp failed|installation process has been skipped' "$WORK/first-boot.log"; then
     pass "B: first boot: install_amp ran (Asterisk and MariaDB running)"
@@ -166,16 +166,16 @@ else
     tail -30 "$WORK/first-boot.log"; die "B: install_amp failed on first boot ($WORK/first-boot.log)"
 fi
 inc test -e /installamp && bad "B: marker still present" || pass "B: marker removed after a successful install_amp"
-# Asterisk started with an empty /etc/asterisk (tlania-asterisk ships no configuration): it
-# declined pbx_config and app_queue, and a reload never loads a declined module. Restart it so
-# the configuration install_amp wrote is loaded (open item of the first-boot contract, T15.4b)
+# Asterisk arrancó con un /etc/asterisk vacío (tlania-asterisk no distribuye configuración): rechazó
+# pbx_config y app_queue, y una recarga nunca carga un módulo rechazado. Se reinicia para que
+# se cargue la configuración que escribió install_amp (punto abierto del contrato de primer arranque)
 inc systemctl restart asterisk && wait_ast && pass "B: asterisk restarted on the generated configuration" \
     || die "B: asterisk restart failed"
 http() { inc curl -sk -o /dev/null -w '%{http_code}' "$1"; }
 code=$(http http://127.0.0.1/admin/config.php)
 [[ $code == 200 ]] && pass "B: /admin/config.php answers 200" || bad "B: /admin/config.php answers $code"
-# Apache (www-data) must search every directory of the web tree install_amp wrote (D28)
-web_dirs() { # <phase>
+# Apache (www-data) debe poder recorrer cada directorio del árbol web que escribió install_amp
+web_dirs() { # <fase>
     local closed asset code
     closed=$(incsh 'find /var/www/html/admin -type d ! -perm -0005 2>/dev/null | head -3' | tr -d '\r' | tr '\n' ' ')
     [[ -z $closed ]] && pass "$1: every directory of /var/www/html/admin is searchable by Apache" || bad "$1: web directories closed to Apache: $closed"
@@ -184,9 +184,9 @@ web_dirs() { # <phase>
     [[ -n $asset && $code == 200 ]] && pass "$1: static asset /$asset answers 200" || bad "$1: static asset '/$asset' answers $code"
 }
 web_dirs B
-# /etc/asterisk, amportal.conf and tlaniapbx.conf hold the AMI secret and the database and PJSIP
-# credentials: no other local user (nobody, Apache's www-data) reads them (M2)
-secrets_closed() { # <phase>
+# /etc/asterisk, amportal.conf y tlaniapbx.conf contienen el secreto de AMI y las credenciales de la base de datos y de PJSIP:
+# ningún otro usuario local (nobody, www-data de Apache) los lee
+secrets_closed() { # <fase>
     local r open missing
     r=$(incsh 'for f in /etc/asterisk/manager.conf /etc/asterisk/res_odbc_additional.conf /etc/asterisk/res_mysql.conf \
             /etc/asterisk/cbmysql.conf /etc/asterisk/pjsip_additional.conf /etc/amportal.conf /etc/tlaniapbx.conf; do
@@ -194,7 +194,7 @@ secrets_closed() { # <phase>
         for u in nobody www-data; do runuser -u "$u" -- cat "$f" >/dev/null 2>&1 && echo "open $u:$f"; done
     done
     runuser -u nobody -- ls /etc/asterisk >/dev/null 2>&1 && echo "open nobody:ls /etc/asterisk"
-    # the directory and the secret files themselves: no bits for other users (0770, 0660/0640)
+    # el directorio y los archivos de secretos mismos: sin bits para otros usuarios (0770, 0660/0640)
     for f in /etc/asterisk /etc/asterisk/manager.conf /etc/asterisk/res_odbc_additional.conf /etc/asterisk/res_mysql.conf \
             /etc/asterisk/cbmysql.conf /etc/asterisk/pjsip_additional.conf /etc/amportal.conf /etc/tlaniapbx.conf; do
         [ -e "$f" ] && [ -n "$(find "$f" -maxdepth 0 ! -type l -perm /o=rwx)" ] && echo "open mode:$(stat -c %a "$f"):$f"
@@ -210,9 +210,9 @@ secrets_closed B
 inv >"$WORK/fs-1.txt"; owned >"$WORK/owned-1.txt"
 comm -13 "$WORK/fs-0.txt" "$WORK/fs-1.txt" | comm -23 - "$WORK/owned-1.txt" >"$WORK/generated.txt"
 info "B: $(wc -l <"$WORK/generated.txt") paths created after A and owned by no package ($WORK/generated.txt)"
-# these tests take the platform layer from a tlania-config_helpers checkout next to the tree
-# (/usr/src here), run as a regular user as in CI (as root the platform layer ignores
-# TLANIA_PLATFORM_FILE) and create stub executables in TMPDIR (the container's /tmp is noexec)
+# estas pruebas toman la capa de plataforma de un checkout de tlania-config_helpers junto al árbol
+# (/usr/src aquí), se ejecutan como usuario normal igual que en CI (como root la capa de plataforma ignora
+# TLANIA_PLATFORM_FILE) y crean ejecutables simulados en TMPDIR (el /tmp del contenedor es noexec)
 inc useradd -m tltest >/dev/null 2>&1 || true
 (cd "$REPO/../tlania-config_helpers" && git archive --prefix=tlania-config_helpers/ HEAD) | $DOCKER exec -i "$CTR" tar -x -C /usr/src \
     || bad "B: cannot copy the tlania-config_helpers checkout for the installed-tree tests"
@@ -249,7 +249,7 @@ max_contacts=1
 EOF
 printf "\n; upgrade-test: edited by the admin (shipped, non-custom file)\n" >>/etc/asterisk/musiconhold.conf
 printf "# upgrade-test: edited by the admin (dpkg conffile)\n" >>/etc/logrotate.d/tlaniapbx'
-apply_conf() { # what Apply Config does: retrieve_conf, then reload
+apply_conf() { # lo que hace Apply Config: retrieve_conf y luego recarga
     local rc=0
     inc runuser -u asterisk -- /var/lib/asterisk/bin/retrieve_conf >"$WORK/retrieve_conf-$1.log" 2>&1 || rc=$?
     inc asterisk -rx 'core reload' >/dev/null 2>&1; sleep 3
@@ -264,7 +264,7 @@ pass "seeded: extension 7001 (PJSIP + voicemail), trunk upgtrunk, queue 7100, 3 
 inc cat /etc/asterisk/extensions_additional.conf >"$WORK/extensions_additional-pre.conf"
 asha() { incsh 'cd /etc/asterisk && find . -type f | sort | xargs sha256sum'; }
 
-check_after() { # <label> <state> <reference state>
+check_after() { # <etiqueta> <estado> <estado de referencia>
     local label=$1 st=$2 ref=$3 k a b
     for k in file.extensions_custom.conf file.pjsip_custom.conf file.musiconhold.conf \
              file.tlaniapbx.logrotate file.cron.hourly.tlaniaPBX \
@@ -282,7 +282,7 @@ check_after() { # <label> <state> <reference state>
              dup.crontab.asterisk=0 dup.extensions_custom.include=1 dup.amportal.conf=0; do
         grep -qx "$k" "$st" && pass "$label: $k" || bad "$label: expected $k, got $(grep -m1 "^${k%%=*}=" "$st")"
     done
-    # no table of either database lost a row (tables that grew are listed)
+    # ninguna tabla de ninguna de las dos bases de datos perdió filas (se listan las tablas que crecieron)
     local lost="" grew=""
     while IFS='=' read -r k a; do
         b=$(grep -m1 "^$k=" "$st" | cut -d= -f2-)
@@ -323,8 +323,8 @@ d=$(diff "$WORK/etc-asterisk-pre.sha" "$WORK/etc-asterisk-post.sha" | grep '^[<>
 info "C: /etc/asterisk files rewritten by install_amp/retrieve_conf: ${d:-none}"
 nf=$(grep -m1 '^newfiles=' "$WORK/state-post.txt" | cut -d= -f2-)
 info "C: .dpkg-new/.dpkg-old/.dpkg-dist/.ipbxnew present: ${nf:-none}"
-# The reinstall runs install_amp as root with links the asterisk user planted in its own log
-# directory: root must never write through them (B2). The targets are root-owned files.
+# La reinstalación ejecuta install_amp como root con enlaces que el usuario asterisk colocó en su propio directorio de
+# bitácoras: root nunca debe escribir a través de ellos. Los destinos son archivos de root.
 incsh 'for v in log dbug; do printf "keep\n" > /etc/upgrade-victim-$v; chmod 0644 /etc/upgrade-victim-$v; done
 runuser -u asterisk -- sh -c "rm -f /var/log/asterisk/tlaniapbx.log /var/log/asterisk/tlaniapbx_dbug
 ln -s /etc/upgrade-victim-log /var/log/asterisk/tlaniapbx.log; ln -s /etc/upgrade-victim-dbug /var/log/asterisk/tlaniapbx_dbug"'
@@ -374,8 +374,8 @@ inc test -d /var/www/html/admin && inc test -f /etc/tlaniapbx.conf && pass "D: g
 incsh 'crontab -l -u asterisk 2>/dev/null | grep ID=tlaniapbx_backup_ | sort' >"$WORK/cron-backup-before-purge.txt"
 [[ -s $WORK/cron-backup-before-purge.txt ]] && pass "E: backup cron lines present before purge" || bad "E: no backup cron line before purge"
 inc touch /installamp
-# T15.2 verifier finding: links planted by asterisk in the trees purge empties must never lead
-# root outside them (a victim directory and file owned by root)
+# los enlaces colocados por asterisk en los árboles que purge vacía nunca deben llevar a
+# root fuera de ellos (un directorio y un archivo víctima propiedad de root)
 incsh 'mkdir -p /opt/victim && echo keep >/opt/victim/file && echo keep >/opt/victim-file
 runuser -u asterisk -- ln -s /opt/victim /var/www/html/admin/zz-planted-dir
 runuser -u asterisk -- ln -s /opt/victim-file /var/lib/asterisk/bin/zz-planted-file'

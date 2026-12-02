@@ -3,15 +3,15 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# tests/real-server/vm.sh setup installs the battery's build tools with apt-get on the server. Before the
-# public Tlania repository is published (T20.7), the online source that tlania-release installs
-# (/etc/apt/sources.list.d/tlania.sources, https://tlaniapbx.github.io/tlania-repo/debian) answers 404 and
-# a plain "apt-get update" fails on every networked guest. apt_battery (vm.sh) then repeats the update and
-# runs the install with that source left out for those calls only (-o Dir::Etc::SourceParts=<copy without
-# it>) and logs one INFO line; the server's apt configuration is never changed, and an error of any other
-# source stays fatal. The test runs a copy of apt_battery against a fake /etc/apt (T45_APT_ETC) and an
-# apt-get stub on PATH that fails "update" for each listed source it is given that is broken.
-# Usage: bash tests/real_server_vm_setup_test.sh
+# tests/real-server/vm.sh setup instala con apt-get en el servidor las herramientas de construcción de la batería. Antes de que el
+# repositorio público de Tlania esté publicado, la fuente en línea que instala tlania-release
+# (/etc/apt/sources.list.d/tlania.sources, https://tlaniapbx.github.io/tlania-repo/debian) responde 404 y
+# un "apt-get update" simple falla en cada invitado con red. apt_battery (vm.sh) entonces repite el update y
+# ejecuta la instalación sin esa fuente solo en esas llamadas (-o Dir::Etc::SourceParts=<copia sin
+# ella>) y registra una línea INFO; la configuración de apt del servidor nunca se modifica, y un error de cualquier otra
+# fuente sigue siendo fatal. La prueba ejecuta una copia de apt_battery contra un /etc/apt simulado (T45_APT_ETC) y un
+# apt-get simulado en PATH que hace fallar "update" por cada fuente listada que se le da y que está dañada.
+# Uso: bash tests/real_server_vm_setup_test.sh
 top=$(cd "$(dirname "$0")/.." && pwd)
 VMSH=$top/tests/real-server/vm.sh
 fails=0
@@ -28,9 +28,9 @@ check "apt_battery has no single quote (it travels inside bash -c '...')" \
     "$(printf '%s' "$fn" | grep -q "'" && echo 1 || echo 0)"
 
 mkdir -p "$tmp/bin"
-# apt-get stub: "update" reads every file of the source parts directory it is given (default
-# $T45_APT_ETC/sources.list.d) and fails for the online Tlania URI (404, unpublished) and for
-# deb.debian.invalid (a broken Debian mirror); every call is appended to $tmp/calls
+# apt-get simulado: "update" lee cada archivo del directorio de partes de fuentes que recibe (por omisión
+# $T45_APT_ETC/sources.list.d) y falla para el URI en línea de Tlania (404, sin publicar) y para
+# deb.debian.invalid (un espejo de Debian dañado); cada llamada se agrega a $tmp/calls
 cat > "$tmp/bin/apt-get" <<'EOF'
 #!/bin/bash
 echo "apt-get $*" >> "$CALLS"
@@ -57,7 +57,7 @@ EOF
 chmod +x "$tmp/bin/apt-get"
 printf '%s\n' "$fn" > "$tmp/fn.sh"
 
-# run CASE SOURCES...: a fake /etc/apt with those sources.list.d files, then apt_battery PKG...
+# run CASO FUENTES...: un /etc/apt simulado con esos archivos de sources.list.d y luego apt_battery PAQ...
 run() {
     local c=$1 s; shift
     rm -rf "$tmp/$c"; mkdir -p "$tmp/$c/etc/sources.list.d"; : > "$tmp/$c/calls"
@@ -85,7 +85,7 @@ rc() { cat "$tmp/$1/rc"; }
 unchanged() { cmp -s "$tmp/$1/before" "$tmp/$1/after" && echo 0 || echo 1; }
 infos() { grep -c '^INFO: online Tlania repository' "$tmp/$1/out"; }
 
-# 1. unpublished online Tlania source: skipped for these calls, one INFO line, install without it
+# 1. fuente en línea de Tlania sin publicar: se omite en estas llamadas, una línea INFO, instalación sin ella
 run unpub tlania debian
 check "unpublished Tlania source: apt_battery succeeds" "$([ "$(rc unpub)" = 0 ] && echo 0 || echo 1)" "$(cat "$tmp/unpub/out")"
 check "unpublished Tlania source: exactly one INFO line naming $URI" \
@@ -97,14 +97,14 @@ check "unpublished Tlania source: the server's apt configuration is unchanged" "
 check "unpublished Tlania source: no temporary source directory is left behind" \
     "$(od=$(grep -o 'Dir::Etc::SourceParts=[^ ]*' "$tmp/unpub/calls" | head -1); [ -n "$od" ] && [ ! -e "${od#*=}" ] && echo 0 || echo 1)"
 
-# 2. every source answers: plain update and install, no INFO, no override
+# 2. todas las fuentes responden: update e instalación normales, sin INFO, sin sustitución
 run ok debian
 check "all sources reachable: apt_battery succeeds" "$([ "$(rc ok)" = 0 ] && echo 0 || echo 1)" "$(cat "$tmp/ok/out")"
 check "all sources reachable: no INFO line and no SourceParts override" \
     "$([ "$(infos ok)" = 0 ] && ! grep -q SourceParts "$tmp/ok/calls" && grep -q '^apt-get .*install.* cmake make$' "$tmp/ok/calls" && echo 0 || echo 1)" \
     "$(cat "$tmp/ok/calls" 2>/dev/null)"
 
-# 3. another source broken as well: fatal, nothing installed
+# 3. otra fuente también dañada: fatal, no se instala nada
 run both tlania broken
 check "Tlania unpublished and Debian mirror broken: apt_battery fails" "$([ "$(rc both)" != 0 ] && echo 0 || echo 1)"
 check "Tlania unpublished and Debian mirror broken: nothing is installed" \
@@ -112,7 +112,7 @@ check "Tlania unpublished and Debian mirror broken: nothing is installed" \
 check "Tlania unpublished and Debian mirror broken: the Debian error is shown" \
     "$(grep -q 'deb.debian.invalid' "$tmp/both/out" && echo 0 || echo 1)"
 
-# 4. only a non-Tlania source broken: fatal, no INFO, no retry without the Tlania source
+# 4. solo una fuente que no es de Tlania dañada: fatal, sin INFO, sin reintento sin la fuente de Tlania
 run deb broken
 check "only the Debian mirror broken: apt_battery fails without an INFO line" \
     "$([ "$(rc deb)" != 0 ] && [ "$(infos deb)" = 0 ] && ! grep -q install "$tmp/deb/calls" && echo 0 || echo 1)" "$(cat "$tmp/deb/out")"

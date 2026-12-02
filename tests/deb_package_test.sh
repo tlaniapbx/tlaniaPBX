@@ -3,12 +3,12 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck disable=SC2016,SC2034,SC2317  # check() evaluates its condition text later, in eval
-# Built tlaniapbx .deb (T15.4a; R2-R4, R7, R9): control fields, contents, conffiles, modes and
-# maintainer scripts read with dpkg-deb from the package itself (no spec parsing). The trigger
-# and the install_amp runner: tests/install_amp_posttrans_test.sh; the installed lifecycle:
+# shellcheck disable=SC2016,SC2034,SC2317  # check() evalúa el texto de su condición más tarde, con eval
+# Paquete .deb de tlaniapbx construido: campos de control, contenido, conffiles, modos y scripts de
+# mantenedor leídos con dpkg-deb desde el paquete mismo (sin analizar el spec). El disparador y el
+# ejecutor de install_amp: tests/install_amp_posttrans_test.sh; el ciclo de vida instalado:
 # tests/upgrade/deb_upgrade_test.sh.
-# Packages: $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh). Fails, never skips, when unset.
+# Paquetes: $TLANIA_DEB_DIR (exportado por .github/ci/deb13.sh). Falla, nunca omite, cuando no está definido.
 set -u
 top=$(cd "$(dirname "$0")/.." && pwd)
 pass=0; fail=0
@@ -27,7 +27,7 @@ names() { field "$1" | tr ',' '\n' | sed 's/^ *//; s/ *$//'; }
 has() { awk '{ print $3 }' "$DEB_LIST" | sed 's|/$||' | grep -qxF "$1"; }
 pi=$DEB_CTL/postinst; pr=$DEB_CTL/postrm
 
-# control fields (D24, R1, R2, R3)
+# campos de control
 check "version continues the RPM line (2.12.0-26 -> 2.12.0.27 or later)" 'dpkg --compare-versions "$ver" ge 2.12.0.27'
 check "Version field is the changelog version" '[ "$(field Version)" = "$ver" ]'
 check "changelog distribution trixie" '[ "$(dpkg-parsechangelog -l "$top/debian/changelog" -S Distribution)" = trixie ]'
@@ -44,7 +44,7 @@ done
 check "R3: no Provides/Replaces/Breaks/Conflicts" '[ -z "$(for f in Provides Replaces Breaks Conflicts; do field $f; done)" ]'
 check "R3: no relation names issabel or elastix" '! { field Depends; field Recommends; field Suggests; } | grep -qiE "issabel|elastix"'
 
-# contents (R7, R9)
+# contenido
 check "every file root:root in the archive (R7)" '! awk "\$2 != \"root/root\"" "$DEB_LIST" | grep -q .'
 check "no world-writable file" '! awk "\$1 ~ /^-.......w/" "$DEB_LIST" | grep -q .'
 check "R9: nothing under /usr/local, /tftpboot or /etc/init.d" '! awk "{print \$3}" "$DEB_LIST" | grep -qE "^/(usr/local|tftpboot|etc/init\.d)(/|$)"'
@@ -58,8 +58,8 @@ for f in tlaniapbx_engine gen_amp_conf.php sip2pjsip post-install-amp run-instal
 done
 check "L17 G5: dahdi-service is dahdiconfig/bin/dahdi-service" 'deb_cat /usr/libexec/tlaniapbx/dahdi-service | cmp -s - "$top/dahdiconfig/bin/dahdi-service"'
 check "/usr/libexec/tlaniapbx holds only the seven root helpers" '[ "$(awk "\$3 ~ \"^/usr/libexec/tlaniapbx/.\"" "$DEB_LIST" | wc -l)" = 7 ]'
-# post-install-amp hook: after install_amp, the backup schedules of the kept backup rows come back
-# to the asterisk crontab (reinstall after purge)
+# gancho post-install-amp: después de install_amp, las programaciones de respaldo de los registros
+# conservados vuelven al crontab de asterisk (reinstalación tras purge)
 hook=/usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron
 check "$hook root:root 0755 (post-install-amp runs only root-owned hooks)" '[ "$(deb_entry "$hook")" = "-rwxr-xr-x root/root" ]'
 check "$hook is usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron" 'deb_cat "$hook" | cmp -s - "$top$hook"'
@@ -69,7 +69,7 @@ if command -v shellcheck >/dev/null 2>&1; then
     check "$hook: shellcheck -s sh clean" 'shellcheck -s sh "$top$hook" >/dev/null'
 fi
 
-# conffiles: logrotate and the hourly cron script
+# conffiles: logrotate y el script de cron por hora
 check "conffiles: exactly the logrotate policy and the hourly cron script" \
     '[ "$(sort "$DEB_CTL/conffiles" | tr "\n" " ")" = "/etc/cron.hourly/tlaniaPBX /etc/logrotate.d/tlaniapbx " ]'
 check "/etc/logrotate.d/tlaniapbx 0644, debian/tlaniapbx.logrotate" \
@@ -81,7 +81,7 @@ check "cron script does nothing once the package is removed (conffile kept until
 check "cron script runs the scheduler as asterisk" 'grep -qx "exec runuser -u asterisk -- /var/lib/asterisk/bin/tlaniapbx-cron-scheduler.php" <<< "$cron"'
 check "no old .logrotate name" '! has /etc/logrotate.d/tlaniapbx.logrotate'
 
-# maintainer scripts (R4)
+# scripts de mantenedor
 check "no preinst or prerm (nothing to do before unpack or removal)" '[ ! -e "$DEB_CTL/preinst" ] && [ ! -e "$DEB_CTL/prerm" ]'
 for s in postinst postrm; do
     f=$DEB_CTL/$s
@@ -112,18 +112,18 @@ check "postrm purge removes the /installamp marker" 'grep -q "rm -f /installamp"
 check "postrm purge never drops a database or touches /etc/asterisk or the data directories" \
     '! grep -qiE "drop (database|table)|mysql|mariadb|/etc/asterisk|/var/spool/asterisk|/var/lib/asterisk/(sounds|moh|astdb)|/var/lib/mysql" <<< "$(grep -v "^ *#\|echo" <<< "$purge")"'
 check "postrm purge deletes a generated path only when no package owns it" 'grep -q "dpkg-query -S" "$pr"'
-# T15.2 verifier finding: root never walks an asterisk-writable tree (a planted link would
-# redirect it); asterisk empties it, root only removes the empty directory or a root-only file
+# root nunca recorre un árbol escribible por asterisk (un enlace colocado ahí lo redirigiría);
+# asterisk lo vacía, root solo elimina el directorio vacío o un archivo exclusivo de root
 check "postrm: no recursive delete, chown or chmod as root" '! grep -vE "^ *#" "$pr" | grep -qE "rm -[a-zA-Z]*r|chown|chmod|xargs"'
 check "postrm: asterisk-writable trees emptied as asterisk (runuser -u asterisk -- find ... -delete)" \
     'grep -q "runuser -u asterisk -- find \"\$1\" -xdev -mindepth 1 -delete" "$pr" && grep -q "rmdir \"\$1\"" "$pr"'
 check "postrm: a symlink in place of a deployed tree is never followed" 'grep -q "if \[ -L \"\$1\" \]" "$pr"'
-# T15.2 verifier findings: no secret in argv, no lock in /run/lock
+# ningún secreto en argv, ningún candado en /run/lock
 check "maintainer scripts: no password on a command line and no lock under /run/lock" \
     '! code "$pi" "$pr" | grep -qE -- " -p[^ ]| --password|/run/lock"'
-# a conffile a helper rewrote would stop the next non-interactive upgrade (T15.2 verifier, guide 5.13):
-# nothing in the tree writes the logrotate policy, and retrieve_conf only creates the cron script
-# when it is missing (it never rewrites the shipped file)
+# un conffile reescrito por un helper detendría la siguiente actualización no interactiva:
+# nada en el árbol escribe la política de logrotate, y retrieve_conf solo crea el script de cron
+# cuando falta (nunca reescribe el archivo distribuido)
 check "no helper writes /etc/logrotate.d/tlaniapbx" '! grep -rlE "logrotate\.d/tlaniapbx" "$top" --include=*.php --include=install_amp --include=retrieve_conf --include=tlaniapbx_engine --include=amportal --exclude-dir=tests --exclude-dir=debian -q'
 check "retrieve_conf writes /etc/cron.hourly/tlaniaPBX only when it is missing" \
     'grep -A3 "\$cron_file = \"/etc/cron.hourly/tlaniaPBX\";" "$top/framework/amp_conf/bin/retrieve_conf" | grep -q "if (file_exists(\$cron_file))"'
