@@ -7,7 +7,7 @@
 <p align="center">
   <strong>La central telefónica de Tlania, administrada desde el navegador.</strong><br>
   Basada en <strong>Issabel 5</strong> · Software libre · Licencias GPL, LGPL y AGPL según cada archivo (ver NOTICE)<br>
-  <strong>Versión 0.1.0-alpha.2 (alfa)</strong>
+  <strong>Versión 0.1.0-alpha.3 (alfa)</strong>
 </p>
 
 > **Versión alfa.** Tlania está en su primera etapa pública de pruebas: ya funciona de punta a
@@ -121,7 +121,7 @@ Tlania numera sus versiones con [Versionado Semántico](https://semver.org/lang/
   cambiar entre una versión y otra.
 - **Etapas antes de cada versión estable:** `alpha` (primeras pruebas, funciones todavía en
   cambio) → `beta` (funciones completas, se corrigen errores) → `rc` (candidata final) →
-  versión estable. Ejemplo: `0.1.0-alpha.2` < `0.1.0-beta.1` < `0.1.0-rc.1` < `0.1.0`.
+  versión estable. Ejemplo: `0.1.0-alpha.3` < `0.1.0-beta.1` < `0.1.0-rc.1` < `0.1.0`.
 - **1.0.0** será la primera versión estable, recomendada para producción.
 
 En los paquetes del sistema la etapa se escribe con tilde, como manda Debian
@@ -146,8 +146,7 @@ distribución completa con su instalador y su manual.
   <img src="docs/images/divisor-rombos-puntos.webp" alt="" width="820">
 </p>
 
-Componentes y créditos
-----
+## Componentes y créditos
 
 TlaniaPBX usa, entre otros: [Asterisk], [Pear DB], [Pear Console::Getopt], [jQuery],
 [CDR (Call Detail Records) Application] (de Arezqui Belaid, GPL; depende de JPGraph, QPL),
@@ -173,28 +172,25 @@ Macroform), [manolo_camp-morning_coffee] (Manolo Camp) y [reno_project-system] (
   [pear db]: http://pear.php.net/package/DB
   [pear console::getopt]: http://pear.php.net/package/Console_Getopt
 
-Licencia
-----
+## Licencia
 
 Cada archivo conserva la licencia que indica su propia cabecera (principalmente GPL-2.0-or-later y
 GPL-3.0-or-later; módulos AGPL-3.0 listados en `NOTICE`; algunos archivos GPL-2.0-only). El archivo `LICENSE` de
 la raíz es el texto de la GNU GPL v3.0 (<http://www.gnu.org/licenses/gpl.html>) y no sustituye la
 licencia de cada archivo. Cada módulo puede incluir sus propios archivos de licencia. Ver `NOTICE`,
-`COPYRIGHT.md` y `THIRD_PARTY.md`. PEAR DB incluido se distribuye bajo la PHP License
+`COPYRIGHT.md` y `THIRD_PARTY.md`. El PEAR DB incluido se distribuye bajo la PHP License
 3.01 y `PEAR.php` bajo la licencia BSD (New BSD License).
 
 Tlania se distribuye con paquetes de Debian 13; Tlania no es Debian ni está respaldada por el
 proyecto Debian.
 
-Aviso sobre terceros
-----
+## Aviso sobre terceros
 
 Todos los nombres de productos y empresas son marcas comerciales™ o marcas registradas® de sus
 respectivos titulares; su uso no implica afiliación ni respaldo. ASTERISK y DAHDI son marcas
 registradas de Digium, Inc. FREEPBX es una marca registrada de Sangoma Technologies.
 
-Créditos
-----
+## Créditos
 
 Tlania está basada en [Issabel 5](https://www.issabel.org/) y es software de código abierto.
 Las siluetas de los iconos de `docs/images/icons/` derivan de

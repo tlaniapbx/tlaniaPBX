@@ -1,58 +1,59 @@
 Tlania - tlaniaPBX
-Copyright (C) 2026 Evert Daniel Romero Garrido (modernization and Tlania distribution)
+Copyright (C) 2026 Evert Daniel Romero Garrido (modernización y distribución de Tlania)
 
-This component is part of Tlania, which is derived from Issabel,
+Este componente forma parte de Tlania, que deriva de Issabel,
 Copyright (C) Issabel Foundation and contributors.
-Issabel is derived from Elastix, Copyright (C) PaloSanto Solutions S.A.
-This component (formerly issabelPBX) is derived from FreePBX 2.x, Copyright (C) its
-respective authors.
+Issabel deriva de Elastix, Copyright (C) PaloSanto Solutions S.A.
+Este componente (antes issabelPBX) deriva de FreePBX 2.x, Copyright (C) sus
+respectivos autores.
 
 Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
 endorsed by the Debian project.
 
 License: GPL-2.0-or-later AND GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only
-Module headers of the FreePBX 2.x lineage are GPL-2.0-or-later; Issabel files are
-GPL-3.0-or-later. Several modules carry their own LICENSE file (GPL-2.0, GPL-3.0 or
-AGPL-3.0); see THIRD_PARTY.md. The AGPL-3.0 modules are callforward, sipsettings and
-userman (AGPL-3.0-or-later) and iaxsettings and managersettings (AGPL-3.0-only).
-One AGPL-3.0-or-later file lives inside a module that is not otherwise AGPL:
-trunkbalance/agi-bin/sqltrunkbal.php (SPDX tag at line 14; GNU Affero General Public
-License text at lines 25-34).
-Unresolved notice (not decided): the 10 digium_phones files (classes/digium_phones.php,
+Los encabezados de los módulos del linaje de FreePBX 2.x son GPL-2.0-or-later; los archivos de
+Issabel son GPL-3.0-or-later. Varios módulos incluyen su propio archivo LICENSE (GPL-2.0, GPL-3.0 o
+AGPL-3.0); véase THIRD_PARTY.md. Los módulos AGPL-3.0 son callforward, sipsettings y
+userman (AGPL-3.0-or-later) e iaxsettings y managersettings (AGPL-3.0-only).
+Un archivo AGPL-3.0-or-later está dentro de un módulo que no es AGPL en el resto:
+trunkbalance/agi-bin/sqltrunkbal.php (etiqueta SPDX en la línea 14; texto de la GNU Affero General
+Public License en las líneas 25-34).
+Aviso sin resolver (no decidido): los 10 archivos de digium_phones (classes/digium_phones.php,
 classes/digium_phones_firmware.php, classes/digium_phones_firmware_conf.php,
 classes/digium_phones_firmware_manager.php, classes/digium_phones_firmware_package.php,
 conf/digium_phones_contacts.php, conf/res_digium_phone_applications.php,
 conf/res_digium_phone_devices.php, conf/res_digium_phone_firmware.php,
-conf/res_digium_phone_general.php) grant under "the GNU General Public License Version 2"
-(line 12) but name the GNU Affero General Public License in their warranty and copy
-paragraph (lines 17 and 19). Their module.xml says GPLv2 (line 9), their licenselink is
-the GPL-3.0 text (line 10) and their LICENSE file is GPLv3. They are not listed as AGPL
-here because the grant sentence says GPL version 2; they are referred to the legal review
+conf/res_digium_phone_general.php) conceden bajo «the GNU General Public License Version 2»
+(línea 12) pero nombran la GNU Affero General Public License en su párrafo de garantía y de copia
+(líneas 17 y 19). Su module.xml dice GPLv2 (línea 9), su licenselink es el texto de la GPL-3.0
+(línea 10) y su archivo LICENSE es la GPLv3. No se listan aquí como AGPL porque la oración de
+concesión dice GPL versión 2; se remiten a la revisión legal
 (tlania-distro, docs/legal/LEGAL-REVIEW-DOSSIER.md).
-As AGPL-3.0 section 13 requires, the footer of every admin page offers the Corresponding
-Source: a "Código fuente / Source code" link to https://github.com/tlaniapbx/tlaniaPBX
-and the exact package version that runs.
-Nothing was relicensed: every file keeps its original license and copyright header.
-License text: LICENSE, and the LICENSE file of each module.
-Third-party components bundled in this repository and their licenses:
+Como exige la sección 13 de AGPL-3.0, el pie de cada página de administración ofrece el Código
+Fuente Correspondiente: un enlace «Código fuente / Source code» a https://github.com/tlaniapbx/tlaniaPBX
+y la versión exacta del paquete en ejecución.
+No se relicenció ningún archivo: cada archivo conserva su licencia y su cabecera de copyright
+originales.
+Texto de la licencia: LICENSE, y el archivo LICENSE de cada módulo.
+Los componentes de terceros incluidos en este repositorio y sus licencias están en:
 THIRD_PARTY.md.
 
-Acknowledgements
-Tlania PBX is an independent open source project based on Issabel 5. It is not
-affiliated with, sponsored by or endorsed by Issabel Foundation, PaloSanto
-Solutions, FreePBX, Sangoma, Debian or the other upstream projects.
-Thanks and credit to: the Issabel Foundation and its contributors (Issabel);
-PaloSanto Solutions S.A. (Elastix); the FreePBX 2.x authors (FreePBX); the
-Asterisk project (Asterisk); and the authors of the
-third-party components named in THIRD_PARTY.md, among them The PHP Group (PEAR),
-Matthew Asham and David Eder (phpagi), Danilo Segan (php-gettext), the jQuery
-Foundation and OpenJS Foundation, Harvest (Chosen), Limon Monte (SweetAlert2),
-Henning Koch (Unpoly), Jeremy Thomas (Bulma), the music authors of opsound.org
-(Paul Shuler (Macroform), Manolo Camp, Reno Project) and Fonticons, Inc. (Font
+Agradecimientos
+Tlania PBX es un proyecto independiente de código abierto basado en Issabel 5. No está
+afiliado a Issabel Foundation, PaloSanto Solutions, FreePBX, Sangoma, Debian ni a los demás
+proyectos de origen, ni es patrocinado o respaldado por ellos.
+Gracias y reconocimiento a: Issabel Foundation y sus colaboradores (Issabel);
+PaloSanto Solutions S.A. (Elastix); los autores de FreePBX 2.x (FreePBX); el
+proyecto Asterisk (Asterisk); y los autores de los
+componentes de terceros nombrados en THIRD_PARTY.md, entre ellos The PHP Group (PEAR),
+Matthew Asham y David Eder (phpagi), Danilo Segan (php-gettext), la jQuery
+Foundation y la OpenJS Foundation, Harvest (Chosen), Limon Monte (SweetAlert2),
+Henning Koch (Unpoly), Jeremy Thomas (Bulma), los autores de música de opsound.org
+(Paul Shuler (Macroform), Manolo Camp, Reno Project) y Fonticons, Inc. (Font
 Awesome Free).
-Provenance and holders per component: COPYRIGHT.md and docs/legal/PROVENANCE.md.
+Procedencia y titulares por componente: COPYRIGHT.md y docs/legal/PROVENANCE.md.
 
-The libraries and helpers framework/amp_conf/htdocs/admin/helpers/{Email,Table,form_helper,html_helper}.php
-come from CodeIgniter 3.1.13, Copyright (c) 2008 - 2014, EllisLab, Inc., (c) 2014 - 2019, British
-Columbia Institute of Technology and (c) 2019 - 2022, CodeIgniter Foundation, under the MIT license
+Las bibliotecas y ayudantes framework/amp_conf/htdocs/admin/helpers/{Email,Table,form_helper,html_helper}.php
+provienen de CodeIgniter 3.1.13, Copyright (c) 2008 - 2014, EllisLab, Inc., (c) 2014 - 2019, British
+Columbia Institute of Technology y (c) 2019 - 2022, CodeIgniter Foundation, bajo la licencia MIT
 (helpers/CodeIgniter-LICENSE-MIT.txt).
