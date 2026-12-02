@@ -11,7 +11,7 @@ if (!isset($amp_conf['AMPEXTERNPACKAGES']) || ($amp_conf['AMPEXTERNPACKAGES'] !=
 } else {
 	define('EXTERNAL_PACKAGE_MANAGEMENT', 1);
 }
-// Tlania T3.2: sin repositorio de módulos (MODULE_REPO vacío, el valor por defecto) la
+// Sin repositorio de módulos (MODULE_REPO vacío, el valor por defecto) la
 // consulta en línea está desactivada: los módulos se actualizan con apt.
 define('MODULE_REPO_DISABLED', trim((string)$amp_conf['MODULE_REPO']) === '');
 

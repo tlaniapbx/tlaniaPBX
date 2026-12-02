@@ -1,9 +1,9 @@
 /*
- * Tlania checkbox style for tlaniaPBX admin pages (label.is-checkbox).
- * Original code of the Tlania project (replaces an unlicensed copy, T6.11);
- * licensed like tlaniaPBX itself (see LICENSE and NOTICE).
+ * Estilo de casilla de Tlania para las páginas de administración de tlaniaPBX (label.is-checkbox).
+ * Código original del proyecto Tlania (reemplaza una copia sin licencia);
+ * con la misma licencia que tlaniaPBX (véanse LICENSE y NOTICE).
  *
- * Markup used by the modules:
+ * Marcado que usan los módulos:
  *   <label class="is-checkbox is-small is-info is-rounded">
  *     <input type="checkbox">
  *     <span class="icon is-small checkmark"><i class="fa fa-check"></i></span>

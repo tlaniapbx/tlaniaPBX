@@ -1,6 +1,6 @@
 <?php
 
-// Tlania T3.9: sitio público del proyecto (logos, pie de página, bienvenida). Un solo lugar; lo fija T11.
+// Sitio público del proyecto (logos, pie de página, bienvenida). Un solo lugar; se fija al publicar la versión.
 defined('TLANIAPBX_PROJECT_URL') || define('TLANIAPBX_PROJECT_URL', 'https://github.com/tlaniapbx/tlania-distro');
 
 /** Destino de un logo (BRAND_IMAGE_TLANIAPBX_LINK_LEFT/FOOT): el valor del ajuste, o el sitio del
@@ -12,7 +12,7 @@ function ipbx_brand_link($key) {
     return ($v === '') ? TLANIAPBX_PROJECT_URL : $v;
 }
 
-// Tlania T6.11: sección 13 de la AGPL-3.0. Cinco módulos (callforward, iaxsettings, managersettings,
+// Sección 13 de la AGPL-3.0. Cinco módulos (callforward, iaxsettings, managersettings,
 // sipsettings, userman) son AGPL-3.0 y están modificados, así que cada página ofrece a sus usuarios
 // el código fuente correspondiente: el repositorio público y la versión exacta del paquete, en el pie.
 defined('TLANIAPBX_SOURCE_URL') || define('TLANIAPBX_SOURCE_URL', 'https://github.com/tlaniapbx/tlaniaPBX');
@@ -702,7 +702,7 @@ function file_get_contents_url($file_url) {
  * esta función para generar un array de URLs para todos los REPOs configurados
  * (MODULE_REPO, separados por comas). Sin repositorio configurado (el valor por
  * defecto en Tlania: los módulos se actualizan con apt) devuelve un array vacío.
- * Tlania T3.2: ya no se agregan parámetros de identificación (installid,
+ * Ya no se agregan parámetros de identificación (installid,
  * firstinstall, type, brandid, versiones, cantidad de usuarios); $add_options se
  * conserva solo por compatibilidad de la firma.
  * @author Philippe Lindheimer

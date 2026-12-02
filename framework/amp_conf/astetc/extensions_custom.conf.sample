@@ -1,28 +1,28 @@
-; This file contains example extensions_custom.conf entries.
-; extensions_custom.conf should be used to include customizations
-; to AMP's Asterisk dialplan.
+; Este archivo contiene entradas de ejemplo para extensions_custom.conf.
+; extensions_custom.conf debe usarse para incluir personalizaciones
+; en el plan de marcado de Asterisk de AMP.
 
-; Extensions in AMP have access to the 'from-internal' context.
-; The context 'from-internal-custom' is included in 'from-internal' by default
+; Las extensiones en AMP tienen acceso al contexto 'from-internal'.
+; El contexto 'from-internal-custom' se incluye en 'from-internal' de forma predeterminada
 
 [from-internal-custom]				
-exten => 1234,1,Playback(demo-congrats)		; extensions can dial 1234
+exten => 1234,1,Playback(demo-congrats)		; las extensiones pueden marcar 1234
 exten => 1234,2,Hangup()
 exten => h,1,Hangup()
-include => custom-recordme			; extensions can also dial 5678 
+include => custom-recordme			; las extensiones también pueden marcar 5678 
 include => weather-wakeup
 include => calendar-event
 include => conferences
 include => agentlogin
 
-; custom-count2four,s,1 can be used as a custom target for
-; a Digital Receptionist menu or a Ring Group
+; custom-count2four,s,1 puede usarse como destino personalizado de
+; un menú de Recepcionista Digital o de un Grupo de Timbrado
 [custom-count2four]		
 exten => s,1,SayDigits(1234)
 exten => s,2,Hangup
 
-; custom-recordme,5678,1 can be used as a custom target for
-; a Digital Receptionist menu or a Ring Group
+; custom-recordme,5678,1 puede usarse como destino personalizado de
+; un menú de Recepcionista Digital o de un Grupo de Timbrado
 [custom-recordme]
 exten => 5678,1,Wait(2)
 exten => 5678,2,Record(/tmp/asterisk-recording:gsm)
@@ -31,7 +31,7 @@ exten => 5678,4,Playback(/tmp/asterisk-recording)
 exten => 5678,5,Wait(2)
 exten => 5678,6,Hangup 
 
-; This macro is for dev purposes and just dumps channel/app variables.  Useful when designing new contexts.
+; Este macro es para desarrollo y solo vuelca las variables de canal/aplicación. Útil al diseñar contextos nuevos.
 [macro-dumpvars]
 exten => s,1,Noop(ACCOUNTCODE=${ACCOUNTCODE})
 exten => s,2,Noop(ANSWEREDTIME=${ANSWEREDTIME})
@@ -87,7 +87,7 @@ exten => 9999,n,Playback(minutes)
 exten => 9999,n,Hangup
  
 [conferences]
-;Used by cbEnd script to play end of conference warning
+;Lo usa el script cbEnd para reproducir el aviso de fin de conferencia
 exten => 5555,1,Answer
 exten => 5555,n,Wait(3)
 exten => 5555,n,CBMysql()

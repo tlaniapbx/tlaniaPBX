@@ -58,13 +58,13 @@ require_once($dirname . '/libraries/featurecodes.functions.php');
 //helpers de GUI específicos de tlaniapbx
 require_once($dirname . '/helpers/tlaniapbx_helpers.php');
 
-//stand-ins for the CodeIgniter framework that the CodeIgniter helpers call
+//sustitutos del framework CodeIgniter que invocan los helpers de CodeIgniter
 require_once($dirname . '/helpers/ci_compat.php');
 
 //helpers html generales
 require_once($dirname . '/helpers/html_helper.php');
 
-//generación de formularios (the Tlania overrides go first: upstream defines each function only if it does not exist)
+//generación de formularios (las sobrescrituras de Tlania van primero: el origen define cada función solo si no existe)
 require_once($dirname . '/helpers/tlania_form_overrides.php');
 require_once($dirname . '/helpers/form_helper.php');
 

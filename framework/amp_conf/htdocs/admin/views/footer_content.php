@@ -28,7 +28,7 @@ $html .= __('TlaniaPBX') . ' ' . $version . ' ' . __('is licensed under the')
 		. '<a href="http://www.gnu.org/copyleft/gpl.html" target="_blank"> GPL</a>' . br();
 $html .= 'Copyright&copy; 2004-'.date('Y',time());
 
-// Sección 13 de la AGPL-3.0: el código fuente de la versión que corre, en cada página (Tlania T6.11)
+// Sección 13 de la AGPL-3.0: el código fuente de la versión que corre, en cada página
 $html .= br() . tlaniapbx_source_offer_html($version);
 
 
