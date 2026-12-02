@@ -243,7 +243,7 @@ got=$(env TLANIA_SCRIPTLET_TEST=1 TLANIA_TEST_ROOT="$tmp/empty" PATH="$tmp/pbin:
 [ "$got" = rc=0 ]
 check "postinst configure: no /etc/dahdi or /etc/wanpipe, nothing happens" $? "$got"
 
-# --- envoltorio dahdi-service (DAHDIEXEC por defecto, T14.7) ------------------------------
+# --- envoltorio dahdi-service (DAHDIEXEC por defecto) ------------------------------
 wrapper="${IPBX_TEST_DAHDI_SERVICE:-$here/../../dahdiconfig/bin/dahdi-service}"
 layer=$(cd "$here/../../.." && pwd)/tlania-config_helpers
 PSH=$layer/platform/platform.sh

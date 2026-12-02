@@ -3,7 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Verificación en vivo de TD-17: un fax real (SendFAX -> ReceiveFAX sobre canales Local) cuyo
+# Verificación en vivo del módulo fax: un fax real (SendFAX -> ReceiveFAX sobre canales Local) cuyo
 # caller-ID lleva sintaxis de shell debe llegar a fax2mail.php sin ejecutarla.
 # Temporal: instala el módulo fax de tlaniaPBX desde el árbol del repo, habilita fax
 # para 7902 y añade [td17-src] a extensions_custom.conf; todo se deshace al salir.
