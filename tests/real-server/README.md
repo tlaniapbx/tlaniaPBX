@@ -71,8 +71,9 @@ Orden de la batería (el predeterminado de `vm.sh`): `setup 00 01 02 03 04 05 06
 | 10 | Plataforma (`10_platform.sh`): imprime `systemctl --failed` y exige 0 unidades fallidas y estado `running`; 0 rechazos nuevos del control de acceso obligatorio desde la marca de la etapa 00 (EL: SELinux enforcing y AVC/USER_AVC en `audit.log`; Debian: AppArmor habilitado, resumen de modos de `aa-status`, registros `apparmor="DENIED"` en `journalctl -k` y, si auditd está instalado, en `/var/log/audit/audit.log`, agrupados por perfil y operación); directorios del sistema propiedad de root |
 | 09 | Limpieza: detiene todos los SIPp de la batería (`sipp_stop_all`, también los UAS de `uas_start`, que corren desde `t45/w` con `-timeout 1200s`), borra todo lo GUITEST por la GUI y verifica que no quede nada |
 
-**Prueba de fax, aparte:** `install_amp` no instalaba entonces el módulo `fax`. `fax_td17.sh <árbol tlaniaPBX>`
-(como root en el servidor, con las extensiones GUITEST de la etapa 01) lo instala temporalmente,
+**Prueba de fax, aparte:** `install_amp` instala hoy el módulo `fax`; el paso de instalación del script es un
+rodeo de cuando no lo instalaba. `fax_td17.sh <árbol tlaniaPBX>`
+(como root en el servidor, con las extensiones GUITEST de la etapa 01) lo instala temporalmente si falta,
 manda un fax real (SendFAX → ReceiveFAX por canales Local) con un identificador de llamada que
 contiene `$(...)` y comillas invertidas, y comprueba que `fax2mail.php` corre sin ejecutar nada;
 al salir deja todo como estaba. Lee el log de correo de la plataforma (`/var/log/mail.log` en
