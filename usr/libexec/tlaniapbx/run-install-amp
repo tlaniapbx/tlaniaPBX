@@ -3,21 +3,21 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# run-install-amp: runs install_amp once the whole dpkg run is configured. Called, as root,
-# by "postinst triggered" of tlaniapbx through its self trigger tlaniapbx-install-amp
-# (postinst configure only activates it), so every package of the same run is already
-# configured (the hooks of tlania-pbx included), as the RPM %posttrans guaranteed.
-# install_amp needs a running Asterisk and MariaDB. Otherwise (image build, installer, services
-# stopped, or install_amp failed) it is deferred to first boot with the /installamp marker:
-# tlania-firstboot runs it then. Idempotent: --installdb only loads the schema into an empty
-# asterisk database. install_amp compiles the .po files into the asterisk-owned web root,
-# never into the root-owned /usr/src/tlaniaPBX. Always exits 0: a failure never leaves
-# tlaniapbx half-configured, the marker keeps it for the next boot.
-# dpkg runs this as root in the caller's environment: the path seams of
-# tests/install_amp_posttrans_test.sh are honoured only with TLANIA_SCRIPTLET_TEST=1.
-# The MariaDB root password reaches install_amp only, on its own environment: an inherited
-# value is dropped here, before anything runs, so sip2pjsip (as asterisk) and the
-# post-install-amp hooks (they load PHP from the asterisk-writable web root) never get it.
+# run-install-amp: ejecuta install_amp una vez que toda la ejecución de dpkg está configurada. Lo
+# invoca, como root, "postinst triggered" de tlaniapbx mediante su disparador propio
+# tlaniapbx-install-amp (postinst configure solo lo activa), de modo que cada paquete de la misma
+# ejecución ya está configurado (incluidos los ganchos de tlania-pbx), como garantizaba %posttrans
+# de RPM. install_amp necesita Asterisk y MariaDB en ejecución. De lo contrario (construcción de
+# imagen, instalador, servicios detenidos o fallo de install_amp) se difiere al primer arranque con
+# la marca /installamp: tlania-firstboot lo ejecuta entonces. Es idempotente: --installdb solo carga
+# el esquema en una base de datos asterisk vacía. install_amp compila los archivos .po dentro de la
+# raíz web propiedad de asterisk, nunca en /usr/src/tlaniaPBX, que es de root. Siempre termina con
+# código 0: un fallo nunca deja tlaniapbx a medio configurar, la marca lo conserva para el siguiente
+# arranque. dpkg lo ejecuta como root con el entorno de quien lo invoca: los puntos de sustitución
+# de tests/install_amp_posttrans_test.sh solo se respetan con TLANIA_SCRIPTLET_TEST=1. La
+# contraseña de root de MariaDB llega únicamente a install_amp, en su propio entorno: un valor
+# heredado se descarta aquí, antes de ejecutar cualquier cosa, para que sip2pjsip (como asterisk)
+# y los ganchos de post-install-amp (cargan PHP desde la raíz web escribible por asterisk) nunca la reciban.
 unset IPBX_INSTALL_DBPASS MYSQL_ROOTPWD
 if [ "${TLANIA_SCRIPTLET_TEST:-}" = 1 ]; then
     IPBX_SRC=${IPBX_SRC:-/usr/src/tlaniaPBX}
@@ -36,7 +36,7 @@ ipbx_defer() {
 }
 if ! pgrep -x asterisk >/dev/null 2>&1; then
     ipbx_defer "asterisk is not running"
-# MariaDB >= 10.5 runs as mariadbd; older servers as mysqld
+# MariaDB >= 10.5 se ejecuta como mariadbd; los servidores más antiguos, como mysqld
 elif ! pgrep -x 'mariadbd|mysqld' >/dev/null 2>&1; then
     echo "asterisk is up and running"
     ipbx_defer "mariadb is not running"
@@ -45,10 +45,10 @@ else
     echo "mariadb is up and running"
     echo "perform installation"
     ipbx_pw=$(sed -n 's/^mysqlrootpwd=//p' "$TLANIA_CONF" 2>/dev/null | head -n 1)
-    # The password goes in IPBX_INSTALL_DBPASS on install_amp's own environment only (never
-    # exported, so nothing run later inherits it), and only when there is one: a --dbpass
-    # argument would show in ps. stdin from /dev/null: a dpkg frontend's terminal is never
-    # prompted (--scripted).
+        # La contraseña va en IPBX_INSTALL_DBPASS solo en el entorno propio de install_amp (nunca se
+        # exporta, para que nada que se ejecute después la herede) y solo cuando existe: un argumento
+        # --dbpass se vería en ps. stdin desde /dev/null: nunca se solicita nada en la terminal de un
+        # frontend de dpkg (--scripted).
     if [ -n "$ipbx_pw" ]; then
         IPBX_INSTALL_DBPASS=$ipbx_pw "$IPBX_SRC/framework/install_amp" \
             --dbuser=root --installdb --scripted --language=en </dev/null
@@ -59,19 +59,19 @@ else
     unset ipbx_pw
     if [ "$ipbx_rc" = 0 ]; then
         rm -f "$IPBX_MARKER"
-        # Asterisk 21+ has no chan_sip: devices still stored as tech=sip (an upgraded or restored
-        # Tlania) get no endpoint. sip2pjsip --upgrade logs the dry run in
-        # /var/log/asterisk/sip2pjsip-<date>.log, converts only when there is something to convert
-        # and leaves skipped ids on the dashboard; a second run does nothing. Never fails the
-        # package.
-        # setsid -w: detached from the caller's controlling terminal (asterisk-writable code
-        # must not reach root's terminal: TIOCSTI), with its exit status (install_as_user_command)
+                # Asterisk 21+ no tiene chan_sip: los dispositivos que aún están guardados con tech=sip (en un
+                # Tlania actualizado o restaurado) quedan sin endpoint. sip2pjsip --upgrade registra la
+                # simulación en /var/log/asterisk/sip2pjsip-<fecha>.log, convierte solo cuando hay algo que
+                # convertir y deja los ids omitidos en el panel; una segunda ejecución no hace nada. Nunca
+                # hace fallar el paquete.
+                # setsid -w: desacoplado de la terminal de control de quien invoca (el código escribible por
+                # asterisk no debe llegar a la terminal de root: TIOCSTI), conservando su código de salida (install_as_user_command)
         if [ -x "$IPBX_SIP2PJSIP" ]; then
             setsid -w runuser -u asterisk -- "$IPBX_SIP2PJSIP" --upgrade \
                 || echo "sip2pjsip --upgrade failed: see /var/log/asterisk/sip2pjsip-*.log"
         fi
-        # hooks of other packages that need the web root install_amp just created (the SSO
-        # file of tlania-pbx, whose postinst ran before it existed); never fails the package
+                # ganchos de otros paquetes que necesitan la raíz web que install_amp acaba de crear (el archivo
+                # SSO de tlania-pbx, cuyo postinst se ejecutó antes de que existiera); nunca hace fallar el paquete
         if [ -x "$IPBX_POST_HOOKS" ]; then
             "$IPBX_POST_HOOKS" || echo "post-install-amp hooks failed"
         fi

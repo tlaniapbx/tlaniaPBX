@@ -1,27 +1,27 @@
 #!/bin/sh
-# postrm of tlaniapbx (T15.4a; R4, D40). remove and upgrade keep everything: the asterisk and
-# asteriskcdrdb databases, /etc/asterisk and every file install_amp generated (the cron
-# conffile stays until purge but does nothing once the package is gone).
-# purge removes what this package created and no other package owns:
-#   - the /installamp marker (install_amp deferred to the first boot);
-#   - the code install_amp deployed from /usr/src/tlaniaPBX: the web admin tree
-#     /var/www/html/admin, AMPBIN /var/lib/asterisk/bin and /usr/sbin/amportal;
-#   - the install state install_amp keeps in /usr/src/tlaniaPBX (installed-config.md5 and an
-#     empty admin/modules directory, which keep that tree after remove);
-#   - its logs /var/log/asterisk/tlaniapbx.log* and tlaniapbx_dbug;
-#   - the "ID=tlaniapbx_*" jobs it wrote in the crontab of asterisk (they run AMPBIN scripts);
-# and keeps the data and what reaches it: both databases, their credentials
-# (/etc/tlaniapbx.conf, /etc/amportal.conf), /etc/asterisk, sounds, AGI scripts (agi-bin is a
-# directory of tlania-asterisk), recordings, voicemail and the ODBC DSNs in /etc/odbc.ini (a
-# unixodbc-common file). A reinstall finds them intact; after its install_amp the hook
-# post-install-amp.d/20-tlaniapbx-backup-cron writes the backup cron lines again from the kept
-# backup rows.
-# The deployed trees are writable by asterisk: root never walks them (a link planted there
-# would redirect root); asterisk empties them and root only removes the empty directory.
-# Nothing else is assumed installed here (R4): literal paths, command -v guards.
+# postrm de tlaniapbx. remove y upgrade conservan todo: las bases de datos asterisk y
+# asteriskcdrdb, /etc/asterisk y cada archivo que generó install_amp (el conffile de cron
+# permanece hasta purge, pero no hace nada una vez que el paquete ya no está).
+# purge elimina lo que este paquete creó y que ningún otro paquete posee:
+#   - la marca /installamp (install_amp diferido al primer arranque);
+#   - el código que install_amp desplegó desde /usr/src/tlaniaPBX: el árbol de administración
+#     web /var/www/html/admin, AMPBIN /var/lib/asterisk/bin y /usr/sbin/amportal;
+#   - el estado de instalación que install_amp conserva en /usr/src/tlaniaPBX (installed-config.md5
+#     y un directorio admin/modules vacío, que mantienen ese árbol después de remove);
+#   - sus bitácoras /var/log/asterisk/tlaniapbx.log* y tlaniapbx_dbug;
+#   - las tareas "ID=tlaniapbx_*" que escribió en el crontab de asterisk (ejecutan scripts de AMPBIN);
+# y conserva los datos y lo que depende de ellos: ambas bases de datos, sus credenciales
+# (/etc/tlaniapbx.conf, /etc/amportal.conf), /etc/asterisk, los sonidos, los scripts AGI (agi-bin es
+# un directorio de tlania-asterisk), las grabaciones, el correo de voz y los DSN de ODBC en
+# /etc/odbc.ini (un archivo de unixodbc-common). Una reinstalación los encuentra intactos; después
+# de su install_amp, el gancho post-install-amp.d/20-tlaniapbx-backup-cron vuelve a escribir las
+# líneas de cron de respaldos a partir de los registros de respaldo conservados.
+# Los árboles desplegados son escribibles por asterisk: root nunca los recorre (un enlace
+# colocado ahí redirigiría a root); asterisk los vacía y root solo elimina el directorio vacío.
+# No se supone nada más instalado aquí: rutas literales y protecciones con command -v.
 set -e
 
-# drop_tree <dir>: empties an asterisk-writable tree as asterisk, then removes the directory
+# drop_tree <dir>: vacía un árbol escribible por asterisk como asterisk y luego elimina el directorio
 drop_tree() {
     if [ -L "$1" ] || [ ! -d "$1" ]; then
         return 0
@@ -41,11 +41,11 @@ case "$1" in
         rm -f /installamp
         drop_tree /var/www/html/admin
         drop_tree /var/lib/asterisk/bin
-        # /usr/sbin is root-only: root removes the copy install_amp wrote there
+        # /usr/sbin es exclusivo de root: root elimina la copia que escribió install_amp
         if [ -f /usr/sbin/amportal ] && ! dpkg-query -S /usr/sbin/amportal >/dev/null 2>&1; then
             rm -f /usr/sbin/amportal
         fi
-        # install state inside the package tree (root-only directories)
+        # estado de instalación dentro del árbol del paquete (directorios exclusivos de root)
         rm -f /usr/src/tlaniaPBX/framework/upgrades/installed-config.md5
         for dir in /usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/modules \
                    /usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin /usr/src/tlaniaPBX/framework/amp_conf/htdocs \
@@ -53,11 +53,11 @@ case "$1" in
                    /usr/src/tlaniaPBX/framework /usr/src/tlaniaPBX; do
             rmdir "$dir" 2>/dev/null || true
         done
-        # logs in the asterisk-writable /var/log/asterisk: removed as asterisk
+        # bitácoras en /var/log/asterisk, escribible por asterisk: se eliminan como asterisk
         if command -v runuser >/dev/null && getent passwd asterisk >/dev/null && [ -d /var/log/asterisk ]; then
             runuser -u asterisk -- find /var/log/asterisk -maxdepth 1 \( -name 'tlaniapbx.log*' -o -name tlaniapbx_dbug \) -delete 2>/dev/null || true
         fi
-        # cron jobs tlaniaPBX wrote for asterisk; every other line of that crontab is kept
+        # tareas de cron que tlaniaPBX escribió para asterisk; las demás líneas de ese crontab se conservan
         if command -v crontab >/dev/null && getent passwd asterisk >/dev/null \
            && crontab -l -u asterisk 2>/dev/null | grep -q 'ID=tlaniapbx_'; then
             crontab -l -u asterisk | grep -v 'ID=tlaniapbx_' | crontab -u asterisk - || true

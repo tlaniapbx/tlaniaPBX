@@ -1,20 +1,22 @@
 #!/bin/sh
-# postinst of tlaniapbx (T15.4a; R4; packaging guide 6.6). install_amp writes the asterisk and
-# asteriskcdrdb databases, /etc/asterisk and the web root, and needs every package of the same
-# dpkg run configured first (the RPM %posttrans guarantee: e.g. the post-install-amp.d hook of
-# tlania-pbx). So configure only activates the self trigger tlaniapbx-install-amp, and dpkg
-# runs "triggered" once, after the other packages of the run are configured.
-# Nothing here edits a file of another package.
+# postinst de tlaniapbx. install_amp escribe las bases de datos asterisk y asteriskcdrdb,
+# /etc/asterisk y la raíz web, y requiere que todos los paquetes de la misma ejecución de dpkg
+# estén configurados antes (la garantía de %posttrans de RPM; por ejemplo, el gancho
+# post-install-amp.d de tlania-pbx). Por eso configure solo activa el disparador propio
+# tlaniapbx-install-amp, y dpkg ejecuta "triggered" una vez, cuando los demás paquetes de la
+# ejecución ya están configurados.
+# Nada de lo que sigue modifica archivos de otro paquete.
 set -e
 
-# Up to 2.12.0.34 "tlaniapbx_engine chown" ran chown -R to the web user on /etc/dahdi and
-# /etc/wanpipe. Root acts on their content (modprobe reads /etc/dahdi/modules; the udev scripts
-# of dahdi source /etc/dahdi/init.conf as shell code; wanrouter reads /etc/wanpipe), so give
-# root back both trees, except /etc/dahdi/system.conf: the dahdiconfig hook hands that one file
-# to asterisk (chown -h), and the engine chown that install_amp runs from the trigger below
-# re-applies it. find -P never follows a link, chown -h changes the link itself, and -exec \;
-# runs in pre-order, so a directory is root's before its entries are visited. Idempotent.
-# TLANIA_TEST_ROOT (a fake root) is honoured only with TLANIA_SCRIPTLET_TEST=1
+# Hasta la versión 2.12.0.34, "tlaniapbx_engine chown" ejecutaba chown -R al usuario web sobre
+# /etc/dahdi y /etc/wanpipe. Root actúa sobre su contenido (modprobe lee /etc/dahdi/modules; los
+# scripts udev de dahdi cargan /etc/dahdi/init.conf como código de shell; wanrouter lee
+# /etc/wanpipe), por lo que se devuelven ambos árboles a root, excepto /etc/dahdi/system.conf: el
+# gancho de dahdiconfig entrega ese único archivo a asterisk (chown -h) y el chown del motor que
+# install_amp ejecuta desde el disparador siguiente lo vuelve a aplicar. find -P nunca sigue un
+# enlace, chown -h cambia el enlace mismo y -exec \; se ejecuta en preorden, de modo que un
+# directorio ya es de root antes de visitar sus entradas. Es idempotente.
+# TLANIA_TEST_ROOT (una raíz simulada) solo se respeta con TLANIA_SCRIPTLET_TEST=1
 # (framework/tests/dahdiconfig_hook_test.sh).
 dahdi_config_to_root() {
     etc_root=
@@ -36,16 +38,16 @@ dahdi_config_to_root() {
 case "$1" in
     configure)
         dahdi_config_to_root
-        # first install ($2 empty) and every upgrade or reinstall, as the RPM %posttrans did
+        # primera instalación ($2 vacío) y cada actualización o reinstalación, como hacía %posttrans de RPM
         dpkg-trigger --no-await tlaniapbx-install-amp
         ;;
 
     triggered)
-        # $2: the names of the triggers that fired, separated by spaces
+        # $2: los nombres de los disparadores activados, separados por espacios
         for trigger in $2; do
             if [ "$trigger" = tlaniapbx-install-amp ]; then
-                # Asterisk and MariaDB running: install_amp; otherwise the /installamp marker
-                # for the first boot. Always exits 0.
+                # Asterisk y MariaDB en ejecución: install_amp; de lo contrario, la marca /installamp
+                # para el primer arranque. Siempre termina con código 0.
                 /usr/libexec/tlaniapbx/run-install-amp
             fi
         done

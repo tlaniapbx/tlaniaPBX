@@ -20,7 +20,7 @@ case $1 in
     start|stop|restart|reload|status) ;;
     *) usage ;;
 esac
-# as root only the installed platform data file counts
+# como root solo cuenta el archivo de datos de plataforma instalado
 [ "$(id -u)" -eq 0 ] && unset TLANIA_PLATFORM_FILE
 # shellcheck source=/dev/null
 . /usr/share/tlania/platform.sh || exit 2

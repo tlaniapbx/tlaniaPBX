@@ -3,14 +3,14 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# 90-tlania-module-sync: post-install-amp hook of tlaniapbx (run as root, after a successful
-# install_amp, by run-install-amp and by tlania-firstboot). In one dpkg run the tlania-framework
-# trigger is processed before the tlaniapbx-install-amp trigger, so a module whose SQL needs
-# an account that install_amp creates (asteriskuser) stays pending in that pass. Running the
-# framework module pass again here applies it in the same run (and at first boot when
-# install_amp was deferred). Nothing happens when tlania-framework is not installed; the pass
-# is idempotent and never fails the caller.
-# The seam TLANIA_MODULE_SYNC is honoured only with TLANIA_SCRIPTLET_TEST=1
+# 90-tlania-module-sync: gancho post-install-amp de tlaniapbx (se ejecuta como root, después de un
+# install_amp exitoso, por run-install-amp y por tlania-firstboot). En una misma ejecución de dpkg,
+# el disparador de tlania-framework se procesa antes que el de tlaniapbx-install-amp, así que un
+# módulo cuyo SQL necesita una cuenta que install_amp crea (asteriskuser) queda pendiente en esa
+# pasada. Volver a ejecutar aquí la pasada de módulos del framework lo aplica en la misma ejecución
+# (y en el primer arranque cuando install_amp se difirió). No ocurre nada cuando tlania-framework
+# no está instalado; la pasada es idempotente y nunca hace fallar a quien la invoca.
+# El punto de sustitución TLANIA_MODULE_SYNC solo se respeta con TLANIA_SCRIPTLET_TEST=1
 # (tests/post_install_amp_test.sh).
 set -u
 SYNC=/usr/sbin/tlania-module-sync

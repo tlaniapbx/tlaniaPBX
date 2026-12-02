@@ -1,13 +1,13 @@
 #!/usr/bin/make -f
-# tlaniapbx: PHP, Perl and shell sources; nothing to compile. The repository tests run in CI
-# (.github/ci/deb13.sh), never during the package build.
+# tlaniapbx: fuentes PHP, Perl y shell; no hay nada que compilar. Las pruebas del repositorio se
+# ejecutan en CI (.github/ci/deb13.sh), nunca durante la construcción del paquete.
 
 PKG := debian/tlaniapbx
 SRC := $(PKG)/usr/src/tlaniaPBX
 VERSION := $(shell dpkg-parsechangelog -S Version)
-# install_amp reads the whole repository tree (modules, framework) from /usr/src/tlaniaPBX, as
-# the RPM did (cp -a *: top-level dotfiles excluded). Not part of it: the packaging itself and
-# usr/, the sources of the files installed under /usr/libexec below.
+# install_amp lee todo el árbol del repositorio (módulos, framework) desde /usr/src/tlaniaPBX,
+# como hacía el RPM (cp -a *: sin los archivos ocultos de nivel superior). No forman parte de él:
+# el empaquetado mismo y usr/, las fuentes de los archivos instalados en /usr/libexec más abajo.
 TREE := $(filter-out debian usr ci-out,$(wildcard *))
 
 %:
@@ -19,27 +19,28 @@ override_dh_auto_build override_dh_auto_test:
 execute_after_dh_install:
 	install -d $(SRC)
 	cp -a $(TREE) $(SRC)/
-	# exact package version for the source offer in the GUI footer (AGPL-3.0 section 13)
+	# versión exacta del paquete para la oferta de código fuente en el pie de la GUI (AGPL-3.0, sección 13)
 	echo '$(VERSION)' > $(SRC)/PACKAGE-VERSION
-	# per-host install state (install_amp writes it), never packaged
+	# estado de instalación por equipo (lo escribe install_amp); nunca se empaqueta
 	rm -f $(SRC)/framework/upgrades/installed-config.md5
-	# git attributes and placeholders of the repository are not part of the program
+	# los atributos de git y los marcadores de posición del repositorio no forman parte del programa
 	find $(SRC) \( -name .gitattributes -o -name .gitignore -o -name .gitkeep \) -delete
 
-# /etc/cron.hourly/tlaniaPBX keeps its name: run-parts of /etc/crontab (without --lsbsysinit)
-# accepts mixed case (packaging guide 9 row 15)
+# /etc/cron.hourly/tlaniaPBX conserva su nombre: run-parts de /etc/crontab (sin --lsbsysinit)
+# acepta mayúsculas y minúsculas
 override_dh_installcron:
 	dh_installcron --name=tlaniaPBX
 
-# the staging tree holds a copy of the repository tests; remove it once the .deb is built so that
-# a test run over the source tree (.github/ci/deb13.sh) does not find a second copy
+# el árbol temporal contiene una copia de las pruebas del repositorio; se elimina una vez
+# construido el .deb para que una ejecución de pruebas sobre el árbol de fuentes
+# (.github/ci/deb13.sh) no encuentre una segunda copia
 execute_after_dh_builddeb:
 	rm -rf $(PKG)
 
-# root-owned copies that amportal and the first boot run as root (never the asterisk-writable
-# AMPBIN copies); dh_fixperms keeps them, this states the mode
+# copias propiedad de root que amportal y el primer arranque ejecutan como root (nunca las copias
+# de AMPBIN escribibles por asterisk); dh_fixperms las conserva, aquí se declara el modo
 execute_after_dh_fixperms:
 	chmod 0755 $(PKG)/usr/libexec/tlaniapbx/*
 	chmod 0755 $(PKG)/usr/share/tlania/post-install-amp.d/*
-	# included, never executed (no interpreter line)
+	# se incluye, nunca se ejecuta (no tiene línea de intérprete)
 	chmod 0644 $(SRC)/framework/libtlaniapbx.install.php $(SRC)/tests/real-server/lib.sh

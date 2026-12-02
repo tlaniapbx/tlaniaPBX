@@ -1,22 +1,22 @@
-# Vendored third-party code listed in THIRD_PARTY.md and debian/copyright (packaging guide 8.1,
-# "bundled libraries"): install_amp copies the tree into the web root, which loads these exact
-# versions by relative URL/path; the Debian libjs-*/php-* packages are not served from there.
+# Código de terceros incluido, listado en THIRD_PARTY.md y debian/copyright ("bibliotecas
+# embebidas"): install_amp copia el árbol a la raíz web, que carga estas versiones exactas por URL o
+# ruta relativa; los paquetes libjs-*/php-* de Debian no se sirven desde ahí.
 embedded-javascript-library please use libjs-codemirror [usr/src/tlaniaPBX/tts/assets/*]
 embedded-javascript-library please use libjs-jquery [usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/assets/js/jquery-*.min.js]
 embedded-javascript-library please use libjs-jquery-cookie [usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/assets/js/jquery.cookie.js]
 embedded-javascript-library please use libjs-jquery-form [usr/src/tlaniaPBX/*/assets/js/jquery.form.js]
 embedded-php-library please use php-php-gettext [usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/libraries/streams.php]
 embedded-php-library please use phpsysinfo [usr/src/tlaniaPBX/dashboard/phpsysinfo/class.Linux.inc.php]
-# Vendored SweetAlert2 11.4.23 (THIRD_PARTY.md): the YouTube iframe is an optional feature of the
-# library that the PBX pages never call; tests/no_external_endpoints_test.sh pins the endpoints.
+# SweetAlert2 11.4.23 incluido (THIRD_PARTY.md): el iframe de YouTube es una función opcional de la
+# biblioteca que las páginas de la PBX nunca invocan; tests/no_external_endpoints_test.sh fija los endpoints.
 privacy-breach-generic * [usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/assets/js/sweetalert2.min.js]
-# Asterisk prompts in signed linear format (.sln), copied to the sounds directory by install_amp;
-# not Visual Studio solution files.
+# Mensajes de Asterisk en formato lineal con signo (.sln), copiados al directorio de sonidos por
+# install_amp; no son archivos de solución de Visual Studio.
 windows-devel-file-in-package [usr/src/tlaniaPBX/*/sounds/*.sln]
-# The hourly scheduler is a cron.hourly script as on every Tlania release (cron is a dependency of
-# the framework and of this package); it runs as asterisk through runuser and exits when the
-# package is removed. Moving it to a systemd timer is a behaviour change outside T15.4a.
+# El programador por hora es un script de cron.hourly, como en todas las versiones de Tlania (cron es
+# una dependencia del framework y de este paquete); se ejecuta como asterisk mediante runuser y termina
+# cuando el paquete se elimina. Cambiarlo a un temporizador de systemd es un cambio de comportamiento.
 missing-systemd-timer-for-cron-script [etc/cron.hourly/tlaniaPBX]
-# The lifecycle test only excludes /var/lib/dpkg from its file inventory (find -prune); it never
-# reads the dpkg database itself (it uses dpkg-query).
+# La prueba de ciclo de vida solo excluye /var/lib/dpkg de su inventario de archivos (find -prune);
+# nunca lee la base de datos de dpkg directamente (usa dpkg-query).
 uses-dpkg-database-directly [usr/src/tlaniaPBX/tests/upgrade/deb_upgrade_test.sh]
