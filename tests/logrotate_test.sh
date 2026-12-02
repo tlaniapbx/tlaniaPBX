@@ -3,16 +3,17 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# logrotate policy shipped by tlaniapbx (/etc/logrotate.d/tlaniapbx, source debian/tlaniapbx.logrotate).
+# política de logrotate distribuida por tlaniapbx (/etc/logrotate.d/tlaniapbx, fuente debian/tlaniapbx.logrotate).
 #
-# On the reference server /var/log/asterisk is 0775 asterisk:asterisk (group writable by a
-# group other than root): without a "su" directive logrotate refuses every log in it
-# ("parent directory has insecure permissions"), so tlaniapbx.log was never rotated.
-# The test runs "logrotate -d" against a fake tree with the same permissions. With the
-# sibling tlania-asterisk checkout present it also loads the Asterisk policy in the same
-# run, which must not list tlaniapbx.log a second time ("duplicate log entry").
-# Runs as any user (the directory check needs root: listed in .github/ci/asroot); SKIPs the
-# logrotate run when logrotate is not installed, except in CI (CI set), where that fails.
+# En el servidor de referencia /var/log/asterisk es 0775 asterisk:asterisk (escribible por un grupo
+# distinto de root): sin una directiva "su", logrotate rechaza todas las bitácoras de ese directorio
+# ("parent directory has insecure permissions"), por lo que tlaniapbx.log nunca se rotaba.
+# La prueba ejecuta "logrotate -d" sobre un árbol simulado con los mismos permisos. Con el checkout
+# hermano de tlania-asterisk presente, también carga en la misma ejecución la política de Asterisk,
+# que no debe listar tlaniapbx.log por segunda vez ("duplicate log entry").
+# Se ejecuta como cualquier usuario (la verificación del directorio requiere root: listada en
+# .github/ci/asroot); OMITE la ejecución de logrotate cuando no está instalado, salvo en CI (con CI
+# definido), donde eso es un fallo.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 lr=$here/../debian/tlaniapbx.logrotate
@@ -28,23 +29,23 @@ grep -qE '^[[:space:]]*create 0640 asterisk asterisk$' "$lr" && ok "create 0640 
 grep -qx '/var/log/asterisk/tlaniapbx.log {' "$lr" && ok "rotates /var/log/asterisk/tlaniapbx.log" \
     || bad "log path changed"
 
-# CI (CI or GITHUB_ACTIONS set; .github/ci/deps installs logrotate) must run it, never skip
+# CI (con CI o GITHUB_ACTIONS definidos; .github/ci/deps instala logrotate) debe ejecutarla, nunca omitirla
 in_ci() { [ -n "${CI:-}" ] || [ -n "${GITHUB_ACTIONS:-}" ]; }
 if ! command -v logrotate >/dev/null 2>&1; then
     if in_ci; then bad "logrotate not installed in CI (.github/ci/deps)"; else echo "SKIP logrotate not installed"; fi
     echo "pass=$pass fail=$fail"; [ "$fail" = 0 ]; exit
 fi
 
-# fake /var/log/asterisk like the VM: 0775 and a non-root group
+# /var/log/asterisk simulado como en la VM: 0775 y un grupo distinto de root
 d=$tmp/var/log/asterisk; mkdir -p "$d"; chmod 0755 "$tmp" "$tmp/var" "$tmp/var/log"; chmod 0775 "$d"
 for f in tlaniapbx.log full messages messages.log security queue_log mmlog; do echo x > "$d/$f"; done
 user=asterisk; group=asterisk
-# as root the real account when it exists; any other user can only "su" to itself
+# como root, la cuenta real cuando existe; cualquier otro usuario solo puede hacer "su" a sí mismo
 [ "$(id -u)" = 0 ] && getent passwd asterisk >/dev/null || { user=$(id -un); group=$(id -gn); }
 if [ "$(id -u)" = 0 ]; then
     if getent passwd asterisk >/dev/null; then chown -R asterisk:asterisk "$d"; else chgrp daemon "$d"; fi
 fi
-fake() { # <src> <dst>: same policy pointed at the fake tree and at an existing account
+fake() { # <src> <dst>: la misma política apuntando al árbol simulado y a una cuenta existente
     sed -e "s|/var/log/asterisk|$d|g" -e "s|su asterisk asterisk|su $user $group|" \
         -e "s|create 0640 asterisk asterisk|create 0640 $user $group|" "$1" > "$2"
 }
@@ -59,9 +60,9 @@ fi
 printf '%s\n' "$out" | grep -q "considering log $d/tlaniapbx.log" && ok "tlaniapbx.log considered" \
     || bad "tlaniapbx.log not considered"
 
-# control: the same file without su reproduces the error seen on the VM. logrotate checks
-# the directory only when it runs as root (as logrotate.service does): this test is listed
-# in .github/ci/asroot.
+# control: el mismo archivo sin su reproduce el error visto en la VM. logrotate verifica el
+# directorio solo cuando se ejecuta como root (como lo hace logrotate.service): esta prueba está
+# listada en .github/ci/asroot.
 if [ "$(id -u)" = 0 ]; then
     sed '/^[[:space:]]*su /d' "$tmp/conf/tlaniapbx.logrotate" > "$tmp/nosu"
     ctl=$(logrotate -d -s "$tmp/state2" "$tmp/nosu" 2>&1)
@@ -72,7 +73,7 @@ else
     else echo "SKIP control needs root (logrotate checks directory permissions only as root)"; fi
 fi
 
-# together with the Asterisk policy of tlania-asterisk (as in /etc/logrotate.d)
+# junto con la política de Asterisk de tlania-asterisk (como en /etc/logrotate.d)
 if [ -f "$ast" ]; then
     fake "$ast" "$tmp/conf/asterisk"
     both=$(logrotate -d -s "$tmp/state3" "$tmp/conf" 2>&1)

@@ -6,14 +6,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * FX-110: the DAHDI page shows new notices (root helper refusal/failure, DAHDICFG, MODPROBESKIP,
- * the "chown root:root" ownership notice, the tooltip of a module checkbox only root can enable).
- * Every literal msgid the page passes to __() or _() in the files below must be in the module's
- * template (.pot) and translated in the Spanish catalog, with the same printf conversions in the
- * same order, and with the paths and commands of the msgid left untranslated. The Spanish
- * catalog must compile with "msgfmt -c" (the package compiles it at install time).
+ * La página de DAHDI muestra avisos nuevos (rechazo o fallo del helper de root, DAHDICFG,
+ * MODPROBESKIP, el aviso de propiedad "chown root:root" y la sugerencia de una casilla de módulo que
+ * solo root puede habilitar). Cada msgid literal que la página pasa a __() o _() en los archivos
+ * siguientes debe estar en la plantilla (.pot) del módulo y traducido en el catálogo en español,
+ * con las mismas conversiones de printf en el mismo orden y con las rutas y los comandos del msgid
+ * sin traducir. El catálogo en español debe compilar con "msgfmt -c" (el paquete lo compila al instalar).
  *
- * Usage: php tests/dahdiconfig_i18n_test.php   (exit 1 on any FAIL)
+ * Uso: php tests/dahdiconfig_i18n_test.php   (termina con código 1 si hay algún FAIL)
  */
 error_reporting(E_ALL);
 $fails = 0;
@@ -26,7 +26,7 @@ function check($name, $ok, $detail = '')
 
 $root = dirname(__DIR__).'/dahdiconfig';
 $files = array('includes/dahdi_cards.class.php', 'views/dahdi_modules_settings.php');
-// msgids of FX-110 used outside the files above (sangoma.module's SANGOMA notice)
+// msgids de los avisos nuevos usados fuera de los archivos anteriores (el aviso SANGOMA de sangoma.module)
 $extra = array('The Tlania privileged helper (tlania-system) refused or failed: %s');
 $pot = "$root/i18n/dahdiconfig.pot";
 $es = "$root/i18n/es_ES/LC_MESSAGES/dahdiconfig.po";
@@ -36,7 +36,7 @@ function po_unquote($s)
     return stripcslashes(substr($s, 1, -1));
 }
 
-/* msgid => msgstr of a .po/.pot file (singular entries) */
+/* msgid => msgstr de un archivo .po/.pot (entradas en singular) */
 function po_entries($file)
 {
     $out = array(); $cur = NULL; $id = NULL; $str = '';
@@ -57,7 +57,7 @@ function po_entries($file)
     return $out;
 }
 
-/* literal msgids passed to __('...') / _("...") */
+/* msgids literales pasados a __('...') / _("...") */
 function source_msgids($src)
 {
     preg_match_all('/(?<![A-Za-z0-9_>:$])_{1,2}\(\s*(\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*")\s*\)/', $src, $m);
@@ -85,7 +85,7 @@ foreach ($files as $f) {
 $ids = array_values(array_unique($ids));
 check('found the msgids of the DAHDI page', count($ids) >= 10, count($ids).' msgids');
 
-/* the FX-110 notices are wrapped for translation */
+/* los avisos nuevos están envueltos para traducción */
 $class = file_get_contents("$root/includes/dahdi_cards.class.php");
 $view = file_get_contents("$root/views/dahdi_modules_settings.php");
 foreach (array(
@@ -107,7 +107,7 @@ foreach ($ids as $id) {
     $tr = $esE[$id];
     check("es_ES same printf conversions: $short", conversions($id) === conversions($tr),
         implode(' ', conversions($id)).' vs '.implode(' ', conversions($tr)));
-    // paths and commands stay as they are
+    // las rutas y los comandos se dejan tal cual
     preg_match_all('#(/[a-z][A-Za-z0-9_./-]*|chown root:root|tlania-system|dahdi_cfg|amportal chown)#', $id, $m);
     foreach (array_unique($m[1]) as $lit) {
         $lit = rtrim($lit, '.');
@@ -115,7 +115,7 @@ foreach ($ids as $id) {
     }
 }
 
-/* the catalog compiles (format checks included) */
+/* el catálogo compila (incluye las verificaciones de formato) */
 $msgfmt = trim((string)shell_exec('command -v msgfmt 2>/dev/null'));
 if ($msgfmt === '') {
     echo "SKIP: msgfmt -c (gettext not installed)\n";
