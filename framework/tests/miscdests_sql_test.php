@@ -10,8 +10,8 @@
  * prueba CRUD web del 2026-11-16): miscdests_get/del/update interpolaban $id, que proviene
  * del extdisplay de la petición, directamente en el SQL.
  *
- * Usage: php -d error_reporting=-1 framework/tests/miscdests_sql_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/miscdests_sql_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 error_reporting(E_ALL);
 $failures = 0;

@@ -16,8 +16,8 @@
 # run_as_asterisk se extrae de cada script y se ejecuta contra comandos simulados runuser,
 # su, setsid e id que registran su argv.
 #
-# Usage: bash framework/tests/root_layout_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/root_layout_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 amportal="$here/../amp_conf/sbin/amportal"

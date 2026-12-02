@@ -6,11 +6,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * debian/changelog (the RPM %changelog of tlaniaPBX.spec until 2.12.0-26; this test replaces
- * the check of its rpm macros): dpkg-parsechangelog reads every entry, the first Debian version
- * continues the RPM numbering (2.12.0-26 -> 2.12.0.27, decision D24), versions only go up,
- * the distribution is trixie (packaging guide R2) and the package is tlaniapbx.
- * Run: php framework/tests/spec_changelog_test.php
+ * debian/changelog (el %changelog de RPM de tlaniaPBX.spec hasta 2.12.0-26; esta prueba reemplaza
+ * la verificación de sus macros de rpm): dpkg-parsechangelog lee cada entrada, la primera versión de Debian
+ * continúa la numeración de RPM (2.12.0-26 -> 2.12.0.27), las versiones solo suben,
+ * la distribución es trixie y el paquete es tlaniapbx.
+ * Ejecución: php framework/tests/spec_changelog_test.php
  */
 $cl = dirname(__DIR__, 2).'/debian/changelog';
 $failures = 0;
@@ -21,7 +21,7 @@ function check($name, $ok, $detail = '') {
 }
 check('debian/changelog exists', is_file($cl));
 $out = array();
-// --format rfc822: with the default dpkg format, --all -S Version prints only the newest entry
+// --format rfc822: con el formato predeterminado de dpkg, --all -S Version imprime solo la entrada más reciente
 exec('dpkg-parsechangelog -l '.escapeshellarg($cl).' --all --format rfc822 -S Version 2>&1', $out, $rc);
 $out = array_values(array_filter($out, 'strlen'));
 check('dpkg-parsechangelog reads every entry', $rc === 0 && count($out) > 0, implode("\n  ", $out));

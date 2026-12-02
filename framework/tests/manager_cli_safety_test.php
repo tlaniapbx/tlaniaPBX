@@ -16,7 +16,7 @@
  *    nombre/secreto del manager (ENT_QUOTES) en cada punto de salida;
  *  - las entradas deny/permit de page.manager.php deben pasar los valores guardados
  *    por manager_html_escape() para que no puedan salirse del atributo
- *    value="" (SEC-11);
+ *    value="";
  *  - cli_sanitize_command()/cli_runcommand() deben eliminar CR/LF para que no se puedan
  *    encadenar acciones AMI adicionales mediante la acción Command.
  *
@@ -26,8 +26,8 @@
  * el SQL renderizado muestra lo que la base de datos ejecutaría realmente. No se necesita
  * base de datos ni Asterisk.
  *
- * Usage: php -d error_reporting=-1 framework/tests/manager_cli_safety_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/manager_cli_safety_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

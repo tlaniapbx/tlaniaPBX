@@ -72,7 +72,7 @@ check('the plan lists what changes', strpos(sip2pjsip_describe('7950', $old, $ne
 $out = array(); exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($bin).' --nope 2>&1', $out, $rc);
 check('an unknown option exits with 2 and prints the usage', $rc === 2 && strpos(implode("\n", $out), 'usage: sip2pjsip') !== false);
 check('the script is executable', is_executable($bin));
-// the built .deb ($TLANIA_DEB_DIR; fails when it is unset)
+// el .deb construido ($TLANIA_DEB_DIR; falla cuando no está definido)
 require_once dirname(__DIR__, 2).'/tests/lib/deb.php';
 $deb = tlaniapbx_deb();
 check('the package installs it root-owned 0755 in /usr/libexec/tlaniapbx, the same file (never run the asterisk-writable AMPBIN copy as root)',
@@ -132,7 +132,7 @@ $src = file_get_contents($bin);
 check('devices with an id that is not extension-shaped are reported, not dropped silently', strpos($src, 'is NOT converted, fix it by hand') !== false);
 check('a failed astdb update is reported with the command to run by hand', strpos($src, 'could not update the Asterisk database') !== false && strpos($src, "asterisk -rx 'database put DEVICE") !== false);
 
-// --upgrade (T4.5): el %posttrans lo ejecuta tras install_amp. Plan (dry run) en el log, aplica solo si hay
+// --upgrade: el %posttrans lo ejecuta tras install_amp. Plan (dry run) en el log, aplica solo si hay
 // dispositivos convertibles, avisa al administrador con la tabla notifications y es idempotente.
 function upgrade_db()
 {

@@ -17,7 +17,7 @@
  *     htmlspecialchars(); un argumento arreglo u objeto lanzaba un TypeError en
  *     PHP 8 y ocultaba el mensaje de error real.
  *
- * Usage: php -d error_reporting=-1 framework/tests/module_uninstall_cache_test.php
+ * Uso: php -d error_reporting=-1 framework/tests/module_uninstall_cache_test.php
  */
 error_reporting(E_ALL);
 $failures = 0;

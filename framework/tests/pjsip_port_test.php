@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba determinista del puerto UDP de enlace por defecto de PJSIP (S11).
+ * Prueba determinista del puerto UDP de enlace por defecto de PJSIP.
  * - core_pjsip_default_bindport() es 5060 cuando chan_sip no está disponible
  *   (Asterisk 21+, o chan_sip no cargado) y 5066 en caso contrario.
  * - Todo lugar que usaba un valor por defecto '5066' fijo ahora lo usa.

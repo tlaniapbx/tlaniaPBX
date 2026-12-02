@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba determinista del AGI de consulta MySQL (S12) que reemplaza a MYSQL()
+ * Prueba determinista del AGI de consulta MySQL que reemplaza a MYSQL()
  * (app_mysql, eliminado en Asterisk 21+) en los módulos cidlookup y dynroute.
  * - El dialplan generado llama a AGI(tlaniapbx-mysql-lookup.php,...) y
  *   no contiene ninguna llamada a MYSQL( ni contraseña de la fuente.

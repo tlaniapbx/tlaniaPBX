@@ -13,7 +13,7 @@
  *  - las instalaciones sembraban el certificado como `certtfile` (error tipográfico): también se lee;
  *  - sin fila de certificado la clave tomaba por defecto un asterisk.key separado y
  *    el transporte se descartaba cuando solo existe el asterisk.pem combinado.
- * Usage: php -d error_reporting=-1 framework/tests/pjsip_tls_transport_test.php
+ * Uso: php -d error_reporting=-1 framework/tests/pjsip_tls_transport_test.php
  */
 error_reporting(E_ALL);
 $php_messages = 0;

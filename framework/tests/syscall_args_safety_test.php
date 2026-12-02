@@ -15,8 +15,8 @@
  * las líneas System(). El seguimiento SEC-12 lo extiende al nombre de archivo/formato de dictate
  * y al nombre de archivo de recordings que alimenta el rm de macro-systemrecording.
  *
- * Usage: php -d error_reporting=-1 framework/tests/syscall_args_safety_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/syscall_args_safety_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);
@@ -130,7 +130,7 @@ if (count($missing) === 0) {
 		var_export(callback_system_safe_sleep('"; rm -rf /'), true));
 }
 
-/* SEC-12: los nombres de archivo de recordings se almacenan mediante
+/* los nombres de archivo de recordings se almacenan mediante
    recordings_safe_filename(): caracteres de nombre de archivo más '/' (subdirectorios
    de archivos de sonido) y '&' (grabaciones compuestas) que el módulo almacena legítimamente,
    eliminando el recorrido de rutas ('..') y cualquier '/' inicial. '&' se

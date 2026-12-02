@@ -26,8 +26,8 @@
  *    conocido amp111 y dejaba las contraseñas tecleadas fuera de las globales que usan
  *    el grant de la base de datos y la configuración de AMI.
  *
- * Usage: php framework/tests/static_analysis_php_test.php [repo-root]
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php framework/tests/static_analysis_php_test.php [repo-root]
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

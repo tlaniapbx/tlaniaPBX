@@ -11,8 +11,8 @@
  * opciones del buzón no las incluyen (voicemail/functions.inc.php), en lugar de
  * variables $vmops_* sin definir.
  *
- * Usage: php -d error_reporting=-1 framework/tests/voicemail_vmops_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/voicemail_vmops_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

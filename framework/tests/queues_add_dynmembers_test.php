@@ -6,13 +6,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Regression test of queues_add() (queues/functions.inc/geters_seters.php) with the default
- * $dynmembers = '': on PHP 8 array_unique('') threw a TypeError, so any caller that left the
- * dynamic members out (and the page, which passes null for an empty field) could not add a
- * queue. An array of "member,penalty" lines keeps storing each member in astDB.
+ * Prueba de regresión de queues_add() (queues/functions.inc/geters_seters.php) con el valor predeterminado
+ * $dynmembers = '': en PHP 8 array_unique('') lanzaba un TypeError, así que cualquier llamador que omitiera los
+ * miembros dinámicos (y la página, que pasa null para un campo vacío) no podía agregar una
+ * cola. Un arreglo de líneas "miembro,penalización" sigue guardando cada miembro en astDB.
  *
- * Usage: php -d error_reporting=-1 framework/tests/queues_add_dynmembers_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/queues_add_dynmembers_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 error_reporting(E_ALL);
 
@@ -25,7 +25,7 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* Stubs of the tlaniaPBX layer queues_add() uses. */
+/* Sustitutos de la capa de tlaniaPBX que usa queues_add(). */
 class FakeDb {
 	public $rows = array();
 	function prepare($q) { return $q; }
@@ -55,7 +55,7 @@ $_REQUEST = array(
 define('TLANIAPBX_IS_AUTH', true);
 require __DIR__.'/../../queues/functions.inc/geters_seters.php';
 
-/* Adds queue 7100 with $dyn as the dynmembers argument (omitted when $dyn is the string 'omit'). */
+/* Agrega la cola 7100 con $dyn como argumento dynmembers (se omite cuando $dyn es la cadena 'omit'). */
 function add_queue($dyn) {
 	$GLOBALS['db'] = new FakeDb();
 	$GLOBALS['astman'] = new FakeAstman();

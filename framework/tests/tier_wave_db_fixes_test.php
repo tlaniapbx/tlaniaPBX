@@ -27,8 +27,8 @@
  * más ejecuciones de ayudantes con $db simulado que demuestran que las funciones CRUD enlazan los valores
  * en lugar de interpolarlos.
  *
- * Usage: php framework/tests/tier_wave_db_fixes_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any fails.
+ * Uso: php framework/tests/tier_wave_db_fixes_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna falla.
  */
 
 error_reporting(E_ALL);
@@ -68,7 +68,7 @@ function src($rel) {
 	return $cache[$rel];
 }
 
-/* extract one top-level function body ('}' in column 0 ends it: module style) */
+/* extrae el cuerpo de una función de nivel superior ('}' en la columna 0 la termina: estilo de módulo) */
 function func_src($rel, $func) {
 	$src = src($rel);
 	if (!preg_match('/function\s+'.preg_quote($func, '/').'\s*\(/', $src, $m, PREG_OFFSET_CAPTURE)) {

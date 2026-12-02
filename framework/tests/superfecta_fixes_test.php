@@ -27,8 +27,8 @@
  * ejercitan directamente; los puntos de shell del AGI/procesador se fijan a nivel
  * de código fuente con las cadenas corregidas exactas, como callpath_fixes_test.php.
  *
- * Usage: php framework/tests/superfecta_fixes_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any fails.
+ * Uso: php framework/tests/superfecta_fixes_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna falla.
  */
 
 error_reporting(E_ALL);
@@ -69,7 +69,7 @@ function src($rel) {
 	return $cache[$rel];
 }
 
-/* extract one top-level function body ('}' in column 0 ends it: module style) */
+/* extrae el cuerpo de una función de nivel superior ('}' en la columna 0 la termina: estilo de módulo) */
 function func_src($rel, $func) {
 	$src = src($rel);
 	if (!preg_match('/function\s+'.preg_quote($func, '/').'\s*\(/', $src, $m, PREG_OFFSET_CAPTURE)) {

@@ -10,16 +10,16 @@
  * cadenas de resultado, modos de archivo y el respaldo in situ usado cuando el
  * directorio de odbc.ini no es escribible pero el archivo sí.
  *
- * Driver and socket (T14.7, spike S-DB): the platform layer's file.odbc_mariadb_driver and
- * file.mariadb_socket are probed first, then the former candidates; without any driver file the
- * DSN names the driver section of odbc.mariadb_driver_name ("MariaDB Unicode" on Debian 13,
- * "MariaDB" in the EL10 fixture). The layer comes from
- * the sibling checkout ../tlania-config_helpers (in-process, values injected through
- * $GLOBALS['TLANIA_PLATFORM']); the test fails when that checkout is missing.
+ * Controlador y socket: primero se prueban file.odbc_mariadb_driver y
+ * file.mariadb_socket de la capa de plataforma, luego los candidatos anteriores; sin ningún archivo de controlador, el
+ * DSN nombra la sección de controlador de odbc.mariadb_driver_name ("MariaDB Unicode" en Debian 13,
+ * "MariaDB" en el archivo de prueba de EL10). La capa proviene
+ * del checkout hermano ../tlania-config_helpers (en el mismo proceso, con valores inyectados mediante
+ * $GLOBALS['TLANIA_PLATFORM']); la prueba falla cuando falta ese checkout.
  *
- * Usage: php framework/tests/odbc_ini_test.php
+ * Uso: php framework/tests/odbc_ini_test.php
  * Ejecútela como usuario normal (root ignora los permisos de directorio).
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);
@@ -131,7 +131,7 @@ $ok = function_exists('install_odbc_ini_write_in_place')
 	&& install_odbc_ini_write_in_place("$dir/fail.ini", $new, $original);
 check("in place, default writer: written and verified", $ok === true && file_get_contents("$dir/fail.ini") === $new);
 
-// T14.7 / S-DB: driver and socket from the platform layer first
+// controlador y socket de la capa de plataforma primero
 $legacy = array_filter(array('/usr/lib64/libmaodbc.so', '/usr/lib/libmaodbc.so', '/usr/lib64/mariadb/libmaodbc.so'), 'file_exists');
 $layerdrv = TlaniaPlatform::get('file.odbc_mariadb_driver');
 check("layer: Debian driver path is the odbc-mariadb one", $layerdrv === '/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so', $layerdrv);
@@ -154,7 +154,7 @@ if ($legacy) {
 	check("no driver file at all: Driver = MariaDB Unicode (the name odbc-mariadb registers)",
 		$r === 'added' && substr_count($content, "Driver = MariaDB Unicode\n") === 2, $content);
 }
-// the driver name used without a driver file comes from odbc.mariadb_driver_name of the layer
+// el nombre de controlador que se usa sin archivo de controlador proviene de odbc.mariadb_driver_name de la capa
 if (!$legacy) {
 	$GLOBALS['TLANIA_PLATFORM']['odbc.mariadb_driver_name'] = 'Test ODBC Driver';
 	$r = install_odbc_ini($local, "$dir/drvname.ini");
