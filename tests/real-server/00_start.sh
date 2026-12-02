@@ -3,9 +3,9 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Marks the start of a run (window of the MAC denial count of stage 10, recordings to clean up) and checks the tools.
-# The mark is the epoch in $T45/start; on Debian it is also written to the journal (tag tlania-battery), so the
-# window of stage 10 (journalctl --since @mark) can be found next to the denials it counts.
+# Marca el inicio de una ejecución (ventana del conteo de denegaciones MAC de la etapa 10, grabaciones por limpiar) y verifica las herramientas.
+# La marca es la época en $T45/start; en Debian también se escribe en el journal (etiqueta tlania-battery), de modo que
+# la ventana de la etapa 10 (journalctl --since @mark) se pueda ubicar junto a las denegaciones que cuenta.
 . ./lib.sh
 date +%s > "$T45/start"
 S=$(cat "$T45/start")

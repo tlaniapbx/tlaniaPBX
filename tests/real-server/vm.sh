@@ -3,21 +3,21 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Real-server battery (telephony, transport, services) for an installed Tlania server: Debian 13 (the target)
-# or AlmaLinux 10 (the EL baseline). It runs from another machine over SSH; on the server everything lives in
-# $TLANIA_INSTALL_DIR/t45 (default /root/tlania-install/t45), next to the web.sh / credentials files that the
-# install procedure leaves there. The platform layer (package manager, log paths, MAC system) is chosen on the
-# server from /etc/os-release (lib.sh); nothing here is specific to a lab.
+# Batería de servidor real (telefonía, transporte, servicios) para un servidor Tlania instalado: Debian 13 (el destino)
+# o AlmaLinux 10 (la línea base EL). Se ejecuta desde otra máquina por SSH; en el servidor todo vive en
+# $TLANIA_INSTALL_DIR/t45 (por omisión /root/tlania-install/t45), junto a los archivos web.sh y de credenciales que deja
+# allí el procedimiento de instalación. La capa de plataforma (administrador de paquetes, rutas de bitácoras, sistema MAC) se elige en el
+# servidor a partir de /etc/os-release (lib.sh); nada de esto es específico de un laboratorio.
 #
-# Target and credentials come from the environment only, never from argv or the repository:
-#   VM=<address> VMUSER=<sudo user> SSHPASS_FILE=<0600 file with the ssh/sudo password> ./vm.sh [stage ...]
-#   (SSHPASS=... exported works too; VMPORT=<port> for a non-default ssh port; VMSSHOPTS="-o ..." adds ssh options)
-# Stages, in battery order: setup 00 01 02 03 04 05 06 11 10 09 (the default runs all of them in that order).
-#   PSTN=1 PSTN_NUMBER=<number> adds the only real outbound call through $TRUNK in stage 05;
-#   T05="ivr cf ..." limits stage 05 to those scenarios (names in 05_telephony.sh); T11="xmpp_pk mail ..."
-#   limits stage 11 (11_services.sh). setup also builds portknock/knockgen when go is installed locally.
-# The password reaches ssh through sshpass -e and sudo through stdin (sudo -S), never through argv.
-# Exit code: 0 only when every stage ran and passed; a summary table lists each stage's exit code.
+# El destino y las credenciales provienen solo del entorno, nunca de argv ni del repositorio:
+#   VM=<dirección> VMUSER=<usuario sudo> SSHPASS_FILE=<archivo 0600 con la contraseña de ssh/sudo> ./vm.sh [etapa ...]
+#   (también sirve exportar SSHPASS=...; VMPORT=<puerto> para un puerto ssh distinto del predeterminado; VMSSHOPTS="-o ..." agrega opciones de ssh)
+# Etapas, en el orden de la batería: setup 00 01 02 03 04 05 06 11 10 09 (por omisión se ejecutan todas en ese orden).
+#   PSTN=1 PSTN_NUMBER=<número> agrega la única llamada saliente real por $TRUNK en la etapa 05;
+#   T05="ivr cf ..." limita la etapa 05 a esos escenarios (nombres en 05_telephony.sh); T11="xmpp_pk mail ..."
+#   limita la etapa 11 (11_services.sh). setup también construye portknock/knockgen cuando go está instalado localmente.
+# La contraseña llega a ssh mediante sshpass -e y a sudo por la entrada estándar (sudo -S), nunca por argv.
+# Código de salida: 0 solo cuando todas las etapas se ejecutaron y pasaron; una tabla resumen lista el código de salida de cada etapa.
 set -u
 LAB=${TLANIA_INSTALL_DIR:-/root/tlania-install}
 case $LAB in /*) ;; *) echo "TLANIA_INSTALL_DIR must be an absolute path"; exit 2;; esac
@@ -29,33 +29,33 @@ if [ -n "${SSHPASS_FILE:-}" ]; then
     SSHPASS=$(head -n1 "$SSHPASS_FILE")
 fi
 [ -n "${SSHPASS:-}" ] || { echo "set SSHPASS_FILE (or export SSHPASS) first"; exit 2; }; export SSHPASS
-# SIPp is built from this pinned release on both platforms: Debian 13's sip-tester (1:3.7.3-2) has PCAP but its TLS
-# is wolfSSL (libwolfssl42t64), whose client fails the handshake against an OpenSSL server (Asterisk), which
-# stage 06 needs; EL has no package at all.
+# SIPp se construye a partir de esta versión fija en ambas plataformas: el sip-tester de Debian 13 (1:3.7.3-2) tiene PCAP pero su TLS
+# es wolfSSL (libwolfssl42t64), cuyo cliente falla el handshake contra un servidor OpenSSL (Asterisk), que
+# la etapa 06 necesita; EL no tiene ningún paquete.
 SIPP_VER=3.7.3; SIPP_SHA256=f7cf9ced5e2915c6aa8d88b48a32869ce5bc1f23b0b8da0de4df928db4925bf7
-# shellcheck disable=SC2206  # VMSSHOPTS is a list of ssh options on purpose
+# shellcheck disable=SC2206  # VMSSHOPTS es una lista de opciones de ssh a propósito
 SSHO=(-o PubkeyAuthentication=no ${VMSSHOPTS:-})
 [ -n "${VMPORT:-}" ] && SSHO+=(-o "Port=$VMPORT")
 rsh() { sshpass -e ssh "${SSHO[@]}" "$VMUSER@$VM" "$@"; }
 rcp() { sshpass -e scp -q "${SSHO[@]}" "$@"; }
 root() { rsh "sudo -S -p '' bash -c '$1'" <<< "$SSHPASS"; }
 push() {
-    local K=""; if command -v go >/dev/null; then # knockgen: Go sample client crypto, see portknock/README
+    local K=""; if command -v go >/dev/null; then # knockgen: criptografía del cliente de ejemplo en Go, véase portknock/README
         K=$(mktemp -d); cp "$H/../../../tlania-security/setup/usr/src/portknock-client-sample/portknock-client.go" "$K/sample.go" 2>/dev/null &&
         sed -i 's/^func main() {/func sampleMain() {/' "$K/sample.go" && cp "$H/portknock/knockgen.go" "$K/" &&
         printf 'module knockgen\ngo 1.21\n' > "$K/go.mod" && (cd "$K" && CGO_ENABLED=0 go build -o knockgen .) || { rm -rf "$K"; K=""; }; fi
-    # the stage 03 call scenario uac_call.xml is shared with tests/sipp/ and lives there
+    # el escenario de llamada de la etapa 03, uac_call.xml, se comparte con tests/sipp/ y vive allí
     rsh 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && rcp -r "$H"/*.sh "$H"/*.py "$H/xml" "$H/../sipp/uac_call.xml" ${K:+$K/knockgen} "$VMUSER@$VM:/tmp/t45push/" || return 9
     [ -n "$K" ] && rm -rf "$K"
     root "mkdir -p $LAB/t45/xml && cd /tmp/t45push && install -m700 *.sh $LAB/t45/ && install -m600 *.py $LAB/t45/ && install -m600 xml/* uac_call.xml $LAB/t45/xml/ && { [ ! -f knockgen ] || install -m700 knockgen $LAB/t45/; } && rm -rf /tmp/t45push"
 }
-# apt_battery PKG...: on the server, as root, inside bash -c '...' (so no single quote in its body): apt-get
-# update, then install PKG. Until the public Tlania repository is published (T20.7) the online source that
-# tlania-release installs in sources.list.d answers 404 and fails the update: when every error of the update
-# names that source (apt's closing "Some index files failed to download" line names none), the update is repeated and the install run with it left out for these two calls only
-# (a temporary copy of sources.list.d without it, -o Dir::Etc::SourceParts), and one INFO line says so. The
-# server's apt configuration is never changed; an error of any other source stays fatal. T45_APT_ETC (the
-# test, tests/real_server_vm_setup_test.sh) replaces /etc/apt.
+# apt_battery PAQ...: en el servidor, como root, dentro de bash -c '...' (sin comillas simples en su cuerpo): apt-get
+# update y luego install PAQ. Mientras el repositorio público de Tlania no esté publicado, la fuente en línea que
+# tlania-release instala en sources.list.d responde 404 y hace fallar el update: cuando todos los errores del update
+# nombran esa fuente (la línea final de apt "Some index files failed to download" no nombra ninguna), el update se repite y la instalación se ejecuta sin ella solo en estas dos llamadas
+# (una copia temporal de sources.list.d sin ella, -o Dir::Etc::SourceParts), y una línea INFO lo indica. La
+# configuración de apt del servidor nunca se modifica; un error de cualquier otra fuente sigue siendo fatal. T45_APT_ETC (la
+# prueba, tests/real_server_vm_setup_test.sh) reemplaza /etc/apt.
 apt_battery() {
     local etc=${T45_APT_ETC:-/etc/apt} uri=https://tlaniapbx.github.io/tlania-repo/debian log parts="" f rc=0
     local -a o=()
@@ -79,7 +79,7 @@ apt_battery() {
     rm -rf "$log" ${parts:+"$parts"}
     return $rc
 }
-setup() { # build dependencies and the tools the stages call, from the server's own package manager
+setup() { # dependencias de construcción y herramientas que invocan las etapas, desde el administrador de paquetes del propio servidor
     root "[ -x $LAB/t45/sipp-$SIPP_VER/sipp ]" && return 0
     local T; T=$(mktemp -d)
     curl -sSL -o "$T/sipp.tar.gz" "https://github.com/SIPp/sipp/releases/download/v$SIPP_VER/sipp-$SIPP_VER.tar.gz" || { rm -rf "$T"; return 9; }

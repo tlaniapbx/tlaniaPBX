@@ -4,13 +4,13 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Roundcube webmail end to end, as a browser does it.
+"""Webmail Roundcube de extremo a extremo, como lo hace un navegador.
 
-usage: webmail_e2e.py <base-url> <user> <password-file> <subject>
-Logs in at <base-url> (e.g. https://127.0.0.1/mail/), lists INBOX through the
-AJAX request the page makes, looks for <subject>, logs out; then tries a wrong
-password. The password is read from the file, never from argv. Prints one
-line per check."""
+uso: webmail_e2e.py <url-base> <usuario> <archivo-de-contraseña> <asunto>
+Inicia sesión en <url-base> (por ejemplo https://127.0.0.1/mail/), lista INBOX mediante la
+solicitud AJAX que hace la página, busca <asunto>, cierra sesión; luego prueba una contraseña
+incorrecta. La contraseña se lee del archivo, nunca de argv. Imprime una línea por
+verificación."""
 import http.cookiejar, json, re, ssl, sys, urllib.error, urllib.parse, urllib.request
 
 base, user, pwfile, subject = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]

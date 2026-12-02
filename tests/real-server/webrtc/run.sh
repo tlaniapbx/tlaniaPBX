@@ -12,7 +12,7 @@
 # La clave de la 7906 se lee de la VM a un archivo 0600 y de ahí a una variable de entorno: nunca va por argv.
 set -u
 cd "$(dirname "$0")" || exit 1
-[ -n "${SSHPASS_FILE:-}" ] && { SSHPASS=$(head -n1 "$SSHPASS_FILE") || exit 2; export SSHPASS; }   # password from a 0600 file
+[ -n "${SSHPASS_FILE:-}" ] && { SSHPASS=$(head -n1 "$SSHPASS_FILE") || exit 2; export SSHPASS; }   # contraseña desde un archivo 0600
 : "${VM:?falta VM}" "${VMUSER:?falta VMUSER}" "${SSHPASS:?falta SSHPASS}"
 command -v chromium >/dev/null || { echo "falta chromium"; exit 2; }
 [ -d node_modules ] || npm ci --no-audit --no-fund --ignore-scripts || exit 2

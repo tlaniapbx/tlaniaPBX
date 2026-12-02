@@ -320,7 +320,7 @@ else
     echo "FAIL: T2: llamada por TLS (sipp exit=$RC, tx=$TX, '$SECSIG', '$SECMED', answer='$(echo "$ANS" | cut -c1-80)') — ver /tmp/sipp-tls2.log en sipptest"; FAILED=$((FAILED+1))
 fi
 wait_until 10 no_channels
-# T3: Asterisk no restringe el transporte de entrada de un endpoint PJSIP
+# Asterisk no restringe el transporte de entrada de un endpoint PJSIP
 # ('transport' solo elige el transporte saliente): se documenta el resultado
 sipp_bg udp1 tls_register.xml "-t u1 -inf /tmp/inf650.txt -p 17074 -m 1 -timeout 20s -au 650 -ap $SECRET $PBX:5060"
 wait_until 10 has_contact "650/sip:650@172.31.0.50:17074"
@@ -349,7 +349,7 @@ else
     echo "FAIL: S1: SDES-SRTP (sipp exit=$RC reg=$RCR, sdp200='$(echo "$SDP" | cut -c1-160)', '$SECMED', tx=$TX) — ver /tmp/sipp-srtp1.log en sipptest"; FAILED=$((FAILED+1))
 fi
 wait_until 10 no_channels
-# S2: oferta en claro (RTP/AVP sin a=crypto) al endpoint SDES → 488
+# Oferta en claro (RTP/AVP sin a=crypto) al endpoint SDES → 488
 LOG0=$(logmark)
 sipp_bg srtp2 tls_call.xml "-t l1 -tls_ca $CA -p 17076 -mp 17112 -m 1 -timeout 20s -s '*43' -key caller 651 -au 651 -ap $SECRET $PBX:$TLS_PORT"
 RC=$(sipp_rc srtp2 25)

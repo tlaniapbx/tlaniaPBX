@@ -3,7 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# T6 de odd/tasks/real-server-validation.md: servicios del sistema Tlania de extremo a extremo en la VM real.
+# Servicios del sistema Tlania de extremo a extremo en la VM real.
 #   ./11_services.sh SECCIÓN...   secciones: xmpp_pk mail f2b fw backup reports agenda endpoint panel rec
 # Se ejecuta como root en la VM desde $TLANIA_INSTALL_DIR/t45 (vm.sh lo sube). Todo objeto que crea
 # se marca como GUITEST y lo elimina la misma sección (también ante fallo, mediante un trap de EXIT).
@@ -16,7 +16,7 @@ export LC_ALL=C
 base=https://127.0.0.1
 W6=$(mktemp -d $T45/t6.XXXXXX); jar=$W6/jar; OUT=$W6/out
 my() { MYSQL_PWD="$TLANIA_MYSQL_PW" mariadb -uroot -N -B "$@" 2>/dev/null; }
-logs=("${WEBLOGS[@]}")   # PHP, web server and tlaniaPBX logs of the platform (lib.sh)
+logs=("${WEBLOGS[@]}")   # bitácoras de PHP, del servidor web y de tlaniaPBX de la plataforma (lib.sh)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
 new_log_lines() { local i=0 f n; read -ra before <<< "$1"
@@ -25,7 +25,7 @@ new_log_lines() { local i=0 f n; read -ra before <<< "$1"
 login() { rm -f $jar; curl -sk -c $jar -b $jar -o /dev/null $base/
   printf '%s' "$TLANIA_ADMIN_PW" | curl -sk -c $jar -b $jar -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass@-" --data-urlencode submit_login= $base/index.php
   curl -sk -b $jar -c $jar -o $W6/l.html $base/index.php; grep -q logout=yes $W6/l.html; }
-# req LABEL CODE-REGEX curl-args: body in $OUT; fails on HTTP code, PHP error in page or new log line
+# req ETIQUETA REGEX-DE-CÓDIGO argumentos-de-curl: el cuerpo queda en $OUT; falla por el código HTTP, un error de PHP en la página o una línea nueva en la bitácora
 req() { local label=$1 exp=$2; shift 2; local before; before=$(count_logs)
   CODE=$(curl -sk -b $jar -c $jar -o $OUT -w '%{http_code}' "$@")
   local p=()
@@ -38,11 +38,11 @@ req() { local label=$1 exp=$2; shift 2; local before; before=$(count_logs)
   if [ ${#p[@]} -eq 0 ]; then pass "$label"; else fail "$label — ${p[*]}"; fi; }
 expect() { local label=$1; shift; if "$@"; then pass "$label"; else fail "$label"; fi; }
 has() { grep -aq -- "$1" $OUT; }
-# restore_wait MODULE-URL SECONDS: the GUI restore runs detached (tlania-system FX-64), so its result
-# comes from the JSON endpoint the page polls (backup.tpl: GET action=restore_status&rawmode=yes with
-# the session cookie). Polls until a final state; prints "ok", "<state>: <answer>" for failed/none,
-# or the timeout with the last answer. A non-JSON answer or state "unknown" (web server restarting
-# during the restore) is retried until the deadline, as the page does.
+# restore_wait URL-DEL-MÓDULO SEGUNDOS: la restauración desde la GUI se ejecuta desacoplada (tlania-system), así que su resultado
+# proviene del endpoint JSON que consulta la página (backup.tpl: GET action=restore_status&rawmode=yes con
+# la cookie de sesión). Consulta hasta un estado final; imprime "ok", "<estado>: <respuesta>" para failed/none,
+# o el tiempo de espera agotado con la última respuesta. Una respuesta que no es JSON o el estado "unknown" (el servidor web
+# se reinicia durante la restauración) se reintenta hasta el límite, como hace la página.
 restore_wait() { local url="$1&action=restore_status&rawmode=yes" end=$((SECONDS + $2)) st; : > $W6/rs.json
   while [ $SECONDS -lt $end ]; do
     curl -sk -b $jar -c $jar -o $W6/rs.json --max-time 20 "$url"
@@ -60,11 +60,11 @@ cleanup_all() { local c; for ((c=${#CLEAN[@]}-1; c>=0; c--)); do eval "${CLEAN[$
   echo "== T6 RESULT: PASS=$PASSED FAIL=$FAILED SKIP=$SKIPPED"; }
 trap cleanup_all EXIT
 login || { echo "ABORT: admin login"; exit 2; }
-# req ignores a watched log that does not exist: a wrong platform path would hide every web error, so the
-# web server error log (always present while Apache runs) must be there
+# req ignora una bitácora vigilada que no existe: una ruta de plataforma incorrecta ocultaría todos los errores web, así que la
+# bitácora de errores del servidor web (siempre presente mientras Apache se ejecuta) debe existir
 expect "web logs: web server error log $APACHE_LOG exists (watched: ${logs[*]})" test -f "$APACHE_LOG"
 IPT=/var/www/db/iptables.db; ACL=/var/www/db/acl.db
-IFACE=$(ip -o route get 192.0.2.1 | grep -oE 'dev [^ ]+' | cut -d' ' -f2)   # interface of the default route
+IFACE=$(ip -o route get 192.0.2.1 | grep -oE 'dev [^ ]+' | cut -d' ' -f2)   # interfaz de la ruta predeterminada
 
 ########################################################################## 1 + 4
 # GUITEST web user -> XMPP (prosody + mod_auth_tlania) -> portknock authorization, md5 key,
@@ -85,7 +85,7 @@ s_xmpp_pk() {
   expect "xmpp: STARTTLS + SASL PLAIN with the web password succeeds" grep -q SUCCESS <<< "$x"
   x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 tlania $UN $BAD); echo "  xmpp bad: $x"
   expect "xmpp: wrong password refused (not-authorized)" grep -q 'FAILURE' <<< "$x"
-  # port knocking: GUITEST port TCP 9 (discard), authorize the user for it
+  # port knocking: puerto TCP 9 (discard) de GUITEST, autorizar al usuario para él
   secst sec_ports || { fail "no sec_csrf"; return; }
   CLEAN+=("sqlite3 $IPT \"delete from port where name='GUITEST9'\"")
   req "sec_ports: define GUITEST9 TCP 9" "200|302" "$(Ux sec_ports)" -d sec_csrf=$ST -d save=Save -d mode=new -d name=GUITEST9 -d protocol=TCP -d port=9 -d port2= -d comment=GUITEST
@@ -102,7 +102,7 @@ s_xmpp_pk() {
   expect "xmpp: stored MD5 refused as a password" grep -q FAILURE <<< "$x"
   x=$(python3 -I $T45/xmpp_sasl.py 127.0.0.1 5222 tlania $UN $PW); echo "  xmpp old pw: $x"
   expect "xmpp: old password refused after the change" grep -q FAILURE <<< "$x"
-  # knock: the Go sample client's crypto (harness copy knockgen), source = TEST-NET 192.0.2.77
+  # knock: la criptografía del cliente de ejemplo en Go (copia del arnés knockgen), origen = TEST-NET 192.0.2.77
   local KIP=192.0.2.77 k payload rc
   CLEAN+=("sqlite3 $IPT \"delete from portknock_user_current_rule where ip_source='$KIP'\"; /usr/share/tlania/privileged/fwconfig --load >/dev/null 2>&1; true")
   k=$($T45/knockgen -user $UN -password-file $PW2 -ip $KIP -servicios GUITEST9); payload=${k#*:}
@@ -178,14 +178,14 @@ s_mail() {
       expect "webmail: $p not served" test "$(curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1$p)" = 404
     done
   else skip "webmail: package $WEBMAIL_PKG not installed"; fi
-  # removal through the GUI
+  # eliminación mediante la GUI
   req "email_accounts: view" 200 "$(Ux email_accounts "action=view&username=guitest%40$DOM")"; ET=$(etok)
   req "email_accounts: delete $A" "200|302" "$(Ux email_accounts)" -d delete=Delete -d email_csrf=$ET -d username=$A -d domain=$did -d id_domain=$did
   expect "email_accounts: gone" test -z "$(sqlite3 $EDB "select username from accountuser where username='$A'")"
   req "email_domains: view" 200 "$(Ux email_domains "action=view&id=$did")"; ET=$(etok)
   req "email_domains: delete $DOM" "200|302" "$(Ux email_domains)" -d delete=Delete -d email_csrf=$ET -d id=$did
   expect "email_domains: gone" test -z "$(sqlite3 $EDB "select id from domain where domain_name='$DOM'")"
-  # Cyrus 3 delete_mode=delayed: the name stays as a tombstone (mbtype with "d") plus DELETED.* until cyr_expire
+  # delete_mode=delayed de Cyrus 3: el nombre permanece como lápida (mbtype con "d") más DELETED.* hasta cyr_expire
   expect "cyrus: live mailbox gone (only delayed-delete tombstones left)" sh -c "! su -s /bin/sh cyrus -c '$CYR_MBOXLIST -d' | grep '\"$DOM!user.guitest\":' | grep -qv '\"mbtype\": \"[a-z]*d'"
 }
 
@@ -198,8 +198,8 @@ s_fw() {
   CLEAN+=("i=\$(sqlite3 $DBf \"select id from filter where ip_source='192.0.2.0/24'\"); [ -n \"\$i\" ] && { curl -sk -b $jar -o /dev/null -H 'X-CSRF-Token: $ST' $base/index.php -d menu=sec_rules -d action=deleterules -d rawmode=yes -d rules=\$i; sqlite3 $DBf \"delete from filter where ip_source='192.0.2.0/24'\"; }; sqlite3 $DBf \"delete from port where name='GUITEST9'\"; /usr/share/tlania/privileged/fwconfig --load >/dev/null 2>&1; true")
   req "sec_ports: define GUITEST9 TCP 9" "200|302" "$(Ux sec_ports)" -d sec_csrf=$ST -d save=Save -d mode=new -d name=GUITEST9 -d protocol=TCP -d port=9 -d port2= -d comment=GUITEST
   pid=$(sqlite3 $DBf "select id from port where name='GUITEST9'"); expect "sec_ports: stored" test -n "$pid"
-  # set elements with a timeout (portknock/whitelist) print a countdown
-  # ("expires 10h1m31s"): leave it out or the table never compares equal
+  # los elementos de un conjunto con tiempo de expiración (portknock/whitelist) imprimen una cuenta regresiva
+  # ("expires 10h1m31s"): se omite o la tabla nunca resulta igual
   nftlist() { nft list table inet tlania | sed -E 's/ expires [0-9a-z]+//g'; }
   local nft0; nft0=$(mktemp); nftlist > "$nft0"
   req "sec_rules: save DROP 192.0.2.0/24 -> TCP 9" 200 $base/index.php "${SH[@]}" -d menu=sec_rules -d rawmode=yes -d save=1 -d id_traffic=INPUT -d interface_in=ANY -d interface_out= -d ip_source=192.0.2.0 -d mask_source=24 -d ip_destin=0.0.0.0 -d mask_destin=0 -d id_protocol=TCP -d port_in=ANY -d port_out=$pid -d target=DROP -d orden=; head -c 200 $OUT; echo
@@ -243,8 +243,8 @@ s_f2b() {
 s_backup() {
   echo "=== backup / restore"
   local BR before BK sumb suma; BR=$(Ux backup_restore)
-  # asterisk.admin without need_reload: the restore reloads the PBX and clears it (backupengine
-  # postrestore_as_db), so an Apply Config pending before the backup is not a difference
+  # asterisk.admin sin need_reload: la restauración recarga la PBX y lo limpia (backupengine
+  # postrestore_as_db), así que un Apply Config pendiente antes del respaldo no es una diferencia
   ck() { { my -e "CHECKSUM TABLE asterisk.users, asterisk.devices, asterisk.trunks, asterisk.incoming, asterisk.outbound_routes, asterisk.pjsip, asterisk.ringgroups, asterisk.queues_config, asterisk.ivr_details, asterisk.recordings, asterisk.music" | awk '{print $1"="$2}'
     echo "asterisk.admin-without-need_reload=$(my -e "SELECT variable, value FROM asterisk.admin WHERE variable <> 'need_reload' ORDER BY variable" | md5sum | cut -c1-32)"; } | paste -sd' '; }
   before=$(ls /var/www/backup | sort)
@@ -308,7 +308,7 @@ s_agenda() {
   CLEAN+=("sqlite3 $CDB \"delete from events where subject like 'GUITEST%'\"; rm -f /var/spool/asterisk/outgoing/*GUITEST* 2>/dev/null; uas_stop 7901; true")
   req "calendar page" 200 "$(Ux calendar)"; CT=$(grep -aoE "name=\"agenda_csrf\" value=\"[a-f0-9]+" $OUT | grep -oE '[a-f0-9]{32,}')
   online 7901 && pass "7901 registered by SIPp (UAS auto-answer)" || fail "7901 not online"
-  # reminder 1 min before an event starting in 1 min 40 s -> call file due in ~40 s
+  # recordatorio 1 min antes de un evento que empieza en 1 min 40 s -> archivo de llamada vence en ~40 s
   now=$(date -u +%s); st=$(date -u -d @$((now+100)) +%Y-%m-%dT%H:%M:%S.000Z); en=$(date -u -d @$((now+1900)) +%Y-%m-%dT%H:%M:%S.000Z)
   ls /var/spool/asterisk/outgoing > $W6/og.before
   m=$(logmark)
@@ -322,13 +322,13 @@ s_agenda() {
   local due; due=$(stat -c %Y /var/spool/asterisk/outgoing/$cf 2>/dev/null || echo 0)
   echo "  call file due $(date -d @$due +%T), expected start-1min = $(date -d @$((now+40)) +%T)"
   expect "reminder: call file scheduled 1 min before the event (+-60 s)" test $(( due - (now+40) )) -ge -60 -a $(( due - (now+40) )) -le 60
-  # wait for Asterisk to originate it (mtime = reminder time)
+  # esperar a que Asterisk la origine (mtime = hora del recordatorio)
   local i; for i in $(seq 1 90); do logslice $m | grep -qE 'Local/7901@from-internal|Attempting call on Local/7901' && break; sleep 1; done
   sleep 6
   logslice $m | grep -E 'Local/7901@from-internal|PJSIP/7901|picotts|Festival|pbx_spool|outgoing' | head -8 | cut -c1-220 | sed 's/^/  ast: /'
   expect "reminder: Asterisk originated the call to 7901" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -qE 'Local/7901@from-internal|Called (PJSIP/)?7901'"
   expect "reminder: 7901 (SIPp) received the INVITE" sh -c "grep -q 'INVITE sip:7901' $W/uas_7901.msg 2>/dev/null"
-  # spoken reminder (flite installed): the call file runs tlania-tts.agi and the audio is played
+  # recordatorio hablado (flite instalado): el archivo de llamada ejecuta tlania-tts.agi y se reproduce el audio
   if [ -x /usr/bin/flite ]; then
     expect "reminder: call file uses flite through tlania-tts.agi" sh -c "[ -z '$cf' ] || grep -q 'tlania-tts.agi' $W6/cf.copy"
     expect "reminder: tlania-tts.agi ran and generated the audio" sh -c "tail -n +$((m+1)) /var/log/asterisk/full | grep -q 'Launched AGI Script /var/lib/asterisk/agi-bin/tlania-tts.agi' && tail -n +$((m+1)) /var/log/asterisk/full | grep -q 'Generated WAV file'"
@@ -380,8 +380,8 @@ s_endpoint() {
   req "endpoint: upload CSV (Grandstream GXP2160, $MAC -> $ext)" 200 "$(Ux endpoint_configurator "rawmode=yes&action=upload")" -H "X-CSRF-Token: $ECT" -F "endpointfile=@$W6/ep.csv;type=text/csv"; echo "  $(head -c 200 $OUT)"
   id=$(EPQ "select id from endpoint where mac_address='$MAC'"); expect "endpoint: stored" test -n "$id"; [ -n "$id" ] || return
   EPQ "select e.id,e.mac_address,mo.name,ma.name,a.account from endpoint e left join model mo on mo.id=e.id_model left join manufacturer ma on ma.id=e.id_manufacturer left join endpoint_account a on a.id_endpoint=e.id where e.id=$id" | sed 's/^/  db: /'
-  # no phone on the network and scans are limited to TEST-NET: emulate what a scan records (the
-  # endpoint's IP); configStart only selects endpoints with last_known_ipv4 (paloSantoEndpoints:428)
+  # no hay teléfono en la red y los escaneos se limitan a TEST-NET: se emula lo que registra un escaneo (la
+  # IP del endpoint); configStart solo selecciona endpoints con last_known_ipv4 (paloSantoEndpoints:428)
   EPQ "update endpoint set last_known_ipv4='192.0.2.51' where id=$id"
   CODE=$(P -d action=configStart -d "selection[]=$id"); echo "  config $CODE $(head -c 150 $OUT)"; expect "endpoint: configStart success" jsonok "d['status']=='success'"
   local H H2 i; H=$(python3 -c "import json; print(json.load(open('$OUT')).get('estadoClienteHash') or '')")
@@ -407,15 +407,15 @@ s_panel() {
   echo "=== operator panel, geoip, storage, extras"
   req "control_panel page" 200 "$(Ux control_panel)"
   echo "  page mentions $TRUNK: $(grep -ac "$TRUNK" $OUT), 7901: $(grep -ac 7901 $OUT)"
-  # the page load state is md5(serialize(array())); the SSE stream then sends the full PBX state
+  # el estado de carga de la página es md5(serialize(array())); el flujo SSE envía después el estado completo de la PBX
   local h0; h0=$(php -r 'echo md5(serialize(array()));')
   CODE=$(curl -sk -b $jar -c $jar -o $OUT -w '%{http_code}' --max-time 8 "$(Ux control_panel "rawmode=yes&action=pbxStatus&clientstatehash=$h0&serverevents=true")"); echo "  pbxStatus SSE HTTP $CODE, $(stat -c %s $OUT) bytes"
   expect "control_panel: pbxStatus SSE answered" test "$CODE" = 200
   head -c 400 $OUT | tr '\n' ' ' | sed 's/^/  /'; echo
-  # extensions are the "phones" objects (parking lots and queues carry an "extension" key too)
+  # las extensiones son los objetos "phones" (los estacionamientos y las colas también llevan una clave "extension")
   expect "control_panel: live data lists extensions" sh -c "grep -aq '\"objtype\":\"phones\"' $OUT"
-  # $TRUNK is a trunk of the lab server that no stage creates; a fresh install has none (the page
-  # still "mentions" it through icon_trunk2.png): check it only where it exists
+  # $TRUNK es una troncal del servidor del laboratorio que ninguna etapa crea; una instalación nueva no tiene ninguna (la página
+  # aun así la "menciona" mediante icon_trunk2.png): se verifica solo donde existe
   if [ "$(mx "SELECT COUNT(*) FROM trunks WHERE channelid='$TRUNK'")" = 1 ]; then
     expect "control_panel: live data shows $TRUNK" sh -c "grep -aq '$TRUNK' $OUT"
   else

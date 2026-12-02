@@ -25,7 +25,7 @@
 #
 # Fixtures idempotentes por SQL + astdb: devices/users/sip 600 y 601 (pjsip,
 # secret sippdev, max_contacts 2, direct_media=no), ringgroup 800, queue 800 con
-# cron_random/annually (valida TD-32 en runtime), IVR 1 con entrada
+# cron_random/annually, IVR 1 con entrada
 # 1→ext-local,601,1, paging 8001, sala meetme 8999 y miscapp 6777 como ruta de
 # acceso al IVR por SIP (los IVR de TlaniaPBX no ocupan extensión propia en
 # from-internal; 7777 colisiona con el echo-test de ext-test). Para G-I además:
@@ -397,7 +397,7 @@ for CHK in "800@from-internal:ext-(group|queues)" "$CONF_ROOM@from-internal:ext-
         echo "FAIL: 0c: dialplan $EXT ($CTXRE) sin generar"; FAILED=$((FAILED+1))
     fi
 done
-# TD-32 en runtime: cron aleatorio anual de queue_reset_stats para la cola 800
+# En runtime: cron aleatorio anual de queue_reset_stats para la cola 800
 # (minuto hora día-del-mes mes *). El path cron_random acumula los campos por
 # fallthrough sin reiniciar $cron (framework/tests/queues_cron_test.php).
 CRONLINE=$($D exec "$P" crontab -l -u asterisk 2>/dev/null | grep "queue_reset_stats.php --id=800" | head -1)

@@ -5,8 +5,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """ami.py ACTION [Key=Value ...] | ami.py --badlogin | ami.py --events SECONDS
-Credentials: AMPMGRUSER/AMPMGRPASS from /etc/amportal.conf (never printed).
-Prints the response packet keys (no secrets)."""
+Credenciales: AMPMGRUSER/AMPMGRPASS de /etc/amportal.conf (nunca se imprimen).
+Imprime las claves del paquete de respuesta (sin secretos)."""
 import os, socket, sys, time, re
 conf = open('/etc/amportal.conf').read()
 user = re.search(r'^AMPMGRUSER=(.*)$', conf, re.M).group(1).strip()

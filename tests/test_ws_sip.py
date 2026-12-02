@@ -4,17 +4,17 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Unit test of recv_resp in tests/real-server/ws_sip.py, without network.
+"""Prueba unitaria de recv_resp en tests/real-server/ws_sip.py, sin red.
 
-ws_sip.py is a script that connects at import time, so this test extracts its frame
-reader (rx, wrecv) and recv_resp with ast and runs them against a fake socket that
-replays server WebSocket frames. Covers:
-- a CRLF-only keepalive frame (Asterisk PJSIP sends "\\r\\n\\r\\n" every
-  keep_alive_interval on WebSocket transports) is skipped, and the next
-  "SIP/2.0 200 OK" response is returned;
-- a server OPTIONS gets a 200 reply with plain \\r\\n line endings, with Via and
-  CSeq copied without a stray \\r;
-- a server request without a Via header fails with a clear error naming the header.
+ws_sip.py es un script que se conecta al importarse, por lo que esta prueba extrae con ast su lector
+de tramas (rx, wrecv) y recv_resp, y los ejecuta contra un socket simulado que
+reproduce tramas WebSocket del servidor. Cubre:
+- una trama keepalive solo con CRLF (Asterisk PJSIP envía "\\r\\n\\r\\n" cada
+  keep_alive_interval en transportes WebSocket) se omite y se devuelve la siguiente
+  respuesta "SIP/2.0 200 OK";
+- un OPTIONS del servidor recibe una respuesta 200 con fines de línea \\r\\n simples, con Via y
+  CSeq copiados sin un \\r sobrante;
+- una solicitud del servidor sin encabezado Via falla con un error claro que nombra el encabezado.
 """
 import ast, os, re, struct, sys
 
@@ -56,7 +56,7 @@ def frame(text):
 
 
 def load(frames):
-    """recv_resp bound to a fake socket replaying frames; returns (recv_resp, sent texts)."""
+    """recv_resp ligado a un socket simulado que reproduce tramas; devuelve (recv_resp, textos enviados)."""
     tree = ast.parse(open(SRC).read(), SRC)
     defs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('rx', 'wrecv', 'recv_resp')]
     sent = []
@@ -72,7 +72,7 @@ OPTIONS = ('OPTIONS sip:1001@gt0001.invalid;transport=ws SIP/2.0\r\n'
            'Via: SIP/2.0/WS 10.0.0.1:8088;rport;branch=z9hG4bKPjopt\r\nFrom: <sip:1001@10.0.0.1>;tag=srv\r\n'
            'To: <sip:1001@gt0001.invalid>\r\nCall-ID: opt-1\r\nCSeq: 17 OPTIONS\r\nContent-Length: 0\r\n\r\n')
 
-# 1. keepalive frames are skipped, the next response is returned
+# 1. las tramas keepalive se omiten, se devuelve la siguiente respuesta
 recv_resp, sent = load(['\r\n\r\n', '\r\n', OK])
 try:
     m = recv_resp('REGISTER', 2)
@@ -81,7 +81,7 @@ except Exception as e:
     check('keepalive skipped, 200 returned', False, '%s: %s' % (type(e).__name__, e))
 check('no reply sent to a keepalive', sent == [], repr(sent))
 
-# 2. server OPTIONS: 200 reply with plain CRLF and headers copied without \r
+# 2. OPTIONS del servidor: respuesta 200 con CRLF simple y encabezados copiados sin \r
 recv_resp, sent = load([OPTIONS, OK])
 try:
     recv_resp('REGISTER', 2)
@@ -98,7 +98,7 @@ check('CSeq copied', '\r\nCSeq: 17 OPTIONS\r\n' in r, repr(r))
 for h in ('From: <sip:1001@10.0.0.1>;tag=srv', 'To: <sip:1001@gt0001.invalid>', 'Call-ID: opt-1'):
     check('%s copied' % h.split(':')[0], '\r\n' + h + '\r\n' in r, repr(r))
 
-# 3. a server request without Via: clear error, not an AttributeError
+# 3. una solicitud del servidor sin Via: error claro, no un AttributeError
 recv_resp, sent = load([re.sub(r'Via: [^\r]*\r\n', '', OPTIONS), OK])
 try:
     recv_resp('REGISTER', 2)
