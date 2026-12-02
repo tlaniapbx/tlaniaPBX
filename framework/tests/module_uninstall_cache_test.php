@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión TD-56 (reproducido en Asterisk 24 / PHP 8.5: desinstalar
+ * Prueba de regresión (reproducido en Asterisk 24 / PHP 8.5: desinstalar
  * `queues` y ejecutar retrieve_conf moría).
  *  1. module_uninstall() eliminaba la fila del módulo pero no invalidaba la
  *     lista de módulos en caché (module_xml mod_serialized), a diferencia de module_install()

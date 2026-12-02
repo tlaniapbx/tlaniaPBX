@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Aserciones de regresión de las correcciones de la auditoría profunda de superfecta de la Fase 4:
+ * Aserciones de regresión de las correcciones de la auditoría profunda de superfecta:
  *
  *  f1  SELECT de ajustes de fuente del caso options parametrizado (antes interpolaba
  *      $_REQUEST['scheme']/['source'] sin escapar en includes/ajax.inc.php)

@@ -7,12 +7,12 @@
  */
 /*
  * Prueba de regresión de la sanitización de argumentos de System() en los módulos callback,
- * dictate y timeconditions (hallazgos de inyección de shell SEC-6, SEC-7
+ * dictate y timeconditions (hallazgos de inyección de shell
  * y SEC-8): los ayudantes aplican lista blanca a cada valor entregado a un comando System()
  * para que ningún metacarácter de shell o de dialplan sobreviva, los valores legítimos pasan
  * sin cambios, y el dialplan generado envuelve las variables de ejecución
  * en FILTER() con listas blancas equivalentes justo donde se construyen
- * las líneas System(). El seguimiento SEC-12 lo extiende al nombre de archivo/formato de dictate
+ * las líneas System(). Un seguimiento lo extiende al nombre de archivo/formato de dictate
  * y al nombre de archivo de recordings que alimenta el rm de macro-systemrecording.
  *
  * Uso: php -d error_reporting=-1 framework/tests/syscall_args_safety_test.php

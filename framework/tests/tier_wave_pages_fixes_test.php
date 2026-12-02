@@ -213,7 +213,7 @@ check('b6: add() with combined "user/secret" splits (limit 2) and binds both par
 	count($db->queries) === 1
 	&& $db->queries[0][2][8] === 'plainuser' && $db->queries[0][2][9] === 'nopass');
 
-/* R9 (revisión del 2026-11-16): cada valor de input de phpagiconf se escapa a HTML
+/* cada valor de input de phpagiconf se escapa a HTML
  * (valores de BD tras extract(), o la petición cuando no existe fila), y el
  * secreto AMI es un campo de contraseña en lugar de texto claro. */
 $pg = file_get_contents($root.'/phpagiconf/page.phpagiconf.php');

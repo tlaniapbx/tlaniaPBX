@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión de las correcciones de seguridad de la Fase 4 del módulo backup:
+ * Prueba de regresión de las correcciones de seguridad del módulo backup:
  *
  *  F1 (ALTA, RCE): bin/restore.php ejecutaba hooks pre/post-restauración leídos del
  *     manifiesto DENTRO del tarball que se restauraba (backup_get_manifest_tarball),
@@ -129,7 +129,7 @@ if ($validator !== null) {
 		'var/spool/asterisk/voicemail/default/1234/INBOX/msg0000.txt' => 'var/spool/asterisk/voicemail/default/1234/INBOX/msg0000.txt',
 		'mysql-1.sql'             => 'mysql-1.sql',
 		'file with spaces.txt'    => 'file with spaces.txt',
-		// R9 (revisión del 2026-11-16): nombres reales de MoH/grabaciones; la ruta se
+		// nombres reales de MoH/grabaciones; la ruta se
 		// escapa con escapeshellarg() en el punto de tar, '..' solo se rechaza como segmento
 		'var/lib/asterisk/moh/Música/canción (1).wav' => 'var/lib/asterisk/moh/Música/canción (1).wav',
 		'var/lib/asterisk/sounds/custom/a+b@c.wav'    => 'var/lib/asterisk/sounds/custom/a+b@c.wav',
@@ -289,12 +289,12 @@ check('F4: unguarded division removed',
 
 check('F5: restore.php astdb payload hardened',
 	strpos($r, "unserialize(\$file[0], array('allowed_classes' => false))") !== false);
-/* TD-55 (2026-11-16): una instalación nueva del módulo backup moría con
+/* una instalación nueva del módulo backup moría con
  * "mysqli_real_escape_string(): Argument #2 must be of type string, array
  * given": install.php construía el backup por defecto con $new['email'][] = '',
  * un arreglo enlazado al INSERT de backup_put_backup(). email es una sola cadena. */
 $inst = file_get_contents($root.'/backup/install.php');
-/* Decisión TD-55 (usuario, 2026-11-16): backup, bulkextensions y bulkdids se unen
+/* Decisión: backup, bulkextensions y bulkdids se unen
  * a los módulos que instala una install_amp nueva; los demás módulos opcionales quedan
  * fuera (documentado en MIGRATION_GUIDE.md). */
 $amp = file_get_contents($root.'/framework/install_amp');

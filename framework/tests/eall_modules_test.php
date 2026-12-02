@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Barrido de aceptación de la Fase 4: functions.inc.php de cada módulo de tlaniaPBX y el
+ * Barrido de aceptación: functions.inc.php de cada módulo de tlaniaPBX y el
  * conjunto de bibliotecas de bootstrap del framework deben incluirse limpiamente bajo E_ALL (PHP 8.5,
  * el objetivo de docker; los hallazgos ordenados con las obsolescencias primero alimentan las
  * siguientes oleadas de correcciones).
@@ -36,7 +36,7 @@
  * ejecuta con AMPDBHOST=127.0.0.1:1 (rechazo garantizado) para que la ejecución sea
  * determinista; un fatal cuyo texto apunte a una conexión de BD/AMI se
  * clasifica como NEEDS-RUNTIME (se informa con su línea de error, NO es un fallo),
- * según la política de la Fase 4: las dependencias de servicios en tiempo de ejecución durante el include no son
+ * según la política de la prueba: las dependencias de servicios en tiempo de ejecución durante el include no son
  * regresiones de E_ALL. Los hallazgos no fatales del objetivo vistos antes de tal fatal
  * siguen contando.
  *

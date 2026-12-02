@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión TD-32 de queues_set_backup_cron() (queues/functions.inc/cron.php).
+ * Prueba de regresión de queues_set_backup_cron() (queues/functions.inc/cron.php).
  *
  * Con cron_random=true el switch de programación cae en cascada desde el período
  * más amplio (anual) hasta cada hora, acumulando mes, dom, dow, hora y

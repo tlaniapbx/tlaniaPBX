@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Aserciones de regresión de las correcciones de la auditoría de ruta de llamadas de la Fase 4 (11 hallazgos
+ * Aserciones de regresión de las correcciones de la auditoría de la ruta de llamadas (11 hallazgos
  * + 2 guardas E_ALL) en ivr, queues, findmefollow, paging, voicemail,
  * ringgroups y extensions.class.php del framework, más la oleada F4-B:
  * SQL parametrizado en ivr/findmefollow/paging, la guarda FOLLOWME_AUTO_CREATE
