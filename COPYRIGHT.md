@@ -47,7 +47,7 @@ Modified files keep the full original notice and add a "Modifications Copyright"
 - `iaxsettings` and `managersettings` are labelled AGPL-3.0-only in `NOTICE`; the only in-repo text
   that names the version (a `.po` header) says GPL version 2 or later. Needs review.
 - About 10 first-party files are GPL-2.0-only inside modules that ship a GPLv3 `LICENSE`.
-- CodeIgniter helpers (EllisLab, 2008-2011) are under the CodeIgniter License Agreement, whose text now ships in `LICENSES/` and next to the files. Its indemnity clause is open for counsel (it may not combine with the GPL).
+- CodeIgniter helpers are the CodeIgniter 3.1.13 files (MIT; EllisLab, BCIT, CodeIgniter Foundation); the 2.x copies and their license agreement are gone.
 - `phpagi-asmanager.php` header points to the module license file and states no original license.
 - 108 audio prompts and 14 flag SVGs have no recording or origin credit; Silk icon matches are unproven.
 - `debian/copyright`: the `Files: *` stanza still declares GPL-2.0-or-later and GPL-3.0-or-later for

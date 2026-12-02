@@ -58,30 +58,14 @@ require_once($dirname . '/libraries/featurecodes.functions.php');
 //helpers de GUI específicos de tlaniapbx
 require_once($dirname . '/helpers/tlaniapbx_helpers.php');
 
+//stand-ins for the CodeIgniter framework that the CodeIgniter helpers call
+require_once($dirname . '/helpers/ci_compat.php');
+
 //helpers html generales
 require_once($dirname . '/helpers/html_helper.php');
 
-//generación de formularios
-if (!defined('BASEPATH')){define('BASEPATH', '');}
-if (!function_exists('get_instance')) {
-    //function get_instance(){return new ci_def();}
-    function &get_instance(){$def = new ci_def(); return $def;}
-}
-if (!class_exists('ci_def')) {
-    class ci_def {public $lang; public $config; public $uri; function __construct(){$this->lang = new ci_lan_def(); $this->config = new ci_config(); $this->uri = new ci_uri_string();}}
-}
-if (!class_exists('ci_lan_def')) {
-    class ci_lan_def {function load(){return false;} function line(){return false;}}
-}
-if (!class_exists('ci_config')) {
-    class ci_config {function __construct(){return false;} function site_url($v){return $v;} function item(){return false;}}
-}
-if (!class_exists('ci_uri_string')) {
-    class ci_uri_string {function  uri_string(){return false;}}
-}
-if (!function_exists('config_item')) {
-    function config_item(){}
-}
+//generación de formularios (the Tlania overrides go first: upstream defines each function only if it does not exist)
+require_once($dirname . '/helpers/tlania_form_overrides.php');
 require_once($dirname . '/helpers/form_helper.php');
 
 //autoloader de tlaniapbx
@@ -128,35 +112,11 @@ function ipbx_framework_autoloader($class) {
                 require_once($dirname . '/libraries/ampuser.class.php');
                 break;
             case 'CI_Email':
-                //contentar a los scripts upstream - para $CI_Email->_set_error_message()
-                if (!function_exists('log_message')) {
-                    function log_message(){};
-                }
-                if (!function_exists('get_instance')) {
-                    function get_instance(){return new ci_def();}
-                }
-                if (!class_exists('ci_def')) {
-                    class ci_def {public $lang; function __construct(){
-                        $this->lang = new ci_lan_def();}}
-                }
-                if (!class_exists('ci_lan_def')) {
-                    class ci_lan_def {function load(){return false;}
-                        function line(){return false;}}
-                }
-                if (!defined('BASEPATH')){
-                    define('BASEPATH', '');
-                }
-                if (!defined('FOPEN_READ')) {
-                    define('FOPEN_READ', 'rb');
-                }
+                require_once($dirname . '/helpers/ci_compat.php');
                 require_once($dirname . '/helpers/Email.php');
                 break;
             case 'CI_Table':
-                //contentar a los scripts upstream
-                if (!function_exists('log_message')) {
-                    function log_message(){};
-                }
-                if (!defined('BASEPATH')){define('BASEPATH', '');}
+                require_once($dirname . '/helpers/ci_compat.php');
                 require_once($dirname . '/helpers/Table.php');
                 break;
             case 'CssMin':

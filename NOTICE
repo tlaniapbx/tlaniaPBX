@@ -52,7 +52,7 @@ Henning Koch (Unpoly), Jeremy Thomas (Bulma), the music authors of opsound.org
 Awesome Free).
 Provenance and holders per component: COPYRIGHT.md and docs/legal/PROVENANCE.md.
 
-The helpers framework/amp_conf/htdocs/admin/helpers/{Email,Table,form_helper,html_helper}.php
-are derived from CodeIgniter, Copyright (c) 2008 - 2011, EllisLab, Inc., and are used under the
-CodeIgniter License Agreement (helpers/CodeIgniter-LICENSE.txt). This product is derived from
-CodeIgniter in those files and is not called CodeIgniter.
+The libraries and helpers framework/amp_conf/htdocs/admin/helpers/{Email,Table,form_helper,html_helper}.php
+come from CodeIgniter 3.1.13, Copyright (c) 2008 - 2014, EllisLab, Inc., (c) 2014 - 2019, British
+Columbia Institute of Technology and (c) 2019 - 2022, CodeIgniter Foundation, under the MIT license
+(helpers/CodeIgniter-LICENSE-MIT.txt).

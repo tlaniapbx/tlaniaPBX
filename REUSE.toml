@@ -202,13 +202,13 @@ precedence = "closest"
 SPDX-FileCopyrightText = "Federico Ulfo (RainTPL)"
 SPDX-License-Identifier = "LGPL-3.0-only"
 
-# CodeIgniter 2.x helpers under the CodeIgniter License Agreement (EllisLab, 2008-2011); the text is
-# LICENSES/LicenseRef-CodeIgniter-2011.txt, copied from the license.txt of CodeIgniter 2.1.4
+# CodeIgniter 3.1.13 files (MIT), used as upstream except Table.php, which carries a notice
+# (THIRD_PARTY.md); the MIT text is LICENSES/MIT.txt and helpers/CodeIgniter-LICENSE-MIT.txt
 [[annotations]]
-path = ["framework/amp_conf/htdocs/admin/helpers/Email.php", "framework/amp_conf/htdocs/admin/helpers/Table.php", "framework/amp_conf/htdocs/admin/helpers/form_helper.php", "framework/amp_conf/htdocs/admin/helpers/html_helper.php", "framework/amp_conf/htdocs/admin/helpers/CodeIgniter-LICENSE.txt"]
+path = ["framework/amp_conf/htdocs/admin/helpers/Email.php", "framework/amp_conf/htdocs/admin/helpers/Table.php", "framework/amp_conf/htdocs/admin/helpers/form_helper.php", "framework/amp_conf/htdocs/admin/helpers/html_helper.php", "framework/amp_conf/htdocs/admin/helpers/CodeIgniter-LICENSE-MIT.txt"]
 precedence = "closest"
-SPDX-FileCopyrightText = "2008-2011 EllisLab, Inc."
-SPDX-License-Identifier = "LicenseRef-CodeIgniter-2011"
+SPDX-FileCopyrightText = ["2008-2014 EllisLab, Inc.", "2014-2019 British Columbia Institute of Technology", "2019-2022 CodeIgniter Foundation"]
+SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = ["framework/amp_conf/agi-bin/phpagi-asmanager.php", "superfecta/agi/phpagi-asmanager.php"]
