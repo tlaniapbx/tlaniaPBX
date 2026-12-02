@@ -46,7 +46,7 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* ---- SEC-10: saneamiento de argumentos de dialplan de writequeuelog ---- */
+/* ---- saneamiento de argumentos de dialplan de writequeuelog ---- */
 
 $has_wql = function_exists('writequeuelog_sanitize_dialplan_arg');
 check('writequeuelog sanitizer helper exists', $has_wql);
@@ -100,7 +100,7 @@ if ($has_wql) {
 	check('NoOp() output carries no injected special', strpos($n->output(), '"') === false && strpos($n->output(), $malicious) === false, $n->output());
 }
 
-/* ---- SEC-9: aplicación de conferencia efectiva de conferences ---- */
+/* ---- aplicación de conferencia efectiva de conferences ---- */
 
 $has_conf = function_exists('conferences_effective_confapp');
 check('conferences decision helper exists', $has_conf);
@@ -121,7 +121,7 @@ if ($has_conf) {
 	check('flipped decision emits ConfBridge, not MeetMe', strncmp($confbridge, 'ConfBridge(', 11) === 0, $confbridge);
 }
 
-/* ---- SEC-3: compuerta de chan_motif de motif y cargas de unserialize ---- */
+/* ---- compuerta de chan_motif de motif y cargas de unserialize ---- */
 
 $has_motif = function_exists('motif_chan_motif_available');
 check('motif gate helper exists', $has_motif);

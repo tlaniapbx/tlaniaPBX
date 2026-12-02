@@ -7,7 +7,7 @@
  */
 /*
  * Pruebas deterministas de las correcciones de seguridad de manager y asterisk-cli
- * (SEC-4: interpolación SQL + secreto reflejado en HTML, SEC-5: inyección de comandos
+ * (interpolación SQL + secreto reflejado en HTML, inyección de comandos
  * AMI):
  *  - manager_get()/manager_del() deben enviar el nombre del manager a la capa de BD
  *    como parámetro enlazado (marcadores ? de PEAR DB, como ya hace manager_add()),
@@ -121,7 +121,7 @@ class manager_cli_safety_fake_astman {
 
 $sqli = "x' OR '1'='1";
 
-/* ---- SEC-5: inyección de comandos AMI en asterisk-cli ---- */
+/* ---- inyección de comandos AMI en asterisk-cli ---- */
 
 check('asterisk-cli defines cli_sanitize_command()',
 	function_exists('cli_sanitize_command'),
@@ -150,7 +150,7 @@ $GLOBALS['astman'] = null;
 check('cli_runcommand without an AMI connection still returns null',
 	cli_runcommand('sip show peers') === null);
 
-/* ---- SEC-4: inyección SQL en manager ---- */
+/* ---- inyección SQL en manager ---- */
 
 $GLOBALS['db'] = $db = new manager_cli_safety_fake_db();
 
@@ -187,7 +187,7 @@ check('manager_del keeps the legit name unchanged',
 	$params === array('mymanager')
 	&& strpos($db->render($sql, $params), "name = 'mymanager'") !== false, $sql);
 
-/* ---- SEC-4: escape de salida del secreto/nombre de manager ---- */
+/* ---- escape de salida del secreto/nombre de manager ---- */
 
 check('manager defines manager_html_escape()',
 	function_exists('manager_html_escape'),
@@ -215,7 +215,7 @@ check('phpagiconf hook output carries no raw payload markup',
 	strpos($html, '<b>') === false && strpos($html, '<script>') === false
 	&& strpos($html, 's\'"<b>') === false, $html);
 
-/* ---- SEC-11: escape del atributo value de deny/permit (page.manager.php) ---- */
+/* ---- escape del atributo value de deny/permit (page.manager.php) ---- */
 
 // Dobles de ayudantes del framework para que page.manager.php se renderice de forma independiente; el
 // escape propio de la página sigue siendo observable a través del HTML renderizado.

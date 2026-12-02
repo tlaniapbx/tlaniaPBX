@@ -7,8 +7,8 @@
  */
 /*
  * Prueba de regresión de la sanitización de argumentos de System() en los módulos callback,
- * dictate y timeconditions (hallazgos de inyección de shell
- * y SEC-8): los ayudantes aplican lista blanca a cada valor entregado a un comando System()
+ * dictate y timeconditions (inyección de shell):
+ * los ayudantes aplican lista blanca a cada valor entregado a un comando System()
  * para que ningún metacarácter de shell o de dialplan sobreviva, los valores legítimos pasan
  * sin cambios, y el dialplan generado envuelve las variables de ejecución
  * en FILTER() con listas blancas equivalentes justo donde se construyen
