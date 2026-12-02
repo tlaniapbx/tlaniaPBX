@@ -1,10 +1,10 @@
 <?php
 /*
- * Included by the PHP tests that assert on the built tlaniapbx .deb (no spec parsing).
- * The packages come from $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh); a test that needs
- * them fails, never skips, when it is unset or the package is missing.
- * tlaniapbx_deb() returns array('deb' => path, 'version' => ..., 'entries' => array(path =>
- * "<mode> <owner>")) or a string with the reason it cannot read the package.
+ * Lo incluyen las pruebas PHP que verifican el .deb de tlaniapbx construido (sin analizar el spec).
+ * Los paquetes provienen de $TLANIA_DEB_DIR (exportado por .github/ci/deb13.sh); una prueba que los
+ * necesita falla, nunca omite, cuando no está definido o falta el paquete.
+ * tlaniapbx_deb() devuelve array('deb' => ruta, 'version' => ..., 'entries' => array(ruta =>
+ * "<modo> <propietario>")) o una cadena con el motivo por el que no puede leer el paquete.
  */
 function tlaniapbx_deb() {
 	static $cache = null;
@@ -15,7 +15,7 @@ function tlaniapbx_deb() {
 	if (is_file("$top/debian/changelog")) {
 		$ver = trim((string)shell_exec('dpkg-parsechangelog -l '.escapeshellarg("$top/debian/changelog").' -S Version 2>/dev/null'));
 	} else {
-		$ver = trim((string)@file_get_contents("$top/PACKAGE-VERSION"));   // installed tree
+		$ver = trim((string)@file_get_contents("$top/PACKAGE-VERSION"));   // árbol instalado
 	}
 	if ($ver === '') return $cache = "cannot read the package version in $top";
 	$deb = "$dir/tlaniapbx_{$ver}_all.deb";
@@ -28,12 +28,12 @@ function tlaniapbx_deb() {
 	}
 	return $cache = array('deb' => $deb, 'version' => $ver, 'entries' => $entries);
 }
-// a control field of the built package
+// un campo de control del paquete construido
 function tlaniapbx_deb_field($name) {
 	$d = tlaniapbx_deb();
 	return is_array($d) ? trim((string)shell_exec('dpkg-deb -f '.escapeshellarg($d['deb']).' '.escapeshellarg($name))) : '';
 }
-// the content of a file of the built package
+// el contenido de un archivo del paquete construido
 function tlaniapbx_deb_cat($path) {
 	$d = tlaniapbx_deb();
 	return is_array($d) ? (string)shell_exec('dpkg-deb --fsys-tarfile '.escapeshellarg($d['deb']).' | tar -xOf - '.escapeshellarg('.'.$path).' 2>/dev/null') : '';

@@ -3,14 +3,14 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# tests/real-server/lib.sh picks the distribution-specific names the battery stages use (T14.9).
-# On Debian with Tlania installed they come from the platform layer of the target
-# (/usr/share/tlania/platform.sh: file.mail_log, file.apache_error_log, the Cyrus tools beside
-# bin.reconstruct, dir.tftp_root, platform_pkg_installed); on a bare Debian target (no Tlania packages yet) and
-# on EL they stay the values lib.sh had before; an unknown distribution aborts with exit 2.
-# The test sources a copy of lib.sh whose fixed paths (/etc/os-release, platform.sh) point at
-# fixtures and at the sibling checkout ../tlania-config_helpers (it fails when that is missing).
-# Usage: bash tests/real_server_lib_test.sh
+# tests/real-server/lib.sh elige los nombres específicos de la distribución que usan las etapas de la batería.
+# En Debian con Tlania instalado provienen de la capa de plataforma del destino
+# (/usr/share/tlania/platform.sh: file.mail_log, file.apache_error_log, las herramientas de Cyrus junto a
+# bin.reconstruct, dir.tftp_root, platform_pkg_installed); en un destino Debian sin Tlania (aún sin paquetes de Tlania) y
+# en EL conservan los valores que lib.sh tenía antes; una distribución desconocida aborta con código 2.
+# La prueba carga una copia de lib.sh cuyas rutas fijas (/etc/os-release, platform.sh) apuntan a
+# archivos de prueba y al checkout hermano ../tlania-config_helpers (falla cuando falta).
+# Uso: bash tests/real_server_lib_test.sh
 top=$(cd "$(dirname "$0")/.." && pwd)
 LIB=$top/tests/real-server/lib.sh
 LAYER=$(dirname "$top")/tlania-config_helpers
@@ -30,7 +30,7 @@ printf 'ID=debian\nVERSION_ID="13"\n' > "$tmp/debian"
 printf 'ID="almalinux"\nID_LIKE="rhel centos fedora"\n' > "$tmp/el"
 printf 'ID=arch\n' > "$tmp/arch"
 mkdir -p "$tmp/bin"
-# dpkg-query stub: only "roundcube" is installed
+# dpkg-query simulado: solo "roundcube" está instalado
 printf '#!/bin/sh\nfor a; do p=$a; done\n[ "$p" = roundcube ] && printf installed\nexit 0\n' > "$tmp/bin/dpkg-query"
 chmod +x "$tmp/bin/dpkg-query"
 sed \
@@ -40,7 +40,7 @@ sed \
     -e "s#^dir.tftp_root=.*#dir.tftp_root=/x/tftp#" \
     -e "s#^bin.pkg_query=.*#bin.pkg_query=$tmp/bin/dpkg-query#" "$DATA" > "$tmp/custom.conf"
 
-# show <os-release fixture> <platform.sh path> [data file]: the values lib.sh sets
+# show <archivo de prueba de os-release> <ruta de platform.sh> [archivo de datos]: los valores que define lib.sh
 show() {
 	sed -e "s#/etc/os-release#$1#g" -e "s#/usr/share/tlania/platform.sh#$2#g" "$LIB" > "$tmp/lib.sh"
 	( cd "$tmp" || exit 9
@@ -53,7 +53,7 @@ show() {
 	  pkg_has tlania-none && echo "none=yes" || echo "none=no" ) 2>&1
 }
 
-# lib.sh lists the FPM master log by a glob (php*-fpm.log): it expands on a host that has one
+# lib.sh lista la bitácora del maestro FPM con un patrón (php*-fpm.log): se expande en un equipo que tenga una
 phpfpm=$(printf '%s ' /var/log/php*-fpm.log); phpfpm=${phpfpm% }
 out=$(show "$tmp/debian" "$PSH" "$tmp/custom.conf")
 want="OS=debian
@@ -79,7 +79,7 @@ TFTP_ROOT=/srv/tftp"
 [ "$(printf '%s\n' "$out" | head -7)" = "$want" ] && rc_check=0 || rc_check=1
 check "Debian with the shipped debian13.conf: the same values as before" "$rc_check" "$out"
 
-# without the layer (bare Debian target): the previous values, pkg_has through dpkg-query
+# sin la capa (destino Debian sin Tlania): los valores anteriores, pkg_has mediante dpkg-query
 out=$(show "$tmp/debian" "$tmp/absent-platform.sh")
 want="$want
 roundcube=yes
@@ -114,13 +114,13 @@ out=$(show "$tmp/debian" "$PSH" "$tmp/broken.conf")
 [[ $out == *"ABORT"* ]] && [[ $out != *MAILLOG=* ]] && rc_check=0 || rc_check=1
 check "Debian with a broken platform layer: ABORT, never a guess" "$rc_check" "$out"
 
-# the stages use the TFTP root lib.sh sets (dir.tftp_root), never a fixed /tftpboot (FX-47)
+# las etapas usan la raíz de TFTP que define lib.sh (dir.tftp_root), nunca un /tftpboot fijo
 ! grep -n '/tftpboot' "$top/tests/real-server/11_services.sh" && rc_check=0 || rc_check=1
 check "11_services.sh has no fixed /tftpboot path" "$rc_check"
 
-# SIPp ports of the stages (sport: signalling, mport: media, ext 79xx, offsets 0-9) stay outside the
-# Asterisk RTP range of tlaniaPBX (rtpstart=10000, rtpend=20000 in rtp_additional.conf): a SIPp bind
-# inside it can collide with an RTP port Asterisk just took for a concurrent call (stage 05 conference,
+# Los puertos SIPp de las etapas (sport: señalización, mport: medios, ext 79xx, desplazamientos 0-9) quedan fuera del
+# rango RTP de Asterisk de tlaniaPBX (rtpstart=10000, rtpend=20000 en rtp_additional.conf): un bind de SIPp
+# dentro de él puede chocar con un puerto RTP que Asterisk acaba de tomar para una llamada concurrente (conferencia de la etapa 05,
 # "Unable to bind main socket, errno = 98")
 printf 'ID=debian\n' > "$tmp/debian-ports"
 sed -e "s#/etc/os-release#$tmp/debian-ports#g" -e "s#/usr/share/tlania/platform.sh#$tmp/absent-platform.sh#g" "$LIB" > "$tmp/lib.sh"
@@ -130,9 +130,9 @@ bad=$(printf '%s\n' "$out" | tr ' ' '\n' | awk '!/^[0-9]+$/ || ($1 >= 10000 && $
 [ -n "$out" ] && [ -z "$bad" ] && rc_check=0 || rc_check=1
 check "SIPp signalling and media ports outside the Asterisk RTP range 10000-20000" "$rc_check" "in range: $bad"
 
-# Stage 09 stops every SIPp of the battery (T19.2a). uas_start runs the UAS from $W/uas_media.xml
-# (-bg, -timeout 1200s), outside $X, so killing only the "$X/" command lines left it bound to its
-# port: a second run within 20 minutes failed stage 02 with "Unable to bind main socket, errno = 98".
+# La etapa 09 detiene todos los SIPp de la batería. uas_start ejecuta el UAS desde $W/uas_media.xml
+# (-bg, -timeout 1200s), fuera de $X, así que matar solo las líneas de comando "$X/" lo dejaba ligado a su
+# puerto: una segunda ejecución dentro de 20 minutos hacía fallar la etapa 02 con "Unable to bind main socket, errno = 98".
 mkdir -p "$tmp/iw/t45/sipp-3.7.3"
 printf '#!/bin/bash\nsleep 60\n' > "$tmp/iw/t45/sipp-3.7.3/sipp"; chmod +x "$tmp/iw/t45/sipp-3.7.3/sipp"
 "$tmp/iw/t45/sipp-3.7.3/sipp" -aa -sf "$tmp/iw/t45/w/uas_media.xml" -i 127.0.0.1 -p 27020 -timeout 1200s > /dev/null 2>&1 &
@@ -145,12 +145,12 @@ check "sipp_stop_all stops a UAS started from \$W (outside \$X)" "$rc_check" "$o
 grep -qE '(^|[;&|] *)sipp_stop_all' "$top/tests/real-server/09_cleanup.sh" && rc_check=0 || rc_check=1
 check "09_cleanup.sh calls sipp_stop_all" "$rc_check"
 
-# Negative controls of stages 00 and 10 on Debian (T19.2a): a stage that cannot fail proves nothing.
-# The stages run on fixtures: their fixed paths (/etc/os-release, platform.sh, the AppArmor
-# securityfs files, /var/log/audit/audit.log) point into $tmp and systemctl, journalctl,
-# systemd-detect-virt, aa-status and logger are stubs. The journalctl stub keeps the "EPOCH line"
-# records of $tmp/kjournal at or after --since @EPOCH, as journald does; the logger stub appends
-# its tag and message to $tmp/logger.out.
+# Controles negativos de las etapas 00 y 10 en Debian: una etapa que no puede fallar no prueba nada.
+# Las etapas se ejecutan sobre archivos de prueba: sus rutas fijas (/etc/os-release, platform.sh, los archivos
+# securityfs de AppArmor, /var/log/audit/audit.log) apuntan dentro de $tmp, y systemctl, journalctl,
+# systemd-detect-virt, aa-status y logger son simulados. El journalctl simulado conserva los registros "EPOCH línea"
+# de $tmp/kjournal iguales o posteriores a --since @EPOCH, como hace journald; el logger simulado agrega
+# su etiqueta y mensaje a $tmp/logger.out.
 SB=$tmp/s10; mkdir -p "$SB/bin"
 printf 'ID=debian\nVERSION_ID="13"\n' > "$SB/os-release"
 for f in 00_start.sh 10_platform.sh lib.sh; do
@@ -177,20 +177,20 @@ printf '#!/bin/sh\necho none\n' > "$SB/bin/systemd-detect-virt"
 printf '#!/bin/sh\necho "38 profiles are loaded."\necho "36 profiles are in enforce mode."\necho "2 processes are in enforce mode."\n' > "$SB/bin/aa-status"
 printf '#!/bin/sh\necho "$*" >> "$STUB_LOGGER"\n' > "$SB/bin/logger"
 chmod +x "$SB/bin/"*
-# stage NAME: runs that stage on the fixtures; prints its output and "rc=N"
+# stage NOMBRE: ejecuta esa etapa sobre los archivos de prueba; imprime su salida y "rc=N"
 stage() {
 	( cd "$SB" || exit 9
 	  export TLANIA_INSTALL_DIR=$SB/iw PATH="$SB/bin:$PATH" STUB_KJOURNAL=$SB/kjournal STUB_LOGGER=$SB/logger.out
 	  bash "./$1"; echo "rc=$?" ) 2>&1
 }
-# reset_s10: a healthy server: AppArmor enabled, no denial, no failed unit, no auditd, start mark of a run
+# reset_s10: un servidor sano: AppArmor habilitado, sin denegaciones, sin unidades fallidas, sin auditd, con la marca de inicio de una ejecución
 reset_s10() {
 	echo Y > "$SB/aa-enabled"; rm -rf "$SB/audit" "$SB/kjournal" "$SB/logger.out"; unset STUB_FAILED
 	mkdir -p "$SB/iw/t45/sipp-3.7.3"; MARK=$(( $(date +%s) - 100 )); echo "$MARK" > "$SB/iw/t45/start"
 }
 DENIAL='apparmor="DENIED" operation="open" class="file" profile="/usr/sbin/prueba" name="/etc/shadow" pid=4242 comm="prueba"'
 
-# stage 00 writes the start mark to the journal (tag tlania-battery) with the epoch of t45/start
+# la etapa 00 escribe la marca de inicio en el journal (etiqueta tlania-battery) con la época de t45/start
 reset_s10; printf '#!/bin/sh\n' > "$SB/iw/t45/sipp-3.7.3/sipp"; chmod +x "$SB/iw/t45/sipp-3.7.3/sipp"
 out=$(stage 00_start.sh); m=$(cat "$SB/iw/t45/start")
 [[ $out == *rc=0 ]] && grep -qx -- "-t tlania-battery stage 00 start mark $m (.*)" "$SB/logger.out" && rc_check=0 || rc_check=1
@@ -202,7 +202,7 @@ out=$(stage 10_platform.sh)
 	[[ $out == *"0 new DENIED records since stage 00 (sources: kernel-journal)"* ]] && rc_check=0 || rc_check=1
 check "stage 10 (Debian): healthy server passes 4/4 with the aa-status mode summary" "$rc_check" "$out"
 
-# a denial before the mark does not count (another run's), one after it does
+# una denegación anterior a la marca no cuenta (es de otra ejecución), una posterior sí
 reset_s10; printf '%s %s\n' $((MARK - 5)) "$DENIAL" > "$SB/kjournal"
 out=$(stage 10_platform.sh)
 [[ $out == *"RESUMEN PASS=4 FAIL=0"* ]] && [[ $out == *rc=0 ]] && rc_check=0 || rc_check=1
@@ -214,7 +214,7 @@ out=$(stage 10_platform.sh)
 	[[ $out == *'1 profile="/usr/sbin/prueba" operation="open"'* ]] && [[ $out == *"FAIL=1"* ]] && [[ $out != *rc=0 ]] && rc_check=0 || rc_check=1
 check "stage 10: a kernel-journal denial injected after the start mark: count 1, its profile/operation group, FAIL" "$rc_check" "$out"
 
-# auditd installed: the records go to audit.log (msg=audit(EPOCH.ms:serial)), windowed by the mark
+# auditd instalado: los registros van a audit.log (msg=audit(EPOCH.ms:serial)), acotados por la marca
 reset_s10; mkdir -p "$SB/audit"
 printf 'type=AVC msg=audit(%s.100:7): %s\n' $((MARK - 5)) "$DENIAL" $((MARK + 10)) "$DENIAL" $((MARK + 11)) "$DENIAL" > "$SB/audit/audit.log"
 out=$(stage 10_platform.sh)

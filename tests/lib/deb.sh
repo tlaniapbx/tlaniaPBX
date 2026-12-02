@@ -1,11 +1,11 @@
-# shellcheck shell=bash disable=SC2034  # DEB_* are read by the sourcing tests
-# Sourced by the tests that assert on the built tlaniapbx .deb (no spec parsing).
-# The packages come from $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh); a test that
-# needs them fails, never skips, when it is unset or the package is missing.
-# deb_open: sets DEB (path of the .deb), DEB_VER (debian/changelog version; in the installed
-# tree /usr/src/tlaniaPBX, which has no debian/, the PACKAGE-VERSION the build wrote), DEB_LIST
-# (file with "<mode> <owner> <path>" per entry) and DEB_CTL (directory with the control files);
-# sets DEB_ERR to the reason and returns 1 when the package cannot be read.
+# shellcheck shell=bash disable=SC2034  # los tests que cargan este archivo leen DEB_*
+# Lo cargan las pruebas que verifican el .deb de tlaniapbx construido (sin analizar el spec).
+# Los paquetes provienen de $TLANIA_DEB_DIR (exportado por .github/ci/deb13.sh); una prueba que
+# los necesita falla, nunca omite, cuando no está definido o falta el paquete.
+# deb_open: define DEB (ruta del .deb), DEB_VER (versión de debian/changelog; en el árbol instalado
+# /usr/src/tlaniaPBX, que no tiene debian/, el PACKAGE-VERSION que escribió la construcción), DEB_LIST
+# (archivo con "<modo> <propietario> <ruta>" por entrada) y DEB_CTL (directorio con los archivos de
+# control); define DEB_ERR con el motivo y devuelve 1 cuando no se puede leer el paquete.
 deb_open() {
     local top
     top=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -28,11 +28,11 @@ deb_open() {
         || { DEB_ERR="dpkg-deb -c $DEB failed"; return 1; }
     dpkg-deb -e "$DEB" "$DEB_CTL" || { DEB_ERR="dpkg-deb -e $DEB failed"; return 1; }
 }
-# deb_entry <path>: "<mode> <owner>" of the entry (directories without the trailing slash)
+# deb_entry <ruta>: "<modo> <propietario>" de la entrada (directorios sin la barra final)
 deb_entry() {
     awk -v p="$1" '{ q = $3; sub(/\/$/, "", q) } q == p { print $1, $2; exit }' "$DEB_LIST"
 }
-# deb_cat <path>: content of a file of the package
+# deb_cat <ruta>: contenido de un archivo del paquete
 deb_cat() {
     dpkg-deb --fsys-tarfile "$DEB" | tar -xOf - ".$1"
 }
