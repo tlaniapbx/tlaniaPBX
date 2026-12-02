@@ -27,11 +27,11 @@ Fuente: mapa de riesgos de la auditoría estática (2026-11-15, evidencia ruta:l
 - Todo el camino de chan_sip está tras `core_chan_sip_available()` (core/functions.inc.php:1601): stubs sip.conf :93-101, retrieve_conf omite links de sip.conf (:126-166), rechazo de troncales SIP (core:61-62,2827,3086-3097), rechazo de dispositivos SIP (core:5856,8640-8642,9397).
 - Cabeceras SIP vía `HASH(__SIPHEADERS)` + `func-apply-sipheaders` (:842-844; parking/dialplan.php:241-242); `SIPAddHeader/SIPRemoveHeader` solo dentro del gate (core:2207-2219; clase `ext_sipremoveheader` :877-879 raw pero sin llamadores).
 - `sip show peers/registry` solo tras `mod_loaded('chan_sip')` (dashboard/class.astinfo.php:99-101, restart:103-104, asteriskinfo:221,487); paging SIPPEER gated (:316-325).
-- **Criterio de aceptación "Asterisk 24 | Sin dependencias obligatorias de APIs eliminadas": cumplido a nivel estático.** La validación con endpoints PJSIP reales se hace en las pruebas de ejecución (ver [TEST_RESULTS.md](TEST_RESULTS.md)).
+- **Criterio de aceptación "Asterisk 24 | Sin dependencias obligatorias de APIs eliminadas": cumplido a nivel estático.** La validación con endpoints PJSIP reales quedaba pendiente en este documento; para su verificación posterior véase [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## CDR/CEL por ODBC
 
-- CDR vía ODBC configurado por el generador (`core/functions.inc.php` res_odbc para asteriskcdrdb); MYSQL() eliminado del dialplan (AGI propio). La persistencia real contra MariaDB 11.8 se valida en las pruebas de ejecución ([TEST_RESULTS.md](TEST_RESULTS.md)).
+- CDR vía ODBC configurado por el generador (`core/functions.inc.php` res_odbc para asteriskcdrdb); MYSQL() eliminado del dialplan (AGI propio). La persistencia real contra MariaDB 11.8 figuraba como **No probada** en este documento; para su verificación posterior véase [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## Incertidumbres que requieren ejecución real (laboratorio)
 

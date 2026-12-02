@@ -8,7 +8,7 @@ PHP 8.5 (estático) = sintaxis OK (php -l 571/571) + PHPCompatibility sin hallaz
 |---|---|---|---|---|---|---|
 | accountcodepreserve | 3 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | announcement | 20 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
-| asterisk-cli | 14 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de saltos de línea en el comando AMI `Command` (corregida) |
+| asterisk-cli | 14 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de saltos de línea en el comando AMI `Command` |
 | asteriskinfo | 16 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | asternicivr | 10 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | grep-clean; lectura profunda pendiente |
 | backup | 78 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | transportes FTP/SSH/MySQL + restore sobre árboles vivos |
@@ -17,22 +17,22 @@ PHP 8.5 (estático) = sintaxis OK (php -l 571/571) + PHPCompatibility sin hallaz
 | build | 4 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | bulkdids | 17 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | bulkextensions | 14 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
-| callback | 21 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de comandos de shell (corregida) |
+| callback | 21 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de comandos de shell |
 | callforward | 15 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | callrecording | 14 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | callwaiting | 13 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | cdr | 27 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | ODBC/CSV + shim strftime propio; SQL parametrizado |
 | cidlookup | 24 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | AGI mysqli propio + fuentes HTTP TLS |
-| conferences | 20 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | MeetMe residual según ASTCONFAPP (corregido) |
+| conferences | 20 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | MeetMe residual según ASTCONFAPP |
 | core | 75 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | generador de dialplan + compuertas de chan_sip; `functions.inc.php` es muy grande y está pendiente de dividir; compuertas verificadas |
 | customappsreg | 18 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | customcontexts | 16 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | customerdb | 11 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | grep-clean; lectura profunda pendiente |
-| dahdiconfig | 39 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | DAHDI en EL10: compila y carga; falta probarlo con tarjetas reales |
-| dashboard | 25 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | lectura de `/proc` de phpsysinfo en EL10 (verificada después en la VM) |
+| dahdiconfig | 39 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | DAHDI en EL10 sin probar (decisión de hardware pendiente) |
+| dashboard | 25 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | lectura de `/proc` de phpsysinfo en EL10 sin verificar |
 | daynight | 20 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | agrupado con timeconditions en la auditoría; sin hallazgos propios |
 | dialplaninjection | 11 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
-| dictate | 19 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de comandos de shell (corregida) |
+| dictate | 19 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de comandos de shell |
 | digium_phones | 46 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | depende de `res_digium_phone` en Asterisk 24 |
 | directory | 29 | estática completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | AGI corregido; sin deps chan_sip |
 | disa | 17 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
@@ -42,7 +42,7 @@ PHP 8.5 (estático) = sintaxis OK (php -l 571/571) + PHPCompatibility sin hallaz
 | dynamicfeatures | 10 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | dynroute | 17 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | extensionsettings | 9 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | grep-clean; lectura profunda pendiente |
-| fax | 15 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | CRITICAL: inyección de comandos de shell con el caller-ID entrante (corregida) |
+| fax | 15 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | CRITICAL: inyección de comandos de shell con el caller-ID entrante |
 | featurecodeadmin | 15 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | grep-clean; lectura profunda pendiente |
 | findmefollow | 19 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | framework | 240 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
@@ -54,12 +54,12 @@ PHP 8.5 (estático) = sintaxis OK (php -l 571/571) + PHPCompatibility sin hallaz
 | ivr | 25 | estática completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | basado en Gosub; sin apps eliminadas |
 | languages | 17 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | logfiles | 27 | estática completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | lista de apps Ast-24 ya reconstruida |
-| manager | 16 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección SQL y secreto AMI reflejado en HTML (corregidos) |
+| manager | 16 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección SQL y secreto AMI reflejado en HTML |
 | managersettings | 10 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | miscapps | 17 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | miscdests | 19 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
-| motif | 13 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | chan_motif se eliminó desde Asterisk 21 y el módulo emitía sin compuerta (corregido) |
-| music | 17 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | traversal de rutas y comandos de shell en la carga de música en espera (corregidos) |
+| motif | 13 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | chan_motif se eliminó desde Asterisk 21 y el módulo emitía sin compuerta |
+| music | 17 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | traversal de rutas y comandos de shell en la carga de música en espera |
 | outroutemsg | 12 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | paging | 26 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | ConfBridge/MeetMe dual por ASTCONFAPP |
 | parking | 24 | estática completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | dialplan PJSIP-aware; AGI parkuser limpio |
@@ -80,13 +80,13 @@ PHP 8.5 (estático) = sintaxis OK (php -l 571/571) + PHPCompatibility sin hallaz
 | speeddial | 54 | estática completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | lookups Gosub puros |
 | superfecta | 119 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | superficie vendorizada grande (rain.tpl, Net_Growl, phpagi propio) |
 | tgzassets | 5 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
-| timeconditions | 23 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de comandos de shell en schedtc (corregida) |
+| timeconditions | 23 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de comandos de shell en schedtc |
 | trunkbalance | 12 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | tts | 25 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | AGIs con APIs externas; runtime sin probar |
 | userman | 24 | estática completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | PDO DB_Helper; driver tlaniapbx = stub vacío upstream |
 | vmblast | 18 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | voicemail | 26 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | vmx + VMAuthenticate + sip_general gated |
 | weakpasswords | 11 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
-| writequeuelog | 11 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de comas en QueueLog (corregida) |
+| writequeuelog | 11 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | inyección de comas en QueueLog |
 
 La modernización se hace módulo por módulo (analizar, corregir, probar y documentar) y esta matriz se actualiza por módulo. Las correcciones de seguridad están en [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
