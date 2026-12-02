@@ -3,20 +3,22 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# post-install-amp: runs, as root, the hooks other Tlania packages ship in
-# /usr/share/tlania/post-install-amp.d after a successful install_amp. Callers: the %posttrans
-# of tlaniaPBX and tlania-firstboot (install_amp deferred to the first boot). Example: the %post
-# of tlania-pbx runs before install_amp creates /var/www/html/admin on a fresh install, so its
-# hook 50-pbx-sso installs the single sign-on file afterwards.
+# post-install-amp: ejecuta, como root, los ganchos que otros paquetes de Tlania instalan en
+# /usr/share/tlania/post-install-amp.d después de un install_amp exitoso. Quienes lo invocan: el %posttrans
+# de tlaniaPBX y tlania-firstboot (install_amp diferido al primer arranque). Ejemplo: el %post
+# de tlania-pbx se ejecuta antes de que install_amp cree /var/www/html/admin en una instalación
+# nueva, por lo que su gancho 50-pbx-sso instala después el archivo de inicio de sesión único.
 #
-# Every executable regular file of the directory runs once, in lexical (C locale) order, with
-# stdin from /dev/null and no arguments. Names outside [A-Za-z0-9_-] (*.rpmnew, *.rpmsave, editor
-# backups) and symlinks are ignored. The directory and each hook must be owned by root and not
-# group/world writable: otherwise they are skipped and logged. A failing hook is logged; the
-# runner always exits 0 so the caller (an rpm transaction, the first boot) never fails for it.
-# Output goes to the caller's stdout and to the journal (tag tlania-post-install-amp).
-# The seams TLANIA_POST_INSTALL_AMP_DIR and TLANIA_POST_INSTALL_AMP_UID (the uid that must own
-# the hooks) are honoured only with TLANIA_SCRIPTLET_TEST=1 (tests/post_install_amp_test.sh).
+# Cada archivo regular ejecutable del directorio se ejecuta una vez, en orden léxico (configuración
+# regional C), con stdin desde /dev/null y sin argumentos. Se ignoran los nombres fuera de
+# [A-Za-z0-9_-] (*.rpmnew, *.rpmsave, copias de respaldo de editores) y los enlaces simbólicos. El
+# directorio y cada gancho deben ser propiedad de root y no tener permiso de escritura para el grupo
+# ni para otros: de lo contrario se omiten y se registra. Un gancho que falla se registra; el
+# ejecutor siempre termina con código 0 para que quien lo invoca (una transacción de rpm, el primer
+# arranque) nunca falle por ello. La salida va a la salida estándar de quien invoca y al journal
+# (etiqueta tlania-post-install-amp). Los puntos de sustitución TLANIA_POST_INSTALL_AMP_DIR y
+# TLANIA_POST_INSTALL_AMP_UID (el uid que debe poseer los ganchos) solo se respetan con
+# TLANIA_SCRIPTLET_TEST=1 (tests/post_install_amp_test.sh).
 set -u
 HOOK_DIR=/usr/share/tlania/post-install-amp.d
 OWNER_UID=0
@@ -27,7 +29,7 @@ fi
 
 log() { echo "post-install-amp: $*"; logger -t tlania-post-install-amp -- "$*" >/dev/null 2>&1; return 0; }
 
-# 0 when $1 is owned by OWNER_UID and not group/world writable; otherwise logs why
+# 0 cuando $1 pertenece a OWNER_UID y no tiene permiso de escritura para el grupo ni para otros; de lo contrario registra el motivo
 safe() {
     local st
     st=$(stat -c '%u %a' -- "$1" 2>/dev/null) || { log "$1: cannot stat, skipped"; return 1; }
@@ -50,7 +52,7 @@ main() {
         name=${h##*/}
         [[ $name =~ ^[A-Za-z0-9_-]+$ ]] || continue
         [ -L "$h" ] && { log "$h is a symlink, skipped"; continue; }
-        [ -f "$h" ] && [ -x "$h" ] || continue   # also the unmatched glob of an empty directory
+        [ -f "$h" ] && [ -x "$h" ] || continue   # también el patrón sin coincidencias de un directorio vacío
         safe "$h" || continue
         "$h" < /dev/null
         rc=$?

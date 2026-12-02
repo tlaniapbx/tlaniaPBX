@@ -2,7 +2,7 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tlaniaPBX
 Upstream-Contact: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 Source: https://github.com/tlaniapbx/tlaniaPBX
-Comment: Generated from LICENSE, NOTICE and THIRD_PARTY.md of the repository (R10).
+Comment: Generado a partir de LICENSE, NOTICE y THIRD_PARTY.md del repositorio.
  License of the component: GPL-2.0-or-later AND
  GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only.
  Module headers of the FreePBX 2.x lineage are GPL-2.0-or-later; files of the Issabel Foundation
