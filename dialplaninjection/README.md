@@ -1,6 +1,6 @@
 tlaniapbx-dialplan-injection
 =============================
 
-Acts as a dialplan destination and can execute a variety of Asterisk commands
+Actúa como destino del dialplan y puede ejecutar diversos comandos de Asterisk.
 
-Forked from https://github.com/POSSA
+Bifurcado (fork) de https://github.com/POSSA

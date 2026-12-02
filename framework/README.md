@@ -1,42 +1,42 @@
 TlaniaPBX
 ==========
 
-TlaniaPBX is an opensource GUI (graphical user interface) that controls and manages Asterisk (PBX). 
+TlaniaPBX es una interfaz gráfica (GUI) de código abierto que controla y administra Asterisk (PBX).
 
-TlaniaPBX is derived/forked from FreePBX that was also forked/renamed from the original AMP released
-on 2004 by Coalescent Systems Inc.
+TlaniaPBX deriva (es una bifurcación) de FreePBX, que a su vez fue bifurcado y renombrado a partir del
+AMP original publicado en 2004 por Coalescent Systems Inc.
 
 
-Version
+Versión
 -------
 
 2.12
 
-Tech
-----
+Tecnologías
+-----------
 
-TlaniaPBX uses a number of open source projects to work properly:
+TlaniaPBX utiliza varios proyectos de código abierto para funcionar correctamente:
 
-* [Asterisk] - Asterisk is a software implementation of a telephone private branch exchange (PBX) (Supported Versions 1.8 through 12). License GPL
-* [Pear DB] - A database abstraction layer. License PHP License
-* [Pear Console::Getopt] - This is a PHP implementation of "getopt" supporting both short and long options. License PHP License
-* [jQuery] - A multi-browser JavaScript library designed to simplify the client-side scripting of HTML. License MIT
-* [jQueryUI] - jQuery UI is a JavaScript library that provides abstractions for low-level interaction and animation, advanced effects and high-level, themeable widgets, built on top of the jQuery JavaScript library, that can be used to build interactive web applications. License MIT
-* [CDR (Call Detail Records) Application] - Orignally by Arezqui Belaid, License GPL (depends on JPGraph which is QPL)
-* [CssMin] - A (simple) css minifier with benefits. By Joe Scylla, Copyright (c) 2008 - 2010. License MIT
-* [Codeigniter helpers/librarires] - Copyright (c) 2008 - 2011, EllisLab, Inc., All rights reserved. License GPL
+* [Asterisk] - Asterisk es una implementación en software de una central telefónica privada (PBX) (versiones compatibles 1.8 a 12). Licencia GPL
+* [Pear DB] - Una capa de abstracción de bases de datos. Licencia PHP License
+* [Pear Console::Getopt] - Implementación en PHP de «getopt» con opciones cortas y largas. Licencia PHP License
+* [jQuery] - Biblioteca JavaScript multinavegador diseñada para simplificar la programación del lado del cliente. Licencia MIT
+* [jQueryUI] - jQuery UI es una biblioteca JavaScript que ofrece abstracciones para la interacción y la animación de bajo nivel, efectos avanzados y widgets de alto nivel con temas, construida sobre jQuery, que sirve para crear aplicaciones web interactivas. Licencia MIT
+* [CDR (Call Detail Records) Application] - Originalmente de Arezqui Belaid, licencia GPL (depende de JPGraph, que es QPL)
+* [CssMin] - Un minificador de CSS (sencillo) con extras. De Joe Scylla, Copyright (c) 2008 - 2010. Licencia MIT
+* [Codeigniter helpers/librarires] - Copyright (c) 2008 - 2011, EllisLab, Inc., todos los derechos reservados. Licencia GPL
 
-Visuals
--------
+Elementos visuales
+------------------
 
-TlaniaPBX uses a number of visual graphics packages to render properly:
+TlaniaPBX utiliza varios paquetes de gráficos para mostrarse correctamente:
 
-* [Silk Icon Set] - Version 1.3, Creative Commons Attribution 2.5 License: http://creativecommons.org/licenses/by/2.5/, Originally by Mark James
+* [Silk Icon Set] - Versión 1.3, licencia Creative Commons Attribution 2.5: http://creativecommons.org/licenses/by/2.5/, originalmente de Mark James
 
-Music
------
+Música
+------
 
-TlaniaPBX incorporates a number of royalty-free, creative commons licensed music files. These files are distributed under the Creative Commons Attribution-ShareAlike 3.0 license through explicit permission from their authors. The license can be found at: http://creativecommons.org/licenses/by-sa/3.0/
+TlaniaPBX incorpora varios archivos de música libres de regalías y con licencia Creative Commons. Estos archivos se distribuyen bajo la licencia Creative Commons Attribution-ShareAlike 3.0, con el permiso explícito de sus autores. La licencia puede consultarse en: http://creativecommons.org/licenses/by-sa/3.0/
 
 * [macroform-cold_day] - Paul Shuler (Macroform), paulshuler@gmail.com
 
@@ -48,21 +48,21 @@ TlaniaPBX incorporates a number of royalty-free, creative commons licensed music
 
 * [reno_project-system] - Reno Project, renoproject@hotmail.com
 
-Installation
-------------
+Instalación
+-----------
 
 ```sh
-./install_amp --username <mysql_username> -password <mysql_password> --installdb
+./install_amp --username <usuario_mysql> -password <contraseña_mysql> --installdb
 ```
 
-License
--------
+Licencia
+--------
 
 [![GNU GPL v3.0](http://www.gnu.org/graphics/gplv3-127x51.png)](http://www.gnu.org/licenses/gpl.html)
 
-View official GNU site <http://www.gnu.org/licenses/gpl.html>.
+Consulte el sitio oficial de GNU <http://www.gnu.org/licenses/gpl.html>.
 
-Please see the included license files in each module for more information
+Para más información, consulte los archivos de licencia incluidos en cada módulo.
 
   [asterisk]: http://www.asterisk.org
   [jQueryUI]: http://jqueryui.com 
@@ -81,12 +81,12 @@ Please see the included license files in each module for more information
   [pear db]: http://pear.php.net/package/DB
   [pear console::getopt]: http://pear.php.net/package/Console_Getopt
 
-DISCLAIMER THIRD PARTIES
-------------------------
-All product and company names are trademarks™ or registered® trademarks of their respective holders. Use of them does not imply any affiliation with or endorsement by them.
+AVISO SOBRE TERCEROS
+--------------------
+Todos los nombres de productos y empresas son marcas comerciales™ o marcas registradas® de sus respectivos titulares. Su uso no implica afiliación ni respaldo alguno por parte de ellos.
 
-ASTERISK is a registered trademark of Digium, Inc.
+ASTERISK es una marca registrada de Digium, Inc.
 
-DAHDI is a registered trademark of Digium, Inc.
+DAHDI es una marca registrada de Digium, Inc.
 
-FREEPBX is a registered trademark of Sangoma Technologies
+FREEPBX es una marca registrada de Sangoma Technologies

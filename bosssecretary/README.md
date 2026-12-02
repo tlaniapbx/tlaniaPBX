@@ -1,22 +1,22 @@
-### bosssecretary module for TlaniaPBX
+### Módulo bosssecretary de TlaniaPBX
 
-The boss-secretary module creates a special **ring group** which includes
-one or more "bosses" and one or more secretaries". When someone calls
-the boss' extension, the secretary (or secretaries) extension will ring only, 
-allowing the secretary to answer his or her boss' call.
+El módulo de jefe-secretaria crea un **grupo de timbrado** especial que incluye
+uno o más «jefes» y una o más secretarias. Cuando alguien llama a la extensión
+del jefe, suena únicamente la extensión de la secretaria (o de las secretarias),
+de modo que la secretaria pueda contestar la llamada de su jefe.
 
-Additionally, you can define one or more chief extensions, 
-who may call boss extension directly without ringing the secretary's extension.
+Además, puede definir una o más extensiones de directivo, que pueden llamar
+directamente a la extensión del jefe sin hacer sonar la extensión de la secretaria.
 
-The module includes codes for activating, deactivating and toggling the
-groups' state. For example, when a secretary ends her working day, she
-may turn off the boss-secretary group dialing *152<ext number>, so her
-boss will receive calls directly. 
+El módulo incluye códigos para activar, desactivar y alternar el estado de los
+grupos. Por ejemplo, cuando una secretaria termina su jornada, puede apagar el
+grupo de jefe-secretaria marcando *152<número de extensión>, de manera que su
+jefe reciba las llamadas directamente.
 
-The module generates the appropriate hints to have ip phones show the
-groups state by subscribing to the *152<ext number> extension. 
-You can set this functionality to blf button on your phone.
+El módulo genera los hints correspondientes para que los teléfonos IP muestren
+el estado de los grupos al suscribirse a la extensión *152<número de extensión>.
+Puede asignar esta función a un botón BLF de su teléfono.
 
-For example for Linksys/ Cisco phones:
+Por ejemplo, para teléfonos Linksys/Cisco:
 
 `fnc=blf+sd;sub=*152EXT@$PROXY;ext=*152@PROXY`
