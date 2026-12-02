@@ -1,3 +1,3 @@
-knockgen.go: harness wrapper around the Go sample client
-(security/setup/usr/src/portknock-client-sample/portknock-client.go). vm.sh builds it next to a copy
-of the sample (its main renamed) so the knock uses the sample's own MD5/SHA-256/AES-256-CBC code.
+knockgen.go: envoltorio de pruebas (harness) del cliente de ejemplo en Go
+(security/setup/usr/src/portknock-client-sample/portknock-client.go). vm.sh lo compila junto a una copia
+del ejemplo (con su función main renombrada) para que el knock use el mismo código MD5/SHA-256/AES-256-CBC del ejemplo.

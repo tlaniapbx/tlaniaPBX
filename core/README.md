@@ -6,14 +6,14 @@
  |___|___/___/\__,_|_.__/ \___|_|
 ```
 
-Your Open Source Asterisk PBX GUI Solution
+Su solución de interfaz gráfica de código abierto para PBX Asterisk
 ```
-### What?
+### ¿Qué es?
 core
-This is a module for TlaniaPBX©. TlaniaPBX is an open source GUI (graphical user interface) that controls and manages [Asterisk©](http://www.asterisk.org/ "Asterisk Home Page") (PBX). TlaniaPBX is licensed under GPL.
-TlaniaPBX is a completely modular GUI for Asterisk written in PHP and Javascript. Meaning you can easily write any module you can think of and distribute it free of cost to your clients so that they can take advantage of beneficial features in [Asterisk](http://www.asterisk.org/ "Asterisk Home Page")
+Este es un módulo de TlaniaPBX©. TlaniaPBX es una interfaz gráfica (GUI) de código abierto que controla y administra [Asterisk©](http://www.asterisk.org/ "Página de Asterisk") (PBX). TlaniaPBX se distribuye bajo licencia GPL.
+TlaniaPBX es una interfaz gráfica totalmente modular para Asterisk, escrita en PHP y JavaScript. Esto significa que usted puede escribir con facilidad cualquier módulo que imagine y distribuirlo sin costo a sus clientes para que aprovechen funciones útiles de [Asterisk](http://www.asterisk.org/ "Página de Asterisk").
 
-### License
-[This modules code is licensed as GPLv3+](http://www.gnu.org/licenses/gpl-3.0.txt)
-### Issues
-Please file bug reports at https://github.com/tlaniapbx/tlania-distro/issues
+### Licencia
+[El código de este módulo se distribuye bajo GPLv3 o posterior](http://www.gnu.org/licenses/gpl-3.0.txt)
+### Incidencias
+Por favor reporte los errores en https://github.com/tlaniapbx/tlania-distro/issues

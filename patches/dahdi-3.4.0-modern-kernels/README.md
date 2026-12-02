@@ -1,72 +1,71 @@
-# DAHDI Linux 3.4.0 patch series for modern kernels (EL10 / 6.x+)
+# Serie de parches de DAHDI Linux 3.4.0 para kernels modernos (EL10 / 6.x+)
 
-Working patch series that builds `dahdi-linux-3.4.0` out of the box against
-modern kernels. Validated end-to-end on 2026-11-16 (two hosts): clean
-tarball → apply series → `make modules` → exit 0, **33 `.ko` modules
-generated**.
+Serie de parches funcional que permite compilar `dahdi-linux-3.4.0` sin
+modificaciones adicionales contra kernels modernos. Validada de principio a fin
+el 2026-11-16 (en dos equipos): tarball limpio → aplicar la serie →
+`make modules` → código de salida 0, **33 módulos `.ko` generados**.
 
-* EL10 build container: `kernel-devel` `6.12.0-264.16.1.el10_3.x86_64_v2`
-  (AlmaLinux 10, gcc 14.4.1) — see `framework/tests/dahdi_el10_build_test.sh`
-  for the reproducible fresh-extract check.
-* `7.3.4-arch1-1` (newer than EL10's 6.x — covers it a fortiori) with
-  gcc 16.2.1.
-* Upstream source: `dahdi-linux-3.4.0.tar.gz`
+* Contenedor de compilación EL10: `kernel-devel` `6.12.0-264.16.1.el10_3.x86_64_v2`
+  (AlmaLinux 10, gcc 14.4.1); consulte `framework/tests/dahdi_el10_build_test.sh`
+  para la verificación reproducible desde una extracción limpia.
+* `7.3.4-arch1-1` (más reciente que el 6.x de EL10, por lo que lo cubre con mayor razón)
+  con gcc 16.2.1.
+* Código fuente original: `dahdi-linux-3.4.0.tar.gz`
   (https://downloads.asterisk.org/pub/telephony/dahdi-linux/releases/),
   sha256 `fccd6f147b58cbc8f9afb2235bd2eb2140b99d06eec572cf9860ef8d4bf370d1`.
-  This is the last official upstream release (2024-06-18); Asterisk 22/24
-  need the 3.x line for `chan_dahdi`.
+  Es la última versión oficial del proyecto original (2024-06-18); Asterisk 22/24
+  requieren la serie 3.x para `chan_dahdi`.
 
-## Why the patches are needed
+## Por qué se necesitan los parches
 
-1. Buildroot's set (0001–0006) fixes kernels from ~5.x through 6.9
-   (timer API wrappers, `const struct device`, `ccflags-y`, 32-bit build).
-   **0002 is deliberately absent**: its single hunk is already in upstream
-   3.4.0.
-2. `7000` (ours): kbuild ≥ 6.3 dropped `.o_shipped → .o` support, so the
-   prebuilt closed-source `vpmadt032` echo-canceller blob has no rule and
-   the build dies. We materialize the blob explicitly with `cp`, exclude it
-   from objtool, and turn the whole loader **opt-in** — on
-   `CONFIG_X86_KERNEL_IBT` kernels the blob cannot pass objtool nor execute
-   safely (no `ENDBR`). Default build excludes it; opt in with
-   `make modules VPMADT032_LOADER=y` if you accept that (Digium TE-series
-   hardware echo cancellation only).
-3. `7100` (ours): `drivers/dahdi/opvxa1200/Kbuild` wrote its
-   `-DDAHDI_SPAN_OPS` detection result into `EXTRA_CFLAGS`, which modern
-   kbuild (≥ 5.x) no longer reads — the ops struct was compiled out while
-   its unguarded user at `base.c:2447` remained, breaking the build. We set
-   `ccflags-y += -DDAHDI_SPAN_OPS` unconditionally (dahdi ≥ 3.x always
-   provides `struct dahdi_span_ops`; `base.c` has zero
-   `DAHDI_SPAN_MODULE` users).
-4. `7200` (ours): RHEL kernels (`RHEL_RELEASE_CODE`) carry the
-   `from_timer` → `timer_container_of` rename as a backport long before
-   the mainline 6.16 version bump (RHEL 8.9+, EL10 6.12), so the pure
-   version guard in `0006` misses them and five timer callbacks fail with
-   `implicit declaration of 'from_timer'`. Backport of upstream commit
-   `276c914ea7d5` (kernel.h hunk only): introduce `RHEL_VERSION_GE(maj,
-   min)` and extend the guard to `|| RHEL_VERSION_GE(9, 8)`.
-5. `patches/reference/upstream-pr77-not-in-3.4.0.diff` is kept for
-   documentation only: the upstream `wctdm` MMIO modern-host fix conflicts
-   with the buildroot series (equivalent coverage already present).
+1. El conjunto de Buildroot (0001–0006) corrige kernels desde aproximadamente 5.x hasta 6.9
+   (envolturas de la API de temporizadores, `const struct device`, `ccflags-y`, compilación de 32 bits).
+   **El 0002 se omite a propósito**: su único hunk ya está en la versión 3.4.0 del proyecto original.
+2. `7000` (propio): kbuild ≥ 6.3 eliminó la compatibilidad con `.o_shipped → .o`, de modo que el
+   blob precompilado y de código cerrado del cancelador de eco `vpmadt032` se queda sin regla y
+   la compilación falla. El blob se materializa explícitamente con `cp`, se excluye de
+   objtool y todo el cargador pasa a ser **opcional** (opt-in): en kernels con
+   `CONFIG_X86_KERNEL_IBT` el blob no puede pasar objtool ni ejecutarse de forma
+   segura (no tiene `ENDBR`). La compilación predeterminada lo excluye; para habilitarlo use
+   `make modules VPMADT032_LOADER=y` bajo su propia responsabilidad (solo afecta la
+   cancelación de eco por hardware de las tarjetas Digium de la serie TE).
+3. `7100` (propio): `drivers/dahdi/opvxa1200/Kbuild` escribía el resultado de la detección de
+   `-DDAHDI_SPAN_OPS` en `EXTRA_CFLAGS`, variable que el kbuild moderno (≥ 5.x) ya no lee: la
+   estructura de operaciones se compilaba fuera mientras su uso sin protección en
+   `base.c:2447` seguía presente, y la compilación fallaba. Se define
+   `ccflags-y += -DDAHDI_SPAN_OPS` de forma incondicional (dahdi ≥ 3.x siempre
+   provee `struct dahdi_span_ops`; `base.c` no tiene ningún uso de
+   `DAHDI_SPAN_MODULE`).
+4. `7200` (propio): los kernels de RHEL (`RHEL_RELEASE_CODE`) incluyen el cambio de nombre
+   `from_timer` → `timer_container_of` como backport mucho antes del salto de versión
+   6.16 del kernel principal (RHEL 8.9+, EL10 6.12), por lo que la protección puramente por versión
+   del parche `0006` no los detecta y cinco callbacks de temporizador fallan con
+   `implicit declaration of 'from_timer'`. Es un backport del commit original
+   `276c914ea7d5` (solo el hunk de kernel.h): introduce `RHEL_VERSION_GE(maj,
+   min)` y amplía la protección con `|| RHEL_VERSION_GE(9, 8)`.
+5. `patches/reference/upstream-pr77-not-in-3.4.0.diff` se conserva únicamente como
+   documentación: la corrección de MMIO de `wctdm` para hosts modernos (del proyecto original) entra en conflicto
+   con la serie de Buildroot (la cobertura equivalente ya existe).
 
-## Rebuild recipe
+## Receta de reconstrucción
 
 ```sh
 tar xzf dahdi-linux-3.4.0.tar.gz && cd dahdi-linux-3.4.0
 while read -r p; do patch -p1 -N --batch < ../patches/"$p"; done < ../series
-make modules          # add VPMADT032_LOADER=y only if you need the TE-series EC blob
+make modules          # agregue VPMADT032_LOADER=y solo si necesita el blob de cancelación de eco de la serie TE
 ```
 
-Result on the validation host: 33 modules including `dahdi.ko`,
-`wctdm.ko`, `wcte13xp.ko`, `opvxa1200.ko`, `xpp/` modules, etc.
+Resultado en el equipo de validación: 33 módulos, entre ellos `dahdi.ko`,
+`wctdm.ko`, `wcte13xp.ko`, `opvxa1200.ko`, los módulos de `xpp/`, etc.
 
-## AlmaLinux 10 packaging notes (M10 pipeline)
+## Notas de empaquetado para AlmaLinux 10
 
-* EPEL 10 does **not** package `dahdi`/`libpri` (see
-  `docs/modernization`, TD-13) — a distro RPM must be built from this
-  series against the EL10 `kernel-devel`/`kernel-headers`, plus
-  `dahdi-tools` (userspace) from the same upstream release.
-* Re-validate the build inside the EL10 build container: the host kernel
-  used for validation is newer than EL10's; API-wise it is a superset
-  exercise, but pin the exact `kernel-devel` release in CI.
-* Runtime (card probing, `dahdi_cfg`) requires the actual hardware and is
-  tracked as TD-13 / Fase 6.
+* EPEL 10 **no** empaqueta `dahdi` ni `libpri` (consulte
+  `docs/modernization/TECHNICAL_DEBT.md`, entrada «DAHDI en AlmaLinux 10»), por lo que debe construirse un RPM de la
+  distribución a partir de esta serie contra `kernel-devel`/`kernel-headers` de EL10, junto con
+  `dahdi-tools` (espacio de usuario) de la misma versión original.
+* Vuelva a validar la compilación dentro del contenedor de compilación de EL10: el kernel del
+  equipo de validación es más reciente que el de EL10; en cuanto a la API es un ejercicio
+  más exigente, pero fije la versión exacta de `kernel-devel` en CI.
+* La ejecución real (detección de tarjetas, `dahdi_cfg`) requiere el hardware correspondiente y
+  sigue pendiente; se describe en la entrada de deuda técnica mencionada arriba.

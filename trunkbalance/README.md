@@ -1,23 +1,24 @@
-The TlaniaPBX Trunk Balancing Module
-=====================================
+Módulo de balanceo de troncales de TlaniaPBX
+=============================================
 
-The TlaniaPBX Trunk Balancing module can be used to limit usage of TlaniaPBX trunks after defined thresholds
-have been exceeded or to balance usage over multiple trunks. This module is used primarily to help users
-create a "least-cost" route environment. 
+El módulo de balanceo de troncales de TlaniaPBX sirve para limitar el uso de las
+troncales de TlaniaPBX una vez superados ciertos umbrales definidos, o para
+balancear el uso entre varias troncales. Se utiliza principalmente para ayudar a
+crear un entorno de rutas de «menor costo».
 
-This project is freely released under GNU GPL3 license
+Este proyecto se distribuye libremente bajo la licencia GNU GPL3.
 
-Installation:
-Manually download the latest version of the module tarball from here:
+Instalación:
+Descargue manualmente la versión más reciente del tarball del módulo desde aquí:
 
 http://pbxossa.org/files/trunkbalance/
 
-Don't decompress the archive. In TlaniaPBX, Module Admin, upload modules, browse to the tarball and upload
-it to the PBX. The module will now be available to install/disable/uninstall in module admin like any other module.
+No descomprima el archivo. En TlaniaPBX, abra Module Admin, seleccione «upload modules»,
+busque el tarball y cárguelo en la PBX. A partir de ese momento el módulo estará disponible
+para instalar, deshabilitar o desinstalar en Module Admin como cualquier otro módulo.
 
 Wiki:
 https://github.com/POSSA/freepbx-trunk-balancing/wiki
 
-Issue tracker:
+Seguimiento de incidencias:
 https://github.com/POSSA/freepbx-trunk-balancing/issues
-

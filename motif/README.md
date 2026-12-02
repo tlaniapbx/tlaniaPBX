@@ -1,4 +1,4 @@
-# MOTIF (GoogleVoice) TlaniaPBX Module #
+# Módulo MOTIF (GoogleVoice) de TlaniaPBX #
 
-#### Notes ####
-This Module was designed by the TlaniaPBX team.
+#### Notas ####
+Este módulo fue diseñado por el equipo de TlaniaPBX.
