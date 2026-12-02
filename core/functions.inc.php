@@ -426,8 +426,8 @@ class core_conf {
     function generate_pjsip_transport_additional($ast_version) {
         global $db, $amp_conf;
 
-        // the stored CERTLISTFILE while it exists; otherwise (unset, or a path of another
-        // platform, such as the CA bundle path of EL) the CA bundle of this platform
+        // el CERTLISTFILE almacenado mientras exista; de lo contrario (sin definir, o una ruta de otra
+        // plataforma, como la del paquete de CA de EL) el paquete de CA de esta plataforma
         if (isset($amp_conf['CERTLISTFILE']) && $amp_conf['CERTLISTFILE'] !== '' && is_file($amp_conf['CERTLISTFILE'])) {
             $certlistfile = $amp_conf['CERTLISTFILE'];
         } else {
