@@ -381,7 +381,7 @@ function daynight_passwords() {
 }
 
 //obtener las grabaciones daynight existentes
-//$mode is either 'day' or 'night'
+//$mode es 'day' o 'night'
 function daynight_recording($mode) {
     $results = sql("SELECT ext, dest FROM daynight WHERE dmode = '".$mode."_recording_id'","getAll",DB_FETCHMODE_ASSOC);
     if(is_array($results)){

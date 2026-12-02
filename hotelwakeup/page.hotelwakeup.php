@@ -155,7 +155,7 @@ if (isset($_POST['moduleconfig'])){
     hotelwakeup_saveconfig();
 }
 
-// Process form if delete button clicked
+// Procesa el formulario si se presionó el botón de eliminar
 if(isset($_POST['DELETE'])) {
     if (file_exists($_POST['filename'])) {
         unlink($_POST['filename']);
