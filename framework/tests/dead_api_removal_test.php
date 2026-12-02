@@ -21,8 +21,8 @@
  * copias de phpagi deben conservar el ayudante; esta prueba lo fija (las
  * etiquetas de verificación "(live caller: ...)" de abajo son texto anterior a TD-30).
  *
- * Usage: php framework/tests/dead_api_removal_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php framework/tests/dead_api_removal_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  * No se empaqueta en la raíz web: install_amp copia solo amp_conf/.
  */
 
@@ -87,7 +87,7 @@ check('macro emission still Gosub-based (Gosub(macro-...',
 check('generateConf() still appends Return()',
 	strpos($ext, 'Return()') !== false);
 
-/* 4. El ayudante SIPAddHeader de phpagi debe permanecer: API heredada exclusiva de chan_sip (TD-30). */
+/* 4. El ayudante SIPAddHeader de phpagi debe permanecer: API heredada exclusiva de chan_sip. */
 foreach (array(
 	__DIR__.'/../amp_conf/agi-bin/phpagi.php' => 'framework/amp_conf/agi-bin/phpagi.php',
 	dirname(dirname(__DIR__)).'/superfecta/agi/phpagi.php' => 'superfecta/agi/phpagi.php',

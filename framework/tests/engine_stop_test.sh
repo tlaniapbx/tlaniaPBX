@@ -8,8 +8,8 @@
 # Las funciones se extraen del script y se ejecutan contra stubs de
 # pidof, asterisk, systemctl, killall y sleep, un escenario por subshell.
 #
-# Usage: bash framework/tests/engine_stop_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/engine_stop_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 engine="$here/../amp_conf/bin/tlaniapbx_engine"
@@ -117,7 +117,7 @@ expect sysdstuck   "rc=0 |ast -rx core stop now|systemctl stop asterisk.service|
 expect sysdfailure "rc=0 |ast -rx core stop gracefully|systemctl stop asterisk.service|hook stop_asterisk"
 expect sysdalways  "rc=0 |systemctl stop asterisk.service|hook stop_asterisk" "ast -rx"
 expect sysdsuccess "rc=0 |systemctl stop asterisk.service|hook stop_asterisk" "ast -rx"
-# an empty timeout (hand-edited amportal.conf) falls back to 120s, never loops forever
+# un tiempo de espera vacío (amportal.conf editado a mano) vuelve a 120 s, nunca entra en un bucle infinito
 expect unkillable  "rc=1 |killall -9 asterisk" "hook" ""
 
 echo

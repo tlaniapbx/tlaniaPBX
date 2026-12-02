@@ -23,8 +23,8 @@
  *
  * Parte estática: todo llamador de drawListMenu() escapa las filas que construye.
  *
- * Usage: php framework/tests/drawlistmenu_labels_test.php (from the repo root)
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php framework/tests/drawlistmenu_labels_test.php (desde la raíz del repositorio)
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

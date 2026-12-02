@@ -13,8 +13,8 @@
  * construye el DSN en arreglo de bootstrap/restore. Ambos viven en libraries/db_host_dsn.php
  * (solo definiciones de función), que se carga directamente.
  *
- * Usage: php -d error_reporting=-1 framework/tests/cdrdb_dsn_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/cdrdb_dsn_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

@@ -10,8 +10,8 @@
  * conversión de Macro -> Gosub, manejo de Return(), el desenrollado h sintetizado,
  * el mapeo de aplicación de ExecIf() y el orden de argumentos de Queue().
  *
- * Usage: php -d error_reporting=-1 framework/tests/dialplan_engine_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/dialplan_engine_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  * No se empaqueta en la raíz web: install_amp copia solo amp_conf/.
  */
 

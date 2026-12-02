@@ -13,7 +13,7 @@
  * MariaDB en modo estricto rechazaba el INSERT ("CEL failed: INSERT INTO cel ...") y
  * el evento se perdía. Las tablas nuevas se crean más anchas y la instalación del módulo cdr
  * ensancha las existentes.
- * Usage: php framework/tests/cel_schema_test.php
+ * Uso: php framework/tests/cel_schema_test.php
  */
 $repo = dirname(__DIR__, 2);
 $failures = 0;

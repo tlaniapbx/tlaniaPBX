@@ -48,7 +48,7 @@
  * vendorizado (libraries/pear/, copias de phpagi) se listan en una sección
  * VENDOR aparte y nunca condicionan el código de salida.
  *
- * Usage: php framework/tests/eall_modules_test.php [substring-filter]
+ * Uso: php framework/tests/eall_modules_test.php [substring-filter]
  *   p. ej. php framework/tests/eall_modules_test.php findmefollow
  * Imprime PASS/NEEDS-RUNTIME/FAIL por archivo, una tabla resumen, los
  * hallazgos distintos ordenados, y termina con 0 solo cuando ningún archivo de código activo emite ruido de

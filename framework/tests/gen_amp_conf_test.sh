@@ -14,8 +14,8 @@
 # TLANIAPBX_CONF. El cargador se
 # extrae de cada script y se alimenta con la salida real y con salidas contaminadas.
 #
-# Usage: bash framework/tests/gen_amp_conf_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/gen_amp_conf_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 gen="$here/../amp_conf/bin/gen_amp_conf.php"

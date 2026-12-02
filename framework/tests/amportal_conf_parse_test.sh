@@ -15,8 +15,8 @@
 # tlaniapbx_engine de prueba (en lugar de /usr/libexec/tlaniapbx) que imprime lo que
 # recibió; un motor de prueba en AMPBIN no debe ejecutarse.
 #
-# Usage: bash framework/tests/amportal_conf_parse_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/amportal_conf_parse_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 amportal="$here/../amp_conf/sbin/amportal"

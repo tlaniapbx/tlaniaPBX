@@ -13,8 +13,8 @@
  * cada recarga, así que AMPDBPASS/AMPMGRPASS nunca deben ser globales de dialplan. Los scripts
  * AGI que las necesitan leen /etc/amportal.conf (escrito por retrieve_conf).
  *
- * Usage: php -d error_reporting=-1 framework/tests/core_globals_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/core_globals_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  * No se empaqueta en la raíz web: install_amp copia solo amp_conf/.
  */
 

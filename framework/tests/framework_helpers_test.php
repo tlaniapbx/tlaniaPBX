@@ -15,7 +15,7 @@
  *  - retrieve_conf: creaba archivos conf faltantes con `touch $target` y
  *    `chown asterisk.asterisk $target` (ruta sin entrecomillar; owner.group obsoleto).
  *
- * Usage: php -d error_reporting=-1 framework/tests/framework_helpers_test.php
+ * Uso: php -d error_reporting=-1 framework/tests/framework_helpers_test.php
  */
 error_reporting(E_ALL);
 $failures = 0;
@@ -100,7 +100,7 @@ $pn = @file_get_contents($fw.'/amp_conf/astetc/pjsip_notify.conf');
 check('astetc ships pjsip_notify.conf with check-cfg/reboot entries',
 	$pn !== false && strpos($pn, '[polycom-check-cfg]') !== false && strpos($pn, '[yealink-reboot]') !== false
 	&& strpos($pn, '#tryinclude pjsip_notify_custom.conf') !== false);
-// the built .deb ($TLANIA_DEB_DIR; fails when it is unset)
+// el .deb construido ($TLANIA_DEB_DIR; falla cuando no está definido)
 require_once dirname($fw).'/tests/lib/deb.php';
 $rec = array_map('trim', explode(',', tlaniapbx_deb_field('Recommends')));
 check('the package recommends ghostscript and libtiff-tools for fax PDF attachments',

@@ -1,15 +1,15 @@
 <?php
 /*
- * Tlania T6.11: licensing of tlaniaPBX before going public.
- *  - five modules are AGPL-3.0 (callforward, sipsettings, userman: AGPLv3+; iaxsettings,
- *    managersettings: AGPLv3); debian/copyright of the built package and NOTICE list both
- *    expressions;
- *  - AGPL-3.0 section 13: the footer of every admin page offers the Corresponding Source, a
- *    "Código fuente / Source code" link to the public repository with the exact package
- *    version, which the package build writes to /usr/src/tlaniaPBX/PACKAGE-VERSION (read from
- *    the built .deb in $TLANIA_DEB_DIR: the test fails when it is unset);
- *  - vendored JavaScript/CSS whose bundled copy states no license ships the upstream text.
- * Usage: php -d error_reporting=-1 framework/tests/agpl_source_offer_test.php
+ * Licenciamiento de tlaniaPBX antes de hacerse público.
+ *  - cinco módulos son AGPL-3.0 (callforward, sipsettings, userman: AGPLv3+; iaxsettings,
+ *    managersettings: AGPLv3); debian/copyright del paquete construido y NOTICE listan ambas
+ *    expresiones;
+ *  - AGPL-3.0 sección 13: el pie de cada página de administración ofrece el código fuente correspondiente, un
+ *    enlace "Código fuente / Source code" al repositorio público con la versión exacta del
+ *    paquete, que la construcción del paquete escribe en /usr/src/tlaniaPBX/PACKAGE-VERSION (se lee
+ *    del .deb construido en $TLANIA_DEB_DIR: la prueba falla cuando no está definido);
+ *  - el JavaScript/CSS de terceros incluido cuya copia no declara licencia distribuye el texto original.
+ * Uso: php -d error_reporting=-1 framework/tests/agpl_source_offer_test.php
  */
 error_reporting(E_ALL);
 $repo = dirname(__DIR__, 2);
@@ -19,7 +19,7 @@ function fn_source($file, $name) {
 	return preg_match('/^function '.preg_quote($name, '/').'\(.*?^}$/ms', file_get_contents($file), $m) ? $m[0] : '';
 }
 
-// Child mode: render the source offer with a given version file (the cache is per process).
+// Modo hijo: genera la oferta de código fuente con un archivo de versión dado (la caché es por proceso).
 if (isset($argv[1]) && $argv[1] === 'offer') {
 	define('TLANIAPBX_SOURCE_URL', 'https://github.com/tlaniapbx/tlaniaPBX');
 	define('TLANIAPBX_PACKAGE_VERSION_FILE', $argv[2]);
@@ -81,7 +81,7 @@ check('offer: without the version file the framework version is shown', strpos($
 $footer = file_get_contents("$views/footer_content.php");
 check('footer of every page carries the source offer', strpos($footer, '$html .= br() . tlaniapbx_source_offer_html($version);') !== false);
 
-/* upstream license texts of vendored files */
+/* textos de licencia originales de los archivos de terceros */
 $assets = "$repo/framework/amp_conf/htdocs/admin/assets";
 $licenses = array(
 	"$assets/js/sweetalert2.LICENSE.txt", "$assets/js/unpoly.LICENSE.txt", "$assets/js/progress-polyfill.LICENSE.txt",

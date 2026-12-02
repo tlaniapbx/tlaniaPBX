@@ -11,8 +11,8 @@
  * él Asterisk responde "Error: Missing required parameter". ConfbridgeMute y
  * ConfbridgeKick siguen enviando Conference y Channel.
  *
- * Usage: php -d error_reporting=-1 framework/tests/asmanager_confbridge_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/asmanager_confbridge_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 error_reporting(E_ALL);
 $failures = 0;

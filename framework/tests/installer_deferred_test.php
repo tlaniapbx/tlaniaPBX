@@ -19,8 +19,8 @@
  * - ipbx_ami_failure_detail(): una contraseña AMI muy corta se enmascara solo como
  *   token completo, las más largas en todas partes.
  *
- * Usage: php framework/tests/installer_deferred_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php framework/tests/installer_deferred_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

@@ -17,8 +17,8 @@
  * ($where_params). Cada expresión regular también se compila con PCRE, la biblioteca de
  * expresiones regulares de MariaDB >= 10.0.5.
  *
- * Usage: php -d error_reporting=-1 framework/tests/cdr_filter_regex_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/cdr_filter_regex_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 error_reporting(E_ALL);
 $failures = 0;

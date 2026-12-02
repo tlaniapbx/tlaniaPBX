@@ -19,8 +19,8 @@
 # Root se simula con unshare -r; los stubs setsid/runuser registran el comando y
 # lo ejecutan (nada se ejecuta realmente como otro usuario).
 #
-# Usage: bash framework/tests/install_root_reads_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/install_root_reads_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 installamp="${IPBX_TEST_INSTALL_AMP:-$here/../install_amp}"

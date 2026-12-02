@@ -18,8 +18,8 @@
 # cambio a otro usuario no puede ocurrir): la escritura debe fallar entonces, no caer
 # fuera del destino.
 #
-# Usage: bash framework/tests/install_file_ops_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/install_file_ops_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 installamp="$here/../install_amp"

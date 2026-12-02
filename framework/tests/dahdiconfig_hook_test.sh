@@ -13,15 +13,15 @@
 #    /etc/dahdi/modules, modprobe.d/dahdi.conf y wanpipe siguen siendo de root;
 #  - sin los ajustes del módulo (módulo no instalado) el hook no
 #    hace nada; como usuario normal DAHDIEXEC se ejecuta como antes.
-#  - DAHDIEXEC por defecto (T14.7, D33) es /usr/libexec/tlaniapbx/dahdi-service: ejecuta
+#  - DAHDIEXEC por defecto es /usr/libexec/tlaniapbx/dahdi-service: ejecuta
 #    systemctl <verbo> sobre unit.dahdi de la capa de plataforma; acepta solo start, stop,
 #    restart, reload y status, rechaza todo lo demás con estado 2 sin ejecutar nada, y como
 #    root ignora TLANIA_PLATFORM_FILE. La capa viene del checkout hermano
 #    ../tlania-config_helpers (la prueba falla si no está).
 # Root se simula con unshare -r; chown es un stub que registra su argv.
 #
-# Usage: bash framework/tests/dahdiconfig_hook_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/dahdiconfig_hook_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 hook="${IPBX_TEST_HOOK:-$here/../../dahdiconfig/bin/tlaniapbx_engine_hook_dahdiconfig}"
@@ -260,7 +260,7 @@ else
 	cp "$DATA" "$tmp/deb.conf"; cp "$EL10" "$tmp/el.conf"
 	sed 's/^unit.dahdi=.*/unit.dahdi=evil/' "$DATA" > "$tmp/evil.conf"
 	chmod 0644 "$tmp/deb.conf" "$tmp/el.conf" "$tmp/evil.conf"
-	run_wrap() { # <as_root:0|1> <data file> args...
+	run_wrap() { # <como_root:0|1> <archivo de datos> args...
 		local r=$1 f=$2 o rc
 		shift 2
 		if [ "$r" = 1 ]; then
@@ -283,7 +283,7 @@ else
 	[ "$got" = "0|systemctl start evil.service" ]
 	check "dahdi-service: the unit comes from unit.dahdi of the platform data" $? "$got"
 	for bad in '' enable disable mask --help -h 'start;id' 'start stop' 'status x'; do
-		# shellcheck disable=SC2086  # word splitting gives the extra-argument cases
+		# shellcheck disable=SC2086  # la división de palabras produce los casos de argumentos adicionales
 		got=$(run_wrap 0 "$tmp/deb.conf" $bad)
 		[ "$got" = "2|" ] && grep -q 'usage' "$tmp/wrap.err"
 		check "dahdi-service refuses '$bad' (exit 2, usage, systemctl not run)" $? "$got $(cat "$tmp/wrap.err")"

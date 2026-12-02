@@ -15,15 +15,15 @@
 #    directorios de TlaniaPBX, rechaza nombres de propietario que no son nombres, y
 #    remove_dangling_links ejecuta find -L como el usuario asterisk.
 #  - el directorio de sesiones PHP permitido es dir.php_sessions de la capa de plataforma
-#    (T14.4), y la comprobación de SELinux de install_amp (T14.6) rechaza solo "Enforcing"
+#    y la comprobación de SELinux de install_amp rechaza solo "Enforcing"
 #    y dice "OK" en un sistema sin las herramientas de SELinux (Debian 13).
-# La capa de plataforma viene del checkout hermano ../tlania-config_helpers (D42); la prueba
+# La capa de plataforma viene del checkout hermano ../tlania-config_helpers; la prueba
 # falla si no está.
 # chown_asterisk se ejecuta contra comandos simulados chown/chmod/find/readlink/php
 # que registran su argv (nada en el host cambia).
 #
-# Usage: bash framework/tests/install_privilege_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/install_privilege_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 engine="$here/../amp_conf/bin/tlaniapbx_engine"
@@ -150,7 +150,7 @@ grep -q '^chown_asterisk() {$' "$fns" && grep -q '^ipbx_owned_path() {$' "$fns"
 check "engine: chown_asterisk and ipbx_owned_path defined" $?
 grep -q '^ipbx_platform_get() {$' "$fns"
 check "engine: ipbx_platform_get defined (platform layer reader)" $?
-# the layer is read from its installed root-owned path only; the test points it at the sibling
+# la capa se lee solo desde su ruta instalada propiedad de root; la prueba la apunta al checkout hermano
 grep -qF '/usr/share/tlania/platform.sh' "$fns" && sed -i "s#/usr/share/tlania/platform.sh#$PSH#g" "$fns"
 check "engine: the platform layer comes from /usr/share/tlania/platform.sh" $?
 
@@ -236,13 +236,13 @@ printf '%s\n' '/var/www/html/admin /etc' '/var/lib/asterisk/agi-bin /usr/bin' >"
 got=$(run_engine chown_asterisk ASTETCDIR=/etc AMPWEBROOT=/ ASTVARLIBDIR=/var ASTDATADIR=/usr \
 	ASTLOGDIR=/var/log ASTSPOOLDIR=/var/spool/../.. AMPBIN=/usr/bin ASTRUNDIR=/run \
 	IPBXDBUGFILE=/etc/passwd MOHDIR=../../../etc/shadow)
-# /etc/odbc.ini: a fixed path the engine hands to asterisk when it exists (never from the settings)
+# /etc/odbc.ini: una ruta fija que el motor entrega a asterisk cuando existe (nunca proviene de los ajustes)
 outside=$(printf '%s\n' "$got" | grep -E '^(chown|chmod)\|' | grep -vE '\|(/etc/amportal\.conf|/etc/tlaniapbx\.conf|/etc/odbc\.ini|/var/lib/php/session|/dev/[A-Za-z0-9]+)\|$')
 [ -z "$outside" ]
 check "chown_asterisk: ASTETCDIR=/etc, AMPWEBROOT=/, /var, /usr, symlinked admin -> /etc: no chown/chmod as root" $? "$outside"
-# /etc/dahdi/modules and /etc/wanpipe are read by root (modprobe, wanrouter): never handed to the
-# web user; only /etc/dahdi/system.conf goes to asterisk, through the dahdiconfig hook. Text check
-# only: dahdiconfig_hook_test.sh runs chown_asterisk with the hook and an existing /etc/dahdi
+# /etc/dahdi/modules y /etc/wanpipe los lee root (modprobe, wanrouter): nunca se entregan al
+# usuario web; solo /etc/dahdi/system.conf va a asterisk, mediante el gancho de dahdiconfig. Solo
+# verificación de texto: dahdiconfig_hook_test.sh ejecuta chown_asterisk con el gancho y un /etc/dahdi existente
 ! grep -nE '^[^#]*chown[^#]*/etc/(dahdi|wanpipe)' "$engine"
 check "the engine never hands /etc/dahdi or /etc/wanpipe to the web user (root reads them)" $? "$(grep -nE 'chown[^#]*/etc/(dahdi|wanpipe)' "$engine")"
 grep -q "outside the TlaniaPBX directories" "$tmp/err"
@@ -320,7 +320,7 @@ grep -qF "amp_mkdir(\$amp_conf['AMPWEBROOT'].'/admin/modules/_cache',\"0777\",tr
 check "install_amp: the web modules dir is created as asterisk, never chown'ed by root" $?
 
 # --- directorio de sesiones PHP de la capa (dir.php_sessions, T14.4); el %post mantiene la contraseña de BD fuera de argv -
-owned() { # data file, path -> printed real path or "REFUSED"
+owned() { # archivo de datos, ruta -> ruta real impresa o "REFUSED"
 	( . "$fns"; export TLANIA_PLATFORM_FILE=$1 READLINK_MAP=/dev/null
 	  PATH="$tmp/bin:$PATH" ipbx_owned_path "$2" 2>/dev/null || echo REFUSED )
 }
@@ -350,9 +350,9 @@ done
 [ "$bad_ok" = 0 ]
 check "allowlist: a session dir of /, // (cut to /), empty or relative allows nothing" $?
 
-# --- install_amp: amportal.conf -> tlaniapbx_settings only with --force, on every distribution -
-# (FreePBX copied it always when /etc/redhat-release was absent: on Debian that sniff made every
-# install_amp run overwrite the settings; on EL it only happened with --force)
+# --- install_amp: amportal.conf -> tlaniapbx_settings solo con --force, en cualquier distribución -
+# (FreePBX lo copiaba siempre cuando no existía /etc/redhat-release: en Debian esa detección hacía que cada
+# ejecución de install_amp sobrescribiera los ajustes; en EL solo ocurría con --force)
 grep -n 'redhat-release' "$installamp" >"$tmp/rh" 2>&1
 ! [ -s "$tmp/rh" ]
 check "install_amp: no /etc/redhat-release sniffing (amportal.conf copied only with --force)" $? "$(cat "$tmp/rh")"
@@ -360,7 +360,7 @@ n=$(grep -c 'if (\$set_tlaniapbx_settings && \$force_amportal_conf)' "$installam
 [ "$n" = 2 ]
 check "install_amp: both amportal.conf copies depend only on --force" $? "found $n"
 
-# --- install_amp: comprobación de SELinux (T14.6) ------------------------------------------------
+# --- install_amp: comprobación de SELinux ------------------------------------------------
 sel=$(sed -n '/^outn("Checking for selinux..");$/,/^out("OK");$/p' "$installamp")
 [ -n "$sel" ]
 check "install_amp: SELinux check block found" $?
@@ -386,8 +386,8 @@ for mode in Enforcing Permissive Disabled; do
 	esac
 	check "install_amp SELinux: getenforce prints $mode" $? "$got"
 done
-# the install_amp runner of the built package (/usr/libexec/tlaniapbx/run-install-amp, read from
-# the .deb in $TLANIA_DEB_DIR: fails when it is unset)
+# el ejecutor de install_amp del paquete construido (/usr/libexec/tlaniapbx/run-install-amp, leído
+# del .deb en $TLANIA_DEB_DIR: falla cuando no está definido)
 # shellcheck source=../../tests/lib/deb.sh
 . "$here/../../tests/lib/deb.sh"
 if deb_open; then
