@@ -1,7 +1,7 @@
 # Batería de transporte, seguridad PJSIP y AMI
 
-`transport_scenarios.sh` cubre la misión §6.2 (transporte y seguridad PJSIP:
-TLS, SRTP, WebRTC) y §6.3 (AMI) con tráfico real contra el proyecto compose
+`transport_scenarios.sh` cubre el transporte y la seguridad de PJSIP
+(TLS, SRTP, WebRTC) y la seguridad de AMI con tráfico real contra el proyecto compose
 dedicado `tlania-runtime` (`docker/tests/runtime-compose.yaml`): Asterisk 24,
 solo PJSIP, PHP 8.5, AlmaLinux 10.
 

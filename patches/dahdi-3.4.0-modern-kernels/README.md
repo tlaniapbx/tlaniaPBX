@@ -61,11 +61,11 @@ Resultado en el equipo de validación: 33 módulos, entre ellos `dahdi.ko`,
 ## Notas de empaquetado para AlmaLinux 10
 
 * EPEL 10 **no** empaqueta `dahdi` ni `libpri` (consulte
-  `docs/modernization/TECHNICAL_DEBT.md`, entrada «DAHDI en AlmaLinux 10»), por lo que debe construirse un RPM de la
+  `docs/modernization/TECHNICAL_DEBT.md`, entrada de `dahdiconfig` sobre DAHDI en AlmaLinux 10), por lo que debe construirse un RPM de la
   distribución a partir de esta serie contra `kernel-devel`/`kernel-headers` de EL10, junto con
   `dahdi-tools` (espacio de usuario) de la misma versión original.
 * Vuelva a validar la compilación dentro del contenedor de compilación de EL10: el kernel del
   equipo de validación es más reciente que el de EL10; en cuanto a la API es un ejercicio
   más exigente, pero fije la versión exacta de `kernel-devel` en CI.
 * La ejecución real (detección de tarjetas, `dahdi_cfg`) requiere el hardware correspondiente y
-  sigue pendiente; se describe en la entrada de deuda técnica mencionada arriba.
+  sigue pendiente; véase esa misma entrada de deuda técnica.

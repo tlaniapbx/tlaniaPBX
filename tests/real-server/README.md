@@ -71,8 +71,9 @@ Orden de la batería (el predeterminado de `vm.sh`): `setup 00 01 02 03 04 05 06
 | 10 | Plataforma (`10_platform.sh`): imprime `systemctl --failed` y exige 0 unidades fallidas y estado `running`; 0 rechazos nuevos del control de acceso obligatorio desde la marca de la etapa 00 (EL: SELinux enforcing y AVC/USER_AVC en `audit.log`; Debian: AppArmor habilitado, resumen de modos de `aa-status`, registros `apparmor="DENIED"` en `journalctl -k` y, si auditd está instalado, en `/var/log/audit/audit.log`, agrupados por perfil y operación); directorios del sistema propiedad de root |
 | 09 | Limpieza: detiene todos los SIPp de la batería (`sipp_stop_all`, también los UAS de `uas_start`, que corren desde `t45/w` con `-timeout 1200s`), borra todo lo GUITEST por la GUI y verifica que no quede nada |
 
-**Fax (TD-17), aparte:** el módulo `fax` no se empaqueta todavía (TD-55). `fax_td17.sh <árbol tlaniaPBX>`
-(como root en el servidor, con las extensiones GUITEST de la etapa 01) lo instala temporalmente,
+**Prueba de fax, aparte:** `install_amp` instala hoy el módulo `fax`; el paso de instalación del script es un
+rodeo de cuando no lo instalaba. `fax_td17.sh <árbol tlaniaPBX>`
+(como root en el servidor, con las extensiones GUITEST de la etapa 01) lo instala temporalmente si falta,
 manda un fax real (SendFAX → ReceiveFAX por canales Local) con un identificador de llamada que
 contiene `$(...)` y comillas invertidas, y comprueba que `fax2mail.php` corre sin ejecutar nada;
 al salir deja todo como estaba. Lee el log de correo de la plataforma (`/var/log/mail.log` en
@@ -94,7 +95,7 @@ y PCAP (`-DUSE_SSL=1 -DUSE_PCAP=1`), como antes en EL. El audio de prueba sigue 
 
 ## Supuestos de EL y su sustituto en Debian
 
-Inventario de T14.9: una fila por cada línea de la batería que suponía EL en la etiqueta
+Inventario: una fila por cada línea de la batería que suponía EL en la etiqueta
 `el10-final` (`git diff el10-final debian13 -- tests/real-server`). La columna "Origen" dice de
 dónde sale el valor de Debian: una clave de la capa de plataforma (`/usr/share/tlania/platform.sh`
 con `platform.d/debian13.conf`, paquete `tlania-config-helpers`), que `lib.sh` lee cuando Tlania
@@ -109,11 +110,11 @@ en el script cuando la capa no tiene clave para él. Sin Tlania instalado (la ba
 | `vm.sh:17-18` | `VMUSER` con un valor por defecto del laboratorio; contraseña solo en `SSHPASS` | `VM` y `VMUSER` obligatorias; contraseña desde `SSHPASS_FILE` (o `SSHPASS`); `VMPORT` y `VMSSHOPTS` opcionales | Entorno de quien ejecuta (no depende de la plataforma) |
 | `vm.sh:26` | `uac_call.xml` de la etapa 03 no se subía (estaba en el servidor de referencia) | `vm.sh` lo sube desde `tests/sipp/` a `t45/xml/` | — |
 | `vm.sh:43` | Etapa 10 = `10_selinux.sh` | `10_platform.sh` | `OS` |
-| `00_start.sh:6` | `grep -c denied /var/log/audit/audit.log` | Marca de inicio también en el journal (`logger -t tlania-battery`); cuenta informativa de `apparmor="DENIED"` en `journalctl -k -b` y en `audit.log` si existe | `OS`; el control de acceso obligatorio no es una clave de la capa (D32: AppArmor tal como lo entrega Debian) |
+| `00_start.sh:6` | `grep -c denied /var/log/audit/audit.log` | Marca de inicio también en el journal (`logger -t tlania-battery`); cuenta informativa de `apparmor="DENIED"` en `journalctl -k -b` y en `audit.log` si existe | `OS`; el control de acceso obligatorio no es una clave de la capa (AppArmor tal como lo entrega Debian) |
 | `03_call_cdr_recording.sh:22` | `ls -Z` de la grabación (informativo) | No se imprime | `OS` (solo en EL) |
-| `10_selinux.sh:4-5` | AVC/USER_AVC de `/var/log/audit/audit.log` desde la marca, agrupados por contexto | Registros `apparmor="DENIED"` en `journalctl -k --since @marca` y, con auditd instalado, en `audit.log` desde la marca, agrupados por perfil y operación; en un contenedor sin auditd la cuenta queda como `SKIP` visible | `OS`; D32 |
+| `10_selinux.sh:4-5` | AVC/USER_AVC de `/var/log/audit/audit.log` desde la marca, agrupados por contexto | Registros `apparmor="DENIED"` en `journalctl -k --since @marca` y, con auditd instalado, en `audit.log` desde la marca, agrupados por perfil y operación; en un contenedor sin auditd la cuenta queda como `SKIP` visible | `OS` |
 | `10_selinux.sh:4` | La ventana leía el campo de los milisegundos (`awk -F'[(:.]'`, `$3`), así que nunca entraba ninguna denegación | Las dos plataformas toman la época de `msg=audit(ÉPOCA.ms:serie)` | — (defecto de EL corregido también allí) |
-| `10_selinux.sh:6` | `getenforce` | AppArmor habilitado en `/sys/module/apparmor/parameters/enabled` (`FAIL` en un servidor, `SKIP` en un contenedor) y resumen de modos de `aa-status` o de `/sys/kernel/security/apparmor/profiles` | `OS`; D32 |
+| `10_selinux.sh:6` | `getenforce` | AppArmor habilitado en `/sys/module/apparmor/parameters/enabled` (`FAIL` en un servidor, `SKIP` en un contenedor) y resumen de modos de `aa-status` o de `/sys/kernel/security/apparmor/profiles` | `OS` |
 | `10_selinux.sh:6`, `:13` | Solo imprimía cifras: sin `audit.log` daba "0 AVC" | `check` en las dos plataformas; sin evidencia (log ilegible, falta la marca de 00) la etapa falla | — |
 | `10_selinux.sh:10` | `/etc/sasl2` en la lista de directorios que deben ser de root | Se conserva y se omite si no existe (en Debian la base SASL es `/etc/sasldb2`, no hay `/etc/sasl2`); se añaden `/etc/apache2` y `/etc/php` | Directorios padre de `file.sasldb`, `dir.apache_conf` y `dir.php_fpm_confd`, escritos en `10_platform.sh` |
 | — | (no existía) | 0 unidades systemd fallidas y estado `running`, en las dos plataformas | — |
@@ -126,7 +127,7 @@ en el script cuando la capa no tiene clave para él. Sin Tlania instalado (la ba
 | `11_services.sh:147-148` | `cyr_quota` en el `PATH` | `/usr/lib/cyrus/bin/quota` | `CYR_BIN/quota`, el mismo valor que `bin.cyr_quota` |
 | `11_services.sh:150` | `rpm -q roundcubemail` | `platform_pkg_installed roundcube` (`dpkg-query`) | `bin.pkg_query`; el nombre `roundcube` es el de `pkg.RoundCubeMail` (`WEBMAIL_PKG` en `lib.sh`) |
 | `11_services.sh:160`, `:313` | `SKIP` con "dnf install roundcubemail" / "dnf install flite" | `SKIP` con el nombre del paquete, sin gestor | — |
-| `11_services.sh:367`, `:368`, `:377` | `/tftpboot` | `/srv/tftp` | `dir.tftp_root` (`TFTP_ROOT`, FX-47) |
+| `11_services.sh:367`, `:368`, `:377` | `/tftpboot` | `/srv/tftp` | `dir.tftp_root` (`TFTP_ROOT`) |
 | `11_services.sh:422` | Tipo SELinux de la grabación subida distinto de `*tmp_t` | El usuario `asterisk` puede leer el archivo (`runuser -u asterisk -- test -r`): misma intención, misma cuenta | `OS` |
 | `11_services.sh:183-219` | Tabla nft `inet tlania`, `/var/log/fail2ban.log`, unidad `fail2ban` | Iguales | `unit.fail2ban`; el firewall es el de Tlania (nftables) en las dos |
 | — | Los logs vigilados que no existen se ignoraban en silencio | Nueva comprobación: el log de errores del servidor web existe | `file.apache_error_log` |
@@ -160,12 +161,12 @@ terminan con `ABORT` y código 3.
 Ensayo contra la pila de docker sobre los `.deb` (`docker/deb/Dockerfile` de tlania-distro, todos
 los paquetes construidos desde su `HEAD`, 2026-11-23), con `sshd` y un usuario con `sudo` añadidos
 solo para la prueba: 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 184/186 + 1 `SKIP`,
-10 1/2 + 2 `SKIP`, 09 sin restos. Repetido el mismo día (T19.2a, imagen `tlania/pbx:deb13-b3`,
-anterior a FX-64): 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 186/186 + 1 `SKIP` (la
+10 1/2 + 2 `SKIP`, 09 sin restos. Repetido el mismo día (imagen `tlania/pbx:deb13-b3`,
+anterior a la corrección de la etapa 09): 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 186/186 + 1 `SKIP` (la
 restauración terminó a tiempo), 10 1/2 + 2 `SKIP` (`roundcube-gc`).
 
-Verificación de T19.2a (2026-11-23, `vm.sh setup 00 01 02 03 04 05 06 11 10 09`, contenedor de
-`tlania/pbx:deb13-b3` actualizado con `apt-get install` a los paquetes de la ISO de la ronda 4
+Verificación posterior (2026-11-23, `vm.sh setup 00 01 02 03 04 05 06 11 10 09`, contenedor de
+`tlania/pbx:deb13-b3` actualizado con `apt-get install` a los paquetes de la ISO más reciente
 y con el drop-in `roundcube-docker.conf` de `docker/deb`, segunda ejecución seguida con la etapa
 09 corregida): 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 187/187 + 1 `SKIP`, 10 2/2 + 2
 `SKIP`, 09 sin restos ni SIPp vivos; todos los códigos de salida 0. Lo que no pasaba antes era del
@@ -181,7 +182,7 @@ entorno de docker, no de la batería:
 El repositorio `tlania-13-testing` de `/etc/apt/sources.list.d/tlania.sources` todavía no está
 publicado y hace fallar `apt-get update` de `setup`: en el ensayo se apartó durante la ejecución.
 
-Dos ejecuciones seguidas sobre el mismo servidor (T19.2a): antes, la etapa 09 solo mataba los
+Dos ejecuciones seguidas sobre el mismo servidor (2026-11-23): antes, la etapa 09 solo mataba los
 SIPp cuya línea de órdenes contenía `t45/xml/`; los UAS de `uas_start` (`t45/w/uas_media.xml`)
 seguían vivos hasta 20 minutos y la etapa 02 de la ejecución siguiente fallaba con "Unable to
 bind main socket, errno = 98" en 7902, 7903 y 7907. `tests/real_server_lib_test.sh` lo comprueba.

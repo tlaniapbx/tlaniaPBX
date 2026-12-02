@@ -5,12 +5,12 @@ Source: https://github.com/tlaniapbx/tlaniaPBX
 Comment: Generado a partir de LICENSE, NOTICE y THIRD_PARTY.md del repositorio.
  License of the component: GPL-2.0-or-later AND
  GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only.
- Module headers of the FreePBX 2.x lineage are GPL-2.0-or-later; files of the Issabel Foundation
- are GPL-3.0-or-later; several modules carry their own LICENSE file.
- As AGPL-3.0 section 13 requires, the footer of every admin page offers the
- Corresponding Source (https://github.com/tlaniapbx/tlaniaPBX) and shows the
- exact package version (/usr/src/tlaniaPBX/PACKAGE-VERSION).
- Nothing was relicensed: every file keeps its original license and copyright header.
+ Los encabezados de los módulos de la línea FreePBX 2.x son GPL-2.0-or-later; los archivos de la Issabel Foundation
+ son GPL-3.0-or-later; varios módulos incluyen su propio archivo LICENSE.
+ Como exige la sección 13 de la AGPL-3.0, el pie de cada página de administración ofrece el
+ Código Fuente Correspondiente (https://github.com/tlaniapbx/tlaniaPBX) y muestra la
+ versión exacta del paquete (/usr/src/tlaniaPBX/PACKAGE-VERSION).
+ No se relicenció nada: cada archivo conserva su licencia y su encabezado de copyright originales.
  Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
  endorsed by the Debian project.
 
@@ -35,16 +35,16 @@ Copyright: 2026 Evert Daniel Romero Garrido
            2009 Rob Thomas
            2008-2011 EllisLab, Inc.
 License: GPL-2.0-or-later and GPL-3.0-or-later
-Comment: Holders added after the license audit: they are named in file headers of modules
- and bundled helpers. Per-file licenses follow the header text of each file (see REUSE.toml).
+Comment: Titulares agregados después de la auditoría de licencias: se nombran en los encabezados de los módulos
+ y de las utilidades incluidas. La licencia de cada archivo sigue el texto de su encabezado (véase REUSE.toml).
 
 Files: tgzassets/moh/*
 Copyright: Paul Shuler (Macroform), Manolo Camp, Reno Project
-Comment: Music on hold of asterisk-moh-opsound-wav 2.03 (opsound.org), byte-identical to the
- files of https://downloads.asterisk.org/pub/telephony/sounds/releases/; install_amp copies
- them to the music on hold directory. Credits as in CREDITS-asterisk-moh-opsound-wav:
- macroform-cold_day, macroform-robot_dity, macroform-the_simplicity by Paul Shuler
- (Macroform); manolo_camp-morning_coffee by Manolo Camp; reno_project-system by Reno
+Comment: Música en espera de asterisk-moh-opsound-wav 2.03 (opsound.org), idéntica byte por byte a los
+ archivos de https://downloads.asterisk.org/pub/telephony/sounds/releases/; install_amp los copia
+ al directorio de música en espera. Créditos como en CREDITS-asterisk-moh-opsound-wav:
+ macroform-cold_day, macroform-robot_dity y macroform-the_simplicity de Paul Shuler
+ (Macroform); manolo_camp-morning_coffee de Manolo Camp; reno_project-system de Reno
  Project. "These files are distributed under the Creative Commons Attribution-ShareAlike
  3.0 license through explicit permission from their authors."
 License: CC-BY-SA-3.0
@@ -74,8 +74,8 @@ Files: accountcodepreserve/functions.inc.php
        weakpasswords/i18n/sv_SE/LC_MESSAGES/weakpasswords.po
 Copyright: the holders named in each file header
 License: GPL-2.0-only
-Comment: The header of each file says "version 2" of the GNU General Public License with no
- "or later" clause, so the license is read as GPL-2.0-only.
+Comment: El encabezado de cada archivo indica la «versión 2» de la GNU General Public License sin
+ la cláusula «or later», por lo que la licencia se interpreta como GPL-2.0-only.
 
 Files: trunkbalance/agi-bin/sqltrunkbal.php
 Copyright: 2009 Rob Thomas
@@ -867,8 +867,8 @@ License: PHP-3.0
 Files: docs/images/icons/*
 Copyright: Fonticons, Inc. (icon shapes)
 License: CC-BY-4.0
-Comment: Only the icon shapes are CC-BY-4.0 (docs/images/icons/ATTRIBUTION.md); the license of
- the Tlania emblem artwork built on them is not asserted.
+Comment: Solo las formas de los iconos son CC-BY-4.0 (docs/images/icons/ATTRIBUTION.md); no se afirma la licencia
+ del arte del emblema de Tlania construido sobre ellas.
 
 Files: digium_phones/images/resultset_first.png
  digium_phones/images/resultset_last.png
@@ -876,8 +876,8 @@ Files: digium_phones/images/resultset_first.png
  digium_phones/images/resultset_right.png
 Copyright: Mark James
 License: CC-BY-2.5
-Comment: famfamfam Silk Icon Set 1.3, attributed in framework/README.md. THIRD_PARTY.md records
- that which image files come from the set is not proven (the names match only).
+Comment: famfamfam Silk Icon Set 1.3, atribuido en framework/README.md. THIRD_PARTY.md registra
+ que no está demostrado qué archivos de imagen provienen de ese conjunto (solo coinciden los nombres).
 
 License: CC-BY-4.0
  Creative Commons Attribution 4.0 International
@@ -1129,8 +1129,8 @@ Copyright: 2008-2014 EllisLab, Inc.
            2014-2019 British Columbia Institute of Technology
            2019-2022 CodeIgniter Foundation
 License: Expat
-Comment: CodeIgniter 3.1.13 libraries and helpers, used as upstream. Table.php has two
- changes, described in the notice at the top of the file. The framework stand-ins they need
- (ci_compat.php) and the Tlania form overrides (tlania_form_overrides.php) are first-party
- files, GPL-3.0-or-later.
+Comment: Bibliotecas y helpers de CodeIgniter 3.1.13, usados sin cambios respecto al original. Table.php tiene dos
+ modificaciones, descritas en el aviso al inicio del archivo. Los sustitutos del framework que necesitan
+ (ci_compat.php) y las sobrescrituras de formularios de Tlania (tlania_form_overrides.php) son archivos
+ propios, GPL-3.0-or-later.
 

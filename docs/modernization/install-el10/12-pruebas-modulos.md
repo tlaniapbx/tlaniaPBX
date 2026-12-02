@@ -327,9 +327,9 @@ portknock (upstream solo dice "GPL", sin versión: decisión del dueño del proy
 
 | Punto | Resultado |
 |---|---|
-| TD-30 cabeceras SIP | El `Alert-Info` de un grupo de timbrado llega en el INVITE real a cada miembro, y también cuando la llamada pasa por el sígueme de un miembro (`7905#`, canales Local FMPR/FMGL). Etapa 05 `rg` y `followme` |
-| TD-17 fax | Fax real (SendFAX → ReceiveFAX) con identificador de llamada `x$(touch …)y` y `` `touch …` ``: `fax2mail.php` corrió y mandó el correo, no se ejecutó ningún comando. `tests/real-server/fax_td17.sh` instala el módulo (no empaquetado, TD-55) solo durante la prueba |
-| TD-12 MeetMe en `cbmysql.conf` | Inerte: nada lo lee en Asterisk 24; las conferencias reservadas usan ConfBridge |
+| Cabeceras SIP (`Alert-Info`) | El `Alert-Info` de un grupo de timbrado llega en el INVITE real a cada miembro, y también cuando la llamada pasa por el sígueme de un miembro (`7905#`, canales Local FMPR/FMGL). Etapa 05 `rg` y `followme` |
+| Inyección de comandos en fax | Fax real (SendFAX → ReceiveFAX) con identificador de llamada `x$(touch …)y` y `` `touch …` ``: `fax2mail.php` corrió y mandó el correo, no se ejecutó ningún comando. `tests/real-server/fax_td17.sh` instala el módulo (que `install_amp` no instalaba entonces) solo durante la prueba |
+| MeetMe en `cbmysql.conf` | Inerte: nada lo lee en Asterisk 24; las conferencias reservadas usan ConfBridge |
 
 Las pruebas destaparon tres fallas que no tenían que ver con las llamadas:
 
@@ -350,8 +350,8 @@ de prueba pasó a 7905.
 
 | Punto | Resultado |
 |---|---|
-| TD-14 lecturas de `/proc` en EL10 | Correctas: carga, CPU (0 % en reposo, 100 % con carga), memoria, swap, discos y red coinciden con el sistema. Las tasas de red marcaban 0 con refrescos de 10 s o más (la configuración ofrece de 6 a 600 s); corregido en tlaniaPBX 2.12.0-14 y comprobado con 20 s entre lecturas (7,2 MB/s) |
-| TD-15 `res_digium_phone` | Existe para Asterisk 24 (DPMA 3.6.13, x86_64). `digium_phones` viene en el RPM y se instala a mano (TD-55); sin teléfonos serie D no hay prueba funcional |
+| Lecturas de `/proc` en EL10 | Correctas: carga, CPU (0 % en reposo, 100 % con carga), memoria, swap, discos y red coinciden con el sistema. Las tasas de red marcaban 0 con refrescos de 10 s o más (la configuración ofrece de 6 a 600 s); corregido en tlaniaPBX 2.12.0-14 y comprobado con 20 s entre lecturas (7,2 MB/s) |
+| `res_digium_phone` | Existe para Asterisk 24 (DPMA 3.6.13, x86_64). `digium_phones` viene en el RPM y se instala a mano; sin teléfonos serie D no hay prueba funcional |
 
 **Incidente del laboratorio**: el teléfono GXP1610 estaba aprovisionado sobre la extensión
 "GUITEST 7904", que la limpieza de la batería borraba. Se recreó la 7904 como "GXP1610 lab phone"
@@ -359,7 +359,7 @@ de prueba pasó a 7905.
 batería ahora usa 7907 y nunca toca `PHONE_EXT` (7904 por defecto).
 
 
-## Módulos que `install_amp` no instalaba (TD-55, 2026-11-19)
+## Módulos que `install_amp` no instalaba (2026-11-19)
 
 El RPM traía 78 módulos y `install_amp` instalaba 60. Los otros 18 se probaron uno por uno
 en la VM (copiados de `/usr/src/tlaniaPBX`, `module_admin install`, aplicar cambios): los 18
@@ -383,7 +383,7 @@ fallaba siempre que hubiera un elemento con tiempo de expiración (la lista blan
 el `expires …` cambia cada segundo. Ahora se ignora ese contador y, si hay diferencia, la prueba
 muestra el diff.
 
-## DAHDI sin tarjeta (TD-13, 2026-11-19)
+## DAHDI sin tarjeta (2026-11-19)
 
 Prueba en la VM, con el kernel en ejecución (`6.12.0-264.16.1.el10_3`, SELinux enforcing, sin
 *lockdown*), compilando fuera del sistema y cargando con `insmod`; al terminar se descargaron los
