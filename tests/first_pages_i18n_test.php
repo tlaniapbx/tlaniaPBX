@@ -6,17 +6,18 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Spanish coverage of the tlaniaPBX pages a new user sees first (Tlania 0.1.0 alpha targets
- * Spanish-speaking users): the DAHDI page (with its card modules), the dashboard, voicemail
- * (its settings page and the voicemail section of the extension page), the core pages
- * (extensions, users, devices, trunks, outbound and inbound routes) and backup. Every literal
- * msgid those files pass to __() or _() must be translated in Spanish: __() looks in the module's
- * catalog and then in amp.po (gettextinc.php), _() only in the module's catalog. The core module
- * has no catalog of its own: modgettext binds it to amp.po, for _() and __() alike. The translation keeps the
- * printf conversions of the msgid in the same order, and every touched catalog compiles with
- * "msgfmt -c" (the package compiles them at install time). PHP comments are ignored.
+ * Cobertura en español de las páginas de tlaniaPBX que un usuario nuevo ve primero (Tlania 0.1.0
+ * alpha está dirigido a usuarios de habla hispana): la página de DAHDI (con sus módulos de tarjeta),
+ * el panel, el correo de voz (su página de ajustes y la sección de correo de voz de la página de
+ * extensiones), las páginas del núcleo (extensiones, usuarios, dispositivos, troncales, rutas de
+ * salida y de entrada) y los respaldos. Cada msgid literal que esos archivos pasan a __() o _() debe
+ * estar traducido al español: __() busca en el catálogo del módulo y luego en amp.po
+ * (gettextinc.php), _() solo en el catálogo del módulo. El módulo core no tiene catálogo propio:
+ * modgettext lo asocia a amp.po, tanto para _() como para __(). La traducción conserva las
+ * conversiones de printf del msgid en el mismo orden, y cada catálogo modificado compila con
+ * "msgfmt -c" (el paquete los compila al instalar). Los comentarios PHP se ignoran.
  *
- * Usage: php tests/first_pages_i18n_test.php   (exit 1 on any FAIL)
+ * Uso: php tests/first_pages_i18n_test.php   (termina con código 1 si hay algún FAIL)
  */
 error_reporting(E_ALL);
 $fails = 0; $checked = 0;
@@ -30,7 +31,7 @@ function check($name, $ok, $detail = '')
 }
 
 $top = dirname(__DIR__);
-/* module => files of its pages (globs relative to the module) */
+/* módulo => archivos de sus páginas (patrones relativos al módulo) */
 $PAGES = array(
     'dahdiconfig' => array('page.dahdi.php', 'functions.inc.php', 'views/*.php', 'modules/*.module', 'includes/*.php'),
     'dashboard'   => array('page.index.php'),
@@ -40,7 +41,7 @@ $PAGES = array(
     'backup'      => array('page.*.php', 'functions.inc.php', 'functions.inc/*.php', 'views/*.php', 'views/*/*.php'),
 );
 $amp = "$top/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po";
-/* module => its Spanish catalog when it is not <module>/i18n/es_ES/LC_MESSAGES/<module>.po */
+/* módulo => su catálogo en español cuando no es <módulo>/i18n/es_ES/LC_MESSAGES/<módulo>.po */
 $CATALOG = array('core' => $amp);
 
 function po_unquote($s)
@@ -48,7 +49,7 @@ function po_unquote($s)
     return stripcslashes(substr($s, 1, -1));
 }
 
-/* msgid => msgstr of a .po file (singular, non-empty translations) */
+/* msgid => msgstr de un archivo .po (singular, traducciones no vacías) */
 function po_entries($file)
 {
     $out = array(); $cur = NULL; $id = NULL; $str = '';
@@ -83,7 +84,7 @@ function strip_php_comments($src)
     return $out;
 }
 
-/* array(function, msgid) for every __('...') / _("...") with a literal (no interpolation) */
+/* array(función, msgid) por cada __('...') / _("...") con un literal (sin interpolación) */
 function source_msgids($src)
 {
     preg_match_all('/(?<![A-Za-z0-9_>:$])(_{1,2})\(\s*(\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\$]|\\\\.)*")\s*\)/', $src, $m, PREG_SET_ORDER);
@@ -96,8 +97,8 @@ function source_msgids($src)
     return $ids;
 }
 
-/* the value of a double-quoted PHP literal (without interpolation): unlike stripcslashes(), an
- * unknown escape such as \' keeps its backslash, as PHP does */
+/* el valor de un literal PHP entre comillas dobles (sin interpolación): a diferencia de stripcslashes(),
+ * un escape desconocido como \' conserva su barra invertida, igual que PHP */
 function php_dq_unescape($s)
 {
     return preg_replace_callback('/\\\\(?:([0-7]{1,3})|x([0-9A-Fa-f]{1,2})|(.))/s', function ($m) {

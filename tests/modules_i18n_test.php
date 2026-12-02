@@ -6,17 +6,19 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Spanish coverage of more tlaniaPBX module pages (Tlania 0.1.0 alpha targets Spanish-speaking
- * users): CDR reports, the chan_sip and PJSIP settings, Google Voice (motif), Follow Me, the
- * company directory, User Management, the Digium phones and the inventory. Same rules as
- * tests/first_pages_i18n_test.php: every literal msgid those files pass to __() or _() must be
- * translated in Spanish. modgettext binds a module to its own textdomain only when the module
- * has an i18n/es_ES directory (otherwise to amp.po); each of these modules has its own es_ES
- * catalog, so _() looks only there and __() there and then in amp.po. A module gets its es_ES catalog complete at once: a partial one would hide the amp.po
- * translations from its _() calls. The translation keeps the printf conversions of the
- * msgid in the same order, and every catalog compiles with "msgfmt -c". PHP comments are ignored.
+ * Cobertura en español de más páginas de módulos de tlaniaPBX (Tlania 0.1.0 alpha está dirigido a
+ * usuarios de habla hispana): reportes de CDR, ajustes de chan_sip y PJSIP, Google Voice (motif),
+ * Follow Me, el directorio de la empresa, la gestión de usuarios, los teléfonos Digium y el
+ * inventario. Mismas reglas que tests/first_pages_i18n_test.php: cada msgid literal que esos
+ * archivos pasan a __() o _() debe estar traducido al español. modgettext asocia un módulo a su
+ * propio dominio de texto solo cuando el módulo tiene un directorio i18n/es_ES (de lo contrario, a
+ * amp.po); cada uno de estos módulos tiene su propio catálogo es_ES, por lo que _() busca solo ahí
+ * y __() ahí y luego en amp.po. Un módulo recibe su catálogo es_ES completo de una vez: uno parcial
+ * ocultaría las traducciones de amp.po a sus llamadas _(). La traducción conserva las conversiones
+ * de printf del msgid en el mismo orden, y cada catálogo compila con "msgfmt -c". Los comentarios
+ * PHP se ignoran.
  *
- * Usage: php tests/modules_i18n_test.php   (exit 1 on any FAIL)
+ * Uso: php tests/modules_i18n_test.php   (termina con código 1 si hay algún FAIL)
  */
 error_reporting(E_ALL);
 $fails = 0; $checked = 0;
@@ -30,7 +32,7 @@ function check($name, $ok, $detail = '')
 }
 
 $top = dirname(__DIR__);
-/* module => files of its pages (globs relative to the module) */
+/* módulo => archivos de sus páginas (patrones relativos al módulo) */
 $PAGES = array(
     'cdr'           => array('page.cdr.php', 'functions.inc.php', 'cdr_audio.php', 'cdr_play.php'),
     'sipsettings'   => array('page.sipsettings.php', 'page.pjsipsettings.php', 'functions.inc.php', 'natget.html.php'),
@@ -50,7 +52,7 @@ function po_unquote($s)
     return stripcslashes(substr($s, 1, -1));
 }
 
-/* msgid => msgstr of a .po file (singular, non-empty translations) */
+/* msgid => msgstr de un archivo .po (singular, traducciones no vacías) */
 function po_entries($file)
 {
     $out = array(); $cur = NULL; $id = NULL; $str = '';
@@ -85,7 +87,7 @@ function strip_php_comments($src)
     return $out;
 }
 
-/* array(function, msgid) for every __('...') / _("...") with a literal (no interpolation) */
+/* array(función, msgid) por cada __('...') / _("...") con un literal (sin interpolación) */
 function source_msgids($src)
 {
     preg_match_all('/(?<![A-Za-z0-9_>:$])(_{1,2})\(\s*(\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\$]|\\\\.)*")\s*\)/', $src, $m, PREG_SET_ORDER);
@@ -98,8 +100,8 @@ function source_msgids($src)
     return $ids;
 }
 
-/* the value of a double-quoted PHP literal (without interpolation): unlike stripcslashes(), an
- * unknown escape such as \' keeps its backslash, as PHP does */
+/* el valor de un literal PHP entre comillas dobles (sin interpolación): a diferencia de stripcslashes(),
+ * un escape desconocido como \' conserva su barra invertida, igual que PHP */
 function php_dq_unescape($s)
 {
     return preg_replace_callback('/\\\\(?:([0-7]{1,3})|x([0-9A-Fa-f]{1,2})|(.))/s', function ($m) {

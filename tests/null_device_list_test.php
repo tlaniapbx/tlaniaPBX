@@ -6,23 +6,23 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * core_devices_list() and core_users_list() return null (not an empty array) when
- * there are no devices/users. On a fresh install with no phones that made
- * foreach() emit "foreach() argument must be of type array|object, null given":
- *  - restart: the display=restart page (restart/page.restart.php);
- *  - accountcodepreserve: on every reload (accountcodepreserve_hookGet_config);
- *  - core: core_devices_get_user_mappings() (tech.conf generation);
- *  - queues: queues_get_config() (hint loops; an empty list is cached, not re-queried);
- *  - userman: the User Management page and its extension-page hook;
- *  - digium_phones: the core users cache;
- *  - dashboard: show_aststats() counting users (count(null) is a TypeError).
- * Same for helpers that return null with no rows: timeconditions_list() in
- * daynight_checkadd_timecondition() and pinsets_list() in pinsets_get_config().
+ * core_devices_list() y core_users_list() devuelven null (no un arreglo vacío) cuando no hay
+ * dispositivos ni usuarios. En una instalación nueva sin teléfonos, eso hacía que
+ * foreach() emitiera "foreach() argument must be of type array|object, null given":
+ *  - restart: la página display=restart (restart/page.restart.php);
+ *  - accountcodepreserve: en cada recarga (accountcodepreserve_hookGet_config);
+ *  - core: core_devices_get_user_mappings() (generación de tech.conf);
+ *  - queues: queues_get_config() (bucles de hints; una lista vacía se guarda en caché, no se vuelve a consultar);
+ *  - userman: la página de gestión de usuarios y su gancho en la página de extensiones;
+ *  - digium_phones: la caché de usuarios del núcleo;
+ *  - dashboard: show_aststats() contando usuarios (count(null) es un TypeError).
+ * Lo mismo para helpers que devuelven null cuando no hay filas: timeconditions_list() en
+ * daynight_checkadd_timecondition() y pinsets_list() en pinsets_get_config().
  *
- * Each case runs in its own PHP process (the stubs differ per module) and fails on
- * any PHP warning/notice/deprecation raised while it runs.
- * Usage: php -d error_reporting=-1 tests/null_device_list_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Cada caso se ejecuta en su propio proceso PHP (los sustitutos cambian por módulo) y falla ante
+ * cualquier advertencia, aviso o deprecación de PHP que se genere mientras se ejecuta.
+ * Uso: php -d error_reporting=-1 tests/null_device_list_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);
@@ -61,8 +61,8 @@ function check($name, $ok, $detail = '') {
 }
 function __($s) { return $s; }
 function _dgettext($d, $s) { return $s; }
-// Any class the code under test instantiates and the case does not define (ext_*, gui_*,
-// DB, ...) becomes an inert stub: every method call returns null, static calls false.
+// Cualquier clase que el código bajo prueba instancie y el caso no defina (ext_*, gui_*,
+// DB, ...) se convierte en un sustituto inerte: cada llamada a método devuelve null, las estáticas false.
 spl_autoload_register(function ($class) {
 	if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $class)) {
 		eval("class $class { public function __construct(...\$a) {} "
@@ -74,7 +74,7 @@ class StubRecorder {
 	public $calls = array();
 	public function __call($n, $a) { $this->calls[] = $n; return null; }
 }
-// Runs $fn and records an uncaught Error (TypeError, ...) as a message.
+// Ejecuta $fn y registra un Error no capturado (TypeError, ...) como mensaje.
 function run_guarded($fn) {
 	global $messages;
 	try {
@@ -144,7 +144,7 @@ case 'core_mappings_devices':
 	}
 	function checkRange($id) { return true; }
 	include $repo.'/core/functions.inc.php';
-	$messages = array(); // only what core_devices_get_user_mappings() raises counts
+	$messages = array(); // solo cuenta lo que genera core_devices_get_user_mappings()
 	$map = core_devices_get_user_mappings();
 	if ($with) {
 		check('core_devices_get_user_mappings() maps a fixed device to its user',
@@ -264,7 +264,7 @@ case 'dashboard_aststats':
 	$db = new StubDashDb();
 	$amp_conf = array();
 	$_SESSION = array();
-	// show_aststats() lives in a page with top-level code: load only that function.
+	// show_aststats() vive en una página con código de nivel superior: se carga solo esa función.
 	$src = file_get_contents($repo.'/dashboard/page.index.php');
 	$start = strpos($src, 'function show_aststats()');
 	$end = strpos($src, "\nfunction ", $start + 1);
