@@ -1,39 +1,39 @@
-; Feature Code Default Override Configuration File
+; Archivo de configuración para sobrescribir los códigos de función predeterminados
 ;
 ; tlaniapbx_featurecodes.conf
 ;
-; This file is used to override the default featurecode values provided
-; by each TlaniaPBX module. It will not change modified values. This can
-; be used to localize featurecodes different from those chosen by each
-; module and hardcoded into the system.
+; Este archivo se usa para sobrescribir los valores predeterminados de los códigos de función que proporciona
+; cada módulo de TlaniaPBX. No cambiará los valores modificados. Puede
+; usarse para localizar códigos de función distintos de los elegidos por cada
+; módulo y fijados en el sistema.
 ;
-; The format is standard ini file format where each section is a raw
-; modulename and each entry under a section is the featurecode.
+; El formato es el de un archivo ini estándar, donde cada sección es el nombre
+; en bruto de un módulo y cada entrada dentro de una sección es el código de función.
 ;
-; You can typically see the feature codes present in a module by looking
-; at their install.php script or otherwise look at the featurecodes sql
-; table.
+; Normalmente puede ver los códigos de función presentes en un módulo revisando
+; su script install.php o consultando la tabla sql de
+; códigos de función.
 ;
-; As an example, the module donotdisturb, you will see some entries in
-; the install.php script that look like:
+; Como ejemplo, en el módulo donotdisturb verá algunas entradas en
+; el script install.php que se ven así:
 ;
 ; $fcc = new featurecode('donotdisturb', 'dnd_on');
 ; $fcc = new featurecode('donotdisturb', 'dnd_off');
 ; $fcc = new featurecode('donotdisturb', 'dnd_toggle');
 ;
-; To override those featurecodes to something *21, *22 and *23, you would 
-; create standard ini entries such as:
+; Para sobrescribir esos códigos de función con *21, *22 y *23, crearía
+; entradas ini estándar como:
 ;
 ; [donnotdisturb]
 ; dnd_on = *21
 ; dnd_off = *22
 ; dnd_toggle = *23
 ;
-; TlaniaPBX will then begin using those entries. You will seem them displayed
-; on the Featurecode Admin page and next time a configuration is generated
-; they should be updated in the featurecode sql table.
+; TlaniaPBX comenzará entonces a usar esas entradas. Las verá en pantalla
+; en la página Featurecode Admin y la próxima vez que se genere una configuración
+; deberían actualizarse en la tabla sql de códigos de función.
 ;
-; This ini file must remain in place since modules regularly reset such
-; codes when new versions are uploaded but the presence of this file and
-; its settings will override any such changes
+; Este archivo ini debe permanecer en su lugar, ya que los módulos restablecen con regularidad esos
+; códigos cuando se suben versiones nuevas, pero la presencia de este archivo y
+; sus ajustes anularán cualquier cambio de ese tipo
 ;

@@ -1,21 +1,21 @@
-; This is an optional configuration file used to rearrange your menu navigation
-; in the TlaniaPBX GUI. To enable it, change the name to tlaniapbx_menu.conf and put
-; in the desired configuration. Lines starting with ";" are comments.
-; You must also enable the Advanced Setting "Use tlaniapbx_menu.conf Configuration"
+; Este es un archivo de configuración opcional que sirve para reorganizar la navegación del menú
+; en la interfaz de TlaniaPBX. Para habilitarlo, cambie el nombre a tlaniapbx_menu.conf y coloque
+; en él la configuración deseada. Las líneas que empiezan con ";" son comentarios.
+; También debe habilitar el ajuste avanzado "Use tlaniapbx_menu.conf Configuration"
 ;
-; It provdes the followming options:
+; Ofrece las siguientes opciones:
 ;
-; - Move menu items to different categories
-; - Create New Categories
-; - Rename the item
-; - Remove menu items that you don't want displayed
-; - Change the sort order of items
+; - Mover elementos del menú a otras categorías
+; - Crear categorías nuevas
+; - Renombrar el elemento
+; - Quitar elementos del menú que no desea que se muestren
+; - Cambiar el orden de los elementos
 ;
-; If you create a new cateogry called "Favorites" it will
-; be the first tab, all others are alphabetical.
+; Si crea una categoría nueva llamada "Favorites", será
+; la primera pestaña; las demás están en orden alfabético.
 ;
-; The following examples provide you with a demonstration of how you
-; might go about changing a setup.
+; Los siguientes ejemplos muestran cómo
+; podría cambiar una configuración.
 ;
 ; [extensions]
 ; category=Favorites

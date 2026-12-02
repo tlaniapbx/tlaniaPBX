@@ -1,5 +1,5 @@
-;# Flash Operator Panel will parse this file for zap trunk buttons
-;# AMPLABEL will be used for the display labels on the buttons
+;# Flash Operator Panel analizará este archivo para los botones de troncales zap
+;# AMPLABEL se usará para las etiquetas de los botones
 
 ;# %c Zap Channel number
 ;# %n Line number
@@ -7,18 +7,18 @@
 ;# Example:
 ;# ;AMPLABEL:Channel %c - Button %n
 
-;# For Zap/* buttons use the following
-;# (where x=number of buttons to dislpay)
+;# Para los botones Zap/* use lo siguiente
+;# (donde x = número de botones por mostrar)
 ;# ;AMPWILDCARDLABEL(x):MyLabel   
 
 
 [channels]
 language=en
 
-; include zap extensions defined in AMP
+; incluir las extensiones zap definidas en AMP
 #include zapata_additional.conf
 
-; XTDM20B Port #1,2 plugged into PSTN
+; XTDM20B Puertos #1,2 conectados a la PSTN
 ;AMPLABEL:Channel %c - Button %n
 context=from-pstn
 signalling=fxs_ks
