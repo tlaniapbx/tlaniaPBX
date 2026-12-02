@@ -210,6 +210,13 @@ precedence = "closest"
 SPDX-FileCopyrightText = ["2008-2014 EllisLab, Inc.", "2014-2019 British Columbia Institute of Technology", "2019-2022 CodeIgniter Foundation"]
 SPDX-License-Identifier = "MIT"
 
+# Expected output of tests/ci3_helpers_test.php (JSON cannot carry a header)
+[[annotations]]
+path = "tests/lib/ci3_helpers_expected.json"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
 [[annotations]]
 path = ["framework/amp_conf/agi-bin/phpagi-asmanager.php", "superfecta/agi/phpagi-asmanager.php"]
 precedence = "closest"
