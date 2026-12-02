@@ -36,9 +36,9 @@ Generado 2026-11-15, HEAD `bca33d33`, rama `modernization`. Fuente: `git ls-file
 | csv | 7 | Datos |
 | template/sample/htaccess | 15 | Plantillas/config |
 
-## Clasificación de recursos binarios (misión §4.1)
+## Clasificación de recursos binarios
 
-Los recursos no ejecutables (audio wav/sln/gsm, imágenes png/gif/svg, fuentes po/pot) se tratan como datos: se verifica tipo, integridad de referencias (quién los carga), y procedencia/licencia del proyecto upstream — no se auditan como código. Referencias rotas de assets se detectan en la auditoría por módulo (MODULE_AUDIT.md).
+Los recursos no ejecutables (audio wav/sln/gsm, imágenes png/gif/svg, fuentes po/pot) se tratan como datos: se verifica tipo, integridad de referencias (quién los carga), y procedencia/licencia del proyecto upstream — no se auditan como código. Las referencias rotas de assets se detectan en la auditoría por módulo ([MODULE_AUDIT.md](MODULE_AUDIT.md)).
 
 ## Módulos descubiertos (82 árboles top-level, por archivos versionados)
 
@@ -46,4 +46,4 @@ framework 240, superfecta 119, backup 78, core 75, speeddial 54, pbdirectory 54,
 
 ## Método
 
-`git ls-files` + clasificación por extensión (tabla de arriba, determinística) y atribución al primer componente de la ruta (módulo). La clasificación por propósito/riesgo/deuda por archivo se materializa en TECHNICAL_DEBT.md y MODULE_AUDIT.md conforme avanza la Fase 2 — la cobertura por tipo ya es 100%.
+`git ls-files` + clasificación por extensión (tabla de arriba, determinística) y atribución al primer componente de la ruta (módulo). La clasificación por propósito, riesgo y deuda de cada archivo se materializa en [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md) y [MODULE_AUDIT.md](MODULE_AUDIT.md); la cobertura por tipo ya es del 100 %.

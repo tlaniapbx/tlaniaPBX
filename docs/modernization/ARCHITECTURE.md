@@ -1,6 +1,6 @@
-# ARCHITECTURE — arquitectura actual de TlaniaPBX (modernización Tlania)
+# ARCHITECTURE — arquitectura actual de TlaniaPBX
 
-Repo: `tlaniapbx/tlaniaPBX` (derivado de IssabelFoundation/issabelPBX; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: Fases 1–4 completas (SEC-1..22, TD-1..52), Fase 6 runtime parcialmente verificada (TEST_RESULTS.md).
+Repo: `tlaniapbx/tlaniaPBX` (derivado de IssabelFoundation/issabelPBX; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: auditoría y correcciones de código completas; la validación en tiempo de ejecución está documentada en [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## 1. Capas del sistema
 
@@ -14,10 +14,10 @@ AlmaLinux 10 x86_64 (kernel 6.12, PHP 8.5 remi, MariaDB 11.8, Apache 2.4 + PHP-F
  └─ tlania/pbx:alma10-ast24.0.0     Asterisk 24 compilado desde fuente (sin chan_sip)
      └─ tlania/framework:alma10     RPMs: config_helpers + firstboot + framework
          └─ tlania/tlaniapbx:alma10  tlaniaPBX (install_amp --scripted primer arranque)
-             └─ módulos (78 en el RPM: 76 instalados por install_amp, 2 manuales — TD-55)
+             └─ módulos (78 en el RPM: 76 instalados por install_amp, 2 manuales)
 ```
 
-- El repo `tlaniaPBX` contiene el árbol instalable: `framework/amp_conf/` (webroot + binarios + configs) y un dir por módulo en el top-level (78 módulos con `module.xml`; `install_amp` instala 76 y deja `motif` y `digium_phones` para instalación manual — TD-55).
+- El repo `tlaniaPBX` contiene el árbol instalable: `framework/amp_conf/` (webroot + binarios + configs) y un dir por módulo en el top-level (78 módulos con `module.xml`; `install_amp` instala 76 y deja `motif` y `digium_phones` para instalación manual, ver [MIGRATION_GUIDE.md](MIGRATION_GUIDE.md)).
 - `install_amp` instala el framework + módulos en el primer arranque (`--scripted`, docker-init no interactivo).
 - El lab docker (`docker/tests/runtime-compose.yaml`, proyecto `tlania-runtime`, red `172.31.0.0/24`) es el entorno de validación runtime dedicado.
 
@@ -29,35 +29,35 @@ AlmaLinux 10 x86_64 (kernel 6.12, PHP 8.5 remi, MariaDB 11.8, Apache 2.4 + PHP-F
 - `retrieve_conf` (framework/amp_conf/bin/retrieve_conf) ejecuta el hook `genConf` de cada módulo → `extensions_additional.conf` + `sip/pjsip/queues/voicemail_additional.conf` etc. Idempotente (verificado: diff=0 entre corridas).
 - Contextos clave: `from-internal`, `ext-group`, `macro-dial`, `sub-*.`, `app-*`, `ivr-N`, `from-trunk`.
 - El dialplan custom del usuario vive en `*_custom.conf` (nunca regenerado — includes `-custom`).
-- TD-30: cabeceras SIP vía `HASH(__SIPHEADERS)` + `func-apply-sipheaders` (dialparties.agi migrado desde `SIPAddHeader`).
+- Las cabeceras SIP se escriben con `HASH(__SIPHEADERS)` + `func-apply-sipheaders` (`dialparties.agi` se migró desde `SIPAddHeader`, que depende de `chan_sip`).
 
 ### 2.2 Módulos (84)
 
 Estructura estándar: `functions.inc.php` (lógica + genConf de dialplan), `page.<name>.php` (GUI), `install.php`/`uninstall.php` (DB + hooks), `views/`, `agi-bin/`. Instalados por `install_amp` en `/var/www/html/admin/modules/`.
 
-Los 6 de tránsito crítico de llamada (verificados en runtime): **core, ivr, queues, ringgroups, findmefollow, paging** (+ voicemail). Matriz completa: MODULE_AUDIT.md (82/82 tiers).
+Los 6 de tránsito crítico de llamada (verificados en runtime): **core, ivr, queues, ringgroups, findmefollow, paging** (+ voicemail). Matriz completa: [MODULE_AUDIT.md](MODULE_AUDIT.md) (82/82 árboles clasificados por riesgo).
 
 ### 2.3 Doble capa de acceso a datos
 
 | Capa | Tecnología | Usado por |
 |---|---|---|
 | Tlania framework | **paloDB** (PDO) sobre SQLite `/var/www/db/*.db` + MariaDB (`asterisk`) | framework, core |
-| tlaniaPBX módulos | **PEAR DB** (vendido en `libraries/pear/`) sobre MariaDB (`asterisk`) vía mysqli | módulos (F4-B migró CRUD a placeholders) |
+| tlaniaPBX módulos | **PEAR DB** (vendido en `libraries/pear/`) sobre MariaDB (`asterisk`) vía mysqli | módulos (el CRUD se migró a placeholders) |
 | CDR/CEL | **ODBC** → `asteriskcdrdb` (MariaDB) | Asterisk (res_odbc) |
 
-Registro de hallazgos: TD (TECHNICAL_DEBT.md) — el driver PEAR `escapeSimple` con conexión nula (TD-55 nota) y la família de sitios sin parametrizar (TD-41/SEC-16 corregidos; TD-53 backlog).
+Los hallazgos relacionados están en [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md): el comportamiento de `escapeSimple` del driver PEAR con conexión nula y la familia de sitios SQL sin parametrizar, ya corregidos.
 
 ### 2.4 AMI / AGI
 
-- AMI: `manager.conf` (usuario admin generado), eventos usados por dashboard/queues/backup. Credenciales AMI NUNCA en argv (T22v: AMPMGRPASS via env/stdin).
-- AGI: `dialparties.agi` (routing de llamadas — migrado a `HASH(__SIPHEADERS)` TD-30), `page.agi` (paging con rama PJSIP TD-34), `queue_devstate.agi`, `superfecta.agi` (callerid), `tlaniapbx-mysql-lookup.php` (cidlookup/dynroute — reemplazo de `MYSQL()`).
-- Todos los sinks de comando con `escapeshellarg` + whitelists (SEC-1..12).
+- AMI: `manager.conf` (usuario admin generado), eventos usados por dashboard/queues/backup. Las credenciales AMI nunca se pasan por argv: `AMPMGRPASS` viaja por variable de entorno o por stdin.
+- AGI: `dialparties.agi` (routing de llamadas — migrado a `HASH(__SIPHEADERS)`), `page.agi` (paging con rama PJSIP), `queue_devstate.agi`, `superfecta.agi` (callerid), `tlaniapbx-mysql-lookup.php` (cidlookup/dynroute — reemplazo de `MYSQL()`).
+- Todos los sinks de comando con `escapeshellarg` + whitelists (véase [SECURITY_AUDIT.md](SECURITY_AUDIT.md)).
 
 ### 2.5 Privilegios y seguridad
 
 - `install_amp` ejecuta como root SOLO las operaciones que lo requieren; el resto con drop a asterisk (arnés `install_privilege_test.sh`).
-- Módulos confidenciales con whitelists de entrada (SEC-1..12 en SECURITY_AUDIT.md).
-- Sin secretos en código/argv/logs; restore-hooks de tarballs rechazados por defecto (SEC-20).
+- Los módulos sensibles validan la entrada con listas blancas (detalle en [SECURITY_AUDIT.md](SECURITY_AUDIT.md)).
+- Sin secretos en código/argv/logs; los hooks de restauración incluidos en tarballs se rechazan por defecto.
 
 ## 3. Lab de validación (docker)
 
@@ -70,13 +70,13 @@ docker/tests/runtime-compose.yaml  (proyecto tlania-runtime, red 172.31.0.0/24 d
 
 - Smoke: `docker/tests/runtime_scenarios.sh` (fixtures idempotentes + originates + aserciones CDR/dialplan/logs).
 - Arnés de regresión: `framework/tests/` (30 runners: dialplan engine, privilegios install, DSN, E_ALL gate). La prueba de compilación de DAHDI contra EL10 salió con la línea EL (`el10-final`).
-- El proyecto `tlania-dev` (otra sesión) usa 172.30.0.0/24 — no interferir.
+- El proyecto `tlania-dev` (otro laboratorio) usa 172.30.0.0/24; no debe interferirse con él.
 
 ## 4. Riesgos residuales (cierre, 2026-11-19)
 
-SEC-23, TD-53, TD-55, TD-56 y TD-58 están corregidos y TD-54 es por diseño (ver TECHNICAL_DEBT.md). Lo que queda:
+Los hallazgos de los últimos ciclos de corrección ya están resueltos o documentados como comportamiento por diseño (ver [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)). Lo que queda:
 
-- **TD-16:** `core/functions.inc.php` (9.4k líneas) sigue siendo la mayor superficie de regresión; se parte solo con pruebas previas por área.
-- **Sin probar por falta de equipo** (MODERNIZATION_STATUS.md, Pendientes): migración desde EL8, DAHDI con tarjetas reales (TD-13; sin tarjeta ya carga y funciona en la VM), teléfonos Digium (TD-15), proveedor SIP de Internet (la llamada real por una pasarela FXO y WebRTC con un navegador real ya se validaron) y correo hacia Internet.
+- **Archivo `core/functions.inc.php`:** (9.4k líneas) sigue siendo la mayor superficie de regresión; se parte solo con pruebas previas por área.
+- **Sin probar por falta de equipo** ([MODERNIZATION_STATUS.md](MODERNIZATION_STATUS.md), sección Pendientes): migración desde EL8, DAHDI con tarjetas reales (sin tarjeta ya carga y funciona en la VM), teléfonos Digium, proveedor SIP de Internet (la llamada real por una pasarela FXO y WebRTC con un navegador real ya se validaron) y correo hacia Internet.
 - **Dependencia de Remi:** PHP 8.5 y GeoIP vienen de Remi; el código sigue funcionando con el PHP 8.3 de AlmaLinux (CI), pero GeoIP necesita ese repositorio.
 - **Pruebas que solo corren en el laboratorio:** la batería del servidor real, SIPp, las pruebas web y la de actualización (`tests/real-server`, `tests/sipp`, `tests/web`, `tests/upgrade`) no corren en CI.
