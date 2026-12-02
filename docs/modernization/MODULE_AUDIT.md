@@ -28,7 +28,7 @@ PHP 8.5 (estático) = sintaxis OK (php -l 571/571) + PHPCompatibility sin hallaz
 | customappsreg | 18 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | customcontexts | 16 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | customerdb | 11 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | grep-clean; lectura profunda pendiente |
-| dahdiconfig | 39 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | DAHDI en EL10: la serie de parches compila (33 módulos); falta validar la carga de los módulos y probarlo con tarjetas reales (decisión de hardware pendiente) |
+| dahdiconfig | 39 | estática completada | HIGH | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | DAHDI en EL10: compila, carga y crea spans dinámicos en la VM sin tarjeta; faltan los drivers de tarjetas (decisión de hardware pendiente) |
 | dashboard | 25 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | lectura de `/proc` de phpsysinfo en EL10 (verificada después en la VM) |
 | daynight | 20 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | agrupado con timeconditions en la auditoría; sin hallazgos propios |
 | dialplaninjection | 11 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
