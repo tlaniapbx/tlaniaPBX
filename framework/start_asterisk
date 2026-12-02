@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # This file is part of IssabelPBX.
 
-ROOT_UID=0	 # root uid is 0
-E_NOTROOT=67	 # Non-root exit error
+ROOT_UID=0	 # el uid de root es 0
+E_NOTROOT=67	 # código de salida de error por no ser root
 
 echo
-# check to see if we are root
+# comprobar si somos root
 if [ "$UID" -ne "$ROOT_UID" ]
 then
 	echo "Sorry, you must be root to run this script."
@@ -14,11 +14,11 @@ then
 fi
 
 check_asterisk() {
-# check to see if asterisk is running
-# Note, this isn't fool-proof.  If safe_asterisk is constantly restarting a dying asterisk, then there is a chance pidof will return non zero.  
-# We call this twice to reduce chances of this happening
-# pidof prints nothing when no asterisk runs, so test for "not running"
-# (the old length == "0" test could never be true and hid failed starts)
+# comprobar si asterisk se está ejecutando
+# Nota: esto no es infalible. Si safe_asterisk reinicia constantemente un asterisk que se muere, es posible que pidof devuelva un valor distinto de cero.
+# Se llama dos veces para reducir la probabilidad de que esto ocurra
+# pidof no imprime nada cuando no se ejecuta asterisk, así que se prueba "no se está ejecutando"
+# (la antigua prueba length == "0" nunca podía ser verdadera y ocultaba arranques fallidos)
 	if ! asterisk_running
 		then
 				killall -9 safe_asterisk
@@ -32,8 +32,8 @@ check_asterisk() {
 		fi
 }
 
-# True when systemd runs and knows an asterisk.service unit (any location);
-# then systemd owns Asterisk and safe_asterisk must not start a second one.
+# Verdadero cuando systemd se ejecuta y conoce una unidad asterisk.service (en cualquier ubicación);
+# en ese caso systemd es dueño de Asterisk y safe_asterisk no debe iniciar uno segundo.
 asterisk_systemd_unit() {
 	command -v systemctl >/dev/null 2>&1 || return 1
 	[ -d /run/systemd/system ] || return 1
@@ -41,7 +41,7 @@ asterisk_systemd_unit() {
 }
 
 run_asterisk() {
-# check to see if asterisk is running
+# comprobar si asterisk se está ejecutando
 echo
 echo "STARTING ASTERISK"
 pid_length=`pidof asterisk|awk '{print length($0)}'`
@@ -69,7 +69,7 @@ asterisk_running() {
 	[ "$pid_length" != "0" -a "$pid_length" != "" ]
 }
 
-# Wait up to $1 seconds for Asterisk to exit; 0 once gone, 1 on timeout.
+# Espera hasta $1 segundos a que Asterisk termine; 0 cuando ya terminó, 1 si se agota el tiempo.
 wait_asterisk_stop() {
 	time_to_wait=$1
 	while [ "$time_to_wait" -gt 0 ];
@@ -85,8 +85,8 @@ stop_asterisk() {
 echo
 echo "STOPPING ASTERISK"
 if asterisk_running; then
-	# Graceful first, also under systemd: a plain "systemctl stop" sends
-	# SIGTERM, which drops every active call at once.
+	# Primero de forma ordenada, también bajo systemd: un "systemctl stop" simple envía
+	# SIGTERM, que corta todas las llamadas activas de golpe.
 	echo "Waiting for Asterisk to Stop Gracefully..."
 	/usr/sbin/asterisk -rx "core stop gracefully" >/dev/null 2>&1
 	if ! wait_asterisk_stop "${ASTSTOPTIMEOUT:-120}"; then
@@ -96,7 +96,7 @@ if asterisk_running; then
 	fi
 fi
 if asterisk_systemd_unit; then
-	# Keep the unit state consistent; escalates to SIGKILL if still needed.
+	# Mantiene coherente el estado de la unidad; escala a SIGKILL si aún hace falta.
 	if ! systemctl stop asterisk.service; then
 		echo "systemctl stop asterisk.service failed, see 'systemctl status asterisk.service'"
 		exit 1

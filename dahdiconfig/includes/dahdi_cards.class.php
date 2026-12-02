@@ -1,9 +1,9 @@
 <?php
 /*
  * /etc/dahdi (salvo system.conf), /etc/modprobe.d/dahdi.conf y /etc/wanpipe son de root: root carga
- * los módulos que lista /etc/dahdi/modules y modprobe aplica dahdi.conf (FX-109). La página no
+ * los módulos que lista /etc/dahdi/modules y modprobe aplica dahdi.conf. La página no
  * los escribe ni ejecuta dahdi_genconf (renombra dentro de /etc/dahdi) como el usuario web: se lo
- * pide al helper privilegiado de tlania-system, que valida cada valor (FX-110).
+ * pide al helper privilegiado de tlania-system, que valida cada valor.
  * Devuelve el código de salida del helper; $output recibe lo que imprimió.
  */
 if (!function_exists('dahdiconfig_privileged')) {

@@ -5,7 +5,7 @@ if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
     global $amp_conf;
     $output = array();
     $localnet = array();
-    // Servidor de detección de la IP pública (Tlania T3.6): ajuste NAT_IP_DETECTION_URL, vacío
+    // Servidor de detección de la IP pública: ajuste NAT_IP_DETECTION_URL, vacío
     // por defecto; sin él no se consulta ningún servicio externo.
     $fn = trim((string)(isset($amp_conf['NAT_IP_DETECTION_URL']) ? $amp_conf['NAT_IP_DETECTION_URL'] : ''));
 

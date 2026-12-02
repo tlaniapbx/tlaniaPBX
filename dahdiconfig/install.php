@@ -179,8 +179,8 @@ $set['description'] = 'By default the DAHDi configuration module will NOT write 
 $set['type'] = CONF_TYPE_BOOL;
 $tlaniapbx_conf->define_conf_setting('DAHDIDISABLEWRITE',$set,true);
 
-// root-owned wrapper that runs systemctl <verb> on the DAHDI unit (T14.7, D33); an install that
-// already has DAHDIEXEC keeps its stored value
+// wrapper propiedad de root que ejecuta systemctl <verbo> sobre la unidad de DAHDI; una instalación que
+// ya tiene DAHDIEXEC conserva su valor almacenado
 $set['value'] = '/usr/libexec/tlaniapbx/dahdi-service';
 $set['defaultval'] =& $set['value'];
 $set['readonly'] = 0;
@@ -290,7 +290,7 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_advanced_modules"')) {
 
 	$globalsettings = array(		// arreglo global de valores
 		'tone_region'=>'us',
-	    // Spanish, as asterisk.conf "defaultlanguage = es" (T15.7, FX-30)
+	    // Spanish, as asterisk.conf "defaultlanguage = es"
 	    'language'=>'es',
 	    'busydetect'=>'yes',
 	    'busycount'=>'10',
@@ -396,7 +396,7 @@ if (!$db->getAll('SHOW COLUMNS FROM dahdi_analog WHERE FIELD = "txgain"')) {
 
 $mod_loc = $tlaniapbx_conf->get_conf_setting('DAHDIMODULESLOC');
 
-// /etc/dahdi/modules es de root (FX-109): solo se completa cuando la instalación corre como root
+// /etc/dahdi/modules es de root: solo se completa cuando la instalación corre como root
 // (install_amp); desde la GUI la página lo cambia con el helper privilegiado de tlania-system.
 if(file_exists($mod_loc) && is_writable($mod_loc)) {
 	$contents = file_get_contents($mod_loc);

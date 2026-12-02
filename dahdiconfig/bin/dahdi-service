@@ -3,13 +3,13 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# dahdi-service VERB: starts, stops or queries DAHDI through systemd. Installed root-owned as
-# /usr/libexec/tlaniapbx/dahdi-service, it is the default DAHDIEXEC of the dahdiconfig module
-# (T14.7, D33; it replaces the SysV dahdi init script, which Debian 13 does not ship). The engine hook
-# (tlaniapbx_engine_hook_dahdiconfig) runs it as root only after its trusted-path check.
-# - VERB: start, stop, restart, reload or status; anything else, or a second argument, exits 2
-#   before anything runs.
-# - The unit is unit.dahdi of the Tlania platform layer (tlania-config-helpers, D42).
+# dahdi-service VERBO: inicia, detiene o consulta DAHDI mediante systemd. Instalado como propiedad de root en
+# /usr/libexec/tlaniapbx/dahdi-service, es el DAHDIEXEC predeterminado del módulo dahdiconfig
+# (reemplaza el script de init SysV de dahdi, que Debian 13 no incluye). El gancho del motor
+# (tlaniapbx_engine_hook_dahdiconfig) lo ejecuta como root solo después de su verificación de ruta de confianza.
+# - VERBO: start, stop, restart, reload o status; cualquier otro, o un segundo argumento, termina con código 2
+#   antes de ejecutar nada.
+# - La unidad es unit.dahdi de la capa de plataforma de Tlania (tlania-config-helpers).
 set -u
 usage() {
     echo "usage: dahdi-service start|stop|restart|reload|status" >&2
