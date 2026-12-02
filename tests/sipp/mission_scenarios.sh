@@ -397,7 +397,7 @@ for CHK in "800@from-internal:ext-(group|queues)" "$CONF_ROOM@from-internal:ext-
         echo "FAIL: 0c: dialplan $EXT ($CTXRE) sin generar"; FAILED=$((FAILED+1))
     fi
 done
-# En runtime: cron aleatorio anual de queue_reset_stats para la cola 800
+# Regresión del cron aleatorio de las colas, en runtime: cron aleatorio anual de queue_reset_stats para la cola 800
 # (minuto hora día-del-mes mes *). El path cron_random acumula los campos por
 # fallthrough sin reiniciar $cron (framework/tests/queues_cron_test.php).
 CRONLINE=$($D exec "$P" crontab -l -u asterisk 2>/dev/null | grep "queue_reset_stats.php --id=800" | head -1)
