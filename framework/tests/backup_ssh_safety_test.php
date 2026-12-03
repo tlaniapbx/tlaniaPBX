@@ -6,8 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión de seguridad de shell para los comandos ssh del módulo backup
- *.
+ * Prueba de regresión de seguridad de shell para los comandos ssh del módulo backup.
  *
  * ssh une todos los argumentos tras el host con espacios y entrega el resultado
  * al shell REMOTO, así que un comando remoto debe entrecomillarse dos veces: una para
