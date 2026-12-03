@@ -1,5 +1,5 @@
 $(document).ready(function(){
-	//load a lof file on browse if were not looking at the settings page
+	// cargar un archivo de log al explorar si no estamos en la página de configuración
 	if (!$.urlParam('view')) {
 		get_lines(500);
 	}

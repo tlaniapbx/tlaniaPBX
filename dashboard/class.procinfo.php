@@ -27,7 +27,7 @@ class procinfo {
 		return false;
 	}
 	
-	/* FOP has been removed, currenlty unsupported optional module
+	/* FOP se eliminó; módulo opcional no soportado actualmente
 	function check_fop_server() {
     global $amp_conf;
     $fop_settings = parse_ini_file($amp_conf['FOPWEBROOT'].'/op_server.cfg');

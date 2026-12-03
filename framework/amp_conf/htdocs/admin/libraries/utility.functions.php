@@ -119,7 +119,7 @@ function tlaniapbx_log_append($file, $txt) {
         return false;
     }
     if (@fwrite($writers[$file][1], $txt) !== strlen($txt)) {
-        // the writer died (no permission, disk full): stop using it
+        // el escritor murió (sin permiso, disco lleno): se deja de usar
         @fclose($writers[$file][1]);
         @proc_close($writers[$file][0]);
         $writers[$file] = false;
@@ -215,8 +215,8 @@ function tlaniapbx_log($level, $message) {
                 date_default_timezone_set($tz);
                 $tstamp        = date("Y-m-d H:i:s");
 
-                // As root (install_amp, the first boot) the file is never opened here: it lives
-                // in a directory the asterisk user owns (see tlaniapbx_log_append()).
+                // Como root (install_amp, el primer arranque) el archivo nunca se abre aquí: vive
+                // en un directorio que pertenece al usuario asterisk (véase tlaniapbx_log_append()).
                 if (tlaniapbx_log_euid() === 0) {
                     $size = file_exists($log_file) ? sprintf("%u", filesize($log_file)) + strlen($txt) : 0;
                     if ($size < 2000000000) {
@@ -856,8 +856,8 @@ function dbug_write($txt, $check = false){
     //opcionalmente asegurar que el archivo de dbug sea menor que $max_size
     $size = file_exists($amp_conf['IPBXDBUGFILE']) ? sprintf("%u", filesize($amp_conf['IPBXDBUGFILE'])) + strlen($txt) : 0;
     if (tlaniapbx_log_euid() === 0) {
-        // root never opens the file (an asterisk-owned directory): appended by the
-        // installation user, nothing when it is over the limit
+        // root nunca abre el archivo (directorio propiedad de asterisk): lo agrega el
+        // usuario de instalación, nada cuando se supera el límite
         if ($size <= $max_size) {
             tlaniapbx_log_append($amp_conf['IPBXDBUGFILE'], $txt);
         }

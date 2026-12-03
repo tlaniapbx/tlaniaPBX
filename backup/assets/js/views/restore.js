@@ -4,7 +4,7 @@ $(function(){
 
     original_templates_items_over = $('#items_over').html();
 
-    //backup picker
+    // selector de respaldo
     $('#list_tree').jstree({
         'plugins': ['themes', 'json_data', 'ui', 'types'],
         'themes': {
@@ -45,7 +45,7 @@ $(function(){
         },
     });
 	
-	//set path before clicking submit
+	// establecer la ruta antes de hacer clic en enviar
 	$('#restore_browes_frm').on('submit',function(){
 		file = $('#list_tree').jstree('get_selected');
 		if (file && file.hasClass('jstree-leaf')) {
@@ -56,7 +56,7 @@ $(function(){
 		}
 	});
 	
-	//backup file picker
+	// selector de archivo de respaldo
 	if ($('#backup_files').length > 0) {
 		$('#backup_files').jstree({
 			'plugins': ['themes', 'json_data', 'ui', 'types', 'checkbox'],
@@ -81,14 +81,14 @@ $(function(){
 		})
 	}
 	
-	//include items to restore
+	// incluir los elementos a restaurar
 	$('#files_browes_frm').on('submit',function(){
 		prepare_post();
 		return false;
 	});
 
     /*
-	//restore templates
+	// restaurar plantillas
 	$('#templates > li').draggable({
 		revert: true,
 		cursor: 'move'
@@ -147,12 +147,12 @@ $(function(){
 
 
 
-	//restore
+	// restaurar
 	$('#run_restore').on('click',function(){
 
 		if (!window.EventSource) {
-			//this should allow the form to be submited as a post, only without proper
-			//visual status updates
+			// esto debería permitir enviar el formulario como post, solo que sin
+			// actualizaciones visuales de estado adecuadas
 			var msg = 'For real-time status of the restore prosses, it is '
 					+ 'recommend that use a modern browser. Would you like '
 					+ 'to continue anyway?';
@@ -170,11 +170,11 @@ $(function(){
             customClass: {'popup':'swal-popover','actions':'popover_actions'},
         });
 
-		//first, save the backup
+		// primero, guardar el respaldo
 		//backup_log($('.restore_status'), 'Initializing Backup...<br>');
 		
-		//post data to server, as eventsource is a get request
-		//change action to restore_post
+		// enviar los datos al servidor por post, pues eventsource es una petición get
+		// cambiar la acción a restore_post
 		prepare_post();
 		var data = $('#files_browes_frm').serializeArray();
 		for(var i=0; i < data.length; i++) {
@@ -194,7 +194,7 @@ $(function(){
 				restore_stage2();
 			},
 			error: function() {
-				//TODO: deal with errors
+				// TODO: manejar los errores
 				backup_log($('.restore_status'), 
 				'<br>' + 'Error: could not intialize restore.' + '<br>');
 				$('.restore_status').next('progress').val('1');
@@ -218,26 +218,26 @@ function check_node() {
 		tempath	= '/' + path.substring(1).split('/').splice(0, level).toString().replace(/,/g, '/');
 		//console.log('looking for', tempath, "in", $(el), 'root', root, 'level', level)
 
-		//look through all the child nodes of el
+		// revisar todos los nodos hijos de el
 		$(el).children().children().each(function(){
 			//console.log($(this), tempath, $(this).data('path'), 'at level', level)
 
-			//if we have a node with a matching path
+			// si hay un nodo con una ruta coincidente
 			if ($(this).data('path') == tempath) {
 				//console.log('searching', $(this).data('path'));
 				
-				//if this node is checked, everything deep will be included, so no need to traverse deeper
+				// si este nodo está marcado, todo lo inferior queda incluido, así que no hace falta recorrer más
 				if (root.jstree("is_checked", this)) {
 					return false;
 				}
 
-				//if this is the node we are looking for, check it and break
+				// si este es el nodo buscado, marcarlo y salir
 				if ($(this).data('path') == path) {
 
 					$.jstree._reference(root).check_node($(this));
 					return false;
 
-					//otherwise, open the node and keep on looking
+					// en caso contrario, abrir el nodo y seguir buscando
 				} else {
 					root.jstree("open_node", this);
 					level++;
@@ -246,7 +246,7 @@ function check_node() {
 			}
 		})
 
-		//cleanup: close all unchecked nodes
+		// limpieza: cerrar todos los nodos sin marcar
 		root.jstree("get_unchecked",null,false).each(function(){
 			root.jstree("close_node", this);
 		})
@@ -279,15 +279,15 @@ function current_items_over_helper(action) {
 	}
 }
 
-//parse checked tree items and add them as hidden form elements
+// leer los elementos marcados del árbol y agregarlos como elementos ocultos del formulario
 function prepare_post() {
-	//remove stale file entires
+	// quitar las entradas de archivo obsoletas
 	$('input[name^="restore[files]"]').remove();
 	
-	//get checked files
+	// obtener los archivos marcados
 	$("#backup_files").jstree("get_checked",null,false).each(function() {
 		
-		//add them to the form
+		// agregarlos al formulario
 		$('#files_browes_frm').append(
 			'<input type="hidden" name="restore[files][]" value="'
 			+ $(this).data('path')
@@ -296,9 +296,9 @@ function prepare_post() {
 	 });
 }
 
-//stage2 of restore
+// etapa 2 de la restauración
 function restore_stage2() {
-		//set eventsrouce url
+		// establecer la url de eventsource
 	url = window.location.pathname 
 		+ '?display=backup_restore&action=restore_get';
 	

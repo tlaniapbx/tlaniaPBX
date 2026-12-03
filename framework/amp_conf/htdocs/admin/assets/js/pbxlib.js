@@ -93,57 +93,57 @@ function isAlphanumeric(s) {
 function isUnicodeLetter(c) {
   const charCode = c.codePointAt(0);
 
-  // Basic Latin letters (A-Z, a-z)
+  // Letras latinas básicas (A-Z, a-z)
   if ((charCode >= 65 && charCode <= 90) || (charCode >= 97 && charCode <= 122)) {
     return true;
   }
 
-  // Diacritics
+  // Diacríticos
   if (charCode >= 0x00C0 && charCode <= 0x017F) {
     return true;
   }
 
-  // Cyrillic letters
+  // Letras cirílicas
   if (charCode >= 0x0400 && charCode <= 0x04FF) {
     return true;
   }
 
-  // Arabic letters
+  // Letras árabes
   if (charCode >= 0x0600 && charCode <= 0x06FF) {
     return true;
   }
 
-  // Space
+  // Espacio
   if (charCode === 32) {
     return true;
   }
 
-  // Comma
+  // Coma
   if (charCode === 44) {
     return true;
   }
 
-  // Hypen
+  // Guion
   if (charCode === 45) {
     return true;
   }
   
-  // Apostrophe
+  // Apóstrofo
   if (charCode === 39) {
     return true;
   }
 
-  // Colon
+  // Dos puntos
   if (charCode === 58) {
     return true;
   }
 
-  // Persian zero width non joiner
+  // Separador persa de ancho cero (no unitivo)
   if (charCode === 8204) {
     return true;
   }
 
-  // Additional Unicode letter ranges can be added here
+  // Aquí se pueden agregar más rangos de letras Unicode
 
   return false;
 }
@@ -630,7 +630,7 @@ function toggle_reload_button(action) {
 
 $(function() {
 
-    // Language menu
+    // Menú de idioma
     $('body').on('click','.onelang',function(evt) {
         $.cookie('lang', $(this).data('lang'));
         window.location.reload();
@@ -651,18 +651,18 @@ $(function() {
         return false;
     })
 
-    // Get all "navbar-burger" elements
+    // Obtener todos los elementos "navbar-burger"
     const $navbarBurgers = Array.prototype.slice.call(document.querySelectorAll('.navbar-burger'), 0);
 
-    // Add a click event on each of them
+    // Agregar un evento de clic a cada uno
     $navbarBurgers.forEach( el => {
         el.addEventListener('click', () => {
 
-            // Get the target from the "data-target" attribute
+            // Obtener el destino del atributo "data-target"
             const target = el.dataset.target;
             const $target = document.getElementById(target);
 
-            // Toggle the "is-active" class on both the "navbar-burger" and the "navbar-menu"
+            // Alternar la clase "is-active" en "navbar-burger" y en "navbar-menu"
             el.classList.toggle('is-active');
             $target.classList.toggle('is-active');
 
@@ -777,7 +777,7 @@ function doready() {
     $('#menusearch').on('search',function() { searchMenu($(this).val());});
     $('#menusearch').on('keyup',function() { searchMenu($(this).val());});
 
-    // Help info tooltips
+    // Globos de ayuda informativa
     $("a.info").each(function() {
         $(this).after('<span class="infohelp">?<span>' + $(this).find('span').html() + '</span></span>');
         $(this).find('span').remove();
@@ -828,7 +828,7 @@ function doready() {
         }
     });
 
-    // set initial right nav menu scroll position
+    // establecer la posición de desplazamiento inicial del menú de navegación derecho
     initial_rnav();
 
     $('.module_menu_button').on('hover',function() {
@@ -885,7 +885,7 @@ function doready() {
                 parent_width = $(this).width() - 50;
                 var valtext = sprintf(ipbx.msg.framework.validation.duplicate, this.value, extmap[this.value]);
                 $(this).addClass('is-danger').next('p').html(valtext).removeClass('is-hidden').css('max-width',parent_width);
-                positionActionBar(); // page will get higher, possible scroll, position action bar then
+                positionActionBar(); // la página crecerá en altura y podría haber desplazamiento; entonces se posiciona la barra de acciones
             }
         }).each(function() {
             if (typeof $(this).data('extdisplay') == "undefined") {
@@ -949,7 +949,7 @@ function doready() {
         filter_rnav();
     });
 
-    /* horizontal text scroll too wide submenu options */
+    /* desplazamiento horizontal del texto en opciones de submenú demasiado anchas */
     $('.scroll-container').on('mouseenter',function () {
         $(this).stop();
         var boxWidth = $(this).width();
@@ -1446,7 +1446,7 @@ function toggle_action_bar() {
 async function initial_rnav() {
 
     if(ispopover==true) { 
-        // handle popover form modifications
+        // manejar las modificaciones del formulario emergente
         $('#action-bar').remove(); 
         $('.rnav').hide(); 
         pform = $('.popover-form').first();
@@ -1524,7 +1524,7 @@ function rnavSelected() {
         selected_rnav_option_extension = 'axxxxxxxxxxxz';
         display = params.get('display');
         if(display=='did') {
-            // Inbound Routes special case where selected option is a combination of two request parameters
+            // Caso especial de rutas entrantes: la opción seleccionada es una combinación de dos parámetros de la petición
             selected_rnav_option_extension = params.get('extension')+"/"+params.get('cidnum');
         }
         let original_href = $('#rnavadd').attr('href');
@@ -1569,7 +1569,7 @@ function confirm_delete(form,mytext,deletevalue) {
 
 up.compiler('#action-bar', function(element,data) {
 
-    // Confirm on Delete
+    // Confirmar al eliminar
     $(":submit").on('click',function(evt) {
         var form = $('#mainform');
         if(typeof $(evt.target).data('target') != 'undefined') {
@@ -1598,18 +1598,18 @@ up.compiler('.content', function(element,data) {
 
     doready();
 
-    // checks if form has been modified and prevent leaving in that case
+    // verifica si el formulario fue modificado y evita salir en ese caso
     if($('#mainform').length>0) {
 //        $('#mainform').dirty({preventLeaving:true});
     }
 
-    // adds bulma table classes to tables that lacks the table class
+    // agrega las clases de tabla de bulma a las tablas que no tienen la clase table
     $('table:not(".table")').addClass('table').addClass('is-borderless').addClass('is-narrow');
 
 });
 
 function add_rnav_tooltips() {
-    // if rnav entries are hidden/overflow, add tooltip
+    // si las entradas de rnav están ocultas o desbordadas, agregar globo de ayuda
     $('#rnavul > li > a').each(function() {
         if(isOverflown(this)) {
             $(this).attr('data-tooltip',$(this).data('title'));
@@ -1636,7 +1636,7 @@ function paint_rnav() {
 function filter_rnav() {
     if($('#rnavsearch').length==0) return;
 
-    // Declare variables
+    // Declarar variables
     var input, filter, ul, li, a, i, txtValue;
     input = document.getElementById('rnavsearch');
     filter = input.value.toUpperCase();
@@ -1644,7 +1644,7 @@ function filter_rnav() {
     li = ul.getElementsByTagName('li');
 
     localStorage.setItem('rnavfilter',input.value);
-    // Loop through all list items, and hide those who don't match the search query
+    // Recorrer todos los elementos de la lista y ocultar los que no coinciden con la búsqueda
     for (i = 0; i < li.length; i++) {
         a = li[i].getElementsByTagName("a")[0];
         txtValue = a.textContent || a.innerText;
@@ -1681,12 +1681,12 @@ function positionActionBar(){
      }
 }
 
-/* to check if element contents are hidden/overflown, used to activate tooltips if they are on rnav */
+/* para verificar si el contenido de un elemento está oculto o desbordado; sirve para activar globos de ayuda en rnav */
 function isOverflown(element) {
     return element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth;
 }
 
-/* generic error for fetch operations */
+/* error genérico para las operaciones fetch */
 function handleErrors(response) {
     if (!response.ok) {
         throw Error(response.statusText);

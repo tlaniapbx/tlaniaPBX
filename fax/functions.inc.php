@@ -369,11 +369,11 @@ function fax_get_config($engine){
             }
         }
     /*
-      FAX Failures are not handled well as of this coding in by ReceiveFAX. If there is a license available then it provides
-      information. If not, nothing is provided. FAXSTATUS is supported in 1.4 to handle legacy with RxFax(). In order to create
-      dialplan to try and handle all cases, we use FAXSTATUS and set it ourselves as needed. It appears that if a fax fails with
-      ReceiveFAX we can always continue execution and if it succeeds, then execution goes to hangup. So using that information
-      we try to trap and report on all cases.
+      Al momento de escribir esto, ReceiveFAX no maneja bien las fallas de fax. Si hay una licencia disponible, proporciona
+      información. Si no, no se proporciona nada. FAXSTATUS se admite en 1.4 para manejar lo heredado con RxFax(). Para crear
+      un dialplan que intente manejar todos los casos, usamos FAXSTATUS y lo establecemos nosotros cuando haga falta. Parece que si un fax falla con
+      ReceiveFAX siempre podemos continuar la ejecución y, si tiene éxito, la ejecución pasa a hangup. Con esa información
+      intentamos capturar y reportar todos los casos.
     */
     $exten = 's';
       $ext->add($context, $exten, '', new ext_macro('user-callerid')); // Gosub(macro-user-callerid,s,1)

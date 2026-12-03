@@ -15,13 +15,13 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
-This script works in conjunction with the IssabelPBX Trunk Balancing Module version 1.1.2 and higher,
-the module must be installed and enabled with defined balanced trunks. Running this script on the 
-TlaniaPBX host, will allow a user to enable or disable a defined balanced trunk.
+Este script funciona junto con el módulo de balanceo de troncales (Trunk Balancing) versión 1.1.2 o superior;
+el módulo debe estar instalado y habilitado con troncales balanceadas definidas. Ejecutar este script en el
+host TlaniaPBX permite habilitar o deshabilitar una troncal balanceada definida.
 
 Usage:
-First argument: 	Balanced Trunk #, integer as reported in GUI - REQUIRED
-Second argument:	Action, acceptable actions are enable, disable or toggle - Default is toggle
+Primer argumento: 	Troncal balanceada #, entero tal como aparece en la GUI - OBLIGATORIO
+Segundo argumento:	Acción; las acciones válidas son enable, disable o toggle - Predeterminada: toggle
 
 
 
@@ -83,6 +83,6 @@ if (is_array($tb)) {
 // si se requieren cambios en el trunk, se escriben aquí
 if ($tbchange) {
 	trunkbalance_edit($id,$tb);
-	// send to asterisk log that balanced trunk $id status has changed 
+	// registrar en el log de asterisk que cambió el estado de la troncal balanceada $id 
 }
 ?>

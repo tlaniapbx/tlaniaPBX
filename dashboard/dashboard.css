@@ -7,7 +7,7 @@
   padding-left: 30px;
 }
 
-/* main container for each category of items */
+/* contenedor principal de cada categoría de elementos */
 .infobox {
   border:1px solid #AED0EA;
   padding:2px 5px 5px 5px;
@@ -20,7 +20,7 @@
   margin-bottom: 0px;
 }
 
-/* headings */
+/* encabezados */
 .infobox h4 , .infobox h3 {
   margin-bottom:8px;
   margin-top:1px;
@@ -29,31 +29,31 @@
   padding: .4em .8em;
 }
 
-/* main container for each item */
+/* contenedor principal de cada elemento */
 .databox {
   position:relative;
   border-bottom:1px solid #ccc;
   font-size:9pt;
   margin-top:4px;
 }
-/* height of main container and actual bar graph */
+/* alto del contenedor principal y de la barra del gráfico */
 .databox , .graphbox .bargraph {
   height:1.6em;
 }
-/* positioning of data title  */
+/* posición del título de los datos */
 .databox .dataname {
   position:absolute;
   top:1pt;
   left:2px;
 }
-/* positioning of the value shown in boxes */
+/* posición del valor mostrado en los recuadros */
 .databox .datavalue {
   position:absolute;
   top:1pt;
   right:2px;
 }
 
-/* graph colors */
+/* colores del gráfico */
 .databox .graphok {
   background:#0d0;
 }
@@ -64,7 +64,7 @@
   background:red;
 }
 
-/* modifier for graph* classes, when inside a "status box" */
+/* modificador de las clases graph* cuando están dentro de un "recuadro de estado" */
 .statusbox .datavalue {
   width:60px;
   text-align:center;
@@ -106,7 +106,7 @@
   color:white;
 }
 
-/* hide details by default */
+/* ocultar los detalles por omisión */
 #syslog div.syslog_detail {
   display:none;
   font-size:75%;

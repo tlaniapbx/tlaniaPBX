@@ -1,19 +1,19 @@
 $(function(){
-	//delete rows on click
+	// eliminar filas al hacer clic
 	$(document).on('click', '.delete_entrie', function(){
 		$(this).closest('tr').fadeOut('normal', function(){$(this).closest('tr').remove();})
 	});
 	
-	//move add row's select box to right after the add button - easier to show and hide that way
+	// mover el cuadro de selección de la fila nueva justo después del botón agregar: así es más fácil mostrarlo y ocultarlo
 	$('select[name=add_tr_select]').insertAfter($('#add_entry'));
 	
-	//show select when add is clicked
+	// mostrar el select al hacer clic en agregar
 	$('#add_entry').on('click',function(){
 		$(this).hide();
 		$('select[name=add_tr_select]').val('').show();
 	});
 	
-	//hide select and add a new row when add_tr_select is selected
+	// ocultar el select y agregar una fila nueva cuando se selecciona add_tr_select
 	$('select[name=add_tr_select]').on('change',function(){
 		$(this).hide();
 		$('#add_entry').show();
@@ -34,7 +34,7 @@ $(function(){
 			}
 		
             if($(this).find('td').eq(2).find('textarea').length>0) {
-			//ensure all "excludes" are unique
+			// asegurar que todas las "exclusiones" sean únicas
 			row.exclude	= $(this).find('td').eq(2).find('textarea').val()
 								.split("\n")
 								.filter(function(element){return element})
@@ -52,8 +52,8 @@ $(function(){
 			table.push(row);
 		});
 		
-		//loop through the array twice, ignore the same index (they will always match!)
-		//if there is a duplicate, sound the alarm
+		// recorrer el arreglo dos veces, ignorando el mismo índice (¡siempre coinciden!)
+		// si hay un duplicado, dar la alarma
 		for (var row in table) {
 			for (var hash in table) {
 				if (table[row].index != table[hash].index
@@ -62,12 +62,12 @@ $(function(){
 				) {
 					alert('Duplicate items detected. Lines: ' + table[row].index + ', ' + table[hash].index);
 					
-					//scroll to the heighest problimatic line
+					// desplazar hasta la línea problemática más alta
 					line = table[row].index < table[hash].index ? table[row].index : table[hash].index;
 					var scrollto = $('#template_table > tbody > tr').eq(line).offset().top;
 					$('body,html').animate({scrollTop:scrollto}, 500);
 					
-					//dont submit the page
+					// no enviar la página
 					return false;
 				}
 			}
@@ -78,8 +78,8 @@ $(function(){
 })
 
 function add_template_row(type) {
-	//add row
-	id = new Date().getTime();//must be cached, as we have many replaces to do and the time can shift
+	// agregar fila
+	id = new Date().getTime();// debe guardarse en caché, pues hay muchos reemplazos por hacer y la hora puede cambiar
 	tr = template_tr[type].replace(/TR_UID/g, id);
 	$('#template_table > tbody:last').find('tr:last').after(tr);
 }

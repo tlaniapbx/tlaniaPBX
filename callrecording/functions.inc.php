@@ -282,7 +282,7 @@ function callrecording_hookProcess_core($viewing_itemid, $request) {
       $action = (isset($action))?$action:'editroute';
     }
     
-    // $action won't be set on the redirect but callrecordingAddRoute will be in the session
+    // $action no estará definida en la redirección, pero callrecordingAddRoute sí estará en la sesión
     //
     if (!$action && !empty($_SESSION['callrecordingAddRoute'])) {
       callrecording_adjustroute($route_id,'delayed_insert_route',$_SESSION['callrecordingAddRoute']);

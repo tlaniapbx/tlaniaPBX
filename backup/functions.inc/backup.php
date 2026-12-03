@@ -315,8 +315,8 @@ function backup_put_backup($var) {
 }
 
 /**
- * True when the crontab edit_crontab() writes (that of asterisk when running as root) holds an
- * "ID=tlaniapbx_backup_" line, or when that crontab cannot be read (nothing to restore then).
+ * Verdadero cuando el crontab que escribe edit_crontab() (el de asterisk si corre como root) contiene una
+ * línea "ID=tlaniapbx_backup_", o cuando ese crontab no se puede leer (entonces no hay nada que restaurar).
  */
 function backup_cron_present() {
 	global $amp_conf;

@@ -16,7 +16,7 @@ $tempdir = isset($_REQUEST['tempdir'])?$_REQUEST['tempdir']:'/tmp';
 $festival_text2wave = isset($_REQUEST['festival_text2wave'])?$_REQUEST['festival_text2wave']:'/usr/bin/text2wave';
 $asman_server = isset($_REQUEST['asman_server'])?$_REQUEST['asman_server']:'localhost';
 $asman_port = isset($_REQUEST['asman_port'])?$_REQUEST['asman_port']:'5038';
-$asmanager = isset($_REQUEST['asmanager'])?$_REQUEST['asmanager']:''; // This comes from the API module
+$asmanager = isset($_REQUEST['asmanager'])?$_REQUEST['asmanager']:''; // Esto viene del módulo API
 $asman_user = isset($_REQUEST['asman_user'])?$_REQUEST['asman_user']:'';
 $asman_secret = isset($_REQUEST['asman_secret'])?$_REQUEST['asman_secret']:'';
 $cepstral_swift = isset($_REQUEST['cepstral_swift'])?$_REQUEST['cepstral_swift']:'/opt/swift/bin/swift';
@@ -24,13 +24,13 @@ $cepstral_voice = isset($_REQUEST['cepstral_voice'])?$_REQUEST['cepstral_voice']
 $setuid = isset($_REQUEST['setuid'])?$_REQUEST['setuid']:'0';
 $basedir = isset($_REQUEST['basedir'])?$_REQUEST['basedir']:'/var/lib/asterisk/agi-bin/';
 
-// AMI credentials come from the username/secret form fields below, or as a
-// combined "user/secret" string from the API module (asmanager).
+// Las credenciales AMI vienen de los campos usuario/clave de abajo, o como una
+// cadena combinada "usuario/clave" del módulo API (asmanager).
 if ($asmanager === '' && ($asman_user !== '' || $asman_secret !== '')) {
 	$asmanager = $asman_user.'/'.$asman_secret;
 }
 
-$dispnum = "phpagiconf"; //used for switch on config.php
+$dispnum = "phpagiconf"; // usado para el switch en config.php
 
 switch ($action) {
 	case "edit":
@@ -57,10 +57,10 @@ switch ($action) {
 	break;
 }
 
-//get details for this phpagiconf text
+// obtener los detalles de este texto de phpagiconf
 $tabindex = 0;
 $thisConfig = $phpagiconf = phpagiconf_get();
-//create variables
+// crear variables
 if (is_array($thisConfig)) {
 	extract($thisConfig);
 }

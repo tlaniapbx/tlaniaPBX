@@ -35,7 +35,7 @@ function cidlookup_hook_core($viewing_itemid, $target_menuid) {
         $html .= '</tr>';
 
 /*
-        // Not yet fully implemented
+        // Aún no implementado por completo
         $html .= '<tr>';
         $html .= '<td><a href="#" class="info">';
         $html .= __("Overwrite Caller Name").'<span>'.__("This option let the source specified overwrite the caller name if already supplied from telco").'.</span></a></td>';
@@ -293,7 +293,7 @@ function cidlookup_did_get($did){
             return $result['cidlookup_id'];
         } else
             return null;
-    } else { // $did is an empty string (for example when adding a new did)
+    } else { // $did es una cadena vacía (por ejemplo al agregar un did nuevo)
         return 0;
     }
 }

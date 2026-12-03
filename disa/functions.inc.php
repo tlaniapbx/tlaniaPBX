@@ -63,7 +63,7 @@ function disa_get_config($engine) {
 					unlink($filename);
 				}
 				if (isset($item['pin']) && !empty($item['pin']) && (strtolower($item['pin']) != 'no-password')) {
-					// Create the disa-$id.conf file
+					// Crear el archivo disa-$id.conf
 					$fh = fopen($filename, "w+");
 					$pinarr = explode(',' , $item['pin'] );
 					if (count($pinarr) > 1) {

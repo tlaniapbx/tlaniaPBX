@@ -70,7 +70,7 @@ var Recorder = exports.Recorder = (function () {
         };
 
         source.connect(this.node);
-        this.node.connect(this.context.destination); //this should not be necessary
+        this.node.connect(this.context.destination); // esto no debería ser necesario
 
         var self = {};
         this.worker = new _inlineWorker2.default(function () {
@@ -191,31 +191,31 @@ var Recorder = exports.Recorder = (function () {
                 var buffer = new ArrayBuffer(44 + samples.length * 2);
                 var view = new DataView(buffer);
 
-                /* RIFF identifier */
+                /* identificador RIFF */
                 writeString(view, 0, 'RIFF');
-                /* RIFF chunk length */
+                /* longitud del bloque RIFF */
                 view.setUint32(4, 36 + samples.length * 2, true);
-                /* RIFF type */
+                /* tipo RIFF */
                 writeString(view, 8, 'WAVE');
-                /* format chunk identifier */
+                /* identificador del bloque de formato */
                 writeString(view, 12, 'fmt ');
-                /* format chunk length */
+                /* longitud del bloque de formato */
                 view.setUint32(16, 16, true);
-                /* sample format (raw) */
+                /* formato de muestra (sin procesar) */
                 view.setUint16(20, 1, true);
-                /* channel count */
+                /* cantidad de canales */
                 view.setUint16(22, numChannels, true);
-                /* sample rate */
+                /* frecuencia de muestreo */
                 view.setUint32(24, sampleRate, true);
-                /* byte rate (sample rate * block align) */
+                /* tasa de bytes (frecuencia de muestreo * alineación de bloque) */
                 view.setUint32(28, sampleRate * 4, true);
-                /* block align (channel count * bytes per sample) */
+                /* alineación de bloque (cantidad de canales * bytes por muestra) */
                 view.setUint16(32, numChannels * 2, true);
-                /* bits per sample */
+                /* bits por muestra */
                 view.setUint16(34, 16, true);
-                /* data chunk identifier */
+                /* identificador del bloque de datos */
                 writeString(view, 36, 'data');
-                /* data chunk length */
+                /* longitud del bloque de datos */
                 view.setUint32(40, samples.length * 2, true);
 
                 floatTo16BitPCM(view, 44, samples);

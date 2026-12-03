@@ -3,21 +3,21 @@ if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
-/* One phpagi.conf value as a double-quoted INI string. phpagi and
- * phpagi-asmanager read the file with parse_ini_file() (INI_SCANNER_NORMAL),
- * where an unquoted ; " $ & ! ( ) ~ | ^ { } = or a leading quote breaks the
- * line or changes the value; inside double quotes only \, " and $ (for
- * ${...}) need a backslash, so any secret is read back exactly. */
+/* Un valor de phpagi.conf como cadena INI entre comillas dobles. phpagi y
+ * phpagi-asmanager leen el archivo con parse_ini_file() (INI_SCANNER_NORMAL),
+ * donde un ; " $ & ! ( ) ~ | ^ { } = sin comillas, o una comilla inicial, rompe la
+ * línea o cambia el valor; dentro de comillas dobles solo \, " y $ (para
+ * ${...}) necesitan una diagonal inversa, de modo que cualquier valor sensible se lee tal cual. */
 function phpagiconf_ini_value($value) {
 	return '"'.addcslashes((string) $value, '"\\$').'"';
 }
 
-// $dir: where phpagi.conf goes (the AGIs read /etc/asterisk/phpagi.conf)
+// $dir: dónde se escribe phpagi.conf (los AGI leen /etc/asterisk/phpagi.conf)
 function phpagiconf_gen_conf($dir = '/etc/asterisk') {
 	global $active_modules;
 
-	// create the tmp file in the same dir
-	// fixes ticket:1910
+	// crear el archivo temporal en el mismo directorio
+	// corrige el ticket 1910
 	$file = $dir."/phpagi_".rand().".conf";
 
 	$data = phpagiconf_get();
@@ -60,10 +60,10 @@ function phpagiconf_get() {
 function phpagiconf_update($p_id, $p_debug, $p_error_handler, $p_err_email, $p_hostname, $p_tempdir, $p_festival_text2wave, $p_asman_server, $p_asman_port, $p_asmanager, $p_cepstral_swift, $p_cepstral_voice, $p_setuid, $p_basedir) {
 	global $db;
 
-	// $p_asmanager ("user/secret") arrives from the API module or the GUI form
-	// and is optional: an empty or partial value must never wipe the stored AMI
-	// credentials, because phpagi.conf is regenerated from them right after a
-	// save and AGIs depend on them.
+	// $p_asmanager ("usuario/clave") llega del módulo API o del formulario de la GUI
+	// y es opcional: un valor vacío o parcial nunca debe borrar las credenciales
+	// AMI guardadas, porque phpagi.conf se regenera a partir de ellas justo después
+	// de guardar y los AGI dependen de ellas.
 	$asman_user = '';
 	$asman_secret = '';
 	if ($p_asmanager !== '') {

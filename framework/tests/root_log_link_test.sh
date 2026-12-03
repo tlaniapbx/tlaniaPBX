@@ -53,7 +53,7 @@ same "$tmp/victim-dbug" && ok "root dbug_write: a planted tlaniapbx_dbug link do
     || bad "root dbug_write wrote through the planted link: $(head -c 120 "$tmp/victim-dbug" | tr '\n' ' ')"
 [ -L "$logdir/tlaniapbx.log" ] && ok "the planted link itself is left as it is" || bad "planted link replaced"
 
-# 2. dangling links: root never creates their targets
+# 2. enlaces colgantes: root nunca crea sus destinos
 rm -f "$logdir/tlaniapbx.log" "$logdir/tlaniapbx_dbug"
 as_user ln -s "$tmp/created-log" "$logdir/tlaniapbx.log"
 as_user ln -s "$tmp/created-dbug" "$logdir/tlaniapbx_dbug"

@@ -118,15 +118,15 @@ if(isset($sql)){
 columnas de entrada:
 
 faxexten: disabled
-          default (check what global is)
+          default (verificar qué es global)
           device_num
 
 determina cuál es el valor por defecto; si es un dispositivo, se trata como ese dispositivo por defecto; si es el sistema
 se trata como sistema aquí, y si está deshabilitado se trata como tal.
 
 legacy_email:
-  null -> not in legacy mode
-  blank or value -> in legacy mode
+  null -> no está en modo heredado
+  vacío o valor -> en modo heredado
 
 */
 outn(__("Checking if legacy fax needs migrating.."));

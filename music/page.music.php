@@ -282,7 +282,7 @@ function process_mohfile($mohfile,$onlywav=false,$volume=false) {
                 //
                 $output = array();
                 $returncode = 0;
-                // $newmohfile is built from a validated name inside the MoH
+                // $newmohfile se construye a partir de un nombre validado dentro del MoH
                 // directorio, por lo que basta con un unlink simple de ese archivo
                 @unlink($newmohfile);
                 exec($soxcmd."2>&1", $output, $returncode);

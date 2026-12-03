@@ -49,7 +49,7 @@ up.compiler('.content', function() {
     $('#form_description').alphanum();
     displayInitalSourceParameters();
 
-    // By default, don't display OpenCNAM professional stuff unless needed.
+    // Por omisión, no mostrar lo profesional de OpenCNAM salvo que haga falta.
     if(!$('#opencnam_professional_tier').is(':checked')) {
         $('.opencnam_pro').hide()
     }

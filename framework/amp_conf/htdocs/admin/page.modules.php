@@ -203,9 +203,9 @@ if($shield_class=='updates_partial') {
 		for(i=0; i<document.modulesGUI.elements.length; i++) {
 			if (document.modulesGUI.elements[i].value == 'upgrade') {
 				if (match = document.modulesGUI.elements[i].name.match(re)) {
-					// check the box
+					// marcar la casilla
 					document.modulesGUI.elements[i].checked = true;
-					// expand info pane
+					// expandir el panel de información
 					document.getElementById('infopane_'+match[1]).style.display = 'block';
 				}
 			}
@@ -216,9 +216,9 @@ if($shield_class=='updates_partial') {
 		for(i=0; i<document.modulesGUI.elements.length; i++) {
 			if (document.modulesGUI.elements[i].value == 'downloadinstall') {
 				if (match = document.modulesGUI.elements[i].name.match(re)) {
-					// check the box
+					// marcar la casilla
 					document.modulesGUI.elements[i].checked = true;
-					// expand info pane
+					// expandir el panel de información
 					document.getElementById('infopane_'+match[1]).style.display = 'block';
 				}
 			}
@@ -226,31 +226,31 @@ if($shield_class=='updates_partial') {
 	}
 	function showhide_upgrades() {
 		var upgradesonly = document.getElementById('show_upgradable_only').checked;
-		var module_re = /^module_([a-z0-9_-]+)$/;   // regex to match a module element id
-		var cat_re = /^category_([a-zA-Z0-9_]+)$/; // regex to match a category element id
+		var module_re = /^module_([a-z0-9_-]+)$/;   // regex que coincide con el id de un elemento de módulo
+		var cat_re = /^category_([a-zA-Z0-9_]+)$/; // regex que coincide con el id de un elemento de categoría
 		var elements = document.getElementById('modulelist').getElementsByTagName('li');
-		// loop through all modules, check if there is an upgrade_<module> radio box
+		// recorrer todos los módulos y comprobar si hay un botón de opción upgrade_<módulo>
 		for(i=0; i<elements.length; i++) {
 			if (match = elements[i].id.match(module_re)) {
 				if (!document.getElementById('upgrade_'+match[1])) {
-					// not upgradable
+					// no actualizable
 					document.getElementById('module_'+match[1]).style.display = upgradesonly ? 'none' : 'block';
 				}
 			}
 		}
-		// hide category headings that don't have any visible modules
+		// ocultar los encabezados de categoría que no tienen módulos visibles
 		var elements = document.getElementById('modulelist').getElementsByTagName('div');
-		// loop through category items
+		// recorrer los elementos de categoría
 		for(i=0; i<elements.length; i++) {
 			if (elements[i].id.match(cat_re)) {
 				var subelements = elements[i].getElementsByTagName('li');
 				var display = false;
 				for(j=0; j<subelements.length; j++) {
-					// loop through children <li>'s, find names that are module element id's
+					// recorrer los <li> hijos y buscar los nombres que son ids de elementos de módulo
 					if (subelements[j].id.match(module_re) && subelements[j].style.display != 'none') {
-						// if at least one is visible, we're displaying this element
+						// si al menos uno es visible, se muestra este elemento
 						display = true;
-						break; // no need to go further
+						break; // no hace falta seguir
 					}
 				}
 				document.getElementById(elements[i].id).style.display = display ? 'block' : 'none';

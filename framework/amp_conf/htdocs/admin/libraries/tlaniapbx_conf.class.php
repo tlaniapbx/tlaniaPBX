@@ -59,7 +59,7 @@ class tlaniapbx_conf {
   'AMPASTERISKWEBGROUP'    => array(CONF_TYPE_TEXT, 'asterisk'),
   'AMPASTERISKUSER'    => array(CONF_TYPE_TEXT, 'asterisk'),
   'AMPASTERISKGROUP'    => array(CONF_TYPE_TEXT, 'asterisk'),
-  // NULL: the default comes from the platform layer ($platform_conf_defaults)
+  // NULL: el valor predeterminado viene de la capa de plataforma ($platform_conf_defaults)
   'AMPDEVUSER'       => array(CONF_TYPE_TEXT, null),
   'AMPDEVGROUP'    => array(CONF_TYPE_TEXT, null),
 
@@ -111,9 +111,9 @@ class tlaniapbx_conf {
   'AMPMPG123'      => array(CONF_TYPE_BOOL, true),
   );
 
-  /** Legacy defaults that differ per platform: keyword => key of the Tlania platform layer
-   * (tlania-config-helpers). Read only when the setting is missing, so the stored values of an
-   * existing install never depend on the layer.
+  /** Valores predeterminados heredados que difieren según la plataforma: palabra clave => clave de la capa
+   * de plataforma de Tlania (tlania-config-helpers). Se lee solo cuando falta el ajuste, de modo que los valores
+   * guardados de una instalación existente nunca dependan de la capa.
    */
   var $platform_conf_defaults = array(
     'AMPDEVUSER'  => 'group.web',
@@ -191,8 +191,8 @@ class tlaniapbx_conf {
     return $obj;
   }
 
-  /** Value of a key of the Tlania platform layer. The class is loaded only from its
-   * root-owned location (install_amp runs this file as root); tests load it beforehand.
+  /** Valor de una clave de la capa de plataforma de Tlania. La clase se carga solo desde su
+   * ubicación propiedad de root (install_amp ejecuta este archivo como root); las pruebas la cargan antes.
    */
   static function platform_get($key) {
     if (!class_exists('TlaniaPlatform', false)) {

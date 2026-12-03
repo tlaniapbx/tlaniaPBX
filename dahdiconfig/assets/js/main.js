@@ -1,4 +1,4 @@
-/* Popup Box Function */
+/* Función del cuadro emergente */
 function dahdi_modal_settings(type,id) {
     if(typeof id !== 'undefined') {
         if(type=='analog') {
@@ -75,17 +75,17 @@ function dahdi_modal_settings(type,id) {
         window[welem]();
     }
 }
-/* End Popup Box Function */
+/* Fin de la función del cuadro emergente */
 function storeModProbeSettings(mod_name) {
-    //Local Storage is an object {}
+    // El almacenamiento local es un objeto {}
     var settings = {'mp_setting_add':[]};
     var module = (mod_name != null) ? mod_name : $('#module_name').val();
     var z = 0;
-    //Find ALL elements in modprobe id.
+    // Buscar TODOS los elementos dentro del id modprobe.
     $("#modprobe").find('*').each(function() {
-        //Store jquery data in child
+        // Guardar los datos de jquery en el hijo
         var child = $(this);
-        //Following check to make sure they or form elements
+        // La siguiente verificación asegura que sean elementos del formulario
         if (child.is(":checkbox"))
             settings[child.attr("name")] = child.prop("checked");
         if (child.is(":text"))
@@ -106,7 +106,7 @@ function storeModProbeSettings(mod_name) {
 
 function createModProbeSettings() {
     el = $('#module_name');
-    //If there is no session data then pull from database
+    // Si no hay datos de sesión, se obtienen de la base de datos
     if(typeof modprobesettings === undefined || !modprobesettings.hasOwnProperty($(el).val()) || !modprobesettings[$(el).val()].hasOwnProperty('formsettings')) {
         $.ajaxSetup({ cache: false });
         $.getJSON("config.php?quietmode=1&handler=file&module=dahdiconfig&file=ajax.html.php",{dcmodule: $(el).val(), type: 'modprobe'}, function(j){
@@ -166,7 +166,7 @@ function createModProbeSettings() {
                     $('#neon_offlimit').val(j.neon_offlimit);
                 }
 
-                //Re-create additionals for this probe
+                // Recrear los adicionales de esta sonda
                 var z = 1;
                 if(typeof j.additionals !== 'undefined') {
                     $.each(j.additionals, function(index, value) {
@@ -198,12 +198,12 @@ function createModProbeSettings() {
             $('#normal_mp_settings').show();
         }
 
-        //Hide neon settings
+        // Ocultar los ajustes de neón
         $('.neon').hide();
-        //Remove all extra additionals
+        // Quitar todos los adicionales sobrantes
         $('.mp_js_additionals').remove();
         var module = $(el).val();
-        //Re-create additionals for this probe
+        // Recrear los adicionales de esta sonda
         var z = 1;
         $.each(modprobesettings[$(el).val()]['formsettings']['mp_setting_add'], function(index, value) {
             var i = value;
@@ -214,7 +214,7 @@ function createModProbeSettings() {
         })
         $("#mp_add_button").attr("onclick","mp_add_field("+z+",'"+module+"')");
         $.each(modprobesettings[$(el).val()]['formsettings'], function(index, value) {
-            //Check to make sure ID exits before we reset it, but only do it inside the modprobe div element (though IDs should be unique!)
+            // Verificar que el ID exista antes de restablecerlo, pero solo dentro del elemento div modprobe (aunque los ID deberían ser únicos)
           if (document.getElementById(index)) {
               element = $('#modprobe #'+index);
               if (element.is(":checkbox")) {
@@ -230,7 +230,7 @@ function createModProbeSettings() {
 
               if (element.is("select"))
                   element.val(value);
-                //Show extra neon stuff
+                // Mostrar los ajustes adicionales de neón
                 if ((index == 'mwi') && (value == 'neon')) {
                     $('.neon').show();
                 }
@@ -244,7 +244,7 @@ function reset_digital_groups(span,usedchans) {
     update_digital_groups(span,0,usedchans);
 }
 
-/* Span Group Automation */
+/* Automatización de grupos de span */
 function update_digital_groups(span,group,usedchans) {
     usedchans = Number(usedchans)
     span = Number(span)
@@ -314,7 +314,7 @@ function update_digital_groups(span,group,usedchans) {
                 });
             }
         } else {
-            //Delete all groups forward
+            // Eliminar todos los grupos posteriores
             if((spandata[span]['groups'][group]['startchan'] + spandata[span]['groups'][group]['usedchans']) > spandata[span]['spandata']['max_ch']) {
                 var selected = spandata[span]['spandata']['max_ch'] - spandata[span]['groups'][group]['startchan']
                 $('#editspan_'+span+'_definedchans_' + group).val(selected)
@@ -328,9 +328,9 @@ function update_digital_groups(span,group,usedchans) {
         }
     })
 }
-/* End Span Group Automation */
-/* Custom settings for Global Settings */
-/* Delete Custom Setting */
+/* Fin de la automatización de grupos de span */
+/* Ajustes personalizados de los ajustes globales */
+/* Eliminar ajuste personalizado */
 function dh_global_delete_field(id) {
     var origkey = $("#dh_global_origsetting_key_"+id).val();
     var key = $("#dh_global_setting_key_"+id).val();
@@ -356,8 +356,8 @@ function dh_global_delete_field(id) {
     }
     Swal.update({html: $('#global-settings').html()});
 }
-/* End Delete Custom Setting */
-/* Add Custom Setting */
+/* Fin de eliminar ajuste personalizado */
+/* Agregar ajuste personalizado */
 var max_dh_global = 0;
 //var dh_global_additional_key = 0;
 function dh_global_add_field(start) {
@@ -366,11 +366,11 @@ function dh_global_add_field(start) {
     max_dh_global = i+1;
     Swal.update({html: $('#global-settings').html()});
 }
-/* End Add Custom Setting */
-/* End Custom settings for Global Settings */
+/* Fin de agregar ajuste personalizado */
+/* Fin de los ajustes personalizados de los ajustes globales */
 
-/* Start Custom settings for System Settings */
-/* Delete Custom Setting */
+/* Inicio de los ajustes personalizados de los ajustes del sistema */
+/* Eliminar ajuste personalizado */
 function dh_system_delete_field(id) {
     var origkey = $("#dh_system_origsetting_key_"+id).val();
     var key = $("#dh_system_setting_key_"+id).val();
@@ -395,8 +395,8 @@ function dh_system_delete_field(id) {
         }
     }
 }
-/* End Delete Custom Setting */
-/* Add Custom Setting */
+/* Fin de eliminar ajuste personalizado */
+/* Agregar ajuste personalizado */
 var max_dh_system = 0;
 //var dh_global_additional_key = 0;
 function dh_system_add_field(start) {
@@ -404,8 +404,8 @@ function dh_system_add_field(start) {
     $("#dh_system_add").before('<div class="columns" id="dh_system_additional_'+i+'"><div class="column"><a href="#" onclick="dh_system_delete_field('+i+')"><button type="button" class="is-danger button is-small"><span class="icon is-small"><i class="fa fa-trash"></i></span></button></a> <input type="hidden" name="dh_system_add[]" value="'+i+'" /><input type="text" class="valueinput" id="dh_system_setting_key_'+i+'" name="dh_system_setting_key_'+i+'" value="" /> = <input id="dh_system_setting_value_'+i+'" name="dh_system_setting_value_'+i+'" value="" type="text" class="valueinput"/></div></div>');
     max_dh_system = i+1;
 }
-/* End Add Custom Setting */
-/* End Custom settings for System Settings */
+/* Fin de agregar ajuste personalizado */
+/* Fin de los ajustes personalizados de los ajustes del sistema */
 
 var max_mp = 0;
 function mp_add_field(start,module) {
@@ -454,7 +454,7 @@ function mods_del_field(id) {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Functions to open and close a modal
+  // Funciones para abrir y cerrar un modal
   function openModal($el) {
     $el.classList.add('is-active');
   }
@@ -469,7 +469,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Add a click event on buttons to open a specific modal
+  // Agregar un evento de clic a los botones para abrir un modal específico
   (document.querySelectorAll('.js-modal-trigger') || []).forEach(($trigger) => {
     const modal = $trigger.dataset.target;
     const $target = document.getElementById(modal);
@@ -479,7 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Add a click event on various child elements to close the parent modal
+  // Agregar un evento de clic a varios elementos hijos para cerrar el modal padre
   (document.querySelectorAll('.modal-background, .modal-close, .modal-card-head .delete, .modal-card-foot .button') || []).forEach(($close) => {
     const $target = $close.closest('.modal');
 
@@ -488,11 +488,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Add a keyboard event to close all modals
+  // Agregar un evento de teclado para cerrar todos los modales
   document.addEventListener('keydown', (event) => {
     const e = event || window.event;
 
-    if (e.keyCode === 27) { // Escape key
+    if (e.keyCode === 27) { // Tecla Escape
       closeAllModals();
     }
   });
@@ -561,14 +561,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
      } else if($($el).attr('id')=='form-modprobe') {
 
-         //Local Storage is an object {}
+         // El almacenamiento local es un objeto {}
          var settings = {'mp_setting_add':[]};
          var z = 0;
-         //Find ALL elements in modprobe id.
+         // Buscar TODOS los elementos dentro del id modprobe.
          $("#modprobe").find('*').each(function() {
-             //Store jquery data in child
+             // Guardar los datos de jquery en el hijo
              var child = $(this);
-             //Following check to make sure they are form elements
+             // La siguiente verificación asegura que sean elementos del formulario
              if (child.is(":checkbox")) {
                  settings[child.attr("name")] = child.attr("checked") ? true : false;
              }
@@ -583,7 +583,7 @@ document.addEventListener('DOMContentLoaded', () => {
                  z++
              }
          })
-         //Store data in our storage array
+         // Guardar los datos en nuestro arreglo de almacenamiento
          if(!modprobesettings.hasOwnProperty($('#module_name').val())) {
              modprobesettings[$('#module_name').val()] = {}
          }
