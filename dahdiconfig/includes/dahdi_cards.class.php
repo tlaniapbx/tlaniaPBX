@@ -68,7 +68,7 @@ class dahdi_cards {
 		'defaultlinemode' => 'T1'
 	);
 	private $globalsettings = array(		// arreglo global de valores
-		'language'=>'es',		// as asterisk.conf "defaultlanguage = es" (FX-30)
+		'language'=>'es',		// igual que "defaultlanguage = es" de asterisk.conf
 		'busydetect'=>'yes',
 		'busycount'=>'10',
 		'usecallerid'=>'yes',

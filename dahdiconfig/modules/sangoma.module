@@ -102,8 +102,8 @@ EOF;
 	}
 
 	/*
-	 * /etc/wanpipe es de root (FX-109): global.conf se cambia con el helper privilegiado de
-	 * tlania-system, que no hace nada si wanpipe no está instalado (FX-110).
+	 * /etc/wanpipe pertenece a root: global.conf se cambia con el auxiliar privilegiado de
+	 * tlania-system, que no hace nada si wanpipe no está instalado.
 	 */
 	public function generateConf($file) {
         global $amp_conf;

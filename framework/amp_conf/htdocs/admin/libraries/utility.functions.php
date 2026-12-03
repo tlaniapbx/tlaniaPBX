@@ -58,26 +58,28 @@ define("IPBX_LOG_INFO",     "INFO");
 define("IPBX_LOG_PHP",      "PHP");
 
 /**
- * Effective uid of this process; 0 (treated as root) when the posix extension is missing, so
- * a root process without it never opens the log files itself.
+ * uid efectivo de este proceso; 0 (se trata como root) cuando falta la extensión posix, de modo
+ * que un proceso root sin ella nunca abre por sí mismo los archivos de registro.
  */
 function tlaniapbx_log_euid() {
     return function_exists('posix_geteuid') ? posix_geteuid() : 0;
 }
 
 /**
- * Append $txt to the log file $file from a root process (install_amp run by run-install-amp
- * or tlania-firstboot). The TlaniaPBX logs live in /var/log/asterisk, a directory the asterisk
- * user owns: root opening a path there would follow a symlink that user planted (appending to,
- * or creating, any file of the system). So root never opens it: the text goes through a pipe to
- * "cat >> FILE" run as the installation user ($runas_uid, set by root on the install_amp command
- * line; default asterisk) with setsid runuser (no controlling terminal) and a minimal
- * environment (never IPBX_INSTALL_DBPASS). That user opens the path with its own rights, so a
- * planted link only reaches what it could already write. One writer per file and process,
- * closed at shutdown. Nothing is written when the user is unknown, not a plain name, or has
- * uid/gid 0, or the writer cannot start. Never raises an error (it runs inside the logger).
+ * Agrega $txt al archivo de registro $file desde un proceso root (install_amp ejecutado por
+ * run-install-amp o tlania-firstboot). Los registros de TlaniaPBX están en /var/log/asterisk,
+ * un directorio del usuario asterisk: si root abriera una ruta ahí seguiría un enlace simbólico
+ * plantado por ese usuario (y agregaría o crearía cualquier archivo del sistema). Por eso root
+ * nunca la abre: el texto pasa por una tubería a "cat >> ARCHIVO" que se ejecuta como el usuario
+ * de la instalación ($runas_uid, fijado por root en la línea de comandos de install_amp; por
+ * defecto asterisk) con setsid runuser (sin terminal de control) y un entorno mínimo (nunca
+ * IPBX_INSTALL_DBPASS). Ese usuario abre la ruta con sus propios permisos, así que un enlace
+ * plantado solo alcanza lo que ya podía escribir. Hay un escritor por archivo y proceso, que se
+ * cierra al terminar. No se escribe nada cuando el usuario no existe, no es un nombre simple o
+ * tiene uid/gid 0, ni cuando el escritor no puede iniciar. Nunca lanza un error (se ejecuta
+ * dentro del registrador).
  *
- * @return bool whether the text was handed to the writer
+ * @return bool si el texto se entregó al escritor
  */
 function tlaniapbx_log_append($file, $txt) {
     static $writers = array();
