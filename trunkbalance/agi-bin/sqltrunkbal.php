@@ -58,7 +58,7 @@
 //	se intenta algo que no es portable entre bases de datos (p. ej. ALTER TABLE 
 //	o usar CREATE con 'auto_increment'): use los comandos alternativos de abajo, 
 //	o diseñe su base de datos para que sea portable.
-//	$type specifies the return type - 
+//	$type especifica el tipo de retorno - 
 //		ASSOC para un arreglo asociativo 
 //		NUM para un arreglo numérico. 
 //		BOTH para ambos en el mismo resultado

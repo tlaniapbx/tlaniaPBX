@@ -3,13 +3,13 @@
 
 /* --------WARNING---------
  * 
- * This script is auto-copied from an included module and will get overwritten.
- * If you modify it, you must change it to write only, in the agi-bin directory,
- * to keep it from getting changed.
+ * Este script se copia automáticamente desde un módulo incluido y será sobrescrito.
+ * Si lo modifica, debe cambiarlo a solo escritura, en el directorio agi-bin,
+ * para evitar que se modifique.
 
- ERROR: This script has been deprecated and no longer used, leaving to print out warnings
-        for a while in cae someone is using it out there. This has been replaced by
-        the creation of dialpan subroutines to perform the same operation.
+ ERROR: Este script está obsoleto y ya no se usa; solo imprime advertencias
+        por un tiempo, por si alguien aún lo usa. Fue reemplazado por
+        la creación de subrutinas de dialplan que realizan la misma operación.
 */
 
 include("phpagi.php");
