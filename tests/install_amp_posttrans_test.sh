@@ -98,7 +98,7 @@ EOF
 cat > "$tmp/bin/runuser" <<'EOF'
 #!/bin/bash
 printf '%s\n' "$*" >> "$CALLS.runuser"
-# whether the caller's controlling terminal is still reachable (m1: TIOCSTI)
+# si la terminal de control de quien llama sigue alcanzable (m1: TIOCSTI)
 { (: </dev/tty) 2>/dev/null && echo tty || echo notty; } > "$CALLS.runuser.tty"
 [ "$1" = -u ] && [ "$3" = -- ] && shift 3
 exec "$@"

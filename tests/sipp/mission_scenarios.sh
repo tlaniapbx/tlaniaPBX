@@ -156,8 +156,8 @@ if ($act === 'apply') {
                                             sql('SELECT trunk_id FROM outbound_route_trunks', 'getCol', 0)));
     $tn = $used ? max($used) + 1 : 1;
     $cfg = implode("\n", array('authentication=none', 'registration=none',
-        // the port goes in its own field (the form's "SIP Server Port"):
-        // this exercises the generator's port handling end to end
+        // el puerto va en su propio campo (el «SIP Server Port» del formulario):
+        // esto ejercita de extremo a extremo el manejo del puerto del generador
         'server=172.31.0.50', "port=$port", 'match=172.31.0.60', 'context=from-trunk',
         'transport=transport-udp-alt', 'direct_media=no', 'rtp_symmetric=yes',
         'dtmf_mode=rfc4733', 'codecs=ulaw,alaw')) . "\n";

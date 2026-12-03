@@ -15,8 +15,8 @@ BIN=/var/lib/asterisk/bin
 SPOOL=/var/spool/asterisk/tmp
 CUSTOM=/etc/asterisk/extensions_custom.conf
 W=$(mktemp -d)
-# mail log of the platform: file.mail_log of the Tlania platform layer when installed; otherwise
-# Debian (rsyslog) writes mail.log, EL writes maillog
+# registro de correo de la plataforma: file.mail_log de la capa de plataforma de Tlania si está
+# instalada; si no, Debian (rsyslog) escribe mail.log y EL escribe maillog
 if [ -r /usr/share/tlania/platform.sh ]; then
     # shellcheck source=/dev/null
     . /usr/share/tlania/platform.sh
