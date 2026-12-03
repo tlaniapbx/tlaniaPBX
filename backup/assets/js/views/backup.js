@@ -1,13 +1,13 @@
 $(function(){
-	//remote
+	// remoto
 	remote();
 	$('select[name=bu_server]').on('change',remote);
 	restore();
 	$('input[type=checkbox][name=restore]').on('change',restore);
-	//cron_custom
+	// cron_custom
 	cron_custom();
 	$('select[name=cron_schedule]').on('change',cron_custom);
-	//cron_schedule
+	// cron_schedule
 	cron_random();
 	$('select[name=cron_schedule]').on('change',cron_random);
 
@@ -47,7 +47,7 @@ $(function(){
     /*
     
 
-	//templates
+	// plantillas
 	$('#templates > li').draggable({
 		revert: true,
 		cursor: 'move'
@@ -68,7 +68,7 @@ $(function(){
 	});
 */
 
-	//run backup
+	// ejecutar respaldo
 	$('#run_backup').on('click',function(){
 
 		id = $('#mainform').find('[name=id]').val();
@@ -87,10 +87,10 @@ $(function(){
         });
 
 
-		//first, save the backup
+		// primero, guardar el respaldo
 		backup_log($('.backup_status'), ipbx.msg.framework.savingbackup + ' ' + id + '...');
 
-		//get form data and change action to 'ajax_save'
+		// obtener los datos del formulario y cambiar la acción a "ajax_save"
 		var data = $('#mainform').serializeArray();
 		for(var i=0; i < data.length; i++) {
 			if (data[i].name == 'action') {
@@ -141,10 +141,10 @@ $(function(){
 		return false;
 	});
 
-	//style cron custom times
+	// dar estilo a los horarios cron personalizados
 	//$('#crondiv').find('input[type=checkbox]').button();
 
-	//highlight save when run is hovered
+	// resaltar guardar cuando se pasa el cursor sobre ejecutar
 	$('#run_backup').on('hover',
 		function(){
 			$('#save_backup').addClass('ui-state-hover');
@@ -154,7 +154,7 @@ $(function(){
 		}
 	);
 
-	//Ensure we don't have a custom cron schedule with nothing selected
+	// Asegurar que no haya un horario cron personalizado sin nada seleccionado
 	$('form#mainform').on('submit', function() {
 		var custom_schedule = 0 + $("input[name='cron_minute[]']:checked").length + $("input[name='cron_hour[]']:checked").length + $("input[name='cron_month[]']:checked").length + $("input[name='cron_dom[]']:checked").length + $("input[name='cron_dow[]']:checked").length;
 		if ($("select[name='cron_schedule']").val() === 'custom' && custom_schedule <= 0) {
@@ -241,10 +241,10 @@ function current_items_over_helper(action) {
 }
 function add_template(template) {
 
-	//clone the object so that we dont destroy the origional when we delete from it
+	// clonar el objeto para no destruir el original al eliminar elementos de él
 	var template = $.extend({}, template);
 	for (var item in template) {
-		if (!template.hasOwnProperty(item)) { //skip non properties, such as __proto__
+		if (!template.hasOwnProperty(item)) { // omitir lo que no son propiedades, como __proto__
 			continue;
 		}
 		$('#template_table > tbody > tr:not(:first)').each(function(){
@@ -260,20 +260,20 @@ function add_template(template) {
 
 			row.exclude	= $(this).find('td').eq(2).find('textarea').val() || '';
 			if (row.type == template[item].type && row.path == template[item].path) {
-				//merge excludes if we have any
+				// combinar las exclusiones si las hay
 				if (template[item].exclude) {
-					//merge current and template's exclude
-					row.exclude = row.exclude.split("\n") //split string by line breaks
-									.concat(template[item].exclude) //merge template and row
-									.filter(function(element){return element}) //remove blanks
+					// combinar la exclusión actual con la de la plantilla
+					row.exclude = row.exclude.split("\n") // dividir la cadena por saltos de línea
+									.concat(template[item].exclude) // combinar plantilla y fila
+									.filter(function(element){return element}) // quitar vacíos
 									.sort()
-									.filter(function(element, index, array){ //remove duplicates
+									.filter(function(element, index, array){ // quitar duplicados
 										if ($.trim(element) != $.trim(array[index + 1])) {
 											return $.trim(element);
 										}
 									});
 
-					//add excludes to row
+					// agregar las exclusiones a la fila
 					$(this).find('td').eq(2).find('textarea')
 							.attr('rows',row.exclude.length)
 							.val(row.exclude.join("\n"));
@@ -286,7 +286,7 @@ function add_template(template) {
 		});
 	}
 
-	//add new items
+	// agregar elementos nuevos
 	if (typeof template != "undefined") {
 		for (var item in template) {
 			if (!template.hasOwnProperty(item)) {

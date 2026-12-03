@@ -1,16 +1,16 @@
 function backup_log(div, msg) {
-	//get background color from appropriate jquery ui class
+	// obtener el color de fondo de la clase apropiada de jquery ui
 	var bcolor = div.parent().parent().css('backgroundColor');
 	
-	//build span
+	// construir el span
 	var span = $('<span></span>')
 			.html(msg)
 			.css('backgroundColor', '#fff2a8');
 	
-	//append to div
+	// agregar al div
 	div.append(span);
 
-	//scroll down and show new span; and remove highlighting
+	// desplazar hacia abajo y mostrar el nuevo span; y quitar el resaltado
 	div.animate({scrollTop: div.prop("scrollHeight")}, 
 		500,
 		function(){
