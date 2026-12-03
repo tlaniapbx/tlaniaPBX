@@ -15,7 +15,7 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
-Este script funciona junto con el módulo de balanceo de troncales de IssabelPBX versión 1.1.2 o superior;
+Este script funciona junto con el módulo de balanceo de troncales (Trunk Balancing) versión 1.1.2 o superior;
 el módulo debe estar instalado y habilitado con troncales balanceadas definidas. Ejecutar este script en el
 host TlaniaPBX permite habilitar o deshabilitar una troncal balanceada definida.
 
