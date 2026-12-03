@@ -1,3 +1,10 @@
+tlaniapbx (2.12.0.49) trixie; urgency=medium
+
+  * Rebuild for Tlania 0.1.0 alpha.4: license metadata, comment and documentation
+    updates made on main since alpha.3. No functional change is intended.
+
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Wed, 02 Dec 2026 22:36:13 -0600
+
 tlaniapbx (2.12.0.48) trixie; urgency=medium
 
   * More callers of the null-when-empty core_devices_list()/core_users_list()
