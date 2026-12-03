@@ -1,4 +1,4 @@
-/** Main layout */
+/** Diseño principal */
 body { 
   font-family: 'Noto Sans', Helvetica, Geneva, Arial, SunSans-Regular, sans-serif, Verdana, "Trebuchet MS", SunSans-Regular;
 }
@@ -46,18 +46,18 @@ body {
 }
 #page_body {
   padding:10px;
-  padding-top:1rem;   /* Height of the header */
-  padding-bottom:70px;   /* Height of the footer - 10px*/
+  padding-top:1rem;   /* Alto del encabezado */
+  padding-bottom:70px;   /* Alto del pie de página - 10px */
   width: 100%;
   margin-left: auto;
   margin-right: auto;
 }
-/***** footer *****/
+/***** pie de página *****/
 #footer {
   position: absolute;
   bottom:0;
   width:100%;
-  height:80px;   /* Height of the footer. Please ensure to update padding-bottom in #page_body when changing this value */
+  height:80px;   /* Alto del pie de página. Asegúrese de actualizar padding-bottom en #page_body al cambiar este valor */
   font-size:10px;
   background-color: white;
   clear: both;
@@ -104,7 +104,7 @@ padding-right: 3px;
 #footer_content_sponsor img {
   height: 55px;
 }
-/***** info popups *****/
+/***** ventanas emergentes de información *****/
 a.info:link, a.info:hover {
   cursor:text;
   color:black;
@@ -154,7 +154,7 @@ a.info:link, a.info:hover {
     }
 }
 
-/***** login form ********/
+/***** formulario de inicio de sesión ********/
 #loginform > input[type="text"], #loginform > input[type="password"] {
   padding: 10px;
   height:1em;
@@ -170,16 +170,16 @@ a.info:link, a.info:hover {
   margin: auto 20px;
 }
 #login_admin {
-  /*Background Images moved to login.php for subdirectory installs*/
+  /* Imágenes de fondo movidas a login.php para instalaciones en subdirectorio */
 }
 #login_ari {
-  /*Background Images moved to login.php for subdirectory installs*/
+  /* Imágenes de fondo movidas a login.php para instalaciones en subdirectorio */
 }
 #login_fop {
-  /*Background Images moved to login.php for subdirectory installs*/
+  /* Imágenes de fondo movidas a login.php para instalaciones en subdirectorio */
 }
 #login_support {
-  /*Background Images moved to login.php for subdirectory installs*/
+  /* Imágenes de fondo movidas a login.php para instalaciones en subdirectorio */
 }
 .login_item_title {
   display: inline-block;
@@ -219,24 +219,24 @@ a.info:link, a.info:hover {
   min-height: 200px;
 }
 .rnav ul {
-  /* make it scroll */
+  /* permitir desplazamiento */
   max-height:50em;
   max-width:275px;
   overflow:auto;
 }
 
-/* Smaller sizes use a smaller em on the rnav ul */
+/* Los tamaños menores usan un em menor en el ul de rnav */
 @media all and (max-height: 700px) {
   .rnav ul {
     max-height:25em;
   }
 }
 
-/*** reload button ****/
+/*** botón de recarga ****/
 #button_reload { 
   display:none; 
 }
-/**** global elements ****/
+/**** elementos globales ****/
 a {
   text-decoration:none;
   color:#4d0066;
@@ -370,13 +370,13 @@ div.modulebuttons {
   color:#ccc;
 }
 
-/* for the tabber --modue-admin--*/
+/* para el tabber --modue-admin--*/
 #modulelist .tabber, #modulelist .tabberlive {
 }
 #modulelist div.moduleinfopane {
-  display:none; /* hide the information pane by default */
+  display:none; /* ocultar el panel de información por omisión */
   background: #eee;
-  height:10em; /* div.tabbertab height should be .5 less than this */
+  height:10em; /* la altura de div.tabbertab debe ser .5 menor que esta */
 }
 #modulelist ul.tabbernav {
   width:8em;
@@ -399,7 +399,7 @@ div.modulebuttons {
 }
 #modulelist div.tabbertab {
   margin-left:1.5em; 
-  height:9.5em; /* This should be .5 less than div.moduleinfopain height */
+  height:9.5em; /* Debe ser .5 menor que la altura de div.moduleinfopain */
   overflow:auto;
   padding-left:0.8em;
 }
@@ -421,31 +421,31 @@ div.modulebuttons {
 }
 .moddesc { margin-top:0.4em; }
 
-/************************* For tabber *************************/
+/************************* Para tabber *************************/
 /*--------------------------------------------------
-  REQUIRED to hide the non-active tab content.
-  But do not hide them in the print stylesheet!
+  OBLIGATORIO para ocultar el contenido de las pestañas no activas.
+  Pero no se ocultan en la hoja de estilos de impresión.
   --------------------------------------------------*/
 .tabberlive .tabbertabhide {
  display:none;
 }
 
-/**** tables with alternating colors ***/
+/**** tablas con colores alternos ***/
 .alt_table tr:nth-child(even){background-color: #eee6ff;}
 
-/*****gui eleements show/hide section ****/
+/***** sección de mostrar/ocultar elementos de la interfaz ****/
 .guielToggleBut {
   cursor: pointer;
 }
 
-/* menubar logo */
+/* logotipo de la barra de menú */
 #MENU_BRAND_IMAGE_TANGO_LEFT {
   margin:4px;
   cursor:pointer;
   float:left;
 }
 
-/*ajax spinner*/
+/* indicador de carga ajax */
 #ajax_spinner {
   display: none;
   width: 28px;
@@ -595,18 +595,18 @@ body.swal2-shown > [aria-hidden="true"] {
 }
 
 
-/* The sidebar menu */
+/* El menú lateral */
 .rnav {
   display:none;
   box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 3px;
   _height: 50%; 
   width: 275px; 
-  position: fixed; /* Stay in place */
-  z-index: 1; /* Stay on top */
+  position: fixed; /* Permanece en su lugar */
+  z-index: 1; /* Permanece al frente */
   top: 4rem;
   right:0;
   background-color: #eee;
-  transition: 0.5s; /* 0.5 second transition effect to slide in the sidebar */
+  transition: 0.5s; /* transición de 0.5 segundos para deslizar la barra lateral */
   overflow-x:hidden;
   _margin-top:40px;
   border-bottom-left-radius: 5px;
@@ -629,7 +629,7 @@ body.swal2-shown > [aria-hidden="true"] {
     white-space:nowrap;
 }
 
-/* The sidebar links */
+/* Los enlaces de la barra lateral */
 .rnav a {
   padding: 2px;
   text-decoration: none;
@@ -639,12 +639,12 @@ body.swal2-shown > [aria-hidden="true"] {
   transition: 0.3s;
 }
 
-/* When you mouse over the navigation links, change their color */
+/* Al pasar el cursor sobre los enlaces de navegación, cambia su color */
 .rnav a:hover {
   background:#ccc;
 }
 
-/* The button used to open the sidebar */
+/* El botón que abre la barra lateral */
 .xxxopenbtn {
   font-size: 20px;
   cursor: pointer;
@@ -654,7 +654,7 @@ body.swal2-shown > [aria-hidden="true"] {
   border-radius: 5px;
 }
 
-/* On smaller screens, where height is less than 450px, change the style of the sidenav (less padding and a smaller font size) */
+/* En pantallas pequeñas, con altura menor de 450px, cambia el estilo de sidenav (menos relleno y fuente más pequeña) */
 /*
 @media screen and (max-height: 450px) {
   .rnav {padding-top: 15px;}
@@ -750,7 +750,7 @@ div.multicolumn  {
 }
 
 
-/* rediobuttons */
+/* botones de opción */
 fieldset.radio {
   margin: 0;
   display: block;
@@ -776,7 +776,7 @@ body:not(:-moz-handler-blocked) fieldset.radio {
   display: table-cell;
 }
 
-/* TOGGLE STYLING */
+/* ESTILO DEL INTERRUPTOR */
 .radiotoggle {
   margin: 0;
   box-sizing: border-box;
@@ -806,7 +806,7 @@ body:not(:-moz-handler-blocked) fieldset.radio {
   box-shadow: 0 0 0 rgba(255, 255, 255, 0);
   transition: border-color 0.15s ease-out, color 0.25s ease-out, background-color 0.15s ease-out, box-shadow 0.15s ease-out;
   cursor: pointer;
-  /* ADD THESE PROPERTIES TO SWITCH FROM AUTO WIDTH TO FULL WIDTH */
+  /* AGREGUE ESTAS PROPIEDADES PARA PASAR DE ANCHO AUTOMÁTICO A ANCHO COMPLETO */
   /*flex: 0 0 50%; display: flex; justify-content: center; align-items: center;*/
   /* ----- */
 }
@@ -922,19 +922,19 @@ div.content > h2, div.content > div > h2, .table > tbody > tr > td > h2 {
     color:#666;
 }
 
-/* queue cronset checkboxes with no background when no selected */
+/* casillas cronset de colas sin fondo cuando no están seleccionadas */
 div.cronsetdiv > .ui-state-default:not(.ui-state-active) {
   background:none;
   color: #444
 }
 
-/* action bar buttons focus when tab */
+/* foco de los botones de la barra de acciones al tabular */
 
 input.button:focus {
  box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px, rgba(82, 168, 236, 0.5) 0px 0px 0px 3px !important;
 }
 
-/* radio buttons focus when tab */
+/* foco de los botones de opción al tabular */
 input[type="radio"]:checked:focus+label, input[type="radio"]:not(.checked):focus+label{
   box-shadow:  rgba(82, 168, 236, 0.5) 0px 0px 0px 3px;
 }
@@ -972,7 +972,7 @@ div.swal-wide > div.swal2-html-container {
     width: 90px !important;
 }
 
-/* tabs on recording module */
+/* pestañas del módulo de grabaciones */
 .tabs, #tab-content { max-width: 900px; width: calc(100% - 30px) !important; margin-bottom: 0 !important; }
 #tab-content { border-top-color: transparent!important; border: 1px solid #dbdbdb; border-radius: 0 0 4px 4px; padding:1em; }
 .tabs>ul{margin-left:0; width: calc(100% - 30px) !important; max-width: 900px; display:table;}
