@@ -96,7 +96,7 @@ y PCAP (`-DUSE_SSL=1 -DUSE_PCAP=1`), como antes en EL. El audio de prueba sigue 
 ## Supuestos de EL y su sustituto en Debian
 
 Inventario: una fila por cada línea de la batería que suponía EL en la etiqueta
-`el10-final` (`git diff el10-final debian13 -- tests/real-server`). La columna "Origen" dice de
+`el10-final` (`git diff el10-final debian13 -- tests/real-server`). Los números de línea de la primera columna son los de los archivos en esa etiqueta (`git show el10-final:tests/real-server/<archivo>`), no los de la rama actual. La columna "Origen" dice de
 dónde sale el valor de Debian: una clave de la capa de plataforma (`/usr/share/tlania/platform.sh`
 con `platform.d/debian13.conf`, paquete `tlania-config-helpers`), que `lib.sh` lee cuando Tlania
 está instalado; `OS`, la distribución que `lib.sh` toma de `/etc/os-release`; o un valor escrito
