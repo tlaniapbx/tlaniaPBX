@@ -155,7 +155,7 @@ Método: datos mínimos por SQL en el laboratorio (módulos `ringgroups` y `queu
 ### Hallazgos nuevos de esta corrida
 
 - Si un módulo se desinstala y su directorio queda en el webroot, `retrieve_conf` falla (`queues_check_extensions()` consulta tablas eliminadas y llama a `die_tlaniapbx`). Se reprodujo en el laboratorio al desinstalar `queues`. Está corregido (ver [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)).
-- `include => func-apply-sipheaders-custom` se genera siempre pero el contexto `-custom` no existe: produce un aviso en cada recarga (ruido benigno, `extensions.class.php:842-844`). Se resolvió después con la creación de encabezados vacíos para los contextos incluidos que nadie define.
+- `include => func-apply-sipheaders-custom` se genera siempre pero el contexto `-custom` no existe: produce un aviso en cada recarga (ruido benigno, `extensions.class.php`, generación de `include => …-custom`). Se resolvió después con la creación de encabezados vacíos para los contextos incluidos que nadie define.
 
 El laboratorio se restauró tras las pruebas (datos de prueba eliminados, `retrieve_conf` con salida 0); es efímero por diseño: cada `up` es un primer arranque.
 

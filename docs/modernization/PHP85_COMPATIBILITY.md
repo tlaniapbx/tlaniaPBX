@@ -24,8 +24,8 @@ Fuente de evidencia: línea base 2026-11-15 ([TEST_RESULTS.md](TEST_RESULTS.md))
 | # | Ubicación | Problema | Clasificación | Disposición |
 |---|---|---|---|---|
 | W1 | PEAR.php:221,238 + DB.php:1005 | `trigger_error(E_USER_ERROR)` deprecado en PHP 8.4 | código de terceros | Documentar; el código de terceros se toca solo con un parche mínimo justificado |
-| W2 | PEAR.php:777 ×2 | `dl()` deprecado desde 5.3 | vendor (rama no tomada en runtime moderno) | Documentar |
-| W3 | superfecta/includes/superfecta_base.php:1250; superfecta/agi/phpagi.php:1779; framework/amp_conf/agi-bin/phpagi.php:1782 | `debug_backtrace` + parámetro por referencia (`NeedsInspection`) | código vivo (AGI callerID + phpagi dupes) | **VERIFICADO 2026-11-15**: inspección de los 3 sitios — ningún parámetro se muta; heurística conservadora del sniff; aceptado sin cambio |
+| W2 | PEAR.php (`dl()`, ×2) | `dl()` deprecado desde 5.3 | vendor (rama no tomada en runtime moderno) | Documentar |
+| W3 | superfecta/includes/superfecta_base.php:1250; superfecta/agi/phpagi.php; framework/amp_conf/agi-bin/phpagi.php | `debug_backtrace` + parámetro por referencia (`NeedsInspection`) | código vivo (AGI callerID + phpagi dupes) | **VERIFICADO 2026-11-15**: inspección de los 3 sitios — ningún parámetro se muta; heurística conservadora del sniff; aceptado sin cambio |
 | W4 | directory/agi-bin/directory.lib.php ×4; paging/agi-bin/page.agi ×2; core/install.php ×2 | nombres `__*` reservados (estilo; funcionan) | código vivo | Prioridad baja: renombrar al tocar cada archivo |
 | W5 | build/5.0/files/rqlite.php (árbol ya inexistente) | `curl_close()` deprecado en PHP 8.5 | árbol legacy `build/5.0` (fuera del pipeline activo) | Nota — no corregir salvo que se re-active el árbol |
 | W6 | framework/amp_conf/astetc/vm_email.inc, vm_general.inc; userman/functions.inc/auth/tlaniapbx.php | `NoCodeFound` — sin código PHP detectable (¿short open tags?) | mixto: los .inc son config de voicemail (no PHP); **userman auth .php exige inspección** | Inspección inmediata: si userman/auth/tlaniapbx.php depende de `<?` corto, el auth de userman puede servir archivos vacíos con `short_open_tag=Off` |
