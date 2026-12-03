@@ -1,8 +1,8 @@
 //$(function(){
 up.compiler('.content', function(element,data) {
-    //show/hide add button/dropdown
+    // mostrar/ocultar el botón y la lista de agregar
     $('#addbut').on('click',function(){
-        $('#addusersel').val('none');//reset select box
+        $('#addusersel').val('none');// restablecer el cuadro de selección
         $(this).fadeOut(250,
         function(){
             $('#addrow').fadeIn(250);
@@ -10,7 +10,7 @@ up.compiler('.content', function(element,data) {
         return false;
     });
 
-    //add row button
+    // botón de agregar fila
     $('#addrow').on('change',function(){
         $(this).fadeOut(250,
         function(){
@@ -18,7 +18,7 @@ up.compiler('.content', function(element,data) {
         });
         if($('#addusersel').val() != 'none'){
             var rownum=$('[class^=entrie]').length+1;
-            //increment id untill we find one that isnt being used
+            // incrementar el id hasta encontrar uno que no esté en uso
             while($('.entrie' + rownum).length == 1){
                 rownum++;
             }
@@ -28,7 +28,7 @@ up.compiler('.content', function(element,data) {
         return false;
     });
 
-    //set toggle value for text-box hint text
+    // establecer el valor del toggle para el texto de ayuda del cuadro de texto
   $(".dpt-title").toggleVal({
     populateFrom: "title",
     changedClass: "text-normal",
@@ -45,7 +45,7 @@ up.compiler('.content', function(element,data) {
       });
     });
 
-    //delete row when trash can is clicked
+    // eliminar la fila al hacer clic en el bote de basura
     $(document).on('click','.trash-tr', function(){
       $(this).parents('tr').fadeOut(500,
         function(){
@@ -56,7 +56,7 @@ up.compiler('.content', function(element,data) {
 
 });
 
-//add a new entry to the table
+// agregar una entrada nueva a la tabla
 function addrow(user){
     $.ajax({
         type: 'POST',
@@ -67,7 +67,7 @@ function addrow(user){
 
     $('input[type=text]').addClass('input');
 
-      /* now re-apply toggleval - redundant but they may have appended multipe values so... */
+      /* ahora se vuelve a aplicar toggleval: es redundante, pero pudieron agregarse varios valores, así que... */
       $(".dpt-title").not('.text-normal').toggleVal({
         populateFrom: "title",
         changedClass: "text-normal",

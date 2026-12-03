@@ -13,15 +13,15 @@ function cdr_play(row_num, link) {
 	var playbackId = "CURRENT_MSG";
 	var file=encodeURIComponent(link)
 	var cmTable = document.getElementById('cdr_table');
-	// Only one playback row is allowed to be open at a time.
-	// If one is already open, close it.
+	// Solo se permite una fila de reproducción abierta a la vez.
+	// Si ya hay una abierta, cerrarla.
 	for (i = 0; i < cmTable.rows.length; i++) {
 		if (cmTable.rows[i].id == playbackId) {
-			// Delete the row; it's a Playback control row.
+			// Eliminar la fila; es una fila de control de reproducción.
 			cmTable.deleteRow(cmTable.rows[i].rowIndex);
 		}
 	}
-	// Make our Playback row.
+	// Crear nuestra fila de reproducción.
 	playback_src = "<iframe width='100%' height='25px' marginheight='0' marginwidth='0' frameborder='0' scrolling='no' src=" + link + "></iframe>";
 	newRow = cmTable.insertRow(row_num);
 	newRow.id = playbackId;
