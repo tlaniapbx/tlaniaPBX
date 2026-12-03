@@ -167,7 +167,7 @@ restauración terminó a tiempo), 10 1/2 + 2 `SKIP` (`roundcube-gc`).
 
 Verificación posterior (2026-11-23, `vm.sh setup 00 01 02 03 04 05 06 11 10 09`, contenedor de
 `tlania/pbx:deb13-b3` actualizado con `apt-get install` a los paquetes de la ISO más reciente
-y con el drop-in `roundcube-docker.conf` de `docker/deb`, segunda ejecución seguida con la etapa
+y con el complemento (drop-in) `roundcube-docker.conf` de `docker/deb`, segunda ejecución seguida con la etapa
 09 corregida): 02 5/5, 03 3/3, 04 2/2, 05 28/28, 06 13/13, 11 187/187 + 1 `SKIP`, 10 2/2 + 2
 `SKIP`, 09 sin restos ni SIPp vivos; todos los códigos de salida 0. Lo que no pasaba antes era del
 entorno de docker, no de la batería:

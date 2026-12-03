@@ -112,12 +112,12 @@ El análisis de cada hallazgo (vector, CWE y verificación) está en [SECURITY_A
 | `ab85dbe0` `fix(security)` | `manager`: `manager_get` y `manager_del` enlazan el nombre con un placeholder `?` y todo eco de secreto o nombre en HTML pasa por `manager_html_escape()`. `asterisk-cli`: `cli_sanitize_command()` quita CR y LF antes de la acción AMI `Command`. 23 aserciones. |
 | `89b33670` `fix(security)` | `callback`, `dictate` y `timeconditions`: doble capa de defensa, con ayudantes de lista blanca en PHP para los valores literales del administrador y `FILTER()` de Asterisk para los valores resueltos en ejecución; el tiempo de espera se fuerza a dígitos y el correo de `dictate` se valida con `FILTER_VALIDATE_EMAIL` al guardar. 19 aserciones. |
 | `b812542a` `fix(security)` | `writequeuelog` sanea los argumentos de `QueueLog` y `NoOp` que vienen de la base de datos; `conferences` cambia `ASTCONFAPP` a ConfBridge cuando `app_meetme` no está disponible (con un aviso único); `motif` condiciona la emisión de `Motif/` a la disponibilidad de `chan_motif` (eliminado en Asterisk 21) con un aviso al administrador y endurece los 9 `unserialize()` con `allowed_classes=false`. 27 aserciones. |
-| `954b3871` `docs(modernization)` | Registra los resultados de la primera ronda (arnés 21/21, phpcs estable) y los hallazgos de seguimiento: escape de `deny`/`permit`, saneamiento de `DICTFILE`, `DICTFMT` y `RECFILE`, y la limitación ASCII de fax. |
+| `954b3871` `docs(modernization)` | Registra los resultados de la primera tanda (arnés 21/21, phpcs estable) y los hallazgos de seguimiento: escape de `deny`/`permit`, saneamiento de `DICTFILE`, `DICTFMT` y `RECFILE`, y la limitación ASCII de fax. |
 | `e4e4af34` `fix(security)` | `manager`: los campos `deny` y `permit` también pasan por `manager_html_escape()`; la prueba renderiza la página real con una fila hostil. 32 aserciones. |
 | `ba9b830f` `refactor(dialplan)` | Elimina emisores verificados como muertos: `ext_deadagi`, las cinco clases `ext_mysql_*`, `ext_meetmeadmin` y `ext_sipremoveheader` de `extensions.class.php` (111 líneas, cero llamadores comprobados por búsqueda). La emisión de los caminos vivos es idéntica byte por byte. Se conserva `exec_sipaddheader` de phpagi porque tiene llamadores vivos. |
 | `4bce9bbb` `fix(security)` | `dictate` y `recordings`: auditoría de flujo de datos. `DICTFILE` viene del DTMF del llamante, `DICTFMT` de ASTDB escrito por un POST manipulable y `RECFILE` de la base de datos, donde la protección `str_replace('..')` era código muerto. Aplica la doble capa de `89b33670` y reemplaza la protección inactiva. |
 | `dbb995ab` `fix(dialplan)` | Migra las llamadas de los AGI `dialparties.agi` y `directory.agi` desde `exec_sipaddheader()` (solo `chan_sip`; no hace nada en Asterisk 24) a `HASH(__SIPHEADERS)`: `set_sipheader()` en las dos copias de phpagi y un hook `b(func-apply-sipheaders^s^1)` en las `dialopts` de `macro-dial`. |
-| `99fe25a9` `docs(modernization)` | Cierra esa ronda: seguimientos corregidos con pruebas, arnés 23/23 y phpcs estable; toda la seguridad queda pendiente solo de validación en ejecución real. |
+| `99fe25a9` `docs(modernization)` | Cierra esa tanda de correcciones: seguimientos corregidos con pruebas, arnés 23/23 y phpcs estable; toda la seguridad queda pendiente solo de validación en ejecución real. |
 
 ---
 
@@ -135,14 +135,14 @@ Todas las correcciones de esta sección tienen una prueba que falla antes y pasa
 | `47dd2a86` `fix(ringgroups)` | Protección con `isset` para `EXTENSION_LIST_RINGGROUPS` (compuerta E_ALL). |
 | `f39fb88b` `fix(meetme)` | `$stra[$i]` → `$str_array[$i]` en `ext_meetme`: las opciones que mezclan variables y literales ya no pierden caracteres literales (reproducido: `ConfBridge(777,${PIN},,)` perdía `ac`). |
 | `eda11fdb` `test(callpath)` | Fija las 13 correcciones con 41 aserciones (nombre de tabla, orden de `in_array`, etiqueta de `GotoIf`, ramas PJSIP, escapes, protección IMAP, `switch` muerto, consultas parametrizadas, poda de `ext_meetme` y protecciones E_ALL). 29 fallos → 41 pasan. |
-| `f0f2390c` `docs(modernization)` | Registra los resultados de esta ronda, la compuerta E_ALL (salida 0 en 94 archivos) y los seguimientos diferidos de SQL adyacente. |
+| `f0f2390c` `docs(modernization)` | Registra los resultados de esta tanda, la compuerta E_ALL (salida 0 en 94 archivos) y los seguimientos diferidos de SQL adyacente. |
 | `4edb2c0c` `fix(ivr)` | Parametriza el SQL restante de `ivr` (`ivr_change_destination` y `ivr_delete`, y también el `DELETE` de `ivr_save_entries`, donde se elimina el `escapeSimple` del id que doblaba el escape de valores con comillas). |
 | `4f80a680` `fix(findmefollow)` | Parametriza `change_destination`, `check_destinations` (`IN()` con `array_fill`), `recordings_usage` y `destinations`, y protege la lectura de `FOLLOWME_AUTO_CREATE` en `:531`. |
 | `90042856` `fix(paging)` | Parametriza la consulta del grupo de paging (`getCol(?)`); `paging_get_devs()` conserva `escapeSimple`, resuelto después. |
 | `061108d1` `test(callpath)` | Amplía la suite a 78 aserciones: presencia de placeholders, enlace de entradas hostiles mediante una base simulada (el SQL capturado y sus parámetros nunca se interpolan), protección de `:531` y seguridad por construcción de `queue_conf`. |
-| `ecbf8c11` `docs(modernization)` | Cierra esa ronda (arnés 25/25, E_ALL con salida 0) y registra la investigación de DAHDI: la última versión oficial es 3.4.0 (junio de 2024), necesita backports para kernels 6.x, el fork Openvox ofrece compilaciones actuales y EPEL 10 no lo trae. |
+| `ecbf8c11` `docs(modernization)` | Cierra esa tanda de correcciones (arnés 25/25, E_ALL con salida 0) y registra la investigación de DAHDI: la última versión oficial es 3.4.0 (junio de 2024), necesita backports para kernels 6.x, el fork Openvox ofrece compilaciones actuales y EPEL 10 no lo trae. |
 | `13fd79b3` `fix(sql)` | `paging_get_devs` y `findmefollow_get` pasan a placeholders `?`. El `UPDATE` de `findmefollow_get` era peor de lo registrado: `grptime`, `pre_ring` y `needsconf` se interpolaban sin escapar a partir de valores de ASTDB; ahora los 5 campos usan parámetros. Suite de 82 aserciones. |
-| `02eb68e7` `docs(modernization)` | Cierra la ronda de SQL restante y deja en marcha dos auditorías profundas en segundo plano (8 árboles sin revisar y 6 módulos de riesgo medio). |
+| `02eb68e7` `docs(modernization)` | Cierra la tanda de SQL restante y deja en marcha dos auditorías profundas en segundo plano (8 árboles sin revisar y 6 módulos de riesgo medio). |
 
 ---
 

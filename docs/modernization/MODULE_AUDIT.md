@@ -21,7 +21,7 @@ PHP 8.5 (estático) = sintaxis OK (php -l 571/571) + PHPCompatibility sin hallaz
 | callforward | 15 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | callrecording | 14 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
 | callwaiting | 13 | profunda completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | auditoría profunda: sin hallazgos |
-| cdr | 27 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | ODBC/CSV + shim strftime propio; SQL parametrizado |
+| cdr | 27 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | ODBC/CSV + función de compatibilidad strftime propia; SQL parametrizado |
 | cidlookup | 24 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | AGI mysqli propio + fuentes HTTP TLS |
 | conferences | 20 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | MeetMe residual según ASTCONFAPP (corregido, pendiente de validación en tiempo de ejecución) |
 | core | 75 | estática completada | MEDIUM | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | generador de dialplan + compuertas de chan_sip; `functions.inc.php` es muy grande y está pendiente de dividir; compuertas verificadas |

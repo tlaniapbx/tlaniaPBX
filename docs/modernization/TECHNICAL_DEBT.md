@@ -26,7 +26,7 @@ Las evidencias con ruta y línea están en [ASTERISK24_COMPATIBILITY.md](ASTERIS
 ## 1. Compatibilidad con PHP 8 y código de terceros
 
 ### Cadena hexadecimal `'0x68'` en `core/functions.inc.php`
-- **Qué es:** `core/functions.inc.php:2086` comparaba con la cadena `'0x68'`, que PHP 7 y posteriores ya no interpretan como número hexadecimal (aviso de PHPCompatibility). Estaba en una rama muerta que solo aplicaba a Asterisk anterior a 1.4.
+- **Qué es:** `core/functions.inc.php:2194` comparaba con la cadena `'0x68'`, que PHP 7 y posteriores ya no interpretan como número hexadecimal (aviso de PHPCompatibility). Estaba en una rama muerta que solo aplicaba a Asterisk anterior a 1.4.
 - **Por qué existe:** código heredado del proyecto original.
 - **Impacto:** HIGH por ser un hallazgo de nivel ERROR en el código vivo del núcleo; en la práctica la rama no se ejecuta.
 - **Estado:** verificado. Se reemplazó por `'104'` (el mismo valor); phpcs acotado terminó con salida 0 y `dialplan_engine_test` pasó completo.
@@ -61,7 +61,7 @@ Las evidencias con ruta y línea están en [ASTERISK24_COMPATIBILITY.md](ASTERIS
 Tres búsquedas por patrón sugerían problemas que no existen. Se documentan para no repetir el análisis:
 - **29 usos de `each(`:** todos son `.each(` de jQuery en JavaScript embebido en PHP.
 - **27 usos de `mysql_*`:** son nombres de columnas y comentarios; no hay llamadas a la extensión `mysql` eliminada.
-- **`strftime`:** no tiene uso vivo; `cdr/page.cdr.php:1143` define un shim propio.
+- **`strftime`:** no tiene uso vivo; `cdr/page.cdr.php:1162 (`cdr_strftime`)` define su propia función de compatibilidad.
 
 Estado de los tres: resuelto sin deuda.
 
@@ -304,7 +304,7 @@ Todos los defectos de esta sección se corrigieron con pruebas de regresión que
 ## 6. Hallazgos de ejecución real y de empaquetado
 
 ### Hallazgos E_ALL en ejecución real
-- **Qué es:** `customerdb:155`, `inventorydb:165`, `manager/functions.inc.php:233` y `superfecta/page.superfecta.php:222` producían avisos E_ALL solo visibles al navegar la interfaz: variable `$tabindex` sin definir (2), acceso a un índice nulo y `explode(null)` (7).
+- **Qué es:** `customerdb`, `inventorydb`, `manager/functions.inc.php` y `superfecta/page.superfecta.php` producían avisos E_ALL solo visibles al navegar la interfaz: variable `$tabindex` sin definir (2), acceso a un índice nulo y `explode(null)` (7).
 - **Por qué existe:** el barrido de inclusión no los detectaba porque dependen de la ejecución.
 - **Impacto:** LOW/MEDIUM.
 - **Estado:** corregido en `9bd1a107`.

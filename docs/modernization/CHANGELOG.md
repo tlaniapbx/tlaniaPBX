@@ -169,7 +169,7 @@ Commits citados como `repo hash`.
 - Suite `callpath_fixes_test` (41 aserciones, 29 fallaban antes); arnés **25/25**; phpcs estable con 1 error y 22 advertencias.
 - Defectos adyacentes aplazados en ese momento: SQL vecino, la protección de `FOLLOWME_AUTO_CREATE` en `:531` y el `iface` de `queue_conf`.
 
-## [0.3.1] — 2026-11-15 — Segunda ronda de seguridad
+## [0.3.1] — 2026-11-15 — Segunda tanda de correcciones de seguridad
 
 - `e4e4af34`: `deny` y `permit` de `manager` escapados (la prueba renderiza la página real con una fila hostil; 32 aserciones).
 - `ba9b830f`: 8 clases muertas del generador eliminadas (111 líneas, cero llamadores comprobados, emisión idéntica byte por byte); `exec_sipaddheader` se conserva por tener llamadores vivos.
@@ -194,9 +194,9 @@ Commits citados como `repo hash`.
 
 ## [0.2.0] — 2026-11-15 — Auditoría estática completada y primeros bloqueadores corregidos
 
-- Mapa de riesgos integrado: PHP 8.5 esencialmente limpio en el código vivo (falsos positivos resueltos: `each()` es jQuery, `mysql_*` son columnas, `strftime` es un shim y los constructores PHP4 son shims); `chan_sip` está 100 % detrás de compuertas; `ext_macro` emite solo Gosub.
+- Mapa de riesgos integrado: PHP 8.5 esencialmente limpio en el código vivo (falsos positivos resueltos: `each()` es jQuery, `mysql_*` son columnas, `strftime` tiene su propia función de compatibilidad y los constructores PHP4 delegan a `__construct`); `chan_sip` está 100 % detrás de compuertas; `ext_macro` emite solo Gosub.
 - [ASTERISK24_COMPATIBILITY.md](ASTERISK24_COMPATIBILITY.md) producido con evidencia ruta:línea, [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md) y [MODULE_AUDIT.md](MODULE_AUDIT.md) con la clasificación de 21 árboles.
-- **Corrección:** `core/functions.inc.php:2086`, `'0x68'` → `'104'`; phpcs acotado con salida 0 y `dialplan_engine_test` ALL PASS.
+- **Corrección:** `core/functions.inc.php:2194`, `'0x68'` → `'104'`; phpcs acotado con salida 0 y `dialplan_engine_test` ALL PASS.
 - **Corrección:** `PEAR.php`, `track_errors` documentado como no-op con `phpcs:ignore`; `db_connect_test` ALL PASS.
 - phpcs global: de 3 errores y 22 advertencias a **1 error y 22 advertencias** (queda el código de terceros de PEAR aceptado).
 
