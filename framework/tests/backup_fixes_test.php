@@ -267,7 +267,7 @@ check('F3: class.backup.php unquoted user@host removed',
 check('F3: jstree ssh listing function found', $j !== null);
 if ($j !== null) {
 	/* la forma antigua '"cd ' . escapeshellarg(...)' quedaba dentro de comillas dobles locales,
-	 * donde $() aún se expandía (R1, revisión del 2026-11-16) */
+	 * donde $() aún se expandía */
 	check('F3: jstree ssh via backup_ssh_command',
 		strpos($j, "backup_ssh_command(\$s['key'], \$s['user'], \$s['host'], \$s['port'], \$remote)") !== false);
 	check('F3: jstree remote cd path quoted for the remote shell',

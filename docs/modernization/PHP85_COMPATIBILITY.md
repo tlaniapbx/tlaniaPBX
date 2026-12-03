@@ -27,17 +27,17 @@ Fuente de evidencia: línea base 2026-11-15 ([TEST_RESULTS.md](TEST_RESULTS.md))
 | W2 | PEAR.php:777 ×2 | `dl()` deprecado desde 5.3 | vendor (rama no tomada en runtime moderno) | Documentar |
 | W3 | superfecta/includes/superfecta_base.php:1250; superfecta/agi/phpagi.php:1779; framework/amp_conf/agi-bin/phpagi.php:1782 | `debug_backtrace` + parámetro por referencia (`NeedsInspection`) | código vivo (AGI callerID + phpagi dupes) | **VERIFICADO 2026-11-15**: inspección de los 3 sitios — ningún parámetro se muta; heurística conservadora del sniff; aceptado sin cambio |
 | W4 | directory/agi-bin/directory.lib.php ×4; paging/agi-bin/page.agi ×2; core/install.php ×2 | nombres `__*` reservados (estilo; funcionan) | código vivo | Prioridad baja: renombrar al tocar cada archivo |
-| W5 | build/5.0/files/rqlite.php:1207,1302 | `curl_close()` deprecado en PHP 8.5 | árbol legacy `build/5.0` (fuera del pipeline activo) | Nota — no corregir salvo que se re-active el árbol |
+| W5 | build/5.0/files/rqlite.php (árbol ya inexistente) | `curl_close()` deprecado en PHP 8.5 | árbol legacy `build/5.0` (fuera del pipeline activo) | Nota — no corregir salvo que se re-active el árbol |
 | W6 | framework/amp_conf/astetc/vm_email.inc, vm_general.inc; userman/functions.inc/auth/tlaniapbx.php | `NoCodeFound` — sin código PHP detectable (¿short open tags?) | mixto: los .inc son config de voicemail (no PHP); **userman auth .php exige inspección** | Inspección inmediata: si userman/auth/tlaniapbx.php depende de `<?` corto, el auth de userman puede servir archivos vacíos con `short_open_tag=Off` |
 
 ## Discrepancias entre la herramienta y grep (resueltas)
 
 - `each()`: grep crudo 29 → **0 reales**: todos son jQuery `.each(` en vistas (JS). No deuda.
 - `mysql_*`: grep crudo 27 → **0 llamadas ext/mysql**: nombres de columnas (cidlookup, dynroute) y comentarios. No deuda.
-- `strftime()`: 0 uso vivo; `cdr/page.cdr.php:1143` define shim propio. No deuda.
-- Constructores PHP4: **0 riesgos vivos**; shims que delegan a `__construct` verificados (tlaniapbx_conf.class.php:186→201, PEAR.php:194→160, XML_Parser.php:183→199); `function AGI(` en phpagi es método AMI, no ctor.
+- `strftime()`: 0 uso vivo; `cdr/page.cdr.php:1162 (`cdr_strftime`)` define su propia función de compatibilidad. No deuda.
+- Constructores PHP4: **0 riesgos vivos**; constructores de compatibilidad que delegan a `__construct` verificados (tlaniapbx_conf.class.php:206→221, PEAR.php:195→161, XML_Parser.php:183→199); `function AGI(` en phpagi es método AMI, no ctor.
 - `${var}` interpolación: 0 real (literales de Asterisk en strings simples o JS).
-- `utf8_encode/decode`: 0 built-ins; shim propio con `mb_convert_encoding` (superfecta_base.php:484-499).
+- `utf8_encode/decode`: 0 built-ins; función de compatibilidad propia con `mb_convert_encoding` (superfecta_base.php:511-516).
 - Parámetros nullable implícitos tipados: 0.
 
 **Conclusión PHP 8.5/8.3 (estática): el código vivo está esencialmente limpio.** El ERROR restante a nivel de repositorio corresponde a código de terceros (PEAR). La validación definitiva es la ejecución E_ALL por módulo, que se documenta en [TEST_RESULTS.md](TEST_RESULTS.md).

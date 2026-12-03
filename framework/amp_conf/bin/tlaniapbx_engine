@@ -862,7 +862,7 @@ case "$1" in
 				run_as_asterisk "$AMPBIN/tlaniapbx_setting" AUTHTYPE none
 			;;
 			externalip|extip)
-				# servidor de detección: ajuste NAT_IP_DETECTION_URL (vacío por defecto, Tlania T3.6);
+				# servidor de detección: ajuste NAT_IP_DETECTION_URL (vacío por defecto);
 				# imprimir solo un token con forma de dirección, nunca la respuesta cruda; primero
 				# curl (wget no está en una instalación mínima de EL10)
 				extip_url="$NAT_IP_DETECTION_URL"

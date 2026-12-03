@@ -29,7 +29,7 @@ ok_log="$t|1764300000.11|7920|NONE|ENTERQUEUE||7901|1
 $t|1764300000.11|7920|Local/7903@from-queue/n|CONNECT|0|1764300000.12|0"
 stall_log="$t|1764300000.11|7920|NONE|ENTERQUEUE||7901|1
 $((t + 5))|1764300000.11|7920|Local/7903@from-queue/n|CONNECT|5|1764300000.12|2"
-# rc2 VM 202 red pass 2: the member rang late and the caller hung up (no CONNECT)
+# el miembro timbró tarde y quien llamaba colgó (sin CONNECT)
 abandon_log="$t|1764300000.11|7920|NONE|ENTERQUEUE||7901|1
 $((t + 6))|1764300000.11|7920|Local/7903@from-queue/n|RINGCANCELED|3488
 $((t + 6))|1764300000.11|7920|NONE|ABANDON|1|1|6"

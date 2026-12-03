@@ -7,11 +7,11 @@
  */
 
 /*
- * Minimal stand-ins for the parts of the CodeIgniter 3 framework that the CodeIgniter files in this
- * directory (html_helper.php, form_helper.php, Table.php and Email.php) call. Those files are the
- * upstream ones and run here without the framework: this file provides BASEPATH, get_instance() and
- * the few core functions they use. Everything is defined only when it does not exist yet, so it is
- * safe to load more than once and next to a real CodeIgniter.
+ * Sustitutos mínimos de las partes del framework CodeIgniter 3 que llaman los archivos de
+ * CodeIgniter de este directorio (html_helper.php, form_helper.php, Table.php y Email.php). Esos
+ * archivos son los originales y aquí se ejecutan sin el framework: este archivo aporta BASEPATH,
+ * get_instance() y las pocas funciones del núcleo que usan. Todo se define solo cuando aún no
+ * existe, así que es seguro cargarlo más de una vez y junto a un CodeIgniter real.
  */
 
 if (!defined('BASEPATH')) {
@@ -19,7 +19,7 @@ if (!defined('BASEPATH')) {
 }
 
 if (!class_exists('ci_lan_def')) {
-    /* get_instance()->lang: no language files, messages are used as they come. */
+    /* get_instance()->lang: sin archivos de idioma; los mensajes se usan tal como llegan. */
     class ci_lan_def
     {
         public function load()
@@ -33,7 +33,7 @@ if (!class_exists('ci_lan_def')) {
         }
     }
 
-    /* get_instance()->config: URLs are used as given. */
+    /* get_instance()->config: las URL se usan tal como llegan. */
     class ci_config
     {
         public function site_url($uri = '')
@@ -65,7 +65,7 @@ if (!class_exists('ci_lan_def')) {
         }
     }
 
-    /* get_instance()->input: only what set_value() and friends read. */
+    /* get_instance()->input: solo lo que leen set_value() y funciones afines. */
     class ci_input
     {
         public function post($field = null, $xss = false)
@@ -83,7 +83,7 @@ if (!class_exists('ci_lan_def')) {
         }
     }
 
-    /* get_instance()->load: no libraries are ever loaded through it. */
+    /* get_instance()->load: por aquí nunca se carga ninguna biblioteca. */
     class ci_loader
     {
         public function is_loaded($class = '')
@@ -111,7 +111,7 @@ if (!class_exists('ci_lan_def')) {
     }
 }
 
-/* Constants that CodeIgniter defines in its front controller and that CI_Email reads. */
+/* Constantes que CodeIgniter define en su controlador frontal y que lee CI_Email. */
 if (!defined('ICONV_ENABLED')) {
     define('ICONV_ENABLED', extension_loaded('iconv'));
 }
@@ -179,7 +179,7 @@ if (!function_exists('html_escape')) {
 }
 
 if (!function_exists('_stringify_attributes')) {
-    /* ' key="value" key2="value2"' from an array or object, ' text' from a string. */
+    /* ' key="value" key2="value2"' a partir de un arreglo u objeto, y ' text' a partir de una cadena. */
     function _stringify_attributes($attributes, $js = false)
     {
         $atts = null;
@@ -197,7 +197,7 @@ if (!function_exists('_stringify_attributes')) {
 }
 
 if (!function_exists('get_mimes')) {
-    /* File extension to MIME type, for the attachments of CI_Email. */
+    /* Extensión de archivo a tipo MIME, para los adjuntos de CI_Email. */
     function &get_mimes()
     {
         static $mimes = array(

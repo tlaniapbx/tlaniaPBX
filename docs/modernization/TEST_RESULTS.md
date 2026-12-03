@@ -18,7 +18,7 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 - Comando: `tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary tlaniaPBX`. El archivo `phpcs.xml` trae `testVersion 8.3-8.4` por defecto; como el destino es PHP 8.5, se fuerza 8.3-8.5.
 - Línea base antes de corregir: **3 errores y 22 advertencias en 14 archivos** (salida 2).
 - Después de corregir (2026-11-15): **1 error y 22 advertencias en 13 archivos**.
-  - `core/functions.inc.php:2086` (cadena hexadecimal `'0x68'`): corregido a `'104'` (rama muerta de Asterisk anterior a 1.4). Verificado: `php -l` correcto, phpcs acotado con salida 0 y `dialplan_engine_test.php` ALL PASS (19 aserciones).
+  - `core/functions.inc.php:2194` (cadena hexadecimal `'0x68'`): corregido a `'104'` (rama muerta de Asterisk anterior a 1.4). Verificado: `php -l` correcto, phpcs acotado con salida 0 y `dialplan_engine_test.php` ALL PASS (19 aserciones).
   - `PEAR.php:53` (`track_errors`, eliminado en PHP 8.0): es un no-op comprobado y se documenta con `phpcs:ignore`; la línea del código de terceros queda intacta. Regresión: `db_connect_test.php` ALL PASS.
   - Queda `PEAR.php:908` (`debug_backtrace` con parámetro modificado, matiz del registro interno de PEAR): aceptado como deuda de código de terceros; no se reestructura el manejo de errores interno de PEAR.
 - La clasificación completa de las 22 advertencias está en [PHP85_COMPATIBILITY.md](PHP85_COMPATIBILITY.md) y [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
@@ -28,7 +28,7 @@ Estados válidos: Verificado / Corregido, pendiente de validación / No probado 
 - `each(`: 29 apariciones en 13 archivos. PHPCompatibility no las marcó; se revisaron a mano y todas son `.each(` de jQuery en JavaScript.
 - `mysql_*`: 27 apariciones; son nombres de columnas y comentarios, no llamadas a la extensión eliminada.
 - `ereg` y `split`: las coincidencias eran `.split(` de JavaScript.
-- `strftime()`: 3 archivos (`cdr/page.cdr.php`, `hotelwakeup/functions.inc.php`, `logfiles/views/settings.php`); no hay uso vivo, `cdr/page.cdr.php` define un shim propio.
+- `strftime()`: 3 archivos (`cdr/page.cdr.php`, `hotelwakeup/functions.inc.php`, `logfiles/views/settings.php`); no hay uso vivo, `cdr/page.cdr.php` define su propia función de compatibilidad.
 
 ### Arnés de regresión inicial
 
@@ -69,7 +69,7 @@ Cinco escritores en paralelo, con superficies de edición disjuntas; commits `69
 | Saneamiento en `dictate` y `recordings` | `4bce9bbb` | `syscall_args` con 32 aserciones | falla → pasa; protección inactiva `str_replace('..')` reemplazada |
 | Migración de `SIPAddHeader` en los AGI | `dbb995ab` | prueba nueva con 33 aserciones | falla → pasa; arnés 23/23 |
 
-Arnés completo después de esta ronda: **22/22 PASS**; phpcs global estable con 1 error y 22 advertencias.
+Arnés completo después de esta tanda: **22/22 PASS**; phpcs global estable con 1 error y 22 advertencias.
 
 ### Correcciones del tránsito de llamadas y compuerta E_ALL (2026-11-15)
 
@@ -110,7 +110,7 @@ Arnés completo después de esta ronda: **22/22 PASS**; phpcs global estable con
 | `backup_fixes_test.php` | 84 | 54 fallos → ALL PASS |
 | `tts_cid_digium_fixes_test.php` | 72 | 44 fallos → ALL PASS |
 
-- Arnés completo: **30/30 PASS** (27 más las 5 suites nuevas); más de 275 aserciones de esta ronda.
+- Arnés completo: **30/30 PASS** (27 más las 5 suites nuevas); más de 275 aserciones de esta tanda.
 - Compuerta E_ALL: **salida 0** (0 hallazgos vivos en 94 archivos). phpcs global estable con 1 error y 22 advertencias.
 - Commits: `c0443a2b`, `be45a416` (nivel 3) y `da332fed`, `914d584a`, `96e5433e` (riesgo medio).
 
@@ -136,7 +136,7 @@ Entorno: `docker/` compose (proyecto `tlania-dev`), imagen instalada `tlania/tla
 Método: inicio de sesión con curl (`AUTHTYPE=database`) y GET de los 14 módulos tocados; se compara el registro `/var/log/asterisk/tlaniapbx.log` antes y después. Los 7 módulos que el RPM no instalaba se instalaron desde el árbol de trabajo (`module_admin install`, como asterisk) para poder navegarlos.
 
 - `customerdb`: «Add Customer» se renderiza. `phpagiconf`: el campo `asman_user` se restauró. `asternicivr`: muestra un aviso sin error fatal. `backup`, `inventorydb`, `fax` y `superfecta`: muestran contenido real.
-- El registro creció en 131 líneas, con **4 hallazgos en ejecución real**, invisibles al análisis estático (no bloqueantes, ya corregidos en `9bd1a107`): `$tabindex` sin definir en `customerdb/page.customerdb.php:155` e `inventorydb:165`, acceso a un índice nulo en `manager/functions.inc.php:233` y `explode(null)` en `superfecta/page.superfecta.php:222` (7 veces).
+- El registro creció en 131 líneas, con **4 hallazgos en ejecución real**, invisibles al análisis estático (no bloqueantes, ya corregidos en `9bd1a107`): `$tabindex` sin definir en `customerdb/page.customerdb.php` e `inventorydb`, acceso a un índice nulo en `manager/functions.inc.php` y `explode(null)` en `superfecta/page.superfecta.php` (7 veces).
 - Hallazgo de empaquetado: el RPM instalaba solo 57 de 82 módulos; los 7 auditados que faltaban no venían empaquetados. Se corrigió después (el RPM instala 76 de 78).
 - `module_admin install backup` fallaba en la primera corrida (`escapeSimple` de PEAR lanzaba un TypeError con una conexión nula) y funcionaba en la segunda; también se corrigió después.
 
@@ -152,7 +152,7 @@ Método: datos mínimos por SQL en el laboratorio (módulos `ringgroups` y `queu
 | A3: IVR 1 con entrada `ext-local,600,1` | contexto `[ivr-1]` generado; la corrección desplegada en el webroot (`UPDATE ivr_entries SET dest = ?`) | **Verificado** (generación; el cambio de destino por la GUI se probó en el nivel web) |
 | A4: paging 8001 con miembro 600 | contexto con 20 referencias a 8001; `page.agi` desplegado con la rama PJSIP | **Verificado** (configuración y generación; la llamada `SPAGE` con sipp activo se probó después) |
 
-### Hallazgos nuevos de esta ronda
+### Hallazgos nuevos de esta corrida
 
 - Si un módulo se desinstala y su directorio queda en el webroot, `retrieve_conf` falla (`queues_check_extensions()` consulta tablas eliminadas y llama a `die_tlaniapbx`). Se reprodujo en el laboratorio al desinstalar `queues`. Está corregido (ver [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)).
 - `include => func-apply-sipheaders-custom` se genera siempre pero el contexto `-custom` no existe: produce un aviso en cada recarga (ruido benigno, `extensions.class.php:842-844`). Se resolvió después con la creación de encabezados vacíos para los contextos incluidos que nadie define.
@@ -212,7 +212,7 @@ Inicio de sesión con `AUTHTYPE=database` (curl y sesión) y navegación por **1
 
 ## 4. Revisión y verificación en Docker (2026-11-16)
 
-Una revisión independiente de los 13 commits sin publicar (`2ff60f56..4c777e67`, revisión con 4 lentes, aprobada con 13 advertencias no bloqueantes) encontró los siguientes problemas, que se corrigieron en la misma ronda:
+Una revisión independiente de los 13 commits sin publicar (`2ff60f56..4c777e67`, revisión con 4 lentes, aprobada con 13 advertencias no bloqueantes) encontró los siguientes problemas, que se corrigieron en la misma tanda:
 
 - **El cron aleatorio de las colas seguía roto.** `8687b080` quitó los `$cron=array()` de `annually` a `daily` pero dejó el de `case 'hourly'`, al que caen todos por la continuación entre casos, de modo que ninguna frecuencia aleatoria conservaba `command`. Además el día del mes era `rand(1, 31)` (fechas imposibles, como el 31 de febrero). La corrección en `queues/functions.inc/cron.php` (sin reinicios, día 1 a 28) viene con `framework/tests/queues_cron_test.php`: **9 fallos → ALL PASS**, con 500 sorteos dentro de rango y regresión de los caminos fijos, personalizados y `never`.
 - **`tests/sipp/mission_scenarios.sh` podía borrar datos ajenos** (la limpieza hacía `DELETE ... WHERE id=1` sin filtro). Ahora una verificación previa aborta (salida 2) si los identificadores de la batería tienen filas sin su marca, y la limpieza solo borra filas marcadas. La clave root de MariaDB ya no está en el script: se lee de `/etc/tlania.conf` del contenedor (o de `MYSQL_ROOT_PW`) y viaja por `MYSQL_PWD`. Las esperas fijas de los escenarios B a E se reemplazaron por sondeos con plazo.

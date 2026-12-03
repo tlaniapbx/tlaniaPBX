@@ -7,20 +7,22 @@
  */
 
 /*
- * Tlania versions of a few form helpers. The upstream CodeIgniter form_helper.php defines every
- * function only if it does not exist yet, so loading this file before it replaces them without
- * touching the upstream file. What differs from upstream:
- *  - form_input(), form_upload(), form_dropdown(), form_button() and form_switch() number the fields with a
- *    tabindex attribute taken from the global counter $tabindex, which the admin pages use for
- *    keyboard navigation;
- *  - form_textarea() defaults to 90 columns and 12 rows;
- *  - form_switch() is a Tlania field (a checkbox drawn as a switch) and has no upstream version.
- * The attribute helpers _parse_form_attributes() and _attributes_to_string() come from the upstream
- * file and are called when the functions run, so the load order only matters for the definitions.
+ * Versiones de Tlania de algunos auxiliares de formulario. El form_helper.php original de
+ * CodeIgniter define cada función solo si aún no existe, de modo que cargar este archivo antes
+ * las reemplaza sin tocar el archivo original. Qué difiere del original:
+ *  - form_input(), form_upload(), form_dropdown(), form_button() y form_switch() numeran los
+ *    campos con un atributo tabindex tomado del contador global $tabindex, que las páginas de
+ *    administración usan para navegar con el teclado;
+ *  - form_textarea() usa por defecto 90 columnas y 12 filas;
+ *  - form_switch() es un campo de Tlania (una casilla dibujada como interruptor) y no existe en
+ *    el original.
+ * Los auxiliares de atributos _parse_form_attributes() y _attributes_to_string() vienen del
+ * archivo original y se llaman cuando las funciones se ejecutan, así que el orden de carga solo
+ * importa para las definiciones.
  */
 
 if (!function_exists('tlania_next_tabindex')) {
-    /* ' tabindex="N" ' with the next value of the global counter. */
+    /* ' tabindex="N" ' con el siguiente valor del contador global. */
     function tlania_next_tabindex()
     {
         global $tabindex;
@@ -62,7 +64,7 @@ if (!function_exists('form_button')) {
 
         if (is_array($data) && isset($data['content'])) {
             $content = $data['content'];
-            unset($data['content']); // content is not an attribute
+            unset($data['content']); // content no es un atributo
         }
 
         return '<button ' . tlania_next_tabindex() . _parse_form_attributes($data, $defaults) . _attributes_to_string($extra) . '>'
@@ -84,7 +86,7 @@ if (!function_exists('form_textarea')) {
             $val = $value;
         } else {
             $val = $data['value'];
-            unset($data['value']); // textareas have no value attribute
+            unset($data['value']); // los textarea no tienen el atributo value
         }
 
         return '<textarea ' . _parse_form_attributes($data, $defaults) . _attributes_to_string($extra) . '>'
@@ -95,10 +97,10 @@ if (!function_exists('form_textarea')) {
 
 if (!function_exists('form_dropdown')) {
     /*
-     * Select field. $data is the field name or an array of attributes that may carry 'options' and
-     * 'selected'; $options maps values to labels, and a value that is itself an array makes an
-     * optgroup; $selected is one value or a list of values. More than one selected value makes the
-     * field multiple unless $extra already says so.
+     * Campo de selección. $data es el nombre del campo o un arreglo de atributos que puede traer
+     * 'options' y 'selected'; $options asigna etiquetas a valores, y un valor que a su vez es un
+     * arreglo genera un optgroup; $selected es un valor o una lista de valores. Más de un valor
+     * seleccionado vuelve el campo múltiple, salvo que $extra ya lo indique.
      */
     function form_dropdown($data = '', $options = array(), $selected = array(), $extra = '')
     {
@@ -120,7 +122,7 @@ if (!function_exists('form_dropdown')) {
         is_array($selected) or $selected = array($selected);
         is_array($options) or $options = array($options);
 
-        // with nothing selected, a posted value for this field is the selection
+        // si no hay nada seleccionado, el valor enviado para este campo es la selección
         if (empty($selected)) {
             $name = is_array($data) ? (isset($data['name']) ? $data['name'] : null) : $data;
             if ($name !== null && isset($_POST[$name])) {
@@ -159,7 +161,7 @@ if (!function_exists('form_dropdown')) {
 }
 
 if (!function_exists('form_switch')) {
-    /* A checkbox drawn as a switch: the label after it is what the theme styles. */
+    /* Una casilla dibujada como interruptor: la etiqueta que le sigue es lo que el tema estiliza. */
     function form_switch($data = '', $value = '', $checked = false, $extra = '')
     {
         $randid = substr(md5((string) mt_rand()), 0, 7);

@@ -50,7 +50,7 @@ if grep -qsF deb.debian.invalid "$parts"/*; then
     echo "E: Failed to fetch http://deb.debian.invalid/debian/dists/trixie/InRelease"
     rc=100
 fi
-# real apt (trixie) closes a failed update with this generic line, which names no source
+# el apt real (trixie) cierra una actualización fallida con esta línea genérica, que no nombra ninguna fuente
 [ $rc = 0 ] || echo "E: Some index files failed to download. They have been ignored, or old ones used instead."
 exit $rc
 EOF
