@@ -75,7 +75,7 @@ Estado de los tres: resuelto sin deuda.
 - **Estado:** resuelto. El detalle está en [ASTERISK24_COMPATIBILITY.md](ASTERISK24_COMPATIBILITY.md).
 
 ### Código muerto del generador de dialplan
-- **Qué es:** clases sin llamadores confirmados: `ext_deadagi` (`extensions.class.php:1402-1404`), `ext_mysql_*` (:1614-1696), el emisor `MeetMeAdmin` (:1273), `ext_sipremoveheader` (:877-879) y los ayudantes `SIPAddHeader` de phpagi (:810-818).
+- **Qué es:** se eliminaron las clases sin llamadores `ext_deadagi`, `ext_mysql_*`, `ext_meetmeadmin` y `ext_sipremoveheader` (ver `framework/tests/dead_api_removal_test.php`).
 - **Impacto:** LOW. Es código que no se ejecuta, pero genera confusión y superficie de mantenimiento.
 - **Estado:** corregido en parte. Se eliminaron 8 clases muertas (111 líneas; cero llamadores comprobados por búsqueda y emisión del motor idéntica byte por byte, `ba9b830f`). Se conservó `exec_sipaddheader` de phpagi porque tenía llamadores vivos; ese uso se migró después (véase «Cabeceras SIP con la API de `chan_sip`» en la sección de seguridad).
 
