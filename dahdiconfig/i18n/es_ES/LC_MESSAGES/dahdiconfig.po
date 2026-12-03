@@ -370,7 +370,7 @@ msgstr "Aviso: escritura de DAHDi deshabilitada"
 
 #: page.dahdi.php:167
 msgid "DAHDi is DISABLED for writing"
-msgstr "DAHDI esta desactivado para escribir configuraciones"
+msgstr "DAHDI está desactivado para escribir configuraciones"
 
 #: dahdiconfig.i18n.php:16
 msgid ""

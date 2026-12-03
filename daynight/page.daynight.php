@@ -241,7 +241,7 @@ function prompt_onsubmit(theForm) {
 <?php echo js_display_confirmation_toasts(); ?>
     </script>
 
-<?php echo form_action_bar($extdisplay); ?>
+<?php echo form_action_bar(daynight_actionbar_key($extdisplay)); ?>
 
 <?php
 } //función daynight
