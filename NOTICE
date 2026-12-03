@@ -3,9 +3,9 @@ Copyright (C) 2026 Evert Daniel Romero Garrido (modernization and Tlania distrib
 
 Este componente forma parte de Tlania, que deriva de Issabel,
 Copyright (C) Issabel Foundation and contributors.
-Issabel deriva de Elastix, Copyright (C) PaloSanto Solutions S.A.
-Este componente (antes issabelPBX) deriva de FreePBX 2.x, Copyright (C) sus
-respectivos autores.
+Issabel is derived from Elastix, Copyright (C) PaloSanto Solutions S.A.
+This component (formerly issabelPBX) is derived from FreePBX 2.x, Copyright (C) its
+respective authors.
 
 Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
 endorsed by the Debian project.
