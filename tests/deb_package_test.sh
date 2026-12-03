@@ -56,7 +56,7 @@ for f in tlaniapbx_engine gen_amp_conf.php sip2pjsip post-install-amp run-instal
          tlaniapbx_engine_hook_dahdiconfig dahdi-service; do
     check "/usr/libexec/tlaniapbx/$f root:root 0755" '[ "$(deb_entry "/usr/libexec/tlaniapbx/$f")" = "-rwxr-xr-x root/root" ]'
 done
-check "L17 G5: dahdi-service is dahdiconfig/bin/dahdi-service" 'deb_cat /usr/libexec/tlaniapbx/dahdi-service | cmp -s - "$top/dahdiconfig/bin/dahdi-service"'
+check "dahdi-service is dahdiconfig/bin/dahdi-service" 'deb_cat /usr/libexec/tlaniapbx/dahdi-service | cmp -s - "$top/dahdiconfig/bin/dahdi-service"'
 check "/usr/libexec/tlaniapbx holds only the seven root helpers" '[ "$(awk "\$3 ~ \"^/usr/libexec/tlaniapbx/.\"" "$DEB_LIST" | wc -l)" = 7 ]'
 # gancho post-install-amp: después de install_amp, las programaciones de respaldo de los registros
 # conservados vuelven al crontab de asterisk (reinstalación tras purge)
@@ -107,7 +107,7 @@ for a in remove upgrade failed-upgrade abort-install abort-upgrade disappear; do
 done
 purge=$(awk '/^ *purge\)/,/;;/' "$pr")
 code() { cat "$@" | grep -vE "^ *#"; }
-check "postrm: rm only under purge (D40)" '[ "$(code "$pr" | grep -cE "(^|[ ;(])rm ")" = "$(code <<< "$purge" | grep -cE "(^|[ ;(])rm ")" ]'
+check "postrm: rm only under purge" '[ "$(code "$pr" | grep -cE "(^|[ ;(])rm ")" = "$(code <<< "$purge" | grep -cE "(^|[ ;(])rm ")" ]'
 check "postrm purge removes the /installamp marker" 'grep -q "rm -f /installamp" <<< "$purge"'
 check "postrm purge never drops a database or touches /etc/asterisk or the data directories" \
     '! grep -qiE "drop (database|table)|mysql|mariadb|/etc/asterisk|/var/spool/asterisk|/var/lib/asterisk/(sounds|moh|astdb)|/var/lib/mysql" <<< "$(grep -v "^ *#\|echo" <<< "$purge")"'
