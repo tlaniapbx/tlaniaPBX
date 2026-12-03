@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * TD-55: los módulos que install_amp añade a los 60 de $base_modules.
+ * los módulos que install_amp añade a los 60 de $base_modules.
  *
  *  - install_added_module_batches() nombra módulos que existen en el paquete
  *    (un directorio con un module.xml), nunca motif ni digium_phones (no hay nada
@@ -21,7 +21,7 @@
  *  - fax: retrieve_conf leía $default_address[0] de una fila fax_details
  *    inexistente e install.php indexaba $detection_type con una respuesta vacía.
  *
- * Usage: php framework/tests/packaged_modules_test.php  (exit 1 on failure)
+ * Uso: php framework/tests/packaged_modules_test.php  (termina con código 1 si falla)
  */
 error_reporting(E_ALL);
 $root = dirname(__DIR__, 2);

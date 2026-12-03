@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión TD-32 de queues_set_backup_cron() (queues/functions.inc/cron.php).
+ * Prueba de regresión de queues_set_backup_cron() (queues/functions.inc/cron.php).
  *
  * Con cron_random=true el switch de programación cae en cascada desde el período
  * más amplio (anual) hasta cada hora, acumulando mes, dom, dow, hora y
@@ -15,8 +15,8 @@
  * El día del mes aleatorio también debe existir en todos los meses (1..28); de lo contrario
  * un reinicio anual como "31 de febrero" nunca se dispara.
  *
- * Usage: php -d error_reporting=-1 framework/tests/queues_cron_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/queues_cron_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

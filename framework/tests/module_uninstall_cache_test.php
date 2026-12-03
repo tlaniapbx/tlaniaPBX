@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión TD-56 (reproducido en Asterisk 24 / PHP 8.5: desinstalar
+ * Prueba de regresión (reproducido en Asterisk 24 / PHP 8.5: desinstalar
  * `queues` y ejecutar retrieve_conf moría).
  *  1. module_uninstall() eliminaba la fila del módulo pero no invalidaba la
  *     lista de módulos en caché (module_xml mod_serialized), a diferencia de module_install()
@@ -17,7 +17,7 @@
  *     htmlspecialchars(); un argumento arreglo u objeto lanzaba un TypeError en
  *     PHP 8 y ocultaba el mensaje de error real.
  *
- * Usage: php -d error_reporting=-1 framework/tests/module_uninstall_cache_test.php
+ * Uso: php -d error_reporting=-1 framework/tests/module_uninstall_cache_test.php
  */
 error_reporting(E_ALL);
 $failures = 0;

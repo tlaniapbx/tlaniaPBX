@@ -6,15 +6,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Pruebas de regresión de la corrección de seguridad del nombre de archivo en la subida de MoH (SEC-2, CWE-78 + CWE-22):
+ * Pruebas de regresión de la corrección de seguridad del nombre de archivo en la subida de MoH (CWE-78 + CWE-22):
  * music_validate_filename() en music/functions.inc.php debe rechazar nombres de archivo
  * subidos que lleven recorrido de rutas, metacaracteres de shell, caracteres de control o
  * longitud excesiva, y debe aceptar nombres ordinarios de audio de MoH. page.music.php
  * usa el resultado validado para construir cada ruta de destino y cada
  * argumento de exec() entrecomillado con escapeshellarg().
  *
- * Usage: php framework/tests/music_upload_safety_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php framework/tests/music_upload_safety_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  * No se empaqueta en la raíz web: install_amp copia solo amp_conf/.
  */
 

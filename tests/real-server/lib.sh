@@ -2,7 +2,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck shell=bash disable=SC2034  # sourced by the stages, which use the variables set here
+# shellcheck shell=bash disable=SC2034  # lo cargan las etapas, que usan las variables definidas aquí
 # PSTN_NUMBER: número real para la única llamada saliente de prueba (sin llamada real si está vacío;
 PHONE_EXT=${PHONE_EXT:-7904}   # el teléfono físico del laboratorio: nunca creado, cambiado ni eliminado por las etapas
 # la ruta GUITEST entonces coincide con el ficticio 5550100). TRUNK: troncal saliente.
@@ -12,16 +12,16 @@ PSTN_NUMBER=${PSTN_NUMBER:-5550100}; TRUNK=${TRUNK:-trunk2}
 IW=${TLANIA_INSTALL_DIR:-/root/tlania-install}; T45=$IW/t45; FP=$IW/ipbxweb/formpost.py
 U=https://127.0.0.1/admin/config.php
 W=$T45/w; mkdir -p $W; umask 077
-# Distribution-specific names the stages use are set here, nowhere else. OS=debian (Debian 13) or OS=el
-# (AlmaLinux 10); anything else stops the stage instead of guessing. On Debian with Tlania installed
-# they come from the platform layer of the target (/usr/share/tlania/platform.sh).
+# Los nombres que dependen de la distribución y que usan las etapas se definen aquí y en ningún otro lugar. OS=debian (Debian 13) u OS=el
+# (AlmaLinux 10); cualquier otro valor detiene la etapa en lugar de adivinar. En Debian con Tlania instalado,
+# provienen de la capa de plataforma del destino (/usr/share/tlania/platform.sh).
 OS=unknown; if [ -r /etc/os-release ]; then OS=$(. /etc/os-release; case " ${ID:-} ${ID_LIKE:-} " in
     *" debian "*) echo debian ;; *" rhel "*|*" fedora "*|*" centos "*) echo el ;; *) echo unknown ;; esac); fi
 case $OS in
 debian) WEBMAIL_PKG=roundcube
     if [ -r /usr/share/tlania/platform.sh ]; then
-        # Tlania installed: the names come from its platform layer (tlania-config-helpers, D42);
-        # the Cyrus tools live beside bin.reconstruct
+        # Tlania instalado: los nombres provienen de su capa de plataforma (tlania-config-helpers);
+        # las herramientas de Cyrus están junto a bin.reconstruct
         # shellcheck source=/dev/null
         . /usr/share/tlania/platform.sh
         if ! { MAILLOG=$(platform_get file.mail_log) && APACHE_LOG=$(platform_get file.apache_error_log) &&
@@ -31,22 +31,22 @@ debian) WEBMAIL_PKG=roundcube
         CYR_BIN=${CYR_RECONSTRUCT%/*}
         pkg_has() { platform_pkg_installed "$1"; }
     else
-        # bare Debian 13 (no Tlania packages yet, e.g. the docker base): the same values, written here
+        # Debian 13 sin paquetes de Tlania (p. ej., la base de docker): los mismos valores, escritos aquí
         MAILLOG=/var/log/mail.log; APACHE_LOG=/var/log/apache2/error.log; CYR_BIN=/usr/lib/cyrus/bin
         TFTP_ROOT=/srv/tftp
         pkg_has() { dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null | grep -qx installed; }
     fi
     CYR_MBOXLIST=$CYR_BIN/ctl_mboxlist; CYR_QUOTA=$CYR_BIN/quota
-    # php-fpm pool tlania (php_admin_value[error_log]), the FPM master, Apache (all vhosts), tlaniaPBX
+    # pool php-fpm tlania (php_admin_value[error_log]), el maestro de FPM, Apache (todos los vhosts), tlaniaPBX
     WEBLOGS=(/var/log/tlania-php/error.log /var/log/php*-fpm.log "$APACHE_LOG" /var/log/asterisk/tlaniapbx.log) ;;
 el) MAILLOG=/var/log/maillog; WEBMAIL_PKG=roundcubemail; APACHE_LOG=/var/log/httpd/ssl_error_log
-    TFTP_ROOT=/tftpboot   # dir.tftp_root of the EL layer
+    TFTP_ROOT=/tftpboot   # dir.tftp_root de la capa de EL
     CYR_MBOXLIST=ctl_mboxlist; CYR_QUOTA=cyr_quota
     WEBLOGS=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log "$APACHE_LOG" /var/log/asterisk/tlaniapbx.log)
     pkg_has() { rpm -q "$1" >/dev/null 2>&1; } ;;
 *) echo "ABORT: unsupported target (/etc/os-release is neither Debian nor EL)"; exit 2 ;;
 esac
-# need_tlania: the PBX stages stop here, loudly, on a server without an installed Tlania (never a silent pass)
+# need_tlania: las etapas de la PBX se detienen aquí, de forma explícita, en un servidor sin Tlania instalado (nunca pasan en silencio)
 need_tlania() { local m=""; [ -r /etc/tlania.conf ] || m="$m /etc/tlania.conf"; [ -x $IW/web.sh ] || m="$m $IW/web.sh"
   command -v asterisk >/dev/null || m="$m asterisk"; [ -f /var/log/asterisk/full ] || m="$m /var/log/asterisk/full"
   [ -z "$m" ] || { echo "ABORT: Tlania is not installed on this server (missing:$m); stage $(basename "$0") needs it"; exit 3; }; }
@@ -66,7 +66,7 @@ pass() { echo "PASS: $1"; PASSED=$((PASSED+1)); }
 fail() { echo "FAIL: $1"; FAILED=$((FAILED+1)); }
 skip() { echo "SKIP: $1"; SKIPPED=$((SKIPPED+1)); }
 check() { if [ "$2" = 0 ]; then pass "$1"; else fail "$1 — $3"; fi; }
-# summary: closing line of a stage; the exit code is non-zero when any check failed (vm.sh reports it)
+# summary: línea final de una etapa; el código de salida es distinto de cero cuando alguna comprobación falló (vm.sh lo informa)
 summary() { echo "RESUMEN PASS=$PASSED FAIL=$FAILED SKIP=$SKIPPED"; [ "$FAILED" = 0 ]; }
 logmark() { wc -l < /var/log/asterisk/full; }
 logslice() { tail -n "+$(( $1 + 1 ))" /var/log/asterisk/full; }
@@ -136,7 +136,7 @@ gen() { local n=$1 s=$2; shift 2; python3 $T45/mkuac.py $X/gen_$n.xml "$s" "$@";
 ucall() { local e=$1 d=$2 xml=$3 o=${4:-5}; if [ $# -ge 4 ]; then shift 4; else shift $#; fi; local x; x=$(xmlfor $xml $e)
   (cd $W && timeout 120 $SIPP -aa -sf $x -i 127.0.0.1 -p "$(sport $e $o)" -mp "$(mport $e $o)" -m 1 -timeout 90s -s "$d" -key caller $e -trace_err -error_file $W/uc_${e}_$o.err "$@" $PBX >$W/uc_${e}_$o.log 2>&1); echo $?; }
 ours() { ast "core show channels concise" | grep -E "^(PJSIP/(79|$TRUNK)|Local/[^!]*79)" | cut -d'!' -f1; }
-# sipp_stop_all: every SIPp of the battery, UAC and UAS alike (uas_start runs from $W, outside $X)
+# sipp_stop_all: todos los SIPp de la batería, UAC y UAS por igual (uas_start se ejecuta desde $W, fuera de $X)
 sipp_stop_all() { pkill -f -- "$SIPP " 2>/dev/null; true; }
 hangup_ours() { local c; for c in $(ours); do ast "channel request hangup $c" >/dev/null; done; sleep 1; }
 msgmark() { wc -l < $W/uas_$1.msg 2>/dev/null || echo 0; }

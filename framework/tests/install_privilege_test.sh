@@ -319,7 +319,7 @@ grep -qF "amp_mkdir(\$amp_conf['AMPWEBROOT'].'/admin/modules/_cache',\"0777\",tr
 	! grep -qE "^[[:space:]]*l?chown\(\\\$amp_conf\['AMPWEBROOT'\]\.'/admin/modules'" "$here/../install_amp"
 check "install_amp: the web modules dir is created as asterisk, never chown'ed by root" $?
 
-# --- directorio de sesiones PHP de la capa (dir.php_sessions, T14.4); el %post mantiene la contraseña de BD fuera de argv -
+# --- directorio de sesiones PHP de la capa (dir.php_sessions); el %post mantiene la contraseña de BD fuera de argv -
 owned() { # archivo de datos, ruta -> ruta real impresa o "REFUSED"
 	( . "$fns"; export TLANIA_PLATFORM_FILE=$1 READLINK_MAP=/dev/null
 	  PATH="$tmp/bin:$PATH" ipbx_owned_path "$2" 2>/dev/null || echo REFUSED )

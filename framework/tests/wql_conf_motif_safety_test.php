@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Pruebas de comportamiento de las correcciones de seguridad de módulos (SEC-10, SEC-9, SEC-3):
+ * Pruebas de comportamiento de las correcciones de seguridad de módulos:
  *  - writequeuelog: los valores provenientes de la BD se sanean a argumentos de QueueLog()/NoOp()
  *    seguros para el dialplan (no sobrevive ninguna coma, comilla, pipe ni ${...}).
  *  - conferences: la aplicación de conferencia efectiva recurre a
@@ -16,8 +16,8 @@
  *    sin chan_motif/res_xmpp, y las cargas de ajustes almacenadas
  *    (solo arreglos/escalares) se decodifican con allowed_classes => false.
  *
- * Usage: php -d error_reporting=-1 framework/tests/wql_conf_motif_safety_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/wql_conf_motif_safety_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  * No se empaqueta en la raíz web: install_amp copia solo amp_conf/.
  */
 
@@ -46,7 +46,7 @@ function check($name, $ok, $detail = '') {
 	}
 }
 
-/* ---- SEC-10: saneamiento de argumentos de dialplan de writequeuelog ---- */
+/* ---- saneamiento de argumentos de dialplan de writequeuelog ---- */
 
 $has_wql = function_exists('writequeuelog_sanitize_dialplan_arg');
 check('writequeuelog sanitizer helper exists', $has_wql);
@@ -100,7 +100,7 @@ if ($has_wql) {
 	check('NoOp() output carries no injected special', strpos($n->output(), '"') === false && strpos($n->output(), $malicious) === false, $n->output());
 }
 
-/* ---- SEC-9: aplicación de conferencia efectiva de conferences ---- */
+/* ---- aplicación de conferencia efectiva de conferences ---- */
 
 $has_conf = function_exists('conferences_effective_confapp');
 check('conferences decision helper exists', $has_conf);
@@ -121,7 +121,7 @@ if ($has_conf) {
 	check('flipped decision emits ConfBridge, not MeetMe', strncmp($confbridge, 'ConfBridge(', 11) === 0, $confbridge);
 }
 
-/* ---- SEC-3: compuerta de chan_motif de motif y cargas de unserialize ---- */
+/* ---- compuerta de chan_motif de motif y cargas de unserialize ---- */
 
 $has_motif = function_exists('motif_chan_motif_available');
 check('motif gate helper exists', $has_motif);

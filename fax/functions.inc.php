@@ -319,7 +319,7 @@ function fax_detect($astver=null){
  * y la puntuación que necesita un caller-id de email/pantalla. Todo lo demás -
  * comillas, dólares, comillas invertidas, punto y coma, pipes, ampersands, saltos de línea - se
  * elimina, porque el callerid lo controla el llamante entrante y termina
- * dentro del comando de shell que ejecuta System() (SEC-1, CWE-78). La misma cadena
+ * dentro del comando de shell que ejecuta System() (CWE-78). La misma cadena
  * es un conjunto de caracteres FILTER() de Asterisk en el dialplan y una clase de caracteres preg
  * aquí, así que ambos filtran igual; el guion queda al final porque ahí
  * es donde FILTER() y preg lo leen literalmente en lugar de como un rango.
@@ -428,7 +428,7 @@ function fax_get_config($engine){
     $ext->add($context, $exten, 'delete_opt', new ext_set('DELETE_AFTER_SEND', 'true'));
 
     //CALLERID(all) lo establece el llamante entrante, así que solo fax_callerid_allowed_chars()
-    //puede llegar a la línea de comandos de System() (SEC-1, CWE-78): el antiguo STRREPLACE()/REPLACE()
+    //puede llegar a la línea de comandos de System() (CWE-78): el antiguo STRREPLACE()/REPLACE()
     //solo alteraba las comillas y dejaba pasar $(), comillas invertidas, ;, |, &, $IFS y saltos de línea.
     //FILTER() es el equivalente en dialplan de fax_sanitize_callerid() y se incluye con
     //asterisk desde 1.4, así que tampoco hace falta la antigua separación de versiones con STRREPLACE.

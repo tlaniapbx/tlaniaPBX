@@ -12,7 +12,7 @@
  *    ayudantes SQL convierten el id a entero;
  *  - voicemail_mailbox_add(): un cliente que omite options/email/pager registraba
  *    advertencias de variable sin definir y str_replace() sobre null.
- * Usage: php framework/tests/recordings_voicemail_input_test.php
+ * Uso: php framework/tests/recordings_voicemail_input_test.php
  */
 $repo = dirname(__DIR__, 2);
 $failures = 0;

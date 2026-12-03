@@ -7,16 +7,16 @@
  */
 /*
  * Prueba de regresión de la sanitización de argumentos de System() en los módulos callback,
- * dictate y timeconditions (hallazgos de inyección de shell SEC-6, SEC-7
- * y SEC-8): los ayudantes aplican lista blanca a cada valor entregado a un comando System()
+ * dictate y timeconditions (inyección de shell):
+ * los ayudantes aplican lista blanca a cada valor entregado a un comando System()
  * para que ningún metacarácter de shell o de dialplan sobreviva, los valores legítimos pasan
  * sin cambios, y el dialplan generado envuelve las variables de ejecución
  * en FILTER() con listas blancas equivalentes justo donde se construyen
- * las líneas System(). El seguimiento SEC-12 lo extiende al nombre de archivo/formato de dictate
+ * las líneas System(). Un seguimiento lo extiende al nombre de archivo/formato de dictate
  * y al nombre de archivo de recordings que alimenta el rm de macro-systemrecording.
  *
- * Usage: php -d error_reporting=-1 framework/tests/syscall_args_safety_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/syscall_args_safety_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);
@@ -130,7 +130,7 @@ if (count($missing) === 0) {
 		var_export(callback_system_safe_sleep('"; rm -rf /'), true));
 }
 
-/* SEC-12: los nombres de archivo de recordings se almacenan mediante
+/* los nombres de archivo de recordings se almacenan mediante
    recordings_safe_filename(): caracteres de nombre de archivo más '/' (subdirectorios
    de archivos de sonido) y '&' (grabaciones compuestas) que el módulo almacena legítimamente,
    eliminando el recorrido de rutas ('..') y cualquier '/' inicial. '&' se

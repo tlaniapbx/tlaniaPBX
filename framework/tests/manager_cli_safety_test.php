@@ -7,7 +7,7 @@
  */
 /*
  * Pruebas deterministas de las correcciones de seguridad de manager y asterisk-cli
- * (SEC-4: interpolación SQL + secreto reflejado en HTML, SEC-5: inyección de comandos
+ * (interpolación SQL + secreto reflejado en HTML, inyección de comandos
  * AMI):
  *  - manager_get()/manager_del() deben enviar el nombre del manager a la capa de BD
  *    como parámetro enlazado (marcadores ? de PEAR DB, como ya hace manager_add()),
@@ -16,7 +16,7 @@
  *    nombre/secreto del manager (ENT_QUOTES) en cada punto de salida;
  *  - las entradas deny/permit de page.manager.php deben pasar los valores guardados
  *    por manager_html_escape() para que no puedan salirse del atributo
- *    value="" (SEC-11);
+ *    value="";
  *  - cli_sanitize_command()/cli_runcommand() deben eliminar CR/LF para que no se puedan
  *    encadenar acciones AMI adicionales mediante la acción Command.
  *
@@ -26,8 +26,8 @@
  * el SQL renderizado muestra lo que la base de datos ejecutaría realmente. No se necesita
  * base de datos ni Asterisk.
  *
- * Usage: php -d error_reporting=-1 framework/tests/manager_cli_safety_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/manager_cli_safety_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);
@@ -121,7 +121,7 @@ class manager_cli_safety_fake_astman {
 
 $sqli = "x' OR '1'='1";
 
-/* ---- SEC-5: inyección de comandos AMI en asterisk-cli ---- */
+/* ---- inyección de comandos AMI en asterisk-cli ---- */
 
 check('asterisk-cli defines cli_sanitize_command()',
 	function_exists('cli_sanitize_command'),
@@ -150,7 +150,7 @@ $GLOBALS['astman'] = null;
 check('cli_runcommand without an AMI connection still returns null',
 	cli_runcommand('sip show peers') === null);
 
-/* ---- SEC-4: inyección SQL en manager ---- */
+/* ---- inyección SQL en manager ---- */
 
 $GLOBALS['db'] = $db = new manager_cli_safety_fake_db();
 
@@ -187,7 +187,7 @@ check('manager_del keeps the legit name unchanged',
 	$params === array('mymanager')
 	&& strpos($db->render($sql, $params), "name = 'mymanager'") !== false, $sql);
 
-/* ---- SEC-4: escape de salida del secreto/nombre de manager ---- */
+/* ---- escape de salida del secreto/nombre de manager ---- */
 
 check('manager defines manager_html_escape()',
 	function_exists('manager_html_escape'),
@@ -215,7 +215,7 @@ check('phpagiconf hook output carries no raw payload markup',
 	strpos($html, '<b>') === false && strpos($html, '<script>') === false
 	&& strpos($html, 's\'"<b>') === false, $html);
 
-/* ---- SEC-11: escape del atributo value de deny/permit (page.manager.php) ---- */
+/* ---- escape del atributo value de deny/permit (page.manager.php) ---- */
 
 // Dobles de ayudantes del framework para que page.manager.php se renderice de forma independiente; el
 // escape propio de la página sigue siendo observable a través del HTML renderizado.

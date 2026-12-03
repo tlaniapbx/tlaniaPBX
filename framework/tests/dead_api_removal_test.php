@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión de la eliminación de código muerto TD-11 en extensions.class.php:
+ * Prueba de regresión de la eliminación de código muerto en extensions.class.php:
  * las clases ext_deadagi, ext_mysql_* (x5), ext_meetmeadmin y ext_sipremoveheader
  * se eliminaron tras una auditoría de cero llamadores; DeadAGI() (eliminado en
  * Asterisk 23) y MYSQL() (eliminado en Asterisk 20) nunca deben volver como
@@ -15,11 +15,11 @@
  * motor de dialplan dependen de ellos).
  *
  * El ayudante SIPAddHeader de phpagi NO se elimina: permanece como la API heredada
- * exclusiva de chan_sip. TD-30 movió a los llamadores activos (core/agi-bin/dialparties.agi, y
- * directory/agi-bin/directory.agi mediante set_alertinfo()) a
+ * exclusiva de chan_sip. Los llamadores activos (core/agi-bin/dialparties.agi, y
+ * directory/agi-bin/directory.agi mediante set_alertinfo()) se migraron a
  * set_sipheader()/HASH(__SIPHEADERS), así que no queda ningún llamador activo, pero ambas
  * copias de phpagi deben conservar el ayudante; esta prueba lo fija (las
- * etiquetas de verificación "(live caller: ...)" de abajo son texto anterior a TD-30).
+ * etiquetas de verificación "(live caller: ...)" de abajo son texto anterior a esa migración).
  *
  * Uso: php framework/tests/dead_api_removal_test.php
  * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.

@@ -16,8 +16,8 @@
 #  - tests/sipp/mission_scenarios.sh: cd sin "|| exit" (SC2164).
 # Las funciones se ejecutan contra comandos simulados que registran su argv.
 #
-# Usage: bash framework/tests/static_analysis_shell_test.sh [repo-root]
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/static_analysis_shell_test.sh [repo-root]
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 root=${1:-$here/../..}

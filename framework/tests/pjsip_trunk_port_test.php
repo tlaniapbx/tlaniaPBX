@@ -12,8 +12,8 @@
  * marcaba por 5060: una troncal con server=172.31.0.50 port=15070 producía
  * "contact=sip:172.31.0.50".
  *
- * Usage: php -d error_reporting=-1 framework/tests/pjsip_trunk_port_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/pjsip_trunk_port_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 error_reporting(E_ALL);
 $php_messages = 0;

@@ -6,17 +6,17 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Tlania T3.9 (D12): the PBX GUI and the files it generates no longer point at the
- * Issabel sites (www.issabel.org, forums, wiki, trac, issues, configuration_files page)
- * nor send mail as @issabel.org.
- *  - one constant, TLANIAPBX_PROJECT_URL (utility.functions.php, set for the release in T11),
- *    is the target of the logo links (BRAND_IMAGE_TLANIAPBX_LINK_LEFT/FOOT, empty by default
- *    = the constant; an upgrade empties old upstream values, an own link is kept), the footer and
- *    the welcome page;
- *  - PDFAUTHOR defaults to "TlaniaPBX" (an upgrade replaces www.issabel.org);
- *  - backup and user manager mails default to <user>@<this host>; FAX_RX_FROM starts empty;
- *  - generated config banners point at the *_custom.conf files instead of a dead page.
- * Usage: php -d error_reporting=-1 framework/tests/product_links_test.php
+ * La GUI de la PBX y los archivos que genera ya no apuntan a los
+ * sitios de Issabel (www.issabel.org, foros, wiki, trac, issues, página configuration_files)
+ * ni envían correo como @issabel.org.
+ *  - una constante, TLANIAPBX_PROJECT_URL (utility.functions.php, que se fija al publicar la versión),
+ *    es el destino de los enlaces de los logos (BRAND_IMAGE_TLANIAPBX_LINK_LEFT/FOOT, vacío por omisión
+ *    = la constante; una actualización vacía los valores del origen anterior, un enlace propio se conserva), del pie y de
+ *    la página de bienvenida;
+ *  - PDFAUTHOR es "TlaniaPBX" por omisión (una actualización reemplaza www.issabel.org);
+ *  - los correos de respaldos y de gestión de usuarios usan por omisión <usuario>@<este host>; FAX_RX_FROM inicia vacío;
+ *  - los banners de configuración generados apuntan a los archivos *_custom.conf en lugar de a una página inexistente.
+ * Uso: php -d error_reporting=-1 framework/tests/product_links_test.php
  */
 error_reporting(E_ALL);
 $failures = 0;
@@ -71,7 +71,7 @@ check('upgrade: logo links pointing at the old upstream site are emptied',
 check('upgrade: PDFAUTHOR pointing at the old upstream site becomes TlaniaPBX',
 	strpos($init, "if (\$tlaniapbx_conf->get_conf_setting('PDFAUTHOR') === 'www.'.'issabel'.'.org')") !== false);
 
-/* views and mail senders */
+/* vistas y remitentes de correo */
 $views = "$fw/amp_conf/htdocs/admin/views";
 check('header logo uses ipbx_brand_link()', strpos(file_get_contents("$views/menu.php"), "ipbx_brand_link('BRAND_IMAGE_TLANIAPBX_LINK_LEFT')") !== false);
 $footer = file_get_contents("$views/footer_content.php");
@@ -95,7 +95,7 @@ foreach (array("$repo/dahdiconfig/includes/dahdi_cards.class.php", "$fw/amp_conf
 	check(basename($f).': banner line keeps the 82-column frame', isset($m[0]) && strlen($m[0]) == 82, isset($m[0]) ? (string)strlen($m[0]) : '');
 }
 
-/* nothing in the files touched here still names an old upstream site (outside license headers) */
+/* nada en los archivos tocados aquí nombra todavía un sitio del origen anterior (fuera de los encabezados de licencia) */
 foreach (array("$views/menu.php", "$views/footer_content.php", "$views/welcome.php", "$views/login.php", "$lib/xml2Array.class.php",
 	"$repo/backup/functions.inc/class.backup.php", "$repo/userman/Userman.class.php", "$repo/fax/install.php",
 	"$repo/customcontexts/functions.inc.php", "$repo/dialplaninjection/functions.inc.php", "$repo/dahdiconfig/functions.inc.php") as $f) {

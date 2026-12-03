@@ -6,16 +6,16 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Tlania T3.2 (D12): Module Admin no longer contacts the old upstream module repository
- * (cloud.issabel.org, cloud2.issabel.org) and never sends an install id.
- *  - MODULE_REPO is empty by default (initial_settings.csv, upgradefromfpbx.db) and
- *    tlaniapbx_settings_init() empties an existing value that points at old upstream hosts.
- *  - With MODULE_REPO empty, module_getonlinexml() makes no HTTP request (the transport
- *    file_get_contents_url() is a counting stub here) and the module page shows
- *    "modules are updated with apt" instead of "Check Online"; local upload stays (T14.2).
- *  - generate_module_repo_url() no longer appends installid/firstinstall/type/brandid/
- *    version parameters; an administrator's own MODULE_REPO is still fetched as before.
- * Usage: php -d error_reporting=-1 framework/tests/module_repo_offline_test.php
+ * Module Admin ya no contacta el repositorio de módulos del origen anterior
+ * (cloud.issabel.org, cloud2.issabel.org) y nunca envía un id de instalación.
+ *  - MODULE_REPO está vacío por omisión (initial_settings.csv, upgradefromfpbx.db) y
+ *    tlaniapbx_settings_init() vacía un valor existente que apunta a los hosts del origen anterior.
+ *  - Con MODULE_REPO vacío, module_getonlinexml() no hace ninguna solicitud HTTP (el transporte
+ *    file_get_contents_url() es aquí un sustituto que cuenta llamadas) y la página de módulos muestra
+ *    "modules are updated with apt" en lugar de "Check Online"; la carga local se conserva.
+ *  - generate_module_repo_url() ya no agrega los parámetros installid/firstinstall/type/brandid/
+ *    version; el MODULE_REPO propio de un administrador se sigue consultando como antes.
+ * Uso: php -d error_reporting=-1 framework/tests/module_repo_offline_test.php
  */
 error_reporting(E_ALL);
 $failures = 0;
@@ -38,7 +38,7 @@ check('initial_settings.csv: MODULE_REPO default is empty and may be empty', cou
 $up = file_get_contents("$fw/SQL/upgradefromfpbx.db");
 check('upgradefromfpbx.db: MODULE_REPO inserted empty', preg_match("/VALUES \\('MODULE_REPO','','Repo Server',10,'repo server','text','','',/", $up) === 1);
 
-/* upgrade: tlaniapbx_settings_init() clears an old upstream repository value */
+/* actualización: tlaniapbx_settings_init() limpia un valor de repositorio del origen anterior */
 $init = fn_source("$fw/libtlaniapbx.install.php", 'tlaniapbx_settings_init');
 check('tlaniapbx_settings_init() clears a MODULE_REPO that points at old upstream hosts',
 	preg_match('/module_repo_points_to_old_upstream\(\$tlaniapbx_conf->get_conf_setting\(\'MODULE_REPO\'\)\)/', $init) === 1
@@ -55,7 +55,7 @@ if ($pred !== '') {
 	check('upgrade: a lookalike host is kept', module_repo_points_to_old_upstream('https://notissabel'.'.org.example.net') === false);
 }
 
-/* transport stub and the minimum of the framework that module_getonlinexml() needs */
+/* sustituto del transporte y lo mínimo del framework que necesita module_getonlinexml() */
 $GLOBALS['http_calls'] = array();
 function file_get_contents_url($u) { $GLOBALS['http_calls'][] = $u; return false; }
 function __($s) { return $s; }

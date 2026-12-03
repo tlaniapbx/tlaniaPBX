@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión del backlog SEC-23 / TD-53 / TD-54 (defectos pequeños
+ * Prueba de regresión de correcciones menores (defectos pequeños
  * reportados junto a correcciones anteriores y advertencias E_ALL vistas en la GUI):
  *
  *  - backup: las rutas de archivo, el origen de scp y los comandos tar/rm de

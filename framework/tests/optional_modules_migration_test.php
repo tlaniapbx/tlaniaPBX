@@ -36,9 +36,9 @@
  * (cada caso se ejecuta en su propio hijo php con error_reporting=-1); el resto se
  * fija a nivel de código fuente, como superfecta_fixes_test.php.
  *
- * Usage: php framework/tests/optional_modules_migration_test.php
+ * Uso: php framework/tests/optional_modules_migration_test.php
  *        (OPTMODS_ROOT=<árbol> la ejecuta contra otra copia del código)
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

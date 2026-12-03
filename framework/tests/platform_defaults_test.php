@@ -6,20 +6,20 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Phase 14 (Debian 13): defaults that depended on EL paths or names now come from the Tlania
- * platform layer (tlania-config-helpers, D42). Stored settings of existing installs are kept.
- *  - T14.4: tlaniapbx_conf legacy defaults of AMPDEVUSER/AMPDEVGROUP = group.web (was "apache");
- *    a stored value wins and the layer is only read when the setting is missing.
- *  - T14.5: CERTLISTFILE default = file.ca_bundle in core/install.php (new setting and the
- *    value forced on every core install); core_conf::generate_pjsip_transport_additional uses
- *    the stored value only while that file exists, else file.ca_bundle.
- *  - T14.5: the "Full Backup" template backs up dir.tftp_root (was /tftpboot).
- *  - T14.7: DAHDIEXEC default = the root-owned /usr/libexec/tlaniapbx/dahdi-service wrapper
- *    (was /etc/init.d/dahdi).
- * The layer comes from the sibling checkout ../tlania-config_helpers; values are injected through
- * $GLOBALS['TLANIA_PLATFORM'] / $GLOBALS['TLANIA_PLATFORM_FILE']. The test fails when the sibling
- * checkout is missing.
- * Usage: php -d error_reporting=-1 framework/tests/platform_defaults_test.php
+ * Debian 13: los valores predeterminados que dependían de rutas o nombres de EL ahora provienen de la
+ * capa de plataforma de Tlania (tlania-config-helpers). Los ajustes almacenados en instalaciones existentes se conservan.
+ *  - valores heredados de tlaniapbx_conf para AMPDEVUSER/AMPDEVGROUP = group.web (antes "apache");
+ *    un valor almacenado prevalece y la capa solo se lee cuando falta el ajuste.
+ *  - CERTLISTFILE predeterminado = file.ca_bundle en core/install.php (ajuste nuevo y el
+ *    valor forzado en cada instalación de core); core_conf::generate_pjsip_transport_additional usa
+ *    el valor almacenado solo mientras ese archivo exista; de lo contrario, file.ca_bundle.
+ *  - la plantilla "Full Backup" respalda dir.tftp_root (antes /tftpboot).
+ *  - DAHDIEXEC predeterminado = el wrapper /usr/libexec/tlaniapbx/dahdi-service propiedad de root
+ *    (antes /etc/init.d/dahdi).
+ * La capa proviene del checkout hermano ../tlania-config_helpers; los valores se inyectan mediante
+ * $GLOBALS['TLANIA_PLATFORM'] / $GLOBALS['TLANIA_PLATFORM_FILE']. La prueba falla cuando falta el
+ * checkout hermano.
+ * Uso: php -d error_reporting=-1 framework/tests/platform_defaults_test.php
  */
 error_reporting(E_ALL);
 $php_messages = 0;
@@ -51,8 +51,8 @@ $tmp = sys_get_temp_dir().'/platform_defaults_'.getmypid();
 @mkdir($tmp, 0700, true);
 register_shutdown_function(function () use ($tmp) { exec('rm -rf '.escapeshellarg($tmp)); });
 
-/** Source of the statement block that starts at the line matching $start and ends at the
- *  first line that matches $end at column 0 (inclusive). */
+/** Código fuente del bloque de sentencias que empieza en la línea que coincide con $start y termina en la
+ *  primera línea que coincide con $end en la columna 0 (inclusive). */
 function block($file, $start, $end) {
 	$out = array(); $in = false;
 	foreach (file($file) as $line) {
@@ -65,7 +65,7 @@ function block($file, $start, $end) {
 	return implode('', $out);
 }
 
-// --- T14.4: tlaniapbx_conf legacy defaults --------------------------------------------------
+// --- valores heredados de tlaniapbx_conf --------------------------------------------------
 function __($s) { return $s; }
 define('TLANIAPBX_IS_AUTH', true);
 function engine_getinfo($force_read = false) { return array('engine' => 'asterisk', 'version' => '24.0.0'); }
@@ -77,7 +77,7 @@ function legacy_conf(array $preset) {
 	$c->conf = $preset + array('ASTETCDIR' => $tmp);
 	$c->db_conf_store = array();
 	touch("$tmp/amportal.conf");
-	chmod("$tmp/amportal.conf", 0600); // writable: the database is the authority
+	chmod("$tmp/amportal.conf", 0600); // escribible: la base de datos es la autoridad
 	return $c->parse_amportal_conf("$tmp/amportal.conf");
 }
 $conf = legacy_conf(array());
@@ -103,7 +103,7 @@ $GLOBALS['TLANIA_PLATFORM_FILE'] = $DEB;
 $cls = file_get_contents("$repo/framework/amp_conf/htdocs/admin/libraries/tlaniapbx_conf.class.php");
 check('tlaniapbx_conf: no "apache" default left', strpos($cls, "array(CONF_TYPE_TEXT, 'apache')") === false);
 
-// --- T14.5: CERTLISTFILE in core/install.php -------------------------------------------------
+// --- CERTLISTFILE en core/install.php -------------------------------------------------
 class FakeConf {
 	public $exists; public $calls = array();
 	function __construct($exists) { $this->exists = $exists; }
@@ -130,7 +130,7 @@ check('core/install.php: EL10 platform data gives the former /etc/pki/tls/certs/
 	$tlaniapbx_conf->calls === array(array('set', 'CERTLISTFILE', '/etc/pki/tls/certs/ca-bundle.crt')), var_export($tlaniapbx_conf->calls, true));
 $GLOBALS['TLANIA_PLATFORM_FILE'] = $DEB;
 
-// --- T14.5: CERTLISTFILE at generation time (core_conf) ---------------------------------------
+// --- CERTLISTFILE al generar (core_conf) ---------------------------------------
 require "$repo/framework/amp_conf/htdocs/admin/libraries/extensions.class.php";
 require "$repo/core/functions.inc.php";
 if (!defined('DB_FETCHMODE_ASSOC')) { define('DB_FETCHMODE_ASSOC', 2); }
@@ -173,7 +173,7 @@ unset($GLOBALS['TLANIA_PLATFORM']);
 $fsrc = file_get_contents("$repo/core/functions.inc.php");
 check('core/functions.inc.php: no /etc/pki literal left', strpos($fsrc, '/etc/pki') === false);
 
-// --- T14.5: TFTP directory of the Full Backup template ----------------------------------------
+// --- directorio TFTP de la plantilla Full Backup ----------------------------------------
 $bsrc = file_get_contents("$repo/backup/install.php");
 check('backup/install.php: no /tftpboot literal left', strpos($bsrc, "'/tftpboot'") === false);
 if (preg_match('/^(\s*\$temp\[\'full\'\]\[\'path\'\]\[\]\s*=\s*TlaniaPlatform::get\(\'dir\.tftp_root\'\);)$/m', $bsrc, $m)) {
@@ -188,7 +188,7 @@ check('backup/install.php: layer loaded from its root-owned location only',
 check('backup/install.php: default templates still created only when none exist',
 	strpos($bsrc, "if (\$db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {") !== false);
 
-// --- T14.7: DAHDIEXEC default ------------------------------------------------------------------
+// --- valor predeterminado de DAHDIEXEC ------------------------------------------------------------------
 $dsrc = file_get_contents("$repo/dahdiconfig/install.php");
 check('dahdiconfig/install.php: DAHDIEXEC default is /usr/libexec/tlaniapbx/dahdi-service',
 	preg_match("#\\\$set\\['value'\\] = '/usr/libexec/tlaniapbx/dahdi-service';\n(?:[^\n]*\n){10}\\\$tlaniapbx_conf->define_conf_setting\\('DAHDIEXEC',#", $dsrc) === 1);

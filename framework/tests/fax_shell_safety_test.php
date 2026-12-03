@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión SEC-1 (CWE-78) para la línea System() del módulo fax.
+ * Prueba de regresión (CWE-78) para la línea System() del módulo fax.
  *
  * ext-fax entrega un fax recibido a
  *   System(fax2mail.php ... --callerid '<CALLERID(all)>')

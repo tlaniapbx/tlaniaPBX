@@ -6,14 +6,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Tlania T3.6 (D12): the NAT "Auto Configure" of SIP/PJSIP settings and
- * "tlaniapbx_engine externalip" asked myip.issabel.org for the public IP. The server is
- * now the setting NAT_IP_DETECTION_URL ("STUN/IP detection server"), empty by default:
- *  - empty: natget.html.php fetches nothing and answers with a hint, the Auto Configure
- *    button is disabled with that hint, externalip fails without any request;
- *  - set: detection works as before (the address of the reply fills the external IP).
- * The external IP entered by hand (externip_val) is unchanged.
- * Usage: php -d error_reporting=-1 framework/tests/sipsettings_nat_detect_test.php
+ * El "Auto Configure" de NAT de los ajustes SIP/PJSIP y
+ * "tlaniapbx_engine externalip" consultaban myip.issabel.org para obtener la IP pública. El servidor es
+ * ahora el ajuste NAT_IP_DETECTION_URL ("STUN/IP detection server"), vacío por omisión:
+ *  - vacío: natget.html.php no consulta nada y responde con una sugerencia, el botón Auto Configure
+ *    se deshabilita con esa sugerencia y externalip falla sin hacer ninguna solicitud;
+ *  - definido: la detección funciona como antes (la dirección de la respuesta llena la IP externa).
+ * La IP externa escrita a mano (externip_val) no cambia.
+ * Uso: php -d error_reporting=-1 framework/tests/sipsettings_nat_detect_test.php
  */
 error_reporting(E_ALL);
 $failures = 0;
@@ -33,7 +33,7 @@ check('NAT_IP_DETECTION_URL setting defined, empty by default, may stay empty, e
 	count($row) == 1 && $row[0][2] === '' && $row[0][4] === 'STUN/IP detection server' && $row[0][6] === '1' && $row[0][8] === '0'
 	&& $row[0][9] === 'text', json_encode($row));
 
-/* natget.html.php in a child process with a counting transport stub */
+/* natget.html.php en un proceso hijo con un transporte sustituto que cuenta llamadas */
 function natget($url) {
 	global $repo, $tmp;
 	$h = "$tmp/harness.php";
@@ -67,7 +67,7 @@ check('only http(s) detection servers are used', $calls === array() && is_array(
 $natget = file_get_contents("$repo/sipsettings/natget.html.php");
 check('natget.html.php: no Tlania host left', stripos($natget, 'myip.') === false);
 
-/* pages: button disabled with a hint when empty; manual external IP field unchanged */
+/* páginas: botón deshabilitado con una sugerencia cuando está vacío; el campo manual de IP externa no cambia */
 foreach (array('page.sipsettings.php', 'page.pjsipsettings.php') as $p) {
 	$src = file_get_contents("$repo/sipsettings/$p");
 	check("$p: Auto Configure disabled with a hint while NAT_IP_DETECTION_URL is empty",
