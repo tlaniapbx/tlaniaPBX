@@ -43,7 +43,7 @@ Las evidencias con ruta y línea están en [ASTERISK24_COMPATIBILITY.md](ASTERIS
 - **Estado:** el uso de `track_errors` está resuelto (la línea se deja intacta, se documenta como no-op con `phpcs:ignore` y un comentario, y `db_connect_test.php` pasa). Los otros tres hallazgos están aceptados como deuda de código de terceros hasta que se decida reemplazar PEAR.
 
 ### `debug_backtrace` con parámetro por referencia
-- **Qué es:** PHPCompatibility advierte (`NeedsInspection`) de un uso de `debug_backtrace` con parámetro por referencia en `superfecta_base.php:1250`, `superfecta/agi/phpagi.php:1779` y `framework/amp_conf/agi-bin/phpagi.php:1782`.
+- **Qué es:** PHPCompatibility advierte (`NeedsInspection`) de un uso de `debug_backtrace` con parámetro por referencia en `superfecta_base.php:1250`, `superfecta/agi/phpagi.php` y `framework/amp_conf/agi-bin/phpagi.php`.
 - **Impacto:** MEDIUM por el aviso, pero sin riesgo real.
 - **Estado:** verificado como falso positivo heurístico. La lectura de los tres sitios (2026-11-15) confirmó que ningún parámetro se modifica (`$levelname` y `$level_name` son variables distintas y no hay `&`); la copia de phpagi del framework ya documenta el patrón. Se acepta sin cambios.
 
@@ -110,7 +110,7 @@ Estado de los tres: resuelto sin deuda.
 Los detalles de vector, CWE y corrección de cada hallazgo están en [SECURITY_AUDIT.md](SECURITY_AUDIT.md). Aquí se resume el estado de la deuda. Las líneas de código citadas corresponden al momento de la auditoría.
 
 ### Inyección de comandos con el caller-ID en `fax`
-- **Qué es:** `fax/functions.inc.php:397,399` pasaba el caller-ID del llamante entrante a `System(fax2mail…)` quitando solo la comilla simple; `$()` y las comillas invertidas sobrevivían.
+- **Qué es:** `fax/functions.inc.php` pasaba el caller-ID del llamante entrante a `System(fax2mail…)` quitando solo la comilla simple; `$()` y las comillas invertidas sobrevivían.
 - **Impacto:** CRITICAL. Cualquier llamante podía ejecutar comandos como `asterisk` sin autenticarse.
 - **Estado:** corregido en `69a7dd01` y validado en vivo (2026-11-19): con un fax real (SendFAX → ReceiveFAX) y caller-ID `x$(touch …)y` y `` `touch …` `` se ejecutó `fax2mail.php`, se envió el correo y no se ejecutó nada (`tests/real-server/fax_td17.sh`, 8/8). `install_amp` ya instala el módulo `fax`.
 
@@ -125,7 +125,7 @@ Los detalles de vector, CWE y corrección de cada hallazgo están en [SECURITY_A
 - **Estado:** corregido en `b812542a`: compuerta con `mod_loaded` y aviso al administrador; 9 `unserialize` con `allowed_classes=false`; la prueba pasa con 27 aserciones.
 
 ### SQL interpolado y secreto AMI reflejado en `manager`
-- **Qué es:** `manager/functions.inc.php:80,235` y `page.manager.php:95` interpolaban valores en SQL y reflejaban el secreto AMI en el HTML.
+- **Qué es:** `manager/functions.inc.php` y `page.manager.php:95` interpolaban valores en SQL y reflejaban el secreto AMI en el HTML.
 - **Impacto:** HIGH.
 - **Estado:** corregido en `ab85dbe0` con placeholders `?` en obtener y borrar, y `manager_html_escape()`; la prueba pasa con 23 aserciones.
 
@@ -135,12 +135,12 @@ Los detalles de vector, CWE y corrección de cada hallazgo están en [SECURITY_A
 - **Estado:** corregido en `e4e4af34`; la prueba renderiza la página real con una fila hostil. Pendiente de validación en ejecución real.
 
 ### Encadenamiento de acciones AMI en `asterisk-cli`
-- **Qué es:** `asterisk-cli/functions.inc.php:10` enviaba un POST sin tratar a la acción AMI `Command`, y los saltos de línea permitían encadenar acciones adicionales.
+- **Qué es:** `asterisk-cli/functions.inc.php` enviaba un POST sin tratar a la acción AMI `Command`, y los saltos de línea permitían encadenar acciones adicionales.
 - **Impacto:** HIGH.
 - **Estado:** corregido en `ab85dbe0` con `cli_sanitize_command()`, que quita CR y LF, y se eliminó código muerto.
 
 ### Inyección de comandos en `dictate`, `callback` y `timeconditions`
-- **Qué es:** `${DICTEMAIL}` y `${NAME}` (`dictate/functions.inc.php:70`), `${CALL}` y `${DESTINATION}` (`callback/functions.inc.php:134`) y `${CALLERID(number)}` (`timeconditions/functions.inc.php:200`) se usaban dentro de `System()`.
+- **Qué es:** `${DICTEMAIL}` y `${NAME}` (`dictate/functions.inc.php`), `${CALL}` y `${DESTINATION}` (`callback/functions.inc.php:134`) y `${CALLERID(number)}` (`timeconditions/functions.inc.php`) se usaban dentro de `System()`.
 - **Impacto:** HIGH.
 - **Estado:** corregido en `89b33670` con ayudantes de lista blanca y `FILTER()` en el dialplan, almacenamiento saneado y el tiempo de espera de `callback` convertido a entero.
 
@@ -196,7 +196,7 @@ Todos los defectos de esta sección se corrigieron con pruebas de regresión que
 - **Estado:** corregido en `ba6a712c`.
 
 ### `paging`: `SPAGE` omitía los dispositivos PJSIP
-- **Qué es:** `paging/agi-bin/page.agi:152` saltaba todos los dispositivos PJSIP, de modo que el paging con escucha o susurro no funcionaba en Asterisk 24. La primera corrección usaba `PJSIP_ENDPOINT(name)` sin campo, que devuelve vacío.
+- **Qué es:** `paging/agi-bin/page.agi` saltaba todos los dispositivos PJSIP, de modo que el paging con escucha o susurro no funcionaba en Asterisk 24. La primera corrección usaba `PJSIP_ENDPOINT(name)` sin campo, que devuelve vacío.
 - **Impacto:** MEDIUM.
 - **Estado:** corregido en `0e578271` y `9fd31238` (`PJSIP_ENDPOINT(name,aors)`); la validación en el laboratorio sigue pendiente.
 
@@ -206,7 +206,7 @@ Todos los defectos de esta sección se corrigieron con pruebas de regresión que
 - **Estado:** corregido en `ba6a712c`.
 
 ### `queues`: escapes de coma descartados
-- **Qué es:** `queues/queue_conf.php:173,191` descartaba el escape de coma, lo que corría los argumentos posicionales.
+- **Qué es:** `queues/functions.inc/queue_conf.php` descartaba el escape de coma, lo que corría los argumentos posicionales.
 - **Impacto:** MEDIUM.
 - **Estado:** corregido en `4e593052`.
 
@@ -216,12 +216,12 @@ Todos los defectos de esta sección se corrigieron con pruebas de regresión que
 - **Estado:** corregido en `d644c3a7`.
 
 ### `ringgroups` y `findmefollow`: claves de configuración sin `isset`
-- **Qué es:** `ringgroups/functions.inc.php:437` y `findmefollow:568` leían claves sin comprobarlas, lo que generaba ruido E_ALL.
+- **Qué es:** `ringgroups/functions.inc.php` y `findmefollow:568` leían claves sin comprobarlas, lo que generaba ruido E_ALL.
 - **Impacto:** LOW.
 - **Estado:** corregido en `47dd2a86`; la compuerta E_ALL termina con salida 0.
 
 ### `queues`: escape de `;` descartado en `QREGEX`
-- **Qué es:** `queues/dialplan.php:101` descartaba el escape de punto y coma.
+- **Qué es:** `queues/functions.inc/dialplan.php` descartaba el escape de punto y coma.
 - **Impacto:** LOW.
 - **Estado:** corregido en `4e593052`.
 

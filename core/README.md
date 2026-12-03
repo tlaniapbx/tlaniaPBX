@@ -7,7 +7,6 @@
 ```
 
 Su solución de interfaz gráfica de código abierto para PBX Asterisk
-```
 ### ¿Qué es?
 core
 Este es un módulo de TlaniaPBX©. TlaniaPBX es una interfaz gráfica (GUI) de código abierto que controla y administra [Asterisk©](http://www.asterisk.org/ "Página de Asterisk") (PBX). TlaniaPBX se distribuye bajo licencia GPL.

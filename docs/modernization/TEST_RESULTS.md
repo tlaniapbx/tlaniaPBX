@@ -155,7 +155,7 @@ Método: datos mínimos por SQL en el laboratorio (módulos `ringgroups` y `queu
 ### Hallazgos nuevos de esta corrida
 
 - Si un módulo se desinstala y su directorio queda en el webroot, `retrieve_conf` falla (`queues_check_extensions()` consulta tablas eliminadas y llama a `die_tlaniapbx`). Se reprodujo en el laboratorio al desinstalar `queues`. Está corregido (ver [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)).
-- `include => func-apply-sipheaders-custom` se genera siempre pero el contexto `-custom` no existe: produce un aviso en cada recarga (ruido benigno, `extensions.class.php:842-844`). Se resolvió después con la creación de encabezados vacíos para los contextos incluidos que nadie define.
+- `include => func-apply-sipheaders-custom` se genera siempre pero el contexto `-custom` no existe: produce un aviso en cada recarga (ruido benigno, `extensions.class.php`, generación de `include => …-custom`). Se resolvió después con la creación de encabezados vacíos para los contextos incluidos que nadie define.
 
 El laboratorio se restauró tras las pruebas (datos de prueba eliminados, `retrieve_conf` con salida 0); es efímero por diseño: cada `up` es un primer arranque.
 
@@ -189,7 +189,7 @@ Transversal CDR/CEL: **Verificado**. 29 filas ANSWERED y 1 NO ANSWER persistidas
 
 Los escenarios de registro con autenticación (1) y de rechazo de autenticación (16) tardaron en verificarse. Durante varias sesiones el REGISTER de sipp no completaba el intercambio y terminaba sin respuesta, con un `403 Forbidden` sin desafío 401 o sin trazas en Asterisk. Se descartaron, con evidencia, estas hipótesis: identifies y endpoints mal cargados (todo verificado con `pjsip list identifies` y `pjsip list aors`), etiquetas SIP inválidas (corregidas), tráfico que no llegaba (tcpdump en `eth0` del contenedor mostró los paquetes) y el comportamiento de `identify` frente a REGISTER. Además se registraron dos hallazgos de laboratorio: `pjsip reload` no existe en Asterisk 24 (se usa `module reload res_pjsip.so`) y un identify por red intercepta por especificidad (`/32` gana a `/25`).
 
-La causa probable de los bloqueos se identificó en la revisión (sección 5): el endpoint de prueba `sipp` de la imagen se identifica por `172.30.0.0/24` (red de `tlania-dev`), mientras el proyecto `tlania-runtime` usa `172.31.0.0/24`, así que el tráfico hacia el puerto 5060 de ese proyecto no tenía endpoint. Además, el laboratorio compartido lo recreaba otra sesión de trabajo cada pocos minutos, lo que borraba los datos de prueba. Para evitarlo se diseñó el proyecto compose dedicado `tlania-runtime` (red `172.31.0.0/24`, puertos propios y el servicio `sipptest` con IP fija). Con él, el registro con autenticación quedó verificado.
+La causa probable de los bloqueos se identificó en la revisión (sección 4): el endpoint de prueba `sipp` de la imagen se identifica por `172.30.0.0/24` (red de `tlania-dev`), mientras el proyecto `tlania-runtime` usa `172.31.0.0/24`, así que el tráfico hacia el puerto 5060 de ese proyecto no tenía endpoint. Además, el laboratorio compartido lo recreaba otra sesión de trabajo cada pocos minutos, lo que borraba los datos de prueba. Para evitarlo se diseñó el proyecto compose dedicado `tlania-runtime` (red `172.31.0.0/24`, puertos propios y el servicio `sipptest` con IP fija). Con él, el registro con autenticación quedó verificado.
 
 ### Batería con scripts sobre el proyecto dedicado (2026-11-16)
 

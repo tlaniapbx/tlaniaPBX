@@ -20,7 +20,7 @@ y 2 si aborta antes de tocar datos. Tarda alrededor de un minuto.
 | --- | --- | --- |
 | `PBX_CONTAINER` | `tlania-dev-pbx-1` | contenedor a probar |
 | `PBX_URL` | `https://127.0.0.1:18443` | URL base de la GUI |
-| `TLANIA_ADMIN_USER` / `TLANIA_ADMIN_PW` | `admin` / clave de desarrollo de `docker/README.md` | login de tlaniaPBX |
+| `TLANIA_ADMIN_USER` / `TLANIA_ADMIN_PW` | `admin` / clave de desarrollo de `tlania-distro/docker/README.md` | login de tlaniaPBX |
 | `WEB_TEST_TMP` | `mktemp -d` (se borra al terminar) | cookies y HTML de cada paso; si se indica, se conserva |
 | `TLANIA_SSO` | `0` | `1`: inicia sesión por el login de Tlania (`index.php`, `input_user`/`input_pass`) en vez del de tlaniaPBX; sin sesión `config.php` muestra la vista *noaccess* |
 
