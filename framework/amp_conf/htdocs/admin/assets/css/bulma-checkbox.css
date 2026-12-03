@@ -32,7 +32,7 @@ label.is-checkbox.is-success { --tl-cb-color: #23a55a; }
 label.is-checkbox.is-warning { --tl-cb-color: #e5a50a; }
 label.is-checkbox.is-danger  { --tl-cb-color: #d9363e; }
 
-/* the native box stays focusable and clickable through the label, but invisible */
+/* la casilla nativa sigue pudiendo recibir foco y clic a través de la etiqueta, pero es invisible */
 label.is-checkbox input[type=checkbox] {
     position: absolute;
     opacity: 0;

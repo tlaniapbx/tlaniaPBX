@@ -407,7 +407,7 @@ function editGRP_onsubmit(theForm) {
 	
 	defaultEmptyOK = true;
 	if (!isDialpattern($('input[name=extension]').val())) {
-		// warn the user that DID is normally numbers
+		// avisar al usuario que un DID normalmente son números
 		if (!confirm(msgConfirmDIDNonStd))
 			return false;
 	}

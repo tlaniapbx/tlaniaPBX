@@ -244,7 +244,7 @@ if (strpos($_SERVER['HTTP_USER_AGENT'], 'MSIE') !== false) {
 									{
 										text: ipbx.msg.framework.cancel,
 										click: function() {
-												//set cookie to prevent prompting again in this session
+												// establecer la cookie para no volver a preguntar en esta sesión
 												$.cookie('skip_cf_check', 'true');
 												$(this).dialog("destroy").remove();
 											}
