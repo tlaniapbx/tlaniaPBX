@@ -33,7 +33,7 @@
  *     allowed_classes => false without breaking warm-spare restores.
  *
  *     allowed_classes => false sin romper las restauraciones de warm-spare.
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  * No se empaqueta en la raíz web: install_amp copia solo amp_conf/.
  */
 
@@ -69,7 +69,7 @@ function src($rel) {
 	return $cache[$rel];
 }
 
-/* extract one top-level function body ('}' in column 0 ends it: module style) */
+/* extrae el cuerpo de una función de nivel superior ('}' en la columna 0 la termina: estilo de módulo) */
 function func_src($rel, $func) {
 	$src = src($rel);
 	if (!preg_match('/function\s+'.preg_quote($func, '/').'\s*\(/', $src, $m, PREG_OFFSET_CAPTURE)) {

@@ -16,8 +16,8 @@
  * cada campo almacenado y el extdisplay de la petición llevan una carga HTML,
  * y la salida nunca debe contenerla sin escapar.
  *
- * Usage: php -d error_reporting=-1 framework/tests/customer_inventory_xss_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/customer_inventory_xss_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

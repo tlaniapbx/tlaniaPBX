@@ -16,8 +16,8 @@
  * FILTER() de Asterisk, con el mismo conjunto permitido que fax_sanitize_callerid();
  * fax2mail.php solo imprime --callerid en el asunto/cuerpo del correo.
  *
- * Usage: php -d error_reporting=-1 framework/tests/fax_shell_safety_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 framework/tests/fax_shell_safety_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  * No se empaqueta en la raíz web: install_amp copia solo amp_conf/.
  */
 

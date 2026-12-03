@@ -8,10 +8,10 @@
 #    arranque fallido nunca se informaba; pidof no imprime nada cuando no está en ejecución.
 #  - cd "$progdir"/"$sv_pwd" entrecomillado con || exit; los argumentos de module_admin y el
 #    glob extensions* entrecomillados.
-#  - dbug (T14.4): tails the web server error log named by the platform layer
-#    (file.apache_error_log), only when it exists; the layer comes from the sibling checkout
-#    ../tlania-config_helpers (the test fails when it is missing).
-# Usage: bash framework/tests/engine_checks_test.sh
+#  - dbug: sigue la bitácora de errores del servidor web que nombra la capa de plataforma
+#    (file.apache_error_log), solo cuando existe; la capa proviene del checkout hermano
+#    ../tlania-config_helpers (la prueba falla cuando falta).
+# Uso: bash framework/tests/engine_checks_test.sh
 fails=0
 check() { if [ "$2" = 0 ]; then echo "PASS: $1"; else echo "FAIL: $1${3:+ — $3}"; fails=$((fails+1)); fi; }
 ENGINE="${ENGINE:-$(cd "$(dirname "$0")/../amp_conf/bin" && pwd)/tlaniapbx_engine}"
@@ -47,7 +47,7 @@ for reply in '<html><body>203.0.113.7</body></html>' '$(id)<b>evil</b>' ''; do
 		*) [ -z "$out" ] && [ $rc != 0 ]; check "externalip refuses a reply without an address ($reply)" $? "out=$out rc=$rc";;
 	esac
 done
-# Tlania T3.6: sin NAT_IP_DETECTION_URL no se consulta ningún servicio (vacío por defecto)
+# sin NAT_IP_DETECTION_URL no se consulta ningún servicio (vacío por defecto)
 printf '#!/bin/sh\necho "curl $*" >> "%s/curl.log"; echo 203.0.113.7\n' "$tmp" > "$tmp/bin/curl"; chmod +x "$tmp/bin/curl"
 body=$(printf '%s\n' "$ext" | sed '1d;$d')
 for u in '' 'file:///etc/passwd'; do
@@ -63,7 +63,7 @@ check "externalip asks the configured NAT_IP_DETECTION_URL" $? "out=$out"
 grep -q 'touch "\$IPBXDBUGFILE"' "$ENGINE" && ! grep -q 'touch tail -f' "$ENGINE"
 check "dbug: touches the debug file, not files named tail/-f" $?
 
-# dbug: debug file plus the platform's web server error log (T14.4)
+# dbug: archivo de depuración más la bitácora de errores del servidor web de la plataforma
 LAYER=$(cd "$(dirname "$0")/../../.." && pwd)/tlania-config_helpers
 PSH=$LAYER/platform/platform.sh; DATA=$LAYER/platform/platform.d/debian13.conf
 if [ ! -f "$PSH" ] || [ ! -f "$DATA" ]; then

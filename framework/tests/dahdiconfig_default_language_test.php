@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * FX-30: DAHDI (dahdiconfig) proponía el idioma "en" a los canales analógicos y digitales de
+ * DAHDI (dahdiconfig) proponía el idioma "en" a los canales analógicos y digitales de
  * un sistema nuevo, aunque el idioma por defecto de Asterisk en Tlania es el español
  * (asterisk.conf "defaultlanguage = es", T15.7). El valor por defecto pasa a "es" en los dos
  * lugares donde nace: la instalación del módulo (install.php siembra dahdi_advanced) y la

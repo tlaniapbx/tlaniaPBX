@@ -53,8 +53,8 @@
  *     func-apply-sipheaders recurre a SIPAddHeader,
  *   - el entrecomillado de argumentos de AGI EXEC / ida y vuelta de valores de cabecera con espacios.
  *
- * Usage: php framework/tests/agi_sipheaders_migration_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php framework/tests/agi_sipheaders_migration_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  * No se empaqueta en la raíz web: install_amp copia solo amp_conf/.
  */
 

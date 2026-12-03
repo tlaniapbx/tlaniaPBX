@@ -6,18 +6,18 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * install_amp after tlania-import (T18.5 rehearsal, defect D1): an imported tlaniapbx_settings
- * row can hold an empty value with emptyok=0 (the source kept MODULE_REPO's old emptyok while the
- * migration statement M5p emptied its value). The tlaniapbx_conf constructor validates every stored
- * row, and its validation message calls __(), which only the GUI defines (gettextinc.php through
- * bootstrap.php); install_amp never bootstraps, so the run died with
- * "PHP Fatal error: Call to undefined function __()" and tlania-import failed at its schema step.
- * Now libtlaniapbx.install.php (loaded by install_amp before any class) defines an untranslated
- * __() when none exists, so the validation failure stays a recorded status
- * (last_update_status) and tlaniapbx_settings_init() rewrites the row from initial_settings.csv.
- * The GUI keeps its translating __(): gettextinc.php is loaded first there.
- * This script runs like install_amp: no __() is defined here before the library is loaded.
- * Usage: php -d error_reporting=-1 framework/tests/install_amp_imported_settings_test.php
+ * install_amp después de tlania-import: una fila importada de tlaniapbx_settings
+ * puede contener un valor vacío con emptyok=0 (el origen conservó el emptyok anterior de MODULE_REPO mientras la
+ * sentencia de migración M5p vació su valor). El constructor de tlaniapbx_conf valida cada fila
+ * almacenada y su mensaje de validación llama a __(), que solo define la GUI (gettextinc.php mediante
+ * bootstrap.php); install_amp nunca arranca bootstrap, así que la ejecución terminaba con
+ * "PHP Fatal error: Call to undefined function __()" y tlania-import fallaba en su paso de esquema.
+ * Ahora libtlaniapbx.install.php (que install_amp carga antes de cualquier clase) define un
+ * __() sin traducción cuando no existe ninguno, de modo que el fallo de validación queda como un estado registrado
+ * (last_update_status) y tlaniapbx_settings_init() reescribe la fila desde initial_settings.csv.
+ * La GUI conserva su __() con traducción: allí gettextinc.php se carga primero.
+ * Este script se ejecuta como install_amp: aquí no hay ningún __() definido antes de cargar la biblioteca.
+ * Uso: php -d error_reporting=-1 framework/tests/install_amp_imported_settings_test.php
  */
 error_reporting(E_ALL);
 $failures = 0;
@@ -62,13 +62,13 @@ function die_tlaniapbx($t, $e = '') { throw new RuntimeException("die_tlaniapbx:
 function out($s) {}
 function outn($s) {}
 
-/* install_amp: require_once("libtlaniapbx.install.php") first, then the class from the source tree */
+/* install_amp: primero require_once("libtlaniapbx.install.php"), luego la clase del árbol de fuentes */
 require_once "$fw/libtlaniapbx.install.php";
 check('libtlaniapbx.install.php provides __() for the command line', function_exists('__'));
 check('the command-line __() returns the message untranslated', function_exists('__') && __('Empty value not allowed for this field') === 'Empty value not allowed for this field');
 require_once "$lib/tlaniapbx_conf.class.php";
 
-/* an imported table: every initial_settings.csv default, then MODULE_REPO as M5p leaves it */
+/* una tabla importada: cada valor predeterminado de initial_settings.csv y luego MODULE_REPO como lo deja M5p */
 $db = new FakeDB();
 $db->pdo->exec("CREATE TABLE tlaniapbx_settings (keyword varchar(50) PRIMARY KEY NOT NULL, value varchar(255),
 	name varchar(80), level tinyint(1), description TEXT, type varchar(25), options TEXT, defaultval varchar(255),
@@ -80,7 +80,7 @@ $db->pdo->exec("UPDATE tlaniapbx_settings SET value = '', defaultval = '', empty
 check('fixture: MODULE_REPO stored empty with emptyok=0',
 	$db->getOne("SELECT emptyok || '|' || value FROM tlaniapbx_settings WHERE keyword = 'MODULE_REPO'") === '0|');
 
-/* a new install_amp process over the imported table */
+/* un proceso nuevo de install_amp sobre la tabla importada */
 $o =& tlaniapbx_conf::create();
 $o->db_conf_store = array();
 $o->conf = array();
@@ -98,8 +98,8 @@ check('MODULE_REPO ends empty with emptyok=1 (initial_settings.csv)',
 	$db->getOne("SELECT emptyok || '|' || value FROM tlaniapbx_settings WHERE keyword = 'MODULE_REPO'") === '1|',
 	(string)$db->getOne("SELECT emptyok || '|' || value FROM tlaniapbx_settings WHERE keyword = 'MODULE_REPO'"));
 
-/* GUI order: gettextinc.php first, then the install library (framework install.php under
-   bootstrap): no redeclaration, the translating __() stays */
+/* orden de la GUI: primero gettextinc.php, luego la biblioteca de instalación (install.php del framework bajo
+   bootstrap): sin redeclaración, se conserva el __() con traducción */
 $php = escapeshellarg(PHP_BINARY);
 $code = 'require '.var_export("$lib/gettextinc.php", true).'; require '.var_export("$fw/libtlaniapbx.install.php", true).';'
 	.' $f = new ReflectionFunction("__"); echo basename($f->getFileName());';

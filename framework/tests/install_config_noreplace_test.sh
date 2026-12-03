@@ -18,8 +18,8 @@
 #  - la contraseña AMI (AMPMGRPASS) llega a tlaniapbx_setting por stdin,
 #    nunca en argv (ps), e tlaniapbx_setting lee un valor "-" desde stdin.
 #
-# Usage: bash framework/tests/install_config_noreplace_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/install_config_noreplace_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 installamp="$here/../install_amp"

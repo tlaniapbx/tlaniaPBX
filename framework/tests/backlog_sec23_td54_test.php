@@ -34,8 +34,8 @@
  * Cada caso se ejecuta en su propio proceso hijo (las páginas definen globales y
  * funciones). Defina BACKLOG_ROOT para ejecutarla contra otra copia del código.
  *
- * Usage: php framework/tests/backlog_sec23_td54_test.php
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php framework/tests/backlog_sec23_td54_test.php
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 
 error_reporting(E_ALL);

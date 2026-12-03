@@ -4,16 +4,16 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Regression test of the directory mode recursive_copy() (framework/libtlaniapbx.install.php)
-# gives the directories it creates. On Debian Apache runs as www-data and PHP-FPM as asterisk
-# (D28): Apache must search every directory of the web tree, or it answers 403 ("search
-# permissions are missing on a component of the path"). That happened after a reinstall after
-# purge, when install_amp created /var/www/html/admin itself with the old 0750:
-#  - a directory created under AMPWEBROOT is 0755 (the files keep their own mode);
-#  - a directory created anywhere else (AMPBIN, ASTETCDIR, ...) stays 0750.
+# Prueba de regresión del modo de directorio que recursive_copy() (framework/libtlaniapbx.install.php)
+# da a los directorios que crea. En Debian, Apache se ejecuta como www-data y PHP-FPM como asterisk:
+# Apache debe poder recorrer cada directorio del árbol web, o responde 403 ("search
+# permissions are missing on a component of the path"). Eso ocurrió tras una reinstalación después de
+# purge, cuando install_amp creó /var/www/html/admin con el antiguo 0750:
+#  - un directorio creado bajo AMPWEBROOT es 0755 (los archivos conservan su propio modo);
+#  - un directorio creado en cualquier otro lugar (AMPBIN, ASTETCDIR, ...) sigue siendo 0750.
 #
-# Usage: bash framework/tests/install_web_dir_mode_test.sh
-# Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+# Uso: bash framework/tests/install_web_dir_mode_test.sh
+# Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
 
 here=$(cd "$(dirname "$0")" && pwd)
 lib="$here/../libtlaniapbx.install.php"
