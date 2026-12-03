@@ -22,7 +22,7 @@ function module_getonlinexml($module = false, $override_xml = false, &$sec_array
     $got_new = false;
     $skip_cache = false;
 
-    // Tlania T3.2: sin repositorio de módulos (por defecto) no se consulta nada en línea
+    // sin repositorio de módulos (por defecto) no se consulta nada en línea
     if ($override_xml === false && trim((string)$amp_conf['MODULE_REPO']) === '') {
         return null;
     }
@@ -1614,7 +1614,7 @@ function _modules_doinclude($filename, $modulename) {
 /* module_get_annoucements()
 
     Obtiene los anuncios, advertencias de seguridad, etc. que puedan estar relacionados con la versión actual de tlaniapbx
-    desde MODULE_REPO (nada si está vacío). No transmite ningún identificador (Tlania T3.2).
+    desde MODULE_REPO (nada si está vacío). No transmite ningún identificador.
  */
 function module_get_annoucements() {
     global $db;
@@ -1625,7 +1625,7 @@ function module_get_annoucements() {
     return $announcement;
 }
 
-/* Tlania T3.2: se eliminaron _module_generate_random_id(), _module_generate_unique_id() y
+/* se eliminaron _module_generate_random_id(), _module_generate_unique_id() y
  * _module_regenerate_unique_id(), que calculaban un identificador de instalación (hash de la
  * MAC) que se enviaba al repositorio de módulos del upstream anterior. */
 

@@ -19,7 +19,7 @@ then
 	echo
 	exit $E_NOTROOT
 fi
-# as root only the installed platform data file counts (tlania-config-helpers, D42)
+# como root solo cuenta el archivo de datos de plataforma instalado (tlania-config-helpers)
 unset TLANIA_PLATFORM_FILE
 
 # función para eventualmente llevar tlaniapbx.conf a /etc
@@ -402,9 +402,9 @@ call_hook() {
 	return ${RETCODE}
 }
 
-# ipbx_platform_get KEY: value of KEY in the Tlania platform layer (tlania-config-helpers, D42),
-# loaded only from its root-owned installed location. Exit 2 with a message on stderr when the layer
-# is missing or the key is unknown.
+# ipbx_platform_get CLAVE: valor de CLAVE en la capa de plataforma de Tlania (tlania-config-helpers),
+# cargada solo desde su ubicación instalada propiedad de root. Termina con código 2 y un mensaje en stderr cuando la capa
+# falta o la clave es desconocida.
 ipbx_platform_get() {
 	if ! declare -F platform_get >/dev/null; then
 		if [ ! -r /usr/share/tlania/platform.sh ]; then
@@ -434,10 +434,10 @@ ipbx_owned_path() {
 		echo "WARNING: not changing permissions of '$1': the path cannot be resolved" >&2
 		return 1
 	fi
-	# PHP session directory of the platform (dir.php_sessions), never / or a relative path
+	# directorio de sesiones de PHP de la plataforma (dir.php_sessions), nunca / ni una ruta relativa
 	_iop_sess=$(ipbx_platform_get dir.php_sessions) || _iop_sess=
 	case $_iop_sess in /?*) _iop_sess=${_iop_sess%/} ;; *) _iop_sess= ;; esac
-	# re-check after the trailing slash is cut: "//" must not become "/"
+	# se vuelve a verificar tras cortar la barra final: "//" no debe convertirse en "/"
 	case $_iop_sess in /?*) ;; *) _iop_sess= ;; esac
 	if [ -n "$_iop_sess" ] && { [ "$_iop_real" = "$_iop_sess" ] || [[ $_iop_real == "$_iop_sess"/* ]]; }; then
 		printf '%s\n' "$_iop_real"
@@ -533,8 +533,8 @@ chown_asterisk() {
 	ipbx_chown_r "$_ca_ast" "$ASTRUNDIR"
 	ipbx_chown_r "$_ca_ast" "$ASTETCDIR"
 	ipbx_chmod_r g+w "$ASTETCDIR"
-	# /etc/asterisk holds secrets (AMI secret, database and PJSIP credentials): no access for
-	# other users (directory 0770 as tlania-asterisk sets it, files 0660/0640)
+	# /etc/asterisk contiene secretos (secreto de AMI, credenciales de la base de datos y de PJSIP): sin acceso para
+	# otros usuarios (directorio 0770 como lo establece tlania-asterisk, archivos 0660/0640)
 	ipbx_chmod_r o-rwx "$ASTETCDIR"
 	ipbx_chown_r "$_ca_ast" "$ASTVARLIBDIR"
 	ipbx_chown_r "$_ca_ast" "$ASTDATADIR"
@@ -584,9 +584,9 @@ chown_asterisk() {
 	[ -e /dev/mISDN ] && chown -R -- "$_ca_dev" /dev/mISDN
 	[ -e /dev/dsp ] && chown -R -- "$_ca_dev" /dev/dsp
 	
-	# /etc/dahdi and /etc/wanpipe stay root's: root reads them (modprobe reads /etc/dahdi/modules,
-	# the dahdi udev scripts source /etc/dahdi/init.conf as shell code, wanrouter reads its
-	# configs); the dahdiconfig hook hands only /etc/dahdi/system.conf to asterisk
+	# /etc/dahdi y /etc/wanpipe siguen siendo de root: root los lee (modprobe lee /etc/dahdi/modules,
+	# los scripts udev de dahdi cargan /etc/dahdi/init.conf como código de shell, wanrouter lee sus
+	# configuraciones); el gancho de dahdiconfig entrega solo /etc/dahdi/system.conf a asterisk
 
 	# Si hay un archivo odbc.ini, asegurar que podamos modificarlo
 	[ -e /etc/odbc.ini ] && chown -h -- "$_ca_webown" /etc/odbc.ini
@@ -884,7 +884,7 @@ case "$1" in
 					touch "$IPBXDBUGFILE"
 					chown "$AMPASTERISKUSER:$AMPASTERISKGROUP" "$IPBXDBUGFILE"
 				fi
-				# error log of the web server of the platform (file.apache_error_log), when present
+				# bitácora de errores del servidor web de la plataforma (file.apache_error_log), cuando existe
 				httpd_error=$(ipbx_platform_get file.apache_error_log) || httpd_error=
 				[ -n "$httpd_error" ] && [ -f "$httpd_error" ] || httpd_error=
 				#habilitar dbug por si está deshabilitado

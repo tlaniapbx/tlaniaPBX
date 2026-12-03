@@ -26,7 +26,7 @@
 // install_amp no hace bootstrap, así que gettextinc.php (que define __()) no está cargado; las
 // clases que usa (tlaniapbx_conf) llaman a __() en sus mensajes de validación. Sin esta versión sin
 // traducción, un ajuste importado que no valida (valor vacío con emptyok=0) era un error fatal en
-// lugar de un estado registrado (T18.5 D1). En la GUI gettextinc.php ya se cargó y se respeta.
+// lugar de un estado registrado. En la GUI gettextinc.php ya se cargó y se respeta.
 if (!function_exists('__')) {
     function __($msgid) {
         return $msgid;
@@ -990,8 +990,8 @@ function recursive_copy($dirsourceparent, $dirdest, &$md5sums, $dirsource = "") 
             if ($is_dir) {
                 if (!is_dir($destination)) {
                     if ((!$dryrun) && ($destination != "")) {
-                        // Apache (www-data on Debian, D28) must search every directory of the
-                        // web tree PHP-FPM runs as asterisk: 0755 there, 0750 elsewhere
+                        // Apache (www-data en Debian) debe poder recorrer cada directorio del
+                        // árbol web que PHP-FPM ejecuta como asterisk: 0755 ahí, 0750 en el resto
                         $webroot = rtrim(trim($amp_conf['AMPWEBROOT']), '/');
                         $in_web = $webroot !== '' && ($destination === $webroot || strpos($destination, $webroot.'/') === 0);
                         $install_copy_queue[] = array('op' => 'mkdir', 'path' => $destination, 'mode' => $in_web ? 0755 : 0750, 'recursive' => true);
@@ -1303,7 +1303,7 @@ function install_sqlupdate( $version, $file )
 //
 // select category,keyword,value,options,name,description,emptyok,level,readonly,type from tlaniapbx_settings where module ='' order by category,keyword INTO OUTFILE '/tmp/settings.csv' FIELDS ENCLOSED BY '"' TERMINATED BY ',' ESCAPED BY '"' LINES TERMINATED BY '\n';
 //
-/** Tlania T3.2: true si algún URL de MODULE_REPO (separados por comas) apunta a los servidores del
+/** true si algún URL de MODULE_REPO (separados por comas) apunta a los servidores del
  *  upstream anterior (sus dominios .org y .com o un subdominio), el valor que traen los sistemas actualizados.
  */
 function module_repo_points_to_old_upstream($value) {
@@ -1397,13 +1397,13 @@ case 'off':
         }
     }
 
-    // Tlania T3.2: un sistema actualizado conserva el repositorio de módulos del upstream anterior; se vacía
+    // un sistema actualizado conserva el repositorio de módulos del upstream anterior; se vacía
     // para que Module Admin no lo consulte (los módulos se actualizan con apt). Un repositorio
     // propio del administrador se respeta.
     if (module_repo_points_to_old_upstream($tlaniapbx_conf->get_conf_setting('MODULE_REPO'))) {
         $tlaniapbx_conf->set_conf_values(array('MODULE_REPO' => ''), false, true);
     }
-    // Tlania T3.9: los logos que apuntan al sitio del upstream anterior pasan al sitio del proyecto
+    // los logos que apuntan al sitio del upstream anterior pasan al sitio del proyecto
     // (valor vacío) y el autor de los PDF de fax deja de ser ese sitio
     foreach (array('BRAND_IMAGE_TLANIAPBX_LINK_LEFT', 'BRAND_IMAGE_TLANIAPBX_LINK_FOOT') as $k) {
         if (module_repo_points_to_old_upstream($tlaniapbx_conf->get_conf_setting($k))) {
@@ -1533,10 +1533,10 @@ function install_odbc_ini($amp_conf, $file = '/etc/odbc.ini') {
         'MySQL-asteriskcdrdb' => !empty($amp_conf['CDRDBNAME']) ? $amp_conf['CDRDBNAME'] : 'asteriskcdrdb',
     );
 
-    // MariaDB Connector/ODBC: the driver library of the platform layer first
-    // (file.odbc_mariadb_driver, odbc-mariadb on Debian 13), then the former candidates; without
-    // any of them, the driver section name registered in odbcinst.ini (odbc.mariadb_driver_name:
-    // "MariaDB Unicode" on Debian 13, spike S-DB).
+    // MariaDB Connector/ODBC: primero la biblioteca del controlador de la capa de plataforma
+    // (file.odbc_mariadb_driver, odbc-mariadb en Debian 13), luego los candidatos anteriores; sin
+    // ninguno de ellos, el nombre de sección del controlador registrado en odbcinst.ini (odbc.mariadb_driver_name:
+    // "MariaDB Unicode" en Debian 13).
     if (!class_exists('TlaniaPlatform', false)) {
         require_once '/usr/share/tlania/libs/TlaniaPlatform.class.php';
     }

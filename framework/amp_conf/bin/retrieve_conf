@@ -829,7 +829,7 @@ if(isset($module_list) && is_array($module_list)){
 //
 if ($tlaniapbx_conf->amportal_canwrite()) {
     file_put_contents('/etc/amportal.conf',$tlaniapbx_conf->amportal_generate(true));
-    // database and AMI passwords: never readable by other users
+    // contraseñas de la base de datos y de AMI: nunca legibles por otros usuarios
     clearstatcache(true, '/etc/amportal.conf');
     if (!is_link('/etc/amportal.conf') && ($perms = @fileperms('/etc/amportal.conf')) !== false && ($perms & 0007)) {
         @chmod('/etc/amportal.conf', $perms & 0770);
@@ -886,9 +886,9 @@ function write_file($filename,$contents,$use_warning_banner=true) {
     global $asterisk_conf;
     if (isset($filename) && !empty($filename)) {
         $path = addslash($asterisk_conf['astetcdir']).$filename;
-        // generated files hold secrets (manager.conf, the database and PJSIP credentials):
-        // created without access for other users, and an older 0664 file loses it before
-        // the new content goes in
+        // los archivos generados contienen secretos (manager.conf, credenciales de la base de datos y de PJSIP):
+        // se crean sin acceso para otros usuarios, y un archivo anterior con 0664 lo pierde antes
+        // de escribir el contenido nuevo
         $umask = umask(umask() | 0007);
         $fd = fopen($path, "w");
         umask($umask);

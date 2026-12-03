@@ -199,13 +199,13 @@ function write_amportal_conf($filename, $conf) {
     if (!$fd = fopen($filename, "w")) {
         fatal("Could not open ".$filename." for writing");
     }
-    // it holds the database and AMI passwords: no access for other users, before the content
+    // contiene las contraseñas de la base de datos y de AMI: sin acceso para otros usuarios, antes del contenido
     install_amp_conf_restrict($filename);
     fwrite($fd, implode("",$file));
     fclose($fd);
 }
 
-/** Drop the access of other users to amportal.conf (a regular file in root-owned /etc). */
+/** Quita el acceso de otros usuarios a amportal.conf (un archivo regular en /etc, propiedad de root). */
 function install_amp_conf_restrict($filename) {
     clearstatcache(true, $filename);
     if (!is_link($filename) && ($perms = @fileperms($filename)) !== false && ($perms & 0007)) {
@@ -1630,7 +1630,7 @@ if ((preg_match('/^Asterisk (\d+(\.\d+)*)(-?(.*))$/', $verinfo, $matches)) ||
 outn("Checking for selinux..");
 $tmpoutput = array();
 $tmpout = exec("getenforce 2>/dev/null", $tmpoutput, $sereturn);
-// getenforce prints Enforcing, Permissive or Disabled; without SELinux tools (Debian 13) nothing
+// getenforce imprime Enforcing, Permissive o Disabled; sin las herramientas de SELinux (Debian 13) no imprime nada
 if (isset($tmpoutput[0]) && strtolower(trim($tmpoutput[0])) === "enforcing") {
     // este método parece mejor porque disabled y permissive son lo mismo; si
     // un usuario instala y se da cuenta de que selinux está

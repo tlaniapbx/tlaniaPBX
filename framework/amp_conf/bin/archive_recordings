@@ -205,7 +205,7 @@ function make_tree($path){
 	while($a=readdir($handle)){
 		if(!preg_match('/^\./',$a)){
 			$full_path="$path/$a";
-			if(is_file($full_path)){ $list[]=$full_path; } // only files //$list[]=$full_path;
+			if(is_file($full_path)){ $list[]=$full_path; } // solo archivos //$list[]=$full_path;
 				if(is_dir($full_path)){
 					$recursive=make_tree($full_path);
 					for($n=0; $n<count($recursive); $n++){
