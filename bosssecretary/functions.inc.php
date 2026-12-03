@@ -757,9 +757,9 @@ $needle = array('b','c', 'd','e');
 
 $result = bosssecretary_array_diff($haystack, $needle);
 
-$result is equal to array('a').
+$result es igual a array('a').
 
-Yeah! I know! array_diff is a php function BUT is broken since v4.0.4 and we need it!
+¡Sí, ya sé! array_diff es una función de PHP PERO está rota desde v4.0.4 y la necesitamos.
 http://www.php.net/array_diff
 
  */

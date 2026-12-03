@@ -4,7 +4,7 @@
 #
 # Released under the terms of the GNU General Public License *v2* as published by
 # the Free Software Foundation.
-# amportal config parser for retrieve_*.pl
+# analizador de la configuración de amportal para retrieve_*.pl
 
 # misma decodificación que load_amportal_conf de tlaniapbx_engine: se quitan las comillas envolventes; de lo
 # contrario se descartan los espacios finales (uno escapado se queda) y \c -> c

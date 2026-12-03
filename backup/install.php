@@ -220,7 +220,7 @@ if (!array_key_exists('remotesshhost',$fields) && array_key_exists('command',$fi
 
 //migra los backups anteriores a 2.10
 if ($db->getOne('SELECT COUNT(*) FROM backup_templates') < 1) {
-    // TFTP directory of the "Full Backup" template: dir.tftp_root of the Tlania platform layer
+    // Directorio TFTP de la plantilla "Full Backup": dir.tftp_root de la capa de plataforma de Tlania
     if (!class_exists('TlaniaPlatform', false)) {
         require_once '/usr/share/tlania/libs/TlaniaPlatform.class.php';
     }

@@ -1393,7 +1393,7 @@ if (!class_exists('TlaniaPlatform', false)) {
     require_once '/usr/share/tlania/libs/TlaniaPlatform.class.php';
 }
 if(!$tlaniapbx_conf->conf_setting_exists('CERTLISTFILE')) {
-    // CERTLISTFILE: the CA bundle of the platform (file.ca_bundle of the Tlania platform layer)
+    // CERTLISTFILE: el paquete de CA de la plataforma (file.ca_bundle de la capa de plataforma de Tlania)
     $set['value'] = TlaniaPlatform::get('file.ca_bundle');
     $set['defaultval'] =& $set['value'];
     $set['options'] = '';
