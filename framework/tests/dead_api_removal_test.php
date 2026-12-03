@@ -15,8 +15,8 @@
  * motor de dialplan dependen de ellos).
  *
  * El ayudante SIPAddHeader de phpagi NO se elimina: permanece como la API heredada
- * exclusiva de chan_sip. Se movió a los llamadores activos (core/agi-bin/dialparties.agi, y
- * directory/agi-bin/directory.agi mediante set_alertinfo()) a
+ * exclusiva de chan_sip. Los llamadores activos (core/agi-bin/dialparties.agi, y
+ * directory/agi-bin/directory.agi mediante set_alertinfo()) se migraron a
  * set_sipheader()/HASH(__SIPHEADERS), así que no queda ningún llamador activo, pero ambas
  * copias de phpagi deben conservar el ayudante; esta prueba lo fija (las
  * etiquetas de verificación "(live caller: ...)" de abajo son texto anterior a esa migración).
