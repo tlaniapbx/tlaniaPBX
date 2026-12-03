@@ -3,12 +3,13 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck disable=SC2319,SC2034  # check takes the status of the test just before it; the limit is read by the eval'd helpers
-# Stage 05's queue test (tests/real-server/05_telephony.sh, QUEUE 7920) measures the time from
-# ENTERQUEUE to CONNECT in queue_log and fails above QUEUE_CONNECT_MAX seconds (default 3), so a
-# PBX-side stall is reported instead of being absorbed by the caller's longer hold (e208761c, 12 s).
-# T19.8 verifier probe. The helpers are read from 05_telephony.sh itself (no server, no Asterisk).
-# Usage: bash tests/real-server/queue_wait_test.sh
+# shellcheck disable=SC2319,SC2034  # check toma el estado de la prueba inmediata anterior; el límite lo leen los helpers evaluados con eval
+# La prueba de cola de la etapa 05 (tests/real-server/05_telephony.sh, QUEUE 7920) mide el tiempo
+# desde ENTERQUEUE hasta CONNECT en queue_log y falla por encima de QUEUE_CONNECT_MAX segundos (3 por
+# omisión), de modo que se reporta una detención del lado de la PBX en lugar de quedar absorbida por
+# la espera más larga de quien llama (e208761c, 12 s). Los helpers se leen del propio 05_telephony.sh
+# (sin servidor ni Asterisk).
+# Uso: bash tests/real-server/queue_wait_test.sh
 here=$(cd "$(dirname "$0")" && pwd)
 S=$here/real-server/05_telephony.sh
 fails=0 n=0

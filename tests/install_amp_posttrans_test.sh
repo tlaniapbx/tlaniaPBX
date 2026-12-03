@@ -3,23 +3,25 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# install_amp is a packaged step: /usr/libexec/tlaniapbx/run-install-amp (the body of the old
-# RPM %posttrans, unchanged in behaviour) runs once per dpkg run, after every package of the
-# same run is configured: postinst configure only activates the tlaniapbx self trigger
-# (interest-noawait tlaniapbx-install-amp) and postinst triggered runs the helper (packaging
-# guide 6.6). If Asterisk and MariaDB are running it runs install_amp; otherwise it leaves the
-# /installamp marker and tlania-firstboot runs install_amp on first boot. Idempotent: a later
-# successful run removes a stale marker, a failed run leaves it for the next boot.
-# The password goes in IPBX_INSTALL_DBPASS only when /etc/tlania.conf has one (an inherited
-# value is dropped). The path seams (IPBX_SRC, IPBX_MARKER, TLANIA_CONF) are honoured only with
-# TLANIA_SCRIPTLET_TEST=1: dpkg runs the trigger as root in the caller's environment.
-# After a successful install_amp the helper runs sip2pjsip --upgrade as asterisk (dry
-# run, report in /var/log/asterisk, apply only when there are chan_sip devices); a failed
-# conversion never fails the package. IPBX_SIP2PJSIP is a seam like the others.
-# Then it runs /usr/libexec/tlaniapbx/post-install-amp as root (hooks of other packages, F1);
-# a failing runner never fails the package. IPBX_POST_HOOKS is a seam like the others.
-# Part 1 reads the built .deb ($TLANIA_DEB_DIR, fails when unset); part 2 runs the helper of
-# the source tree against stub commands. Any user.
+# install_amp es un paso empaquetado: /usr/libexec/tlaniapbx/run-install-amp (el cuerpo del antiguo
+# %posttrans de RPM, sin cambios de comportamiento) se ejecuta una vez por ejecución de dpkg, después
+# de que todos los paquetes de esa ejecución están configurados: postinst configure solo activa el
+# disparador propio de tlaniapbx (interest-noawait tlaniapbx-install-amp) y postinst triggered
+# ejecuta el helper. Si Asterisk y MariaDB están en ejecución, corre install_amp; de lo contrario
+# deja la marca /installamp y tlania-firstboot ejecuta install_amp en el primer arranque. Es
+# idempotente: una ejecución exitosa posterior elimina una marca obsoleta; una fallida la deja para
+# el siguiente arranque.
+# La contraseña va en IPBX_INSTALL_DBPASS solo cuando /etc/tlania.conf tiene una (un valor heredado
+# se descarta). Los puntos de sustitución de rutas (IPBX_SRC, IPBX_MARKER, TLANIA_CONF) solo se
+# respetan con TLANIA_SCRIPTLET_TEST=1: dpkg ejecuta el disparador como root con el entorno de quien lo invoca.
+# Tras un install_amp exitoso, el helper ejecuta sip2pjsip --upgrade como asterisk (simulación,
+# informe en /var/log/asterisk, se aplica solo cuando hay dispositivos chan_sip); una conversión
+# fallida nunca hace fallar el paquete. IPBX_SIP2PJSIP es un punto de sustitución como los demás.
+# Después ejecuta /usr/libexec/tlaniapbx/post-install-amp como root (ganchos de otros paquetes);
+# un ejecutor que falla nunca hace fallar el paquete. IPBX_POST_HOOKS es un punto de sustitución
+# como los demás.
+# La parte 1 lee el .deb construido ($TLANIA_DEB_DIR, falla si no está definido); la parte 2
+# ejecuta el helper del árbol de fuentes con comandos simulados. Cualquier usuario.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 helper=$here/../usr/libexec/tlaniapbx/run-install-amp
@@ -30,7 +32,7 @@ bad() { fail=$((fail+1)); echo "FAIL $*"; }
 # shellcheck source=lib/deb.sh
 . "$here/lib/deb.sh"
 
-# --- 1. the built package: self trigger, postinst, helper -----------------------------------
+# --- 1. el paquete construido: disparador propio, postinst, helper -----------------------------------
 if deb_open; then
     ok "built package $(basename "$DEB")"
     [ "$(grep -v '^[[:space:]]*\(#\|$\)' "$DEB_CTL/triggers" 2>/dev/null)" = "interest-noawait tlaniapbx-install-amp" ] \
@@ -44,7 +46,7 @@ if deb_open; then
     grep -q 'install_amp' <<< "$(grep -v '^ *#' "$pi" 2>/dev/null | sed 's/run-install-amp//g; s/tlaniapbx-install-amp//g')" \
         && bad "postinst runs install_amp itself (before the other packages are configured)" \
         || ok "postinst never runs install_amp directly"
-    # configure: only activates the trigger (stub dpkg-trigger records its arguments)
+    # configure: solo activa el disparador (el dpkg-trigger simulado registra sus argumentos)
     mkdir -p "$tmp/pbin"
     printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$TRIG"\n' > "$tmp/pbin/dpkg-trigger"; chmod +x "$tmp/pbin/dpkg-trigger"
     out=$(TRIG="$tmp/trig" PATH="$tmp/pbin:$PATH" sh "$pi" configure "" 2>&1); rc=$?
@@ -70,7 +72,7 @@ else
     bad "$DEB_ERR"
 fi
 
-# --- 2. the helper ------------------------------------------------------------------------
+# --- 2. el helper ------------------------------------------------------------------------
 [ -f "$helper" ] && ok "helper $helper exists" || { bad "no $helper"; echo "pass=$pass fail=$fail"; exit 1; }
 head -1 "$helper" | grep -qx '#!/bin/sh' && ok "helper is a POSIX sh script" || bad "helper shebang: $(head -1 "$helper")"
 if command -v shellcheck >/dev/null 2>&1; then
@@ -78,7 +80,7 @@ if command -v shellcheck >/dev/null 2>&1; then
 fi
 
 mkdir -p "$tmp/bin" "$tmp/src/framework"
-# pgrep stub: RUNNING lists the processes that "run"
+# pgrep simulado: RUNNING lista los procesos que "se ejecutan"
 cat > "$tmp/bin/pgrep" <<'EOF'
 #!/bin/bash
 pat=${@: -1}
@@ -92,7 +94,7 @@ printf '%s' "${IPBX_INSTALL_DBPASS-<unset>}" > "$CALLS.env"
 if [ -t 0 ]; then echo tty; else readlink /proc/$$/fd/0; fi > "$CALLS.stdin"
 exit "${AMP_RC:-0}"
 EOF
-# runuser stub: records its arguments, then runs the command (as this user)
+# runuser simulado: registra sus argumentos y luego ejecuta el comando (como este usuario)
 cat > "$tmp/bin/runuser" <<'EOF'
 #!/bin/bash
 printf '%s\n' "$*" >> "$CALLS.runuser"
@@ -107,7 +109,7 @@ printf '%s\n' "$*" >> "$CALLS.sip2pjsip"
 env > "$CALLS.sip2pjsip.env"
 exit "${CONV_RC:-0}"
 EOF
-# post-install-amp runner stub (F1): records its call and whether the converter ran before it
+# ejecutor post-install-amp simulado: registra su llamada y si el conversor se ejecutó antes
 cat > "$tmp/hooks" <<'EOF'
 #!/bin/bash
 printf 'hooks %s\n' "$*" >> "$CALLS.hooks"
@@ -117,7 +119,7 @@ env > "$CALLS.hooks.env"
 exit "${HOOKS_RC:-0}"
 EOF
 chmod +x "$tmp/bin/pgrep" "$tmp/bin/runuser" "$tmp/sip2pjsip" "$tmp/src/framework/install_amp" "$tmp/hooks"
-run() { # <running processes> [mysqlrootpwd] [install_amp rc]
+run() { # <procesos en ejecución> [mysqlrootpwd] [código de install_amp]
     rm -f "$tmp/calls" "$tmp/calls.env" "$tmp/calls.stdin" "$tmp/calls.runuser" "$tmp/calls.sip2pjsip" "$tmp/calls.hooks" \
         "$tmp/calls.sip2pjsip.env" "$tmp/calls.hooks.env"
     printf 'amiadminpwd=x\n%s' "${2:+mysqlrootpwd=$2
@@ -147,15 +149,15 @@ run "asterisk mysqld" 's3cr.t-pw'
 [ "$(cat "$tmp/calls.env")" = 's3cr.t-pw' ] && ok "mysqlrootpwd passed in IPBX_INSTALL_DBPASS" || bad "env: $(cat "$tmp/calls.env")"
 grep -q 's3cr' "$tmp/calls" && bad "password in argv" || ok "password not in argv"
 grep -q 's3cr' <<< "$out" && bad "password in the output" || ok "password not in the output"
-# M1: the password reaches install_amp only; sip2pjsip (as asterisk) and the hooks (they run PHP
-# from the asterisk-writable web root) never see it, not even through an inherited variable
+# la contraseña llega solo a install_amp; sip2pjsip (como asterisk) y los ganchos (ejecutan PHP
+# desde la raíz web escribible por asterisk) nunca la ven, ni siquiera mediante una variable heredada
 for f in sip2pjsip hooks; do
     if [ ! -s "$tmp/calls.$f.env" ]; then bad "$f did not record its environment"
     elif grep -q 's3cr' "$tmp/calls.$f.env"; then bad "$f got the MariaDB root password: $(grep -c s3cr "$tmp/calls.$f.env") variable(s)"
     else ok "$f runs without the MariaDB root password in its environment"; fi
 done
 MYSQL_ROOTPWD=inherited-pw INHERITED=leaked-pw run "asterisk mariadbd" 's3cr.t-pw'
-# (INHERITED is this test's own variable that run() turns into an inherited IPBX_INSTALL_DBPASS)
+# (INHERITED es la variable propia de esta prueba que run() convierte en un IPBX_INSTALL_DBPASS heredado)
 leak=$(cat "$tmp/calls.sip2pjsip.env" "$tmp/calls.hooks.env" 2>/dev/null | grep -v '^INHERITED=' \
     | grep -E 's3cr|inherited-pw|leaked-pw' | cut -d= -f1 | sort -u | xargs)
 [ -s "$tmp/calls.hooks.env" ] && [ -z "$leak" ] \
@@ -178,7 +180,7 @@ rm -f "$tmp/installamp"; run "asterisk mariadbd" "" 1
 [ "$rc" = 0 ] && ok "failed install_amp does not fail the package (exit 0)" || bad "rc $rc"
 [ -e "$tmp/installamp" ] && ok "failed install_amp leaves the marker for first boot" || bad "no marker after a failure"
 
-# sip2pjsip on upgrade (T4.5): after a successful install_amp, as asterisk, in --upgrade mode
+# sip2pjsip al actualizar: tras un install_amp exitoso, como asterisk, en modo --upgrade
 rm -f "$tmp/installamp"; run "asterisk mariadbd"
 [ "$(cat "$tmp/calls.runuser" 2>/dev/null)" = "-u asterisk -- $tmp/sip2pjsip --upgrade" ] \
     && ok "after install_amp: runuser -u asterisk -- sip2pjsip --upgrade" || bad "runuser call: $(cat "$tmp/calls.runuser" 2>/dev/null)"
@@ -197,8 +199,8 @@ rm -f "$tmp/installamp"; CONV="$tmp/missing" run "asterisk mariadbd"
 [ "$rc" = 0 ] && [ -s "$tmp/calls" ] && [ ! -e "$tmp/calls.runuser" ] && [ ! -e "$tmp/installamp" ] \
     && ok "no converter installed: install_amp as before, nothing else" || bad "missing converter: rc $rc"
 
-# post-install-amp hooks (F1): after a successful install_amp, as root, after the converter;
-# never after a failed or deferred install_amp; a failure never fails the transaction
+# ganchos de post-install-amp: tras un install_amp exitoso, como root, después del conversor;
+# nunca tras un install_amp fallido o diferido; un fallo nunca hace fallar la transacción
 rm -f "$tmp/installamp"; run "asterisk mariadbd"
 [ "$(cat "$tmp/calls.hooks" 2>/dev/null | tr '\n' '|')" = "hooks |after-sip2pjsip|" ] \
     && ok "after install_amp: post-install-amp runs once, without arguments, after sip2pjsip" \
@@ -216,9 +218,10 @@ rm -f "$tmp/installamp"; HOOKS="$tmp/missing" run "asterisk mariadbd"
 [ "$rc" = 0 ] && [ -s "$tmp/calls" ] && [ ! -e "$tmp/installamp" ] \
     && ok "no runner installed: install_amp as before" || bad "missing runner: rc $rc"
 
-# m1: sip2pjsip runs as asterisk detached from the caller's controlling terminal (setsid -w
-# runuser), so asterisk-writable code cannot push input into root's terminal (TIOCSTI). The
-# helper runs on a pseudo terminal (script); the root hooks runner still has it (control).
+# sip2pjsip se ejecuta como asterisk, desacoplado de la terminal de control de quien invoca
+# (setsid -w runuser), de modo que el código escribible por asterisk no puede inyectar entrada en la
+# terminal de root (TIOCSTI). El helper se ejecuta en una pseudoterminal (script); el ejecutor de
+# ganchos de root sí la conserva (control).
 if command -v script >/dev/null 2>&1; then
     rm -f "$tmp/installamp" "$tmp/calls.runuser.tty" "$tmp/calls.hooks.tty" "$tmp/calls.runuser"
     printf 'amiadminpwd=x\n' > "$tmp/tlania.conf"
@@ -236,9 +239,9 @@ else
     bad "script (util-linux) not installed: the controlling-terminal check cannot run"
 fi
 
-# path seams: without TLANIA_SCRIPTLET_TEST=1 the environment cannot redirect the scriptlet
-# (asterisk "stopped" so nothing runs; the resolved paths are printed instead)
-seams() { # [TLANIA_SCRIPTLET_TEST value]
+# puntos de sustitución de rutas: sin TLANIA_SCRIPTLET_TEST=1 el entorno no puede redirigir el
+# scriptlet (asterisk "detenido" para que no se ejecute nada; en su lugar se imprimen las rutas resueltas)
+seams() { # [valor de TLANIA_SCRIPTLET_TEST]
     env -u TLANIA_SCRIPTLET_TEST ${1:+TLANIA_SCRIPTLET_TEST=$1} RUNNING= PATH="$tmp/bin:$PATH" \
         IPBX_SRC=/evil/src IPBX_MARKER=/evil/marker TLANIA_CONF=/evil/conf \
         sh -c "touch() { :; }; . \"\$0\"
@@ -254,7 +257,7 @@ r=$(seams 1)
 [ "$r" = "SRC=/evil/src MARKER=/evil/marker CONF=/evil/conf" ] \
     && ok "TLANIA_SCRIPTLET_TEST=1: seams honoured (tests)" || bad "seams with 1: $r"
 
-conv_seam() { # [TLANIA_SCRIPTLET_TEST value]
+conv_seam() { # [valor de TLANIA_SCRIPTLET_TEST]
     env -u TLANIA_SCRIPTLET_TEST ${1:+TLANIA_SCRIPTLET_TEST=$1} RUNNING= PATH="$tmp/bin:$PATH" IPBX_SIP2PJSIP=/evil/conv \
         sh -c "touch() { :; }; . \"\$0\"
 echo \"CONV=\$IPBX_SIP2PJSIP\"" "$helper" 2>&1 | tail -1
@@ -265,7 +268,7 @@ r=$(conv_seam)
 r=$(conv_seam 1)
 [ "$r" = "CONV=/evil/conv" ] && ok "TLANIA_SCRIPTLET_TEST=1: converter seam honoured (tests)" || bad "converter seam with 1: $r"
 
-hooks_seam() { # [TLANIA_SCRIPTLET_TEST value]
+hooks_seam() { # [valor de TLANIA_SCRIPTLET_TEST]
     env -u TLANIA_SCRIPTLET_TEST ${1:+TLANIA_SCRIPTLET_TEST=$1} RUNNING= PATH="$tmp/bin:$PATH" IPBX_POST_HOOKS=/evil/hooks \
         sh -c "touch() { :; }; . \"\$0\"
 echo \"HOOKS=\$IPBX_POST_HOOKS\"" "$helper" 2>&1 | tail -1

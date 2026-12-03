@@ -3,16 +3,16 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# /usr/libexec/tlaniapbx/post-install-amp (F1): after every successful install_amp (the
-# trigger of the tlaniapbx package, run-install-amp, and the install_amp deferred to the first
-# boot by tlania-firstboot)
-# it runs, as root, every executable hook in /usr/share/tlania/post-install-amp.d in lexical
-# order. A hook (or the directory) that is not owned by root or is group/world writable is
-# skipped and logged; so are names outside [A-Za-z0-9_-] (*.dpkg-new, *.rpmnew, editor
-# backups) and symlinks. A failing hook is logged and never fails the caller (exit 0).
-# The seams (TLANIA_POST_INSTALL_AMP_DIR, TLANIA_POST_INSTALL_AMP_UID: the "root" uid) are
-# honoured only with TLANIA_SCRIPTLET_TEST=1. The last part reads the built .deb
-# ($TLANIA_DEB_DIR; fails when it is unset). Runs as any user.
+# /usr/libexec/tlaniapbx/post-install-amp: después de cada install_amp exitoso (el disparador del
+# paquete tlaniapbx, run-install-amp, y el install_amp diferido al primer arranque por
+# tlania-firstboot) ejecuta, como root, cada gancho ejecutable de /usr/share/tlania/post-install-amp.d
+# en orden léxico. Un gancho (o el directorio) que no pertenece a root o es escribible por el grupo o
+# por otros se omite y se registra; igual los nombres fuera de [A-Za-z0-9_-] (*.dpkg-new, *.rpmnew,
+# copias de respaldo de editores) y los enlaces simbólicos. Un gancho que falla se registra y nunca
+# hace fallar a quien lo invoca (código de salida 0). Los puntos de sustitución
+# (TLANIA_POST_INSTALL_AMP_DIR, TLANIA_POST_INSTALL_AMP_UID: el uid "root") solo se respetan con
+# TLANIA_SCRIPTLET_TEST=1. La última parte lee el .deb construido ($TLANIA_DEB_DIR; falla si no está
+# definido). Se ejecuta como cualquier usuario.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 runner=$here/../usr/libexec/tlaniapbx/post-install-amp
@@ -27,11 +27,11 @@ uid=$(id -u)
 [ -f "$runner" ] && ok "runner exists" || bad "no $runner"
 mkdir -p "$tmp/bin" "$tmp/d"
 printf '#!/bin/bash\necho "logger $*" >> "$LOG"\n' > "$tmp/bin/logger"; chmod +x "$tmp/bin/logger"
-hook() { # <name> [exit code]
+hook() { # <nombre> [código de salida]
     printf '#!/bin/bash\necho "%s" >> "$LOG"\nexit %s\n' "$1" "${2:-0}" > "$tmp/d/$1"
     chmod 0755 "$tmp/d/$1"
 }
-run() { # [uid seam]
+run() { # [punto de sustitución del uid]
     : > "$tmp/log"
     out=$(LOG="$tmp/log" PATH="$tmp/bin:$PATH" TLANIA_SCRIPTLET_TEST=1 TLANIA_POST_INSTALL_AMP_DIR="$tmp/d" \
         TLANIA_POST_INSTALL_AMP_UID="${1:-$uid}" bash "$runner" 2>&1 < /dev/null)
@@ -88,15 +88,16 @@ out=$(env -u TLANIA_SCRIPTLET_TEST TLANIA_POST_INSTALL_AMP_DIR=/evil TLANIA_POST
 [ "$out" = "DIR=/usr/share/tlania/post-install-amp.d UID=0" ] \
     && ok "seams ignored without TLANIA_SCRIPTLET_TEST=1" || bad "seams leak: $out"
 
-# --- the hook of this package: 20-tlaniapbx-backup-cron (m1) ---
-# Its PHP runs as asterisk from the asterisk-writable web root, detached from the caller's
-# controlling terminal (setsid -w runuser: no TIOCSTI into root's terminal). Stubs: getent,
-# php and runuser (records its arguments and whether /dev/tty is reachable); the hook runs on
-# a pseudo terminal (script). TLANIA_BACKUP_CRON_CONF is a seam honoured only with
-# TLANIA_SCRIPTLET_TEST=1.
-# 90-tlania-module-sync: a module whose SQL needs an account install_amp creates (asteriskuser)
-# stays pending in the framework pass of the same dpkg run; this hook runs the pass again after
-# install_amp (T15.2c). It calls tlania-module-sync when installed and is silent otherwise.
+# --- el gancho de este paquete: 20-tlaniapbx-backup-cron ---
+# Su PHP se ejecuta como asterisk desde la raíz web escribible por asterisk, desacoplado de la
+# terminal de control de quien lo invoca (setsid -w runuser: sin TIOCSTI hacia la terminal de root).
+# Sustitutos: getent, php y runuser (registra sus argumentos y si /dev/tty es alcanzable); el gancho
+# se ejecuta en una pseudoterminal (script). TLANIA_BACKUP_CRON_CONF es un punto de sustitución que
+# solo se respeta con TLANIA_SCRIPTLET_TEST=1.
+# 90-tlania-module-sync: un módulo cuyo SQL necesita una cuenta que install_amp crea (asteriskuser)
+# queda pendiente en la pasada del framework de la misma ejecución de dpkg; este gancho vuelve a
+# ejecutar la pasada después de install_amp. Llama a tlania-module-sync cuando está instalado y es
+# silencioso en caso contrario.
 mhook=$here/../usr/share/tlania/post-install-amp.d/90-tlania-module-sync
 mkdir -p "$tmp/mbin"
 printf '#!/bin/sh\necho "sync $*" >> "%s/msync.log"\nexit 1\n' "$tmp" > "$tmp/mbin/tlania-module-sync"
@@ -137,7 +138,7 @@ else
     bad "script (util-linux) not installed: the controlling-terminal check cannot run"
 fi
 
-# --- the built package ---
+# --- el paquete construido ---
 if deb_open; then
     [ "$(deb_entry /usr/libexec/tlaniapbx/post-install-amp)" = "-rwxr-xr-x root/root" ] \
         && deb_cat /usr/libexec/tlaniapbx/post-install-amp | cmp -s - "$runner" \
@@ -145,8 +146,8 @@ if deb_open; then
         || bad "deb: runner entry: $(deb_entry /usr/libexec/tlaniapbx/post-install-amp)"
     [ "$(deb_entry /usr/share/tlania/post-install-amp.d)" = "drwxr-xr-x root/root" ] \
         && ok "deb: hook directory root:root 0755" || bad "deb: hook directory: $(deb_entry /usr/share/tlania/post-install-amp.d)"
-    # exactly its own hooks (backup cron restore, module pass after install_amp); the others
-    # belong to other packages
+    # exactamente sus propios ganchos (restauración del cron de respaldos, pasada de módulos tras install_amp);
+    # los demás pertenecen a otros paquetes
     hooks=$(awk '$3 ~ "^/usr/share/tlania/post-install-amp.d/." { print $1, $2, $3 }' "$DEB_LIST")
     [ "$hooks" = "-rwxr-xr-x root/root /usr/share/tlania/post-install-amp.d/20-tlaniapbx-backup-cron
 -rwxr-xr-x root/root /usr/share/tlania/post-install-amp.d/90-tlania-module-sync" ] \

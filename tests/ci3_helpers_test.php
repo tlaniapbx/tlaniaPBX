@@ -6,19 +6,22 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * The CodeIgniter helpers of the admin GUI (html_helper, form_helper, Table, Email) are the
- * CodeIgniter 3.x (MIT) files, loaded standalone with the shims of helpers/ci_compat.php and the
- * Tlania overrides of helpers/tlania_form_overrides.php. This test pins:
- *  - the licensing state: the four files are the MIT ones, no CodeIgniter 2.x license text is left;
- *  - the output the GUI relies on: tabindex on inputs, dropdowns and buttons, form_switch, the
- *    textarea default size, the Bulma table class, heading/ul/ol/br/img, form_open and friends;
- *  - CI_Email building a message through the sendmail protocol without a network.
+ * Los helpers de CodeIgniter de la GUI de administración (html_helper, form_helper, Table, Email) son
+ * los archivos de CodeIgniter 3.x (MIT), cargados de forma independiente con los sustitutos de
+ * helpers/ci_compat.php y las sobrescrituras de Tlania de helpers/tlania_form_overrides.php. Esta
+ * prueba fija:
+ *  - el estado de licenciamiento: los cuatro archivos son los de licencia MIT y no queda texto de la
+ *    licencia de CodeIgniter 2.x;
+ *  - la salida en la que se apoya la GUI: tabindex en entradas, listas desplegables y botones,
+ *    form_switch, el tamaño predeterminado de textarea, la clase de tabla de Bulma,
+ *    heading/ul/ol/br/img, form_open y similares;
+ *  - CI_Email construyendo un mensaje con el protocolo sendmail sin red.
  *
- * Usage: php -d error_reporting=-1 tests/ci3_helpers_test.php
- *        php tests/ci3_helpers_test.php --dump <old|new> <helpers dir>   (JSON of the battery, for
- *        comparing two sets of helper files; "old" loads them with the stubs the framework used
- *        for the CodeIgniter 2.x copies)
- * Prints one PASS/FAIL line per assertion; exits 1 when any assertion fails.
+ * Uso: php -d error_reporting=-1 tests/ci3_helpers_test.php
+ *      php tests/ci3_helpers_test.php --dump <old|new> <directorio de helpers>   (JSON de la batería,
+ *      para comparar dos conjuntos de archivos de helpers; "old" los carga con los sustitutos que el
+ *      framework usaba para las copias de CodeIgniter 2.x)
+ * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 error_reporting(-1);
 set_error_handler(function ($no, $str, $file, $line) {
@@ -30,7 +33,7 @@ $php_diag = array();
 $repo = dirname(__DIR__);
 $helpers = $repo . '/framework/amp_conf/htdocs/admin/helpers';
 
-/* The stubs the framework defined around the CodeIgniter 2.x copies (functions.inc.php). */
+/* Los sustitutos que el framework definía alrededor de las copias de CodeIgniter 2.x (functions.inc.php). */
 function load_old_flavor($dir)
 {
     if (!defined('BASEPATH')) { define('BASEPATH', ''); }
@@ -63,7 +66,7 @@ function load_new_flavor($dir)
     require_once $dir . '/Email.php';
 }
 
-/* Every call the repository makes, with fixed inputs. The tabindex counter is reset per case. */
+/* Cada llamada que hace el repositorio, con entradas fijas. El contador de tabindex se reinicia en cada caso. */
 function battery()
 {
     $out = array();
@@ -141,7 +144,7 @@ function battery()
         return $t->generate();
     });
     $c('table_empty', function () { $t = new CI_Table(); return $t->generate(); });
-    // CI_Email through the sendmail protocol, capturing what would be piped to sendmail
+    // CI_Email mediante el protocolo sendmail, capturando lo que se enviaría por la tubería a sendmail
     $c('email', function () {
         $dir = sys_get_temp_dir() . '/ci_email_' . getmypid();
         @mkdir($dir);
@@ -210,7 +213,7 @@ foreach (array('Email.php', 'form_helper.php', 'html_helper.php') as $f) {
     ok(strpos($s, 'Tlania notice') === false, "$f is the upstream file, unmodified");
 }
 
-// ---- wiring in functions.inc.php
+// ---- conexión en functions.inc.php
 $fi = file_get_contents($repo . '/framework/amp_conf/htdocs/admin/functions.inc.php');
 $pos = function ($needle) use ($fi) { $p = strpos($fi, $needle); return $p === false ? -1 : $p; };
 ok($pos("helpers/ci_compat.php") > -1 && $pos("helpers/ci_compat.php") < $pos("helpers/html_helper.php"), 'functions.inc.php loads the shims before the html helper');
