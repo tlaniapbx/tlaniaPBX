@@ -24,7 +24,7 @@ TlaniaPBX utiliza varios proyectos de código abierto para funcionar correctamen
 * [jQueryUI] - jQuery UI es una biblioteca JavaScript que ofrece abstracciones para la interacción y la animación de bajo nivel, efectos avanzados y widgets de alto nivel con temas, construida sobre jQuery, que sirve para crear aplicaciones web interactivas. Licencia MIT
 * [CDR (Call Detail Records) Application] - Originalmente de Arezqui Belaid, licencia GPL (depende de JPGraph, que es QPL)
 * [CssMin] - Un minificador de CSS (sencillo) con extras. De Joe Scylla, Copyright (c) 2008 - 2010. Licencia MIT
-* [Codeigniter helpers/librarires] - Copyright (c) 2008 - 2011, EllisLab, Inc., todos los derechos reservados. Licencia GPL
+* [Codeigniter helpers/librarires] - Copyright (c) 2008 - 2011, EllisLab, Inc., All rights reserved. Licencia GPL
 
 Elementos visuales
 ------------------
