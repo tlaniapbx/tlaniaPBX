@@ -616,6 +616,13 @@ body.swal2-shown > [aria-hidden="true"] {
   max-height: calc(100% - 210px);
 }
 
+/* Mientras el panel derecho está abierto, el contenido reserva su ancho (275px más el botón de plegado)
+   para que el panel no tape el formulario. pbxlib.js pone o quita la clase rnav-open en <body>. */
+body.rnav-open #page_body {
+  padding-right: calc(275px + 2rem);
+  transition: padding-right 0.5s;
+}
+
 
 .rnav ul {
     padding: 0 5px 0 2px;
