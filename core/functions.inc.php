@@ -2581,7 +2581,7 @@ function core_do_get_config($engine) {
             if (!isset($outroutemsg_info['outroutemsg']) || $outroutemsg_info['outroutemsg']['status'] !== MODULE_STATUS_ENABLED) {
                 $ext->add('macro-outisbusy', 's', '', new ext_progress());
                 $ext->add('macro-outisbusy', 's', '', new ext_playback('all-circuits-busy-now,noanswer'));
-                $ext->add('macro-outisbusy', 's', '', new ext_playback('pls-try-call-later,noanswer'));
+                $ext->add('macro-outisbusy', 's', '', new ext_playback('please-try-call-later,noanswer'));
                 $ext->add('macro-outisbusy', 's', '', new ext_macro('hangupcall'));
             }
             unset($outroutemsg_info);
