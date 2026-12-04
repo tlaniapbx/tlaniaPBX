@@ -1,4 +1,17 @@
 <?php /* $Id */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: empty-state message when there are no extensions.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright (C) 2008 Philippe Lindheimer & Bandwidth.com (plindheimer at bandwidth dot com)
+ * SPDX-FileCopyrightText: Copyright (C) 2011 Mikael Carlsson (mickecarlsson at gmail dot com)
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-only
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 // Copyright (C) 2008 Philippe Lindheimer & Bandwidth.com (plindheimer at bandwidth dot com)
 // Copyright (C) 2011 Mikael Carlsson (mickecarlsson at gmail dot com)
@@ -236,5 +249,9 @@ if (isset($sub_heading) && isset($html_txt_arr[$sub_heading])) {
         $html_txt_arr[$sub_heading] .= "</table></div>";
 }
 $html_txt .= implode("\n",$html_txt_arr);
+// sin extensiones el bucle no arma ninguna tabla: mostrar un aviso en lugar de una página vacía
+if (empty($html_txt_arr)) {
+        $html_txt .= '<article class="message is-info"><div class="message-body">'.__("There are no extensions yet.").'</div></article>';
+}
 echo $html_txt."</div>";
 ?>

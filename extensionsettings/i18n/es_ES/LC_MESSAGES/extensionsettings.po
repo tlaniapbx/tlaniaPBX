@@ -82,3 +82,6 @@ msgstr "Pulsa 2"
 
 msgid "TlaniaPBX Extension Settings"
 msgstr "Configuración de Extensiones de TlaniaPBX"
+
+msgid "There are no extensions yet."
+msgstr "Todavía no hay extensiones."
