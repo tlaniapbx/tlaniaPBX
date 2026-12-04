@@ -2616,20 +2616,20 @@ function core_do_get_config($engine) {
                 $ext->add('app-chanspy', '_'.$fc_chanspy.'.', '', new ext_answer(''));
                 $ext->add('app-chanspy', '_'.$fc_chanspy.'.', '', new ext_goto('1','${EXTEN:3}','targeted-chanspy'));
 
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('TIMEOUT(absolute)','3600'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_answer(''));
-                $ext->add('targeted-chanspy', '_.', 'once-upon-a-time', new ext_wait(1));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('spy_target',''));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('DEVS','${DB(AMPUSER/${EXTEN}/device)}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('DEVS','${STRREPLACE(DEVS,&,\,)}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_while('$["${SET(DEV=${POP(DEVS)})}" != ""]'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_noop('dev: ${DEV}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('CHAN','${DB(DEVICE/${DEV}/dial)}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('spy_target','${CHANNELS(${CHAN}-)}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_execif('$["${spy_target}"!=""]','ExitWhile'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_endwhile(''));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('TIMEOUT(absolute)','3600'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_answer(''));
+                $ext->add('targeted-chanspy', '_[!-~]!', 'once-upon-a-time', new ext_wait(1));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('spy_target',''));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('DEVS','${DB(AMPUSER/${EXTEN}/device)}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('DEVS','${STRREPLACE(DEVS,&,\,)}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_while('$["${SET(DEV=${POP(DEVS)})}" != ""]'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_noop('dev: ${DEV}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('CHAN','${DB(DEVICE/${DEV}/dial)}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('spy_target','${CHANNELS(${CHAN}-)}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_execif('$["${spy_target}"!=""]','ExitWhile'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_endwhile(''));
                 $ext->add('targeted-chanspy', '_X.', '', new ext_execif('$["${spy_target}"!=""]','ChanSpy', '${spy_target},dnqE'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_hangup(''));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_hangup(''));
                 //$ext->add('targeted-chanspy', '_.', '', new ext_goto('once-upon-a-time');
                 $ext->add('targeted-chanspy', 'h', '', new ext_hangup(''));
                 $ext->add('targeted-chanspy', 's', '', new ext_hangup(''));
@@ -2778,9 +2778,9 @@ function core_do_get_config($engine) {
                     $ext->add($catchall_context, 's', '', new ext_playback('ss-noservice'));
                     $ext->add($catchall_context, 's', '', new ext_sayalpha('${FROM_DID}'));
                     $ext->add($catchall_context, 's', '', new ext_hangup(''));
-                    $ext->add($catchall_context, '_.', '', new ext_setvar('__FROM_DID', '${EXTEN}'));
-                    $ext->add($catchall_context, '_.', '', new ext_noop('Received an unknown call with DID set to ${EXTEN}'));
-                    $ext->add($catchall_context, '_.', '', new ext_goto('a2','s'));
+                    $ext->add($catchall_context, '_[!-~].', '', new ext_setvar('__FROM_DID', '${EXTEN}'));
+                    $ext->add($catchall_context, '_[!-~].', '', new ext_noop('Received an unknown call with DID set to ${EXTEN}'));
+                    $ext->add($catchall_context, '_[!-~].', '', new ext_goto('a2','s'));
                     $ext->add($catchall_context, 'h', '', new ext_hangup(''));
                 }
 
@@ -2950,8 +2950,8 @@ function core_do_get_config($engine) {
                             $ext->add($macro_name, 's', '', new ext_goto('1','${ARG1}'));
 
                             $trunkcontext  = "from-trunk-".$trunkprops['tech']."-".$trunkprops['channelid'];
-                            $ext->add($trunkcontext, '_.', '', new ext_set('GROUP()',$trunkgroup));
-                            $ext->add($trunkcontext, '_.', '', new ext_goto('1','${EXTEN}','from-trunk'));
+                            $ext->add($trunkcontext, '_[!-~]!', '', new ext_set('GROUP()',$trunkgroup));
+                            $ext->add($trunkcontext, '_[!-~]!', '', new ext_goto('1','${EXTEN}','from-trunk'));
 
                             $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_set('OUTBOUND_GROUP', $trunkgroup));
                             $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_gotoif('$["${OUTMAXCHANS_'.$trunkprops['trunkid'].'}" = ""]', 'nomax'));
@@ -2979,8 +2979,8 @@ function core_do_get_config($engine) {
                         case 'pjsip':
                         case 'sip':
                             $trunkcontext  = "from-trunk-".$trunkprops['tech']."-".$trunkprops['channelid'];
-                            $ext->add($trunkcontext, '_.', '', new ext_set('GROUP()',$trunkgroup));
-                            $ext->add($trunkcontext, '_.', '', new ext_goto('1','${EXTEN}','from-trunk'));
+                            $ext->add($trunkcontext, '_[!-~]!', '', new ext_set('GROUP()',$trunkgroup));
+                            $ext->add($trunkcontext, '_[!-~]!', '', new ext_goto('1','${EXTEN}','from-trunk'));
                             // continúa al siguiente caso (fall-through)
                         case 'zap':
                         case 'dahdi':
