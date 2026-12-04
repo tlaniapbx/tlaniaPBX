@@ -1767,6 +1767,11 @@ msgid ""
 "consequences."
 msgstr "Este módulo nunca debe usarse junto con \"dahdi_genconfig\". Usar \"dahdi_genconfig\" y este módulo al mismo tiempo puede tener consecuencias inesperadas."
 
+msgid ""
+"This module needs the tlania-dahdi package (DAHDi kernel modules built with DKMS). The tlania-dahdi service also uses chan_dahdi.conf and system.conf: enabling writing here overwrites them."
+msgstr ""
+"Este módulo necesita el paquete tlania-dahdi (módulos del kernel de DAHDi compilados con DKMS). El servicio tlania-dahdi también usa chan_dahdi.conf y system.conf: habilitar aquí la escritura los sobrescribe."
+
 #: views/dahdi_modprobe_settings.php:246
 msgid ""
 "This option allows you to specify the threshold, in dB difference between "

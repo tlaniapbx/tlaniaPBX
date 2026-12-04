@@ -76,7 +76,7 @@ msgstr "Web Habilitada"
 msgid ""
 "You can  make the manager interface available over http/https if Asterisk's "
 "http server is enabled in  http.conf"
-msgstr "Puede hacer que AMI esté disponible via http/https si el servidor http de Asterisk está habilitado en http.conf"
+msgstr "Puede hacer que AMI esté disponible vía HTTP/HTTPS si el servidor HTTP de Asterisk está habilitado en http.conf"
 
 #: ../page.managersettings.php:108
 msgid "Display Connects"
@@ -93,7 +93,7 @@ msgstr "Fechar Eventos"
 
 #: ../page.managersettings.php:128
 msgid "Add a Unix epoch timestamp to events (not action responses)"
-msgstr "Agrega un header on el Epoch unix en los eventos (pero no en las respuestas a acciones)"
+msgstr "Agrega a los eventos una marca de tiempo Unix (Epoch), pero no a las respuestas a acciones"
 
 #: ../page.managersettings.php:148
 msgid "Bind Address"
