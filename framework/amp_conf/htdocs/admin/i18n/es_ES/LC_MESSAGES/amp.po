@@ -5248,6 +5248,9 @@ msgstr "Número predeterminado de segundos para que suenen los teléfonos antes 
 msgid "Country Indication Tones"
 msgstr "Tonos de indicación de país"
 
+msgid "Choose the country tonezone that you would like Asterisk to use when creating the different standard telephony tones such as dial tone, ringing, busy, congestion, etc. Tlania PBX uses 'mx' (Mexico) by default. To use the United States tones, open Advanced Settings, choose 'us' (United States / North America) or another country in Country Indication Tones, then save and click Apply Config."
+msgstr "Elija la zona de tonos del país que Asterisk usará para generar los tonos telefónicos estándar, como invitación a marcar, timbre, ocupado, congestión, etc. Tlania PBX usa 'mx' (México) de forma predeterminada. Para usar los tonos de Estados Unidos, abra Configuración avanzada, elija 'us' (United States / North America) u otro país en Tonos de indicación de país, guarde y pulse Aplicar Cambios."
+
 msgid "Asterisk TRANSFER_CONTEXT Variable"
 msgstr "Asterisk TRANSFER_CONTEXT Variable"
 
