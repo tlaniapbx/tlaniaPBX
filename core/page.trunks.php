@@ -13,6 +13,7 @@
  * SPDX-FileCopyrightText: 2006-2014 Schmooze Com Inc.
  * SPDX-FileCopyrightText: 2020 Nicolas Gudino (nicolas@issabel.com)
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 // routing.php Copyright (C) 2004 Greg MacLellan (greg@mtechsolutions.ca)
 // Asterisk Management Portal Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
