@@ -1,4 +1,14 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: the menu bar shows the Tlania mark instead of the old upstream default logo.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ */
 global $amp_conf;
 global $_item_sort;
 
@@ -9,7 +19,13 @@ $out .= '<nav class="navbar has-shadow is-dark is-fixed-top" aria-label="main na
 $out .= '<div class="navbar-brand">'
 	. "<a class='navbar-item' href='".htmlspecialchars(ipbx_brand_link('BRAND_IMAGE_TLANIAPBX_LINK_LEFT'), ENT_QUOTES)."'>";
 
-$out .= '<img src="' . $amp_conf['BRAND_IMAGE_TANGO_LEFT']
+// logotipo de Tlania en lugar del de upstream (images/tango.png, valor por omisión anterior); un logotipo propio del
+// administrador se respeta
+$brand_logo = $amp_conf['BRAND_IMAGE_TANGO_LEFT'];
+if ($brand_logo == '' || $brand_logo === 'images/tango.png') {
+    $brand_logo = '../themes/tania3/images/tania/tania-mark.png';
+}
+$out .= '<img src="' . htmlspecialchars($brand_logo, ENT_QUOTES)
     . '" alt="' . $amp_conf['BRAND_TLANIAPBX_ALT_LEFT']
     . '" title="' . $amp_conf['BRAND_TLANIAPBX_ALT_LEFT']
     . '" id="MENU_BRAND_IMAGE_TANGO_LEFT" /></a>';
