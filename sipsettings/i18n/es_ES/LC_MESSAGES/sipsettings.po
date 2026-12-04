@@ -213,7 +213,7 @@ msgstr ""
 "negociar AAL2-G726-32"
 
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "No"
 msgstr "No"
@@ -282,7 +282,7 @@ msgstr ""
 "update: usar UPDATE para la redirección de medios, en lugar de INVITE. (yes = update + nonat)"
 
 msgid "yes"
-msgstr "si"
+msgstr "sí"
 
 msgid "no"
 msgstr "no"

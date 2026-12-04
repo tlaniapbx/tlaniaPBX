@@ -115,7 +115,7 @@ msgid "No"
 msgstr "No"
 
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "Legacy"
 msgstr "Legado"
