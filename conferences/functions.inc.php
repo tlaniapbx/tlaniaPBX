@@ -22,7 +22,9 @@ class conferences_conf {
 		$this->_confbridge['user'] = array();
 		$this->_confbridge['user']['default_user'] = array();
 		$this->_confbridge['bridge'] = array();
-		$this->_confbridge['bridge']['default_bridge'] = array();
+		// ConfBridge plays its announcements in the language of the bridge profile, not the caller's:
+		// Spanish, as asterisk.conf "defaultlanguage = es"
+		$this->_confbridge['bridge']['default_bridge'] = array('language' => 'es');
 		$this->_confbridge['menu'] = array();
 
 		self::$obj = $this;
