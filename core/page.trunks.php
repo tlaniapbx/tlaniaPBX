@@ -1,4 +1,18 @@
 <?php /* $Id: page.trunks.php 1145 2006-03-14 19:53:20Z mheydon1973 $ */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: mask the PJSIP trunk secret input and fix the "Authentication disabled" msgid typo.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2004 Greg MacLellan (greg@mtechsolutions.ca)
+ * SPDX-FileCopyrightText: 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
+ * SPDX-FileCopyrightText: 2006-2014 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2020 Nicolas Gudino (nicolas@issabel.com)
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ */
 // routing.php Copyright (C) 2004 Greg MacLellan (greg@mtechsolutions.ca)
 // Asterisk Management Portal Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
 // Copyright 2006-2014 Schmooze Com Inc.
@@ -1174,7 +1188,7 @@ END;
  <a href=# class="info"><?php echo __("Secret")?><span><?php echo __("Authentication password for this trunk.")?></span></a>
 </td> 
 <td> 
-<input type="text" class="input" name="pjsip_secret" value="<?php echo htmlspecialchars($pjsip_secret) ?>" tabindex="<?php echo ++$tabindex;?>"/> 
+<input type="password" class="input" name="pjsip_secret" autocomplete="new-password" value="<?php echo htmlspecialchars($pjsip_secret) ?>" tabindex="<?php echo ++$tabindex;?>"/> 
 </td> 
 </tr>
 
@@ -1831,7 +1845,7 @@ $('#pjsip_authentication').on('change', function() {
 
 function enable_disable_auth(value) {
    if(value=='none') {
-       $('#pjsip_username').prop('disabled',true).attr('placeholder','<?php echo __('Authetication disabled'); ?>').val('');
+       $('#pjsip_username').prop('disabled',true).attr('placeholder','<?php echo __('Authentication disabled'); ?>').val('');
        $('#pjsip_registration').prop('disabled',true);
    } else if(value=='outbound') {
        $('#pjsip_username').val($('#pjsip_username').data('originalvalue'));
