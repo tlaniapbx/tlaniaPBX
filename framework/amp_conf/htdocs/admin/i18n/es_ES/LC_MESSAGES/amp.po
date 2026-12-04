@@ -2114,7 +2114,7 @@ msgid ""
 msgstr ""
 "Es muy recomendable que defina un CallerID saliente en todo troncal, ya que "
 "puede obtener resultados variables en caso de que no especifique ninguno. Las opciones "
-"de CID le permiten controlar cuál usar. Desea continuar?"
+"de CID le permiten controlar cuál usar. ¿Desea continuar?"
 
 msgid "Italian"
 msgstr "Italiano"
@@ -6130,7 +6130,7 @@ msgstr "Códecs"
 msgid "Check the desired codecs, all others will be disabled. Drag to re-order."
 msgstr "Marque los códecs deseados; todos los demás se desactivarán. Arrastre para reordenar."
 
-msgid "Authetication disabled"
+msgid "Authentication disabled"
 msgstr "Autenticación desactivada"
 
 msgid "Username is trunk name"

@@ -4,7 +4,7 @@
  * https://github.com/tlaniapbx
  * Based on Issabel 5
  *
- * Modified by Tlania: mask the PJSIP trunk secret input.
+ * Modified by Tlania: mask the PJSIP trunk secret input and fix the "Authentication disabled" msgid typo.
  * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  *
  * SPDX-FileCopyrightText: 2004 Greg MacLellan (greg@mtechsolutions.ca)
@@ -1845,7 +1845,7 @@ $('#pjsip_authentication').on('change', function() {
 
 function enable_disable_auth(value) {
    if(value=='none') {
-       $('#pjsip_username').prop('disabled',true).attr('placeholder','<?php echo __('Authetication disabled'); ?>').val('');
+       $('#pjsip_username').prop('disabled',true).attr('placeholder','<?php echo __('Authentication disabled'); ?>').val('');
        $('#pjsip_registration').prop('disabled',true);
    } else if(value=='outbound') {
        $('#pjsip_username').val($('#pjsip_username').data('originalvalue'));
