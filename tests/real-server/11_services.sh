@@ -431,8 +431,10 @@ s_panel() {
   echo "  geoip update: $(systemctl list-timers --all 2>/dev/null | grep -i geoip | awk '{print $NF}' | paste -sd' ') $(ls /etc/cron.*/*geo* 2>/dev/null | paste -sd' ')"
   /usr/sbin/tlania-helper fwconfig --isactivegeoip 2>&1 | head -2 | sed 's/^/  isactivegeoip: /'
   req "storage page" 200 "$(Ux storage)"; sed -n '/tlania_framework_webCommon/,$p' $OUT | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -E '/dev/|sd[a-z]|vd[a-z]|nvme' | head -3 | cut -c1-150 | sed 's/^/  /'
-  req "meet (extras) page" 200 "$(Ux meet)"
-  local m; for m in $(sqlite3 /var/www/db/menu.db "select id from menu where id like '%extra%' or id in ('meet','vtigercrm','a2billing','sugarcrm')" 2>/dev/null); do req "extras menu $m" "200|302" "$(Ux $m)"; done
+  # Tlania Meet se retiró de esta versión (EXT-001): su menú ya no debe existir
+  no_meet_menu() { command -v sqlite3 >/dev/null && [ -z "$(sqlite3 /var/www/db/menu.db "select id from menu where id='meet'")" ]; }
+  expect "meet menu retired (EXT-001)" no_meet_menu
+  local m; for m in $(sqlite3 /var/www/db/menu.db "select id from menu where id like '%extra%' or id in ('vtigercrm','a2billing','sugarcrm')" 2>/dev/null); do req "extras menu $m" "200|302" "$(Ux $m)"; done
 }
 
 ########################################################################## 11 recordings + MOH
