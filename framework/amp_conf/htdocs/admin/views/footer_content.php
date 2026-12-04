@@ -24,12 +24,15 @@ $html .= '<a target="_blank" href="'
 
 $html .= '<span class="footer-float-left" id="footer_text">';
 $html .= '<a href="' . TLANIAPBX_PROJECT_URL . '" target="_blank">TlaniaPBX</a> ' . br();
-$html .= __('TlaniaPBX') . ' ' . $version . ' ' . __('is licensed under the')
+// Una sola versión en el pie: la del paquete instalado (la misma de la oferta de código fuente); sin ella, la del módulo framework
+$shown_version = tlaniapbx_package_version();
+if ($shown_version === '') $shown_version = $version;
+$html .= __('TlaniaPBX') . ' ' . $shown_version . ' ' . __('is licensed under the')
 		. '<a href="http://www.gnu.org/copyleft/gpl.html" target="_blank"> GPL</a>' . br();
 $html .= 'Copyright&copy; 2004-'.date('Y',time());
 
 // Sección 13 de la AGPL-3.0: el código fuente de la versión que corre, en cada página
-$html .= br() . tlaniapbx_source_offer_html($version);
+$html .= br() . tlaniapbx_source_offer_html($shown_version);
 
 
 

@@ -158,7 +158,7 @@ msgstr ""
 
 #: views/main.html.php:64
 msgid "Internal"
-msgstr ""
+msgstr "Interna"
 
 #: install.php:73
 msgid "Migrating channel routing to Zap DID routing.."
@@ -202,7 +202,7 @@ msgstr "OK"
 
 #: views/main.html.php:63 views/main.html.php:85
 msgid "OpenCNAM"
-msgstr ""
+msgstr "OpenCNAM"
 
 #: bin/opencnam-alert.php:25
 msgid "OpenCNAM Throttle Reached!"
@@ -325,14 +325,14 @@ msgstr "SugarCRM"
 
 #: views/main.html.php:263
 msgid "Superfecta"
-msgstr ""
+msgstr "Superfecta"
 
 #: views/main.html.php:24
 #, php-format
 msgid ""
 "There are %s DIDs using this source that will no longer have lookups if "
 "deleted."
-msgstr ""
+msgstr "Hay %s DID que usan esta fuente; si la elimina, dejarán de tener búsqueda."
 
 #: views/main.html.php:91
 msgid "Use Professional Tier?"
@@ -462,3 +462,12 @@ msgstr "Variable a definir"
 
 msgid "Select which variable you want to set, either CallerID Name or CDR userfield"
 msgstr "Seleccione qué variable quiere definir, entre CallerID Name o el campo de usuario de CDR (userfield)"
+
+msgid "CallerID Name"
+msgstr "Nombre del identificador de llamadas (CallerID)"
+
+msgid "CDR userfield"
+msgstr "Campo de usuario del CDR (userfield)"
+
+msgid "unchanged"
+msgstr "sin cambios"

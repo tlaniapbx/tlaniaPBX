@@ -9,7 +9,9 @@
  * Cobertura en español de más páginas de módulos de tlaniaPBX (Tlania 0.1.0 alpha está dirigido a
  * usuarios de habla hispana): reportes de CDR, ajustes de chan_sip y PJSIP, Google Voice (motif),
  * Follow Me, el directorio de la empresa, la gestión de usuarios, los teléfonos Digium y el
- * inventario. Mismas reglas que tests/first_pages_i18n_test.php: cada msgid literal que esos
+ * inventario; desde la revisión de interfaz del 2026-12-04 (QA-001, QA-016), también CID Superfecta,
+ * búsqueda de CallerID, rutas dinámicas, día/noche, clientes, clases de servicio, IAX, información de
+ * Asterisk y fax. Mismas reglas que tests/first_pages_i18n_test.php: cada msgid literal que esos
  * archivos pasan a __() o _() debe estar traducido al español. modgettext asocia un módulo a su
  * propio dominio de texto solo cuando el módulo tiene un directorio i18n/es_ES (de lo contrario, a
  * amp.po); cada uno de estos módulos tiene su propio catálogo es_ES, por lo que _() busca solo ahí
@@ -43,6 +45,15 @@ $PAGES = array(
                              'Userman.class.php', 'views/*.php'),
     'digium_phones' => array('page.digium_phones.php', 'functions.inc.php', 'classes/*.php', 'views/*.php'),
     'inventorydb'   => array('page.inventorydb.php', 'functions.inc.php'),
+    'superfecta'    => array('page.superfecta.php', 'functions.inc.php', 'views/*.html'),
+    'cidlookup'     => array('page.cidlookup.php', 'functions.inc.php', 'views/*.php'),
+    'dynroute'      => array('page.dynroute.php'),
+    'daynight'      => array('page.daynight.php'),
+    'customerdb'    => array('page.customerdb.php'),
+    'customcontexts'=> array('page.customcontexts.php', 'page.customcontextsadmin.php', 'functions.inc.php'),
+    'iaxsettings'   => array('page.iaxsettings.php'),
+    'asteriskinfo'  => array('page.asteriskinfo.php'),
+    'fax'           => array('page.fax.php', 'functions.inc.php'),
 );
 $amp = "$top/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po";
 

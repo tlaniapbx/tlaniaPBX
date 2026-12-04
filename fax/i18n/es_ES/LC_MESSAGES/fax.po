@@ -347,3 +347,6 @@ msgstr "Enviar"
 
 msgid "Attachment Format"
 msgstr "Formato de Adjunto"
+
+msgid "ERROR: No FAX modules detected!<br>Fax-related dialplan will <b>NOT</b> be generated.<br>This module requires Fax for Asterisk (res_fax_digium.so) or spandsp based app_fax (res_fax_spandsp.so) to function."
+msgstr "ERROR: ¡No se detectaron módulos de fax!<br>El plan de marcado de fax <b>NO</b> se generará.<br>Este módulo requiere Fax for Asterisk (res_fax_digium.so) o app_fax basado en spandsp (res_fax_spandsp.so) para funcionar."

@@ -228,3 +228,39 @@ msgstr "Modificar ruta dinámica"
 
 msgid "Invalid default destination"
 msgstr "Ruta predeterminada inválida "
+
+msgid "choose..."
+msgstr "elija..."
+
+msgid "Asterisk variable"
+msgstr "Variable de Asterisk"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "The url that returns the result"
+msgstr "La URL que devuelve el resultado"
+
+msgid "Variable string"
+msgstr "Cadena de variables"
+
+msgid "The string containing one or more asterisk variables"
+msgstr "La cadena que contiene una o más variables de Asterisk"
+
+msgid "AGI"
+msgstr "AGI"
+
+msgid "AGI script and parameters"
+msgstr "Script AGI y parámetros"
+
+msgid "Name of the AGI script. Optional parameters may be appended using the , as separator"
+msgstr "Nombre del script AGI. Puede agregar parámetros opcionales separados por comas (,)"
+
+msgid "AGI result variable"
+msgstr "Variable de resultado del AGI"
+
+msgid "The name of the variable in the script which must be set with the result. See test.agi for an example."
+msgstr "Nombre de la variable del script que debe recibir el resultado. Vea test.agi como ejemplo."
+
+msgid "unchanged"
+msgstr "sin cambios"

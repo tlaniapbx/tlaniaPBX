@@ -1,0 +1,134 @@
+<?php
+/*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
+ * Fallas de la revisión de interfaz del 2026-12-04 en las páginas PBX (/admin):
+ * - QA-001: CID Superfecta salía en inglés: sus plantillas llamaban a _() y dgettext() de la extensión
+ *   gettext de PHP (dependen del locale del sistema) en lugar de __() y _dgettext() de la PBX.
+ * - QA-010: el pie (#footer, posición absoluta) no fijaba «left» y quedaba 10 px a la derecha del marco.
+ * - QA-013: errata «Puerto de Enalce» en iaxsettings (y sipsettings).
+ * - QA-014: el pie decía «Source code» en inglés y mostraba dos versiones distintas.
+ * - QA-015 / QA-016: textos sueltos en inglés («Submit Changes», «save», «choose...», «CallerID Name»,
+ *   «No objects found.») y la lista de estados de customerdb solo tenía EE. UU. y Australia.
+ * - QA-017: los contextos de fábrica de customcontexts se guardan en inglés al instalar; se traducen al mostrarse.
+ * - QA-020: en el tema oscuro los encabezados de phpinfo (fondo lila fijo) heredaban texto claro.
+ * - QA-021: fax.js usaba el atajo .click(fn), obsoleto en jQuery 3 (aviso JQMIGRATE en la consola).
+ *
+ * Usage: php tests/pbx_qa_ui_test.php   (exit 1 on any FAIL)
+ */
+$fails = 0;
+function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n"; if (!$ok) $fails++; }
+
+function po_entries($file)
+{
+    $out = array(); $id = null; $str = null; $mode = '';
+    $flush = function () use (&$out, &$id, &$str) { if ($id !== null && $id !== '' && $str !== null) $out[$id] = $str; $id = null; $str = null; };
+    foreach (file($file, FILE_IGNORE_NEW_LINES) as $line) {
+        if (preg_match('/^msgid "(.*)"$/', $line, $m)) { $flush(); $id = stripcslashes($m[1]); $mode = 'id'; }
+        elseif (preg_match('/^msgstr "(.*)"$/', $line, $m)) { $str = stripcslashes($m[1]); $mode = 'str'; }
+        elseif (preg_match('/^"(.*)"$/', $line, $m)) { if ($mode === 'id') $id .= stripcslashes($m[1]); elseif ($mode === 'str') $str .= stripcslashes($m[1]); }
+    }
+    $flush();
+    return $out;
+}
+function es_po($mod) { return po_entries(dirname(__DIR__)."/$mod/i18n/es_ES/LC_MESSAGES/$mod.po"); }
+function tr_ok($po, $id) { return isset($po[$id]) && $po[$id] !== '' && $po[$id] !== $id; }
+
+$root  = dirname(__DIR__);
+$admin = $root.'/framework/amp_conf/htdocs/admin';
+
+/* QA-001 */
+foreach (glob($root.'/superfecta/views/*.html') as $tpl) {
+    $src = file_get_contents($tpl);
+    $b = basename($tpl);
+    check("superfecta/$b: no native gettext _() call", preg_match('/function="_\(/', $src) === 0);
+    check("superfecta/$b: no native dgettext() call", preg_match('/function="dgettext\(/', $src) === 0);
+}
+$sources = file_get_contents($root.'/superfecta/views/sources.html');
+check('superfecta sources.html: labels go through __()', strpos($sources, "{function=\"__('Scheme Name')\"}") !== false
+    && strpos($sources, "{function=\"__('Enabled')\"}") !== false);
+check('superfecta sources.html: General Settings comes from the amp catalog', strpos($sources, "{function=\"_dgettext('amp','General Settings')\"}") !== false);
+$sf = es_po('superfecta');
+foreach (array('Scheme Name', 'Lookup Timeout', 'Sources', 'Enable SPAM Interception', 'Disabled', 'Enabled') as $id) {
+    check("superfecta.po translates «{$id}»", tr_ok($sf, $id));
+}
+
+/* QA-010 */
+$css = file_get_contents($admin.'/assets/css/mainstyle.css');
+check('mainstyle.css: #footer is anchored to the left edge of #page',
+    preg_match('/#footer\s*\{[^}]*position:\s*absolute;[^}]*\bleft:\s*0;[^}]*\}/s', $css) === 1);
+check('mainstyle.css: #footer keeps width 100% and bottom 0 (previous layout)',
+    preg_match('/#footer\s*\{[^}]*bottom:\s*0;[^}]*width:\s*100%;[^}]*\}/s', $css) === 1);
+
+/* QA-013 */
+foreach (array('iaxsettings', 'sipsettings') as $mod) {
+    $raw = file_get_contents("$root/$mod/i18n/es_ES/LC_MESSAGES/$mod.po");
+    check("$mod.po (es_ES): no «Enalce» typo", strpos($raw, 'Enalce') === false);
+}
+$iax = es_po('iaxsettings');
+check('iaxsettings.po: «Bind Port» reads «Puerto de Enlace»', isset($iax['Bind Port']) && $iax['Bind Port'] === 'Puerto de Enlace',
+    isset($iax['Bind Port']) ? $iax['Bind Port'] : '(missing)');
+
+/* QA-014 */
+$util = file_get_contents($admin.'/libraries/utility.functions.php');
+check('source offer link text is Spanish only', strpos($util, "'Código fuente</a>'") !== false && strpos($util, 'Source code') === false);
+$footer = file_get_contents($admin.'/views/footer_content.php');
+check('footer: the license line and the source offer show the same version',
+    strpos($footer, '$shown_version = tlaniapbx_package_version();') !== false
+    && strpos($footer, "__('TlaniaPBX') . ' ' . \$shown_version . ' ' . __('is licensed under the')") !== false
+    && strpos($footer, 'tlaniapbx_source_offer_html($shown_version)') !== false);
+check('footer: the cache-busting tag still uses the framework version', strpos($footer, "\$version_tag = '?load_version=' . urlencode(\$version);") !== false);
+
+/* QA-015 */
+$cdb = file_get_contents($root.'/customerdb/page.customerdb.php');
+check('customerdb: the submit button is translated', strpos($cdb, 'Value="Submit Changes"') === false
+    && strpos($cdb, "<?php echo __('Submit Changes'); ?>") !== false);
+check('customerdb.po translates «Submit Changes»', tr_ok(es_po('customerdb'), 'Submit Changes'));
+$mx = array('AGU', 'BCN', 'BCS', 'CAM', 'CHP', 'CHH', 'CMX', 'COA', 'COL', 'DUR', 'GUA', 'GRO', 'HID', 'JAL', 'MEX', 'MIC',
+            'MOR', 'NAY', 'NLE', 'OAX', 'PUE', 'QUE', 'ROO', 'SLP', 'SIN', 'SON', 'TAB', 'TAM', 'TLA', 'VER', 'YUC', 'ZAC');
+$missing = array_filter($mx, function ($c) use ($cdb) { return strpos($cdb, "'$c'") === false; });
+check('customerdb: the state list has the 32 Mexican states (ISO 3166-2:MX codes)', !$missing, implode(' ', $missing));
+check('customerdb: the Mexican states come before the US/Australian codes', strpos($cdb, "'AGU'") !== false && strpos($cdb, "'AGU'") < strpos($cdb, "'AL'"));
+check('customerdb: existing US/Australian codes stay selectable', strpos($cdb, "'TX'") !== false && strpos($cdb, "'NSW'") !== false);
+check('customerdb: a new customer still starts with N/A', strpos($cdb, '$state=($extdisplay ? $state : "N/A");') !== false);
+
+/* QA-016 */
+foreach (array('daynight/page.daynight.php', 'dynroute/page.dynroute.php') as $f) {
+    $src = file_get_contents("$root/$f");
+    check("$f: the hidden submit button has no English value «save»", strpos($src, 'value="save"') === false);
+}
+$dyn = file_get_contents($root.'/dynroute/page.dynroute.php');
+check('dynroute: no literal «choose...» option', strpos($dyn, '>choose...<') === false && strpos($dyn, "__('choose...')") !== false);
+check('dynroute: the hidden submit still marks the form as saved', strpos($dyn, "onclick=\"this.form.submited='save';\"") !== false);
+$dpo = es_po('dynroute');
+check('dynroute.po translates «choose...» and «Asterisk variable»', tr_ok($dpo, 'choose...') && tr_ok($dpo, 'Asterisk variable'));
+$cpo = es_po('cidlookup');
+foreach (array('Internal', 'CallerID Name', 'CDR userfield') as $id) check("cidlookup.po translates «{$id}»", tr_ok($cpo, $id));
+$ai = file_get_contents($root.'/asteriskinfo/page.asteriskinfo.php');
+check('asteriskinfo: an empty «No objects found.» answer is translated', strpos($ai, "__('No objects found.')") !== false);
+check('asteriskinfo.po translates «No objects found.»', tr_ok(es_po('asteriskinfo'), 'No objects found.'));
+
+/* QA-017 */
+$ccf = file_get_contents($root.'/customcontexts/functions.inc.php');
+$ccp = file_get_contents($root.'/customcontexts/page.customcontextsadmin.php');
+check('customcontexts: the class list translates the stored description', strpos($ccp, '__((string)$context[1])') !== false);
+check('customcontexts: the edit page translates the stored description', strpos($ccf, '$description = __((string)$savedcontext[1]);') !== false);
+$ccpo = es_po('customcontexts');
+foreach (array('Default Internal Context', 'Internal Dialplan', 'Outbound Routes') as $id) check("customcontexts.po translates «{$id}»", tr_ok($ccpo, $id));
+
+/* QA-020 */
+$pcss = file_get_contents($root.'/phpinfo/assets/css/phpinfo.css');
+check('phpinfo.css: the lilac header rows force dark text over the theme',
+    preg_match('/html\[data-tlania-theme\] #phpinfo \.h :is\(th, td, h1, a\)[^{]*\{[^}]*color:\s*#000000 !important/', $pcss) === 1);
+
+/* QA-021 */
+$fax = file_get_contents($root.'/fax/assets/js/fax.js');
+check('fax.js: no deprecated .click(fn) shorthand', strpos($fax, '.click(') === false);
+check('fax.js: the click handler is bound with .on()', strpos($fax, "\$('#system_instance').on('click', function(){") !== false);
+
+echo $fails === 0 ? "RESULT: all passed\n" : "RESULT: $fails failed\n";
+exit($fails === 0 ? 0 : 1);

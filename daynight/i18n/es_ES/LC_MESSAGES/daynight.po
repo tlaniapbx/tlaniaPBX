@@ -146,11 +146,11 @@ msgstr "ERROR: No se han podido alterar las claves primarias"
 
 #: page.daynight.php:89
 msgid "Forces to Normal Mode (Green/BLF off)"
-msgstr ""
+msgstr "Fuerza el modo Normal (Verde/BLF apagado)"
 
 #: page.daynight.php:89
 msgid "Forces to Override Mode (Red/BLF on)"
-msgstr ""
+msgstr "Fuerza el modo Anulado (Rojo/BLF encendido)"
 
 #: daynight.i18n.php:14
 msgid "Hook Time Conditions Module"

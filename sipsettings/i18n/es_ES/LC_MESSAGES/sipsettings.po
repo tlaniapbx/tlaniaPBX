@@ -177,7 +177,7 @@ msgid "Audio Codecs"
 msgstr "Codecs de Audio"
 
 msgid "TLS Bind Port"
-msgstr "Puerto de Enalce TLS"
+msgstr "Puerto de Enlace TLS"
 
 msgid "Enable websocket connection handling thorugh chan_sip. If you want to handle websockets/webrtc via PJSIP, set this to no"
 msgstr "Activar manejo de conexiones websocket a través de chan_sip. Si prefiere manejar websockets/webrtc via PJSIP, ponga esta configuración en no"
@@ -502,7 +502,7 @@ msgid "Bind Address"
 msgstr "Dirección IP de Enlace"
 
 msgid "Bind Port"
-msgstr "Puerto de Enalce"
+msgstr "Puerto de Enlace"
 
 msgid ""
 "Asterisk: bindport. Local incoming UDP Port that Asterisk will bind to and "
