@@ -39,7 +39,7 @@ function outroutemsg_get_config($engine) {
 
 		switch ($outroutemsg_ids['default_msg_id']) {
 			case DEFAULT_MSG:
-				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&pls-try-call-later, noanswer"));
+				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&please-try-call-later, noanswer"));
 				break;
 			case CONGESTION_TONE:
 				$ext->add($contextname, $exten, '', new ext_playtones("congestion"));
@@ -49,7 +49,7 @@ function outroutemsg_get_config($engine) {
 				break;
 			default:
 				$message = recordings_get_file($outroutemsg_ids['default_msg_id']);
-				$message = ($message != "") ? $message : "all-circuits-busy-now&pls-try-call-later";
+				$message = ($message != "") ? $message : "all-circuits-busy-now&please-try-call-later";
 				$ext->add($contextname, $exten, '', new ext_playback("$message, noanswer"));
 		}
 		$ext->add($contextname, $exten, '', new ext_congestion());
@@ -58,7 +58,7 @@ function outroutemsg_get_config($engine) {
 		$exten = 'intracompany';
 		switch ($outroutemsg_ids['intracompany_msg_id']) {
 			case DEFAULT_MSG:
-				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&pls-try-call-later, noanswer"));
+				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&please-try-call-later, noanswer"));
 				break;
 			case CONGESTION_TONE:
 				$ext->add($contextname, $exten, '', new ext_playtones("congestion"));
@@ -68,7 +68,7 @@ function outroutemsg_get_config($engine) {
 				break;
 			default:
 				$message = recordings_get_file($outroutemsg_ids['intracompany_msg_id']);
-				$message = ($message != "") ? $message : "all-circuits-busy-now&pls-try-call-later";
+				$message = ($message != "") ? $message : "all-circuits-busy-now&please-try-call-later";
 				$ext->add($contextname, $exten, '', new ext_playback("$message, noanswer"));
 		}
 		$ext->add($contextname, $exten, '', new ext_congestion());
@@ -77,7 +77,7 @@ function outroutemsg_get_config($engine) {
 		$exten = 'emergency';
 		switch ($outroutemsg_ids['emergency_msg_id']) {
 			case DEFAULT_MSG:
-				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&pls-try-call-later"));
+				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&please-try-call-later"));
 				break;
 			case CONGESTION_TONE:
 				$ext->add($contextname, $exten, '', new ext_playtones("congestion"));
@@ -87,7 +87,7 @@ function outroutemsg_get_config($engine) {
 				break;
 			default:
 				$message = recordings_get_file($outroutemsg_ids['emergency_msg_id']);
-				$message = ($message != "") ? $message : "all-circuits-busy-now&pls-try-call-later";
+				$message = ($message != "") ? $message : "all-circuits-busy-now&please-try-call-later";
 				$ext->add($contextname, $exten, '', new ext_playback("$message"));
 		}
 		$ext->add($contextname, $exten, '', new ext_congestion());
