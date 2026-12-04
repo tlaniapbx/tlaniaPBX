@@ -2070,6 +2070,13 @@ function core_add_table_globals($ext, $globals, $amp_conf_globals) {
     return $amp_conf_globals;
 }
 
+/* Valor de applicationmap de la grabación al momento (código *1 por omisión): entra al contexto
+ * macro-one-touch-record con Gosub. Asterisk 21+ no tiene app_macro, así que "Macro,one-touch-record"
+ * hacía que el código no grabara nada. Los paréntesis mantienen juntos los argumentos de Gosub. */
+function core_onetouch_applicationmap($code) {
+	return $code.',caller,Gosub(macro-one-touch-record,s,1)';
+}
+
 function core_amp_conf_globals() {
     $names = array(
         "ASTETCDIR",
@@ -2221,7 +2228,7 @@ function core_do_get_config($engine) {
                 if ($code != '') {
                     // ¿era esto para automixmon?
                     // $core_conf->addFeatureMap($automon,$code);
-                    $core_conf->addApplicationMap('apprecord', $code . ',caller,Macro,one-touch-record', true);
+                    $core_conf->addApplicationMap('apprecord', core_onetouch_applicationmap($code), true);
 
                     /* Por ahora no usamos hints, ya que no hemos encontrado una buena forma de ser siempre
                      * consistentes en ambos lados del canal
