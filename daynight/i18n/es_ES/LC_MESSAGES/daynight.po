@@ -218,7 +218,7 @@ msgstr "Contraseña opcional"
 
 #: page.daynight.php:159
 msgid "Override (Red/BLF on)"
-msgstr "Anulado (Rojo/BLF encencido)"
+msgstr "Anulado (Rojo/BLF encendido)"
 
 #: page.daynight.php:217
 msgid "Override Flow (Red/BLF on)"
