@@ -200,3 +200,6 @@ msgstr "Debes elegir entre SIP o n&uacute;mero DID para este cliente."
 msgid "Customer DB"
 msgstr "BBDD de clientes"
 
+
+msgid "Submit Changes"
+msgstr "Enviar cambios"

@@ -277,8 +277,10 @@ if (!$astman) {
                 <div class='box is-family-monospace has-text-light has-background-dark' style='white-space:pre;'>
                                 <?php
                                 $response = $astman->send_request('Command',array('Command'=>$value));
-                                $new_value = htmlentities($response['data']);
-                                echo ltrim($new_value,'Privilege: Command');
+                                $new_value = ltrim(htmlentities($response['data']),'Privilege: Command');
+                                // Asterisk responde «No objects found.» cuando la lista está vacía: se muestra traducido
+                                if (trim($new_value) === 'No objects found.') $new_value = __('No objects found.');
+                                echo $new_value;
                                 ?>
                 </div>
         <?php

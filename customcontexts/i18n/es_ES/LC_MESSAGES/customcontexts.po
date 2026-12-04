@@ -438,3 +438,6 @@ msgstr "Recuerde colocar todos tus dispositivos en contextos locales o no tendr�
 
 msgid "You have uninstalled the Class of Service Module!"
 msgstr "Ha desinstalado el módulo Clase de Servicio!"
+
+msgid "PIN must be numeric!"
+msgstr "¡El PIN debe ser numérico!"

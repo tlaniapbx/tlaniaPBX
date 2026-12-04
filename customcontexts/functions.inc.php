@@ -463,7 +463,7 @@ function customcontexts_customcontextsadmin_configpageload() {
         }    else {
             $savedcontext = customcontexts_customcontextsadmin_get($extdisplay);
             $context = $savedcontext[0];
-            $description = $savedcontext[1];
+            $description = __((string)$savedcontext[1]);   // las clases de fábrica se guardan en inglés al instalar
             $locked = $savedcontext[2];
             $currentcomponent->addguielem('_top', new gui_hidden('extdisplay', $extdisplay));
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Edit Class").": $description", false), 0);

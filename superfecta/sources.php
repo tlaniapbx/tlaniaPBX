@@ -43,7 +43,8 @@ foreach (glob(ROOT_PATH . "sources/source-*.module") as $filename) {
             $tpl_sources[$j]['source_name'] = $this_source_name;
             $tpl_sources[$j]['enabled'] = in_array($this_source_name, $enabled_sources) ? TRUE : FALSE;
             $tpl_sources[$j]['status'] = in_array($this_source_name, $enabled_sources) ? 'enabled' : 'disabled';
-            $tpl_sources[$j]['description'] = isset($this_source_class->description) ? preg_replace('/(<a>|<\/a>)/i', '', $this_source_class->description) : 'N/A';
+            // descripción traducida con el catálogo del módulo (en inglés, sin cambios)
+            $tpl_sources[$j]['description'] = isset($this_source_class->description) ? preg_replace('/(<a>|<\/a>)/i', '', __($this_source_class->description)) : 'N/A';
             $tpl_sources[$j]['show_link'] = isset($this_source_class->source_param) ? TRUE : FALSE;
             
             //Simplificar, por favor

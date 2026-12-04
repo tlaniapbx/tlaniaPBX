@@ -35,7 +35,7 @@ function tlaniapbx_source_offer_html($fallback_version = '') {
     $version = tlaniapbx_package_version();
     if ($version === '') $version = trim((string)$fallback_version);
     return '<a id="footer_source" href="' . htmlspecialchars(TLANIAPBX_SOURCE_URL, ENT_QUOTES) . '" target="_blank" rel="noopener">'
-        . 'Código fuente / Source code</a>'
+        . 'Código fuente</a>'
         . ($version === '' ? '' : ' (tlaniaPBX ' . htmlspecialchars($version, ENT_QUOTES) . ')');
 }
 

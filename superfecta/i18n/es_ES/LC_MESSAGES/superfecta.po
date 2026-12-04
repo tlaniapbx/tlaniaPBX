@@ -204,3 +204,196 @@ msgstr "Enviar llamada SPAM hacia"
 
 msgid "SPAM Send Threshold"
 msgstr "Umbral de reenvío por SPAM"
+
+# Descripciones de las fuentes de datos (sources/source-*.module)
+msgid "Artificially sets the CNAM to a user defined value so that no further lookups will be performed"
+msgstr "Asigna de forma artificial al CNAM un valor definido por usted, para que no se hagan más búsquedas"
+
+msgid "Searches an AsteriDex mySQL Database - local or remote."
+msgstr "Busca en una base de datos MySQL de AsteriDex, local o remota."
+
+msgid "Searches the built in Asterisk Phonebook for caller ID information. This is a very fast source of information.<br>If you are caching to the phonebook, this should be the first lookup source."
+msgstr "Busca la información del identificador de llamadas en la agenda integrada de Asterisk. Es una fuente muy rápida.<br>Si guarda la caché en la agenda, esta debe ser la primera fuente de búsqueda."
+
+msgid "http://www.bulkcnam.com - This module provides lookups from the AsteriskCNAM.com lookup service."
+msgstr "http://www.bulkcnam.com - Este módulo hace búsquedas en el servicio AsteriskCNAM.com."
+
+msgid "This module provides lookups from CNAM RF system and 2GIS directory. It works only in the Russian Federation. For more information and registration visit site: http://cnamrf.ru"
+msgstr "Este módulo hace búsquedas en el sistema CNAM RF y en el directorio 2GIS. Solo funciona en la Federación de Rusia. Para más información y registro, visite: http://cnamrf.ru"
+
+msgid "http://callwithus.com   This data source is not free, but provides pretty accurate information."
+msgstr "http://callwithus.com   Esta fuente de datos no es gratuita, pero ofrece información bastante precisa."
+
+msgid "http://calleridservice.com/ This data source returns CNAM data for NANPA phone numbers."
+msgstr "http://calleridservice.com/ Esta fuente de datos devuelve el CNAM de números telefónicos del NANPA."
+
+msgid "http://www.411.ca - These listings include business and residential data for Canada."
+msgstr "http://www.411.ca - Estos listados incluyen datos comerciales y residenciales de Canadá."
+
+msgid "https://www.cidname.com Formats accepted by the API are: 5554441212    15554441212    +5554441212    +15554441212"
+msgstr "https://www.cidname.com Formatos que acepta la API: 5554441212    15554441212    +5554441212    +15554441212"
+
+msgid "Look up data in local or remote ConnectWise CRM."
+msgstr "Busca datos en un CRM ConnectWise local o remoto."
+
+msgid "http://www.detemedien.de/"
+msgstr "http://www.detemedien.de/"
+
+msgid "http://www.enumquery.com This data source returns the user provided extended CNAM data listed in their ENUM (e164) registrations.  Registrants must have specified CNAM data in one of the supported e164 registries for this data source to return a value.<br>See www.enumquery.com for list of supported registries."
+msgstr "http://www.enumquery.com Esta fuente de datos devuelve el CNAM extendido que el usuario registró en sus registros ENUM (e164).  Los titulares deben haber indicado el CNAM en uno de los registros e164 compatibles para que esta fuente devuelva un valor.<br>Consulte en www.enumquery.com la lista de registros compatibles."
+
+msgid "http://www.gevonden.cc - This source includes business and residential data for The Netherlands"
+msgstr "http://www.gevonden.cc - Esta fuente incluye datos comerciales y residenciales de los Países Bajos"
+
+msgid "Your GlipMe (www.glipme.com) private company address book"
+msgstr "La libreta de direcciones privada de su empresa en GlipMe (www.glipme.com)"
+
+msgid "http://www.herold.at/ - These listings include data for Austria."
+msgstr "http://www.herold.at/ - Estos listados incluyen datos de Austria."
+
+msgid "http://www.infobel.com - This source includes business and residential data for Belgium, Luxembourg, Denmark, Austria, Italy. Users may be subject to limits as imposed on by the Infobel terms of service. Use of this lookup source requires users to agree and conform with the TOS."
+msgstr "http://www.infobel.com - Esta fuente incluye datos comerciales y residenciales de Bélgica, Luxemburgo, Dinamarca, Austria e Italia. Puede haber límites según los términos de servicio de Infobel. Para usar esta fuente debe aceptar y cumplir esos términos."
+
+msgid "http://www.klicktel.de - Usage of this module requires acceptance of Klicktel terms of service"
+msgstr "http://www.klicktel.de - Para usar este módulo debe aceptar los términos de servicio de Klicktel"
+
+msgid "This source will search an LDAP Server and return the Common Name (<strong>cn</strong>) for a telephone number.<br><br>Attempts are made to match telephoneNumber, mobile and homeTelephoneNumber.<br><br><strong>Note: php-ldap is required to be installed for this to work</strong>."
+msgstr "Esta fuente busca en un servidor LDAP y devuelve el nombre común (<strong>cn</strong>) de un número telefónico.<br><br>Se intenta coincidir con telephoneNumber, mobile y homeTelephoneNumber.<br><br><strong>Nota: para que funcione debe estar instalado php-ldap</strong>."
+
+msgid "http://local.ch - \tThese listings include business and residential data for Switzerland."
+msgstr "http://local.ch - \tEstos listados incluyen datos comerciales y residenciales de Suiza."
+
+msgid "http://nextcaller.com  This source is free for up to 250 lookups/month, but you do need an account. Returns CID for any NANPA number without +1."
+msgstr "http://nextcaller.com  Esta fuente es gratuita hasta 250 búsquedas al mes, pero necesita una cuenta. Devuelve el CID de cualquier número del NANPA sin +1."
+
+msgid "Open 79XX XML MySQL Directory lookup."
+msgstr "Búsqueda en el directorio XML MySQL de Open 79XX."
+
+msgid "https://www.opencnam.com This data source returns CNAM data for any NANPA phone number (any number that starts with +1)."
+msgstr "https://www.opencnam.com Esta fuente de datos devuelve el CNAM de cualquier número telefónico del NANPA (cualquier número que empiece con +1)."
+
+msgid "Searches a MySQL OpenEMR Database - see http://www.open-emr.org/"
+msgstr "Busca en una base de datos MySQL de OpenEMR; vea http://www.open-emr.org/"
+
+msgid "Searches Argentina http://www.paginasblancas.com.ar/"
+msgstr "Busca en Argentina en http://www.paginasblancas.com.ar/"
+
+msgid "http://www.phonespamfilter.com - A datasource devoted to identifying telemarketers. These listings are provided by other users of this service."
+msgstr "http://www.phonespamfilter.com - Fuente de datos dedicada a identificar a los telemercadólogos. Otros usuarios del servicio aportan estos listados."
+
+msgid "http://www.phonespamfilter.co.uk - A datasource devoted to identifying telemarketers. These listings are provided by other users of this service."
+msgstr "http://www.phonespamfilter.co.uk - Fuente de datos dedicada a identificar a los telemercadólogos. Otros usuarios del servicio aportan estos listados."
+
+msgid "Regular Expression Website Parser. Use http://regexpal.com/ to generate your own regular expressions<br/>The Regular Expression Textbox can contain multiple expressions to match, separated by a new line. THe first to match from top to bottom will be returned as the answer"
+msgstr "Analizador de sitios web con expresiones regulares. Use http://regexpal.com/ para generar sus propias expresiones regulares<br/>El cuadro de expresiones regulares puede contener varias expresiones, una por línea. Se devuelve como respuesta la primera que coincida, de arriba hacia abajo"
+
+msgid "http://www.reverseaustralia.com - Phone listings for Australia"
+msgstr "http://www.reverseaustralia.com - Listados telefónicos de Australia"
+
+msgid "http://www.reversephonebooks.co.uk - A datasource devoted to identifying telemarketers. These listings are provided by other users of this service."
+msgstr "http://www.reversephonebooks.co.uk - Fuente de datos dedicada a identificar a los telemercadólogos. Otros usuarios del servicio aportan estos listados."
+
+msgid "http://reversephones.com.au - \tThese listings include residential data for AU."
+msgstr "http://reversephones.com.au - \tEstos listados incluyen datos residenciales de Australia."
+
+msgid "http://www.118100.se - This listing include data from the Swedish 118100.se directory."
+msgstr "http://www.118100.se - Este listado incluye datos del directorio sueco 118100.se."
+
+msgid "http://www.118700.se - This listing include data from the Swedish 118700.se directory."
+msgstr "http://www.118700.se - Este listado incluye datos del directorio sueco 118700.se."
+
+msgid "http://www.clearsearch.se - This listing include data from the Swedish Clearsearch directory."
+msgstr "http://www.clearsearch.se - Este listado incluye datos del directorio sueco Clearsearch."
+
+msgid "http://www.eniro.se - Only corporate info avail at the moment..."
+msgstr "http://www.eniro.se - Por ahora solo hay datos de empresas..."
+
+msgid "http://missatsamtal.se - A datasource identifying telemarketers in Sweden."
+msgstr "http://missatsamtal.se - Fuente de datos que identifica a los telemercadólogos en Suecia."
+
+msgid "http://www.vemrinde.se - A datasource identifying telemarketers."
+msgstr "http://www.vemrinde.se - Fuente de datos que identifica a los telemercadólogos."
+
+msgid "Searches any supported PDO databse<br/>Example PDO Query: 'SELECT `name` FROM `users` WHERE `outboundcid` = :thenumber'"
+msgstr "Busca en cualquier base de datos compatible con PDO<br/>Ejemplo de consulta PDO: 'SELECT `name` FROM `users` WHERE `outboundcid` = :thenumber'"
+
+msgid "http://www.saynoto0870.com - \tThese listings include Non-Geographical Alternative Business Telephone Numbers for the UK.<br><br>"
+msgstr "http://www.saynoto0870.com - \tEstos listados incluyen números comerciales alternativos no geográficos del Reino Unido.<br><br>"
+
+msgid "This source will send the number and the Caller ID to a dreambox.<br>Enter the URL to the destination dreambox in the format `http://url:port`.<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un Dreambox.<br>Escriba la URL del Dreambox de destino con el formato `http://url:puerto`.<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla."
+
+msgid "This source will send the number and the Caller ID to multiple Growl clients."
+msgstr "Esta fuente envía el número y el identificador de llamadas a varios clientes Growl."
+
+msgid "This source will send the Caller ID name and number to a Mythtv mythmessage service for external processing.<br>The message will be sent as a Call notification<br>"
+msgstr "Esta fuente envía el nombre y el número del identificador de llamadas al servicio mythmessage de MythTV para procesarlos externamente.<br>El mensaje se envía como notificación de llamada<br>"
+
+msgid "This source will send the number and the Caller ID to a NeutrinoHD STB.<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un decodificador NeutrinoHD.<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla."
+
+msgid "This source will send the CID number and the CID name to Notify My Android. You must register at notifymyandroid.com and get an API then install the ap and login on your Android device."
+msgstr "Esta fuente envía el número y el nombre del CID a Notify My Android. Debe registrarse en notifymyandroid.com, obtener una clave de API, instalar la aplicación e iniciar sesión en su dispositivo Android."
+
+msgid "Sends Caller ID Name and Number as a PushBullet notice"
+msgstr "Envía el nombre y el número del identificador de llamadas como aviso de PushBullet"
+
+msgid "This source will send the number and the Caller ID to a Roku Soundbridge.<br>This data source requires Superfecta Module version 2.11 or higher."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un Roku Soundbridge.<br>Esta fuente requiere el módulo Superfecta versión 2.11 o posterior."
+
+msgid "This source will send the number and the Caller ID to Squeezebox server.<br>Enter the URL to the destination Squeezebox server in the format `http://url:port`.<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un servidor Squeezebox.<br>Escriba la URL del servidor Squeezebox de destino con el formato `http://url:puerto`.<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla."
+
+msgid "This source will send the CID number and the CID name to an URL for external processing.  The URL you enter will be sent with the actual values substitued for [NAME] and [NUMBER] but otherwise UNMODIFIED."
+msgstr "Esta fuente envía el número y el nombre del CID a una URL para procesarlos externamente.  La URL que escriba se envía con los valores reales en lugar de [NAME] y [NUMBER], pero por lo demás SIN MODIFICAR."
+
+msgid "This send-only source sends the number and the CNAM to the companion Windows Winunciator program.<br>You may configure up to 5 Winunciator installations at once.<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run."
+msgstr "Esta fuente solo de envío manda el número y el CNAM al programa Winunciator para Windows.<br>Puede configurar hasta 5 instalaciones de Winunciator a la vez.<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla."
+
+msgid "This source will send the CallerID number and CallerID name to XBMC hosts."
+msgstr "Esta fuente envía el número y el nombre del identificador de llamadas a equipos XBMC."
+
+msgid "This source will send the number and the Caller ID to a YAC (Yet Another Caller ID Program) service for external processing.<br>The message will be sent as a Call notification<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run.<br>This data source requires Superfecta Module version 2.11 or higher."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un servicio YAC (Yet Another Caller ID Program) para procesarlos externamente.<br>El mensaje se envía como notificación de llamada<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla.<br>Esta fuente requiere el módulo Superfecta versión 2.11 o posterior."
+
+msgid "This module will send a notification email for all inbound calls to the user supplied email addresses."
+msgstr "Este módulo envía un correo de aviso por cada llamada entrante a las direcciones que indique el usuario."
+
+msgid "Searches Sugar CRM databse"
+msgstr "Busca en la base de datos de Sugar CRM"
+
+msgid "Searches the built in Superfecta Cache for caller ID information. This is a very fast source of information.<br>This source is generally faster than the Asterisk Phonebook, and more efficient with larger caches.<br><br>Module version 2.2.4 or higher, for CID Rules."
+msgstr "Busca la información del identificador de llamadas en la caché integrada de Superfecta. Es una fuente muy rápida.<br>Suele ser más rápida que la agenda de Asterisk y más eficiente con cachés grandes.<br><br>Requiere el módulo versión 2.2.4 o posterior para las reglas de CID."
+
+msgid "Searches The Address Book Reloaded http://sourceforge.net/projects/tab-2/ for appearances of the number and returns the last name and first name, if present, from the contact table."
+msgstr "Busca el número en The Address Book Reloaded http://sourceforge.net/projects/tab-2/ y devuelve el apellido y el nombre, si existen, de la tabla de contactos."
+
+msgid "http://www.telcodata.com - These listings are generally only return the geographic location of the caller, not a name."
+msgstr "http://www.telcodata.com - Estos listados por lo general solo devuelven la ubicación geográfica de quien llama, no un nombre."
+
+msgid "http://www.telepest.co.uk - A datasource devoted to identifying telemarketers. All information on this site is submitted by users. The operators of Telepest make no claims whatsoever regarding its accuracy or reliability."
+msgstr "http://www.telepest.co.uk - Fuente de datos dedicada a identificar a los telemercadólogos. Toda la información del sitio la aportan los usuarios. Los operadores de Telepest no garantizan en absoluto su exactitud ni su fiabilidad."
+
+msgid "Searches The Address Book http://sourceforge.net/projects/theaddressbook/ for appearances of the number and returns the last name and first name, if present, from the contact table."
+msgstr "Busca el número en The Address Book http://sourceforge.net/projects/theaddressbook/ y devuelve el apellido y el nombre, si existen, de la tabla de contactos."
+
+msgid "Look up name from the TlaniaPBX User Management module"
+msgstr "Busca el nombre en el módulo de gestión de usuarios de TlaniaPBX"
+
+msgid "Locates the Caller ID Name provided by the trunk, and then decides based on a list of key words if the provided name should be used."
+msgstr "Toma el nombre del identificador de llamadas que entrega la troncal y decide, según una lista de palabras clave, si se usa ese nombre."
+
+msgid "http://www.ukphoneinfo.com - The UK Telephone Code Locator will return the exchange or service area location. No names are returned by this source.<br>Because the data provided is less specific than other sources, this data source is usually configured near the bottom of the list of active data sources."
+msgstr "http://www.ukphoneinfo.com - El localizador de códigos telefónicos del Reino Unido devuelve la ubicación de la central o del área de servicio. Esta fuente no devuelve nombres.<br>Como sus datos son menos específicos que los de otras fuentes, se suele colocar cerca del final de la lista de fuentes activas."
+
+msgid "http://www.0870.me - UK Premium rate lookups"
+msgstr "http://www.0870.me - Búsquedas de números de tarifa especial del Reino Unido"
+
+msgid "http://www.voipcnam.com - This module provides lookups from the VoIPCNAM.com lookup service."
+msgstr "http://www.voipcnam.com - Este módulo hace búsquedas en el servicio VoIPCNAM.com."
+
+msgid "http://whocalled.us - Caller ID Name and SPAM report listings as provided by registered users of the whocalled service. This service requires authentication which is configured by clicking on this datasource."
+msgstr "http://whocalled.us - Listados de nombres de identificador de llamadas y reportes de SPAM que aportan los usuarios registrados del servicio whocalled. El servicio requiere autenticación, que se configura al hacer clic en esta fuente."
+
+msgid "Performs search of iAddressBook database"
+msgstr "Busca en la base de datos de iAddressBook"

@@ -109,7 +109,7 @@ msgid "Zaptel driver info"
 msgstr "Información del controlador Zaptel"
 
 msgid "MeetMe Conference Info"
-msgstr ""
+msgstr "Información de conferencias MeetMe"
 
 msgid "Conference Bridge Info"
 msgstr "Información de Conferencias"
@@ -247,3 +247,12 @@ msgstr "mes"
 
 msgid "year"
 msgstr "año"
+
+msgid "PJSip Channel(s)"
+msgstr "Canales PJSIP"
+
+msgid "Motif Connections"
+msgstr "Conexiones Motif"
+
+msgid "No objects found."
+msgstr "No se encontraron objetos."

@@ -108,7 +108,7 @@ function daynight_show_edit($post, $add="") {
     <form name="prompt" id="mainform" action="<?php $_SERVER['PHP_SELF'] ?>" method="post" onsubmit="return prompt_onsubmit(this);">
     <input type="hidden" name="action" value="edited" />
     <input type="hidden" name="display" value="daynight" />
-    <input name="Submit" type="submit" style="display:none;" value="save" />
+    <input name="Submit" type="submit" style="display:none;" value="<?php echo __('Save'); ?>" />
     <table class='table is-borderless is-narrow'>
     <tr>
         <td colspan="2">    

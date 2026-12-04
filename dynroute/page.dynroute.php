@@ -132,7 +132,7 @@ function dynroute_show_edit($extdisplay, $nbroptions, $post, $help) {
     <input type="hidden" name="action" value="edited" />
     <input type="hidden" name="display" value="dynroute" />
     <input type="hidden" name="id" value="<?php echo $extdisplay ?>" />
-    <input name="Submit" type="submit" style="display:none;" value="save" onclick="this.form.submited='save';" />
+    <input name="Submit" type="submit" style="display:none;" value="<?php echo __('Save'); ?>" onclick="this.form.submited='save';" />
     <table class='table is-borderless is-narrow'>
         <tr><td colspan="2"><h5><?php  echo _dgettext('amp','General Settings') ?></h5></td></tr>
         <tr>
@@ -201,12 +201,12 @@ function dynroute_show_edit($extdisplay, $nbroptions, $post, $help) {
             <td><a href="#" class="info"><?php echo __("Source type")?><span><?php echo __("Select the source type, you can choose between:<ul><li>MySQL: It queries a MySQL database to retrieve the routing information</li><li>ODBC: It queries an ODBC data source to retrieve the routing information</li></ul>")?></span></a></td>
             <td>
                 <select id="sourcetype" name="sourcetype" onChange="javascript:displaySourceParameters(this, this.selectedIndex)" tabindex="<?php echo ++$tabindex;?>" class="componentSelect">
-                    <option value="none" <?php echo ($dynroute_details['sourcetype'] == 'none' ? 'selected' : '')?>>choose...</option>
+                    <option value="none" <?php echo ($dynroute_details['sourcetype'] == 'none' ? 'selected' : '')?>><?php echo __('choose...'); ?></option>
                     <option value="mysql" <?php echo ($dynroute_details['sourcetype'] == 'mysql' ? 'selected' : '')?>>MySQL</option>
                     <option value="odbc" <?php echo ($dynroute_details['sourcetype'] == 'odbc' ? 'selected' : '')?>>ODBC</option>
                     <option value="url" <?php echo ($dynroute_details['sourcetype'] == 'url' ? 'selected' : '')?>>URL</option>
                     <option value="agi" <?php echo ($dynroute_details['sourcetype'] == 'agi' ? 'selected' : '')?>>AGI</option>
-                    <option value="astvar" <?php echo ($dynroute_details['sourcetype'] == 'astvar' ? 'selected' : '')?>>Asterisk variable</option>
+                    <option value="astvar" <?php echo ($dynroute_details['sourcetype'] == 'astvar' ? 'selected' : '')?>><?php echo __('Asterisk variable'); ?></option>
                 </select>
             </td>
         </tr>
