@@ -59,6 +59,34 @@ foreach (array('Scheme Name', 'Lookup Timeout', 'Sources', 'Enable SPAM Intercep
     check("superfecta.po translates «{$id}»", tr_ok($sf, $id));
 }
 
+/* QA-001: las descripciones de las 65 fuentes de datos (el «?» de cada fuente) pasan por __() y tienen traducción */
+function source_description($file)
+{
+    $t = token_get_all(file_get_contents($file));
+    for ($i = 0, $n = count($t); $i < $n; $i++) {
+        if (!is_array($t[$i]) || $t[$i][0] !== T_VARIABLE || $t[$i][1] !== '$description') continue;
+        $k = $i - 1;
+        while ($k >= 0 && is_array($t[$k]) && $t[$k][0] === T_WHITESPACE) $k--;
+        if (!is_array($t[$k]) || !in_array($t[$k][0], array(T_PUBLIC, T_VAR), true)) continue;   // la propiedad, no los parámetros
+        for ($j = $i + 1; $j < $n && $t[$j] !== '='; $j++);
+        for ($j++; $j < $n && is_array($t[$j]) && $t[$j][0] === T_WHITESPACE; $j++);
+        if (!is_array($t[$j]) || $t[$j][0] !== T_CONSTANT_ENCAPSED_STRING) return null;
+        return eval('return '.$t[$j][1].';');   // literal de cadena del propio repositorio
+    }
+    return null;
+}
+$srcs = glob($root.'/superfecta/sources/source-*.module');
+check('superfecta: the 65 data sources are found', count($srcs) === 65, (string)count($srcs));
+$untr = array();
+foreach ($srcs as $f) {
+    $d = source_description($f);
+    if ($d === null || !isset($sf[$d]) || $sf[$d] === '') $untr[] = basename($f);   // algunas son solo una URL: la traducción puede ser igual
+}
+check('superfecta.po translates every data source description', !$untr, implode(' ', $untr));
+$sp = file_get_contents($root.'/superfecta/sources.php');
+check('superfecta sources.php shows the description through __()',
+    strpos($sp, "preg_replace('/(<a>|<\\/a>)/i', '', __(\$this_source_class->description))") !== false);
+
 /* QA-010 */
 $css = file_get_contents($admin.'/assets/css/mainstyle.css');
 check('mainstyle.css: #footer is anchored to the left edge of #page',
