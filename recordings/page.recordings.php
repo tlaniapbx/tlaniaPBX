@@ -484,7 +484,7 @@ echo "activate_tab($tab);\n";
 
         system("chgrp " . $amp_conf['AMPASTERISKGROUP'] . " " . $destfilename);
         system("chmod g+rw ".$destfilename);
-        $msg = sprintf(__("File %s successfully uploaded"),$_FILES['ivrfile']['name']); 
+        $msg = sprintf(__("File %s successfully uploaded"),htmlspecialchars($_FILES['ivrfile']['name'], ENT_QUOTES, 'UTF-8')); 
         echo "<article class='message is-success'><div class='message-body'>$msg</div></article>";
 
         $rname = rtrim(basename($_FILES['ivrfile']['name'], $suffix), '.');

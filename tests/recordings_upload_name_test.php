@@ -42,7 +42,24 @@ if ($ok) {
 check('the name field value is HTML-escaped',
 	strpos($body, 'name="rname" value="<?php echo htmlspecialchars($rname, ENT_QUOTES, \'UTF-8\'); ?>"') !== false);
 check('the success message is printed once per flow and only the upload block reads $_FILES for it',
-	substr_count($body, "sprintf(__(\"File %s successfully uploaded\"),\$_FILES['ivrfile']['name'])") === 1);
+	substr_count($body, "sprintf(__(\"File %s successfully uploaded\"),htmlspecialchars(\$_FILES['ivrfile']['name'], ENT_QUOTES, 'UTF-8'))") === 1);
+
+// el aviso de la subida, ejecutado con el nombre del archivo: debe escaparse y seguir mostrando el nombre normal
+$ok = preg_match('/^[ \t]*\$msg\s*=\s*sprintf\(__\("File %s successfully uploaded"\),[^\n]*\$_FILES\[\'ivrfile\'\]\[\'name\'\][^\n]*$/m', $body, $msgStmt) === 1;
+check('the upload notice statement exists', $ok);
+if ($ok) {
+	if (!function_exists('__')) { function __($s) { return $s; } }
+	$notice = function ($name) use ($msgStmt) {
+		$_FILES = array('ivrfile' => array('name' => $name));
+		eval($msgStmt[0]);
+		return $msg;
+	};
+	$evil = $notice('<img src=x onerror=alert(1)>.wav');
+	check('the upload notice escapes HTML in the file name',
+		strpos($evil, '<img') === false && strpos($evil, '&lt;img src=x onerror=alert(1)&gt;.wav') !== false, $evil);
+	check('the upload notice still shows a normal file name',
+		$notice('greeting.wav') === 'File greeting.wav successfully uploaded', $notice('greeting.wav'));
+}
 check('the browser-recording message only shows in the fname flow',
 	preg_match('/if\s*\(\s*isset\(\$_GET\[\'fname\'\]\)\s*&&\s*\$rname\s*<>\s*\'\'\s*\)/', $body) === 1);
 
