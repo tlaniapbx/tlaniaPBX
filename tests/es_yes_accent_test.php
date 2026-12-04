@@ -18,13 +18,15 @@ function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : '
 $repo = dirname(__DIR__);
 // only the catalogs git tracks (the local .claude/ worktrees are not part of the repository)
 $files = array();
-exec('git -C '.escapeshellarg($repo).' ls-files -- '.escapeshellarg('*/i18n/es_*/LC_MESSAGES/*.po'), $files, $rc);
+exec('git -C '.escapeshellarg($repo).' ls-files -- '.escapeshellarg('*/i18n/es_*/LC_MESSAGES/*.po').' 2>&1', $files, $rc);
+check('git lists the tracked catalogs', $rc === 0, implode(' ', $files));
+if ($rc !== 0) { $files = array(); }
 $catalogs = 0;
 $bad = array();
 foreach ($files as $rel) {
     $catalogs++;
     $src = file_get_contents($repo.'/'.$rel);
-    if (preg_match_all('/^msgid "([Yy]es)"\nmsgstr "([^"]*)"/m', $src, $m, PREG_SET_ORDER)) {
+    if (preg_match_all('/^msgid "([Yy]es)"\r?\nmsgstr "([^"]*)"/m', $src, $m, PREG_SET_ORDER)) {
         foreach ($m as $hit) {
             if ($hit[2] !== '' && !in_array($hit[2], array('sí', 'Sí'), true)) {
                 $bad[] = $rel.': "'.$hit[1].'" -> "'.$hit[2].'"';
