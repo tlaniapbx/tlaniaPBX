@@ -484,13 +484,14 @@ echo "activate_tab($tab);\n";
 
         system("chgrp " . $amp_conf['AMPASTERISKGROUP'] . " " . $destfilename);
         system("chmod g+rw ".$destfilename);
-        $msg = sprintf(__("File %s successfully uploaded"),$_FILES['ivrfile']['name']); 
+        $msg = sprintf(__("File %s successfully uploaded"),htmlspecialchars($_FILES['ivrfile']['name'], ENT_QUOTES, 'UTF-8')); 
         echo "<article class='message is-success'><div class='message-body'>$msg</div></article>";
 
         $rname = rtrim(basename($_FILES['ivrfile']['name'], $suffix), '.');
     } 
 
-    if(isset($_GET['fname'])) { $rname = $_GET['fname']; } else { $rname=''; }
+    // conservar el nombre tomado del archivo subido; fname llega de la grabación hecha en el navegador
+    if(isset($_GET['fname'])) { $rname = $_GET['fname']; } elseif (!isset($rname)) { $rname = ''; }
 
     $self  = $_SERVER['PHP_SELF'];
     $query = $_SERVER['QUERY_STRING'];
@@ -520,8 +521,9 @@ echo "activate_tab($tab);\n";
 
     <?php
     } else {
-        if($rname<>'') {
-            $msg = sprintf(__("File %s successfully uploaded"),$_FILES['ivrfile']['name']); 
+        // grabación en el navegador (fname): el aviso de la subida directa ya se mostró arriba
+        if (isset($_GET['fname']) && $rname<>'') {
+            $msg = sprintf(__("File %s successfully uploaded"),htmlspecialchars($rname, ENT_QUOTES, 'UTF-8'));
             echo "<article class='message is-success'><div class='message-body'>$msg</div></article>";
     //        echo "<h5>".__("Step ".++$step).": ".__("Name")."</h5>";
         }
@@ -536,7 +538,7 @@ echo "activate_tab($tab);\n";
 <div class="field">
   <label class="label"><?php echo __("Name this Recording")?></label>
   <div class="control">
-    <input autofocus class="input" type="text" name="rname" value="<?php echo $rname; ?>" tabindex="<?php echo ++$tabindex;?>">
+    <input autofocus class="input" type="text" name="rname" value="<?php echo htmlspecialchars($rname, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>">
   </div>
 </div>
 
