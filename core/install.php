@@ -565,7 +565,7 @@ $globals_convert['MIXMON_FORMAT'] = 'wav';
 $globals_convert['DIAL_OPTIONS'] = 'tr';
 $globals_convert['TRUNK_OPTIONS'] = 't';
 $globals_convert['RINGTIMER'] = '15';
-$globals_convert['TONEZONE'] = 'us';
+$globals_convert['TONEZONE'] = 'mx';
 
 // VMX_CONTEXT
 //
@@ -1087,7 +1087,7 @@ if ($res[0]['Type'] == 'varchar(20)') {
 		outn(__("migrated username column to allow for longer usernames"));
 }
 
-function _core_create_update_tonezones($tz = 'us', $commit = true) {
+function _core_create_update_tonezones($tz = 'mx', $commit = true) {
 	global $db, $tlaniapbx_conf;
 
 	$sql = " CREATE TABLE IF NOT EXISTS `indications_zonelist` (
@@ -1123,7 +1123,7 @@ function _core_create_update_tonezones($tz = 'us', $commit = true) {
 	// TONEZONE
 	//
 	$set['value'] = $tz;
-	$set['defaultval'] = 'us';
+	$set['defaultval'] = 'mx';
 	$set['options'] = $zlist;
 	$set['readonly'] = 0;
 	$set['hidden'] = 0;
@@ -1131,7 +1131,7 @@ function _core_create_update_tonezones($tz = 'us', $commit = true) {
 	$set['module'] = '';
 	$set['category'] = 'Dialplan and Operational';
 	$set['name'] = 'Country Indication Tones';
-	$set['description'] = 'Choose the country tonezone that you would like Asterisk to use when creating the different standard telephony tones such as ringing, busy, congetstion, etc.';
+	$set['description'] = "Choose the country tonezone that you would like Asterisk to use when creating the different standard telephony tones such as dial tone, ringing, busy, congestion, etc. Tlania PBX uses 'mx' (Mexico) by default. To use the United States tones, open Advanced Settings, choose 'us' (United States / North America) or another country in Country Indication Tones, then save and click Apply Config.";
 	$set['type'] = CONF_TYPE_FSELECT;
 	$tlaniapbx_conf->define_conf_setting('TONEZONE',$set,$commit);
 	unset($zlist);
