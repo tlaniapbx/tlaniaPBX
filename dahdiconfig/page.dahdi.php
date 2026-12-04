@@ -1,4 +1,14 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: the write disclaimer warns that the tlania-dahdi package (DKMS) is needed.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 if (isset($_POST['reloaddahdi'])) {
@@ -184,6 +194,9 @@ if ($dahdi_cards->hdwr_changes()) {
         <br />
         <br />
         <?php echo __('This module should never be used alongside "dahdi_genconfig". Using "dahdi_genconfig" and this module at the same time can have unexpected consequences.')?>
+        <br />
+        <br />
+        <strong><?php echo __('This module needs the tlania-dahdi package (DAHDi kernel modules built with DKMS). The tlania-dahdi service also uses chan_dahdi.conf and system.conf: enabling writing here overwrites them.')?></strong>
         <br />
         <br />
         <?php echo __("Because of this the module's configuration file write ability is disabled by default. You can enable it in this window or you can later enable it under Advanced Settings")?>

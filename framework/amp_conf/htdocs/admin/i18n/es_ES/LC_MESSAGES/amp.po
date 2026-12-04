@@ -3514,6 +3514,11 @@ msgstr "Cargar módulo"
 msgid "Upload modules"
 msgstr "Cargar módulos"
 
+msgid "Online module updates are disabled: modules are updated with apt."
+msgstr ""
+"La actualización de módulos en línea está desactivada: los módulos se "
+"actualizan con apt."
+
 msgid ""
 "Upload patterns from a CSV file replacing existing entries. If there are no "
 "headers then the file must have 3 columns of patterns in the same order as "
