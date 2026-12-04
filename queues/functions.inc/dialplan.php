@@ -564,8 +564,8 @@ function queues_get_config($engine) {
 			// debe entregarse el agente. Todas las llamadas de cola llegan aquí; esto decide si deben ir directo a from-internal
 			// o indirectamente por from-queue-exten-only para atrapar llamadas a extensiones y evitar su follow-me, etc.
 			//
-			$ext->add('from-queue', '_.', '', new ext_setvar('QAGENT','${EXTEN}'));
-			$ext->add('from-queue', '_.', '', new ext_goto('1','${NODEST}'));
+			$ext->add('from-queue', '_[!-~]!', '', new ext_setvar('QAGENT','${EXTEN}'));
+			$ext->add('from-queue', '_[!-~]!', '', new ext_goto('1','${NODEST}'));
 
 			$ext->addInclude($from_queue_exten_internal,$from_queue_exten_only);
 			$ext->addInclude($from_queue_exten_internal,'from-internal');
