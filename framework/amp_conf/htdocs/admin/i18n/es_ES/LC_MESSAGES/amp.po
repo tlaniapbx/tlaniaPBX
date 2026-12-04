@@ -2074,6 +2074,13 @@ msgstr "Identificador de llamada saliente inválido"
 msgid "Invalid Trunk Name entered"
 msgstr "Nombre de línea troncal no válido"
 
+msgid ""
+"Enter the trunk name in the PJSIP Settings section (it is the internal PJSIP "
+"name of the trunk)"
+msgstr ""
+"Escriba el nombre de la troncal en la sección Configuración PJSIP (es el "
+"nombre interno PJSIP de la troncal)"
+
 msgid "Invalid Username or Password"
 msgstr "Nombre de usuario o contraseña inválido"
 
