@@ -15,7 +15,9 @@
  * - QA-015 / QA-016: textos sueltos en inglés («Submit Changes», «save», «choose...», «CallerID Name»,
  *   «No objects found.») y la lista de estados de customerdb solo tenía EE. UU. y Australia.
  * - QA-017: los contextos de fábrica de customcontexts se guardan en inglés al instalar; se traducen al mostrarse.
- * - QA-020: en el tema oscuro los encabezados de phpinfo (fondo lila fijo) heredaban texto claro.
+ * - QA-020: la página PHP Info (en inglés, con rutas y variables del servidor) estaba en el menú PBX. Decisión
+ *   del propietario (2026-12-04): quitarla del menú. module.xml ya no declara <menuitems>; sin elemento de menú,
+ *   config.php responde «noaccess» a display=phpinfo. La versión sube para que install_amp la reinstale al actualizar.
  * - QA-021: fax.js usaba el atajo .click(fn), obsoleto en jQuery 3 (aviso JQMIGRATE en la consola).
  *
  * Usage: php tests/pbx_qa_ui_test.php   (exit 1 on any FAIL)
@@ -121,9 +123,19 @@ $ccpo = es_po('customcontexts');
 foreach (array('Default Internal Context', 'Internal Dialplan', 'Outbound Routes') as $id) check("customcontexts.po translates «{$id}»", tr_ok($ccpo, $id));
 
 /* QA-020 */
-$pcss = file_get_contents($root.'/phpinfo/assets/css/phpinfo.css');
-check('phpinfo.css: the lilac header rows force dark text over the theme',
-    preg_match('/html\[data-tlania-theme\] #phpinfo \.h :is\(th, td, h1, a\)[^{]*\{[^}]*color:\s*#000000 !important/', $pcss) === 1);
+$px = simplexml_load_file($root.'/phpinfo/module.xml');
+check('phpinfo module.xml: no <menuitems>, so no menu entry and no display=phpinfo page', $px !== false && !isset($px->menuitems));
+check('phpinfo module.xml: version bumped so upgrades reinstall it without the menu entry',
+    $px !== false && version_compare((string)$px->version, '2.12.0.0', '>'), $px !== false ? (string)$px->version : '');
+$links = array();
+foreach (array_merge(glob($root.'/*/*.php') ?: array(), glob($root.'/*/views/*.php') ?: array(), glob($admin.'/views/*.php') ?: array()) as $f) {
+    if (strpos($f, $root.'/tests/') === 0) continue;
+    if (strpos(file_get_contents($f), 'display=phpinfo') !== false) $links[] = substr($f, strlen($root) + 1);
+}
+check('no PBX page links to display=phpinfo', !$links, implode(' ', $links));
+$cfg = file_get_contents($admin.'/config.php');
+check('config.php still answers noaccess for a display without a menu item (previous behavior)',
+    strpos($cfg, "if (\$cur_menuitem === null && !in_array(\$display, array('noauth', 'badrefer','noaccess',''))) {") !== false);
 
 /* QA-021 */
 $fax = file_get_contents($root.'/fax/assets/js/fax.js');

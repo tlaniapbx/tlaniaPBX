@@ -19,8 +19,3 @@
 #phpinfo img {float: right; border: 0px;}
 #phpinfo hr {width: 600px; background-color: #cccccc; border: 0px; height: 1px; color: #000000;   margin-left:0;  text-align:left;}
 #phpinfo h2 {}
-/* Tema de Tlania: las filas de encabezado (.h, fondo lila fijo) y las celdas .e/.v (fondo claro fijo) mantienen
-   texto oscuro también en el tema oscuro, que de otro modo les da el color claro del texto del tema.
-   Se excluyen los elementos con estilo propio (las muestras de color de highlight.*). */
-html[data-tlania-theme] #phpinfo .h :is(th, td, h1, a):not([style]),
-html[data-tlania-theme] #phpinfo :is(.e, .v, .vr):not([style]) { color: #000000 !important; }
