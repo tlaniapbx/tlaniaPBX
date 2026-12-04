@@ -40,7 +40,8 @@ $html .= '<link rel="stylesheet" href="assets/css/bulma-tooltip.min.css">';
 $html .= '<link rel="stylesheet" href="assets/css/bulma-checkbox.css">';
 $html .= '<link rel="stylesheet" href="assets/css/bulma-switch.min.css">';
 $html .= '<link rel="stylesheet" href="assets/css/animate.min.css">';
-$html .= '<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet"/>';
+// Font Awesome local: lo instala tlania-framework en /var/www/html/libs/font-icons (sin peticiones a internet)
+$html .= '<link href="../libs/font-icons/font-awesome/css/font-awesome.min.css" rel="stylesheet"/>';
 
 //css
 $mainstyle_css      = $amp_conf['BRAND_CSS_ALT_MAINSTYLE'] 
@@ -50,11 +51,8 @@ $framework_css = ($amp_conf['DISABLE_CSS_AUTOGEN'] || !file_exists($amp_conf['ma
 $css_ver = '.' . filectime($framework_css);
 $html .= '<link href="' . $framework_css.$version_tag.$css_ver . '" rel="stylesheet" type="text/css">';
 
-$html.= '
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans&display=swap" rel="stylesheet">
-';
+// Sin fuentes de Google: mainstyle.css trae una lista de respaldo (Helvetica, Arial...) y el tema de Tlania
+// inyecta sus propias fuentes locales en este marco.
 
 $html .= '<link href="assets/css/chosen.css" rel="stylesheet" type="text/css"/>';
 

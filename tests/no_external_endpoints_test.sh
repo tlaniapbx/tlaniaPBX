@@ -6,6 +6,8 @@
 # Compuerta: ningún archivo distribuido puede apuntar a los servidores del origen
 # (issabel.org, issabel.com, issabel.guru) ni a servicios de terceros que el código llegó a
 # consultar (ipwhois.app) o a promocionar (patreon.com). Un servidor de Tlania no debe enviar datos a terceros (phone-home).
+# Tampoco puede cargar tipografías ni iconos desde CDN públicos (maxcdn/stackpath bootstrapcdn.com, fonts.googleapis.com,
+# fonts.gstatic.com): una central puede no tener salida a internet y no debe avisar a terceros (PBZ-002).
 # El mismo archivo existe en todos los repositorios de componentes de Tlania.
 #
 # Se permite de forma intencional: los bloques de comentarios de encabezado de licencia o copyright (el primer bloque
@@ -20,7 +22,7 @@ set -uo pipefail
 root=${1:-$(cd "$(dirname "$0")/.." && pwd)}
 cd "$root" || { echo "FAIL: cannot enter $root"; exit 2; }
 self=tests/no_external_endpoints_test.sh
-pat='issabel\.(org|com|guru)|ipwhois\.app|patreon\.com'
+pat='issabel\.(org|com|guru)|ipwhois\.app|patreon\.com|bootstrapcdn\.com|fonts\.(googleapis|gstatic)\.com'
 
 list_files() {
     if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -94,5 +96,5 @@ if [ "$found" -eq 0 ]; then
     echo "PASS: no upstream or third-party endpoint outside the allowlist"
     exit 0
 fi
-echo "FAIL: $found line(s) reference issabel.org/.com/.guru, ipwhois.app or patreon.com"
+echo "FAIL: $found line(s) reference issabel.org/.com/.guru, ipwhois.app, patreon.com or a public font/icon CDN"
 exit 1
