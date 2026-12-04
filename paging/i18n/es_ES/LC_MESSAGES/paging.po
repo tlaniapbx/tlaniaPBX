@@ -173,7 +173,7 @@ msgid "No"
 msgstr ""
 
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "Whisper"
 msgstr "Susurro"

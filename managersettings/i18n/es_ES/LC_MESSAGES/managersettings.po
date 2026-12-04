@@ -156,7 +156,7 @@ msgid "Submit Changes"
 msgstr "Guardar Cambios"
 
 msgid "yes"
-msgstr "si"
+msgstr "sí"
 
 msgid "no"
 msgstr "no"

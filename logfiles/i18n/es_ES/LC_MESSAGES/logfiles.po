@@ -91,7 +91,7 @@ msgid "Timestamp: Rename the logfiles using a timestamp instead of a sequence nu
 msgstr "Marca de Tiempo: Renombrar archivos rotados usando una marca de tiempo en lugar de un número secuencial al ejecutar la orden \"logger rotate\"."
 
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "No"
 msgstr "No"
@@ -103,7 +103,7 @@ msgid "file path/name"
 msgstr "ruta/nombre"
 
 msgid "On"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "Off"
 msgstr "No"

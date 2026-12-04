@@ -309,7 +309,7 @@ msgstr ""
 "entonces se enviará directamente al destino especificado abajo."
 
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "No"
 msgstr "No"

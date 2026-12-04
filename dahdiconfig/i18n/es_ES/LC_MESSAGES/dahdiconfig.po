@@ -1959,7 +1959,7 @@ msgstr "Yemen"
 #: views/dahdi_global_settings.php:154 views/dahdi_global_settings.php:165
 #: views/dahdi_global_settings.php:189
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 #: page.dahdi.php:40
 msgid ""

@@ -4625,7 +4625,7 @@ msgid "no"
 msgstr "no"
 
 msgid "yes"
-msgstr "si"
+msgstr "sí"
 
 msgid "System Setup"
 msgstr "Configuración del Sistema"

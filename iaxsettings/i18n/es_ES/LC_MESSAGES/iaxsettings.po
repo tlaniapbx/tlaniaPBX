@@ -210,7 +210,7 @@ msgstr ""
 "flujo."
 
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "No"
 msgstr "No"
