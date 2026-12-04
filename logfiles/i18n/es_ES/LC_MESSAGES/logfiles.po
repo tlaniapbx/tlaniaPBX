@@ -103,7 +103,7 @@ msgid "file path/name"
 msgstr "ruta/nombre"
 
 msgid "On"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "Off"
 msgstr "No"
