@@ -10,7 +10,8 @@ dentro del equipo), como `admin`:
   masiva, QR, voicemail, monitoreo, conferencias, CLI, editor de archivos,
   grabaciones) y my_extension.
 - **B:** reports, security (+portknock, geoip), agenda, email_admin (+packetbl),
-  endpointconfig2, storage, extras, prosody-auth y tlania-control-panel.
+  endpointconfig2, storage, extras (sin Meet, retirado en EXT-001), prosody-auth y
+  tlania-control-panel.
 
 Cada petición falla con un código HTTP inesperado, el formulario de login, texto de
 error PHP/SQL o líneas nuevas de error en los logs de PHP-FPM, Apache o tlaniaPBX.
@@ -266,7 +267,7 @@ antes), B 459/459, SELinux sin rechazos nuevos.
 | Agenda: un contacto privado cambiaba el nombre de llamada entrante de todos | agenda 5.0.0-11 |
 | DHCP "solo teléfonos" sin prefijos MAC válidos abría el rango a todos | system 5.0.0-19: se rechaza (solo prueba unitaria: un DHCP real en la red de la oficina no es seguro) |
 | Token CSRF de escritura en la URL de los flujos de eventos | endpointconfig2 5.0.0-15: token propio derivado (HMAC), solo de lectura |
-| Meet sin límite de invitaciones | extras 5.0.0-4: 100 destinatarios por usuario y hora |
+| Meet sin límite de invitaciones | extras 5.0.0-4: 100 destinatarios por usuario y hora. Nota posterior: Tlania Meet se retiró de esta versión (EXT-001); tlania-extras quedó como paquete de transición que quita el menú y los archivos al actualizar |
 | Cisco phonesrv: `name` sin escapar en el XML | Sin cambio: todo recurso exige `name` = `SEP` + 12 hex (`_checkSEP`) |
 | Reportes: Top 10 de cualquier extensión | Sin cambio: el módulo es solo para administradores y su listado ya muestra todas las extensiones |
 
