@@ -15,7 +15,7 @@ $return_ivr      = isset($_POST['return_ivr'])      ? $_POST['return_ivr']      
 $noanswer        = isset($_POST['noanswer'])        ? $_POST['noanswer']        : 0;
 $post_dest       = isset($_POST['post_dest'])       ? $_POST['post_dest']       : '';
 $repeat_msg      = isset($_POST['repeat_msg'])      ? $_POST['repeat_msg']      : '';
-$tts_lang        = isset($_POST['tts_lang'])        ? $_POST['tts_lang']        : '';
+$tts_lang        = isset($_POST['tts_lang'])        ? $_POST['tts_lang']        : 'es-ES';
 $tts_text        = isset($_POST['tts_text'])        ? $_POST['tts_text']        : '';
 
 if (isset($_POST['goto0']) && $_POST['goto0']) {
