@@ -152,7 +152,7 @@ else {
 
 }
 
-echo "<form name=\"addNew\" action=\"".$_SERVER['PHP_SELF']."\" method=\"post\" onsubmit=\"return addNew_onsubmit();\">";
+echo "<form name=\"addNew\" action=\"".htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')."\" method=\"post\" onsubmit=\"return addNew_onsubmit();\">";
 echo "<input type=hidden name=type value='tool'>\n";
 echo "<input type=hidden name=extdisplay value=\"".$esc($extdisplay)."\">\n";
 echo "<input type=hidden name=action value=\"";

@@ -473,7 +473,7 @@ if (isset($amp_conf['EXTENSION_LIST_RINGGROUPS']) && $amp_conf['EXTENSION_LIST_R
 		
 			$ringgroup_count = 0;
 			foreach($results as $result) {
-				$addURL = $_SERVER['PHP_SELF'].'?display=ringgroups&extdisplay='.$result['grpnum'];
+				$addURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=ringgroups&extdisplay='.$result['grpnum'];
 				$ringgroup_icon = 'images/email_edit.png';
 				$ringgroup_label = $result['grpnum']." ".$result['description'];
 				$ringgroup_label = '&nbsp;<span>

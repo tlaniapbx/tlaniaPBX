@@ -28,7 +28,7 @@ switch ($action) {
 <?php
 
     echo "<h2>".__("Restart Phones")."</h2>";
-	echo "<form name='restart' action='".$_SERVER['PHP_SELF']."' method='post'>\n";
+	echo "<form name='restart' action='".htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')."' method='post'>\n";
 	echo "<input type='hidden' name='action' value='restart'>\n";
 	echo "<input type='hidden' name='display' value='".htmlspecialchars($display, ENT_QUOTES)."'>\n";
 

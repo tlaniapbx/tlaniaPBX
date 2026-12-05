@@ -283,7 +283,7 @@ if ($extdisplay != '') {
 
 
 ?>
-    <form class="popover-form" id="mainform" autocomplete="off" name="editQ" action="<?php echo $_SERVER['PHP_SELF'] ?>" method="post" onsubmit="return checkQ(editQ);">
+    <form class="popover-form" id="mainform" autocomplete="off" name="editQ" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') ?>" method="post" onsubmit="return checkQ(editQ);">
     <input type="hidden" name="display" value="<?php echo $dispnum?>">
     <input type="hidden" name="action" value="<?php echo (($extdisplay != '') ? 'edit' : 'add') ?>">
 <?php if ($extdisplay != ''){ ?>
