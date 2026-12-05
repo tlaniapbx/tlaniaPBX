@@ -47,7 +47,7 @@ if ($closed) {
 $initial = preg_match('/async function initial_rnav\(\)\s*\{(.*?)\n\}/s', $js, $i) === 1 ? $i[1] : '';
 check('initial_rnav() exists', $initial !== '');
 check('initial_rnav() reserves the space only when a panel exists and is open',
-    preg_match("/toggleClass\('rnav-open',\s*\\$\('\.rnav'\)\.length\s*>\s*0\s*&&\s*localStorage\.getItem\('rnav'\)\s*==\s*'open'\)/", $initial) === 1);
+    preg_match("/toggleClass\('rnav-open',\s*\\$\('\.rnav'\)\.length\s*>\s*0\s*&&\s*(?:localStorage\.getItem\('rnav'\)|rnavState)\s*==\s*'open'\)/", $initial) === 1);
 check('the popover branch (panel hidden) never reserves the space',
     preg_match("/if\(ispopover==true\)\s*\{(.*?)return;/s", $initial, $pop) === 1 && strpos($pop[1], "removeClass('rnav-open')") !== false);
 

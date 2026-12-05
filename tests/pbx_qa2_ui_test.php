@@ -143,8 +143,10 @@ check('mainstyle.css: wide screens still reserve the panel width (unchanged rule
 $initial = preg_match('/async function initial_rnav\(\)\s*\{(.*?)\n\}/s', $js, $i) === 1 ? $i[1] : '';
 $pos_narrow = strpos($initial, "window.matchMedia('(max-width: 768px)').matches");
 $pos_toggle = strpos($initial, "toggleClass('rnav-open'");
-check('initial_rnav(): on narrow screens the panel starts folded', $pos_narrow !== false
-    && preg_match("/if\s*\(window\.matchMedia\('\(max-width: 768px\)'\)\.matches\)\s*\{\s*localStorage\.setItem\('rnav','closed'\);\s*\}/", $initial) === 1);
+check('initial_rnav(): on narrow screens the panel starts folded for this view only', $pos_narrow !== false
+    && preg_match("/var rnavState = window\\.matchMedia\\('\\(max-width: 768px\\)'\\)\\.matches \\? 'closed' : localStorage\\.getItem\\('rnav'\\);/", $initial) === 1);
+check('initial_rnav(): a phone visit does not overwrite the stored desktop preference', strpos($initial, "localStorage.setItem('rnav','closed')") === false);
+check('initial_rnav(): the panel state applied comes from rnavState', substr_count($initial, "rnavState == 'open'") === 2 && strpos($initial, "localStorage.getItem('rnav')=='open'") === false);
 check('initial_rnav(): the narrow-screen fold happens before the panel state is applied', $pos_narrow !== false && $pos_toggle !== false && $pos_narrow < $pos_toggle);
 check('initial_rnav(): wide screens keep the stored state (default open)', strpos($initial, "if(localStorage.getItem('rnav')==null) {\n        localStorage.setItem('rnav','open');") !== false);
 
