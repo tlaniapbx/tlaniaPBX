@@ -18,8 +18,9 @@
  * y __() ahí y luego en amp.po. Un módulo recibe su catálogo es_ES completo de una vez: uno parcial
  * ocultaría las traducciones de amp.po a sus llamadas _(). La traducción conserva las conversiones
  * de printf del msgid en el mismo orden, y cada catálogo compila con "msgfmt -c". Los comentarios
- * PHP se ignoran. El nombre de menú de cada módulo (module.xml <menuitems>) también debe estar
- * traducido en su catálogo o en amp.po (salvo los de $MENU_PENDING).
+ * PHP se ignoran. Además, en todos los módulos (no solo los de la lista), cada nombre de menú de
+ * module.xml <menuitems> debe estar traducido en el catálogo es_ES del módulo o en amp.po, salvo los
+ * nombres de producto de $MENU_KEPT.
  *
  * Uso: php tests/modules_i18n_test.php   (termina con código 1 si hay algún FAIL)
  */
@@ -57,9 +58,8 @@ $PAGES = array(
     'fax'           => array('page.fax.php', 'functions.inc.php'),
 );
 $amp = "$top/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po";
-/* módulos cuyo nombre de menú aún no se comprueba: digium_phones no se instala por omisión y
-   superfecta tiene cambios abiertos en otra rama */
-$MENU_PENDING = array('digium_phones', 'superfecta');
+/* nombres de menú que se muestran tal cual en español (nombres de producto) */
+$MENU_KEPT = array('QueueMetrics');
 
 
 function po_unquote($s)
@@ -141,16 +141,6 @@ foreach ($PAGES as $mod => $globs) {
     check("$mod: Spanish catalog exists", is_file($po));
     if (!is_file($po)) continue;
     $own = po_entries($po);
-    /* el nombre del elemento de menú (module.xml <menuitems>) se muestra con
-       modgettext::_(ucwords($name), $mod): catálogo del módulo y luego amp.po (views/menu.php) */
-    $xml = is_file("$top/$mod/module.xml") ? simplexml_load_file("$top/$mod/module.xml") : FALSE;
-    if ($xml !== FALSE && isset($xml->menuitems) && !in_array($mod, $MENU_PENDING, TRUE)) {
-        foreach ($xml->menuitems->children() as $item) {
-            $name = ucwords((string)$item);
-            $checked++;
-            check("$mod: es_ES translation of the menu name '$name'", isset($own[$name]) || isset($ampE[$name]), 'module.xml');
-        }
-    }
     $files = array();
     foreach ($globs as $g) $files = array_merge($files, glob("$top/$mod/$g") ?: array());
     check("$mod: page files found", count($files) > 0);
@@ -178,6 +168,23 @@ foreach ($PAGES as $mod => $globs) {
         exec(escapeshellarg($msgfmt).' -c -o '.escapeshellarg($mo).' '.escapeshellarg($po).' 2>&1', $out, $rc);
         @unlink($mo);
         check('msgfmt -c '.basename($po)." ($mod)", $rc === 0, implode("\n", $out));
+    }
+}
+
+/* nombres de menú: views/menu.php los muestra con modgettext::_(ucwords($name), $mod), que busca en el
+   catálogo del módulo y luego en amp.po */
+foreach (glob("$top/*/module.xml") as $mx) {
+    $mod = basename(dirname($mx));
+    $xml = simplexml_load_file($mx);
+    check("$mod: module.xml is well-formed", $xml !== FALSE);
+    if ($xml === FALSE || !isset($xml->menuitems)) continue;
+    $po = "$top/$mod/i18n/es_ES/LC_MESSAGES/$mod.po";
+    $own = is_file($po) ? po_entries($po) : array();
+    foreach ($xml->menuitems->children() as $item) {
+        $name = ucwords((string)$item);
+        $checked++;
+        check("$mod: es_ES translation of the menu name '$name'",
+            isset($own[$name]) || isset($ampE[$name]) || in_array($name, $MENU_KEPT, TRUE), 'module.xml');
     }
 }
 

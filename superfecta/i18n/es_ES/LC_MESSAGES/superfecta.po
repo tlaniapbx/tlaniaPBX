@@ -37,6 +37,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 #: functions.inc.php:17
+#: module.xml (nombre del módulo y del menú)
+msgid "CID Superfecta"
+msgstr "Superfecta CID"
+
 msgid "Enable CID Superfecta"
 msgstr "Habilitar Superfecta CID"
 
@@ -58,9 +62,6 @@ msgstr "Búsqueda CID Superfecta"
 
 #~ msgid "Admin"
 #~ msgstr "Administrador"
-
-#~ msgid "CID Superfecta"
-#~ msgstr "Superfecta CID"
 
 #~ msgid ""
 #~ "Provides simultaneous use of, and complete control over multiple caller "

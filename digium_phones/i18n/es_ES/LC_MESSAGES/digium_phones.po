@@ -36,6 +36,10 @@ msgstr ""
 "Language: es_ES\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
+#: module.xml (nombre del módulo y del menú)
+msgid "Digium Phones"
+msgstr "Teléfonos Digium"
+
 msgid "Error opening %s for reading"
 msgstr "No se pudo abrir %s para leerlo"
 
