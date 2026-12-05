@@ -251,8 +251,22 @@ function digium_phones_configprocess() {
 		$extdisplay = $ext;
 	}
 
+	// La barra de acciones envía action=delete al eliminar la extensión: se borran sus ajustes en
+	// lugar de reescribirlos con los valores del formulario; en otra página no se escribe nada.
+	if ($action == 'delete' && ($display == 'extensions' || $display == 'users')) {
+		$action = 'del';
+	} elseif ($action == 'delete') {
+		return true;
+	}
+
 	require_once dirname(__FILE__).'/classes/digium_phones.php';
 	$digium_phones = new digium_phones();
+
+	if ($action == 'del') {
+		// update_extension_settings() borra las filas de la extensión y sin ajustes no inserta ninguna.
+		$digium_phones->update_extension_settings(array('extension' => $extdisplay, 'settings' => array()));
+		return true;
+	}
 
 	$line = $digium_phones->get_extension_settings($extdisplay);
 	if ($line == null) {

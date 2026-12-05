@@ -162,6 +162,10 @@ function fax_configprocess() {
     $faxenabled    = isset($_REQUEST['faxenabled'])?$_REQUEST['faxenabled']:null;
     $faxemail    = isset($_REQUEST['faxemail'])?$_REQUEST['faxemail']:null;
     $faxattachformat= isset($_REQUEST['faxattachformat'])?$_REQUEST['faxattachformat']:null;
+    // La barra de acciones envía action=delete al eliminar la extensión.
+    if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'users')) {
+        $action = 'del';
+    }
     switch ($action) {
         case 'edit':
             fax_save_user($ext,$faxenabled,$faxemail,$faxattachformat);
