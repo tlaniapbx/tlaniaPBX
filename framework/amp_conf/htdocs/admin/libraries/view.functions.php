@@ -315,13 +315,15 @@ function _redirect_standard_helper($args) {
 /** Ruta del script para la cabecera Location de redirect_standard().
  * PHP_SELF incluye la ruta adicional (PATH_INFO) que escribe el navegador. La URL va en una
  * cabecera, no en HTML: no se escapa para HTML, pero se descarta si trae caracteres de
- * control (CR/LF, NUL) o empieza con «//» (URL relativa al esquema, que apuntaría a otro
- * servidor). En ese caso se usa SCRIPT_NAME, que no incluye la ruta adicional.
+ * control (CR/LF, NUL) o una barra invertida, si no empieza con «/» o si empieza con «//»
+ * (URL relativa al esquema, que apuntaría a otro servidor; los navegadores leen «\» como
+ * «/»). En ese caso se usa SCRIPT_NAME, que no incluye la ruta adicional.
  */
 function _redirect_self_path() {
     foreach (array('PHP_SELF', 'SCRIPT_NAME') as $key) {
         $path = isset($_SERVER[$key]) ? (string) $_SERVER[$key] : '';
-        if ($path !== '' && !preg_match('/[\x00-\x1F\x7F]/', $path) && strpos($path, '//') !== 0) {
+        if (strpos($path, '/') === 0 && strpos($path, '//') !== 0
+            && !preg_match('/[\x00-\x1F\x7F\\\\]/', $path)) {
             return $path;
         }
     }

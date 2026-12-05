@@ -118,10 +118,13 @@ function check_hostile($name, $html, $tag, $attr, $count, $self) {
 }
 
 /* --- component::generateconfigpage(): action por omisión de los formularios gui_* --- */
-function render_form($self) {
+function render_form($self, $form_action = null) {
 	global $CC;
 	$_SERVER['PHP_SELF'] = $self;
 	$CC = $c = new component('trunks');
+	if ($form_action !== null) {
+		$c->_opts['form_action'] = $form_action;
+	}
 	$c->addguielem('_top', new gui_hidden('x', '1'));
 	$html = $c->generateconfigpage('');
 	$lines = explode("\n", $html);
@@ -137,6 +140,18 @@ foreach ($hostiles as $k => $self) {
 }
 check('gui form action: plain PHP_SELF output unchanged', render_form($plain) ===
 	'<form class="popover-form checksubmit" data-target="frm_trunks" name="frm_trunks" id="frm_trunks" action="/admin/config.php" method="post" onsubmit="return frm_trunks_onsubmit(this);">');
+
+/* La opción form_action (ningún módulo la usa hoy) recibe una URL, no HTML: también se escapa. */
+foreach ($hostiles as $k => $action) {
+	$html = render_form($plain, $action);
+	$extra = array();
+	$values = html_attrs($html, 'form', 'action', $extra);
+	check("gui form_action option ($k): hostile value stays inside the action attribute",
+		count($values) === 1 && $values[0] === $action, $html);
+	check("gui form_action option ($k): value adds no element or event attribute", $extra === array(), implode(',', $extra));
+}
+check('gui form_action option: plain URL with a query string renders with &amp;',
+	strpos(render_form($plain, 'config.php?display=trunks&tech=SIP'), ' action="config.php?display=trunks&amp;tech=SIP" ') !== false);
 
 /* --- framework_include_css() y framework_include_js() --- */
 $scratch = sys_get_temp_dir().'/fw_php_self_'.getmypid();
@@ -232,7 +247,8 @@ foreach ($hostiles as $k => $self) {
 		redirect_url($self, $req) === $self.'?type=setup&display=trunks');
 }
 foreach (array('crlf' => "/admin/config.php/x\r\nSet-Cookie: a=1", 'lf' => "/admin/config.php/x\nX: 1",
-	'nul' => "/admin/config.php/x\0y", 'scheme-relative' => '//evil.example/x') as $k => $self) {
+	'nul' => "/admin/config.php/x\0y", 'scheme-relative' => '//evil.example/x',
+	'backslash' => '/\\evil.com/x', 'backslash inside' => '/admin/config.php/a\\b', 'relative' => 'evil/x', 'empty' => '') as $k => $self) {
 	$url = redirect_url($self, $req);
 	check("redirect url ($k): falls back to SCRIPT_NAME", $url === '/admin/config.php?type=setup&display=trunks', var_export($url, true));
 }
