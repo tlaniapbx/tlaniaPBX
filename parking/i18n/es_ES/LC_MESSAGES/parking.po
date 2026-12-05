@@ -394,3 +394,6 @@ msgstr "Pistas de parqueo"
 #: views/lot.php
 msgid "Delete Parking Lot"
 msgstr "Eliminar lote de parqueo"
+
+msgid "Default Lot"
+msgstr "Lote predeterminado"

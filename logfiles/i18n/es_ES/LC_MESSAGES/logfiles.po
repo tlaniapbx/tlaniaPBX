@@ -49,7 +49,7 @@ msgid "General Settings"
 msgstr "Configuraciones Generales"
 
 msgid "Date Format"
-msgstr "Formato de Fecha"
+msgstr "Formato de fecha"
 
 msgid "Log rotation"
 msgstr "Rotación de archivos"

@@ -86,7 +86,7 @@ msgstr "Configuración de Festival"
 
 #: page.phpagiconf.php:78
 msgid "Hostname of the server"
-msgstr "Nombre del server"
+msgstr "Nombre del servidor"
 
 #: page.phpagiconf.php:78
 msgid "Hostname of this server."
