@@ -660,10 +660,12 @@ body.rnav-open #page_body {
     height:100%;
 }
 
+/* Los textos largos del panel pasan a la línea siguiente en lugar de cortarse (275 px de ancho) */
 .rnav li {
     list-style:none;
     margin: 2px 0 2px 0;
-    white-space:nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 /* Los enlaces de la barra lateral */
