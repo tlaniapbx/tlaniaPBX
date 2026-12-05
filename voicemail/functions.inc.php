@@ -812,9 +812,15 @@ function voicemail_mailbox_remove($mbox) {
 
     foreach ($vmcontexts as $vmcontext) {
         if(isset($uservm[$vmcontext][$mbox])){
+            // Tlania: se llama en cada borrado de extensión; la ruta va escapada para el shell y un
+            // nombre vacío, con «/» o que empiece con «.» nunca se borra
+            if ((string)$mbox === '' || strpbrk((string)$mbox, '/\\') !== false || $mbox[0] === '.') {
+                $return = false;
+                continue;
+            }
 
             $vm_dir = $amp_conf['ASTSPOOLDIR']."/voicemail/$vmcontext/$mbox";
-            exec("rm -rf $vm_dir",$output,$ret);
+            exec("rm -rf ".escapeshellarg($vm_dir),$output,$ret);
             if ($ret) {
                 $return = false;
                 $text   = sprintf(__("Failed to delete vmbox: %s@%s"),$mbox, $vmcontext);
