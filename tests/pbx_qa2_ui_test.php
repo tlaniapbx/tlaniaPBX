@@ -1,0 +1,152 @@
+<?php
+/*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
+ * Contraste y ventana angosta en las páginas PBX (/admin), segunda ronda de QA (2026-12-04):
+ * - NUEVA-5: Información de Asterisk pintaba los valores en cero con color:#000000 en línea (negro sobre el
+ *   fondo oscuro, 1.4:1). Ahora heredan el color del texto; los valores en rojo usan --tl-danger.
+ * - NUEVA-6: el aviso «DAHDi is DISABLED for writing» era rojo puro en línea (3.7:1 en oscuro); usa --tl-danger.
+ * - NUEVA-7: el botón «Añadir» del panel lateral llevaba is-small, la regla «.rnav a» le quitaba el relleno
+ *   y, deshabilitado (en la página de alta), Bulma lo dejaba a media opacidad (cerca de 2:1).
+ * - NUEVA-10 (Superfecta): las fuentes deshabilitadas (.xdisabled) eran #999 sobre blanco (2.85:1).
+ * - REGRESIÓN-4: a 390 px el panel lateral se abría encima del formulario y el contenido reservaba 275 px;
+ *   19 páginas desbordaban por anchos mínimos (div.content 490 px) y tablas o campos anchos.
+ *
+ * Los colores del tema salen de tania-tokens.css (tlania-framework). Si el repositorio hermano no está
+ * (TLANIA_FRAMEWORK_DIR o ../tlania-framework), los cálculos de contraste con el tema se omiten (SKIP).
+ *
+ * Usage: php tests/pbx_qa2_ui_test.php   (exit 1 on any FAIL)
+ */
+$fails = 0;
+function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n"; if (!$ok) $fails++; }
+
+$root  = dirname(__DIR__);
+$admin = $root.'/framework/amp_conf/htdocs/admin';
+$css   = file_get_contents("$admin/assets/css/mainstyle.css");
+$js    = file_get_contents("$admin/assets/js/pbxlib.js");
+
+/* ---------- contraste WCAG ---------- */
+function rgb($hex)
+{
+    $h = ltrim(trim($hex), '#');
+    if (strlen($h) === 3) $h = $h[0].$h[0].$h[1].$h[1].$h[2].$h[2];
+    return array(hexdec(substr($h, 0, 2)), hexdec(substr($h, 2, 2)), hexdec(substr($h, 4, 2)));
+}
+function lum($hex)
+{
+    $l = array();
+    foreach (rgb($hex) as $c) { $c /= 255; $l[] = $c <= 0.03928 ? $c / 12.92 : pow(($c + 0.055) / 1.055, 2.4); }
+    return 0.2126 * $l[0] + 0.7152 * $l[1] + 0.0722 * $l[2];
+}
+function ratio($a, $b) { $x = lum($a); $y = lum($b); return (max($x, $y) + 0.05) / (min($x, $y) + 0.05); }
+
+// tokens del tema: [':root' (oscuro), 'light']
+function find_tokens()
+{
+    global $root;
+    $cands = array();
+    if (getenv('TLANIA_FRAMEWORK_DIR')) $cands[] = getenv('TLANIA_FRAMEWORK_DIR');
+    for ($d = dirname($root), $i = 0; $i < 4; $d = dirname($d), $i++) $cands[] = "$d/tlania-framework";
+    foreach ($cands as $c) {
+        $f = "$c/framework/html/themes/tania3/css/tania-tokens.css";
+        if (is_file($f)) return $f;
+    }
+    return null;
+}
+function parse_tokens($file)
+{
+    $src = file_get_contents($file);
+    $out = array('dark' => array(), 'light' => array());
+    // primer bloque :root = oscuro; bloque con data-tlania-theme="light" = claro
+    if (preg_match('/:root[^{]*\{(.*?)\n\}/s', $src, $m)) $out['dark'] = vars($m[1]);
+    if (preg_match('/\[data-tlania-theme="?light"?\][^{]*\{(.*?)\n\}/s', $src, $m)) $out['light'] = $out['dark'] ? array_merge($out['dark'], vars($m[1])) : vars($m[1]);
+    return $out;
+}
+function vars($block)
+{
+    preg_match_all('/(--tl-[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/', $block, $m, PREG_SET_ORDER);
+    $v = array();
+    foreach ($m as $x) $v[$x[1]] = $x[2];
+    return $v;
+}
+$tokfile = find_tokens();
+$tok = $tokfile ? parse_tokens($tokfile) : null;
+function contrast_check($label, $fg, $bgs, $min = 4.5)
+{
+    global $tok;
+    if ($tok === null) { echo "SKIP: $label (tania-tokens.css not found)\n"; return; }
+    foreach (array('dark', 'light') as $theme) {
+        $f = $tok[$theme][$fg] ?? null;
+        foreach ($bgs as $bg) {
+            $b = $tok[$theme][$bg] ?? null;
+            $ok = $f !== null && $b !== null && ratio($f, $b) >= $min;
+            check("$label [$theme] $fg on $bg >= $min:1", $ok, $f && $b ? sprintf('%s on %s = %.2f:1', $f, $b, ratio($f, $b)) : 'token missing');
+        }
+    }
+}
+$surfaces = array('--tl-surface', '--tl-surface-raised', '--tl-surface-overlay');
+
+/* ---------- NUEVA-5 ---------- */
+$ai = file_get_contents("$root/asteriskinfo/page.asteriskinfo.php");
+check('asteriskinfo: no peer value is painted #000000', strpos($ai, "PeerColor = '#000000'") === false);
+check('asteriskinfo: zero values inherit the theme text colour', substr_count($ai, "PeerColor = 'inherit';") === 3);
+check('asteriskinfo: non-zero values use the theme danger colour (red without the theme)', substr_count($ai, "PeerColor = 'var(--tl-danger, red)';") === 3
+    && strpos($ai, "PeerColor = 'red';") === false);
+contrast_check('asteriskinfo red values', '--tl-danger', $surfaces);
+
+/* ---------- NUEVA-6 ---------- */
+$dahdi = file_get_contents("$root/dahdiconfig/page.dahdi.php");
+check('dahdi: the «disabled for writing» notice is not pure red', strpos($dahdi, 'color:red;font-weight:bold;"><?php echo __(\'DAHDi is DISABLED for writing\')') === false);
+check('dahdi: the notice uses the theme danger colour', strpos($dahdi, 'color:var(--tl-danger, red);font-weight:bold;"><?php echo __(\'DAHDi is DISABLED for writing\')') !== false);
+contrast_check('dahdi notice', '--tl-danger', $surfaces);
+
+/* ---------- NUEVA-7 ---------- */
+$fn = file_get_contents("$admin/functions.inc.php");
+check('drawListMenu: the Add button is not is-small', preg_match("/<a class='[^']*\bis-small\b[^']*' id='rnavadd'/", $fn) === 0);
+check('drawListMenu: the Add button keeps id, button/is-link classes and data-href',
+    strpos($fn, "<a class='button mt-2 is-link' id='rnavadd' href='javascript:void(0)' data-href=\\\"config.php?type=") !== false);
+$add = preg_match('/\.rnav\s+a#rnavadd\s*\{([^}]*)\}/', $css, $m) === 1 ? $m[1] : '';
+check('mainstyle.css restores the button size inside .rnav (font-size 1rem)', preg_match('/font-size\s*:\s*1rem/', $add) === 1, trim($add));
+check('mainstyle.css restores the button padding inside .rnav', preg_match('/padding\s*:\s*calc\(\.5em - 1px\)\s+1em/', $add) === 1, trim($add));
+$dis = preg_match('/\.rnav\s+a#rnavadd\[disabled\]\s*\{([^}]*)\}/', $css, $m) === 1 ? $m[1] : '';
+check('mainstyle.css keeps the disabled Add button fully opaque (legible)', preg_match('/opacity\s*:\s*1\b/', $dis) === 1, trim($dis));
+check('the disabled Add button still shows it cannot be used', strpos($dis, 'cursor: not-allowed') !== false);
+check('pbxlib.js still disables Add while no record is selected', strpos($js, "$('#rnavadd').attr('disabled',true);") !== false
+    && strpos($js, "if(\$(element).attr('disabled')!='disabled')") !== false);
+contrast_check('Add button text', '--tl-on-royal', array('--tl-royal'));
+
+/* ---------- NUEVA-10 (Superfecta) ---------- */
+$sf = file_get_contents("$root/superfecta/assets/css/superfecta.css");
+$x = preg_match('/\.xdisabled,\s*\.xdisabled a\s*\{([^}]*)\}/', $sf, $m) === 1 ? $m[1] : '';
+check('superfecta.css: disabled sources are not #999', $x !== '' && stripos($x, '#999') === false, trim($x));
+check('superfecta.css: disabled sources use --tl-text-3 with a legible fallback', preg_match('/color\s*:\s*var\(--tl-text-3,\s*#666\)\s*!important/', $x) === 1, trim($x));
+check('fallback #666 on white >= 4.5:1', ratio('#666666', '#ffffff') >= 4.5);
+contrast_check('superfecta disabled source', '--tl-text-3', $surfaces);
+
+/* ---------- REGRESIÓN-4 ---------- */
+$narrow = '';
+if (preg_match_all('/@media[^{]*max-width:\s*768px[^{]*\{((?:[^{}]*\{[^}]*\})*)\s*\}/', $css, $mm)) $narrow = implode("\n", $mm[1]);
+check('mainstyle.css: on narrow screens the open panel reserves no width',
+    preg_match('/body\.rnav-open\s+#page_body\s*\{[^}]*padding-right\s*:\s*10px/', $narrow) === 1);
+check('mainstyle.css: on narrow screens module minimum widths are lifted',
+    preg_match('/div\.content\s*\{[^}]*min-width\s*:\s*0\s*!important[^}]*width\s*:\s*auto\s*!important/', $narrow) === 1);
+check('mainstyle.css: on narrow screens wide tables scroll inside the page',
+    preg_match('/#page_body\s+table\s*\{[^}]*display\s*:\s*block[^}]*overflow-x\s*:\s*auto/', $narrow) === 1);
+check('mainstyle.css: on narrow screens fields never exceed the page',
+    preg_match('/#page_body\s+:is\(input,\s*select,\s*textarea\)\s*\{[^}]*max-width\s*:\s*100%/', $narrow) === 1);
+check('mainstyle.css: wide screens still reserve the panel width (unchanged rule)',
+    preg_match('/body\.rnav-open\s+#page_body\s*\{\s*padding-right:\s*calc\(275px \+ 2rem\);/', $css) === 1);
+$initial = preg_match('/async function initial_rnav\(\)\s*\{(.*?)\n\}/s', $js, $i) === 1 ? $i[1] : '';
+$pos_narrow = strpos($initial, "window.matchMedia('(max-width: 768px)').matches");
+$pos_toggle = strpos($initial, "toggleClass('rnav-open'");
+check('initial_rnav(): on narrow screens the panel starts folded', $pos_narrow !== false
+    && preg_match("/if\s*\(window\.matchMedia\('\(max-width: 768px\)'\)\.matches\)\s*\{\s*localStorage\.setItem\('rnav','closed'\);\s*\}/", $initial) === 1);
+check('initial_rnav(): the narrow-screen fold happens before the panel state is applied', $pos_narrow !== false && $pos_toggle !== false && $pos_narrow < $pos_toggle);
+check('initial_rnav(): wide screens keep the stored state (default open)', strpos($initial, "if(localStorage.getItem('rnav')==null) {\n        localStorage.setItem('rnav','open');") !== false);
+
+echo $fails === 0 ? "RESULT: all passed\n" : "RESULT: $fails failed\n";
+exit($fails === 0 ? 0 : 1);

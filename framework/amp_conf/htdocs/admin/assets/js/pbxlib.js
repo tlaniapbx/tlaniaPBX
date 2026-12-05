@@ -1472,6 +1472,10 @@ async function initial_rnav() {
 
     add_rnav_tooltips();
 
+    // ventana angosta (teléfono): el panel empieza plegado para no tapar el formulario
+    if (window.matchMedia('(max-width: 768px)').matches) {
+        localStorage.setItem('rnav','closed');
+    }
     if(localStorage.getItem('rnav')==null) {
         localStorage.setItem('rnav','open');
     }
