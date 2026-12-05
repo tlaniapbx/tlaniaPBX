@@ -225,6 +225,10 @@ function languages_configprocess() {
 	} else {
 		$extdisplay = $ext;
 	} 
+	// La barra de acciones envía action=delete al eliminar la extensión.
+	if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'users')) {
+		$action = 'del';
+	}
 	if ($action == "add" || $action == "edit") {
 		if (!isset($GLOBALS['abort']) || $GLOBALS['abort'] !== true) {
 			languages_user_update($extdisplay, $langcode);
