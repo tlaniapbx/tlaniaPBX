@@ -280,3 +280,10 @@ msgstr "URL"
 #: page.trunkbalance.php
 msgid "regex"
 msgstr "regex"
+
+msgid ""
+"Trunk Balance module version %s is maintained by the developer community at "
+"the %s"
+msgstr ""
+"La versión %s del módulo Balanceo de troncal la mantiene la comunidad de "
+"desarrolladores de la %s"

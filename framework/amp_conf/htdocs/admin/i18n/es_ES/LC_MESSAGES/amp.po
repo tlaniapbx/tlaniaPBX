@@ -6237,3 +6237,6 @@ msgstr " - Puerto:"
 
 msgid "Unsupported: chan_sip is not available on this Asterisk, so this SIP device cannot register or receive calls. Create a PJSIP device instead; this device's stored settings are kept."
 msgstr "No compatible: chan_sip no está disponible en este Asterisk, por lo que este dispositivo SIP no puede registrarse ni recibir llamadas. Cree un dispositivo PJSIP en su lugar; la configuración guardada de este dispositivo se conserva."
+
+msgid "TlaniaPBX Localization Updates"
+msgstr "Actualizaciones de traducción de TlaniaPBX"
