@@ -128,6 +128,28 @@ $conf = trunk_conf('gw2', array('authentication' => 'inbound', 'registration' =>
 	'match' => '192.0.2.10', 'username' => 'gw2', 'secret' => 'x', 'context' => 'from-pstn'));
 check('receive trunk with an explicit match keeps its identify', strpos(section($conf, 'gw2', 'identify'), 'match=192.0.2.10') !== false, $conf);
 
+/* Falla de validación beta1 (2026-12-05): con «Registration: Receive» la página de troncales
+ * deshabilita el campo del servidor, así que el formulario no envía `server` y la base no guarda
+ * esa palabra clave. El generador solo recorría las troncales con `server`, por lo que
+ * «Match (Permit)» quedaba guardado pero sin sección identify («pjsip show identifies» vacío). */
+$conf = trunk_conf('gw3', array('authentication' => 'inbound', 'registration' => 'receive',
+	'match' => '172.16.20.160', 'username' => 'gw3', 'secret' => 'x', 'context' => 'from-pstn'));
+check('receive trunk with no server keyword: identify points to the trunk endpoint',
+	preg_match('/^endpoint=gw3$/m', section($conf, 'gw3', 'identify')) === 1, $conf);
+check('receive trunk with no server keyword: identify matches the gateway IP',
+	preg_match('/^match=172\.16\.20\.160$/m', section($conf, 'gw3', 'identify')) === 1, $conf);
+$conf = trunk_conf('gw4', array('authentication' => 'inbound', 'registration' => 'receive',
+	'match' => '  ', 'username' => 'gw4', 'secret' => 'x', 'context' => 'from-pstn'));
+check('receive trunk with no server keyword and blank match: no identify section', strpos($conf, "[gw4]\ntype=identify") === false, $conf);
+
+/* Una troncal con servidor conserva exactamente su identify anterior. */
+$conf = trunk_conf('t8', $base);
+check('trunk with server: identify output unchanged',
+	strpos($conf, "[t8]\ntype=identify\nendpoint=t8\nmatch=172.31.0.50\n\n") !== false, $conf);
+$conf = trunk_conf('t9', $base + array('match' => '198.51.100.0/24'));
+check('trunk with server and match: identify output unchanged',
+	strpos($conf, "[t9]\ntype=identify\nendpoint=t9\nmatch=198.51.100.0/24\n\n") !== false, $conf);
+
 check('no PHP warnings/notices/deprecations', $php_messages === 0, "$php_messages message(s)");
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);
