@@ -949,7 +949,7 @@ function paging_configprocess() {
         $extdisplay = ($ext=='') ? $extn : $ext;
     }
     // La barra de acciones envía action=delete al eliminar la extensión o el dispositivo.
-    if ($action == 'delete' && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'devices')) {
+    if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'devices')) {
         $action = 'del';
     }
 

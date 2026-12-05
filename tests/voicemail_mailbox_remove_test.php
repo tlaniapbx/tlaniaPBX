@@ -30,7 +30,7 @@ if (preg_match('/^function voicemail_mailbox_remove\s*\(.*?^\}/sm', $src, $m) !=
 $tmp = sys_get_temp_dir().'/tlania-vmremove-'.getmypid();
 mkdir("$tmp/voicemail/default", 0700, true);
 $amp_conf = array('ASTSPOOLDIR' => $tmp);
-$mailboxes = array('101', '102', '', '../default', '.', '103;touch '.$tmp.'/injected', '104 105');
+$mailboxes = array('101', '102', '', '../default', '.', '103;touch injected', '104 105');
 $uservm = array('default' => array());
 foreach ($mailboxes as $b) {
 	$uservm['default'][$b] = array('mailbox' => $b);
@@ -56,13 +56,17 @@ voicemail_mailbox_remove('../default');
 voicemail_mailbox_remove('.');
 check('an empty, dot or path-like mailbox name removes nothing', is_dir("$tmp/voicemail/default/102"));
 
-voicemail_mailbox_remove('103;touch '.$tmp.'/injected');
+// sin «/» en el nombre: solo el escapado impide que el shell ejecute «touch injected» en $tmp
+chdir($tmp);
+voicemail_mailbox_remove('103;touch injected');
 check('shell metacharacters in the mailbox name are not executed', !file_exists("$tmp/injected"));
 
 voicemail_mailbox_remove('104 105');
 check('a name with a space removes only that directory', !is_dir("$tmp/voicemail/default/104 105")
 	&& is_dir("$tmp/voicemail/default/104") && is_dir("$tmp/voicemail/default/105"));
 
+chdir(sys_get_temp_dir());
 exec('rm -rf '.escapeshellarg($tmp));
+check('temporary directory removed', !file_exists($tmp));
 echo $failures ? "RESULT: $failures failed\n" : "RESULT: all passed\n";
 exit($failures ? 1 : 0);

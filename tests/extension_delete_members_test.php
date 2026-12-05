@@ -24,7 +24,8 @@
  *  - alta y edición siguen guardando la pertenencia a los grupos predeterminados.
  *
  * Base de datos: SQLite en memoria (pdo_sqlite); otra con TLANIA_TEST_PDO_DSN, por ejemplo
- * TLANIA_TEST_PDO_DSN='mysql:unix_socket=/ruta/mysqld.sock;dbname=prueba'.
+ * TLANIA_TEST_PDO_DSN='mysql:unix_socket=/ruta/mysqld.sock;dbname=tlania_test'
+ * (solo bases desechables cuyo nombre empiece con tlania_test: la prueba borra y crea tablas).
  * Uso: php tests/extension_delete_members_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
@@ -109,6 +110,10 @@ if ($dsn === false || $dsn === '') {
 		exit(1);
 	}
 	$dsn = 'sqlite::memory:';
+} elseif (strpos($dsn, 'sqlite:') !== 0 && preg_match('/(^|;)dbname=tlania_test\w*(;|$)/', $dsn) !== 1) {
+	// la prueba borra y vuelve a crear tablas de la central: solo una base desechable tlania_test*
+	check('TLANIA_TEST_PDO_DSN names a scratch database (dbname=tlania_test...)', false, $dsn);
+	exit(1);
 }
 $pdo = new PDO($dsn, getenv('TLANIA_TEST_PDO_USER') ?: null, getenv('TLANIA_TEST_PDO_PASS') ?: null);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
