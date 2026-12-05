@@ -308,8 +308,24 @@ function _redirect_standard_helper($args) {
             $urlopts[] = $arg.'='.urlencode($_REQUEST[$arg]);
         }
     }
-    $url = $_SERVER['PHP_SELF'].'?'.implode('&',$urlopts);
+    $url = _redirect_self_path().'?'.implode('&',$urlopts);
     return $url;
+}
+
+/** Ruta del script para la cabecera Location de redirect_standard().
+ * PHP_SELF incluye la ruta adicional (PATH_INFO) que escribe el navegador. La URL va en una
+ * cabecera, no en HTML: no se escapa para HTML, pero se descarta si trae caracteres de
+ * control (CR/LF, NUL) o empieza con «//» (URL relativa al esquema, que apuntaría a otro
+ * servidor). En ese caso se usa SCRIPT_NAME, que no incluye la ruta adicional.
+ */
+function _redirect_self_path() {
+    foreach (array('PHP_SELF', 'SCRIPT_NAME') as $key) {
+        $path = isset($_SERVER[$key]) ? (string) $_SERVER[$key] : '';
+        if ($path !== '' && !preg_match('/[\x00-\x1F\x7F]/', $path) && strpos($path, '//') !== 0) {
+            return $path;
+        }
+    }
+    return 'config.php';
 }
 
 function framework_include_css() {
@@ -335,7 +351,7 @@ function framework_include_css() {
 
     // OBSOLETO pero aún soportado por un tiempo; el directorio assets es el nuevo modo preferido
     if (is_file('modules/' . $module_name . '/' . $module_name . '.css')) {
-        $html .= '<link href="' . $_SERVER['PHP_SELF']
+        $html .= '<link href="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')
             . '?handler=file&amp;module=' . $module_name
             . '&amp;file=' . $module_name . '.css' . $mod_version_tag
             . '" rel="stylesheet" type="text/css" />';
@@ -344,7 +360,7 @@ function framework_include_css() {
         && ($module_page != $module_name)
         && is_file('modules/' . $module_name . '/' . $module_page . '.css')
     ) {
-        $html .= '<link href="' . $_SERVER['PHP_SELF']
+        $html .= '<link href="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')
             . '?handler=file&amp;module=' . $module_name
             . '&amp;file=' . $module_page . '.css' . $mod_version_tag
             . '" rel="stylesheet" type="text/css" />';
@@ -403,7 +419,7 @@ function framework_include_js($module_name, $module_page) {
 
     if (is_file('modules/' . $module_name . '/' . $module_name . '.js')) {
         $html .= '<script src="'
-            . $_SERVER['PHP_SELF'] . '?handler=file&amp;module='
+            . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '?handler=file&amp;module='
             . $module_name . '&amp;file=' . $module_name . '.js'
             . $mod_version_tag . '"></script>';
     }
@@ -412,7 +428,7 @@ function framework_include_js($module_name, $module_page) {
         && is_file('modules/' . $module_name . '/' . $module_page . '.js')
     ) {
         $html .= '<script src="'
-            . $_SERVER['PHP_SELF'] . '?handler=file&amp;module='
+            . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '?handler=file&amp;module='
             . $module_name . '&amp;file=' . $module_page . '.js'
             . $mod_version_tag . '"></script>';
     }
@@ -453,7 +469,7 @@ function framework_include_js($module_name, $module_page) {
         foreach ($file_list as $file) {
             if (substr($file,-3) == '.js' && is_file("$js_dir/$file")) {
                 $html .= '<script '
-                    . ' src="' . $_SERVER['PHP_SELF'] . '?handler=file&module='
+                    . ' src="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '?handler=file&module='
                     . $module_name . '&file='
                     . $js_dir . '/' . $file . $mod_version_tag
                     . '"></script>';
@@ -472,7 +488,7 @@ function framework_include_js($module_name, $module_page) {
             foreach ($file_list as $p_file) {
                 if (substr($p_file,-3) == '.js' && is_file("$js_subdir/$p_file")) {
                     $html .= '<script src="'
-                        . $_SERVER['PHP_SELF'] . '?handler=file&module='
+                        . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '?handler=file&module='
                         . $module_name . '&file='
                         . $js_subdir . '/' . $p_file . $mod_version_tag
                         . '"></script>';
