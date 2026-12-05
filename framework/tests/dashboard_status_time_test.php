@@ -8,10 +8,9 @@
 /*
  * D12 (validación de beta.1) en el panel de /admin:
  *
- * (a) «Estado del servidor» mostraba «Aceptar» en lugar de «OK». dashboard.po traduce «OK» como
- *     «OK»; __() (gettextinc.php) toma una traducción igual al msgid como «sin traducir» y busca
- *     en amp.po, donde «OK» es el botón «Aceptar». Las palabras de estado se traducen solo con el
- *     catálogo del panel; los botones de amp.po siguen diciendo «Aceptar».
+ * (a) Las palabras de estado de «Estado del servidor» se traducen solo con el catálogo del panel.
+ *     Por decisión del responsable (PBX-007), dashboard.po traduce «OK» como «Aceptar», igual que
+ *     el botón de amp.po.
  * (b) La hora de las notificaciones se mostraba en UTC (gmdate) aunque PHP usa la zona horaria
  *     del sistema; ahora se muestra en la zona horaria configurada.
  *
@@ -62,7 +61,7 @@ $syslog = extract_function($page, 'show_syslog');
 check('show_syslog() formats the notice time with dashboard_notice_date()',
     strpos($syslog, 'dashboard_notice_date($item[\'timestamp\'])') !== FALSE && strpos($syslog, 'gmdate(') === FALSE);
 
-/* (a) palabra de estado «OK» frente al botón «Aceptar», con los catálogos reales compilados */
+/* (a) palabra de estado «OK» y botón «OK», ambos «Aceptar», con los catálogos reales compilados */
 $msgfmt = trim((string)shell_exec('command -v msgfmt 2>/dev/null'));
 if ($msgfmt === '') {
     echo "SKIP: status word translation (gettext not installed)\n";
@@ -92,11 +91,10 @@ $box = extract_function($page, 'draw_status_box');
 check('draw_status_box() exists in page.index.php', $box !== '');
 if ($box !== '') {
     eval($box);
-    $want = array('ok' => 'OK', 'warn' => 'Atención', 'error' => 'ERROR', 'disabled' => 'Deshabilitado');
+    $want = array('ok' => 'Aceptar', 'warn' => 'Atención', 'error' => 'ERROR', 'disabled' => 'Deshabilitado');
     foreach ($want as $status => $word) {
         $html = draw_status_box('Asterisk', $status);
         check("status \"$status\" shows \"$word\"", strpos($html, '>'.$word.'</div>') !== FALSE, $html);
     }
-    check('status "ok" does not show the button word "Aceptar"', strpos(draw_status_box('Asterisk', 'ok'), 'Aceptar') === FALSE);
 }
 exit($fails ? 1 : 0);
