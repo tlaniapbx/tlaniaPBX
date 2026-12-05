@@ -384,6 +384,28 @@ SPDX-FileCopyrightText = ["Paul Shuler (Macroform)", "Manolo Camp", "Reno Projec
 SPDX-License-Identifier = "CC-BY-SA-3.0"
 
 # ---------------------------------------------------------------------------
+# Voice prompts of the modules, synthesized by Tlania with eSpeak NG from the texts of
+# docs/sounds/prompts.tsv (UL-058 / R-014, decision D5 "Reemplazarlas"). Owner decision of
+# 2026-12-04, "CC-BY-SA-4.0 (Recomendado)". tests/own_voice_prompts_test.sh keeps these
+# globs equal to the files listed in prompts.tsv.
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = [
+  "core/sounds/*.sln",
+  "dictate/sounds/*",
+  "directory/sounds/*.wav",
+  "directory/sounds/fr/*.wav",
+  "findmefollow/sounds/followme.sln",
+  "ivr/sounds/en/*.wav",
+  "paging/sounds/intercom.wav",
+  "pbdirectory/sounds/*/*",
+  "speeddial/sounds/*/*",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# ---------------------------------------------------------------------------
 # Original Tlania documents written for the license audit (S6: category C)
 # ---------------------------------------------------------------------------
 [[annotations]]
