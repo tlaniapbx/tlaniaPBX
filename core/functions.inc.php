@@ -6180,6 +6180,12 @@ function core_devices_get($account){
             $results = array_merge($results,$devtech);
         }
     }
+    // Extensiones DAHDI creadas cuando el INSERT en la tabla dahdi fallaba (sin flags): no tienen el canal
+    // guardado ahí; se toma del marcado DAHDI/<canal> para que el formulario de edición lo muestre
+    if ($tech == 'dahdi' && (!isset($results['channel']) || $results['channel'] === '')
+        && preg_match('#^DAHDI/(\d+)$#i', (string)$results['dial'], $m)) {
+        $results['channel'] = $m[1];
+    }
 
     return $results;
 }
@@ -6521,45 +6527,48 @@ function core_devices_adddahdi($account) {
     global $db;
     global $amp_conf;
 
+    // flags es NOT NULL sin valor por omisión: sin él, MariaDB en modo estricto rechaza el INSERT y la
+    // extensión queda sin canal (como en sip e iax2, cada fila lleva su número de orden)
+    $flag = 2;
     foreach ($_REQUEST as $req=>$data) {
         if ( substr($req, 0, 8) == 'devinfo_' ) {
             $keyword = substr($req, 8);
             if ( $keyword == 'dial' && $data == '' ) {
                 $dahdichan = $_REQUEST['devinfo_channel'] != '' ? $_REQUEST['devinfo_channel'] : $_REQUEST['channel'];
-                $dahdifields[] = array($account, $keyword, 'DAHDI/'.$dahdichan);
+                $dahdifields[] = array($account, $keyword, 'DAHDI/'.$dahdichan, $flag++);
             } elseif ($keyword == 'mailbox' && $data == '') {
-                $dahdifields[] = array($account,'mailbox',$account.'@device');
+                $dahdifields[] = array($account,'mailbox',$account.'@device', $flag++);
             } else {
-                $dahdifields[] = array($account, $keyword, $data);
+                $dahdifields[] = array($account, $keyword, $data, $flag++);
             }
         }
     }
 
     if ( !is_array($dahdifields) ) { // dejado por compatibilidad... quién sabe por qué
         $dahdifields = array(
-            array($account,'context',$db->escapeSimple(($_REQUEST['context'])?$_REQUEST['context']:'from-internal')),
-            array($account,'mailbox',$db->escapeSimple(($_REQUEST['mailbox'])?$_REQUEST['mailbox']:$account.'@device')),
-            array($account,'immediate',$db->escapeSimple(($_REQUEST['immediate'])?$_REQUEST['immediate']:'no')),
-            array($account,'signalling',$db->escapeSimple(($_REQUEST['signalling'])?$_REQUEST['signalling']:'fxo_ks')),
-            array($account,'echocancel',$db->escapeSimple(($_REQUEST['echocancel'])?$_REQUEST['echocancel']:'yes')),
-            array($account,'echocancelwhenbridged',$db->escapeSimple(($_REQUEST['echocancelwhenbridged'])?$_REQUEST['echocancelwhenbridged']:'no')),
-            array($account,'echotraining',$db->escapeSimple(($_REQUEST['echotraining'])?$_REQUEST['echotraining']:'800')),
-            array($account,'busydetect',$db->escapeSimple(($_REQUEST['busydetect'])?$_REQUEST['busydetect']:'no')),
-            array($account,'busycount',$db->escapeSimple(($_REQUEST['busycount'])?$_REQUEST['busycount']:'7')),
-            array($account,'callprogress',$db->escapeSimple(($_REQUEST['callprogress'])?$_REQUEST['callprogress']:'no')),
-            array($account,'accountcode',$db->escapeSimple((isset($_REQUEST['accountcode']))?$_REQUEST['accountcode']:'')),
-            array($account,'callgroup',$db->escapeSimple((isset($_REQUEST['callgroup']))?$_REQUEST['callgroup']:$amp_conf['DEVICE_CALLGROUP'])),
-            array($account,'pickupgroup',$db->escapeSimple((isset($_REQUEST['pickupgroup']))?$_REQUEST['pickupgroup']:$amp_conf['DEVICE_PICKUPGROUP'])),
-            array($account,'group',$db->escapeSimple((isset($_REQUEST['group']))?$_REQUEST['group']:'63')),
-            array($account,'channel',$db->escapeSimple(($_REQUEST['channel'])?$_REQUEST['channel']:''))
+            array($account,'context',$db->escapeSimple(($_REQUEST['context'])?$_REQUEST['context']:'from-internal'), $flag++),
+            array($account,'mailbox',$db->escapeSimple(($_REQUEST['mailbox'])?$_REQUEST['mailbox']:$account.'@device'), $flag++),
+            array($account,'immediate',$db->escapeSimple(($_REQUEST['immediate'])?$_REQUEST['immediate']:'no'), $flag++),
+            array($account,'signalling',$db->escapeSimple(($_REQUEST['signalling'])?$_REQUEST['signalling']:'fxo_ks'), $flag++),
+            array($account,'echocancel',$db->escapeSimple(($_REQUEST['echocancel'])?$_REQUEST['echocancel']:'yes'), $flag++),
+            array($account,'echocancelwhenbridged',$db->escapeSimple(($_REQUEST['echocancelwhenbridged'])?$_REQUEST['echocancelwhenbridged']:'no'), $flag++),
+            array($account,'echotraining',$db->escapeSimple(($_REQUEST['echotraining'])?$_REQUEST['echotraining']:'800'), $flag++),
+            array($account,'busydetect',$db->escapeSimple(($_REQUEST['busydetect'])?$_REQUEST['busydetect']:'no'), $flag++),
+            array($account,'busycount',$db->escapeSimple(($_REQUEST['busycount'])?$_REQUEST['busycount']:'7'), $flag++),
+            array($account,'callprogress',$db->escapeSimple(($_REQUEST['callprogress'])?$_REQUEST['callprogress']:'no'), $flag++),
+            array($account,'accountcode',$db->escapeSimple((isset($_REQUEST['accountcode']))?$_REQUEST['accountcode']:''), $flag++),
+            array($account,'callgroup',$db->escapeSimple((isset($_REQUEST['callgroup']))?$_REQUEST['callgroup']:$amp_conf['DEVICE_CALLGROUP']), $flag++),
+            array($account,'pickupgroup',$db->escapeSimple((isset($_REQUEST['pickupgroup']))?$_REQUEST['pickupgroup']:$amp_conf['DEVICE_PICKUPGROUP']), $flag++),
+            array($account,'group',$db->escapeSimple((isset($_REQUEST['group']))?$_REQUEST['group']:'63'), $flag++),
+            array($account,'channel',$db->escapeSimple(($_REQUEST['channel'])?$_REQUEST['channel']:''), $flag++)
         );
     }
 
     // Muy malo
-    $dahdifields[] = array($account,'account',$db->escapeSimple($account));
-    $dahdifields[] = array($account,'callerid',$db->escapeSimple(($_REQUEST['description'])?$_REQUEST['description']." <".$account.'>':'device'." <".$account.'>'));
+    $dahdifields[] = array($account,'account',$db->escapeSimple($account),$flag++);
+    $dahdifields[] = array($account,'callerid',$db->escapeSimple(($_REQUEST['description'])?$_REQUEST['description']." <".$account.'>':'device'." <".$account.'>'),$flag++);
 
-    $compiled = $db->prepare('INSERT INTO dahdi (id, keyword, data) values (?,?,?)');
+    $compiled = $db->prepare('INSERT INTO dahdi (id, keyword, data, flags) values (?,?,?,?)');
     $result = $db->executeMultiple($compiled,$dahdifields);
     if(DB::IsError($result)) {
         die_tlaniapbx($result->getMessage()."<br><br>error adding to DAHDi table");
@@ -9434,6 +9443,8 @@ function core_devices_configpageload() {
         if ( $extdisplay ) { // Editando
 
             $deviceInfo = core_devices_get($extdisplay);
+            // antes que cualquier validación de campos (orden 0)
+            $currentcomponent->addjsfunc('onsubmit(theForm)', core_devices_delete_skips_validation_js(), 0);
 
             if ( $display != 'extensions' ) {
                 $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Device").": $extdisplay", false), 0);
@@ -9615,6 +9626,14 @@ function core_devices_configpageload() {
 /* JavaScript del envío del formulario de dispositivos: si la contraseña cambió y weakSecret()
  * (pbxlib.js) la considera débil, enfoca el campo, muestra $msg sin temporizador (el aviso queda
  * hasta que el usuario lo cierra) e impide guardar. La contraseña vacía la valida el propio campo. */
+// Al eliminar desde el formulario de edición no se validan los campos del dispositivo: el botón «Eliminar»
+// envía el formulario con action=delete y un campo obligatorio vacío (por ejemplo el canal DAHDI) lo bloqueaba
+function core_devices_delete_skips_validation_js() {
+    return "\tif (theForm.elements['action'] && theForm.elements['action'].value == 'delete') {\n"
+        ."\t\treturn true;\n"
+        ."\t}\n";
+}
+
 function core_devices_weak_secret_js($field, $msg) {
     $fld = 'theForm.'.$field;
     // JSON_INVALID_UTF8_SUBSTITUTE: una traducción mal codificada nunca deja el JavaScript roto (sin
