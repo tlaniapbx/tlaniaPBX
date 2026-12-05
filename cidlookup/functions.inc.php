@@ -45,7 +45,7 @@ function cidlookup_hook_core($viewing_itemid, $target_menuid) {
             $html .= sprintf('<option value="%d" %s>%s</option>', $source['cidlookup_id'], ($current == $source['cidlookup_id']?'selected':''), $source['description']);
         $html .= '</select></td></tr>';
         $html .= '<tr style="display:none" id="opencnam_hobbyist_note"><td colspan="2">';
-        $html .= '<p style="max-width:345px;max-height:40px;font-style:italic;font-size:12px;margin-bottom:40px;"><b>'._dgettext('cidlookup','NOTE:').'</b> '.__('OpenCNAM\'s Hobbyist Tier only allows you to do 60 cached CID lookups per hour. If you get more than 60 incoming calls per hour, or want real-time CID information (which is more accurate), you should use the Professional Tier, which is configurable via the CallerID Lookup Sources menu.').'</td></p>';
+        $html .= '<p style="max-width:345px;max-height:40px;font-style:italic;font-size:12px;margin-bottom:40px;"><b>'._dgettext('cidlookup','NOTE:').'</b> '.__('OpenCNAM needs the Account SID and Auth Token of a paid account, which you enter in the CallerID Lookup Sources menu.').'</td></p>';
         $html .= '</tr>';
 
 /*
@@ -190,25 +190,12 @@ function cidlookup_get_config($engine) {
                         break;
 
                         case "opencnam":
-                            if (!empty($item['opencnam_account_sid']) && !empty($item['opencnam_auth_token'])) {
-                                $auth = sprintf('%s:%s@', urlencode($item['opencnam_account_sid']), urlencode($item['opencnam_auth_token']));
-                            } else {
-                                $auth = '';
-                            }
-
-                            $url = sprintf('https://%sapi.opencnam.com/v2/phone/${CALLERID(num)}?format=pbx&ref=tlaniapbx', $auth);
-                            $curl = sprintf('${CURL(%s)}', $url);
-
-                            // Fijo por ahora, agregar una opción de configuración en el futuro. Valor 7 =~ 1 timbre
-                            //
-                            if ($ast_ge_162) {
-                                $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_set('CURLOPT(httptimeout)', '7'));
-                            }
-                            if($item['setvariable']=='cidname') {
-                                $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_set('CALLERID(name)', $curl));
-                            } else {
-                                $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_set('CDR(e)', $curl));
-                            }
+                            // API v3 por HTTPS desde un AGI que lee el SID y el token de la base de datos por id:
+                            // las credenciales nunca quedan en el dialplan ni en el log de Asterisk, y el AGI
+                            // corta la consulta a los 3 s para no retener la llamada
+                            $auth = !empty($item['opencnam_account_sid']) && !empty($item['opencnam_auth_token']);
+                            $target = ($item['setvariable']=='cidname') ? 'CALLERID(name)' : 'CDR(userfield)';
+                            $ext->add('cidlookup', 'cidlookup_'.$item['cidlookup_id'], '', new ext_agi('tlaniapbx-opencnam-lookup.php,'.$item['cidlookup_id'].','.$target));
 
                             // Si el usuario usa el nivel Hobbyist de OpenCNAM,
                             // llevar estadísticas de consultas por hora; esto permite avisar
