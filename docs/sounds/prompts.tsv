@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Mensajes de voz propios de Tlania: archivo<TAB>voz de espeak-ng<TAB>texto. Una línea por archivo;
+# generate.sh produce cada archivo con el formato que indica su extensión. Ver README.md.
+core/sounds/agent-login.sln	en-us	Agent login. Please enter your callback number, then press the pound key.
+core/sounds/agent-logoff.sln	en-us	Agent logoff. Please enter your callback number, then press the pound key.
+core/sounds/exited-vm-will-be-transfered.sln	en-us	You have left voicemail. Your call will now be transferred.
+core/sounds/featurecode.sln	en-us	Feature code
+core/sounds/incoming-call-1-accept-2-decline.sln	en-us	You have an incoming call. Press 1 to accept it, or 2 to decline it.
+core/sounds/incoming-call-no-longer-avail.sln	en-us	Sorry, the incoming call is no longer available.
+core/sounds/line-busy-transfer-menu.sln	en-us	The line is busy. You will be transferred back to the menu.
+core/sounds/please-enter-your-extension-then-press-pound.sln	en-us	Please enter your extension, then press the pound key.
+core/sounds/you-will-be-transfered-menu.sln	en-us	You will now be transferred back to the menu.
+dictate/sounds/dictation-being-processed.sln	en-us	Your dictation is being processed.
+dictate/sounds/dictation-being-processed.wav	en-us	Your dictation is being processed.
+dictate/sounds/dictation-sent.sln	en-us	Your dictation has been sent.
+dictate/sounds/dictation-sent.wav	en-us	Your dictation has been sent.
+dictate/sounds/enter-filename-short.sln	en-us	Please enter a number for the file name, then press the pound key.
+directory/sounds/cdir-matching-entries-continue.wav	en-us	matching entries. Please keep entering letters.
+directory/sounds/cdir-matching-entries-or-pound.wav	en-us	matching entries. Keep entering letters, or press the pound key to hear them.
+directory/sounds/cdir-please-enter-first-three.wav	en-us	Please enter the first three letters of the name you are looking for.
+directory/sounds/cdir-sorry-no-entries.wav	en-us	Sorry, no entries match. Please try again.
+directory/sounds/cdir-there-are.wav	en-us	There are
+directory/sounds/cdir-transferring-further-assistance.wav	en-us	Please hold while your call is transferred for further assistance.
+directory/sounds/cdir-welcome.wav	en-us	Welcome to the company directory.
+directory/sounds/fr/cdir-matching-entries-continue.wav	fr-fr	entrées correspondantes. Veuillez continuer à saisir des lettres.
+directory/sounds/fr/cdir-matching-entries-or-pound.wav	fr-fr	entrées correspondantes. Continuez à saisir des lettres, ou appuyez sur la touche dièse pour les écouter.
+directory/sounds/fr/cdir-please-enter-first-three.wav	fr-fr	Veuillez saisir les trois premières lettres du nom que vous recherchez.
+directory/sounds/fr/cdir-sorry-no-entries.wav	fr-fr	Désolé, aucune entrée ne correspond. Veuillez réessayer.
+directory/sounds/fr/cdir-there-are.wav	fr-fr	Il y a
+directory/sounds/fr/cdir-transferring-further-assistance.wav	fr-fr	Veuillez patienter, votre appel est transféré pour une assistance complémentaire.
+directory/sounds/fr/cdir-welcome.wav	fr-fr	Bienvenue dans l'annuaire de l'entreprise.
+findmefollow/sounds/followme.sln	en-us	Follow me
+ivr/sounds/en/no-valid-responce-pls-try-again.wav	en-us	That is not a valid option. Please try again.
+ivr/sounds/en/no-valid-responce-transfering.wav	en-us	No valid option was received. Your call will now be transferred.
+paging/sounds/intercom.wav	en-us	Intercom
+pbdirectory/sounds/en/pbdirectory-first-three-letters-entry.sln	en-us	Please enter the first three letters of the name.
+pbdirectory/sounds/en/pbdirectory-if-correct-press.sln	en-us	If this is correct, press
+pbdirectory/sounds/en/pbdirectory-if-incorrect-press.sln	en-us	If it is not, press
+pbdirectory/sounds/en/pbdirectory-welcome-to-phonebook.sln	en-us	Welcome to the phonebook.
+pbdirectory/sounds/en_GB/pbdirectory-first-three-letters-entry.sln	en-gb	Please enter the first three letters of the name.
+pbdirectory/sounds/en_GB/pbdirectory-first-three-letters-entry.sln16	en-gb	Please enter the first three letters of the name.
+pbdirectory/sounds/en_GB/pbdirectory-if-correct-press.sln	en-gb	If this is correct, press
+pbdirectory/sounds/en_GB/pbdirectory-if-correct-press.sln16	en-gb	If this is correct, press
+pbdirectory/sounds/en_GB/pbdirectory-if-incorrect-press.sln	en-gb	If it is not, press
+pbdirectory/sounds/en_GB/pbdirectory-if-incorrect-press.sln16	en-gb	If it is not, press
+pbdirectory/sounds/en_GB/pbdirectory-welcome-to-phonebook.sln	en-gb	Welcome to the phonebook.
+pbdirectory/sounds/en_GB/pbdirectory-welcome-to-phonebook.sln16	en-gb	Welcome to the phonebook.
+pbdirectory/sounds/es/pbdirectory-first-three-letters-entry.wav	es-419	Por favor, marque las tres primeras letras del nombre.
+pbdirectory/sounds/es/pbdirectory-if-correct-press.wav	es-419	Si es correcto, oprima
+pbdirectory/sounds/es/pbdirectory-if-incorrect-press.wav	es-419	Si no lo es, oprima
+pbdirectory/sounds/es/pbdirectory-welcome-to-phonebook.wav	es-419	Bienvenido al directorio telefónico.
+pbdirectory/sounds/fr/pbdirectory-first-three-letters-entry.sln	fr-fr	Veuillez saisir les trois premières lettres du nom.
+pbdirectory/sounds/fr/pbdirectory-first-three-letters-entry.sln16	fr-fr	Veuillez saisir les trois premières lettres du nom.
+pbdirectory/sounds/fr/pbdirectory-if-correct-press.sln	fr-fr	Si c'est correct, appuyez sur
+pbdirectory/sounds/fr/pbdirectory-if-correct-press.sln16	fr-fr	Si c'est correct, appuyez sur
+pbdirectory/sounds/fr/pbdirectory-if-incorrect-press.sln	fr-fr	Sinon, appuyez sur
+pbdirectory/sounds/fr/pbdirectory-if-incorrect-press.sln16	fr-fr	Sinon, appuyez sur
+pbdirectory/sounds/fr/pbdirectory-welcome-to-phonebook.sln	fr-fr	Bienvenue dans l'annuaire téléphonique.
+pbdirectory/sounds/fr/pbdirectory-welcome-to-phonebook.sln16	fr-fr	Bienvenue dans l'annuaire téléphonique.
+pbdirectory/sounds/it/pbdirectory-first-three-letters-entry.sln	it	Inserisca le prime tre lettere del nome.
+pbdirectory/sounds/it/pbdirectory-first-three-letters-entry.sln16	it	Inserisca le prime tre lettere del nome.
+pbdirectory/sounds/it/pbdirectory-if-correct-press.sln	it	Se è corretto, prema
+pbdirectory/sounds/it/pbdirectory-if-correct-press.sln16	it	Se è corretto, prema
+pbdirectory/sounds/it/pbdirectory-if-incorrect-press.sln	it	Altrimenti, prema
+pbdirectory/sounds/it/pbdirectory-if-incorrect-press.sln16	it	Altrimenti, prema
+pbdirectory/sounds/it/pbdirectory-welcome-to-phonebook.sln	it	Benvenuto nella rubrica telefonica.
+pbdirectory/sounds/it/pbdirectory-welcome-to-phonebook.sln16	it	Benvenuto nella rubrica telefonica.
+pbdirectory/sounds/ja/pbdirectory-first-three-letters-entry.sln	ja	なまえの さいしょの さんもじを にゅうりょく してください。
+pbdirectory/sounds/ja/pbdirectory-if-correct-press.sln	ja	ただしければ
+pbdirectory/sounds/ja/pbdirectory-if-incorrect-press.sln	ja	ちがう ばあいは
+pbdirectory/sounds/ja/pbdirectory-welcome-to-phonebook.sln	ja	でんわちょうへ ようこそ。
+speeddial/sounds/en/speed-enterlocation.gsm	en-us	Please enter the speed dial location, then press the pound key.
+speeddial/sounds/en/speed-enternumber.gsm	en-us	Please enter the telephone number, then press the pound key.
+speeddial/sounds/en/to-change.gsm	en-us	to change the
+speeddial/sounds/en/to-enter-a-diff.gsm	en-us	to enter a different
+speeddial/sounds/en_GB/speed-enterlocation.sln	en-gb	Please enter the speed dial location, then press the hash key.
+speeddial/sounds/en_GB/speed-enterlocation.sln16	en-gb	Please enter the speed dial location, then press the hash key.
+speeddial/sounds/en_GB/speed-enternumber.sln	en-gb	Please enter the telephone number, then press the hash key.
+speeddial/sounds/en_GB/speed-enternumber.sln16	en-gb	Please enter the telephone number, then press the hash key.
+speeddial/sounds/en_GB/to-change.sln	en-gb	to change the
+speeddial/sounds/en_GB/to-change.sln16	en-gb	to change the
+speeddial/sounds/en_GB/to-enter-a-diff.sln	en-gb	to enter a different
+speeddial/sounds/en_GB/to-enter-a-diff.sln16	en-gb	to enter a different
+speeddial/sounds/es/speed-enterlocation.wav	es-419	Marque la posición de marcación rápida y oprima la tecla de gato.
+speeddial/sounds/es/speed-enternumber.wav	es-419	Marque el número telefónico y oprima la tecla de gato.
+speeddial/sounds/es/to-change.wav	es-419	para cambiar el
+speeddial/sounds/es/to-enter-a-diff.wav	es-419	para marcar otra
+speeddial/sounds/fr/speed-enterlocation.sln	fr-fr	Veuillez saisir l'emplacement de numérotation rapide, puis appuyez sur la touche dièse.
+speeddial/sounds/fr/speed-enterlocation.sln16	fr-fr	Veuillez saisir l'emplacement de numérotation rapide, puis appuyez sur la touche dièse.
+speeddial/sounds/fr/speed-enternumber.sln	fr-fr	Veuillez saisir le numéro de téléphone, puis appuyez sur la touche dièse.
+speeddial/sounds/fr/speed-enternumber.sln16	fr-fr	Veuillez saisir le numéro de téléphone, puis appuyez sur la touche dièse.
+speeddial/sounds/fr/to-change.sln	fr-fr	pour modifier le
+speeddial/sounds/fr/to-change.sln16	fr-fr	pour modifier le
+speeddial/sounds/fr/to-enter-a-diff.sln	fr-fr	pour saisir un autre
+speeddial/sounds/fr/to-enter-a-diff.sln16	fr-fr	pour saisir un autre
+speeddial/sounds/it/speed-enterlocation.sln	it	Inserisca la posizione di selezione rapida, poi prema il tasto cancelletto.
+speeddial/sounds/it/speed-enterlocation.sln16	it	Inserisca la posizione di selezione rapida, poi prema il tasto cancelletto.
+speeddial/sounds/it/speed-enternumber.sln	it	Inserisca il numero di telefono, poi prema il tasto cancelletto.
+speeddial/sounds/it/speed-enternumber.sln16	it	Inserisca il numero di telefono, poi prema il tasto cancelletto.
+speeddial/sounds/it/to-change.sln	it	per cambiare il
+speeddial/sounds/it/to-change.sln16	it	per cambiare il
+speeddial/sounds/it/to-enter-a-diff.sln	it	per inserire un'altra
+speeddial/sounds/it/to-enter-a-diff.sln16	it	per inserire un'altra
