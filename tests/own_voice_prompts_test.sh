@@ -12,6 +12,7 @@
 #     a 8000 Hz, tamaño par; .sln16: lo mismo a 16000 Hz; .gsm: tramas GSM 6.10 de 33 bytes) y dura entre 0.3 y 15 s;
 #  4. los mensajes que nadie usa no se reemplazaron (dir-intro-*, speed-*-hash de en_GB);
 #  5. con espeak-ng y ffmpeg instalados, docs/sounds/generate.sh reproduce los archivos byte a byte.
+#  6. las grabaciones son CC-BY-SA-4.0 de Tlania en REUSE.toml y debian/copyright (decisión del 2026-12-04).
 set -u
 top=$(cd "$(dirname "$0")/.." && pwd)
 pass=0; fail=0
@@ -71,5 +72,54 @@ if command -v espeak-ng >/dev/null && command -v ffmpeg >/dev/null && [ -x "$top
 else
     echo "NOTE: espeak-ng or ffmpeg not installed; reproduction not checked"
 fi
+# 6. licencia (decisión del titular del 2026-12-04, «CC-BY-SA-4.0 (Recomendado)»): cada mensaje de prompts.tsv es
+#    CC-BY-SA-4.0 de Tlania en REUSE.toml y en debian/copyright (última anotación o párrafo que coincide), y ningún
+#    otro archivo recibe esa licencia por esas anotaciones.
+holder='2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>'
+lic_problems=$(cd "$top" && python3 -I - "$holder" <<'LIC'
+import re, subprocess, sys, tomllib
+holder, want = sys.argv[1], 'CC-BY-SA-4.0'
+listed = {l.split('\t')[0] for l in open('docs/sounds/prompts.tsv', encoding='utf-8') if l.strip() and not l.startswith('#')}
+def rx(g, dep5=False):
+    return re.compile(''.join('.*' if t == '**' or (dep5 and t == '*') else '[^/]*' if t == '*' else '.' if t == '?'
+                              else re.escape(t) for t in re.findall(r'\*\*|\*|\?|[^*?]+', g)) + r'\Z')
+ann = []
+for a in tomllib.load(open('REUSE.toml', 'rb'))['annotations']:
+    paths = a['path'] if isinstance(a['path'], list) else [a['path']]
+    h = a['SPDX-FileCopyrightText']
+    ann.append(([rx(p) for p in paths], a['SPDX-License-Identifier'], h if isinstance(h, list) else [h]))
+def reuse(f):
+    hit = (None, [])
+    for pats, lic, h in ann:
+        if any(p.match(f) for p in pats):
+            hit = (lic, h)
+    return hit
+deb = open('debian/copyright', encoding='utf-8').read()
+paras = [p for p in deb.split('\n\n') if p.startswith('Files:')]
+def deb_of(f):
+    hit = (None, '')
+    for p in paras:
+        files = re.match(r'Files:((?:.*\n?)(?:[ \t].*\n?)*?)(?=^\S)', p + '\nX', re.M).group(1).split()
+        if any(rx(g, dep5=True).match(f) for g in files):
+            hit = (re.search(r'^License: (.+)$', p, re.M).group(1), re.search(r'^Copyright:(.*(?:\n[ \t].*)*)', p, re.M).group(1))
+    return hit
+for f in sorted(listed):
+    if reuse(f) != (want, [holder]):
+        print(f'{f}: REUSE.toml {reuse(f)}')
+    lic, cop = deb_of(f)
+    if lic != want or holder not in cop:
+        print(f'{f}: debian/copyright {lic}')
+tracked = subprocess.run(['git', 'ls-files'], capture_output=True, text=True, check=True).stdout.split()
+for f in tracked:
+    if f not in listed and reuse(f)[0] == want:
+        print(f'{f}: CC-BY-SA-4.0 in REUSE.toml but not a prompt of prompts.tsv')
+if not re.search(r'^License: CC-BY-SA-4\.0\n ', deb, re.M):
+    print('debian/copyright: no stand-alone License: CC-BY-SA-4.0 paragraph with its text')
+LIC
+)
+check "every prompt is CC-BY-SA-4.0 of Tlania in REUSE.toml and debian/copyright, and nothing else is" '[ -z "$lic_problems" ]'
+[ -n "$lic_problems" ] && echo "$lic_problems" | head -5
+check "LICENSES/CC-BY-SA-4.0.txt is present" 'grep -q "Attribution-ShareAlike 4.0 International" "$top/LICENSES/CC-BY-SA-4.0.txt" 2>/dev/null'
+check "docs/sounds/README.md states the license of the recordings" 'grep -q "CC-BY-SA-4.0" "$top/docs/sounds/README.md"'
 echo "tests: pass=$pass fail=$fail"
 [ "$fail" -eq 0 ]

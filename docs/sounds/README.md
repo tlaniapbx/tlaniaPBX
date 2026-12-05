@@ -21,8 +21,17 @@ reemplazaron por mensajes propios de Tlania, sintetizados.
 | Fecha | 2026-12-04 |
 
 La salida de eSpeak NG es una señal calculada por el programa a partir del texto; no incorpora código ni grabaciones
-del programa, así que su licencia no se extiende a los archivos generados. La licencia de los archivos la decide el
-titular de Tlania y se registra en `REUSE.toml` y `debian/copyright`.
+del programa, así que su licencia no se extiende a los archivos generados. eSpeak NG es una herramienta de
+generación y no se distribuye con tlaniaPBX.
+
+## Licencia
+
+Las 100 grabaciones se distribuyen bajo la licencia Creative Commons Atribución-CompartirIgual 4.0 Internacional
+(`CC-BY-SA-4.0`, texto en `LICENSES/CC-BY-SA-4.0.txt`), titular `2026 Evert Daniel Romero Garrido
+<tlaniapbx@gmail.com>`. Es la decisión del titular del 2026-12-04 («CC-BY-SA-4.0 (Recomendado)»), registrada en
+tlania-distro, `docs/legal/LICENSE-POLICY.md`, sección 6.1. Se anota en `REUSE.toml` y en `debian/copyright`;
+`tests/own_voice_prompts_test.sh` comprueba que cada archivo de `prompts.tsv` la tenga. Los textos, el generador y
+este documento siguen bajo `GPL-3.0-or-later`, como indica su cabecera.
 
 ## Formatos
 
