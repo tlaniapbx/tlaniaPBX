@@ -12,6 +12,8 @@
  *  - NEW-05: «Módulo de Grupo de extensions» (ringgroups); las opciones de las listas de Configuración avanzada
  *    y la prioridad de códecs de Ajustes IAX muestran un texto en español, sin cambiar el valor que se guarda.
  *  - PBZ-019: el pie de Trunk Balance traduce también el nombre de la organización enlazada.
+ *  - Guía, cap. 08: la etiqueta «Qualify Frequency» de las troncales PJSIP decía «Frecunecia Qualify»; ningún
+ *    catálogo es_ES repite esa errata ni «Enalce» (por «Enlace»).
  *
  * Uso: php tests/es_strings_qa_beta1_test.php   (exit 1 ante cualquier FAIL)
  */
@@ -110,6 +112,18 @@ check('trunkbalance.po translates the organization name',
     isset($tbpo['PBX Open Source Software Alliance']) && strpos($tbpo['PBX Open Source Software Alliance'], 'Software Alliance') === false);
 check('trunkbalance: the footer sentence is still translated',
     isset($tbpo['Trunk Balance module version %s is maintained by the developer community at the %s']));
+
+/* Guía, cap. 08: erratas en etiquetas de troncales y ajustes */
+check('amp.po: «Qualify Frequency» -> «Frecuencia Qualify»', isset($amp['Qualify Frequency']) && $amp['Qualify Frequency'] === 'Frecuencia Qualify',
+    isset($amp['Qualify Frequency']) ? $amp['Qualify Frequency'] : 'missing');
+$typos = array();
+foreach ($catalogs as $f) {
+    foreach (po_entries($f) as $id => $str) {
+        if (preg_match('/Frecunecia|Enalce/u', $str)) { $typos[] = substr($f, strlen($root) + 1).": $str"; }
+    }
+}
+check('no es_ES translation has «Frecunecia» or «Enalce»', !$typos, implode("\n  ", $typos));
+check('amp.po: «From Domain» is still «Dominio de origen»', isset($amp['From Domain']) && $amp['From Domain'] === 'Dominio de origen');
 
 echo $fails === 0 ? "RESULT: all passed\n" : "RESULT: $fails failed\n";
 exit($fails === 0 ? 0 : 1);
