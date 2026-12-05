@@ -251,7 +251,7 @@ s_backup() {
   CLEAN+=("for f in \$(comm -13 <(echo '$before') <(ls /var/www/backup | sort)); do case \$f in tlaniabackup-*) rm -f /var/www/backup/\$f;; esac; done")
   sumb=$(ck); echo "  before: ${sumb:0:200}..."
   req "backup: full backup (config files + every database)" 200 "$BR" --data "process=Process&option_url=backup&as_config_files=on&as_db=on&em_db=on&ep_db=on&ep_config_files=on&menus_permissions=on&calendar_db=on&address_db=on&conference_db=on&eop_db=on"
-  expect "backup: Backup Complete!" has 'Backup Complete!\|Respaldo Completado!'
+  expect "backup: Backup Complete!" has 'Backup Complete!\|Respaldo [Cc]ompletado!'
   BK=$(comm -13 <(echo "$before") <(ls /var/www/backup | sort) | head -1); echo "  file: $BK ($(stat -c %s /var/www/backup/$BK 2>/dev/null) bytes)"
   expect "backup: tar holds mysqldb_asterisk" sh -c "tar tf /var/www/backup/$BK | grep -q mysqldb_asterisk"
   tar tf /var/www/backup/$BK | grep -oE 'backup/[^/]+' | sort -u | head -20 | paste -sd' ' | sed 's/^/  tar: /'
