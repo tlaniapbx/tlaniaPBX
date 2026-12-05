@@ -76,6 +76,24 @@ if ($node === '') {
     check('icon and timer are unchanged', ($opt['icon'] ?? null) === 'warning' && ($opt['timer'] ?? null) === 5000);
 }
 
+/* (d) una descripción con comillas o </script> no rompe ni cierra el script */
+$evil = array('paging' => array('*501' => array('description' => "Bodega' \"</script><b>x", 'edit_url' => 'x', 'status' => 'INUSE')));
+ob_start();
+framework_display_extension_usage_alert($evil);
+$eout = ob_get_clean();
+check('a description with quotes or </script> stays inside the script',
+    substr_count(strtolower($eout), '</script') === 1 && strpos($eout, '<b>') === false, $eout);
+if ($node !== '' && preg_match('#^<script>(.*)</script>$#s', $eout, $em) === 1) {
+    $tmp = tempnam(sys_get_temp_dir(), 'usage_alert');
+    file_put_contents($tmp, "var calls=[]; var Swal={fire:function(o){calls.push(o);}};\n".$em[1]
+        ."\nconsole.log(JSON.stringify(calls));\n");
+    $res = json_decode((string)shell_exec(escapeshellarg($node).' '.escapeshellarg($tmp).' 2>&1'), true);
+    unlink($tmp);
+    // el mensaje ya trae la descripción pasada por htmlspecialchars (comportamiento previo): llega igual a Swal
+    check('the escaped description reaches Swal unchanged, as data',
+        is_array($res) && ($res[0]['text'] ?? null) === 'La extensión *501 ya está siendo utilizada por: Bodega&#039; &quot;&lt;/script&gt;&lt;b&gt;x', var_export($res, true));
+}
+
 /* (c) */
 check('combined links are unchanged',
     $urls === array("<a href='config.php?display=paging&extdisplay=*500'>Editar Grupo de voceo: Bodega</a>"), var_export($urls, true));
