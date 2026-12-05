@@ -102,10 +102,10 @@ class OpenCNAM extends superfecta_base {
         return self::API_URL . $number . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
     }
 
-    /* El nombre de una respuesta format=pbx: primera línea, sin caracteres de control, máximo 64 caracteres. */
+    /* El nombre de una respuesta format=pbx: primera línea, sin etiquetas HTML ni caracteres de control, máximo 64 caracteres. */
     function opencnam_name($body) {
         $line = strtok(str_replace("\r", "\n", (string) $body), "\n");
-        $name = trim(preg_replace('/[\x00-\x1f\x7f]/', '', $line === false ? '' : $line));
+        $name = trim(preg_replace('/[\x00-\x1f\x7f]/', '', strip_tags($line === false ? '' : $line)));
         return function_exists('mb_substr') ? mb_substr($name, 0, 64, 'UTF-8') : substr($name, 0, 64);
     }
 

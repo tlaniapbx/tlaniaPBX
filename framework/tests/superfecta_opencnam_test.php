@@ -158,6 +158,10 @@ check('a caller id without digits returns no CNAM', $name === null);
 list($name, $probe, $out) = lookup('+15551234567', $creds, array(200, "EVIL\x07NAME\r\nSecond: line"));
 check('control characters and extra lines of the answer are dropped', $name === 'EVILNAME', var_export($name, true));
 
+list($name, $probe, $out) = lookup('+15551234567', $creds, array(200, 'JOHN<svg onload=alert(1)> DOE'));
+check('HTML tags of the answer are dropped', $name === 'JOHN DOE', var_export($name, true));
+check('debug output of a hostile answer has no HTML tag', strpos($out, '<svg') === false, $out);
+
 /* ---- 5. Ajustes guardados con la versión anterior ------------------------- */
 
 $messages = array();
