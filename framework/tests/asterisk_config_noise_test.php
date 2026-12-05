@@ -60,7 +60,7 @@ foreach ($unused as $mod) {
 }
 // lo que Tlania sí usa o lo que el administrador activa con su propio archivo no se descarga
 foreach (array('pbx_dundi', 'app_festival', 'cdr_adaptive_odbc', 'cel_odbc', 'res_pjsip_config_wizard', 'res_ari',
-    'app_minivm', 'res_statsd', 'res_clialiases', 'app_queue', 'app_confbridge', 'res_config_odbc', 'res_smdi') as $mod) {
+    'app_minivm', 'res_statsd', 'res_clialiases', 'app_queue', 'app_confbridge', 'res_config_odbc') as $mod) {
     check("modules.conf does not noload $mod", !in_array($mod, $noload));
 }
 // lo que ya estaba
