@@ -176,12 +176,6 @@ SPDX-FileCopyrightText = "2003-2005 Matthew Asham, David Eder"
 SPDX-License-Identifier = "LGPL-2.1-only"
 
 [[annotations]]
-path = "framework/amp_conf/htdocs/admin/libraries/php-asmanager.php"
-precedence = "closest"
-SPDX-FileCopyrightText = "2004 Matthew Asham"
-SPDX-License-Identifier = "GPL-2.0-only"
-
-[[annotations]]
 path = "announcement/agi-bin/picotts.agi"
 precedence = "closest"
 SPDX-FileCopyrightText = ["2011-2015 Lefteris Zafiris", "2015 Steven Mirabito"]

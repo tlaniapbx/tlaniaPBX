@@ -18,7 +18,6 @@ incluido no la declara.
 | php-gettext (Danilo Segan, Nico Kaiser, Steven Armstrong) | not stated | GPL-2.0-or-later (cabecera) | `admin/libraries/gettext.php`, `gettextinc.php`, `streams.php` |
 | phpagi (Matthew Asham, David Eder) | 2.x (not stated) | LGPL-2.1-only (la cabecera dice «v2.1», sin «or later») | `framework/amp_conf/agi-bin/phpagi.php`, `superfecta/agi/phpagi.php` |
 | phpagi-asmanager (Matthew Asham, David Eder) | not stated | NOASSERTION (la cabecera solo remite al archivo de licencia del módulo; no se indican los términos originales) | `framework/amp_conf/agi-bin/phpagi-asmanager.php`, `superfecta/agi/phpagi-asmanager.php` |
-| php-asmanager (Matthew Asham) | not stated | GPL-2.0-only (la cabecera dice «GNU Public License v2», sin «or later») | `admin/libraries/php-asmanager.php` |
 | phpSysInfo (partes) | not stated | GPL-2.0-or-later (cabecera) | `dashboard/phpsysinfo/` |
 | RainTPL (Federico Ulfo) | 2.6.4 | LGPL-3.0 (la cabecera dice «GNU/LGPL 3»; no indica «or later») | `superfecta/includes/rain.tpl.class.php` |
 | PEAR Net_Growl (Laurent Laville) | 0.9.0 | BSD-3-Clause (texto de la cabecera; la cabecera dice «BSD») | `superfecta/includes/pear/Net/` |
