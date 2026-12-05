@@ -130,7 +130,7 @@ function install_getversion() {
 function install_added_module_batches() {
     return array(
         1 => array('accountcodepreserve', 'asternicivr', 'customerdb', 'dahdiconfig', 'dictate', 'directory',
-            'dundicheck', 'fax', 'fw_langpacks', 'inventorydb', 'pbdirectory', 'phpagiconf', 'phpinfo',
+            'dundicheck', 'fax', 'fw_langpacks', 'inventorydb', 'pbdirectory', 'phpagiconf',
             'queuemetrics', 'restart', 'superfecta'),
     );
 }

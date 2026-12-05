@@ -67,10 +67,7 @@ Copyright: FreePBX 2.x authors
            2026 Evert Daniel Romero Garrido
 License: GPL-2.0-or-later
 
-Files: accountcodepreserve/functions.inc.php
-       extensionsettings/page.extensionsettings.php
-       phpinfo/page.phpinfo.php
-       tts/agi-bin/googletts.pl
+Files: tts/agi-bin/googletts.pl
        weakpasswords/i18n/sv_SE/LC_MESSAGES/weakpasswords.po
 Copyright: the holders named in each file header
 License: GPL-2.0-only
