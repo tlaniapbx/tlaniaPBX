@@ -529,7 +529,9 @@ function dahdiconfig_configpageload($mode) {
 	$extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
 
 	$dahdi_channel_select = $currentcomponent->getoptlist('dahdi_channel_select');
-	if (!empty($dahdi_channel_select)) {
+	// La lista siempre trae la opción vacía «==Elegir==»: solo se usa si ofrece al menos un canal FXS libre
+	$free_channels = array_filter((array)$dahdi_channel_select, function ($item) { return $item['value'] !== ''; });
+	if (!empty($free_channels)) {
 		// Genera el Select de canales; al enviar, llena los campos de canal, dial y signalling del dispositivo
 		$currentcomponent->addguielem($section, new gui_selectbox(
 		'dahdi_channel',
@@ -555,11 +557,11 @@ function dahdiconfig_configpageload($mode) {
 	</script>';
 	$currentcomponent->addguielem($section, new guielement('dahdi-chan-html', $js, ''));
 } else {
-	// No hay canales disponibles: lo muestra y oculta los campos de canal, signalling y dial
+	// No hay canales libres: lo muestra y oculta signalling y dial; el campo de canal de core queda visible
+	// porque es obligatorio y sin él la extensión no se puede guardar (T3-32)
 	$currentcomponent->addguielem($section, new gui_label('no_dahdi_channel', __('No Unused DAHDi Channels Available')));
 	$js = '<script type="text/javascript">
 	$(document).ready(function(){
-		$("#devinfo_channel").parent().parent().hide();
 		$("#devinfo_signalling").parent().parent().hide();
 		$("#devinfo_dial").parent().parent().hide();
 	});
