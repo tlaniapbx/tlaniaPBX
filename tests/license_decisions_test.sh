@@ -9,10 +9,12 @@
 # coincide. Comprueba:
 #   D1     digium_phones: los 10 PHP con aviso de Digium y functions.inc.php son GPL-2.0-only.
 #   D2/D3  los 17 PHP GPL-2.0-only (digium_phones 10, tts 3, accountcodepreserve, extensionsettings,
-#          phpinfo, php-asmanager.php) se registran como GPL-2.0-only.
+#          phpinfo, php-asmanager.php) se registran como GPL-2.0-only. Los cuatro últimos se reescriben
+#          (GPL-3.0-or-later) o se retiran en otros PR: solo se revisan mientras exista el original.
 #   D4     un archivo sin aviso solo toma la licencia del módulo cuando el módulo tiene module.xml y
 #          LICENSE coherentes; los módulos sin licencia de módulo siguen con el marcador.
-#   D5     las 108 grabaciones de voz son NOASSERTION en REUSE.toml y en debian/copyright (nunca GPL).
+#   D5     («Reemplazarlas») no se comprueba aquí: los metadatos de las grabaciones van con el PR que
+#          las reemplaza (tests/own_voice_prompts_test.sh).
 #   D7     iaxsettings y managersettings son AGPL-3.0-only (salvo un archivo con aviso propio, como las
 #          traducciones sv_SE, que conservan el suyo) y LICENSES/ trae su texto.
 #
@@ -84,9 +86,13 @@ def license_of(path):
 gpl2only = sorted(f for f in tracked if re.match(r'digium_phones/(classes|conf)/[^/]+\.php\Z', f))
 if len(gpl2only) != 10:
     fail(f'expected 10 digium_phones classes/conf PHP files, found {len(gpl2only)}')
-gpl2only += ['tts/functions.inc.php', 'tts/page.tts.php', 'tts/page.ttsadmin.php',
-             'accountcodepreserve/functions.inc.php', 'extensionsettings/page.extensionsettings.php',
-             'phpinfo/page.phpinfo.php', 'framework/amp_conf/htdocs/admin/libraries/php-asmanager.php']
+gpl2only += ['tts/functions.inc.php', 'tts/page.tts.php', 'tts/page.ttsadmin.php']
+# Rewritten as GPL-3.0-or-later (own SPDX tag) or removed by other pull requests: only the
+# original counts.
+for f in ('accountcodepreserve/functions.inc.php', 'extensionsettings/page.extensionsettings.php',
+          'phpinfo/page.phpinfo.php', 'framework/amp_conf/htdocs/admin/libraries/php-asmanager.php'):
+    if os.path.isfile(f) and license_of(f) != 'GPL-3.0-or-later':
+        gpl2only.append(f)
 for f in gpl2only:
     if license_of(f) != 'GPL-2.0-only':
         fail(f'{f}: {license_of(f)}, expected GPL-2.0-only (D1/D2/D3)')
@@ -118,15 +124,6 @@ for f, want in samples.items():
         fail(f'{f}: {license_of(f)}, expected {want} (D4)')
 ok('module licenses are lent only by coherent modules (D4)')
 
-# D5: the 108 voice prompts.
-sound_dirs = ('core/sounds/', 'dictate/sounds/', 'directory/sounds/', 'findmefollow/sounds/',
-              'framework/amp_conf/sounds/', 'ivr/sounds/', 'paging/sounds/', 'pbdirectory/sounds/',
-              'speeddial/sounds/')
-sounds = [f for f in tracked if f.startswith(sound_dirs)]
-for f in sounds:
-    lic, holders = reuse(f)
-    if lic != UNRESOLVED or holders != ['NOASSERTION']:
-        fail(f'{f}: REUSE.toml says {lic} / {holders}, expected NOASSERTION (D5)')
 deb = open('debian/copyright', encoding='utf-8').read()
 paras = [p for p in deb.split('\n\n') if p.startswith('Files:')]
 
@@ -141,15 +138,10 @@ def deb_license(path):
     return hit
 
 
-for f in sounds:
-    if deb_license(f) != UNRESOLVED:
-        fail(f'{f}: debian/copyright says {deb_license(f)}, expected {UNRESOLVED} (D5)')
-if not re.search(r'^License: ' + re.escape(UNRESOLVED) + r'\n ', deb, re.M):
-    fail('debian/copyright has no stand-alone License paragraph for the placeholder')
 for f in gpl2only[:13]:
     if deb_license(f) != 'GPL-2.0-only':
         fail(f'{f}: debian/copyright says {deb_license(f)}, expected GPL-2.0-only (D1/D2)')
-ok(f'{len(sounds)} voice prompts are NOASSERTION in REUSE.toml and debian/copyright (D5)')
+ok('digium_phones and the three tts files are GPL-2.0-only in debian/copyright (D1/D2)')
 
 # D7: AGPLv3 without "+" is AGPL-3.0-only.
 if not os.path.isfile('LICENSES/AGPL-3.0-only.txt'):

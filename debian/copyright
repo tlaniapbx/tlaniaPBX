@@ -71,19 +71,11 @@ Files: accountcodepreserve/functions.inc.php
        extensionsettings/page.extensionsettings.php
        phpinfo/page.phpinfo.php
        tts/agi-bin/googletts.pl
-       tts/functions.inc.php
-       tts/page.tts.php
-       tts/page.ttsadmin.php
        weakpasswords/i18n/sv_SE/LC_MESSAGES/weakpasswords.po
 Copyright: the holders named in each file header
-           2021 Issabel Foundation (tts/functions.inc.php, tts/page.tts.php, tts/page.ttsadmin.php)
 License: GPL-2.0-only
 Comment: El encabezado de cada archivo indica la «versión 2» de la GNU General Public License sin
  la cláusula «or later», por lo que la licencia se interpreta como GPL-2.0-only.
- Decisión D2/D3 del titular (2026-12-04, «Mixto»): los archivos PHP GPL-2.0-only que se cargan
- junto con el framework GPL-3.0-or-later se registran tal como son mientras se reescriben o
- reemplazan los pequeños y php-asmanager.php, se pide a la Issabel Foundation el permiso «or later»
- para los tres de tts y esos módulos pasan a un paquete opcional; un abogado debe confirmar el criterio.
 
 Files: digium_phones/*
 Copyright: 2011 Digium, Inc.
@@ -94,120 +86,15 @@ Comment: Decisión D1 del titular (2026-12-04): el módulo se registra con la ú
  LICENSE con la GPLv3 que FreePBX agregó en 2014 no obliga al código de Digium. Incidente UL-018.
  Se pedirá a Sangoma, sucesora de Digium, el permiso «or later» (decisión D3).
 
-Files: core/sounds/agent-login.sln
- core/sounds/agent-logoff.sln
- core/sounds/exited-vm-will-be-transfered.sln
- core/sounds/featurecode.sln
- core/sounds/incoming-call-1-accept-2-decline.sln
- core/sounds/incoming-call-no-longer-avail.sln
- core/sounds/line-busy-transfer-menu.sln
- core/sounds/please-enter-your-extension-then-press-pound.sln
- core/sounds/you-will-be-transfered-menu.sln
- dictate/sounds/dictation-being-processed.sln
- dictate/sounds/dictation-being-processed.wav
- dictate/sounds/dictation-sent.sln
- dictate/sounds/dictation-sent.wav
- dictate/sounds/enter-filename-short.sln
- directory/sounds/cdir-matching-entries-continue.wav
- directory/sounds/cdir-matching-entries-or-pound.wav
- directory/sounds/cdir-please-enter-first-three.wav
- directory/sounds/cdir-sorry-no-entries.wav
- directory/sounds/cdir-there-are.wav
- directory/sounds/cdir-transferring-further-assistance.wav
- directory/sounds/cdir-welcome.wav
- directory/sounds/fr/cdir-matching-entries-continue.wav
- directory/sounds/fr/cdir-matching-entries-or-pound.wav
- directory/sounds/fr/cdir-please-enter-first-three.wav
- directory/sounds/fr/cdir-sorry-no-entries.wav
- directory/sounds/fr/cdir-there-are.wav
- directory/sounds/fr/cdir-transferring-further-assistance.wav
- directory/sounds/fr/cdir-welcome.wav
- findmefollow/sounds/followme.sln
- framework/amp_conf/sounds/dir-intro-fn-oper.gsm
- framework/amp_conf/sounds/dir-intro-fnln-oper.gsm
- framework/amp_conf/sounds/dir-intro-fnln.gsm
- framework/amp_conf/sounds/dir-intro-oper.gsm
- ivr/sounds/en/no-valid-responce-pls-try-again.wav
- ivr/sounds/en/no-valid-responce-transfering.wav
- paging/sounds/intercom.wav
- pbdirectory/sounds/en/pbdirectory-first-three-letters-entry.sln
- pbdirectory/sounds/en/pbdirectory-if-correct-press.sln
- pbdirectory/sounds/en/pbdirectory-if-incorrect-press.sln
- pbdirectory/sounds/en/pbdirectory-welcome-to-phonebook.sln
- pbdirectory/sounds/en_GB/pbdirectory-first-three-letters-entry.sln
- pbdirectory/sounds/en_GB/pbdirectory-first-three-letters-entry.sln16
- pbdirectory/sounds/en_GB/pbdirectory-if-correct-press.sln
- pbdirectory/sounds/en_GB/pbdirectory-if-correct-press.sln16
- pbdirectory/sounds/en_GB/pbdirectory-if-incorrect-press.sln
- pbdirectory/sounds/en_GB/pbdirectory-if-incorrect-press.sln16
- pbdirectory/sounds/en_GB/pbdirectory-welcome-to-phonebook.sln
- pbdirectory/sounds/en_GB/pbdirectory-welcome-to-phonebook.sln16
- pbdirectory/sounds/es/pbdirectory-first-three-letters-entry.wav
- pbdirectory/sounds/es/pbdirectory-if-correct-press.wav
- pbdirectory/sounds/es/pbdirectory-if-incorrect-press.wav
- pbdirectory/sounds/es/pbdirectory-welcome-to-phonebook.wav
- pbdirectory/sounds/fr/pbdirectory-first-three-letters-entry.sln
- pbdirectory/sounds/fr/pbdirectory-first-three-letters-entry.sln16
- pbdirectory/sounds/fr/pbdirectory-if-correct-press.sln
- pbdirectory/sounds/fr/pbdirectory-if-correct-press.sln16
- pbdirectory/sounds/fr/pbdirectory-if-incorrect-press.sln
- pbdirectory/sounds/fr/pbdirectory-if-incorrect-press.sln16
- pbdirectory/sounds/fr/pbdirectory-welcome-to-phonebook.sln
- pbdirectory/sounds/fr/pbdirectory-welcome-to-phonebook.sln16
- pbdirectory/sounds/it/pbdirectory-first-three-letters-entry.sln
- pbdirectory/sounds/it/pbdirectory-first-three-letters-entry.sln16
- pbdirectory/sounds/it/pbdirectory-if-correct-press.sln
- pbdirectory/sounds/it/pbdirectory-if-correct-press.sln16
- pbdirectory/sounds/it/pbdirectory-if-incorrect-press.sln
- pbdirectory/sounds/it/pbdirectory-if-incorrect-press.sln16
- pbdirectory/sounds/it/pbdirectory-welcome-to-phonebook.sln
- pbdirectory/sounds/it/pbdirectory-welcome-to-phonebook.sln16
- pbdirectory/sounds/ja/pbdirectory-first-three-letters-entry.sln
- pbdirectory/sounds/ja/pbdirectory-if-correct-press.sln
- pbdirectory/sounds/ja/pbdirectory-if-incorrect-press.sln
- pbdirectory/sounds/ja/pbdirectory-welcome-to-phonebook.sln
- speeddial/sounds/en/speed-enterlocation.gsm
- speeddial/sounds/en/speed-enternumber.gsm
- speeddial/sounds/en/to-change.gsm
- speeddial/sounds/en/to-enter-a-diff.gsm
- speeddial/sounds/en_GB/speed-enterlocation-hash.sln
- speeddial/sounds/en_GB/speed-enterlocation-hash.sln16
- speeddial/sounds/en_GB/speed-enterlocation.sln
- speeddial/sounds/en_GB/speed-enterlocation.sln16
- speeddial/sounds/en_GB/speed-enternumber-hash.sln
- speeddial/sounds/en_GB/speed-enternumber-hash.sln16
- speeddial/sounds/en_GB/speed-enternumber.sln
- speeddial/sounds/en_GB/speed-enternumber.sln16
- speeddial/sounds/en_GB/to-change.sln
- speeddial/sounds/en_GB/to-change.sln16
- speeddial/sounds/en_GB/to-enter-a-diff.sln
- speeddial/sounds/en_GB/to-enter-a-diff.sln16
- speeddial/sounds/es/speed-enterlocation.wav
- speeddial/sounds/es/speed-enternumber.wav
- speeddial/sounds/es/to-change.wav
- speeddial/sounds/es/to-enter-a-diff.wav
- speeddial/sounds/fr/speed-enterlocation.sln
- speeddial/sounds/fr/speed-enterlocation.sln16
- speeddial/sounds/fr/speed-enternumber.sln
- speeddial/sounds/fr/speed-enternumber.sln16
- speeddial/sounds/fr/to-change.sln
- speeddial/sounds/fr/to-change.sln16
- speeddial/sounds/fr/to-enter-a-diff.sln
- speeddial/sounds/fr/to-enter-a-diff.sln16
- speeddial/sounds/it/speed-enterlocation.sln
- speeddial/sounds/it/speed-enterlocation.sln16
- speeddial/sounds/it/speed-enternumber.sln
- speeddial/sounds/it/speed-enternumber.sln16
- speeddial/sounds/it/to-change.sln
- speeddial/sounds/it/to-change.sln16
- speeddial/sounds/it/to-enter-a-diff.sln
- speeddial/sounds/it/to-enter-a-diff.sln16
-Copyright: NOASSERTION
-License: LicenseRef-Tlania-Unresolved
-Comment: 108 grabaciones de voz del linaje FreePBX sin licencia en ningún punto de la cadena de
- origen (riesgo R-014). Antes se cubrían por error con la GPL de «Files: *». Decisión D5 del titular
- (2026-12-04, «Reemplazarlas»): se sustituirán por grabaciones propias; mientras tanto no se afirma
- ninguna licencia.
+Files: tts/functions.inc.php tts/page.tts.php tts/page.ttsadmin.php
+Copyright: 2021 Issabel Foundation
+License: GPL-2.0-only
+Comment: El encabezado dice «General Public License (GPL) Version 2» sin la cláusula «or later».
+ Decisión D2/D3 del titular (2026-12-04, «Mixto»): los archivos PHP GPL-2.0-only que se cargan
+ junto con el framework GPL-3.0-or-later se registran tal como son mientras se reescriben o
+ reemplazan los pequeños y php-asmanager.php, se pide a la Issabel Foundation el permiso «or later»
+ para estos tres y los módulos tts y digium_phones pasan a los paquetes opcionales
+ tlaniapbx-module-tts y tlaniapbx-module-digium-phones; un abogado debe confirmar el criterio.
 
 Files: trunkbalance/agi-bin/sqltrunkbal.php
 Copyright: 2009 Rob Thomas
@@ -552,11 +439,6 @@ License: AGPL-3.0-only
  The complete text of the GNU Affero General Public License version 3 is the one
  given in the License: AGPL-3.0-or-later paragraph above. For these files only version 3
  applies; the "any later version" option of section 14 is not granted by the file headers.
-
-License: LicenseRef-Tlania-Unresolved
- License not determined; see docs/legal/PROVENANCE.md and the incident register in
- tlania-distro/reports/license-audit/unresolved-licenses.csv; no license is granted or
- implied by this placeholder.
 
 License: LGPL-2.1-only
  On Debian systems, the complete text of the GNU Lesser General Public
