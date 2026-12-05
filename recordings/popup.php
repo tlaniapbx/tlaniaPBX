@@ -48,7 +48,7 @@ include_once("crypt.php");
   elseif (is_file("$path.sln")) { $path="$path.sln"; }
   elseif (is_file("$path.alaw")) { $path="$path.alaw"; }
   else {
-		echo("<br /><h1 class='popup_download'>".sprintf(__("No compatible wav, mp3 or gsm format found to play:<br /><br />%s"),$ufile)."</h1><br>");
+		echo("<br /><h1 class='popup_download'>".sprintf(__("No compatible wav, mp3 or gsm format found to play:<br /><br />%s"),htmlspecialchars($ufile, ENT_QUOTES, 'UTF-8'))."</h1><br>");
 		exit;
 	}
 
@@ -56,8 +56,8 @@ include_once("crypt.php");
 
   if (isset($file)) {
     echo("<br>");
-    echo("<embed src='".$_SERVER['PHP_SELF']."?display=recordings&action=audio&recording=$file' width=300, height=20 autoplay=true loop=false></embed><br>");
-    echo("<br><h1 class='popup_download'>playing: $ufile</h1><br>");
+    echo("<embed src='".htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')."?display=recordings&action=audio&recording=$file' width=300, height=20 autoplay=true loop=false></embed><br>");
+    echo("<br><h1 class='popup_download'>playing: ".htmlspecialchars($ufile, ENT_QUOTES, 'UTF-8')."</h1><br>");
   }
 ?>
   </body>
