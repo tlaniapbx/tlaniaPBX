@@ -700,7 +700,7 @@ msgstr ""
 "ADVERTENCIA: Cuando se utilizan las configuraciones que establecen el indicador 'ringinuse = no', hay un efecto secundario NEGATIVO. Un agente que transfiera una llamada en cola no estará disponible en ninguna cola hasta que esa llamada se termine, ya que la llamada aún aparece como 'en uso' en la cola A MENOS QUE 'Restricciones del agente' esté configurado como 'Solo extensiones'."
 
 msgid "Yes + (ringinuse=no)"
-msgstr "Si + (ringinuse=no)"
+msgstr "Sí + (ringinuse=no)"
 
 msgid "Queue calls only (ringinuse=no)"
 msgstr "Solo llamadas en cola (ringinuse=no)"

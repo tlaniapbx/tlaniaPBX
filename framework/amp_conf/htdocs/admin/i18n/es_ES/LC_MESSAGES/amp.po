@@ -3780,7 +3780,7 @@ msgid "Yes"
 msgstr "Sí"
 
 msgid "Yes (SRTP only)"
-msgstr "Si (sólo SRTP)"
+msgstr "Sí (sólo SRTP)"
 
 msgid ""
 "You appear to be using a converted DID in the form of zapchanNN that was "
