@@ -4,7 +4,7 @@
     <name>Bulk Extensions</name>
 	<description>Bulk Extensions uses CSV files to import and export extensions.</description>
 	<version>2.12.0.0</version>
-	<publisher>Tlania</publisher>
+	<publisher>Issabel Foundation</publisher>
 	<license>GPLv3+</license>
 	<licenselink>http://www.gnu.org/licenses/gpl-3.0.txt</licenselink>
     <category>Settings</category>

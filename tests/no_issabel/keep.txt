@@ -104,3 +104,7 @@ span issabel-known-phones in={setup/usr/share/tlania/privileged/dhcpconfig,tests
 span issabel456 in=tests/backupengine_fixes_test.php  # the test asserts the old default admin password is gone
 span no[_-]issabel  # the name of the source gate (tests/no_issabel_test.sh, tests/no_issabel/) wherever other files refer to it
 line (?i:issabel) in={COPYRIGHT.md,docs/legal/PROVENANCE.md,REUSE.toml}  # license compliance: provenance and copyright documents must name the upstream project and original holders (GPLv2 section 2, S1/S5); not renamed
+# --- original notices restored after the rename (tlaniaPBX, UL-058 D6: an original notice is never edited) ---
+line ^\s*//\s*License\x20for\x20all\x20code\x20of\x20this\x20IssabelPBX\x20module\x20can\x20be\x20found\x20in\x20the\x20license\x20file\x20inside\x20the\x20module\x20directory\s*$ in=**/*.php  # the upstream module notice that points to the module LICENSE file, restored byte for byte from before the rename
+line ^\s*<publisher>Issabel(?:\x20Foundation|PBX)</publisher>\s*$ in=**/{module.xml,module.xml.disabled}  # the publisher the upstream author wrote in module.xml, restored from before the rename (credit to the original publisher)
+line ^//\x20{4}(?:This\x20program\x20is\x20part\x20of\x20IssabelPBX|IssabelPBX\x20is\x20(?:free\x20software:|distributed\x20in\x20the\x20hope)|along\x20with\x20IssabelPBX\.\x20\x20If\x20not,) in=trunkbalance/agi-bin/sqltrunkbal.php  # Rob Thomas's AGPL notice (2009), restored verbatim
