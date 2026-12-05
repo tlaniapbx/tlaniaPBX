@@ -568,7 +568,7 @@ function findmefollow_configpageload() {
     $action =  isset($_REQUEST['action'])?$_REQUEST['action']:null;
     if ( $viewing_itemid != '' && $action != 'del') {
         $set_findmefollow = findmefollow_list();
-        $grpURL = $_SERVER['PHP_SELF'].'?'.'display=findmefollow&extdisplay=GRP-'.$viewing_itemid;
+        $grpURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'.'display=findmefollow&extdisplay=GRP-'.$viewing_itemid;
         if (is_array($set_findmefollow)) {
             if (in_array($viewing_itemid,$set_findmefollow)) {
                 $grpTEXT = __("Edit Follow Me Settings");

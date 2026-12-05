@@ -780,7 +780,7 @@ function timeconditions_timegroups_configpageload() {
         $alllinks = '';
         foreach ($usage_list as $link) {
             $label = '<span><i class="fa fa-clock-o mr-1"></i>'.$link['description'].'</span>';
-            $timegroup_link = $_SERVER['PHP_SELF'].'?'.$link['url_query'];
+            $timegroup_link = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'.$link['url_query'];
             $currentcomponent->addguielem(__("Used By"), new gui_link('link'.$count++, $label, $timegroup_link, true, false), 4);
         }
 

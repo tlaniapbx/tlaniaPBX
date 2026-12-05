@@ -623,7 +623,7 @@ global $currentcomponent;
         //$query = ($_SERVER['QUERY_STRING'])?$_SERVER['QUERY_STRING']:'type=setup&display=customcontexts&extdisplay='.$extdisplay;
         $query = 'type=setup&display=customcontexts&extdisplay='.$extdisplay;
         $delURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=del';
-        $dupURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=dup';
+        $dupURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'.$query.'&action=dup';
         $info = __('Class of service name. It will be available in your dialplan. These classes of service can be used as a context for a device/extension to allow them limited access to your dialplan.');
         if (!$extdisplay) {
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Add Class"), false), 0);
@@ -660,7 +660,7 @@ global $currentcomponent;
             //$sortURL = $_SERVER['PHP_SELF'].'?'.$query.'&showsort=0';
             //$currentcomponent->addguielem('_top', new gui_link('showsort', "Hide Sort Option", $sortURL, true, false), 0);
             } else {
-                $sortURL = $_SERVER['PHP_SELF'].'?'.$query.'&showsort=1';
+                $sortURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'.$query.'&showsort=1';
                 $currentcomponent->addguielem('_top', new gui_link('showsort', "Show Sort Option", $sortURL, true, false), 0);
             }
             $currentcomponent->addguielem('Class', new gui_textbox('newcontext', $extdisplay, __('Class'), $info, 'isWhitespace() || !isFilename()', $contexterr, false), 2);

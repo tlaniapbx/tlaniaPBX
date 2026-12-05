@@ -163,7 +163,7 @@ if ($extdisplay == "") {
         unset($thisgrp);
         
         $delButton = "
-            <form name=delete action=\"{$_SERVER['PHP_SELF']}\" method=POST>
+            <form name=delete action=\"".htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')."\" method=POST>
                 <input type=\"hidden\" name=\"display\" value=\"{$dispnum}\">
                 <input type=\"hidden\" name=\"account\" value=\"{$extdisplay}\">
                 <input type=\"hidden\" name=\"action\" value=\"delGRP\">
@@ -178,17 +178,17 @@ if ($extdisplay == "") {
         // Copiado directamente del código antiguo, ¿veamos si funciona?
         //
         if (isset($amp_conf["AMPEXTENSIONS"]) && ($amp_conf["AMPEXTENSIONS"] == "deviceanduser")) {
-            $editURL = $_SERVER['PHP_SELF'].'?display=users&extdisplay='.$extdisplay;
+            $editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=users&extdisplay='.$extdisplay;
             $EXTorUSER = __("User");
         }
         else {
-            $editURL = $_SERVER['PHP_SELF'].'?display=extensions&extdisplay='.$extdisplay;
+            $editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=extensions&extdisplay='.$extdisplay;
             $EXTorUSER = __("Extension");
         }
 
         $label = '<span><img width="16" height="16" border="0" title="'.sprintf(__("Edit %s"),$EXTorUSER).'" alt="" src="images/user_edit.png"/>&nbsp;'.sprintf(__("Edit %s %s"),$EXTorUSER, $extdisplay).'</span>';
         $label = sprintf(__("Edit %s %s"),$EXTorUSER, $extdisplay);
-        echo "<p><a href=".$editURL." class='button is-small is-rounded'>".$label."</a></p>";
+        echo "<p><a href=\"".$editURL."\" class='button is-small is-rounded'>".$label."</a></p>";
     } 
     ?>
             <form name="editGRP" id="mainform" action="<?php  $_SERVER['PHP_SELF'] ?>" method="post" onsubmit="return checkGRP(editGRP);">

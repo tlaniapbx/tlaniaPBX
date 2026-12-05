@@ -234,17 +234,17 @@ if (isset($inroutes)) {
 		if (isset($did_dest[0]) && $did_dest[0] == 'from-did-direct') {
 
 			if (isset($amp_conf["AMPEXTENSIONS"]) && ($amp_conf["AMPEXTENSIONS"] == "deviceanduser")) {
-				$editURL = $_SERVER['PHP_SELF'].'?display=users&extdisplay='.$did_dest[1];
+				$editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=users&extdisplay='.$did_dest[1];
 				$EXTorUSER = __("User");
 			}
 			else {
-				$editURL = $_SERVER['PHP_SELF'].'?display=extensions&extdisplay='.$did_dest[1];
+				$editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=extensions&extdisplay='.$did_dest[1];
 				$EXTorUSER = __("Extension");
 			}
 			$result = core_users_get($did_dest[1]);
             //$label = '<span><img width="16" height="16" border="0" title="'.sprintf(__("Edit %s"),$EXTorUSER).'" alt="" src="images/user_edit.png"/>&nbsp;';
             $label= sprintf(__("Edit %s %s (%s)"),$EXTorUSER, $did_dest[1],$result['name']);
-			echo "<a class='button is-small is-rounded' href=".$editURL.">".$label."</a></p>";
+			echo "<a class='button is-small is-rounded' href='".$editURL."'>".$label."</a></p>";
 		}
 ?>
 <?php 

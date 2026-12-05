@@ -97,7 +97,7 @@ function daynight_show_edit($post, $add="") {
             foreach($timeconditions_refs as $ref) {
                 $dmode = ($ref['dmode'] == 'timeday') ? __("Forces to Normal Mode (Green/BLF off)") : __("Forces to Override Mode (Red/BLF on)");
                 $timecondition_id = $ref['dest'];
-                $tcURL = $_SERVER['PHP_SELF'].'?'."display=timeconditions&extdisplay=$timecondition_id";
+                $tcURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'."display=timeconditions&extdisplay=$timecondition_id";
                 $label = '<span><img width="16" height="16" border="0" title="'.sprintf(__("Linked to Time Condition %s - %s"),$timecondition_id,$dmode).'" alt="" src="images/clock_link.png"/>&nbsp;'.sprintf(__("Linked to Time Condition %s - %s"),$timecondition_id,$dmode).'</span>';
 ?>
                 <a href="<?php echo $tcURL ?>"><?php echo $label; ?></a><br />

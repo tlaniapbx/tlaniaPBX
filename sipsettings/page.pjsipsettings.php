@@ -472,7 +472,7 @@ $(function(){
   $("#nat-auto-configure").on('click',function(){
     $.ajax({
       type: 'POST',
-      url: "<?php echo $_SERVER["PHP_SELF"]; ?>",
+      url: <?php echo json_encode($_SERVER["PHP_SELF"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); ?>,
       data: "quietmode=1&skip_astman=1&handler=file&module=sipsettings&file=natget.html.php",
       dataType: 'json',
       success: function(data) {

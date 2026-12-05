@@ -8589,7 +8589,7 @@ function core_users_configpageload() {
             $link_count = 0;
             foreach ($device_list as $device_item) {
                 if ($device_item['user'] == $extdisplay) {
-                    $editURL = $_SERVER['PHP_SELF'].'?display=devices&skip=0&extdisplay='.$device_item['id'];
+                    $editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=devices&skip=0&extdisplay='.$device_item['id'];
                     $device_icon = ($device_item['devicetype'] == 'fixed') ? 'images/telephone_key.png' : 'images/telephone_edit.png';
                     $device_label  = '&nbsp;';
                     $device_label .=  __("Edit:");
@@ -8671,7 +8671,7 @@ function core_users_configpageload() {
 
                 $did_title = ($did['description'] != '') ? $did['description'] : __("DID / CID");
 
-                $addURL = $_SERVER['PHP_SELF'].'?display=did&&extdisplay='.$did['extension'].'/'.$did['cidnum'];
+                $addURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=did&&extdisplay='.$did['extension'].'/'.$did['cidnum'];
                 $did_icon = 'images/email_edit.png';
                 $did_label = trim($did['extension']) == '' ? ' '.__("Any DID") : ' '.$did['extension'];
                 if (trim($did['cidnum']) != '') {
@@ -9438,14 +9438,14 @@ function core_devices_configpageload() {
                 $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Device").": $extdisplay", false), 0);
 
                 /*
-                $delURL = $_SERVER['PHP_SELF'].'?'.$_SERVER['QUERY_STRING'].'&action=del';
+                $delURL = htmlspecialchars($_SERVER['PHP_SELF'].'?'.$_SERVER['QUERY_STRING'].'&action=del', ENT_QUOTES, 'UTF-8');
                 $tlabel = sprintf(__("Delete Device %s"),$extdisplay);
                 $label = '<span><img width="16" height="16" border="0" title="'.$tlabel.'" alt="" src="images/telephone_delete.png"/>&nbsp;'.$tlabel.'</span>';
                 $currentcomponent->addguielem('_top', new gui_link('del', $label, $delURL, true, false), 0);
                  */
 
                 if (($deviceInfo['device_user'] ?? null) != 'none') {   // clave nunca establecida: el enlace siempre se muestra, como en PHP 7
-                    $editURL = $_SERVER['PHP_SELF'].'?display=users&skip=0&extdisplay='.$deviceInfo['user'];
+                    $editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=users&skip=0&extdisplay='.$deviceInfo['user'];
                     $tlabel =  $deviceInfo['devicetype'] == 'adhoc' ? sprintf(__("Edit Default User: %s"),$deviceInfo['user']) : sprintf(__("Edit Fixed User: %s"),$deviceInfo['user']);
                     $label = '<span><img width="16" height="16" border="0" title="'.$tlabel.'" alt="" src="images/user_edit.png"/>&nbsp;'.$tlabel.'</span>';
                     $currentcomponent->addguielem('_top', new gui_link('edit_user', $label, $editURL, true, false), 0);
@@ -9593,9 +9593,9 @@ function core_devices_configpageload() {
                         // Se agregó un selectbox opcional para habilitar el módulo misdn no soportado
                         $tooltip = isset($devoptarr['tt']) ? $devoptarr['tt'] : '';
                         if (isset($devoptarr['select'])) {
-                            $currentcomponent->addguielem($section, new gui_selectbox($devopname, $devoptarr['select'], $devoptcurrent, $devopt, $tooltip, $devoptjs, $devoptfailmsg), 4);
+                            $currentcomponent->addguielem($section, new gui_selectbox($devopname, $devoptarr['select'], $devoptcurrent, __($devopt), $tooltip, $devoptjs, $devoptfailmsg), 4);
                         } else {
-                            $currentcomponent->addguielem($section, new gui_textbox($devopname, $devoptcurrent, $devopt, $tooltip, $devoptjs, $devoptfailmsg), 4);
+                            $currentcomponent->addguielem($section, new gui_textbox($devopname, $devoptcurrent, __($devopt), $tooltip, $devoptjs, $devoptfailmsg), 4);
                         }
                     } else { // agregar para que solo haya lo básico
                         $currentcomponent->addguielem($section, new gui_hidden($devopname, $devoptcurrent), 4);

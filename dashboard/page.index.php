@@ -591,7 +591,7 @@ if (!$quietmode) {
     function updateInfo() {
         $.ajax({
             type: 'GET',
-            url: "<?php echo $_SERVER["PHP_SELF"]; ?>?type=tool&display=<?php echo $module_page; ?>&quietmode=1&info=info&restrictmods=core/dashboard",
+            url: <?php echo json_encode($_SERVER["PHP_SELF"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); ?> + "?type=tool&display=<?php echo $module_page; ?>&quietmode=1&info=info&restrictmods=core/dashboard",
             dataType: 'json',
             success: function(data) {
                 $('#procinfo').html(data.procinfo);
@@ -623,7 +623,7 @@ if (!$quietmode) {
     function updateStats() {
         $.ajax({
             type: 'GET',
-            url: "<?php echo $_SERVER["PHP_SELF"]; ?>?type=tool&display=<?php echo $module_page; ?>&quietmode=1&info=stats&restrictmods=core/dashboard",
+            url: <?php echo json_encode($_SERVER["PHP_SELF"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); ?> + "?type=tool&display=<?php echo $module_page; ?>&quietmode=1&info=stats&restrictmods=core/dashboard",
             dataType: 'json',
             success: function(data) {
                 $('#sysstats').html(data.sysstats);
@@ -640,7 +640,7 @@ if (!$quietmode) {
 
     function changeSyslog(showall) {
         $('#syslog_button').text('<?php echo __('loading...'); ?>');
-        $('#syslog').load("<?php echo $_SERVER["PHP_SELF"]; ?>?type=tool&display=<?php echo $module_page; ?>&quietmode=1&restrictmods=core/dashboard&info=syslog&showall="+showall,{}, function() {
+        $('#syslog').load(<?php echo json_encode($_SERVER["PHP_SELF"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); ?> + "?type=tool&display=<?php echo $module_page; ?>&quietmode=1&restrictmods=core/dashboard&info=syslog&showall="+showall,{}, function() {
             makeSyslogClickable();
         });
     }
