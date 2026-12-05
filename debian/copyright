@@ -89,6 +89,25 @@ License: GPL-2.0-only
 Comment: El encabezado de cada archivo indica la «versión 2» de la GNU General Public License sin
  la cláusula «or later», por lo que la licencia se interpreta como GPL-2.0-only.
 
+Files: digium_phones/*
+Copyright: 2011 Digium, Inc.
+           2013 Schmooze Com Inc.
+License: GPL-2.0-only
+Comment: Decisión D1 del titular (2026-12-04): el módulo se registra con la única concesión de su autor
+ original, Digium, Inc. («GNU General Public License Version 2»; module.xml dice GPLv2). El archivo
+ LICENSE con la GPLv3 que FreePBX agregó en 2014 no obliga al código de Digium. Incidente UL-018.
+ Se pedirá a Sangoma, sucesora de Digium, el permiso «or later» (decisión D3).
+
+Files: tts/functions.inc.php tts/page.tts.php tts/page.ttsadmin.php
+Copyright: 2021 Issabel Foundation
+License: GPL-2.0-only
+Comment: El encabezado dice «General Public License (GPL) Version 2» sin la cláusula «or later».
+ Decisión D2/D3 del titular (2026-12-04, «Mixto»): los archivos PHP GPL-2.0-only que se cargan
+ junto con el framework GPL-3.0-or-later se registran tal como son mientras se reescriben o
+ reemplazan los pequeños y php-asmanager.php, se pide a la Issabel Foundation el permiso «or later»
+ para estos tres y los módulos tts y digium_phones pasan a los paquetes opcionales
+ tlaniapbx-module-tts y tlaniapbx-module-digium-phones; un abogado debe confirmar el criterio.
+
 Files: trunkbalance/agi-bin/sqltrunkbal.php
 Copyright: 2009 Rob Thomas
            2026 Evert Daniel Romero Garrido
