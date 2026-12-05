@@ -34,8 +34,9 @@ GPL-2.0-only y se cargan junto con el framework GPL-3.0-or-later; la decisión D
 reescribe o reemplaza, pide el permiso «or later» a Sangoma y a la Issabel Foundation, y los separa
 en un paquete opcional mientras tanto. Un abogado debe confirmar el criterio
 (tlania-distro, docs/legal/AUDIT-REPORT.md, sección 14).
-Las 108 grabaciones de voz de core, dictate, directory, findmefollow, framework, ivr, paging,
-pbdirectory y speeddial no tienen licencia conocida (NOASSERTION, decisión D5): se reemplazarán.
+Las 108 grabaciones de voz heredadas de FreePBX (core, dictate, directory, findmefollow, framework,
+ivr, paging, pbdirectory y speeddial), sin licencia conocida, se retiran (decisión D5) y se
+reemplazan por 100 grabaciones propias de Tlania bajo CC-BY-SA-4.0 (decisión D8; docs/sounds/README.md).
 Como exige la sección 13 de AGPL-3.0, el pie de cada página de administración ofrece el Código
 Fuente Correspondiente: un enlace «Código fuente / Source code» a https://github.com/tlaniapbx/tlaniaPBX
 y la versión exacta del paquete en ejecución.

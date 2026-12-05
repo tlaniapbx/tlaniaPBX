@@ -3,7 +3,7 @@
   <repo>extended</repo>
   <name>PHP Info</name>
   <version>2.12.0.1</version>
-  <publisher>IssabelPBX</publisher>
+  <publisher>TlaniaPBX</publisher>
   <license>GPLv2+</license>
   <changelog>
     *2.12.0.1* No menu entry: the PHP report is no longer reachable from the PBX menu

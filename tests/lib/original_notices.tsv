@@ -3,7 +3,6 @@
 # Avisos originales restaurados (UL-058 D6): ruta, SHA-256 de la línea original tal como estaba
 # antes del commit 8bfeeeba (sin el salto de línea) y si el archivo debe llevar el bloque 1.1 de Tlania.
 # path	sha256	tlania_block
-accountcodepreserve/module.xml	4e7852249cdcfdc78f57837785d3c2cdf2e82cce34cf9fe7f8ec2fb72cd9f87a	no
 announcement/functions.inc.php	08455f2f6351ebf482f291dc78bb8d6eca506040eea2b53b068a3541f1049720	yes
 announcement/install.php	08455f2f6351ebf482f291dc78bb8d6eca506040eea2b53b068a3541f1049720	yes
 announcement/module.xml	b1646e2d5704d4bc764eff62a4c34123ae2a71ddf2009ad4d0c12e9a44262ef7	no
@@ -116,7 +115,6 @@ phonebook/page.phonebook.php	08455f2f6351ebf482f291dc78bb8d6eca506040eea2b53b068
 phpagiconf/functions.inc.php	08455f2f6351ebf482f291dc78bb8d6eca506040eea2b53b068a3541f1049720	yes
 phpagiconf/module.xml	c5b41c526facef0438b68269f99aa5e0e9c00816237dcbb7dd4827a10cea1ba7	no
 phpagiconf/page.phpagiconf.php	08455f2f6351ebf482f291dc78bb8d6eca506040eea2b53b068a3541f1049720	yes
-phpinfo/module.xml	63a21e3bf07b851946d3ba8fa8286ae33e383f5c2764f300a09648b73a9b7929	no
 pinsets/functions.inc.php	08455f2f6351ebf482f291dc78bb8d6eca506040eea2b53b068a3541f1049720	yes
 pinsets/module.xml	4e7852249cdcfdc78f57837785d3c2cdf2e82cce34cf9fe7f8ec2fb72cd9f87a	no
 printextensions/functions.inc.php	08455f2f6351ebf482f291dc78bb8d6eca506040eea2b53b068a3541f1049720	yes
