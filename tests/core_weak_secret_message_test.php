@@ -95,6 +95,13 @@ check('configpageload adds the weak-secret check after the field validations',
 
 $helper = func_body($core, 'core_devices_weak_secret_js');
 check('core_devices_weak_secret_js() exists', $helper !== '');
+if ($helper !== '') {
+    eval(substr($helper, 0, strrpos($helper, '}') + 1));
+    /* Una traducción con bytes UTF-8 inválidos no debe dejar «text:» sin cadena: el JavaScript roto
+     * anularía todo el onsubmit y el formulario se enviaría sin validar. */
+    $badjs = core_devices_weak_secret_js('devinfo_secret', "Contrase\xf1a d\xe9bil");
+    check('an invalid UTF-8 message still yields a JavaScript string', preg_match('/text:"[^"]*"\}/', $badjs) === 1, $badjs);
+}
 
 /* (d) */
 $node = trim((string)shell_exec('command -v node 2>/dev/null'));
@@ -103,7 +110,6 @@ if ($helper === '' || !isset($on['secret_validation'])) {
 } elseif ($node === '') {
     echo "SKIP: weak-secret JavaScript behaviour (node not installed)\n";
 } else {
-    eval(substr($helper, 0, strrpos($helper, '}') + 1));
     /* Igual que guitext::generatevalidation() en components.class.php. */
     $fieldjs = "\tif (".str_replace('()', '(theForm.devinfo_secret.value,theForm)', $on['secret_validation']).") \n"
         ."\t\treturn warnInvalid(theForm.devinfo_secret, \"".EMPTY_MSG."\");\n";

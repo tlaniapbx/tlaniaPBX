@@ -9617,7 +9617,13 @@ function core_devices_configpageload() {
  * hasta que el usuario lo cierra) e impide guardar. La contraseña vacía la valida el propio campo. */
 function core_devices_weak_secret_js($field, $msg) {
     $fld = 'theForm.'.$field;
-    $text = json_encode($msg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+    // JSON_INVALID_UTF8_SUBSTITUTE: una traducción mal codificada nunca deja el JavaScript roto (sin
+    // validación al enviar); si aun así falla, se usa un texto fijo
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
+    $text = json_encode((string)$msg, $flags);
+    if ($text === false) {
+        $text = '"Weak secret"';
+    }
     return "\tif ($fld && !isEmpty($fld.value) && weakSecret()) {\n"
         ."\t\t$fld.focus();\n"
         ."\t\tSwal.fire({icon:'warning',text:$text});\n"
