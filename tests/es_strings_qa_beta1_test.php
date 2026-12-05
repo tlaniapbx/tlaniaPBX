@@ -14,6 +14,8 @@
  *  - PBZ-019: el pie de Trunk Balance traduce también el nombre de la organización enlazada.
  *  - Guía, cap. 08: la etiqueta «Qualify Frequency» de las troncales PJSIP decía «Frecunecia Qualify»; ningún
  *    catálogo es_ES repite esa errata ni «Enalce» (por «Enlace»).
+ *  - PBZ-030: las ayudas de PHPAGI («Nombre de este server.») y de Conjuntos de PIN («registrarel PIN») tenían
+ *    erratas; se corrigen también otras erratas claras de esos dos catálogos.
  *
  * Uso: php tests/es_strings_qa_beta1_test.php   (exit 1 ante cualquier FAIL)
  */
@@ -124,6 +126,29 @@ foreach ($catalogs as $f) {
 }
 check('no es_ES translation has «Frecunecia» or «Enalce»', !$typos, implode("\n  ", $typos));
 check('amp.po: «From Domain» is still «Dominio de origen»', isset($amp['From Domain']) && $amp['From Domain'] === 'Dominio de origen');
+
+/* PBZ-030: erratas en las ayudas de PHPAGI y de Conjuntos de PIN */
+$agi = po_entries("$root/phpagiconf/i18n/es_ES/LC_MESSAGES/phpagiconf.po");
+$pin = po_entries("$root/pinsets/i18n/es_ES/LC_MESSAGES/pinsets.po");
+$expect = array(
+    array('phpagiconf', $agi, 'Hostname of this server.', 'Nombre de este servidor.'),
+    array('phpagiconf', $agi, 'Error writing the phpagi.conf file.', 'Error al escribir el archivo phpagi.conf.'),
+    array('phpagiconf', $agi, 'PHPAGI Config', 'Configuración PHPAGI'),
+    array('pinsets', $pin, 'Select this box if you would like to record the PIN in the call detail records when used',
+        'Marque el casillero si desea registrar el PIN en el CDR'),
+    array('pinsets', $pin, 'Optional: Select a PIN set to use. If using this option, leave the Route Password field blank.',
+        'Opcional: Elija un PIN a utilizar. Si utiliza esta opción, deje el campo Contraseña de la ruta en blanco'),
+    array('pinsets', $pin, 'Allow creation of lists of PINs (numbers for passwords) that can be used by other modules (eg, trunks).',
+        'Permite la creación de lista de PIN que podrán ser usados en otros módulos, como ser troncales'),
+);
+foreach ($expect as $e) {
+    list($mod, $po, $id, $want) = $e;
+    check("$mod: «{$id}» -> «{$want}»", isset($po[$id]) && $po[$id] === $want, isset($po[$id]) ? $po[$id] : 'missing');
+}
+check('phpagiconf: «Hostname of the server» is still «Nombre del servidor»',
+    isset($agi['Hostname of the server']) && $agi['Hostname of the server'] === 'Nombre del servidor');
+check('pinsets: «Record In CDR?:» is still «¿Registrar en el CDR?:»',
+    isset($pin['Record In CDR?:']) && $pin['Record In CDR?:'] === '¿Registrar en el CDR?:');
 
 echo $fails === 0 ? "RESULT: all passed\n" : "RESULT: $fails failed\n";
 exit($fails === 0 ? 0 : 1);
