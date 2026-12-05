@@ -293,6 +293,40 @@ foreach ($real as $k => $item) {
 		render_notice($item, false));
 }
 
+/* --- dashboard/page.index.php show_syslog(): los mismos textos de notificación ---
+ * Se cargan de la página solo show_syslog() y las funciones que usa. */
+$dash_src = file_get_contents(dirname(__DIR__, 2).'/dashboard/page.index.php');
+foreach (array('time_string', 'dashboard_notice_date', 'show_syslog') as $fn) {
+	$a = strpos($dash_src, "function $fn(");
+	$b = strpos($dash_src, "\n}\n", $a);
+	eval(substr($dash_src, $a, $b + 2 - $a));
+}
+define('DASHBOARD_TLANIAPBX_BRAND', 'TlaniaPBX');
+function render_syslog($item) {
+	global $notify_items;
+	$notify_items = array($item + array('timestamp' => 1764950400, 'candelete' => false, 'reset' => true));
+	$sum = '';
+	$html = show_syslog($sum);
+	$notify_items = null;
+	return $html;
+}
+$html = render_syslog($hostile_item);
+$extra = array();
+html_attrs($html, 'h4', 'class', $extra);
+check('dashboard notice: hostile stored text adds no element or event attribute',
+	$extra === array('onclick'), implode(',', $extra).' '.$html); /* solo el onclick propio de «show all» */
+check('dashboard notice: no script element or javascript link from stored text',
+	stripos($html, '<script') === false && stripos($html, 'href="javascript') === false, $html);
+check('dashboard notice: hostile stored text is shown as text',
+	strpos($html, '2 &lt;img src=x onerror=alert(5)&gt;</h4>') !== false && strpos($html, '&lt;script&gt;alert(7)&lt;/script&gt;') !== false, $html);
+foreach ($real as $k => $item) {
+	$html = render_syslog($item);
+	$date = date('Y-m-d H:i:s', 1764950400);
+	check("dashboard notice ($k): real stored text renders as before",
+		strpos($html, '<span class="mr-2">'.$date.'</span>'.$item['display_text'].'</h4>') !== false
+		&& strpos($html, '<div class="syslog_detail px-3">'.nl2br($item['extended_text']).'<br/><span>') !== false, $html);
+}
+
 /* --- _redirect_standard_helper(): URL de la cabecera Location (no es HTML) --- */
 function redirect_url($self, array $request, array $args = array()) {
 	$_SERVER['PHP_SELF'] = $self;

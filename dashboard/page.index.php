@@ -451,7 +451,7 @@ function show_syslog(&$md5_checksum) {
             $out .= '<span data-tooltip="'.__($notify_descriptions[$item['level']]).'" title="'.__($notify_descriptions[$item['level']]).'" class="has-tooltip-right">';
             $out .= '<i class="mr-2 fa '.$notify_icons[$item['level']].'"></i></span>';
             $out .= '<span class="mr-2">'.$printdate.'</span>';
-            $out .= $item['display_text'].'';
+            $out .= notification_text_html($item['display_text']).'';
             $out .= '</h4>';
             $out .= "\n";
             $out .= '<div class="notification_buttons">';
@@ -471,7 +471,7 @@ function show_syslog(&$md5_checksum) {
             $out .= '</div>';
             $out .= "\n";
             $out .= '<div class="syslog_detail px-3">';
-            $out .= nl2br($item['extended_text']);
+            $out .= nl2br(notification_text_html($item['extended_text']));
             $out .= '<br/><span>'.sprintf(__('Added %s ago'), time_string(time() - $item['timestamp'])).'<br/>'.
                     '('.$item['module'].'.'.$item['id'].')</span>';
             $out .= '</div>';
