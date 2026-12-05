@@ -330,6 +330,21 @@ function _redirect_self_path() {
     return 'config.php';
 }
 
+/** HTML de un texto de notificación (display_text o extended_text) guardado en la base de datos.
+ * Los módulos lo escriben con notifications::add_*() como texto plano con saltos <br>, <br/> o
+ * <br /> y, en el aviso de OpenCNAM, un enlace https; algunos incluyen datos que escribe el
+ * usuario (p. ej. el nombre de un dispositivo en weakpasswords). Se escapa todo y solo se
+ * conservan, tal como venían, esos saltos y los enlaces https sencillos sin otros atributos.
+ */
+function notification_text_html($text) {
+    $html = htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    $html = preg_replace_callback('#&lt;br ?/?&gt;#i', function ($m) {
+        return htmlspecialchars_decode($m[0], ENT_QUOTES);
+    }, $html);
+    return preg_replace('#&lt;a href=&quot;(https://[A-Za-z0-9._~:/?\#@!$()*+,;=%-]+)&quot;&gt;([^&<>]*)&lt;/a&gt;#',
+        '<a href="$1">$2</a>', $html);
+}
+
 function framework_include_css() {
     global $active_modules, $module_name, $module_page, $amp_conf;
 

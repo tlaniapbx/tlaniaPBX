@@ -63,6 +63,10 @@ class notifications {
 		return $obj;
 	}
 	function list_all($show_reset = false) {
+		global $notify_items;
+		if (!empty($notify_items)) {
+			return $notify_items;
+		}
 		return array(array('level' => NOTIFICATION_TYPE_NOTICE, 'module' => 'core', 'id' => '12',
 			'display_text' => 'Aviso', 'extended_text' => 'Detalle'));
 	}
@@ -225,6 +229,69 @@ check('welcome more link: hostile display stays inside the href attribute',
 check('welcome more link: display adds no element or event attribute', $extra === array(), implode(',', $extra));
 check('welcome more link: plain PHP_SELF output unchanged', render_welcome($plain, 'index') ===
 	'<a href="/admin/config.php?display=index&amp;item=core.12"><i>more..</i></a>');
+
+/* --- views/welcome.php: textos de las notificaciones guardados en la base de datos ---
+ * display_text y extended_text los escriben los módulos con notifications::add_*(). Son texto
+ * plano con saltos <br>, <br/> o <br /> y un enlace https en el aviso de OpenCNAM; algunos
+ * incluyen datos que escribe el usuario (weakpasswords: nombre del dispositivo o troncal).
+ * Se escapan y solo se conservan esos saltos y enlaces https sencillos. */
+function render_notice($item, $open) {
+	global $admin, $notify_items;
+	$notify_items = array($item);
+	$_SERVER['PHP_SELF'] = '/admin/config.php';
+	$_GET = array('display' => 'index');
+	if ($open) {
+		$_GET['item'] = $item['module'].'.'.$item['id'];
+	}
+	$db = null;
+	ob_start();
+	include $admin.'/views/welcome.php';
+	$html = ob_get_clean();
+	$notify_items = null;
+	$start = strpos($html, '<li>');
+	$end = strpos($html, '</li>');
+	return ($start === false || $end === false) ? $html : substr($html, $start, $end + 5 - $start);
+}
+function notice($display, $extended) {
+	return array('level' => NOTIFICATION_TYPE_SECURITY, 'module' => 'weakpasswords', 'id' => 'all',
+		'display_text' => $display, 'extended_text' => $extended);
+}
+$hostile_item = notice('2 <img src=x onerror=alert(5)>',
+	"Detalle<br />SIP: 101\"><svg onload=alert(6)> / débil<br><script>alert(7)</script>\n"
+	.'<a href="javascript:alert(8)">x</a> <a href="https://e.example/" onclick="alert(9)">y</a>');
+foreach (array('closed' => false, 'open' => true) as $k => $open) {
+	$html = render_notice($hostile_item, $open);
+	$extra = array();
+	html_attrs($html, 'a', 'href', $extra);
+	check("welcome notice ($k): hostile stored text adds no element or event attribute", $extra === array(), implode(',', $extra).' '.$html);
+}
+$html = render_notice($hostile_item, true);
+check('welcome notice: no script element or javascript link from stored text',
+	stripos($html, '<script') === false && stripos($html, 'href="javascript') === false, $html);
+check('welcome notice: hostile stored text is shown as text',
+	strpos($html, '2 &lt;img src=x onerror=alert(5)&gt;') !== false && strpos($html, '&lt;script&gt;alert(7)&lt;/script&gt;') !== false, $html);
+
+/* Textos reales: la salida debe ser la misma de antes (sin escapar). */
+$real = array(
+	'weakpasswords' => notice('2 extensions/trunks have weak secrets',
+		'Warning: The use of weak SIP/IAX passwords can compromise this system resulting in toll theft of your telephony service.  You should change the reported devices and trunks to use strong secrets.<br /><br />'
+		.'SIP: 101 / Secret has sequential digits<br>IAX2: trunk1 / Secret is too short<br>'),
+	'opencnam' => array('level' => NOTIFICATION_TYPE_WARNING, 'module' => 'cidlookup', 'id' => 'USAGELIMITS',
+		'display_text' => 'OpenCNAM Throttle Reached!',
+		'extended_text' => 'You have gone past the free OpenCNAM usage limits.<br/><br/>To continue getting caller ID name information, you need to create an OpenCNAM Professional Account.<br/><br/>You can create an OpenCNAM account at: <a href="https://www.opencnam.com/register">https://www.opencnam.com/register</a>.<br/><br/>Once you have created an account, visit the CallerID Lookup Sources menu and enter your OpenCNAM Professional Tier credentials.<br/>'),
+	'multiline' => array('level' => NOTIFICATION_TYPE_ERROR, 'module' => 'core', 'id' => 'RCONFFAIL',
+		'display_text' => 'retrieve_conf failed, config not applied',
+		'extended_text' => "exit: 1\nLine one (x)\nLine two: 50% done"),
+);
+$levels = array(NOTIFICATION_TYPE_SECURITY => 'Security', NOTIFICATION_TYPE_WARNING => 'Warning', NOTIFICATION_TYPE_ERROR => 'Error');
+foreach ($real as $k => $item) {
+	$head = '<li><strong>'.$levels[$item['level']].':</strong>&nbsp;'.$item['display_text'];
+	check("welcome notice ($k): real stored text renders as before (open)", render_notice($item, true) ===
+		$head.'<p>'.nl2br($item['extended_text']).'</p></td></li>', render_notice($item, true));
+	check("welcome notice ($k): real stored text renders as before (closed)", render_notice($item, false) ===
+		$head.'&nbsp;&nbsp;<a href="/admin/config.php?display=index&amp;item='.$item['module'].'.'.$item['id'].'"><i>more..</i></a></td></li>',
+		render_notice($item, false));
+}
 
 /* --- _redirect_standard_helper(): URL de la cabecera Location (no es HTML) --- */
 function redirect_url($self, array $request, array $args = array()) {
