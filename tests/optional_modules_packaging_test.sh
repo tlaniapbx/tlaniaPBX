@@ -51,6 +51,28 @@ check "the CodeMirror lintian override moved with tts" \
 check "CI does not install the optional packages on their own (their Depends come from tlaniapbx)" \
     'grep -q "^tlaniapbx-module-tts\b" "$top/.github/ci/noinstall" && grep -q "^tlaniapbx-module-digium-phones\b" "$top/.github/ci/noinstall"'
 
+# licencia de los archivos nuevos de empaquetado (sin cabecera propia): última anotación de REUSE.toml que coincide
+reuse_of() {
+    python3 -I - "$top/REUSE.toml" "$1" <<'TOML'
+import re, sys, tomllib
+def rx(g):
+    return re.compile(''.join('.*' if t == '**' else '[^/]*' if t == '*' else re.escape(t)
+                              for t in re.findall(r'\*\*|\*|[^*]+', g)) + r'\Z')
+hit = ''
+for a in tomllib.load(open(sys.argv[1], 'rb'))['annotations']:
+    paths = a['path'] if isinstance(a['path'], list) else [a['path']]
+    if any(rx(p).match(sys.argv[2]) for p in paths):
+        h = a['SPDX-FileCopyrightText']
+        hit = a['SPDX-License-Identifier'] + ' | ' + ' ; '.join(h if isinstance(h, list) else [h])
+print(hit)
+TOML
+}
+for f in debian/tlaniapbx-module-tts.triggers debian/tlaniapbx-module-digium-phones.triggers \
+         debian/tlaniapbx-module-tts.lintian-overrides; do
+    check "$f is GPL-3.0-or-later of Tlania in REUSE.toml" \
+        '[ "$(reuse_of "$f")" = "GPL-3.0-or-later | 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>" ]'
+done
+
 # paquetes construidos
 if [ -n "${TLANIA_DEB_DIR:-}" ]; then
     main=$TLANIA_DEB_DIR/tlaniapbx_${ver}_all.deb
