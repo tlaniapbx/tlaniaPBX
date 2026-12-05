@@ -314,6 +314,10 @@ function vmblast_configprocess() {
 	$in_default_vmblast_grp = isset($_REQUEST['in_default_vmblast_grp'])?$_REQUEST['in_default_vmblast_grp']:false;
 
 	$extdisplay = ($ext==='') ? $extn : $ext;
+	// La barra de acciones envía action=delete al eliminar la extensión.
+	if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'users')) {
+		$action = 'del';
+	}
 	
 	if (($action == "add" || $action == "edit") && $vm_enabled) {
 		if (!isset($GLOBALS['abort']) || $GLOBALS['abort'] !== true) {

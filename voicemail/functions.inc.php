@@ -748,6 +748,10 @@ function voicemail_configprocess() {
     extract($_REQUEST);
     $action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
+    // La barra de acciones envía action=delete al eliminar la extensión.
+    if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'users')) {
+        $action = 'del';
+    }
     
     //si se envía el formulario, actualizar la base de datos
     switch ($action) {
