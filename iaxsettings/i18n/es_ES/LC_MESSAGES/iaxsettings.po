@@ -324,3 +324,16 @@ msgstr "La configuración de %s puede sobrescribir estos valores. Debe eliminarl
 msgid ""
 "File %s should not have any settings in it. Those settings should be removed."
 msgstr "El archivo %s no debe contener ninguna configuración. Debe eliminarla."
+
+# Prioridad de códecs: texto de cada opción (el valor guardado no cambia)
+msgid "host"
+msgstr "la del servidor"
+
+msgid "caller"
+msgstr "la de quien llama"
+
+msgid "disabled"
+msgstr "desactivada"
+
+msgid "regonly"
+msgstr "solo al registrarse"

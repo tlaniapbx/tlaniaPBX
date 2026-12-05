@@ -332,7 +332,7 @@ msgid "Enter a numeric PIN to require authentication before continuing to destin
 msgstr "Ingrese un PIN numérico para autenticar antes de continuar al destino."
 
 msgid "Are you sure you want to delete %s ?"
-msgstr "Está seguro que quiere borrar %s ?"
+msgstr "¿Está seguro de que desea borrar %s?"
 
 msgid "NOTE: Allowing this include may automatically allow another ENTIRE context!"
 msgstr "NOTA: Si permite este contexto entonces automaticamente permitirá todos los contextos internos independientemente de lo que seleccione más abajo!"

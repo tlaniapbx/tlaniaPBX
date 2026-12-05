@@ -514,9 +514,9 @@ msgid ""
 "PBX. It is used to send update and security notifications when they are "
 "detected."
 msgstr ""
-"Está seguro que no quiere especificar una direccion de correo donde "
-"recibir notificaciones sobre actualizaciones y seguridad? El email "
-"nunca será transmitido fuera de la PBX."
+"¿Está seguro de que no desea indicar una dirección de correo para "
+"recibir los avisos de actualizaciones y de seguridad? Esta dirección "
+"nunca sale de la PBX."
 
 msgid ""
 "Are you sure you want to disable automatic update notifications? This could "
@@ -524,9 +524,9 @@ msgid ""
 "update notifications will NOT automatically install them but will make sure "
 "you are informed as soon as they are available."
 msgstr ""
-"Está seguro que quiere desacxtivar notificaciones sobre actualizaciones automáticas? "
-"Est puede dejar a su sistema en riesgo. Activando estas notificaciones NO realizará "
-"dichas actualizaciones de forma automática, solo se le serán notificadas."
+"¿Está seguro de que desea desactivar los avisos automáticos de actualizaciones? "
+"Esto puede dejar su sistema expuesto a vulnerabilidades graves. Activar los avisos NO "
+"instala las actualizaciones: solo le informa en cuanto están disponibles."
 
 msgid "Are you sure you want to disable this trunk in all routes it is used?"
 msgstr ""
@@ -5585,7 +5585,7 @@ msgid "header.php view. This should never be changed except for very advanced la
 msgstr "vista de encabezado.php. Esto nunca debe cambiarse excepto para cambios de diseño muy avanzados"
 
 msgid "tlaniapbx.php view. This should never be changed except for very advanced layout changes."
-msgstr "vista isabelpbx.php. Esto nunca debe cambiarse excepto para cambios de diseño muy avanzados."
+msgstr "vista tlaniapbx.php. Esto nunca debe cambiarse excepto para cambios de diseño muy avanzados."
 
 msgid "View: tlaniapbx_admin.php"
 msgstr "Vista: tlaniapbx_admin.php"
@@ -5780,7 +5780,7 @@ msgid "Defaults to 077 allowing only the asterisk user to have any permission on
 msgstr "El valor predeterminado es 077, lo que permite que solo el usuario de asterisk tenga algún permiso en los archivos de VM. Si se establece en algo como 007, permitiría que el grupo tenga permisos. Esto se puede usar si configura apache para un usuario diferente que asterisk, de modo que el usuario de apache puede tener acceso para leer/escribir/eliminar los archivos del correo de voz. Si se modifican, es posible que algunas de las estructuras del directorio del correo de voz deban cambiarse manualmente."
 
 msgid "TlaniaPBX Web Address"
-msgstr "Dirección web de IsabelPBX"
+msgstr "Dirección web de TlaniaPBX"
 
 msgid "This is the address of your Web Server. It is mostly obsolete and derived when not supplied and will be phased out, but there are still some areas expecting a variable to be set and if you are using it this will migrate your value."
 msgstr "Esta es la dirección de su servidor web. Es en su mayoría obsoleto y derivado cuando no se proporciona y se eliminará gradualmente, pero todavía hay algunas áreas que esperan que se establezca una variable y, si la está utilizando, esto migrará su valor. "
@@ -5963,7 +5963,7 @@ msgid "TlaniaPBX settings could not be fetched and no backup config file found!"
 msgstr "No se pudieron recuperar las configuraciones de TlaniaPBX!"
 
 msgid "Have you installed TlaniaPBX?"
-msgstr "Ha instalado TlaniaPBX?"
+msgstr "¿Ha instalado TlaniaPBX?"
 
 msgid "TlaniaPBX config file not found!"
 msgstr "No se encontró el archivo de configuración de TlaniaPBX!"
@@ -6243,3 +6243,49 @@ msgstr "No compatible: chan_sip no está disponible en este Asterisk, por lo que
 
 msgid "TlaniaPBX Localization Updates"
 msgstr "Actualizaciones de traducción de TlaniaPBX"
+
+# Configuración avanzada: opciones de las listas (core/page.advancedsettings.php)
+msgid "yes, except behind NAT"
+msgstr "sí, salvo detrás de NAT"
+
+msgid "use UPDATE"
+msgstr "con UPDATE"
+
+msgid "never"
+msgstr "nunca"
+
+msgid "route only"
+msgstr "solo enrutar"
+
+msgid "disabled"
+msgstr "desactivada"
+
+msgid "intercom"
+msgstr "intercomunicador"
+
+msgid "caller"
+msgstr "quien llama"
+
+msgid "callee"
+msgstr "quien recibe"
+
+msgid "extensions"
+msgstr "extensiones"
+
+msgid "devices and users"
+msgstr "dispositivos y usuarios"
+
+msgid "file"
+msgstr "archivo"
+
+msgid "database"
+msgstr "base de datos"
+
+msgid "no authentication"
+msgstr "sin autenticación"
+
+msgid "web server"
+msgstr "servidor web"
+
+msgid "off"
+msgstr "apagado"

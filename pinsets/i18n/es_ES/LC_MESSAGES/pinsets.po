@@ -119,7 +119,7 @@ msgid "PIN Set Description:"
 msgstr "Descripción"
 
 msgid "Record In CDR?:"
-msgstr "Registrar en CDR?:"
+msgstr "¿Registrar en el CDR?:"
 
 msgid ""
 "Select this box if you would like to record the PIN in the call detail "
