@@ -428,7 +428,12 @@ function ringgroups_hookProcess_core($viewing_itemid, $request) {
 
         if (!isset($request['action']))
                 return;
-        switch ($request['action']) {
+        $action = $request['action'];
+        // La barra de acciones envía action=delete al eliminar la extensión.
+        if ($action == 'delete' && isset($request['display']) && ($request['display'] == 'extensions' || $request['display'] == 'users')) {
+                $action = 'del';
+        }
+        switch ($action) {
             case 'del':
                 // Obtener todos los ringgroups
                 $grouplist = ringgroups_list();

@@ -948,6 +948,10 @@ function paging_configprocess() {
     } else {
         $extdisplay = ($ext=='') ? $extn : $ext;
     }
+    // La barra de acciones envía action=delete al eliminar la extensión o el dispositivo.
+    if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'devices')) {
+        $action = 'del';
+    }
 
     if ($action == "add" || $action == "edit") {
         if (!isset($GLOBALS['abort']) || $GLOBALS['abort'] !== true) {
