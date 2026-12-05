@@ -33,11 +33,12 @@ foreach($sql as $t=>$s){
 // Inicio: limpieza de filas huérfanas
 // Antes de esta versión, eliminar una ruta entrante o saliente desde la barra de acciones (action=delete) no
 // borraba la configuración que guarda este módulo. Se borran solo las filas cuya ruta ya no existe
-// (NULL y '' cuentan como iguales); si la tabla de rutas no existe, la consulta falla y no se borra nada.
-$db->query("DELETE FROM callrecording_module WHERE display = 'did' AND NOT EXISTS (SELECT 1 FROM incoming i"
+// (NULL y '' cuentan como iguales); si la tabla de rutas no existe, la consulta falla y no se borra nada,
+// y si está vacía (p. ej. durante una restauración) tampoco se borra nada.
+$db->query("DELETE FROM callrecording_module WHERE display = 'did' AND EXISTS (SELECT 1 FROM incoming) AND NOT EXISTS (SELECT 1 FROM incoming i"
 	." WHERE COALESCE(i.extension, '') = COALESCE(callrecording_module.extension, '')"
 	." AND COALESCE(i.cidnum, '') = COALESCE(callrecording_module.cidnum, ''))");
-$db->query("DELETE FROM callrecording_module WHERE display = 'routing' AND NOT EXISTS"
+$db->query("DELETE FROM callrecording_module WHERE display = 'routing' AND EXISTS (SELECT 1 FROM outbound_routes) AND NOT EXISTS"
 	." (SELECT 1 FROM outbound_routes r WHERE r.route_id = callrecording_module.extension)");
 // Fin: limpieza de filas huérfanas
 

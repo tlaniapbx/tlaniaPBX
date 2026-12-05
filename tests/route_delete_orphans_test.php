@@ -307,6 +307,14 @@ foreach ($expected as $module => $e) {
 	$pdo->exec('DROP TABLE outbound_routes');
 	run_cleanup($module);
 	check("$module install deletes nothing when the route tables are missing", keys($sql) === $before, json_encode(keys($sql)));
+
+	// tablas de rutas presentes pero vacías (p. ej. durante una restauración): no se borra nada
+	seed();
+	$before = keys($sql);
+	$pdo->exec('DELETE FROM incoming');
+	$pdo->exec('DELETE FROM outbound_routes');
+	run_cleanup($module);
+	check("$module install deletes nothing when the route tables are empty", keys($sql) === $before, json_encode(keys($sql)));
 }
 
 echo $failures ? "RESULT: $failures failed\n" : "RESULT: all passed\n";
