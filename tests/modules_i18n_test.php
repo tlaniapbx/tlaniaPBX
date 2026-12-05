@@ -18,7 +18,8 @@
  * y __() ahí y luego en amp.po. Un módulo recibe su catálogo es_ES completo de una vez: uno parcial
  * ocultaría las traducciones de amp.po a sus llamadas _(). La traducción conserva las conversiones
  * de printf del msgid en el mismo orden, y cada catálogo compila con "msgfmt -c". Los comentarios
- * PHP se ignoran.
+ * PHP se ignoran. El nombre de menú de cada módulo (module.xml <menuitems>) también debe estar
+ * traducido en su catálogo o en amp.po (salvo los de $MENU_PENDING).
  *
  * Uso: php tests/modules_i18n_test.php   (termina con código 1 si hay algún FAIL)
  */
@@ -56,6 +57,9 @@ $PAGES = array(
     'fax'           => array('page.fax.php', 'functions.inc.php'),
 );
 $amp = "$top/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po";
+/* módulos cuyo nombre de menú aún no se comprueba: digium_phones no se instala por omisión y
+   superfecta tiene cambios abiertos en otra rama */
+$MENU_PENDING = array('digium_phones', 'superfecta');
 
 
 function po_unquote($s)
@@ -137,6 +141,16 @@ foreach ($PAGES as $mod => $globs) {
     check("$mod: Spanish catalog exists", is_file($po));
     if (!is_file($po)) continue;
     $own = po_entries($po);
+    /* el nombre del elemento de menú (module.xml <menuitems>) se muestra con
+       modgettext::_(ucwords($name), $mod): catálogo del módulo y luego amp.po (views/menu.php) */
+    $xml = is_file("$top/$mod/module.xml") ? simplexml_load_file("$top/$mod/module.xml") : FALSE;
+    if ($xml !== FALSE && isset($xml->menuitems) && !in_array($mod, $MENU_PENDING, TRUE)) {
+        foreach ($xml->menuitems->children() as $item) {
+            $name = ucwords((string)$item);
+            $checked++;
+            check("$mod: es_ES translation of the menu name '$name'", isset($own[$name]) || isset($ampE[$name]), 'module.xml');
+        }
+    }
     $files = array();
     foreach ($globs as $g) $files = array_merge($files, glob("$top/$mod/$g") ?: array());
     check("$mod: page files found", count($files) > 0);
