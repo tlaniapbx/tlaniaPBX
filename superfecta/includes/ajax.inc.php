@@ -98,7 +98,12 @@ case "options":
     $module = new $source;
     $params = $module->source_param;
 
-    $title = str_replace('_', ' ', $source);
+    // esta petición se atiende fuera de la página del módulo: se usa el catálogo de superfecta para los textos
+    // visibles (etiquetas, descripciones y opciones); los nombres de producto no tienen traducción y quedan igual
+    if (class_exists('modgettext')) { modgettext::push_textdomain('superfecta'); }
+    // __('') devolvería el encabezado del catálogo: un texto vacío (por ejemplo, la descripción de una opción) se deja vacío
+    $tr = function ($text) { return $text === '' ? '' : __($text); };
+    $title = $tr(str_replace('_', ' ', $source));
     $form_html = '<h3>'.$title.'</h3><form id="form_options_'.$source.'" action="config.php?quietmode=1&handler=file&module=superfecta&file=ajax.html.php&type=save_options&scheme='.$scheme.'&source='.$source.'" method="post">';
     $form_html .= '<table>';
     foreach($params as $key => $data) {
@@ -108,30 +113,30 @@ case "options":
         switch($data['type']) {
         case "text":
             $value = isset($n_settings[$key]) ? $n_settings[$key] : $default;
-            $form_html .= '<td>'.str_replace("_", " ", $key).'<a class="info"><span>'.$data['description'].'</span></a></td><td><input type="text" name="'.$key.'" value="'.$value.'" size="50"/></td>';
+            $form_html .= '<td>'.$tr(str_replace("_", " ", $key)).'<a class="info"><span>'.$tr($data['description']).'</span></a></td><td><input type="text" name="'.$key.'" value="'.$value.'" size="50"/></td>';
             break;
         case "password":
             $value = isset($n_settings[$key]) ? $n_settings[$key] : $default;
-            $form_html .= '<td>'.str_replace("_", " ", $key).'<a class="info"><span>'.$data['description'].'</span></td><td><input type="password" name="'.$key.'" value="'.$value.'" size="50"/></td>';
+            $form_html .= '<td>'.$tr(str_replace("_", " ", $key)).'<a class="info"><span>'.$tr($data['description']).'</span></td><td><input type="password" name="'.$key.'" value="'.$value.'" size="50"/></td>';
             break;
         case "checkbox":
             $checked = isset($n_settings[$key]) && ($n_settings[$key] == 'on') ? 'checked' : $default; 
-            $form_html .= '<td>'.str_replace("_", " ", $key).'<a class="info"><span>'.$data['description'].'</span></td><td><input type="checkbox" name="'.$key.'" value="on" '.$checked.'/></td>';
+            $form_html .= '<td>'.$tr(str_replace("_", " ", $key)).'<a class="info"><span>'.$tr($data['description']).'</span></td><td><input type="checkbox" name="'.$key.'" value="on" '.$checked.'/></td>';
             break;
         case "textarea":
             $value = isset($n_settings[$key]) ? $n_settings[$key] : $default;
-            $form_html .= '<td>'.str_replace("_", " ", $key).'<a class="info"><span>'.$data['description'].'</span></td><td><textarea name="'.$key.'" rows="4" cols="50">'.$value.'</textarea></td>';
+            $form_html .= '<td>'.$tr(str_replace("_", " ", $key)).'<a class="info"><span>'.$tr($data['description']).'</span></td><td><textarea name="'.$key.'" rows="4" cols="50">'.$value.'</textarea></td>';
             break;
         case "number":
             $value = isset($n_settings[$key]) ? $n_settings[$key] : $default;
-            $form_html .= '<td>'.str_replace("_", " ", $key).'<a class="info"><span>'.$data['description'].'</span></td><td><input type="number" name="'.$key.'" value="'.$value.'" /></td>';
+            $form_html .= '<td>'.$tr(str_replace("_", " ", $key)).'<a class="info"><span>'.$tr($data['description']).'</span></td><td><input type="number" name="'.$key.'" value="'.$value.'" /></td>';
             break;
         case "select":
             $value = isset($n_settings[$key]) ? $n_settings[$key] : $default;
-            $form_html .= '<td>'.str_replace("_", " ", $key).'<a class="info"><span>'.$data['description'].'</span></td><td><select name="'.$key.'">';
+            $form_html .= '<td>'.$tr(str_replace("_", " ", $key)).'<a class="info"><span>'.$tr($data['description']).'</span></td><td><select name="'.$key.'">';
             foreach($data['option'] as $options_k => $options_l) {
                 $selected = ($value == $options_k) ? 'selected' : '';
-                $form_html .= "<option value=".$options_k." ".$selected.">".$options_l."</option>";
+                $form_html .= "<option value=".$options_k." ".$selected.">".$tr($options_l)."</option>";
             }
             $form_html .= "</select></td>";
             break;
@@ -142,7 +147,8 @@ case "options":
         $form_html .= '</tr>';
     }
     $form_html .= '</table>';
-    $form_html .= '<input type="submit" value="Submit" /></form>';
+    $form_html .= '<input type="submit" value="'.__('Submit').'" /></form>';
+    if (class_exists('modgettext')) { modgettext::pop_textdomain(); }
 
     $out = array("success" => true, "show" => $show, "data" => $form_html);
     break;
