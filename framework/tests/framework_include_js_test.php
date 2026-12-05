@@ -14,6 +14,8 @@
  *   a diferencia de los <link> de framework_include_css().
  * - views/tlaniapbx.php la llamaba con ($this_time_append, $version_tag) en lugar de
  *   ($module_name, $module_page), como footer.php: no incluía ningún script del módulo.
+ * - Con USE_PACKAGED_JS, views/tlaniapbx.php acumulaba pbxlib.js en $html sin definirla
+ *   y nunca lo imprimía.
  *
  * Uso: php -d error_reporting=-1 framework/tests/framework_include_js_test.php
  * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
@@ -103,6 +105,19 @@ check('main view: no PHP notice', $php_notices === array(), implode("\n  ", $php
 check('main view: includes the active module scripts with their version tag', strpos($out, $expected) !== false, $out);
 check('main view: framework scripts keep the framework version tag',
 	strpos($out, '<script src="assets/js/menu.js?load_version=5.0.0"></script>') !== false, $out);
+/* Con USE_PACKAGED_JS y assets/js/pbxlib.js presente se imprime la biblioteca empaquetada
+ * (antes se acumulaba en una variable $html sin definir y nunca se imprimía). */
+mkdir("$scratch/assets/js", 0700, true);
+file_put_contents("$scratch/assets/js/pbxlib.js", '');
+$amp_conf['USE_PACKAGED_JS'] = true;
+$out = capture(function () { render_main_view('mymod', 'page2'); });
+check('main view packaged js: no PHP notice', $php_notices === array(), implode("\n  ", $php_notices));
+check('main view packaged js: prints the packaged library with its version tag',
+	strpos($out, '<script src="assets/js/pbxlib.js?load_version=5.0.0.'.filectime("$scratch/assets/js/pbxlib.js").'"></script>') !== false, $out);
+check('main view packaged js: individual framework scripts are not included', strpos($out, 'assets/js/menu.js') === false, $out);
+check('main view packaged js: still includes the active module scripts', strpos($out, $expected) !== false, $out);
+$amp_conf['USE_PACKAGED_JS'] = false;
+
 $out = capture(function () { render_main_view('', ''); });
 check('main view: no module scripts without an active module', strpos($out, 'handler=file') === false, $out);
 

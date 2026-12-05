@@ -20,7 +20,7 @@ if (isset($amp_conf['DEVEL']) && $amp_conf['DEVEL']) {
 // no está presente (útil para desarrollo), incluir cada biblioteca individual a continuación
 if ($amp_conf['USE_PACKAGED_JS'] && file_exists("assets/js/pbxlib.js")) {
 	$pbxlibver = '.' . filectime("assets/js/pbxlib.js");
-	$html .= '<script src="assets/js/pbxlib.js'
+	echo '<script src="assets/js/pbxlib.js'
 			. $version_tag . $pbxlibver . '"></script>';
 } else {
 	/*
