@@ -60,6 +60,9 @@ if (function_exists('recordings_upload_error')) {
 		recordings_upload_error(array(), array('REQUEST_METHOD' => 'POST', 'CONTENT_LENGTH' => '40'), array('action' => 'recorded', 'rname' => 'x')) === '');
 }
 check('recording_addpage() takes the name through recordings_upload_name()', strpos($page, "recordings_upload_name(isset(\$_POST['rname']) ? \$_POST['rname'] : '', \$_FILES['ivrfile']['name'], \$suffix)") !== false);
+// is_uploaded_file() es falso después de move_uploaded_file(): el paso 2 (Nombre) se decide con $uploaded
+check('the upload block sets $uploaded once the file is accepted', preg_match('/is_uploaded_file\(\$_FILES\[\'ivrfile\'\]\[\'tmp_name\'\]\)\) \{\s*\$uploaded = true;/', $page) === 1);
+check('step 2 (Name) is gated on $uploaded, not on is_uploaded_file()', preg_match('/if\(isset\(\$_GET\[\'fname\'\]\) \|\| !empty\(\$usersnum\) \|\| \$uploaded\) \{/', $page) === 1);
 check('recording_addpage() shows the upload error', strpos($page, 'recordings_upload_error($_FILES, $_SERVER, $_POST)') !== false);
 
 // cada msgid nuevo, traducido en el catálogo es_ES

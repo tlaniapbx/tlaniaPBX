@@ -483,7 +483,10 @@ echo "activate_tab($tab);\n";
 <!--/div-->
 
 <?php
+    // move_uploaded_file() saca el archivo del registro de PHP: el paso 2 se decide con esta marca
+    $uploaded = false;
     if (isset($_FILES['ivrfile']['tmp_name']) && is_uploaded_file($_FILES['ivrfile']['tmp_name'])) {
+        $uploaded = true;
 
         if (empty($usersnum) || !ctype_digit($usersnum)) {
             $dest = "unnumbered-";
@@ -553,7 +556,7 @@ echo "activate_tab($tab);\n";
     } 
     ?>
 
-    <?php if(isset($_GET['fname']) || !empty($usersnum) || (isset($_FILES['ivrfile']['tmp_name']) && is_uploaded_file($_FILES['ivrfile']['tmp_name']))) {
+    <?php if(isset($_GET['fname']) || !empty($usersnum) || $uploaded) {
             echo "<h5>".__("Step ".++$step).": ".__("Name")."</h5>";
 ?>
 
