@@ -180,7 +180,7 @@ if ($dahdi_cards->hdwr_changes()) {
         </form>
     </div>
        <div id="dahdi-write" title="<?php echo __('DAHDi Write Disabled Disclaimer')?>" style="display: none;">
-        <div style="text-align:center;color:red;font-weight:bold;"><?php echo __('DAHDi is DISABLED for writing')?></div>
+        <div style="text-align:center;color:var(--tl-danger, red);font-weight:bold;"><?php echo __('DAHDi is DISABLED for writing')?></div>
         <br/>
         <strong><?php echo __('WARNING: When this module is "enabled" for writing it WILL overwrite the following files:')?></strong>
         <ul>

@@ -597,10 +597,11 @@ function buildAsteriskInfo($astver){
             case $sippeers:
                 $sipPeer = $astout;
                 $sipPeer_arr = getPeer($sipPeer, $channelType = 'SIP');
+                // colores del tema: rojo de peligro si hay pares caídos; si no, el color del texto (no negro fijo)
                 if($sipPeer_arr['offline'] != 0){
-                    $sipPeerColor = 'red';
+                    $sipPeerColor = 'var(--tl-danger, red)';
                 }else{
-                    $sipPeerColor = '#000000';
+                    $sipPeerColor = 'inherit';
                 }
                 $htmlOutput .= '<tr>';
                 if (version_compare($astver, '1.4', 'ge')) {
@@ -614,9 +615,9 @@ function buildAsteriskInfo($astver){
                 $pjsipPeer = $astout;
                 $pjsipPeer_arr = getPeer($pjsipPeer, $channelType = 'PJSIP');
                 if($pjsipPeer_arr['unavailable'] != 0){
-                    $pjsipPeerColor = 'red';
+                    $pjsipPeerColor = 'var(--tl-danger, red)';
                 }else{
-                    $pjsipPeerColor = '#000000';
+                    $pjsipPeerColor = 'inherit';
                 }
                 $htmlOutput .= "<div class='column'>".$key."<br/>".__("Available").": ".$pjsipPeer_arr['available'];
                 $htmlOutput .= "<br/>".__("Unavailable").": "."<span style=\"color:".$pjsipPeerColor.";font-weight:bold;\"> ".$pjsipPeer_arr['unavailable']."</span><br/>".__("Unknown").": "."<span style=\"color:".$pjsipPeerColor.";font-weight:bold;\">".$pjsipPeer_arr['unknown']."</span></div>";
@@ -626,9 +627,9 @@ function buildAsteriskInfo($astver){
                 $iax2Peer = $astout;
                 $iax2Peer_arr = getPeer($iax2Peer, $channelType = 'IAX2');
                 if($iax2Peer_arr['offline'] != 0){
-                    $iax2PeerColor = 'red';
+                    $iax2PeerColor = 'var(--tl-danger, red)';
                 }else{
-                    $iax2PeerColor = '#000000';
+                    $iax2PeerColor = 'inherit';
                 }
                 $htmlOutput .= "<div class='column'>".$key."<br/>".__("Online: ").$iax2Peer_arr['online']."<br/>".__("Offline: ")."<span style=\"color:".$iax2PeerColor.";font-weight:bold;\">".$iax2Peer_arr['offline']."</span><br/>".__("Unmonitored: ").$iax2Peer_arr['unmonitored']."</div>";
             break;

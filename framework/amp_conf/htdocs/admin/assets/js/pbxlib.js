@@ -1475,6 +1475,8 @@ async function initial_rnav() {
     if(localStorage.getItem('rnav')==null) {
         localStorage.setItem('rnav','open');
     }
+    // ventana angosta (teléfono): el panel empieza plegado solo en esta vista, sin cambiar la preferencia guardada
+    var rnavState = window.matchMedia('(max-width: 768px)').matches ? 'closed' : localStorage.getItem('rnav');
 
     //await new Promise(r => setTimeout(r, 100));
 
@@ -1485,9 +1487,9 @@ async function initial_rnav() {
     }
 
     // reservar el ancho del panel en el contenido solo si hay panel y está abierto
-    $('body').toggleClass('rnav-open', $('.rnav').length > 0 && localStorage.getItem('rnav') == 'open');
+    $('body').toggleClass('rnav-open', $('.rnav').length > 0 && rnavState == 'open');
 
-    if(localStorage.getItem('rnav')=='open') {
+    if(rnavState == 'open') {
         $('.menu_icon').css('right','275px');
         $('.rnav').css('right','0');
     } else {
