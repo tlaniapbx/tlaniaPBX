@@ -31,9 +31,6 @@ SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
 # ---------------------------------------------------------------------------
 [[annotations]]
 path = [
-  "accountcodepreserve/functions.inc.php",
-  "extensionsettings/page.extensionsettings.php",
-  "phpinfo/page.phpinfo.php",
   "tts/agi-bin/googletts.pl",
   "weakpasswords/i18n/sv_SE/LC_MESSAGES/weakpasswords.po",
 ]

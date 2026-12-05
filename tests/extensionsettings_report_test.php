@@ -40,11 +40,14 @@ if (!isset($argv[1])) {
 	$fails += preg_match_all('/^FAIL: /m', $out);
 	check('child finished', strpos($out, "CASE DONE\n") !== false, substr($out, -400));
 	$src = (string)@file_get_contents($page);
-	check('page declares GPL-3.0-or-later', strpos($src, 'SPDX-License-Identifier: GPL-3.0-or-later') !== false);
+	check('page declares GPL-3.0-or-later', strpos($src, 'SPDX-' . 'License-Identifier: GPL-3.0-or-later') !== false);
 	check('page has no GPL-2.0-only grant', strpos($src, 'GPL-2.0-only') === false && stripos($src, 'version 2') === false);
 	$x = simplexml_load_file($root.'/extensionsettings/module.xml');
 	check('module.xml license is GPLv3+', $x !== false && (string)$x->license === 'GPLv3+');
 	check('module.xml version bumped so upgrades reinstall it', $x !== false && version_compare((string)$x->version, '2.12.0.0', '>'));
+	// Los metadatos de licencia ya no registran la página como GPL-2.0-only.
+	check('REUSE.toml does not annotate the page', strpos((string)@file_get_contents($root.'/REUSE.toml'), '"extensionsettings/page.extensionsettings.php"') === false);
+	check('debian/copyright does not list the page', strpos((string)@file_get_contents($root.'/debian/copyright'), 'extensionsettings/page.extensionsettings.php') === false);
 	echo $fails ? "$fails FAILED\n" : "ALL PASS\n";
 	exit($fails ? 1 : 0);
 }

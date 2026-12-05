@@ -139,11 +139,14 @@ check('another engine: dialplan unchanged and nothing written', $e2->generateCon
 
 // 5: licencia
 $src = file_get_contents($file);
-check('functions.inc.php declares GPL-3.0-or-later', strpos($src, 'SPDX-License-Identifier: GPL-3.0-or-later') !== false);
+check('functions.inc.php declares GPL-3.0-or-later', strpos($src, 'SPDX-' . 'License-Identifier: GPL-3.0-or-later') !== false);
 check('functions.inc.php has no GPL-2.0-only grant', stripos($src, 'version 2.') === false && strpos($src, 'GPL-2.0') === false);
 $x = simplexml_load_file($root.'/accountcodepreserve/module.xml');
 check('module.xml license is GPLv3+', $x !== false && (string)$x->license === 'GPLv3+');
 check('module.xml version bumped so upgrades reinstall it', $x !== false && version_compare((string)$x->version, '2.12.0.0', '>'));
+// Los metadatos de licencia ya no registran el archivo como GPL-2.0-only.
+check('REUSE.toml does not annotate functions.inc.php', strpos((string)@file_get_contents($root.'/REUSE.toml'), '"accountcodepreserve/functions.inc.php"') === false);
+check('debian/copyright does not list functions.inc.php', strpos((string)@file_get_contents($root.'/debian/copyright'), 'accountcodepreserve/functions.inc.php') === false);
 
 echo $fails ? "$fails FAILED\n" : "ALL PASS\n";
 exit($fails ? 1 : 0);
