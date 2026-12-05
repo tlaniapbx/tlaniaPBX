@@ -313,7 +313,9 @@ class component {
 
         // Inicio del formulario
 
-        $form_action = isset($this->_opts['form_action']) ? $this->_opts['form_action'] : $_SERVER['PHP_SELF'];
+        // PHP_SELF incluye la ruta adicional (PATH_INFO) que escribe el navegador. La opción form_action
+        // también es una URL (no HTML): ambas se escapan para el atributo.
+        $form_action = htmlspecialchars(isset($this->_opts['form_action']) ? $this->_opts['form_action'] : $_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8');
         $htmlout .= "<form class=\"popover-form checksubmit\" data-target=\"$formname\" name=\"$formname\" id=\"$formname\" action=\"".$form_action."\" method=\"post\" onsubmit=\"return ".$formname."_onsubmit(this);\">\n";
         $htmlout .= "<input type=\"hidden\" name=\"display\" value=\"$this->_compname\" />\n";
         $htmlout .= "<input type=\"hidden\" name=\"type\" value=\"$this->_type\" />\n\n";

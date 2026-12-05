@@ -308,8 +308,41 @@ function _redirect_standard_helper($args) {
             $urlopts[] = $arg.'='.urlencode($_REQUEST[$arg]);
         }
     }
-    $url = $_SERVER['PHP_SELF'].'?'.implode('&',$urlopts);
+    $url = _redirect_self_path().'?'.implode('&',$urlopts);
     return $url;
+}
+
+/** Ruta del script para la cabecera Location de redirect_standard().
+ * PHP_SELF incluye la ruta adicional (PATH_INFO) que escribe el navegador. La URL va en una
+ * cabecera, no en HTML: no se escapa para HTML, pero se descarta si trae caracteres de
+ * control (CR/LF, NUL) o una barra invertida, si no empieza con «/» o si empieza con «//»
+ * (URL relativa al esquema, que apuntaría a otro servidor; los navegadores leen «\» como
+ * «/»). En ese caso se usa SCRIPT_NAME, que no incluye la ruta adicional.
+ */
+function _redirect_self_path() {
+    foreach (array('PHP_SELF', 'SCRIPT_NAME') as $key) {
+        $path = isset($_SERVER[$key]) ? (string) $_SERVER[$key] : '';
+        if (strpos($path, '/') === 0 && strpos($path, '//') !== 0
+            && !preg_match('/[\x00-\x1F\x7F\\\\]/', $path)) {
+            return $path;
+        }
+    }
+    return 'config.php';
+}
+
+/** HTML de un texto de notificación (display_text o extended_text) guardado en la base de datos.
+ * Los módulos lo escriben con notifications::add_*() como texto plano con saltos <br>, <br/> o
+ * <br /> y, en el aviso de OpenCNAM, un enlace https; algunos incluyen datos que escribe el
+ * usuario (p. ej. el nombre de un dispositivo en weakpasswords). Se escapa todo y solo se
+ * conservan, tal como venían, esos saltos y los enlaces https sencillos sin otros atributos.
+ */
+function notification_text_html($text) {
+    $html = htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    $html = preg_replace_callback('#&lt;br ?/?&gt;#i', function ($m) {
+        return htmlspecialchars_decode($m[0], ENT_QUOTES);
+    }, $html);
+    return preg_replace('#&lt;a href=&quot;(https://[A-Za-z0-9._~:/?\#@!$()*+,;=%-]+)&quot;&gt;([^&<>]*)&lt;/a&gt;#',
+        '<a href="$1">$2</a>', $html);
 }
 
 function framework_include_css() {
@@ -335,7 +368,7 @@ function framework_include_css() {
 
     // OBSOLETO pero aún soportado por un tiempo; el directorio assets es el nuevo modo preferido
     if (is_file('modules/' . $module_name . '/' . $module_name . '.css')) {
-        $html .= '<link href="' . $_SERVER['PHP_SELF']
+        $html .= '<link href="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')
             . '?handler=file&amp;module=' . $module_name
             . '&amp;file=' . $module_name . '.css' . $mod_version_tag
             . '" rel="stylesheet" type="text/css" />';
@@ -344,7 +377,7 @@ function framework_include_css() {
         && ($module_page != $module_name)
         && is_file('modules/' . $module_name . '/' . $module_page . '.css')
     ) {
-        $html .= '<link href="' . $_SERVER['PHP_SELF']
+        $html .= '<link href="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')
             . '?handler=file&amp;module=' . $module_name
             . '&amp;file=' . $module_page . '.css' . $mod_version_tag
             . '" rel="stylesheet" type="text/css" />';
@@ -400,10 +433,18 @@ function framework_include_js($module_name, $module_page) {
     }
 
     $html = '';
+    // Versionado de los archivos del módulo, igual que en framework_include_css()
+    $view_module_version    = isset($active_modules[$module_name]['version'])
+        ? $active_modules[$module_name]['version']
+        : $version_tag;
+    $mod_version_tag        = '&load_version=' . urlencode($view_module_version);
+    if ($amp_conf['FORCE_JS_CSS_IMG_DOWNLOAD']) {
+        $mod_version_tag    .= $this_time_append;
+    }
 
     if (is_file('modules/' . $module_name . '/' . $module_name . '.js')) {
         $html .= '<script src="'
-            . $_SERVER['PHP_SELF'] . '?handler=file&amp;module='
+            . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '?handler=file&amp;module='
             . $module_name . '&amp;file=' . $module_name . '.js'
             . $mod_version_tag . '"></script>';
     }
@@ -412,7 +453,7 @@ function framework_include_js($module_name, $module_page) {
         && is_file('modules/' . $module_name . '/' . $module_page . '.js')
     ) {
         $html .= '<script src="'
-            . $_SERVER['PHP_SELF'] . '?handler=file&amp;module='
+            . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '?handler=file&amp;module='
             . $module_name . '&amp;file=' . $module_page . '.js'
             . $mod_version_tag . '"></script>';
     }
@@ -453,7 +494,7 @@ function framework_include_js($module_name, $module_page) {
         foreach ($file_list as $file) {
             if (substr($file,-3) == '.js' && is_file("$js_dir/$file")) {
                 $html .= '<script '
-                    . ' src="' . $_SERVER['PHP_SELF'] . '?handler=file&module='
+                    . ' src="' . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '?handler=file&module='
                     . $module_name . '&file='
                     . $js_dir . '/' . $file . $mod_version_tag
                     . '"></script>';
@@ -472,7 +513,7 @@ function framework_include_js($module_name, $module_page) {
             foreach ($file_list as $p_file) {
                 if (substr($p_file,-3) == '.js' && is_file("$js_subdir/$p_file")) {
                     $html .= '<script src="'
-                        . $_SERVER['PHP_SELF'] . '?handler=file&module='
+                        . htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') . '?handler=file&module='
                         . $module_name . '&file='
                         . $js_subdir . '/' . $p_file . $mod_version_tag
                         . '"></script>';

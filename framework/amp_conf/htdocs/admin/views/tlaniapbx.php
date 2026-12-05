@@ -20,7 +20,7 @@ if (isset($amp_conf['DEVEL']) && $amp_conf['DEVEL']) {
 // no está presente (útil para desarrollo), incluir cada biblioteca individual a continuación
 if ($amp_conf['USE_PACKAGED_JS'] && file_exists("assets/js/pbxlib.js")) {
 	$pbxlibver = '.' . filectime("assets/js/pbxlib.js");
-	$html .= '<script src="assets/js/pbxlib.js'
+	echo '<script src="assets/js/pbxlib.js'
 			. $version_tag . $pbxlibver . '"></script>';
 } else {
 	/*
@@ -39,6 +39,6 @@ if ($amp_conf['USE_PACKAGED_JS'] && file_exists("assets/js/pbxlib.js")) {
 }
 
 if (isset($module_name) && $module_name != '') {
-	echo framework_include_js($this_time_append, $version_tag);
+	echo framework_include_js($module_name, $module_page);
 }
 ?>
