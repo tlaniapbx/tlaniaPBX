@@ -18,6 +18,7 @@
  * - Verificación en la VM tras #44: a 390 px, Grabaciones desbordaba 527 px sobre 328 porque #controls
  *   (webrecord.css) mide 500 px; y en Líneas troncales el panel, que el tema deja estático en ventana angosta,
  *   seguía flotando a la derecha (float:right de mainstyle.css), partía el título en letras y tapaba el menú.
+ *   Además, los avisos de SweetAlert2 sin texto propio mostraban «OK»/«Cancel», sus valores por omisión en inglés.
  *
  * Los colores del tema salen de tania-tokens.css (tlania-framework). Si el repositorio hermano no está
  * (TLANIA_FRAMEWORK_DIR o ../tlania-framework), los cálculos de contraste con el tema se omiten (SKIP).
@@ -163,6 +164,21 @@ check('mainstyle.css: on narrow screens the right panel does not float beside th
 check('mainstyle.css: wide screens keep the right panel rules (float right, then fixed 275 px at the right)',
     preg_match('/\.rnav\s*\{\s*float:right;\s*position:\s*relative;/', $css) === 1
     && preg_match('/\.rnav\s*\{\s*display:none;[^}]*width:\s*275px;[^}]*position:\s*fixed;[^}]*right:0;/', $css) === 1);
+
+/* ---------- verificación tras #44: botones de SweetAlert2 traducidos ---------- */
+$footer = file_get_contents("$admin/views/footer.php");
+check('footer.php exposes a translatable OK label to JavaScript',
+    strpos($footer, "\$ipbx['msg']['framework']['ok'] = __(\"OK\");") !== false);
+check('footer.php still exposes the translatable Cancel label', strpos($footer, "\$ipbx['msg']['framework']['cancel'] = __(\"Cancel\");") !== false);
+$po = file_get_contents("$admin/i18n/es_ES/LC_MESSAGES/amp.po");
+check('es_ES amp.po translates "OK" as «Aceptar»', preg_match('/^msgid "OK"\nmsgstr "Aceptar"$/m', $po) === 1);
+check('es_ES amp.po translates "Cancel" as «Cancelar»', preg_match('/^msgid "Cancel"\nmsgstr "Cancelar"$/m', $po) === 1);
+check('pbxlib.js sets the translated button labels once for every SweetAlert2 dialog',
+    preg_match("/Swal = Swal\.mixin\(\{\s*confirmButtonText:\s*ipbx\.msg\.framework\.ok,\s*cancelButtonText:\s*ipbx\.msg\.framework\.cancel\s*\}\);/", $js) === 1);
+check('pbxlib.js applies the labels before the Toast mixin is built',
+    ($p1 = strpos($js, 'Swal = Swal.mixin(')) !== false && ($p2 = strpos($js, 'Toast = Swal.mixin(')) !== false && $p1 < $p2);
+check('pbxlib.js keeps explicit labels where a dialog sets its own (Yes / Save)',
+    strpos($js, 'confirmButtonText: ipbx.msg.framework.yes,') !== false && strpos($js, 'confirmButtonText: ipbx.msg.framework.save,') !== false);
 
 echo $fails === 0 ? "RESULT: all passed\n" : "RESULT: $fails failed\n";
 exit($fails === 0 ? 0 : 1);

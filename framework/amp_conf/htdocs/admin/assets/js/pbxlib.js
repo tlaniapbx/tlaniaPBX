@@ -1404,6 +1404,15 @@ if (typeof tabberOptions == 'undefined') {
     }
 }
 
+// Textos por omisión de los botones de SweetAlert2 («OK», «Cancel» en inglés) traducidos para todos los avisos;
+// los diálogos que fijan su propio texto (Sí, Guardar, Continuar) lo conservan.
+if (typeof ipbx !== 'undefined' && ipbx.msg && ipbx.msg.framework) {
+    Swal = Swal.mixin({
+        confirmButtonText: ipbx.msg.framework.ok,
+        cancelButtonText: ipbx.msg.framework.cancel
+    });
+}
+
 Toast = Swal.mixin({
     toast: true,
     position: 'top-right',

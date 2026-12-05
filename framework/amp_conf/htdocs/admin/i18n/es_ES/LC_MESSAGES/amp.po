@@ -4337,6 +4337,9 @@ msgstr "No presente"
 msgid "ok"
 msgstr "ok"
 
+msgid "OK"
+msgstr "Aceptar"
+
 msgid "ok moved"
 msgstr "ok movido"
 
