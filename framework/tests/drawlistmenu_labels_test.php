@@ -211,6 +211,7 @@ case 'conferences':
 	eval(snippet("$root/conferences/page.conferences.php", '$meetmes = conferences_list();'));
 	break;
 case 'parking':
+	function parking_lot_label($name) { return $name; }
 	$lots = array(array('id' => 1, 'name' => $P, 'parkext' => $P, 'defaultlot' => 'yes'));
 	include "$root/parking/views/header.php";
 	break;
