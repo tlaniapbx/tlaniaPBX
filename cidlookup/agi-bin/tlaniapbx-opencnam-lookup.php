@@ -27,7 +27,8 @@
  * datos asterisk, de modo que el SID y el token nunca aparecen en el dialplan ni en el log
  * de Asterisk; un mensaje de error nunca incluye la URL ni las credenciales.
  * Solo HTTPS, con verificación del certificado, y un límite de tiempo corto (2 s para
- * conectar, 3 s en total): un servicio lento o caído no retiene la llamada más de eso.
+ * conectar, 3 s en total, resolución DNS incluida): un servicio o un DNS lento o caído no
+ * retiene la llamada más de eso.
  * Ante cualquier error no se modifica la variable destino y la llamada continúa.
  *
  * Al requerir este archivo solo se definen funciones; la consulta se ejecuta cuando es
@@ -102,7 +103,7 @@ function tlaniapbx_opencnam_http_get($url, $connect_timeout, $timeout) {
 		return 'the PHP curl extension is not loaded';
 	}
 	$ch = curl_init($url);
-	curl_setopt_array($ch, array(
+	$options = array(
 		CURLOPT_RETURNTRANSFER => true,
 		CURLOPT_CONNECTTIMEOUT => $connect_timeout,
 		CURLOPT_TIMEOUT        => $timeout,
@@ -111,7 +112,14 @@ function tlaniapbx_opencnam_http_get($url, $connect_timeout, $timeout) {
 		CURLOPT_SSL_VERIFYHOST => 2,
 		CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
 		CURLOPT_USERAGENT      => 'TlaniaPBX-cidlookup',
-	));
+	);
+	// Con el resolvedor de hilos de libcurl (el de Debian), al agotarse el tiempo curl espera
+	// a que getaddrinfo() termine: un DNS lento retenía la llamada más allá del límite.
+	// CURLOPT_QUICK_EXIT abandona ese hilo; este proceso termina enseguida de todos modos.
+	if (defined('CURLOPT_QUICK_EXIT')) {
+		$options[CURLOPT_QUICK_EXIT] = true;
+	}
+	curl_setopt_array($ch, $options);
 	$body = curl_exec($ch);
 	if ($body === false) {
 		return 'request failed: '.curl_error($ch);

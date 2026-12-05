@@ -126,6 +126,8 @@ $real = new OpenCNAM();
 $opts = method_exists($real, 'opencnam_curl_options') ? $real->opencnam_curl_options() : array();
 check('connect timeout is 2 s', isset($opts[CURLOPT_CONNECTTIMEOUT]) && $opts[CURLOPT_CONNECTTIMEOUT] === 2, var_export($opts, true));
 check('total timeout is 3 s', isset($opts[CURLOPT_TIMEOUT]) && $opts[CURLOPT_TIMEOUT] === 3);
+check('a slow DNS does not hold the call past the limit (CURLOPT_QUICK_EXIT)',
+	!defined('CURLOPT_QUICK_EXIT') || (isset($opts[CURLOPT_QUICK_EXIT]) && $opts[CURLOPT_QUICK_EXIT] === true), var_export($opts, true));
 check('only the HTTPS protocol is allowed',
 	isset($opts[CURLOPT_PROTOCOLS]) && $opts[CURLOPT_PROTOCOLS] === CURLPROTO_HTTPS
 	&& isset($opts[CURLOPT_REDIR_PROTOCOLS]) && $opts[CURLOPT_REDIR_PROTOCOLS] === CURLPROTO_HTTPS);
