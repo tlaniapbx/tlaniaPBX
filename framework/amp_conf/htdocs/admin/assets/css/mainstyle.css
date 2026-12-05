@@ -637,9 +637,13 @@ body.rnav-open #page_body {
 
 /* Ventana angosta (a 390 px de teléfono el marco mide unos 328 px): el panel abierto se superpone sin
    reservar su ancho (pbxlib.js lo pliega al cargar), se anulan los anchos mínimos de los módulos y las
-   tablas anchas se desplazan dentro de la página en lugar de desbordarla. */
+   tablas anchas se desplazan dentro de la página en lugar de desbordarla. El tema de Tlania deja el panel
+   estático en el flujo: sin float:right (regla de arriba) no flota junto al título ni lo parte en letras.
+   Los controles de grabación (#controls, 500 px en webrecord.css) se ajustan al ancho del marco. */
 @media only screen and (max-width: 768px) {
   body.rnav-open #page_body { padding-right: 10px; }
+  .rnav { float: none !important; }
+  #page_body #controls { width: auto !important; max-width: 100%; }
   div.content { min-width: 0 !important; width: auto !important; }
   #page_body table { display: block; max-width: 100%; overflow-x: auto; }
   #page_body :is(input, select, textarea) { max-width: 100%; }
