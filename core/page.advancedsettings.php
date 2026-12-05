@@ -1,6 +1,37 @@
 <?php /* $Id */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
+/* Texto que se muestra para una opción de las listas de Configuración avanzada. El valor que se guarda no
+   cambia: solo las palabras clave en inglés se muestran traducidas, seguidas de la palabra clave. */
+function advancedsettings_option_label($value)
+{
+    $labels = array(
+        'yes'           => __('yes'),
+        'no'            => __('no'),
+        'nonat'         => __('yes, except behind NAT'),
+        'update'        => __('use UPDATE'),
+        'never'         => __('never'),
+        'route'         => __('route only'),
+        'disabled'      => __('disabled'),
+        'intercom'      => __('intercom'),
+        'caller'        => __('caller'),
+        'callee'        => __('callee'),
+        'extensions'    => __('extensions'),
+        'deviceanduser' => __('devices and users'),
+        'FILE'          => __('file'),
+        'database'      => __('database'),
+        'none'          => __('no authentication'),
+        'webserver'     => __('web server'),
+        'off'           => __('off'),
+    );
+    $value = (string)$value;
+    if (!isset($labels[$value])) {
+        return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    }
+    $label = ($value === 'yes' || $value === 'no') ? $labels[$value] : $labels[$value].' ('.$value.')';
+    return htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+}
+
 $getvars = array('action', 'keyword', 'value');
 foreach ($getvars as $v){
     $var[$v] = isset($_POST[$v]) ? $_POST[$v] : 0;
@@ -171,7 +202,7 @@ foreach ($conf as $c){
                 $opt = explode(',',$c['options']);
                 foreach($opt as $o) {
                     $selected = ($amp_conf[$c['keyword']] == $o) ? ' selected ' : '';
-                    echo '<option value="'.$o.'"'.$selected.'>'.$o.'</option>';
+                    echo '<option value="'.$o.'"'.$selected.'>'.advancedsettings_option_label($o).'</option>';
                 }
             echo '</select>';
             break;

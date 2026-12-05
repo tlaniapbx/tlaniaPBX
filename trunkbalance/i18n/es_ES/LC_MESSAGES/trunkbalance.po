@@ -287,3 +287,6 @@ msgid ""
 msgstr ""
 "La versión %s del módulo Balanceo de troncal la mantiene la comunidad de "
 "desarrolladores de la %s"
+
+msgid "PBX Open Source Software Alliance"
+msgstr "Alianza de Software de Código Abierto para PBX (POSSA)"
