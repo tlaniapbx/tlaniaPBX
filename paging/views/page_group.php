@@ -57,7 +57,7 @@ if ($extdisplay) {
 
 }
 
-$html .= form_open($_SERVER['REQUEST_URI'], 'id="mainform"');
+$html .= form_open(htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8'), 'id="mainform"');
 $html .= form_hidden('display', $display);
 $html .= form_hidden('pagegrp', $extdisplay);
 $html .= form_hidden('extdisplay', $extdisplay);

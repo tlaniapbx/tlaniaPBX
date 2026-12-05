@@ -112,7 +112,14 @@ $spots = array(
 		'plain' => '<a class=\'button is-rounded is-small\' href="/admin/config.php?display=did&&extdisplay=5551234/" id="x">L</a>'),
 	'core device delete link' => array('file' => 'core/functions.inc.php', 'kind' => 'attr', 'tag' => 'a', 'attr' => 'href',
 		'steps' => array(array('php', "['QUERY_STRING'].'&action=del'"), array('code', sprintf($gui_link, 'delURL'))),
-		'plain' => '<a class=\'button is-rounded is-small\' href="/admin/config.php?display=devices&extdisplay=101&action=del" id="x">L</a>'),
+		/* Toda la URL (también QUERY_STRING) se escapa: & sale como &amp;, que el navegador
+		 * decodifica al mismo href de antes (plain_value). */
+		'plain' => '<a class=\'button is-rounded is-small\' href="/admin/config.php?display=devices&amp;extdisplay=101&amp;action=del" id="x">L</a>',
+		'plain_value' => '/admin/config.php?display=devices&extdisplay=101&action=del',
+		'cases' => array(
+			array(array('QUERY_STRING' => 'a="><svg onload=alert(1)>'), '/admin/config.php?a="><svg onload=alert(1)>&action=del'),
+			array(array('QUERY_STRING' => 'x=1&y=</script>'), '/admin/config.php?x=1&y=</script>&action=del'),
+		)),
 	'core device user link' => array('file' => 'core/functions.inc.php', 'kind' => 'attr', 'tag' => 'a', 'attr' => 'href',
 		'steps' => array(array('php', "display=users&skip=0&extdisplay='.\$deviceInfo"), array('code', sprintf($gui_link, 'editURL'))),
 		'plain' => '<a class=\'button is-rounded is-small\' href="/admin/config.php?display=users&skip=0&extdisplay=101" id="x">L</a>'),
@@ -161,7 +168,39 @@ $spots = array(
 	'sipsettings NAT request' => array('file' => 'sipsettings/page.sipsettings.php', 'kind' => 'js', 'prefix' => 'url:', 'suffix' => ',',
 		'steps' => array(array('tpl', '/^\s*url: .*PHP_SELF/')),
 		'plain' => '/admin/config.php'),
+	'directory form' => array('file' => 'directory/page.directory.php', 'kind' => 'attr', 'tag' => 'form', 'attr' => 'action',
+		'steps' => array(array('php', "/echo '<form action=\"' \\. .*REQUEST_URI/")),
+		'plain' => '<form action="/admin/config.php?display=directory&amp;extdisplay=1" method="post">',
+		'plain_value' => '/admin/config.php?display=directory&extdisplay=1'),
 );
+
+/* Formularios armados con form_open($_SERVER['REQUEST_URI']) del ayudante de formularios. */
+foreach (array('backup/views/backup/backup.php', 'backup/views/restore/backup_list.php',
+		'backup/views/restore/browseserver.php', 'backup/views/restore/restore.php',
+		'backup/views/servers/email.php', 'backup/views/servers/ftp.php', 'backup/views/servers/local.php',
+		'backup/views/servers/mysql.php', 'backup/views/servers/ssh.php', 'backup/views/templates/template.php',
+		'logfiles/views/settings.php', 'paging/views/page_group.php', 'paging/views/settings.php') as $file) {
+	$spots["$file form"] = array('file' => $file, 'kind' => 'attr', 'tag' => 'form', 'attr' => 'action',
+		'steps' => array(array('code', '$html = "";'), array('php', '/form_open(_multipart)?\\(.*REQUEST_URI/'),
+			array('code', 'echo strstr($html, "\n", true);')),
+		'plain_value' => '/admin/config.php?display=directory&extdisplay=1');
+}
+
+/* Casos de REQUEST_URI hostil para los formularios que lo imprimen (con PHP_SELF normal). */
+foreach ($spots as $name => $spot) {
+	if (strpos(implode(' ', array_column($spot['steps'], 1)), 'REQUEST_URI') !== false) {
+		$spots[$name]['no_self'] = true;
+		$spots[$name]['cases'] = array(
+			array(array('REQUEST_URI' => '/admin/config.php?a="><svg onload=alert(1)>'), '/admin/config.php?a="><svg onload=alert(1)>'),
+			array(array('REQUEST_URI' => '/admin/config.php?x=1&y=</script>'), '/admin/config.php?x=1&y=</script>'),
+		);
+	}
+}
+
+/* El ayudante de formularios de tipo CodeIgniter que usan backup, logfiles y paging. */
+define('BASEPATH', __DIR__);
+require_once $root.'/framework/amp_conf/htdocs/admin/helpers/ci_compat.php';
+require_once $root.'/framework/amp_conf/htdocs/admin/helpers/form_helper.php';
 
 /* Devuelve la única línea del archivo que contiene el ancla. */
 function anchor_line($file, $anchor, &$error) {
@@ -180,7 +219,7 @@ function anchor_line($file, $anchor, &$error) {
 }
 
 /* Ejecuta los pasos de un punto con un PHP_SELF dado y devuelve la salida. */
-function render_spot($root, array $spot, $self, array $vars, &$error) {
+function render_spot($root, array $spot, $self, array $vars, &$error, array $server = array()) {
 	$code = '';
 	foreach ($spot['steps'] as $step) {
 		list($mode, $anchor) = $step;
@@ -202,6 +241,10 @@ function render_spot($root, array $spot, $self, array $vars, &$error) {
 	}
 	$_SERVER['PHP_SELF'] = $self;
 	$_SERVER['QUERY_STRING'] = 'display=devices&extdisplay=101';
+	$_SERVER['REQUEST_URI'] = '/admin/config.php?display=directory&extdisplay=1';
+	foreach ($server as $k => $v) {
+		$_SERVER[$k] = $v;
+	}
 	$amp_conf = array('AMPEXTENSIONS' => 'extensions');
 	extract($vars);
 	ob_start();
@@ -228,8 +271,10 @@ function html_attr($html, $tag, $attr, &$extra) {
 			$extra[] = $a->nodeName;
 		}
 	}
-	if ($xp->query('//script')->length > 0) {
-		$extra[] = 'script';
+	foreach (array('script', 'svg') as $t) {
+		if ($xp->query('//'.$t)->length > 0) {
+			$extra[] = $t;
+		}
 	}
 	$el = $doc->getElementsByTagName($tag)->item(0);
 	return ($el && $el->hasAttribute($attr)) ? $el->getAttribute($attr) : null;
@@ -266,13 +311,16 @@ function js_string_expr($line, $prefix, $suffix) {
 
 foreach ($spots as $name => $spot) {
 	$err = '';
-	$out = render_spot($root, $spot, $hostile, $sample_vars, $err);
+	/* Los formularios con REQUEST_URI no usan PHP_SELF: solo sus casos y la salida normal. */
+	$out = empty($spot['no_self']) ? render_spot($root, $spot, $hostile, $sample_vars, $err) : '';
 	check("$name: renders with a hostile PHP_SELF", $out !== null, $err);
 	if ($out === null) {
 		continue;
 	}
 	check("$name: no raw <script> from PHP_SELF", stripos($out, '<script>alert(1)</script>') === false, trim($out));
-	if ($spot['kind'] === 'attr') {
+	if (!empty($spot['no_self'])) {
+		/* sin PHP_SELF */
+	} elseif ($spot['kind'] === 'attr') {
 		$extra = array();
 		$value = html_attr($out, $spot['tag'], $spot['attr'], $extra);
 		check("$name: hostile PHP_SELF stays inside the {$spot['attr']} attribute",
@@ -285,10 +333,28 @@ foreach ($spots as $name => $spot) {
 		check("$name: no closing </script> from PHP_SELF", stripos($out, '</script') === false, trim($out));
 	}
 
+	/* QUERY_STRING / REQUEST_URI hostiles: el valor completo queda dentro del atributo. */
+	foreach (isset($spot['cases']) ? $spot['cases'] : array() as $case) {
+		list($server, $expect) = $case;
+		$label = key($server).'='.current($server);
+		$out = render_spot($root, $spot, $plain, $sample_vars, $err, $server);
+		$extra = array();
+		$value = ($out === null) ? null : html_attr($out, $spot['tag'], $spot['attr'], $extra);
+		check("$name: hostile $label stays inside the {$spot['attr']} attribute", $value === $expect, var_export($out, true));
+		check("$name: hostile $label adds no element or event attribute", $out !== null && $extra === array(), implode(',', $extra));
+	}
+
 	/* Comportamiento previo: con el PHP_SELF normal la salida no cambia. */
 	$out = render_spot($root, $spot, $plain, $sample_vars, $err);
 	if ($spot['kind'] === 'attr') {
-		check("$name: plain PHP_SELF output unchanged", $out === $spot['plain'], var_export($out, true));
+		if (isset($spot['plain'])) {
+			check("$name: plain PHP_SELF output unchanged", $out === $spot['plain'], var_export($out, true));
+		}
+		if (isset($spot['plain_value'])) {
+			$extra = array();
+			$value = ($out === null) ? null : html_attr($out, $spot['tag'], $spot['attr'], $extra);
+			check("$name: plain request keeps the same {$spot['attr']} URL", $value === $spot['plain_value'], var_export($out, true));
+		}
 	} else {
 		$value = ($out === null) ? null : js_string_expr($out, $spot['prefix'], $spot['suffix']);
 		check("$name: plain PHP_SELF request URL unchanged", $value === $spot['plain'], var_export($out, true));

@@ -9,7 +9,7 @@ if($id=='') {
 
 $html .= heading(_dgettext('amp','General Settings'), 5);
 
-$html .= form_open($_SERVER['REQUEST_URI'],'id="mainform" onsubmit="return edit_onsubmit(this)" ');
+$html .= form_open(htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8'),'id="mainform" onsubmit="return edit_onsubmit(this)" ');
 $html .= form_hidden('action', 'save');
 $html .= form_hidden('id', $id);
 

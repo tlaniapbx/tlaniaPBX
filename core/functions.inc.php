@@ -9438,7 +9438,7 @@ function core_devices_configpageload() {
                 $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Device").": $extdisplay", false), 0);
 
                 /*
-                $delURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'.$_SERVER['QUERY_STRING'].'&action=del';
+                $delURL = htmlspecialchars($_SERVER['PHP_SELF'].'?'.$_SERVER['QUERY_STRING'].'&action=del', ENT_QUOTES, 'UTF-8');
                 $tlabel = sprintf(__("Delete Device %s"),$extdisplay);
                 $label = '<span><img width="16" height="16" border="0" title="'.$tlabel.'" alt="" src="images/telephone_delete.png"/>&nbsp;'.$tlabel.'</span>';
                 $currentcomponent->addguielem('_top', new gui_link('del', $label, $delURL, true, false), 0);
