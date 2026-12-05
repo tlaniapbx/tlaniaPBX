@@ -120,7 +120,8 @@ $amp_conf = array('AMPDBENGINE' => 'sqlite3');
 /* ---- funciones reales del módulo ---- */
 $src = file_get_contents("$repo/directory/functions.inc.php");
 foreach (array('directory_configprocess', 'directory_delete', 'directory_get_default_dir', 'directory_save_default_dir',
-	'directory_save_dir_details', 'directory_save_dir_entries', 'directory_getdest') as $fn) {
+	'directory_save_dir_details', 'directory_save_dir_entries', 'directory_getdest',
+	'directory_get_dir_entries', 'directory_get_dir_details', 'directory_clean_id') as $fn) {
 	if (preg_match('/^function '.$fn.'\s*\(.*?^\}/sm', $src, $m) !== 1) {
 		check("$fn found in directory/functions.inc.php", false);
 		exit(1);
@@ -244,6 +245,22 @@ check('edit still saves the directory name', $err === ''
 check('edit still replaces the entries', $pdo->query('SELECT foreign_id FROM directory_entries WHERE id = 2')->fetchAll(PDO::FETCH_COLUMN) === array('103'));
 check('edit with def_dir=1 still makes it the default directory', default_dir() === '2', default_dir());
 check('edit leaves directory 1 intact', count_rows('directory_details', 1) === 1 && count_rows('directory_entries', 1) === 2);
+
+/* ---- ids no numéricos en guardar y leer: nunca llegan al SQL ---- */
+seed('');
+$pdo->exec('CREATE TABLE IF NOT EXISTS users (extension varchar(20), name varchar(50))');
+$err = '';
+try {
+	directory_save_dir_entries('1 OR 1=1', array(1 => array('foreign_id' => '103', 'name' => '', 'audio' => 'vm', 'num' => '')));
+} catch (RuntimeException $e) {
+	$err = $e->getMessage();
+}
+check('saving entries with a non-numeric id deletes no entries', $err === ''
+	&& count_rows('directory_entries', 1) === 2 && count_rows('directory_entries', 2) > 0, $err);
+check('reading entries with a non-numeric id returns nothing', directory_get_dir_entries('1 OR 1=1') === array());
+check('reading details with a non-numeric id returns nothing', empty(directory_get_dir_details('0 OR 1=1')));
+check('reading details and entries of directory 1 still works',
+	(string)(directory_get_dir_details('1')['id'] ?? '') === '1' && count(directory_get_dir_entries('1')) === 2);
 
 echo $failures === 0 ? "OK\n" : "$failures failure(s)\n";
 exit($failures === 0 ? 0 : 1);

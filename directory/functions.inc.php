@@ -248,12 +248,21 @@ function directory_list() {
     return $results;
 }
 
+// Tlania: el id de un directorio es un entero; cualquier otro valor (vacío, «1 OR 1=1», un arreglo)
+// devuelve null y nunca llega al SQL.
+function directory_clean_id($id){
+    if (!is_scalar($id) || !ctype_digit((string)$id)) {
+        return null;
+    }
+    return (int)$id;
+}
+
 function directory_get_dir_entries($id){
     global $db, $amp_conf;
-    if ($id == '') {
+    $id = directory_clean_id($id);
+    if ($id === null) {
         return array();
     }
-    $id = $db->escapeSimple($id);
 
     if(!preg_match("/qlite/",$amp_conf["AMPDBENGINE"]))  {
         $sql = "SELECT a.name, a.type, a.audio, a.dial, a.foreign_id, a.e_id, b.name foreign_name, IF(a.name != \"\",a.name,b.name) realname FROM directory_entries a LEFT JOIN users b ON a.foreign_id = b.extension WHERE id = $id ORDER BY realname";
@@ -266,7 +275,10 @@ function directory_get_dir_entries($id){
 
 function directory_get_dir_details($id){
     global $db;
-    $clean_id                    = $db->escapeSimple($id);
+    $clean_id                    = directory_clean_id($id);
+    if ($clean_id === null) {
+        return array();
+    }
     $sql                        = "SELECT * FROM directory_details WHERE ID = $clean_id";
     $row                        = sql($sql,'getRow',DB_FETCHMODE_ASSOC);
     return $row;
@@ -275,10 +287,10 @@ function directory_get_dir_details($id){
 function directory_delete($id){
     global $db;
     // Solo un id numérico: un id vacío o con otro texto no ejecuta ninguna consulta.
-    if (!is_scalar($id) || !ctype_digit((string)$id)) {
+    $id = directory_clean_id($id);
+    if ($id === null) {
         return false;
     }
-    $id = (int)$id;
 
     if (directory_get_default_dir() == $id) {
         directory_save_default_dir('');
@@ -485,7 +497,10 @@ function directory_save_dir_details($vals){
 
 function directory_save_dir_entries($id,$entries){
     global $db;
-    $id = $db->escapeSimple($id);
+    $id = directory_clean_id($id);
+    if ($id === null) {
+        return false;
+    }
     sql("DELETE FROM directory_entries WHERE id = $id");
 
     //TODO = preparar los datos:
