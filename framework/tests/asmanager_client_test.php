@@ -463,5 +463,12 @@ check('with no connection and no retries: Command() false, probes false, databas
 	&& $m->func_exists('CALLERID') === false && $m->database_show() === array() && $m->database_get('CW', '100') === false
 	&& $m->database_put('CW', '1', 'x') === false);
 
+// Metadatos de licencia: el archivo ya no es código de terceros GPL-2.0-only.
+$repo = dirname(__DIR__, 2);
+$rel = 'framework/amp_conf/htdocs/admin/libraries/php-asmanager.php';
+check('REUSE.toml does not annotate php-asmanager.php as third-party code', strpos((string)@file_get_contents($repo.'/REUSE.toml'), '"'.$rel.'"') === false);
+check('debian/copyright does not list php-asmanager.php', strpos((string)@file_get_contents($repo.'/debian/copyright'), $rel) === false);
+check('THIRD_PARTY.md does not list php-asmanager', strpos((string)@file_get_contents($repo.'/THIRD_PARTY.md'), 'php-asmanager (') === false);
+
 echo $failures ? "\n$failures FAILED\n" : "\nALL PASS\n";
 exit($failures ? 1 : 0);

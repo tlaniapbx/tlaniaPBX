@@ -117,10 +117,6 @@ Copyright: 2003-2005 Matthew Asham, David Eder
 License: GPL-2.0-or-later
  The header points to the license of the module it ships in.
 
-Files: framework/amp_conf/htdocs/admin/libraries/php-asmanager.php
-Copyright: 2004 Matthew Asham
-License: GPL-2.0-only
-
 Files: dashboard/phpsysinfo/*
 Copyright: phpSysInfo authors
 License: GPL-2.0-or-later
