@@ -74,14 +74,13 @@ switch ($action) {
         recording_sysfiles();
         break;
     case "generate":
-        if($rname=='') {
+        // sin el paquete opcional tlaniapbx-module-tts no hay motores: se vuelve al formulario
+        if($rname=='' || !($engines = ttsengines_list())) {
             $id=0;
             recording_sidebar($id, $usersnum);
             recording_addpage($usersnum);
         
         } else {
-            require_once("modules/tts/functions.inc.php");
-            $engines      = ttsengine_list();
             $cur_engine   = $_REQUEST['ttsengine_engine'];
             $text         = $_REQUEST['tts_text'];
             $tts_conf     = $engines[$cur_engine];

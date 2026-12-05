@@ -1,0 +1,3 @@
+# CodeMirror incluido (THIRD_PARTY.md): install_amp copia el módulo a la raíz web, que carga esta
+# versión exacta por URL; el paquete libjs-codemirror de Debian no se sirve desde ahí.
+embedded-javascript-library please use libjs-codemirror [usr/src/tlaniaPBX/tts/assets/*]

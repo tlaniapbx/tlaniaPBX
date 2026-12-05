@@ -42,6 +42,8 @@ Recommends: flite,
             ghostscript,
             libtiff-tools,
             tlania-system (>= 5.0.0.42)
+Suggests: tlaniapbx-module-digium-phones,
+          tlaniapbx-module-tts
 Description: PBX engine and administration pages of the Tlania distribution
  tlaniaPBX (derived from FreePBX 2.x) generates the Asterisk
  dialplan and configuration from its MariaDB database and provides the PBX
@@ -52,3 +54,40 @@ Description: PBX engine and administration pages of the Tlania distribution
  deploys it into the web root, AMPBIN and /etc/asterisk once Asterisk and
  MariaDB run (at the end of the dpkg run, or on the first boot through the
  /installamp marker).
+ .
+ The tts and digium_phones modules are not part of this package: they contain
+ GPL-2.0-only files and ship in the optional packages tlaniapbx-module-tts
+ and tlaniapbx-module-digium-phones.
+
+Package: tlaniapbx-module-tts
+Architecture: all
+Depends: ${misc:Depends},
+         tlaniapbx (= ${binary:Version})
+Replaces: tlaniapbx (<< 2.12.0.51~)
+Breaks: tlaniapbx (<< 2.12.0.51~)
+Description: Text to Speech module of tlaniaPBX (optional, GPL-2.0-only files)
+ The tlaniaPBX Text to Speech module: TTS destinations in the dialplan, the
+ engine administration page and the tlania-tts.agi program used by the
+ recordings page to generate prompts from text.
+ .
+ It ships separately from tlaniapbx because three of its PHP files are
+ licensed GPL-2.0-only (without "or later") and cannot be combined with the
+ GPL-3.0-or-later framework while their holder has not granted a later
+ version. Neither tlaniapbx nor the tlania metapackage installs it. Once
+ installed, install_amp adds the module to the PBX once.
+
+Package: tlaniapbx-module-digium-phones
+Architecture: all
+Depends: ${misc:Depends},
+         tlaniapbx (= ${binary:Version})
+Replaces: tlaniapbx (<< 2.12.0.51~)
+Breaks: tlaniapbx (<< 2.12.0.51~)
+Description: Digium Phones module of tlaniaPBX (optional, GPL-2.0-only files)
+ The tlaniaPBX module that configures Digium desk phones through the
+ res_digium_phone Asterisk module, which Tlania does not include.
+ .
+ It ships separately from tlaniapbx because its files are licensed
+ GPL-2.0-only (without "or later") and cannot be combined with the
+ GPL-3.0-or-later framework while their holder has not granted a later
+ version. Neither tlaniapbx nor the tlania metapackage installs it, and the
+ module itself is still installed by hand from Module Admin.
