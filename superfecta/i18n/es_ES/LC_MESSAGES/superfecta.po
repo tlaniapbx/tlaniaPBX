@@ -1334,3 +1334,6 @@ msgstr "Sincronizar dispositivos"
 
 msgid "Once API is set, enabling this option will load devices from the PushBullet account."
 msgstr "Una vez configurada la API, al activar esta opción se cargarán los dispositivos de la cuenta de PushBullet."
+
+msgid "https://www.opencnam.com This data source returns CNAM data for NANPA phone numbers (numbers that start with +1). It needs the Account SID and Auth Token of a paid OpenCNAM account; each lookup waits at most 3 seconds."
+msgstr "https://www.opencnam.com Esta fuente de datos devuelve el CNAM de los números telefónicos del NANPA (los que empiezan con +1). Necesita el SID de la cuenta y el token de autenticación de una cuenta de pago de OpenCNAM; cada consulta espera como máximo 3 segundos."
