@@ -47,7 +47,7 @@ for path, digests in sorted(want.items()):
     if block[path]:
         first = next((i for i, l in enumerate(lines) if hashlib.sha256(l).hexdigest() in digests), len(lines))
         head = b'\n'.join(lines[:first])
-        if not (b'Tlania PBX' in head and re.search(rb'SPDX-License-Identifier: \S+', head)):
+        if not (b'Tlania PBX' in head and re.search(rb'SPDX-' rb'License-Identifier: \S+', head)):
             print(f'FAIL: {path}: no Tlania 1.1 block before the original notice')
             bad = 1
 

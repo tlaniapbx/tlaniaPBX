@@ -18,7 +18,7 @@ userman (AGPL-3.0-or-later) e iaxsettings y managersettings (AGPL-3.0-only).
 Un archivo AGPL-3.0-or-later está dentro de un módulo que no es AGPL en el resto:
 trunkbalance/agi-bin/sqltrunkbal.php (etiqueta SPDX en la línea 14; texto de la GNU Affero General
 Public License en las líneas 25-34).
-Aviso sin resolver (no decidido): los 10 archivos de digium_phones (classes/digium_phones.php,
+Los 10 archivos de digium_phones (classes/digium_phones.php,
 classes/digium_phones_firmware.php, classes/digium_phones_firmware_conf.php,
 classes/digium_phones_firmware_manager.php, classes/digium_phones_firmware_package.php,
 conf/digium_phones_contacts.php, conf/res_digium_phone_applications.php,
@@ -26,9 +26,16 @@ conf/res_digium_phone_devices.php, conf/res_digium_phone_firmware.php,
 conf/res_digium_phone_general.php) conceden bajo «the GNU General Public License Version 2»
 (línea 12) pero nombran la GNU Affero General Public License en su párrafo de garantía y de copia
 (líneas 17 y 19). Su module.xml dice GPLv2 (línea 9), su licenselink es el texto de la GPL-3.0
-(línea 10) y su archivo LICENSE es la GPLv3. No se listan aquí como AGPL porque la oración de
-concesión dice GPL versión 2; se remiten a la revisión legal
-(tlania-distro, docs/legal/LEGAL-REVIEW-DOSSIER.md).
+(línea 10) y su archivo LICENSE es la GPLv3. No son AGPL porque la oración de concesión dice
+GPL versión 2. Decisión D1 del titular (2026-12-04): el módulo digium_phones se registra como
+GPL-2.0-only, la única concesión de Digium, Inc. (REUSE.toml, debian/copyright). Esos archivos y los
+tres PHP de tts de la Issabel Foundation (2021, «General Public License (GPL) Version 2») son
+GPL-2.0-only y se cargan junto con el framework GPL-3.0-or-later; la decisión D2/D3 («Mixto») los
+reescribe o reemplaza, pide el permiso «or later» a Sangoma y a la Issabel Foundation, y los separa
+en un paquete opcional mientras tanto. Un abogado debe confirmar el criterio
+(tlania-distro, docs/legal/AUDIT-REPORT.md, sección 14).
+Las 108 grabaciones de voz de core, dictate, directory, findmefollow, framework, ivr, paging,
+pbdirectory y speeddial no tienen licencia conocida (NOASSERTION, decisión D5): se reemplazarán.
 Como exige la sección 13 de AGPL-3.0, el pie de cada página de administración ofrece el Código
 Fuente Correspondiente: un enlace «Código fuente / Source code» a https://github.com/tlaniapbx/tlaniaPBX
 y la versión exacta del paquete en ejecución.
