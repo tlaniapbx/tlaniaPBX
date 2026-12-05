@@ -16,6 +16,9 @@
  *    catálogo es_ES repite esa errata ni «Enalce» (por «Enlace»).
  *  - PBZ-030: las ayudas de PHPAGI («Nombre de este server.») y de Conjuntos de PIN («registrarel PIN») tenían
  *    erratas; se corrigen también otras erratas claras de esos dos catálogos.
+ *  - T3-33: Detección de contraseñas débiles mostraba «La contraseña tiene digitos consecutivosa» (sin tilde y con
+ *    el carácter repetido pegado, porque la traducción perdía el espacio final del msgid); se corrigen también las
+ *    demás erratas del catálogo weakpasswords.
  *
  * Uso: php tests/es_strings_qa_beta1_test.php   (exit 1 ante cualquier FAIL)
  */
@@ -149,6 +152,30 @@ check('phpagiconf: «Hostname of the server» is still «Nombre del servidor»',
     isset($agi['Hostname of the server']) && $agi['Hostname of the server'] === 'Nombre del servidor');
 check('pinsets: «Record In CDR?:» is still «¿Registrar en el CDR?:»',
     isset($pin['Record In CDR?:']) && $pin['Record In CDR?:'] === '¿Registrar en el CDR?:');
+
+/* T3-33: mensajes de Detección de contraseñas débiles */
+$wp = po_entries("$root/weakpasswords/i18n/es_ES/LC_MESSAGES/weakpasswords.po");
+$wpc = file_get_contents("$root/weakpasswords/functions.inc.php");
+check('weakpasswords: the repeated character is appended to the translated message',
+    strpos($wpc, '__("Secret has consecutive digit ").$regs[1]') !== false);
+$id = 'Secret has consecutive digit ';
+check('weakpasswords: «Secret has consecutive digit » + «a» reads «La contraseña tiene dígitos consecutivos: a»',
+    isset($wp[$id]) && $wp[$id].'a' === 'La contraseña tiene dígitos consecutivos: a', isset($wp[$id]) ? $wp[$id].'a' : 'missing');
+$expect = array(
+    'Secret has sequential digits' => 'La contraseña tiene dígitos en secuencia',
+    'Secret same as device' => 'La contraseña es igual al dispositivo',
+    'extensions/trunks have weak secrets' => 'extensiones/troncales tienen contraseñas débiles',
+);
+foreach ($expect as $id => $want) {
+    check("weakpasswords: «{$id}» -> «{$want}»", isset($wp[$id]) && $wp[$id] === $want, isset($wp[$id]) ? $wp[$id] : 'missing');
+}
+$bad = array();
+foreach ($wp as $id => $str) { if (preg_match('/\bdigitos\b|dipositivo/u', $str)) { $bad[] = $str; } }
+check('weakpasswords: no translation has «digitos» or «dipositivo»', !$bad, implode("\n  ", $bad));
+check('weakpasswords: «extension/trunk has weak secret» is still singular',
+    isset($wp['extension/trunk has weak secret']) && $wp['extension/trunk has weak secret'] === 'extensión/troncal tiene una contraseña débil');
+check('weakpasswords: «Secret is empty» is still «La contraseña está vacía»',
+    isset($wp['Secret is empty']) && $wp['Secret is empty'] === 'La contraseña está vacía');
 
 echo $fails === 0 ? "RESULT: all passed\n" : "RESULT: $fails failed\n";
 exit($fails === 0 ? 0 : 1);
