@@ -193,11 +193,15 @@ function directory_configprocess(){
                 redirect_standard('extdisplay');
             break;
             case 'delete':
-                directory_delete($vars['id']);
-                needreload();
-                $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been deleted'));
-                $_SESSION['msgtype']='warning';
-                $_SESSION['msgtstamp']=time();
+                // La barra de acciones envía el formulario con action=delete; el directorio se
+                // identifica con id o, si no llega con valor, con extdisplay (el de la página).
+                $delete_id = ($vars['id'] !== '') ? $vars['id'] : $vars['extdisplay'];
+                if (directory_delete($delete_id)) {
+                    needreload();
+                    $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been deleted'));
+                    $_SESSION['msgtype']='warning';
+                    $_SESSION['msgtstamp']=time();
+                }
                 redirect_standard_continue();
             break;
         }
@@ -270,13 +274,18 @@ function directory_get_dir_details($id){
 
 function directory_delete($id){
     global $db;
-    $id = $db->escapeSimple($id);
+    // Solo un id numérico: un id vacío o con otro texto no ejecuta ninguna consulta.
+    if (!is_scalar($id) || !ctype_digit((string)$id)) {
+        return false;
+    }
+    $id = (int)$id;
 
     if (directory_get_default_dir() == $id) {
         directory_save_default_dir('');
     }
     sql("DELETE FROM directory_entries WHERE id = $id");
     sql("DELETE FROM directory_details WHERE id = $id");
+    return true;
 }
 
 function directory_destinations(){
