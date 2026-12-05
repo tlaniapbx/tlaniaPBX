@@ -65,12 +65,12 @@ msgid "Languages"
 msgstr "Idiomas"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "Adds the ability to changes the language within a call flow and add language "
 "attribute to users."
-msgstr ""
+msgstr "Permite cambiar el idioma dentro de un flujo de llamada y agregar el atributo de idioma a los usuarios."
 
 msgid "Add Language"
 msgstr "Añadir idioma"

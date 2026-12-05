@@ -50,22 +50,22 @@ msgstr ""
 "Seleccione el usuario que PHPAGI usará para conectarse a la API de Asterisk."
 
 msgid "Increasing read field size if needed.."
-msgstr ""
+msgstr "Aumentando el tamaño del campo read si es necesario.."
 
 msgid "error encountered, not altered"
-msgstr ""
+msgstr "se produjo un error; no se modificó"
 
 msgid "ok"
-msgstr ""
+msgstr "ok"
 
 msgid "Increasing write field size if needed.."
-msgstr ""
+msgstr "Aumentando el tamaño del campo write si es necesario.."
 
 msgid "Asterisk API"
-msgstr ""
+msgstr "API de Asterisk"
 
 msgid "Settings"
-msgstr ""
+msgstr "Configuración"
 
 msgid "Add Manager"
 msgstr "Añadir gestor"

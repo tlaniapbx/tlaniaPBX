@@ -172,3 +172,10 @@ msgstr "SetUID"
 msgid "true"
 msgstr "Verdadero"
 
+#: page.phpagiconf.php
+msgid "Username to connect to Asterisk Manager API (asmanager)."
+msgstr "Usuario para conectarse a la API del gestor de Asterisk (asmanager)."
+
+#: page.phpagiconf.php
+msgid "Secret to connect to Asterisk Manager API (asmanager)."
+msgstr "Contraseña para conectarse a la API del gestor de Asterisk (asmanager)."

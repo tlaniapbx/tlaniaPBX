@@ -185,7 +185,7 @@ msgid "IVR Entries"
 msgstr "Entradas del IVR"
 
 msgid "Ext"
-msgstr ""
+msgstr "Ext."
 
 msgid "Destination"
 msgstr "Destino"
@@ -265,10 +265,10 @@ msgid "Deprecated Directory used by %s IVRs"
 msgstr "Directorio Deprecado en uso por %s IVRs"
 
 msgid "posting notice about deprecated functionality"
-msgstr ""
+msgstr "publicando un aviso sobre funcionalidad obsoleta"
 
 msgid "IVR"
-msgstr ""
+msgstr "IVR"
 
 msgid "Applications"
 msgstr "Aplicaciones"
@@ -447,4 +447,3 @@ msgstr "Usar gramática Vosk"
 
 msgid "When enabled, IVR will activate a grammar (word list) to limit vosk recognition to the options word list, increasing accuracy"
 msgstr "Cuando está habilitado, IVR activará una gramática (lista de palabras) para limitar el reconocimiento de Vosk a dicha lista, aumentando la precisión"
-
