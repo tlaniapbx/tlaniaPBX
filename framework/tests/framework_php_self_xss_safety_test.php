@@ -176,16 +176,9 @@ function render_css($self) {
 	$_SERVER['PHP_SELF'] = $self;
 	return framework_include_css();
 }
-/* framework_include_js() usa $mod_version_tag sin definirla (aviso de PHP ajeno a esta
- * prueba): se silencia solo ese aviso para analizar el HTML. */
 function render_js($self) {
 	$_SERVER['PHP_SELF'] = $self;
-	set_error_handler(function ($no, $str) {
-		return strpos($str, 'mod_version_tag') !== false;
-	});
-	$html = framework_include_js('mymod', 'page2');
-	restore_error_handler();
-	return $html;
+	return framework_include_js('mymod', 'page2');
 }
 foreach ($hostiles as $k => $self) {
 	check_hostile("include css ($k)", render_css($self), 'link', 'href', 2, $self);
@@ -194,11 +187,12 @@ foreach ($hostiles as $k => $self) {
 check('include css: plain PHP_SELF output unchanged', render_css($plain) ===
 	'<link href="/admin/config.php?handler=file&amp;module=mymod&amp;file=mymod.css&load_version=1.2" rel="stylesheet" type="text/css" />'
 	.'<link href="/admin/config.php?handler=file&amp;module=mymod&amp;file=page2.css&load_version=1.2" rel="stylesheet" type="text/css" />');
-check('include js: plain PHP_SELF output unchanged', render_js($plain) ===
-	'<script src="/admin/config.php?handler=file&amp;module=mymod&amp;file=mymod.js"></script>'
-	.'<script src="/admin/config.php?handler=file&amp;module=mymod&amp;file=page2.js"></script>'
-	.'<script  src="/admin/config.php?handler=file&module=mymod&file=modules/mymod/js/a.js"></script>'
-	.'<script src="/admin/config.php?handler=file&module=mymod&file=modules/mymod/js/page2/b.js"></script>');
+/* El único cambio con el PHP_SELF normal: el versionado del módulo (antes vacío por una variable sin definir). */
+check('include js: plain PHP_SELF output unchanged except the module version tag', render_js($plain) ===
+	'<script src="/admin/config.php?handler=file&amp;module=mymod&amp;file=mymod.js&load_version=1.2"></script>'
+	.'<script src="/admin/config.php?handler=file&amp;module=mymod&amp;file=page2.js&load_version=1.2"></script>'
+	.'<script  src="/admin/config.php?handler=file&module=mymod&file=modules/mymod/js/a.js&load_version=1.2"></script>'
+	.'<script src="/admin/config.php?handler=file&module=mymod&file=modules/mymod/js/page2/b.js&load_version=1.2"></script>');
 chdir($cwd);
 
 /* --- views/welcome.php: enlace «more..» de las notificaciones --- */

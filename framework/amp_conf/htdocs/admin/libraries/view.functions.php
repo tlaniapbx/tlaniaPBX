@@ -418,6 +418,14 @@ function framework_include_js($module_name, $module_page) {
     }
 
     $html = '';
+    // Versionado de los archivos del módulo, igual que en framework_include_css()
+    $view_module_version    = isset($active_modules[$module_name]['version'])
+        ? $active_modules[$module_name]['version']
+        : $version_tag;
+    $mod_version_tag        = '&load_version=' . urlencode($view_module_version);
+    if ($amp_conf['FORCE_JS_CSS_IMG_DOWNLOAD']) {
+        $mod_version_tag    .= $this_time_append;
+    }
 
     if (is_file('modules/' . $module_name . '/' . $module_name . '.js')) {
         $html .= '<script src="'
