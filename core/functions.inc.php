@@ -1103,7 +1103,11 @@ class core_conf {
         }
  
         $output_identify = array();
-        foreach($server as $id=>$value) {
+        // también las troncales sin palabra clave server (registro «Receive»: la página
+        // deshabilita el campo y no lo envía) que sí tienen «Match (Permit)»; van después
+        // de las troncales con servidor para no alterar la salida existente
+        $identify_ids = $server + array_fill_keys(array_keys(array_diff_key($match, $server)), '');
+        foreach($identify_ids as $id=>$value) {
             $output_identify[]="[$id]";
             $output_identify[]="type=identify";
             $output_identify[]="endpoint=$id";
