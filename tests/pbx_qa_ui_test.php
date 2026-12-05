@@ -151,10 +151,8 @@ $ccpo = es_po('customcontexts');
 foreach (array('Default Internal Context', 'Internal Dialplan', 'Outbound Routes') as $id) check("customcontexts.po translates «{$id}»", tr_ok($ccpo, $id));
 
 /* QA-020 */
-$px = simplexml_load_file($root.'/phpinfo/module.xml');
-check('phpinfo module.xml: no <menuitems>, so no menu entry and no display=phpinfo page', $px !== false && !isset($px->menuitems));
-check('phpinfo module.xml: version bumped so upgrades reinstall it without the menu entry',
-    $px !== false && version_compare((string)$px->version, '2.12.0.0', '>'), $px !== false ? (string)$px->version : '');
+// UL-058 (D3): el módulo phpinfo se retiró (su página era GPL-2.0-only); ya no hay página display=phpinfo
+check('phpinfo module removed, so there is no display=phpinfo page', !is_dir($root.'/phpinfo'));
 $links = array();
 foreach (array_merge(glob($root.'/*/*.php') ?: array(), glob($root.'/*/views/*.php') ?: array(), glob($admin.'/views/*.php') ?: array()) as $f) {
     if (strpos($f, $root.'/tests/') === 0) continue;
