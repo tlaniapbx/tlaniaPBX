@@ -39,6 +39,18 @@ msgstr ""
 msgid "Backup & Restore"
 msgstr "Copias de seguridad"
 
+#: module.xml (menú)
+msgid "Backup & Restore - Servers"
+msgstr "Copias de seguridad - Servidores"
+
+#: module.xml (menú)
+msgid "Backup & Restore - Templates"
+msgstr "Copias de seguridad - Plantillas"
+
+#: module.xml (menú)
+msgid "Backup & Restore - Restore"
+msgstr "Copias de seguridad - Restaurar"
+
 msgid "Admin"
 msgstr "Administración"
 

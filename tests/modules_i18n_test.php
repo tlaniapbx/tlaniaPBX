@@ -18,7 +18,9 @@
  * y __() ahí y luego en amp.po. Un módulo recibe su catálogo es_ES completo de una vez: uno parcial
  * ocultaría las traducciones de amp.po a sus llamadas _(). La traducción conserva las conversiones
  * de printf del msgid en el mismo orden, y cada catálogo compila con "msgfmt -c". Los comentarios
- * PHP se ignoran.
+ * PHP se ignoran. Además, en todos los módulos (no solo los de la lista), cada nombre de menú de
+ * module.xml <menuitems> debe estar traducido en el catálogo es_ES del módulo o en amp.po, salvo los
+ * nombres de producto de $MENU_KEPT.
  *
  * Uso: php tests/modules_i18n_test.php   (termina con código 1 si hay algún FAIL)
  */
@@ -56,6 +58,8 @@ $PAGES = array(
     'fax'           => array('page.fax.php', 'functions.inc.php'),
 );
 $amp = "$top/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po";
+/* nombres de menú que se muestran tal cual en español (nombres de producto) */
+$MENU_KEPT = array('QueueMetrics');
 
 
 function po_unquote($s)
@@ -164,6 +168,23 @@ foreach ($PAGES as $mod => $globs) {
         exec(escapeshellarg($msgfmt).' -c -o '.escapeshellarg($mo).' '.escapeshellarg($po).' 2>&1', $out, $rc);
         @unlink($mo);
         check('msgfmt -c '.basename($po)." ($mod)", $rc === 0, implode("\n", $out));
+    }
+}
+
+/* nombres de menú: views/menu.php los muestra con modgettext::_(ucwords($name), $mod), que busca en el
+   catálogo del módulo y luego en amp.po */
+foreach (glob("$top/*/module.xml") as $mx) {
+    $mod = basename(dirname($mx));
+    $xml = simplexml_load_file($mx);
+    check("$mod: module.xml is well-formed", $xml !== FALSE);
+    if ($xml === FALSE || !isset($xml->menuitems)) continue;
+    $po = "$top/$mod/i18n/es_ES/LC_MESSAGES/$mod.po";
+    $own = is_file($po) ? po_entries($po) : array();
+    foreach ($xml->menuitems->children() as $item) {
+        $name = ucwords((string)$item);
+        $checked++;
+        check("$mod: es_ES translation of the menu name '$name'",
+            isset($own[$name]) || isset($ampE[$name]) || in_array($name, $MENU_KEPT, TRUE), 'module.xml');
     }
 }
 
