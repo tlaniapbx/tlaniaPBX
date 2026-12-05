@@ -162,3 +162,6 @@ msgstr "Cuánto tiempo esperar e intentar detectar el fax. Tenga en cuenta que l
 msgid "Where to send the call if we detect that its a fax."
 msgstr "Dónde enviar la llamada si detectamos que es un fax."
 
+#: page.bulkdids.php
+msgid "Row %s: Added: %s"
+msgstr "Fila %s: agregado: %s"

@@ -494,7 +494,7 @@ msgstr ""
 msgid ""
 "An unknown error occurred repositioning routes, refresh your browser to see "
 "the current correct route positions"
-msgstr "Se produjo un error desconocido al reposicionar las rutas. Actualiza tu navegador para ver la posición actual correcta de la ruta."
+msgstr "Se produjo un error desconocido al reposicionar las rutas. Actualice su navegador para ver la posición actual correcta de la ruta."
 
 msgid "Any DID"
 msgstr "Cualquier DID"
@@ -740,7 +740,7 @@ msgid "Cannot write SIP registrations"
 msgstr "No se pudo escribir las registraciones SIP"
 
 msgid "ChanSpy"
-msgstr ""
+msgstr "ChanSpy"
 
 msgid "Change Log for version %s"
 msgstr "Lista de cambios para la versión %s"
@@ -1384,7 +1384,7 @@ msgid "Edit:"
 msgstr "Modificar:"
 
 msgid "Email"
-msgstr ""
+msgstr "Correo electrónico"
 
 msgid "Emaill addresses dont match"
 msgstr "La dirección de correo electrónico no coincide"
@@ -1842,7 +1842,7 @@ msgid "IAX transfer capabilities, see the Asterisk documentation for details."
 msgstr "Capacidad de transferencia IAX, revise la documentación de Asterisk para más detalles."
 
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 msgid ""
 "IP Address range to allow access to, in the form of network/netmask. This "
@@ -2172,7 +2172,7 @@ msgid "Low Memory Limit"
 msgstr "Limite de memoria bajo"
 
 msgid "Magic Quotes GPC"
-msgstr ""
+msgstr "Magic Quotes GPC"
 
 msgid ""
 "Mailbox for this device. This should not be changed unless you know what you "
@@ -3423,7 +3423,7 @@ msgid "Toll-free"
 msgstr "Gratuitas"
 
 msgid "Trace Back"
-msgstr ""
+msgstr "Rastreo de la pila"
 
 msgid "True"
 msgstr "Verdadero"
@@ -3871,7 +3871,7 @@ msgid ""
 "You have magic_quotes_gpc enabled in your php.ini, http or .htaccess file "
 "which will cause errors in some modules. TlaniaPBX expects this to be off and "
 "runs under that assumption"
-msgstr ""
+msgstr "Tiene magic_quotes_gpc habilitado en su php.ini, en la configuración HTTP o en el archivo .htaccess, lo que provocará errores en algunos módulos. TlaniaPBX espera que esté deshabilitado y funciona con esa suposición"
 
 msgid ""
 "You have not entered a Secret for this device, although this is possible it "

@@ -52,7 +52,7 @@ msgid "CallerID Name Prefix"
 msgstr "Prefijo de CallerID"
 
 msgid "Alert Info"
-msgstr ""
+msgstr "Alert Info"
 
 msgid "Announcement"
 msgstr "Anuncio"

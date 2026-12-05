@@ -40,10 +40,10 @@ msgid "Do-Not-Disturb (DND)"
 msgstr "No molestar (DND, Do Not Disturb)"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid "Provides donotdisturb featurecodes"
-msgstr ""
+msgstr "Ofrece los códigos de función de No molestar"
 
 msgid "DND Activate"
 msgstr "Activar no molestar"

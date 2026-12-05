@@ -194,7 +194,7 @@ msgstr "Por favor, introduce un CP para este cliente"
 
 #: page.customerdb.php:327
 msgid "You must choose either a sip or did number for this customer."
-msgstr "Debes elegir entre SIP o n&uacute;mero DID para este cliente."
+msgstr "Debe elegir entre SIP o n&uacute;mero DID para este cliente."
 
 #: module.xml
 msgid "Customer DB"

@@ -76,12 +76,12 @@ msgid "System Dashboard"
 msgstr "Resumen del sistema"
 
 msgid "Reports"
-msgstr ""
+msgstr "Informes"
 
 msgid ""
 "Provides a system information dashboard, showing information about Calls, "
 "CPU, Memory, Disks, Network, and processes."
-msgstr ""
+msgstr "Ofrece un tablero con información del sistema: llamadas, CPU, memoria, discos, red y procesos."
 
 msgid "TlaniaPBX System Status"
 msgstr "Estado del sistema de TlaniaPBX"
@@ -99,36 +99,36 @@ msgid "%s Notices"
 msgstr "Notificaciones de %s"
 
 msgid "Dashboard Info Update Frequency"
-msgstr ""
+msgstr "Frecuencia de actualización de la información del tablero"
 
 msgid "GUI Behavior"
-msgstr ""
+msgstr "Comportamiento de la interfaz"
 
 msgid "Update rate in seconds of the Info section of the System Status panel."
 msgstr "Frecuencia de actualización del panel de estado de información de TlaniaPBX, expresado en segundos."
 
 msgid "Dashboard Max Calls Initial Scale"
-msgstr ""
+msgstr "Escala inicial de llamadas máximas del tablero"
 
 msgid ""
 "Use this to pre-set the scale for maximum calls on the Dashboard display. If "
 "not set, the the scale is dynamically sized based on the active calls on the "
 "system."
-msgstr ""
+msgstr "Use esta opción para fijar de antemano la escala de llamadas máximas en el tablero. Si no se establece, la escala se ajusta dinámicamente según las llamadas activas en el sistema."
 
 msgid "Dashboard Stats Update Frequency"
-msgstr ""
+msgstr "Frecuencia de actualización de estadísticas del tablero"
 
 msgid ""
 "Update rate in seconds of all sections of the System Status panel except the "
 "Info box."
-msgstr ""
+msgstr "Tasa de actualización en segundos de todas las secciones del panel de estado del sistema excepto el cuadro de información."
 
 msgid "Dashboard Non-Std SSH Port"
 msgstr "Puerto SSH no estándar"
 
 msgid "System Setup"
-msgstr ""
+msgstr "Configuración del sistema"
 
 msgid ""
 "SSH port number configured on your system if not using the default port 22, "
@@ -137,7 +137,7 @@ msgstr "Especifique el puerto SSH configurado en su equipo si no fuera el 22, es
 
 #, php-format
 msgid "%s changed from %s to %s"
-msgstr ""
+msgstr "%s cambió de %s a %s"
 
 msgid "OK"
 msgstr "OK"
@@ -149,7 +149,7 @@ msgid "ERROR"
 msgstr "ERROR"
 
 msgid "Disabled"
-msgstr ""
+msgstr "Deshabilitado"
 
 msgid "System Statistics"
 msgstr "Estadísticas del sistema"
@@ -264,7 +264,7 @@ msgstr ""
 "correctamente sin él."
 
 msgid "FOP Operator Panel is disabled in Advanced Settings"
-msgstr ""
+msgstr "El panel de operador FOP está deshabilitado en Configuración avanzada"
 
 msgid "FOP Operator Panel Server is running"
 msgstr "El servidor del panel de operador FOP se está ejecutando"

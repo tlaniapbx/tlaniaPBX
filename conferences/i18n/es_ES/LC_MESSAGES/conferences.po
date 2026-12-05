@@ -40,7 +40,7 @@ msgid "Conferences"
 msgstr "Conferencias"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "Allow creation of conference rooms where multiple people can talk "
@@ -331,9 +331,11 @@ msgstr ""
 msgid ""
 "You must set Allow Menu to Yes when not using a Leader or Admin in your "
 "conference, otherwise you will be unable to unmute yourself"
-msgstr ""
+msgstr "Debe establecer «Permitir menú» en Sí cuando no use un líder o administrador en su conferencia; de lo contrario, no podrá reactivar su micrófono"
 
 msgid "Conference Status"
 msgstr "Estado de Conferencia"
 
-
+#: page.conferences.php
+msgid "The Conference Name provided is too long."
+msgstr "El nombre de la conferencia es demasiado largo."
