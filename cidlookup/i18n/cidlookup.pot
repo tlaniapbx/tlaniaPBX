@@ -367,3 +367,12 @@ msgstr ""
 
 msgid "Description cannot be blank!"
 msgstr ""
+
+msgid "OpenCNAM needs the Account SID and Auth Token of a paid account, which you enter in the CallerID Lookup Sources menu."
+msgstr ""
+
+msgid "OpenCNAM is an external paid service, now run by Neustar (TransUnion). Enter the Account SID and Auth Token of your account: without them the service usually rejects the lookup. Each lookup waits at most 3 seconds, so a slow service does not hold the call for long."
+msgstr ""
+
+msgid "To get an OpenCNAM account, contact the provider: <a href='https://www.opencnam.com/' target='_blank' rel='noopener'>https://www.opencnam.com/</a>"
+msgstr ""
