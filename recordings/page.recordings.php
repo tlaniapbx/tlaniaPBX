@@ -274,6 +274,13 @@ function recording_addpage($usersnum,$tab=1) {
     <h5><?php echo __("Step ".++$step).": ".__("Record or upload")?></h5>
 
 <?php
+    $upload_error = recordings_upload_error($_FILES, $_SERVER, $_POST);
+    if ($upload_error !== '') {
+        echo "<article class='message is-danger'><div class='message-body'>".htmlspecialchars($upload_error, ENT_QUOTES, 'UTF-8')."</div></article>";
+    }
+?>
+
+<?php
     $showtabs = 1;
     if (isset($_FILES['ivrfile']['tmp_name']) && is_uploaded_file($_FILES['ivrfile']['tmp_name'])) { $showtabs=0; }
     if (!empty($usersnum)) {  $showtabs=0; }
@@ -350,7 +357,7 @@ function recording_addpage($usersnum,$tab=1) {
 
   <div data-content="3" class="is-hidden">
 
-    <form enctype="multipart/form-data" name="upload" action="<?php echo $_SERVER['PHP_SELF'] ?>" method="POST">
+    <form enctype="multipart/form-data" name="upload" action="<?php echo $_SERVER['PHP_SELF'] ?>" method="POST" onsubmit="return recordings_upload_onsubmit(this);">
         <?php echo __("Alternatively, upload a recording in any supported asterisk format. Note that if you're using .wav, (eg, recorded with Microsoft Recorder) the file <b>must</b> be PCM Encoded, 16 Bits, at 8000Hz")?>:
         <br/>
         <br/>
@@ -358,6 +365,13 @@ function recording_addpage($usersnum,$tab=1) {
         <input type="hidden" name="action" value="recordings_start">
         <input type="hidden" name="usersnum" value="<?php echo $usersnum ?>">
         <!--input type="file" name="ivrfile" tabindex="<?php echo ++$tabindex;?>"/-->
+
+<div class="field">
+  <label class="label" for="upload_rname"><?php echo __("Name this Recording")?></label>
+  <div class="control">
+    <input class="input" type="text" name="rname" id="upload_rname" value="" tabindex="<?php echo ++$tabindex;?>">
+  </div>
+</div>
 
 <div class="file has-name is-fullwidth has-addons">
   <label class="file-label">
@@ -373,7 +387,7 @@ function recording_addpage($usersnum,$tab=1) {
     <span class="file-name" id="selected_file_name">
     </span>
   </label>
-  <div class='control'><input type='button' class='button is-info' value="<?php echo __("Upload")?>" onclick="document.upload.submit(upload);$.LoadingOverlay('show');" tabindex="<?php echo ++$tabindex;?>"/></div>
+  <div class='control'><input type='submit' class='button is-info' value="<?php echo __("Upload")?>" tabindex="<?php echo ++$tabindex;?>"/></div>
 </div>
 
     </form>
@@ -437,6 +451,15 @@ function recording_addpage($usersnum,$tab=1) {
 
         <script>
 
+function recordings_upload_onsubmit(theForm) {
+    if (!theForm.ivrfile.value) {
+        alert("<?php echo addslashes(__('Please choose a file to upload')); ?>");
+        return false;
+    }
+    $.LoadingOverlay('show');
+    return true;
+}
+
 function activate_tab(idx) {
     $('#tabs li').removeClass('is-active');
     $('li[data-tab="'+idx+'"]').addClass('is-active');
@@ -460,7 +483,10 @@ echo "activate_tab($tab);\n";
 <!--/div-->
 
 <?php
+    // move_uploaded_file() saca el archivo del registro de PHP: el paso 2 se decide con esta marca
+    $uploaded = false;
     if (isset($_FILES['ivrfile']['tmp_name']) && is_uploaded_file($_FILES['ivrfile']['tmp_name'])) {
+        $uploaded = true;
 
         if (empty($usersnum) || !ctype_digit($usersnum)) {
             $dest = "unnumbered-";
@@ -486,7 +512,8 @@ echo "activate_tab($tab);\n";
         $msg = sprintf(__("File %s successfully uploaded"),htmlspecialchars($_FILES['ivrfile']['name'], ENT_QUOTES, 'UTF-8')); 
         echo "<article class='message is-success'><div class='message-body'>$msg</div></article>";
 
-        $rname = rtrim(basename($_FILES['ivrfile']['name'], $suffix), '.');
+        // el nombre escrito en la pestaña de subida tiene prioridad; si no, el del archivo
+        $rname = recordings_upload_name(isset($_POST['rname']) ? $_POST['rname'] : '', $_FILES['ivrfile']['name'], $suffix);
     } 
 
     // conservar el nombre tomado del archivo subido; fname llega de la grabación hecha en el navegador
@@ -529,7 +556,7 @@ echo "activate_tab($tab);\n";
     } 
     ?>
 
-    <?php if(isset($_GET['fname']) || !empty($usersnum) || isset($_FILES['ivrfile'])) {
+    <?php if(isset($_GET['fname']) || !empty($usersnum) || $uploaded) {
             echo "<h5>".__("Step ".++$step).": ".__("Name")."</h5>";
 ?>
 

@@ -479,4 +479,42 @@ function ttsengines_list() {
     }
 }
 
+/* Nombre de una grabación subida desde la pestaña «Subir grabación»: el que escribió el usuario en la pestaña o,
+   si lo dejó vacío, el nombre del archivo sin su extensión. */
+function recordings_upload_name($typed, $filename, $suffix)
+{
+    $typed = trim((string)$typed);
+    if ($typed !== '') {
+        return $typed;
+    }
+    return rtrim(basename((string)$filename, (string)$suffix), '.');
+}
+
+/* Motivo por el que no llegó el archivo de la pestaña «Subir grabación», o '' si no hubo subida fallida.
+   Si el cuerpo supera post_max_size, PHP vacía $_POST y $_FILES: sin este aviso la página volvía al paso 1
+   sin decir nada. */
+function recordings_upload_error($files, $server, $post)
+{
+    if (!isset($server['REQUEST_METHOD']) || $server['REQUEST_METHOD'] !== 'POST') {
+        return '';
+    }
+    if (empty($post) && empty($files) && !empty($server['CONTENT_LENGTH'])) {
+        return sprintf(__("The file could not be uploaded: it is larger than the server allows (%s)."), ini_get('post_max_size'));
+    }
+    if (!isset($files['ivrfile']['error'])) {
+        return '';
+    }
+    $err = (int)$files['ivrfile']['error'];
+    if ($err === UPLOAD_ERR_OK) {
+        return '';
+    }
+    if ($err === UPLOAD_ERR_NO_FILE) {
+        return __("Please choose a file to upload");
+    }
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
+        return sprintf(__("The file could not be uploaded: it is larger than the server allows (%s)."), ini_get('upload_max_filesize'));
+    }
+    return sprintf(__("The file could not be uploaded (error %s). Please try again."), $err);
+}
+
 ?>
