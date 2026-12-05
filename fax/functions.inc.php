@@ -754,8 +754,10 @@ function fax_hookProcess_core(){
       $enabled=isset($_REQUEST['faxenabled'])?$_REQUEST['faxenabled']:'false';
       $detection=isset($_REQUEST['faxdetection'])?$_REQUEST['faxdetection']:'';
       $detectionwait=isset($_REQUEST['faxdetectionwait'])?$_REQUEST['faxdetectionwait']:'';
-      $dest=(isset($_REQUEST['gotoFAX'])?$_REQUEST['gotoFAX'].'FAX':null);
-      $dest=isset($_REQUEST[$dest])?$_REQUEST[$dest]:'';
+      // drawselects() ya agrega el índice «FAX» al valor de gotoFAX y al nombre del selector hijo:
+      // el destino llega en $_REQUEST[$_REQUEST['gotoFAX']], como goto0 en los demás módulos.
+      $dest=isset($_REQUEST['gotoFAX'])?$_REQUEST['gotoFAX']:null;
+      $dest=(is_string($dest) && isset($_REQUEST[$dest]))?$_REQUEST[$dest]:'';
     if ($enabled != 'legacy') {
       $legacy_email = null;
     } else {
