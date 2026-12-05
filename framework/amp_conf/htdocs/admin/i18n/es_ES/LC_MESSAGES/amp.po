@@ -6289,3 +6289,199 @@ msgstr "servidor web"
 
 msgid "off"
 msgstr "apagado"
+
+# Etiquetas de las opciones de dispositivo de Extensiones (clave de la opción, core/functions.inc.php)
+msgid "accountcode"
+msgstr "Código de cuenta"
+
+msgid "allow"
+msgstr "Códecs permitidos"
+
+msgid "allow_subscribe"
+msgstr "Permitir suscripciones"
+
+msgid "authenticate_qualify"
+msgstr "Autenticar el sondeo (qualify)"
+
+msgid "avpf"
+msgstr "Perfil AVPF"
+
+msgid "busycount"
+msgstr "Conteo de tono de ocupado"
+
+msgid "busydetect"
+msgstr "Detección de tono de ocupado"
+
+msgid "callgroup"
+msgstr "Grupo de llamada"
+
+msgid "callprogress"
+msgstr "Progreso de llamada"
+
+msgid "canreinvite"
+msgstr "Permitir reinvitación (canreinvite)"
+
+msgid "channel"
+msgstr "Canal"
+
+msgid "context"
+msgstr "Contexto"
+
+msgid "deny"
+msgstr "Denegar"
+
+msgid "dial"
+msgstr "Cadena de marcado"
+
+msgid "direct_media"
+msgstr "Medios directos"
+
+msgid "disallow"
+msgstr "Códecs no permitidos"
+
+msgid "dtls_ca_file"
+msgstr "Archivo de CA de DTLS"
+
+msgid "dtls_cert_file"
+msgstr "Archivo de certificado DTLS"
+
+msgid "dtlscertfile"
+msgstr "Archivo de certificado DTLS"
+
+msgid "dtlsenable"
+msgstr "Habilitar DTLS"
+
+msgid "dtls_private_key"
+msgstr "Llave privada DTLS"
+
+msgid "dtlsprivatekey"
+msgstr "Llave privada DTLS"
+
+msgid "dtls_setup"
+msgstr "Negociación DTLS (setup)"
+
+msgid "dtlssetup"
+msgstr "Negociación DTLS (setup)"
+
+msgid "dtls_verify"
+msgstr "Verificación DTLS"
+
+msgid "dtlsverify"
+msgstr "Verificación DTLS"
+
+msgid "dtmfmode"
+msgstr "Modo DTMF"
+
+msgid "echocancel"
+msgstr "Cancelación de eco"
+
+msgid "echocancelwhenbridged"
+msgstr "Cancelación de eco al puentear"
+
+msgid "echotraining"
+msgstr "Entrenamiento de eco"
+
+msgid "encryption"
+msgstr "Cifrado"
+
+msgid "force_avp"
+msgstr "Forzar AVP"
+
+msgid "group"
+msgstr "Grupo"
+
+msgid "host"
+msgstr "Host"
+
+msgid "ice_support"
+msgstr "Soporte ICE"
+
+msgid "icesupport"
+msgstr "Soporte ICE"
+
+msgid "immediate"
+msgstr "Modo inmediato"
+
+msgid "insecure"
+msgstr "Inseguro (insecure)"
+
+msgid "mailbox"
+msgstr "Buzón"
+
+msgid "max_contacts"
+msgstr "Máximo de contactos"
+
+msgid "media_encryption"
+msgstr "Cifrado de medios"
+
+msgid "media_use_received_transport"
+msgstr "Usar el transporte recibido para los medios"
+
+msgid "message_context"
+msgstr "Contexto de mensajes"
+
+msgid "nat"
+msgstr "NAT"
+
+msgid "outbound_proxy"
+msgstr "Proxy de salida"
+
+msgid "permit"
+msgstr "Permitir"
+
+msgid "pickupgroup"
+msgstr "Grupo de captura"
+
+msgid "port"
+msgstr "Puerto"
+
+msgid "qualify"
+msgstr "Sondeo de disponibilidad (qualify)"
+
+msgid "qualifyfreq"
+msgstr "Frecuencia del sondeo"
+
+msgid "qualify_timeout"
+msgstr "Tiempo límite del sondeo"
+
+msgid "remove_existing"
+msgstr "Reemplazar contactos existentes"
+
+msgid "requirecalltoken"
+msgstr "Requerir token de llamada"
+
+msgid "rtcp_mux"
+msgstr "Multiplexación RTCP"
+
+msgid "secret"
+msgstr "Contraseña"
+
+msgid "sendrpid"
+msgstr "Enviar RPID"
+
+msgid "signalling"
+msgstr "Señalización"
+
+msgid "stir_shaken"
+msgstr "STIR/SHAKEN"
+
+msgid "subscribe_context"
+msgstr "Contexto de suscripción"
+
+msgid "transfer"
+msgstr "Transferencia"
+
+msgid "transport"
+msgstr "Transporte"
+
+msgid "trustrpid"
+msgstr "Confiar en RPID"
+
+msgid "type"
+msgstr "Tipo"
+
+msgid "use_avpf"
+msgstr "Usar AVPF"
+
+msgid "vmexten"
+msgstr "Extensión del buzón de voz"

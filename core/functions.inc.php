@@ -9593,9 +9593,9 @@ function core_devices_configpageload() {
                         // Se agregó un selectbox opcional para habilitar el módulo misdn no soportado
                         $tooltip = isset($devoptarr['tt']) ? $devoptarr['tt'] : '';
                         if (isset($devoptarr['select'])) {
-                            $currentcomponent->addguielem($section, new gui_selectbox($devopname, $devoptarr['select'], $devoptcurrent, $devopt, $tooltip, $devoptjs, $devoptfailmsg), 4);
+                            $currentcomponent->addguielem($section, new gui_selectbox($devopname, $devoptarr['select'], $devoptcurrent, __($devopt), $tooltip, $devoptjs, $devoptfailmsg), 4);
                         } else {
-                            $currentcomponent->addguielem($section, new gui_textbox($devopname, $devoptcurrent, $devopt, $tooltip, $devoptjs, $devoptfailmsg), 4);
+                            $currentcomponent->addguielem($section, new gui_textbox($devopname, $devoptcurrent, __($devopt), $tooltip, $devoptjs, $devoptfailmsg), 4);
                         }
                     } else { // agregar para que solo haya lo básico
                         $currentcomponent->addguielem($section, new gui_hidden($devopname, $devoptcurrent), 4);
