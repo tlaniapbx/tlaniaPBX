@@ -3228,6 +3228,9 @@ msgstr "La clave debe tener al menos seis caractéres de largo."
 msgid "The secret must contain at least two numbers and two letters."
 msgstr "La clave debe tener al menos dos números y dos letras"
 
+msgid "The secret is weak: use at least six characters, including at least two numbers and two letters."
+msgstr "La contraseña es débil: use al menos seis caracteres, con al menos dos números y dos letras."
+
 msgid ""
 "The section you requested does not exist or you do not have access to it."
 msgstr "La sección que ha solicitado no existe o no tiene acceso a ella."

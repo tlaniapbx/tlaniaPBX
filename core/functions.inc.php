@@ -8831,10 +8831,11 @@ function core_devices_configpageinit($dispnum) {
         $msgConfirmSecret = __("You have not entered a Secret for this device, although this is possible it is generally bad practice to not assign a Secret to a device. Are you sure you want to leave the Secret empty?");
         $msgInvalidSecret = __("Please enter a Secret for this device");
 
+        // La validación del campo solo cubre la contraseña vacía (su mensaje es $msgInvalidSecret).
+        // La contraseña débil se comprueba aparte, con su propio mensaje, al enviar el formulario
+        // (ver core_devices_configpageload() y core_devices_weak_secret_js()).
         $secret_validation = '(isEmpty() && !confirm("'.$msgConfirmSecret.'"))';
-        if ($amp_conf['DEVICE_STRONG_SECRETS']) {
-            $secret_validation .= ' || (!isEmpty() && weakSecret())';
-        }
+        $msgWeakSecret = $amp_conf['DEVICE_STRONG_SECRETS'] ? __("The secret is weak: use at least six characters, including at least two numbers and two letters.") : '';
 
         // zap
         $tmparr = array();
@@ -8945,7 +8946,7 @@ function core_devices_configpageinit($dispnum) {
         // iax2
         $tmparr = array();
         $tt = __("Password (secret) configured for the device. Should be alphanumeric with at least 2 letters and numbers to keep secure.");
-        $tmparr['secret'] = array('value' => '', 'tt' => $tt, 'level' => 0, 'jsvalidation' => $secret_validation, 'failvalidationmsg' => $msgInvalidSecret);
+        $tmparr['secret'] = array('value' => '', 'tt' => $tt, 'level' => 0, 'jsvalidation' => $secret_validation, 'failvalidationmsg' => $msgInvalidSecret, 'weaksecretmsg' => $msgWeakSecret);
 
         unset($select);
         $select[] = array('value' => 'yes', 'text' => __('Yes'));
@@ -8998,7 +8999,7 @@ function core_devices_configpageinit($dispnum) {
         // sip
         $tt = __("Password (secret) configured for the device. Should be alphanumeric with at least 2 letters and numbers to keep secure.");
         $tmparr = array();
-        $tmparr['secret'] = array('value' => '', 'tt' => $tt, 'level' => 0, 'jsvalidation' => $secret_validation, 'failvalidationmsg' => $msgInvalidSecret);
+        $tmparr['secret'] = array('value' => '', 'tt' => $tt, 'level' => 0, 'jsvalidation' => $secret_validation, 'failvalidationmsg' => $msgInvalidSecret, 'weaksecretmsg' => $msgWeakSecret);
 
 
         unset($select);
@@ -9584,6 +9585,11 @@ function core_devices_configpageload() {
                     // Comparamos el secret existente con lo que pueda haber en el put para detectar cambios al validar
                     if ($devopt == "secret") {
                         $currentcomponent->addguielem($section, new gui_hidden($devopname . "_origional", $devoptcurrent), 4);
+                        // Con DEVICE_STRONG_SECRETS: rechazar la contraseña débil con su propio mensaje,
+                        // después de las validaciones de los campos (orden 5 por omisión)
+                        if (!empty($devoptarr['weaksecretmsg'])) {
+                            $currentcomponent->addjsfunc('onsubmit(theForm)', core_devices_weak_secret_js($devopname, $devoptarr['weaksecretmsg']), 6);
+                        }
                         if ($devoptcurrent == '' && empty($extdisplay)) {
                             $devoptcurrent = md5(uniqid());
                         }
@@ -9604,6 +9610,25 @@ function core_devices_configpageload() {
             }
         }
     }
+}
+
+/* JavaScript del envío del formulario de dispositivos: si la contraseña cambió y weakSecret()
+ * (pbxlib.js) la considera débil, enfoca el campo, muestra $msg sin temporizador (el aviso queda
+ * hasta que el usuario lo cierra) e impide guardar. La contraseña vacía la valida el propio campo. */
+function core_devices_weak_secret_js($field, $msg) {
+    $fld = 'theForm.'.$field;
+    // JSON_INVALID_UTF8_SUBSTITUTE: una traducción mal codificada nunca deja el JavaScript roto (sin
+    // validación al enviar); si aun así falla, se usa un texto fijo
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
+    $text = json_encode((string)$msg, $flags);
+    if ($text === false) {
+        $text = '"Weak secret"';
+    }
+    return "\tif ($fld && !isEmpty($fld.value) && weakSecret()) {\n"
+        ."\t\t$fld.focus();\n"
+        ."\t\tSwal.fire({icon:'warning',text:$text});\n"
+        ."\t\treturn false;\n"
+        ."\t}\n";
 }
 
 function core_devices_configprocess() {
