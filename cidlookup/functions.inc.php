@@ -85,7 +85,12 @@ function cidlookup_hookProcess_core($viewing_itemid, $request) {
 
         if (!isset($request['action']))
             return;
-        switch ($request['action']) {
+        $action = $request['action'];
+        // La barra de acciones envía action=delete al eliminar la ruta entrante.
+        if ($action == 'delete' && isset($request['display']) && $request['display'] == 'did') {
+            $action = 'delIncoming';
+        }
+        switch ($action) {
             case 'addIncoming':
                 cidlookup_did_add($request['cidlookup_id'], $request['extension'], $request['cidnum']);
                 break;

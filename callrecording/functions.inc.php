@@ -244,12 +244,17 @@ function callrecording_hook_core($viewing_itemid, $target_menuid){
 			$cidnum		= $cidnum;
 		}
 	
-		//actualizar si tenemos información suficiente
-		if($action == 'edtIncoming' || ( $extension != '' || $cidnum != '') && $callrecording != ''){
-			callrecording_display_update('did',$callrecording,$extension,$cidnum);
+		// La barra de acciones envía action=delete al eliminar la ruta entrante.
+		if($action == 'delete'){
+			$action = 'delIncoming';
 		}
 		if($action=='delIncoming'){
-			callrecording_display_delete('did',$extension,$cidnum);
+			// se borra la ruta eliminada (extdisplay), no los campos del formulario enviado
+			$opts = explode('/', $extdisplay, 2);
+			callrecording_display_delete('did', $opts[0], isset($opts[1]) ? $opts[1] : '');
+		//actualizar si tenemos información suficiente
+		}elseif($action == 'edtIncoming' || ( $extension != '' || $cidnum != '') && $callrecording != ''){
+			callrecording_display_update('did',$callrecording,$extension,$cidnum);
 		}
 		$callrecording = callrecording_display_get($target_menuid, $extension,$cidnum);
 	break;
@@ -292,6 +297,10 @@ function callrecording_hookProcess_core($viewing_itemid, $request) {
 		//dbug("got request for callrecording process for route: $route_id action: $action");
     if (isset($request['Submit']) ) {
       $action = (isset($action))?$action:'editroute';
+    }
+    // La barra de acciones envía action=delete al eliminar la ruta saliente.
+    if ($action == 'delete') {
+      $action = 'delroute';
     }
     
     // $action no estará definida en la redirección, pero callrecordingAddRoute sí estará en la sesión

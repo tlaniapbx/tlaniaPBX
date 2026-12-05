@@ -55,7 +55,12 @@ function superfecta_hookProcess_core($viewing_itemid, $request) {
     if (!isset($request['action']))
         return;
 
-    switch ($request['action']) {
+    $action = $request['action'];
+    // La barra de acciones envía action=delete al eliminar la ruta entrante.
+    if ($action == 'delete' && isset($request['display']) && $request['display'] == 'did') {
+        $action = 'delIncoming';
+    }
+    switch ($action) {
         case 'addIncoming':
             if ($request['enable_superfecta'] == 'yes') {
                 $sql = "REPLACE INTO superfecta_to_incoming (extension, cidnum, scheme) values (" . q($request['extension']) . "," . q($request['cidnum']) . "," . q($request['superfecta_scheme']) . ")";
