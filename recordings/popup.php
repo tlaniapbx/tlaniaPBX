@@ -56,7 +56,7 @@ include_once("crypt.php");
 
   if (isset($file)) {
     echo("<br>");
-    echo("<embed src='".$_SERVER['PHP_SELF']."?display=recordings&action=audio&recording=$file' width=300, height=20 autoplay=true loop=false></embed><br>");
+    echo("<embed src='".htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')."?display=recordings&action=audio&recording=$file' width=300, height=20 autoplay=true loop=false></embed><br>");
     echo("<br><h1 class='popup_download'>playing: $ufile</h1><br>");
   }
 ?>

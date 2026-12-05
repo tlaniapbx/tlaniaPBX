@@ -357,7 +357,7 @@ function recording_addpage($usersnum,$tab=1) {
 
   <div data-content="3" class="is-hidden">
 
-    <form enctype="multipart/form-data" name="upload" action="<?php echo $_SERVER['PHP_SELF'] ?>" method="POST" onsubmit="return recordings_upload_onsubmit(this);">
+    <form enctype="multipart/form-data" name="upload" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') ?>" method="POST" onsubmit="return recordings_upload_onsubmit(this);">
         <?php echo __("Alternatively, upload a recording in any supported asterisk format. Note that if you're using .wav, (eg, recorded with Microsoft Recorder) the file <b>must</b> be PCM Encoded, 16 Bits, at 8000Hz")?>:
         <br/>
         <br/>
@@ -403,7 +403,7 @@ function recording_addpage($usersnum,$tab=1) {
         $engines[$idx]=$tts['ttsengine_description'];
     }
 ?>
-    <form name="generate" action="<?php echo $_SERVER['PHP_SELF']."?display=recordings";?>" method="POST" onsubmit='return tts_onsubmit(this);'>
+    <form name="generate" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')."?display=recordings";?>" method="POST" onsubmit='return tts_onsubmit(this);'>
     <input type="hidden" name="action" value="generate">
     <input type="hidden" name="display" value="recordings">
     <table>
@@ -519,7 +519,8 @@ echo "activate_tab($tab);\n";
     // conservar el nombre tomado del archivo subido; fname llega de la grabación hecha en el navegador
     if(isset($_GET['fname'])) { $rname = $_GET['fname']; } elseif (!isset($rname)) { $rname = ''; }
 
-    $self  = $_SERVER['PHP_SELF'];
+    // PHP_SELF trae la ruta adicional que escribe el navegador: se escapa antes de imprimirlo (PBZ-027)
+    $self  = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8');
     $query = $_SERVER['QUERY_STRING'];
     parse_str($query,$parameters);
     unset($parameters['fname']);
@@ -646,7 +647,7 @@ function recording_editpage($id, $num, $warn_message='') {
          */
     }
     ?>
-    <form data-target="formprompt" id="formprompt" name="formprompt" action="<?php echo $_SERVER['PHP_SELF'];?>" method="post" onsubmit="return rec_onsubmit(this);">
+    <form data-target="formprompt" id="formprompt" name="formprompt" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8');?>" method="post" onsubmit="return rec_onsubmit(this);">
     <input type="hidden" name="action" value="edited">
     <input type="hidden" name="display" value="recordings">
     <input type="hidden" name="usersnum" value="<?php echo $num ?>"> 
@@ -944,9 +945,12 @@ function recordings_display_sndfile($item, $count, $max, $astpath, $fcode) {
     $crypt = new Crypt();
     $REC_CRYPT_PASSWORD = (isset($amp_conf['AMPPLAYKEY']) && trim($amp_conf['AMPPLAYKEY']) != "")?trim($amp_conf['AMPPLAYKEY']):'moufdsuu3nma0';
     $audio = urlencode($crypt->encrypt($audio,$REC_CRYPT_PASSWORD));
-    $recurl=$_SERVER['PHP_SELF']."?display=recordings&action=popup&recordingpath=$audio&recording=";
+    // cadena de JavaScript dentro de un atributo HTML: json_encode sin comillas ni < & sueltos,
+    // y htmlspecialchars para el atributo; así PHP_SELF no puede cerrar la cadena (PBZ-027)
+    $recurl = htmlspecialchars(json_encode($_SERVER['PHP_SELF']."?display=recordings&action=popup&recordingpath=$audio&recording=",
+        JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES, 'UTF-8');
 
-    $html_txt .=  "<button type='submit' class='button is-small is-info' ".(($count)?$hidden_state:'')." id='play$count' onClick=\"javascript:popUp('$recurl',document.formprompt.sysrec$count); return false;\" ><span class='icon is-small'><i class='fa fa-play'></i></span></button>";
+    $html_txt .=  "<button type='submit' class='button is-small is-info' ".(($count)?$hidden_state:'')." id='play$count' onClick=\"javascript:popUp($recurl,document.formprompt.sysrec$count); return false;\" ><span class='icon is-small'><i class='fa fa-play'></i></span></button>";
 
     $html_txt .=  "</td>\n";
 
