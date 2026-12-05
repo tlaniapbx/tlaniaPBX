@@ -7,9 +7,9 @@
  *
  * format=pbx devuelve el nombre como texto plano. Sin SID y token se hace la consulta anónima,
  * que el proveedor puede rechazar. Solo HTTPS, con verificación del certificado y sin seguir
- * redirecciones; 2 s para conectar y 3 s en total, para no retener la llamada. El número se
- * reduce a dígitos con un "+" inicial opcional, y la URL, el SID y el token nunca se muestran
- * en la depuración. Los ajustes guardados (Account_SID, Auth_Token, Ignore_Keywords) conservan
+ * redirecciones; 2 s para conectar y 3 s en total (resolución DNS incluida), para no retener
+ * la llamada. El número se reduce a dígitos con un "+" inicial opcional, y la URL, el SID y el
+ * token nunca se muestran en la depuración. Los ajustes guardados (Account_SID, Auth_Token, Ignore_Keywords) conservan
  * sus nombres.
  */
 class OpenCNAM extends superfecta_base {
@@ -119,9 +119,14 @@ class OpenCNAM extends superfecta_base {
         return $text;
     }
 
-    /* Opciones de curl: solo HTTPS con certificado verificado, sin redirecciones y con límite de tiempo. */
+    /*
+     * Opciones de curl: solo HTTPS con certificado verificado, sin redirecciones y con límite de
+     * tiempo. Con el resolvedor de hilos de libcurl (el de Debian), al agotarse el tiempo curl
+     * espera a que getaddrinfo() termine; CURLOPT_QUICK_EXIT abandona ese hilo para que un DNS
+     * lento no retenga la llamada más allá del límite.
+     */
     function opencnam_curl_options() {
-        return array(
+        $options = array(
             CURLOPT_RETURNTRANSFER  => true,
             CURLOPT_CONNECTTIMEOUT  => self::CONNECT_TIMEOUT,
             CURLOPT_TIMEOUT         => self::TIMEOUT,
@@ -132,6 +137,10 @@ class OpenCNAM extends superfecta_base {
             CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
             CURLOPT_USERAGENT       => 'TlaniaPBX-superfecta',
         );
+        if (defined('CURLOPT_QUICK_EXIT')) {
+            $options[CURLOPT_QUICK_EXIT] = true;
+        }
+        return $options;
     }
 
     /* GET HTTPS. Devuelve array(código HTTP, cuerpo) o una cadena de error sin la URL. */
