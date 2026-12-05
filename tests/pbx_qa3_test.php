@@ -48,6 +48,12 @@ if (preg_match('/function parking_lot_label.*?\n\}\n/s', $reg, $m)) {
     check('TXT-001: Default Lot is translated, other names untouched',
         parking_lot_label('Default Lot') === 'Lote predeterminado' && parking_lot_label('Ventas') === 'Ventas');
 } else check('TXT-001: parking_lot_label defined', false);
+$hdr = file_get_contents("$root/parking/views/header.php");
+check('TXT-001: parking page list and title display the translated lot name',
+    substr_count($hdr, 'parking_lot_label(') >= 2 && strpos($hdr, "htmlspecialchars((string)\$l['name']") === false);
+$lotv = file_get_contents("$root/parking/views/lot.php");
+check('TXT-001: parking form input keeps the stored name', strpos($lotv, 'name="name" value="<?php echo $name?>"') !== false
+    && strpos($lotv, 'parking_lot_label') === false);
 check('TXT-001: install keeps the stored name', strpos(file_get_contents("$root/parking/install.php"), "'Default Lot'") !== false);
 
 check('TXT-002: phpagiconf Nombre del servidor?', po_get("$root/phpagiconf/i18n/es_ES/LC_MESSAGES/phpagiconf.po", 'Hostname of the server') === 'Nombre del servidor');
