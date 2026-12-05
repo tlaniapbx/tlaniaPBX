@@ -46,7 +46,7 @@ class DB { static function IsError($r) { return false; } }
 define('DB_FETCHMODE_ASSOC', 2);
 function sql($q, $type = 'query', $mode = null) { return $type === 'getAll' ? array(array('name' => 'Mexico', 'iso' => 'mx'), array('name' => 'United States / North America', 'iso' => 'us')) : true; }
 $fn = '';
-foreach (array('_core_create_update_tonezones', '_initialize_zonelist') as $name) {
+foreach (array('_core_create_update_tonezones', '_initialize_zonelist', '_zonelist_english_names') as $name) {
     $start = strpos($core, "function $name(");
     $depth = 0; $i = strpos($core, '{', $start);
     for ($j = $i; $j < strlen($core); $j++) {
