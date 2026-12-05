@@ -100,6 +100,11 @@ if ($dsn === false || $dsn === '') {
 		exit(1);
 	}
 	$dsn = 'sqlite::memory:';
+} elseif (strpos($dsn, 'sqlite:') !== 0 && preg_match('/(^|;)dbname=tlania_test\w*(;|$)/', $dsn) !== 1) {
+	// la prueba borra y vuelve a crear incoming, outbound_routes y las tablas de los módulos: solo
+	// se permite una base desechable cuyo nombre empiece con tlania_test, nunca la de una central
+	check('TLANIA_TEST_PDO_DSN names a scratch database (dbname=tlania_test...)', false, $dsn);
+	exit(1);
 }
 $pdo = new PDO($dsn, getenv('TLANIA_TEST_PDO_USER') ?: null, getenv('TLANIA_TEST_PDO_PASS') ?: null);
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
