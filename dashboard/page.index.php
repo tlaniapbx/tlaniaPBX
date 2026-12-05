@@ -108,21 +108,24 @@ function draw_graph($text, $real_units, $val, $total = 100, $classes = null, $sh
 }
 
 function draw_status_box($text, $status, $tooltip = false, $total_width = 190) {
+    // Las palabras de estado se traducen solo con el catálogo del panel: __() toma una
+    // traducción igual al msgid («OK» → «OK») como pendiente y recurre a amp.po, donde
+    // «OK» es el botón «Aceptar».
     switch ($status) {
         case "ok":
-            $status_text = __("OK");
+            $status_text = _gettext("OK");
             $class = "graphok";
         break;
         case "warn":
-            $status_text = __("Warn");
+            $status_text = _gettext("Warn");
             $class = "graphwarn";
         break;
         case "error":
-            $status_text = __("ERROR");
+            $status_text = _gettext("ERROR");
             $class = "grapherror";
         break;
         case "disabled":
-            $status_text = __("Disabled");
+            $status_text = _gettext("Disabled");
             $class = "";
         break;
     }
@@ -377,6 +380,11 @@ function show_procinfo() {
     return $out;
 }
 
+// Fecha y hora de una notificación en la zona horaria configurada en PHP (la del sistema), no en UTC.
+function dashboard_notice_date($timestamp) {
+    return date("Y-m-d H:i:s", (int)$timestamp);
+}
+
 function show_syslog(&$md5_checksum) {
     global $db;
     $out = '';
@@ -425,7 +433,7 @@ function show_syslog(&$md5_checksum) {
         $out .= '<ul>';
         foreach ($items as $item) {
 
-            $printdate = gmdate("Y-m-d H:i:s",$item['timestamp']);
+            $printdate = dashboard_notice_date($item['timestamp']);
 
             $checksum .= $item['module'].$item['id']; // checksum, por lo que solo se actualiza en la página si esto cambió
     
