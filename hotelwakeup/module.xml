@@ -6,6 +6,7 @@
     <license>GPLv2</license>
     <publisher>POSSA</publisher>
     <category>Applications</category>
+    <embedcategory>Internal Options &amp; Configuration</embedcategory>
         <description>TlaniaPBX module for generating reminder and wakeup calls</description>
     <info>https://github.com/POSSA/Hotel-Style-Wakeup-Calls</info>
     <changelog>

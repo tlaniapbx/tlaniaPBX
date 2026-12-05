@@ -8,6 +8,7 @@
 	<licenselink>http://www.gnu.org/licenses/gpl-3.0.txt</licenselink>
   <description>Provides a phonebook for TlaniaPBX, it can be used as base for Caller ID Lookup and Speed Dial</description>
   <category>Admin</category>
+  <embedcategory>Internal Options &amp; Configuration</embedcategory>
   <menuitems>
     <phonebook needsenginedb="yes">Asterisk Phonebook</phonebook>
   </menuitems>

@@ -126,6 +126,23 @@ foreach (array_merge($added, array('motif', 'digium_phones')) as $m) {
     check("$m (has a page) declares an embedcategory", trim((string)$x->embedcategory) !== '');
 }
 
+// 3b. los módulos de $base_modules con página también declaran un <embedcategory> (T3-31:
+// hotelwakeup, bulkdids, bulkextensions y phonebook quedaban habilitados pero el puente respondía
+// "No encontrado"). Siguen fuera del menú embebido, como en el origen, backup, dashboard, cdr y
+// asterisk-cli (el marco de Tlania tiene páginas propias para respaldo, tablero, CDR y Asterisk CLI)
+// y manager; este cambio no los toca.
+$not_embedded = array('backup', 'dashboard', 'cdr', 'asterisk-cli', 'manager');
+foreach (array_unique($base) as $m) {
+    $x = @simplexml_load_file("$root/$m/module.xml");
+    if (!$x || !isset($x->menuitems) || !count($x->menuitems->children())) continue;
+    $has = trim((string)$x->embedcategory) !== '';
+    if (in_array($m, $not_embedded, true)) {
+        check("$m (base) stays out of the embedded menu, as upstream", !$has);
+    } else {
+        check("$m (base, has a page) declares an embedcategory", $has);
+    }
+}
+
 // 4. fax
 $fx = file_get_contents($root.'/fax/functions.inc.php');
 check('fax: the simu_fax e-mail comes from fax_default_rx_email()', strpos($fx, "new ext_setvar('FAX_RX_EMAIL', fax_default_rx_email())") !== false);

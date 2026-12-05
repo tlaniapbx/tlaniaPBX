@@ -8,6 +8,7 @@
 	<license>GPLv3+</license>
 	<licenselink>http://www.gnu.org/licenses/gpl-3.0.txt</licenselink>
     <category>Settings</category>
+    <embedcategory>Inbound Call Control</embedcategory>
 	<menuitems>
 		<bulkdids>Bulk DIDs</bulkdids>
 	</menuitems>
