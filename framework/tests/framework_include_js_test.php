@@ -12,6 +12,8 @@
  * - La función usaba $mod_version_tag sin definirla: PHP avisaba de una variable no
  *   definida y los <script> salían sin el versionado del módulo (&load_version=...),
  *   a diferencia de los <link> de framework_include_css().
+ * - views/tlaniapbx.php la llamaba con ($this_time_append, $version_tag) en lugar de
+ *   ($module_name, $module_page), como footer.php: no incluía ningún script del módulo.
  *
  * Uso: php -d error_reporting=-1 framework/tests/framework_include_js_test.php
  * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
@@ -64,7 +66,7 @@ register_shutdown_function(function () use ($scratch) {
 chdir($scratch);
 
 $_SERVER['PHP_SELF'] = '/admin/config.php';
-$amp_conf = array('FORCE_JS_CSS_IMG_DOWNLOAD' => false);
+$amp_conf = array('FORCE_JS_CSS_IMG_DOWNLOAD' => false, 'DEVEL' => false, 'USE_PACKAGED_JS' => false, 'BRAND_ALT_JS' => '');
 $active_modules = array('mymod' => array('version' => '1.2'));
 
 /* --- framework_include_js(): versionado del módulo, sin avisos de PHP --- */
@@ -88,6 +90,21 @@ $js = capture(function () { return framework_include_js('mymod', 'page2'); });
 $css_ok = preg_match_all('/&load_version=1\.2\.\d+"/', $js) === 4;
 check('include js: FORCE_JS_CSS_IMG_DOWNLOAD appends the timestamp to every module script', $css_ok, $js);
 $amp_conf['FORCE_JS_CSS_IMG_DOWNLOAD'] = false;
+
+/* --- views/tlaniapbx.php: incluye los scripts del módulo activo --- */
+function render_main_view($module_name, $module_page) {
+	global $admin, $amp_conf, $active_modules;
+	$version_tag = '?load_version=5.0.0';
+	$this_time_append = '';
+	include $admin.'/views/tlaniapbx.php';
+}
+$out = capture(function () { render_main_view('mymod', 'page2'); });
+check('main view: no PHP notice', $php_notices === array(), implode("\n  ", $php_notices));
+check('main view: includes the active module scripts with their version tag', strpos($out, $expected) !== false, $out);
+check('main view: framework scripts keep the framework version tag',
+	strpos($out, '<script src="assets/js/menu.js?load_version=5.0.0"></script>') !== false, $out);
+$out = capture(function () { render_main_view('', ''); });
+check('main view: no module scripts without an active module', strpos($out, 'handler=file') === false, $out);
 
 echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 exit($failures ? 1 : 0);
