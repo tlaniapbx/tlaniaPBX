@@ -397,3 +397,63 @@ msgstr "http://whocalled.us - Listados de nombres de identificador de llamadas y
 
 msgid "Performs search of iAddressBook database"
 msgstr "Busca en la base de datos de iAddressBook"
+
+msgid "Abandon lookup"
+msgstr "Abandonar búsqueda"
+
+msgid "Asterisk Phonebook"
+msgstr "Directorio telefónico de Asterisk"
+
+msgid "FOP2 Phonebook"
+msgstr "Directorio telefónico de FOP2"
+
+msgid "Regular Expressions 1"
+msgstr "Expresiones regulares 1"
+
+msgid "Superfecta Cache"
+msgstr "Caché de Superfecta"
+
+msgid "Trunk Provided"
+msgstr "Proporcionado por la troncal"
+
+msgid "TlaniaPBX User Mgr"
+msgstr "Usuarios de TlaniaPBX"
+
+msgid "Send to Dreambox"
+msgstr "Enviar a Dreambox"
+
+msgid "Send to Growl"
+msgstr "Enviar a Growl"
+
+msgid "Send to MythTV"
+msgstr "Enviar a MythTV"
+
+msgid "Send to NeutrinoHD"
+msgstr "Enviar a NeutrinoHD"
+
+msgid "Send to NotifyMyAndroid"
+msgstr "Enviar a NotifyMyAndroid"
+
+msgid "Send to PushBullet"
+msgstr "Enviar a PushBullet"
+
+msgid "Send to Soundbridge"
+msgstr "Enviar a Soundbridge"
+
+msgid "Send to Squeezebox Server"
+msgstr "Enviar a Squeezebox Server"
+
+msgid "Send to URL"
+msgstr "Enviar a una URL"
+
+msgid "Send to Winunciator"
+msgstr "Enviar a Winunciator"
+
+msgid "Send to XBMC"
+msgstr "Enviar a XBMC"
+
+msgid "Send to YAC"
+msgstr "Enviar a YAC"
+
+msgid "Send to email"
+msgstr "Enviar por correo electrónico"

@@ -444,8 +444,8 @@ global $currentcomponent;
 //este es el trabajo pesado de mostrar la página admin
 function customcontexts_customcontextsadmin_configpageload() {
     global $currentcomponent;
-    $contexterr = 'Class may not be left blank and must contain only letters, numbers and a few select characters!';
-    $descerr = 'Description must be alpha-numeric, and may not be left blank';
+    $contexterr = __('Class may not be left blank and must contain only letters, numbers and a few select characters!');
+    $descerr = __('Description must be alpha-numeric, and may not be left blank');
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     $action= isset($_REQUEST['action'])?$_REQUEST['action']:null;
     if ($action == 'del') {
@@ -607,8 +607,8 @@ function customcontexts_customcontexts_configpageinit($dispnum) {
 //renderizar realmente la página de contextos personalizados
 function customcontexts_customcontexts_configpageload() {
 global $currentcomponent;
-    $contexterr = 'Class may not be left blank and must contain only letters, numbers and a few select characters!';
-    $descerr = 'Description must be alpha-numeric, and may not be left blank';
+    $contexterr = __('Class may not be left blank and must contain only letters, numbers and a few select characters!');
+    $descerr = __('Description must be alpha-numeric, and may not be left blank');
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     $action= isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $showsort = isset($_REQUEST['showsort'])?$_REQUEST['showsort']:null;

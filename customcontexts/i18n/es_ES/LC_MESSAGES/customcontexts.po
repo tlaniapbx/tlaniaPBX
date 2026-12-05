@@ -441,3 +441,13 @@ msgstr "Ha desinstalado el módulo Clase de Servicio!"
 
 msgid "PIN must be numeric!"
 msgstr "¡El PIN debe ser numérico!"
+
+msgid ""
+"Class may not be left blank and must contain only letters, numbers and a "
+"few select characters!"
+msgstr ""
+"La clase no puede quedar en blanco y solo puede contener letras, números y "
+"algunos caracteres permitidos."
+
+msgid "Description must be alpha-numeric, and may not be left blank"
+msgstr "La descripción debe ser alfanumérica y no puede estar en blanco."

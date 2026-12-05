@@ -132,7 +132,7 @@ function edit_onsubmit(theForm) {
     }
     <?php } ?>
     if (!isAlphanumeric(theForm.description.value)) {
-        return warnInvalid(theForm.description, "Please enter a valid Description");
+        return warnInvalid(theForm.description, "<?php echo __('Please enter a valid Description'); ?>");
     }
         
     if (!validateDestinations(edit,1,true)) {

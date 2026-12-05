@@ -242,7 +242,7 @@ $module_local = trunkbalance_xml2array(__DIR__ . "/module.xml");
 </table>
 
 <p align="center" style="font-size:11px;"><br>
-Trunk Balance module version <?php echo isset($module_local['module']['version']) ? htmlspecialchars($module_local['module']['version']) : ''?> is maintained by the developer community at the <a target="_blank" href="https://github.com/POSSA/freepbx-trunk-balancing"> PBX Open Source Software Alliance</a><br></p>
+<?php echo sprintf(__('Trunk Balance module version %s is maintained by the developer community at the %s'), isset($module_local['module']['version']) ? htmlspecialchars($module_local['module']['version']) : '', '<a target="_blank" href="https://github.com/POSSA/freepbx-trunk-balancing">PBX Open Source Software Alliance</a>')?><br></p>
 
 </form>
 <script>

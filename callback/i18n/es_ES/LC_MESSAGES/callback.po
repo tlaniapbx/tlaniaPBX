@@ -114,3 +114,6 @@ msgstr "Enviar cambios"
 #: page.callback.php
 msgid "The callback description provided is too long."
 msgstr "La descripción de la devolución de llamada es demasiado larga."
+
+msgid "Please enter a valid Description"
+msgstr "Por favor ingrese una descripción válida"
