@@ -146,13 +146,32 @@ if ($mode === null) {
 	check('plain popup: a missing normal recording is reported as before',
 		strpos($out, "<h1 class='popup_download'>No compatible wav, mp3 or gsm format found to play:<br /><br />demo</h1>") !== false);
 
+	/* Sondas de la verificación independiente de PBZ-027. */
+	foreach (array('addpage', 'editpage', 'sndfile', 'popup') as $view) {
+		$out = (string)shell_exec(escapeshellarg(PHP_BINARY).' -d error_reporting=-1 -d display_errors=stderr '
+			.escapeshellarg(__FILE__).' '.$view.' svg 2>/dev/null');
+		check("probe $view: PHP_SELF /admin/config.php/\"><svg onload=alert(1)> renders", strpos($out, 'RENDERED') !== false);
+		check("probe $view: no unescaped <svg from PHP_SELF", strpos($out, '<svg') === false,
+			implode("\n  ", array_slice(preg_grep('/<svg/', explode("\n", $out)), 0, 3)));
+	}
+	$probe = '/"><svg onload=alert(1)>';
+	$out = $popup($probe, true);
+	check('probe popup: hostile recording without a file renders', strpos($out, 'RENDERED') !== false);
+	check('probe popup: hostile recording without a file prints no <svg', strpos($out, '<svg') === false,
+		implode("\n  ", array_slice(preg_grep('/<svg/', explode("\n", $out)), 0, 3)));
+	$out = $popup($probe, false);
+	$playing = preg_grep('/playing: /', explode("\n", $out));
+	check('probe popup: hostile recording with an existing file reaches the playing line', count($playing) === 1, substr($out, 0, 400));
+	check('probe popup: the playing line contains no <svg', strpos(implode("\n", $playing), '<svg') === false, implode("\n  ", $playing));
+
 	echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 	exit($failures ? 1 : 0);
 }
 
 /* Hijo: simula el framework y renderiza una vista. */
 define('TLANIAPBX_IS_AUTH', true);
-$_SERVER['PHP_SELF'] = (isset($argv[2]) && $argv[2] === 'plain') ? '/admin/config.php' : $self;
+$selfs = array('plain' => '/admin/config.php', 'svg' => '/admin/config.php/"><svg onload=alert(1)>');
+$_SERVER['PHP_SELF'] = (isset($argv[2]) && isset($selfs[$argv[2]])) ? $selfs[$argv[2]] : $self;
 $_SERVER['QUERY_STRING'] = 'display=recordings';
 $_REQUEST = $_GET = $_POST = array();
 $amp_conf = array('AMPPLAYKEY' => 'test-key', 'AMPASTERISKGROUP' => 'asterisk');
