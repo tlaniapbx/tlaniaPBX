@@ -140,7 +140,7 @@ msgid "%s changed from %s to %s"
 msgstr "%s cambió de %s a %s"
 
 msgid "OK"
-msgstr "OK"
+msgstr "Aceptar"
 
 msgid "Warn"
 msgstr "Atención"

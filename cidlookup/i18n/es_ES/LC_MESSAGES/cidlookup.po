@@ -198,7 +198,7 @@ msgstr "Este método no se ha implementado todavía."
 
 #: install.php:83 install.php:92
 msgid "OK"
-msgstr "OK"
+msgstr "Aceptar"
 
 #: views/main.html.php:63 views/main.html.php:85
 msgid "OpenCNAM"
