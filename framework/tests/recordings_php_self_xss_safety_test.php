@@ -124,6 +124,28 @@ if ($mode === null) {
 	$out = $run('popup');
 	check('plain popup: player loads from /admin/config.php', strpos($out, "<embed src='/admin/config.php?display=recordings&action=audio&recording=") !== false);
 
+	/* El nombre que llega en «recording» se imprime en la ventana emergente: con archivo
+	 * («playing: ...») y sin él («No compatible ... found»). */
+	$popup = function ($name, $missing) {
+		return (string)shell_exec(escapeshellarg(PHP_BINARY).' -d error_reporting=-1 -d display_errors=stderr '
+			.escapeshellarg(__FILE__).' popup plain '.escapeshellarg($name).($missing ? ' missing' : '').' 2>/dev/null');
+	};
+	$evil = '<img src=x onerror=alert(3)>\'"';
+	$evil_esc = '&lt;img src=x onerror=alert(3)&gt;&#039;&quot;';
+	foreach (array(false => 'playing', true => 'not found') as $missing => $label) {
+		$out = $popup($evil, (bool)$missing);
+		check("popup $label: view renders", strpos($out, 'RENDERED') !== false, substr($out, 0, 400));
+		check("popup $label: hostile recording name is not printed raw", strpos($out, '<img src=x onerror=alert(3)>') === false,
+			implode("\n  ", array_slice(preg_grep('/onerror=alert\(3\)/', explode("\n", $out)), 0, 3)));
+		check("popup $label: hostile recording name is printed escaped", strpos($out, $evil_esc) !== false);
+	}
+	$out = $popup('demo', false);
+	check('plain popup: a normal recording name is shown as before',
+		strpos($out, "<h1 class='popup_download'>playing: demo</h1>") !== false);
+	$out = $popup('demo', true);
+	check('plain popup: a missing normal recording is reported as before',
+		strpos($out, "<h1 class='popup_download'>No compatible wav, mp3 or gsm format found to play:<br /><br />demo</h1>") !== false);
+
 	echo $failures ? "FAILED: $failures\n" : "ALL PASS\n";
 	exit($failures ? 1 : 0);
 }
@@ -165,17 +187,24 @@ set_include_path($moddir.PATH_SEPARATOR.get_include_path());
 chdir($moddir);
 
 if ($mode === 'popup') {
+	/* argv[3]: nombre recibido en «recording»; argv[4] = missing: sin archivo de audio
+	 * (la ventana muestra «No compatible ... found» y termina con exit). */
 	require_once $moddir.'/crypt.php';
+	$name = isset($argv[3]) ? $argv[3] : 'demo';
 	$dir = sys_get_temp_dir().'/rec_xss_'.getmypid();
-	@mkdir($dir);
-	touch("$dir/demo.wav");
+	@mkdir($dir, 0700);
+	if (!isset($argv[4]) || $argv[4] !== 'missing') {
+		touch("$dir/$name.wav");
+	}
+	register_shutdown_function(function () use ($dir, $name) {
+		@unlink("$dir/$name.wav");
+		@rmdir($dir);
+		echo "\nRENDERED\n";
+	});
 	$crypt = new Crypt();
 	$_REQUEST['recordingpath'] = $crypt->encrypt("$dir/", 'test-key');
-	$_REQUEST['recording'] = 'demo';
+	$_REQUEST['recording'] = $name;
 	include $moddir.'/popup.php';
-	unlink("$dir/demo.wav");
-	rmdir($dir);
-	echo "\nRENDERED\n";
 	exit(0);
 }
 
