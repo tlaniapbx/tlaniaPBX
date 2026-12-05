@@ -15,7 +15,7 @@ $data = array(
             'name'            => 'dateformat',
             //'id'            => 'username',
             'value'            => $dateformat,
-            'placeholder'    => 'Date Format'
+            'placeholder'    => __('Date Format')
             );
 $label = ipbx_label(__('Date Format'), __('Customize the display of debug message time stamps. '
                                     . 'See strftime(3) Linux manual for format specifiers. '

@@ -635,6 +635,10 @@ body.rnav-open #page_body {
   cursor: not-allowed;
 }
 
+/* Bulma da a .columns un margen horizontal negativo (-.75rem) que desbordaba 2 px las páginas de módulos y de
+   ajustes avanzados; dentro del cuerpo de la página no se necesita. */
+#page_body .columns { margin-inline: 0 }
+
 /* Ventana angosta (a 390 px de teléfono el marco mide unos 328 px): el panel abierto se superpone sin
    reservar su ancho (pbxlib.js lo pliega al cargar), se anulan los anchos mínimos de los módulos y las
    tablas anchas se desplazan dentro de la página en lugar de desbordarla. El tema de Tlania deja el panel

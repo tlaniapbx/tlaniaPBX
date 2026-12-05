@@ -4556,13 +4556,13 @@ msgid "PJSIP Advanced Settings"
 msgstr "Configuración PJSIP Avanzada"
 
 msgid "From Domain"
-msgstr "Dominio From"
+msgstr "Dominio de origen"
 
 msgid "Authentication"
 msgstr "Autenticación"
 
 msgid "From User"
-msgstr "Usuario From"
+msgstr "Usuario de origen"
 
 msgid "Context"
 msgstr "Contexto"
