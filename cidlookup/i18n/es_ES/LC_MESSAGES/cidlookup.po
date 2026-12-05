@@ -66,7 +66,7 @@ msgstr "Añadir fuente"
 
 #: install.php:121
 msgid "Adding opencnam account columns to the cidlookup table..."
-msgstr ""
+msgstr "Agregando las columnas de la cuenta de OpenCNAM a la tabla cidlookup..."
 
 #: views/main.html.php:107
 msgid "Auth Token"
@@ -142,7 +142,7 @@ msgstr "FATAL: No se pudieron transformar las rutas antiguas: "
 
 #: install.php:41 install.php:139
 msgid "Failed to add OpenCNAM CallerID Lookup Source: "
-msgstr ""
+msgstr "No se pudo agregar la fuente de búsqueda de identificador de llamada de OpenCNAM: "
 
 #: views/main.html.php:128
 msgid "Host name or IP address"
@@ -154,7 +154,7 @@ msgstr "Servidor"
 
 #: install.php:37 install.php:135
 msgid "Installing OpenCNAM CallerID Lookup Sources..."
-msgstr ""
+msgstr "Instalando las fuentes de búsqueda de identificador de llamada de OpenCNAM..."
 
 #: views/main.html.php:64
 msgid "Internal"

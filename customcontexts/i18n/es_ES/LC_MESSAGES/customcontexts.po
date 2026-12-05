@@ -308,7 +308,7 @@ msgid "app chanspy"
 msgstr "ChanSpy"
 
 msgid "ext-test"
-msgstr ""
+msgstr "ext-test"
 
 msgid "Extensions"
 msgstr "Extensiones"
@@ -434,7 +434,7 @@ msgid "Boss Secretary"
 msgstr "Jefe Secretaria"
 
 msgid "Remember to place all of your devices into local contexts or they will not have dialplan access!"
-msgstr "Recuerde colocar todos tus dispositivos en contextos locales o no tendrán acceso al plan de marcado."
+msgstr "Recuerde colocar todos sus dispositivos en contextos locales o no tendrán acceso al plan de marcado."
 
 msgid "You have uninstalled the Class of Service Module!"
 msgstr "Ha desinstalado el módulo Clase de Servicio!"

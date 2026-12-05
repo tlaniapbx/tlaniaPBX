@@ -152,12 +152,12 @@ msgid "Phonebook"
 msgstr "Agenda telefónica"
 
 msgid "Admin"
-msgstr ""
+msgstr "Administración"
 
 msgid ""
 "Provides a phonebook for TlaniaPBX, it can be used as base for Caller ID "
 "Lookup and Speed Dial"
-msgstr ""
+msgstr "Ofrece una agenda telefónica para TlaniaPBX, que puede servir de base para la búsqueda de identificador de llamada y la marcación rápida"
 
 msgid "Asterisk Phonebook"
 msgstr "Agenda telefónica de Asterisk"

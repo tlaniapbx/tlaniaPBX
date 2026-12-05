@@ -37,58 +37,58 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 msgid "Voicemail Group %s: %s"
-msgstr ""
+msgstr "Grupo de correo de voz %s: %s"
 
 msgid "Voicemail Group: "
-msgstr ""
+msgstr "Grupo de correo de voz: "
 
 msgid "Exclude"
-msgstr ""
+msgstr "Excluir"
 
 msgid "Include"
-msgstr ""
+msgstr "Incluir"
 
 msgid "Default Group Inclusion"
-msgstr ""
+msgstr "Inclusión en el grupo predeterminado"
 
 msgid "Default VMblast Group"
-msgstr ""
+msgstr "Grupo de correo de voz masivo predeterminado"
 
 msgid ""
 "You can include or exclude this extension/user from being part of the "
 "default voicemail blast group when creating or editing. Choosing this option "
 "will be ignored if the user does not have a voicemail box."
-msgstr ""
+msgstr "Puede incluir o excluir esta extensión o usuario del grupo predeterminado de correo de voz masivo al crearla o editarla. Esta opción se ignora si el usuario no tiene buzón de voz."
 
 msgid "Upgrading vmblast to add audio_label field.."
-msgstr ""
+msgstr "Actualizando vmblast para agregar el campo audio_label.."
 
 msgid "Not Required"
-msgstr ""
+msgstr "No requerido"
 
 msgid "Done"
-msgstr ""
+msgstr "Listo"
 
 msgid "Upgrading vmblast to add password field.."
-msgstr ""
+msgstr "Actualizando vmblast para agregar el campo password.."
 
 msgid "Dropping grplist.."
-msgstr ""
+msgstr "Eliminando grplist.."
 
 msgid "error populating vmblast_groups table"
-msgstr ""
+msgstr "error al llenar la tabla vmblast_groups"
 
 msgid "populated new table"
-msgstr ""
+msgstr "se llenó la nueva tabla"
 
 msgid "Dropping old grplist field.."
-msgstr ""
+msgstr "Eliminando el campo antiguo grplist.."
 
 msgid "failed to drop field"
-msgstr ""
+msgstr "no se pudo eliminar el campo"
 
 msgid "OK"
-msgstr ""
+msgstr "Aceptar"
 
 msgid "Not Needed"
 msgstr "no es necesario"
@@ -211,3 +211,7 @@ msgid ""
 "Creates a group of extensions that calls a group of voicemail boxes and "
 "allows you to leave a message for them all at once."
 msgstr "Crea un grupo de extensiones que llama a un grupo de buzones de voz y permite dejarles un mensaje a todos a la vez."
+
+#: page.vmblast.php
+msgid "The Group Description provided is too long."
+msgstr "La descripción del grupo es demasiado larga."

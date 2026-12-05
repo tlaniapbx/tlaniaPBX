@@ -51,7 +51,7 @@ msgid ""
 "trying to ring other extensions and/or external numbers, or to ring all at "
 "once, or in other various 'hunt' configurations. Most commonly used to ring "
 "someone's cell phone if they don't answer their extension."
-msgstr ""
+msgstr "Parecido a un grupo de extensiones, pero funciona con extensiones individuales. Cuando alguien llama a la extensión, se puede configurar para que suene durante unos segundos antes de intentar con otras extensiones o números externos, para que suenen todos a la vez o en otras configuraciones de «búsqueda». Se usa sobre todo para llamar al celular de una persona si no contesta en su extensión."
 
 msgid "Force Follow Me"
 msgstr "Forzar Sígueme"
@@ -72,61 +72,61 @@ msgid "Findme Follow Toggle"
 msgstr "Alternar Sígueme"
 
 msgid "Cannot connect to Asterisk Manager with "
-msgstr ""
+msgstr "No se pudo acceder al gestor de Asterisk con "
 
 msgid "Checking if recordings need migration.."
-msgstr ""
+msgstr "Comprobando si las grabaciones requieren migración.."
 
 msgid "migrating"
-msgstr ""
+msgstr "migrando"
 
 msgid "adding annmsg_id field.."
-msgstr ""
+msgstr "agregando el campo annmsg_id.."
 
 msgid "fatal error"
-msgstr ""
+msgstr "error fatal"
 
 msgid "ok"
-msgstr ""
+msgstr "ok"
 
 msgid "adding remotealert_id field.."
-msgstr ""
+msgstr "agregando el campo remotealert_id.."
 
 msgid "adding toolate_id field.."
-msgstr ""
+msgstr "agregando el campo toolate_id.."
 
 msgid "migrate annmsg to ids.."
-msgstr ""
+msgstr "migrando annmsg a identificadores.."
 
 msgid "migrated %s entries"
-msgstr ""
+msgstr "se migraron %s entradas"
 
 msgid "migrate remotealert to ids.."
-msgstr ""
+msgstr "migrando remotealert a identificadores.."
 
 msgid "migrate toolate to  ids.."
-msgstr ""
+msgstr "migrando toolate a  identificadores.."
 
 msgid "dropping annmsg field.."
-msgstr ""
+msgstr "eliminando el campo annmsg.."
 
 msgid "no annmsg field???"
-msgstr ""
+msgstr "¿no existe el campo annmsg?"
 
 msgid "dropping remotealert field.."
-msgstr ""
+msgstr "eliminando el campo remotealert.."
 
 msgid "no remotealert field???"
-msgstr ""
+msgstr "¿no existe el campo remotealert?"
 
 msgid "dropping toolate field.."
-msgstr ""
+msgstr "eliminando el campo toolate.."
 
 msgid "no toolate field???"
-msgstr ""
+msgstr "¿no existe el campo toolate?"
 
 msgid "already migrated"
-msgstr ""
+msgstr "ya migrado"
 
 msgid "Warning! Extension"
 msgstr "Atención! La extensión"
@@ -331,7 +331,7 @@ msgid ""
 msgstr "Opcionalmente, puede agregar un prefijo al nombre del identificador de llamadas cuando llame a las extensiones de este grupo. es decir: si agrega el prefijo \"Ventas:\", una llamada de Juan Perez se mostraría como \"Ventas: Juan Perez\" en las extensiones que suenan."
 
 msgid "Alert Info"
-msgstr ""
+msgstr "Alert Info"
 
 msgid ""
 "You can optionally include an Alert Info which can create distinctive rings "

@@ -53,37 +53,37 @@ msgid "None"
 msgstr "Ninguno"
 
 msgid "checking if migration required.."
-msgstr ""
+msgstr "comprobando si se requiere migración.."
 
 msgid "migrating.."
-msgstr ""
+msgstr "migrando.."
 
 msgid "unknown error fetching table data"
-msgstr ""
+msgstr "error desconocido al obtener los datos de la tabla"
 
 msgid "migration aborted"
-msgstr ""
+msgstr "migración cancelada"
 
 msgid "continuing.."
-msgstr ""
+msgstr "continuando.."
 
 msgid "done"
-msgstr ""
+msgstr "listo"
 
 msgid "dropping used_by field.."
-msgstr ""
+msgstr "eliminando el campo used_by.."
 
 msgid "no used_by field???"
-msgstr ""
+msgstr "¿no existe el campo used_by?"
 
 msgid "ok"
 msgstr "ok"
 
 msgid "already done"
-msgstr ""
+msgstr "ya hecho"
 
 msgid "Add Password Set"
-msgstr ""
+msgstr "Añadir conjunto de contraseñas"
 
 msgid "PIN Set "
 msgstr "Conjunto de PIN "
@@ -148,3 +148,7 @@ msgid ""
 "Allow creation of lists of PINs (numbers for passwords) that can be used by "
 "other modules (eg, trunks)."
 msgstr "Permite la creación de lista de PIN que podrán ser usados en otros módulos, como ser Trocales"
+
+#: page.pinsets.php
+msgid "The PIN Set Description provided is too long."
+msgstr "La descripción del conjunto de PIN es demasiado larga."

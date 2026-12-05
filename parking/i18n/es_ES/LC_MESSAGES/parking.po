@@ -46,34 +46,34 @@ msgid "Pickup ParkedCall Prefix"
 msgstr "Prefijo Captura Llamada Aparcada"
 
 msgid "creating table %s if needed"
-msgstr ""
+msgstr "creando la tabla %s si es necesario"
 
 msgid "ERROR: too many default lots detected, deleting and reinitializing"
-msgstr ""
+msgstr "ERROR: se detectaron demasiados lotes predeterminados; se eliminarán y se volverán a inicializar"
 
 msgid "Initializing default parkinglot.."
-msgstr ""
+msgstr "Inicializando el lote de parqueo predeterminado.."
 
 msgid "done"
-msgstr ""
+msgstr "listo"
 
 msgid "migrating old parkinglot data"
-msgstr ""
+msgstr "migrando los datos antiguos de parkinglot"
 
 msgid "%s no longer supported"
-msgstr ""
+msgstr "%s ya no es compatible"
 
 msgid "migrated ... dropping old table parkinglot"
-msgstr ""
+msgstr "migrado ... eliminando la tabla antigua parkinglot"
 
 msgid "ParkPlus: ParkCall %s"
-msgstr ""
+msgstr "ParkPlus: estacionar llamada %s"
 
 msgid "INUSE"
-msgstr ""
+msgstr "EN USO"
 
 msgid "ParkPlus: PickupSlot %s"
-msgstr ""
+msgstr "ParkPlus: recuperar del espacio %s"
 
 msgid "Parking Lot: %s (%s)"
 msgstr "Lote de Parqueo: %s (%s)"
@@ -82,12 +82,12 @@ msgid "Parking Lot"
 msgstr "Lote de Parqueo"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "Manages parking lot extensions and other options.\tParking is a way of "
 "putting calls "
-msgstr ""
+msgstr "Administra las extensiones de los lotes de parqueo y otras opciones.\tEl parqueo es una forma de poner llamadas "
 
 msgid "Parking"
 msgstr "Parqueo"
@@ -154,7 +154,7 @@ msgstr ""
 
 
 msgid "default"
-msgstr ""
+msgstr "predeterminado"
 
 msgid "BLF Capabilities"
 msgstr "Capacidad BLF"
@@ -339,7 +339,7 @@ msgid "Example usage"
 msgstr "Ejemplo de uso"
 
 msgid "*2nn:"
-msgstr ""
+msgstr "*2nn:"
 
 msgid ""
 "Attended Transfer call into Park lot nnn (It will announce the slot back to "
@@ -347,7 +347,7 @@ msgid ""
 msgstr "Transferencia supervisada al Lote número nnn (se le anunciará la posición de parqueo)"
 
 msgid "nn:"
-msgstr ""
+msgstr "nn:"
 
 msgid "Park Yourself into Parking lot nnn (Announcing your parked slot to you)"
 msgstr "Aparcarse a uno mismo en el lote nnn (se le anunciará su propia posición)"
@@ -356,28 +356,28 @@ msgid ""
 "There are also different levels of Parking. To see what level you have and "
 "to see options and features you'd get from other modules please see the "
 "chart below"
-msgstr ""
+msgstr "También hay distintos niveles de parqueo. Para ver qué nivel tiene y las opciones y funciones que obtendría con otros módulos, consulte la tabla siguiente"
 
 msgid "Paging"
-msgstr ""
+msgstr "Voceo"
 
 msgid "Paging Provides the Ability to setup Park and Announce"
-msgstr ""
+msgstr "Voceo permite configurar «Estacionar y anunciar»"
 
 msgid "Paging Pro"
-msgstr ""
+msgstr "Voceo Pro"
 
 msgid "Paging Pro enables the Ability to setup Park and Announce"
-msgstr ""
+msgstr "Voceo Pro habilita la configuración de «Estacionar y anunciar»"
 
 msgid "Park Pro"
-msgstr ""
+msgstr "Parqueo Pro"
 
 msgid "Park Pro enables the Ability to setup Park and Announce"
-msgstr ""
+msgstr "Parqueo Pro habilita la configuración de «Estacionar y anunciar»"
 
 msgid "Overview"
-msgstr ""
+msgstr "Resumen"
 
 msgid "Edit Parking Lot"
 msgstr "Modificar Lote de Parqueo"
@@ -390,3 +390,7 @@ msgstr "Por defecto"
 
 msgid "Park Hints"
 msgstr "Pistas de parqueo"
+
+#: views/lot.php
+msgid "Delete Parking Lot"
+msgstr "Eliminar lote de parqueo"

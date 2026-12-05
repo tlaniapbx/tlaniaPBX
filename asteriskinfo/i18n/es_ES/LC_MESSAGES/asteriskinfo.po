@@ -40,10 +40,10 @@ msgid "Asterisk Info"
 msgstr "Información sobre Asterisk"
 
 msgid "Reports"
-msgstr ""
+msgstr "Informes"
 
 msgid "Provides a snapshot of the current Asterisk configuration"
-msgstr ""
+msgstr "Muestra una instantánea de la configuración actual de Asterisk"
 
 msgid "Summary"
 msgstr "Resumen"
@@ -168,13 +168,13 @@ msgid "Online: "
 msgstr "Conectados:"
 
 msgid "Online-Unmonitored: "
-msgstr ""
+msgstr "Conectados sin supervisión: "
 
 msgid "Offline: "
 msgstr "Desconectados:"
 
 msgid "Offline-Unmonitored: "
-msgstr ""
+msgstr "Desconectados sin supervisión: "
 
 msgid "Unmonitored: "
 msgstr "Sin monitorear:"

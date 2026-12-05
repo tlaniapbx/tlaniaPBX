@@ -72,13 +72,13 @@ msgid "Operator"
 msgstr "Operadora"
 
 msgid "Press 0"
-msgstr "Pulsa 0"
+msgstr "Pulse 0"
 
 msgid "Press 1"
-msgstr "Pulsa 1"
+msgstr "Pulse 1"
 
 msgid "Press 2"
-msgstr "Pulsa 2"
+msgstr "Pulse 2"
 
 msgid "TlaniaPBX Extension Settings"
 msgstr "Configuración de Extensiones de TlaniaPBX"

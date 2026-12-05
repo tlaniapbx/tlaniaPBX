@@ -406,3 +406,70 @@ msgstr "Habilite o deshabilite la capacidad de realizar grabaciones a pedido (de
 msgid "Call recording policy priority relative to other extensions when there is a conflict between an extension wanting recording and the other not wanting it. The higher of the two determines the policy, on a tie the global policy (caller or callee) determines the policy."
 msgstr "Prioridad de la política de grabación de llamadas en relación con otras extensiones cuando hay un conflicto entre una extensión que desea grabar y la otra no. El mayor de los dos determina la política, en caso de empate, la política global (llamante o destinatario) determina la política ."
 
+#: page.bulkextensions.php
+msgid "Row %s: Headers parsed."
+msgstr "Fila %s: encabezados procesados."
+
+#: page.bulkextensions.php
+msgid "Row %s: Extension %s already exists."
+msgstr "Fila %s: la extensión %s ya existe."
+
+#: page.bulkextensions.php
+msgid "Row %s: Added: %s"
+msgstr "Fila %s: agregada: %s"
+
+#: page.bulkextensions.php
+msgid "Voicemail Account Activated"
+msgstr "Cuenta de correo de voz activada"
+
+#: page.bulkextensions.php
+msgid "Login information for your Voicemail account is as follows:"
+msgstr "Los datos de acceso a su cuenta de correo de voz son los siguientes:"
+
+#: page.bulkextensions.php
+msgid "Account Name: "
+msgstr "Nombre de la cuenta: "
+
+#: page.bulkextensions.php
+msgid "Extension: "
+msgstr "Extensión: "
+
+#: page.bulkextensions.php
+msgid "Voicemail Password: "
+msgstr "Contraseña del correo de voz: "
+
+#: page.bulkextensions.php
+msgid ", notification sent to: %s"
+msgstr ", notificación enviada a: %s"
+
+#: page.bulkextensions.php
+msgid ", notification failed to: %s"
+msgstr ", no se pudo enviar la notificación a: %s"
+
+#: page.bulkextensions.php
+msgid "Row %s: Edited: %s"
+msgstr "Fila %s: editada: %s"
+
+#: page.bulkextensions.php
+msgid "Row %s: Deleted: %s"
+msgstr "Fila %s: eliminada: %s"
+
+#: page.bulkextensions.php
+msgid "Row %s: Unrecognized action: the only actions recognized are add, edit, del."
+msgstr "Fila %s: acción no reconocida; solo se reconocen las acciones add, edit y del."
+
+#: page.bulkextensions.php
+msgid "You are running TlaniaPBX in <b>deviceanduser</b> mode"
+msgstr "TlaniaPBX está funcionando en modo <b>deviceanduser</b>"
+
+#: page.bulkextensions.php
+msgid "This module is only supported when TlaniaPBX is in <b>extensions</b> mode"
+msgstr "Este módulo solo es compatible cuando TlaniaPBX está en modo <b>extensions</b>"
+
+#: page.bulkextensions.php
+msgid "CSV File to Load"
+msgstr "Archivo CSV que se cargará"
+
+#: page.bulkextensions.php
+msgid "Load File"
+msgstr "Cargar archivo"

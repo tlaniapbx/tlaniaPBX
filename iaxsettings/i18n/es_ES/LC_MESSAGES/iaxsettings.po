@@ -41,7 +41,7 @@ msgid "Asterisk IAX Settings"
 msgstr "Configuración IAX"
 
 msgid "Settings"
-msgstr ""
+msgstr "Configuración"
 
 msgid ""
 "Use to configure Various Asterisk IAX Settings in the General section of iax."
@@ -77,7 +77,7 @@ msgid "Audio Codecs"
 msgstr "Codecs de Audio"
 
 msgid "Codecs"
-msgstr ""
+msgstr "Códecs"
 
 msgid ""
 "Check the desired codecs, all others will be disabled unless explicitly "

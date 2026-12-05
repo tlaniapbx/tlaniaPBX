@@ -47,7 +47,7 @@ msgid "--Select a Group--"
 msgstr "-- Seleccione un grupo --"
 
 msgid ": Time Condition Override"
-msgstr ""
+msgstr ": anulación de la condición horaria"
 
 msgid "Add Time Condition"
 msgstr "Añadir condición horaria"
@@ -56,7 +56,7 @@ msgid "Add Time Group"
 msgstr "Añadir grupo horario"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid "April"
 msgstr "Abril"
@@ -188,10 +188,10 @@ msgid "October"
 msgstr "Octubre"
 
 msgid "Permanent Override matching state"
-msgstr ""
+msgstr "Anulación permanente: estado coincidente"
 
 msgid "Permanent Override unmatching state"
-msgstr ""
+msgstr "Anulación permanente: estado no coincidente"
 
 msgid "Permanently matched"
 msgstr "Coincidente de forma permanente"
@@ -233,10 +233,10 @@ msgid "Sunday"
 msgstr "Domingo"
 
 msgid "Temporary Override matching state"
-msgstr ""
+msgstr "Anulación temporal: estado coincidente"
 
 msgid "Temporary Override unmatching state"
-msgstr ""
+msgstr "Anulación temporal: estado no coincidente"
 
 msgid "Temporary matched"
 msgstr "Coincidente temporalmente"
@@ -256,7 +256,7 @@ msgid ""
 "code, which will also remove a Permanent Override if set but can not set a "
 "Permanent Override which must be done here or with other applications such "
 "as an XML based phone options."
-msgstr "Esta condición de tiempo se puede configurar para ir temporalmente al destino 'coincidente' o 'no coincidente', en cuyo caso la anulación se restablecerá automáticamente una vez que haya transcurrido el período de tiempo actual. Si se establece en Permanente, permanecerá anulado hasta que se restablezca manualmente. Todas las anulaciones se pueden eliminar con la opción Restablecer anulación. Las anulaciones temporales también se pueden alternar con el código de función *271, que también eliminará una anulación permanente si está configurada, pero no puede configurar una anulación permanente que debe hacerse aquí o con otras aplicaciones, como opciones de teléfono basadas en XML."
+msgstr "Esta condición de tiempo se puede configurar para ir temporalmente al destino 'coincidente' o 'no coincidente', en cuyo caso la anulación se restablecerá automáticamente una vez que haya transcurrido el período de tiempo actual. Si se establece en Permanente, permanecerá anulado hasta que se restablezca manualmente. Todas las anulaciones se pueden eliminar con la opción Restablecer anulación. Las anulaciones temporales también se pueden alternar con el código de función %s, que también eliminará una anulación permanente si está configurada, pero no puede configurar una anulación permanente que debe hacerse aquí o con otras aplicaciones, como opciones de teléfono basadas en XML."
 
 msgid ""
 "This section will be removed from this time group and all current settings "
@@ -335,10 +335,10 @@ msgstr ""
 "actualice con un grupo horario válido."
 
 msgid "already exists"
-msgstr ""
+msgstr "ya existe"
 
 msgid "checking for generate_hint field.."
-msgstr ""
+msgstr "comprobando el campo generate_hint.."
 
 msgid "converting timeconditions time field to int.."
 msgstr "Convirtiendo el campo de hora de las condiciones horarias a entero..."
@@ -347,10 +347,10 @@ msgid "deleted"
 msgstr "eliminada"
 
 msgid "false goto"
-msgstr ""
+msgstr "ir si es falso"
 
 msgid "generating feature codes if needed.."
-msgstr ""
+msgstr "generando los códigos de función si es necesario.."
 
 msgid "no upgrade needed"
 msgstr "No es necesaria ninguna actualización."
@@ -359,7 +359,7 @@ msgid "starting migration"
 msgstr "Iniciando migración"
 
 msgid "true goto"
-msgstr ""
+msgstr "ir si es verdadero"
 
 msgid "Add"
 msgstr "Agregar"
@@ -382,3 +382,6 @@ msgstr "Todas: Ignorar condiciones horarias"
 msgid "Creates a group of different date/times that can be used to match on a specific time condition"
 msgstr "Crea un grupo de fechas y horas diferentes que se pueden utilizar para coincidir con una condición temporal específica."
 
+#: functions.inc.php
+msgid "Select country to retrieve holiday information."
+msgstr "Seleccione el país para obtener la información de los días festivos."

@@ -423,7 +423,7 @@ msgstr "Hardware digital"
 
 #: page.dahdi.php:250
 msgid "Disable"
-msgstr ""
+msgstr "Deshabilitar"
 
 #: dahdiconfig.i18n.php:30
 msgid "Disable DAHDi Configuration Writes"
@@ -475,7 +475,7 @@ msgstr "El Salvador"
 
 #: page.dahdi.php:245
 msgid "Enable"
-msgstr ""
+msgstr "Habilitar"
 
 #: views/dahdi_global_settings.php:43
 msgid "Enable Busy Detect"

@@ -95,8 +95,8 @@ msgid "Queue Priorities"
 msgstr "Prioridades de Cola"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "Adds the ability to set a callers priority higher before entering a queue"
-msgstr ""
+msgstr "Permite subir la prioridad de quien llama antes de entrar a una cola"

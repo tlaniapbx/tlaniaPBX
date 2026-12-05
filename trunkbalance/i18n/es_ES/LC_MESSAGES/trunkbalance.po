@@ -248,3 +248,35 @@ msgstr "Elija un troncal válido por favor"
 
 msgid "Trunk Balance"
 msgstr "Balanceo de troncal"
+
+#: page.trunkbalance.php
+msgid "Edit Balanced Trunk"
+msgstr "Modificar balanceo de troncal"
+
+#: page.trunkbalance.php
+msgid "<OPTION VALUE=\""
+msgstr "<OPTION VALUE=\""
+
+#: page.trunkbalance.php
+msgid "\""
+msgstr "\""
+
+#: page.trunkbalance.php
+msgid "selected=\"selected\""
+msgstr "selected=\"selected\""
+
+#: page.trunkbalance.php
+msgid ">"
+msgstr ">"
+
+#: page.trunkbalance.php
+msgid "</OPTION>"
+msgstr "</OPTION>"
+
+#: page.trunkbalance.php
+msgid "URL"
+msgstr "URL"
+
+#: page.trunkbalance.php
+msgid "regex"
+msgstr "regex"

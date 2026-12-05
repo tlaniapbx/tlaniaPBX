@@ -116,3 +116,7 @@ msgstr "El módulo Texto al Habla le permite agregar instancias de texto a voz (
 
 msgid "The actual text to be spoken by the engine. You can use channel variables in the format %{variable}."
 msgstr "El texto real que va a pronunciar el motor. Puede utilizar variables de canal con el formato %{variable}."
+
+#: page.tts.php
+msgid "Invalid description specified"
+msgstr "Descripción no válida"
