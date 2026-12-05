@@ -99,4 +99,12 @@ if(!DB::IsError($check)) {
 	out(__("already done"));
 }
 
+// Inicio: limpieza de filas huérfanas
+// Antes de esta versión, eliminar una ruta saliente desde la barra de acciones (action=delete) no
+// borraba la configuración que guarda este módulo. Se borran solo las filas cuya ruta ya no existe
+// (NULL y '' cuentan como iguales); si la tabla de rutas no existe, la consulta falla y no se borra nada.
+$db->query("DELETE FROM pinset_usage WHERE dispname = 'routing' AND NOT EXISTS"
+	." (SELECT 1 FROM outbound_routes r WHERE r.route_id = pinset_usage.foreign_id)");
+// Fin: limpieza de filas huérfanas
+
 ?>

@@ -273,12 +273,17 @@ function languages_hook_core($viewing_itemid, $target_menuid){
 		$cidnum		= $cidnum;
 	}
 	
-	//actualizar si tenemos información suficiente
-	if($action == 'edtIncoming' || ( $extension != '' || $cidnum != '') && $language != ''){
-		languages_incoming_update($language=$language,$extension,$cidnum);
+	// La barra de acciones envía action=delete al eliminar la ruta entrante.
+	if($action == 'delete' && $target_menuid == 'did'){
+		$action = 'delIncoming';
 	}
 	if($action=='delIncoming'){
-		languages_incoming_delete($extension,$cidnum);
+		// se borra la ruta eliminada (extdisplay), no los campos del formulario enviado
+		$opts = explode('/', $extdisplay, 2);
+		languages_incoming_delete($opts[0], isset($opts[1]) ? $opts[1] : '');
+	//actualizar si tenemos información suficiente
+	}elseif($action == 'edtIncoming' || ( $extension != '' || $cidnum != '') && $language != ''){
+		languages_incoming_update($language=$language,$extension,$cidnum);
 	}
 	$html = '';
 	if ($target_menuid == 'did'){

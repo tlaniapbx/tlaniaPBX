@@ -356,3 +356,12 @@ if ( !DB::IsError($res) && count($res) != 0 ) {
 	$sql = "DELETE FROM cidlookup WHERE description = 'Caller ID Superfecta'";
 	$res = $db->query($sql);
 }
+
+// Inicio: limpieza de filas huérfanas
+// Antes de esta versión, eliminar una ruta entrante desde la barra de acciones (action=delete) no
+// borraba la configuración que guarda este módulo. Se borran solo las filas cuya ruta ya no existe
+// (NULL y '' cuentan como iguales); si la tabla de rutas no existe, la consulta falla y no se borra nada.
+$db->query("DELETE FROM superfecta_to_incoming WHERE NOT EXISTS (SELECT 1 FROM incoming i"
+	." WHERE COALESCE(i.extension, '') = COALESCE(superfecta_to_incoming.extension, '')"
+	." AND COALESCE(i.cidnum, '') = COALESCE(superfecta_to_incoming.cidnum, ''))");
+// Fin: limpieza de filas huérfanas

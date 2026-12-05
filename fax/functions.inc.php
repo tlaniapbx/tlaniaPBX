@@ -184,7 +184,7 @@ function fax_delete_incoming($extdisplay){
     global $db;
     $opts        = explode('/', $extdisplay);
     $extension    = $opts['0'];
-    $cidnum        = $opts['1']; //establece las variables
+    $cidnum        = isset($opts['1']) ? $opts['1'] : ''; //establece las variables
     sql("DELETE FROM fax_incoming WHERE cidnum = '"
         . $db->escapeSimple($cidnum)
         . "' and extension = '"

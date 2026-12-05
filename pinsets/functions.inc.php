@@ -292,6 +292,10 @@ function pinsets_hookProcess_core($viewing_itemid, $request) {
     if (isset($request['Submit']) ) {
       $action = (isset($action))?$action:'editroute';
     }
+    // La barra de acciones envía action=delete al eliminar la ruta saliente.
+    if ($action == 'delete') {
+      $action = 'delroute';
+    }
 
     // $action no estará definida en la redirección, pero pinsetsAddRoute sí estará en la sesión
     //
