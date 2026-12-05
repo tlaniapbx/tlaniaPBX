@@ -326,7 +326,7 @@ msgstr ""
 "iniciar sesión en esta cola.<br/><br/>Este parámetro es opcional."
 
 msgid "Queue No Answer"
-msgstr ""
+msgstr "No atender en cola"
 
 msgid "MoH Only"
 msgstr "Sólo música"
@@ -1259,7 +1259,7 @@ msgstr "Seleccione con qué frecuencia restablecer las estadísticas de la cola.
 msgid ""
 "Using a Regex filter is fairly advanced, please confirm you know what you "
 "are doing or leave this blank"
-msgstr ""
+msgstr "Usar un filtro regex es bastante avanzado; confirme que sabe lo que hace o deje este campo en blanco"
 
 msgid "Queue Number must not be blank"
 msgstr "El número de la cola no puede estar vacío."
@@ -1274,13 +1274,13 @@ msgid "Queues"
 msgstr "Colas"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "Creates a queue where calls are placed on hold and answered on a first-in, "
 "first-out basis. Many options are available, including ring strategy for "
 "agents, caller announcements, max wait times, etc."
-msgstr ""
+msgstr "Crea una cola en la que las llamadas quedan en espera y se atienden por orden de llegada. Hay muchas opciones disponibles, como la estrategia de timbrado para los agentes, los anuncios para quien llama, los tiempos máximos de espera, etc."
 
 msgid "Persistent Members"
 msgstr "Miembros Persistentes"
@@ -1328,7 +1328,7 @@ msgid ""
 "Queues: persistentmembers. Store each dynamic member in each queue in the "
 "astdb so that when asterisk is restarted, each member will be automatically "
 "read into their recorded queues."
-msgstr ""
+msgstr "Colas: persistentmembers. Guarda cada miembro dinámico de cada cola en la astdb, para que al reiniciar Asterisk cada miembro vuelva a cargarse automáticamente en sus colas registradas."
 
 msgid "Honor Wrapup Time Across Queues"
 msgstr "Respetar Tiempo Wrapup entre Colas"
@@ -1338,7 +1338,7 @@ msgid ""
 "lastcall and calls received be the same in members logged in more than one "
 "queue. This is useful to make the queue respect the wrapuptime of another "
 "queue for a shared member."
-msgstr ""
+msgstr "Colas: shared_lastcall, válido solo con Asterisk 1.6 o posterior. Hace que la última llamada y las llamadas recibidas sean las mismas para los miembros conectados a más de una cola. Es útil para que la cola respete el tiempo de recuperación (wrapuptime) de otra cola en un miembro compartido."
 
 msgid "Set Agent Name in CDR dstchannel"
 msgstr "Establecer nombre de agente en el campo dstchannel de CDR"
@@ -1459,4 +1459,26 @@ msgstr "Registrar nombre de miembro"
 msgid "Queues: log_membername_as_agent. Use member names on login/logout/pause/unapause events in queue_log"
 msgstr "Queues: log_membername_as_agent. Usar el nombre de miembro en eventos de login/logout/pausa en queue_log"
 
+#: page.queues.php
+msgid "Break Out Type"
+msgstr "Tipo de salida"
 
+#: page.queues.php
+msgid "Whether this queue uses an IVR Break Out Menu or a Queue Callback.  Queue Callbacks can also be achieved through an IVR, but requires extra configuration."
+msgstr "Indica si esta cola usa un menú de salida IVR o una devolución de llamada de la cola.  La devolución de llamada también puede lograrse con un IVR, pero requiere configuración adicional."
+
+#: page.queues.php
+msgid "Queue Callback"
+msgstr "Devolución de llamada de la cola"
+
+#: page.queues.php
+msgid "ERROR: You have selected an IVR that uses Announcements created from compound sound files. The Queue is not able to play these announcements. This IVRs recording will be truncated to use only the first sound file. You can correct the problem by selecting a different announcement for this IVR that is not from a compound sound file. The IVR itself can play such files, but the Queue subsystem can not"
+msgstr "ERROR: seleccionó un IVR que usa anuncios creados a partir de archivos de sonido compuestos. La cola no puede reproducir esos anuncios. La grabación de este IVR se truncará para usar solo el primer archivo de sonido. Puede corregir el problema seleccionando para este IVR un anuncio distinto que no provenga de un archivo de sonido compuesto. El IVR sí puede reproducir esos archivos, pero el subsistema de colas no"
+
+#: page.queues.php
+msgid "Callback to use when caller presses 1."
+msgstr "Devolución de llamada que se usará cuando quien llama oprima 1."
+
+#: page.queues.php
+msgid "The Queue Name provided is too long."
+msgstr "El nombre de la cola es demasiado largo."

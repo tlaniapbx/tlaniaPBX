@@ -58,16 +58,16 @@ msgid "Ring Group: %s (%s)"
 msgstr "Grupo de extensiones: %s (%s)"
 
 msgid "added field cwignore to ringgroups table"
-msgstr ""
+msgstr "se agregó el campo cwignore a la tabla ringgroups"
 
 msgid "added field cfignore to ringgroups table"
-msgstr ""
+msgstr "se agregó el campo cfignore a la tabla ringgroups"
 
 msgid "added field cpickup to ringgroups table"
-msgstr ""
+msgstr "se agregó el campo cpickup a la tabla ringgroups"
 
 msgid "added field recording to ringgroups table"
-msgstr ""
+msgstr "se agregó el campo recording a la tabla ringgroups"
 
 msgid "Checking if recordings need migration.."
 msgstr "Comprobando si las grabaciones necesitan ser migradas... "
@@ -174,13 +174,13 @@ msgstr ""
 "por defecto)."
 
 msgid "hunt"
-msgstr ""
+msgstr "Búsqueda"
 
 msgid "Take turns ringing each available extension"
-msgstr ""
+msgstr "Hace sonar por turnos cada extensión disponible"
 
 msgid "memoryhunt"
-msgstr ""
+msgstr "Búsqueda con memoria"
 
 msgid ""
 "Ring first extension in the list, then ring the 1st and 2nd extension, then "
@@ -190,7 +190,7 @@ msgstr ""
 "luego la primera, la segunda y la tercera, etc."
 
 msgid "*-prim"
-msgstr ""
+msgstr "*-prim"
 
 msgid ""
 "These modes act as described above. However, if the primary extension (first "
@@ -493,13 +493,13 @@ msgstr "Por favor, introduzca una descripción de grupo de extensiones válido."
 msgid ""
 "Only ringall, ringallv2, hunt and the respective -prim versions are "
 "supported when confirmation is checked"
-msgstr ""
+msgstr "Cuando la confirmación está marcada, solo se admiten ringall, ringallv2, hunt y sus versiones -prim"
 
 msgid "Ring Groups"
 msgstr "Grupos de extensiones"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "Creates a group of extensions that all ring together. Extensions can be rung "
@@ -517,3 +517,15 @@ msgstr "Mostrar miembros del grupo de timbre de extensión"
 
 msgid "When set to true extensions that belong to one or more Ring Groups will have a Ring Group section and link back to each group they are a member of."
 msgstr "Cuando se configura en verdadero, las extensiones que pertenecen a uno o más grupos de timbre tendrán una sección de grupo de timbre y se vincularán a cada grupo del que sean miembros."
+
+#: functions.inc.php
+msgid "Ring Group Membership"
+msgstr "Pertenencia a grupos de extensiones"
+
+#: page.ringgroups.php
+msgid "Time must be between 1 and 300 seconds"
+msgstr "El tiempo debe estar entre 1 y 300 segundos"
+
+#: page.ringgroups.php
+msgid "The Group Description provided is too long."
+msgstr "La descripción del grupo es demasiado larga."

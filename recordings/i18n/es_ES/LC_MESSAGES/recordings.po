@@ -308,7 +308,7 @@ msgstr ""
 "reproducir:<br/><br/>%s"
 
 msgid "Admin"
-msgstr ""
+msgstr "Administración"
 
 msgid ""
 "Creates and manages system recordings, used by many other modules (eg, IVR)."
@@ -384,3 +384,11 @@ msgstr "El texto que desea generar"
 
 msgid "There was a problem trying to generate the audio file using the TTS module"
 msgstr "Hubo un problema al intentar generar el archivo de audio utilizando el módulo TTS"
+
+#: page.recordings.php
+msgid "TTS"
+msgstr "TTS"
+
+#: page.recordings.php
+msgid "No Recordings Found"
+msgstr "No se encontraron grabaciones"
