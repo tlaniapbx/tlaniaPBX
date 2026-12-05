@@ -129,6 +129,10 @@ msgstr "Testear todos los esquemas CID"
 msgid "Debug Level"
 msgstr "Nivel de depuración"
 
+# nivel de depuración 0 de la lista «Nivel de depuración» (sin mensajes)
+msgid "NONE"
+msgstr "Ninguno"
+
 msgid "Debug"
 msgstr "Depurar"
 
