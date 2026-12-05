@@ -1,7 +1,6 @@
 # Código de terceros incluido, listado en THIRD_PARTY.md y debian/copyright ("bibliotecas
 # embebidas"): install_amp copia el árbol a la raíz web, que carga estas versiones exactas por URL o
 # ruta relativa; los paquetes libjs-*/php-* de Debian no se sirven desde ahí.
-embedded-javascript-library please use libjs-codemirror [usr/src/tlaniaPBX/tts/assets/*]
 embedded-javascript-library please use libjs-jquery [usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/assets/js/jquery-*.min.js]
 embedded-javascript-library please use libjs-jquery-cookie [usr/src/tlaniaPBX/framework/amp_conf/htdocs/admin/assets/js/jquery.cookie.js]
 embedded-javascript-library please use libjs-jquery-form [usr/src/tlaniaPBX/*/assets/js/jquery.form.js]

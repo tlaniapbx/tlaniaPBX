@@ -8,7 +8,12 @@ VERSION := $(shell dpkg-parsechangelog -S Version)
 # install_amp lee todo el árbol del repositorio (módulos, framework) desde /usr/src/tlaniaPBX,
 # como hacía el RPM (cp -a *: sin los archivos ocultos de nivel superior). No forman parte de él:
 # el empaquetado mismo y usr/, las fuentes de los archivos instalados en /usr/libexec más abajo.
-TREE := $(filter-out debian usr ci-out,$(wildcard *))
+# Módulos con archivos GPL-2.0-only (UL-058, decisión D3 «Mixto»): no se combinan con el framework
+# GPL-3.0-or-later; cada uno viaja en su paquete opcional tlaniapbx-module-<nombre> (guiones en lugar
+# de guiones bajos), en la misma ruta /usr/src/tlaniaPBX/<módulo>.
+OPTIONAL_MODULES := tts digium_phones
+TREE := $(filter-out debian usr ci-out $(OPTIONAL_MODULES),$(wildcard *))
+optpkg = debian/tlaniapbx-module-$(subst _,-,$(1))
 
 %:
 	dh $@
@@ -24,6 +29,7 @@ execute_after_dh_install:
 	# estado de instalación por equipo (lo escribe install_amp); nunca se empaqueta
 	rm -f $(SRC)/framework/upgrades/installed-config.md5
 	# los atributos de git y los marcadores de posición del repositorio no forman parte del programa
+	$(foreach m,$(OPTIONAL_MODULES),install -d $(call optpkg,$(m))/usr/src/tlaniaPBX && cp -a $(m) $(call optpkg,$(m))/usr/src/tlaniaPBX/ && find $(call optpkg,$(m))/usr/src/tlaniaPBX \( -name .gitattributes -o -name .gitignore -o -name .gitkeep \) -delete;)
 	find $(SRC) \( -name .gitattributes -o -name .gitignore -o -name .gitkeep \) -delete
 
 # /etc/cron.hourly/tlaniaPBX conserva su nombre: run-parts de /etc/crontab (sin --lsbsysinit)
@@ -35,7 +41,7 @@ override_dh_installcron:
 # construido el .deb para que una ejecución de pruebas sobre el árbol de fuentes
 # (.github/ci/deb13.sh) no encuentre una segunda copia
 execute_after_dh_builddeb:
-	rm -rf $(PKG)
+	rm -rf $(PKG) $(foreach m,$(OPTIONAL_MODULES),$(call optpkg,$(m)))
 
 # copias propiedad de root que amportal y el primer arranque ejecutan como root (nunca las copias
 # de AMPBIN escribibles por asterisk); dh_fixperms las conserva, aquí se declara el modo

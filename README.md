@@ -181,6 +181,14 @@ licencia de cada archivo. Cada módulo puede incluir sus propios archivos de lic
 `COPYRIGHT.md` y `THIRD_PARTY.md`. El PEAR DB incluido se distribuye bajo la PHP License
 3.01 y `PEAR.php` bajo la licencia BSD (New BSD License).
 
+Los módulos `tts` (texto a voz) y `digium_phones` contienen archivos GPL-2.0-only, que no pueden
+combinarse con el framework GPL-3.0-or-later. Por eso no forman parte del paquete `tlaniapbx` ni de
+la instalación predeterminada: viajan en los paquetes opcionales `tlaniapbx-module-tts` y
+`tlaniapbx-module-digium-phones`, que usted instala por su cuenta y bajo su criterio
+(`apt install tlaniapbx-module-tts`). Una central actualizada desde una versión anterior conserva el
+módulo que ya tenía instalado, pero no recibe actualizaciones de él mientras no instale el paquete
+opcional; para retirarlo, desinstale el módulo desde la administración de módulos de la PBX.
+
 Tlania se distribuye con paquetes de Debian 13; Tlania no es Debian ni está respaldada por el
 proyecto Debian.
 

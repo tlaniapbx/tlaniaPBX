@@ -1,1 +1,3 @@
 tlaniapbx  # Depends: tlania-asterisk, tlania-asterisk-odbc: their repository is not cloned by deb13.yml (parent gap); built, linted and checked by the packaging tests; installed lifecycle in tests/upgrade/deb_upgrade_test.sh
+tlaniapbx-module-tts  # Depends: tlaniapbx (= version), which this step does not install (see tlaniapbx)
+tlaniapbx-module-digium-phones  # Depends: tlaniapbx (= version), which this step does not install (see tlaniapbx)

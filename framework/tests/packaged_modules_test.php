@@ -61,9 +61,41 @@ $base = isset($mm[1]) ? array_map(function ($s) { return trim($s, " '\n"); }, ex
 check('install_amp base list found', count($base) > 50);
 foreach (glob($root.'/*/module.xml') as $f) {
     $m = basename(dirname($f));
-    check("$m is installed by default or one of the two optional ones",
-        in_array($m, $base, true) || in_array($m, $added, true) || in_array($m, array('motif', 'digium_phones'), true));
+    check("$m is installed by default or one of the optional ones",
+        in_array($m, $base, true) || in_array($m, $added, true) || in_array($m, array('motif', 'digium_phones', 'tts'), true));
 }
+
+// 1b. módulos GPL-2.0-only en paquetes opcionales (UL-058, decisión D3 «Mixto»): tlaniapbx no los
+// incluye; install_amp instala tts una vez cuando el paquete opcional tlaniapbx-module-tts dejó su
+// directorio en el árbol de fuentes, y digium_phones sigue siendo instalable solo a mano
+foreach (array('tts', 'digium_phones') as $m) {
+    check("$m is not in the install_amp base list", !in_array($m, $base, true));
+}
+check('install_optional_packaged_modules() exists', function_exists('install_optional_packaged_modules'));
+check('install_pending_optional_modules() exists', function_exists('install_pending_optional_modules'));
+if (function_exists('install_optional_packaged_modules') && function_exists('install_pending_optional_modules')) {
+    check('the optional module installed by install_amp is tts', install_optional_packaged_modules() === array('tts'));
+    $tmp = sys_get_temp_dir().'/pkgopt'.getmypid();
+    @mkdir($tmp);
+    $cases = array(
+        'package absent, never recorded' => array(false, false, array(), ''),
+        'package absent, recorded before (package removed)' => array(false, 'tts', array(), ''),
+        'package present, never recorded' => array(true, false, array('tts'), 'tts'),
+        'package present, empty value' => array(true, '', array('tts'), 'tts'),
+        'package present, already recorded (an admin removal stays)' => array(true, 'tts', array(), 'tts'),
+    );
+    foreach ($cases as $what => $c) {
+        if ($c[0]) { @mkdir("$tmp/tts"); } else { @rmdir("$tmp/tts"); }
+        list($mods, $record) = install_pending_optional_modules($tmp, $c[1]);
+        check("$what: modules", $mods === $c[2], implode(' ', $mods));
+        check("$what: value to record is '{$c[3]}'", $record === $c[3], var_export($record, true));
+    }
+    @rmdir("$tmp/tts");
+    @rmdir($tmp);
+}
+check('install_amp merges the pending optional modules', strpos($src, 'install_pending_optional_modules(') !== false);
+check('install_amp records admin.pkg_optional_mods', strpos($src, "'pkg_optional_mods'") !== false);
+check('pkg_optional_mods fits admin.variable varchar(20)', strlen('pkg_optional_mods') <= 20);
 
 // 2. qué lotes se ejecutan
 check('install_pending_added_modules() exists', function_exists('install_pending_added_modules'));

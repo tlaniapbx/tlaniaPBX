@@ -394,3 +394,13 @@ path = ["COPYRIGHT.md", "docs/legal/PROVENANCE.md"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# ---------------------------------------------------------------------------
+# Packaging files of the optional tlaniapbx-module-* packages (UL-058, decision D3
+# "Mixto"), written by Tlania; their formats take no license header.
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = ["debian/tlaniapbx-module-digium-phones.triggers", "debian/tlaniapbx-module-tts.lintian-overrides", "debian/tlaniapbx-module-tts.triggers"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"

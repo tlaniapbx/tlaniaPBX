@@ -150,6 +150,39 @@ function install_pending_added_modules($done) {
     return array($modules, $last);
 }
 
+/** Módulos que el paquete tlaniapbx ya no incluye y que install_amp instala cuando su paquete
+ *  opcional los dejó en el árbol de fuentes. tts y digium_phones contienen archivos GPL-2.0-only
+ *  (sin «or later») que no pueden combinarse con el framework GPL-3.0-or-later (UL-058, decisión
+ *  D3 «Mixto»): viajan en tlaniapbx-module-tts y tlaniapbx-module-digium-phones, que ni tlaniapbx
+ *  ni el metapaquete tlania traen. digium_phones no está en la lista: como antes, se instala a mano
+ *  (res_digium_phone es un binario cerrado que Tlania no incluye).
+ */
+function install_optional_packaged_modules() {
+    return array('tts');
+}
+
+/** array(módulos opcionales por instalar, valor por registrar en admin.pkg_optional_mods).
+ *  $sourcedir es el árbol de fuentes (/usr/src/tlaniaPBX); $recorded, el valor almacenado (false
+ *  cuando no está establecido). Un módulo se instala una sola vez mientras su paquete está presente,
+ *  de modo que si el administrador lo elimina sigue eliminado; al quitar el paquete se borra del
+ *  registro, y volver a instalar el paquete lo instala otra vez.
+ */
+function install_pending_optional_modules($sourcedir, $recorded) {
+    $done = ($recorded === false || $recorded === null || $recorded === '') ? array() : explode(',', (string)$recorded);
+    $modules = array();
+    $present = array();
+    foreach (install_optional_packaged_modules() as $m) {
+        if (!is_dir($sourcedir.'/'.$m)) {
+            continue;
+        }
+        $present[] = $m;
+        if (!in_array($m, $done, true)) {
+            $modules[] = $m;
+        }
+    }
+    return array($modules, implode(',', $present));
+}
+
 //establecer el número de versión
 function setversion($version) {
     global $db;
