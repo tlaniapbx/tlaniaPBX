@@ -1,5 +1,12 @@
 # Modernización integral de tlaniaPBX — Tlania
 
+> **Documentación histórica.** Este directorio describe la primera modernización de tlaniaPBX sobre
+> AlmaLinux 10 con paquetes RPM/DNF. El 2026-11-21 el producto pasó a Debian 13 con Asterisk 24 LTS y
+> paquetes `.deb`; esa línea de AlmaLinux quedó archivada (vea `tlania-distro/docs/el10-archive.md`).
+> Se conserva porque las auditorías, la deuda técnica y la guía de migración siguen explicando por qué
+> el código cambió como cambió, y algunas pruebas la leen. Para instalar y operar Tlania hoy, use el
+> manual de [tlania-docs](https://github.com/tlaniapbx/tlania-docs).
+
 Programa de auditoría y modernización integral de tlaniaPBX: AlmaLinux 10 x86_64, Asterisk 24, PHP 8.5 (piso de compatibilidad 8.3), MariaDB 11.8, PJSIP, CDR/CEL por ODBC, systemd, RPM/DNF.
 
 Autor de la modernización: **Evert Daniel Romero Garrido** ([tlaniapbx@gmail.com](mailto:tlaniapbx@gmail.com)). Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto: se conservan las licencias y los avisos de copyright del software original.
