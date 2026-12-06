@@ -6,9 +6,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * In the Spanish catalog of customappsreg every translation must carry the same printf conversions as its
- * source text. "Custom Extension: " has none (the code appends the description), but its translation had
- * "%s", so the extension-in-use notice showed "Extensión personalizada: %suitest" with a literal %s.
+ * En el catálogo en español de customappsreg, cada traducción debe llevar las mismas conversiones de printf que
+ * su texto original. «Custom Extension: » no lleva ninguna (el código agrega la descripción después), pero su
+ * traducción tenía «%s», de modo que el aviso de extensión en uso mostraba «Extensión personalizada: %suitest»
+ * con un %s literal.
  *
  * Usage: php tests/customappsreg_es_catalog_test.php   (exit 1 on any FAIL)
  */
