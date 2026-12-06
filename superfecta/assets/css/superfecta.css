@@ -2,7 +2,7 @@ div.content { min-width:490px; width: calc(100% - 300px); max-width:1000px; }
 
 /* fuentes deshabilitadas: texto tenue del tema (>= 4.5:1 en claro y oscuro); #666 sin el tema */
 .xdisabled, .xdisabled a {
-   color: var(--tl-text-3, #666) !important;
+   color: var(--tl-text-muted, #666) !important;
 }
 
 .text-align-left {

@@ -4,7 +4,7 @@
  * https://github.com/tlaniapbx
  * Based on Issabel 5
  *
- * Modified by Tlania: loads the tania3 theme stylesheets and the saved light/dark choice, also outside the Tlania frame.
+ * Modified by Tlania: loads the tlania theme stylesheets (tlania-theme package), also outside the Tlania frame.
  * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  *
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
@@ -29,11 +29,11 @@ if (isset($_COOKIE['lang'])) {
 $html = '';
 $html .= '<!DOCTYPE html>';
 
-// data-tlania-theme activa el tema de Tlania (tania-pbx.css); oscuro por omisión, como la interfaz principal
+// la clase tl-pbx activa el tema de Tlania: las reglas de tlania-pbx.css se limitan a html.tl-pbx
 if ($use_popover_css) {
-    $html .= '<html lang="'.$printlang.'" data-tlania-theme="dark">';
+    $html .= '<html lang="'.$printlang.'" class="tl-pbx">';
 } else {
-    $html .= '<html lang="'.$printlang.'" class="has-navbar-fixed-top" data-tlania-theme="dark">';
+    $html .= '<html lang="'.$printlang.'" class="has-navbar-fixed-top tl-pbx">';
 }
 
 $html .= '<head>';
@@ -78,14 +78,14 @@ if ($use_popover_css) {
 if (isset($_COOKIE['lang']) && in_array($_COOKIE['lang'], array('he_IL'))) {
 	$html .= '<link href="assets/css/mainstyle-rtl.css" rel="stylesheet" type="text/css" />';
 }
-// Tema de Tlania (tania3, de tlania-framework en /var/www/html/themes): las mismas hojas que tania.js inyecta en el
-// marco de la interfaz principal, para que /admin/ abierto directamente tenga el mismo aspecto. El id evita que
-// tania.js las vuelva a inyectar dentro del marco. La elección claro/oscuro guardada (localStorage) se aplica aquí.
-$tlania_theme_css = '../themes/tania3/css/';
-$html .= '<link rel="stylesheet" href="' . $tlania_theme_css . 'tania-fonts.css' . $version_tag . '" type="text/css"/>';
-$html .= '<link rel="stylesheet" href="' . $tlania_theme_css . 'tania-tokens.css' . $version_tag . '" type="text/css"/>';
-$html .= '<link rel="stylesheet" id="tania-pbx-css" href="' . $tlania_theme_css . 'tania-pbx.css' . $version_tag . '" type="text/css"/>';
-$html .= "<script>try{var t=localStorage.getItem('tlania-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-tlania-theme',t);}}catch(e){}</script>";
+// Tema de Tlania (tema tlania, claro, del paquete tlania-theme en /var/www/html/themes): las hojas que
+// tlania-theme.js inyecta en el marco de la interfaz principal, para que /admin/ abierto directamente tenga el mismo
+// aspecto. Dentro del marco, tlania-theme.js desactiva estas hojas si el tema activo es otro (tlania3, oscuro) e
+// inyecta las suyas; por eso aquí no se usa su id tlania-pbx-css, que le indicaría que ya están puestas.
+$tlania_theme_css = '../themes/tlania/css/';
+$html .= '<link rel="stylesheet" href="' . $tlania_theme_css . 'tlania-fonts.css' . $version_tag . '" type="text/css"/>';
+$html .= '<link rel="stylesheet" href="' . $tlania_theme_css . 'tlania-tokens.css' . $version_tag . '" type="text/css"/>';
+$html .= '<link rel="stylesheet" href="' . $tlania_theme_css . 'tlania-pbx.css' . $version_tag . '" type="text/css"/>';
 
 // Insertar una hoja CSS personalizada si se especifica (esto puede cambiar lo que hay en el CSS principal)
 if ($amp_conf['BRAND_CSS_CUSTOM']) {

@@ -20,8 +20,9 @@
  *   seguía flotando a la derecha (float:right de mainstyle.css), partía el título en letras y tapaba el menú.
  *   Además, los avisos de SweetAlert2 sin texto propio mostraban «OK»/«Cancel», sus valores por omisión en inglés.
  *
- * Los colores del tema salen de tania-tokens.css (tlania-framework). Si el repositorio hermano no está
- * (TLANIA_FRAMEWORK_DIR o ../tlania-framework), los cálculos de contraste con el tema se omiten (SKIP).
+ * Los colores del tema salen del paquete tlania-theme: tlania-tokens.css (claro, tema tlania) y tlania-dark.css
+ * (oscuro, tema tlania3). Si el repositorio hermano no está (TLANIA_THEME_DIR o ../tlania-theme), los cálculos
+ * de contraste con el tema se omiten (SKIP).
  *
  * Usage: php tests/pbx_qa2_ui_test.php   (exit 1 on any FAIL)
  */
@@ -48,41 +49,48 @@ function lum($hex)
 }
 function ratio($a, $b) { $x = lum($a); $y = lum($b); return (max($x, $y) + 0.05) / (min($x, $y) + 0.05); }
 
-// tokens del tema: [':root' (oscuro), 'light']
-function find_tokens()
+// tokens del tema: ['dark' (tlania3), 'light' (tlania)]
+function find_theme_css()
 {
     global $root;
     $cands = array();
-    if (getenv('TLANIA_FRAMEWORK_DIR')) $cands[] = getenv('TLANIA_FRAMEWORK_DIR');
-    for ($d = dirname($root), $i = 0; $i < 4; $d = dirname($d), $i++) $cands[] = "$d/tlania-framework";
+    if (getenv('TLANIA_THEME_DIR')) { $cands[] = getenv('TLANIA_THEME_DIR').'/setup/var/www/html/themes'; $cands[] = getenv('TLANIA_THEME_DIR'); }
+    for ($d = dirname($root), $i = 0; $i < 4; $d = dirname($d), $i++) $cands[] = "$d/tlania-theme/setup/var/www/html/themes";
     foreach ($cands as $c) {
-        $f = "$c/framework/html/themes/tania3/css/tania-tokens.css";
-        if (is_file($f)) return $f;
+        if (is_file("$c/tlania/css/tlania-tokens.css") && is_file("$c/tlania/css/tlania-dark.css")) return "$c/tlania/css";
     }
     return null;
 }
-function parse_tokens($file)
+function parse_tokens($dir)
 {
-    $src = file_get_contents($file);
-    $out = array('dark' => array(), 'light' => array());
-    // primer bloque :root = oscuro; bloque con data-tlania-theme="light" = claro
-    if (preg_match('/:root[^{]*\{(.*?)\n\}/s', $src, $m)) $out['dark'] = vars($m[1]);
-    if (preg_match('/\[data-tlania-theme="?light"?\][^{]*\{(.*?)\n\}/s', $src, $m)) $out['light'] = $out['dark'] ? array_merge($out['dark'], vars($m[1])) : vars($m[1]);
-    return $out;
+    // todos los bloques :root de primer nivel (los tokens y sus alias)
+    $light = array();
+    if (preg_match_all('/^:root\s*\{(.*?)\n\}/ms', file_get_contents("$dir/tlania-tokens.css"), $mm)) foreach ($mm[1] as $b) $light = array_merge($light, vars($b));
+    $dark  = preg_match('/html\[data-tl-mode="dark"\][^{]*\{(.*?)\n\}/s', file_get_contents("$dir/tlania-dark.css"), $m) ? vars($m[1]) : array();
+    return array('dark' => resolve(array_merge($light, $dark)), 'light' => resolve($light));
 }
 function vars($block)
 {
-    preg_match_all('/(--tl-[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/', $block, $m, PREG_SET_ORDER);
+    preg_match_all('/(--tl-[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6}|var\(--tl-[a-z0-9-]+\))\s*;/', $block, $m, PREG_SET_ORDER);
     $v = array();
     foreach ($m as $x) $v[$x[1]] = $x[2];
     return $v;
 }
-$tokfile = find_tokens();
-$tok = $tokfile ? parse_tokens($tokfile) : null;
+// alias como --tl-royal: var(--tl-primary) toman el valor del token al que apuntan (en el mismo modo)
+function resolve($v)
+{
+    foreach ($v as $k => $x) {
+        for ($i = 0; $i < 5 && preg_match('/^var\((--tl-[a-z0-9-]+)\)$/', (string)$x, $m); $i++) $x = $v[$m[1]] ?? null;
+        $v[$k] = $x;
+    }
+    return array_filter($v, function ($x) { return is_string($x) && $x[0] === '#'; });
+}
+$tokdir = find_theme_css();
+$tok = $tokdir ? parse_tokens($tokdir) : null;
 function contrast_check($label, $fg, $bgs, $min = 4.5)
 {
     global $tok;
-    if ($tok === null) { echo "SKIP: $label (tania-tokens.css not found)\n"; return; }
+    if ($tok === null) { echo "SKIP: $label (tlania-theme not found: set TLANIA_THEME_DIR or clone ../tlania-theme)\n"; return; }
     foreach (array('dark', 'light') as $theme) {
         $f = $tok[$theme][$fg] ?? null;
         foreach ($bgs as $bg) {
@@ -92,7 +100,7 @@ function contrast_check($label, $fg, $bgs, $min = 4.5)
         }
     }
 }
-$surfaces = array('--tl-surface', '--tl-surface-raised', '--tl-surface-overlay');
+$surfaces = array('--tl-surface', '--tl-surface-raised', '--tl-canvas');
 
 /* ---------- NUEVA-5 ---------- */
 $ai = file_get_contents("$root/asteriskinfo/page.asteriskinfo.php");
@@ -127,9 +135,9 @@ contrast_check('Add button text', '--tl-on-royal', array('--tl-royal'));
 $sf = file_get_contents("$root/superfecta/assets/css/superfecta.css");
 $x = preg_match('/\.xdisabled,\s*\.xdisabled a\s*\{([^}]*)\}/', $sf, $m) === 1 ? $m[1] : '';
 check('superfecta.css: disabled sources are not #999', $x !== '' && stripos($x, '#999') === false, trim($x));
-check('superfecta.css: disabled sources use --tl-text-3 with a legible fallback', preg_match('/color\s*:\s*var\(--tl-text-3,\s*#666\)\s*!important/', $x) === 1, trim($x));
+check('superfecta.css: disabled sources use --tl-text-muted with a legible fallback', preg_match('/color\s*:\s*var\(--tl-text-muted,\s*#666\)\s*!important/', $x) === 1, trim($x));
 check('fallback #666 on white >= 4.5:1', ratio('#666666', '#ffffff') >= 4.5);
-contrast_check('superfecta disabled source', '--tl-text-3', $surfaces);
+contrast_check('superfecta disabled source', '--tl-text-muted', $surfaces);
 
 /* ---------- REGRESIÓN-4 ---------- */
 $narrow = '';
