@@ -8,3 +8,6 @@ Las siluetas funcionales de los 65 iconos se derivan de **Font Awesome Free** (`
 - Modificaciones: recoloración, adaptación de tamaño, inclusión en los emblemas geométricos originales diseñados para TLANIA.
 
 Al distribuir o reutilizar estas imágenes SVG/PNG, conservar este archivo de atribución donde corresponda y verificar el cumplimiento de los términos de licencia. No se redistribuyen fuentes tipográficas.
+
+## Adaptación v4 — México Claro
+Se reutilizan los glifos del paquete v3 y se rediseñan los marcos, los colores y los tamaños internos. Se mantiene la atribución anterior.

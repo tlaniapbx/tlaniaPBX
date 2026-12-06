@@ -729,8 +729,9 @@ function daynight_hookGet_config($engine) {
 }
 
 /**
- * Value handed to form_action_bar(): that helper reads a falsy $extdisplay as "new item" and draws Reset instead
- * of Delete, but the first toggle has index 0. Return a non-empty key for every saved index and '' for a new item.
+ * Valor que se entrega a form_action_bar(). Esa función interpreta un $extdisplay falso como «elemento nuevo» y
+ * dibuja el botón Restablecer en lugar de Eliminar, pero el primer interruptor tiene el índice 0 y se consideraría
+ * falso. Por eso devuelve una clave no vacía para todo índice guardado y '' para un elemento nuevo.
  */
 function daynight_actionbar_key($extdisplay)
 {
