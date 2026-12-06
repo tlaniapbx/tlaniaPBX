@@ -15,4 +15,4 @@ TlaniaPBX es una interfaz gráfica totalmente modular para Asterisk, escrita en 
 ### Licencia
 [El código de este módulo se distribuye bajo GPLv3 o posterior](http://www.gnu.org/licenses/gpl-3.0.txt)
 ### Incidencias
-Por favor reporte los errores en https://github.com/tlaniapbx/tlania-distro/issues
+Por favor reporte los errores en https://github.com/tlaniapbx/tlaniaPBX/issues
