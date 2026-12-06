@@ -45,7 +45,7 @@ Commits citados como `repo hash`.
 **Seguridad y firewall**
 - Reglas nuevas antes del reject final; reglas SIP TCP/TLS en actualizaciones (`security 0a3f4a2`, `b76254f`, `cfcb831`).
 - Portknock: los scripts de root no abren bases de asterisk (`security 29790ee`); IPv4 detrás de PPP (`portknock e0efc48`, licencia GPLv3).
-- Cambio de contraseña de base de datos con vuelta atrás (`security 5216824`); hardware_detector sin seguir symlinks y DHCP solo-teléfonos cerrado (`system 41559d0`, `053557b`); acceso directo a tlaniaPBX bloqueado cuando está deshabilitado (`pbx 9253142`); invitaciones de Meet limitadas (`extras edf6f61`); contactos privados (`agenda 10f303c`).
+- Cambio de contraseña de base de datos con vuelta atrás (`security 5216824`); hardware_detector sin seguir symlinks y DHCP solo-teléfonos cerrado (`system 41559d0`, `053557b`); acceso directo a tlaniaPBX bloqueado cuando está deshabilitado (`pbx 9253142`); invitaciones de Meet limitadas (`extras edf6f61`; Meet se retiró después, EXT-001); contactos privados (`agenda 10f303c`).
 
 **Teléfonos (endpointconfig2)**
 - Grandstream actuales y GXP16xx detectados, `Referer` en su interfaz JSON, servidores de respaldo limpiados al aprovisionar (`f758733`, `21fecd6`, `79c6937`); sesión liberada durante los event streams (`fd142a7`).

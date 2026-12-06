@@ -1,4 +1,20 @@
 <?php /* $Id: page.trunks.php 1145 2006-03-14 19:53:20Z mheydon1973 $ */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: mask the PJSIP trunk secret input, fix the "Authentication disabled" msgid typo,
+ * name the PJSIP Settings field in its trunk name warning and show full trunk names in the list.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2004 Greg MacLellan (greg@mtechsolutions.ca)
+ * SPDX-FileCopyrightText: 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
+ * SPDX-FileCopyrightText: 2006-2014 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2020 Nicolas Gudino (nicolas@issabel.com)
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 // routing.php Copyright (C) 2004 Greg MacLellan (greg@mtechsolutions.ca)
 // Asterisk Management Portal Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
 // Copyright 2006-2014 Schmooze Com Inc.
@@ -437,18 +453,18 @@ foreach ($tresults as $tresult) {
     $extraclass = ($tresult['disabled'] == 'on')?'disabled':'';
     switch ($tresult['tech']) {
     case 'enum':
-        $label = substr($tresult['name'],0,15)." ENUM";
+        $label = $tresult['name']." ENUM";
         break;
     case 'dundi':
-        $label = substr($tresult['name'],0,15)." (DUNDi)";
+        $label = $tresult['name']." (DUNDi)";
         break;
     case 'iax2':
         $tresult['tech'] = 'iax';
     case 'zap':
     case 'dahdi':
-        $label = substr($tresult['name'],0,15);
+        $label = $tresult['name'];
         if (trim($label) == '') {
-            $label = sprintf(__('Channel %s'),substr($tresult['channelid'],0,15));
+            $label = sprintf(__('Channel %s'),$tresult['channelid']);
         }
         $label .= " (".$tresult['tech'].")";
         break;
@@ -456,9 +472,9 @@ foreach ($tresults as $tresult) {
     case 'iax':
     case 'custom':
     default:
-        $label = substr($tresult['name'],0,15);
+        $label = $tresult['name'];
         if (trim($label) == '') {
-            $label = substr($tresult['channelid'],0,15);
+            $label = $tresult['channelid'];
         }
         $label .= " (".$tresult['tech'].")";
         if ($tresult['tech'] == 'sip' && !$chan_sip_available) {
@@ -480,7 +496,7 @@ if (!$tech && !$extdisplay) {
 ?>
     <h2><?php echo __("Add a Trunk")?></h2>
 <?php
-    $baseURL   = $_SERVER['PHP_SELF'].'?display='.urlencode($display).'&';
+    $baseURL   = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display='.urlencode($display).'&';
     if ($chan_sip_available) {
         $trunks[] = array('url'=> $baseURL.'tech=SIP', 'tlabel' =>  __("Add SIP Trunk"));
     }
@@ -1174,7 +1190,7 @@ END;
  <a href=# class="info"><?php echo __("Secret")?><span><?php echo __("Authentication password for this trunk.")?></span></a>
 </td> 
 <td> 
-<input type="text" class="input" name="pjsip_secret" value="<?php echo htmlspecialchars($pjsip_secret) ?>" tabindex="<?php echo ++$tabindex;?>"/> 
+<input type="password" class="input" name="pjsip_secret" autocomplete="new-password" value="<?php echo htmlspecialchars($pjsip_secret) ?>" tabindex="<?php echo ++$tabindex;?>"/> 
 </td> 
 </tr>
 
@@ -1831,7 +1847,7 @@ $('#pjsip_authentication').on('change', function() {
 
 function enable_disable_auth(value) {
    if(value=='none') {
-       $('#pjsip_username').prop('disabled',true).attr('placeholder','<?php echo __('Authetication disabled'); ?>').val('');
+       $('#pjsip_username').prop('disabled',true).attr('placeholder','<?php echo __('Authentication disabled'); ?>').val('');
        $('#pjsip_registration').prop('disabled',true);
    } else if(value=='outbound') {
        $('#pjsip_username').val($('#pjsip_username').data('originalvalue'));
@@ -1990,6 +2006,7 @@ function trunkEdit_onsubmit(act) {
     var msgInvalidDialRules = "<?php echo __('Invalid Dial Rules'); ?>";
     var msgInvalidOutboundDialPrefix = "<?php echo __('The Outbound Dial Prefix contains non-standard characters. If these are intentional the press OK to continue.'); ?>";
     var msgInvalidTrunkName = "<?php echo __('Invalid Trunk Name entered'); ?>";
+    var msgInvalidPjsipTrunkName = "<?php echo __('Enter the trunk name in the PJSIP Settings section (it is the internal PJSIP name of the trunk)'); ?>";
     var msgInvalidChannelName = "<?php echo __('Invalid Custom Dial String entered'); ?>"; 
     var msgInvalidTrunkAndUserSame = "<?php echo __('Trunk Name and User Context cannot be set to the same value'); ?>";
     var msgConfirmBlankContext = "<?php echo __('User Context was left blank and User Details will not be saved!'); ?>";
@@ -2037,7 +2054,7 @@ function trunkEdit_onsubmit(act) {
     <?php } else if ($tech == "pjsip") { ?>
     defaultEmptyOK = true;
     if (isEmpty(theForm.channelid.value) || isWhitespace(theForm.channelid.value))
-        return warnInvalid(theForm.channelid, msgInvalidTrunkName);
+        return warnInvalid(theForm.channelid, msgInvalidPjsipTrunkName);
     <?php } ?>
 
 

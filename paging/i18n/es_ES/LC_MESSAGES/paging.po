@@ -46,7 +46,7 @@ msgid "Include"
 msgstr "Incluir"
 
 msgid "Default Group Inclusion"
-msgstr ""
+msgstr "Inclusión en el grupo predeterminado"
 
 msgid "Default Page Group"
 msgstr "Grupo de Voceo por defecto"
@@ -54,7 +54,7 @@ msgstr "Grupo de Voceo por defecto"
 msgid ""
 "You can include or exclude this extension/device from being part of the "
 "default page group when creating or editing."
-msgstr ""
+msgstr "Puede incluir o excluir esta extensión o dispositivo del grupo de voceo predeterminado al crearla o editarla."
 
 msgid "Intercom prefix"
 msgstr "Prefijo Intercomunicador"
@@ -66,7 +66,7 @@ msgid "User Intercom Disallow"
 msgstr "Denegar Intercomunicador a Usuario"
 
 msgid "Disabled"
-msgstr ""
+msgstr "Deshabilitado"
 
 msgid ""
 "This module is for specific phones that are capable of Paging or Intercom. "
@@ -164,22 +164,22 @@ msgid ""
 "the remote party. If ChanSpy is not supported on the device or otherwise "
 "fails, no page will get through. It probably does not make too much sense to "
 "choose duplex if using Whisper mode."
-msgstr ""
+msgstr "Si se elige Sí, no se comprobará si el dispositivo está en uso antes de vocearlo. Esto significa que las conversaciones pueden interrumpirse con un voceo (según cómo lo maneje el dispositivo). Es útil para grupos de voceo de «emergencia». La opción «Susurro» intentará usar la función ChanSpy en los canales SIP, de modo que el voceo se envíe al auricular del dispositivo sin que lo oiga la otra parte. Si el dispositivo no admite ChanSpy o falla por otro motivo, el voceo no llegará. Probablemente no tenga mucho sentido elegir dúplex si usa el modo Susurro."
 
 msgid "The Whisper mode is new and considered experimental."
 msgstr "El modo Susurro es considerado experimental."
 
 msgid "No"
-msgstr ""
+msgstr "No"
 
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "Whisper"
 msgstr "Susurro"
 
 msgid "Duplex"
-msgstr ""
+msgstr "Dúplex"
 
 msgid ""
 "Paging is typically one way for announcements only. Checking this will make "
@@ -196,22 +196,22 @@ msgid ""
 "extensions can be automatically added (or removed) from this group in the "
 "Extensions (or Devices) tab.<br />Making this group the default will uncheck "
 "the option from the current default group if specified."
-msgstr ""
+msgstr "Cada sistema PBX puede tener un solo grupo de voceo predeterminado. Si se especifica, las extensiones pueden agregarse (o quitarse) automáticamente de este grupo en la pestaña Extensiones (o Dispositivos).<br />Hacer predeterminado este grupo desmarcará la opción en el grupo predeterminado actual, si lo hay."
 
 msgid "Submit Changes"
 msgstr "Guardar Cambios"
 
 msgid "Please enter a valid Paging Extension"
-msgstr ""
+msgstr "Ingrese una extensión de voceo válida"
 
 msgid "Please select at least one extension"
-msgstr ""
+msgstr "Seleccione al menos una extensión"
 
 msgid " [DEFAULT]"
-msgstr ""
+msgstr " [PREDETERMINADO]"
 
 msgid "Page Group"
-msgstr ""
+msgstr "Grupo de voceo"
 
 msgid "Paging and Intercom"
 msgstr "Intercom y Voceo"
@@ -220,7 +220,7 @@ msgid "Paging And Intercom"
 msgstr "Intercom y Voceo"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "Allows creation of paging groups to make announcements using the speaker "
@@ -228,7 +228,7 @@ msgid ""
 "be used as a prefix to talk directly to one person, as well as optional "
 "feature codes to block/allow intercom calls to all users as well as blocking "
 "specific users or only allowing specific users."
-msgstr ""
+msgstr "Permite crear grupos de voceo para hacer anuncios por el altavoz integrado en la mayoría de los teléfonos SIP. \tTambién crea un código de función de intercomunicador que puede usarse como prefijo para hablar directamente con una persona, así como códigos de función opcionales para bloquear o permitir las llamadas de intercomunicador a todos los usuarios, o para bloquear o permitir solo a usuarios específicos."
 
 msgid "Overview"
 msgstr "Descripción"
@@ -325,3 +325,11 @@ msgstr "La extensión especificada no es válida"
 
 msgid "Paging and Intercom Users"
 msgstr "Usuarios de Intercom y Voceo"
+
+#: views/page_group.php
+msgid "unlimited"
+msgstr "ilimitado"
+
+#: views/rnav.php
+msgid "Page Group "
+msgstr "Grupo de voceo "

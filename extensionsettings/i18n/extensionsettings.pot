@@ -67,3 +67,6 @@ msgstr ""
 
 msgid "TlaniaPBX Extension Settings"
 msgstr ""
+
+msgid "There are no extensions yet."
+msgstr ""

@@ -251,7 +251,7 @@ s_backup() {
   CLEAN+=("for f in \$(comm -13 <(echo '$before') <(ls /var/www/backup | sort)); do case \$f in tlaniabackup-*) rm -f /var/www/backup/\$f;; esac; done")
   sumb=$(ck); echo "  before: ${sumb:0:200}..."
   req "backup: full backup (config files + every database)" 200 "$BR" --data "process=Process&option_url=backup&as_config_files=on&as_db=on&em_db=on&ep_db=on&ep_config_files=on&menus_permissions=on&calendar_db=on&address_db=on&conference_db=on&eop_db=on"
-  expect "backup: Backup Complete!" has 'Backup Complete!\|Respaldo Completado!'
+  expect "backup: Backup Complete!" has 'Backup Complete!\|Respaldo [Cc]ompletado!'
   BK=$(comm -13 <(echo "$before") <(ls /var/www/backup | sort) | head -1); echo "  file: $BK ($(stat -c %s /var/www/backup/$BK 2>/dev/null) bytes)"
   expect "backup: tar holds mysqldb_asterisk" sh -c "tar tf /var/www/backup/$BK | grep -q mysqldb_asterisk"
   tar tf /var/www/backup/$BK | grep -oE 'backup/[^/]+' | sort -u | head -20 | paste -sd' ' | sed 's/^/  tar: /'
@@ -431,8 +431,10 @@ s_panel() {
   echo "  geoip update: $(systemctl list-timers --all 2>/dev/null | grep -i geoip | awk '{print $NF}' | paste -sd' ') $(ls /etc/cron.*/*geo* 2>/dev/null | paste -sd' ')"
   /usr/sbin/tlania-helper fwconfig --isactivegeoip 2>&1 | head -2 | sed 's/^/  isactivegeoip: /'
   req "storage page" 200 "$(Ux storage)"; sed -n '/tlania_framework_webCommon/,$p' $OUT | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -E '/dev/|sd[a-z]|vd[a-z]|nvme' | head -3 | cut -c1-150 | sed 's/^/  /'
-  req "meet (extras) page" 200 "$(Ux meet)"
-  local m; for m in $(sqlite3 /var/www/db/menu.db "select id from menu where id like '%extra%' or id in ('meet','vtigercrm','a2billing','sugarcrm')" 2>/dev/null); do req "extras menu $m" "200|302" "$(Ux $m)"; done
+  # Tlania Meet se retiró de esta versión (EXT-001): su menú ya no debe existir
+  no_meet_menu() { command -v sqlite3 >/dev/null && [ -z "$(sqlite3 /var/www/db/menu.db "select id from menu where id='meet'")" ]; }
+  expect "meet menu retired (EXT-001)" no_meet_menu
+  local m; for m in $(sqlite3 /var/www/db/menu.db "select id from menu where id like '%extra%' or id in ('vtigercrm','a2billing','sugarcrm')" 2>/dev/null); do req "extras menu $m" "200|302" "$(Ux $m)"; done
 }
 
 ########################################################################## 11 recordings + MOH

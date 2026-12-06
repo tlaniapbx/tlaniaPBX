@@ -160,6 +160,10 @@ function userman_configpageload() {
 function userman_configprocess() {
 	$action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
 	$extension = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
+	// La barra de acciones envía action=delete al eliminar la extensión.
+	if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'users')) {
+		$action = 'del';
+	}
 	$userman = setup_userman();
 	//si se está enviando el formulario, actualiza la base de datos
 	switch ($action) {

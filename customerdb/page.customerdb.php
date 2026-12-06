@@ -152,7 +152,7 @@ else {
 
 }
 
-echo "<form name=\"addNew\" action=\"".$_SERVER['PHP_SELF']."\" method=\"post\" onsubmit=\"return addNew_onsubmit();\">";
+echo "<form name=\"addNew\" action=\"".htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')."\" method=\"post\" onsubmit=\"return addNew_onsubmit();\">";
 echo "<input type=hidden name=type value='tool'>\n";
 echo "<input type=hidden name=extdisplay value=\"".$esc($extdisplay)."\">\n";
 echo "<input type=hidden name=action value=\"";
@@ -207,7 +207,11 @@ echo "<a href=\"#\" class=\"info\">".__("State")."\n";
 echo "<span>".__("State (REQUIRED)")."</span></a>\n";
 echo "</td><td>\n";
 $state=($extdisplay ? $state : "N/A");
-$states = array('N/A','AL', 'AK', 'AR', 'AZ', 'CA', 'CO', 'CT', 'DC', 'DE', 'FL', 'GA', 'HI', 'IA', 'ID', 'IL', 'IN', 'KS', 'KY', 'LA', 'MA','MD', 'ME', 'MI', 'MN', 'MO', 'MS', 'MT', 'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'OR', 'PA', 'PR', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VA', 'VT', 'WA', 'WV', 'WI', 'WY', 'TAS', 'VIC', 'NSW', 'ACT', 'QLD', 'NT', 'SA'); 
+// Primero los 32 estados de México (códigos ISO 3166-2:MX); los de EE. UU. y Australia se conservan para los registros existentes
+$states = array('N/A',
+	'AGU', 'BCN', 'BCS', 'CAM', 'CHP', 'CHH', 'CMX', 'COA', 'COL', 'DUR', 'GUA', 'GRO', 'HID', 'JAL', 'MEX', 'MIC',
+	'MOR', 'NAY', 'NLE', 'OAX', 'PUE', 'QUE', 'ROO', 'SLP', 'SIN', 'SON', 'TAB', 'TAM', 'TLA', 'VER', 'YUC', 'ZAC',
+	'AL', 'AK', 'AR', 'AZ', 'CA', 'CO', 'CT', 'DC', 'DE', 'FL', 'GA', 'HI', 'IA', 'ID', 'IL', 'IN', 'KS', 'KY', 'LA', 'MA','MD', 'ME', 'MI', 'MN', 'MO', 'MS', 'MT', 'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'OR', 'PA', 'PR', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VA', 'VT', 'WA', 'WV', 'WI', 'WY', 'TAS', 'VIC', 'NSW', 'ACT', 'QLD', 'NT', 'SA'); 
 echo "&nbsp;&nbsp;<select name=\"state\" tabindex=".++$tabindex.">\n";
 foreach ($states as $s){
 	echo "<option value=\"".$esc($s)."\"";
@@ -315,7 +319,7 @@ echo "<input name=\"password\" value=\"".$esc($password)."\" tabindex=".++$tabin
 echo "</td></tr>\n";
 
 ?>
-<tr><td></td><td><input type=submit Value="Submit Changes" tabindex="<?php echo ++$tabindex;?>"></td></tr></table>
+<tr><td></td><td><input type=submit Value="<?php echo __('Submit Changes'); ?>" tabindex="<?php echo ++$tabindex;?>"></td></tr></table>
 
 <script language="javascript">
 var cform = document.addNew;

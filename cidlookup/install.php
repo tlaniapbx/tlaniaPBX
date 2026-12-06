@@ -187,3 +187,13 @@ if (!$db->getAll('SHOW COLUMNS FROM cidlookup WHERE FIELD = "mysql_charset"')) {
 	out("Adding MySQL charset field");
 	sql('ALTER TABLE cidlookup ADD mysql_charset varchar(30) default NULL AFTER mysql_password');
 }
+
+// Inicio: limpieza de filas huérfanas
+// Antes de esta versión, eliminar una ruta entrante desde la barra de acciones (action=delete) no
+// borraba la configuración que guarda este módulo. Se borran solo las filas cuya ruta ya no existe
+// (NULL y '' cuentan como iguales); si la tabla de rutas no existe, la consulta falla y no se borra nada,
+// y si está vacía (p. ej. durante una restauración) tampoco se borra nada.
+$db->query("DELETE FROM cidlookup_incoming WHERE EXISTS (SELECT 1 FROM incoming) AND NOT EXISTS (SELECT 1 FROM incoming i"
+	." WHERE COALESCE(i.extension, '') = COALESCE(cidlookup_incoming.extension, '')"
+	." AND COALESCE(i.cidnum, '') = COALESCE(cidlookup_incoming.cidnum, ''))");
+// Fin: limpieza de filas huérfanas

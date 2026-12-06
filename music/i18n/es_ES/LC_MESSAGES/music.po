@@ -43,18 +43,18 @@ msgid "Music on Hold"
 msgstr "Música en espera"
 
 msgid "Settings"
-msgstr ""
+msgstr "Configuración"
 
 msgid ""
 "Uploading and management of sound files (wav, mp3) to be used for on-hold "
 "music."
-msgstr ""
+msgstr "Carga y administración de archivos de sonido (wav, mp3) para la música en espera."
 
 msgid "Convert Music Files to WAV"
 msgstr "Convertir archivos de música a WAV"
 
 msgid "System Setup"
-msgstr ""
+msgstr "Configuración del sistema"
 
 msgid ""
 "When set to false, the MP3 files can be loaded and WAV files converted to "
@@ -62,7 +62,7 @@ msgid ""
 "loaded as well as sox and will convert MP3 files to WAV. This is highly "
 "recommended as MP3 files heavily tax the system and can cause instability on "
 "a busy phone system"
-msgstr "Cuando se establece en false, los archivos MP3 pueden ser cargados y los archivos WAV convertidos a MP3 en el módulo MoH. El comportamiento por defecto de true asume que tienes mpg123 cargado así como sox y convertirá los archivos MP3 a WAV. Esto es muy recomendable ya que los archivos MP3 sobrecargan el sistema y pueden causar inestabilidad en un sistema telefónico ocupado."
+msgstr "Cuando se establece en false, los archivos MP3 pueden ser cargados y los archivos WAV convertidos a MP3 en el módulo MoH. El comportamiento por defecto de true asume que tiene mpg123 cargado así como sox y convertirá los archivos MP3 a WAV. Esto es muy recomendable ya que los archivos MP3 sobrecargan el sistema y pueden causar inestabilidad en un sistema telefónico ocupado."
 
 msgid "Add Music on Hold Category"
 msgstr "Añadir categoría de música en espera"
@@ -272,3 +272,23 @@ msgstr "Escoja un archivo..."
 
 msgid "Music Files"
 msgstr "Archivos de Música"
+
+#: page.music.php
+msgid "No file specified"
+msgstr "No se especificó ningún archivo"
+
+#: page.music.php
+msgid "You are trying to use an invalid character."
+msgstr "Está intentando usar un carácter no válido."
+
+#: page.music.php
+msgid "Could not delete file"
+msgstr "No se pudo eliminar el archivo"
+
+#: page.music.php
+msgid "Invalid file name"
+msgstr "Nombre de archivo no válido"
+
+#: page.music.php
+msgid "Only letters, numbers, spaces, dots, dashes and underscores are allowed"
+msgstr "Solo se permiten letras, números, espacios, puntos, guiones y guiones bajos"

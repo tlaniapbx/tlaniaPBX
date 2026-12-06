@@ -444,8 +444,8 @@ global $currentcomponent;
 //este es el trabajo pesado de mostrar la página admin
 function customcontexts_customcontextsadmin_configpageload() {
     global $currentcomponent;
-    $contexterr = 'Class may not be left blank and must contain only letters, numbers and a few select characters!';
-    $descerr = 'Description must be alpha-numeric, and may not be left blank';
+    $contexterr = __('Class may not be left blank and must contain only letters, numbers and a few select characters!');
+    $descerr = __('Description must be alpha-numeric, and may not be left blank');
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     $action= isset($_REQUEST['action'])?$_REQUEST['action']:null;
     if ($action == 'del') {
@@ -463,7 +463,7 @@ function customcontexts_customcontextsadmin_configpageload() {
         }    else {
             $savedcontext = customcontexts_customcontextsadmin_get($extdisplay);
             $context = $savedcontext[0];
-            $description = $savedcontext[1];
+            $description = __((string)$savedcontext[1]);   // las clases de fábrica se guardan en inglés al instalar
             $locked = $savedcontext[2];
             $currentcomponent->addguielem('_top', new gui_hidden('extdisplay', $extdisplay));
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Edit Class").": $description", false), 0);
@@ -607,8 +607,8 @@ function customcontexts_customcontexts_configpageinit($dispnum) {
 //renderizar realmente la página de contextos personalizados
 function customcontexts_customcontexts_configpageload() {
 global $currentcomponent;
-    $contexterr = 'Class may not be left blank and must contain only letters, numbers and a few select characters!';
-    $descerr = 'Description must be alpha-numeric, and may not be left blank';
+    $contexterr = __('Class may not be left blank and must contain only letters, numbers and a few select characters!');
+    $descerr = __('Description must be alpha-numeric, and may not be left blank');
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     $action= isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $showsort = isset($_REQUEST['showsort'])?$_REQUEST['showsort']:null;
@@ -623,7 +623,7 @@ global $currentcomponent;
         //$query = ($_SERVER['QUERY_STRING'])?$_SERVER['QUERY_STRING']:'type=setup&display=customcontexts&extdisplay='.$extdisplay;
         $query = 'type=setup&display=customcontexts&extdisplay='.$extdisplay;
         $delURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=del';
-        $dupURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=dup';
+        $dupURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'.$query.'&action=dup';
         $info = __('Class of service name. It will be available in your dialplan. These classes of service can be used as a context for a device/extension to allow them limited access to your dialplan.');
         if (!$extdisplay) {
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Add Class"), false), 0);
@@ -660,7 +660,7 @@ global $currentcomponent;
             //$sortURL = $_SERVER['PHP_SELF'].'?'.$query.'&showsort=0';
             //$currentcomponent->addguielem('_top', new gui_link('showsort', "Hide Sort Option", $sortURL, true, false), 0);
             } else {
-                $sortURL = $_SERVER['PHP_SELF'].'?'.$query.'&showsort=1';
+                $sortURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'.$query.'&showsort=1';
                 $currentcomponent->addguielem('_top', new gui_link('showsort', "Show Sort Option", $sortURL, true, false), 0);
             }
             $currentcomponent->addguielem('Class', new gui_textbox('newcontext', $extdisplay, __('Class'), $info, 'isWhitespace() || !isFilename()', $contexterr, false), 2);

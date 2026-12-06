@@ -1,7 +1,19 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24; security and SQL fixes; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 /* $Id */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //    Copyright 2013 Schmooze Com Inc.
 //
 function fax_getdest($exten) {
@@ -150,6 +162,10 @@ function fax_configprocess() {
     $faxenabled    = isset($_REQUEST['faxenabled'])?$_REQUEST['faxenabled']:null;
     $faxemail    = isset($_REQUEST['faxemail'])?$_REQUEST['faxemail']:null;
     $faxattachformat= isset($_REQUEST['faxattachformat'])?$_REQUEST['faxattachformat']:null;
+    // La barra de acciones envía action=delete al eliminar la extensión.
+    if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'users')) {
+        $action = 'del';
+    }
     switch ($action) {
         case 'edit':
             fax_save_user($ext,$faxenabled,$faxemail,$faxattachformat);
@@ -172,7 +188,7 @@ function fax_delete_incoming($extdisplay){
     global $db;
     $opts        = explode('/', $extdisplay);
     $extension    = $opts['0'];
-    $cidnum        = $opts['1']; //establece las variables
+    $cidnum        = isset($opts['1']) ? $opts['1'] : ''; //establece las variables
     sql("DELETE FROM fax_incoming WHERE cidnum = '"
         . $db->escapeSimple($cidnum)
         . "' and extension = '"
@@ -742,8 +758,10 @@ function fax_hookProcess_core(){
       $enabled=isset($_REQUEST['faxenabled'])?$_REQUEST['faxenabled']:'false';
       $detection=isset($_REQUEST['faxdetection'])?$_REQUEST['faxdetection']:'';
       $detectionwait=isset($_REQUEST['faxdetectionwait'])?$_REQUEST['faxdetectionwait']:'';
-      $dest=(isset($_REQUEST['gotoFAX'])?$_REQUEST['gotoFAX'].'FAX':null);
-      $dest=isset($_REQUEST[$dest])?$_REQUEST[$dest]:'';
+      // drawselects() ya agrega el índice «FAX» al valor de gotoFAX y al nombre del selector hijo:
+      // el destino llega en $_REQUEST[$_REQUEST['gotoFAX']], como goto0 en los demás módulos.
+      $dest=isset($_REQUEST['gotoFAX'])?$_REQUEST['gotoFAX']:null;
+      $dest=(is_string($dest) && isset($_REQUEST[$dest]))?$_REQUEST[$dest]:'';
     if ($enabled != 'legacy') {
       $legacy_email = null;
     } else {

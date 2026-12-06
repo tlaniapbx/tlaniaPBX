@@ -4467,7 +4467,7 @@ msgid "Expiration"
 msgstr "Expiração"
 
 msgid "Qualify Frequency"
-msgstr "Qualificação Frecunecia"
+msgstr "Frequência Qualify"
 
 msgid "Symmetric RTP"
 msgstr "RTP Simétrico"

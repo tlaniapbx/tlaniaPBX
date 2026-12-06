@@ -73,7 +73,7 @@ msgid ""
 msgstr "El nombre descriptivo para esta instancia de Escribir en Queue Log. Por ejemplo 'Encuesta'"
 
 msgid "Uniqueid"
-msgstr ""
+msgstr "Identificador único"
 
 msgid "The uniqueid field for the queue log entry"
 msgstr "El campo uniqueid en la entrada de queue_log"

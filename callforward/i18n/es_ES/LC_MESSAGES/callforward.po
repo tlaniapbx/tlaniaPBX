@@ -29,7 +29,7 @@ msgid "Call Forward"
 msgstr "Desvío de llamada"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid "Provides callforward featurecodes"
 msgstr "Provee códigos de funcionalidad para desvío de llamadas"

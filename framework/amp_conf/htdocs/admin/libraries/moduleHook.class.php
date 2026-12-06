@@ -19,11 +19,17 @@ class moduleHook {
 			// p. ej.: findme_hook_extensions()
 			$funct = $this_module['rawname'] . '_hook_' . $target_module;
 			if( function_exists( $funct ) ) {
-			  // recordar quién instaló hooks; necesitamos
-			  // saberlo para procesar las variables del formulario
-			  $this->arrHooks[] = $this_module['rawname'];
         $our_hooks[$this_module['rawname']] = $funct;
       }
+    }
+    // $active_modules sigue el orden de readdir() sobre admin/modules, que cambia
+    // de una instalación a otra: se ordenan los hooks por nombre del módulo para
+    // que las secciones del formulario salgan siempre en el mismo orden.
+    ksort($our_hooks, SORT_STRING);
+    // recordar quién instaló hooks; necesitamos
+    // saberlo para procesar las variables del formulario
+    foreach (array_keys($our_hooks) as $thismod) {
+      $this->arrHooks[] = $thismod;
     }
     foreach($our_hooks as $thismod => $funct) {
 			modgettext::push_textdomain($thismod);

@@ -2,7 +2,7 @@
 
 $html = '<div class="content">';
 $html .= heading(__('Restore'), 2);
-$html .= form_open($_SERVER['REQUEST_URI'], array('id' => 'files_browes_frm', 'class'=>'mx-2'));
+$html .= form_open(htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8'), array('id' => 'files_browes_frm', 'class'=>'mx-2'));
 $html .= form_hidden('action', 'restore');
 $table = new CI_Table;
 //archivos

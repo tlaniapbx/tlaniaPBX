@@ -273,7 +273,8 @@ class superfecta_multi extends superfecta_base {
             $this->DebugPrint("Parent waited " . number_format(($loop_cur_time - $loop_start_time), 4) . " seconds for children's results.");
         }
         if ($first_caller_id) {
-            $this->DebugPrint("Winning CNAM child source " . $winning_child_id . ":" . $winning_source . ", with: " . $first_caller_id);
+            // el nombre viene de la fuente; queda en ISO-8859-1 tras _utf8_decode(): se escapa para la página web
+            $this->DebugPrint("Winning CNAM child source " . $winning_child_id . ":" . $winning_source . ", with: " . htmlspecialchars($first_caller_id, ENT_QUOTES, 'ISO-8859-1'));
         }
         if ($spam_text) {
             $this->DebugPrint("Winning SPAM child source " . $spam_child_id . ":" . $spam_source);
@@ -320,7 +321,8 @@ class superfecta_multi extends superfecta_base {
                     $this->caller_id_array[$this->multifecta_id] = $caller_id;
                 }
                 if (($this->first_caller_id == '') && ($caller_id != '')) {
-                    $this->DebugPrint("<br/>Returned Result was: " . $caller_id);
+                    // el nombre viene de la fuente; queda en ISO-8859-1 tras _utf8_decode(): se escapa para la página web
+                    $this->DebugPrint("<br/>Returned Result was: " . htmlspecialchars($caller_id, ENT_QUOTES, 'ISO-8859-1'));
                     $this->DebugPrint("Execution time: " . number_format(($this->mctime_float() - $start_time), 4) . " seconds.");
                 }
                 $end_time_whole = $this->mctime_float();

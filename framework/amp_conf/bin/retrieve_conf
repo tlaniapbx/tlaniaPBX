@@ -787,6 +787,9 @@ $ext->add('from-internal-additional', 'h', '', new ext_hangup(''));
 $ext->add('from-internal-noxfer-additional', 'h', '', new ext_hangup(''));
 //echo $ext->get_filename();
 //echo $ext->generateConf();
+// lo que ya define extensions_override_tlaniapbx.conf (p. ej. [macro-hangupcall] de tlania-pbx) no se
+// vuelve a generar: Asterisk usaría la primera definición y avisaría en cada recarga
+$ext->loadOverrides($asterisk_conf['astetcdir']);
 write_file($ext->get_filename(),$ext->generateConf());
 
 // ahora escribimos nuestros archivos conf para los módulos;

@@ -1,3 +1,18 @@
+tlaniapbx (2.12.0.51) trixie; urgency=medium
+
+  * Move the tts and digium_phones modules, which contain GPL-2.0-only
+    files, out of tlaniapbx into the optional packages tlaniapbx-module-tts
+    and tlaniapbx-module-digium-phones (UL-058, decision D3). Neither
+    tlaniapbx nor the tlania metapackage installs them; tlaniapbx only
+    suggests them. install_amp installs tts once when its package is present
+    (recorded in admin.pkg_optional_mods). A PBX upgraded without the
+    optional package keeps the module it had deployed, without further
+    updates.
+  * The recordings page no longer loads the tts module by itself: text to
+    speech generation is offered only when the tts module is active.
+
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Fri, 04 Dec 2026 21:00:00 -0600
+
 tlaniapbx (2.12.0.50) trixie; urgency=medium
 
   * Include the web interface repairs found in the alpha.4 test pass (see the

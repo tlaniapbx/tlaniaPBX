@@ -75,7 +75,7 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
             </td>
             <td>
                 <select id="sourcetype" name="sourcetype" tabindex="<?php echo ++$tabindex;?>" class='componentSelect'>
-                    <!--option value="opencnam" <?php echo ($thisItem['sourcetype'] == 'opencnam' ? 'selected' : '')?>><?php echo __("OpenCNAM")?></option-->
+                    <option value="opencnam" <?php echo ($thisItem['sourcetype'] == 'opencnam' ? 'selected' : '')?>><?php echo __("OpenCNAM")?></option>
                     <option value="internal" <?php echo ($thisItem['sourcetype'] == 'internal' ? 'selected' : '')?>><?php echo __("Internal")?></option>
                     <option value="enum" <?php echo ($thisItem['sourcetype'] == 'enum' ? 'selected' : '')?>>ENUM</option>
                     <option value="http" <?php echo ($thisItem['sourcetype'] == 'http' ? 'selected' : '')?>>HTTP</option>
@@ -113,8 +113,8 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
             <td colspan="2">
                 <div>
                     <h5><?php echo __("OpenCNAM") ?></h5>
-                    <p class='notification is-info is-light'><b><?php echo __('NOTE:');?></b> <?php echo __("OpenCNAM's Hobbyist Tier (default) only allows you to do 60 cached CallerID lookups per hour. If you get more than 60 incoming calls per hour, or want real-time CallerID information (more accurate), you should use the Professional Tier.");?></p>
-                    <p class='notification is-info is-light'><?php echo __("If you'd like to create an OpenCNAM Professional Tier account, you can do so on their website: <a href='https://www.opencnam.com/register' target='_blank'>https://www.opencnam.com/register</a>");?></p>
+                    <p class='notification is-info is-light'><b><?php echo __('NOTE:');?></b> <?php echo __("OpenCNAM is an external paid service, now run by Neustar (TransUnion). Enter the Account SID and Auth Token of your account: without them the service usually rejects the lookup. Each lookup waits at most 3 seconds, so a slow service does not hold the call for long.");?></p>
+                    <p class='notification is-info is-light'><?php echo __("To get an OpenCNAM account, contact the provider: <a href='https://www.opencnam.com/' target='_blank' rel='noopener'>https://www.opencnam.com/</a>");?></p>
                     <table class='table is-borderless is-narrow notfixed'>
                         <tr>
                             <td width="50%">

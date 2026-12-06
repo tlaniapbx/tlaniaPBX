@@ -147,7 +147,7 @@ drawListMenu($groups, $type, $display, $extdisplay);
 <?php
     if (isset($thisItem['time']) && $thisItem['time'] != '') {
 
-        $grpURL = $_SERVER['PHP_SELF'].'?display=timegroups&extdisplay='.$thisItem['time'];
+        $grpURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=timegroups&extdisplay='.$thisItem['time'];
         $tlabel = __("Goto Current Time Group");
         $label = "<a href='$grpURL' tabindex=".++$tabindex." class='button is-small is-rounded'> <span class='icon is-small'><i class='fa fa-clock-o'></i></span><span>$tlabel</span></a>";
 ?>

@@ -39,64 +39,76 @@ msgstr ""
 msgid "Backup & Restore"
 msgstr "Copias de seguridad"
 
+#: module.xml (menú)
+msgid "Backup & Restore - Servers"
+msgstr "Copias de seguridad - Servidores"
+
+#: module.xml (menú)
+msgid "Backup & Restore - Templates"
+msgstr "Copias de seguridad - Plantillas"
+
+#: module.xml (menú)
+msgid "Backup & Restore - Restore"
+msgstr "Copias de seguridad - Restaurar"
+
 msgid "Admin"
-msgstr ""
+msgstr "Administración"
 
 msgid "Backup & Restore for your TlaniaPBX environment"
-msgstr ""
+msgstr "Copia de seguridad y restauración de su entorno TlaniaPBX"
 
 msgid "Can not create backup tables"
-msgstr ""
+msgstr "No se pueden crear las tablas de copias de seguridad"
 
 msgid "Can't check for Backup table"
-msgstr ""
+msgstr "No se puede comprobar la tabla de copias de seguridad"
 
 msgid ""
 "ERROR: failed to migrate from old \"Backup\" table to new \"backup\" table"
-msgstr ""
+msgstr "ERROR: no se pudo migrar la tabla antigua \"Backup\" a la nueva tabla \"backup\""
 
 msgid "This error can result from a previous incomplete/failed install of"
-msgstr ""
+msgstr "Este error puede deberse a una instalación anterior incompleta o fallida de"
 
 msgid "this module. You should probably uninstall and reinstall this module"
-msgstr ""
+msgstr "este módulo. Probablemente deba desinstalar y volver a instalar este módulo;"
 
 msgid ""
 "doing so will result in a loss of all your backup settings though previous"
-msgstr ""
+msgstr "al hacerlo perderá toda la configuración de las copias de seguridad, aunque los datos"
 
 msgid "backup data will be preserved."
-msgstr ""
+msgstr "de las copias de seguridad anteriores se conservarán."
 
 msgid "Failure Message:"
-msgstr ""
+msgstr "Mensaje de error:"
 
 msgid "Can not migrate Backup table"
-msgstr ""
+msgstr "No se puede migrar la tabla de copias de seguridad"
 
 msgid "Backup migration completed"
-msgstr ""
+msgstr "Migración de las copias de seguridad completada"
 
 msgid "Nothing to migrate"
 msgstr "Nada que restaurar"
 
 msgid "ERROR: Failed to remove old \"Backup\" table. You should uninstall"
-msgstr ""
+msgstr "ERROR: no se pudo eliminar la tabla antigua \"Backup\". Debe desinstalar"
 
 msgid "and then re-install this module. Settings will be lost but old"
-msgstr ""
+msgstr "y volver a instalar este módulo. Se perderá la configuración, pero los datos"
 
 msgid "backup data will be retained."
-msgstr ""
+msgstr "de las copias de seguridad antiguas se conservarán."
 
 msgid "Old Backup table removed"
-msgstr ""
+msgstr "Se eliminó la tabla antigua de copias de seguridad"
 
 msgid "Replacing ampbackup.pl in db.."
-msgstr ""
+msgstr "Reemplazando ampbackup.pl en la base de datos.."
 
 msgid "an error has occurred, update not done"
-msgstr ""
+msgstr "se produjo un error; no se realizó la actualización"
 
 msgid "ok"
 msgstr "ok"
@@ -111,71 +123,71 @@ msgid "failed"
 msgstr "falló"
 
 msgid "Migrating backup table..."
-msgstr ""
+msgstr "Migrando la tabla de copias de seguridad..."
 
 msgid "WARNING: backup table not migrated"
-msgstr ""
+msgstr "ADVERTENCIA: la tabla de copias de seguridad no se migró"
 
 msgid "Successfully migrated backup table!"
-msgstr ""
+msgstr "¡La tabla de copias de seguridad se migró correctamente!"
 
 msgid "Creating backups directory.."
-msgstr ""
+msgstr "Creando el directorio de copias de seguridad.."
 
 #, php-format
 msgid "WARNING: failed to create backup directory: %s"
-msgstr ""
+msgstr "ADVERTENCIA: no se pudo crear el directorio de copias de seguridad: %s"
 
 msgid "Location of backups pre 2.10"
-msgstr ""
+msgstr "Ubicación de las copias de seguridad anteriores a la versión 2.10"
 
 msgid "Storage location for backups"
-msgstr ""
+msgstr "Ubicación de almacenamiento de las copias de seguridad"
 
 msgid "PBX config server, generally a local database server"
-msgstr ""
+msgstr "Servidor de configuración de la PBX, por lo general un servidor de base de datos local"
 
 msgid "CDR server, generally a local database server"
-msgstr ""
+msgstr "Servidor de CDR, por lo general un servidor de base de datos local"
 
 msgid "added default backup servers"
-msgstr ""
+msgstr "se agregaron los servidores de copia de seguridad predeterminados"
 
 msgid "A full backup of core settings and web files"
-msgstr ""
+msgstr "Copia de seguridad completa de la configuración principal y de los archivos web"
 
 msgid "All system audio - including IVR prompts and Music On Hold. DOES NOT BACKUP VOICEMAIL"
 msgstr "Todo el audio del sistema, incluidas las indicaciones de IVR y Música en espera. NO HACE RESPALDO DEL CORREO DE VOZ"
 
 msgid " DOES NOT BACKUP VOICEMAIL"
-msgstr ""
+msgstr " NO RESPALDA EL CORREO DE VOZ"
 
 msgid "Doesn't backup Backup's settings so that they dont get restored"
-msgstr ""
+msgstr "No respalda la configuración del módulo de copias de seguridad, para que no se restaure"
 
 msgid "added default backup templates"
-msgstr ""
+msgstr "se agregaron las plantillas de copia de seguridad predeterminadas"
 
 msgid "MIGRATED"
-msgstr ""
+msgstr "MIGRADO"
 
 msgid "migrated backup"
-msgstr ""
+msgstr "copia de seguridad migrada"
 
 msgid "Migrated FTP server for backup "
-msgstr ""
+msgstr "Servidor FTP migrado para la copia de seguridad "
 
 msgid "Migrated SSH server for backup "
-msgstr ""
+msgstr "Servidor SSH migrado para la copia de seguridad "
 
 msgid "Migrated EMAIL server for backup "
-msgstr ""
+msgstr "Servidor de correo electrónico migrado para la copia de seguridad "
 
 msgid "Migrated remote SSH server for backup "
-msgstr ""
+msgstr "Servidor SSH remoto migrado para la copia de seguridad "
 
 msgid "Default backup; automatically installed"
-msgstr ""
+msgstr "Copia de seguridad predeterminada; se instaló automáticamente"
 
 msgid "Delete"
 msgstr "Eliminar"

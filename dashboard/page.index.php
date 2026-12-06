@@ -108,21 +108,24 @@ function draw_graph($text, $real_units, $val, $total = 100, $classes = null, $sh
 }
 
 function draw_status_box($text, $status, $tooltip = false, $total_width = 190) {
+    // Las palabras de estado se traducen solo con el catálogo del panel: __() toma una
+    // traducción igual al msgid («OK» → «OK») como pendiente y recurre a amp.po, donde
+    // «OK» es el botón «Aceptar».
     switch ($status) {
         case "ok":
-            $status_text = __("OK");
+            $status_text = _gettext("OK");
             $class = "graphok";
         break;
         case "warn":
-            $status_text = __("Warn");
+            $status_text = _gettext("Warn");
             $class = "graphwarn";
         break;
         case "error":
-            $status_text = __("ERROR");
+            $status_text = _gettext("ERROR");
             $class = "grapherror";
         break;
         case "disabled":
-            $status_text = __("Disabled");
+            $status_text = _gettext("Disabled");
             $class = "";
         break;
     }
@@ -377,6 +380,11 @@ function show_procinfo() {
     return $out;
 }
 
+// Fecha y hora de una notificación en la zona horaria configurada en PHP (la del sistema), no en UTC.
+function dashboard_notice_date($timestamp) {
+    return date("Y-m-d H:i:s", (int)$timestamp);
+}
+
 function show_syslog(&$md5_checksum) {
     global $db;
     $out = '';
@@ -425,7 +433,7 @@ function show_syslog(&$md5_checksum) {
         $out .= '<ul>';
         foreach ($items as $item) {
 
-            $printdate = gmdate("Y-m-d H:i:s",$item['timestamp']);
+            $printdate = dashboard_notice_date($item['timestamp']);
 
             $checksum .= $item['module'].$item['id']; // checksum, por lo que solo se actualiza en la página si esto cambió
     
@@ -443,7 +451,7 @@ function show_syslog(&$md5_checksum) {
             $out .= '<span data-tooltip="'.__($notify_descriptions[$item['level']]).'" title="'.__($notify_descriptions[$item['level']]).'" class="has-tooltip-right">';
             $out .= '<i class="mr-2 fa '.$notify_icons[$item['level']].'"></i></span>';
             $out .= '<span class="mr-2">'.$printdate.'</span>';
-            $out .= $item['display_text'].'';
+            $out .= notification_text_html($item['display_text']).'';
             $out .= '</h4>';
             $out .= "\n";
             $out .= '<div class="notification_buttons">';
@@ -463,7 +471,7 @@ function show_syslog(&$md5_checksum) {
             $out .= '</div>';
             $out .= "\n";
             $out .= '<div class="syslog_detail px-3">';
-            $out .= nl2br($item['extended_text']);
+            $out .= nl2br(notification_text_html($item['extended_text']));
             $out .= '<br/><span>'.sprintf(__('Added %s ago'), time_string(time() - $item['timestamp'])).'<br/>'.
                     '('.$item['module'].'.'.$item['id'].')</span>';
             $out .= '</div>';
@@ -583,7 +591,7 @@ if (!$quietmode) {
     function updateInfo() {
         $.ajax({
             type: 'GET',
-            url: "<?php echo $_SERVER["PHP_SELF"]; ?>?type=tool&display=<?php echo $module_page; ?>&quietmode=1&info=info&restrictmods=core/dashboard",
+            url: <?php echo json_encode($_SERVER["PHP_SELF"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); ?> + "?type=tool&display=<?php echo $module_page; ?>&quietmode=1&info=info&restrictmods=core/dashboard",
             dataType: 'json',
             success: function(data) {
                 $('#procinfo').html(data.procinfo);
@@ -615,7 +623,7 @@ if (!$quietmode) {
     function updateStats() {
         $.ajax({
             type: 'GET',
-            url: "<?php echo $_SERVER["PHP_SELF"]; ?>?type=tool&display=<?php echo $module_page; ?>&quietmode=1&info=stats&restrictmods=core/dashboard",
+            url: <?php echo json_encode($_SERVER["PHP_SELF"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); ?> + "?type=tool&display=<?php echo $module_page; ?>&quietmode=1&info=stats&restrictmods=core/dashboard",
             dataType: 'json',
             success: function(data) {
                 $('#sysstats').html(data.sysstats);
@@ -632,7 +640,7 @@ if (!$quietmode) {
 
     function changeSyslog(showall) {
         $('#syslog_button').text('<?php echo __('loading...'); ?>');
-        $('#syslog').load("<?php echo $_SERVER["PHP_SELF"]; ?>?type=tool&display=<?php echo $module_page; ?>&quietmode=1&restrictmods=core/dashboard&info=syslog&showall="+showall,{}, function() {
+        $('#syslog').load(<?php echo json_encode($_SERVER["PHP_SELF"], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE); ?> + "?type=tool&display=<?php echo $module_page; ?>&quietmode=1&restrictmods=core/dashboard&info=syslog&showall="+showall,{}, function() {
             makeSyslogClickable();
         });
     }

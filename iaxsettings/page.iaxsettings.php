@@ -198,7 +198,7 @@ echo '</ul>';
       <table width="100%">
         <tr>
           <td>
-<?php echo ipbx_radio('codecpriority',array(array('value'=>'host','text'=>'host'),array('value'=>'caller','text'=>'caller'),array('value'=>'disabled','text'=>'disabled'),array('value'=>'regonly','text'=>'regonly')),$codecpriority,false); ?>
+<?php echo ipbx_radio('codecpriority',array(array('value'=>'host','text'=>__('host').' (host)'),array('value'=>'caller','text'=>__('caller').' (caller)'),array('value'=>'disabled','text'=>__('disabled').' (disabled)'),array('value'=>'regonly','text'=>__('regonly').' (regonly)')),$codecpriority,false); ?>
           </td>
         </tr>
       </table>

@@ -1,6 +1,18 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24; security and SQL fixes; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2006-2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //    Copyright 2006-2013 Schmooze Com Inc.
 //
 
@@ -736,6 +748,10 @@ function voicemail_configprocess() {
     extract($_REQUEST);
     $action = isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
+    // La barra de acciones envía action=delete al eliminar la extensión.
+    if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'users')) {
+        $action = 'del';
+    }
     
     //si se envía el formulario, actualizar la base de datos
     switch ($action) {
@@ -796,9 +812,15 @@ function voicemail_mailbox_remove($mbox) {
 
     foreach ($vmcontexts as $vmcontext) {
         if(isset($uservm[$vmcontext][$mbox])){
+            // Tlania: se llama en cada borrado de extensión; la ruta va escapada para el shell y un
+            // nombre vacío, con «/» o que empiece con «.» nunca se borra
+            if ((string)$mbox === '' || strpbrk((string)$mbox, '/\\') !== false || $mbox[0] === '.') {
+                $return = false;
+                continue;
+            }
 
             $vm_dir = $amp_conf['ASTSPOOLDIR']."/voicemail/$vmcontext/$mbox";
-            exec("rm -rf $vm_dir",$output,$ret);
+            exec("rm -rf ".escapeshellarg($vm_dir),$output,$ret);
             if ($ret) {
                 $return = false;
                 $text   = sprintf(__("Failed to delete vmbox: %s@%s"),$mbox, $vmcontext);

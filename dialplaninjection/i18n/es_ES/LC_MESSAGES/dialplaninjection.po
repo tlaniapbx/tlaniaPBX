@@ -83,3 +83,7 @@ msgstr "Elija un tipo de comando de la lista para ser agregado."
 
 msgid "Dialplan Injection"
 msgstr "Inyección de dialplan"
+
+#: functions.inc.php
+msgid "Description must be alpha-numeric and may not be left blank!"
+msgstr "La descripción debe ser alfanumérica y no puede dejarse en blanco."

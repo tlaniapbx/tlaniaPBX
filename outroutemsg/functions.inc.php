@@ -1,6 +1,20 @@
 <?php /* $Id: function.inc.php  $ */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2018 Issabel Foundation
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: Copyright (C) 2010 Mikael Carlsson
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2018 Issabel Foundation
 //	Copyright 2013 Schmooze Com Inc.
 //  Copyright (C) 2010 Mikael Carlsson
@@ -39,7 +53,7 @@ function outroutemsg_get_config($engine) {
 
 		switch ($outroutemsg_ids['default_msg_id']) {
 			case DEFAULT_MSG:
-				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&pls-try-call-later, noanswer"));
+				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&please-try-call-later, noanswer"));
 				break;
 			case CONGESTION_TONE:
 				$ext->add($contextname, $exten, '', new ext_playtones("congestion"));
@@ -49,7 +63,7 @@ function outroutemsg_get_config($engine) {
 				break;
 			default:
 				$message = recordings_get_file($outroutemsg_ids['default_msg_id']);
-				$message = ($message != "") ? $message : "all-circuits-busy-now&pls-try-call-later";
+				$message = ($message != "") ? $message : "all-circuits-busy-now&please-try-call-later";
 				$ext->add($contextname, $exten, '', new ext_playback("$message, noanswer"));
 		}
 		$ext->add($contextname, $exten, '', new ext_congestion());
@@ -58,7 +72,7 @@ function outroutemsg_get_config($engine) {
 		$exten = 'intracompany';
 		switch ($outroutemsg_ids['intracompany_msg_id']) {
 			case DEFAULT_MSG:
-				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&pls-try-call-later, noanswer"));
+				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&please-try-call-later, noanswer"));
 				break;
 			case CONGESTION_TONE:
 				$ext->add($contextname, $exten, '', new ext_playtones("congestion"));
@@ -68,7 +82,7 @@ function outroutemsg_get_config($engine) {
 				break;
 			default:
 				$message = recordings_get_file($outroutemsg_ids['intracompany_msg_id']);
-				$message = ($message != "") ? $message : "all-circuits-busy-now&pls-try-call-later";
+				$message = ($message != "") ? $message : "all-circuits-busy-now&please-try-call-later";
 				$ext->add($contextname, $exten, '', new ext_playback("$message, noanswer"));
 		}
 		$ext->add($contextname, $exten, '', new ext_congestion());
@@ -77,7 +91,7 @@ function outroutemsg_get_config($engine) {
 		$exten = 'emergency';
 		switch ($outroutemsg_ids['emergency_msg_id']) {
 			case DEFAULT_MSG:
-				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&pls-try-call-later"));
+				$ext->add($contextname, $exten, '', new ext_playback("all-circuits-busy-now&please-try-call-later"));
 				break;
 			case CONGESTION_TONE:
 				$ext->add($contextname, $exten, '', new ext_playtones("congestion"));
@@ -87,7 +101,7 @@ function outroutemsg_get_config($engine) {
 				break;
 			default:
 				$message = recordings_get_file($outroutemsg_ids['emergency_msg_id']);
-				$message = ($message != "") ? $message : "all-circuits-busy-now&pls-try-call-later";
+				$message = ($message != "") ? $message : "all-circuits-busy-now&please-try-call-later";
 				$ext->add($contextname, $exten, '', new ext_playback("$message"));
 		}
 		$ext->add($contextname, $exten, '', new ext_congestion());

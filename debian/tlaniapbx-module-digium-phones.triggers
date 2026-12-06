@@ -1,0 +1,2 @@
+# install_amp vuelve a desplegar los módulos al instalar, actualizar o quitar este paquete
+activate-noawait tlaniapbx-install-amp

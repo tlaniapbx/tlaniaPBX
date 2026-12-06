@@ -103,7 +103,7 @@ msgid "No: No attempts are made to auto-determine the call type; all calls sent 
 msgstr "No: No se intentará detectar el tipo de llamada; todas las llamadas se enviarán al destino especificado abajo. Use esta opción si el DID se usa exclusivamente para voz o para fax, pero no ambos."
 
 msgid "Yes: try to auto determine the type of call; route to the fax destination if call is a fax, otherwise send to regular destination. Use this option if you receive both voice and fax calls on this line"
-msgstr "Si: intentar detectar el tipo de llamada y enrutar la misma al destino de fax si se detecta como tal, de otro modo enviar al destino regular. Use esta opción para recibir llamadas de voz o fax en esta línea."
+msgstr "Sí: intentar detectar el tipo de llamada y enrutar la misma al destino de fax si se detecta como tal, de otro modo enviar al destino regular. Use esta opción para recibir llamadas de voz o fax en esta línea."
 
 msgid "Legacy: Same as YES, only you can enter an email address as the destination. This option is ONLY for supporting migrated legacy fax routes. You should upgrade this route by choosing YES, and selecting a valid destination!"
 msgstr "Legado: lo mismo que SI, sólo que podrá ingresar una dirección de email como el destino. Esta opción su usa solamente para rutas de fax migradas heredadas. Debería actualizar esta ruta eligiendo SI y eligiendo un destino válido!"
@@ -115,7 +115,7 @@ msgid "No"
 msgstr "No"
 
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "Legacy"
 msgstr "Legado"
@@ -347,3 +347,6 @@ msgstr "Enviar"
 
 msgid "Attachment Format"
 msgstr "Formato de Adjunto"
+
+msgid "ERROR: No FAX modules detected!<br>Fax-related dialplan will <b>NOT</b> be generated.<br>This module requires Fax for Asterisk (res_fax_digium.so) or spandsp based app_fax (res_fax_spandsp.so) to function."
+msgstr "ERROR: ¡No se detectaron módulos de fax!<br>El plan de marcado de fax <b>NO</b> se generará.<br>Este módulo requiere Fax for Asterisk (res_fax_digium.so) o app_fax basado en spandsp (res_fax_spandsp.so) para funcionar."

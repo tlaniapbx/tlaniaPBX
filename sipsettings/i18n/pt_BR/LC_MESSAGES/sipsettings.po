@@ -1,3 +1,14 @@
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Modified by Tlania: fixed the Bind Port and TLS Bind Port translations.
+# Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: Copyright 2023 Issabel Foundation
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-2.0-or-later
 # This file is part of IssabelPBX.
 #
 #    IssabelPBX is free software: you can redistribute it and/or modify
@@ -182,7 +193,7 @@ msgid "Audio Codecs"
 msgstr "Codecs de áudio"
 
 msgid "TLS Bind Port"
-msgstr "Porto de Enalce TLS"
+msgstr "Porta de vinculação TLS"
 
 msgid ""
 "Enable websocket connection handling thorugh chan_sip. If you want to handle "
@@ -545,7 +556,7 @@ msgid "Bind Address"
 msgstr "Endereço IP do link"
 
 msgid "Bind Port"
-msgstr "Porto de Enalce"
+msgstr "Porta de vinculação"
 
 msgid ""
 "Asterisk: bindport. Local incoming UDP Port that Asterisk will bind to and "

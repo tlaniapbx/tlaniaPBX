@@ -76,7 +76,7 @@ msgstr "Web Habilitada"
 msgid ""
 "You can  make the manager interface available over http/https if Asterisk's "
 "http server is enabled in  http.conf"
-msgstr "Puede hacer que AMI esté disponible via http/https si el servidor http de Asterisk está habilitado en http.conf"
+msgstr "Puede hacer que AMI esté disponible vía HTTP/HTTPS si el servidor HTTP de Asterisk está habilitado en http.conf"
 
 #: ../page.managersettings.php:108
 msgid "Display Connects"
@@ -93,7 +93,7 @@ msgstr "Fechar Eventos"
 
 #: ../page.managersettings.php:128
 msgid "Add a Unix epoch timestamp to events (not action responses)"
-msgstr "Agrega un header on el Epoch unix en los eventos (pero no en las respuestas a acciones)"
+msgstr "Agrega a los eventos una marca de tiempo Unix (Epoch), pero no a las respuestas a acciones"
 
 #: ../page.managersettings.php:148
 msgid "Bind Address"
@@ -105,7 +105,7 @@ msgid ""
 "0.0.0.0 Asterisk will listen on all addresses. To bind to multiple IP "
 "addresses or ports, use the Other 'Manager Settings' fields where you can "
 "put settings such as:<br /> bindaddr=192.168.10.100:4555.<br />"
-msgstr ""
+msgstr "Asterisk: bindaddr. Dirección IP en la que AMI escuchará. Si se establece en 0.0.0.0, Asterisk escuchará en todas las direcciones. Para escuchar en varias direcciones IP o puertos, use los campos de «Otras configuraciones», donde puede poner valores como:<br /> bindaddr=192.168.10.100:4555.<br />"
 
 #: ../page.managersettings.php:157
 msgid "Bind Port"
@@ -116,7 +116,7 @@ msgid ""
 "Asterisk: bindport. TCP Port that Asterisk will bind to and listen for "
 "Manager users. The Manager standard is 5038 and in most cases this is what "
 "you want. It is recommended to leave this as default."
-msgstr ""
+msgstr "Asterisk: bindport. Puerto TCP en el que Asterisk escuchará a los usuarios del gestor. El estándar del gestor es 5038 y en la mayoría de los casos es el adecuado. Se recomienda dejar el valor predeterminado."
 
 #: ../page.managersettings.php:166
 msgid "Channel Variables"
@@ -156,7 +156,7 @@ msgid "Submit Changes"
 msgstr "Guardar Cambios"
 
 msgid "yes"
-msgstr "si"
+msgstr "sí"
 
 msgid "no"
 msgstr "no"

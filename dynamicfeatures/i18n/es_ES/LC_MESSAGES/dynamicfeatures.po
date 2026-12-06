@@ -95,3 +95,7 @@ msgstr "Clase de música en espera a reproducir mientras se ejecuta la aplicaci�
 
 msgid "none"
 msgstr "ninguna"
+
+#: page.dynamicfeatures.php
+msgid "Invalid name specified"
+msgstr "Nombre no válido"

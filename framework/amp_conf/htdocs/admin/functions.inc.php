@@ -413,7 +413,7 @@ function drawListMenu($results, $type, $dispnum, $extdisplay, $add_extra_param='
 
     echo '<nav class="rnav" up-nav>';
     if($disable_add_button==false) {
-        echo "\t<a class='button is-small mt-2 is-link' id='rnavadd' href='javascript:void(0)' data-href=\"config.php?type=".$type."&display=".$dispnum.$add_extra_param."\" >"._dgettext('amp','Add')."</a>\n";
+        echo "\t<a class='button mt-2 is-link' id='rnavadd' href='javascript:void(0)' data-href=\"config.php?type=".$type."&display=".$dispnum.$add_extra_param."\" >"._dgettext('amp','Add')."</a>\n";
     }
     echo "<div class='field has-addons mb0'><div class='control has-icons-left' style='width:100%;'>";
     echo "<input type='search' id='rnavsearch' class='input is-rounded is-small mt-1 mb-1' name='search' onkeyup='filter_rnav()' placeholder='"._dgettext('amp','Search')."' autocomplete='off' role='presentation'/>";

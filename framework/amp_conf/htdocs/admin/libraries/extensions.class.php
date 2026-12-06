@@ -20,6 +20,11 @@ class extensions {
 
   var $_disable_custom_contexts = false;
 
+	/** Lo que ya definen los archivos override (ver loadOverrides()):
+	 * array(contexto => array('extens' => array(extensión => archivo), 'includes' => array(contexto => true)))
+	 */
+	var $_overrides = array();
+
 	var $_globals;
 	var $_includes;
 	var $_switches;
@@ -106,6 +111,64 @@ class extensions {
   function disableCustomContexts($setting) {
     $this->_disable_custom_contexts = $setting ? true : false;
   }
+
+	/** Leer lo que definen los archivos override para no generarlo dos veces.
+	 *
+	 * extensions.conf incluye extensions_override_tlaniapbx.conf antes que extensions_additional.conf,
+	 * así que para Asterisk gana la definición del override; si el generador escribe la misma
+	 * extensión o el mismo include, Asterisk descarta la copia generada y avisa en cada recarga
+	 * ("Unable to register extension 's' priority 1 in 'macro-hangupcall', already in use",
+	 * "Context 'macro-hangupcall-custom' already included"). Con esto generateConf() omite las
+	 * extensiones y los include que el override ya define, y conserva el resto del contexto (por
+	 * ejemplo la extensión h que agrega addMacroReturns()).
+	 *
+	 * Se siguen las líneas #include con un nombre de archivo del mismo directorio (sin rutas ni ..);
+	 * los enlaces simbólicos no se leen. Si no hay archivos override, nada cambia.
+	 *
+	 * @param string $dir directorio de configuración de Asterisk (ASTETCDIR)
+	 * @param string $file archivo override que incluye extensions.conf
+	 */
+	function loadOverrides($dir, $file = 'extensions_override_tlaniapbx.conf') {
+		$this->_overrides = array();
+		$this->readOverrideFile(rtrim($dir, '/'), $file, array());
+	}
+
+	function readOverrideFile($dir, $file, $seen) {
+		if (isset($seen[$file]) || count($seen) >= 20 || !preg_match('/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/', $file)) {
+			return;
+		}
+		$seen[$file] = true;
+		$path = "$dir/$file";
+		if (is_link($path) || !is_file($path) || ($lines = @file($path, FILE_IGNORE_NEW_LINES)) === false) {
+			return;
+		}
+		$context = null;
+		foreach ($lines as $line) {
+			if (preg_match('/^\s*#include\s+"?([^"\s]+)"?/', $line, $m)) {
+				$this->readOverrideFile($dir, $m[1], $seen);
+				continue;
+			}
+			$line = trim(preg_replace('/(?<!\\\\);.*$/', '', $line));
+			if ($line === '') {
+				continue;
+			}
+			if (preg_match('/^\[([^\]]+)\]/', $line, $m)) {
+				$context = trim($m[1]);
+			} else if ($context !== null && preg_match('/^exten\s*=>?\s*([^,]+),/i', $line, $m)) {
+				$exten = trim($m[1]);
+				if (!isset($this->_overrides[$context]['extens'][$exten])) {
+					$this->_overrides[$context]['extens'][$exten] = $file;
+				}
+			} else if ($context !== null && preg_match('/^include\s*=>?\s*([^,\s]+)/i', $line, $m)) {
+				$this->_overrides[$context]['includes'][trim($m[1])] = true;
+			}
+		}
+	}
+
+	/** ¿El override ya incluye $include en $section? */
+	function overrideIncludes($section, $include) {
+		return isset($this->_overrides[$section]['includes'][$include]);
+	}
 	
 	function addHint($section, $extension, $hintvalue) {
 
@@ -430,13 +493,19 @@ class extensions {
 				
 				//incluir automáticamente un contexto -custom a menos que no_custom sea true
         if (!$this->_disable_custom_contexts && (!isset($this->_section_no_custom[$section]) || $this->_section_no_custom[$section] == false)) {
-				  $output .= "include => {$section}-custom\n";
+				  // si el override ya lo incluye no se repite (Asterisk avisaría "already included"), pero el
+				  // encabezado vacío sigue haciendo falta para que el include del override exista
+				  if (!$this->overrideIncludes($section, $section.'-custom')) {
+				    $output .= "include => {$section}-custom\n";
+				  }
 				  if (!isset($this->_exts[$section.'-custom'])) $custom_stubs[] = $section.'-custom';
         }
 				//agregar los includes solicitados para este contexto
 				if (isset($this->_includes[$section])) {
 					foreach ($this->_includes[$section] as $include) {
-						$output .= "include => ".$include['include'] . ($include['comment'] != ''?' ; '.$include['comment']:'') . "\n";
+						if (!$this->overrideIncludes($section, $include['include'])) {
+							$output .= "include => ".$include['include'] . ($include['comment'] != ''?' ; '.$include['comment']:'') . "\n";
+						}
 						if (!isset($this->_exts[$include['include']])) $custom_stubs[] = $include['include'];
 					}
 				}
@@ -458,6 +527,11 @@ class extensions {
         //
         $last_base_tag = false;
 				foreach (array_keys($this->_exts[$section]) as $extension) {
+					// la extensión ya la define un archivo override: esa es la que usa Asterisk
+					if (isset($this->_overrides[$section]['extens'][trim($extension)])) {
+						$output .= "; ".trim($extension).": la define ".$this->_overrides[$section]['extens'][trim($extension)].", que tiene prioridad\n\n";
+						continue;
+					}
           if (is_array($this->_exts[$section][$extension])) foreach (array_keys($this->_exts[$section][$extension]) as $idx) {
 					
 						$ext = $this->_exts[$section][$extension][$idx];

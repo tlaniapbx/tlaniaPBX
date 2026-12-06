@@ -42,10 +42,12 @@ foreach ($batches as $n => $list) {
     $added = array_merge($added, $list);
 }
 $expected = array('accountcodepreserve', 'asternicivr', 'customerdb', 'dahdiconfig', 'dictate', 'directory',
-    'dundicheck', 'fax', 'fw_langpacks', 'inventorydb', 'pbdirectory', 'phpagiconf', 'phpinfo', 'queuemetrics',
+    'dundicheck', 'fax', 'fw_langpacks', 'inventorydb', 'pbdirectory', 'phpagiconf', 'queuemetrics',
     'restart', 'superfecta');
 $sorted = $added; sort($sorted);
-check('batch 1 holds the 16 modules TD-55 adds', $sorted === $expected, implode(' ', $sorted));
+// phpinfo salió del lote y del paquete: su página era GPL-2.0-only y ya no tenía entrada de menú (UL-058, D3)
+check('batch 1 holds the 15 modules TD-55 adds (phpinfo removed)', $sorted === $expected, implode(' ', $sorted));
+check('phpinfo is no longer shipped', !is_dir("$root/phpinfo"));
 check('no module listed twice', count($added) === count(array_unique($added)));
 foreach ($added as $m) {
     check("$m ships a module.xml", is_file("$root/$m/module.xml"));
@@ -61,9 +63,41 @@ $base = isset($mm[1]) ? array_map(function ($s) { return trim($s, " '\n"); }, ex
 check('install_amp base list found', count($base) > 50);
 foreach (glob($root.'/*/module.xml') as $f) {
     $m = basename(dirname($f));
-    check("$m is installed by default or one of the two optional ones",
-        in_array($m, $base, true) || in_array($m, $added, true) || in_array($m, array('motif', 'digium_phones'), true));
+    check("$m is installed by default or one of the optional ones",
+        in_array($m, $base, true) || in_array($m, $added, true) || in_array($m, array('motif', 'digium_phones', 'tts'), true));
 }
+
+// 1b. módulos GPL-2.0-only en paquetes opcionales (UL-058, decisión D3 «Mixto»): tlaniapbx no los
+// incluye; install_amp instala tts una vez cuando el paquete opcional tlaniapbx-module-tts dejó su
+// directorio en el árbol de fuentes, y digium_phones sigue siendo instalable solo a mano
+foreach (array('tts', 'digium_phones') as $m) {
+    check("$m is not in the install_amp base list", !in_array($m, $base, true));
+}
+check('install_optional_packaged_modules() exists', function_exists('install_optional_packaged_modules'));
+check('install_pending_optional_modules() exists', function_exists('install_pending_optional_modules'));
+if (function_exists('install_optional_packaged_modules') && function_exists('install_pending_optional_modules')) {
+    check('the optional module installed by install_amp is tts', install_optional_packaged_modules() === array('tts'));
+    $tmp = sys_get_temp_dir().'/pkgopt'.getmypid();
+    @mkdir($tmp);
+    $cases = array(
+        'package absent, never recorded' => array(false, false, array(), ''),
+        'package absent, recorded before (package removed)' => array(false, 'tts', array(), ''),
+        'package present, never recorded' => array(true, false, array('tts'), 'tts'),
+        'package present, empty value' => array(true, '', array('tts'), 'tts'),
+        'package present, already recorded (an admin removal stays)' => array(true, 'tts', array(), 'tts'),
+    );
+    foreach ($cases as $what => $c) {
+        if ($c[0]) { @mkdir("$tmp/tts"); } else { @rmdir("$tmp/tts"); }
+        list($mods, $record) = install_pending_optional_modules($tmp, $c[1]);
+        check("$what: modules", $mods === $c[2], implode(' ', $mods));
+        check("$what: value to record is '{$c[3]}'", $record === $c[3], var_export($record, true));
+    }
+    @rmdir("$tmp/tts");
+    @rmdir($tmp);
+}
+check('install_amp merges the pending optional modules', strpos($src, 'install_pending_optional_modules(') !== false);
+check('install_amp records admin.pkg_optional_mods', strpos($src, "'pkg_optional_mods'") !== false);
+check('pkg_optional_mods fits admin.variable varchar(20)', strlen('pkg_optional_mods') <= 20);
 
 // 2. qué lotes se ejecutan
 check('install_pending_added_modules() exists', function_exists('install_pending_added_modules'));
@@ -90,6 +124,23 @@ foreach (array_merge($added, array('motif', 'digium_phones')) as $m) {
     $x = @simplexml_load_file("$root/$m/module.xml");
     if (!$x || !isset($x->menuitems) || !count($x->menuitems->children())) continue;
     check("$m (has a page) declares an embedcategory", trim((string)$x->embedcategory) !== '');
+}
+
+// 3b. los módulos de $base_modules con página también declaran un <embedcategory> (T3-31:
+// hotelwakeup, bulkdids, bulkextensions y phonebook quedaban habilitados pero el puente respondía
+// "No encontrado"). Siguen fuera del menú embebido, como en el origen, backup, dashboard, cdr y
+// asterisk-cli (el marco de Tlania tiene páginas propias para respaldo, tablero, CDR y Asterisk CLI)
+// y manager; este cambio no los toca.
+$not_embedded = array('backup', 'dashboard', 'cdr', 'asterisk-cli', 'manager');
+foreach (array_unique($base) as $m) {
+    $x = @simplexml_load_file("$root/$m/module.xml");
+    if (!$x || !isset($x->menuitems) || !count($x->menuitems->children())) continue;
+    $has = trim((string)$x->embedcategory) !== '';
+    if (in_array($m, $not_embedded, true)) {
+        check("$m (base) stays out of the embedded menu, as upstream", !$has);
+    } else {
+        check("$m (base, has a page) declares an embedcategory", $has);
+    }
 }
 
 // 4. fax

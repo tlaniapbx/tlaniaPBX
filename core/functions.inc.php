@@ -1,7 +1,20 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24; security and SQL fixes; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2006-2014 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: Copyright 2018 Issabel Foundation
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 // vim: :set filetype=php tabstop=4 shiftwidth=4 autoindent smartindent:
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //    Copyright 2006-2014 Schmooze Com Inc.
 //    Copyright 2018 Issabel Foundation
 //
@@ -1090,7 +1103,11 @@ class core_conf {
         }
  
         $output_identify = array();
-        foreach($server as $id=>$value) {
+        // también las troncales sin palabra clave server (registro «Receive»: la página
+        // deshabilita el campo y no lo envía) que sí tienen «Match (Permit)»; van después
+        // de las troncales con servidor para no alterar la salida existente
+        $identify_ids = $server + array_fill_keys(array_keys(array_diff_key($match, $server)), '');
+        foreach($identify_ids as $id=>$value) {
             $output_identify[]="[$id]";
             $output_identify[]="type=identify";
             $output_identify[]="endpoint=$id";
@@ -2070,6 +2087,13 @@ function core_add_table_globals($ext, $globals, $amp_conf_globals) {
     return $amp_conf_globals;
 }
 
+/* Valor de applicationmap de la grabación al momento (código *1 por omisión): entra al contexto
+ * macro-one-touch-record con Gosub. Asterisk 21+ no tiene app_macro, así que "Macro,one-touch-record"
+ * hacía que el código no grabara nada. Los paréntesis mantienen juntos los argumentos de Gosub. */
+function core_onetouch_applicationmap($code) {
+	return $code.',caller,Gosub(macro-one-touch-record,s,1)';
+}
+
 function core_amp_conf_globals() {
     $names = array(
         "ASTETCDIR",
@@ -2221,7 +2245,7 @@ function core_do_get_config($engine) {
                 if ($code != '') {
                     // ¿era esto para automixmon?
                     // $core_conf->addFeatureMap($automon,$code);
-                    $core_conf->addApplicationMap('apprecord', $code . ',caller,Macro,one-touch-record', true);
+                    $core_conf->addApplicationMap('apprecord', core_onetouch_applicationmap($code), true);
 
                     /* Por ahora no usamos hints, ya que no hemos encontrado una buena forma de ser siempre
                      * consistentes en ambos lados del canal
@@ -2574,7 +2598,7 @@ function core_do_get_config($engine) {
             if (!isset($outroutemsg_info['outroutemsg']) || $outroutemsg_info['outroutemsg']['status'] !== MODULE_STATUS_ENABLED) {
                 $ext->add('macro-outisbusy', 's', '', new ext_progress());
                 $ext->add('macro-outisbusy', 's', '', new ext_playback('all-circuits-busy-now,noanswer'));
-                $ext->add('macro-outisbusy', 's', '', new ext_playback('pls-try-call-later,noanswer'));
+                $ext->add('macro-outisbusy', 's', '', new ext_playback('please-try-call-later,noanswer'));
                 $ext->add('macro-outisbusy', 's', '', new ext_macro('hangupcall'));
             }
             unset($outroutemsg_info);
@@ -2609,20 +2633,20 @@ function core_do_get_config($engine) {
                 $ext->add('app-chanspy', '_'.$fc_chanspy.'.', '', new ext_answer(''));
                 $ext->add('app-chanspy', '_'.$fc_chanspy.'.', '', new ext_goto('1','${EXTEN:3}','targeted-chanspy'));
 
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('TIMEOUT(absolute)','3600'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_answer(''));
-                $ext->add('targeted-chanspy', '_.', 'once-upon-a-time', new ext_wait(1));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('spy_target',''));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('DEVS','${DB(AMPUSER/${EXTEN}/device)}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('DEVS','${STRREPLACE(DEVS,&,\,)}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_while('$["${SET(DEV=${POP(DEVS)})}" != ""]'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_noop('dev: ${DEV}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('CHAN','${DB(DEVICE/${DEV}/dial)}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_set('spy_target','${CHANNELS(${CHAN}-)}'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_execif('$["${spy_target}"!=""]','ExitWhile'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_endwhile(''));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('TIMEOUT(absolute)','3600'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_answer(''));
+                $ext->add('targeted-chanspy', '_[!-~]!', 'once-upon-a-time', new ext_wait(1));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('spy_target',''));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('DEVS','${DB(AMPUSER/${EXTEN}/device)}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('DEVS','${STRREPLACE(DEVS,&,\,)}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_while('$["${SET(DEV=${POP(DEVS)})}" != ""]'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_noop('dev: ${DEV}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('CHAN','${DB(DEVICE/${DEV}/dial)}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_set('spy_target','${CHANNELS(${CHAN}-)}'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_execif('$["${spy_target}"!=""]','ExitWhile'));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_endwhile(''));
                 $ext->add('targeted-chanspy', '_X.', '', new ext_execif('$["${spy_target}"!=""]','ChanSpy', '${spy_target},dnqE'));
-                $ext->add('targeted-chanspy', '_.', '', new ext_hangup(''));
+                $ext->add('targeted-chanspy', '_[!-~]!', '', new ext_hangup(''));
                 //$ext->add('targeted-chanspy', '_.', '', new ext_goto('once-upon-a-time');
                 $ext->add('targeted-chanspy', 'h', '', new ext_hangup(''));
                 $ext->add('targeted-chanspy', 's', '', new ext_hangup(''));
@@ -2771,9 +2795,9 @@ function core_do_get_config($engine) {
                     $ext->add($catchall_context, 's', '', new ext_playback('ss-noservice'));
                     $ext->add($catchall_context, 's', '', new ext_sayalpha('${FROM_DID}'));
                     $ext->add($catchall_context, 's', '', new ext_hangup(''));
-                    $ext->add($catchall_context, '_.', '', new ext_setvar('__FROM_DID', '${EXTEN}'));
-                    $ext->add($catchall_context, '_.', '', new ext_noop('Received an unknown call with DID set to ${EXTEN}'));
-                    $ext->add($catchall_context, '_.', '', new ext_goto('a2','s'));
+                    $ext->add($catchall_context, '_[!-~].', '', new ext_setvar('__FROM_DID', '${EXTEN}'));
+                    $ext->add($catchall_context, '_[!-~].', '', new ext_noop('Received an unknown call with DID set to ${EXTEN}'));
+                    $ext->add($catchall_context, '_[!-~].', '', new ext_goto('a2','s'));
                     $ext->add($catchall_context, 'h', '', new ext_hangup(''));
                 }
 
@@ -2943,8 +2967,8 @@ function core_do_get_config($engine) {
                             $ext->add($macro_name, 's', '', new ext_goto('1','${ARG1}'));
 
                             $trunkcontext  = "from-trunk-".$trunkprops['tech']."-".$trunkprops['channelid'];
-                            $ext->add($trunkcontext, '_.', '', new ext_set('GROUP()',$trunkgroup));
-                            $ext->add($trunkcontext, '_.', '', new ext_goto('1','${EXTEN}','from-trunk'));
+                            $ext->add($trunkcontext, '_[!-~]!', '', new ext_set('GROUP()',$trunkgroup));
+                            $ext->add($trunkcontext, '_[!-~]!', '', new ext_goto('1','${EXTEN}','from-trunk'));
 
                             $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_set('OUTBOUND_GROUP', $trunkgroup));
                             $ext->add($tcontext,$trunkprops['trunkid'],'',new ext_gotoif('$["${OUTMAXCHANS_'.$trunkprops['trunkid'].'}" = ""]', 'nomax'));
@@ -2972,8 +2996,8 @@ function core_do_get_config($engine) {
                         case 'pjsip':
                         case 'sip':
                             $trunkcontext  = "from-trunk-".$trunkprops['tech']."-".$trunkprops['channelid'];
-                            $ext->add($trunkcontext, '_.', '', new ext_set('GROUP()',$trunkgroup));
-                            $ext->add($trunkcontext, '_.', '', new ext_goto('1','${EXTEN}','from-trunk'));
+                            $ext->add($trunkcontext, '_[!-~]!', '', new ext_set('GROUP()',$trunkgroup));
+                            $ext->add($trunkcontext, '_[!-~]!', '', new ext_goto('1','${EXTEN}','from-trunk'));
                             // continúa al siguiente caso (fall-through)
                         case 'zap':
                         case 'dahdi':
@@ -6156,6 +6180,12 @@ function core_devices_get($account){
             $results = array_merge($results,$devtech);
         }
     }
+    // Extensiones DAHDI creadas cuando el INSERT en la tabla dahdi fallaba (sin flags): no tienen el canal
+    // guardado ahí; se toma del marcado DAHDI/<canal> para que el formulario de edición lo muestre
+    if ($tech == 'dahdi' && (!isset($results['channel']) || $results['channel'] === '')
+        && preg_match('#^DAHDI/(\d+)$#i', (string)$results['dial'], $m)) {
+        $results['channel'] = $m[1];
+    }
 
     return $results;
 }
@@ -6497,45 +6527,48 @@ function core_devices_adddahdi($account) {
     global $db;
     global $amp_conf;
 
+    // flags es NOT NULL sin valor por omisión: sin él, MariaDB en modo estricto rechaza el INSERT y la
+    // extensión queda sin canal (como en sip e iax2, cada fila lleva su número de orden)
+    $flag = 2;
     foreach ($_REQUEST as $req=>$data) {
         if ( substr($req, 0, 8) == 'devinfo_' ) {
             $keyword = substr($req, 8);
             if ( $keyword == 'dial' && $data == '' ) {
                 $dahdichan = $_REQUEST['devinfo_channel'] != '' ? $_REQUEST['devinfo_channel'] : $_REQUEST['channel'];
-                $dahdifields[] = array($account, $keyword, 'DAHDI/'.$dahdichan);
+                $dahdifields[] = array($account, $keyword, 'DAHDI/'.$dahdichan, $flag++);
             } elseif ($keyword == 'mailbox' && $data == '') {
-                $dahdifields[] = array($account,'mailbox',$account.'@device');
+                $dahdifields[] = array($account,'mailbox',$account.'@device', $flag++);
             } else {
-                $dahdifields[] = array($account, $keyword, $data);
+                $dahdifields[] = array($account, $keyword, $data, $flag++);
             }
         }
     }
 
     if ( !is_array($dahdifields) ) { // dejado por compatibilidad... quién sabe por qué
         $dahdifields = array(
-            array($account,'context',$db->escapeSimple(($_REQUEST['context'])?$_REQUEST['context']:'from-internal')),
-            array($account,'mailbox',$db->escapeSimple(($_REQUEST['mailbox'])?$_REQUEST['mailbox']:$account.'@device')),
-            array($account,'immediate',$db->escapeSimple(($_REQUEST['immediate'])?$_REQUEST['immediate']:'no')),
-            array($account,'signalling',$db->escapeSimple(($_REQUEST['signalling'])?$_REQUEST['signalling']:'fxo_ks')),
-            array($account,'echocancel',$db->escapeSimple(($_REQUEST['echocancel'])?$_REQUEST['echocancel']:'yes')),
-            array($account,'echocancelwhenbridged',$db->escapeSimple(($_REQUEST['echocancelwhenbridged'])?$_REQUEST['echocancelwhenbridged']:'no')),
-            array($account,'echotraining',$db->escapeSimple(($_REQUEST['echotraining'])?$_REQUEST['echotraining']:'800')),
-            array($account,'busydetect',$db->escapeSimple(($_REQUEST['busydetect'])?$_REQUEST['busydetect']:'no')),
-            array($account,'busycount',$db->escapeSimple(($_REQUEST['busycount'])?$_REQUEST['busycount']:'7')),
-            array($account,'callprogress',$db->escapeSimple(($_REQUEST['callprogress'])?$_REQUEST['callprogress']:'no')),
-            array($account,'accountcode',$db->escapeSimple((isset($_REQUEST['accountcode']))?$_REQUEST['accountcode']:'')),
-            array($account,'callgroup',$db->escapeSimple((isset($_REQUEST['callgroup']))?$_REQUEST['callgroup']:$amp_conf['DEVICE_CALLGROUP'])),
-            array($account,'pickupgroup',$db->escapeSimple((isset($_REQUEST['pickupgroup']))?$_REQUEST['pickupgroup']:$amp_conf['DEVICE_PICKUPGROUP'])),
-            array($account,'group',$db->escapeSimple((isset($_REQUEST['group']))?$_REQUEST['group']:'63')),
-            array($account,'channel',$db->escapeSimple(($_REQUEST['channel'])?$_REQUEST['channel']:''))
+            array($account,'context',$db->escapeSimple(($_REQUEST['context'])?$_REQUEST['context']:'from-internal'), $flag++),
+            array($account,'mailbox',$db->escapeSimple(($_REQUEST['mailbox'])?$_REQUEST['mailbox']:$account.'@device'), $flag++),
+            array($account,'immediate',$db->escapeSimple(($_REQUEST['immediate'])?$_REQUEST['immediate']:'no'), $flag++),
+            array($account,'signalling',$db->escapeSimple(($_REQUEST['signalling'])?$_REQUEST['signalling']:'fxo_ks'), $flag++),
+            array($account,'echocancel',$db->escapeSimple(($_REQUEST['echocancel'])?$_REQUEST['echocancel']:'yes'), $flag++),
+            array($account,'echocancelwhenbridged',$db->escapeSimple(($_REQUEST['echocancelwhenbridged'])?$_REQUEST['echocancelwhenbridged']:'no'), $flag++),
+            array($account,'echotraining',$db->escapeSimple(($_REQUEST['echotraining'])?$_REQUEST['echotraining']:'800'), $flag++),
+            array($account,'busydetect',$db->escapeSimple(($_REQUEST['busydetect'])?$_REQUEST['busydetect']:'no'), $flag++),
+            array($account,'busycount',$db->escapeSimple(($_REQUEST['busycount'])?$_REQUEST['busycount']:'7'), $flag++),
+            array($account,'callprogress',$db->escapeSimple(($_REQUEST['callprogress'])?$_REQUEST['callprogress']:'no'), $flag++),
+            array($account,'accountcode',$db->escapeSimple((isset($_REQUEST['accountcode']))?$_REQUEST['accountcode']:''), $flag++),
+            array($account,'callgroup',$db->escapeSimple((isset($_REQUEST['callgroup']))?$_REQUEST['callgroup']:$amp_conf['DEVICE_CALLGROUP']), $flag++),
+            array($account,'pickupgroup',$db->escapeSimple((isset($_REQUEST['pickupgroup']))?$_REQUEST['pickupgroup']:$amp_conf['DEVICE_PICKUPGROUP']), $flag++),
+            array($account,'group',$db->escapeSimple((isset($_REQUEST['group']))?$_REQUEST['group']:'63'), $flag++),
+            array($account,'channel',$db->escapeSimple(($_REQUEST['channel'])?$_REQUEST['channel']:''), $flag++)
         );
     }
 
     // Muy malo
-    $dahdifields[] = array($account,'account',$db->escapeSimple($account));
-    $dahdifields[] = array($account,'callerid',$db->escapeSimple(($_REQUEST['description'])?$_REQUEST['description']." <".$account.'>':'device'." <".$account.'>'));
+    $dahdifields[] = array($account,'account',$db->escapeSimple($account),$flag++);
+    $dahdifields[] = array($account,'callerid',$db->escapeSimple(($_REQUEST['description'])?$_REQUEST['description']." <".$account.'>':'device'." <".$account.'>'),$flag++);
 
-    $compiled = $db->prepare('INSERT INTO dahdi (id, keyword, data) values (?,?,?)');
+    $compiled = $db->prepare('INSERT INTO dahdi (id, keyword, data, flags) values (?,?,?,?)');
     $result = $db->executeMultiple($compiled,$dahdifields);
     if(DB::IsError($result)) {
         die_tlaniapbx($result->getMessage()."<br><br>error adding to DAHDi table");
@@ -8565,7 +8598,7 @@ function core_users_configpageload() {
             $link_count = 0;
             foreach ($device_list as $device_item) {
                 if ($device_item['user'] == $extdisplay) {
-                    $editURL = $_SERVER['PHP_SELF'].'?display=devices&skip=0&extdisplay='.$device_item['id'];
+                    $editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=devices&skip=0&extdisplay='.$device_item['id'];
                     $device_icon = ($device_item['devicetype'] == 'fixed') ? 'images/telephone_key.png' : 'images/telephone_edit.png';
                     $device_label  = '&nbsp;';
                     $device_label .=  __("Edit:");
@@ -8647,7 +8680,7 @@ function core_users_configpageload() {
 
                 $did_title = ($did['description'] != '') ? $did['description'] : __("DID / CID");
 
-                $addURL = $_SERVER['PHP_SELF'].'?display=did&&extdisplay='.$did['extension'].'/'.$did['cidnum'];
+                $addURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=did&&extdisplay='.$did['extension'].'/'.$did['cidnum'];
                 $did_icon = 'images/email_edit.png';
                 $did_label = trim($did['extension']) == '' ? ' '.__("Any DID") : ' '.$did['extension'];
                 if (trim($did['cidnum']) != '') {
@@ -8807,10 +8840,11 @@ function core_devices_configpageinit($dispnum) {
         $msgConfirmSecret = __("You have not entered a Secret for this device, although this is possible it is generally bad practice to not assign a Secret to a device. Are you sure you want to leave the Secret empty?");
         $msgInvalidSecret = __("Please enter a Secret for this device");
 
+        // La validación del campo solo cubre la contraseña vacía (su mensaje es $msgInvalidSecret).
+        // La contraseña débil se comprueba aparte, con su propio mensaje, al enviar el formulario
+        // (ver core_devices_configpageload() y core_devices_weak_secret_js()).
         $secret_validation = '(isEmpty() && !confirm("'.$msgConfirmSecret.'"))';
-        if ($amp_conf['DEVICE_STRONG_SECRETS']) {
-            $secret_validation .= ' || (!isEmpty() && weakSecret())';
-        }
+        $msgWeakSecret = $amp_conf['DEVICE_STRONG_SECRETS'] ? __("The secret is weak: use at least six characters, including at least two numbers and two letters.") : '';
 
         // zap
         $tmparr = array();
@@ -8921,7 +8955,7 @@ function core_devices_configpageinit($dispnum) {
         // iax2
         $tmparr = array();
         $tt = __("Password (secret) configured for the device. Should be alphanumeric with at least 2 letters and numbers to keep secure.");
-        $tmparr['secret'] = array('value' => '', 'tt' => $tt, 'level' => 0, 'jsvalidation' => $secret_validation, 'failvalidationmsg' => $msgInvalidSecret);
+        $tmparr['secret'] = array('value' => '', 'tt' => $tt, 'level' => 0, 'jsvalidation' => $secret_validation, 'failvalidationmsg' => $msgInvalidSecret, 'weaksecretmsg' => $msgWeakSecret);
 
         unset($select);
         $select[] = array('value' => 'yes', 'text' => __('Yes'));
@@ -8974,7 +9008,7 @@ function core_devices_configpageinit($dispnum) {
         // sip
         $tt = __("Password (secret) configured for the device. Should be alphanumeric with at least 2 letters and numbers to keep secure.");
         $tmparr = array();
-        $tmparr['secret'] = array('value' => '', 'tt' => $tt, 'level' => 0, 'jsvalidation' => $secret_validation, 'failvalidationmsg' => $msgInvalidSecret);
+        $tmparr['secret'] = array('value' => '', 'tt' => $tt, 'level' => 0, 'jsvalidation' => $secret_validation, 'failvalidationmsg' => $msgInvalidSecret, 'weaksecretmsg' => $msgWeakSecret);
 
 
         unset($select);
@@ -9409,19 +9443,21 @@ function core_devices_configpageload() {
         if ( $extdisplay ) { // Editando
 
             $deviceInfo = core_devices_get($extdisplay);
+            // antes que cualquier validación de campos (orden 0)
+            $currentcomponent->addjsfunc('onsubmit(theForm)', core_devices_delete_skips_validation_js(), 0);
 
             if ( $display != 'extensions' ) {
                 $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Device").": $extdisplay", false), 0);
 
                 /*
-                $delURL = $_SERVER['PHP_SELF'].'?'.$_SERVER['QUERY_STRING'].'&action=del';
+                $delURL = htmlspecialchars($_SERVER['PHP_SELF'].'?'.$_SERVER['QUERY_STRING'].'&action=del', ENT_QUOTES, 'UTF-8');
                 $tlabel = sprintf(__("Delete Device %s"),$extdisplay);
                 $label = '<span><img width="16" height="16" border="0" title="'.$tlabel.'" alt="" src="images/telephone_delete.png"/>&nbsp;'.$tlabel.'</span>';
                 $currentcomponent->addguielem('_top', new gui_link('del', $label, $delURL, true, false), 0);
                  */
 
                 if (($deviceInfo['device_user'] ?? null) != 'none') {   // clave nunca establecida: el enlace siempre se muestra, como en PHP 7
-                    $editURL = $_SERVER['PHP_SELF'].'?display=users&skip=0&extdisplay='.$deviceInfo['user'];
+                    $editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=users&skip=0&extdisplay='.$deviceInfo['user'];
                     $tlabel =  $deviceInfo['devicetype'] == 'adhoc' ? sprintf(__("Edit Default User: %s"),$deviceInfo['user']) : sprintf(__("Edit Fixed User: %s"),$deviceInfo['user']);
                     $label = '<span><img width="16" height="16" border="0" title="'.$tlabel.'" alt="" src="images/user_edit.png"/>&nbsp;'.$tlabel.'</span>';
                     $currentcomponent->addguielem('_top', new gui_link('edit_user', $label, $editURL, true, false), 0);
@@ -9560,6 +9596,11 @@ function core_devices_configpageload() {
                     // Comparamos el secret existente con lo que pueda haber en el put para detectar cambios al validar
                     if ($devopt == "secret") {
                         $currentcomponent->addguielem($section, new gui_hidden($devopname . "_origional", $devoptcurrent), 4);
+                        // Con DEVICE_STRONG_SECRETS: rechazar la contraseña débil con su propio mensaje,
+                        // después de las validaciones de los campos (orden 5 por omisión)
+                        if (!empty($devoptarr['weaksecretmsg'])) {
+                            $currentcomponent->addjsfunc('onsubmit(theForm)', core_devices_weak_secret_js($devopname, $devoptarr['weaksecretmsg']), 6);
+                        }
                         if ($devoptcurrent == '' && empty($extdisplay)) {
                             $devoptcurrent = md5(uniqid());
                         }
@@ -9569,9 +9610,9 @@ function core_devices_configpageload() {
                         // Se agregó un selectbox opcional para habilitar el módulo misdn no soportado
                         $tooltip = isset($devoptarr['tt']) ? $devoptarr['tt'] : '';
                         if (isset($devoptarr['select'])) {
-                            $currentcomponent->addguielem($section, new gui_selectbox($devopname, $devoptarr['select'], $devoptcurrent, $devopt, $tooltip, $devoptjs, $devoptfailmsg), 4);
+                            $currentcomponent->addguielem($section, new gui_selectbox($devopname, $devoptarr['select'], $devoptcurrent, __($devopt), $tooltip, $devoptjs, $devoptfailmsg), 4);
                         } else {
-                            $currentcomponent->addguielem($section, new gui_textbox($devopname, $devoptcurrent, $devopt, $tooltip, $devoptjs, $devoptfailmsg), 4);
+                            $currentcomponent->addguielem($section, new gui_textbox($devopname, $devoptcurrent, __($devopt), $tooltip, $devoptjs, $devoptfailmsg), 4);
                         }
                     } else { // agregar para que solo haya lo básico
                         $currentcomponent->addguielem($section, new gui_hidden($devopname, $devoptcurrent), 4);
@@ -9580,6 +9621,33 @@ function core_devices_configpageload() {
             }
         }
     }
+}
+
+/* JavaScript del envío del formulario de dispositivos: si la contraseña cambió y weakSecret()
+ * (pbxlib.js) la considera débil, enfoca el campo, muestra $msg sin temporizador (el aviso queda
+ * hasta que el usuario lo cierra) e impide guardar. La contraseña vacía la valida el propio campo. */
+// Al eliminar desde el formulario de edición no se validan los campos del dispositivo: el botón «Eliminar»
+// envía el formulario con action=delete y un campo obligatorio vacío (por ejemplo el canal DAHDI) lo bloqueaba
+function core_devices_delete_skips_validation_js() {
+    return "\tif (theForm.elements['action'] && theForm.elements['action'].value == 'delete') {\n"
+        ."\t\treturn true;\n"
+        ."\t}\n";
+}
+
+function core_devices_weak_secret_js($field, $msg) {
+    $fld = 'theForm.'.$field;
+    // JSON_INVALID_UTF8_SUBSTITUTE: una traducción mal codificada nunca deja el JavaScript roto (sin
+    // validación al enviar); si aun así falla, se usa un texto fijo
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
+    $text = json_encode((string)$msg, $flags);
+    if ($text === false) {
+        $text = '"Weak secret"';
+    }
+    return "\tif ($fld && !isEmpty($fld.value) && weakSecret()) {\n"
+        ."\t\t$fld.focus();\n"
+        ."\t\tSwal.fire({icon:'warning',text:$text});\n"
+        ."\t\treturn false;\n"
+        ."\t}\n";
 }
 
 function core_devices_configprocess() {

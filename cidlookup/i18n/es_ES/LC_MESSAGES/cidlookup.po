@@ -66,7 +66,7 @@ msgstr "Añadir fuente"
 
 #: install.php:121
 msgid "Adding opencnam account columns to the cidlookup table..."
-msgstr ""
+msgstr "Agregando las columnas de la cuenta de OpenCNAM a la tabla cidlookup..."
 
 #: views/main.html.php:107
 msgid "Auth Token"
@@ -142,7 +142,7 @@ msgstr "FATAL: No se pudieron transformar las rutas antiguas: "
 
 #: install.php:41 install.php:139
 msgid "Failed to add OpenCNAM CallerID Lookup Source: "
-msgstr ""
+msgstr "No se pudo agregar la fuente de búsqueda de identificador de llamada de OpenCNAM: "
 
 #: views/main.html.php:128
 msgid "Host name or IP address"
@@ -154,11 +154,11 @@ msgstr "Servidor"
 
 #: install.php:37 install.php:135
 msgid "Installing OpenCNAM CallerID Lookup Sources..."
-msgstr ""
+msgstr "Instalando las fuentes de búsqueda de identificador de llamada de OpenCNAM..."
 
 #: views/main.html.php:64
 msgid "Internal"
-msgstr ""
+msgstr "Interna"
 
 #: install.php:73
 msgid "Migrating channel routing to Zap DID routing.."
@@ -198,11 +198,11 @@ msgstr "Este método no se ha implementado todavía."
 
 #: install.php:83 install.php:92
 msgid "OK"
-msgstr "OK"
+msgstr "Aceptar"
 
 #: views/main.html.php:63 views/main.html.php:85
 msgid "OpenCNAM"
-msgstr ""
+msgstr "OpenCNAM"
 
 #: bin/opencnam-alert.php:25
 msgid "OpenCNAM Throttle Reached!"
@@ -325,14 +325,14 @@ msgstr "SugarCRM"
 
 #: views/main.html.php:263
 msgid "Superfecta"
-msgstr ""
+msgstr "Superfecta"
 
 #: views/main.html.php:24
 #, php-format
 msgid ""
 "There are %s DIDs using this source that will no longer have lookups if "
 "deleted."
-msgstr ""
+msgstr "Hay %s DID que usan esta fuente; si la elimina, dejarán de tener búsqueda."
 
 #: views/main.html.php:91
 msgid "Use Professional Tier?"
@@ -356,12 +356,12 @@ msgid ""
 "Lookup Sources menu and enter your OpenCNAM Professional Tier credentials."
 "<br/>"
 msgstr ""
-"Ha excedido el límite de consultas gratuitas de OpenCPAM.<br><br> Para "
+"Ha excedido el límite de consultas gratuitas de OpenCNAM.<br><br> Para "
 "poder seguir consultando información, debe crear una cuenta profesional."
 "<br><br>Puede crear una en "
 "href=\"https://www.opencnam.com/register\">https://www.opencnam.com/"
-"register</a>.<br/><br/>Unva vez creada la cuenta, ingrese nuevamente para "
-"completar las credeenciales de acceso a OpenCNAM Profesional."
+"register</a>.<br/><br/>Una vez creada la cuenta, ingrese nuevamente para "
+"completar las credenciales de acceso a OpenCNAM Profesional."
 "<br/>"
 
 #: views/main.html.php:99
@@ -398,14 +398,14 @@ msgstr "Fuentes de CallerID"
 msgid "NOTE:"
 msgstr "NOTA:"
 
-msgid "OpenCNAM's Hobbyist Tier only allows you to do 60 cached CID lookups per hour. If you get more than 60 incoming calls per hour, or want real-time CID information (which is more accurate), you should use the Professional Tier, which is configurable via the CallerID Lookup Sources menu."
-msgstr "La capa Hobista de OpenCNAM le permite realizar 60 consultas por hora. Si recibe más de 60 llamadas por hora, o si desea información de identificación más precisa, debe contratar la capa Profesional, que se puede activar desde el menú Fuente de Búsqueda CallerID."
+msgid "OpenCNAM needs the Account SID and Auth Token of a paid account, which you enter in the CallerID Lookup Sources menu."
+msgstr "OpenCNAM necesita el Account SID y el Auth Token de una cuenta de pago, que se capturan en el menú Fuentes de CallerID."
 
-msgid "OpenCNAM's Hobbyist Tier (default) only allows you to do 60 cached CallerID lookups per hour. If you get more than 60 incoming calls per hour, or want real-time CallerID information (more accurate), you should use the Professional Tier."
-msgstr "La capa Hobista de OpenCNAM le permite realizar 60 consultas por hora. Si recibe más de 60 llamadas por hora, o si desea información de identificación más precisa, debe contratar la capa Profesional, que se puede activar marcando la opciíon más abajo."
+msgid "OpenCNAM is an external paid service, now run by Neustar (TransUnion). Enter the Account SID and Auth Token of your account: without them the service usually rejects the lookup. Each lookup waits at most 3 seconds, so a slow service does not hold the call for long."
+msgstr "OpenCNAM es un servicio externo de pago, hoy operado por Neustar (TransUnion). Escriba el Account SID y el Auth Token de su cuenta: sin ellos, el servicio suele rechazar la consulta. Cada consulta espera como máximo 3 segundos, así que un servicio lento no retiene la llamada por mucho tiempo."
 
-msgid "If you'd like to create an OpenCNAM Professional Tier account, you can do so on their website: <a href='https://www.opencnam.com/register' target='_blank'>https://www.opencnam.com/register</a>"
-msgstr "Si desea crear un cuenta en la capa profesional puede hacerlo desde el sitio: <a href='https://www.opencnam.com/register' target='_blank'>https://www.opencnam.com/register</a>"
+msgid "To get an OpenCNAM account, contact the provider: <a href='https://www.opencnam.com/' target='_blank' rel='noopener'>https://www.opencnam.com/</a>"
+msgstr "Para obtener una cuenta de OpenCNAM, comuníquese con el proveedor: <a href='https://www.opencnam.com/' target='_blank' rel='noopener'>https://www.opencnam.com/</a>"
 
 #~ msgid "CID Lookup source"
 #~ msgstr "Fuente de búsqueda de CID"
@@ -462,3 +462,12 @@ msgstr "Variable a definir"
 
 msgid "Select which variable you want to set, either CallerID Name or CDR userfield"
 msgstr "Seleccione qué variable quiere definir, entre CallerID Name o el campo de usuario de CDR (userfield)"
+
+msgid "CallerID Name"
+msgstr "Nombre del identificador de llamadas (CallerID)"
+
+msgid "CDR userfield"
+msgstr "Campo de usuario del CDR (userfield)"
+
+msgid "unchanged"
+msgstr "sin cambios"

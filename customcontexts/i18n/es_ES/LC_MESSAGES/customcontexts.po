@@ -308,7 +308,7 @@ msgid "app chanspy"
 msgstr "ChanSpy"
 
 msgid "ext-test"
-msgstr ""
+msgstr "ext-test"
 
 msgid "Extensions"
 msgstr "Extensiones"
@@ -332,7 +332,7 @@ msgid "Enter a numeric PIN to require authentication before continuing to destin
 msgstr "Ingrese un PIN numérico para autenticar antes de continuar al destino."
 
 msgid "Are you sure you want to delete %s ?"
-msgstr "Está seguro que quiere borrar %s ?"
+msgstr "¿Está seguro de que desea borrar %s?"
 
 msgid "NOTE: Allowing this include may automatically allow another ENTIRE context!"
 msgstr "NOTA: Si permite este contexto entonces automaticamente permitirá todos los contextos internos independientemente de lo que seleccione más abajo!"
@@ -434,7 +434,20 @@ msgid "Boss Secretary"
 msgstr "Jefe Secretaria"
 
 msgid "Remember to place all of your devices into local contexts or they will not have dialplan access!"
-msgstr "Recuerde colocar todos tus dispositivos en contextos locales o no tendrán acceso al plan de marcado."
+msgstr "Recuerde colocar todos sus dispositivos en contextos locales o no tendrán acceso al plan de marcado."
 
 msgid "You have uninstalled the Class of Service Module!"
 msgstr "Ha desinstalado el módulo Clase de Servicio!"
+
+msgid "PIN must be numeric!"
+msgstr "¡El PIN debe ser numérico!"
+
+msgid ""
+"Class may not be left blank and must contain only letters, numbers and a "
+"few select characters!"
+msgstr ""
+"La clase no puede quedar en blanco y solo puede contener letras, números y "
+"algunos caracteres permitidos."
+
+msgid "Description must be alpha-numeric, and may not be left blank"
+msgstr "La descripción debe ser alfanumérica y no puede estar en blanco."

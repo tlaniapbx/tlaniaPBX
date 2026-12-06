@@ -37,6 +37,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 #: functions.inc.php:17
+#: module.xml (nombre del módulo y del menú)
+msgid "CID Superfecta"
+msgstr "Superfecta CID"
+
 msgid "Enable CID Superfecta"
 msgstr "Habilitar Superfecta CID"
 
@@ -58,9 +62,6 @@ msgstr "Búsqueda CID Superfecta"
 
 #~ msgid "Admin"
 #~ msgstr "Administrador"
-
-#~ msgid "CID Superfecta"
-#~ msgstr "Superfecta CID"
 
 #~ msgid ""
 #~ "Provides simultaneous use of, and complete control over multiple caller "
@@ -128,6 +129,10 @@ msgstr "Testear todos los esquemas CID"
 
 msgid "Debug Level"
 msgstr "Nivel de depuración"
+
+# nivel de depuración 0 de la lista «Nivel de depuración» (sin mensajes)
+msgid "NONE"
+msgstr "Ninguno"
 
 msgid "Debug"
 msgstr "Depurar"
@@ -204,3 +209,1132 @@ msgstr "Enviar llamada SPAM hacia"
 
 msgid "SPAM Send Threshold"
 msgstr "Umbral de reenvío por SPAM"
+
+# Descripciones de las fuentes de datos (sources/source-*.module)
+msgid "Artificially sets the CNAM to a user defined value so that no further lookups will be performed"
+msgstr "Asigna de forma artificial al CNAM un valor definido por usted, para que no se hagan más búsquedas"
+
+msgid "Searches an AsteriDex mySQL Database - local or remote."
+msgstr "Busca en una base de datos MySQL de AsteriDex, local o remota."
+
+msgid "Searches the built in Asterisk Phonebook for caller ID information. This is a very fast source of information.<br>If you are caching to the phonebook, this should be the first lookup source."
+msgstr "Busca la información del identificador de llamadas en la agenda integrada de Asterisk. Es una fuente muy rápida.<br>Si guarda la caché en la agenda, esta debe ser la primera fuente de búsqueda."
+
+msgid "http://www.bulkcnam.com - This module provides lookups from the AsteriskCNAM.com lookup service."
+msgstr "http://www.bulkcnam.com - Este módulo hace búsquedas en el servicio AsteriskCNAM.com."
+
+msgid "This module provides lookups from CNAM RF system and 2GIS directory. It works only in the Russian Federation. For more information and registration visit site: http://cnamrf.ru"
+msgstr "Este módulo hace búsquedas en el sistema CNAM RF y en el directorio 2GIS. Solo funciona en la Federación de Rusia. Para más información y registro, visite: http://cnamrf.ru"
+
+msgid "http://callwithus.com   This data source is not free, but provides pretty accurate information."
+msgstr "http://callwithus.com   Esta fuente de datos no es gratuita, pero ofrece información bastante precisa."
+
+msgid "http://calleridservice.com/ This data source returns CNAM data for NANPA phone numbers."
+msgstr "http://calleridservice.com/ Esta fuente de datos devuelve el CNAM de números telefónicos del NANPA."
+
+msgid "http://www.411.ca - These listings include business and residential data for Canada."
+msgstr "http://www.411.ca - Estos listados incluyen datos comerciales y residenciales de Canadá."
+
+msgid "https://www.cidname.com Formats accepted by the API are: 5554441212    15554441212    +5554441212    +15554441212"
+msgstr "https://www.cidname.com Formatos que acepta la API: 5554441212    15554441212    +5554441212    +15554441212"
+
+msgid "Look up data in local or remote ConnectWise CRM."
+msgstr "Busca datos en un CRM ConnectWise local o remoto."
+
+msgid "http://www.detemedien.de/"
+msgstr "http://www.detemedien.de/"
+
+msgid "http://www.enumquery.com This data source returns the user provided extended CNAM data listed in their ENUM (e164) registrations.  Registrants must have specified CNAM data in one of the supported e164 registries for this data source to return a value.<br>See www.enumquery.com for list of supported registries."
+msgstr "http://www.enumquery.com Esta fuente de datos devuelve el CNAM extendido que el usuario registró en sus registros ENUM (e164).  Los titulares deben haber indicado el CNAM en uno de los registros e164 compatibles para que esta fuente devuelva un valor.<br>Consulte en www.enumquery.com la lista de registros compatibles."
+
+msgid "http://www.gevonden.cc - This source includes business and residential data for The Netherlands"
+msgstr "http://www.gevonden.cc - Esta fuente incluye datos comerciales y residenciales de los Países Bajos"
+
+msgid "Your GlipMe (www.glipme.com) private company address book"
+msgstr "La libreta de direcciones privada de su empresa en GlipMe (www.glipme.com)"
+
+msgid "http://www.herold.at/ - These listings include data for Austria."
+msgstr "http://www.herold.at/ - Estos listados incluyen datos de Austria."
+
+msgid "http://www.infobel.com - This source includes business and residential data for Belgium, Luxembourg, Denmark, Austria, Italy. Users may be subject to limits as imposed on by the Infobel terms of service. Use of this lookup source requires users to agree and conform with the TOS."
+msgstr "http://www.infobel.com - Esta fuente incluye datos comerciales y residenciales de Bélgica, Luxemburgo, Dinamarca, Austria e Italia. Puede haber límites según los términos de servicio de Infobel. Para usar esta fuente debe aceptar y cumplir esos términos."
+
+msgid "http://www.klicktel.de - Usage of this module requires acceptance of Klicktel terms of service"
+msgstr "http://www.klicktel.de - Para usar este módulo debe aceptar los términos de servicio de Klicktel"
+
+msgid "This source will search an LDAP Server and return the Common Name (<strong>cn</strong>) for a telephone number.<br><br>Attempts are made to match telephoneNumber, mobile and homeTelephoneNumber.<br><br><strong>Note: php-ldap is required to be installed for this to work</strong>."
+msgstr "Esta fuente busca en un servidor LDAP y devuelve el nombre común (<strong>cn</strong>) de un número telefónico.<br><br>Se intenta coincidir con telephoneNumber, mobile y homeTelephoneNumber.<br><br><strong>Nota: para que funcione debe estar instalado php-ldap</strong>."
+
+msgid "http://local.ch - \tThese listings include business and residential data for Switzerland."
+msgstr "http://local.ch - \tEstos listados incluyen datos comerciales y residenciales de Suiza."
+
+msgid "http://nextcaller.com  This source is free for up to 250 lookups/month, but you do need an account. Returns CID for any NANPA number without +1."
+msgstr "http://nextcaller.com  Esta fuente es gratuita hasta 250 búsquedas al mes, pero necesita una cuenta. Devuelve el CID de cualquier número del NANPA sin +1."
+
+msgid "Open 79XX XML MySQL Directory lookup."
+msgstr "Búsqueda en el directorio XML MySQL de Open 79XX."
+
+msgid "https://www.opencnam.com This data source returns CNAM data for any NANPA phone number (any number that starts with +1)."
+msgstr "https://www.opencnam.com Esta fuente de datos devuelve el CNAM de cualquier número telefónico del NANPA (cualquier número que empiece con +1)."
+
+msgid "Searches a MySQL OpenEMR Database - see http://www.open-emr.org/"
+msgstr "Busca en una base de datos MySQL de OpenEMR; vea http://www.open-emr.org/"
+
+msgid "Searches Argentina http://www.paginasblancas.com.ar/"
+msgstr "Busca en Argentina en http://www.paginasblancas.com.ar/"
+
+msgid "http://www.phonespamfilter.com - A datasource devoted to identifying telemarketers. These listings are provided by other users of this service."
+msgstr "http://www.phonespamfilter.com - Fuente de datos dedicada a identificar a los telemercadólogos. Otros usuarios del servicio aportan estos listados."
+
+msgid "http://www.phonespamfilter.co.uk - A datasource devoted to identifying telemarketers. These listings are provided by other users of this service."
+msgstr "http://www.phonespamfilter.co.uk - Fuente de datos dedicada a identificar a los telemercadólogos. Otros usuarios del servicio aportan estos listados."
+
+msgid "Regular Expression Website Parser. Use http://regexpal.com/ to generate your own regular expressions<br/>The Regular Expression Textbox can contain multiple expressions to match, separated by a new line. THe first to match from top to bottom will be returned as the answer"
+msgstr "Analizador de sitios web con expresiones regulares. Use http://regexpal.com/ para generar sus propias expresiones regulares<br/>El cuadro de expresiones regulares puede contener varias expresiones, una por línea. Se devuelve como respuesta la primera que coincida, de arriba hacia abajo"
+
+msgid "http://www.reverseaustralia.com - Phone listings for Australia"
+msgstr "http://www.reverseaustralia.com - Listados telefónicos de Australia"
+
+msgid "http://www.reversephonebooks.co.uk - A datasource devoted to identifying telemarketers. These listings are provided by other users of this service."
+msgstr "http://www.reversephonebooks.co.uk - Fuente de datos dedicada a identificar a los telemercadólogos. Otros usuarios del servicio aportan estos listados."
+
+msgid "http://reversephones.com.au - \tThese listings include residential data for AU."
+msgstr "http://reversephones.com.au - \tEstos listados incluyen datos residenciales de Australia."
+
+msgid "http://www.118100.se - This listing include data from the Swedish 118100.se directory."
+msgstr "http://www.118100.se - Este listado incluye datos del directorio sueco 118100.se."
+
+msgid "http://www.118700.se - This listing include data from the Swedish 118700.se directory."
+msgstr "http://www.118700.se - Este listado incluye datos del directorio sueco 118700.se."
+
+msgid "http://www.clearsearch.se - This listing include data from the Swedish Clearsearch directory."
+msgstr "http://www.clearsearch.se - Este listado incluye datos del directorio sueco Clearsearch."
+
+msgid "http://www.eniro.se - Only corporate info avail at the moment..."
+msgstr "http://www.eniro.se - Por ahora solo hay datos de empresas..."
+
+msgid "http://missatsamtal.se - A datasource identifying telemarketers in Sweden."
+msgstr "http://missatsamtal.se - Fuente de datos que identifica a los telemercadólogos en Suecia."
+
+msgid "http://www.vemrinde.se - A datasource identifying telemarketers."
+msgstr "http://www.vemrinde.se - Fuente de datos que identifica a los telemercadólogos."
+
+msgid "Searches any supported PDO databse<br/>Example PDO Query: 'SELECT `name` FROM `users` WHERE `outboundcid` = :thenumber'"
+msgstr "Busca en cualquier base de datos compatible con PDO<br/>Ejemplo de consulta PDO: 'SELECT `name` FROM `users` WHERE `outboundcid` = :thenumber'"
+
+msgid "http://www.saynoto0870.com - \tThese listings include Non-Geographical Alternative Business Telephone Numbers for the UK.<br><br>"
+msgstr "http://www.saynoto0870.com - \tEstos listados incluyen números comerciales alternativos no geográficos del Reino Unido.<br><br>"
+
+msgid "This source will send the number and the Caller ID to a dreambox.<br>Enter the URL to the destination dreambox in the format `http://url:port`.<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un Dreambox.<br>Escriba la URL del Dreambox de destino con el formato `http://url:puerto`.<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla."
+
+msgid "This source will send the number and the Caller ID to multiple Growl clients."
+msgstr "Esta fuente envía el número y el identificador de llamadas a varios clientes Growl."
+
+msgid "This source will send the Caller ID name and number to a Mythtv mythmessage service for external processing.<br>The message will be sent as a Call notification<br>"
+msgstr "Esta fuente envía el nombre y el número del identificador de llamadas al servicio mythmessage de MythTV para procesarlos externamente.<br>El mensaje se envía como notificación de llamada<br>"
+
+msgid "This source will send the number and the Caller ID to a NeutrinoHD STB.<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un decodificador NeutrinoHD.<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla."
+
+msgid "This source will send the CID number and the CID name to Notify My Android. You must register at notifymyandroid.com and get an API then install the ap and login on your Android device."
+msgstr "Esta fuente envía el número y el nombre del CID a Notify My Android. Debe registrarse en notifymyandroid.com, obtener una clave de API, instalar la aplicación e iniciar sesión en su dispositivo Android."
+
+msgid "Sends Caller ID Name and Number as a PushBullet notice"
+msgstr "Envía el nombre y el número del identificador de llamadas como aviso de PushBullet"
+
+msgid "This source will send the number and the Caller ID to a Roku Soundbridge.<br>This data source requires Superfecta Module version 2.11 or higher."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un Roku Soundbridge.<br>Esta fuente requiere el módulo Superfecta versión 2.11 o posterior."
+
+msgid "This source will send the number and the Caller ID to Squeezebox server.<br>Enter the URL to the destination Squeezebox server in the format `http://url:port`.<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un servidor Squeezebox.<br>Escriba la URL del servidor Squeezebox de destino con el formato `http://url:puerto`.<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla."
+
+msgid "This source will send the CID number and the CID name to an URL for external processing.  The URL you enter will be sent with the actual values substitued for [NAME] and [NUMBER] but otherwise UNMODIFIED."
+msgstr "Esta fuente envía el número y el nombre del CID a una URL para procesarlos externamente.  La URL que escriba se envía con los valores reales en lugar de [NAME] y [NUMBER], pero por lo demás SIN MODIFICAR."
+
+msgid "This send-only source sends the number and the CNAM to the companion Windows Winunciator program.<br>You may configure up to 5 Winunciator installations at once.<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run."
+msgstr "Esta fuente solo de envío manda el número y el CNAM al programa Winunciator para Windows.<br>Puede configurar hasta 5 instalaciones de Winunciator a la vez.<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla."
+
+msgid "This source will send the CallerID number and CallerID name to XBMC hosts."
+msgstr "Esta fuente envía el número y el nombre del identificador de llamadas a equipos XBMC."
+
+msgid "This source will send the number and the Caller ID to a YAC (Yet Another Caller ID Program) service for external processing.<br>The message will be sent as a Call notification<br>This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run.<br>This data source requires Superfecta Module version 2.11 or higher."
+msgstr "Esta fuente envía el número y el identificador de llamadas a un servicio YAC (Yet Another Caller ID Program) para procesarlos externamente.<br>El mensaje se envía como notificación de llamada<br>Esta fuente debe estar entre las últimas de su lista, porque no aporta datos propios y solo puede enviar lo que se reunió antes de ejecutarla.<br>Esta fuente requiere el módulo Superfecta versión 2.11 o posterior."
+
+msgid "This module will send a notification email for all inbound calls to the user supplied email addresses."
+msgstr "Este módulo envía un correo de aviso por cada llamada entrante a las direcciones que indique el usuario."
+
+msgid "Searches Sugar CRM databse"
+msgstr "Busca en la base de datos de Sugar CRM"
+
+msgid "Searches the built in Superfecta Cache for caller ID information. This is a very fast source of information.<br>This source is generally faster than the Asterisk Phonebook, and more efficient with larger caches.<br><br>Module version 2.2.4 or higher, for CID Rules."
+msgstr "Busca la información del identificador de llamadas en la caché integrada de Superfecta. Es una fuente muy rápida.<br>Suele ser más rápida que la agenda de Asterisk y más eficiente con cachés grandes.<br><br>Requiere el módulo versión 2.2.4 o posterior para las reglas de CID."
+
+msgid "Searches The Address Book Reloaded http://sourceforge.net/projects/tab-2/ for appearances of the number and returns the last name and first name, if present, from the contact table."
+msgstr "Busca el número en The Address Book Reloaded http://sourceforge.net/projects/tab-2/ y devuelve el apellido y el nombre, si existen, de la tabla de contactos."
+
+msgid "http://www.telcodata.com - These listings are generally only return the geographic location of the caller, not a name."
+msgstr "http://www.telcodata.com - Estos listados por lo general solo devuelven la ubicación geográfica de quien llama, no un nombre."
+
+msgid "http://www.telepest.co.uk - A datasource devoted to identifying telemarketers. All information on this site is submitted by users. The operators of Telepest make no claims whatsoever regarding its accuracy or reliability."
+msgstr "http://www.telepest.co.uk - Fuente de datos dedicada a identificar a los telemercadólogos. Toda la información del sitio la aportan los usuarios. Los operadores de Telepest no garantizan en absoluto su exactitud ni su fiabilidad."
+
+msgid "Searches The Address Book http://sourceforge.net/projects/theaddressbook/ for appearances of the number and returns the last name and first name, if present, from the contact table."
+msgstr "Busca el número en The Address Book http://sourceforge.net/projects/theaddressbook/ y devuelve el apellido y el nombre, si existen, de la tabla de contactos."
+
+msgid "Look up name from the TlaniaPBX User Management module"
+msgstr "Busca el nombre en el módulo de gestión de usuarios de TlaniaPBX"
+
+msgid "Locates the Caller ID Name provided by the trunk, and then decides based on a list of key words if the provided name should be used."
+msgstr "Toma el nombre del identificador de llamadas que entrega la troncal y decide, según una lista de palabras clave, si se usa ese nombre."
+
+msgid "http://www.ukphoneinfo.com - The UK Telephone Code Locator will return the exchange or service area location. No names are returned by this source.<br>Because the data provided is less specific than other sources, this data source is usually configured near the bottom of the list of active data sources."
+msgstr "http://www.ukphoneinfo.com - El localizador de códigos telefónicos del Reino Unido devuelve la ubicación de la central o del área de servicio. Esta fuente no devuelve nombres.<br>Como sus datos son menos específicos que los de otras fuentes, se suele colocar cerca del final de la lista de fuentes activas."
+
+msgid "http://www.0870.me - UK Premium rate lookups"
+msgstr "http://www.0870.me - Búsquedas de números de tarifa especial del Reino Unido"
+
+msgid "http://www.voipcnam.com - This module provides lookups from the VoIPCNAM.com lookup service."
+msgstr "http://www.voipcnam.com - Este módulo hace búsquedas en el servicio VoIPCNAM.com."
+
+msgid "http://whocalled.us - Caller ID Name and SPAM report listings as provided by registered users of the whocalled service. This service requires authentication which is configured by clicking on this datasource."
+msgstr "http://whocalled.us - Listados de nombres de identificador de llamadas y reportes de SPAM que aportan los usuarios registrados del servicio whocalled. El servicio requiere autenticación, que se configura al hacer clic en esta fuente."
+
+msgid "Performs search of iAddressBook database"
+msgstr "Busca en la base de datos de iAddressBook"
+
+msgid "Abandon lookup"
+msgstr "Abandonar búsqueda"
+
+msgid "Asterisk Phonebook"
+msgstr "Directorio telefónico de Asterisk"
+
+msgid "FOP2 Phonebook"
+msgstr "Directorio telefónico de FOP2"
+
+msgid "Regular Expressions 1"
+msgstr "Expresiones regulares 1"
+
+msgid "Superfecta Cache"
+msgstr "Caché de Superfecta"
+
+msgid "Trunk Provided"
+msgstr "Proporcionado por la troncal"
+
+msgid "TlaniaPBX User Mgr"
+msgstr "Usuarios de TlaniaPBX"
+
+msgid "Send to Dreambox"
+msgstr "Enviar a Dreambox"
+
+msgid "Send to Growl"
+msgstr "Enviar a Growl"
+
+msgid "Send to MythTV"
+msgstr "Enviar a MythTV"
+
+msgid "Send to NeutrinoHD"
+msgstr "Enviar a NeutrinoHD"
+
+msgid "Send to NotifyMyAndroid"
+msgstr "Enviar a NotifyMyAndroid"
+
+msgid "Send to PushBullet"
+msgstr "Enviar a PushBullet"
+
+msgid "Send to Soundbridge"
+msgstr "Enviar a Soundbridge"
+
+msgid "Send to Squeezebox Server"
+msgstr "Enviar a Squeezebox Server"
+
+msgid "Send to URL"
+msgstr "Enviar a una URL"
+
+msgid "Send to Winunciator"
+msgstr "Enviar a Winunciator"
+
+msgid "Send to XBMC"
+msgstr "Enviar a XBMC"
+
+msgid "Send to YAC"
+msgstr "Enviar a YAC"
+
+msgid "Send to email"
+msgstr "Enviar por correo electrónico"
+
+msgid "Artificial CNAM"
+msgstr "CNAM artificial"
+
+msgid "URL, use $thenumber as the substitution string for the inbound number"
+msgstr "URL; use $thenumber como cadena de sustitución del número entrante"
+
+msgid "Use CID"
+msgstr "Usar el CID"
+
+msgid "Substitute CID for CNAM, text above will be ignored"
+msgstr "Sustituye el CNAM por el CID; se ignorará el texto anterior"
+
+msgid "DB Host"
+msgstr "Servidor de la base de datos"
+
+msgid "Host address of the database. (localhost if the database is on the same server as TlaniaPBX)"
+msgstr "Dirección del servidor de la base de datos (localhost si la base de datos está en el mismo servidor que TlaniaPBX)"
+
+msgid "DB Name"
+msgstr "Nombre de la base de datos"
+
+msgid "Name of database"
+msgstr "Nombre de la base de datos"
+
+msgid "DB User"
+msgstr "Usuario de la base de datos"
+
+msgid "Username to connect to the database"
+msgstr "Usuario para conectarse a la base de datos"
+
+msgid "DB Password"
+msgstr "Contraseña de la base de datos"
+
+msgid "Password to connect to the database"
+msgstr "Contraseña para conectarse a la base de datos"
+
+msgid "Filter Length"
+msgstr "Longitud del filtro"
+
+msgid "The number of rightmost digits to check for a match. Enter zero to disable "
+msgstr "Número de dígitos de la derecha que se comparan. Introduzca cero para desactivarlo "
+
+msgid "API Key"
+msgstr "Clave de API"
+
+msgid "API Key gotten from bulkcnam.com"
+msgstr "Clave de API obtenida en bulkcnam.com"
+
+msgid "API key is available in your account at the website: http://cnamrf.ru/cabinet/"
+msgstr "La clave de API está disponible en su cuenta del sitio: http://cnamrf.ru/cabinet/"
+
+msgid "Username for CallWithUs, generally a 9-digit number"
+msgstr "Usuario de CallWithUs, generalmente un número de 9 dígitos"
+
+msgid "Password for CallWithUs"
+msgstr "Contraseña de CallWithUs"
+
+msgid "Account User"
+msgstr "Usuario de la cuenta"
+
+msgid "Account user name"
+msgstr "Nombre de usuario de la cuenta"
+
+msgid "Account Key"
+msgstr "Clave de la cuenta"
+
+msgid "Account user key"
+msgstr "Clave de usuario de la cuenta"
+
+msgid "Ignore Keywords"
+msgstr "Palabras clave que se ignoran"
+
+msgid "If this source provides CNAM including any of the keywords listed here, the CNAM will be ignored and other sources will be used to find the value.<br>Separate keywords with commas."
+msgstr "Si esta fuente devuelve un CNAM que incluya alguna de las palabras clave de esta lista, el CNAM se ignorará y se usarán otras fuentes para obtener el valor.<br>Separe las palabras clave con comas."
+
+msgid "Use IP Authentication"
+msgstr "Usar autenticación por IP"
+
+msgid "Enable to use IP authentication for CNAM dips."
+msgstr "Active esta opción para usar la autenticación por IP en las consultas de CNAM."
+
+msgid "Auth Token"
+msgstr "Token de autenticación"
+
+msgid "Auth Token from Cidname.com Dashboard, required if not using IP authentication."
+msgstr "Token de autenticación del panel de Cidname.com; es obligatorio si no se usa la autenticación por IP."
+
+msgid "DB Site"
+msgstr "Sitio de la base de datos"
+
+msgid "ConnectWise Site URL not including the initial https://"
+msgstr "URL del sitio de ConnectWise sin el https:// inicial"
+
+msgid "DB Company"
+msgstr "Empresa de la base de datos"
+
+msgid "ConnectWise Company ID"
+msgstr "ID de empresa de ConnectWise"
+
+msgid "Integration Username to connect to ConnectWise.  This ID should have access to the Company, Contact and Reporting APIs"
+msgstr "Usuario de integración para conectarse a ConnectWise. Este usuario debe tener acceso a las API de Company, Contact y Reporting"
+
+msgid "Integration Password to connect to ConnectWise"
+msgstr "Contraseña de integración para conectarse a ConnectWise"
+
+msgid "Search Type"
+msgstr "Tipo de búsqueda"
+
+msgid "The ConnectWise type of entries that should be used to match the number"
+msgstr "Tipo de entradas de ConnectWise que se usan para buscar el número"
+
+msgid "Companies Only"
+msgstr "Solo empresas"
+
+msgid "Contacts Only"
+msgstr "Solo contactos"
+
+msgid "Companies --> Contacts"
+msgstr "Empresas --> Contactos"
+
+msgid "The number of rightmost digits to check for a match. Enter zero to disable this setting"
+msgstr "Número de dígitos de la derecha que se comparan. Introduzca cero para desactivar esta opción"
+
+msgid "API Version"
+msgstr "Versión de la API"
+
+msgid "The part of the URL excluding slashes following the host name that indicates the API version, e.g. \"v2014_4\" or \"v4_6_release\" (without quotes)"
+msgstr "Parte de la URL, sin diagonales, que sigue al nombre del servidor e indica la versión de la API; por ejemplo, \"v2014_4\" o \"v4_6_release\" (sin comillas)"
+
+msgid "Use Native TlaniaPBX Connection"
+msgstr "Usar la conexión nativa de TlaniaPBX"
+
+msgid "<b>This setting is recommended</b>. Database connection is automatically configured using native TlaniaPBX connection to the `asterisk` MySQL database. If this setting does not work, disable and manually configure database access fields below."
+msgstr "<b>Se recomienda esta opción</b>. La conexión a la base de datos se configura automáticamente con la conexión nativa de TlaniaPBX a la base de datos MySQL `asterisk`. Si no funciona, desactívela y configure manualmente los campos de acceso a la base de datos que aparecen abajo."
+
+msgid "Host address of the FOP2 database. (localhost if the database is on the same server as TlaniaPBX). Only required when the `Native TlaniaPBX Connection` above is not enabled."
+msgstr "Dirección del servidor de la base de datos de FOP2 (localhost si la base de datos está en el mismo servidor que TlaniaPBX). Solo es obligatoria cuando la `Conexión nativa de TlaniaPBX` anterior no está activada."
+
+msgid "Database name of the FOP2 database. Only required when the `Native TlaniaPBX Connection` above is not enabled."
+msgstr "Nombre de la base de datos de FOP2. Solo es obligatorio cuando la `Conexión nativa de TlaniaPBX` anterior no está activada."
+
+msgid "Username used to connect to the FOP2 database. Only required when the `Native TlaniaPBX Connection` above is not enabled."
+msgstr "Usuario para conectarse a la base de datos de FOP2. Solo es obligatorio cuando la `Conexión nativa de TlaniaPBX` anterior no está activada."
+
+msgid "Password used to connect to the FOP2 database. Only required when the `Native TlaniaPBX Connection` above is not enabled."
+msgstr "Contraseña para conectarse a la base de datos de FOP2. Solo es obligatoria cuando la `Conexión nativa de TlaniaPBX` anterior no está activada."
+
+msgid "CNAM Type"
+msgstr "Tipo de CNAM"
+
+msgid "Select how returned CNAM is prioritized"
+msgstr "Seleccione cómo se prioriza el CNAM devuelto"
+
+msgid "Company_name then First_name Last_name"
+msgstr "Nombre de empresa y después nombre y apellido"
+
+msgid "First_name Last_name then Company_name"
+msgstr "Nombre y apellido y después nombre de empresa"
+
+msgid "Last_name Company_name if both exist"
+msgstr "Apellido y nombre de empresa, si existen ambos"
+
+msgid "Security key"
+msgstr "Clave de seguridad"
+
+msgid "Specify your GlipMe PBX security key"
+msgstr "Indique la clave de seguridad de su PBX en GlipMe"
+
+msgid "Default Country"
+msgstr "País predeterminado"
+
+msgid "Default Country to search if the number is not presented in the international format"
+msgstr "País en el que se busca cuando el número no se presenta en formato internacional"
+
+msgid "LDAP Host"
+msgstr "Servidor LDAP"
+
+msgid "LDAP Server to search.<br>The port is optional e.g. ldap.example.com:389<br><br>To connect through SSL prefix the connection with <strong>ldaps</strong> e.g. ldaps://ldap.example.com<br><br>This value may be used to automatically create the <b>dc</b> component for the <b>LDAP User</b> below, depending on the value of <b>LDAP Server</b>, e.g. dc=ldap,dc=example,dc=com"
+msgstr "Servidor LDAP en el que se busca.<br>El puerto es opcional, por ejemplo ldap.example.com:389<br><br>Para conectarse por SSL anteponga <strong>ldaps</strong> a la conexión, por ejemplo ldaps://ldap.example.com<br><br>Este valor puede usarse para crear automáticamente el componente <b>dc</b> del <b>Usuario LDAP</b> de abajo, según el valor de <b>Tipo de servidor LDAP</b>, por ejemplo dc=ldap,dc=example,dc=com"
+
+msgid "LDAP User"
+msgstr "Usuario LDAP"
+
+msgid "Authentication Username to connect to the LDAP server.  Other information is added to the field value, depending on the value of <b>LDAP Server</b>:<br><br><small>Open LDAP</small>: cn=<i><b>LDAP User</b></i>, dc=<i>automatically created from <b>LDAP Host</b></i><br><br><small>Apple Open Directory</small>: uid=<i><b>LDAP User</b></i>,cn=users, dc=<i>automatically created from <b>LDAP Host</b></i><br><br><small>Custom</small>: <i><b>LDAP User</b></i>"
+msgstr "Usuario de autenticación para conectarse al servidor LDAP. Al valor del campo se le agrega más información según el valor de <b>Tipo de servidor LDAP</b>:<br><br><small>Open LDAP</small>: cn=<i><b>Usuario LDAP</b></i>, dc=<i>creado automáticamente a partir del <b>Servidor LDAP</b></i><br><br><small>Apple Open Directory</small>: uid=<i><b>Usuario LDAP</b></i>,cn=users, dc=<i>creado automáticamente a partir del <b>Servidor LDAP</b></i><br><br><small>Personalizado</small>: <i><b>Usuario LDAP</b></i>"
+
+msgid "LDAP Password"
+msgstr "Contraseña LDAP"
+
+msgid "Password used to connect to the LDAP server"
+msgstr "Contraseña para conectarse al servidor LDAP"
+
+msgid "LDAP Server"
+msgstr "Tipo de servidor LDAP"
+
+msgid "LDAP service provider to connect to"
+msgstr "Proveedor del servicio LDAP al que se conecta"
+
+msgid "Custom"
+msgstr "Personalizado"
+
+msgid "LDAP Unit"
+msgstr "Unidad LDAP"
+
+msgid "Organizational Unit to search.  Leave blank to search all OU.  Other information is added to the field value, depending on the value of <b>LDAP Server</b>:<br><br><small>Open LDAP</small>: ou=<i><b>LDAP Unit</b></i>, dc=<i>automatically created from <b>LDAP Host</b></i><br><br><small>Apple Open Directory</small>: ou=<i><b>LDAP Unit</b></i>, dc=<i>automatically created from <b>LDAP Host</b></i><br><br><small>Custom</small>: <i><b>LDAP Unit</b></i>"
+msgstr "Unidad organizativa en la que se busca. Déjela en blanco para buscar en todas. Al valor del campo se le agrega más información según el valor de <b>Tipo de servidor LDAP</b>:<br><br><small>Open LDAP</small>: ou=<i><b>Unidad LDAP</b></i>, dc=<i>creado automáticamente a partir del <b>Servidor LDAP</b></i><br><br><small>Apple Open Directory</small>: ou=<i><b>Unidad LDAP</b></i>, dc=<i>creado automáticamente a partir del <b>Servidor LDAP</b></i><br><br><small>Personalizado</small>: <i><b>Unidad LDAP</b></i>"
+
+msgid "LDAP Format"
+msgstr "Formato LDAP"
+
+msgid "(cn) e.g. Joe Bloggs"
+msgstr "(cn), por ejemplo Juan Pérez"
+
+msgid "(sn, givenname) e.g. Bloggs, Joe"
+msgstr "(sn, givenname), por ejemplo Pérez, Juan"
+
+msgid "(givenname sn) e.g. Joe Bloggs"
+msgstr "(givenname sn), por ejemplo Juan Pérez"
+
+msgid "(o - sn) e.g. Acme - Bloggs"
+msgstr "(o - sn), por ejemplo Acme - Pérez"
+
+msgid "(applecompany - sn) e.g. Acme - Bloggs"
+msgstr "(applecompany - sn), por ejemplo Acme - Pérez"
+
+msgid "The number of rightmost digits to check for a match. Leave empty to check all digits."
+msgstr "Número de dígitos de la derecha que se comparan. Déjelo vacío para comparar todos los dígitos."
+
+msgid "Username from NextCaller Dashboard"
+msgstr "Usuario del panel de NextCaller"
+
+msgid "Password from NextCaller Dashboard"
+msgstr "Contraseña del panel de NextCaller"
+
+msgid "Host address of the Open79XX MySQL database. (localhost if the database is on the same server as TlaniaPBX)"
+msgstr "Dirección del servidor de la base de datos MySQL de Open79XX (localhost si la base de datos está en el mismo servidor que TlaniaPBX)"
+
+msgid "The number of rightmost digits to check for a match"
+msgstr "Número de dígitos de la derecha que se comparan"
+
+msgid "Account SID"
+msgstr "SID de la cuenta"
+
+msgid "Account SID from OpenCNAM Dashboard"
+msgstr "SID de la cuenta del panel de OpenCNAM"
+
+msgid "Auth Token from OpenCNAM Dashboard"
+msgstr "Token de autenticación del panel de OpenCNAM"
+
+msgid "Host address of the OpenEMR database. (localhost if the database is on the same server as TlaniaPBX)"
+msgstr "Dirección del servidor de la base de datos de OpenEMR (localhost si la base de datos está en el mismo servidor que TlaniaPBX)"
+
+msgid "MySQL Database name of the OpenEMR database"
+msgstr "Nombre de la base de datos MySQL de OpenEMR"
+
+msgid "Username used to connect to the OpenEMR database"
+msgstr "Usuario para conectarse a la base de datos de OpenEMR"
+
+msgid "Password used to connect to the OpenEMR database"
+msgstr "Contraseña para conectarse a la base de datos de OpenEMR"
+
+msgid "The number of rightmost digits to check for a match. Enter zero to disable"
+msgstr "Número de dígitos de la derecha que se comparan. Introduzca cero para desactivarlo"
+
+msgid "Search Cell Number"
+msgstr "Buscar número de celular"
+
+msgid "1st priority - If enabled, search patient records for cell number and return patient name on match"
+msgstr "1.ª prioridad: si está activada, busca el número de celular en los expedientes de pacientes y devuelve el nombre del paciente si hay coincidencia"
+
+msgid "Search Home Number"
+msgstr "Buscar número de casa"
+
+msgid "2nd Priority - If enabled and if no match is found with cell number, this option searches home number field and returns patient name on match. This may be undesirable if more than one patient have the same home number."
+msgstr "2.ª prioridad: si está activada y no hay coincidencia con el número de celular, esta opción busca en el campo del número de casa y devuelve el nombre del paciente si hay coincidencia. Puede no ser conveniente si más de un paciente tiene el mismo número de casa."
+
+msgid "Search Work Number"
+msgstr "Buscar número de trabajo"
+
+msgid "3rd Priority - If enabled and if no match is found with patient cell or home phone, this option searches the work number field and returns the patient name on match. This may be undesirable if more than one patient have the same employer number."
+msgstr "3.ª prioridad: si está activada y no hay coincidencia con el celular ni con el teléfono de casa del paciente, esta opción busca en el campo del número de trabajo y devuelve el nombre del paciente si hay coincidencia. Puede no ser conveniente si más de un paciente tiene el mismo número del empleador."
+
+msgid "Result Format"
+msgstr "Formato del resultado"
+
+msgid "Choose how you want the patient name displayed on the endpoint."
+msgstr "Elija cómo se muestra el nombre del paciente en el equipo del usuario."
+
+msgid "Last-name, First-name"
+msgstr "Apellido, Nombre"
+
+msgid "First-name Last-name"
+msgstr "Nombre Apellido"
+
+msgid "SPAM Threshold"
+msgstr "Umbral de spam"
+
+msgid "Specify the # of listings required to mark a call as spam."
+msgstr "Indique el número de reportes necesarios para marcar una llamada como spam."
+
+msgid "url"
+msgstr "URL"
+
+msgid "reg exp"
+msgstr "Expresión regular"
+
+msgid "Regular Expressions<br/>One Per Line. First Match Wins"
+msgstr "Expresiones regulares<br/>Una por línea. Gana la primera coincidencia"
+
+msgid "reg exp ops"
+msgstr "Opciones de la expresión regular"
+
+msgid "Regular Expression Options. One Per Line, will line up with above in order. EX: im<br><ul><li>i - Case insensitive match</li><li>m - Treat string as multiple lines. ^ and $ will match at start and end of internal lines, as well as at beginning and end of whole string. Use \\A and \\Z to match beginning and end of whole string when this is turned on.</li><li>s - Treat string as a single line. \".\" will match any character at all, including newline.</li><li>x - Allow extra whitespace and comments in pattern.</li></ul>"
+msgstr "Opciones de las expresiones regulares. Una por línea; se alinean en orden con las expresiones de arriba. Ejemplo: im<br><ul><li>i - Coincidencia sin distinguir mayúsculas de minúsculas</li><li>m - Trata la cadena como varias líneas. ^ y $ coinciden al inicio y al final de las líneas internas, además del inicio y el final de toda la cadena. Con esta opción use \\A y \\Z para coincidir con el inicio y el final de toda la cadena.</li><li>s - Trata la cadena como una sola línea. \".\" coincide con cualquier carácter, incluido el salto de línea.</li><li>x - Permite espacios en blanco y comentarios adicionales en el patrón.</li></ul>"
+
+msgid "Your API key from http://www.reverseaustralia.com/developer/"
+msgstr "Su clave de API de http://www.reverseaustralia.com/developer/"
+
+msgid "Spam Threshold"
+msgstr "Umbral de spam"
+
+msgid "How sensitive of a spam score to use 1-100, 0 to disable"
+msgstr "Sensibilidad de la calificación de spam, de 1 a 100; 0 para desactivarlo"
+
+msgid "Premium Key"
+msgstr "Clave premium"
+
+msgid "Your Premium Key for reversephones.com.au."
+msgstr "Su clave premium de reversephones.com.au."
+
+msgid "Enter 1=Personsok 2=Foretagssok 3=Bade Person och Foretag"
+msgstr "Introduzca 1=Personsok, 2=Foretagssok o 3=Bade Person och Foretag"
+
+msgid "API Profile"
+msgstr "Perfil de la API"
+
+msgid "Name of your profile registered to ENIRO."
+msgstr "Nombre de su perfil registrado en ENIRO."
+
+msgid "API Key is REQUIRED. Login to api.eniro.se and read your Key from profile settings."
+msgstr "La clave de API es OBLIGATORIA. Inicie sesión en api.eniro.se y lea su clave en la configuración del perfil."
+
+msgid "SPAM Value"
+msgstr "Valor de spam"
+
+msgid "Specify the number of listings required to mark a call as spam."
+msgstr "Indique el número de reportes necesarios para marcar una llamada como spam."
+
+msgid "API Key is not yet available from missatsamtal.se (not needed)"
+msgstr "La clave de API aún no está disponible en missatsamtal.se (no se necesita)"
+
+msgid "API Key is REQUIRED. Available from www.vemringde.se (It is Free)."
+msgstr "La clave de API es OBLIGATORIA. Se obtiene en www.vemringde.se (es gratuita)."
+
+msgid "DB Driver"
+msgstr "Controlador de la base de datos"
+
+msgid "Select PDO driver for database type"
+msgstr "Seleccione el controlador PDO para el tipo de base de datos"
+
+msgid "SQL Query"
+msgstr "Consulta SQL"
+
+msgid "Post Processing SQL Query"
+msgstr "Consulta SQL de posprocesamiento"
+
+msgid "A query that uses the Superfecta supplied name and number to perform a database operation. Use :thename and :thenumber as variables for CNAM and CID.<br>Example1: INSERT INTO table_name VALUES (:thename,:thenumber)"
+msgstr "Consulta que usa el nombre y el número proporcionados por Superfecta para realizar una operación en la base de datos. Use :thename y :thenumber como variables del CNAM y del CID.<br>Ejemplo 1: INSERT INTO table_name VALUES (:thename,:thenumber)"
+
+msgid "URL address"
+msgstr "Dirección URL"
+
+msgid "Specify the URL:Port to the dreambox installation. (Example: http://script.somewhere.com:80)"
+msgstr "Indique la URL:puerto de la instalación del dreambox. (Ejemplo: http://script.somewhere.com:80)"
+
+msgid "Display Setting"
+msgstr "Formato de visualización"
+
+msgid "Specify the way you want the number to be displayed on your dreambox"
+msgstr "Indique cómo desea que se muestre el número en su dreambox"
+
+msgid "No Formatting"
+msgstr "Sin formato"
+
+msgid "Hosts"
+msgstr "Servidores"
+
+msgid "Specify the IPs of hosts to be notified (separated by \",\")"
+msgstr "Indique las IP de los servidores que se notifican (separadas por \",\")"
+
+msgid "Number Format"
+msgstr "Formato del número"
+
+msgid "no formatting"
+msgstr "sin formato"
+
+msgid "Mode"
+msgstr "Modo"
+
+msgid "Growl Protocol"
+msgstr "Protocolo de Growl"
+
+msgid "Udp (MacOSX only )"
+msgstr "Udp (solo MacOSX)"
+
+msgid "Gntp (MacOSX >=10.7 , Windows )"
+msgstr "Gntp (MacOSX 10.7 o posterior, Windows)"
+
+msgid "Priority"
+msgstr "Prioridad"
+
+msgid "Priority Level"
+msgstr "Nivel de prioridad"
+
+msgid "Low"
+msgstr "Baja"
+
+msgid "Moderate"
+msgstr "Moderada"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "High"
+msgstr "Alta"
+
+msgid "Sticky"
+msgstr "Fija"
+
+msgid "No"
+msgstr "No"
+
+msgid "Application"
+msgstr "Aplicación"
+
+msgid "Application Name"
+msgstr "Nombre de la aplicación"
+
+msgid "Callback URL"
+msgstr "URL de retorno"
+
+msgid "Allows user to click the notification box and open the URL specified here. Use the text \":cid:\" to substitute the CallerID number, \":did:\" for the DID and \":cnam:\" for the Caller ID name."
+msgstr "Permite que el usuario haga clic en el cuadro de notificación y abra la URL indicada aquí. Use el texto \":cid:\" para sustituir el número del CallerID, \":did:\" para el DID y \":cnam:\" para el nombre del Caller ID."
+
+msgid "Broadcast address"
+msgstr "Dirección de difusión"
+
+msgid "Specify the broadcast IP to call after a CLID was found."
+msgstr "Indique la IP de difusión a la que se llama después de encontrar un CLID."
+
+msgid "Server TCP Port"
+msgstr "Puerto TCP del servidor"
+
+msgid "Specify the TCP port to be used (default for Mythtv is 6948)."
+msgstr "Indique el puerto TCP que se usará (el predeterminado de Mythtv es 6948)."
+
+msgid "Default CNAM"
+msgstr "CNAM predeterminado"
+
+msgid "Text to push if no CNAM is found. Leave blank to prevent Superfecta from sending anything if no CNAM is found."
+msgstr "Texto que se envía si no se encuentra un CNAM. Déjelo en blanco para que Superfecta no envíe nada cuando no se encuentre un CNAM."
+
+msgid "Timeout"
+msgstr "Tiempo de espera"
+
+msgid "Time to display notification in seconds"
+msgstr "Tiempo en segundos que se muestra la notificación"
+
+msgid "Specify The IP(s) or host name(s) of the NeutrinoHD device(s). (ie: 192.168.0.155). Separate multiple host by commas (ie: tv.local,tv2.local,10.0.0.3 )"
+msgstr "Indique la(s) IP o el(los) nombre(s) de host de los dispositivos NeutrinoHD. (Ejemplo: 192.168.0.155). Separe varios servidores con comas (Ejemplo: tv.local,tv2.local,10.0.0.3 )"
+
+msgid "Port"
+msgstr "Puerto"
+
+msgid "Specify The PORT Defined On Your NeutrinoHD Installation (Example: 80). On multiple Hosts the Port need to be the same"
+msgstr "Indique el PUERTO definido en su instalación de NeutrinoHD (Ejemplo: 80). Con varios servidores, el puerto debe ser el mismo"
+
+msgid "Display Option"
+msgstr "Opción de visualización"
+
+msgid "Use Message-Box (needs active closing) or Pop-Up (closes automatically) for displaying the number"
+msgstr "Use un cuadro de mensaje (requiere cierre manual) o una ventana emergente (se cierra sola) para mostrar el número"
+
+msgid "Message-Box"
+msgstr "Cuadro de mensaje"
+
+msgid "Pop-Up"
+msgstr "Ventana emergente"
+
+msgid "Format Incoming Number"
+msgstr "Formato del número entrante"
+
+msgid "Specify the way you want the number to be displayed on your TV"
+msgstr "Indique cómo desea que se muestre el número en su televisor"
+
+msgid "API"
+msgstr "API"
+
+msgid "Unique user API key from notifymyandroid.com. Separate multiple APIs with a comma."
+msgstr "Clave de API única de usuario de notifymyandroid.com. Separe varias API con una coma."
+
+msgid "Server address"
+msgstr "Dirección del servidor"
+
+msgid "Specify the Soundbridge IP address."
+msgstr "Indique la dirección IP del Soundbridge."
+
+msgid "Font size"
+msgstr "Tamaño de fuente"
+
+msgid "Display time"
+msgstr "Tiempo de visualización"
+
+msgid "Specify how many seconds to display the CID for."
+msgstr "Indique cuántos segundos se muestra el CID."
+
+msgid "Specify the URL:Port to the Squeezebox server installation. (Example: http://script.somewhere.com:9000)"
+msgstr "Indique la URL:puerto de la instalación del servidor Squeezebox. (Ejemplo: http://script.somewhere.com:9000)"
+
+msgid "Specify the way you want the number to be displayed on your Squeezebox"
+msgstr "Indique cómo desea que se muestre el número en su Squeezebox"
+
+msgid "Display Time"
+msgstr "Tiempo de visualización"
+
+msgid "Specify the number of seconds you want the information displayed on your Squeezebox to last."
+msgstr "Indique el número de segundos que se mantiene la información en su Squeezebox."
+
+msgid "Player Name"
+msgstr "Nombre del reproductor"
+
+msgid "Enter the MAC address of the Squeezebox player that will display the information.<br>Enter * to display on all players in a network.<br>You will find the MAC address if you go to the Squeezebox server settings, look in the Players tab for your player"
+msgstr "Introduzca la dirección MAC del reproductor Squeezebox que mostrará la información.<br>Introduzca * para mostrarla en todos los reproductores de la red.<br>La dirección MAC aparece en la configuración del servidor Squeezebox, en la pestaña Players, junto a su reproductor"
+
+msgid "Specify A URL to send CID/CNAM data to. Use the format 'http://url.org?thenumber=[NUMBER]&CLID=[NAME]' where [NAME] and [NUMBER] will have actual values substituted"
+msgstr "Indique una URL a la que se envían los datos de CID/CNAM. Use el formato 'http://url.org?thenumber=[NUMBER]&CLID=[NAME]', donde [NAME] y [NUMBER] se sustituyen por los valores reales"
+
+msgid "URL address 1"
+msgstr "Dirección URL 1"
+
+msgid "URL port 1"
+msgstr "Puerto de la URL 1"
+
+msgid "URL address 2"
+msgstr "Dirección URL 2"
+
+msgid "URL port 2"
+msgstr "Puerto de la URL 2"
+
+msgid "URL address 3"
+msgstr "Dirección URL 3"
+
+msgid "URL port 3"
+msgstr "Puerto de la URL 3"
+
+msgid "URL address 4"
+msgstr "Dirección URL 4"
+
+msgid "URL port 4"
+msgstr "Puerto de la URL 4"
+
+msgid "URL address 5"
+msgstr "Dirección URL 5"
+
+msgid "URL port 5"
+msgstr "Puerto de la URL 5"
+
+msgid "Specify The IP(s) or host name(s) of the XMBC device(s). (ie: 192.168.0.155). Separate multiple host by commas (ie: tv.local,tv2.local,10.0.0.3 )"
+msgstr "Indique la(s) IP o el(los) nombre(s) de host de los dispositivos XBMC. (Ejemplo: 192.168.0.155). Separe varios servidores con comas (Ejemplo: tv.local,tv2.local,10.0.0.3 )"
+
+msgid "Specify The PORT Defined On Your XMBC Installation. (Example: 8080)"
+msgstr "Indique el PUERTO definido en su instalación de XBMC. (Ejemplo: 8080)"
+
+msgid "UserName"
+msgstr "Usuario"
+
+msgid "Specify the user name defined in your XBMC installation, blank for none."
+msgstr "Indique el usuario definido en su instalación de XBMC; déjelo en blanco si no hay."
+
+msgid "PassWord"
+msgstr "Contraseña"
+
+msgid "Specify The Password Defined In Your XBMC Installation.  Blank For None."
+msgstr "Indique la contraseña definida en su instalación de XBMC. Déjela en blanco si no hay."
+
+msgid "Select either old deprecated mode or json mode."
+msgstr "Seleccione el modo antiguo (obsoleto) o el modo json."
+
+msgid "Old API : For XBMC up to v11"
+msgstr "API antigua: para XBMC hasta la v11"
+
+msgid "Json RPC: For XBMC v12 (Frodo)"
+msgstr "Json RPC: para XBMC v12 (Frodo)"
+
+msgid "Change Volume"
+msgstr "Cambiar el volumen"
+
+msgid "Change volume when call comes in. Range is 0 to 100. Blank = No Change"
+msgstr "Cambia el volumen cuando entra una llamada. El intervalo es de 0 a 100. En blanco = sin cambio"
+
+msgid "Pause PlayBack"
+msgstr "Pausar la reproducción"
+
+msgid "Pause whatever is playing when a call comes in."
+msgstr "Pausa lo que se esté reproduciendo cuando entra una llamada."
+
+msgid "Notification Time"
+msgstr "Tiempo de la notificación"
+
+msgid "Notification display time in seconds (0 to disable)"
+msgstr "Tiempo en segundos que se muestra la notificación (0 para desactivarla)"
+
+msgid "Specify the way you want the number to be displayed on your XBMC"
+msgstr "Indique cómo desea que se muestre el número en su XBMC"
+
+msgid "Specify the server IP or domain name address to call after a CLID was found."
+msgstr "Indique la IP o el nombre de dominio del servidor al que se llama después de encontrar un CLID."
+
+msgid "Specify the TCP port to be used (default for YAC is 10629)."
+msgstr "Indique el puerto TCP que se usará (el predeterminado de YAC es 10629)."
+
+msgid "Email address"
+msgstr "Correo electrónico"
+
+msgid "Specify email notification address, separate multiple addresses with commas."
+msgstr "Indique la dirección de correo de la notificación; separe varias direcciones con comas."
+
+msgid "Message Subject"
+msgstr "Asunto del mensaje"
+
+msgid "Content for the subject of the email.  Substitute [NUMBER] and [NAME] for CID variables."
+msgstr "Contenido del asunto del correo. Sustituya [NUMBER] y [NAME] por las variables del CID."
+
+msgid "Message Body"
+msgstr "Cuerpo del mensaje"
+
+msgid "Content for the body of the email. Substitute [NUMBER] and [NAME] for CID variables."
+msgstr "Contenido del cuerpo del correo. Sustituya [NUMBER] y [NAME] por las variables del CID."
+
+msgid "If no CNAM is found, input a default name to use for the email notice, the user will receive an email with the number and this default name. Leave blank to send no email if no CNAM is found."
+msgstr "Si no se encuentra un CNAM, introduzca un nombre predeterminado para el aviso por correo; el usuario recibirá un correo con el número y este nombre predeterminado. Déjelo en blanco para no enviar correo cuando no se encuentre un CNAM."
+
+msgid "The PDO database driver, you probably want MySQL"
+msgstr "El controlador PDO de la base de datos; probablemente desee MySQL"
+
+msgid "Host address of the Sugar database. (localhost if the database is on the same server as TlaniaPBX)"
+msgstr "Dirección del servidor de la base de datos de Sugar (localhost si la base de datos está en el mismo servidor que TlaniaPBX)"
+
+msgid "Name of the Sugar CRM database"
+msgstr "Nombre de la base de datos de Sugar CRM"
+
+msgid "Username used to connect to the database"
+msgstr "Usuario para conectarse a la base de datos"
+
+msgid "Password used to connect to the database"
+msgstr "Contraseña para conectarse a la base de datos"
+
+msgid "Search Accounts"
+msgstr "Buscar cuentas"
+
+msgid "Include Accounts records in search"
+msgstr "Incluir los registros de cuentas en la búsqueda"
+
+msgid "Search Users"
+msgstr "Buscar usuarios"
+
+msgid "Include Users records in search"
+msgstr "Incluir los registros de usuarios en la búsqueda"
+
+msgid "Search Contacts"
+msgstr "Buscar contactos"
+
+msgid "Include Contacts records in search"
+msgstr "Incluir los registros de contactos en la búsqueda"
+
+msgid "Search Leads"
+msgstr "Buscar prospectos"
+
+msgid "Include Leads records in search"
+msgstr "Incluir los registros de prospectos en la búsqueda"
+
+msgid "Cache Timeout"
+msgstr "Tiempo de vida del caché"
+
+msgid "Specify the number of days that a cached value should stay in the database."
+msgstr "Indique el número de días que un valor en caché permanece en la base de datos."
+
+msgid "CID Exclusion Rules"
+msgstr "Reglas de exclusión de CID"
+
+msgid "tab server"
+msgstr "Servidor de TAB"
+
+msgid "Host address of TAB Reloaded database. (localhost if the database is on the same server as TlaniaPBX)"
+msgstr "Dirección del servidor de la base de datos de TAB Reloaded (localhost si la base de datos está en el mismo servidor que TlaniaPBX)"
+
+msgid "tab dbase"
+msgstr "Base de datos de TAB"
+
+msgid "Database name of TAB Reloaded database"
+msgstr "Nombre de la base de datos de TAB Reloaded"
+
+msgid "tab user"
+msgstr "Usuario de TAB"
+
+msgid "Username used to connect to the MySQL database"
+msgstr "Usuario para conectarse a la base de datos MySQL"
+
+msgid "tab password"
+msgstr "Contraseña de TAB"
+
+msgid "Password used to connect to the MySQL database"
+msgstr "Contraseña para conectarse a la base de datos MySQL"
+
+msgid "tab digits"
+msgstr "Dígitos de TAB"
+
+msgid "The number of rightmost digits to check for a match."
+msgstr "Número de dígitos de la derecha que se comparan."
+
+msgid "tab contact"
+msgstr "Tabla de contactos de TAB"
+
+msgid "Name of the contact table, probably 'contact' with or without a prefix"
+msgstr "Nombre de la tabla de contactos, probablemente 'contact', con o sin prefijo"
+
+msgid "tab properties"
+msgstr "Tabla de propiedades de TAB"
+
+msgid "Name of the properties table, probably 'properties' with or without a prefix"
+msgstr "Nombre de la tabla de propiedades, probablemente 'properties', con o sin prefijo"
+
+msgid "If the otherphone table CNAM includes any of the keywords listed here, the otherphone CNAM value will be ignored and the first name last name will be used from the contact table.<br>Seperate keywords with commas."
+msgstr "Si el CNAM de la tabla otherphone incluye alguna de las palabras clave de esta lista, se ignorará el valor de CNAM de otherphone y se usarán el nombre y el apellido de la tabla de contactos.<br>Separe las palabras clave con comas."
+
+msgid "Get Caller ID Name"
+msgstr "Obtener el nombre del identificador de llamadas"
+
+msgid "Use Telepest.co.uk for caller id name lookup."
+msgstr "Usar Telepest.co.uk para consultar el nombre del identificador de llamadas."
+
+msgid "Get SPAM Score"
+msgstr "Obtener la calificación de spam"
+
+msgid "Use Telepest.co.uk for spam scoring."
+msgstr "Usar Telepest.co.uk para calificar el spam."
+
+msgid "Host address of The Address Book database. (localhost if the database is on the same server as TlaniaPBX)"
+msgstr "Dirección del servidor de la base de datos de The Address Book (localhost si la base de datos está en el mismo servidor que TlaniaPBX)"
+
+msgid "Database name of The Address Book database"
+msgstr "Nombre de la base de datos de The Address Book"
+
+msgid "User name used to connect to the MySQL database"
+msgstr "Usuario para conectarse a la base de datos MySQL"
+
+msgid "The number of rightmost digits to check for a match, enter zero to disable."
+msgstr "Número de dígitos de la derecha que se comparan; introduzca cero para desactivarlo."
+
+msgid "tab address"
+msgstr "Tabla de direcciones de TAB"
+
+msgid "Name of the address table, probably 'address' with or without a prefix"
+msgstr "Nombre de la tabla de direcciones, probablemente 'address', con o sin prefijo"
+
+msgid "tab otherphone"
+msgstr "Tabla otherphone de TAB"
+
+msgid "Name of the otherphone table, probably 'otherphone' with or without a prefix"
+msgstr "Nombre de la tabla otherphone, probablemente 'otherphone', con o sin prefijo"
+
+msgid "If the otherphone table CNAM includes any of the keywords listed here, the otherphone CNAM value will be ignored and the first name last name will be used from the contact table.<br>Separate keywords with commas."
+msgstr "Si el CNAM de la tabla otherphone incluye alguna de las palabras clave de esta lista, se ignorará el valor de CNAM de otherphone y se usarán el nombre y el apellido de la tabla de contactos.<br>Separe las palabras clave con comas."
+
+msgid "CNAM Format"
+msgstr "Formato del CNAM"
+
+msgid "Select how returned CNAM is displayed"
+msgstr "Seleccione cómo se muestra el CNAM devuelto"
+
+msgid "First_name Last_name"
+msgstr "Nombre Apellido"
+
+msgid "Last_name, First_name "
+msgstr "Apellido, Nombre "
+
+msgid "If the trunk provided caller id includes any of the keywords listed  here, the trunk provided value will be ignored and other sources will be used to find the value.<br> Seperate keywords with commas."
+msgstr "Si el identificador de llamadas que proporciona la troncal incluye alguna de las palabras clave de esta lista, se ignorará el valor de la troncal y se usarán otras fuentes para obtener el valor.<br> Separe las palabras clave con comas."
+
+msgid "Discard Numeric"
+msgstr "Descartar numéricos"
+
+msgid "Enable this setting to discard trunk provided CNAM that is all digits."
+msgstr "Active esta opción para descartar el CNAM proporcionado por la troncal que conste solo de dígitos."
+
+msgid "API Key REQUIRED. Get it from voipcnam.com."
+msgstr "La clave de API es OBLIGATORIA. Se obtiene en voipcnam.com."
+
+msgid "REQUIRED - your user account login name on the whocalled.us web site."
+msgstr "OBLIGATORIO: su nombre de usuario en el sitio whocalled.us."
+
+msgid "REQUIRED - your user account password on the whocalled.us web site."
+msgstr "OBLIGATORIO: su contraseña en el sitio whocalled.us."
+
+msgid "CNAM Lookup"
+msgstr "Consulta de CNAM"
+
+msgid "If enabled, Superfecta will use Who Called for CNAM lookups. This is user provided data and is a generally low quality CNAM data source."
+msgstr "Si está activada, Superfecta usará Who Called para las consultas de CNAM. Los datos los aportan los usuarios y suelen ser una fuente de CNAM de baja calidad."
+
+msgid "Spam Scoring"
+msgstr "Calificación de spam"
+
+msgid "If enabled, Superfecta will retrieve the Who Called report score and compare it to the threshold to determine if call is spam"
+msgstr "Si está activada, Superfecta obtendrá la calificación del reporte de Who Called y la comparará con el umbral para determinar si la llamada es spam"
+
+msgid "Minimum number of Who Called reports required to mark a call as spam. Low numbers could give false positives."
+msgstr "Número mínimo de reportes de Who Called necesarios para marcar una llamada como spam. Un número bajo podría dar falsos positivos."
+
+msgid "Report Age"
+msgstr "Antigüedad de los reportes"
+
+msgid "Time in days for how far back to count reports for spam scoring. A value of 365 means only reports over the last year are included for determining the spam score. Enter zero to disable."
+msgstr "Tiempo en días hacia atrás que se cuentan los reportes para calificar el spam. Un valor de 365 significa que solo se incluyen los reportes del último año para determinar la calificación de spam. Introduzca cero para desactivarlo."
+
+msgid "Choose iAddressBook database type."
+msgstr "Elija el tipo de base de datos de iAddressBook."
+
+msgid "Database name of the database"
+msgstr "Nombre de la base de datos"
+
+msgid "Name Display Format"
+msgstr "Formato de visualización del nombre"
+
+msgid "Choose how you want the name displayed on the endpoint."
+msgstr "Elija cómo se muestra el nombre en el equipo del usuario."
+
+msgid "First-name Last-name Phone-label"
+msgstr "Nombre Apellido Etiqueta-de-teléfono"
+
+msgid "Use Company Name"
+msgstr "Usar el nombre de la empresa"
+
+msgid "Substitute the Company in place of the name if a Company name is defined and if \"Show as Company\" is enabled"
+msgstr "Sustituye el nombre por la empresa si hay un nombre de empresa definido y está activada la opción \"Show as Company\""
+
+msgid "Specify the format required.<br><br>Valid values are<br><pre>\n1 - Common Name (cn)\n2 - LastName, FirstName\n3 - FirstName LastName\n4 - Organization - Lastname (cn if Organization blank)\n5 - AppleCompany - Lastname (cn if Company blank)</pre>"
+msgstr "Indique el formato requerido.<br><br>Los valores válidos son<br><pre>\n1 - Nombre común (cn)\n2 - Apellido, Nombre\n3 - Nombre Apellido\n4 - Organización - Apellido (cn si la organización está en blanco)\n5 - AppleCompany - Apellido (cn si la empresa está en blanco)</pre>"
+
+msgid "Specify the font size required.<br><br>Valid values are<br><pre>\n\t\t1  - Fixed8\n\t\t2  - Fixed16\n\t\t3  - ZurichBold32\n\t\t10 - ZurichBold16\n\t\t11 - ZurichLite16\n\t\t12 - Fixed16\n\t\t14 - SansSerif16</pre>"
+msgstr "Indique el tamaño de fuente requerido.<br><br>Los valores válidos son<br><pre>\n\t\t1  - Fixed8\n\t\t2  - Fixed16\n\t\t3  - ZurichBold32\n\t\t10 - ZurichBold16\n\t\t11 - ZurichLite16\n\t\t12 - Fixed16\n\t\t14 - SansSerif16</pre>"
+
+msgid "Structure a valid PDO query that returns the value of a single field. Use :thenumber as a placeholder for the CID, use :theregex\n\t\t\t\tas a placeholder for a regular expression used to ignore non-digit characters stored in the database, use :pernumber as a placeholder for the CID\n\t\t\t\tincluding leading and trailing % in the query. Don't use quotes around the placeholders.<br>Example1: SELECT `name_field` FROM `table_name` WHERE\n\t\t\t\t`cid` LIKE :thenumber<br>Example2: SELECT CONCAT(`firstname`,`lastname`) FROM `table_name` WHERE `number` REGEXP :theregex<br>Example3: Select `name`\n\t\t\t\tFROM `table` WHERE `number` LIKE :pernumber"
+msgstr "Estructure una consulta PDO válida que devuelva el valor de un solo campo. Use :thenumber como marcador del CID, use :theregex\n\t\t\t\tcomo marcador de una expresión regular que ignora los caracteres no numéricos almacenados en la base de datos, use :pernumber como marcador del CID\n\t\t\t\tcon % al inicio y al final en la consulta. No use comillas alrededor de los marcadores.<br>Ejemplo 1: SELECT `name_field` FROM `table_name` WHERE\n\t\t\t\t`cid` LIKE :thenumber<br>Ejemplo 2: SELECT CONCAT(`firstname`,`lastname`) FROM `table_name` WHERE `number` REGEXP :theregex<br>Ejemplo 3: Select `name`\n\t\t\t\tFROM `table` WHERE `number` LIKE :pernumber"
+
+msgid "Incoming calls with CID matching the patterns specified here will not be cached. If this is \r\n\t\t\tleft blank, all CIDs will be cached. <br />\r\n\t\t\t<br /><b>Rules:</b><br /> \r\n\t\t\t<strong>X</strong>&nbsp;&nbsp;&nbsp; matches any digit from 0-9<br /> \r\n\t\t\t<strong>Z</strong>&nbsp;&nbsp;&nbsp; matches any digit from 1-9<br /> \r\n\t\t\t<strong>N</strong>&nbsp;&nbsp;&nbsp; matches any digit from 2-9<br /> \r\n\t\t\t<strong>[1237-9]</strong>&nbsp;\t matches any digit or letter in the brackets (in this \r\n\t\t\t\texample, 1,2,3,7,8,9)<br /> \r\n\t\t\t<strong>.</strong>&nbsp;&nbsp;&nbsp; wildcard, matches one or more characters (not \r\n\t\t\t\tallowed before a | or +)<br /> \r\n\t\t\t<strong>|</strong>&nbsp;&nbsp;&nbsp; removes a dialing prefix from the number (for \r\n\t\t\t\texample, 613|NXXXXXX would match when some one dialed \"6135551234\" but would only \r\n\t\t\t\tpass \"5551234\" to the Superfecta look up.)<br />\r\n\t\t\t<strong>+</strong>&nbsp;&nbsp;&nbsp; adds a dialing prefix to the number (for \r\n\t\t\t\texample, 1613+NXXXXXX would match when someone dialed \"5551234\" \r\n\t\t\t\tand would pass \"16135551234\" to the Superfecta look up.)<br /><br /> \r\n\r\n\t\t\tYou can also use both + and |, for example: 01+0|1ZXXXXXXXXX would match \r\n\t\t\t\"016065551234\" and dial it as \"0116065551234\" Note that the order does not matter, eg. \r\n\t\t\t0|01+1ZXXXXXXXXX does the same thing."
+msgstr "Las llamadas entrantes cuyo CID coincida con los patrones indicados aquí no se guardarán en el caché. Si se deja \r\n\t\t\ten blanco, se guardarán todos los CID. <br />\r\n\t\t\t<br /><b>Reglas:</b><br /> \r\n\t\t\t<strong>X</strong>&nbsp;&nbsp;&nbsp; coincide con cualquier dígito del 0 al 9<br /> \r\n\t\t\t<strong>Z</strong>&nbsp;&nbsp;&nbsp; coincide con cualquier dígito del 1 al 9<br /> \r\n\t\t\t<strong>N</strong>&nbsp;&nbsp;&nbsp; coincide con cualquier dígito del 2 al 9<br /> \r\n\t\t\t<strong>[1237-9]</strong>&nbsp;\t coincide con cualquier dígito o letra entre corchetes (en este \r\n\t\t\t\tejemplo, 1,2,3,7,8,9)<br /> \r\n\t\t\t<strong>.</strong>&nbsp;&nbsp;&nbsp; comodín, coincide con uno o más caracteres (no se \r\n\t\t\t\tpermite antes de | o +)<br /> \r\n\t\t\t<strong>|</strong>&nbsp;&nbsp;&nbsp; quita un prefijo de marcación del número (por \r\n\t\t\t\tejemplo, 613|NXXXXXX coincidiría cuando alguien marcara \"6135551234\", pero solo \r\n\t\t\t\tpasaría \"5551234\" a la búsqueda de Superfecta.)<br />\r\n\t\t\t<strong>+</strong>&nbsp;&nbsp;&nbsp; agrega un prefijo de marcación al número (por \r\n\t\t\t\tejemplo, 1613+NXXXXXX coincidiría cuando alguien marcara \"5551234\" \r\n\t\t\t\ty pasaría \"16135551234\" a la búsqueda de Superfecta.)<br /><br /> \r\n\r\n\t\t\tTambién puede usar + y | juntos; por ejemplo, 01+0|1ZXXXXXXXXX coincidiría con \r\n\t\t\t\"016065551234\" y lo marcaría como \"0116065551234\". Observe que el orden no importa; por ejemplo, \r\n\t\t\t0|01+1ZXXXXXXXXX hace lo mismo."
+
+msgid "Submit"
+msgstr "Enviar"
+
+msgid "Enter free API key available from https://www.pushbullet.com/account"
+msgstr "Introduzca la clave de API gratuita disponible en https://www.pushbullet.com/account"
+
+msgid "After entering and saving API key, select from registered devices"
+msgstr "Después de introducir y guardar la clave de API, seleccione uno de los dispositivos registrados"
+
+msgid "Sync Devices"
+msgstr "Sincronizar dispositivos"
+
+msgid "Once API is set, enabling this option will load devices from the PushBullet account."
+msgstr "Una vez configurada la API, al activar esta opción se cargarán los dispositivos de la cuenta de PushBullet."
+
+msgid "https://www.opencnam.com This data source returns CNAM data for NANPA phone numbers (numbers that start with +1). It needs the Account SID and Auth Token of a paid OpenCNAM account; each lookup waits at most 3 seconds."
+msgstr "https://www.opencnam.com Esta fuente de datos devuelve el CNAM de los números telefónicos del NANPA (los que empiezan con +1). Necesita el SID de la cuenta y el token de autenticación de una cuenta de pago de OpenCNAM; cada consulta espera como máximo 3 segundos."

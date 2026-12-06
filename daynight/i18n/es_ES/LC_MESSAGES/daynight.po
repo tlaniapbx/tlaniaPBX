@@ -38,11 +38,11 @@ msgstr ""
 
 #: functions.inc.php:647
 msgid " - Force Time Condition False Destination"
-msgstr ""
+msgstr " - Forzar el destino falso de la condición horaria"
 
 #: functions.inc.php:645
 msgid " - Force Time Condition True Destination"
-msgstr ""
+msgstr " - Forzar el destino verdadero de la condición horaria"
 
 #: page.daynight.php:18
 msgid "Add Call Flow Toggle Code"
@@ -70,7 +70,7 @@ msgid ""
 "use is the ability to associate a single call flow toggle with multiple time "
 "conditions thus creating a <b>master switch</b> that can be used to override "
 "several possible call flows through different time conditions."
-msgstr ""
+msgstr "De forma predeterminada, el módulo de control de flujo de llamadas no se enlaza con las condiciones horarias que permitirían asociar un código de función de control de flujo con una condición horaria, ya que desde la versión 2.9 las condiciones horarias tienen su propio código de función. Si ya existe una asociación configurada (en un sistema actualizado), esta opción no afecta a las condiciones horarias implicadas. Establecerla en verdadero restablece el comportamiento de la versión 2.8 y anteriores, que permite asociar un control de flujo de llamadas con una condición horaria. Esto es útil en dos casos. Primero, para anular una condición horaria sin el restablecimiento automático que ocurre con las anulaciones integradas de las condiciones horarias. Segundo, para asociar un solo control de flujo de llamadas con varias condiciones horarias y crear así un <b>interruptor maestro</b> que anule varios flujos de llamadas posibles a través de distintas condiciones horarias."
 
 #: daynight.i18n.php:4 daynight.i18n.php:10
 msgid "Call Flow Control"
@@ -83,7 +83,7 @@ msgstr "Módulo de Control de Flujo de Llamadas"
 #: functions.inc.php:155
 #, php-format
 msgid "Call Flow Toggle (%s) : %s"
-msgstr ""
+msgstr "Control de flujo de llamadas (%s) : %s"
 
 #: page.daynight.php:70
 msgid "Call Flow Toggle Control"
@@ -101,18 +101,18 @@ msgstr "Indice de Control de Flujo de Llamada:"
 
 #: functions.inc.php:635
 msgid "Call Flow Toggle Mode Association"
-msgstr ""
+msgstr "Asociación con el modo de control de flujo de llamadas"
 
 #: functions.inc.php:515
 #, php-format
 msgid "Call Flow Toggle: %s (%s)"
-msgstr ""
+msgstr "Control de flujo de llamadas: %s (%s)"
 
 #: daynight.i18n.php:8
 msgid ""
 "Call Flow manual toggle control - allows for two destinations to be chosen "
 "and provides a feature code\t\tthat toggles between the two destinations."
-msgstr ""
+msgstr "Control manual del flujo de llamadas: permite elegir dos destinos y ofrece un código de función\t\tque alterna entre ambos destinos."
 
 #: page.daynight.php:152
 msgid "Current Mode:"
@@ -120,12 +120,12 @@ msgstr "Modo actual:"
 
 #: page.daynight.php:172 page.daynight.php:188
 msgid "Default"
-msgstr ""
+msgstr "Por defecto"
 
 #: page.daynight.php:74
 #, php-format
 msgid "Delete Call Flow Toggle Feature Code %s"
-msgstr ""
+msgstr "Eliminar el código de función de control de flujo de llamadas %s"
 
 #: page.daynight.php:147
 msgid "Description"
@@ -146,15 +146,15 @@ msgstr "ERROR: No se han podido alterar las claves primarias"
 
 #: page.daynight.php:89
 msgid "Forces to Normal Mode (Green/BLF off)"
-msgstr ""
+msgstr "Fuerza el modo Normal (Verde/BLF apagado)"
 
 #: page.daynight.php:89
 msgid "Forces to Override Mode (Red/BLF on)"
-msgstr ""
+msgstr "Fuerza el modo Anulado (Rojo/BLF encendido)"
 
 #: daynight.i18n.php:14
 msgid "Hook Time Conditions Module"
-msgstr ""
+msgstr "Enlazar módulo de condiciones horarias"
 
 #: functions.inc.php:639
 msgid ""
@@ -173,7 +173,7 @@ msgid ""
 "Flow Toggle to force this time condition to always follow one of its two "
 "destinations when that associated Call Flow Toggle is in its override (Red/"
 "BLF on) state."
-msgstr ""
+msgstr "Si elige una opción, esta condición horaria se asociará con el código de función de control de flujo de llamadas indicado. Esto significa que, si el código de función de control de flujo está en modo de anulación (rojo/BLF encendido), esta condición horaria irá siempre a su destino verdadero cuando la asociación elegida sea «Forzar el destino verdadero de la condición horaria», y siempre a su destino falso cuando la asociación sea «Forzar el destino falso de la condición horaria». Cuando el código de función de control de flujo asociado está en modo normal (verde/BLF apagado), esta condición horaria funciona con normalidad según la hora actual. Los destinos del control de flujo de llamadas asociado no influyen en el rumbo de una llamada que pase por esta condición horaria. Lo único que hace la asociación es permitir que el estado de anulación del control de flujo de llamadas obligue a esta condición horaria a seguir siempre uno de sus dos destinos mientras ese control esté en modo de anulación (rojo/BLF encendido)."
 
 #: page.daynight.php:92
 #, php-format
@@ -218,7 +218,7 @@ msgstr "Contraseña opcional"
 
 #: page.daynight.php:159
 msgid "Override (Red/BLF on)"
-msgstr "Anulado (Rojo/BLF encencido)"
+msgstr "Anulado (Rojo/BLF encendido)"
 
 #: page.daynight.php:217
 msgid "Override Flow (Red/BLF on)"
@@ -274,5 +274,3 @@ msgstr "Todos: Alternar Flujo de Llamada"
 
 msgid "Call Flow"
 msgstr "Flujo de llamadas"
-
-

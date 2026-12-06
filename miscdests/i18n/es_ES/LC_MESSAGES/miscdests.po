@@ -43,13 +43,13 @@ msgid "Misc Destinations"
 msgstr "Destinos varios"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "Allows creating destinations that dial any local number (extensions, feature "
 "codes, outside phone numbers) that can be used by other modules (eg, IVR, "
 "time conditions) as a call destination."
-msgstr ""
+msgstr "Permite crear destinos que marcan cualquier número local (extensiones, códigos de función, números telefónicos externos) y que otros módulos (por ejemplo, IVR o condiciones horarias) pueden usar como destino de llamada."
 
 msgid "Add Misc Destination"
 msgstr "Añadir destino"
@@ -120,3 +120,7 @@ msgstr "Por favor, introduzca una cadena de marcación válida"
 
 #~ msgid "featurecode shortcuts"
 #~ msgstr "Accesos rápidos a códigos de función"
+
+#: page.miscdests.php
+msgid "The description provided is too long."
+msgstr "La descripción es demasiado larga."

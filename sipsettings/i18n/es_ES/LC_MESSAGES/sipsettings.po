@@ -55,19 +55,19 @@ msgid "Localnet netmask must be formatted properly (e.g. 255.255.255.0 or 24)"
 msgstr "La máscara de la red local debe tener un formato correcto (p. ej. 255.255.255.0 o 24)"
 
 msgid "checking for sipsettings table.."
-msgstr ""
+msgstr "comprobando la tabla sipsettings.."
 
 msgid "none, creating table"
-msgstr ""
+msgstr "no existe; creando la tabla"
 
 msgid "populating default codecs.."
-msgstr ""
+msgstr "cargando los códecs predeterminados.."
 
 msgid "fatal error occurred populating defaults, check module"
-msgstr ""
+msgstr "se produjo un error fatal al cargar los valores predeterminados; revise el módulo"
 
 msgid "ulaw, alaw, gsm added"
-msgstr ""
+msgstr "se agregaron ulaw, alaw y gsm"
 
 msgid "already exists"
 msgstr "ya existe"
@@ -177,7 +177,7 @@ msgid "Audio Codecs"
 msgstr "Codecs de Audio"
 
 msgid "TLS Bind Port"
-msgstr "Puerto de Enalce TLS"
+msgstr "Puerto de Enlace TLS"
 
 msgid "Enable websocket connection handling thorugh chan_sip. If you want to handle websockets/webrtc via PJSIP, set this to no"
 msgstr "Activar manejo de conexiones websocket a través de chan_sip. Si prefiere manejar websockets/webrtc via PJSIP, ponga esta configuración en no"
@@ -186,7 +186,7 @@ msgid "Asterisk: TLS bindport. Local incoming TLS Port that Asterisk will bind t
 msgstr "Puerto entrante local en el que Asterisk enlazará para llamadas entrantes SIP encriptadas con TLS. El standard SIP es 5061 y en la mayoría de los casos no conviene cambiarlo. Se recomienda dejar este campo en blanco."
 
 msgid "Codecs"
-msgstr ""
+msgstr "Códecs"
 
 msgid "TLS Transport"
 msgstr "Transporte TLS"
@@ -213,7 +213,7 @@ msgstr ""
 "negociar AAL2-G726-32"
 
 msgid "Yes"
-msgstr "Si"
+msgstr "Sí"
 
 msgid "No"
 msgstr "No"
@@ -282,7 +282,7 @@ msgstr ""
 "update: usar UPDATE para la redirección de medios, en lugar de INVITE. (yes = update + nonat)"
 
 msgid "yes"
-msgstr "si"
+msgstr "sí"
 
 msgid "no"
 msgstr "no"
@@ -502,7 +502,7 @@ msgid "Bind Address"
 msgstr "Dirección IP de Enlace"
 
 msgid "Bind Port"
-msgstr "Puerto de Enalce"
+msgstr "Puerto de Enlace"
 
 msgid ""
 "Asterisk: bindport. Local incoming UDP Port that Asterisk will bind to and "
@@ -575,17 +575,17 @@ msgid ""
 msgstr "El archivo %s no debe contener ninguna configuración. Esa configuración debe eliminarse."
 
 msgid "Asterisk SIP Settings"
-msgstr ""
+msgstr "Configuración SIP"
 
 msgid "Settings"
-msgstr ""
+msgstr "Configuración"
 
 msgid ""
 "Use to configure Various Asterisk SIP Settings in the General section of sip."
 "conf. Also includes an auto-configuration tool to determine NAT settings. "
 "The module assumes Asterisk version 1.4 or higher. Some settings may not "
 "exist in Asterisk 1.2 and will be ignored by Asterisk."
-msgstr ""
+msgstr "Configura varios ajustes SIP de Asterisk en la sección general de sip.conf. También incluye una herramienta de configuración automática para determinar los ajustes de NAT. El módulo supone Asterisk 1.4 o posterior. Algunos ajustes pueden no existir en Asterisk 1.2 y este los ignorará."
 
 msgid "Allow Anonymous Inbound SIP Calls"
 msgstr "Permitir llamadas entrantes SIP anónimas"

@@ -1404,6 +1404,15 @@ if (typeof tabberOptions == 'undefined') {
     }
 }
 
+// Textos por omisión de los botones de SweetAlert2 («OK», «Cancel» en inglés) traducidos para todos los avisos;
+// los diálogos que fijan su propio texto (Sí, Guardar, Continuar) lo conservan.
+if (typeof ipbx !== 'undefined' && ipbx.msg && ipbx.msg.framework) {
+    Swal = Swal.mixin({
+        confirmButtonText: ipbx.msg.framework.ok,
+        cancelButtonText: ipbx.msg.framework.cancel
+    });
+}
+
 Toast = Swal.mixin({
     toast: true,
     position: 'top-right',
@@ -1419,11 +1428,13 @@ function toggle_rnav() {
   if(localStorage.getItem('rnav')=='open') {
     $('.menu_icon').css('right',0);
     $('.rnav').css('right','-275px');
+    $('body').removeClass('rnav-open');
     localStorage.setItem('rnav','closed');
     $('#collapsemenuicon').html("<i class='fa fa-angle-double-left'></i>");
   } else {
     $('.menu_icon').css('right','275px');
     $('.rnav').css('right','0');
+    $('body').addClass('rnav-open');
     localStorage.setItem('rnav','open');
     $('#collapsemenuicon').html("<i class='fa fa-angle-double-right'></i>");
   }
@@ -1449,6 +1460,7 @@ async function initial_rnav() {
         // manejar las modificaciones del formulario emergente
         $('#action-bar').remove(); 
         $('.rnav').hide(); 
+        $('body').removeClass('rnav-open');
         pform = $('.popover-form').first();
         if (pform.length == 0) {
             pform = $('form').first();
@@ -1472,6 +1484,8 @@ async function initial_rnav() {
     if(localStorage.getItem('rnav')==null) {
         localStorage.setItem('rnav','open');
     }
+    // ventana angosta (teléfono): el panel empieza plegado solo en esta vista, sin cambiar la preferencia guardada
+    var rnavState = window.matchMedia('(max-width: 768px)').matches ? 'closed' : localStorage.getItem('rnav');
 
     //await new Promise(r => setTimeout(r, 100));
 
@@ -1481,7 +1495,10 @@ async function initial_rnav() {
         filter_rnav();
     }
 
-    if(localStorage.getItem('rnav')=='open') {
+    // reservar el ancho del panel en el contenido solo si hay panel y está abierto
+    $('body').toggleClass('rnav-open', $('.rnav').length > 0 && rnavState == 'open');
+
+    if(rnavState == 'open') {
         $('.menu_icon').css('right','275px');
         $('.rnav').css('right','0');
     } else {

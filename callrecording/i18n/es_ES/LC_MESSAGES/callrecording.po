@@ -108,7 +108,7 @@ msgstr ""
 "no importa que otras configuraciones de grabación continúen en el flujo descendente."
 
 msgid "Call Recording"
-msgstr "Grabación de LLamadas"
+msgstr "Grabación de llamadas"
 
 msgid "Controls or overrides the call recording behavior for calls coming into this DID. Allow will honor the normal downstream call recording settings. Record on Answer starts recording when the call would otherwise be recorded ignoring any settings that say otherwise. Record Immediately will start recording right away capturing ringing, announcements, MoH, etc. Never will disallow recording regardless of downstream settings."
 msgstr ""
@@ -119,5 +119,14 @@ msgstr ""
 "sonidos de progreso, ring, música en espera, anunciones, etc. Nunca va a no permitir grabaciones "
 "no importa que otras configuraciones de grabación continúen en el flujo descendente."
 
+#: functions.inc.php
+msgid "Call Recording: %s"
+msgstr "Grabación de llamadas: %s"
 
+#: page.callrecording.php
+msgid "Edit Call Recording"
+msgstr "Modificar grabación de llamadas"
 
+#: page.callrecording.php
+msgid "Invalid description specified"
+msgstr "Descripción no válida"

@@ -37,10 +37,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 msgid "DUNDi Lookup Registry"
-msgstr ""
+msgstr "Registro de búsquedas DUNDi"
 
 msgid "Admin"
-msgstr ""
+msgstr "Administración"
 
 msgid ""
 "This module will check all configured and enabled DUNDi trunks as part of "
@@ -48,7 +48,7 @@ msgid ""
 "have the same extensions. This does not filter against the route patterns - "
 "it will take any number being created and\t\treport a conflict if that trunk "
 "could be used to call that number."
-msgstr ""
+msgstr "Este módulo revisa todas las troncales DUNDi configuradas y habilitadas como parte de la función de registro de extensiones, e informa conflictos si\t\totros sitios tienen las mismas extensiones. No filtra por los patrones de ruta: tomará cualquier número que se cree e\t\tinformará un conflicto si esa troncal pudiera usarse para llamar a ese número."
 
 #, php-format
 msgid "DUNDi Lookup"
