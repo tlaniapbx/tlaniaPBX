@@ -553,3 +553,21 @@ msgstr "El patrón de Asterisk \"%s\" tiene una lista de caracteres [...] no vá
 
 msgid "The Asterisk pattern \"%s\" has too many \".\" wildcards (at most %d)."
 msgstr "El patrón de Asterisk \"%s\" tiene demasiados comodines \".\" (como máximo %d)."
+
+msgid "Checking if an index on dstchannel is present in cdr table.."
+msgstr "Comprobando si la tabla cdr tiene un índice sobre dstchannel.."
+
+msgid "Unable to read the indexes of the cdr table"
+msgstr "No se pudieron leer los índices de la tabla cdr"
+
+msgid "dstchannel index already present."
+msgstr "el índice de dstchannel ya existe."
+
+msgid "Adding dstchannel index to cdr"
+msgstr "Agregando el índice de dstchannel a cdr"
+
+msgid "Unable to add dstchannel index to cdr table"
+msgstr "No se pudo agregar el índice de dstchannel a la tabla cdr"
+
+msgid "Added dstchannel index to cdr"
+msgstr "Se agregó el índice de dstchannel a cdr"
