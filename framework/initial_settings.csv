@@ -133,7 +133,7 @@
 "Styling and Logos","BRAND_IMAGE_TLANIAPBX_LINK_LEFT","","","Link for Left Logo","link to follow when clicking on logo, empty (default) = the project website","1","1","1","text"
 "Styling and Logos","BRAND_IMAGE_SPONSOR_FOOT","","","Image: Footer","Logo in footer.  Path is relative to admin.","1","1","1","text"
 "Styling and Logos","BRAND_IMAGE_SPONSOR_LINK_FOOT","","","Link for Sponsor Footer Logo","link to follow when clicking on sponsor logo","1","1","1","text"
-"Styling and Logos","BRAND_IMAGE_TANGO_LEFT","../themes/tania3/images/tania/tania-mark.png","","Image: Left Upper","Left upper logo.  Path is relative to admin.","0","1","1","text"
+"Styling and Logos","BRAND_IMAGE_TANGO_LEFT","../themes/tlania/images/tlania/logo/emblema.svg","","Image: Left Upper","Left upper logo.  Path is relative to admin.","0","1","1","text"
 "Styling and Logos","BRAND_TLANIAPBX_ALT_FOOT","TlaniaPBX;","","Alt for Footer Logo","alt attribute to use in place of image and title hover value. Defaults to TlaniaPBX","1","1","1","text"
 "Styling and Logos","BRAND_TLANIAPBX_ALT_LEFT","TlaniaPBX","","Alt for Left Logo","alt attribute to use in place of image and title hover value. Defaults to TlaniaPBX","1","1","1","text"
 "Styling and Logos","BRAND_SPONSOR_ALT_FOOT","","","Alt for Footer Logo","alt attribute to use in place of image and title hover value. Defaults to TlaniaPBX","1","1","1","text"

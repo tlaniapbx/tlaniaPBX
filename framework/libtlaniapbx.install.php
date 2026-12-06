@@ -1446,6 +1446,11 @@ case 'off':
     if ($tlaniapbx_conf->get_conf_setting('PDFAUTHOR') === 'www.'.'issabel'.'.org') {
         $tlaniapbx_conf->set_conf_values(array('PDFAUTHOR' => 'TlaniaPBX'), false, true);
     }
+    // el logotipo de la barra de menú que apuntaba al tema tania3 (ya no se instala) pasa al emblema del tema
+    // tlania; un logotipo propio del administrador se respeta
+    if ($tlaniapbx_conf->get_conf_setting('BRAND_IMAGE_TANGO_LEFT') === '../themes/tania3/images/tania/tania-mark.png') {
+        $tlaniapbx_conf->set_conf_values(array('BRAND_IMAGE_TANGO_LEFT' => '../themes/tlania/images/tlania/logo/emblema.svg'), false, true);
+    }
 
     if ($commit_to_db) {
         $tlaniapbx_conf->commit_conf_settings();
