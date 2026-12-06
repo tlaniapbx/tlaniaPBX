@@ -55,7 +55,7 @@ México a los mensajes de la central.
 </table>
 
 <p align="center">
-  <img src="docs/images/friso-serpientes-y-piramide.webp" alt="" width="820">
+  <img src="docs/images/friso_serpientes_y_piramide.png" alt="" width="820">
 </p>
 
 ## ¿Qué se puede hacer con TlaniaPBX?
@@ -146,7 +146,7 @@ distribución completa con su instalador y su manual.
 **Para desarrolladores:** la guía para contribuir está en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <p align="center">
-  <img src="docs/images/divisor-rombos-puntos.webp" alt="" width="820">
+  <img src="docs/images/divisor_rombos_puntos.png" alt="" width="820">
 </p>
 
 ## Componentes y créditos
