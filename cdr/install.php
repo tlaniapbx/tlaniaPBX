@@ -126,6 +126,40 @@ foreach($cid_fields as $cf) {
 }
 
 
+// Índice de dstchannel: Llamadas perdidas (REP-017) y otros reportes buscan los tramos
+// Local/…;2 por dstchannel; sin índice, un mes de CDR (127 mil llamadas) tardaba 72 s.
+// Las tablas nuevas ya lo traen (framework/SQL/cdr_mysql_table.sql); aquí se agrega una sola vez
+// a una tabla existente, también a una tabla cdr restaurada o importada de otra central. Basta
+// cualquier índice cuya primera columna sea dstchannel, con cualquier nombre.
+out(__("Checking if an index on dstchannel is present in cdr table.."));
+$cdr_indexes = $dbcdr->getAll("SHOW INDEX FROM `$db_name`.`$db_table_name`", DB_FETCHMODE_ASSOC);
+if (DB::IsError($cdr_indexes)) {
+	out(__("Unable to read the indexes of the cdr table"));
+	tlaniapbx_log(IPBX_LOG_ERROR, "failed to read the indexes of the cdr table: ".$cdr_indexes->getMessage());
+} else {
+	$cdr_has_index = false;
+	foreach ($cdr_indexes as $cdr_index) {
+		if ((int)$cdr_index['Seq_in_index'] === 1 && strcasecmp($cdr_index['Column_name'], 'dstchannel') === 0) {
+			$cdr_has_index = true;
+		}
+	}
+	if ($cdr_has_index) {
+		out(__("dstchannel index already present."));
+	} else {
+		out(__("Adding dstchannel index to cdr"));
+		out(__("This might take a while......"));
+		$results = $dbcdr->query("ALTER TABLE `$db_name`.`$db_table_name` ADD INDEX `dstchannel` (`dstchannel`)");
+		if (DB::IsError($results)) {
+			out(__("Unable to add dstchannel index to cdr table"));
+			tlaniapbx_log(IPBX_LOG_ERROR, "failed to add dstchannel index to cdr table: ".$results->getMessage());
+		} else {
+			out(__("Added dstchannel index to cdr"));
+		}
+	}
+	unset($cdr_index, $cdr_has_index);
+}
+unset($cdr_indexes);
+
 $db_cel_name = !empty($amp_conf['CELDBNAME'])?$amp_conf['CELDBNAME']:$db_name;
 $db_cel_table_name = !empty($amp_conf['CELDBTABLENAME'])?$amp_conf['CELDBTABLENAME']:"cel";
 outn(__("Creating $db_cel_table_name if needed.."));
