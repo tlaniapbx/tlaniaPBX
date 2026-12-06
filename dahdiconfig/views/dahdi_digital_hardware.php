@@ -1,6 +1,7 @@
 <div class='box'>
 <h2><?php echo __('Digital Hardware')?></h2>
-<table class="table is-striped" id="digital_cards_table" cellpadding="5" cellspacing="1" border="0">
+<div class="table-container">
+<table class="table is-striped notfixed" id="digital_cards_table" cellpadding="5" cellspacing="1" border="0">
         <thead>
         <tr>
                 <th><?php echo __('Span')?></th>
@@ -32,4 +33,5 @@
 	} ?>
         </tbody>
 </table>
+</div>
 </div>
