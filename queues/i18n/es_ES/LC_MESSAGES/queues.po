@@ -1482,3 +1482,9 @@ msgstr "Devolución de llamada que se usará cuando quien llama oprima 1."
 #: page.queues.php
 msgid "The Queue Name provided is too long."
 msgstr "El nombre de la cola es demasiado largo."
+
+msgid "Yes in this queue only"
+msgstr "Sí, solo en esta cola"
+
+msgid "Yes in all queues"
+msgstr "Sí, en todas las colas"
