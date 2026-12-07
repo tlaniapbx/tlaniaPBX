@@ -1,4 +1,17 @@
 <?php 
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: the Join Empty and Leave When Empty lists no longer inherit the Auto Pause options.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
+ * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
 /* $Id: page.queues.php 1124 2006-03-13 21:39:16Z rcourtna $ */
 // Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
 // Copyright 2022 Issabel Foundation
@@ -972,6 +985,7 @@ if ($ast_ge_16) {
             <?php
                 $default = (isset($joinempty) ? $joinempty : 'yes');
 
+        $items = array(); // PBA-051: no heredar las opciones de Pausa Automática (yes/all/no)
         $items['yes'] = __("Yes");
         $items['strict'] = __("Strict");
         if ($ast_ge_162) {
@@ -1011,6 +1025,7 @@ if ($ast_ge_16) {
             <?php
                 $default = (isset($leavewhenempty) ? $leavewhenempty : 'no');
 
+        $items = array(); // PBA-051: no heredar las opciones de Pausa Automática (yes/all/no)
         $items['yes'] = __("Yes");
         $items['strict'] = __("Strict");
         if ($ast_ge_162) {
