@@ -1,5 +1,16 @@
 <?php
 /*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: privileged helper for root-owned files; Spanish defaults; Mexican tone region by default.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
  * /etc/dahdi (salvo system.conf), /etc/modprobe.d/dahdi.conf y /etc/wanpipe son de root: root carga
  * los módulos que lista /etc/dahdi/modules y modprobe aplica dahdi.conf. La página no
  * los escribe ni ejecuta dahdi_genconf (renombra dentro de /etc/dahdi) como el usuario web: se lo
@@ -37,7 +48,7 @@ class dahdi_cards {
 	public $has_echo_can = false;
 	private $analog_ports = array();	// almacena la información de todos los puertos analógicos
 	private $systemsettings = array(
-		'tone_region' => 'us'
+		'tone_region' => 'mx'
 	);
 	private $modprobe = array(		// arreglo de valores de modprobe
 		'module_name'=>'wctdm24xxp',

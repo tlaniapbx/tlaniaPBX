@@ -1,4 +1,15 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: Spanish default language; Mexican tone region by default.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 global $db;
@@ -33,7 +44,7 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_advanced"')) {
 
 	$entries = array(
 		'module_name'=>'wctdm24xxp',
-		'tone_region'=>'us',
+		'tone_region'=>'mx',
 		'opermode_checkbox'=>0,
 		'opermode'=>'USA',
 		'alawoverride_checkbox'=>0,
@@ -289,7 +300,7 @@ if(!$db->getAll('SHOW TABLES LIKE "dahdi_advanced_modules"')) {
 	}
 
 	$globalsettings = array(		// arreglo global de valores
-		'tone_region'=>'us',
+		'tone_region'=>'mx',
 	    // Spanish, as asterisk.conf "defaultlanguage = es"
 	    'language'=>'es',
 	    'busydetect'=>'yes',

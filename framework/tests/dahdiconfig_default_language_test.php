@@ -83,9 +83,11 @@ foreach ($queries as $q) {
 }
 check('install.php siembra el idioma de DAHDI', count($lang) === 1, count($lang).' filas: '.implode(',', $lang));
 check("el idioma sembrado es 'es' (como asterisk.conf)", $lang === array('es'), implode(',', $lang));
-// lo demás de la siembra no cambia (tono de EE. UU. y los demás valores de upstream)
+// PBA-007: la región de tonos de la tarjeta nace en México (decisión del 2026-12-04: «ponlos para mx»);
+// lo demás de la siembra no cambia (valores de upstream)
 $seeded = implode("\n", $queries);
-check("tone_region sigue sembrado 'us'", strpos($seeded, "VALUES ('us', 'tone_region')") !== false);
+check("tone_region se siembra 'mx'", strpos($seeded, "VALUES ('mx', 'tone_region')") !== false);
+check("tone_region ya no se siembra 'us'", strpos($seeded, "'us', 'tone_region'") === false && strpos($seeded, "('tone_region', 'us')") === false);
 check("busydetect sigue sembrado 'yes'", strpos($seeded, "VALUES ('yes', 'busydetect')") !== false);
 
 // 2. la clase: el valor por defecto cuando la base no tiene la fila es 'es'
@@ -93,6 +95,9 @@ require $root.'/includes/dahdi_cards.class.php';
 $prop = new ReflectionProperty('dahdi_cards', 'globalsettings');
 $defaults = $prop->getDefaultValue();
 check("dahdi_cards: language por defecto 'es'", ($defaults['language'] ?? null) === 'es', var_export($defaults['language'] ?? null, true));
+$sprop = new ReflectionProperty('dahdi_cards', 'systemsettings');
+$sdefaults = $sprop->getDefaultValue();
+check("dahdi_cards: tone_region por defecto 'mx' (loadzone/defaultzone de system.conf)", ($sdefaults['tone_region'] ?? null) === 'mx', var_export($sdefaults['tone_region'] ?? null, true));
 
 // 3. un sistema existente conserva el idioma guardado (val gana a default_val)
 $cards = (new ReflectionClass('dahdi_cards'))->newInstanceWithoutConstructor();
