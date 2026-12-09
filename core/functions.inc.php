@@ -917,12 +917,13 @@ class core_conf {
         $server = array();
         $port = array();
 
+        // PBA-055: una troncal deshabilitada no se registra ni recibe llamadas (como chan_sip con flags=1)
         if(preg_match("/qlite/",$amp_conf['AMPDBENGINE'])){
-            $sql = "SELECT channelid,keyword,data FROM trunks LEFT JOIN sip ON 'pjsip-' || trunkid = sip.id WHERE tech='pjsip' UNION ";
-            $sql .= "SELECT channelid,keyword,data FROM trunks LEFT JOIN sip ON 'tr-reg-' || trunkid = sip.id WHERE tech='pjsip' ";
+            $sql = "SELECT channelid,keyword,data FROM trunks LEFT JOIN sip ON 'pjsip-' || trunkid = sip.id WHERE tech='pjsip' AND COALESCE(trunks.disabled,'off') <> 'on' UNION ";
+            $sql .= "SELECT channelid,keyword,data FROM trunks LEFT JOIN sip ON 'tr-reg-' || trunkid = sip.id WHERE tech='pjsip' AND COALESCE(trunks.disabled,'off') <> 'on' ";
         } else {
-            $sql = "SELECT channelid,keyword,data FROM trunks LEFT JOIN sip ON CONCAT('pjsip-',trunkid)=sip.id WHERE tech='pjsip' UNION ";
-            $sql .= "SELECT channelid,keyword,data FROM trunks LEFT JOIN sip ON CONCAT('tr-reg-',trunkid)=sip.id WHERE tech='pjsip' ";
+            $sql = "SELECT channelid,keyword,data FROM trunks LEFT JOIN sip ON CONCAT('pjsip-',trunkid)=sip.id WHERE tech='pjsip' AND COALESCE(trunks.disabled,'off') <> 'on' UNION ";
+            $sql .= "SELECT channelid,keyword,data FROM trunks LEFT JOIN sip ON CONCAT('tr-reg-',trunkid)=sip.id WHERE tech='pjsip' AND COALESCE(trunks.disabled,'off') <> 'on' ";
         }
         $res = $db->getAll($sql, DB_FETCHMODE_ASSOC);
         if(DB::IsError($res)) {
