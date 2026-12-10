@@ -64,6 +64,9 @@ interface TtsPromptsEngine
 	/* Voces disponibles: identificador => array('id', 'language', 'name', 'quality', 'label'). */
 	public function voices(): array;
 
+	/* Acepta la voz o lanza el TtsPromptsError que explica por qué no (voice_missing, cloud_voice_invalid). */
+	public function checkVoice(string $voice): void;
+
 	/* Versión del modelo de una voz; forma parte de la llave de caché. Lanza TtsPromptsError('voice_missing'). */
 	public function modelVersion(string $voice): string;
 

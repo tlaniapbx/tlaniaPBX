@@ -133,6 +133,11 @@ class TtsPromptsPiperEngine implements TtsPromptsEngine
 		return $this->voicesDir.'/'.$voice.'.onnx';
 	}
 
+	public function checkVoice(string $voice): void
+	{
+		$this->modelPath($voice);
+	}
+
 	public function modelVersion(string $voice): string
 	{
 		$path = $this->modelPath($voice);

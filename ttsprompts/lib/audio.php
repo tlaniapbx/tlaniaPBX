@@ -56,6 +56,8 @@ function ttsprompts_settings()
 		'sounds_dir'   => rtrim($get('ASTDATADIR', '/var/lib/asterisk'), '/').'/sounds',
 		'tmp_dir'      => rtrim($get('ASTSPOOLDIR', '/var/spool/asterisk'), '/').'/tmp',
 		'group'        => $get('AMPASTERISKGROUP', ''),
+		'elevenlabs_url'     => $get('TTSPROMPTS_ELEVENLABS_URL', 'https://api.elevenlabs.io'),
+		'elevenlabs_keyfile' => $get('TTSPROMPTS_ELEVENLABS_KEYFILE', rtrim($get('ASTETCDIR', '/etc/asterisk'), '/').'/ttsprompts_elevenlabs.key'),
 	);
 }
 
