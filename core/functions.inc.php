@@ -7011,17 +7011,14 @@ function core_users_add($vars, $editmode=false) {
             $astman->database_put("CW",$extension,"\"ENABLED\"");
         } else if (trim($callwaiting) == 'disabled') {
             $astman->database_del("CW",$extension);
-        } else {
-            echo "ERROR: this state should not exist<br>";
         }
 
         if (trim($pinless) == 'enabled') {
             $astman->database_put("AMPUSER",$extension."/pinless","\"NOPASSWD\"");
         } else if (trim($pinless) == 'disabled') {
             $astman->database_del("AMPUSER",$extension."/pinless");
-        } else {
-            echo "ERROR: this state should not exist<br>";
         }
+        // Otro valor (por ejemplo, vacío en un CSV de extensiones a granel) deja el estado como está.
 
         if(isset($parkinglot)) {
             if (trim($parkinglot) <> '') {
@@ -7159,6 +7156,10 @@ function core_users_cleanastdb($extension) {
         $astman->database_del("CFB",$extension);
         $astman->database_del("CFU",$extension);
         $astman->database_del("DND",$extension);
+        // Estados de los indicadores (hints) de No molestar y desvío que guarda Asterisk.
+        foreach (array('DND', 'DEVDND', 'CF', 'DEVCF') as $devstate) {
+            $astman->database_del("CustomDevstate", $devstate.$extension);
+        }
     } else {
         die_tlaniapbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
     }
@@ -8141,6 +8142,22 @@ function core_routing_editbyid($route_id, $name, $outcid, $outcid_mode, $passwor
 }
 
 // function core_routing_add($name,$patterns,$trunks,$method,$pass,$emergency="",$intracompany="",$mohsilence="",$routecid="",$routecid_mode="")
+/**
+ * Errores de captura de una ruta saliente antes de guardarla desde Rutas salientes: una ruta sin
+ * patrón de marcado o sin troncal no puede sacar llamadas. Devuelve la lista de mensajes (vacía si
+ * la ruta es válida). No se aplica dentro de core_routing_addbyid(), que usan otros caminos de alta.
+ */
+function core_routing_input_errors($patterns, $trunks) {
+    $errors = array();
+    if (empty($patterns)) {
+        $errors[] = __('Add at least one dial pattern to the route.');
+    }
+    if (empty($trunks)) {
+        $errors[] = __('Select at least one trunk for the route.');
+    }
+    return $errors;
+}
+
 function core_routing_addbyid($name, $outcid, $outcid_mode, $password, $emergency_route, $intracompany_route, $mohclass, $time_group_id, $patterns, $trunks, $seq = 'new', $dest = '') {
   global $amp_conf;
   global $db;
@@ -9266,10 +9283,10 @@ function core_devices_configpageinit($dispnum) {
         $tmparr['allow_subscribe'] = array('value' => 'yes', 'tt' => $tt, 'select' => $select, 'level' => 1);
 
         unset($select);
-        $select[] = array('value' => 'on', 'text' => _('Yes'));
-        $select[] = array('value' => 'off', 'text' => _('No'));
-        $select[] = array('value' => 'attest', 'text' => _('Attest'));
-        $select[] = array('value' => 'verify', 'text' => _('Verify'));
+        $select[] = array('value' => 'on', 'text' => __('Yes'));
+        $select[] = array('value' => 'off', 'text' => __('No'));
+        $select[] = array('value' => 'attest', 'text' => __('Attest'));
+        $select[] = array('value' => 'verify', 'text' => __('Verify'));
         $tt = __("Enable Stir Shaken for this endpoint");
         $tmparr['stir_shaken'] = array('value' => 'off', 'tt' => $tt, 'select' => $select, 'level' => 1);
 
