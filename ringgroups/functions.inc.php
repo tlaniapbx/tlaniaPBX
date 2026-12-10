@@ -406,6 +406,21 @@ function ringgroups_get($grpnum) {
 	}
 	return $results;
 }
+
+/* R2-05: cada línea de la lista de extensiones es una sola extensión o número, como dice la ayuda
+ * del campo: dígitos (y *), con un # opcional al final. Devuelve las líneas (recortadas) que no
+ * cumplen; las líneas vacías se ignoran. checkGRP() aplica la misma regla en el navegador. */
+function ringgroups_grplist_invalid_lines($text) {
+	$invalid = array();
+	foreach (explode("\n", (string)$text) as $line) {
+		$line = trim($line);
+		if ($line !== '' && !preg_match('/^[0-9*]+#?$/', $line)) {
+			$invalid[] = $line;
+		}
+	}
+	return $invalid;
+}
+
 /* Obtener la lista de todas las extensiones que pertenecen a un ringgroup */
 function ringgroups_get_extensions($grpnum) {
         global $db;
