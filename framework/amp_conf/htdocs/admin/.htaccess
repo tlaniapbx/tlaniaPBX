@@ -1,3 +1,6 @@
+# Sin listado de directorios bajo /admin (apache2.conf de Debian da «Options Indexes» a /var/www)
+Options -Indexes
+
 # Primero se deniega todo acceso a archivos
 #
 <FilesMatch "\..*$">
