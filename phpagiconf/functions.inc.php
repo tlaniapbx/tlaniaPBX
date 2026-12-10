@@ -109,7 +109,9 @@ function phpagiconf_add($p_debug, $p_error_handler, $p_err_email, $p_hostname, $
 		$parts = preg_split('#/#', $p_asmanager, 2);
 		$asmanager = array($parts[0], isset($parts[1]) ? $parts[1] : '');
 	} else {
-		$asmanager = array (isset($amp_conf['AMPDBUSER']) ? $amp_conf['AMPDBUSER'] : '', isset($amp_conf['AMPDBPASS']) ? $amp_conf['AMPDBPASS'] : '');
+		// Sin «usuario/clave», el usuario AMI de manager.conf (AMPMGRUSER/AMPMGRPASS de
+		// /etc/amportal.conf); nunca las credenciales de MariaDB, que AMI no reconoce (C-17).
+		$asmanager = array (isset($amp_conf['AMPMGRUSER']) ? $amp_conf['AMPMGRUSER'] : '', isset($amp_conf['AMPMGRPASS']) ? $amp_conf['AMPMGRPASS'] : '');
 	}
 
 	$sql = 'INSERT INTO phpagiconf
@@ -120,6 +122,35 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 		die_tlaniapbx($results->getDebugInfo());
 	}
 
+}
+
+/* C-17: las versiones anteriores tomaban por omisión el usuario y la contraseña de MariaDB
+ * (AMPDBUSER/AMPDBPASS) como credenciales AMI. Si la fila aún tiene AMPDBUSER, se cambia por
+ * AMPMGRUSER/AMPMGRPASS y se regenera phpagi.conf en $dir; cualquier otro usuario se respeta.
+ * Idempotente; no imprime ni registra secretos. Devuelve true solo si cambió la fila. */
+function phpagiconf_migrate_ami_credentials($dir = '/etc/asterisk') {
+	global $db;
+	global $amp_conf;
+
+	$dbuser = isset($amp_conf['AMPDBUSER']) ? (string) $amp_conf['AMPDBUSER'] : '';
+	$mgruser = isset($amp_conf['AMPMGRUSER']) ? (string) $amp_conf['AMPMGRUSER'] : '';
+	$mgrpass = isset($amp_conf['AMPMGRPASS']) ? (string) $amp_conf['AMPMGRPASS'] : '';
+	if ($dbuser === '' || $mgruser === '' || $mgruser === $dbuser) {
+		return false;
+	}
+	$row = $db->getRow('SELECT phpagiid, asman_user FROM phpagiconf', DB_FETCHMODE_ASSOC);
+	if (!is_array($row) || !isset($row['phpagiid'], $row['asman_user']) || (string) $row['asman_user'] !== $dbuser) {
+		return false;
+	}
+	$results = $db->query('UPDATE phpagiconf SET asman_user = ?, asman_secret = ? WHERE phpagiid = ? AND asman_user = ?',
+		array($mgruser, $mgrpass, $row['phpagiid'], $dbuser));
+	if ($db->IsError($results)) {
+		return false;
+	}
+	if (is_dir($dir) && is_writable($dir)) {
+		phpagiconf_gen_conf($dir);
+	}
+	return true;
 }
 
 ?>

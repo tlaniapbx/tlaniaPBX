@@ -1,4 +1,18 @@
-<?php /* $Id: page.bosssecretary.php   $ */
+<?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: comments translated to Spanish; common confirmation message on save.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright (C) 2008 TI Soluciones (msalazar at solucionesit dot com dot ve) and Ing. David Hrbaty
+ * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+/* $Id: page.bosssecretary.php   $ */
 // Copyright (C) 2008 TI Soluciones (msalazar at solucionesit dot com dot ve) and Ing. David Hrbaty
 // Copyright 2022 Issabel Foundation
 // 
@@ -56,9 +70,8 @@ elseif($action=='edit') {
     $errors = bosssecretary_group_edit($extdisplay, $_POST["group_label"], $extensionsCleaned["bosses"],$extensionsCleaned["secretaries"], $chiefs);
     if (empty($errors))
     {
-        $group_label = htmlentities($_POST['group_label']);
         needreload();
-        $_SESSION['msg']=base64_encode(_dgettext('amp',sprintf(__("Group %s was edited successfully"),$group_label)));
+        $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
         $_SESSION['msgtype']='success';
         $_SESSION['msgtstamp']=time();
         redirect_standard('extdisplay');

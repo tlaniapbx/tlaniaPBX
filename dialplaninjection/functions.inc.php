@@ -269,6 +269,10 @@ function dialplaninjection_configprocess() {
     switch ($action) {
     case 'add':
         dialplaninjection_add($description,$destination, $exten);
+        $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
+        $_SESSION['msgtype']='success';
+        $_SESSION['msgtstamp']=time();
+        redirect_standard();
         break;
     case 'edit':
         dialplaninjection_edit($injection,$description,$destination, $exten);

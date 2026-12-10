@@ -97,6 +97,9 @@ switch ($action) {
                 $addfile = preg_replace('/\.[^.]+$/', '', $filePath);
                 if(recordings_add($rname, $addfile, $text)) {
                     $id = recordings_get_id($addfile);
+                    $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
+                    $_SESSION['msgtype']='success';
+                    $_SESSION['msgtstamp']=time();
                     recording_sidebar($id, null);
                     recording_editpage($id, null);
                 } else {
@@ -128,6 +131,9 @@ switch ($action) {
         }
         if (recordings_add($recname, $sysrecs[$sysrec])) {
             $id = recordings_get_id($sysrecs[$sysrec]);
+            $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
+            $_SESSION['msgtype']='success';
+            $_SESSION['msgtstamp']=time();
         } else {
             $id = 0;
         }
@@ -190,14 +196,15 @@ switch ($action) {
                 }
             }
 
-            recording_sidebar(null, $usersnum);
-            recording_addpage($usersnum);
+            // si se agregó, se redirige antes de dibujar la página; el aviso aparece en la página de destino
             if ($isok) {
-                $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
+                $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
                 $_SESSION['msgtype']='success';
                 $_SESSION['msgtstamp']=time();
                 redirect_standard();
             }
+            recording_sidebar(null, $usersnum);
+            recording_addpage($usersnum);
         }
         break;
 

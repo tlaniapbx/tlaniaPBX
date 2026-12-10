@@ -6504,3 +6504,81 @@ msgstr "Agregue al menos un patrón de marcado a la ruta."
 
 msgid "Select at least one trunk for the route."
 msgstr "Seleccione al menos una troncal para la ruta."
+
+msgid "Address and port to bind to for HTTPS. Default is 127.0.0.1:8089"
+msgstr "Dirección y puerto en los que escucha HTTPS. El valor predeterminado es 127.0.0.1:8089"
+
+msgid "Asterisk Manager"
+msgstr "Administrador de Asterisk (AMI)"
+
+msgid "Asterisk Manager Host"
+msgstr "Servidor del Administrador de Asterisk"
+
+msgid "Hostname for the Asterisk Manager"
+msgstr "Nombre del servidor del Administrador de Asterisk (AMI)"
+
+msgid "Asterisk Manager Port"
+msgstr "Puerto del Administrador de Asterisk"
+
+msgid "Port for the Asterisk Manager"
+msgstr "Puerto del Administrador de Asterisk (AMI)"
+
+msgid "Asterisk Manager Proxy Port"
+msgstr "Puerto del proxy del Administrador de Asterisk"
+
+msgid "Optional port for an Asterisk Manager Proxy"
+msgstr "Puerto opcional de un proxy del Administrador de Asterisk (AMI)"
+
+msgid "Asterisk Manager Write Timeout"
+msgstr "Tiempo de espera de escritura del Administrador de Asterisk"
+
+msgid "Timeout, im ms, for write timeouts for cases where Asterisk disconnects frequently"
+msgstr "Tiempo de espera de escritura, en milisegundos, para los casos en que Asterisk se desconecta con frecuencia"
+
+msgid "AMPLOCALBIN Dir for retrieve_conf"
+msgstr "Directorio AMPLOCALBIN para retrieve_conf"
+
+msgid "If this directory is defined, retrieve_conf will check for a file called <i>retrieve_conf_post_custom</i> and if that file exists, it will be included after other processing thus having full access to the current environment for additional customization."
+msgstr "Si este directorio está definido, retrieve_conf buscará en él un archivo llamado <i>retrieve_conf_post_custom</i> y, si existe, lo incluirá al final del procesamiento, con acceso completo al entorno actual para personalizaciones adicionales."
+
+msgid "If set to true, any fixed device associated with a user that has no voicemail configured will have the \"mailbox=\" setting removed in the generated technology configuration file such as sip_additional.conf. This will not affect the value in the GUI."
+msgstr "Si se activa, a todo dispositivo fijo asociado a un usuario sin buzón de voz configurado se le quita el parámetro \"mailbox=\" en el archivo de configuración de la tecnología que se genera, como sip_additional.conf. No cambia el valor que muestra la interfaz."
+
+msgid "The asterisk application to use for conferencing. If only one is compiled into asterisk, TlaniaPBX will auto detect and change this value if set wrong. The app_confbridge application is considered \"experimental\" with known issues and does not work on Asterisk 10 where it was completely rewritten and changed from the version on 1.6 and 1.8."
+msgstr "Aplicación de Asterisk que se usa para las conferencias. Si Asterisk solo tiene compilada una de ellas, TlaniaPBX la detecta y corrige este valor si es incorrecto. La aplicación app_confbridge se consideraba \"experimental\", con problemas conocidos, y no funciona en Asterisk 10, donde se reescribió por completo respecto a las versiones 1.6 y 1.8."
+
+msgid "Asterisk data Dir"
+msgstr "Directorio de datos de Asterisk"
+
+msgid "This is the default directory for Asterisks data files."
+msgstr "Directorio predeterminado de los archivos de datos de Asterisk."
+
+msgid "Flash Operator Panel"
+msgstr "Panel del Operador"
+
+msgid "Internal Use"
+msgstr "Uso interno"
+
+msgid "Module repository URL(s), comma separated. Empty (default): Module Admin does not check online, modules are updated with apt."
+msgstr "URL de los repositorios de módulos, separadas por comas. Vacío (predeterminado): la Administración de módulos no consulta en línea y los módulos se actualizan con apt."
+
+msgid "STUN/IP detection server"
+msgstr "Servidor STUN/de detección de IP"
+
+msgid "HTTP(S) URL of a service that answers with the public IP address of this server (plain text or HTML). Used by Auto Configure in SIP/PJSIP Settings and by 'tlaniapbx_engine externalip'. Empty (default): no automatic detection, enter the external IP address by hand."
+msgstr "URL HTTP(S) de un servicio que responde con la dirección IP pública de este servidor (texto plano o HTML). La usan la configuración automática de Ajustes SIP/PJSIP y 'tlaniapbx_engine externalip'. Vacío (predeterminado): no hay detección automática; escriba a mano la dirección IP externa."
+
+msgid "Vosk ASR"
+msgstr "Reconocimiento de voz Vosk (ASR)"
+
+msgid "Under Migration"
+msgstr "En migración"
+
+msgid "This setting is being migrated and will be initialized by its module install script on upgrade."
+msgstr "Este ajuste se está migrando; el script de instalación de su módulo lo inicializará durante la actualización."
+
+msgid "General Language Setting for Web Admin"
+msgstr "Idioma general de la interfaz web de administración"
+
+msgid "User Management Module"
+msgstr "Módulo de administración de usuarios"
