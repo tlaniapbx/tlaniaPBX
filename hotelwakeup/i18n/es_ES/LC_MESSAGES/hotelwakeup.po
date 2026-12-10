@@ -179,3 +179,15 @@ msgstr "*Algunos sistemas requieren comillas alrededor del identificador de llam
 
 msgid "Please enter a valid extension"
 msgstr "Por favor ingrese una extensión válida"
+
+msgid "Ring Time must be a whole number of seconds greater than zero."
+msgstr "El tiempo de timbre debe ser un número entero de segundos mayor que cero."
+
+msgid "Retry Time must be a whole number of seconds greater than zero."
+msgstr "El tiempo entre reintentos debe ser un número entero de segundos mayor que cero."
+
+msgid "Max Retries must be a whole number, zero or greater."
+msgstr "El número máximo de reintentos debe ser un número entero, de cero en adelante."
+
+msgid "Max Dest. Length must be a whole number greater than zero."
+msgstr "La longitud máxima del destino debe ser un número entero mayor que cero."
