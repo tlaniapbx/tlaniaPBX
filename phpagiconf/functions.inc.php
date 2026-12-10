@@ -165,4 +165,31 @@ function phpagiconf_migrate_ami_credentials($dir = '/etc/asterisk') {
 	return true;
 }
 
+/* R2-01: en una instalación de fábrica la tabla phpagiconf está vacía y phpagi.conf es el de
+ * amp_conf/astetc (solo [festival]), así que [asmanager] no existía hasta guardar la página. Con la
+ * tabla vacía se crea la fila con los mismos valores por omisión del formulario (page.phpagiconf.php)
+ * y el usuario AMI de phpagiconf_add(); si phpagi.conf no tiene un [asmanager] con usuario, se
+ * regenera desde la fila. Un archivo que ya lo tiene no se toca. Devuelve true si escribió el archivo. */
+function phpagiconf_install_defaults($dir = '/etc/asterisk') {
+	global $db;
+
+	$row = $db->getRow('SELECT phpagiid FROM phpagiconf', DB_FETCHMODE_ASSOC);
+	if ($db->IsError($row)) {
+		return false;
+	}
+	if (!is_array($row)) {
+		phpagiconf_add(0, 0, 'admin@example.com', 'tlaniapbx.example.com', '/tmp', '/usr/bin/text2wave',
+			'localhost', '5038', '', '/opt/swift/bin/swift', 'David', 0, '/var/lib/asterisk/agi-bin/');
+	}
+	$file = $dir.'/phpagi.conf';
+	$ini = (is_file($file) && is_readable($file)) ? @parse_ini_file($file, true) : false;
+	if (is_array($ini) && isset($ini['asmanager']['username']) && (string) $ini['asmanager']['username'] !== '') {
+		return false;
+	}
+	if (!is_dir($dir) || !is_writable($dir)) {
+		return false;
+	}
+	return phpagiconf_gen_conf($dir);
+}
+
 ?>
