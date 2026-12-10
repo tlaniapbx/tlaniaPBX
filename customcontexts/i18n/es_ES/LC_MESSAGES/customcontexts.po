@@ -176,7 +176,7 @@ msgid "Priority"
 msgstr "Prioridad"
 
 msgid "app pbdirectory"
-msgstr "App Directorio Telefónico"
+msgstr "Directorio telefónico"
 
 msgid "app fax"
 msgstr "App Fax"

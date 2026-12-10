@@ -1457,7 +1457,7 @@ msgid "Log Member Name"
 msgstr "Registrar nombre de miembro"
 
 msgid "Queues: log_membername_as_agent. Use member names on login/logout/pause/unapause events in queue_log"
-msgstr "Queues: log_membername_as_agent. Usar el nombre de miembro en eventos de login/logout/pausa en queue_log"
+msgstr "Colas: log_membername_as_agent. Usar el nombre del miembro en los eventos de inicio y cierre de sesión, pausa y reanudación de queue_log."
 
 #: page.queues.php
 msgid "Break Out Type"
