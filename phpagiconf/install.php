@@ -47,4 +47,11 @@ else  {
 }
 sql($sql);
 
+// C-17: corrige una fila que aún tiene las credenciales de MariaDB como usuario AMI y
+// regenera phpagi.conf (solo la página lo escribe; un reload no lo regenera).
+if (!function_exists('phpagiconf_migrate_ami_credentials')) {
+	require_once __DIR__.'/functions.inc.php';
+}
+phpagiconf_migrate_ami_credentials(!empty($amp_conf['ASTETCDIR']) ? $amp_conf['ASTETCDIR'] : '/etc/asterisk');
+
 ?>
