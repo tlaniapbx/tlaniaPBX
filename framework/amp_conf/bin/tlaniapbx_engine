@@ -536,6 +536,10 @@ chown_asterisk() {
 	# /etc/asterisk contiene secretos (secreto de AMI, credenciales de la base de datos y de PJSIP): sin acceso para
 	# otros usuarios (directorio 0770 como lo establece tlania-asterisk, archivos 0660/0640)
 	ipbx_chmod_r o-rwx "$ASTETCDIR"
+	# phpagi.conf guarda el secreto del AMI y phpagiconf_gen_conf() lo escribe 0640 a propósito:
+	# el g+w recursivo de arriba no debe abrirle la escritura al grupo (como asterisk; un enlace no se sigue)
+	[ -f "$ASTETCDIR/phpagi.conf" ] && [ ! -L "$ASTETCDIR/phpagi.conf" ] &&
+		run_as_asterisk chmod -- g-w "$ASTETCDIR/phpagi.conf"
 	ipbx_chown_r "$_ca_ast" "$ASTVARLIBDIR"
 	ipbx_chown_r "$_ca_ast" "$ASTDATADIR"
 	[ -e "$ASTDATADIR/sounds/custom" ] && ipbx_chown_r "$_ca_ast" "$ASTDATADIR/sounds/custom"
