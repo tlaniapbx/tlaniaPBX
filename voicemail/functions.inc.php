@@ -872,6 +872,11 @@ function voicemail_mailbox_add($mbox, $mboxoptsarray) {
         foreach (array('options', 'email', 'pager') as $vmfield) {
             if (!isset($$vmfield)) $$vmfield = '';
         }
+        // sin contexto (campo deshabilitado u omitido) el buzón va en default, como muestra el
+        // formulario; con la clave vacía se escribía una sección «[]» que deja sin buzón a todos
+        if (!isset($vmcontext) || trim((string) $vmcontext) === '') {
+            $vmcontext = 'default';
+        }
         // hay que comprobar si se ingresó alguna opción en el campo de texto
         if ($options!=''){
             $options = explode("|",$options);

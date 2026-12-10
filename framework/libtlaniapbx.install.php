@@ -1201,6 +1201,11 @@ function install_config_overwrite($source, $destination, $md5_source, $md5sums, 
     if ($prev === null && !empty($install_config_fresh)) {
         return true;
     }
+    // cdr.conf lo creaba vacío retrieve_conf (touch): sin ningún ajuste (vacío o solo
+    // comentarios y líneas en blanco) no es configuración del administrador
+    if ($dst_md5 !== null && $md5_source === '/astetc/cdr.conf' && install_config_is_blank_as_user($destination)) {
+        return true;
+    }
     // cambiado localmente (o desconocido): conservarlo
     $install_new = ($prev === null || $prev !== $src_md5);
     if (!is_array($install_config_kept)) {
@@ -1222,6 +1227,29 @@ function install_file_md5_as_user($path) {
         return null;
     }
     return $r['results'][0];
+}
+
+/**
+ * true cuando el archivo de configuración $path (un archivo regular) no tiene ningún ajuste: está
+ * vacío o solo tiene comentarios («;») y líneas en blanco. Se lee como el usuario de instalación
+ * (install_file_ops), igual que install_file_md5_as_user(); false si no se puede leer.
+ */
+function install_config_is_blank_as_user($path) {
+    $r = install_file_ops(array(array('op' => 'read', 'path' => $path)));
+    if (count($r['errors']) || !isset($r['results'][0]) || !is_string($r['results'][0])) {
+        return false;
+    }
+    $data = base64_decode($r['results'][0], true);
+    if ($data === false) {
+        return false;
+    }
+    foreach (preg_split('/\r\n|\r|\n/', $data) as $line) {
+        $line = trim($line);
+        if ($line !== '' && $line[0] !== ';') {
+            return false;
+        }
+    }
+    return true;
 }
 
 /**
