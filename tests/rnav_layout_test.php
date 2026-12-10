@@ -33,7 +33,8 @@ check('#page_body has no right padding reserved without the class',
 // 2. JS: la clase sigue el estado del panel.
 $toggle = preg_match('/function toggle_rnav\(\)\s*\{(.*?)\n\}/s', $js, $t) === 1 ? $t[1] : '';
 check('toggle_rnav() exists', $toggle !== '');
-$closed = preg_match("/if\(localStorage\.getItem\('rnav'\)=='open'\)\s*\{(.*?)\}\s*else\s*\{(.*)/s", $toggle, $branches) === 1;
+// la rama «abierto» se elige con la clase rnav-open de <body> (estado real del panel; tanda4_rnav_first_click_test.php)
+$closed = preg_match("/if\(\\\$\('body'\)\.hasClass\('rnav-open'\)\)\s*\{(.*?)\}\s*else\s*\{(.*)/s", $toggle, $branches) === 1;
 check('toggle_rnav() has open and closed branches', $closed);
 if ($closed) {
     check('closing removes the reserved space', strpos($branches[1], "removeClass('rnav-open')") !== false);
