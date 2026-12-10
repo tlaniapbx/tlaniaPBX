@@ -57,6 +57,7 @@ foreach (array('motif', 'digium_phones') as $m) {
 }
 
 // cada directorio de module.xml se instala por defecto o se nombra como opcional
+// (ttsprompts, «Mensajes de voz sintetizada», viajará en un paquete opcional propio, como tts)
 $src = file_get_contents($root.'/framework/install_amp');
 preg_match('/\$base_modules = array\(([^)]*)\);/', $src, $mm);
 $base = isset($mm[1]) ? array_map(function ($s) { return trim($s, " '\n"); }, explode(',', $mm[1])) : array();
@@ -64,7 +65,7 @@ check('install_amp base list found', count($base) > 50);
 foreach (glob($root.'/*/module.xml') as $f) {
     $m = basename(dirname($f));
     check("$m is installed by default or one of the optional ones",
-        in_array($m, $base, true) || in_array($m, $added, true) || in_array($m, array('motif', 'digium_phones', 'tts'), true));
+        in_array($m, $base, true) || in_array($m, $added, true) || in_array($m, array('motif', 'digium_phones', 'tts', 'ttsprompts'), true));
 }
 
 // 1b. módulos GPL-2.0-only en paquetes opcionales (UL-058, decisión D3 «Mixto»): tlaniapbx no los

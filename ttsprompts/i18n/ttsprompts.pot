@@ -1,0 +1,171 @@
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Plantilla de traducción del módulo ttsprompts.
+
+msgid ""
+msgstr ""
+"Project-Id-Version: TlaniaPBX ttsprompts\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-10 00:00-0600\n"
+"Last-Translator: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>\n"
+"Language-Team: Spanish\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Synthesized Voice Messages"
+msgstr ""
+
+msgid "Applications"
+msgstr ""
+
+msgid "Inbound Call Control"
+msgstr ""
+
+msgid "Synthesizes a text with a local speech engine (Piper) once, when it is saved, registers the audio as a system recording and plays it back as a destination before going to another destination. No speech synthesis happens during calls."
+msgstr ""
+
+msgid "Add Synthesized Voice Message"
+msgstr ""
+
+msgid "Edit Synthesized Voice Message"
+msgstr ""
+
+msgid "Writes a text as speech once, when you save it, with a speech engine installed on this server. The audio is registered as a system recording, played back to the caller, and then the call goes to the destination you choose. No speech is synthesized during calls."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "The name of this message. It is also the name of its system recording."
+msgstr ""
+
+msgid "Engine"
+msgstr ""
+
+msgid "Speech engine that generates the audio."
+msgstr ""
+
+msgid "Voice"
+msgstr ""
+
+msgid "Voices installed on this server for the selected engine."
+msgstr ""
+
+msgid "No voices installed"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Text to be spoken, up to %s characters. Line breaks and repeated spaces are joined into one space."
+msgstr ""
+
+msgid "System recording"
+msgstr ""
+
+msgid "Destination after playback"
+msgstr ""
+
+msgid "Engine status"
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Program"
+msgstr ""
+
+msgid "found"
+msgstr ""
+
+msgid "not found"
+msgstr ""
+
+msgid "Voices directory"
+msgstr ""
+
+msgid "Voices"
+msgstr ""
+
+msgid "Audio converter"
+msgstr ""
+
+msgid "Synthesized voice message: %s"
+msgstr ""
+
+msgid "Synthesized voice message (%s, %s)"
+msgstr ""
+
+msgid "The speech engine program is not installed or is not executable."
+msgstr ""
+
+msgid "The selected speech engine does not exist."
+msgstr ""
+
+msgid "The selected voice is not installed."
+msgstr ""
+
+msgid "Please write the text of the message."
+msgstr ""
+
+msgid "The text is too long: the maximum is %s characters."
+msgstr ""
+
+msgid "The speech engine failed (exit code %s)."
+msgstr ""
+
+msgid "The speech engine took too long and was stopped."
+msgstr ""
+
+msgid "The speech engine did not produce any audio."
+msgstr ""
+
+msgid "The sox audio converter is not installed."
+msgstr ""
+
+msgid "The audio conversion with sox failed (exit code %s)."
+msgstr ""
+
+msgid "The audio file could not be written to the system recordings directory."
+msgstr ""
+
+msgid "A temporary directory for the audio could not be created."
+msgstr ""
+
+msgid "Please write a description."
+msgstr ""
+
+msgid "Please choose a valid destination after playback."
+msgstr ""
+
+msgid "The message does not exist."
+msgstr ""
+
+msgid "The audio could not be registered as a system recording."
+msgstr ""
+
+msgid "The message could not be saved because of a database error."
+msgstr ""

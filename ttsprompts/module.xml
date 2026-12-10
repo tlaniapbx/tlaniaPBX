@@ -1,0 +1,33 @@
+<module>
+	<rawname>ttsprompts</rawname>
+	<repo>extended</repo>
+	<name>Synthesized Voice Messages</name>
+	<version>2.12.0.0</version>
+	<publisher>Tlania</publisher>
+	<license>GPLv3+</license>
+	<licenselink>http://www.gnu.org/licenses/gpl-3.0.txt</licenselink>
+	<type>setup</type>
+	<category>Applications</category>
+	<embedcategory>Inbound Call Control</embedcategory>
+	<description>Synthesizes a text with a local speech engine (Piper) once, when it is saved, registers the audio as a system recording and plays it back as a destination before going to another destination. No speech synthesis happens during calls.</description>
+	<changelog>
+		*2.12.0.0* Initial Tlania release: Piper engine, audio generated on save
+	</changelog>
+	<depends>
+		<version>2.12.0</version>
+		<module>recordings ge 3.3.8</module>
+	</depends>
+	<menuitems>
+		<ttsprompts>Synthesized Voice Messages</ttsprompts>
+	</menuitems>
+	<popovers>
+		<ttsprompts>
+			<display>ttsprompts</display>
+		</ttsprompts>
+	</popovers>
+	<supported>
+		<version>2.12</version>
+	</supported>
+	<location>release/2.12/ttsprompts-2.12.0.0.tgz</location>
+	<md5sum>0</md5sum>
+</module>
