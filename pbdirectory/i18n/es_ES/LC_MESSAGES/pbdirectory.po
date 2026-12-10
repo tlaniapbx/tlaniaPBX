@@ -40,7 +40,7 @@ msgid "Admin"
 msgstr "Administrador"
 
 msgid "Phonebook Directory"
-msgstr "Directorio Telefónico"
+msgstr "Directorio telefónico"
 
 msgid "Phonebook dial-by-name directory"
 msgstr "Directorio discado-por-nombre"

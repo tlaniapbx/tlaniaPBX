@@ -32,6 +32,9 @@
  *    en ese momento la variable $set / $mod_set ('category', 'name', 'description', 'module' y,
  *    en los ajustes fselect, las etiquetas de 'options');
  * y comprueba que cada texto tiene traducción (msgstr no vacío y no fuzzy) en esos catálogos.
+ * Tercera tanda: también los ajustes WHICH_* de sólo lectura que crea ipbx_which(), las
+ * traducciones mixtas (que conservan el principio en inglés), los escapes «u003d», las erratas
+ * vistas en la página y la ayuda de HTTPSBINDADDRESS frente al valor que se instala.
  *
  * Uso: php tests/tanda2_advanced_settings_i18n_test.php   (exit 1 ante cualquier FAIL)
  */
@@ -220,6 +223,141 @@ check('B-013: every Advanced Settings category, name and description has a Spani
 foreach (array('Address and port to bind to for HTTPS. Default is 127.0.0.1:8089',
                'Hostname for the Asterisk Manager') as $id) {
 	check('B-013: «'.substr($id, 0, 45).'…» translated', isset($amp[$id]));
+}
+
+/* ---- tercera tanda: ajustes WHICH_* (sólo lectura), textos mixtos, escapes y erratas ---- */
+/* traducción con la que la página muestra un texto de ajuste (catálogo del módulo y luego amp.po) */
+function setting_translation($module, $text) {
+	global $mods, $amp;
+	if ($module !== '' && isset($mods[$module][$text])) {
+		return $mods[$module][$text];
+	}
+	return isset($amp[$text]) ? $amp[$text] : null;
+}
+
+/* ipbx_which() crea un ajuste WHICH_<programa> de sólo lectura con nombre y descripción armados
+ * en tiempo de ejecución; cada programa que el código busca necesita ambas traducciones. */
+$util = file_get_contents("$repo/framework/amp_conf/htdocs/admin/libraries/utility.functions.php");
+check('B-013: ipbx_which() still builds «Path for <app>» and «The path to <app> as auto-determined…»',
+      strpos($util, "'name'            => 'Path for ' . \$app,") !== false
+      && preg_match("/'description'\s*=>\s*'The path to ' \. \\\$app\s*\. ' as auto-determined by the system\.'\s*\. ' Overwrite as necessary\.',/", $util) === 1);
+$apps = array();
+foreach ($csv as $r) {
+	if (count($r) >= 10 && strncmp($r[1], 'WHICH_', 6) === 0) {
+		$apps[substr($r[1], 6)] = true;
+	}
+}
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($repo, FilesystemIterator::SKIP_DOTS));
+foreach ($it as $f) {
+	$rel = substr($f->getPathname(), strlen($repo) + 1);
+	if (substr($rel, -4) !== '.php' || preg_match('#(^|/)(tests|\.git|\.claude|vendor)/#', $rel)) {
+		continue;
+	}
+	if (preg_match_all("/ipbx_which\(\s*['\"]([A-Za-z0-9_.+-]+)['\"]\s*\)/", file_get_contents($f->getPathname()), $m)) {
+		foreach ($m[1] as $app) {
+			$apps[$app] = true;
+		}
+	}
+}
+ksort($apps);
+check('B-013: WHICH_* programs were found (asterisk, tail, rm…)', isset($apps['asterisk'], $apps['tail'], $apps['rm']), implode(', ', array_keys($apps)));
+$which_missing = array();
+foreach (array_keys($apps) as $app) {
+	foreach (array("Path for $app", "The path to $app as auto-determined by the system. Overwrite as necessary.") as $id) {
+		if (!isset($amp[$id])) {
+			$which_missing[] = $id;
+		}
+	}
+}
+check('B-013: every WHICH_* setting (read-only) has its name and help in Spanish', !$which_missing, implode("\n  ", $which_missing));
+
+/* Ajustes con texto armado en tiempo de ejecución que no se pueden traducir con un msgid fijo:
+ * «Ignore Notifications <módulo>-<id>» (notifications.class.php, ajuste oculto). */
+
+/* ninguna traducción conserva el principio en inglés del texto original (texto mixto) */
+// QUEUES_LOGMEMBERNAME se traduce en queues/i18n/es_ES/LC_MESSAGES/queues.po (pendiente aparte)
+$mixed_pending = array('Queues: log_membername_as_agent. Use member names on login/logout/pause/unapause events in queue_log');
+$mixed = array();
+foreach ($settings as $s) {
+	list($where, $module, $what, $text) = $s;
+	$tr = setting_translation($module, $text);
+	if ($tr === null || in_array($text, $mixed_pending, true)) {
+		continue;
+	}
+	$a = preg_split('/\s+/', trim($text));
+	$b = preg_split('/\s+/', trim($tr));
+	if (count($a) > 2 && count($b) > 1 && $a[0] === $b[0] && $a[1] === $b[1]) {
+		$mixed[] = "$where ($what): $tr";
+	}
+}
+check('B-013: no Advanced Settings translation keeps the English opening of the original (mixed text)', !$mixed, implode("\n  ", $mixed));
+foreach (array('Disable Module Admin Caching' => null,
+               'Module Admin caches a copy of the online XML document that describes what is available on the server. Subsequent online update checks will use the cached information if it is less than 5 minutes old. To bypass the cache and force it to go to the server each time, set this to True. This should normally be false but can be helpful during testing.' => 'Module Admin',
+               'menuitem_disabled.php view. This should never be changed except for very advanced layout changes.' => ' view.',
+               'Asterisk TRANSFER_CONTEXT Variable' => 'Asterisk TRANSFER_CONTEXT Variable',
+               'SIP and IAX qualify' => 'Qualify SIP') as $id => $bad) {
+	$tr = isset($amp[$id]) ? $amp[$id] : '';
+	check('B-013: «'.substr($id, 0, 40).'…» is fully in Spanish', $tr !== '' && ($bad === null || strpos($tr, $bad) === false), $tr);
+}
+
+/* escapes JSON sin decodificar (= → «u003d») en los catálogos que usa la página */
+$catalogs = array("$repo/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po");
+foreach (array_keys($mods) as $module) {
+	$catalogs[] = "$repo/$module/i18n/es_ES/LC_MESSAGES/$module.po";
+}
+$escapes = array();
+foreach ($catalogs as $file) {
+	foreach (is_file($file) ? file($file) : array() as $n => $line) {
+		if (preg_match('/u00[0-9a-f]{2}/', $line) && strncmp($line, 'msgstr', 6) === 0) {
+			$escapes[] = basename($file).':'.($n + 1);
+		}
+	}
+}
+check('B-013: no broken «u003d»-style escape in the Advanced Settings catalogs', !$escapes, implode(', ', $escapes));
+foreach (array('Show Language setting on menu . Defaults = false', 'Default setting for SIP encryption. Whether to offer SRTP encrypted media (and only SRTP encrypted media) on outgoing calls to a peer. Calls will fail with HANGUPCAUSE=58 if the peer does not support SRTP. See Asterisk documentation for details.') as $id) {
+	check('B-013: «'.substr($id, 0, 40).'…» keeps the «=» sign', isset($amp[$id]) && strpos($amp[$id], '=') !== false, isset($amp[$id]) ? $amp[$id] : '');
+}
+
+/* erratas vistas en la página; no deben volver a ningún catálogo es_ES del repositorio */
+$typos = array('Contaseña', 'Direción', 'copleta', 'estátido');
+$es_po = array();
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($repo, FilesystemIterator::SKIP_DOTS));
+foreach ($it as $f) {
+	$p = $f->getPathname();
+	$rel = substr($p, strlen($repo) + 1);
+	if (substr($rel, -3) === '.po' && strpos($rel, '/i18n/es_ES/') !== false && !preg_match('#(^|/)(\.git|\.claude)/#', $rel)) {
+		$es_po[] = $p;
+	}
+}
+// managersettings.po todavía dice «Direción de enlace» (fuera de este cambio)
+$typo_pending = array('managersettings.po' => array('Direción'));
+foreach ($typos as $typo) {
+	$hits = array();
+	foreach ($es_po as $p) {
+		if (isset($typo_pending[basename($p)]) && in_array($typo, $typo_pending[basename($p)], true)) {
+			continue;
+		}
+		if (strpos(file_get_contents($p), $typo) !== false) {
+			$hits[] = substr($p, strlen($repo) + 1);
+		}
+	}
+	check("B-013: typo «{$typo}» is gone from the es_ES catalogs", !$hits, implode(', ', $hits));
+}
+$pb = po_translations("$repo/pbdirectory/i18n/es_ES/LC_MESSAGES/pbdirectory.po");
+check('B-013: «Phonebook Directory» is «Directorio telefónico» (sentence case)', isset($pb['Phonebook Directory']) && $pb['Phonebook Directory'] === 'Directorio telefónico');
+
+/* HTTPSBINDADDRESS: la ayuda debe decir el valor que realmente se instala */
+$https_default = null;
+foreach ($csv as $r) {
+	if (count($r) >= 10 && $r[1] === 'HTTPSBINDADDRESS') {
+		$https_default = $r[2];
+		$https_help = $r[5];
+	}
+}
+check('B-013: HTTPSBINDADDRESS ships 0.0.0.0:8089 (value unchanged)', $https_default === '0.0.0.0:8089', var_export($https_default, true));
+foreach (array($https_help, 'Address and port to bind to for HTTPS. Default is 0.0.0.0:8089') as $id) {
+	$tr = isset($amp[$id]) ? $amp[$id] : '';
+	check('B-013: HTTPSBINDADDRESS help «'.$id.'» states the shipped default', strpos($tr, (string)$https_default) !== false && strpos($tr, '127.0.0.1') === false, $tr);
 }
 
 exit($failures ? 1 : 0);
