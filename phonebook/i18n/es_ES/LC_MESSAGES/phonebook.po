@@ -176,3 +176,6 @@ msgstr "Escoja un archivo..."
 
 msgid "Please select a file"
 msgstr "Por favor elija un archivo"
+
+msgid "The speed dial code %s is already used by %s (%s)."
+msgstr "El código de marcación rápida %s ya lo usa %s (%s)."
