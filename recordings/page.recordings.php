@@ -1,4 +1,17 @@
 <?php 
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: consistent add, save and delete notices and reload marks.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright (C) 2023 Issabel Foundation. (nicolas@issabel.com)
+ * SPDX-FileCopyrightText: Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 /* $Id: page.recordings.php 1137 2006-03-14 17:04:46Z mheydon1973 $ */
 //Copyright (C) 2023 Issabel Foundation. (nicolas@issabel.com)
 //Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
@@ -97,6 +110,7 @@ switch ($action) {
                 $addfile = preg_replace('/\.[^.]+$/', '', $filePath);
                 if(recordings_add($rname, $addfile, $text)) {
                     $id = recordings_get_id($addfile);
+                    needreload();
                     $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
                     $_SESSION['msgtype']='success';
                     $_SESSION['msgtstamp']=time();
@@ -131,6 +145,7 @@ switch ($action) {
         }
         if (recordings_add($recname, $sysrecs[$sysrec])) {
             $id = recordings_get_id($sysrecs[$sysrec]);
+            needreload();
             $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
             $_SESSION['msgtype']='success';
             $_SESSION['msgtstamp']=time();
@@ -198,6 +213,7 @@ switch ($action) {
 
             // si se agregó, se redirige antes de dibujar la página; el aviso aparece en la página de destino
             if ($isok) {
+                needreload();
                 $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
                 $_SESSION['msgtype']='success';
                 $_SESSION['msgtstamp']=time();
@@ -236,13 +252,14 @@ switch ($action) {
 
     case "edited":
         recordings_update($id, $rname, $notes, $_REQUEST, $fcode, $fcode_pass);
-        recording_sidebar($id, $usersnum);
-        recording_editpage($id, $usersnum);
         //echo '<div class="content" style="display:table;"><h5>'.__("System Recording").' "'.$rname.'" '.__("Updated").'!</h5></div>';
         needreload();
+        // el aviso se guarda antes de dibujar la página: recording_editpage() lo muestra
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
         $_SESSION['msgtype']='success';
         $_SESSION['msgtstamp']=time();
+        recording_sidebar($id, $usersnum);
+        recording_editpage($id, $usersnum);
         $_REQUEST['action']='edit';
         $action = 'edit';
         //redirect_standard('id','action');
