@@ -146,8 +146,8 @@ check('asteriskinfo.po translates «No objects found.»', tr_ok(es_po('asteriski
 /* QA-017 */
 $ccf = file_get_contents($root.'/customcontexts/functions.inc.php');
 $ccp = file_get_contents($root.'/customcontexts/page.customcontextsadmin.php');
-check('customcontexts: the class list translates the stored description', strpos($ccp, '__((string)$context[1])') !== false);
-check('customcontexts: the edit page translates the stored description', strpos($ccf, '$description = __((string)$savedcontext[1]);') !== false);
+check('customcontexts: the class list translates the stored description', strpos($ccp, 'customcontexts_description_label($context[1])') !== false);
+check('customcontexts: the edit page translates the stored description', strpos($ccf, '$description = customcontexts_description_label($savedcontext[1]);') !== false);
 $ccpo = es_po('customcontexts');
 foreach (array('Default Internal Context', 'Internal Dialplan', 'Outbound Routes') as $id) check("customcontexts.po translates «{$id}»", tr_ok($ccpo, $id));
 

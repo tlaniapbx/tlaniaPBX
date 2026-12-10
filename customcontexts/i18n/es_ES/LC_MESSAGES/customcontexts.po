@@ -456,3 +456,97 @@ msgstr ""
 
 msgid "Description must be alpha-numeric, and may not be left blank"
 msgstr "La descripción debe ser alfanumérica y no puede estar en blanco."
+
+# A7C-06/T5B-02: descripciones que el plan de marcado siembra en
+# customcontexts_includes_list al instalar (comentario del include en inglés o,
+# si el módulo no da comentario, el nombre del contexto). Las páginas del
+# módulo las muestran con este catálogo.
+msgid "Blacklist"
+msgstr "Lista de bloqueo"
+
+msgid "User Logon Logoff"
+msgstr "Inicio y cierre de sesión de usuario"
+
+msgid "ext-local-confirm"
+msgstr "Confirmación de llamadas de grupo"
+
+msgid "Findme Follow Ringall"
+msgstr "Sígueme: timbrar a todos"
+
+msgid "Call Pickup"
+msgstr "Captura de llamadas"
+
+msgid "Spy Calls"
+msgstr "Espiar llamadas"
+
+msgid "Test"
+msgstr "Prueba"
+
+msgid "outbound-allroutes"
+msgstr "Todas las rutas salientes"
+
+msgid "Call Flow"
+msgstr "Flujo de llamadas"
+
+msgid "Dialplan Injection"
+msgstr "Inyección de plan de marcado"
+
+msgid "app-dictate-record"
+msgstr "Dictado: grabar"
+
+msgid "app-dictate-send"
+msgstr "Dictado: enviar por correo"
+
+msgid "app-fax"
+msgstr "Fax del sistema"
+
+msgid "Follow Me Groups"
+msgstr "Grupos Sígueme"
+
+msgid "Findme Follow Toggle"
+msgstr "Alternar Sígueme"
+
+msgid "Directory"
+msgstr "Directorio"
+
+msgid "Call Trace"
+msgstr "Rastreo de la llamada"
+
+msgid "Echo Test"
+msgstr "Prueba de eco"
+
+msgid "Speaking Clock"
+msgstr "Decir fecha y hora"
+
+msgid "Speak Your Exten Number"
+msgstr "Decir número de extensión"
+
+msgid "Misc Applications"
+msgstr "Aplicaciones varias"
+
+msgid "Paging and Intercom Users"
+msgstr "Usuarios de voceo e intercomunicador"
+
+msgid "Park Hints"
+msgstr "Indicadores de estacionamiento"
+
+msgid "Queue Caller Count"
+msgstr "Cantidad de llamantes en cola"
+
+msgid "Queue Toggle"
+msgstr "Alternar cola"
+
+msgid "Recordings"
+msgstr "Grabaciones"
+
+msgid "Time Conditions"
+msgstr "Condiciones horarias"
+
+msgid "Voicemail Blasting"
+msgstr "Correo de voz masivo"
+
+msgid "Voicemail"
+msgstr "Buzón de voz"
+
+msgid "Dial Voicemail"
+msgstr "Llamar al buzón de voz"

@@ -34,8 +34,8 @@ $dispnum = 'customcontextsadmin'; //usado para el switch en config.php
 $contexts = customcontexts_getcontextslist();
 $rnavitems=array();
 foreach($contexts as $idx=>$context) {
-   // las clases de fábrica se guardan en inglés al instalar; __() las muestra traducidas
-   $rnavitems[]=array($context[0],htmlspecialchars(__((string)$context[1]), ENT_QUOTES, 'UTF-8'),'');
+   // las clases de fábrica se guardan en inglés al instalar; se muestran traducidas
+   $rnavitems[]=array($context[0],htmlspecialchars(customcontexts_description_label($context[1]), ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 echo "<div class='content'>";

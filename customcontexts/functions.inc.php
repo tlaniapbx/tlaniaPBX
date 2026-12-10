@@ -31,6 +31,26 @@ function customcontexts_getmodulevalue($id) {
     }
 }
 
+// Texto que se muestra para una descripción guardada (include o contexto). Las de fábrica se
+// guardan en inglés o con el nombre del include; se traducen solo con el catálogo de
+// customcontexts, así que una descripción escrita por el administrador se muestra tal cual.
+function customcontexts_description_label($stored) {
+    $stored = (string)$stored;
+    if ($stored === '') {
+        return '';
+    }
+    return _dgettext('customcontexts', $stored);
+}
+
+// Valor que se guarda de un campo de descripción: si el administrador no lo cambió (llega la
+// traducción que se le mostró), se conserva el valor guardado en lugar del texto traducido.
+function customcontexts_description_submitted($submitted, $stored) {
+    if ($stored !== null && (string)$submitted === customcontexts_description_label($stored)) {
+        return (string)$stored;
+    }
+    return $submitted;
+}
+
 //usado para obtener información del módulo
 function customcontexts_setmodulevalue($id,$value) {
     global $db;
@@ -463,7 +483,7 @@ function customcontexts_customcontextsadmin_configpageload() {
         }    else {
             $savedcontext = customcontexts_customcontextsadmin_get($extdisplay);
             $context = $savedcontext[0];
-            $description = __((string)$savedcontext[1]);   // las clases de fábrica se guardan en inglés al instalar
+            $description = customcontexts_description_label($savedcontext[1]);   // las clases de fábrica se guardan en inglés al instalar
             $locked = $savedcontext[2];
             $currentcomponent->addguielem('_top', new gui_hidden('extdisplay', $extdisplay));
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Edit Class").": $description", false), 0);
@@ -479,9 +499,9 @@ function customcontexts_customcontextsadmin_configpageload() {
             $inclist = customcontexts_getincludeslist($extdisplay);
             foreach ($inclist as $val) {
                 if ($val[2] > 0) {
-                    $currentcomponent->addguielem('Includes Descriptions', new gui_textbox('includes['.$val[0].']', $val[1], '<font color="red"><strong>'.$val[0].'</strong></font>', sprintf(__('This will display as the name of the include on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))).'<BR><font color="red"><strong>'.__('NOTE: This include should have a description denoting the fact that allowing it may allow another ENTIRE context!').'</strong></font>', '!isAlphanumeric() || isWhitespace()', $descerr, false), 3);
+                    $currentcomponent->addguielem('Includes Descriptions', new gui_textbox('includes['.$val[0].']', customcontexts_description_label($val[1]), '<font color="red"><strong>'.$val[0].'</strong></font>', sprintf(__('This will display as the name of the include on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))).'<BR><font color="red"><strong>'.__('NOTE: This include should have a description denoting the fact that allowing it may allow another ENTIRE context!').'</strong></font>', '!isAlphanumeric() || isWhitespace()', $descerr, false), 3);
                 } else {
-                    $currentcomponent->addguielem('Includes Descriptions', new gui_textbox('includes['.$val[0].']', $val[1], $val[0], sprintf(__('This will display as the name of the include on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))), '!isAlphanumeric() || isWhitespace()', $descerr, false), 3);
+                    $currentcomponent->addguielem('Includes Descriptions', new gui_textbox('includes['.$val[0].']', customcontexts_description_label($val[1]), $val[0], sprintf(__('This will display as the name of the include on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))), '!isAlphanumeric() || isWhitespace()', $descerr, false), 3);
                 }
 
             }
@@ -505,6 +525,8 @@ function customcontexts_customcontextsadmin_configprocess() {
         redirect_standard();
     break;
     case 'edit':
+        $saved = customcontexts_customcontextsadmin_get($context);
+        $description = customcontexts_description_submitted($description, $saved[1]);
         customcontexts_customcontextsadmin_edit($context,$description);
         $includes = isset($_REQUEST['includes'])?$_REQUEST['includes']:null;
         customcontexts_customcontextsadmin_editincludes($context,$includes);
@@ -566,9 +588,18 @@ function customcontexts_customcontextsadmin_edit($context,$description) {
 //editar los includes de un solo contexto de admin
 function customcontexts_customcontextsadmin_editincludes($context,$includes) {
     global $db;
+    // descripciones guardadas, para no reemplazarlas por su traducción si no cambiaron
+    $old = array();
+    $rows = $db->getAll("select include, description from customcontexts_includes_list where context = '$context'");
+    if (!DB::IsError($rows) && is_array($rows)) {
+        foreach ($rows as $row) {
+            $old[$row[0]] = $row[1];
+        }
+    }
     $sql = "delete from customcontexts_includes_list  where context = '$context'";
     $db->query($sql);
     foreach ($includes as $key=>$val) {
+        $val = customcontexts_description_submitted($val, isset($old[$key]) ? $old[$key] : null);
         $sql = "insert into customcontexts_includes_list (context, include, description) values ('$context','$key','$val')";
         $db->query($sql);
     }
@@ -681,12 +712,12 @@ global $currentcomponent;
                         //$currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][allow]', $currentcomponent->getoptlist('includeyn'), $val[4], '<font color="red"><strong>'.$val[3].'</strong></font>', $val[2].': Choose allow to allow access to this include, choose deny to deny access.<BR><font color="red"><strong>NOTE: Allowing this include may automatically allow another ENTIRE context!</strong></font>',false));
                         $gui1 = new gui_selectbox('includes['.$val[2].'][allow]', 
                         $currentcomponent->getoptlist('includeyn'), $val[4], 
-                        '<font color="red"><strong>'.__($val[3]).'</strong></font>', 
+                        '<font color="red"><strong>'.customcontexts_description_label($val[3]).'</strong></font>', 
                         $val[2].__(': Choose allow to allow access to this include, choose deny to deny access.').'<BR><font color="red"><strong>'.__('NOTE: Allowing this include may automatically allow another ENTIRE context!').'</strong></font>',false);
                     } else {
                         //$currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][allow]', $currentcomponent->getoptlist('includeyn'), $val[4], $val[3], $val[2].': Choose allow to allow access to this include, choose deny to deny access.',false));
                         $gui1 = new gui_selectbox('includes['.$val[2].'][allow]', 
-                        $currentcomponent->getoptlist('includeyn'), $val[4], __($val[3]), 
+                        $currentcomponent->getoptlist('includeyn'), $val[4], customcontexts_description_label($val[3]), 
                         $val[2].__(': Choose allow to allow access to this include, choose deny to deny access.'),false);
                     }
                     //$currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][sort]', $currentcomponent->getoptlist('includesort'), $val[5], '<div align="right">Priority</div>', 'Choose a priority with which to sort this option. Lower numbers have a higher priority.',false));
@@ -697,11 +728,11 @@ global $currentcomponent;
                     if ($val[6] > 0) {
                         $currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][allow]', 
                         $currentcomponent->getoptlist('includeyn'), $val[4], 
-                        '<font color="red"><strong>'.__($val[3]).'</strong></font>', $val[2].': Choose allow to allow access to this include, choose deny to deny access.<BR><font color="red"><strong>NOTE: Allowing this include may automatically allow another ENTIRE context!</strong></font>',false));
+                        '<font color="red"><strong>'.customcontexts_description_label($val[3]).'</strong></font>', $val[2].': Choose allow to allow access to this include, choose deny to deny access.<BR><font color="red"><strong>NOTE: Allowing this include may automatically allow another ENTIRE context!</strong></font>',false));
                     } else {
                         $currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][allow]', 
                         $currentcomponent->getoptlist('includeyn'), $val[4], 
-                        __($val[3]), $val[2].__(': Choose allow to allow access to this include, choose deny to deny access.'),false));
+                        customcontexts_description_label($val[3]), $val[2].__(': Choose allow to allow access to this include, choose deny to deny access.'),false));
                     }
                 }
             }
