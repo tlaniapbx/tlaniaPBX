@@ -166,7 +166,8 @@ class FakeDb {
 	public function query($q) {
 		$this->writes[] = $q;
 		if (preg_match("/update customcontexts_contexts_list set description = '(.*)' where/s", $q, $m)) { $this->ctxdesc = $m[1]; }
-		if (preg_match('/delete from customcontexts_includes_list\s+where context/i', $q)) { $this->inc = array(); }
+		if (preg_match("/delete from customcontexts_includes_list\s+where context = '[^']*' and include = '([^']*)'$/i", $q, $m)) { unset($this->inc[$m[1]]); }
+		if (preg_match("/update customcontexts_includes_list set description = '(.*)' where context = '[^']*' and include = '([^']*)'$/s", $q, $m)) { $this->inc[$m[2]] = $m[1]; }
 		if (preg_match("/insert into customcontexts_includes_list \\(context, include, description\\) values \\('[^']*','([^']*)','(.*)'\\)$/s", $q, $m)) {
 			$this->inc[$m[1]] = $m[2];
 		}

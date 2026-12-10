@@ -641,12 +641,20 @@ function customcontexts_customcontextsadmin_editincludes($context,$includes) {
             $old[$row[0]] = $row[1];
         }
     }
-    $sql = "delete from customcontexts_includes_list  where context = '$context'";
-    $db->query($sql);
+    // solo se toca la descripción: borrar y reinsertar la fila dejaba en 0 las columnas sort y
+    // missing, y el orden del plan de marcado se perdía hasta el siguiente «Aplicar Cambios»
+    foreach (array_keys($old) as $key) {
+        if (!array_key_exists($key, $includes)) {
+            $db->query("delete from customcontexts_includes_list where context = '$context' and include = '$key'");
+        }
+    }
     foreach ($includes as $key=>$val) {
         $val = customcontexts_description_submitted($val, isset($old[$key]) ? $old[$key] : null, $key);
-        $sql = "insert into customcontexts_includes_list (context, include, description) values ('$context','$key','$val')";
-        $db->query($sql);
+        if (!array_key_exists($key, $old)) {
+            $db->query("insert into customcontexts_includes_list (context, include, description) values ('$context','$key','$val')");
+        } elseif ($val !== $old[$key]) {
+            $db->query("update customcontexts_includes_list set description = '$val' where context = '$context' and include = '$key'");
+        }
     }
     needreload();
 }
