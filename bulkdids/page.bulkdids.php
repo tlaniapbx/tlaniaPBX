@@ -41,7 +41,7 @@ if ($csv_type == "output") {
 } elseif ($csv_type == "input") {
 
     if (!$_SESSION["AMP_user"]->checkSection("did")) {
-        $output = "<h3>Access denied due to Administrator restrictions</h3>";
+        $output = "<h3>".__("Access denied due to Administrator restrictions")."</h3>";
     } else {
 
         $aFields = array (
@@ -190,6 +190,17 @@ if ($csv_type == "output") {
 
             $_REQUEST = $vars;
 
+            // Rechazar la fila antes de crear o reemplazar la ruta (B-004)
+            if (in_array($vars["action"], array("add", "edit"), true)) {
+                $row_errors = bulkdids_row_errors($vars);
+                if (!empty($row_errors)) {
+                    foreach ($row_errors as $row_error) {
+                        $output .= sprintf(__("Row %s: %s"), $k, $row_error)."<br>";
+                    }
+                    continue;
+                }
+            }
+
             switch ($vars["action"]) {
             case "add":
                 ob_start("bulkdids_fatal");
@@ -279,10 +290,10 @@ if ($csv_type == "output") {
                 if ($bulkdids_fax_exists == TRUE) {
                     fax_delete_incoming($vars["extension"]."/".$vars["cidnum"]);
                 }
-                $output .= "Row $k: Deleted: " . $vars["extension"] . "<BR>";
+                $output .= sprintf(__("Row %s: Deleted: %s"),$k,$vars['extension'])."<br>";
                 break;
             default:
-                $output .= "Row $k: Unrecognized action: the only actions recognized are add, edit, del.\n";
+                $output .= sprintf(__("Row %s: Unrecognized action: the only actions recognized are add, edit, del."),$k)."<br>";
                 break;
             }
 
