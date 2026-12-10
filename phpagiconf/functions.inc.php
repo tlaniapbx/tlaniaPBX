@@ -53,12 +53,24 @@ function phpagiconf_gen_conf($dir = '/etc/asterisk') {
 	$content .= "swift=".phpagiconf_ini_value($data['cepstral_swift'])."\n";
 	$content .= "voice=".phpagiconf_ini_value($data['cepstral_voice'])."\n";
 
-	$fd = fopen($file, "w");
-	fwrite($fd, $content);
-	fclose($fd);
-	if (!rename($file, $dir."/phpagi.conf")) {
-		echo "<script>javascript:alert('".__("Error writing the phpagi.conf file.")."');</script>";
+	// phpagi.conf guarda la clave del AMI: el temporal recibe el modo 0640 antes de
+	// escribir el contenido, para que rename() nunca publique un archivo legible por
+	// todos con la umask del proceso (dueño y grupo: los del proceso que escribe).
+	$fd = @fopen($file, "w");
+	$ok = ($fd !== false);
+	if ($ok) {
+		$ok = @chmod($file, 0640);
+		$ok = $ok && (@fwrite($fd, $content) === strlen($content));
+		$ok = @fclose($fd) && $ok;
 	}
+	if (!$ok || !@rename($file, $dir."/phpagi.conf")) {
+		if (is_file($file)) {
+			@unlink($file);
+		}
+		echo "<script>javascript:alert('".__("Error writing the phpagi.conf file.")."');</script>";
+		return false;
+	}
+	return true;
 }
 
 function phpagiconf_get() {
