@@ -1425,7 +1425,9 @@ Toast = Swal.mixin({
 });
 
 function toggle_rnav() {
-  if(localStorage.getItem('rnav')=='open') {
+  // el estado real del panel (clase rnav-open), no la preferencia guardada: en pantalla angosta
+  // initial_rnav() lo pliega sin cambiar la preferencia, y el primer clic debe abrirlo
+  if($('body').hasClass('rnav-open')) {
     $('.menu_icon').css('right',0);
     $('.rnav').css('right','-275px');
     $('body').removeClass('rnav-open');

@@ -30,7 +30,7 @@ msgstr "%s debe ser un entero positivo (no negativo)"
 
 #: ../functions.inc.php:190
 msgid "Bind Address (bindaddr) must be an IP address."
-msgstr "Direción de enlace (bindaddr) debe ser una dirección IP"
+msgstr "La dirección de enlace (bindaddr) debe ser una dirección IP."
 
 #: ../functions.inc.php:195
 msgid "Port (port) must be between 1024..65535, default 5038"

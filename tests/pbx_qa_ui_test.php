@@ -107,9 +107,10 @@ check('iaxsettings.po: «Bind Port» reads «Puerto de Enlace»', isset($iax['Bi
 $util = file_get_contents($admin.'/libraries/utility.functions.php');
 check('source offer link text is Spanish only', strpos($util, "'Código fuente</a>'") !== false && strpos($util, 'Source code') === false);
 $footer = file_get_contents($admin.'/views/footer_content.php');
-check('footer: the license line and the source offer show the same version',
+// A7-06: la línea de licencia ya no muestra la versión del paquete; la oferta de código fuente sí
+check('footer: a single version, the package one, only in the source offer',
     strpos($footer, '$shown_version = tlaniapbx_package_version();') !== false
-    && strpos($footer, "__('TlaniaPBX') . ' ' . \$shown_version . ' ' . __('is licensed under the')") !== false
+    && strpos($footer, "__('TlaniaPBX') . ' ' . __('is licensed under the')") !== false
     && strpos($footer, 'tlaniapbx_source_offer_html($shown_version)') !== false);
 check('footer: the cache-busting tag still uses the framework version', strpos($footer, "\$version_tag = '?load_version=' . urlencode(\$version);") !== false);
 

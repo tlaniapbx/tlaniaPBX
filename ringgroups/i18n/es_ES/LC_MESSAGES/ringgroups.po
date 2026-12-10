@@ -529,3 +529,7 @@ msgstr "El tiempo debe estar entre 1 y 300 segundos"
 #: page.ringgroups.php
 msgid "The Group Description provided is too long."
 msgstr "La descripción del grupo es demasiado larga."
+
+#: page.ringgroups.php
+msgid "Each line of the extension list must hold a single extension or number (digits, optionally ending in #): %s"
+msgstr "Cada línea de la lista de extensiones debe tener una sola extensión o número (dígitos, con # opcional al final): %s"

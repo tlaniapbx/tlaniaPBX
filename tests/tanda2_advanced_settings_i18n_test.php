@@ -329,8 +329,8 @@ foreach ($it as $f) {
 		$es_po[] = $p;
 	}
 }
-// managersettings.po todavía dice «Direción de enlace» (fuera de este cambio)
-$typo_pending = array('managersettings.po' => array('Direción'));
+// managersettings.po ya dice «La dirección de enlace» (tanda4_es_texts_test.php)
+$typo_pending = array();
 foreach ($typos as $typo) {
 	$hits = array();
 	foreach ($es_po as $p) {
