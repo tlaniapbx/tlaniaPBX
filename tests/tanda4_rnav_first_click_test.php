@@ -75,10 +75,12 @@ toggle_rnav(); out.push(state());
 toggle_rnav(); out.push(state());
 console.log(JSON.stringify(out));
 JS;
-	$tmp = tempnam(sys_get_temp_dir(), 'tanda4_rnav_').'.js';
+	$tmpbase = tempnam(sys_get_temp_dir(), 'tanda4_rnav_');
+	$tmp = $tmpbase.'.js';
 	file_put_contents($tmp, $fn."\n".$stub);
 	$res = json_decode((string)shell_exec(escapeshellarg($node).' '.escapeshellarg($tmp).' 2>&1'), true);
 	unlink($tmp);
+	unlink($tmpbase);
 	check('JS: on a narrow screen the first click opens the folded panel',
 		isset($res[0]) && $res[0] === array('open' => true, 'right' => '0', 'stored' => 'open'), var_export($res, true));
 	check('JS: on a wide screen clicks still close and reopen the panel and store the state (previous behaviour)',

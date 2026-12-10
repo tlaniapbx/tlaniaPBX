@@ -118,12 +118,14 @@ if ($node === '' || $js === '') {
 	echo "SKIP: checkGRP() behaviour in JavaScript (node not installed)\n";
 } else {
 	$re = preg_match('/var grplistLineRe = (\/[^\n]*\/);/', $js, $rm) === 1 ? $rm[1] : 'null';
-	$tmp = tempnam(sys_get_temp_dir(), 'tanda4_rg_').'.js';
+	$tmpbase = tempnam(sys_get_temp_dir(), 'tanda4_rg_');
+	$tmp = $tmpbase.'.js';
 	file_put_contents($tmp, 'var re = '.$re.'; var bad = function (t) { return t.split(/\r?\n/).map(function (l) { return l.trim(); })'
 		.'.filter(function (l) { return l !== "" && !re.test(l); }); };'
 		.'console.log(JSON.stringify([bad("7101\n7103-7104"), bad(" 7101 \r\n7102\n\n2448089#\n*97")]));');
 	$res = json_decode((string)shell_exec(escapeshellarg($node).' '.escapeshellarg($tmp).' 2>&1'), true);
 	unlink($tmp);
+	unlink($tmpbase);
 	check('JS: the line rule flags «7103-7104» and accepts the valid list', $res === array(array('7103-7104'), array()), var_export($res, true));
 }
 
