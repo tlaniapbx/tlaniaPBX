@@ -52,7 +52,7 @@ $cases = array(
     array('callback', 'callback/page.callback.php', 'Please enter a valid Description'),
     array('callrecording', 'callrecording/page.callrecording.php', 'Invalid description specified'),
     array('customcontexts', 'customcontexts/functions.inc.php', 'Class may not be left blank and must contain only letters, numbers and a few select characters!'),
-    array('customcontexts', 'customcontexts/functions.inc.php', 'Description must be alpha-numeric, and may not be left blank'),
+    array('customcontexts', 'customcontexts/functions.inc.php', 'Description may not be left blank and may not contain quotes, backslashes or the < and > signs'),
     array('dialplaninjection', 'dialplaninjection/functions.inc.php', 'Description must be alpha-numeric and may not be left blank!'),
     array('dynamicfeatures', 'dynamicfeatures/page.dynamicfeatures.php', 'Invalid name specified'),
     array('tts', 'tts/page.tts.php', 'Invalid description specified'),
