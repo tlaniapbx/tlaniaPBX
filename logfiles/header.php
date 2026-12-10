@@ -37,5 +37,9 @@ if ($var['lines']) {
 switch ($var['action']) {
 	case 'save':
 		logfiles_put_opts($var);
+		// confirmación que muestra js_display_confirmation_toasts() en views/settings.php
+		$_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
+		$_SESSION['msgtype']='success';
+		$_SESSION['msgtstamp']=time();
 		break;
 }

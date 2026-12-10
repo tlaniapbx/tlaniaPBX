@@ -213,6 +213,8 @@ function customappsreg_customdests_edit($old_custom_dest, $custom_dest,  $descri
     if(DB::IsError($result)) {
         die_tlaniapbx($result->getMessage().$sql);
     }
+    // la página solo confirma «guardado» (y marca la recarga) si la edición devuelve true
+    return true;
 }
 
 function customappsreg_customextens_edit($old_custom_exten, $custom_exten,  $description, $notes) { 
@@ -227,6 +229,8 @@ function customappsreg_customextens_edit($old_custom_exten, $custom_exten,  $des
     if(DB::IsError($result)) {
         die_tlaniapbx($result->getMessage().$sql);
     }
+    // la página solo confirma «guardado» (y marca la recarga) si la edición devuelve true
+    return true;
 }
 
 function customappsreg_customdests_getunknown() {

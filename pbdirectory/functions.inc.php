@@ -19,7 +19,7 @@ if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 // devuelve arreglos asociativos con las claves 'destination' y 'description'
 function pbdirectory_destinations() {
 	// devuelve un arreglo asociativo con destination y description
-	$extens[] = array('destination' => 'app-pbdirectory,pbdirectory,1', 'description' => 'Phonebook Directory');
+	$extens[] = array('destination' => 'app-pbdirectory,pbdirectory,1', 'description' => _dgettext('pbdirectory','Phonebook Directory'));
 	return $extens;
 }
 
@@ -28,7 +28,7 @@ function pbdirectory_getdestinfo($dest) {
 
 	if (trim($dest) == 'app-pbdirectory,pbdirectory,1') {
 		//$type = isset($active_modules['announcement']['type'])?$active_modules['announcement']['type']:'setup';
-		return array('description' => __("Phonebook Directory"),
+		return array('description' => _dgettext('pbdirectory','Phonebook Directory'),
 		             'edit_url' => false,
 							  );
 	} else {

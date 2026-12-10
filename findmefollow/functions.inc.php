@@ -759,15 +759,20 @@ function findmefollow_fmf_toggle($c) {
 
 /**
  * Limpia la lista de números de Sígueme capturada en el formulario (una entrada por línea):
- * quita espacios y caracteres que no sean 0-9 # * +, el # de la propia extensión, las entradas
- * vacías y los duplicados. Devuelve array(lista, descartadas), donde descartadas son las entradas
- * escritas que no tenían ningún carácter válido (por ejemplo «abc»), para avisar al usuario.
+ * quita los espacios y el formato del número (guiones, puntos y paréntesis), el # de la propia
+ * extensión, las entradas vacías y los duplicados. Una entrada con cualquier otro carácter (por
+ * ejemplo «abc» o «55x») se descarta completa en lugar de guardarse recortada («55»).
+ * Devuelve array(lista, descartadas), donde descartadas son esas entradas, para avisar al usuario.
  */
 function findmefollow_clean_grplist($text, $extdisplay) {
     $list = array();
     $discarded = array();
     foreach (explode("\n", (string)$text) as $entry) {
         $entry = trim($entry);
+        if (preg_match("/[^0-9#*+\s().-]/", $entry)) {
+            $discarded[] = $entry;
+            continue;
+        }
         $clean = preg_replace("/[^0-9#*+]/", "", $entry);
         if ($clean == ltrim($extdisplay,'GRP-').'#') {
             $clean = rtrim($clean,'#');

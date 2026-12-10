@@ -61,7 +61,8 @@ switch ($action) {
 				$festival_text2wave, $asman_server, $asman_port, $asmanager,
 				$cepstral_swift, $cepstral_voice, $setuid, $basedir);
 		phpagiconf_gen_conf();
-        $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
+        // la página tiene una sola configuración: para el usuario, el primer envío también es «guardar»
+        $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
         $_SESSION['msgtype']='success';
         $_SESSION['msgtstamp']=time();
         redirect_standard('');

@@ -181,13 +181,15 @@ function directory_configprocess(){
                 // select de módulo que contiene el destino real; si no se eligió nada = ''.
                 $dest_goto = $_REQUEST[$_REQUEST['invalid_destination'] ?? ''] ?? '';
                 $vars['invalid_destination'] = $_REQUEST[$dest_goto] ?? '';
+                // sin id es un directorio nuevo (igual que en directory_save_dir_details()): «agregado»
+                $dir_msg = $vars['id'] ? 'Item has been saved' : 'Item has been added';
                 $vars['extdisplay'] = directory_save_dir_details($vars);
                 directory_save_dir_entries($vars['extdisplay'],$entries);
                 $this_dest = directory_getdest($vars['extdisplay']);
                 fwmsg::set_dest($this_dest[0]);
                 needreload();
                 if($vars['def_dir']=='1') { directory_save_default_dir($vars['extdisplay']); }
-                $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
+                $_SESSION['msg']=base64_encode(_dgettext('amp',$dir_msg));
                 $_SESSION['msgtype']='success';
                 $_SESSION['msgtstamp']=time();
                 redirect_standard('extdisplay');

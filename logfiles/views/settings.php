@@ -118,6 +118,7 @@ $html .= form_action_bar('');
 
 $html .= form_close();
 $html .= '<script src="/admin/modules/logfiles/assets/js/views/settings.js"></script>';
+$html .= '<script>'.js_display_confirmation_toasts().'</script>';
 $html .= '</div>';
 echo $html;
 ?>

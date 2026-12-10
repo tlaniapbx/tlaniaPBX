@@ -126,7 +126,7 @@ function fax_configpageload() {
         $currentcomponent->addoptlist('faxattachformatopts', false);
         $currentcomponent->addoptlistitem('faxattachformatopts', 'pdf', 'pdf');
         $currentcomponent->addoptlistitem('faxattachformatopts', 'tif', 'tif');
-        $currentcomponent->addoptlistitem('faxattachformatopts', 'both', 'both');
+        $currentcomponent->addoptlistitem('faxattachformatopts', 'both', _dgettext('fax','both'));
 
         $currentcomponent->addguielem($section,
             new gui_selectbox(
