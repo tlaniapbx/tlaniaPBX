@@ -58,6 +58,13 @@ $dispnum='inventorydb';
 
 if(!isset($action))
 	$action='';
+// El nombre del empleado es obligatorio: sin él se guardaba un registro vacío.
+if (($action == 'add' || $action == 'edit') && trim($empname) === '') {
+	$_SESSION['msg']=base64_encode(__('Please enter the employee name.'));
+	$_SESSION['msgtype']='error';
+	$_SESSION['msgtstamp']=time();
+	$action='';
+}
 switch($action) {
 	case "add":
 		inventorydb_add($empnum, $empname, $building, $floor, $room, $section, $cubicle, $desk, $exten, $phusername, $phpassword, $mac, $serial, $device, $distdate, $ip, $pbxbox, $extrainfo);
@@ -81,16 +88,25 @@ switch($action) {
 		$extrainfo='';
 		//needreload();
 		//por ahora... no se escriben archivos de configuración... no hace falta recargar
+		$_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
+		$_SESSION['msgtype']='success';
+		$_SESSION['msgtstamp']=time();
 		redirect_standard();
 	break;
 	case "del":
 		inventorydb_del($extdisplay);
 		//needreload();
+		$_SESSION['msg']=base64_encode(_dgettext('amp','Item has been deleted'));
+		$_SESSION['msgtype']='warning';
+		$_SESSION['msgtstamp']=time();
 		redirect_standard();
 	break;
 	case "edit":
 		inventorydb_edit($extdisplay, $empnum, $empname, $building, $floor, $room, $section, $cubicle, $desk, $exten, $phusername, $phpassword, $mac, $serial, $device, $distdate, $ip, $pbxbox, $extrainfo);
 		//needreload();
+		$_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
+		$_SESSION['msgtype']='success';
+		$_SESSION['msgtstamp']=time();
 		redirect_standard('extdisplay');
 	break;
 
@@ -362,6 +378,15 @@ echo "</td></tr>\n";
 ?>
 <tr><td></td><td><input type=submit Value="<?php echo __("Submit Changes")?>" tabindex="<?php echo ++$tabindex;?>"></td></tr></table>
 
+<script>
+function addNew_onsubmit() {
+	var empname = document.forms['addNew'].empname;
+	if (empname.value.trim() === '') {
+		return warnInvalid(empname, <?php echo json_encode(__('Please enter the employee name.')); ?>);
+	}
+	return true;
+}
+<?php echo js_display_confirmation_toasts(); ?>
 </script>
 
 

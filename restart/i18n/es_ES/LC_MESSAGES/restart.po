@@ -60,3 +60,6 @@ msgstr "Reinicio de Teléfonos Masivo"
 #: page.restart.php
 msgid "Select Device(s) to restart.  Currently, only Aastra, Snom, Polycom, Grandstream and Cisco devices are supported.  All other devices will not show up in this list.  Click the \"Select All\" button to restart all supported devices. "
 msgstr "Seleccione los dispositivos que desea reiniciar.  Por ahora solo se admiten dispositivos Aastra, Snom, Polycom, Grandstream y Cisco.  Los demás dispositivos no aparecerán en esta lista.  Haga clic en el botón \"Seleccionar todos\" para reiniciar todos los dispositivos compatibles. "
+
+msgid "No phone was selected. Select at least one device to restart."
+msgstr "No seleccionó ningún teléfono. Seleccione al menos un dispositivo para reiniciar."

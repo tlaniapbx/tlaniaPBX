@@ -397,3 +397,12 @@ msgstr "Eliminar lote de parqueo"
 
 msgid "Default Lot"
 msgstr "Lote predeterminado"
+
+msgid "Parking Lot Extension must be a number."
+msgstr "La extensión del lote de parqueo es obligatoria y debe ser un número."
+
+msgid "Parking Lot Starting Position must be a number."
+msgstr "La posición inicial del lote de parqueo es obligatoria y debe ser un número."
+
+msgid "Number of Slots must be a whole number of 1 or more."
+msgstr "El número de posiciones debe ser un número entero de 1 o más."

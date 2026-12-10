@@ -329,6 +329,7 @@ case 'fw_langpacks':
 case 'customerdb':
 case 'inventorydb':
 	function redirect_standard() { }
+	function js_display_confirmation_toasts() { return ''; }
 	function drawListMenu() { }
 	function customerdb_get($id) { return array(); }
 	function customerdb_list() { return array(); }

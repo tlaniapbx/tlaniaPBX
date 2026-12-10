@@ -22,7 +22,8 @@
         {/if}
         <tr>
             <td><a href="javascript:void(0);" class="info">{function="__('Scheme Name')"}<span>{function="__('Choose a name for this scheme. Duplicate names are not allowed.')"}</span></a></td>
-            <td><input class='input' type="text" id="scheme_name" name="scheme_name" maxlength="20" value="{$scheme_name}"></td>
+            <td><input class='input' type="text" id="scheme_name" name="scheme_name" maxlength="20" value="{$scheme_name}">
+                <p class="help">{function="__('Only letters and numbers are allowed; other characters, such as hyphens or spaces, are removed.')"}</p></td>
         </tr>
 
         <tr>

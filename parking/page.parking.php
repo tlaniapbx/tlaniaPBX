@@ -30,6 +30,7 @@ $parking_defaults = array(
 );
 
 $data = array();
+$lot_input = null;
 
 if(!isset($action)) $action='add';
 
@@ -41,7 +42,14 @@ switch ($action) {
             if(isset($_POST[$k]))
                 $vars[$k] = $_POST[$k];
         }
-        if(!empty($vars)) {
+        $lot_errors = empty($vars) ? array() : parking_lot_input_errors($vars);
+        if(!empty($lot_errors)) {
+            // no se guarda: el formulario vuelve a mostrarse con lo capturado y el motivo
+            $_SESSION['msg']=base64_encode(implode(' ', $lot_errors));
+            $_SESSION['msgtype']='error';
+            $_SESSION['msgtstamp']=time();
+            $lot_input = $vars;
+        } else if(!empty($vars)) {
             $vars['dest'] = (isset($_POST['goto0']) && isset($_POST[$_POST['goto0']])) ? $_POST[$_POST['goto0']] : '';
             if($action == 'update') {
                 needreload();
@@ -103,6 +111,9 @@ if(!empty($extdisplay)) {
     $data = parking_get($extdisplay);
 } else {
     $data = $parking_defaults;
+}
+if($lot_input !== null) {
+    $data = array_merge($data, $lot_input);
 }
 echo parking_views('lot',$data);
 
