@@ -178,6 +178,11 @@ msgstr "Prioridad"
 msgid "app pbdirectory"
 msgstr "Directorio telefónico"
 
+# Descripción que guarda customcontexts_hookGet_config(): pbdirectory agrega el include sin
+# comentario y se usa el nombre del contexto, con guion.
+msgid "app-pbdirectory"
+msgstr "Directorio telefónico"
+
 msgid "app fax"
 msgstr "App Fax"
 
