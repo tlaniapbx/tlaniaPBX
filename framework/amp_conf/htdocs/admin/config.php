@@ -4,7 +4,8 @@
  * https://github.com/tlaniapbx
  * Based on Issabel 5
  *
- * Modified by Tlania: extdisplay values that are not text are treated as absent instead of failing the page.
+ * Modified by Tlania: extdisplay values that are not text are treated as absent instead of failing the page;
+ * a session without any PBX section gets no page, dashboard or handler.
  * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  *
  * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
@@ -118,6 +119,23 @@ if (isset($_REQUEST['handler'])) {
 // llamar a bootstrap.php a través de tlaniapbx.conf
 if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
            include_once('/etc/asterisk/tlaniapbx.conf');
+}
+
+// Tlania: una sesión sin ninguna sección de la PBX (el puente de Tlania solo concede las del grupo
+// del usuario) no recibe ninguna página ni manejador; tampoco el tablero, que se declara access="all".
+// Las secciones 99 (aplicar cambios) y 999 (agregar dispositivos) son auxiliares y no cuentan.
+if (isset($_SESSION['AMP_user']) && is_object($_SESSION['AMP_user'])) {
+    $pbx_sections = isset($_SESSION['AMP_user']->_sections) && is_array($_SESSION['AMP_user']->_sections)
+        ? array_diff(array_map('strval', $_SESSION['AMP_user']->_sections), array('', '99', '999'))
+        : array();
+    if (!count($pbx_sections)) {
+        if (isset($_REQUEST['handler'])) {
+            http_response_code(403);
+            exit();
+        }
+        $display = 'noaccess';
+        $pbx_no_access = true;
+    }
 }
 
 /* Si hay una petición de acción, normalmente se está haciendo algún tipo de actualización.
@@ -237,6 +255,12 @@ if(is_array($active_modules)) {
             }
         }
     }
+}
+
+// sin secciones de la PBX: tampoco se dibuja el menú (solo quedaría el tablero)
+if (!empty($pbx_no_access)) {
+    $ipbx_menu = array();
+    $cur_menuitem = null;
 }
 
 if(!$admin_auth && $display=='modules') {
