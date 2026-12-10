@@ -121,7 +121,7 @@ function ttsp_workdir()
 	$base = getenv('TMPDIR') ?: sys_get_temp_dir();
 	$dir = rtrim($base, '/').'/ttsp-test-'.bin2hex(random_bytes(6));
 	mkdir($dir, 0700);
-	foreach (array('bin', 'voices', 'log', 'ast/sounds/custom', 'spool/tmp') as $d) {
+	foreach (array('bin', 'voices', 'log', 'ast/sounds/custom', 'spool/tmp', 'etc') as $d) {
 		mkdir("$dir/$d", 0755, true);
 	}
 	$php = PHP_BINARY;
@@ -212,6 +212,7 @@ function ttsp_amp_conf($dir, $extra = array())
 		'TTSPROMPTS_TIMEOUT' => '20',
 		'ASTDATADIR' => "$dir/ast",
 		'ASTSPOOLDIR' => "$dir/spool",
+		'ASTETCDIR' => "$dir/etc",
 	), $extra);
 }
 

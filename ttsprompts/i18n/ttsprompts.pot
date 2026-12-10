@@ -44,7 +44,7 @@ msgstr ""
 msgid "Inbound Call Control"
 msgstr ""
 
-msgid "Synthesizes a text with a local speech engine (Piper) once, when it is saved, registers the audio as a system recording and plays it back as a destination before going to another destination. No speech synthesis happens during calls."
+msgid "Synthesizes a text once, when it is saved, with a local speech engine (Piper) or, optionally, with ElevenLabs in the cloud, registers the audio as a system recording and plays it back as a destination before going to another destination. No speech synthesis happens during calls."
 msgstr ""
 
 msgid "Add Synthesized Voice Message"
@@ -171,4 +171,136 @@ msgid "The message could not be saved because of a database error."
 msgstr ""
 
 msgid "Another message is being saved right now. Try again in a moment."
+msgstr ""
+
+msgid "ElevenLabs (cloud)"
+msgstr ""
+
+msgid "ElevenLabs settings"
+msgstr ""
+
+msgid "Back to messages"
+msgstr ""
+
+msgid "Privacy: the text of each message is sent to the ElevenLabs servers, outside this PBX, only when you save a message with this engine. Calls never use the internet. The ElevenLabs free plan does not allow commercial use: a company PBX needs a paid plan."
+msgstr ""
+
+msgid "The ElevenLabs settings were saved."
+msgstr ""
+
+msgid "Connection to ElevenLabs works."
+msgstr ""
+
+msgid "Connection to ElevenLabs works: the account has %s voices."
+msgstr ""
+
+msgid "The voice list could not be read: %s"
+msgstr ""
+
+msgid "API key"
+msgstr ""
+
+msgid "Key of your ElevenLabs account. It is stored on this server in a file that only the PBX can read, and it is never shown again."
+msgstr ""
+
+msgid "Key saved"
+msgstr ""
+
+msgid "No key saved"
+msgstr ""
+
+msgid "Leave it empty to keep the saved key."
+msgstr ""
+
+msgid "Delete the saved key"
+msgstr ""
+
+msgid "Default voice"
+msgstr ""
+
+msgid "Voice ID for new messages. Pick one from your account or type the ID by hand (10 to 40 letters and digits)."
+msgstr ""
+
+msgid "Model"
+msgstr ""
+
+msgid "ElevenLabs model ID. When you change the model, a message is generated again the next time you save it."
+msgstr ""
+
+msgid "Eleven v4 (eleven_v4) does not support <break> pauses nor speed changes."
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Test connection"
+msgstr ""
+
+msgid "The text is sent to ElevenLabs, outside this PBX, when you save."
+msgstr ""
+
+msgid "ElevenLabs voice ID: pick one from your account or type it by hand."
+msgstr ""
+
+msgid "No ElevenLabs API key is saved. Save one in the ElevenLabs settings."
+msgstr ""
+
+msgid "The PHP curl extension is not installed."
+msgstr ""
+
+msgid "The ElevenLabs address (TTSPROMPTS_ELEVENLABS_URL) must start with https://."
+msgstr ""
+
+msgid "Could not connect to ElevenLabs. Check the internet connection and the DNS of this server."
+msgstr ""
+
+msgid "ElevenLabs took too long to answer and the request was stopped."
+msgstr ""
+
+msgid "The secure connection to ElevenLabs failed: the server certificate could not be verified."
+msgstr ""
+
+msgid "The answer from ElevenLabs is too large."
+msgstr ""
+
+msgid "ElevenLabs rejected the API key. Check that it is correct and active."
+msgstr ""
+
+msgid "The ElevenLabs API key lacks a permission: %s."
+msgstr ""
+
+msgid "ElevenLabs does not allow this request with the current plan or voice: %s"
+msgstr ""
+
+msgid "The ElevenLabs account has no characters or credits left."
+msgstr ""
+
+msgid "ElevenLabs could not find that voice. Check the voice ID."
+msgstr ""
+
+msgid "ElevenLabs rejected the request data: %s"
+msgstr ""
+
+msgid "Too many requests to ElevenLabs right now. Wait a moment and try again."
+msgstr ""
+
+msgid "ElevenLabs had an internal error (HTTP %s). Try again later."
+msgstr ""
+
+msgid "ElevenLabs rejected the request (HTTP %s)."
+msgstr ""
+
+msgid "The answer from ElevenLabs is not valid audio."
+msgstr ""
+
+msgid "The voice ID is not valid: it must have 10 to 40 letters and digits."
+msgstr ""
+
+msgid "The model ID is not valid: use lowercase letters, digits, «_» and «.» (3 to 40)."
+msgstr ""
+
+msgid "The API key has invalid characters (spaces or line breaks are not allowed)."
+msgstr ""
+
+msgid "The API key file could not be written."
 msgstr ""

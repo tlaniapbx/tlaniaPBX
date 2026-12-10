@@ -25,9 +25,9 @@
  */
 /*
  * Módulo «Mensajes de voz sintetizada» (ttsprompts): el administrador escribe un texto, el módulo lo sintetiza
- * una sola vez al guardar (motor local Piper), lo registra como grabación del sistema con las funciones del
- * módulo recordings y el plan de marcado solo reproduce esa grabación con Playback(). No hay AGI ni síntesis
- * durante la llamada.
+ * una sola vez al guardar (motor local Piper u, opcionalmente, ElevenLabs en la nube), lo registra como grabación
+ * del sistema con las funciones del módulo recordings y el plan de marcado solo reproduce esa grabación con
+ * Playback(). No hay AGI ni síntesis durante la llamada; ElevenLabs solo usa la red al guardar.
  *
  * La tabla ttsprompts guarda solo lo que recordings no guarda: descripción, motor, voz, texto, llave de caché,
  * id de la grabación y destino.
@@ -37,10 +37,17 @@ if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 require_once __DIR__.'/lib/engine.php';
 require_once __DIR__.'/lib/audio.php';
 require_once __DIR__.'/lib/PiperEngine.php';
+require_once __DIR__.'/lib/http.php';
+require_once __DIR__.'/lib/ElevenLabsEngine.php';
 
 if (!TtsPromptsEngines::has('piper')) {
 	TtsPromptsEngines::register('piper', function (array $settings) {
 		return new TtsPromptsPiperEngine($settings);
+	});
+}
+if (!TtsPromptsEngines::has('elevenlabs')) {
+	TtsPromptsEngines::register('elevenlabs', function (array $settings) {
+		return new TtsPromptsElevenLabsEngine($settings + ttsprompts_config_all());
 	});
 }
 
@@ -87,6 +94,64 @@ function ttsprompts_base_in_use($base)
 		}
 	}
 	return false;
+}
+
+/* ---------------------------------------------------------------- ajustes del motor en la nube */
+
+/* Ajustes que el administrador cambia en la página (tabla ttsprompts_config): voz y modelo predeterminados de
+   ElevenLabs. La clave de API no se guarda aquí sino en su archivo (ttsprompts_cloud_key_write). Si la tabla aún
+   no existe se usan los valores predeterminados. */
+function ttsprompts_config_all()
+{
+	global $db;
+	$config = array('elevenlabs_voice' => TTSPROMPTS_ELEVENLABS_VOICE, 'elevenlabs_model' => TTSPROMPTS_ELEVENLABS_MODEL);
+	if (!is_object($db)) {
+		return $config;
+	}
+	$rows = $db->getAll('SELECT keyword, value FROM ttsprompts_config', array(), DB_FETCHMODE_ASSOC);
+	if (!is_array($rows)) {
+		return $config;
+	}
+	foreach ($rows as $row) {
+		if (array_key_exists($row['keyword'], $config) && (string)$row['value'] !== '') {
+			$config[$row['keyword']] = (string)$row['value'];
+		}
+	}
+	return $config;
+}
+
+function ttsprompts_config_set($keyword, $value)
+{
+	global $db;
+	ttsprompts_db_check($db->query('DELETE FROM ttsprompts_config WHERE keyword = ?', array((string)$keyword)));
+	ttsprompts_db_check($db->query('INSERT INTO ttsprompts_config (keyword, value) VALUES (?, ?)', array((string)$keyword, (string)$value)));
+}
+
+/* Guarda los ajustes de ElevenLabs. Valida todo antes de escribir; una clave vacía conserva la guardada y
+   $deleteKey la elimina. */
+function ttsprompts_cloud_save_settings($key, $deleteKey, $voice, $model)
+{
+	$voice = trim((string)$voice);
+	$model = trim((string)$model);
+	$key = trim((string)$key);
+	if (!ttsprompts_cloud_valid_voice($voice)) {
+		throw new TtsPromptsError('cloud_voice_invalid');
+	}
+	if (!ttsprompts_cloud_valid_model($model)) {
+		throw new TtsPromptsError('cloud_model_invalid');
+	}
+	if (!$deleteKey && $key !== '' && !ttsprompts_cloud_valid_key($key)) {
+		throw new TtsPromptsError('cloud_key_invalid');
+	}
+	$keyfile = ttsprompts_settings()['elevenlabs_keyfile'];
+	if ($deleteKey) {
+		ttsprompts_cloud_key_delete($keyfile);
+	} elseif ($key !== '') {
+		ttsprompts_cloud_key_write($keyfile, $key);
+	}
+	ttsprompts_config_set('elevenlabs_voice', $voice);
+	ttsprompts_config_set('elevenlabs_model', $model);
+	TtsPromptsElevenLabsEngine::clearCache();
 }
 
 /* ---------------------------------------------------------------- validación */
@@ -158,9 +223,10 @@ function ttsprompts_save($id, $description, $engineId, $voice, $text, $post_dest
 	}
 	$settings = ttsprompts_settings();
 	$engine = TtsPromptsEngines::get((string)$engineId, $settings);
-	if (!TtsPromptsPiperEngine::validId($voice) || !array_key_exists($voice, $engine->voices())) {
-		throw new TtsPromptsError('voice_missing', is_string($voice) ? $voice : '');
+	if (!is_string($voice)) {
+		throw new TtsPromptsError('voice_missing');
 	}
+	$engine->checkVoice($voice);
 	$key = ttsprompts_cache_key($text, $engine->id(), $voice, $engine->modelVersion($voice));
 
 	$lock = ttsprompts_lock($settings);
@@ -423,6 +489,48 @@ function ttsprompts_error_message(TtsPromptsError $e)
 			return __("Please choose a valid destination after playback.");
 		case 'not_found':
 			return __("The message does not exist.");
+		case 'cloud_no_key':
+			return __("No ElevenLabs API key is saved. Save one in the ElevenLabs settings.");
+		case 'cloud_no_curl':
+			return __("The PHP curl extension is not installed.");
+		case 'cloud_bad_url':
+			return __("The ElevenLabs address (TTSPROMPTS_ELEVENLABS_URL) must start with https://.");
+		case 'cloud_connect':
+			return __("Could not connect to ElevenLabs. Check the internet connection and the DNS of this server.");
+		case 'cloud_timeout':
+			return __("ElevenLabs took too long to answer and the request was stopped.");
+		case 'cloud_tls':
+			return __("The secure connection to ElevenLabs failed: the server certificate could not be verified.");
+		case 'cloud_too_large':
+			return __("The answer from ElevenLabs is too large.");
+		case 'cloud_bad_key':
+			return __("ElevenLabs rejected the API key. Check that it is correct and active.");
+		case 'cloud_permission':
+			return sprintf(__("The ElevenLabs API key lacks a permission: %s."), $e->detail);
+		case 'cloud_plan':
+			return sprintf(__("ElevenLabs does not allow this request with the current plan or voice: %s"), $e->detail);
+		case 'cloud_quota':
+			return __("The ElevenLabs account has no characters or credits left.");
+		case 'cloud_voice_not_found':
+			return __("ElevenLabs could not find that voice. Check the voice ID.");
+		case 'cloud_invalid':
+			return sprintf(__("ElevenLabs rejected the request data: %s"), $e->detail);
+		case 'cloud_rate_limit':
+			return __("Too many requests to ElevenLabs right now. Wait a moment and try again.");
+		case 'cloud_server':
+			return sprintf(__("ElevenLabs had an internal error (HTTP %s). Try again later."), $e->detail);
+		case 'cloud_rejected':
+			return sprintf(__("ElevenLabs rejected the request (HTTP %s)."), $e->detail);
+		case 'cloud_bad_response':
+			return __("The answer from ElevenLabs is not valid audio.");
+		case 'cloud_voice_invalid':
+			return __("The voice ID is not valid: it must have 10 to 40 letters and digits.");
+		case 'cloud_model_invalid':
+			return __("The model ID is not valid: use lowercase letters, digits, «_» and «.» (3 to 40).");
+		case 'cloud_key_invalid':
+			return __("The API key has invalid characters (spaces or line breaks are not allowed).");
+		case 'cloud_key_unwritable':
+			return __("The API key file could not be written.");
 		case 'busy':
 			return __("Another message is being saved right now. Try again in a moment.");
 		case 'recordings_unavailable':

@@ -36,7 +36,6 @@ require __DIR__.'/lib/ttsprompts_cloud_fake.php';
 
 $dir = ttsp_workdir();
 $keyfile = "$dir/etc/ttsprompts_elevenlabs.key";
-mkdir("$dir/etc", 0750);
 $amp_conf = ttsp_amp_conf($dir, array('TTSPROMPTS_ELEVENLABS_KEYFILE' => $keyfile));
 $secret = 'sk_'.bin2hex(random_bytes(20));
 

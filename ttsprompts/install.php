@@ -46,3 +46,13 @@ $check = $db->query($sql);
 if (DB::IsError($check)) {
 	die_tlaniapbx("Can not create ttsprompts table: ".$check->getMessage());
 }
+
+// Ajustes de la página (voz y modelo predeterminados del motor en la nube). La clave de API no va aquí.
+$sql = "CREATE TABLE IF NOT EXISTS ttsprompts_config (
+	keyword VARCHAR(50) NOT NULL PRIMARY KEY,
+	value VARCHAR(255) NOT NULL DEFAULT ''
+)";
+$check = $db->query($sql);
+if (DB::IsError($check)) {
+	die_tlaniapbx("Can not create ttsprompts_config table: ".$check->getMessage());
+}

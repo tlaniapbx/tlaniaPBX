@@ -25,12 +25,20 @@
  */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /*
- * Al desinstalar se quita solo la tabla del módulo. Las grabaciones del sistema que generó y sus archivos de
- * audio se conservan: otros destinos (IVR, anuncios) pueden seguir usándolos; se eliminan desde
- * «Grabaciones del sistema».
+ * Al desinstalar se quitan las tablas del módulo y el archivo de la clave de ElevenLabs (un secreto que ya nadie
+ * usaría). Las grabaciones del sistema que generó y sus archivos de audio se conservan: otros destinos (IVR,
+ * anuncios) pueden seguir usándolos; se eliminan desde «Grabaciones del sistema».
  */
 global $db;
-$result = $db->query('DROP TABLE IF EXISTS ttsprompts');
-if (DB::IsError($result)) {
-	die_tlaniapbx("Can not drop ttsprompts table: ".$result->getMessage());
+global $amp_conf;
+$keyfile = !empty($amp_conf['TTSPROMPTS_ELEVENLABS_KEYFILE']) ? $amp_conf['TTSPROMPTS_ELEVENLABS_KEYFILE']
+	: rtrim(!empty($amp_conf['ASTETCDIR']) ? $amp_conf['ASTETCDIR'] : '/etc/asterisk', '/').'/ttsprompts_elevenlabs.key';
+if (is_file($keyfile) || is_link($keyfile)) {
+	@unlink($keyfile);
+}
+foreach (array('ttsprompts', 'ttsprompts_config') as $table) {
+	$result = $db->query('DROP TABLE IF EXISTS '.$table);
+	if (DB::IsError($result)) {
+		die_tlaniapbx("Can not drop $table table: ".$result->getMessage());
+	}
 }

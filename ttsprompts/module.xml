@@ -9,9 +9,9 @@
 	<type>setup</type>
 	<category>Applications</category>
 	<embedcategory>Inbound Call Control</embedcategory>
-	<description>Synthesizes a text with a local speech engine (Piper) once, when it is saved, registers the audio as a system recording and plays it back as a destination before going to another destination. No speech synthesis happens during calls.</description>
+	<description>Synthesizes a text once, when it is saved, with a local speech engine (Piper) or, optionally, with ElevenLabs in the cloud, registers the audio as a system recording and plays it back as a destination before going to another destination. No speech synthesis happens during calls.</description>
 	<changelog>
-		*2.12.0.0* Initial Tlania release: Piper engine, audio generated on save
+		*2.12.0.0* Initial Tlania release: Piper engine and optional ElevenLabs cloud engine, audio generated on save
 	</changelog>
 	<depends>
 		<version>2.12.0</version>

@@ -45,8 +45,8 @@ msgstr "Aplicaciones"
 msgid "Inbound Call Control"
 msgstr "Control de llamadas entrantes"
 
-msgid "Synthesizes a text with a local speech engine (Piper) once, when it is saved, registers the audio as a system recording and plays it back as a destination before going to another destination. No speech synthesis happens during calls."
-msgstr "Sintetiza un texto una sola vez, al guardarlo, con un motor de voz local (Piper), registra el audio como grabación del sistema y lo reproduce como destino antes de pasar a otro destino. No se sintetiza voz durante las llamadas."
+msgid "Synthesizes a text once, when it is saved, with a local speech engine (Piper) or, optionally, with ElevenLabs in the cloud, registers the audio as a system recording and plays it back as a destination before going to another destination. No speech synthesis happens during calls."
+msgstr "Sintetiza un texto una sola vez, al guardarlo, con un motor de voz local (Piper) o, de forma opcional, con ElevenLabs en la nube, registra el audio como grabación del sistema y lo reproduce como destino antes de pasar a otro destino. No se sintetiza voz durante las llamadas."
 
 msgid "Add Synthesized Voice Message"
 msgstr "Agregar mensaje de voz sintetizada"
@@ -173,3 +173,135 @@ msgstr "No se pudo guardar el mensaje por un error de la base de datos."
 
 msgid "Another message is being saved right now. Try again in a moment."
 msgstr "Se está guardando otro mensaje. Inténtelo de nuevo en unos segundos."
+
+msgid "ElevenLabs (cloud)"
+msgstr "ElevenLabs (en la nube)"
+
+msgid "ElevenLabs settings"
+msgstr "Ajustes de ElevenLabs"
+
+msgid "Back to messages"
+msgstr "Volver a los mensajes"
+
+msgid "Privacy: the text of each message is sent to the ElevenLabs servers, outside this PBX, only when you save a message with this engine. Calls never use the internet. The ElevenLabs free plan does not allow commercial use: a company PBX needs a paid plan."
+msgstr "Privacidad: el texto de cada mensaje se envía a los servidores de ElevenLabs, fuera de esta central, solo cuando usted guarda un mensaje con este motor. Las llamadas nunca usan internet. El plan gratuito de ElevenLabs no permite uso comercial: la central de una empresa requiere un plan de pago."
+
+msgid "The ElevenLabs settings were saved."
+msgstr "Se guardaron los ajustes de ElevenLabs."
+
+msgid "Connection to ElevenLabs works."
+msgstr "La conexión con ElevenLabs funciona."
+
+msgid "Connection to ElevenLabs works: the account has %s voices."
+msgstr "La conexión con ElevenLabs funciona: la cuenta tiene %s voces."
+
+msgid "The voice list could not be read: %s"
+msgstr "No se pudo leer la lista de voces: %s"
+
+msgid "API key"
+msgstr "Clave de API"
+
+msgid "Key of your ElevenLabs account. It is stored on this server in a file that only the PBX can read, and it is never shown again."
+msgstr "Clave de su cuenta de ElevenLabs. Se guarda en este servidor en un archivo que solo la central puede leer y no se vuelve a mostrar."
+
+msgid "Key saved"
+msgstr "Clave guardada"
+
+msgid "No key saved"
+msgstr "No hay una clave guardada"
+
+msgid "Leave it empty to keep the saved key."
+msgstr "Déjela vacía para conservar la clave guardada."
+
+msgid "Delete the saved key"
+msgstr "Eliminar la clave guardada"
+
+msgid "Default voice"
+msgstr "Voz predeterminada"
+
+msgid "Voice ID for new messages. Pick one from your account or type the ID by hand (10 to 40 letters and digits)."
+msgstr "Identificador de la voz para los mensajes nuevos. Elíjalo de la lista de su cuenta o escríbalo a mano (de 10 a 40 letras y dígitos)."
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "ElevenLabs model ID. When you change the model, a message is generated again the next time you save it."
+msgstr "Identificador del modelo de ElevenLabs. Si cambia el modelo, cada mensaje se vuelve a generar la próxima vez que usted lo guarde."
+
+msgid "Eleven v4 (eleven_v4) does not support <break> pauses nor speed changes."
+msgstr "Eleven v4 (eleven_v4) no admite pausas con <break> ni cambios de velocidad."
+
+msgid "Save settings"
+msgstr "Guardar ajustes"
+
+msgid "Test connection"
+msgstr "Probar conexión"
+
+msgid "The text is sent to ElevenLabs, outside this PBX, when you save."
+msgstr "El texto se envía a ElevenLabs, fuera de esta central, al guardar."
+
+msgid "ElevenLabs voice ID: pick one from your account or type it by hand."
+msgstr "Identificador de voz de ElevenLabs: elíjalo de su cuenta o escríbalo a mano."
+
+msgid "No ElevenLabs API key is saved. Save one in the ElevenLabs settings."
+msgstr "No hay una clave de API de ElevenLabs guardada. Guárdela en los ajustes de ElevenLabs."
+
+msgid "The PHP curl extension is not installed."
+msgstr "La extensión curl de PHP no está instalada."
+
+msgid "The ElevenLabs address (TTSPROMPTS_ELEVENLABS_URL) must start with https://."
+msgstr "La dirección de ElevenLabs (TTSPROMPTS_ELEVENLABS_URL) debe empezar con https://."
+
+msgid "Could not connect to ElevenLabs. Check the internet connection and the DNS of this server."
+msgstr "No se pudo conectar con ElevenLabs. Revise la conexión a internet y el DNS de este servidor."
+
+msgid "ElevenLabs took too long to answer and the request was stopped."
+msgstr "ElevenLabs tardó demasiado en responder y se detuvo la solicitud."
+
+msgid "The secure connection to ElevenLabs failed: the server certificate could not be verified."
+msgstr "Falló la conexión segura con ElevenLabs: no se pudo verificar el certificado del servidor."
+
+msgid "The answer from ElevenLabs is too large."
+msgstr "La respuesta de ElevenLabs es demasiado grande."
+
+msgid "ElevenLabs rejected the API key. Check that it is correct and active."
+msgstr "ElevenLabs rechazó la clave de API. Revise que sea correcta y esté activa."
+
+msgid "The ElevenLabs API key lacks a permission: %s."
+msgstr "A la clave de API de ElevenLabs le falta un permiso: %s."
+
+msgid "ElevenLabs does not allow this request with the current plan or voice: %s"
+msgstr "ElevenLabs no permite esta solicitud con el plan o la voz actuales: %s"
+
+msgid "The ElevenLabs account has no characters or credits left."
+msgstr "La cuenta de ElevenLabs ya no tiene caracteres ni créditos disponibles."
+
+msgid "ElevenLabs could not find that voice. Check the voice ID."
+msgstr "ElevenLabs no encontró esa voz. Revise el identificador de la voz."
+
+msgid "ElevenLabs rejected the request data: %s"
+msgstr "ElevenLabs rechazó los datos de la solicitud: %s"
+
+msgid "Too many requests to ElevenLabs right now. Wait a moment and try again."
+msgstr "Hay demasiadas solicitudes a ElevenLabs en este momento. Espere un poco e inténtelo de nuevo."
+
+msgid "ElevenLabs had an internal error (HTTP %s). Try again later."
+msgstr "ElevenLabs tuvo un error interno (HTTP %s). Inténtelo más tarde."
+
+msgid "ElevenLabs rejected the request (HTTP %s)."
+msgstr "ElevenLabs rechazó la solicitud (HTTP %s)."
+
+msgid "The answer from ElevenLabs is not valid audio."
+msgstr "La respuesta de ElevenLabs no es un audio válido."
+
+msgid "The voice ID is not valid: it must have 10 to 40 letters and digits."
+msgstr "El identificador de voz no es válido: debe tener de 10 a 40 letras y dígitos."
+
+msgid "The model ID is not valid: use lowercase letters, digits, «_» and «.» (3 to 40)."
+msgstr "El identificador del modelo no es válido: use letras minúsculas, dígitos, «_» y «.» (de 3 a 40)."
+
+msgid "The API key has invalid characters (spaces or line breaks are not allowed)."
+msgstr "La clave de API tiene caracteres no válidos (no se permiten espacios ni saltos de línea)."
+
+msgid "The API key file could not be written."
+msgstr "No se pudo escribir el archivo de la clave de API."
