@@ -518,3 +518,6 @@ msgstr "La estrategia de timbre predeterminada seleccionada para un conjunto Sí
 
 msgid "Follow Me: %s"
 msgstr "Sígueme: %s"
+
+msgid "These entries of the follow-me list were not valid and were removed: %s"
+msgstr "Estas entradas de la lista de Sígueme no eran válidas y se quitaron: %s"

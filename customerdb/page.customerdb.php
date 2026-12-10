@@ -76,16 +76,25 @@ switch($action) {
 		$password='';
 		//needreload(); 
 		//por ahora... no se escriben archivos de configuración... no hace falta recargar
+		$_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
+		$_SESSION['msgtype']='success';
+		$_SESSION['msgtstamp']=time();
 		redirect_standard();
 	break;
 	case "del":
 		customerdb_del($extdisplay);
 		//needreload();
+		$_SESSION['msg']=base64_encode(_dgettext('amp','Item has been deleted'));
+		$_SESSION['msgtype']='warning';
+		$_SESSION['msgtstamp']=time();
 		redirect_standard();
 	break;
 	case "edit":
 		customerdb_edit($extdisplay, $name, $addr1, $addr2, $city, $state, $zip, $sip, $did, $device, $ip, $serial, $account, $email, $username, $password);
 		//needreload();
+		$_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
+		$_SESSION['msgtype']='success';
+		$_SESSION['msgtstamp']=time();
 		redirect_standard('extdisplay');
 	break;
 	
@@ -144,7 +153,7 @@ else {
 	if(isset($customerInfo) && is_array($customerInfo)){
 		$action="edit";
 		echo "<h2> ".$esc($extdisplay)." ".htmlspecialchars($name, ENT_QUOTES)."</h2>";
-		echo "<p><a href=\"".htmlspecialchars($delURL, ENT_QUOTES)."\">".__("Delete Customer")."</a></p>";
+		echo "<p><a href=\"".htmlspecialchars($delURL, ENT_QUOTES)."\" onclick=\"return confirm(".htmlspecialchars(json_encode(__("Are you sure you want to delete this customer?")), ENT_QUOTES).");\">".__("Delete Customer")."</a></p>";
 	}
 	else {
 		echo "<h2>".__("Add Customer")."</h2>";
@@ -380,6 +389,7 @@ function switchit_did() {
 	cform.sip[0].selected=true;
 }
 
+<?php echo js_display_confirmation_toasts(); ?>
 </script>
 
 

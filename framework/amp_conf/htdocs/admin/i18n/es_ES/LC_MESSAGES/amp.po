@@ -2803,7 +2803,7 @@ msgid "Publisher: %s"
 msgstr "Editor: %s"
 
 msgid "Put caller on hold forever"
-msgstr "Poner al llamante es espera por siempre"
+msgstr "Poner al llamante en espera por siempre"
 
 msgid "RFC 2833"
 msgstr "RFC 2833"
@@ -4896,7 +4896,7 @@ msgid "Please select a file"
 msgstr "Por favor elija un archivo"
 
 msgid "Symlink Conflict Resolved"
-msgstr "Se ha resuelto un conflicto con enláces simbólicos"
+msgstr "Se ha resuelto un conflicto con enlaces simbólicos"
 
 msgid "retrieve_conf resolved a symlink with %s<br>This is a notice to let you know that the original file was moved to %s, there is nothing more you need to do"
 msgstr "retrieve_conf resolvió un symlink con %s<br>Esta notificación es para informarle que El archivo original fue movido a %s, no hay nada que usted deba hacer"
@@ -6204,10 +6204,10 @@ msgid "Incoming only"
 msgstr "Solo entrante"
 
 msgid "dtls"
-msgstr "dtls"
+msgstr "DTLS-SRTP"
 
 msgid "sdes"
-msgstr "sdes"
+msgstr "SDES-SRTP"
 
 msgid "Allow subscribe"
 msgstr "Permitir suscripción"
@@ -6489,3 +6489,18 @@ msgstr "Usar AVPF"
 
 msgid "vmexten"
 msgstr "Extensión del buzón de voz"
+
+msgid "Crypt key used by this recordings module when accessing the recording files. Change from the default of \"moufdsuu3nma0\" if desired."
+msgstr "Clave de cifrado que usa el módulo de grabaciones para acceder a los archivos de grabación. Si lo desea, cambie el valor predeterminado \"moufdsuu3nma0\"."
+
+msgid "The From: field for emails when using the user management email feature."
+msgstr "Campo «De:» de los correos que envía la función de correo de la administración de usuarios."
+
+msgid "The route was not saved:"
+msgstr "La ruta no se guardó:"
+
+msgid "Add at least one dial pattern to the route."
+msgstr "Agregue al menos un patrón de marcado a la ruta."
+
+msgid "Select at least one trunk for the route."
+msgstr "Seleccione al menos una troncal para la ruta."

@@ -8,6 +8,7 @@ $display = isset($_REQUEST['display'])?$_REQUEST['display']:'restart';
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
 $restartlist = isset($_REQUEST['restartlist'])?$_REQUEST['restartlist']:'';
 $restarted = false;
+$nothing_selected = false;
 $selected = array();
 $tabindex = 0;
 
@@ -19,6 +20,8 @@ switch ($action) {
 				restart_device($device);
 			}
 			$restarted = true;
+		} else {
+			$nothing_selected = true;
 		}
 		break;
 }
@@ -33,6 +36,9 @@ switch ($action) {
 	echo "<input type='hidden' name='display' value='".htmlspecialchars($display, ENT_QUOTES)."'>\n";
 
     echo "<table class='table is-borderless'>";
+	if($nothing_selected)  {
+		echo "<tr><td><div class='notification is-warning'>".__("No phone was selected. Select at least one device to restart.")."</div></td></tr>";
+	}
 	if($restarted)  {
 		echo "<tr><td><b>".__("Restart requests sent!")."</b><br/><br/></td></tr>";
 	}

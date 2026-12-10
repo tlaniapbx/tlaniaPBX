@@ -165,3 +165,6 @@ msgstr "Información adicional"
 
 msgid "Submit Changes"
 msgstr "Guardar Cambios"
+
+msgid "Please enter the employee name."
+msgstr "Escriba el nombre del empleado."

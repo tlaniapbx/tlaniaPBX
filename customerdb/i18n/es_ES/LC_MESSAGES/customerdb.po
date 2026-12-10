@@ -178,23 +178,23 @@ msgstr "Contrase&ntilde;a para el dispositivo"
 
 #: page.customerdb.php:323
 msgid "Please enter a name for this customer"
-msgstr "Por favor, introduce un nombre para este cliente"
+msgstr "Por favor, introduzca un nombre para este cliente"
 
 #: page.customerdb.php:324
 msgid "Please enter an address for this customer"
-msgstr "Por favor, introduce una direcci&oacute;n para este cliente"
+msgstr "Por favor, introduzca una dirección para este cliente"
 
 #: page.customerdb.php:325
 msgid "Pleast enter a city for this customer"
-msgstr "Por favor, introduce una ciudad para este cliente"
+msgstr "Por favor, introduzca una ciudad para este cliente"
 
 #: page.customerdb.php:326
 msgid "Please enter a zip for this customer"
-msgstr "Por favor, introduce un CP para este cliente"
+msgstr "Por favor, introduzca un código postal para este cliente"
 
 #: page.customerdb.php:327
 msgid "You must choose either a sip or did number for this customer."
-msgstr "Debe elegir entre SIP o n&uacute;mero DID para este cliente."
+msgstr "Debe elegir una cuenta SIP o un número DID para este cliente."
 
 #: module.xml
 msgid "Customer DB"
@@ -203,3 +203,6 @@ msgstr "BBDD de clientes"
 
 msgid "Submit Changes"
 msgstr "Enviar cambios"
+
+msgid "Are you sure you want to delete this customer?"
+msgstr "¿Está seguro de que desea borrar este cliente?"
