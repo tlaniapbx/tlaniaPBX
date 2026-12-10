@@ -177,6 +177,41 @@ function ttsprompts_rmtree_tmp($dir)
 	@rmdir($dir);
 }
 
+/*
+ * Candado del módulo (flock sobre ASTSPOOLDIR/tmp/ttsprompts.lock): serializa generar el audio, buscar o registrar
+ * la grabación y escribir la fila, para que dos guardados simultáneos del mismo texto no creen dos grabaciones del
+ * mismo archivo. Espera a lo más el tiempo límite del motor más 30 s y entonces lanza TtsPromptsError('busy'). Si
+ * el archivo no se puede abrir (directorio ausente, enlace simbólico) se continúa sin candado.
+ */
+function ttsprompts_lock($settings)
+{
+	$path = rtrim($settings['tmp_dir'], '/').'/ttsprompts.lock';
+	if (!is_dir($settings['tmp_dir']) || is_link($path)) {
+		return null;
+	}
+	$fd = @fopen($path, 'c');
+	if ($fd === false) {
+		return null;
+	}
+	$deadline = microtime(true) + (int)$settings['timeout'] + 30;
+	while (!flock($fd, LOCK_EX | LOCK_NB)) {
+		if (microtime(true) >= $deadline) {
+			fclose($fd);
+			throw new TtsPromptsError('busy');
+		}
+		usleep(100000);
+	}
+	return $fd;
+}
+
+function ttsprompts_unlock($fd)
+{
+	if (is_resource($fd)) {
+		flock($fd, LOCK_UN);
+		fclose($fd);
+	}
+}
+
 /* Argumentos de sox para cada formato (opciones de salida antes del archivo de salida, efecto gain al final). */
 function ttsprompts_sox_argv($sox, $in, $out, $format)
 {

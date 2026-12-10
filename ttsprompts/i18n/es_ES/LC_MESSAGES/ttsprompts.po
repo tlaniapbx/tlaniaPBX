@@ -170,3 +170,6 @@ msgstr "No se pudo registrar el audio como grabación del sistema."
 
 msgid "The message could not be saved because of a database error."
 msgstr "No se pudo guardar el mensaje por un error de la base de datos."
+
+msgid "Another message is being saved right now. Try again in a moment."
+msgstr "Se está guardando otro mensaje. Inténtelo de nuevo en unos segundos."

@@ -55,7 +55,7 @@ $base1 = ttsprompts_base_name($m1['cache_key']);
 check('Piper ran once, sox twice', ttsp_count($dir, 'piper') === 1 && ttsp_count($dir, 'sox') === 2);
 check('both audio files are in sounds/custom', files_in($custom) === array("$base1.sln16", "$base1.wav"), implode(',', files_in($custom)));
 check('audio files are group-writable (0664)', (fileperms("$custom/$base1.wav") & 0777) === 0664 && (fileperms("$custom/$base1.sln16") & 0777) === 0664);
-check('no temporary directory is left', files_in("$dir/spool/tmp") === array());
+check('no temporary directory is left', array_values(array_diff(files_in("$dir/spool/tmp"), array('ttsprompts.lock'))) === array());
 $r1 = rec($m1['recording_id']);
 check('a system recording row was created once', nrows('recordings') === 2 && $r1 && $r1['filename'] === "custom/$base1", json_encode($r1));
 check('recording display name is the description', $r1['displayname'] === 'Bienvenida');
@@ -216,5 +216,5 @@ if ($realsox === '') {
 	}
 	$amp_conf['TTSPROMPTS_SOX_BIN'] = "$dir/bin/sox";
 }
-check('no temporary directory is left at the end', files_in("$dir/spool/tmp") === array());
+check('no temporary directory is left at the end', array_values(array_diff(files_in("$dir/spool/tmp"), array('ttsprompts.lock'))) === array());
 finish();

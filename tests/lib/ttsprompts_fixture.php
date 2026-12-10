@@ -133,6 +133,12 @@ $n = (int)@file_get_contents("$log/piper.count") + 1;
 file_put_contents("$log/piper.count", (string)$n);
 file_put_contents("$log/piper.argv.$n", json_encode(array_slice($argv, 1)));
 file_put_contents("$log/piper.stdin.$n", stream_get_contents(STDIN));
+// TTSP_FAKE_LOCK=<archivo>: registra si otro proceso tiene ese candado mientras Piper corre
+$lockfile = (string)getenv("TTSP_FAKE_LOCK");
+if ($lockfile !== "") {
+	$lf = @fopen($lockfile, "c");
+	file_put_contents("$log/piper.lock.$n", $lf && !flock($lf, LOCK_EX | LOCK_NB) ? "held" : "free");
+}
 $mode = (string)getenv("TTSP_FAKE_MODE");
 if ($mode === "fail") { fwrite(STDERR, "<script>alert(1)</script> model error"); exit(3); }
 $i = array_search("-f", $argv, true);
@@ -173,6 +179,7 @@ if (substr($out, -4) === ".wav") {
 	putenv("TTSP_FAKE_LOG=$dir/log");
 	putenv('TTSP_FAKE_MODE');
 	putenv('TTSP_FAKE_SOX');
+	putenv('TTSP_FAKE_LOCK');
 	register_shutdown_function(function () use ($dir) { ttsp_rmtree($dir); });
 	return $dir;
 }

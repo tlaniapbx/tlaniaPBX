@@ -138,8 +138,6 @@ function ttsprompts_display_name($description, $exceptRid)
  */
 function ttsprompts_save($id, $description, $engineId, $voice, $text, $post_dest)
 {
-	global $db;
-
 	$description = ttsprompts_clean_description($description);
 	if ($description === '') {
 		throw new TtsPromptsError('description_empty');
@@ -164,9 +162,30 @@ function ttsprompts_save($id, $description, $engineId, $voice, $text, $post_dest
 		throw new TtsPromptsError('voice_missing', is_string($voice) ? $voice : '');
 	}
 	$key = ttsprompts_cache_key($text, $engine->id(), $voice, $engine->modelVersion($voice));
+
+	$lock = ttsprompts_lock($settings);
+	try {
+		$id = ttsprompts_save_locked($old, $description, $engine, $voice, $text, $post_dest, $key, $settings);
+	} finally {
+		ttsprompts_unlock($lock);
+	}
+	return $id;
+}
+
+/* Parte de ttsprompts_save() que corre con el candado del módulo: genera o reutiliza el audio, busca la grabación
+   de ese archivo antes de registrar otra y escribe la fila. */
+function ttsprompts_save_locked($old, $description, TtsPromptsEngine $engine, $voice, $text, $post_dest, $key, $settings)
+{
+	global $db;
+	if ($old) {
+		// otra sesión pudo editar o eliminar el mensaje mientras se esperaba el candado
+		$old = ttsprompts_get($old['id']);
+		if (!$old) {
+			throw new TtsPromptsError('not_found');
+		}
+	}
 	$base = ttsprompts_base_name($key);
 	$file = 'custom/'.$base;
-
 	$placed = ttsprompts_render_audio($engine, $text, $voice, $base, $settings);
 
 	$recDescription = sprintf(__("Synthesized voice message (%s, %s)"), $engine->label(), $voice);
@@ -251,8 +270,14 @@ function ttsprompts_delete($id)
 	if (!$row) {
 		return false;
 	}
-	ttsprompts_db_check($db->query('DELETE FROM ttsprompts WHERE id = ?', array((int)$row['id'])));
-	ttsprompts_release((int)$row['recording_id'], ttsprompts_base_name($row['cache_key']), 0, '', ttsprompts_settings());
+	$settings = ttsprompts_settings();
+	$lock = ttsprompts_lock($settings);
+	try {
+		ttsprompts_db_check($db->query('DELETE FROM ttsprompts WHERE id = ?', array((int)$row['id'])));
+		ttsprompts_release((int)$row['recording_id'], ttsprompts_base_name($row['cache_key']), 0, '', $settings);
+	} finally {
+		ttsprompts_unlock($lock);
+	}
 	return true;
 }
 
@@ -398,6 +423,8 @@ function ttsprompts_error_message(TtsPromptsError $e)
 			return __("Please choose a valid destination after playback.");
 		case 'not_found':
 			return __("The message does not exist.");
+		case 'busy':
+			return __("Another message is being saved right now. Try again in a moment.");
 		case 'recordings_unavailable':
 		case 'recordings_failed':
 			return __("The audio could not be registered as a system recording.");

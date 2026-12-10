@@ -169,3 +169,6 @@ msgstr ""
 
 msgid "The message could not be saved because of a database error."
 msgstr ""
+
+msgid "Another message is being saved right now. Try again in a moment."
+msgstr ""
