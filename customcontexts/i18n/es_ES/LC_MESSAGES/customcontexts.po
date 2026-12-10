@@ -288,6 +288,9 @@ msgstr "Lista Negra"
 msgid "Ring Groups"
 msgstr "Grupo de Extensiones"
 
+msgid "Ring Groups (call confirmation)"
+msgstr "Grupos de extensiones (confirmación de llamada)"
+
 msgid "grps"
 msgstr "Grupo de Extensiones auxiliar"
 
@@ -456,6 +459,9 @@ msgstr ""
 
 msgid "Description must be alpha-numeric, and may not be left blank"
 msgstr "La descripción debe ser alfanumérica y no puede estar en blanco."
+
+msgid "Description may not be left blank and may not contain quotes, backslashes or the < and > signs"
+msgstr "La descripción no puede quedar vacía ni contener comillas, barras invertidas ni los signos < y >."
 
 # A7C-06/T5B-02: descripciones que el plan de marcado siembra en
 # customcontexts_includes_list al instalar (comentario del include en inglés o,

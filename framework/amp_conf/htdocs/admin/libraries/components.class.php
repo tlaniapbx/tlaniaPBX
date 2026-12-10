@@ -635,11 +635,17 @@ class guiinput extends guielement {
         $output = '';
         
         if ($this->jsvalidation != '' ) {
-            if(!$this->jsvalidationtest){
+            // Un nombre como «includes[app-blacklist]» no es un identificador de JavaScript:
+            // «theForm.includes[app-blacklist]» se leería como una resta. Esos campos se
+            // buscan en theForm.elements; los demás conservan la forma de siempre.
+            if (preg_match('/^[A-Za-z_$][A-Za-z0-9_$]*$/', $this->_elemname)) {
                 $thefld = "theForm." . $this->_elemname;
+            } else {
+                $thefld = "theForm.elements['" . addcslashes($this->_elemname, "\\'") . "']";
+            }
+            if(!$this->jsvalidationtest){
                 $thefldvalue = $thefld . ".value";
             }else{
-                $thefld = "theForm." . $this->_elemname;
                 $thefldvalue =$this->jsvalidationtest;
             }
         
