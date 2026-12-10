@@ -34,6 +34,16 @@ $dispnum = "phonebook"; //usado para el switch en config.php
 //si se envía el formulario, actualizar la base de datos
 
 if(isset($_REQUEST['action'])) {
+	// validar la entrada antes de guardar: nombre obligatorio, número y código válidos y sin repetir
+	$entry_error = ($action == "add" || $action == "edit")
+		? phonebook_entry_error($number, $name, $speeddial, $action == "edit" ? $editnumber : '') : '';
+	if ($entry_error !== '') {
+		$_SESSION['msg']=base64_encode($entry_error);
+		$_SESSION['msgtype']='error';
+		$_SESSION['msgtstamp']=time();
+		redirect_standard('extdisplay');
+		exit;
+	}
 	switch ($action) {
 		case "add":
 			phonebook_add($number, $name, $speeddial, $gensd);
@@ -53,11 +63,12 @@ if(isset($_REQUEST['action'])) {
 		break;
 		case "edit":
 			$numbers = phonebook_list();
-			phonebook_del($editnumber, $numbers[$editnumber]['speeddial']);
+			phonebook_del($editnumber, isset($numbers[$editnumber]['speeddial']) ? $numbers[$editnumber]['speeddial'] : '');
 			phonebook_add($number, $name, $speeddial, $gensd);
             $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
             $_SESSION['msgtype']='success';
             $_SESSION['msgtstamp']=time();
+            $_REQUEST['extdisplay'] = trim($number); // volver a la entrada con su número nuevo
 			redirect_standard('extdisplay');
 		break;
 		case "empty":
@@ -130,7 +141,7 @@ echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Phonebook Entry').': '.
 
 <form id="mainform" autocomplete="off" name="edit" action="<?php $_SERVER['PHP_SELF'] ?>" method="post" onsubmit="return edit_onsubmit(this);">
 <input type="hidden" name="display" value="<?php echo $dispnum?>">
-<input type="hidden" name="action" value="add">
+<input type="hidden" name="action" value="<?php echo ($extdisplay) ? 'edit' : 'add'; ?>">
 <input type="hidden" name="editnumber" value="<?php echo ($extdisplay)?$extdisplay:'';?>">
 
 <table class='table is-borderless is-narrow'>
@@ -157,12 +168,15 @@ echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Phonebook Entry').': '.
            <div class='field'><input type='checkbox' class='switch' id='gensd' name='gensd' value='yes' checked='checked' tabindex='<?php echo ++$tabindex;?>'/><label style='height:auto; line-height:1em; padding-left:3em;' for='gensd'>&nbsp;</label></div>
         </td>
     </tr>
+</table>
 </form>
 
 <form autocomplete="off" enctype="multipart/form-data" name="import" id="importform" method="post" onsubmit='return import_onsubmit();'>
 <input type="hidden" name="MAX_FILE_SIZE" value="30000">
 <input type="hidden" name="display" value="<?php echo $dispnum?>">
 <input type="hidden" name="action" value="import">
+
+<table class='table is-borderless is-narrow'>
 
 	<tr><td colspan="2"><h5><?php echo __("Import from CSV") ?></h5></td></tr>
 
@@ -214,6 +228,8 @@ function edit_onsubmit(theForm) {
 	defaultEmptyOK = false;
 	if (!isInteger(theForm.number.value))
 		return warnInvalid(theForm.number, msgInvalidNumber);
+
+	if (isWhitespace(theForm.name.value)) return warnInvalid(theForm.name, msgInvalidName);
 	
 	defaultEmptyOK = true;
 	if (!isInteger(theForm.speeddial.value))

@@ -112,6 +112,38 @@ function phonebook_chk($post){
 	return true;
 }
 
+/* Valida una entrada del formulario antes de guardarla: número con dígitos, nombre obligatorio
+ * y código de marcación rápida numérico que no use otra entrada (si no, el código pasaba sin
+ * aviso a la entrada nueva y la anterior quedaba sin código). $editnumber es el número original
+ * al editar: la entrada puede conservar su propio código. Devuelve el mensaje de error o ''. */
+function phonebook_entry_error($number, $name, $speeddial, $editnumber = '') {
+	global $astman;
+
+	$number = trim((string)$number);
+	if (!ctype_digit($number)) {
+		return __("Please enter a valid Number");
+	}
+	if (trim((string)$name) === '') {
+		return __("Please enter a valid Name");
+	}
+	$speeddial = trim((string)$speeddial);
+	if ($speeddial === '') {
+		return '';
+	}
+	if (!ctype_digit($speeddial)) {
+		return __("Please enter a valid Speeddial code or leave it empty");
+	}
+	$owner = $astman ? $astman->database_get("sysspeeddials", $speeddial) : false;
+	$owner = ($owner === false || $owner === null) ? '' : trim((string)$owner, " \"");
+	if ($owner !== '' && $owner !== $number && $owner !== trim((string)$editnumber)) {
+		$owner_name = $astman->database_get("cidname", $owner);
+		$owner_name = ($owner_name === false || $owner_name === null) ? '' : trim((string)$owner_name, " \"");
+		$esc = function ($v) { return htmlspecialchars(html_entity_decode($v, ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8'); };
+		return sprintf(__("The speed dial code %s is already used by %s (%s)."), $esc($speeddial), $esc($owner), $esc($owner_name));
+	}
+	return '';
+}
+
 /*
 * @version V1.01 16 June 2004 (c) Petar Nedyalkov (bu@orbitel.bg). All rights reserved.
 * Released under the GPL license.

@@ -448,8 +448,63 @@ function bulkextensions_generate_table_rows() {
 // $extension = la extensión a la que se agrega el destino
 function bulkextensions_dest_add($destvars, $extension)
 {
-extract ($destvars);
+// las columnas de destino ausentes o vacías quedan sin destino
+$noanswer_dest = isset($destvars['noanswer_dest']) ? $destvars['noanswer_dest'] : '';
+$busy_dest = isset($destvars['busy_dest']) ? $destvars['busy_dest'] : '';
+$chanunavail_dest = isset($destvars['chanunavail_dest']) ? $destvars['chanunavail_dest'] : '';
 $sql="UPDATE `users` set `noanswer_dest`='$noanswer_dest', `busy_dest`='$busy_dest', `chanunavail_dest`='$chanunavail_dest' WHERE `extension`='$extension'";
 sql($sql);
+}
+/* Contraseña débil con la misma regla que weakSecret() de pbxlib.js (página de Extensiones):
+ * seis o más caracteres, con al menos dos letras y dos números. */
+function bulkextensions_weak_secret($secret) {
+	$secret = (string)$secret;
+	return strlen($secret) <= 5 || !preg_match('/[a-z].*[a-z]/i', $secret) || !preg_match('/\d\D*\d/', $secret);
+}
+
+/* Valida una fila de la carga (acciones add y edit) con las reglas de la página de Extensiones
+ * y completa los valores por omisión de las columnas opcionales ausentes o vacías que
+ * core_users_add() necesita: sin ellos el alta terminaba en un error SQL (ringtimer vacío) o en
+ * «this state should not exist» (callwaiting o pinless vacíos).
+ * $current_secret es la contraseña actual del dispositivo al editar: si no cambia, no se exige
+ * que sea fuerte, igual que en la página de Extensiones.
+ * Devuelve la lista de errores (texto HTML ya escapado); vacía si la fila puede procesarse. */
+function bulkextensions_check_row(array &$vars, $strong_secrets, $current_secret = null) {
+	$action = isset($vars['action']) ? $vars['action'] : '';
+	if ($action !== 'add' && $action !== 'edit') {
+		return array();
+	}
+	$defaults = array('name' => '', 'ringtimer' => '0', 'callwaiting' => 'enabled', 'pinless' => 'disabled',
+		'call_screen' => '0', 'cfringtimer' => '0', 'concurrency_limit' => '0', 'tech' => '',
+		'devinfo_dial' => '', 'emergency_cid' => '', 'deviceid' => '');
+	foreach ($defaults as $key => $value) {
+		if (!isset($vars[$key]) || trim((string)$vars[$key]) === '') {
+			$vars[$key] = $value;
+		}
+	}
+	$esc = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+	$errors = array();
+	$extension = isset($vars['extension']) ? (string)$vars['extension'] : '';
+	if (!ctype_digit($extension)) {
+		$errors[] = sprintf(__('Invalid extension "%s": use digits only.'), $esc($extension));
+	}
+	if (!ctype_digit((string)$vars['ringtimer']) || (int)$vars['ringtimer'] > 120) {
+		$errors[] = sprintf(__('Invalid ring time "%s": use a number of seconds from 0 to 120.'), $esc($vars['ringtimer']));
+	}
+	if (!in_array($vars['callwaiting'], array('enabled', 'disabled'), true)) {
+		$errors[] = sprintf(__('Invalid call waiting value "%s": use enabled or disabled.'), $esc($vars['callwaiting']));
+	}
+	if (!in_array($vars['pinless'], array('enabled', 'disabled'), true)) {
+		$errors[] = sprintf(__('Invalid pinless dialing value "%s": use enabled or disabled.'), $esc($vars['pinless']));
+	}
+	if (in_array(strtolower($vars['tech']), array('sip', 'pjsip', 'iax2'), true)) {
+		$secret = isset($vars['devinfo_secret']) ? (string)$vars['devinfo_secret'] : '';
+		if ($secret === '') {
+			$errors[] = __('Please enter a Secret for this device');
+		} elseif ($strong_secrets && $secret !== (string)$current_secret && bulkextensions_weak_secret($secret)) {
+			$errors[] = __('The secret is weak: use at least six characters, including at least two numbers and two letters.');
+		}
+	}
+	return $errors;
 }
 ?>

@@ -212,6 +212,7 @@ if ($action == "output") {
 
     $k = 0;
     $i=0;
+    $followme_set = FALSE;   // sin columna account no hay Sígueme que configurar
     while ($file_ok && (($aInfo = fgetcsv($fh, 2000, ",", "\"", "\\")) !== FALSE)) {
         $k++;
         if (empty($aInfo[0])) {
@@ -870,6 +871,23 @@ if ($action == "output") {
         if ($aFields["xmpp_pass"][0]) {
             $vars["xmpp_pass"] = trim($aInfo[$aFields["xmpp_pass"][1]]);
         }
+        // Validar la fila como la página de Extensiones y completar los valores por omisión de las
+        // columnas opcionales ausentes o vacías antes de tocar nada (B-001, B-002)
+        $current_secret = null;
+        if (isset($vars["action"], $vars["extension"]) && $vars["action"] == "edit") {
+            $current_device = core_devices_get($vars["extension"]);
+            if (is_array($current_device) && isset($current_device["secret"])) {
+                $current_secret = $current_device["secret"];
+            }
+        }
+        $row_errors = bulkextensions_check_row($vars, !empty($amp_conf["DEVICE_STRONG_SECRETS"]), $current_secret);
+        if (!empty($row_errors)) {
+            foreach ($row_errors as $row_error) {
+                $output .= sprintf(__("Row %s: %s"), $k, $row_error)."<br>";
+            }
+            continue;
+        }
+
         /* Los campos necesarios para crear un Follow Me son account (grpnum), strategy, grptime,  */
         /* grplist y pre_ring.                                                                    */
         if ($followme_set) {
@@ -929,7 +947,14 @@ if ($action == "output") {
                     if ($vm_exists) {
                         voicemail_mailbox_add($vars["extension"], $vars);
                     }
-                    core_users_add($vars);
+                    if (core_users_add($vars) === false) {
+                        // core_users_add ya mostró el motivo; no se crea un dispositivo sin usuario
+                        if ($vm_exists) {
+                            voicemail_mailbox_del($vars["extension"]);
+                        }
+                        $output .= sprintf(__("Row %s: Extension %s was not added."),$k,$vars['extension'])."<br>";
+                        break;
+                    }
                     // Esto sirve para agregar destinos de la extensión, ya que la API estándar core_users_add no puede manejarlo
                     // hacía falta una nueva función.
                     bulkextensions_dest_add($destvars, $vars["extension"]);
@@ -1093,7 +1118,14 @@ if ($action == "output") {
                     if ($vm_exists) {
                         voicemail_mailbox_add($vars["extension"], $vars);
                     }
-                    core_users_add($vars);
+                    if (core_users_add($vars) === false) {
+                        // core_users_add ya mostró el motivo; no se crea un dispositivo sin usuario
+                        if ($vm_exists) {
+                            voicemail_mailbox_del($vars["extension"]);
+                        }
+                        $output .= sprintf(__("Row %s: Extension %s was not added."),$k,$vars['extension'])."<br>";
+                        break;
+                    }
                     // Esto sirve para agregar destinos de la extensión, ya que la API estándar core_users_add no puede manejarlo
                     // hacía falta una nueva función.
                     bulkextensions_dest_add($destvars, $vars["extension"]);
@@ -1203,7 +1235,7 @@ if ($action == "output") {
                 needreload();
             }
         } else { // Fin de if checkrange
-            $output .= sprintf(__("Row $k: Access denied to extension %s. No action performed."),$vars['extension'])."<br>";
+            $output .= sprintf(__("Row %s: Access denied to extension %s. No action performed."),$k,$vars['extension'])."<br>";
         }
     } // fin del bucle while
     print $output;

@@ -473,3 +473,186 @@ msgstr "Archivo CSV que se cargará"
 #: page.bulkextensions.php
 msgid "Load File"
 msgstr "Cargar archivo"
+
+msgid "Row %s: %s"
+msgstr "Fila %s: %s"
+
+msgid "Row %s: Extension %s was not added."
+msgstr "Fila %s: no se agregó la extensión %s."
+
+msgid "Row %s: Access denied to extension %s. No action performed."
+msgstr "Fila %s: acceso denegado a la extensión %s. No se realizó ninguna acción."
+
+msgid "Invalid extension \"%s\": use digits only."
+msgstr "Extensión «%s» no válida: use solo dígitos."
+
+msgid "Invalid ring time \"%s\": use a number of seconds from 0 to 120."
+msgstr "Tiempo de timbre «%s» no válido: use un número de segundos de 0 a 120."
+
+msgid "Invalid call waiting value \"%s\": use enabled or disabled."
+msgstr "Valor de llamada en espera «%s» no válido: use enabled o disabled."
+
+msgid "Invalid pinless dialing value \"%s\": use enabled or disabled."
+msgstr "Valor de marcación sin PIN «%s» no válido: use enabled o disabled."
+
+msgid "Text in the format <b>context,exten,priority</b> that is an active dialplan destination on the system"
+msgstr "Texto con el formato <b>contexto,extensión,prioridad</b> que sea un destino activo del plan de marcado del sistema"
+
+msgid "Optional Destinations, No Answer (Extensions page)"
+msgstr "Destinos opcionales, sin respuesta (página de Extensiones)"
+
+msgid "Optional Destinations, CID Prefix (Extensions page)"
+msgstr "Destinos opcionales, prefijo del identificador de llamadas (página de Extensiones)"
+
+msgid "Optional Destinations, Busy (Extensions page)"
+msgstr "Destinos opcionales, ocupado (página de Extensiones)"
+
+msgid "Optional Destinations, Not Reachable (Extensions page)"
+msgstr "Destinos opcionales, no localizable (página de Extensiones)"
+
+msgid "generic, custom, (can leave blank)"
+msgstr "generic, custom (puede quedar en blanco)"
+
+msgid "Dictation Service"
+msgstr "Servicio de dictado"
+
+msgid "Dictation Format"
+msgstr "Formato de dictado"
+
+msgid "Email Address"
+msgstr "Dirección de correo electrónico"
+
+msgid "Language Code"
+msgstr "Código de idioma"
+
+msgid "Voicemail Password"
+msgstr "Contraseña del buzón de voz"
+
+msgid "Pager Email Address"
+msgstr "Correo electrónico del localizador"
+
+msgid "Email Attachment"
+msgstr "Adjuntar al correo electrónico"
+
+msgid "Play CID"
+msgstr "Reproducir el identificador de llamadas"
+
+msgid "Play Envelope"
+msgstr "Reproducir el sobre"
+
+msgid "Delete Vmail"
+msgstr "Borrar el mensaje de voz"
+
+msgid "VM Options"
+msgstr "Opciones del buzón de voz"
+
+msgid "VM Context"
+msgstr "Contexto del buzón de voz"
+
+msgid "checked, (leave blank to disable)"
+msgstr "checked (deje en blanco para desactivar)"
+
+msgid "VmX Locater&trade;"
+msgstr "Localizador VmX&trade;"
+
+msgid "Voicemail Instructions: Standard Voicemail prompts."
+msgstr "Instrucciones del buzón de voz: mensajes estándar del buzón de voz."
+
+msgid "Go To Operator"
+msgstr "Ir a la operadora"
+
+msgid "Press 0:"
+msgstr "Pulse 0:"
+
+msgid "Press 1:"
+msgstr "Pulse 1:"
+
+msgid "Press 2:"
+msgstr "Pulse 2:"
+
+msgid "Follow Me: (Follow Me page)"
+msgstr "Sígueme: (página Sígueme)"
+
+msgid "checked, (or leave blank)"
+msgstr "checked (o deje en blanco)"
+
+msgid "Disable: (Follow Me page)"
+msgstr "Desactivar: (página Sígueme)"
+
+msgid "Initial Ring Time: (Follow Me page)"
+msgstr "Tiempo de timbre inicial: (página Sígueme)"
+
+msgid "Ring Strategy: (Follow Me page)"
+msgstr "Estrategia de timbrado: (página Sígueme)"
+
+msgid "Ring Time (max 60 sec) (Follow Me page)"
+msgstr "Tiempo de timbre (máx. 60 s) (página Sígueme)"
+
+msgid "User's own extension"
+msgstr "Extensión del propio usuario"
+
+msgid "List of extensions (hyphen separated)"
+msgstr "Lista de extensiones (separadas por guiones)"
+
+msgid "Follow-Me List: (Follow Me page)"
+msgstr "Lista de Sígueme: (página Sígueme)"
+
+msgid "blank or 0 (means None)"
+msgstr "en blanco o 0 (ninguno)"
+
+msgid "any recording id active on system"
+msgstr "cualquier id. de grabación activa en el sistema"
+
+msgid "Announcement: (Follow Me page)"
+msgstr "Anuncio: (página Sígueme)"
+
+msgid "Ring, default, none, or any active Music On Hold class on the system"
+msgstr "Ring, default, none o cualquier clase de música en espera activa en el sistema"
+
+msgid "Play Music On Hold? (Follow Me page)"
+msgstr "¿Reproducir música en espera? (página Sígueme)"
+
+msgid "CID Name Prefix: (Follow Me page)"
+msgstr "Prefijo del nombre del identificador de llamadas: (página Sígueme)"
+
+msgid "Valid alert info text recognized by SIP phone"
+msgstr "Texto de Alert-Info válido que reconozca el teléfono SIP"
+
+msgid "Alert Info: (Follow Me page)"
+msgstr "Alert-Info: (página Sígueme)"
+
+msgid "CHECKED or (blank)"
+msgstr "CHECKED o (en blanco)"
+
+msgid "Confirm Calls: (Follow Me page)"
+msgstr "Confirmar llamadas: (página Sígueme)"
+
+msgid "blank or 0 (means Default)"
+msgstr "en blanco o 0 (predeterminado)"
+
+msgid "any recording id active on the system"
+msgstr "cualquier id. de grabación activa en el sistema"
+
+msgid "Remote Announce: (Follow Me page)"
+msgstr "Anuncio remoto: (página Sígueme)"
+
+msgid "Too-Late Announce: (Follow Me page)"
+msgstr "Anuncio de llamada tardía: (página Sígueme)"
+
+msgid "true or blank"
+msgstr "true o en blanco"
+
+msgid "Valid email address"
+msgstr "Dirección de correo electrónico válida"
+
+msgid "Fax Email"
+msgstr "Correo electrónico del fax"
+
+msgid "Queue State Detection"
+msgstr "Detección del estado en las colas"
+
+msgid "Caller Policy"
+msgstr "Política del llamante"
+
+msgid "Callee Policy"
+msgstr "Política del llamado"
