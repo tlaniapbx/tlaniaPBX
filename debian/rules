@@ -11,7 +11,8 @@ VERSION := $(shell dpkg-parsechangelog -S Version)
 # Módulos con archivos GPL-2.0-only (UL-058, decisión D3 «Mixto»): no se combinan con el framework
 # GPL-3.0-or-later; cada uno viaja en su paquete opcional tlaniapbx-module-<nombre> (guiones en lugar
 # de guiones bajos), en la misma ruta /usr/src/tlaniaPBX/<módulo>.
-OPTIONAL_MODULES := tts digium_phones
+# ttsprompts (GPL-3.0-or-later) es opcional por decisión de producto: depende del motor Piper.
+OPTIONAL_MODULES := tts digium_phones ttsprompts
 TREE := $(filter-out debian usr ci-out $(OPTIONAL_MODULES),$(wildcard *))
 optpkg = debian/tlaniapbx-module-$(subst _,-,$(1))
 

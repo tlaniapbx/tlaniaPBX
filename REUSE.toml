@@ -998,3 +998,13 @@ path = ["debian/tlaniapbx-module-digium-phones.triggers", "debian/tlaniapbx-modu
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# ---------------------------------------------------------------------------
+# Optional package of the ttsprompts module, written by Tlania; their formats
+# take no license header.
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = ["debian/tlaniapbx-module-ttsprompts.README.Debian", "debian/tlaniapbx-module-ttsprompts.triggers", "ttsprompts/module.xml"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"

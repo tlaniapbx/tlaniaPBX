@@ -51,6 +51,28 @@ check "the CodeMirror lintian override moved with tts" \
 check "CI does not install the optional packages on their own (their Depends come from tlaniapbx)" \
     'grep -q "^tlaniapbx-module-tts\b" "$top/.github/ci/noinstall" && grep -q "^tlaniapbx-module-digium-phones\b" "$top/.github/ci/noinstall"'
 
+# ttsprompts («Mensajes de voz sintetizada», GPL-3.0-or-later): opcional por decisión de producto, no por licencia.
+# Viaja en tlaniapbx-module-ttsprompts con el mismo mecanismo (fuera del árbol de tlaniapbx, disparador de
+# install_amp); el motor Piper y las voces son recomendaciones, y convive con el módulo heredado tts (S9).
+tp=tlaniapbx-module-ttsprompts
+check "$tp: binary package in debian/control, Architecture: all" '[ "$(stanza "$tp" | sed -n "s/^Architecture: //p")" = all ]'
+for d in 'tlaniapbx (= ${binary:Version})' sox; do
+    check "$tp: Depends $d" 'rel "$tp" Depends | grep -qxF "$d"'
+done
+for r in tlania-piper tlania-piper-voices-es-mx; do
+    check "$tp: Recommends $r (never Depends)" 'rel "$tp" Recommends | grep -qx "$r" && ! rel "$tp" Depends | grep -q "^$r"'
+done
+check "$tp: coexists with tlaniapbx-module-tts (no Conflicts, Replaces or Breaks)" \
+    '[ -z "$(for f in Conflicts Replaces Breaks; do rel "$tp" "$f"; done)" ]'
+check "$tp: triggers install_amp (activate-noawait tlaniapbx-install-amp)" \
+    'grep -qx "activate-noawait tlaniapbx-install-amp" "$top/debian/$tp.triggers"'
+check "debian/rules leaves ttsprompts out of the tlaniapbx tree" 'grep -qE "^OPTIONAL_MODULES :=.*\bttsprompts\b" "$top/debian/rules"'
+check "tlaniapbx Suggests $tp (never Depends or Recommends)" \
+    'rel tlaniapbx Suggests | grep -qx "$tp" && ! { rel tlaniapbx Depends; rel tlaniapbx Recommends; } | grep -q "^$tp"'
+check "CI does not install $tp on its own (its Depends come from tlaniapbx)" 'grep -q "^$tp\b" "$top/.github/ci/noinstall"'
+check "$tp: no maintainer scripts (remove keeps the module data; see debian/$tp.README.Debian)" \
+    '! ls "$top"/debian/"$tp".{preinst,postinst,prerm,postrm} >/dev/null 2>&1'
+
 # licencia de los archivos nuevos de empaquetado (sin cabecera propia): última anotación de REUSE.toml que coincide
 reuse_of() {
     python3 -I - "$top/REUSE.toml" "$1" <<'TOML'
@@ -68,7 +90,8 @@ print(hit)
 TOML
 }
 for f in debian/tlaniapbx-module-tts.triggers debian/tlaniapbx-module-digium-phones.triggers \
-         debian/tlaniapbx-module-tts.lintian-overrides; do
+         debian/tlaniapbx-module-tts.lintian-overrides debian/tlaniapbx-module-ttsprompts.triggers \
+         debian/tlaniapbx-module-ttsprompts.README.Debian ttsprompts/module.xml; do
     check "$f is GPL-3.0-or-later of Tlania in REUSE.toml" \
         '[ "$(reuse_of "$f")" = "GPL-3.0-or-later | 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>" ]'
 done
@@ -90,6 +113,21 @@ if [ -n "${TLANIA_DEB_DIR:-}" ]; then
         check "$p: every file root:root" '! dpkg-deb -c "$deb" | awk "\$2 != \"root/root\"" | grep -q .'
         check "built tlaniapbx Depends/Recommends never name $p" '! dpkg-deb -f "$main" Depends Recommends | grep -q "$p"'
     done
+    tpdeb=$TLANIA_DEB_DIR/${tp}_${ver}_all.deb
+    check "tlaniapbx.deb has nothing under /usr/src/tlaniaPBX/ttsprompts" '! list "$main" | grep -qE "^/usr/src/tlaniaPBX/ttsprompts(/|$)"'
+    check "built $tp present" '[ -f "$tpdeb" ]'
+    if [ -f "$tpdeb" ]; then
+        for f in module.xml install.php uninstall.php functions.inc.php page.ttsprompts.php lib/PiperEngine.php LICENSE; do
+            check "$tp ships /usr/src/tlaniaPBX/ttsprompts/$f" 'list "$tpdeb" | grep -qx "/usr/src/tlaniaPBX/ttsprompts/$f"'
+        done
+        check "$tp ships only ttsprompts under /usr/src/tlaniaPBX" \
+            '! list "$tpdeb" | grep "^/usr/src/tlaniaPBX/." | grep -vqE "^/usr/src/tlaniaPBX/ttsprompts(/|$)"'
+        check "$tp: every file root:root" '! dpkg-deb -c "$tpdeb" | awk "\$2 != \"root/root\"" | grep -q .'
+        check "$tp: no maintainer scripts in the built package" \
+            '! dpkg-deb -I "$tpdeb" | grep -qE "^ +[0-9]+ bytes, +[0-9]+ lines +\*? *(preinst|postinst|prerm|postrm)\b"'
+        check "$tp: README.Debian explains remove and purge" 'list "$tpdeb" | grep -qx "/usr/share/doc/$tp/README.Debian"'
+        check "built tlaniapbx Depends/Recommends never name $tp" '! dpkg-deb -f "$main" Depends Recommends | grep -q "$tp"'
+    fi
     tdeb=$TLANIA_DEB_DIR/tlaniapbx-module-tts_${ver}_all.deb
     [ -f "$tdeb" ] && check "tlaniapbx-module-tts keeps the AGI programs executable" \
         '[ "$(dpkg-deb -c "$tdeb" | awk "\$6 == \"./usr/src/tlaniaPBX/tts/agi-bin/tlania-tts.agi\" { print \$1 }")" = "-rwxr-xr-x" ]'
