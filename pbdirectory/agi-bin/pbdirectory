@@ -1,5 +1,17 @@
 #!/usr/bin/env php
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; AMI password read from amportal.conf; name keys from the first three letters, accented letters included.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2006-2014 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2006-2014 Schmooze Com Inc.
 //
@@ -160,6 +172,16 @@ function sound_file_exists($file) {
 }
 
 function string_to_digits($string) {
+	// las letras acentuadas (UTF-8, como las guarda la agenda) cuentan como su letra base en el teclado
+	static $base = array(
+		'Á'=>'A', 'À'=>'A', 'Â'=>'A', 'Ä'=>'A', 'Ã'=>'A', 'Å'=>'A', 'á'=>'a', 'à'=>'a', 'â'=>'a', 'ä'=>'a', 'ã'=>'a', 'å'=>'a',
+		'É'=>'E', 'È'=>'E', 'Ê'=>'E', 'Ë'=>'E', 'é'=>'e', 'è'=>'e', 'ê'=>'e', 'ë'=>'e',
+		'Í'=>'I', 'Ì'=>'I', 'Î'=>'I', 'Ï'=>'I', 'í'=>'i', 'ì'=>'i', 'î'=>'i', 'ï'=>'i',
+		'Ó'=>'O', 'Ò'=>'O', 'Ô'=>'O', 'Ö'=>'O', 'Õ'=>'O', 'ó'=>'o', 'ò'=>'o', 'ô'=>'o', 'ö'=>'o', 'õ'=>'o',
+		'Ú'=>'U', 'Ù'=>'U', 'Û'=>'U', 'Ü'=>'U', 'ú'=>'u', 'ù'=>'u', 'û'=>'u', 'ü'=>'u',
+		'Ñ'=>'N', 'ñ'=>'n', 'Ç'=>'C', 'ç'=>'c', 'Ý'=>'Y', 'ý'=>'y', 'ÿ'=>'y',
+	);
+	$string = strtr((string)$string, $base);
 	$out = "";
 	
 	for($i=0; $i<strlen($string); $i++) {
@@ -193,7 +215,8 @@ function string_to_digits($string) {
 			break;
 		}
 		
-		if ($i+1 == NUM_DIGITS) break;
+		// se cuentan los dígitos obtenidos, no los caracteres: signos y espacios no consumen una de las tres teclas
+		if (strlen($out) == NUM_DIGITS) break;
 	}
 	
 	return $out;
