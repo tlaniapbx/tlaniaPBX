@@ -15,15 +15,16 @@ apt remove tlaniapbx-module-ttsprompts
   Se borran solo los archivos del paquete (/usr/src/tlaniaPBX/ttsprompts).
   install_amp vuelve a ejecutarse y quita «ttsprompts» de admin.pkg_optional_mods,
   pero no desinstala el módulo de la central: la copia desplegada en la interfaz
-  web, la tabla ttsprompts, los destinos que apuntan a sus mensajes y las
-  grabaciones del sistema que generó (Grabaciones del sistema, archivos
-  ttsp-*.wav y ttsp-*.sln16 en sounds/custom) se conservan y siguen sonando en las
-  llamadas. Es reversible: al volver a instalar el paquete, install_amp actualiza
+  web, sus tablas (ttsprompts y ttsprompts_config), el archivo de la clave de
+  ElevenLabs si se configuró (/etc/asterisk/ttsprompts_elevenlabs.key, modo 0640),
+  los destinos que apuntan a sus mensajes y las grabaciones del sistema que generó
+  (Grabaciones del sistema, archivos ttsp-*.wav y ttsp-*.sln16 en sounds/custom) se
+  conservan y siguen sonando en las llamadas. Es reversible: al volver a instalar el paquete, install_amp actualiza
   y reinstala el módulo con sus datos intactos.
 
 apt purge tlaniapbx-module-ttsprompts
   Hace lo mismo que remove; el paquete no tiene scripts de mantenedor. No borra
-  la tabla ni las grabaciones, por estas razones:
+  las tablas, la clave ni las grabaciones, por estas razones:
   - las grabaciones del sistema que generó pueden estar en uso en IVR, anuncios
     u otros destinos que no dependen de este módulo;
   - un script de purga no puede contar con que MariaDB y Asterisk estén en
@@ -33,6 +34,6 @@ apt purge tlaniapbx-module-ttsprompts
     mensajes, y esa decisión corresponde al administrador.
 
 Para quitar el módulo de la central, use «Administrar módulos» (o
-module_admin uninstall ttsprompts): su desinstalación borra solo la tabla
-ttsprompts y conserva las grabaciones del sistema, que se eliminan desde
-«Grabaciones del sistema».
+module_admin uninstall ttsprompts): su desinstalación borra las tablas del
+módulo y el archivo de la clave de ElevenLabs, y conserva las grabaciones del
+sistema, que se eliminan desde «Grabaciones del sistema».
