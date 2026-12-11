@@ -413,6 +413,44 @@ function recordings_del($id) {
 	unset($fcc);	
 }
 
+/* Baja pedida en la página de Grabaciones del sistema: borra la grabación y luego los archivos que
+   solo ella usaba. recordings_del() no toca el disco: otros módulos (ttsprompts) la llaman y
+   administran sus propios archivos. */
+function recordings_delete_with_files($id) {
+	$filename = recordings_get_file((int)$id);
+	recordings_del($id);
+	recordings_delete_unused_files($filename);
+}
+
+/* Borra del disco los archivos de una grabación ya eliminada, solo si el módulo los escribió
+   (subidos o grabados: van directamente en custom/, ver el caso "recorded" de page.recordings.php)
+   y ninguna otra grabación los usa, sola o dentro de una compuesta. No se tocan los sonidos del
+   sistema, los archivos de subcarpetas de custom/ (p. ej. custom/tts/, del módulo tts) ni los
+   custom/ttsp-<16 hex> que administra el módulo ttsprompts (su caché de mensajes sintetizados). */
+function recordings_delete_unused_files($filename) {
+	global $recordings_astsnd_path;
+
+	$in_use = array();
+	foreach ((array)sql("SELECT filename FROM recordings", 'getAll', DB_FETCHMODE_ASSOC) as $row) {
+		foreach (explode('&', (string)$row['filename']) as $part) {
+			$in_use[$part] = true;
+		}
+	}
+	$formats = array("au","g723","g723sf","g729","gsm","h263","ilbc","mp3","ogg","pcm","alaw","ulaw","al","ul","mu","sln","raw","vox","WAV","wav","wav49");
+	foreach (array_unique(explode('&', (string)$filename)) as $part) {
+		if (!preg_match('#^custom/[^/]+$#', $part) || strpos($part, '..') !== false || isset($in_use[$part])
+			|| preg_match('#^custom/ttsp-[0-9a-f]{16}$#', $part)) {
+			continue;
+		}
+		foreach ($formats as $xtn) {
+			$file = $recordings_astsnd_path.$part.'.'.$xtn;
+			if (is_file($file)) {
+				@unlink($file);
+			}
+		}
+	}
+}
+
 function recordings_set_file($id, $filename) {
 	global $db;
 	// Quitar los & sobrantes al final y almacenar solo los caracteres

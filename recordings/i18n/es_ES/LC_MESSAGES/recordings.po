@@ -223,6 +223,11 @@ msgstr ""
 msgid "Remove Recording"
 msgstr "Eliminar grabación"
 
+msgid "The sound file is also deleted from the server, unless another recording uses it or it is a system sound."
+msgstr ""
+"También se borra el archivo de sonido del servidor, salvo que lo use otra "
+"grabación o sea un sonido del sistema."
+
 msgid "Note, does not delete file from computer"
 msgstr ""
 "Tenga en cuenta que el archivo no se borrará del servidor, simplemente no se "
