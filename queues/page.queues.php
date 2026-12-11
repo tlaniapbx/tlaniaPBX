@@ -331,7 +331,7 @@ if ($extdisplay != '') {
 ?>
     <tr>
         <td><a href="#" class="info"><?php echo __("Queue Password")?><span><?php echo __("You can require agents to enter a password before they can log in to this queue.<br><br>This setting is optional.") . '<br /><br />' . __("The password is only used when logging in with the legacy queueno* code. When using the toggle codes, you must use the Restrict Dynamic Agents option in conjunction with the Dynamic Members list to control access.")?></span></a></td>
-        <td><input type="text" name="password" value="<?php echo (isset($password) ? $password : ''); ?>" tabindex="<?php echo ++$tabindex;?>" class='input w100'></td>
+        <td><input type="text" name="password" value="<?php echo (isset($password) ? $password : ''); ?>" tabindex="<?php echo ++$tabindex;?>" class='input w100 confidential'></td>
     </tr>
 <?php
     }

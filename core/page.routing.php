@@ -451,7 +451,7 @@ foreach ((core_trunks_listbyid() ?: array()) as $temp) {
 
 		<tr>
 			<td><a href=# class="info"><?php echo __("Route Password")?><span><?php echo __("Optional: A route can prompt users for a password before allowing calls to progress.  This is useful for restricting calls to international destinations or 1-900 numbers.<br><br>A numerical password, or the path to an Authenticate password file can be used.<br><br>Leave this field blank to not prompt for password.")?></span></a></td>
-			<td><input type="text" class="input" name="routepass" value="<?php echo $routepass;?>" tabindex="<?php echo ++$tabindex;?>"/></td>
+			<td><input type="text" class="input confidential" name="routepass" value="<?php echo $routepass;?>" tabindex="<?php echo ++$tabindex;?>"/></td>
 		</tr>
 
 		<tr>

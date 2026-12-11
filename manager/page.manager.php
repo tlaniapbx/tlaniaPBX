@@ -1,4 +1,15 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: comments translated to Spanish; right-nav labels escaped; the manager secret is hidden until the field is focused.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $action = isset($_REQUEST['action'])?$_REQUEST['action']:'';
@@ -92,7 +103,7 @@ if ($extdisplay){
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Manager secret")?><span><?php echo __("Password for the manager.")?></span></a></td>
-        <td><input class="input w100" type="text" name="secret" value="<?php echo (isset($secret) ? manager_html_escape($secret) : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+        <td><input class="input w100 confidential" type="text" name="secret" value="<?php echo (isset($secret) ? manager_html_escape($secret) : ''); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Deny")?><span><?php echo __("If you want to deny many hosts or networks, use & char as separator.<br/><br/>Example: 192.168.1.0/255.255.255.0&10.0.0.0/255.0.0.0")?></span></a></td>

@@ -1,4 +1,16 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: the optional password is hidden until the field is focused.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 // Copyright 2022 Issabel Foundation
 //
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
@@ -180,7 +192,7 @@ if (isset($gresults)) {
 ?>
 			<tr>
 				<td><a href="#" class="info"><?php echo __("Optional Password")?><span><?php echo __('You can optionally include a password to authenticate before providing access to this group voicemail list.')?></span></a></td>
-				<td><input class='w100 input' type="text" name="password" value="<?php  echo $password ?>" tabindex="<?php echo ++$tabindex;?>">
+				<td><input class='w100 input confidential' type="text" name="password" value="<?php  echo $password ?>" tabindex="<?php echo ++$tabindex;?>">
 				</td>
 			</tr>
 

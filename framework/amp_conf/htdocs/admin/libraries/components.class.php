@@ -1,4 +1,15 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: text boxes for passwords and PINs, not only secrets, are hidden until the field is focused.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 // Esto es una variable global que usa gettabindex()
 //
 $_guielement_tabindex = 1;
@@ -710,8 +721,11 @@ class gui_textbox extends guiinput {
         $jsvalidationtest='';
         parent::__construct($elemname, $currentvalue, $prompttext, $helptext, $jsvalidation, $failvalidationmsg, $canbeempty, $jsvalidationtest);
                 $html_input_extra = '';
-                if(preg_match("/secret$/",$elemname)) {
+                // Secretos, contraseñas y PIN: texto oculto hasta enfocar el campo o pasar el ratón
+                if(preg_match("/(secret|password|pwd|pin)$/",$elemname)) {
                     $extraclass = ($extraclass<>'')?"$extraclass confidential":"confidential";
+                }
+                if(preg_match("/secret$/",$elemname)) {
                     $html_input_extra = "<p class='js-copybtn' title='".__('Copy to Clipboard')."'><i class='fa fa-clipboard fa-fw'></i></p>";
                 } 
 
