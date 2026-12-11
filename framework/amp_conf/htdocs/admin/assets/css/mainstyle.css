@@ -151,6 +151,17 @@ a.info:link, a.info:hover {
   border-radius: 5px;
 }
 
+/* UI-3: los elementos con color propio de Bulma dentro del globo (strong y b #363636, a, code) siguen el color del
+   globo; si no, en el modo oscuro de tlania3 quedaban casi invisibles sobre la superficie oscura (1.52:1) */
+.infohelp span *, a.info span * {
+  color: inherit;
+  background-color: transparent;
+}
+.infohelp span a, a.info span a {
+  color: var(--tl-link, #006847);
+  text-decoration: underline;
+}
+
 @media screen and (max-width: 500px) {
     .infohelp span, a.info span {
         width:22em;

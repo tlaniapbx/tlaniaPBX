@@ -14,9 +14,14 @@
  * - UI-3: el globo de ayuda «?» (.infohelp span) era #2779AA sobre lila #f4ecfc (4.15:1). Ahora usa el texto y
  *   la superficie del tema (--tl-text sobre --tl-surface, opaca) con valores de respaldo legibles sin el tema.
  *
- * Los colores del tema salen del paquete tlania-theme: tlania-tokens.css (claro, tema tlania) y tlania-dark.css
- * (oscuro, tema tlania3). Si el repositorio hermano no está (TLANIA_THEME_DIR o ../tlania-theme), los cálculos
- * de contraste con el tema se omiten (SKIP).
+ * - UI-3 (revisión): dentro del globo, los elementos con color propio de Bulma (strong y b #363636, a #485fc7,
+ *   code rojo sobre gris) no seguían al tema: en modo oscuro «strong» quedaba #363636 sobre #121514 (1.52:1, en
+ *   Destinos varios). Ahora heredan el color del globo y los enlaces usan --tl-link.
+ *
+ * Los colores del tema están fijados abajo ($tok) para que el contraste se calcule siempre, también en el CI. Salen
+ * del paquete tlania-theme (tlania-tokens.css, tema tlania claro; tlania-dark.css, modo oscuro de tlania3). Si el
+ * árbol del tema está a mano (TLANIA_THEME_DIR o ../tlania-theme), se comprueba además que los valores fijados
+ * sigan siendo los del tema.
  *
  * Usage: php tests/admin_help_and_table_headers_contrast_test.php   (exit 1 on any FAIL)
  */
@@ -76,13 +81,25 @@ function parse_tokens($dir)
     $dark  = preg_match('/html\[data-tl-mode="dark"\][^{]*\{(.*?)\n\}/s', file_get_contents("$dir/tlania-dark.css"), $m) ? vars($m[1]) : array();
     return array('dark' => resolve(array_merge($light, $dark)), 'light' => resolve($light));
 }
+// Valores de tlania-theme (setup/var/www/html/themes/tlania/css): tlania-tokens.css (:root) y tlania-dark.css
+// (html[data-tl-mode="dark"]), commit 61f0834 de su rama main.
+$tok = array(
+    'light' => array('--tl-primary' => '#006847', '--tl-text' => '#17212B', '--tl-surface' => '#FFFFFF', '--tl-link' => '#006847'),
+    'dark'  => array('--tl-primary' => '#007A52', '--tl-text' => '#EEF2F0', '--tl-surface' => '#121514', '--tl-link' => '#45C98E'),
+);
 $tokdir = find_theme_css();
-$tok = $tokdir ? parse_tokens($tokdir) : null;
+if ($tokdir === null) {
+    echo "SKIP: fixed token values match tlania-theme (tlania-theme not found: set TLANIA_THEME_DIR or clone ../tlania-theme)\n";
+} else {
+    $real = parse_tokens($tokdir);
+    foreach ($tok as $mode => $vals) foreach ($vals as $k => $v) {
+        check("fixed token $k [$mode] matches tlania-theme", strcasecmp($real[$mode][$k] ?? '', $v) === 0, ($real[$mode][$k] ?? 'missing').' vs '.$v);
+    }
+}
 // $fg y $bg son tokens (--tl-…) o colores fijos (#…)
 function contrast_check($label, $fg, $bg, $min = 4.5)
 {
     global $tok;
-    if ($tok === null) { echo "SKIP: $label (tlania-theme not found: set TLANIA_THEME_DIR or clone ../tlania-theme)\n"; return; }
     foreach (array('dark', 'light') as $theme) {
         $f = $fg[0] === '#' ? $fg : ($tok[$theme][$fg] ?? null);
         $b = $bg[0] === '#' ? $bg : ($tok[$theme][$bg] ?? null);
@@ -124,6 +141,19 @@ check('UI-3: fallback colours are legible without the theme (>= 4.5:1)', $fgFall
 check('UI-3: help bubble has no transparency of its own', $help !== '' && decl($help, 'opacity') === null
     && preg_match('/rgba|hsla|transparent/i', (string)$bg) === 0, (string)$bg);
 contrast_check('UI-3: help text', '--tl-text', '--tl-surface');
+// elementos hijos con color propio (Bulma): heredan el color del globo; los enlaces usan --tl-link
+$kids = rule($css, '.infohelp span *, a.info span *');
+check('UI-3: child elements of the help bubble inherit its colour', decl($kids, 'color') === 'inherit', trim($kids));
+check('UI-3: child elements of the help bubble have no background of their own', decl($kids, 'background-color') === 'transparent', trim($kids));
+$links = rule($css, '.infohelp span a, a.info span a');
+$lf = preg_match('/^var\(--tl-link,\s*(#[0-9a-fA-F]{6})\)$/', (string)decl($links, 'color'), $m) === 1 ? $m[1] : null;
+check('UI-3: links in the help bubble use the theme link colour with a fallback', $lf !== null, trim($links));
+check('UI-3: link fallback is legible on the bubble fallback (>= 4.5:1)', $lf && $bgFallback && ratio($lf, $bgFallback) >= 4.5);
+check('UI-3: links in the help bubble stay underlined', decl($links, 'text-decoration') === 'underline', trim($links));
+contrast_check('UI-3: link in help', '--tl-link', '--tl-surface');
+// Bulma pinta strong con #363636: sin la regla de herencia, en modo oscuro quedaría ilegible
+check('UI-3: Bulma strong colour would be illegible on the dark bubble (why the rule exists)', ratio('#363636', $tok['dark']['--tl-surface']) < 4.5);
+
 // comportamiento previo: el globo sigue oculto hasta pasar el ratón, flotando encima del formulario
 check('UI-3: help bubble stays hidden until hovered', decl($help, 'display') === 'none');
 check('UI-3: help bubble still floats above the form', decl($help, 'position') === 'absolute' && decl($help, 'z-index') === '1001');
