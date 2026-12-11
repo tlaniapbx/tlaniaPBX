@@ -56,6 +56,7 @@ $PAGES = array(
     'iaxsettings'   => array('page.iaxsettings.php'),
     'asteriskinfo'  => array('page.asteriskinfo.php'),
     'fax'           => array('page.fax.php', 'functions.inc.php'),
+    'ttsprompts'    => array('page.ttsprompts.php', 'functions.inc.php', 'lib/*.php'),
 );
 $amp = "$top/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po";
 /* nombres de menú que se muestran tal cual en español (nombres de producto) */
