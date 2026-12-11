@@ -40,11 +40,26 @@ $sql = "CREATE TABLE IF NOT EXISTS ttsprompts (
 	prompt_text TEXT NOT NULL,
 	cache_key CHAR(64) NOT NULL DEFAULT '',
 	recording_id INTEGER NOT NULL DEFAULT 0,
-	post_dest VARCHAR(255) NOT NULL DEFAULT ''
+	post_dest VARCHAR(255) NOT NULL DEFAULT '',
+	legacy_tts_id INTEGER NULL,
+	legacy_repoint TEXT NULL
 )";
 $check = $db->query($sql);
 if (DB::IsError($check)) {
 	die_tlaniapbx("Can not create ttsprompts table: ".$check->getMessage());
+}
+
+// Columnas de la importación del módulo anterior (tts): id del mensaje viejo de origen y el registro de
+// «Reapuntar destinos» para poder deshacerlo. Se agregan solo si faltan, sin tocar las filas existentes. La
+// instalación nunca importa mensajes: eso lo hace el administrador desde la página.
+foreach (array('legacy_tts_id' => 'INTEGER NULL', 'legacy_repoint' => 'TEXT NULL') as $column => $definition) {
+	$check = $db->getRow("SELECT $column FROM ttsprompts", DB_FETCHMODE_ASSOC);
+	if (DB::IsError($check)) {
+		$result = $db->query("ALTER TABLE ttsprompts ADD $column $definition");
+		if (DB::IsError($result)) {
+			die_tlaniapbx("Can not add column $column to ttsprompts: ".$result->getMessage());
+		}
+	}
 }
 
 // Ajustes de la página (voz y modelo predeterminados del motor en la nube). La clave de API no va aquí.

@@ -39,6 +39,7 @@ require_once __DIR__.'/lib/audio.php';
 require_once __DIR__.'/lib/PiperEngine.php';
 require_once __DIR__.'/lib/http.php';
 require_once __DIR__.'/lib/ElevenLabsEngine.php';
+require_once __DIR__.'/lib/legacy.php';
 
 if (!TtsPromptsEngines::has('piper')) {
 	TtsPromptsEngines::register('piper', function (array $settings) {
@@ -200,8 +201,12 @@ function ttsprompts_display_name($description, $exceptRid)
  * archivos nuevos, grabaciones nuevas ni filas: primero se genera el audio (o se reutiliza si la llave ya
  * existe), después se registra la grabación y al final se escribe la fila. Al editar, los archivos y la
  * grabación anteriores se quitan solo si ya nadie los usa.
+ *
+ * $legacyId (solo al crear) es el tts_id del mensaje del módulo anterior del que viene esta importación: se guarda
+ * en legacy_tts_id en la misma inserción y, si ya hay un mensaje importado de ese origen, falla con
+ * already_imported antes de generar audio.
  */
-function ttsprompts_save($id, $description, $engineId, $voice, $text, $post_dest)
+function ttsprompts_save($id, $description, $engineId, $voice, $text, $post_dest, $legacyId = null)
 {
 	$description = ttsprompts_clean_description($description);
 	if ($description === '') {
@@ -231,7 +236,7 @@ function ttsprompts_save($id, $description, $engineId, $voice, $text, $post_dest
 
 	$lock = ttsprompts_lock($settings);
 	try {
-		$id = ttsprompts_save_locked($old, $description, $engine, $voice, $text, $post_dest, $key, $settings);
+		$id = ttsprompts_save_locked($old, $description, $engine, $voice, $text, $post_dest, $key, $settings, $old ? null : $legacyId);
 	} finally {
 		ttsprompts_unlock($lock);
 	}
@@ -240,7 +245,7 @@ function ttsprompts_save($id, $description, $engineId, $voice, $text, $post_dest
 
 /* Parte de ttsprompts_save() que corre con el candado del módulo: genera o reutiliza el audio, busca la grabación
    de ese archivo antes de registrar otra y escribe la fila. */
-function ttsprompts_save_locked($old, $description, TtsPromptsEngine $engine, $voice, $text, $post_dest, $key, $settings)
+function ttsprompts_save_locked($old, $description, TtsPromptsEngine $engine, $voice, $text, $post_dest, $key, $settings, $legacyId = null)
 {
 	global $db;
 	if ($old) {
@@ -249,6 +254,10 @@ function ttsprompts_save_locked($old, $description, TtsPromptsEngine $engine, $v
 		if (!$old) {
 			throw new TtsPromptsError('not_found');
 		}
+	}
+	if ($legacyId !== null && (int)ttsprompts_db_check($db->getOne('SELECT COUNT(*) FROM ttsprompts WHERE legacy_tts_id = ?', array((int)$legacyId)))) {
+		// otra sesión ya lo importó mientras se esperaba el candado
+		throw new TtsPromptsError('already_imported', (string)$legacyId);
 	}
 	$base = ttsprompts_base_name($key);
 	$file = 'custom/'.$base;
@@ -289,7 +298,12 @@ function ttsprompts_save_locked($old, $description, TtsPromptsEngine $engine, $v
 			ttsprompts_db_check($db->query('UPDATE ttsprompts SET description = ?, engine = ?, voice = ?, prompt_text = ?, cache_key = ?, recording_id = ?, post_dest = ? WHERE id = ?', $params));
 			$id = (int)$old['id'];
 		} else {
-			ttsprompts_db_check($db->query('INSERT INTO ttsprompts (description, engine, voice, prompt_text, cache_key, recording_id, post_dest) VALUES (?, ?, ?, ?, ?, ?, ?)', $params));
+			if ($legacyId !== null) {
+				$params[] = (int)$legacyId;
+				ttsprompts_db_check($db->query('INSERT INTO ttsprompts (description, engine, voice, prompt_text, cache_key, recording_id, post_dest, legacy_tts_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', $params));
+			} else {
+				ttsprompts_db_check($db->query('INSERT INTO ttsprompts (description, engine, voice, prompt_text, cache_key, recording_id, post_dest) VALUES (?, ?, ?, ?, ?, ?, ?)', $params));
+			}
 			$id = (int)$db->insert_id();
 			if ($id <= 0) {
 				$id = (int)ttsprompts_db_check($db->getOne('SELECT MAX(id) FROM ttsprompts WHERE cache_key = ?', array($key)));
@@ -531,6 +545,24 @@ function ttsprompts_error_message(TtsPromptsError $e)
 			return __("The API key has invalid characters (spaces or line breaks are not allowed).");
 		case 'cloud_key_unwritable':
 			return __("The API key file could not be written.");
+		case 'already_imported':
+			return __("Already imported");
+		case 'import_none':
+			return __("Select at least one message to import.");
+		case 'not_imported':
+			return __("This message was not imported from the previous module.");
+		case 'legacy_missing':
+			return __("The message of the previous module no longer exists.");
+		case 'repoint_active':
+			return __("The destinations of this message were already re-pointed. Undo it first.");
+		case 'repoint_new_in_use':
+			return __("The new message is already used as a destination. Change those destinations by hand.");
+		case 'repoint_nothing':
+			return __("Nothing points to the message of the previous module that can be re-pointed automatically.");
+		case 'undo_none':
+			return __("There is no re-pointing to undo for this message.");
+		case 'undo_conflict':
+			return __("Something else now points to the new message, so the re-pointing cannot be undone automatically. Change those destinations by hand.");
 		case 'busy':
 			return __("Another message is being saved right now. Try again in a moment.");
 		case 'recordings_unavailable':

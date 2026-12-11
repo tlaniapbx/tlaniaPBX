@@ -239,3 +239,29 @@ function ttsp_database()
 	include dirname(__DIR__, 2).'/ttsprompts/install.php';
 	return $pdo;
 }
+
+/* Tablas tts y tts_engines del módulo anterior (con su install.php) y una fila por mensaje de $rows:
+   array(descripción, motor, texto, destino). Devuelve los tts_id en el mismo orden. */
+function ttsp_legacy_tables($pdo, $rows)
+{
+	global $db, $amp_conf;
+	include dirname(__DIR__, 2).'/tts/install.php';
+	$pdo->exec("INSERT INTO tts_engines (ttsengine_description, ttsengine_engine, ttsengine_cmd, ttsengine_template) VALUES ('Flite', 'flite', 'flite -t', 'es-ES')");
+	$ids = array();
+	$st = $pdo->prepare('INSERT INTO tts (tts_description, tts_engine, tts_parameters, tts_text, dest) VALUES (?, ?, NULL, ?, ?)');
+	foreach ($rows as $r) {
+		$st->execute($r);
+		$ids[] = (int)$pdo->lastInsertId();
+	}
+	return $ids;
+}
+
+/* Volcado exacto de las tablas del módulo anterior, para comparar antes y después. */
+function ttsp_legacy_dump($pdo)
+{
+	$out = '';
+	foreach (array('tts' => 'tts_id', 'tts_engines' => 'ttsengine_id') as $t => $k) {
+		$out .= $t."\n".serialize($pdo->query("SELECT * FROM $t ORDER BY $k")->fetchAll(PDO::FETCH_ASSOC))."\n";
+	}
+	return $out;
+}

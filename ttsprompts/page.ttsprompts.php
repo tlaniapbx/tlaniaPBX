@@ -31,6 +31,10 @@
  * Con view=elevenlabs muestra los «Ajustes de ElevenLabs» (clave, voz y modelo predeterminados, «Probar
  * conexión»). La clave nunca se imprime: el campo siempre llega vacío. La lista de voces de la cuenta solo se pide
  * en esos ajustes o cuando el formulario tiene elegido ElevenLabs, y nunca sin clave.
+ *
+ * Con view=import muestra «Importar mensajes del módulo anterior» (solo si la tabla del módulo tts tiene mensajes):
+ * importar los elegidos con el motor y la voz que se elijan, y por cada mensaje importado quién apunta todavía al
+ * mensaje viejo, con «Reapuntar destinos» y «Deshacer». Ninguna acción escribe en las tablas del módulo anterior.
  */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
@@ -49,7 +53,8 @@ $post_dest   = isset($_POST['post_dest'])     ? (string)$_POST['post_dest']     
 if (isset($_POST['goto0']) && is_string($_POST['goto0']) && $_POST['goto0'] !== '' && isset($_POST[$_POST['goto0']])) {
 	$post_dest = (string)$_POST[$_POST['goto0']];
 }
-$view        = isset($_REQUEST['view']) && $_REQUEST['view'] === 'elevenlabs' ? 'elevenlabs' : '';
+$view        = isset($_REQUEST['view']) && in_array($_REQUEST['view'], array('elevenlabs', 'import'), true) ? (string)$_REQUEST['view'] : '';
+$import_results = null;
 $cloud_ok    = null;
 $settingsUrl = 'config.php?display=ttsprompts&type='.urlencode((string)$type).'&view=elevenlabs';
 
@@ -92,6 +97,40 @@ switch ($action) {
 		try {
 			$count = TtsPromptsEngines::get('elevenlabs', ttsprompts_settings())->testConnection(isset($_POST['el_key']) ? trim((string)$_POST['el_key']) : '');
 			$cloud_ok = $count === null ? __("Connection to ElevenLabs works.") : sprintf(__("Connection to ElevenLabs works: the account has %s voices."), $count);
+		} catch (TtsPromptsError $e) {
+			$error = $e;
+		}
+		break;
+	case 'import':
+		$view = 'import';
+		$choice = isset($_POST['import_voice']) ? explode('|', (string)$_POST['import_voice'], 2) : array();
+		$ids = isset($_POST['legacy_ids']) && is_array($_POST['legacy_ids']) ? array_values(array_filter($_POST['legacy_ids'], 'is_string')) : array();
+		if (count($choice) !== 2 || !TtsPromptsEngines::has($choice[0])) {
+			$error = new TtsPromptsError('engine_unknown');
+		} elseif (!$ids) {
+			$error = new TtsPromptsError('import_none');
+		} else {
+			$import_results = ttsprompts_import_legacy($ids, $choice[0], $choice[1]);
+			if (in_array('imported', array_column($import_results, 'status'), true)) {
+				needreload();
+			}
+		}
+		break;
+	case 'repoint':
+	case 'repoint_undo':
+		$view = 'import';
+		try {
+			if ($action === 'repoint') {
+				ttsprompts_repoint($prompt_id);
+			} else {
+				ttsprompts_repoint_undo($prompt_id);
+			}
+			needreload();
+			$_SESSION['msg'] = base64_encode($action === 'repoint' ? __("The destinations now point to the new message.") : __("The destinations point again to the message of the previous module."));
+			$_SESSION['msgtype'] = 'success';
+			$_SESSION['msgtstamp'] = time();
+			$_REQUEST['view'] = 'import';
+			redirect_standard('view');
 		} catch (TtsPromptsError $e) {
 			$error = $e;
 		}
@@ -203,6 +242,137 @@ if ($view === 'elevenlabs' && $cloud) {
 	return;
 }
 
+/* ---------------------------------------------------------------- Importar mensajes del módulo anterior */
+if ($view === 'import') {
+	$legacy = ttsprompts_legacy_list();
+	$imported = ttsprompts_imported_map();
+	$typeUrl = 'config.php?display=ttsprompts&type='.urlencode((string)$type);
+	$cut = function ($s, $n) {
+		$s = (string)$s;
+		return function_exists('mb_strlen') && mb_strlen($s, 'UTF-8') > $n ? mb_substr($s, 0, $n, 'UTF-8').'…' : $s;
+	};
+	$usageList = function ($list) use ($h) {
+		echo "<ul>";
+		foreach ($list as $u) {
+			echo "<li>".($u['edit_url'] !== '' ? "<a href=\"".$h($u['edit_url'])."\">".$h($u['description'])."</a>" : $h($u['description']));
+			if (!$u['auto']) {
+				echo " — <strong>".$h(__("Change it by hand"))."</strong>";
+			}
+			echo "</li>";
+		}
+		echo "</ul>";
+	};
+?>
+<div class='content'>
+<div class='is-flex'><h2><?php echo $h(__("Import messages from the previous module")); ?></h2></div>
+<p><a href="<?php echo $h($typeUrl); ?>"><?php echo $h(__("Back to messages")); ?></a></p>
+<p><?php echo $h(__("Each selected message is generated again with the engine and voice you choose and saved as a new synthesized voice message, with the same destination after playback. The previous module, its messages and the destinations that point to them are not changed nor deleted.")); ?></p>
+<?php
+	$errorBox($error);
+	if ($import_results !== null) {
+		$labels = array('imported' => __("Imported"), 'skipped' => __("Already imported"), 'failed' => __("Failed"));
+		echo "<table class='table is-narrow' id='ttsprompts-import-results'>";
+		foreach ($import_results as $r) {
+			echo "<tr><td>".$h($r['description'] !== '' ? $r['description'] : '#'.$r['legacy_id'])."</td><td>".$h($labels[$r['status']]);
+			if ($r['id']) {
+				echo " — <a href=\"".$h($typeUrl.'&extdisplay='.(int)$r['id'])."\">".$h(__("Open the new message"))."</a>";
+			}
+			if ($r['error']) {
+				echo ": ".$h(ttsprompts_error_message($r['error']));
+			}
+			echo "</td></tr>";
+		}
+		echo "</table>";
+	}
+	if (!$legacy) {
+		echo "<p id='ttsprompts-import-none'>".$h(__("There are no messages from the previous module."))."</p>";
+	} else {
+		// motor y voz: «motor|voz»; de ElevenLabs solo la voz predeterminada (sin pedir la lista a la API)
+		$voiceOptions = array();
+		foreach ($engines as $id => $eng) {
+			if ($eng instanceof TtsPromptsElevenLabsEngine) {
+				if ($eng->available() === null) {
+					$voiceOptions[$id.'|'.$eng->defaultVoice()] = $eng->label().' — '.$eng->defaultVoice();
+				}
+				continue;
+			}
+			foreach ($eng->voices() as $vid => $v) {
+				$voiceOptions[$id.'|'.$vid] = $eng->label().' — '.$v['label'];
+			}
+		}
+		$selected = isset($voiceOptions['piper|es_MX-claude-high']) ? 'piper|es_MX-claude-high' : key($voiceOptions);
+		if (isset($_POST['import_voice']) && isset($voiceOptions[(string)$_POST['import_voice']])) {
+			$selected = (string)$_POST['import_voice'];
+		}
+?>
+<form name="ttsPromptsImport" id="importform" method="post">
+	<input type="hidden" name="view" value="import">
+	<table class='table is-narrow' id='ttsprompts-import'>
+	<tr><th></th><th><?php echo $h(__("Description")); ?></th><th><?php echo $h(__("Text")); ?></th><th><?php echo $h(__("Previous engine")); ?></th><th><?php echo $h(__("Destination after playback")); ?></th></tr>
+<?php foreach ($legacy as $row) {
+		$lid = (int)$row['tts_id'];
+?>
+	<tr>
+		<td><?php if (isset($imported[$lid])) {
+			echo $h(__("Already imported"))." — <a href=\"".$h($typeUrl.'&extdisplay='.(int)$imported[$lid]['id'])."\">".$h($imported[$lid]['description'])."</a>";
+		} else { ?><input type="checkbox" name="legacy_ids[]" value="<?php echo $lid; ?>"><?php } ?></td>
+		<td><?php echo $h($row['tts_description']); ?></td>
+		<td><small><?php echo $h($cut($row['tts_text'], 200)); ?></small></td>
+		<td><code><?php echo $h($row['tts_engine']); ?></code></td>
+		<td><code><?php echo $h($row['dest']); ?></code></td>
+	</tr>
+<?php } ?>
+	</table>
+	<p><?php echo $h(__("Engine and voice")); ?>:
+		<select name="import_voice" class="componentSelect">
+<?php foreach ($voiceOptions as $value => $label) { ?>
+			<option value="<?php echo $h($value); ?>"<?php echo $value === $selected ? ' selected' : ''; ?>><?php echo $h($label); ?></option>
+<?php } ?>
+		</select>
+	</p>
+	<button type="submit" class="button is-small is-rounded" name="action" value="import"><?php echo $h(__("Import selected")); ?></button>
+</form>
+<?php
+	}
+	if ($imported) {
+?>
+<h5><?php echo $h(__("Re-point destinations")); ?></h5>
+<p><?php echo $h(__("Calls keep going to the message of the previous module until the destinations that point to it are changed. «Re-point destinations» changes them to the new message and «Undo» puts them back. After either one, press «Apply Changes».")); ?></p>
+<?php
+		foreach ($imported as $lid => $irow) {
+			$moved = ttsprompts_repoint_state($irow);
+			$usage = ttsprompts_legacy_get($lid) ? ttsprompts_legacy_usage($lid) : null;
+			echo "<div class='box' id='ttsprompts-repoint-".(int)$irow['id']."'><p><strong>".$h($irow['description'])."</strong> <code>".$h(ttsprompts_legacy_dest($lid))."</code> → <code>".$h('app-ttsprompts,'.(int)$irow['id'].',1')."</code></p>";
+			if ($usage === null) {
+				echo "<p>".$h(__("The message of the previous module no longer exists."))."</p>";
+			} elseif ($usage) {
+				echo "<p>".$h(__("Still pointing to the message of the previous module:"))."</p>";
+				$usageList($usage);
+			} else {
+				echo "<p>".$h(__("Nothing points to the message of the previous module."))."</p>";
+			}
+			if ($moved) {
+				echo "<p>".$h(__("Re-pointed to the new message:"))."</p>";
+				$usageList($moved);
+			}
+			echo "<form method=\"post\"><input type=\"hidden\" name=\"view\" value=\"import\"><input type=\"hidden\" name=\"ttsprompt_id\" value=\"".(int)$irow['id']."\">";
+			if ($moved) {
+				echo "<button type=\"submit\" class=\"button is-small is-rounded\" name=\"action\" value=\"repoint_undo\">".$h(__("Undo"))."</button>";
+			} elseif ($usage && in_array(true, array_column($usage, 'auto'), true)) {
+				echo "<button type=\"submit\" class=\"button is-small is-rounded\" name=\"action\" value=\"repoint\">".$h(__("Re-point destinations"))."</button>";
+			}
+			echo "</form></div>";
+		}
+	}
+?>
+<script>
+<?php echo js_display_confirmation_toasts(); ?>
+</script>
+</div>
+<?php
+	return;
+}
+
 /* ---------------------------------------------------------------- mensajes */
 $extdisplay = ctype_digit((string)$extdisplay) ? (string)$extdisplay : '';
 $recording = null;
@@ -248,6 +418,11 @@ if ($extdisplay !== '') {
 }
 
 $errorBox($error);
+$legacyRows = ttsprompts_legacy_list();
+if ($legacyRows) {
+	echo "<div class='notification is-info is-light' id='ttsprompts-import-link'>".$h(sprintf(__("The previous Text to Speech module has %s messages."), count($legacyRows)))
+		." <a href=\"config.php?display=ttsprompts&amp;type=".$h(urlencode((string)$type))."&amp;view=import\">".$h(__("Import messages from the previous module"))."</a></div>";
+}
 ?>
 <form name="editTtsPrompt" id="mainform" method="post" onsubmit="return checkTtsPrompt(this);">
 	<input type="hidden" name="extdisplay" value="<?php echo $h($extdisplay); ?>">
