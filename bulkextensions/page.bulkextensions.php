@@ -1238,7 +1238,9 @@ if ($action == "output") {
             $output .= sprintf(__("Row %s: Access denied to extension %s. No action performed."),$k,$vars['extension'])."<br>";
         }
     } // fin del bucle while
-    print $output;
+    // dentro de .content: pbxlib.js (doready) muestra «Aplicar Cambios» solo en ese contenedor;
+    // el </div> que sigue al guion del final de la página lo cierra
+    print "<div class='content'>".$output;
 
 } else {
 
