@@ -847,7 +847,7 @@ msgstr "Kazakhstan"
 #: views/dahdi_analog_settings.php:23
 #: views/dahdi_analog_signalling_form.php:13
 msgid "Kewl Start"
-msgstr "\"Kewl Start\""
+msgstr "Kewl Start"
 
 #: views/dahdi_analog_settings.php:17
 msgid ""
@@ -2070,7 +2070,3 @@ msgstr "Ejecutar Wanpipe en modo DAHDI/DIGIUM"
 
 msgid "T1/Mode"
 msgstr "T1/Modo"
-
-#: page.dahdi.php:261
-msgid "Do you want to save the changes?"
-msgstr "¿Desea guardar los cambios?"

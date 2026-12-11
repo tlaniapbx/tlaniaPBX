@@ -24,7 +24,8 @@
  * DAHDI-08 (prueba DAHDI/FXO, VM 205): textos de la configuración DAHDI que la interfaz en español
  * mostraba en inglés o mal traducidos:
  *  - el título «Do you want to save the changes?» de las ventanas «Modificar» (assets/js/main.js, fijo en
- *    el JavaScript); ahora lo escribe page.dahdi.php con __() y main.js lo lee de ipbx.msg;
+ *    el JavaScript); desde la falla D-04 de la validación beta.1 cada ventana toma el título traducido de
+ *    su propio contenedor (tests/dahdi_dialog_texts_test.php);
  *  - «Análogo FXO Ports» (views/dahdi_analog_settings.php traducía «Analog %s» y dejaba « Ports» fijo);
  *    ahora usa el msgid completo «Analog %s Ports»;
  *  - «Canales 3 Análogos» para «Analog Channel %s» en la lista de la troncal; ahora «Canal analógico 3»;
@@ -71,13 +72,10 @@ $pot = po_entries("$root/i18n/dahdiconfig.pot");
 $js = file_get_contents("$root/assets/js/main.js");
 $page = file_get_contents("$root/page.dahdi.php");
 check('main.js has no hard-coded English save title', strpos($js, 'Do you want to save the changes?') === false);
-check('main.js takes the save title from ipbx.msg.framework.dahdisavechanges',
-	substr_count($js, 'title: ipbx.msg.framework.dahdisavechanges,') === 3);
-check('page.dahdi.php sets the save title through __()',
-	strpos($page, "ipbx.msg.framework.dahdisavechanges = <?php echo json_encode(__('Do you want to save the changes?'))?>;") !== false);
-$id = 'Do you want to save the changes?';
-check('pot has the save title', array_key_exists($id, $pot));
-check('es_ES translates the save title', ($es[$id] ?? '') === '¿Desea guardar los cambios?', $es[$id] ?? '(none)');
+check('main.js takes each Edit dialog title from its translated container',
+	substr_count($js, ".attr('title'),") === 3);
+check('page.dahdi.php gives the analog containers a translated title',
+	strpos($page, 'title="<?php echo __(\'FXO Settings\')?>"') !== false && strpos($page, 'title="<?php echo __(\'FXS Settings\')?>"') !== false);
 
 // 2. encabezado de la ventana de puertos analógicos
 $dahdi_cards = new class {
