@@ -170,7 +170,7 @@ msgid "Host"
 msgstr "Host"
 
 msgid "Hostname or IP address of the server running the MySQL database"
-msgstr "Nome host o indirizzo ip del server MySQL"
+msgstr "Nombre de host o dirección IP del servidor de MySQL"
 
 msgid "Database"
 msgstr "Database"
@@ -188,7 +188,7 @@ msgid "Password"
 msgstr "Contraseña"
 
 msgid "The password wich is needed to access the database"
-msgstr "La constraseña para conectar a la base de datos"
+msgstr "La contraseña para conectar a la base de datos"
 
 msgid "The query wich gets the result out of the database"
 msgstr "La consulta a enviar a la base de datos"
