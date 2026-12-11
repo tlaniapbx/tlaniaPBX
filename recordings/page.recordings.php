@@ -829,7 +829,7 @@ function recording_editpage($id, $num, $warn_message='') {
     </div>
 <?php
 
-    $warn_msg = __("Note, does not delete file from computer");
+    $warn_msg = __("The sound file is also deleted from the server, unless another recording uses it or it is a system sound.");
     echo form_action_bar($extdisplay,'formprompt',!$allow_delete,true,$warn_msg); 
 }
 
@@ -982,16 +982,16 @@ function recordings_display_sndfile($item, $count, $max, $astpath, $fcode) {
         $html_txt .=  "<td></td>\n";
     } else {
         $html_txt .=  "<td class='action'>";
-        $html_txt .=  "<button $hidden_state name='up$count' id='up$count' value='Move Up' class='button is-small is-link' data-tooltip='".__('Move Up')."'><span class='icon is-small'><i class='fa fa-arrow-up'></i></span></button>\n";
+        $html_txt .=  "<button $hidden_state name='up$count' id='up$count' value='".__('Move Up')."' class='button is-small is-link' data-tooltip='".__('Move Up')."'><span class='icon is-small'><i class='fa fa-arrow-up'></i></span></button>\n";
         $html_txt .=  "</td>\n";
     } if ($count > $max) {
     $html_txt .=  "<td></td>\n";
         } else {
             $html_txt .=  "<td class='action'>";
-            $html_txt .=  "<button $hidden_state name='down$count' id='down$count' value='Move Down' class='button is-small is-link' data-tooltip='".__('Move Down')."'><span class='icon is-small'><i class='fa fa-arrow-down'></i></span></button>\n";
+            $html_txt .=  "<button $hidden_state name='down$count' id='down$count' value='".__('Move Down')."' class='button is-small is-link' data-tooltip='".__('Move Down')."'><span class='icon is-small'><i class='fa fa-arrow-down'></i></span></button>\n";
             $html_txt .=  "</td>\n";
         }
-    $html_txt .=  "<td class='action'><button $hidden_state name='del$count' id='del$count' value='Delete' class='button is-small is-danger' data-tooltip='".__('Delete')."'><span class='icon is-small'><i class='fa fa-trash'></i></span></button>\n";
+    $html_txt .=  "<td class='action'><button $hidden_state name='del$count' id='del$count' value='".__('Delete')."' class='button is-small is-danger' data-tooltip='".__('Delete')."'><span class='icon is-small'><i class='fa fa-trash'></i></span></button>\n";
     $html_txt .=  "</td><td class='action'><i id='selectload$count' class='fa fa-spinner fa-spin' style='display:none;'></i></td>\n";
 
     $html_txt .=  "</tr>\n";

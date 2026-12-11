@@ -405,12 +405,42 @@ function recordings_delete_file($id, $src) {
 	
 
 function recordings_del($id) {
+	$filename = recordings_get_file((int)$id);
 	$results = sql("DELETE FROM recordings WHERE id = '".(int)$id."'");
 
 	// eliminar el feature code si existía
 	$fcc = new featurecode('recordings', 'edit-recording-'.$id);
 	$fcc->delete();
-	unset($fcc);	
+	unset($fcc);
+
+	recordings_delete_unused_files($filename);
+}
+
+/* Borra del disco los archivos de una grabación ya eliminada, solo si el módulo los escribió
+   (subidos o grabados: van directamente en custom/, ver el caso "recorded" de page.recordings.php)
+   y ninguna otra grabación los usa, sola o dentro de una compuesta. Los sonidos del sistema y los
+   archivos de subcarpetas de custom/ (p. ej. custom/tts/, del módulo tts) no se tocan. */
+function recordings_delete_unused_files($filename) {
+	global $recordings_astsnd_path;
+
+	$in_use = array();
+	foreach ((array)sql("SELECT filename FROM recordings", 'getCol', 'filename') as $other) {
+		foreach (explode('&', (string)$other) as $part) {
+			$in_use[$part] = true;
+		}
+	}
+	$formats = array("au","g723","g723sf","g729","gsm","h263","ilbc","mp3","ogg","pcm","alaw","ulaw","al","ul","mu","sln","raw","vox","WAV","wav","wav49");
+	foreach (array_unique(explode('&', (string)$filename)) as $part) {
+		if (!preg_match('#^custom/[^/]+$#', $part) || strpos($part, '..') !== false || isset($in_use[$part])) {
+			continue;
+		}
+		foreach ($formats as $xtn) {
+			$file = $recordings_astsnd_path.$part.'.'.$xtn;
+			if (is_file($file)) {
+				@unlink($file);
+			}
+		}
+	}
 }
 
 function recordings_set_file($id, $filename) {
