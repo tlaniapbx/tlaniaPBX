@@ -1610,6 +1610,7 @@ up.compiler('#action-bar', function(element,data) {
 
     $('#collapseactionmenuicon:not(.bound)').addClass('bound').on('click', toggle_action_bar);
     positionActionBar();
+    watchActionBarPage();
 
 });
 
@@ -1683,6 +1684,28 @@ $(window).on('scroll',function(event){
 $(window).on('resize',function(event){
     positionActionBar();
 });
+// UI-1: la página sigue creciendo después de compilar la barra (hojas del tema, listas que se llenan); con el alto
+// viejo, la barra quedaba bloqueada bajo el borde inferior hasta desplazar. Se recalcula al terminar la carga y
+// cuando #page cambia de alto.
+$(window).on('load', positionActionBar);
+
+// Vigila el alto de #page. Solo recalcula si el alto cambió: positionActionBar() mueve la barra, que está fuera del
+// flujo (fixed o absolute), y no cambia ese alto, así que el observador no se dispara a sí mismo. Sin ResizeObserver
+// (navegadores viejos) queda el recálculo al cargar, al desplazar y al redimensionar.
+var actionBarPageObserver = null, actionBarPageHeight = -1;
+function watchActionBarPage() {
+    var page = document.getElementById('page');
+    if (!page || typeof window.ResizeObserver !== 'function') { return; }
+    if (actionBarPageObserver) { actionBarPageObserver.disconnect(); }
+    actionBarPageHeight = -1;
+    actionBarPageObserver = new ResizeObserver(function(entries) {
+        var h = Math.round(entries[0].contentRect.height);
+        if (h === actionBarPageHeight) { return; }
+        actionBarPageHeight = h;
+        positionActionBar();
+    });
+    actionBarPageObserver.observe(page);
+}
 
 function positionActionBar(){
      if($("#action-bar").length>0){ 
