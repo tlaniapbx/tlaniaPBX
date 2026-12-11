@@ -1,3 +1,8 @@
+<?php
+// Solo con tarjetas digitales: en un equipo analógico la caja quedaba vacía (DAHDI-09).
+$digital_spans = $dahdi_cards->get_spans();
+if (!empty($digital_spans)) {
+?>
 <div class='box'>
 <h2><?php echo __('Digital Hardware')?></h2>
 <div class="table-container">
@@ -15,7 +20,7 @@
         </thead>
         <tbody>
 	<?php $ctr = 1;
-	foreach($dahdi_cards->get_spans() as $key=>$span) {
+	foreach($digital_spans as $key=>$span) {
 		$name_split = explode('/', $span['name']);
 		$devicetype = $span['devicetype'];
 		$name = "{$span['manufacturer']} - {$span['description']} [{$span['dsid']}]";
@@ -35,3 +40,4 @@
 </table>
 </div>
 </div>
+<?php } ?>
