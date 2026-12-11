@@ -62,6 +62,24 @@ class modgettext {
 	static function push_textdomain($d) {}
 	static function pop_textdomain() {}
 }
+/* Doble de la API de ajustes del marco: registra cada define_conf_setting() y, como el real con un ajuste nuevo,
+   pone su valor en $amp_conf si aún no estaba. */
+define('CONF_TYPE_BOOL', 'bool');
+define('CONF_TYPE_TEXT', 'text');
+define('CONF_TYPE_DIR', 'dir');
+define('CONF_TYPE_INT', 'int');
+define('CONF_TYPE_SELECT', 'select');
+class tlaniapbx_conf {
+	public static $defined = array();
+	static function &create() { static $o = null; if ($o === null) { $o = new tlaniapbx_conf(); } return $o; }
+	function define_conf_setting($keyword, $vars, $commit = false) {
+		global $amp_conf;
+		self::$defined[$keyword] = $vars + array('commit' => $commit);
+		if (!isset($amp_conf[$keyword])) {
+			$amp_conf[$keyword] = $vars['value'];
+		}
+	}
+}
 class featurecode {
 	function __construct($m, $f) {}
 	function delete() {}

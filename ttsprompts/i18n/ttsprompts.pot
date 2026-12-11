@@ -391,3 +391,33 @@ msgstr ""
 
 msgid "Undo"
 msgstr ""
+
+msgid "Piper program"
+msgstr ""
+
+msgid "Full path of the Piper program used by the local engine of Synthesized Voice Messages."
+msgstr ""
+
+msgid "Piper voices directory"
+msgstr ""
+
+msgid "Directory with the Piper voices (.onnx files and their .onnx.json) offered by Synthesized Voice Messages."
+msgstr ""
+
+msgid "sox program"
+msgstr ""
+
+msgid "Full path of the sox program that converts the synthesized audio to the formats Asterisk plays."
+msgstr ""
+
+msgid "Synthesis time limit"
+msgstr ""
+
+msgid "Maximum seconds that generating one message may take (voice engine and each conversion) before it is stopped."
+msgstr ""
+
+msgid "The Piper program, its voices directory, the sox program and the time limit are changed in %s, section \"%s\"."
+msgstr ""
+
+msgid "Advanced Settings"
+msgstr ""

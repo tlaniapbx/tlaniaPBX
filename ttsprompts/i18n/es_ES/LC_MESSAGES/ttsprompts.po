@@ -392,3 +392,33 @@ msgstr "Este mensaje no se importó del módulo anterior."
 
 msgid "Undo"
 msgstr "Deshacer"
+
+msgid "Piper program"
+msgstr "Programa Piper"
+
+msgid "Full path of the Piper program used by the local engine of Synthesized Voice Messages."
+msgstr "Ruta completa del programa Piper que usa el motor local de Mensajes de voz sintetizada."
+
+msgid "Piper voices directory"
+msgstr "Directorio de voces de Piper"
+
+msgid "Directory with the Piper voices (.onnx files and their .onnx.json) offered by Synthesized Voice Messages."
+msgstr "Directorio con las voces de Piper (archivos .onnx y su .onnx.json) que ofrece Mensajes de voz sintetizada."
+
+msgid "sox program"
+msgstr "Programa sox"
+
+msgid "Full path of the sox program that converts the synthesized audio to the formats Asterisk plays."
+msgstr "Ruta completa del programa sox que convierte el audio sintetizado a los formatos que reproduce Asterisk."
+
+msgid "Synthesis time limit"
+msgstr "Tiempo máximo de síntesis"
+
+msgid "Maximum seconds that generating one message may take (voice engine and each conversion) before it is stopped."
+msgstr "Segundos que puede tardar como máximo la generación de un mensaje (motor de voz y cada conversión) antes de detenerla."
+
+msgid "The Piper program, its voices directory, the sox program and the time limit are changed in %s, section \"%s\"."
+msgstr "El programa Piper, su directorio de voces, el programa sox y el tiempo máximo se cambian en %s, sección «%s»."
+
+msgid "Advanced Settings"
+msgstr "Configuración avanzada"
