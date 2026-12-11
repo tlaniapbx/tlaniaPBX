@@ -63,7 +63,7 @@ if($action == '' && $extdisplay == ''){
 	$def_dir = directory_get_default_dir();
 	echo '<h2 id="title">' . __('Directory') . '</h2>';
 	echo '<br /><br /><input type="button" value="' . __('Add a new Directory') . '" id="new_dir"/>';
-	echo '<form action="' . $_SERVER['REQUEST_URI'] . '" method="post">';
+	echo '<form action="' . htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8') . '" method="post">';
 	echo '<br /><br /><h5>' . __('Directory Options') . '</h5><hr class="dirhr">';
 	echo '<a href="javascript:void(null)" class="info">' . __('Default Directory') . '<span style="left: -18px; display: none; ">';
 	echo __('When checked, this becomes the default directory and replaces any other directory as the default directory. This has the effect of exposing entries for this directory into the Extension/User page');

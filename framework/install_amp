@@ -559,7 +559,7 @@ function install_modules() {
     } else {
         // O una instalación nueva
 
-        $base_modules = array('framework','core','recordings','timeconditions','announcement','asterisk-cli','asteriskinfo','blacklist','callback','callforward','callrecording','callwaiting','cdr','cidlookup','conferences','customappsreg','customcontexts','dashboard','daynight','disa','donotdisturb','dynamicfeatures','dynroute','extensionsettings','featurecodeadmin','findmefollow','iaxsettings','ivr','languages','logfiles','manager','managersettings','miscapps','miscdests','music','outroutemsg','paging','parking','pinsets','queueprio','queues','ringgroups','setcid','sipsettings','tts','voicemail','weakpasswords','writequeuelog','printextensions','extensionsettings','trunkbalance','dialplaninjection','vmblast','hotelwakeup','bosssecretary','phonebook','speeddial','infoservices','backup','bulkextensions','bulkdids');
+        $base_modules = array('framework','core','recordings','timeconditions','announcement','asterisk-cli','asteriskinfo','blacklist','callback','callforward','callrecording','callwaiting','cdr','cidlookup','conferences','customappsreg','customcontexts','dashboard','daynight','disa','donotdisturb','dynamicfeatures','dynroute','extensionsettings','featurecodeadmin','findmefollow','iaxsettings','ivr','languages','logfiles','manager','managersettings','miscapps','miscdests','music','outroutemsg','paging','parking','pinsets','queueprio','queues','ringgroups','setcid','sipsettings','voicemail','weakpasswords','writequeuelog','printextensions','extensionsettings','trunkbalance','dialplaninjection','vmblast','hotelwakeup','bosssecretary','phonebook','speeddial','infoservices','backup','bulkextensions','bulkdids');
     }
 
     // módulos que el paquete agregó después de las listas de arriba: cada lote una vez, para
@@ -570,9 +570,15 @@ function install_modules() {
         $added_done = false;
     }
     list($added_modules, $added_batch) = install_pending_added_modules($added_done);
-    $base_modules = array_values(array_unique(array_merge($base_modules, $added_modules)));
-
     $SOURCEDIR = dirname(__FILE__)."/../";
+    // módulos de los paquetes opcionales (tlaniapbx-module-*): una vez mientras el paquete está presente
+    $optional_done = $db->getOne("SELECT value FROM admin WHERE variable = 'pkg_optional_mods'");
+    if (DB::IsError($optional_done)) {
+        $optional_done = false;
+    }
+    list($optional_modules, $optional_record) = install_pending_optional_modules($SOURCEDIR, $optional_done);
+    $base_modules = array_values(array_unique(array_merge($base_modules, $added_modules, $optional_modules)));
+
 
     // los módulos empaquetados se copian al web root como
     // el usuario asterisk (recursive_copy, amp_mkdir: install_file_ops) ...
@@ -608,6 +614,12 @@ function install_modules() {
         $r = $db->query("REPLACE INTO admin (variable, value) VALUES ('pkg_modules_batch', ?)", array((string)$added_batch));
         if (DB::IsError($r)) {
             install_error("could not record pkg_modules_batch: ".$r->getMessage());
+        }
+    }
+    if (!$dryrun && $optional_record !== (string)$optional_done) {
+        $r = $db->query("REPLACE INTO admin (variable, value) VALUES ('pkg_optional_mods', ?)", array($optional_record));
+        if (DB::IsError($r)) {
+            install_error("could not record pkg_optional_mods: ".$r->getMessage());
         }
     }
 

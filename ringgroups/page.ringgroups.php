@@ -1,4 +1,17 @@
 <?php 
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: an extension list line holding more than one number is rejected with a notice.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
+ * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 //  $Id: page.ringgroups.php 1124 2006-03-13 21:39:16Z rcourtna $ 
 //  License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //  Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
@@ -35,7 +48,10 @@ if (isset($_REQUEST['goto0']) && isset($_REQUEST[$_REQUEST['goto0']])) {
     $goto = '';
 }
 
+$grplist_invalid = array();
 if (isset($_REQUEST["grplist"])) {
+    // R2-05: una línea con más de un número («7103-7104») ya no se une en silencio
+    $grplist_invalid = ringgroups_grplist_invalid_lines($_REQUEST["grplist"]);
     $grplist = explode("\n",$_REQUEST["grplist"]);
 
     if (!$grplist) {
@@ -65,6 +81,8 @@ if(isset($_POST['action'])){
     //verificar si la extensión está dentro del rango de este usuario
     if (isset($account) && !checkRange($account)){
         echo "<script>javascript:alert('". __("Warning! Extension")." ".$account." ".__("is not allowed for your account").".');</script>";
+    } elseif (($action == 'addGRP' || $action == 'edtGRP') && count($grplist_invalid)) {
+        echo "<script>javascript:alert(".json_encode(sprintf(__("Each line of the extension list must hold a single extension or number (digits, optionally ending in #): %s"), implode(', ', $grplist_invalid)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE).");</script>";
     } else {
         //agregar grupo
         if ($action == 'addGRP') {
@@ -503,6 +521,7 @@ function insertExten() {
 function checkGRP(theForm) {
     var msgInvalidGrpNum = "<?php echo __('Invalid Group Number specified'); ?>";
     var msgInvalidExtList = "<?php echo __('Please enter an extension list.'); ?>";
+    var msgInvalidExtLine = <?php echo json_encode(__('Each line of the extension list must hold a single extension or number (digits, optionally ending in #): %s'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); ?>;
     var msgInvalidTime = "<?php echo __('Invalid time specified'); ?>";
     var msgInvalidGrpTimeRange = "<?php echo __('Time must be between 1 and 300 seconds'); ?>";
     var msgInvalidDescription = "<?php echo __('Please enter a valid Group Description'); ?>";
@@ -530,6 +549,15 @@ function checkGRP(theForm) {
 
     if (isEmpty(theForm.grplist.value))
         return warnInvalid(theForm.grplist, msgInvalidExtList);
+
+    // una extensión o número por línea: dígitos (y *), con # opcional al final (ringgroups_grplist_invalid_lines)
+    var grplistLineRe = /^[0-9*]+#?$/;
+    var grplistLines = theForm.grplist.value.split(/\r?\n/);
+    for (var i = 0; i < grplistLines.length; i++) {
+        var grplistLine = $.trim(grplistLines[i]);
+        if (grplistLine !== '' && !grplistLineRe.test(grplistLine))
+            return warnInvalid(theForm.grplist, msgInvalidExtLine.replace('%s', grplistLine));
+    }
 
     if (!theForm.fixedcid.disabled) {
         fixedcid = $.trim(theForm.fixedcid.value);

@@ -1,4 +1,16 @@
 <?php /* $Id: page.customcontextsadmin.php $ */
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: the class list shows the factory class descriptions translated.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 //
 //This program is free software; you can redistribute it and/or
@@ -22,7 +34,8 @@ $dispnum = 'customcontextsadmin'; //usado para el switch en config.php
 $contexts = customcontexts_getcontextslist();
 $rnavitems=array();
 foreach($contexts as $idx=>$context) {
-   $rnavitems[]=array($context[0],htmlspecialchars((string)$context[1], ENT_QUOTES, 'UTF-8'),'');
+   // las clases de fábrica se guardan en inglés al instalar; se muestran traducidas
+   $rnavitems[]=array($context[0],htmlspecialchars(customcontexts_description_label($context[1]), ENT_QUOTES, 'UTF-8'),'');
 }
 drawListMenu($rnavitems, $type, $display, $extdisplay);
 echo "<div class='content'>";

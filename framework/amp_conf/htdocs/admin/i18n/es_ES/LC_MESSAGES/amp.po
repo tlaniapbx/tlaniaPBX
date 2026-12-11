@@ -494,7 +494,7 @@ msgstr ""
 msgid ""
 "An unknown error occurred repositioning routes, refresh your browser to see "
 "the current correct route positions"
-msgstr "Se produjo un error desconocido al reposicionar las rutas. Actualiza tu navegador para ver la posición actual correcta de la ruta."
+msgstr "Se produjo un error desconocido al reposicionar las rutas. Actualice su navegador para ver la posición actual correcta de la ruta."
 
 msgid "Any DID"
 msgstr "Cualquier DID"
@@ -514,9 +514,9 @@ msgid ""
 "PBX. It is used to send update and security notifications when they are "
 "detected."
 msgstr ""
-"Está seguro que no quiere especificar una direccion de correo donde "
-"recibir notificaciones sobre actualizaciones y seguridad? El email "
-"nunca será transmitido fuera de la PBX."
+"¿Está seguro de que no desea indicar una dirección de correo para "
+"recibir los avisos de actualizaciones y de seguridad? Esta dirección "
+"nunca sale de la PBX."
 
 msgid ""
 "Are you sure you want to disable automatic update notifications? This could "
@@ -524,9 +524,9 @@ msgid ""
 "update notifications will NOT automatically install them but will make sure "
 "you are informed as soon as they are available."
 msgstr ""
-"Está seguro que quiere desacxtivar notificaciones sobre actualizaciones automáticas? "
-"Est puede dejar a su sistema en riesgo. Activando estas notificaciones NO realizará "
-"dichas actualizaciones de forma automática, solo se le serán notificadas."
+"¿Está seguro de que desea desactivar los avisos automáticos de actualizaciones? "
+"Esto puede dejar su sistema expuesto a vulnerabilidades graves. Activar los avisos NO "
+"instala las actualizaciones: solo le informa en cuanto están disponibles."
 
 msgid "Are you sure you want to disable this trunk in all routes it is used?"
 msgstr ""
@@ -740,7 +740,7 @@ msgid "Cannot write SIP registrations"
 msgstr "No se pudo escribir las registraciones SIP"
 
 msgid "ChanSpy"
-msgstr ""
+msgstr "ChanSpy"
 
 msgid "Change Log for version %s"
 msgstr "Lista de cambios para la versión %s"
@@ -1043,7 +1043,7 @@ msgid "Default Asterisk Manager Password Used"
 msgstr "Contraseña por defecto de Asterisk Manager en uso"
 
 msgid "Asterisk Manager Password"
-msgstr "Contaseña Asterisk Manager"
+msgstr "Contraseña de Asterisk Manager"
 
 msgid "Password for accessing the Asterisk Manager Interface (AMI), this will be automatically updated in manager.conf."
 msgstr "Contraseña a utilizar para acceder al Asterisk Manager (AMI), esta se actualizará automáticamente en manager.conf."
@@ -1098,7 +1098,7 @@ msgid "Whether to enable HTTPS support for the Asterisk HTTP interface. Default 
 msgstr "Si desea activar soporte HTTPS en el mini servidor web. Por defecto se encuentra inactivo."
 
 msgid "Whether Asterisk should serve static content from http-static (HTML pages, CSS, javascript, etc.). Default is no."
-msgstr "Si Asterisk debe servir contenido estátido de la carpeta http-static (páginas HTML, CSS, javascript, etc). Por defecto se encuentra desactivado."
+msgstr "Si Asterisk debe servir contenido estático de la carpeta http-static (páginas HTML, CSS, javascript, etc). Por defecto se encuentra desactivado."
 
 msgid "Whether the Asterisk HTTP interface is enabled or not. This is for Asterisk, it is not directly related for TlaniaPBX usage and the value of this setting is irrelevant for accessing core TlaniaPBX settings. Default is no."
 msgstr "Si la interfaz HTTP de Asterisk debe activarse o no. Esto es exclusivo de Asterisk, no está relacionado con el acceso a TlaniaPBX que se sirve desde el servidor web instalado, no el de Asterisk. Por defecto se encuentra desactivado."
@@ -1384,7 +1384,7 @@ msgid "Edit:"
 msgstr "Modificar:"
 
 msgid "Email"
-msgstr ""
+msgstr "Correo electrónico"
 
 msgid "Emaill addresses dont match"
 msgstr "La dirección de correo electrónico no coincide"
@@ -1842,7 +1842,7 @@ msgid "IAX transfer capabilities, see the Asterisk documentation for details."
 msgstr "Capacidad de transferencia IAX, revise la documentación de Asterisk para más detalles."
 
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 msgid ""
 "IP Address range to allow access to, in the form of network/netmask. This "
@@ -2022,7 +2022,7 @@ msgid "HTTP Prefix"
 msgstr "Prefijo HTTP"
 
 msgid "HTTPS Bind Address/Port"
-msgstr "Direción IP/Puerto para HTTPS"
+msgstr "Dirección IP/puerto para HTTPS"
 
 msgid "Private key file"
 msgstr "Archivo de Llave Privada"
@@ -2031,7 +2031,7 @@ msgid "Full path to private key file for HTTPS. If empty, default is to look int
 msgstr "Ruta completa de la llave privada para usar para HTTPS. Si se deja en blanco, se buscará la misma dentro del archivo de certificado."
 
 msgid "Full path to certificate file for HTTPS."
-msgstr "Ruta copleta del archivo de certificado para HTTPS."
+msgstr "Ruta completa del archivo de certificado para HTTPS."
 
 msgid "Internal Name: %s"
 msgstr "Nombre Interno: %s"
@@ -2172,7 +2172,7 @@ msgid "Low Memory Limit"
 msgstr "Limite de memoria bajo"
 
 msgid "Magic Quotes GPC"
-msgstr ""
+msgstr "Magic Quotes GPC"
 
 msgid ""
 "Mailbox for this device. This should not be changed unless you know what you "
@@ -2505,11 +2505,12 @@ msgid ""
 "it's CID</li><li>Forwarded call CIDs (CF, Follow Me, Ring Groups, etc)</"
 "li><li>Extension/User CIDs if checked</li></ul>"
 msgstr ""
-"CallerID opcional de la ruta. Si se configura, este valor sobreescribirá cualquier "
-"otro CID especificado excepto:<ul><li>CID de EMERGENCIA de extensión/dispositivo si la ruta  "
-"se marca como EMERGENCIA</li><li>CID del troncal si el torncal se configura para forzar su "
-"propio CID</li><li>CID de llamada desviada (Desvío, Sígueme, Grupos de Timbrado, etc)</"
-"li><li>CID de Extensión/Usuario si se marca</li></ul>"
+"CallerID opcional de la ruta. Si se configura, este valor reemplaza a cualquier "
+"otro CID, excepto:<ul><li>el CID de EMERGENCIA de la extensión o del dispositivo, si la "
+"ruta está marcada como ruta de EMERGENCIA</li><li>el CID de la troncal, si la troncal está "
+"configurada para forzar su propio CID</li><li>el CID de una llamada desviada (Desvío, "
+"Sígueme, Grupos de Timbrado, etc.)</li><li>el CID de la extensión o del usuario, salvo que "
+"marque «Anular Extensión»</li></ul>"
 
 
 msgid ""
@@ -2802,7 +2803,7 @@ msgid "Publisher: %s"
 msgstr "Editor: %s"
 
 msgid "Put caller on hold forever"
-msgstr "Poner al llamante es espera por siempre"
+msgstr "Poner al llamante en espera por siempre"
 
 msgid "RFC 2833"
 msgstr "RFC 2833"
@@ -3228,6 +3229,9 @@ msgstr "La clave debe tener al menos seis caractéres de largo."
 msgid "The secret must contain at least two numbers and two letters."
 msgstr "La clave debe tener al menos dos números y dos letras"
 
+msgid "The secret is weak: use at least six characters, including at least two numbers and two letters."
+msgstr "La contraseña es débil: use al menos seis caracteres, con al menos dos números y dos letras."
+
 msgid ""
 "The section you requested does not exist or you do not have access to it."
 msgstr "La sección que ha solicitado no existe o no tiene acceso a ella."
@@ -3423,7 +3427,7 @@ msgid "Toll-free"
 msgstr "Gratuitas"
 
 msgid "Trace Back"
-msgstr ""
+msgstr "Rastreo de la pila"
 
 msgid "True"
 msgstr "Verdadero"
@@ -3780,7 +3784,7 @@ msgid "Yes"
 msgstr "Sí"
 
 msgid "Yes (SRTP only)"
-msgstr "Si (sólo SRTP)"
+msgstr "Sí (sólo SRTP)"
 
 msgid ""
 "You appear to be using a converted DID in the form of zapchanNN that was "
@@ -3871,7 +3875,7 @@ msgid ""
 "You have magic_quotes_gpc enabled in your php.ini, http or .htaccess file "
 "which will cause errors in some modules. TlaniaPBX expects this to be off and "
 "runs under that assumption"
-msgstr ""
+msgstr "Tiene magic_quotes_gpc habilitado en su php.ini, en la configuración HTTP o en el archivo .htaccess, lo que provocará errores en algunos módulos. TlaniaPBX espera que esté deshabilitado y funciona con esa suposición"
 
 msgid ""
 "You have not entered a Secret for this device, although this is possible it "
@@ -4337,6 +4341,9 @@ msgstr "No presente"
 msgid "ok"
 msgstr "ok"
 
+msgid "OK"
+msgstr "Aceptar"
+
 msgid "ok moved"
 msgstr "ok movido"
 
@@ -4502,7 +4509,7 @@ msgid "Expiration"
 msgstr "Expiración"
 
 msgid "Qualify Frequency"
-msgstr "Frecunecia Qualify"
+msgstr "Frecuencia Qualify"
 
 msgid "Symmetric RTP"
 msgstr "RTP Simétrico"
@@ -4553,13 +4560,13 @@ msgid "PJSIP Advanced Settings"
 msgstr "Configuración PJSIP Avanzada"
 
 msgid "From Domain"
-msgstr "Dominio From"
+msgstr "Dominio de origen"
 
 msgid "Authentication"
 msgstr "Autenticación"
 
 msgid "From User"
-msgstr "Usuario From"
+msgstr "Usuario de origen"
 
 msgid "Context"
 msgstr "Contexto"
@@ -4889,7 +4896,7 @@ msgid "Please select a file"
 msgstr "Por favor elija un archivo"
 
 msgid "Symlink Conflict Resolved"
-msgstr "Se ha resuelto un conflicto con enláces simbólicos"
+msgstr "Se ha resuelto un conflicto con enlaces simbólicos"
 
 msgid "retrieve_conf resolved a symlink with %s<br>This is a notice to let you know that the original file was moved to %s, there is nothing more you need to do"
 msgstr "retrieve_conf resolvió un symlink con %s<br>Esta notificación es para informarle que El archivo original fue movido a %s, no hay nada que usted deba hacer"
@@ -5018,7 +5025,7 @@ msgid "Remove mailbox Setting when no Voicemail"
 msgstr "Eliminar la configuración del buzón cuando no hay correo de voz"
 
 msgid "If set to true, any fixed device associated with a user that has no voicemail configured will have the ""mailbox="" setting removed in the generated technology configuration file such as sip_additional.conf. This will not affect the value in the GUI."
-msgstr "Si se establece en verdadero, cualquier dispositivo fijo asociado con un usuario que no tenga configurado el correo de voz tendrá la configuración ""mailboxu003d"" eliminada en el archivo de configuración de tecnología generado, como sip_additional.conf. Esto no afectará el valor en el interfaz gráfica de usuario."
+msgstr "Si se establece en verdadero, cualquier dispositivo fijo asociado con un usuario que no tenga configurado el correo de voz tendrá la configuración ""mailbox="" eliminada en el archivo de configuración de tecnología generado, como sip_additional.conf. Esto no afectará el valor en el interfaz gráfica de usuario."
 
 msgid "Post Call Recording Script"
 msgstr "Script post grabación de llamada"
@@ -5030,13 +5037,13 @@ msgid "Disable Module Admin Caching"
 msgstr "Deshabilitar el almacenamiento en caché del administrador del módulo"
 
 msgid "Module Admin caches a copy of the online XML document that describes what is available on the server. Subsequent online update checks will use the cached information if it is less than 5 minutes old. To bypass the cache and force it to go to the server each time, set this to True. This should normally be false but can be helpful during testing."
-msgstr "Module Admin almacena en caché una copia del documento XML en línea que describe lo que está disponible en el servidor. Las comprobaciones posteriores de actualizaciones en línea utilizarán la información almacenada en caché si tiene menos de 5 minutos. Para omitir el caché y forzarlo a ir a la servidor cada vez, configúrelo en Verdadero. Esto normalmente debería ser falso, pero puede ser útil durante la prueba."
+msgstr "El administrador de módulos guarda en caché una copia del documento XML en línea que describe lo que hay disponible en el servidor. Las comprobaciones de actualizaciones posteriores usan la información en caché si tiene menos de 5 minutos. Para omitir la caché y consultar el servidor cada vez, active esta opción. Normalmente debe estar desactivada, pero puede ser útil durante las pruebas."
 
 msgid "POST_RELOAD Script"
 msgstr "Script post recarga"
 
 msgid "Automatically execute a script after applying changes in the AMP admin. Set POST_RELOAD to the script you wish to execute after applying changes. If POST_RELOAD_DEBUG=true, you will see the output of the script in the web page."
-msgstr "Ejecutar automáticamente una secuencia de comandos después de aplicar los cambios en el administrador de AMP. Establezca POST_RELOAD en la secuencia de comandos que desea ejecutar después de aplicar los cambios. Si POST_RELOAD_DEBUGu003dtrue, verá el resultado de la secuencia de comandos en la página web."
+msgstr "Ejecutar automáticamente una secuencia de comandos después de aplicar los cambios en el administrador de AMP. Establezca POST_RELOAD en la secuencia de comandos que desea ejecutar después de aplicar los cambios. Si POST_RELOAD_DEBUG=true, verá el resultado de la secuencia de comandos en la página web."
 
 msgid "PRE_RELOAD Script"
 msgstr "Script pre recarga"
@@ -5075,13 +5082,13 @@ msgid "Default setting for SIP, DAHDi (and Zap) pickupgroup. Pickupgroups(s) tha
 msgstr "Configuración predeterminada para el grupo de captura SIP, DAHDi (y Zap). Los grupos de captura desde los que el dispositivo puede capturar llamadas pueden ser uno o más grupos, por ejemplo, '1,3-5' estaría en los grupos 1,3,4 5. No es necesario que el dispositivo esté en un grupo para poder recibir llamadas de ese grupo. Consulte la documentación de Asterisk para obtener más detalles."
 
 msgid "SIP and IAX qualify"
-msgstr "Qualify SIP e IAX"
+msgstr "Comprobación (qualify) de SIP e IAX"
 
 msgid "Default setting for SIP and IAX qualify. Whether to send periodic OPTIONS messages (for SIP) or otherwise monitor the channel, and at what point to consider the channel unavailable. A value of 'yes' is equivalent to 2000, time in msec. Can help to keep NAT holes open with SIP but not dependable for remote client firewalls. See Asterisk documentation for details."
 msgstr "Configuración predeterminada para qualify SIP e IAX. Activa o no el envío de mensajes de OPCIONES periódicos (para SIP) util para monitorear el canal, y determina en qué punto considerar que el canal no está disponible. Un valor de 'sí' es equivalente a 2000, tiempo en milisegundos. Puede ayudar a mantener abiertos los agujeros de NAT con SIP, pero no es confiable para los firewalls de clientes remotos. Consulte la documentación de Asterisk para obtener más detalles."
 
 msgid "SIP canrenivite (directmedia)"
-msgstr "SIP canrenivite (directmedia)"
+msgstr "Reinvitación SIP (canreinvite/directmedia)"
 
 msgid "Default setting for SIP canreinvite (same as directmedia). See Asterisk documentation for details."
 msgstr "Configuración predeterminada para SIP canreinvite (igual que directmedia). Consulte la documentación de Asterisk para obtener más detalles."
@@ -5090,7 +5097,7 @@ msgid "SIP encryption"
 msgstr "Cifrado SIP"
 
 msgid "Default setting for SIP encryption. Whether to offer SRTP encrypted media (and only SRTP encrypted media) on outgoing calls to a peer. Calls will fail with HANGUPCAUSE=58 if the peer does not support SRTP. See Asterisk documentation for details."
-msgstr "Configuración predeterminada para el cifrado SIP. Si ofrecer medios cifrados con SRTP (y solo medios cifrados con SRTP) en llamadas salientes a un par. Las llamadas fallarán con HANGUPCAUSEu003d58 si el par no es compatible con SRTP. Consulte la documentación de Asterisk para obtener más detalles."
+msgstr "Configuración predeterminada para el cifrado SIP. Si ofrecer medios cifrados con SRTP (y solo medios cifrados con SRTP) en llamadas salientes a un par. Las llamadas fallarán con HANGUPCAUSE=58 si el par no es compatible con SRTP. Consulte la documentación de Asterisk para obtener más detalles."
 
 msgid "SIP nat"
 msgstr "SIP nat"
@@ -5207,7 +5214,7 @@ msgid "If this value is set to true, then calls going out your outbound routes t
 msgstr "Si este valor se establece en verdadero, entonces las llamadas que salen de sus rutas de salida que se originan fuera de su PBX y que posteriormente se reenviaron a través de un desvío de llamadas, un grupo de timbre, sígueme u otros medios, tendrán un encabezado de desvío SIP agregado a la llamada con el DID entrante original, suponiendo que haya un DID disponible. Esto es útil con algunos operadores que pueden requerirlo en determinadas circunstancias."
 
 msgid "If true, Core will not statically generate hints, but instead make a call to the AMPBIN php script, and generate_hints.php through an Asterisk #exec call. This requires asterisk.conf to be configured with <b>execincludes=yes<b> set in the [options] section."
-msgstr "Si es verdadero, Core no generará sugerencias estáticamente, sino que realizará una llamada al script php de AMPBIN y generar_hints.php a través de una llamada Asterisk #exec. Esto requiere que asterisk.conf esté configurado con <b>execincludesu003dyes< b> establecido en la sección [opciones]."
+msgstr "Si es verdadero, Core no generará sugerencias estáticamente, sino que realizará una llamada al script php de AMPBIN y generar_hints.php a través de una llamada Asterisk #exec. Esto requiere que asterisk.conf esté configurado con <b>execincludes=yes</b> establecido en la sección [opciones]."
 
 msgid "Enable call waiting by default when an extension is created (Default is yes). Set to <b>no</b> to if you do not want phones to be commissioned with call waiting already enabled. The user would then be required to dial the CW feature code (*70 default) to enable their phone. Most installations should leave this alone. It allows multi-line phones to receive multiple calls on their line appearances."
 msgstr "Habilite la llamada en espera de forma predeterminada cuando se crea una extensión (el valor predeterminado es sí). Establézcalo en <b>no</b> si no desea que los teléfonos se pongan en servicio con la llamada en espera ya habilitada. Entonces se solicitará al usuario para marcar el código de función CW (*70 predeterminado) para habilitar su teléfono. La mayoría de las instalaciones deberían dejar esto solo. Permite que los teléfonos multilínea reciban múltiples llamadas en sus apariciones de línea."
@@ -5252,7 +5259,7 @@ msgid "Choose the country tonezone that you would like Asterisk to use when crea
 msgstr "Elija la zona de tonos del país que Asterisk usará para generar los tonos telefónicos estándar, como invitación a marcar, timbre, ocupado, congestión, etc. Tlania PBX usa 'mx' (México) de forma predeterminada. Para usar los tonos de Estados Unidos, abra Configuración avanzada, elija 'us' (United States / North America) u otro país en Tonos de indicación de país, guarde y pulse Aplicar Cambios."
 
 msgid "Asterisk TRANSFER_CONTEXT Variable"
-msgstr "Asterisk TRANSFER_CONTEXT Variable"
+msgstr "Variable TRANSFER_CONTEXT de Asterisk"
 
 msgid "This is the Asterisk Channel Variable TRANSFER_CONTEXT. In general it should NOT be changed unless you really know what you are doing. It is used to do create slightly different 'views' when a call is being transfered. An example is hiding the paging groups so a call isn't accidentally transfered into a page."
 msgstr "Esta es la variable de canal Asterisk TRANSFER_CONTEXT. En general, NO debe cambiarse a menos que realmente sepa lo que está haciendo. Se usa para crear 'vistas' ligeramente diferentes cuando se transfiere una llamada. Un ejemplo es ocultar la paginación grupos para que una llamada no se transfiera accidentalmente a una página."
@@ -5384,7 +5391,7 @@ msgid "Precede browser title with the server name."
 msgstr "Preceda al título del navegador el nombre del servidor."
 
 msgid "Show Language setting on menu . Defaults = false"
-msgstr "Mostrar configuración de idioma en el menú. Valores predeterminados u003d falso"
+msgstr "Mostrar la selección de idioma en el menú. Valor predeterminado = falso"
 
 msgid "When set to true, the system will check for a tlaniapbx_menu.conf file amongst the normal configuraiton files and if found, it will be used to define and remap the menu tabs and contents. See the template supplied with TlaniaPBX for details on how to do this."
 msgstr "Cuando se establece en verdadero, el sistema buscará un archivo tlaniapbx_menu.conf entre los archivos de configuración normales y, si lo encuentra, se utilizará para definir y reasignar las pestañas y el contenido del menú. Consulte la plantilla suministrada con TlaniaPBX para obtener detalles sobre cómo para hacer esto."
@@ -5582,7 +5589,7 @@ msgid "header.php view. This should never be changed except for very advanced la
 msgstr "vista de encabezado.php. Esto nunca debe cambiarse excepto para cambios de diseño muy avanzados"
 
 msgid "tlaniapbx.php view. This should never be changed except for very advanced layout changes."
-msgstr "vista isabelpbx.php. Esto nunca debe cambiarse excepto para cambios de diseño muy avanzados."
+msgstr "vista tlaniapbx.php. Esto nunca debe cambiarse excepto para cambios de diseño muy avanzados."
 
 msgid "View: tlaniapbx_admin.php"
 msgstr "Vista: tlaniapbx_admin.php"
@@ -5624,7 +5631,7 @@ msgid "View: menuitem_disabled.php"
 msgstr "Vista: menuitem_disabled.php"
 
 msgid "menuitem_disabled.php view. This should never be changed except for very advanced layout changes."
-msgstr "menuitem_disabled.php view. Esto nunca debe cambiarse excepto para cambios de diseño muy avanzados."
+msgstr "Vista menuitem_disabled.php. Nunca debe cambiarse, salvo para cambios muy avanzados del diseño."
 
 msgid "View: noaccess.php"
 msgstr "Vista: noaccess.php"
@@ -5697,6 +5704,72 @@ msgstr "Ruta para tar"
 
 msgid "The path to rm as auto-determined by the system. Overwrite as necessary."
 msgstr "La ruta a rm determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "The path to asterisk as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a asterisk determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "The path to cp as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a cp determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "Path for file"
+msgstr "Ruta para file"
+
+msgid "The path to file as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a file determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "The path to grep as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a grep determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "Path for gs"
+msgstr "Ruta para gs"
+
+msgid "The path to gs as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a gs determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "The path to mysqldump as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a mysqldump determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "Path for ps"
+msgstr "Ruta para ps"
+
+msgid "The path to ps as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a ps determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "Path for scp"
+msgstr "Ruta para scp"
+
+msgid "The path to scp as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a scp determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "Path for ssh"
+msgstr "Ruta para ssh"
+
+msgid "The path to ssh as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a ssh determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "The path to tail as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a tail determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "The path to tar as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a tar determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "Path for tiff2pdf"
+msgstr "Ruta para tiff2pdf"
+
+msgid "The path to tiff2pdf as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a tiff2pdf determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "Path for tiffinfo"
+msgstr "Ruta para tiffinfo"
+
+msgid "The path to tiffinfo as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a tiffinfo determinada automáticamente por el sistema. Sobrescribir según sea necesario."
+
+msgid "Path for wc"
+msgstr "Ruta para wc"
+
+msgid "The path to wc as auto-determined by the system. Overwrite as necessary."
+msgstr "La ruta a wc determinada automáticamente por el sistema. Sobrescribir según sea necesario."
 
 msgid "Aggresively Check for Duplicate Extensions"
 msgstr "Comprobar agresivamente si hay extensiones duplicadas"
@@ -5777,7 +5850,7 @@ msgid "Defaults to 077 allowing only the asterisk user to have any permission on
 msgstr "El valor predeterminado es 077, lo que permite que solo el usuario de asterisk tenga algún permiso en los archivos de VM. Si se establece en algo como 007, permitiría que el grupo tenga permisos. Esto se puede usar si configura apache para un usuario diferente que asterisk, de modo que el usuario de apache puede tener acceso para leer/escribir/eliminar los archivos del correo de voz. Si se modifican, es posible que algunas de las estructuras del directorio del correo de voz deban cambiarse manualmente."
 
 msgid "TlaniaPBX Web Address"
-msgstr "Dirección web de IsabelPBX"
+msgstr "Dirección web de TlaniaPBX"
 
 msgid "This is the address of your Web Server. It is mostly obsolete and derived when not supplied and will be phased out, but there are still some areas expecting a variable to be set and if you are using it this will migrate your value."
 msgstr "Esta es la dirección de su servidor web. Es en su mayoría obsoleto y derivado cuando no se proporciona y se eliminará gradualmente, pero todavía hay algunas áreas que esperan que se establezca una variable y, si la está utilizando, esto migrará su valor. "
@@ -5960,7 +6033,7 @@ msgid "TlaniaPBX settings could not be fetched and no backup config file found!"
 msgstr "No se pudieron recuperar las configuraciones de TlaniaPBX!"
 
 msgid "Have you installed TlaniaPBX?"
-msgstr "Ha instalado TlaniaPBX?"
+msgstr "¿Ha instalado TlaniaPBX?"
 
 msgid "TlaniaPBX config file not found!"
 msgstr "No se encontró el archivo de configuración de TlaniaPBX!"
@@ -6197,10 +6270,10 @@ msgid "Incoming only"
 msgstr "Solo entrante"
 
 msgid "dtls"
-msgstr "dtls"
+msgstr "DTLS-SRTP"
 
 msgid "sdes"
-msgstr "sdes"
+msgstr "SDES-SRTP"
 
 msgid "Allow subscribe"
 msgstr "Permitir suscripción"
@@ -6237,3 +6310,341 @@ msgstr " - Puerto:"
 
 msgid "Unsupported: chan_sip is not available on this Asterisk, so this SIP device cannot register or receive calls. Create a PJSIP device instead; this device's stored settings are kept."
 msgstr "No compatible: chan_sip no está disponible en este Asterisk, por lo que este dispositivo SIP no puede registrarse ni recibir llamadas. Cree un dispositivo PJSIP en su lugar; la configuración guardada de este dispositivo se conserva."
+
+msgid "TlaniaPBX Localization Updates"
+msgstr "Actualizaciones de traducción de TlaniaPBX"
+
+# Configuración avanzada: opciones de las listas (core/page.advancedsettings.php)
+msgid "yes, except behind NAT"
+msgstr "sí, salvo detrás de NAT"
+
+msgid "use UPDATE"
+msgstr "con UPDATE"
+
+msgid "never"
+msgstr "nunca"
+
+msgid "route only"
+msgstr "solo enrutar"
+
+msgid "disabled"
+msgstr "desactivada"
+
+msgid "intercom"
+msgstr "intercomunicador"
+
+msgid "caller"
+msgstr "quien llama"
+
+msgid "callee"
+msgstr "quien recibe"
+
+msgid "extensions"
+msgstr "extensiones"
+
+msgid "devices and users"
+msgstr "dispositivos y usuarios"
+
+msgid "file"
+msgstr "archivo"
+
+msgid "database"
+msgstr "base de datos"
+
+msgid "no authentication"
+msgstr "sin autenticación"
+
+msgid "web server"
+msgstr "servidor web"
+
+msgid "off"
+msgstr "apagado"
+
+# Etiquetas de las opciones de dispositivo de Extensiones (clave de la opción, core/functions.inc.php)
+msgid "accountcode"
+msgstr "Código de cuenta"
+
+msgid "allow"
+msgstr "Códecs permitidos"
+
+msgid "allow_subscribe"
+msgstr "Permitir suscripciones"
+
+msgid "authenticate_qualify"
+msgstr "Autenticar el sondeo (qualify)"
+
+msgid "avpf"
+msgstr "Perfil AVPF"
+
+msgid "busycount"
+msgstr "Conteo de tono de ocupado"
+
+msgid "busydetect"
+msgstr "Detección de tono de ocupado"
+
+msgid "callgroup"
+msgstr "Grupo de llamada"
+
+msgid "callprogress"
+msgstr "Progreso de llamada"
+
+msgid "canreinvite"
+msgstr "Permitir reinvitación (canreinvite)"
+
+msgid "channel"
+msgstr "Canal"
+
+msgid "context"
+msgstr "Contexto"
+
+msgid "deny"
+msgstr "Denegar"
+
+msgid "dial"
+msgstr "Cadena de marcado"
+
+msgid "direct_media"
+msgstr "Medios directos"
+
+msgid "disallow"
+msgstr "Códecs no permitidos"
+
+msgid "dtls_ca_file"
+msgstr "Archivo de CA de DTLS"
+
+msgid "dtls_cert_file"
+msgstr "Archivo de certificado DTLS"
+
+msgid "dtlscertfile"
+msgstr "Archivo de certificado DTLS"
+
+msgid "dtlsenable"
+msgstr "Habilitar DTLS"
+
+msgid "dtls_private_key"
+msgstr "Llave privada DTLS"
+
+msgid "dtlsprivatekey"
+msgstr "Llave privada DTLS"
+
+msgid "dtls_setup"
+msgstr "Negociación DTLS (setup)"
+
+msgid "dtlssetup"
+msgstr "Negociación DTLS (setup)"
+
+msgid "dtls_verify"
+msgstr "Verificación DTLS"
+
+msgid "dtlsverify"
+msgstr "Verificación DTLS"
+
+msgid "dtmfmode"
+msgstr "Modo DTMF"
+
+msgid "echocancel"
+msgstr "Cancelación de eco"
+
+msgid "echocancelwhenbridged"
+msgstr "Cancelación de eco al puentear"
+
+msgid "echotraining"
+msgstr "Entrenamiento de eco"
+
+msgid "encryption"
+msgstr "Cifrado"
+
+msgid "force_avp"
+msgstr "Forzar AVP"
+
+msgid "group"
+msgstr "Grupo"
+
+msgid "host"
+msgstr "Host"
+
+msgid "ice_support"
+msgstr "Soporte ICE"
+
+msgid "icesupport"
+msgstr "Soporte ICE"
+
+msgid "immediate"
+msgstr "Modo inmediato"
+
+msgid "insecure"
+msgstr "Inseguro (insecure)"
+
+msgid "mailbox"
+msgstr "Buzón"
+
+msgid "max_contacts"
+msgstr "Máximo de contactos"
+
+msgid "media_encryption"
+msgstr "Cifrado de medios"
+
+msgid "media_use_received_transport"
+msgstr "Usar el transporte recibido para los medios"
+
+msgid "message_context"
+msgstr "Contexto de mensajes"
+
+msgid "nat"
+msgstr "NAT"
+
+msgid "outbound_proxy"
+msgstr "Proxy de salida"
+
+msgid "permit"
+msgstr "Permitir"
+
+msgid "pickupgroup"
+msgstr "Grupo de captura"
+
+msgid "port"
+msgstr "Puerto"
+
+msgid "qualify"
+msgstr "Sondeo de disponibilidad (qualify)"
+
+msgid "qualifyfreq"
+msgstr "Frecuencia del sondeo"
+
+msgid "qualify_timeout"
+msgstr "Tiempo límite del sondeo"
+
+msgid "remove_existing"
+msgstr "Reemplazar contactos existentes"
+
+msgid "requirecalltoken"
+msgstr "Requerir token de llamada"
+
+msgid "rtcp_mux"
+msgstr "Multiplexación RTCP"
+
+msgid "secret"
+msgstr "Contraseña"
+
+msgid "sendrpid"
+msgstr "Enviar RPID"
+
+msgid "signalling"
+msgstr "Señalización"
+
+msgid "stir_shaken"
+msgstr "STIR/SHAKEN"
+
+msgid "subscribe_context"
+msgstr "Contexto de suscripción"
+
+msgid "transfer"
+msgstr "Transferencia"
+
+msgid "transport"
+msgstr "Transporte"
+
+msgid "trustrpid"
+msgstr "Confiar en RPID"
+
+msgid "type"
+msgstr "Tipo"
+
+msgid "use_avpf"
+msgstr "Usar AVPF"
+
+msgid "vmexten"
+msgstr "Extensión del buzón de voz"
+
+msgid "Crypt key used by this recordings module when accessing the recording files. Change from the default of \"moufdsuu3nma0\" if desired."
+msgstr "Clave de cifrado que usa el módulo de grabaciones para acceder a los archivos de grabación. Si lo desea, cambie el valor predeterminado \"moufdsuu3nma0\"."
+
+msgid "The From: field for emails when using the user management email feature."
+msgstr "Campo «De:» de los correos que envía la función de correo de la administración de usuarios."
+
+msgid "The route was not saved:"
+msgstr "La ruta no se guardó:"
+
+msgid "Add at least one dial pattern to the route."
+msgstr "Agregue al menos un patrón de marcado a la ruta."
+
+msgid "Select at least one trunk for the route."
+msgstr "Seleccione al menos una troncal para la ruta."
+
+msgid "Address and port to bind to for HTTPS. Default is 127.0.0.1:8089"
+msgstr "Dirección y puerto en los que escucha HTTPS. El valor predeterminado es 0.0.0.0:8089"
+
+msgid "Asterisk Manager"
+msgstr "Administrador de Asterisk (AMI)"
+
+msgid "Asterisk Manager Host"
+msgstr "Servidor del Administrador de Asterisk"
+
+msgid "Hostname for the Asterisk Manager"
+msgstr "Nombre del servidor del Administrador de Asterisk (AMI)"
+
+msgid "Asterisk Manager Port"
+msgstr "Puerto del Administrador de Asterisk"
+
+msgid "Port for the Asterisk Manager"
+msgstr "Puerto del Administrador de Asterisk (AMI)"
+
+msgid "Asterisk Manager Proxy Port"
+msgstr "Puerto del proxy del Administrador de Asterisk"
+
+msgid "Optional port for an Asterisk Manager Proxy"
+msgstr "Puerto opcional de un proxy del Administrador de Asterisk (AMI)"
+
+msgid "Asterisk Manager Write Timeout"
+msgstr "Tiempo de espera de escritura del Administrador de Asterisk"
+
+msgid "Timeout, im ms, for write timeouts for cases where Asterisk disconnects frequently"
+msgstr "Tiempo de espera de escritura, en milisegundos, para los casos en que Asterisk se desconecta con frecuencia"
+
+msgid "AMPLOCALBIN Dir for retrieve_conf"
+msgstr "Directorio AMPLOCALBIN para retrieve_conf"
+
+msgid "If this directory is defined, retrieve_conf will check for a file called <i>retrieve_conf_post_custom</i> and if that file exists, it will be included after other processing thus having full access to the current environment for additional customization."
+msgstr "Si este directorio está definido, retrieve_conf buscará en él un archivo llamado <i>retrieve_conf_post_custom</i> y, si existe, lo incluirá al final del procesamiento, con acceso completo al entorno actual para personalizaciones adicionales."
+
+msgid "If set to true, any fixed device associated with a user that has no voicemail configured will have the \"mailbox=\" setting removed in the generated technology configuration file such as sip_additional.conf. This will not affect the value in the GUI."
+msgstr "Si se activa, a todo dispositivo fijo asociado a un usuario sin buzón de voz configurado se le quita el parámetro \"mailbox=\" en el archivo de configuración de la tecnología que se genera, como sip_additional.conf. No cambia el valor que muestra la interfaz."
+
+msgid "The asterisk application to use for conferencing. If only one is compiled into asterisk, TlaniaPBX will auto detect and change this value if set wrong. The app_confbridge application is considered \"experimental\" with known issues and does not work on Asterisk 10 where it was completely rewritten and changed from the version on 1.6 and 1.8."
+msgstr "Aplicación de Asterisk que se usa para las conferencias. Si Asterisk solo tiene compilada una de ellas, TlaniaPBX la detecta y corrige este valor si es incorrecto. La aplicación app_confbridge se consideraba \"experimental\", con problemas conocidos, y no funciona en Asterisk 10, donde se reescribió por completo respecto a las versiones 1.6 y 1.8."
+
+msgid "Asterisk data Dir"
+msgstr "Directorio de datos de Asterisk"
+
+msgid "This is the default directory for Asterisks data files."
+msgstr "Directorio predeterminado de los archivos de datos de Asterisk."
+
+msgid "Flash Operator Panel"
+msgstr "Panel del Operador"
+
+msgid "Internal Use"
+msgstr "Uso interno"
+
+msgid "Module repository URL(s), comma separated. Empty (default): Module Admin does not check online, modules are updated with apt."
+msgstr "URL de los repositorios de módulos, separadas por comas. Vacío (predeterminado): la Administración de módulos no consulta en línea y los módulos se actualizan con apt."
+
+msgid "STUN/IP detection server"
+msgstr "Servidor STUN/de detección de IP"
+
+msgid "HTTP(S) URL of a service that answers with the public IP address of this server (plain text or HTML). Used by Auto Configure in SIP/PJSIP Settings and by 'tlaniapbx_engine externalip'. Empty (default): no automatic detection, enter the external IP address by hand."
+msgstr "URL HTTP(S) de un servicio que responde con la dirección IP pública de este servidor (texto plano o HTML). La usan la configuración automática de Ajustes SIP/PJSIP y 'tlaniapbx_engine externalip'. Vacío (predeterminado): no hay detección automática; escriba a mano la dirección IP externa."
+
+msgid "Vosk ASR"
+msgstr "Reconocimiento de voz Vosk (ASR)"
+
+msgid "Under Migration"
+msgstr "En migración"
+
+msgid "This setting is being migrated and will be initialized by its module install script on upgrade."
+msgstr "Este ajuste se está migrando; el script de instalación de su módulo lo inicializará durante la actualización."
+
+msgid "General Language Setting for Web Admin"
+msgstr "Idioma general de la interfaz web de administración"
+
+msgid "User Management Module"
+msgstr "Módulo de administración de usuarios"

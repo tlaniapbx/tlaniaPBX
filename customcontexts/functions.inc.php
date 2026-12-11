@@ -31,6 +31,64 @@ function customcontexts_getmodulevalue($id) {
     }
 }
 
+// Texto que se muestra para una descripción guardada (include o contexto). Las de fábrica se
+// guardan en inglés o con el nombre del include; se traducen solo con el catálogo de
+// customcontexts, así que una descripción escrita por el administrador se muestra tal cual.
+// $include distingue los includes que el plan de marcado siembra con la misma descripción:
+// ringgroups agrega «ext-group» (marcar el número del grupo) y «grps» (las llamadas a cada
+// miembro cuando el grupo pide confirmar la llamada) con el mismo comentario «Ring Groups».
+function customcontexts_description_label($stored, $include = null) {
+    $stored = (string)$stored;
+    if ($stored === '') {
+        return '';
+    }
+    if ($include === 'grps' && ($stored === 'Ring Groups' || $stored === _dgettext('ringgroups', 'Ring Groups'))) {
+        return _dgettext('customcontexts', 'Ring Groups (call confirmation)');
+    }
+    return _dgettext('customcontexts', $stored);
+}
+
+// Valor que se guarda de un campo de descripción: si el administrador no lo cambió (llega la
+// traducción que se le mostró), se conserva el valor guardado en lugar del texto traducido.
+function customcontexts_description_submitted($submitted, $stored, $include = null) {
+    if ($stored !== null && (string)$submitted === customcontexts_description_label($stored, $include)) {
+        return (string)$stored;
+    }
+    return $submitted;
+}
+
+// Regla de las descripciones (clase e includes). Solo se guardan en la base de datos y se
+// muestran en las páginas del módulo; no llegan al plan de marcado. Se admite cualquier texto
+// (letras con acento, números, espacios, guiones, puntuación) excepto vacío, comillas, barra
+// invertida, < y >, que romperían la consulta SQL o el HTML donde se muestran.
+function customcontexts_description_jsvalidation() {
+    return 'isWhitespace() || /[\'"\\\\<>\\x00-\\x1f]/.test()';
+}
+
+function customcontexts_description_errmsg() {
+    return __('Description may not be left blank and may not contain quotes, backslashes or the < and > signs');
+}
+
+function customcontexts_description_valid($text) {
+    $text = (string)$text;
+    return trim($text) !== '' && !preg_match('/[\'"\\\\<>\x00-\x1f]/', $text);
+}
+
+// Comprueba la descripción de la clase y las de sus includes; si alguna no es válida deja el
+// mensaje para la página y devuelve false (no se guarda nada).
+function customcontexts_descriptions_ok($description, $includes = array()) {
+    $all = array_merge(array($description), is_array($includes) ? array_values($includes) : array());
+    foreach ($all as $text) {
+        if (!is_string($text) || !customcontexts_description_valid($text)) {
+            $_SESSION['msg'] = base64_encode(customcontexts_description_errmsg());
+            $_SESSION['msgtype'] = 'error';
+            $_SESSION['msgtstamp'] = time();
+            return false;
+        }
+    }
+    return true;
+}
+
 //usado para obtener información del módulo
 function customcontexts_setmodulevalue($id,$value) {
     global $db;
@@ -444,8 +502,9 @@ global $currentcomponent;
 //este es el trabajo pesado de mostrar la página admin
 function customcontexts_customcontextsadmin_configpageload() {
     global $currentcomponent;
-    $contexterr = 'Class may not be left blank and must contain only letters, numbers and a few select characters!';
-    $descerr = 'Description must be alpha-numeric, and may not be left blank';
+    $contexterr = __('Class may not be left blank and must contain only letters, numbers and a few select characters!');
+    $descerr = customcontexts_description_errmsg();
+    $descrule = customcontexts_description_jsvalidation();
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     $action= isset($_REQUEST['action'])?$_REQUEST['action']:null;
     if ($action == 'del') {
@@ -459,11 +518,11 @@ function customcontexts_customcontextsadmin_configpageload() {
         if (!$extdisplay) {
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Add Class"), false), 0);
             $currentcomponent->addguielem('Class', new gui_textbox('extdisplay', '', __('Class'), $info, 'isWhitespace() || !isFilename()', $contexterr, false), 3);
-            $currentcomponent->addguielem('Class', new gui_textbox('description', '', __('Description'), sprintf(__('This will display as a heading for the available includes on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))), '!isAlphanumeric() || isWhitespace()', $descerr, false), 3);
+            $currentcomponent->addguielem('Class', new gui_textbox('description', '', __('Description'), sprintf(__('This will display as a heading for the available includes on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))), $descrule, $descerr, false), 3);
         }    else {
             $savedcontext = customcontexts_customcontextsadmin_get($extdisplay);
             $context = $savedcontext[0];
-            $description = $savedcontext[1];
+            $description = customcontexts_description_label($savedcontext[1]);   // las clases de fábrica se guardan en inglés al instalar
             $locked = $savedcontext[2];
             $currentcomponent->addguielem('_top', new gui_hidden('extdisplay', $extdisplay));
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Edit Class").": $description", false), 0);
@@ -475,13 +534,13 @@ function customcontexts_customcontextsadmin_configpageload() {
                 $currentcomponent->disableDelete();
                 $currentcomponent->addguielem('_top', new gui_label('del', sprintf(__("Class %s cannot be removed"),$context), true, 'has-background-warning'), 0);
             }
-            $currentcomponent->addguielem('Class', new gui_textbox('description', $description, __('Description'), sprintf(__('This will display as a heading for the available includes on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))), '!isAlphanumeric() || isWhitespace()', $descerr, false), 3);
+            $currentcomponent->addguielem('Class', new gui_textbox('description', $description, __('Description'), sprintf(__('This will display as a heading for the available includes on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))), $descrule, $descerr, false), 3);
             $inclist = customcontexts_getincludeslist($extdisplay);
             foreach ($inclist as $val) {
                 if ($val[2] > 0) {
-                    $currentcomponent->addguielem('Includes Descriptions', new gui_textbox('includes['.$val[0].']', $val[1], '<font color="red"><strong>'.$val[0].'</strong></font>', sprintf(__('This will display as the name of the include on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))).'<BR><font color="red"><strong>'.__('NOTE: This include should have a description denoting the fact that allowing it may allow another ENTIRE context!').'</strong></font>', '!isAlphanumeric() || isWhitespace()', $descerr, false), 3);
+                    $currentcomponent->addguielem('Includes Descriptions', new gui_textbox('includes['.$val[0].']', customcontexts_description_label($val[1], $val[0]), '<font color="red"><strong>'.$val[0].'</strong></font>', sprintf(__('This will display as the name of the include on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))).'<BR><font color="red"><strong>'.__('NOTE: This include should have a description denoting the fact that allowing it may allow another ENTIRE context!').'</strong></font>', $descrule, $descerr, false), 3);
                 } else {
-                    $currentcomponent->addguielem('Includes Descriptions', new gui_textbox('includes['.$val[0].']', $val[1], $val[0], sprintf(__('This will display as the name of the include on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))), '!isAlphanumeric() || isWhitespace()', $descerr, false), 3);
+                    $currentcomponent->addguielem('Includes Descriptions', new gui_textbox('includes['.$val[0].']', customcontexts_description_label($val[1], $val[0]), $val[0], sprintf(__('This will display as the name of the include on the %s page'),__(customcontexts_getmodulevalue('moduledisplayname'))), $descrule, $descerr, false), 3);
                 }
 
             }
@@ -498,6 +557,9 @@ function customcontexts_customcontextsadmin_configprocess() {
 
     switch ($action) {
     case 'add':
+        if (!customcontexts_descriptions_ok($description)) {
+            return;
+        }
         customcontexts_customcontextsadmin_add($context,$description);
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
         $_SESSION['msgtype']='success';
@@ -505,8 +567,13 @@ function customcontexts_customcontextsadmin_configprocess() {
         redirect_standard();
     break;
     case 'edit':
-        customcontexts_customcontextsadmin_edit($context,$description);
         $includes = isset($_REQUEST['includes'])?$_REQUEST['includes']:null;
+        if (!customcontexts_descriptions_ok($description, $includes)) {
+            return;
+        }
+        $saved = customcontexts_customcontextsadmin_get($context);
+        $description = customcontexts_description_submitted($description, $saved[1]);
+        customcontexts_customcontextsadmin_edit($context,$description);
         customcontexts_customcontextsadmin_editincludes($context,$includes);
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
         $_SESSION['msgtype']='success';
@@ -566,11 +633,28 @@ function customcontexts_customcontextsadmin_edit($context,$description) {
 //editar los includes de un solo contexto de admin
 function customcontexts_customcontextsadmin_editincludes($context,$includes) {
     global $db;
-    $sql = "delete from customcontexts_includes_list  where context = '$context'";
-    $db->query($sql);
+    // descripciones guardadas, para no reemplazarlas por su traducción si no cambiaron
+    $old = array();
+    $rows = $db->getAll("select include, description from customcontexts_includes_list where context = '$context'");
+    if (!DB::IsError($rows) && is_array($rows)) {
+        foreach ($rows as $row) {
+            $old[$row[0]] = $row[1];
+        }
+    }
+    // solo se toca la descripción: borrar y reinsertar la fila dejaba en 0 las columnas sort y
+    // missing, y el orden del plan de marcado se perdía hasta el siguiente «Aplicar Cambios»
+    foreach (array_keys($old) as $key) {
+        if (!array_key_exists($key, $includes)) {
+            $db->query("delete from customcontexts_includes_list where context = '$context' and include = '$key'");
+        }
+    }
     foreach ($includes as $key=>$val) {
-        $sql = "insert into customcontexts_includes_list (context, include, description) values ('$context','$key','$val')";
-        $db->query($sql);
+        $val = customcontexts_description_submitted($val, isset($old[$key]) ? $old[$key] : null, $key);
+        if (!array_key_exists($key, $old)) {
+            $db->query("insert into customcontexts_includes_list (context, include, description) values ('$context','$key','$val')");
+        } elseif ($val !== $old[$key]) {
+            $db->query("update customcontexts_includes_list set description = '$val' where context = '$context' and include = '$key'");
+        }
     }
     needreload();
 }
@@ -607,8 +691,8 @@ function customcontexts_customcontexts_configpageinit($dispnum) {
 //renderizar realmente la página de contextos personalizados
 function customcontexts_customcontexts_configpageload() {
 global $currentcomponent;
-    $contexterr = 'Class may not be left blank and must contain only letters, numbers and a few select characters!';
-    $descerr = 'Description must be alpha-numeric, and may not be left blank';
+    $contexterr = __('Class may not be left blank and must contain only letters, numbers and a few select characters!');
+    $descerr = customcontexts_description_errmsg();
     $extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
     $action= isset($_REQUEST['action'])?$_REQUEST['action']:null;
     $showsort = isset($_REQUEST['showsort'])?$_REQUEST['showsort']:null;
@@ -623,12 +707,12 @@ global $currentcomponent;
         //$query = ($_SERVER['QUERY_STRING'])?$_SERVER['QUERY_STRING']:'type=setup&display=customcontexts&extdisplay='.$extdisplay;
         $query = 'type=setup&display=customcontexts&extdisplay='.$extdisplay;
         $delURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=del';
-        $dupURL = $_SERVER['PHP_SELF'].'?'.$query.'&action=dup';
+        $dupURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'.$query.'&action=dup';
         $info = __('Class of service name. It will be available in your dialplan. These classes of service can be used as a context for a device/extension to allow them limited access to your dialplan.');
         if (!$extdisplay) {
             $currentcomponent->addguielem('_top', new gui_pageheading('title', __("Add Class"), false), 0);
             $currentcomponent->addguielem('Class', new gui_textbox('extdisplay', '', __('Class'), $info, 'isWhitespace() || !isFilename()', $contexterr, false), 3);
-            $currentcomponent->addguielem('Class', new gui_textbox('description', '', __('Description'), __('This will display as the name of this class of service.'), '!isAlphanumeric() || isWhitespace()', $descerr, false), 3);
+            $currentcomponent->addguielem('Class', new gui_textbox('description', '', __('Description'), __('This will display as the name of this class of service.'), customcontexts_description_jsvalidation(), $descerr, false), 3);
         }    else {
             $savedcontext = customcontexts_customcontexts_get($extdisplay);
             $context = $savedcontext[0];
@@ -660,7 +744,7 @@ global $currentcomponent;
             //$sortURL = $_SERVER['PHP_SELF'].'?'.$query.'&showsort=0';
             //$currentcomponent->addguielem('_top', new gui_link('showsort', "Hide Sort Option", $sortURL, true, false), 0);
             } else {
-                $sortURL = $_SERVER['PHP_SELF'].'?'.$query.'&showsort=1';
+                $sortURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?'.$query.'&showsort=1';
                 $currentcomponent->addguielem('_top', new gui_link('showsort', "Show Sort Option", $sortURL, true, false), 0);
             }
             $currentcomponent->addguielem('Class', new gui_textbox('newcontext', $extdisplay, __('Class'), $info, 'isWhitespace() || !isFilename()', $contexterr, false), 2);
@@ -681,12 +765,12 @@ global $currentcomponent;
                         //$currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][allow]', $currentcomponent->getoptlist('includeyn'), $val[4], '<font color="red"><strong>'.$val[3].'</strong></font>', $val[2].': Choose allow to allow access to this include, choose deny to deny access.<BR><font color="red"><strong>NOTE: Allowing this include may automatically allow another ENTIRE context!</strong></font>',false));
                         $gui1 = new gui_selectbox('includes['.$val[2].'][allow]', 
                         $currentcomponent->getoptlist('includeyn'), $val[4], 
-                        '<font color="red"><strong>'.__($val[3]).'</strong></font>', 
+                        '<font color="red"><strong>'.customcontexts_description_label($val[3], $val[2]).'</strong></font>', 
                         $val[2].__(': Choose allow to allow access to this include, choose deny to deny access.').'<BR><font color="red"><strong>'.__('NOTE: Allowing this include may automatically allow another ENTIRE context!').'</strong></font>',false);
                     } else {
                         //$currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][allow]', $currentcomponent->getoptlist('includeyn'), $val[4], $val[3], $val[2].': Choose allow to allow access to this include, choose deny to deny access.',false));
                         $gui1 = new gui_selectbox('includes['.$val[2].'][allow]', 
-                        $currentcomponent->getoptlist('includeyn'), $val[4], __($val[3]), 
+                        $currentcomponent->getoptlist('includeyn'), $val[4], customcontexts_description_label($val[3], $val[2]), 
                         $val[2].__(': Choose allow to allow access to this include, choose deny to deny access.'),false);
                     }
                     //$currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][sort]', $currentcomponent->getoptlist('includesort'), $val[5], '<div align="right">Priority</div>', 'Choose a priority with which to sort this option. Lower numbers have a higher priority.',false));
@@ -697,11 +781,11 @@ global $currentcomponent;
                     if ($val[6] > 0) {
                         $currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][allow]', 
                         $currentcomponent->getoptlist('includeyn'), $val[4], 
-                        '<font color="red"><strong>'.__($val[3]).'</strong></font>', $val[2].': Choose allow to allow access to this include, choose deny to deny access.<BR><font color="red"><strong>NOTE: Allowing this include may automatically allow another ENTIRE context!</strong></font>',false));
+                        '<font color="red"><strong>'.customcontexts_description_label($val[3], $val[2]).'</strong></font>', $val[2].': Choose allow to allow access to this include, choose deny to deny access.<BR><font color="red"><strong>NOTE: Allowing this include may automatically allow another ENTIRE context!</strong></font>',false));
                     } else {
                         $currentcomponent->addguielem($val[1], new gui_selectbox('includes['.$val[2].'][allow]', 
                         $currentcomponent->getoptlist('includeyn'), $val[4], 
-                        __($val[3]), $val[2].__(': Choose allow to allow access to this include, choose deny to deny access.'),false));
+                        customcontexts_description_label($val[3], $val[2]), $val[2].__(': Choose allow to allow access to this include, choose deny to deny access.'),false));
                     }
                 }
             }
@@ -724,6 +808,9 @@ function customcontexts_customcontexts_configprocess() {
 
     switch ($action) {
     case 'add':
+        if (!customcontexts_descriptions_ok($description)) {
+            return;
+        }
         customcontexts_customcontexts_add($context,$description,$dialrules,$faildest,$featurefaildest,$failpin,$featurefailpin);
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
         $_SESSION['msgtype']='success';

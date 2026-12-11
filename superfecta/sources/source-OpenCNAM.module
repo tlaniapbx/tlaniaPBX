@@ -1,8 +1,24 @@
 <?php
 
+/*
+ * Fuente OpenCNAM: consulta el nombre del llamante (CNAM) con la API v3 de OpenCNAM.
+ *
+ *   GET https://api.opencnam.com/v3/phone/<número>?format=pbx&account_sid=<SID>&auth_token=<token>
+ *
+ * format=pbx devuelve el nombre como texto plano. Sin SID y token se hace la consulta anónima,
+ * que el proveedor puede rechazar. Solo HTTPS, con verificación del certificado y sin seguir
+ * redirecciones; 2 s para conectar y 3 s en total (resolución DNS incluida), para no retener
+ * la llamada. El número se reduce a dígitos con un "+" inicial opcional, y la URL, el SID y el
+ * token nunca se muestran en la depuración. Los ajustes guardados (Account_SID, Auth_Token, Ignore_Keywords) conservan
+ * sus nombres.
+ */
 class OpenCNAM extends superfecta_base {
 
-    public $description = "https://www.opencnam.com This data source returns CNAM data for any NANPA phone number (any number that starts with +1).";
+    const API_URL = 'https://api.opencnam.com/v3/phone/';
+    const CONNECT_TIMEOUT = 2;
+    const TIMEOUT = 3;
+
+    public $description = "https://www.opencnam.com This data source returns CNAM data for NANPA phone numbers (numbers that start with +1). It needs the Account SID and Auth Token of a paid OpenCNAM account; each lookup waits at most 3 seconds.";
     public $version_requirement = "2.11";
     public $source_param = array(
         'Account_SID' => array(
@@ -25,16 +41,25 @@ class OpenCNAM extends superfecta_base {
         $caller_id = null;
         $this->DebugPrint("Searching OpenCNAM ... ");
 
-        if ($run_param['Account_SID'] == null or $run_param['Auth_Token'] == null) {
-            // Hobbyist Tier URL (limited to 60 cached lookups per hour)
-            $url = "https://api.opencnam.com/v2/phone/" . $thenumber . "?format=pbx";
-        }
-        else {
-            // Professional Tier URL (unlimited real-time CNAM lookups)
-            $url = "https://api.opencnam.com/v2/phone/" . $thenumber . "?format=pbx&ref=possa&account_sid=".$run_param['Account_SID']."&auth_token=".$run_param['Auth_Token'];
+        $number = $this->opencnam_number($thenumber);
+        if ($number === '') {
+            $this->DebugPrint("The caller ID has no digits: no lookup.");
+            return($caller_id);
         }
 
-        $sname = $this->get_url_contents($url);
+        $sid = isset($run_param['Account_SID']) ? trim((string) $run_param['Account_SID']) : '';
+        $token = isset($run_param['Auth_Token']) ? trim((string) $run_param['Auth_Token']) : '';
+        $res = $this->opencnam_http_get($this->opencnam_url($number, $sid, $token));
+        if (is_string($res)) {
+            $this->DebugPrint($this->opencnam_redact($res, array($sid, $token)));
+            return($caller_id);
+        }
+        list($status, $body) = $res;
+        if ($status !== 200) {
+            $this->DebugPrint("HTTP " . $status . (($status === 401 || $status === 403) ? " (check the Account SID and Auth Token)" : ""));
+            return($caller_id);
+        }
+        $sname = $this->opencnam_name($body);
 
         if (strlen($sname) > 1) {
                 // convert list of ignore keywords into array
@@ -56,6 +81,84 @@ class OpenCNAM extends superfecta_base {
             $this->DebugPrint("CNAM not found.");
         }
         return($caller_id);
+    }
+
+    /* El número como lo acepta la API: dígitos con un "+" inicial opcional; '' si no hay dígitos. */
+    function opencnam_number($number) {
+        $number = trim((string) $number);
+        $plus = substr($number, 0, 1) === '+' ? '+' : '';
+        $digits = preg_replace('/[^0-9]/', '', $number);
+        return $digits === '' ? '' : $plus . $digits;
+    }
+
+    /* La URL de la API v3; el SID y el token solo se envían si están los dos. */
+    function opencnam_url($number, $sid, $token) {
+        $params = array('format' => 'pbx');
+        if ($sid !== '' && $token !== '') {
+            $params['account_sid'] = $sid;
+            $params['auth_token'] = $token;
+        }
+        // $number ya viene saneado (solo dígitos y "+"), por lo que va tal cual en la ruta
+        return self::API_URL . $number . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /* El nombre de una respuesta format=pbx: primera línea, sin etiquetas HTML ni caracteres de control, máximo 64 caracteres. */
+    function opencnam_name($body) {
+        $line = strtok(str_replace("\r", "\n", (string) $body), "\n");
+        $name = trim(preg_replace('/[\x00-\x1f\x7f]/', '', strip_tags($line === false ? '' : $line)));
+        return function_exists('mb_substr') ? mb_substr($name, 0, 64, 'UTF-8') : substr($name, 0, 64);
+    }
+
+    /* Sustituye las credenciales por "***" en un texto que se va a mostrar. */
+    function opencnam_redact($text, $secrets) {
+        foreach ($secrets as $secret) {
+            if ($secret !== '') {
+                $text = str_replace(array($secret, rawurlencode($secret), urlencode($secret)), '***', $text);
+            }
+        }
+        return $text;
+    }
+
+    /*
+     * Opciones de curl: solo HTTPS con certificado verificado, sin redirecciones y con límite de
+     * tiempo. Con el resolvedor de hilos de libcurl (el de Debian), al agotarse el tiempo curl
+     * espera a que getaddrinfo() termine; CURLOPT_QUICK_EXIT abandona ese hilo para que un DNS
+     * lento no retenga la llamada más allá del límite.
+     */
+    function opencnam_curl_options() {
+        $options = array(
+            CURLOPT_RETURNTRANSFER  => true,
+            CURLOPT_CONNECTTIMEOUT  => self::CONNECT_TIMEOUT,
+            CURLOPT_TIMEOUT         => self::TIMEOUT,
+            CURLOPT_FOLLOWLOCATION  => false,
+            CURLOPT_SSL_VERIFYPEER  => true,
+            CURLOPT_SSL_VERIFYHOST  => 2,
+            CURLOPT_PROTOCOLS       => CURLPROTO_HTTPS,
+            CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+            CURLOPT_USERAGENT       => 'TlaniaPBX-superfecta',
+        );
+        if (defined('CURLOPT_QUICK_EXIT')) {
+            $options[CURLOPT_QUICK_EXIT] = true;
+        }
+        return $options;
+    }
+
+    /* GET HTTPS. Devuelve array(código HTTP, cuerpo) o una cadena de error sin la URL. */
+    function opencnam_http_get($url) {
+        if (stripos($url, 'https://') !== 0) {
+            return 'OpenCNAM: only HTTPS URLs are allowed';
+        }
+        if (!function_exists('curl_init')) {
+            return 'OpenCNAM: the PHP curl extension is not loaded';
+        }
+        $ch = curl_init($url);
+        curl_setopt_array($ch, $this->opencnam_curl_options());
+        $body = curl_exec($ch);
+        if ($body === false) {
+            return 'OpenCNAM: request failed: ' . curl_error($ch);
+        }
+        // sin curl_close(): no hace nada desde PHP 8.0 y es obsoleta en 8.5
+        return array((int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE), (string) $body);
     }
 
 }

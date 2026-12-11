@@ -1,0 +1,118 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Piper (piper1-gpl)
+Upstream-Contact: https://github.com/OHF-Voice/piper1-gpl
+Source: https://pypi.org/project/piper-tts/1.9.0/
+Comment: Paquete binario tlania-piper del paquete fuente tlaniapbx. Las rutas de
+ «Files» son las de los archivos instalados. Los archivos de terceros se descargan
+ durante la construcción, fijados por versión y SHA-256 (debian/third-party/manifest),
+ y no se modifican; Tlania solo omite las partes que la síntesis en español no usa
+ (lista y fecha en /usr/share/tlania-piper/source/README). El código fuente
+ correspondiente de las partes GPL está en /usr/share/tlania-piper/source/
+ (GPLv3, sección 6(a)). El motor ONNX es el paquete python3-onnxruntime de Debian
+ (dependencia, no se incluye aquí).
+ Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
+ endorsed by the Debian project.
+
+Files: usr/lib/tlania-piper/lib/piper/*
+       usr/lib/tlania-piper/lib/piper_tts/*
+       usr/lib/tlania-piper/lib/piper_tts-1.9.0.dist-info/*
+       usr/share/tlania-piper/source/piper_tts-1.9.0.tar.gz
+Copyright: The Home Assistant Authors <hello@home-assistant.io>
+           Michael Hansen and the Piper contributors
+License: GPL-3.0-or-later
+Comment: Piper 1.9.0, rueda piper_tts-1.9.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl
+ (sha256 4be8082097089185fcdc69b7b818413a0294522119d21e90dad511f6b7ab5dc9) de PyPI.
+ Los metadatos de la rueda declaran «License: GPL-3.0-or-later» y «Author: The Home
+ Assistant Authors»; el texto de la licencia viaja en
+ piper_tts-1.9.0.dist-info/licenses/COPYING. Los archivos no llevan avisos de copyright
+ propios; Piper fue creado por Michael Hansen (rhasspy/piper) y su desarrollo continúa en
+ OHF-Voice/piper1-gpl. El proyecto no concede licencia sobre los modelos de voz
+ (docs/LICENSING.md de piper1-gpl); véase tlania-piper-voices-es-mx.
+
+Files: usr/lib/tlania-piper/lib/piper_tts/espeakbridge.so
+       usr/lib/tlania-piper/lib/piper_tts/espeak-ng-data/*
+       usr/share/tlania-piper/source/espeak-ng-724808c5a83f9ef95fdd0db886ba7ba537ff224a.tar.gz
+Copyright: 2005-2013 Jonathan Duddington
+           2013-2017 Reece H. Dunn
+           eSpeak NG contributors
+License: GPL-3.0-or-later
+Comment: espeakbridge.so es el puente de Piper (GPL-3.0-or-later) enlazado de forma
+ estática con libespeak-ng, y espeak-ng-data son los datos compilados de espeak-ng, ambos
+ del commit 724808c5a83f9ef95fdd0db886ba7ba537ff224a (README.md de espeak-ng: «eSpeak NG
+ Text-to-Speech is released under the GPL version 3 or later license»). Las tablas de
+ caracteres de ucd-tools que incluye espeak-ng derivan de la Unicode Character Database
+ (COPYING.UCD en el tarball de espeak-ng); su código (Reece H. Dunn) es GPL-3.0-or-later.
+ Piper compila espeak-ng sin MBROLA, sonic, pcaudio, klatt ni speechPlayer; el getopt.c
+ BSD-2-Clause de espeak-ng solo entra en el programa espeak-ng con MSVC. Ninguno forma
+ parte de este binario.
+
+Files: usr/lib/tlania-piper/lib/piper_tts/g2pw_onnx.py
+       usr/lib/tlania-piper/lib/piper_tts-1.9.0.dist-info/licenses/licenses/LICENSE.g2pW-Apache-2.0
+Copyright: 2022 Yi-Chang Chen
+License: Apache-2.0
+Comment: «Ported from g2pW, Copyright (c) 2022 Yi-Chang Chen, Apache License 2.0.»
+ (encabezado del archivo). Fonemizador de chino que la síntesis en español no usa; se
+ conserva porque forma parte del código de la rueda.
+
+Files: usr/lib/tlania-piper/lib/pathvalidate/*
+       usr/lib/tlania-piper/lib/pathvalidate-3.3.1.dist-info/*
+Copyright: 2016-2025 Tsuyoshi Hombashi
+License: MIT
+Comment: pathvalidate 3.3.1, rueda pathvalidate-3.3.1-py3-none-any.whl
+ (sha256 5263baab691f8e1af96092fa5137ee17df5bdfbd6cff1fcac4d6ef4bc2e1735f) de PyPI;
+ dependencia de Piper.
+
+Files: usr/lib/tlania-piper/bin/piper
+       usr/share/tlania-piper/source/README
+       usr/share/tlania-piper/source/SHA256SUMS
+Copyright: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+License: GPL-3.0-or-later
+
+License: GPL-3.0-or-later
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+ .
+ http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ .
+ On Debian systems, the complete text of the Apache License, Version 2.0
+ can be found in "/usr/share/common-licenses/Apache-2.0".
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.

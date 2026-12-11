@@ -1,4 +1,18 @@
 <?php 
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: extdisplay values that are not text are treated as absent instead of failing the page;
+ * a session without any PBX section gets no page, dashboard or handler.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 //  License for all code of this module can be found in the license file inside the module directory
 //  Copyright 2013 Schmooze Com Inc.
 //  Copyright 2022 Issabel Foundation
@@ -35,8 +49,10 @@ foreach ($vars as $k => $v) {
     //manejo especial
     switch ($k) {
         case 'extdisplay':
-            $extdisplay = (isset($extdisplay) && $extdisplay !== false) 
-                    ? htmlspecialchars(urldecode($extdisplay), ENT_QUOTES) 
+            // Tlania: un extdisplay que no es texto (p. ej. extdisplay[]=3) se trata como ausente;
+            // urldecode() con un arreglo lanzaba TypeError y la página respondía 500
+            $extdisplay = (isset($extdisplay) && $extdisplay !== false && is_scalar($extdisplay))
+                    ? htmlspecialchars(urldecode((string)$extdisplay), ENT_QUOTES)
                     : false;
             $_REQUEST['extdisplay'] = $extdisplay;
             break;
@@ -103,6 +119,23 @@ if (isset($_REQUEST['handler'])) {
 // llamar a bootstrap.php a través de tlaniapbx.conf
 if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
            include_once('/etc/asterisk/tlaniapbx.conf');
+}
+
+// Tlania: una sesión sin ninguna sección de la PBX (el puente de Tlania solo concede las del grupo
+// del usuario) no recibe ninguna página ni manejador; tampoco el tablero, que se declara access="all".
+// Las secciones 99 (aplicar cambios) y 999 (agregar dispositivos) son auxiliares y no cuentan.
+if (isset($_SESSION['AMP_user']) && is_object($_SESSION['AMP_user'])) {
+    $pbx_sections = isset($_SESSION['AMP_user']->_sections) && is_array($_SESSION['AMP_user']->_sections)
+        ? array_diff(array_map('strval', $_SESSION['AMP_user']->_sections), array('', '99', '999'))
+        : array();
+    if (!count($pbx_sections)) {
+        if (isset($_REQUEST['handler'])) {
+            http_response_code(403);
+            exit();
+        }
+        $display = 'noaccess';
+        $pbx_no_access = true;
+    }
 }
 
 /* Si hay una petición de acción, normalmente se está haciendo algún tipo de actualización.
@@ -222,6 +255,12 @@ if(is_array($active_modules)) {
             }
         }
     }
+}
+
+// sin secciones de la PBX: tampoco se dibuja el menú (solo quedaría el tablero)
+if (!empty($pbx_no_access)) {
+    $ipbx_menu = array();
+    $cur_menuitem = null;
 }
 
 if(!$admin_auth && $display=='modules') {

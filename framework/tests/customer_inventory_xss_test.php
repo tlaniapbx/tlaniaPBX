@@ -57,6 +57,7 @@ define('TLANIAPBX_IS_AUTH', true);
 function __($s) { return $s; }
 function _dgettext($d, $s) { return $s; }
 function redirect_standard() { }
+function js_display_confirmation_toasts() { return ''; }
 function drawListMenu($results, $type, $dispnum, $extdisplay) {
 	foreach ($results as $r) {
 		echo '<li>'.(isset($r[2]) ? $r[2] : $r[0]).': '.$r[1]."</li>\n";

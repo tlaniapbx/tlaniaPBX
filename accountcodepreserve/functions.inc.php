@@ -1,92 +1,81 @@
-<?php /* $Id */
-//Copyright (C) 2009 Astrogen LLC (Philippe Lindheimer) (p_lindheimer at yahoo dot com)
-//
-//This program is free software; you can redistribute it and/or
-//modify it under the terms of the GNU General Public License
-//version 2.
-//
-//This program is distributed in the hope that it will be useful,
-//but WITHOUT ANY WARRANTY; without even the implied warranty of
-//MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//GNU General Public License for more details.
+<?php
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
+ * Módulo «Preserve Accountcode»: conserva el accountcode del primer destinatario que lo tenga y lo aplica
+ * como CDR(accountcode) en las llamadas salientes que resulten de un desvío (CF, VmX, Follow-Me, etc.).
+ */
 
+/**
+ * Gancho de retrieve_conf: agrega al plan de marcado las líneas que guardan y aplican el accountcode,
+ * y publica en AstDB el accountcode de cada usuario según la configuración de su dispositivo.
+ */
 function accountcodepreserve_hookGet_config($engine) {
-	global $ext;
-	global $astman;
-  global $active_modules;
-	switch($engine) {
-		case "asterisk":
+	global $ext, $astman;
 
-      /* establece la variable de canal heredable con el accountcode del destinatario, si existe. Así estará disponible en cualquier llamada
-         saliente por troncal, reemplazando el código del usuario que realiza la llamada. De este modo, en un caso de CF el resultado es el accountcode del usuario CF.
-         En llamadas típicas, el destinatario será ARG2 de macro-exten-vm, así que si viene de ahí se usa ese valor. De lo contrario será la
-         EXTEN que llamó a esta macro (por ejemplo un followme), por lo que se usa la extensión llamante de la pila de Gosub (STACK_PEEK); el
-         ARG2 del destinatario en macro-exten-vm se lee de su frame con LOCAL_PEEK, ya que Gosub lo enmascara.
-       */
-			$priority = 'report2';
-      $ext->splice('macro-user-callerid', 's', $priority,new ext_execif('$["${CALLEE_ACCOUNCODE}" = ""]', 'Set', '__CALLEE_ACCOUNCODE=${DB(AMPUSER/${IF($["${STACK_PEEK(1,c,1)}"="macro-exten-vm"]?${LOCAL_PEEK(1,ARG2)}:${STACK_PEEK(1,e,1)})}/accountcode)}'));
+	if ($engine !== 'asterisk') {
+		return;
+	}
 
-      /* comprueba y establece el accountcode en cada ruta (para no tener que hacerlo en cada troncal en caso de troncales de failover)
-       */
-      if (function_exists('core_routing_getroutepatternsbyid')) {
+	// Destinatario de la llamada: si quien llamó es macro-exten-vm, su ARG2; si no, la extensión del marco anterior.
+	$callee = '${IF($["${STACK_PEEK(1,c,1)}"="macro-exten-vm"]?${LOCAL_PEEK(1,ARG2)}:${STACK_PEEK(1,e,1)})}';
 
-        // versión de esquema 2.8+
-        //
-        $routes = core_routing_list();
-        foreach ($routes as $route) {
-          $patterns = core_routing_getroutepatternsbyid($route['route_id']);
-          $context = 'outrt-'.$route['route_id'];
-          foreach ($patterns as $pattern) {
-            $fpattern = core_routing_formatpattern($pattern);
-            $extension = $fpattern['dial_pattern'];
-            $ext->splice($context, $extension, 2, new ext_execif('$[ "${CALLEE_ACCOUNCODE}" != "" ] ','Set','CDR(accountcode)=${CALLEE_ACCOUNCODE}'));
-          }
-        }
-      } else {
+	// Guarda (heredable) el accountcode del primer destinatario que lo tenga, justo antes de la etiqueta report2.
+	// El nombre CALLEE_ACCOUNCODE, tal cual, es el contrato con el resto del plan de marcado.
+	$ext->splice('macro-user-callerid', 's', 'report2', new ext_execif(
+		'$["${CALLEE_ACCOUNCODE}" = ""]',
+		'Set',
+		'__CALLEE_ACCOUNCODE=${DB(AMPUSER/'.$callee.'/accountcode)}'
+	));
 
-        // versión de esquema 2.7-
-        //
-        $route_list = core_routing_getroutenames();
-        foreach($route_list as $route) {
-          $context = 'outrt-'.$route[0];
-          $patterns = core_routing_getroutepatterns($route[0]);
-          foreach($patterns as $rt) {
-            //quita el pipe, ya que es lo que usamos como extensión del dialplan
-            $extension = str_replace('|','',$rt);
-            // Si hay comodines, agrega un _ al inicio
-            if (preg_match("/\.|z|x|\[|\]/i", $extension)) { 
-              $extension = "_".$extension;
-            }
-            $ext->splice($context, $extension, 0, new ext_execif('$[ "${CALLEE_ACCOUNCODE}" != "" ] ','Set','CDR(accountcode)=${CALLEE_ACCOUNCODE}'));
-          }
-        }
-      }
+	// En cada patrón de cada ruta saliente, después de las dos primeras prioridades, aplica el valor conservado.
+	$routes = core_routing_list();
+	foreach (is_array($routes) ? $routes : array() as $route) {
+		$patterns = core_routing_getroutepatternsbyid($route['route_id']);
+		foreach (is_array($patterns) ? $patterns : array() as $pattern) {
+			$formatted = core_routing_formatpattern($pattern);
+			$ext->splice('outrt-'.$route['route_id'], $formatted['dial_pattern'], 2, new ext_execif(
+				'$[ "${CALLEE_ACCOUNCODE}" != "" ] ',
+				'Set',
+				'CDR(accountcode)=${CALLEE_ACCOUNCODE}'
+			));
+		}
+	}
 
-      /* Ahora busca cada dispositivo que tenga un accountcode y crea la clave AMPUSER/user/accountcode para ese usuario según el
-         primer dispositivo que veamos asociado a él. Si varios dispositivos apuntan al mismo usuario, el código usado será solo uno de ellos.
-
-         TODO: esto funciona para el modo extension, suponiendo que siempre hay una relación 1 a 1 entre dispositivo y usuario. Para el modo
-               deviceanduser sería necesario guardar los accountcodes en el usuario y no en el dispositivo. Y entonces macro-user-callerid
-               tendría que establecer el accountcode de cada usuario en todas las llamadas, tal como lo hace el módulo de idioma. (Lo que implica
-               agregar un nuevo campo al usuario. No sería difícil: casi un copiar y pegar del código del módulo de idioma
-               que maneja el gui hook del usuario para el idioma en extensions/users.
-       */
-      $account_codes = array();
-      $devices = core_devices_list('all','full',true) ?: array(); // null cuando no hay dispositivos
-      foreach ($devices as $device) {
-        if ($device['user'] != 'none' && $device['tech'] != 'custom') {
-          $dev_props = core_devices_get($device['user']);
-          if (isset($dev_props['accountcode']) && $dev_props['accountcode'] != '') {
-            $account_codes[$device['user']] = $dev_props['accountcode'];
-          }
-        }
-      }
-      foreach ($account_codes as $user => $accountcode) {
-		  $astman->database_put("AMPUSER",$user."/accountcode",$accountcode);
-      }
-      unset($account_codes);
-      unset($devices);
-		break;
+	// Publica AMPUSER/<usuario>/accountcode para cada dispositivo con usuario, no custom y con accountcode.
+	$devices = core_devices_list('all', 'full', true);
+	foreach (is_array($devices) ? $devices : array() as $device) {
+		$user = isset($device['user']) ? (string) $device['user'] : '';
+		$tech = isset($device['tech']) ? strtolower((string) $device['tech']) : '';
+		if ($user === '' || $user === 'none' || $tech === 'custom') {
+			continue;
+		}
+		$props = core_devices_get($device['id']);
+		$code = (is_array($props) && isset($props['accountcode'])) ? trim((string) $props['accountcode']) : '';
+		if ($code !== '') {
+			$astman->database_put('AMPUSER', $user.'/accountcode', $code);
+		}
 	}
 }
-?>

@@ -223,7 +223,11 @@ function framework_display_extension_usage_alert($usage_arr=array(),$split=false
 		}
 	}
 	if ($alert) {
-        echo "<script>Swal.fire({icon:'warning',text:'".$str."', timer:5000});</script>";
+        // Este <script> se ejecuta al cargar la página, antes de pbxlib.js, cuyo mixin traduce los botones
+        // por omisión de SweetAlert2: el aviso fija su propio botón («OK» traducido) para no mostrar «OK» en inglés.
+        $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
+        echo "<script>Swal.fire({icon:'warning',text:".json_encode((string)$str, $flags).", timer:5000, confirmButtonText:"
+            .json_encode(_dgettext('amp', 'OK'), $flags)."});</script>";
 	}
 	return($url);
 }

@@ -17,7 +17,7 @@ Tecnologías
 
 TlaniaPBX utiliza varios proyectos de código abierto para funcionar correctamente:
 
-* [Asterisk] - Asterisk es una implementación en software de una central telefónica privada (PBX) (versiones compatibles 1.8 a 12). Licencia GPL
+* [Asterisk] - Asterisk es una implementación en software de una central telefónica privada (PBX) (Tlania usa Asterisk 24 LTS). Licencia GPL
 * [Pear DB] - Una capa de abstracción de bases de datos. Licencia PHP License
 * [Pear Console::Getopt] - Implementación en PHP de «getopt» con opciones cortas y largas. Licencia PHP License
 * [jQuery] - Biblioteca JavaScript multinavegador diseñada para simplificar la programación del lado del cliente. Licencia MIT

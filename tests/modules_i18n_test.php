@@ -9,14 +9,18 @@
  * Cobertura en español de más páginas de módulos de tlaniaPBX (Tlania 0.1.0 alpha está dirigido a
  * usuarios de habla hispana): reportes de CDR, ajustes de chan_sip y PJSIP, Google Voice (motif),
  * Follow Me, el directorio de la empresa, la gestión de usuarios, los teléfonos Digium y el
- * inventario. Mismas reglas que tests/first_pages_i18n_test.php: cada msgid literal que esos
+ * inventario; desde la revisión de interfaz del 2026-12-04 (QA-001, QA-016), también CID Superfecta,
+ * búsqueda de CallerID, rutas dinámicas, día/noche, clientes, clases de servicio, IAX, información de
+ * Asterisk y fax. Mismas reglas que tests/first_pages_i18n_test.php: cada msgid literal que esos
  * archivos pasan a __() o _() debe estar traducido al español. modgettext asocia un módulo a su
  * propio dominio de texto solo cuando el módulo tiene un directorio i18n/es_ES (de lo contrario, a
  * amp.po); cada uno de estos módulos tiene su propio catálogo es_ES, por lo que _() busca solo ahí
  * y __() ahí y luego en amp.po. Un módulo recibe su catálogo es_ES completo de una vez: uno parcial
  * ocultaría las traducciones de amp.po a sus llamadas _(). La traducción conserva las conversiones
  * de printf del msgid en el mismo orden, y cada catálogo compila con "msgfmt -c". Los comentarios
- * PHP se ignoran.
+ * PHP se ignoran. Además, en todos los módulos (no solo los de la lista), cada nombre de menú de
+ * module.xml <menuitems> debe estar traducido en el catálogo es_ES del módulo o en amp.po, salvo los
+ * nombres de producto de $MENU_KEPT.
  *
  * Uso: php tests/modules_i18n_test.php   (termina con código 1 si hay algún FAIL)
  */
@@ -43,8 +47,20 @@ $PAGES = array(
                              'Userman.class.php', 'views/*.php'),
     'digium_phones' => array('page.digium_phones.php', 'functions.inc.php', 'classes/*.php', 'views/*.php'),
     'inventorydb'   => array('page.inventorydb.php', 'functions.inc.php'),
+    'superfecta'    => array('page.superfecta.php', 'functions.inc.php', 'views/*.html'),
+    'cidlookup'     => array('page.cidlookup.php', 'functions.inc.php', 'views/*.php'),
+    'dynroute'      => array('page.dynroute.php'),
+    'daynight'      => array('page.daynight.php'),
+    'customerdb'    => array('page.customerdb.php'),
+    'customcontexts'=> array('page.customcontexts.php', 'page.customcontextsadmin.php', 'functions.inc.php'),
+    'iaxsettings'   => array('page.iaxsettings.php'),
+    'asteriskinfo'  => array('page.asteriskinfo.php'),
+    'fax'           => array('page.fax.php', 'functions.inc.php'),
+    'ttsprompts'    => array('page.ttsprompts.php', 'functions.inc.php', 'lib/*.php'),
 );
 $amp = "$top/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po";
+/* nombres de menú que se muestran tal cual en español (nombres de producto) */
+$MENU_KEPT = array('QueueMetrics');
 
 
 function po_unquote($s)
@@ -153,6 +169,23 @@ foreach ($PAGES as $mod => $globs) {
         exec(escapeshellarg($msgfmt).' -c -o '.escapeshellarg($mo).' '.escapeshellarg($po).' 2>&1', $out, $rc);
         @unlink($mo);
         check('msgfmt -c '.basename($po)." ($mod)", $rc === 0, implode("\n", $out));
+    }
+}
+
+/* nombres de menú: views/menu.php los muestra con modgettext::_(ucwords($name), $mod), que busca en el
+   catálogo del módulo y luego en amp.po */
+foreach (glob("$top/*/module.xml") as $mx) {
+    $mod = basename(dirname($mx));
+    $xml = simplexml_load_file($mx);
+    check("$mod: module.xml is well-formed", $xml !== FALSE);
+    if ($xml === FALSE || !isset($xml->menuitems)) continue;
+    $po = "$top/$mod/i18n/es_ES/LC_MESSAGES/$mod.po";
+    $own = is_file($po) ? po_entries($po) : array();
+    foreach ($xml->menuitems->children() as $item) {
+        $name = ucwords((string)$item);
+        $checked++;
+        check("$mod: es_ES translation of the menu name '$name'",
+            isset($own[$name]) || isset($ampE[$name]) || in_array($name, $MENU_KEPT, TRUE), 'module.xml');
     }
 }
 

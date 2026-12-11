@@ -1,6 +1,19 @@
 <?php /* $Id */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; security and SQL fixes; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: Copyright (C) 2006 WeBRainstorm S.r.l. (ask@webrainstorm.it)
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //  Copyright (C) 2006 WeBRainstorm S.r.l. (ask@webrainstorm.it)
 //
@@ -97,6 +110,38 @@ function phonebook_add($number, $name, $speeddial, $gensd){
 // TODO: asegura que las variables post sean válidas
 function phonebook_chk($post){
 	return true;
+}
+
+/* Valida una entrada del formulario antes de guardarla: número con dígitos, nombre obligatorio
+ * y código de marcación rápida numérico que no use otra entrada (si no, el código pasaba sin
+ * aviso a la entrada nueva y la anterior quedaba sin código). $editnumber es el número original
+ * al editar: la entrada puede conservar su propio código. Devuelve el mensaje de error o ''. */
+function phonebook_entry_error($number, $name, $speeddial, $editnumber = '') {
+	global $astman;
+
+	$number = trim((string)$number);
+	if (!ctype_digit($number)) {
+		return __("Please enter a valid Number");
+	}
+	if (trim((string)$name) === '') {
+		return __("Please enter a valid Name");
+	}
+	$speeddial = trim((string)$speeddial);
+	if ($speeddial === '') {
+		return '';
+	}
+	if (!ctype_digit($speeddial)) {
+		return __("Please enter a valid Speeddial code or leave it empty");
+	}
+	$owner = $astman ? $astman->database_get("sysspeeddials", $speeddial) : false;
+	$owner = ($owner === false || $owner === null) ? '' : trim((string)$owner, " \"");
+	if ($owner !== '' && $owner !== $number && $owner !== trim((string)$editnumber)) {
+		$owner_name = $astman->database_get("cidname", $owner);
+		$owner_name = ($owner_name === false || $owner_name === null) ? '' : trim((string)$owner_name, " \"");
+		$esc = function ($v) { return htmlspecialchars(html_entity_decode($v, ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8'); };
+		return sprintf(__("The speed dial code %s is already used by %s (%s)."), $esc($speeddial), $esc($owner), $esc($owner_name));
+	}
+	return '';
 }
 
 /*

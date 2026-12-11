@@ -1,6 +1,18 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//    License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //    Copyright 2013 Schmooze Com Inc.
 //
 function customappsreg_destinations() {
@@ -201,6 +213,8 @@ function customappsreg_customdests_edit($old_custom_dest, $custom_dest,  $descri
     if(DB::IsError($result)) {
         die_tlaniapbx($result->getMessage().$sql);
     }
+    // la página solo confirma «guardado» (y marca la recarga) si la edición devuelve true
+    return true;
 }
 
 function customappsreg_customextens_edit($old_custom_exten, $custom_exten,  $description, $notes) { 
@@ -215,6 +229,8 @@ function customappsreg_customextens_edit($old_custom_exten, $custom_exten,  $des
     if(DB::IsError($result)) {
         die_tlaniapbx($result->getMessage().$sql);
     }
+    // la página solo confirma «guardado» (y marca la recarga) si la edición devuelve true
+    return true;
 }
 
 function customappsreg_customdests_getunknown() {

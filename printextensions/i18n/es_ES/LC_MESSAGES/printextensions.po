@@ -39,7 +39,7 @@ msgstr ""
 msgid ""
 "Creates a printable list of extension numbers used throughout the system "
 "from all modules that provide an internal callable number"
-msgstr ""
+msgstr "Crea una lista imprimible de los números de extensión usados en todo el sistema por todos los módulos que ofrecen un número interno al que se puede llamar"
 
 msgid "Destination"
 msgstr "Destino"
@@ -60,7 +60,7 @@ msgid "Printer Friendly Page"
 msgstr "Versión para imprimir"
 
 msgid "Reports"
-msgstr ""
+msgstr "Informes"
 
 msgid "Search Bounded Regex"
 msgstr "Buscar Expresión Regular Limitada"

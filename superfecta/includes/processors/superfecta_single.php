@@ -81,7 +81,8 @@ class superfecta_single extends superfecta_base {
 
             if ($this->isDebug()) {
                 if ($caller_id != '') {
-                    print "'" . mb_convert_encoding($caller_id, "UTF-8", "ISO-8859-1") . "'<br>\nresult <img src='images/scrollup.gif'> took " . number_format(($this->mctime_float() - $start_time), 4) . " seconds.<br>\n<br>\n";
+                    // el nombre viene de la fuente (servicio externo o base de datos): se escapa para la página web
+                    print "'" . htmlspecialchars(mb_convert_encoding($caller_id, "UTF-8", "ISO-8859-1"), ENT_QUOTES, 'UTF-8') . "'<br>\nresult <img src='images/scrollup.gif'> took " . number_format(($this->mctime_float() - $start_time), 4) . " seconds.<br>\n<br>\n";
                 } else {
                     print "result <img src='images/scrollup.gif'> took " . number_format(($this->mctime_float() - $start_time), 4) . " seconds.<br>\n<br>\n";
                 }

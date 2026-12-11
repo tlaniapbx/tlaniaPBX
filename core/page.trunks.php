@@ -496,7 +496,7 @@ if (!$tech && !$extdisplay) {
 ?>
     <h2><?php echo __("Add a Trunk")?></h2>
 <?php
-    $baseURL   = $_SERVER['PHP_SELF'].'?display='.urlencode($display).'&';
+    $baseURL   = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display='.urlencode($display).'&';
     if ($chan_sip_available) {
         $trunks[] = array('url'=> $baseURL.'tech=SIP', 'tlabel' =>  __("Add SIP Trunk"));
     }

@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/images/tlania-logo.webp" alt="Logotipo oficial de Tlania: Tania junto al emblema de la T, la pirámide y la serpiente emplumada" width="360">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-horizontal-fondo-oscuro-640.png">
+    <img src="docs/images/logo-horizontal-640.png" alt="Logotipo de Tlania PBX: emblema de la T con greca y el nombre TLANIA PBX" width="420">
+  </picture>
 </p>
 
 <h1 align="center">TlaniaPBX</h1>
@@ -16,10 +19,17 @@
 > comentarios y reportes de errores son bienvenidos.
 
 <p align="center">
-  <img src="docs/images/cenefa-greca-escalonada-01.webp" alt="" width="820">
+  <img src="docs/images/greca_escalonada_piramide.png" alt="" width="820">
 </p>
 
 ## ¿Qué es Tlania?
+
+<table>
+  <tr>
+    <td width="260" align="center">
+      <img src="docs/images/tania-bienvenida.png" alt="Tania, la mascota de Tlania, con diadema de operadora, saluda con la mano extendida" width="240">
+    </td>
+    <td>
 
 **Tlania** es una central telefónica IP de código abierto, pensada para oficinas, negocios,
 escuelas y centros de atención. Se instala en un equipo o servidor y, en pocos minutos, deja
@@ -31,6 +41,14 @@ empresa sin tocar archivos de configuración ni escribir comandos.
 
 Su guía es **Tania**, la VTuber mascota del proyecto, que también pone la voz en español de
 México a los mensajes de la central.
+
+**Empiece aquí:** instale con [tlania-distro](https://github.com/tlaniapbx/tlania-distro),
+aprenda a usarla con el manual de [tlania-docs](https://github.com/tlaniapbx/tlania-docs) y
+reciba las actualizaciones del [repositorio APT de Tlania](https://tlaniapbx.github.io/tlania-repo/).
+
+    </td>
+  </tr>
+</table>
 
 <table align="center">
   <tr>
@@ -52,7 +70,7 @@ México a los mensajes de la central.
 </table>
 
 <p align="center">
-  <img src="docs/images/friso-serpientes-y-piramide.webp" alt="" width="820">
+  <img src="docs/images/friso_serpientes_y_piramide.png" alt="" width="820">
 </p>
 
 ## ¿Qué se puede hacer con TlaniaPBX?
@@ -135,15 +153,63 @@ proyecto se renovó para una plataforma actual y lleva ahora el nombre de Tlania
 
 ## El proyecto Tlania
 
-TlaniaPBX es una de las piezas del proyecto, que vive en
-[github.com/tlaniapbx](https://github.com/tlaniapbx): la consola web, los módulos (reportes,
-seguridad, correo, sistema y más), el motor de telefonía, las voces de Tania y la
-distribución completa con su instalador y su manual.
+TlaniaPBX es una de las piezas del proyecto [Tlania](https://github.com/tlaniapbx). Cada pieza
+vive en su propio repositorio y produce sus paquetes de Debian:
+
+**La central**
+
+| | Repositorio | Qué hace |
+| :---: | --- | --- |
+| <img src="docs/images/icons/pbx.png" width="32" alt=""> | [tlania-distro](https://github.com/tlaniapbx/tlania-distro) | La distribución completa: instalador, ISO, versiones y pruebas de punta a punta. |
+| <img src="docs/images/icons/servidor.png" width="32" alt=""> | [tlania-asterisk](https://github.com/tlaniapbx/tlania-asterisk) | El motor de telefonía: Asterisk 24 LTS. |
+| <img src="docs/images/icons/extensiones.png" width="32" alt=""> | [tlaniaPBX](https://github.com/tlaniapbx/tlaniaPBX) | La central telefónica, administrada desde el navegador. |
+| <img src="docs/images/icons/conferencia.png" width="32" alt=""> | [tlania-pbx](https://github.com/tlaniapbx/tlania-pbx) | Las herramientas del día a día: conferencias, grabaciones, buzón de voz y más. |
+| <img src="docs/images/icons/anuncios.png" width="32" alt=""> | [tlania-sounds-es-mx](https://github.com/tlaniapbx/tlania-sounds-es-mx) | La voz de Tania: los mensajes de voz en español de México. |
+
+**La consola web**
+
+| | Repositorio | Qué hace |
+| :---: | --- | --- |
+| <img src="docs/images/icons/configuracion.png" width="32" alt=""> | [tlania-framework](https://github.com/tlaniapbx/tlania-framework) | La base de la consola: acceso, menús, usuarios y apariencia. |
+| <img src="docs/images/icons/plantillas.png" width="32" alt=""> | [tlania-theme](https://github.com/tlaniapbx/tlania-theme) | Los temas de la consola: `tlania` (claro, predeterminado) y `tlania3` (oscuro). |
+| <img src="docs/images/icons/operador.png" width="32" alt=""> | [tlania-control-panel](https://github.com/tlaniapbx/tlania-control-panel) | El panel operador: la central en tiempo real, en una sola pantalla. |
+| <img src="docs/images/icons/reportes.png" width="32" alt=""> | [tlania-reports](https://github.com/tlaniapbx/tlania-reports) | Todo lo que pasa en la central, en reportes y gráficas. |
+| <img src="docs/images/icons/agenda.png" width="32" alt=""> | [tlania-agenda](https://github.com/tlaniapbx/tlania-agenda) | Contactos y calendario, con llamadas a un clic. |
+| <img src="docs/images/icons/usuarios.png" width="32" alt=""> | [tlania-my_extension](https://github.com/tlaniapbx/tlania-my_extension) | Cada usuario ajusta su propia extensión. |
+| <img src="docs/images/icons/extensiones.png" width="32" alt=""> | [tlania-endpointconfig2](https://github.com/tlaniapbx/tlania-endpointconfig2) | Encuentra los teléfonos IP de la red y los deja listos para usar. |
+
+**Sistema y comunicación**
+
+| | Repositorio | Qué hace |
+| :---: | --- | --- |
+| <img src="docs/images/icons/sistema.png" width="32" alt=""> | [tlania-system](https://github.com/tlaniapbx/tlania-system) | Red, respaldos, actualizaciones y estado del equipo. |
+| <img src="docs/images/icons/respaldo.png" width="32" alt=""> | [tlania-storage](https://github.com/tlaniapbx/tlania-storage) | Guarda grabaciones y buzones en un disco USB o tarjeta SD. |
+| <img src="docs/images/icons/correo-electronico.png" width="32" alt=""> | [tlania-email_admin](https://github.com/tlaniapbx/tlania-email_admin) | El servidor de correo de la empresa. |
+| <img src="docs/images/icons/chat.png" width="32" alt=""> | [tlania-prosody-auth](https://github.com/tlaniapbx/tlania-prosody-auth) | Chat interno con las mismas cuentas de la consola web. |
+| <img src="docs/images/icons/tareas.png" width="32" alt=""> | [tlania-firstboot](https://github.com/tlaniapbx/tlania-firstboot) | Deja la central lista y segura la primera vez que se enciende. |
+| <img src="docs/images/icons/herramientas.png" width="32" alt=""> | [tlania-config_helpers](https://github.com/tlaniapbx/tlania-config_helpers) | Herramientas de apoyo para ajustar la central. |
+| <img src="docs/images/icons/actualizacion.png" width="32" alt=""> | [tlania-release](https://github.com/tlaniapbx/tlania-release) | La identidad de Tlania y la puerta a sus actualizaciones. |
+| <img src="docs/images/icons/addons.png" width="32" alt=""> | [tlania-extras](https://github.com/tlaniapbx/tlania-extras) | Paquete de transición que retira Tlania Meet de la consola. |
+
+**Seguridad**
+
+| | Repositorio | Qué hace |
+| :---: | --- | --- |
+| <img src="docs/images/icons/seguridad.png" width="32" alt=""> | [tlania-security](https://github.com/tlaniapbx/tlania-security) | Firewall, bloqueo de ataques y certificados, desde la consola web. |
+| <img src="docs/images/icons/red.png" width="32" alt=""> | [tlania-geoip](https://github.com/tlaniapbx/tlania-geoip) | Saber de qué país viene cada conexión. |
+| <img src="docs/images/icons/lista-negra.png" width="32" alt=""> | [tlania-packetbl](https://github.com/tlaniapbx/tlania-packetbl) | Filtra las llamadas que llegan desde direcciones con mala reputación. |
+| <img src="docs/images/icons/accesos.png" width="32" alt=""> | [tlania-portknock](https://github.com/tlaniapbx/tlania-portknock) | Abre el acceso a la central solo a quien sabe «tocar la puerta». |
+
+**Documentación**
+
+| | Repositorio | Qué hace |
+| :---: | --- | --- |
+| <img src="docs/images/icons/documentacion.png" width="32" alt=""> | [tlania-docs](https://github.com/tlaniapbx/tlania-docs) | Manual del usuario, guía de capacitación y registro de fallas. |
 
 **Para desarrolladores:** la guía para contribuir está en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <p align="center">
-  <img src="docs/images/divisor-rombos-puntos.webp" alt="" width="820">
+  <img src="docs/images/divisor_rombos_puntos.png" alt="" width="820">
 </p>
 
 ## Componentes y créditos
@@ -172,6 +238,20 @@ Macroform), [manolo_camp-morning_coffee] (Manolo Camp) y [reno_project-system] (
   [pear db]: http://pear.php.net/package/DB
   [pear console::getopt]: http://pear.php.net/package/Console_Getopt
 
+## Sobre este repositorio
+
+Este repositorio contiene el motor PBX y las páginas de administración de Tlania: 78 módulos
+de la central (cada uno en su carpeta en la raíz: `core`, `queues`, `ivr`, `voicemail`,
+`timeconditions`, etc.), el núcleo `framework/` con el instalador `install_amp`, el
+empaquetado en `debian/` y las pruebas en `tests/` y `framework/tests/`.
+
+Produce el paquete Debian `tlaniapbx`, que instala el árbol en `/usr/src/tlaniaPBX` y lo
+despliega al configurar el sistema. El detalle de cómo construir y probar está en
+[CONTRIBUTING.md](CONTRIBUTING.md); en el CI, `.github/ci/deb13.sh` ejecuta las pruebas sobre Debian 13.
+
+Si encuentra un problema, repórtelo en los
+[Issues](https://github.com/tlaniapbx/tlaniaPBX/issues) del repositorio.
+
 ## Licencia
 
 Cada archivo conserva la licencia que indica su propia cabecera (principalmente GPL-2.0-or-later y
@@ -180,6 +260,14 @@ la raíz es el texto de la GNU GPL v3.0 (<http://www.gnu.org/licenses/gpl.html>)
 licencia de cada archivo. Cada módulo puede incluir sus propios archivos de licencia. Ver `NOTICE`,
 `COPYRIGHT.md` y `THIRD_PARTY.md`. El PEAR DB incluido se distribuye bajo la PHP License
 3.01 y `PEAR.php` bajo la licencia BSD (New BSD License).
+
+Los módulos `tts` (texto a voz) y `digium_phones` contienen archivos GPL-2.0-only, que no pueden
+combinarse con el framework GPL-3.0-or-later. Por eso no forman parte del paquete `tlaniapbx` ni de
+la instalación predeterminada: viajan en los paquetes opcionales `tlaniapbx-module-tts` y
+`tlaniapbx-module-digium-phones`, que usted instala por su cuenta y bajo su criterio
+(`apt install tlaniapbx-module-tts`). Una central actualizada desde una versión anterior conserva el
+módulo que ya tenía instalado, pero no recibe actualizaciones de él mientras no instale el paquete
+opcional; para retirarlo, desinstale el módulo desde la administración de módulos de la PBX.
 
 Tlania se distribuye con paquetes de Debian 13; Tlania no es Debian ni está respaldada por el
 proyecto Debian.
@@ -202,8 +290,3 @@ textos adaptan los mensajes originales de Asterisk (CC BY-SA 3.0).
 
 Tlania es desarrollada por **Evert Daniel Romero Garrido**
 ([tlaniapbx@gmail.com](mailto:tlaniapbx@gmail.com)).
-
-Para agilizar su construcción, el proyecto se apoyó en **Claude Opus 5.5** a través de
-**Claude Code**, como asistente en: la actualización del código, la adaptación a la plataforma
-actual, el empaquetado, las pruebas automáticas, la revisión de seguridad, el instalador, la
-migración desde Issabel 5 y la documentación.

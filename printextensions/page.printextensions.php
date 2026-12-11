@@ -247,7 +247,7 @@ if (isset($sub_heading) && isset($html_txt_arr[$sub_heading])) {
 $html_txt .= implode("\n",$html_txt_arr);
 
 if (!$quietmode && ($search_pattern == '' || $found > 0)) {
-	$rnav_txt = '<div class="rnav"><form name="print" action="'.$_SERVER['PHP_SELF'].'" target="_blank" method="post">';
+	$rnav_txt = '<div class="rnav"><form name="print" action="'.htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'" target="_blank" method="post">';
 	$rnav_txt .= '<input type="hidden" name="quietmode" value="on">';
 	$rnav_txt .= '<input type="hidden" name="display" value="'.$dispnum.'">';
 	$rnav_txt .= '<input type="hidden" name="type" value="'.$type.'">';

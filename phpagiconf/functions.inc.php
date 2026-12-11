@@ -1,6 +1,18 @@
 <?php /* $Id: $ */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; security and SQL fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 /* Un valor de phpagi.conf como cadena INI entre comillas dobles. phpagi y
@@ -41,12 +53,24 @@ function phpagiconf_gen_conf($dir = '/etc/asterisk') {
 	$content .= "swift=".phpagiconf_ini_value($data['cepstral_swift'])."\n";
 	$content .= "voice=".phpagiconf_ini_value($data['cepstral_voice'])."\n";
 
-	$fd = fopen($file, "w");
-	fwrite($fd, $content);
-	fclose($fd);
-	if (!rename($file, $dir."/phpagi.conf")) {
-		echo "<script>javascript:alert('".__("Error writing the phpagi.conf file.")."');</script>";
+	// phpagi.conf guarda la clave del AMI: el temporal recibe el modo 0640 antes de
+	// escribir el contenido, para que rename() nunca publique un archivo legible por
+	// todos con la umask del proceso (dueño y grupo: los del proceso que escribe).
+	$fd = @fopen($file, "w");
+	$ok = ($fd !== false);
+	if ($ok) {
+		$ok = @chmod($file, 0640);
+		$ok = $ok && (@fwrite($fd, $content) === strlen($content));
+		$ok = @fclose($fd) && $ok;
 	}
+	if (!$ok || !@rename($file, $dir."/phpagi.conf")) {
+		if (is_file($file)) {
+			@unlink($file);
+		}
+		echo "<script>javascript:alert('".__("Error writing the phpagi.conf file.")."');</script>";
+		return false;
+	}
+	return true;
 }
 
 function phpagiconf_get() {
@@ -97,7 +121,9 @@ function phpagiconf_add($p_debug, $p_error_handler, $p_err_email, $p_hostname, $
 		$parts = preg_split('#/#', $p_asmanager, 2);
 		$asmanager = array($parts[0], isset($parts[1]) ? $parts[1] : '');
 	} else {
-		$asmanager = array (isset($amp_conf['AMPDBUSER']) ? $amp_conf['AMPDBUSER'] : '', isset($amp_conf['AMPDBPASS']) ? $amp_conf['AMPDBPASS'] : '');
+		// Sin «usuario/clave», el usuario AMI de manager.conf (AMPMGRUSER/AMPMGRPASS de
+		// /etc/amportal.conf); nunca las credenciales de MariaDB, que AMI no reconoce (C-17).
+		$asmanager = array (isset($amp_conf['AMPMGRUSER']) ? $amp_conf['AMPMGRUSER'] : '', isset($amp_conf['AMPMGRPASS']) ? $amp_conf['AMPMGRPASS'] : '');
 	}
 
 	$sql = 'INSERT INTO phpagiconf
@@ -108,6 +134,62 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 		die_tlaniapbx($results->getDebugInfo());
 	}
 
+}
+
+/* C-17: las versiones anteriores tomaban por omisión el usuario y la contraseña de MariaDB
+ * (AMPDBUSER/AMPDBPASS) como credenciales AMI. Si la fila aún tiene AMPDBUSER, se cambia por
+ * AMPMGRUSER/AMPMGRPASS y se regenera phpagi.conf en $dir; cualquier otro usuario se respeta.
+ * Idempotente; no imprime ni registra secretos. Devuelve true solo si cambió la fila. */
+function phpagiconf_migrate_ami_credentials($dir = '/etc/asterisk') {
+	global $db;
+	global $amp_conf;
+
+	$dbuser = isset($amp_conf['AMPDBUSER']) ? (string) $amp_conf['AMPDBUSER'] : '';
+	$mgruser = isset($amp_conf['AMPMGRUSER']) ? (string) $amp_conf['AMPMGRUSER'] : '';
+	$mgrpass = isset($amp_conf['AMPMGRPASS']) ? (string) $amp_conf['AMPMGRPASS'] : '';
+	if ($dbuser === '' || $mgruser === '' || $mgruser === $dbuser) {
+		return false;
+	}
+	$row = $db->getRow('SELECT phpagiid, asman_user FROM phpagiconf', DB_FETCHMODE_ASSOC);
+	if (!is_array($row) || !isset($row['phpagiid'], $row['asman_user']) || (string) $row['asman_user'] !== $dbuser) {
+		return false;
+	}
+	$results = $db->query('UPDATE phpagiconf SET asman_user = ?, asman_secret = ? WHERE phpagiid = ? AND asman_user = ?',
+		array($mgruser, $mgrpass, $row['phpagiid'], $dbuser));
+	if ($db->IsError($results)) {
+		return false;
+	}
+	if (is_dir($dir) && is_writable($dir)) {
+		phpagiconf_gen_conf($dir);
+	}
+	return true;
+}
+
+/* R2-01: en una instalación de fábrica la tabla phpagiconf está vacía y phpagi.conf es el de
+ * amp_conf/astetc (solo [festival]), así que [asmanager] no existía hasta guardar la página. Con la
+ * tabla vacía se crea la fila con los mismos valores por omisión del formulario (page.phpagiconf.php)
+ * y el usuario AMI de phpagiconf_add(); si phpagi.conf no tiene un [asmanager] con usuario, se
+ * regenera desde la fila. Un archivo que ya lo tiene no se toca. Devuelve true si escribió el archivo. */
+function phpagiconf_install_defaults($dir = '/etc/asterisk') {
+	global $db;
+
+	$row = $db->getRow('SELECT phpagiid FROM phpagiconf', DB_FETCHMODE_ASSOC);
+	if ($db->IsError($row)) {
+		return false;
+	}
+	if (!is_array($row)) {
+		phpagiconf_add(0, 0, 'admin@example.com', 'tlaniapbx.example.com', '/tmp', '/usr/bin/text2wave',
+			'localhost', '5038', '', '/opt/swift/bin/swift', 'David', 0, '/var/lib/asterisk/agi-bin/');
+	}
+	$file = $dir.'/phpagi.conf';
+	$ini = (is_file($file) && is_readable($file)) ? @parse_ini_file($file, true) : false;
+	if (is_array($ini) && isset($ini['asmanager']['username']) && (string) $ini['asmanager']['username'] !== '') {
+		return false;
+	}
+	if (!is_dir($dir) || !is_writable($dir)) {
+		return false;
+	}
+	return phpagiconf_gen_conf($dir);
 }
 
 ?>

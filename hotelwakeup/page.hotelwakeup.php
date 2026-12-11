@@ -84,7 +84,13 @@ case "edit":
         $_SESSION['msg']=base64_encode(__('Cannot schedule the call, either due to insufficient data or the scheduled time was in the past'));
         $_SESSION['msgtype']='error';
         $_SESSION['msgtstamp']=time();
-        redirect_standard('');
+        // conservar lo escrito para mostrarlo de nuevo en el formulario tras la redirección
+        $_SESSION['hotelwakeup_form'] = array(
+            'extdisplay' => (string)($_POST['extdisplay'] ?? ''),
+            'ExtBox'     => (string)$ext,
+            'datetime'   => (string)($_POST['datetime'] ?? ''),
+        );
+        redirect_standard($action == 'edit' ? 'extdisplay' : '');
 
     } else {
 
@@ -119,6 +125,18 @@ case "edit":
     }
     break;
 case "saveconfig":
+    // validar antes de guardar; si hay errores, avisar y conservar lo escrito
+    $config_errors = hotelwakeup_config_errors($_POST);
+    if (!empty($config_errors)) {
+        $_SESSION['msg']=base64_encode(implode(' ', $config_errors));
+        $_SESSION['msgtype']='error';
+        $_SESSION['msgtstamp']=time();
+        $_SESSION['hotelwakeup_form'] = array('extdisplay' => 'config', 'config' => array_intersect_key($_POST,
+            array_flip(array('operator_mode', 'extensionlength', 'operator_extensions', 'waittime', 'retrytime',
+                'maxretries', 'calleridtext', 'calleridnumber'))));
+        redirect_standard('extdisplay');
+        break;
+    }
     hotelwakeup_saveconfig();
     $_REQUEST['action']='';
     $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
@@ -250,6 +268,13 @@ $helptextconfig = __("By default, Wake Up calls are only made back to the Caller
 $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span></div>';
 $helpconfig = '<div class="infohelp">?<span style="display:none;">'.$helptextconfig.'</span></div>';
 
+// valores escritos en el envío anterior que no se pudo guardar: se muestran una sola vez
+$typed = isset($_SESSION['hotelwakeup_form']) ? $_SESSION['hotelwakeup_form'] : null;
+unset($_SESSION['hotelwakeup_form']);
+if (!is_array($typed) || !isset($typed['extdisplay']) || $typed['extdisplay'] !== (string)$extdisplay) {
+    $typed = null;
+}
+
 $disable_delete = false;
 if($extdisplay!='') {
 
@@ -270,6 +295,16 @@ if($extdisplay!='') {
         // Obtener la información de configuración del módulo
         $disable_delete=true;
         $moduleconfig = hotelwakeup_getconfig();
+        if ($typed && isset($typed['config']) && is_array($typed['config'])) {
+            $config_fields = array('operator_mode' => 'operator_mode', 'extensionlength' => 'extensionlength',
+                'operator_extensions' => 'operator_extensions', 'waittime' => 'waittime', 'retrytime' => 'retrytime',
+                'maxretries' => 'maxretries', 'calleridtext' => 'cnam', 'calleridnumber' => 'cid');
+            foreach ($config_fields as $posted => $key) {
+                if (isset($typed['config'][$posted])) {
+                    $moduleconfig[$key] = (string)$typed['config'][$posted];
+                }
+            }
+        }
         echo "<div class='is-flex'><h2>".__("Hotel Wake Up Configuration")."</h2>$helpconfig</div>";
     }
 
@@ -286,6 +321,11 @@ if($extdisplay!='') {
 }
 
 if($extdisplay!='config') {
+    $current_datetime = "$current_year-$current_month-{$current_day}T$current_hour:$current_min";
+    if ($typed && isset($typed['ExtBox'], $typed['datetime'])) {
+        $current_ext = $typed['ExtBox'];
+        $current_datetime = $typed['datetime'];
+    }
 ?>
 
 <form name="editWakeup" id="mainform" method="post" onsubmit="return edit_onsubmit(this)">
@@ -301,7 +341,7 @@ if($extdisplay!='config') {
             <a href="#" class="info"><?php echo __("Destination")?><span><?php echo __("The destination extension for this call")?></span></a>
         </td>
         <td>
-            <input class='input w100' autofocus type="text" name="ExtBox" id="ExtBox" value="<?php  echo $current_ext; ?>" tabindex="<?php echo ++$tabindex;?>">
+            <input class='input w100' autofocus type="text" name="ExtBox" id="ExtBox" value="<?php  echo htmlspecialchars((string)$current_ext, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>">
         </td>
     </tr>
     <tr>
@@ -309,7 +349,7 @@ if($extdisplay!='config') {
             <a href="#" class="info"><?php echo __("Date/Time")?><span><?php echo __("The date")?></span></a>
         </td>
         <td>
-            <input class='input' type="datetime-local" name="datetime" value="<?php  echo "$current_year-$current_month-{$current_day}T$current_hour:$current_min"; ?>" tabindex="<?php echo ++$tabindex;?>">
+            <input class='input' type="datetime-local" name="datetime" value="<?php  echo htmlspecialchars($current_datetime, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>">
         </td>
     </tr>
 
@@ -340,14 +380,14 @@ if($extdisplay!='config') {
         <a href="#" class="info"><?php echo __("Max Dest. Length")?><span><?php echo __("This controls the maximum number of digits an operator can send a wakeup call to. Set to 10 or 11 to allow wake up calls to outside numbers.")?></span></a>
       </td>
       <td>
-          <input type="text" name="extensionlength" class="input" value="<?php echo $moduleconfig['extensionlength']?>">
+          <input type="text" name="extensionlength" class="input" value="<?php echo htmlspecialchars((string)$moduleconfig['extensionlength'], ENT_QUOTES, 'UTF-8')?>">
       </td>
     </tr>
     <tr>
       <td>
         <a href="#" class="info"><?php echo __("Operator Extensions")?><span><?php echo __("Enter the Caller ID's of each telephone you wish to be recognized as an `Operator`.  Operator extensions are allowed to create wakeup calls for any valid destination. Numbers can be extension numbers, full caller ID numbers or Asterisk dialing patterns.")?></span></a>
       <td >
-          <input type="text" name="operator_extensions" class="input" value="<?php echo $moduleconfig['operator_extensions']?>">
+          <input type="text" name="operator_extensions" class="input" value="<?php echo htmlspecialchars((string)$moduleconfig['operator_extensions'], ENT_QUOTES, 'UTF-8')?>">
       </td>
     </tr>
     <tr>
@@ -359,7 +399,7 @@ if($extdisplay!='config') {
         <a href="#" class="info"><?php echo __("Ring Time")?><span><?php echo __("The number of seconds for the phone to ring. Consider setting lower than the voicemail threshold or the wakeup call can end up going to voicemail.")?></span></a>
     </td>
       <td>
-        <input type="number" name="waittime" class="input" value="<?php echo $moduleconfig['waittime']?>">
+        <input type="number" name="waittime" class="input" value="<?php echo htmlspecialchars((string)$moduleconfig['waittime'], ENT_QUOTES, 'UTF-8')?>">
     </td>
   </tr>
   <tr>
@@ -367,7 +407,7 @@ if($extdisplay!='config') {
       <a href="#" class="info"><?php echo __("Retry Time")?><span><?php echo __("The number of seconds to wait between retrys.  A 'retry' happens if the wakeup call is not answered.")?></span></a>
     </td>
     <td>
-        <input type="number" name="retrytime" class="input" value="<?php echo $moduleconfig['retrytime']?>">
+        <input type="number" name="retrytime" class="input" value="<?php echo htmlspecialchars((string)$moduleconfig['retrytime'], ENT_QUOTES, 'UTF-8')?>">
     </td>
   </tr>
   <tr>
@@ -375,15 +415,15 @@ if($extdisplay!='config') {
       <a href="#" class="info"><?php echo __("Max Retries")?><span><?php echo __("The maximum number of times the system should attempt to deliver the wakeup call when there is no answer.  Zero retries means only one call will be placed.")?></span></a>
     </td>
     <td>
-        <input type="number" name="maxretries" class="input" value="<?php echo $moduleconfig['maxretries']?>">
+        <input type="number" name="maxretries" class="input" value="<?php echo htmlspecialchars((string)$moduleconfig['maxretries'], ENT_QUOTES, 'UTF-8')?>">
     </td>
   </tr>
   <tr>
     <td>
         <a href="#" class="info"><?php echo __("Caller ID")?><span><?php echo __("<u>First Box:</u> Enter the CNAM (Caller ID Name) to be sent by the system when placing the wakeup calls.  Enclose this string with \" if required by your system.<br><u>Second Box:</u> Enter the CID (Caller ID number) of the Caller ID to be sent when the system places wake up calls.")?></span></a>
     <td>
-      <input type="text" name="calleridtext" class="myinput" size="13" value="<?php echo $moduleconfig['cnam'];?>">
-      &lt; <input type="text" name="calleridnumber" class="myinput" size="13" value="<?php echo $moduleconfig['cid'];?>"> &gt;
+      <input type="text" name="calleridtext" class="myinput" size="13" value="<?php echo htmlspecialchars((string)$moduleconfig['cnam'], ENT_QUOTES, 'UTF-8');?>">
+      &lt; <input type="text" name="calleridnumber" class="myinput" size="13" value="<?php echo htmlspecialchars((string)$moduleconfig['cid'], ENT_QUOTES, 'UTF-8');?>"> &gt;
     </td>
   </tr>
 </table>

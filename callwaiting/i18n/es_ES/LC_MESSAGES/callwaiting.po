@@ -40,10 +40,10 @@ msgid "Call Waiting"
 msgstr "Llamada en espera"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid "Provides an option to turn on/off call waiting"
-msgstr ""
+msgstr "Permite activar o desactivar la llamada en espera"
 
 msgid "Call Waiting - Activate"
 msgstr "Activar llamada en espera"

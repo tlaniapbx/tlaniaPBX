@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * The Spanish catalog of dahdiconfig must not carry the misspelling "esta desactivado" (the verb needs
- * the accent: "está desactivado"), which showed in the confirmation window of the DAHDI page.
+ * El catálogo en español de dahdiconfig no debe contener la falta de ortografía «esta desactivado» (el verbo
+ * lleva acento: «está desactivado»), que aparecía en la ventana de confirmación de la página de DAHDI.
  *
  * Usage: php tests/dahdiconfig_es_catalog_test.php   (exit 1 on any FAIL)
  */

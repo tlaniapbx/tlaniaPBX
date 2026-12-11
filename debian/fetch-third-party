@@ -1,0 +1,87 @@
+#!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Descarga los archivos de terceros de un paquete binario listados en debian/third-party/manifest y
+# comprueba su SHA-256 antes de dejarlos en el destino. Falla cerrado: ante una suma distinta, una URL que no
+# sea https en un servidor permitido o un error de descarga, termina con código 1 y no deja el archivo.
+#
+# Uso: debian/fetch-third-party <manifiesto> <paquete> <directorio-destino>
+# Entorno:
+#   TLANIA_FETCH_CACHE        directorio con descargas previas (por ejemplo, para construir sin red); un
+#                             archivo de la caché solo se usa si su suma coincide, y cada descarga nueva se
+#                             copia ahí cuando el directorio es escribible.
+#   TLANIA_FETCH_ALLOW_FILE=1 acepta URL file:// (solo para tests/ttsprompts_packaging_manifest_test.sh).
+set -euo pipefail
+
+die() { echo "fetch-third-party: $*" >&2; exit 1; }
+[ $# -eq 3 ] || die "uso: $0 <manifiesto> <paquete> <directorio-destino>"
+manifest=$1 package=$2 dest=$3
+[ -f "$manifest" ] || die "no existe el manifiesto $manifest"
+allowed_hosts='files.pythonhosted.org github.com huggingface.co'
+cache=${TLANIA_FETCH_CACHE:-}
+
+sha_of() { sha256sum -- "$1" | awk '{print $1}'; }
+
+url_ok() { # <url>
+    case $1 in
+        https://*)
+            local host=${1#https://}
+            host=${host%%/*}
+            case " $allowed_hosts " in *" $host "*) return 0 ;; esac
+            return 1
+            ;;
+        file://*) [ "${TLANIA_FETCH_ALLOW_FILE:-}" = 1 ] ;;
+        *) return 1 ;;
+    esac
+}
+
+mkdir -p -- "$dest"
+part=
+trap '[ -z "$part" ] || rm -f -- "$part"' EXIT
+count=0
+while read -r pkg file version sha url extra; do
+    [ "$pkg" = "$package" ] || continue
+    if [ -z "$url" ] || [ -n "$extra" ]; then die "entrada mal formada para $file"; fi
+    printf '%s\n' "$file" | grep -Eqx '[A-Za-z0-9][A-Za-z0-9._+-]*' || die "nombre de archivo no válido: $file"
+    printf '%s\n' "$sha" | grep -Eqx '[0-9a-f]{64}' || die "$file: sha256 no válido: $sha"
+    [ -n "$version" ] || die "$file: sin versión"
+    url_ok "$url" || die "$file: URL no permitida (solo https en: $allowed_hosts): $url"
+    count=$((count + 1))
+    target=$dest/$file
+    # ya presente (una construcción anterior) o en la caché, con la suma correcta
+    if [ -f "$target" ] && [ "$(sha_of "$target")" = "$sha" ]; then
+        echo "fetch-third-party: $file ya presente (sha256 correcto)"
+        continue
+    fi
+    rm -f -- "$target"
+    if [ -n "$cache" ] && [ -f "$cache/$file" ]; then
+        got=$(sha_of "$cache/$file")
+        [ "$got" = "$sha" ] || die "$file: la copia de la caché ($cache) no coincide: sha256 esperado $sha, obtenido $got"
+        cp -- "$cache/$file" "$target"
+        echo "fetch-third-party: $file tomado de la caché (sha256 correcto)"
+        continue
+    fi
+    part=$target.part
+    rm -f -- "$part"
+    echo "fetch-third-party: descargando $file ($version)"
+    if [[ $url == file://* ]]; then
+        curl --fail --silent --show-error --proto =file -o "$part" -- "$url" || die "$file: falló la descarga de $url"
+    else
+        curl --fail --location --silent --show-error --proto =https --proto-redir =https \
+            --retry 3 --connect-timeout 30 --max-time 1800 -o "$part" -- "$url" \
+            || die "$file: falló la descarga de $url"
+    fi
+    got=$(sha_of "$part")
+    if [ "$got" != "$sha" ]; then
+        rm -f -- "$part"; part=
+        die "$file: sha256 no coincide (esperado $sha, obtenido $got); no se usa"
+    fi
+    mv -- "$part" "$target"; part=
+    if [ -n "$cache" ] && [ -d "$cache" ] && [ -w "$cache" ]; then
+        cp -- "$target" "$cache/$file" || true
+    fi
+done < <(sed -e 's/#.*//' "$manifest" | awk 'NF')
+echo "fetch-third-party: $package: $count archivo(s) verificados en $dest"

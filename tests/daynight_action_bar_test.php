@@ -6,9 +6,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * The first call-flow toggle has index 0. form_action_bar() treats a falsy $extdisplay as "new item" and draws
- * Reset instead of Delete, so toggle 0 could not be deleted from the web page. The page now passes the value of
- * daynight_actionbar_key(), which must be non-empty for every saved index, "0" included, and empty for a new item.
+ * El primer interruptor de flujo de llamadas tiene el índice 0. form_action_bar() interpreta un $extdisplay falso
+ * como «elemento nuevo» y dibuja Restablecer en lugar de Eliminar, por lo que el interruptor 0 no se podía borrar
+ * desde la página web. Ahora la página pasa el valor de daynight_actionbar_key(), que debe ser no vacío para todo
+ * índice guardado (incluido «0») y vacío para un elemento nuevo.
  *
  * Usage: php tests/daynight_action_bar_test.php   (exit 1 on any FAIL)
  */

@@ -105,12 +105,12 @@ msgstr "Análogo %s"
 #: views/dahdi_analog_signalling_form.php:1
 #, php-format
 msgid "Analog %s Ports"
-msgstr "Puertos %s Análogos"
+msgstr "Puertos %s analógicos"
 
 #: functions.inc.php:312
 #, php-format
 msgid "Analog Channel %s"
-msgstr "Canales %s Análogos"
+msgstr "Canal analógico %s"
 
 #: views/dahdi_analog_hardware.php:1
 msgid "Analog Hardware"
@@ -423,7 +423,7 @@ msgstr "Hardware digital"
 
 #: page.dahdi.php:250
 msgid "Disable"
-msgstr ""
+msgstr "Deshabilitar"
 
 #: dahdiconfig.i18n.php:30
 msgid "Disable DAHDi Configuration Writes"
@@ -475,7 +475,7 @@ msgstr "El Salvador"
 
 #: page.dahdi.php:245
 msgid "Enable"
-msgstr ""
+msgstr "Habilitar"
 
 #: views/dahdi_global_settings.php:43
 msgid "Enable Busy Detect"
@@ -1064,7 +1064,7 @@ msgstr "No hay Grupos o Canales Disponibles"
 
 #: functions.inc.php:544
 msgid "No Unused DAHDi Channels Available"
-msgstr "No hay Canales DAHDi Disponibles NO utilizados"
+msgstr "No hay canales DAHDI libres"
 
 #: views/dahdi_advanced_settings.php:193 views/dahdi_advanced_settings.php:216
 #: views/dahdi_modprobe_settings.php:204 views/dahdi_modprobe_settings.php:236
@@ -2070,3 +2070,7 @@ msgstr "Ejecutar Wanpipe en modo DAHDI/DIGIUM"
 
 msgid "T1/Mode"
 msgstr "T1/Modo"
+
+#: page.dahdi.php:261
+msgid "Do you want to save the changes?"
+msgstr "¿Desea guardar los cambios?"

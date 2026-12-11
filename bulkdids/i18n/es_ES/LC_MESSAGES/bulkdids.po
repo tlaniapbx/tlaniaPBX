@@ -52,7 +52,7 @@ msgid "Modify the CSV file to add, edit, or delete DIDs as desired. Then load th
 msgstr "Modifique el archivo CSV para agregar, editar o eliminar DID según lo desee. Luego cargue el archivo CSV. Después de procesar el archivo CSV, se mostrará la acción realizada para cada fila."
 
 msgid "Template CSV file"
-msgstr "Plantilla CSV"
+msgstr "archivo de plantilla CSV"
 
 msgid "Export DIDs"
 msgstr "Exportar DIDs"
@@ -162,3 +162,81 @@ msgstr "Cuánto tiempo esperar e intentar detectar el fax. Tenga en cuenta que l
 msgid "Where to send the call if we detect that its a fax."
 msgstr "Dónde enviar la llamada si detectamos que es un fax."
 
+#: page.bulkdids.php
+msgid "Row %s: Added: %s"
+msgstr "Fila %s: agregado: %s"
+
+msgid "Row %s: %s"
+msgstr "Fila %s: %s"
+
+msgid "Row %s: Deleted: %s"
+msgstr "Fila %s: eliminado: %s"
+
+msgid "Row %s: Unrecognized action: the only actions recognized are add, edit, del."
+msgstr "Fila %s: acción no reconocida; solo se reconocen las acciones add, edit y del."
+
+msgid "Access denied due to Administrator restrictions"
+msgstr "Acceso denegado por las restricciones del administrador"
+
+msgid "Empty DID: enter the DID number. It may be empty only in a route that matches a caller ID number (cidnum)."
+msgstr "DID vacío: escriba el número del DID. Solo puede quedar vacío en una ruta que filtre por número de identificador de llamadas (cidnum)."
+
+msgid "Invalid DID \"%s\": use digits or a dial pattern."
+msgstr "DID «%s» no válido: use dígitos o un patrón de marcado."
+
+msgid "Missing destination: use the format context,extension,priority, for example app-daynight,0,1."
+msgstr "Falta el destino: use el formato contexto,extensión,prioridad, por ejemplo app-daynight,0,1."
+
+msgid "The destination \"%s\" does not exist on this system."
+msgstr "El destino «%s» no existe en este sistema."
+
+msgid "Destination"
+msgstr "Destino"
+
+msgid "Caller ID Number"
+msgstr "Número de identificador de llamadas"
+
+msgid "CID Name Prefix"
+msgstr "Prefijo del nombre del identificador de llamadas"
+
+msgid "Music On Hold Class"
+msgstr "Clase de música en espera"
+
+msgid "Signal Ringing"
+msgstr "Señalizar timbrado"
+
+msgid "1 to enable"
+msgstr "1 para activar"
+
+msgid "1 to 10"
+msgstr "de 1 a 10"
+
+msgid "1 to 15"
+msgstr "de 1 a 15"
+
+msgid "Number"
+msgstr "Número"
+
+msgid "CID Lookup ID"
+msgstr "Id. de la búsqueda de identificador de llamadas"
+
+msgid "Language Code"
+msgstr "Código de idioma"
+
+msgid "Valid Language Code"
+msgstr "Código de idioma válido"
+
+msgid "yes or no"
+msgstr "yes o no"
+
+msgid "Detect Faxes"
+msgstr "Detectar faxes"
+
+msgid "Fax Detection type"
+msgstr "Tipo de detección de fax"
+
+msgid "2 to 10"
+msgstr "de 2 a 10"
+
+msgid "Fax Detection Time"
+msgstr "Tiempo de detección de fax"

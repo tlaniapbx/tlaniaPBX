@@ -47,43 +47,43 @@ msgid ""
 "Password field blank."
 msgstr ""
 "Opcional: Elija un PIN a utilizar. Si utiliza esta opción, deje el "
-"campo Password de Ruta en blanco"
+"campo Contraseña de la ruta en blanco"
 
 msgid "None"
 msgstr "Ninguno"
 
 msgid "checking if migration required.."
-msgstr ""
+msgstr "comprobando si se requiere migración.."
 
 msgid "migrating.."
-msgstr ""
+msgstr "migrando.."
 
 msgid "unknown error fetching table data"
-msgstr ""
+msgstr "error desconocido al obtener los datos de la tabla"
 
 msgid "migration aborted"
-msgstr ""
+msgstr "migración cancelada"
 
 msgid "continuing.."
-msgstr ""
+msgstr "continuando.."
 
 msgid "done"
-msgstr ""
+msgstr "listo"
 
 msgid "dropping used_by field.."
-msgstr ""
+msgstr "eliminando el campo used_by.."
 
 msgid "no used_by field???"
-msgstr ""
+msgstr "¿no existe el campo used_by?"
 
 msgid "ok"
 msgstr "ok"
 
 msgid "already done"
-msgstr ""
+msgstr "ya hecho"
 
 msgid "Add Password Set"
-msgstr ""
+msgstr "Añadir conjunto de contraseñas"
 
 msgid "PIN Set "
 msgstr "Conjunto de PIN "
@@ -119,12 +119,12 @@ msgid "PIN Set Description:"
 msgstr "Descripción"
 
 msgid "Record In CDR?:"
-msgstr "Registrar en CDR?:"
+msgstr "¿Registrar en el CDR?:"
 
 msgid ""
 "Select this box if you would like to record the PIN in the call detail "
 "records when used"
-msgstr "Marque el casillero si desea registrarel PIN en el CDR"
+msgstr "Marque el casillero si desea registrar el PIN en el CDR"
 
 msgid "PIN List:"
 msgstr "Lista de PIN:"
@@ -147,4 +147,8 @@ msgstr "Configuración"
 msgid ""
 "Allow creation of lists of PINs (numbers for passwords) that can be used by "
 "other modules (eg, trunks)."
-msgstr "Permite la creación de lista de PIN que podrán ser usados en otros módulos, como ser Trocales"
+msgstr "Permite la creación de lista de PIN que podrán ser usados en otros módulos, como ser troncales"
+
+#: page.pinsets.php
+msgid "The PIN Set Description provided is too long."
+msgstr "La descripción del conjunto de PIN es demasiado larga."

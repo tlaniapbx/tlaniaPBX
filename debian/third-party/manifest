@@ -1,0 +1,29 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Archivos de terceros que debian/rules descarga durante la construcción (debian/fetch-third-party) para
+# los paquetes tlania-piper y tlania-piper-voices-es-mx. Ninguno se guarda en git. Cada uno está fijado por
+# versión (o por commit/revisión) y por su SHA-256; una suma distinta detiene la construcción.
+# Formato: <paquete> <archivo> <versión> <sha256> <url>   (una entrada por línea; "#" inicia un comentario)
+# Servidores permitidos: files.pythonhosted.org, github.com, huggingface.co (lo comprueba
+# tests/ttsprompts_packaging_manifest_test.sh). Son URL de construcción: el sistema instalado no usa la red.
+
+# Motor Piper (OHF-Voice/piper1-gpl 1.9.0, GPL-3.0-or-later; rueda de PyPI con espeak-ng embebido).
+# onnxruntime y numpy no se incluyen: vienen de Debian (python3-onnxruntime 1.21).
+tlania-piper piper_tts-1.9.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl 1.9.0 4be8082097089185fcdc69b7b818413a0294522119d21e90dad511f6b7ab5dc9 https://files.pythonhosted.org/packages/b0/f4/29ce80959f1eea5092316f9752cb954672b71d984df2c94b8fc26a0be685/piper_tts-1.9.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl
+tlania-piper pathvalidate-3.3.1-py3-none-any.whl 3.3.1 5263baab691f8e1af96092fa5137ee17df5bdfbd6cff1fcac4d6ef4bc2e1735f https://files.pythonhosted.org/packages/9a/70/875f4a23bfc4731703a5835487d0d2fb999031bd415e7d17c0ae615c18b7/pathvalidate-3.3.1-py3-none-any.whl
+# Código fuente correspondiente de las partes GPL (GPLv3, sección 6(a)): se instala con el binario en
+# /usr/share/tlania-piper/source/. espeak-ng en el commit que fija el CMakeLists.txt de Piper 1.9.0 (GIT_TAG).
+tlania-piper piper_tts-1.9.0.tar.gz 1.9.0 1934ffb206587cf19503dfb3f80d9ff6d85504bce28c452cbd7c04dceab15f6c https://files.pythonhosted.org/packages/8f/c5/a7ad5a343065be47223a1b2b9475f69aa638ed2be0badd2e2d227aece649/piper_tts-1.9.0.tar.gz
+tlania-piper espeak-ng-724808c5a83f9ef95fdd0db886ba7ba537ff224a.tar.gz 724808c5a83f9ef95fdd0db886ba7ba537ff224a 7d8ebd78201923a443245362a928999977d1721c3eeba596eafc6ea8db7e243c https://github.com/espeak-ng/espeak-ng/archive/724808c5a83f9ef95fdd0db886ba7ba537ff224a.tar.gz
+
+# Voces de México (rhasspy/piper-voices, revisión b955d4c0 del 2026-12-10), decisión del titular: solo
+# es_MX-claude-high y es_MX-ald-medium, cada una con su MODEL_CARD; ninguna de España, sin es_MX-ald-x_low.
+tlania-piper-voices-es-mx es_MX-claude-high.onnx b955d4c0b44d917ff51af8cd5710545f874ccc54 3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0 https://huggingface.co/rhasspy/piper-voices/resolve/b955d4c0b44d917ff51af8cd5710545f874ccc54/es/es_MX/claude/high/es_MX-claude-high.onnx
+tlania-piper-voices-es-mx es_MX-claude-high.onnx.json b955d4c0b44d917ff51af8cd5710545f874ccc54 1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d https://huggingface.co/rhasspy/piper-voices/resolve/b955d4c0b44d917ff51af8cd5710545f874ccc54/es/es_MX/claude/high/es_MX-claude-high.onnx.json
+tlania-piper-voices-es-mx es_MX-claude-high.MODEL_CARD b955d4c0b44d917ff51af8cd5710545f874ccc54 f03da57c1e945f6d709b01e7699d26018e145570139de52ac7569aaa8962a174 https://huggingface.co/rhasspy/piper-voices/resolve/b955d4c0b44d917ff51af8cd5710545f874ccc54/es/es_MX/claude/high/MODEL_CARD
+tlania-piper-voices-es-mx es_MX-ald-medium.onnx b955d4c0b44d917ff51af8cd5710545f874ccc54 6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10 https://huggingface.co/rhasspy/piper-voices/resolve/b955d4c0b44d917ff51af8cd5710545f874ccc54/es/es_MX/ald/medium/es_MX-ald-medium.onnx
+tlania-piper-voices-es-mx es_MX-ald-medium.onnx.json b955d4c0b44d917ff51af8cd5710545f874ccc54 94bd0137c7736b2b13ec5c04943e4a0a121b2793ad4bf20c64d625365839edc9 https://huggingface.co/rhasspy/piper-voices/resolve/b955d4c0b44d917ff51af8cd5710545f874ccc54/es/es_MX/ald/medium/es_MX-ald-medium.onnx.json
+tlania-piper-voices-es-mx es_MX-ald-medium.MODEL_CARD b955d4c0b44d917ff51af8cd5710545f874ccc54 89135c9d70f0b127f1c58e8a227c76b944ca7f3e49cb71f7efcf09b6fdb09d71 https://huggingface.co/rhasspy/piper-voices/resolve/b955d4c0b44d917ff51af8cd5710545f874ccc54/es/es_MX/ald/medium/MODEL_CARD

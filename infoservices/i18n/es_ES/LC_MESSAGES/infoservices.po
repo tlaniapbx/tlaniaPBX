@@ -40,13 +40,13 @@ msgid "Info Services"
 msgstr "Servicios de información"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "Provides a number of applications accessible by feature codes: company "
 "directory, call trace (last call information), echo test, speaking clock, "
 "and speak current extension number."
-msgstr ""
+msgstr "Ofrece varias aplicaciones accesibles mediante códigos de función: directorio de la empresa, rastreo de llamadas (información de la última llamada), prueba de eco, reloj parlante y lectura del número de la extensión actual."
 
 msgid "Directory"
 msgstr "Directorio"

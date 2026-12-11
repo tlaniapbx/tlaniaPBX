@@ -40,7 +40,7 @@ msgid "Callback"
 msgstr "Devolución de llamada"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid "Callback: %s"
 msgstr "Devolución de llamada: %s"
@@ -110,3 +110,10 @@ msgstr "Enviar cambios"
 #~ msgstr ""
 #~ "Opcional. Introduzca el número al que se llamará. Deje este campo en "
 #~ "blanco para devolver la llamada al número desde el cual se llamó."
+
+#: page.callback.php
+msgid "The callback description provided is too long."
+msgstr "La descripción de la devolución de llamada es demasiado larga."
+
+msgid "Please enter a valid Description"
+msgstr "Por favor ingrese una descripción válida"

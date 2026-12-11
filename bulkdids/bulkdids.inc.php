@@ -1,6 +1,20 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2006 Seth Sargent, Steven Ward
+ * SPDX-FileCopyrightText: Portions Copyright 2009, 2011 Mikael Carlsson, mickecamino@gmail.com
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //  Copyright 2006 Seth Sargent, Steven Ward
 //  Portions Copyright 2009, 2011 Mikael Carlsson, mickecamino@gmail.com
 //	Copyright 2013 Schmooze Com Inc.
@@ -166,5 +180,44 @@ function bulkdids_generate_table_rows() {
 	}
 	fclose($fh);
 	return $table;
+}
+/* Valida una fila de la carga (acciones add y edit) antes de crear la ruta de entrada:
+ *  - el DID usa los caracteres de un número o patrón de marcado (como en el alta de usuarios);
+ *  - el DID solo puede quedar vacío en una ruta que filtre por número de identificador de
+ *    llamadas: sin DID ni cidnum la ruta sería un comodín que atrapa todas las llamadas;
+ *  - el destino es obligatorio, con formato contexto,extensión,prioridad, y debe existir en el
+ *    sistema según los módulos activos ($identify: framework_identify_destinations()).
+ * Devuelve la lista de errores (texto HTML ya escapado); vacía si la fila puede procesarse. */
+function bulkdids_row_errors(array $vars, $identify = 'framework_identify_destinations') {
+	$esc = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+	$errors = array();
+	$did = isset($vars['extension']) ? trim((string)$vars['extension']) : '';
+	$cid = isset($vars['cidnum']) ? trim((string)$vars['cidnum']) : '';
+	if ($did === '') {
+		if ($cid === '') {
+			$errors[] = __('Empty DID: enter the DID number. It may be empty only in a route that matches a caller ID number (cidnum).');
+		}
+	} elseif (!preg_match('/^[0-9._XxNnZz\[\]\-\+]+$/', $did)) {
+		$errors[] = sprintf(__('Invalid DID "%s": use digits or a dial pattern.'), $esc($did));
+	}
+	$dest = isset($vars['destination']) ? trim((string)$vars['destination']) : '';
+	if ($dest === '') {
+		$errors[] = __('Missing destination: use the format context,extension,priority, for example app-daynight,0,1.');
+	} else {
+		$found = false;
+		if (preg_match('/^[^,\s]+,[^,\s]+,[^,\s]+$/', $dest)) {
+			$found = true;
+			if (is_callable($identify)) {
+				$info = call_user_func($identify, array($dest));
+				$owner = isset($info[$dest]) ? $info[$dest] : false;
+				// false: ningún módulo reconoce el destino; detalle vacío: el objeto ya no existe
+				$found = is_array($owner) && !empty($owner) && !empty(reset($owner));
+			}
+		}
+		if (!$found) {
+			$errors[] = sprintf(__('The destination "%s" does not exist on this system.'), $esc($dest));
+		}
+	}
+	return $errors;
 }
 ?>

@@ -133,11 +133,11 @@ if ($add !== null) {
 	check('m2: add uses 14 ? placeholders instead of interpolated values',
 		strpos($add, 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)') !== false
 		&& strpos($add, 'VALUES ($p_debug') === false);
-	check('m2: add guards its preg_split and the AMPDB* fallback reads',
+	check('m2: add guards its preg_split and the AMPMGR* fallback reads',
 		strpos($add, '!empty($p_asmanager)') !== false
 		&& strpos($add, "preg_split('#/#', \$p_asmanager, 2)") !== false
 		&& strpos($add, 'isset($parts[1]') !== false
-		&& strpos($add, 'isset($amp_conf[\'AMPDBUSER\']') !== false);
+		&& strpos($add, 'isset($amp_conf[\'AMPMGRUSER\']') !== false);
 }
 check('m2: both CRUD helpers go through $db->query with IsError handling',
 	$upd !== null && $add !== null
@@ -157,7 +157,7 @@ class twp_stub_db {
 	public function IsError($obj) { return false; }
 }
 $db = new twp_stub_db();
-$amp_conf = array('AMPDBUSER' => 'ampuser', 'AMPDBPASS' => 'amppass');
+$amp_conf = array('AMPDBUSER' => 'ampuser', 'AMPDBPASS' => 'amppass', 'AMPMGRUSER' => 'mgruser', 'AMPMGRPASS' => 'mgrpass');
 define('TLANIAPBX_IS_AUTH', true);
 if (!defined('DB_FETCHMODE_ASSOC')) {
 	define('DB_FETCHMODE_ASSOC', 2);
@@ -201,10 +201,10 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
 $db->queries = array();
 phpagiconf_add(0, 1, 'a@b.c', 'host', '/tmp', '/usr/bin/text2wave', 'localhost', 5038, '', '/opt/swift/bin/swift', 'David', 0, '/var/lib/asterisk/agi-bin/');
-check('b5: add() without asmanager still defaults to AMPDBUSER/AMPDBPASS, now bound',
+check('b5: add() without asmanager defaults to the AMI manager AMPMGRUSER/AMPMGRPASS (C-17), bound',
 	count($db->queries) === 1
 	&& $db->queries[1 - 1] === array('query', $insert_sql,
-		array(0, 1, 'a@b.c', 'host', '/tmp', '/usr/bin/text2wave', 'localhost', 5038, 'ampuser', 'amppass', '/opt/swift/bin/swift', 'David', 0, '/var/lib/asterisk/agi-bin/')),
+		array(0, 1, 'a@b.c', 'host', '/tmp', '/usr/bin/text2wave', 'localhost', 5038, 'mgruser', 'mgrpass', '/opt/swift/bin/swift', 'David', 0, '/var/lib/asterisk/agi-bin/')),
 	'queries: '.var_export($db->queries, true));
 
 $db->queries = array();

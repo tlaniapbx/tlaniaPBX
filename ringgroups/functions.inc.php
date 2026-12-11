@@ -1,6 +1,18 @@
 <?php /* $Id$ */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24; security and SQL fixes; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 // Los destinos que provee este módulo
@@ -394,6 +406,21 @@ function ringgroups_get($grpnum) {
 	}
 	return $results;
 }
+
+/* R2-05: cada línea de la lista de extensiones es una sola extensión o número, como dice la ayuda
+ * del campo: dígitos (y *), con un # opcional al final. Devuelve las líneas (recortadas) que no
+ * cumplen; las líneas vacías se ignoran. checkGRP() aplica la misma regla en el navegador. */
+function ringgroups_grplist_invalid_lines($text) {
+	$invalid = array();
+	foreach (explode("\n", (string)$text) as $line) {
+		$line = trim($line);
+		if ($line !== '' && !preg_match('/^[0-9*]+#?$/', $line)) {
+			$invalid[] = $line;
+		}
+	}
+	return $invalid;
+}
+
 /* Obtener la lista de todas las extensiones que pertenecen a un ringgroup */
 function ringgroups_get_extensions($grpnum) {
         global $db;
@@ -416,7 +443,12 @@ function ringgroups_hookProcess_core($viewing_itemid, $request) {
 
         if (!isset($request['action']))
                 return;
-        switch ($request['action']) {
+        $action = $request['action'];
+        // La barra de acciones envía action=delete al eliminar la extensión.
+        if ($action == 'delete' && isset($request['display']) && ($request['display'] == 'extensions' || $request['display'] == 'users')) {
+                $action = 'del';
+        }
+        switch ($action) {
             case 'del':
                 // Obtener todos los ringgroups
                 $grouplist = ringgroups_list();
@@ -461,7 +493,7 @@ if (isset($amp_conf['EXTENSION_LIST_RINGGROUPS']) && $amp_conf['EXTENSION_LIST_R
 		
 			$ringgroup_count = 0;
 			foreach($results as $result) {
-				$addURL = $_SERVER['PHP_SELF'].'?display=ringgroups&extdisplay='.$result['grpnum'];
+				$addURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=ringgroups&extdisplay='.$result['grpnum'];
 				$ringgroup_icon = 'images/email_edit.png';
 				$ringgroup_label = $result['grpnum']." ".$result['description'];
 				$ringgroup_label = '&nbsp;<span>

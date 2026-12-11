@@ -1,4 +1,17 @@
 <?php 
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: consistent add, save and delete notices and reload marks.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright (C) 2023 Issabel Foundation. (nicolas@issabel.com)
+ * SPDX-FileCopyrightText: Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 /* $Id: page.recordings.php 1137 2006-03-14 17:04:46Z mheydon1973 $ */
 //Copyright (C) 2023 Issabel Foundation. (nicolas@issabel.com)
 //Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca)
@@ -74,14 +87,13 @@ switch ($action) {
         recording_sysfiles();
         break;
     case "generate":
-        if($rname=='') {
+        // sin el paquete opcional tlaniapbx-module-tts no hay motores: se vuelve al formulario
+        if($rname=='' || !($engines = ttsengines_list())) {
             $id=0;
             recording_sidebar($id, $usersnum);
             recording_addpage($usersnum);
         
         } else {
-            require_once("modules/tts/functions.inc.php");
-            $engines      = ttsengine_list();
             $cur_engine   = $_REQUEST['ttsengine_engine'];
             $text         = $_REQUEST['tts_text'];
             $tts_conf     = $engines[$cur_engine];
@@ -98,6 +110,10 @@ switch ($action) {
                 $addfile = preg_replace('/\.[^.]+$/', '', $filePath);
                 if(recordings_add($rname, $addfile, $text)) {
                     $id = recordings_get_id($addfile);
+                    needreload();
+                    $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
+                    $_SESSION['msgtype']='success';
+                    $_SESSION['msgtstamp']=time();
                     recording_sidebar($id, null);
                     recording_editpage($id, null);
                 } else {
@@ -129,6 +145,10 @@ switch ($action) {
         }
         if (recordings_add($recname, $sysrecs[$sysrec])) {
             $id = recordings_get_id($sysrecs[$sysrec]);
+            needreload();
+            $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
+            $_SESSION['msgtype']='success';
+            $_SESSION['msgtstamp']=time();
         } else {
             $id = 0;
         }
@@ -191,14 +211,16 @@ switch ($action) {
                 }
             }
 
-            recording_sidebar(null, $usersnum);
-            recording_addpage($usersnum);
+            // si se agregó, se redirige antes de dibujar la página; el aviso aparece en la página de destino
             if ($isok) {
-                $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
+                needreload();
+                $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been added'));
                 $_SESSION['msgtype']='success';
                 $_SESSION['msgtstamp']=time();
                 redirect_standard();
             }
+            recording_sidebar(null, $usersnum);
+            recording_addpage($usersnum);
         }
         break;
 
@@ -230,13 +252,14 @@ switch ($action) {
 
     case "edited":
         recordings_update($id, $rname, $notes, $_REQUEST, $fcode, $fcode_pass);
-        recording_sidebar($id, $usersnum);
-        recording_editpage($id, $usersnum);
         //echo '<div class="content" style="display:table;"><h5>'.__("System Recording").' "'.$rname.'" '.__("Updated").'!</h5></div>';
         needreload();
+        // el aviso se guarda antes de dibujar la página: recording_editpage() lo muestra
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
         $_SESSION['msgtype']='success';
         $_SESSION['msgtstamp']=time();
+        recording_sidebar($id, $usersnum);
+        recording_editpage($id, $usersnum);
         $_REQUEST['action']='edit';
         $action = 'edit';
         //redirect_standard('id','action');
@@ -273,6 +296,13 @@ function recording_addpage($usersnum,$tab=1) {
 
 
     <h5><?php echo __("Step ".++$step).": ".__("Record or upload")?></h5>
+
+<?php
+    $upload_error = recordings_upload_error($_FILES, $_SERVER, $_POST);
+    if ($upload_error !== '') {
+        echo "<article class='message is-danger'><div class='message-body'>".htmlspecialchars($upload_error, ENT_QUOTES, 'UTF-8')."</div></article>";
+    }
+?>
 
 <?php
     $showtabs = 1;
@@ -351,7 +381,7 @@ function recording_addpage($usersnum,$tab=1) {
 
   <div data-content="3" class="is-hidden">
 
-    <form enctype="multipart/form-data" name="upload" action="<?php echo $_SERVER['PHP_SELF'] ?>" method="POST">
+    <form enctype="multipart/form-data" name="upload" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8') ?>" method="POST" onsubmit="return recordings_upload_onsubmit(this);">
         <?php echo __("Alternatively, upload a recording in any supported asterisk format. Note that if you're using .wav, (eg, recorded with Microsoft Recorder) the file <b>must</b> be PCM Encoded, 16 Bits, at 8000Hz")?>:
         <br/>
         <br/>
@@ -359,6 +389,13 @@ function recording_addpage($usersnum,$tab=1) {
         <input type="hidden" name="action" value="recordings_start">
         <input type="hidden" name="usersnum" value="<?php echo $usersnum ?>">
         <!--input type="file" name="ivrfile" tabindex="<?php echo ++$tabindex;?>"/-->
+
+<div class="field">
+  <label class="label" for="upload_rname"><?php echo __("Name this Recording")?></label>
+  <div class="control">
+    <input class="input" type="text" name="rname" id="upload_rname" value="" tabindex="<?php echo ++$tabindex;?>">
+  </div>
+</div>
 
 <div class="file has-name is-fullwidth has-addons">
   <label class="file-label">
@@ -374,7 +411,7 @@ function recording_addpage($usersnum,$tab=1) {
     <span class="file-name" id="selected_file_name">
     </span>
   </label>
-  <div class='control'><input type='button' class='button is-info' value="<?php echo __("Upload")?>" onclick="document.upload.submit(upload);$.LoadingOverlay('show');" tabindex="<?php echo ++$tabindex;?>"/></div>
+  <div class='control'><input type='submit' class='button is-info' value="<?php echo __("Upload")?>" tabindex="<?php echo ++$tabindex;?>"/></div>
 </div>
 
     </form>
@@ -390,7 +427,7 @@ function recording_addpage($usersnum,$tab=1) {
         $engines[$idx]=$tts['ttsengine_description'];
     }
 ?>
-    <form name="generate" action="<?php echo $_SERVER['PHP_SELF']."?display=recordings";?>" method="POST" onsubmit='return tts_onsubmit(this);'>
+    <form name="generate" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')."?display=recordings";?>" method="POST" onsubmit='return tts_onsubmit(this);'>
     <input type="hidden" name="action" value="generate">
     <input type="hidden" name="display" value="recordings">
     <table>
@@ -438,6 +475,15 @@ function recording_addpage($usersnum,$tab=1) {
 
         <script>
 
+function recordings_upload_onsubmit(theForm) {
+    if (!theForm.ivrfile.value) {
+        alert("<?php echo addslashes(__('Please choose a file to upload')); ?>");
+        return false;
+    }
+    $.LoadingOverlay('show');
+    return true;
+}
+
 function activate_tab(idx) {
     $('#tabs li').removeClass('is-active');
     $('li[data-tab="'+idx+'"]').addClass('is-active');
@@ -461,7 +507,10 @@ echo "activate_tab($tab);\n";
 <!--/div-->
 
 <?php
+    // move_uploaded_file() saca el archivo del registro de PHP: el paso 2 se decide con esta marca
+    $uploaded = false;
     if (isset($_FILES['ivrfile']['tmp_name']) && is_uploaded_file($_FILES['ivrfile']['tmp_name'])) {
+        $uploaded = true;
 
         if (empty($usersnum) || !ctype_digit($usersnum)) {
             $dest = "unnumbered-";
@@ -487,13 +536,15 @@ echo "activate_tab($tab);\n";
         $msg = sprintf(__("File %s successfully uploaded"),htmlspecialchars($_FILES['ivrfile']['name'], ENT_QUOTES, 'UTF-8')); 
         echo "<article class='message is-success'><div class='message-body'>$msg</div></article>";
 
-        $rname = rtrim(basename($_FILES['ivrfile']['name'], $suffix), '.');
+        // el nombre escrito en la pestaña de subida tiene prioridad; si no, el del archivo
+        $rname = recordings_upload_name(isset($_POST['rname']) ? $_POST['rname'] : '', $_FILES['ivrfile']['name'], $suffix);
     } 
 
     // conservar el nombre tomado del archivo subido; fname llega de la grabación hecha en el navegador
     if(isset($_GET['fname'])) { $rname = $_GET['fname']; } elseif (!isset($rname)) { $rname = ''; }
 
-    $self  = $_SERVER['PHP_SELF'];
+    // PHP_SELF trae la ruta adicional que escribe el navegador: se escapa antes de imprimirlo (PBZ-027)
+    $self  = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8');
     $query = $_SERVER['QUERY_STRING'];
     parse_str($query,$parameters);
     unset($parameters['fname']);
@@ -530,7 +581,7 @@ echo "activate_tab($tab);\n";
     } 
     ?>
 
-    <?php if(isset($_GET['fname']) || !empty($usersnum) || isset($_FILES['ivrfile'])) {
+    <?php if(isset($_GET['fname']) || !empty($usersnum) || $uploaded) {
             echo "<h5>".__("Step ".++$step).": ".__("Name")."</h5>";
 ?>
 
@@ -620,7 +671,7 @@ function recording_editpage($id, $num, $warn_message='') {
          */
     }
     ?>
-    <form data-target="formprompt" id="formprompt" name="formprompt" action="<?php echo $_SERVER['PHP_SELF'];?>" method="post" onsubmit="return rec_onsubmit(this);">
+    <form data-target="formprompt" id="formprompt" name="formprompt" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8');?>" method="post" onsubmit="return rec_onsubmit(this);">
     <input type="hidden" name="action" value="edited">
     <input type="hidden" name="display" value="recordings">
     <input type="hidden" name="usersnum" value="<?php echo $num ?>"> 
@@ -918,9 +969,12 @@ function recordings_display_sndfile($item, $count, $max, $astpath, $fcode) {
     $crypt = new Crypt();
     $REC_CRYPT_PASSWORD = (isset($amp_conf['AMPPLAYKEY']) && trim($amp_conf['AMPPLAYKEY']) != "")?trim($amp_conf['AMPPLAYKEY']):'moufdsuu3nma0';
     $audio = urlencode($crypt->encrypt($audio,$REC_CRYPT_PASSWORD));
-    $recurl=$_SERVER['PHP_SELF']."?display=recordings&action=popup&recordingpath=$audio&recording=";
+    // cadena de JavaScript dentro de un atributo HTML: json_encode sin comillas ni < & sueltos,
+    // y htmlspecialchars para el atributo; así PHP_SELF no puede cerrar la cadena (PBZ-027)
+    $recurl = htmlspecialchars(json_encode($_SERVER['PHP_SELF']."?display=recordings&action=popup&recordingpath=$audio&recording=",
+        JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES, 'UTF-8');
 
-    $html_txt .=  "<button type='submit' class='button is-small is-info' ".(($count)?$hidden_state:'')." id='play$count' onClick=\"javascript:popUp('$recurl',document.formprompt.sysrec$count); return false;\" ><span class='icon is-small'><i class='fa fa-play'></i></span></button>";
+    $html_txt .=  "<button type='submit' class='button is-small is-info' ".(($count)?$hidden_state:'')." id='play$count' onClick=\"javascript:popUp($recurl,document.formprompt.sysrec$count); return false;\" ><span class='icon is-small'><i class='fa fa-play'></i></span></button>";
 
     $html_txt .=  "</td>\n";
 

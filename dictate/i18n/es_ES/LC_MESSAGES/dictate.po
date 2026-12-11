@@ -40,13 +40,13 @@ msgid "Dictation"
 msgstr "Dictado"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "This uses the app_dictate module of Asterisk to let users record dictate "
 "into their phones. When complete, the dictations can be emailed to an email "
 "address specified in the extension page."
-msgstr ""
+msgstr "Usa el módulo app_dictate de Asterisk para que los usuarios graben dictados desde su teléfono. Al terminar, los dictados pueden enviarse a la dirección de correo electrónico indicada en la página de la extensión."
 
 msgid "Enabled"
 msgstr "Habilitado"

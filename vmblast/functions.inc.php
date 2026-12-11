@@ -1,6 +1,18 @@
 <?php /* $Id: functions.inc.php 3396 2006-12-21 02:40:16Z p_lindheimer $ */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; security and SQL fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 
@@ -302,6 +314,10 @@ function vmblast_configprocess() {
 	$in_default_vmblast_grp = isset($_REQUEST['in_default_vmblast_grp'])?$_REQUEST['in_default_vmblast_grp']:false;
 
 	$extdisplay = ($ext==='') ? $extn : $ext;
+	// La barra de acciones envía action=delete al eliminar la extensión.
+	if ($action == 'delete' && isset($_REQUEST['display']) && ($_REQUEST['display'] == 'extensions' || $_REQUEST['display'] == 'users')) {
+		$action = 'del';
+	}
 	
 	if (($action == "add" || $action == "edit") && $vm_enabled) {
 		if (!isset($GLOBALS['abort']) || $GLOBALS['abort'] !== true) {

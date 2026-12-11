@@ -37,17 +37,17 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 msgid "DISA"
-msgstr ""
+msgstr "DISA"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplicaciones"
 
 msgid ""
 "DISA Allows you 'Direct Inward System Access'. This gives you the ability to "
 "have an option on an IVR that gives you a dial tone, and you're able to dial "
 "out from the TlaniaPBX machine as if you were connected to a standard "
 "extension. It appears as a Destination."
-msgstr ""
+msgstr "DISA (Direct Inward System Access, acceso directo al sistema) permite tener en un IVR una opción que da tono de marcado, para marcar hacia fuera desde la máquina TlaniaPBX como si estuviera conectado a una extensión normal. Aparece como un destino."
 
 #, php-format
 msgid "DISA: %s"
@@ -182,3 +182,7 @@ msgstr "Activado"
 
 msgid "Disable"
 msgstr "Desactivado"
+
+#: page.disa.php
+msgid "The DISA Name provided is too long."
+msgstr "El nombre del DISA es demasiado largo."

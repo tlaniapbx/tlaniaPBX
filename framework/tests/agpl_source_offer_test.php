@@ -5,7 +5,7 @@
  *    managersettings: AGPLv3); debian/copyright del paquete construido y NOTICE listan ambas
  *    expresiones;
  *  - AGPL-3.0 sección 13: el pie de cada página de administración ofrece el código fuente correspondiente, un
- *    enlace "Código fuente / Source code" al repositorio público con la versión exacta del
+ *    enlace "Código fuente" al repositorio público con la versión exacta del
  *    paquete, que la construcción del paquete escribe en /usr/src/tlaniaPBX/PACKAGE-VERSION (se lee
  *    del .deb construido en $TLANIA_DEB_DIR: la prueba falla cuando no está definido);
  *  - el JavaScript/CSS de terceros incluido cuya copia no declara licencia distribuye el texto original.
@@ -69,17 +69,17 @@ $tmp = tempnam(sys_get_temp_dir(), 'tlaniapbx-version-');
 file_put_contents($tmp, "2.12.0-25\n");
 $html = offer($tmp, '2.12.0.3');
 check('offer: link to the public repository with the package version',
-	$html === '<a id="footer_source" href="https://github.com/tlaniapbx/tlaniaPBX" target="_blank" rel="noopener">Código fuente / Source code</a> (tlaniaPBX 2.12.0-25)', $html);
+	$html === '<a id="footer_source" href="https://github.com/tlaniapbx/tlaniaPBX" target="_blank" rel="noopener">Código fuente</a> (tlaniaPBX 2.12.0-25)', $html);
 file_put_contents($tmp, "<script>alert(1)</script>\n");
 $html = offer($tmp, '2.12.0.3');
 check('offer: an invalid version file is ignored, the framework version is shown',
 	strpos($html, '(tlaniaPBX 2.12.0.3)') !== false && strpos($html, '<script') === false, $html);
 unlink($tmp);
 $html = offer($tmp, '2.12.0.3');
-check('offer: without the version file the framework version is shown', strpos($html, 'Source code</a> (tlaniaPBX 2.12.0.3)') !== false, $html);
+check('offer: without the version file the framework version is shown', strpos($html, 'Código fuente</a> (tlaniaPBX 2.12.0.3)') !== false, $html);
 
 $footer = file_get_contents("$views/footer_content.php");
-check('footer of every page carries the source offer', strpos($footer, '$html .= br() . tlaniapbx_source_offer_html($version);') !== false);
+check('footer of every page carries the source offer', strpos($footer, '$html .= br() . tlaniapbx_source_offer_html($shown_version);') !== false);
 
 /* textos de licencia originales de los archivos de terceros */
 $assets = "$repo/framework/amp_conf/htdocs/admin/assets";

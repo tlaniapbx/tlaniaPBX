@@ -24,3 +24,10 @@ msgstr "Cuando esté activado, las selecciones de los IVR se registrarán en el 
 msgid "Asternic IVR Module"
 msgstr "Módulo Asternic IVR"
 
+#: page.asternic.php
+msgid "Asternic IVR"
+msgstr "Asternic IVR"
+
+#: page.asternic.php
+msgid "Functionality unavailable: IVR selection logging is now configured in Advanced Settings (IVR_REGISTER_OPTIONS_ASTERNIC)."
+msgstr "Función no disponible: el registro de las selecciones del IVR ahora se configura en Configuración avanzada (IVR_REGISTER_OPTIONS_ASTERNIC)."

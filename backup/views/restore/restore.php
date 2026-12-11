@@ -3,7 +3,7 @@ $html = '<div class="content">';
 $html .= heading(__('Restore'), 2);
 //$html .= form_hidden('restore_source', 'upload');
 //$html .= form_hidden('post_max_size ', '1048576000');
-$html .= form_open_multipart($_SERVER['REQUEST_URI'],' name="upload" id="upload" class="mx-2" ');
+$html .= form_open_multipart(htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8'),' name="upload" id="upload" class="mx-2" ');
 $html .= form_hidden('action', 'upload');
 
 

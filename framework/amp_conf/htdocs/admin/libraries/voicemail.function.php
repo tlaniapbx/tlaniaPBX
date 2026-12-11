@@ -49,6 +49,13 @@ function parse_voicemailconf($filename, &$vmconf, &$section) {
 				
 				parse_voicemailconf($filename, $vmconf, $section);
 				
+			} else if (preg_match("/^\s*\[\s*\]/",$line)) {
+				// sección sin nombre «[]»: Asterisk la carga como contexto vacío y ningún buzón
+				// funciona. No es un contexto; los buzones de abajo pertenecen a la sección anterior
+				// (o a default, si no hay ninguna) y write_voicemailconf() quita la línea.
+				if ($section == "general") {
+					$section = "default";
+				}
 			} else if (preg_match("/^\s*\[(.+)\]/",$line,$matches)) {
 				// nombre de la sección
 				$section = strtolower($matches[1]);
@@ -72,7 +79,17 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 	global $amp_conf;
 	if ($iteration == 0) {
 		$section = null;
+		// un buzón con el contexto vacío va en default: nunca se escribe una sección «[]»
+		if (is_array($vmconf) && array_key_exists('', $vmconf)) {
+			if (is_array($vmconf[''])) {
+				foreach ($vmconf[''] as $key => $value) {
+					$vmconf['default'][$key] = $value;
+				}
+			}
+			unset($vmconf['']);
+		}
 	}
+	$existing_sections = array();
 	
 	$output = array();
 		
@@ -86,6 +103,14 @@ function write_voicemailconf($filename, &$vmconf, &$section, $iteration = 0) {
 	
 		$fd = fopen($filename, "r");
 		while ($line = fgets($fd, 1024)) {
+			if (preg_match("/^(\s*)\[\s*\](\s*[;#].*)?$/",$line,$matches)) {
+				// sección sin nombre «[]» (ver parse_voicemailconf()): se quita la línea y los buzones
+				// quedan en la sección anterior; antes de cualquier contexto se escribe [default]
+				if ($section !== null && $section != "general") {
+					continue;
+				}
+				$line = $matches[1]."[default]".(isset($matches[2]) ? $matches[2] : "")."\n";
+			}
 			if (preg_match("/^(\s*)(\d+)(\s*)=>(\s*)(\d*),(.*),(.*),(.*),(.*)(\s*[;#].*)?$/",$line,$matches)) {
 				// "mailbox=>password,name,email,pager,options" esta es una línea
 				// de voicemail

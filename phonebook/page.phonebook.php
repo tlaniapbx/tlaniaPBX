@@ -1,6 +1,20 @@
 <?php /* $Id */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; security and SQL fixes; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: Copyright (C) 2006 WeBRainstorm S.r.l. (ask@webrainstorm.it)
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2022 Issabel Foundation
 //	Copyright 2013 Schmooze Com Inc.
 //  Copyright (C) 2006 WeBRainstorm S.r.l. (ask@webrainstorm.it)
@@ -20,6 +34,16 @@ $dispnum = "phonebook"; //usado para el switch en config.php
 //si se envía el formulario, actualizar la base de datos
 
 if(isset($_REQUEST['action'])) {
+	// validar la entrada antes de guardar: nombre obligatorio, número y código válidos y sin repetir
+	$entry_error = ($action == "add" || $action == "edit")
+		? phonebook_entry_error($number, $name, $speeddial, $action == "edit" ? $editnumber : '') : '';
+	if ($entry_error !== '') {
+		$_SESSION['msg']=base64_encode($entry_error);
+		$_SESSION['msgtype']='error';
+		$_SESSION['msgtstamp']=time();
+		redirect_standard('extdisplay');
+		exit;
+	}
 	switch ($action) {
 		case "add":
 			phonebook_add($number, $name, $speeddial, $gensd);
@@ -39,11 +63,12 @@ if(isset($_REQUEST['action'])) {
 		break;
 		case "edit":
 			$numbers = phonebook_list();
-			phonebook_del($editnumber, $numbers[$editnumber]['speeddial']);
+			phonebook_del($editnumber, isset($numbers[$editnumber]['speeddial']) ? $numbers[$editnumber]['speeddial'] : '');
 			phonebook_add($number, $name, $speeddial, $gensd);
             $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
             $_SESSION['msgtype']='success';
             $_SESSION['msgtstamp']=time();
+            $_REQUEST['extdisplay'] = trim($number); // volver a la entrada con su número nuevo
 			redirect_standard('extdisplay');
 		break;
 		case "empty":
@@ -116,7 +141,7 @@ echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Phonebook Entry').': '.
 
 <form id="mainform" autocomplete="off" name="edit" action="<?php $_SERVER['PHP_SELF'] ?>" method="post" onsubmit="return edit_onsubmit(this);">
 <input type="hidden" name="display" value="<?php echo $dispnum?>">
-<input type="hidden" name="action" value="add">
+<input type="hidden" name="action" value="<?php echo ($extdisplay) ? 'edit' : 'add'; ?>">
 <input type="hidden" name="editnumber" value="<?php echo ($extdisplay)?$extdisplay:'';?>">
 
 <table class='table is-borderless is-narrow'>
@@ -143,12 +168,15 @@ echo "<div class='is-flex'><h2>".($extdisplay ? __('Edit Phonebook Entry').': '.
            <div class='field'><input type='checkbox' class='switch' id='gensd' name='gensd' value='yes' checked='checked' tabindex='<?php echo ++$tabindex;?>'/><label style='height:auto; line-height:1em; padding-left:3em;' for='gensd'>&nbsp;</label></div>
         </td>
     </tr>
+</table>
 </form>
 
 <form autocomplete="off" enctype="multipart/form-data" name="import" id="importform" method="post" onsubmit='return import_onsubmit();'>
 <input type="hidden" name="MAX_FILE_SIZE" value="30000">
 <input type="hidden" name="display" value="<?php echo $dispnum?>">
 <input type="hidden" name="action" value="import">
+
+<table class='table is-borderless is-narrow'>
 
 	<tr><td colspan="2"><h5><?php echo __("Import from CSV") ?></h5></td></tr>
 
@@ -200,6 +228,8 @@ function edit_onsubmit(theForm) {
 	defaultEmptyOK = false;
 	if (!isInteger(theForm.number.value))
 		return warnInvalid(theForm.number, msgInvalidNumber);
+
+	if (isWhitespace(theForm.name.value)) return warnInvalid(theForm.name, msgInvalidName);
 	
 	defaultEmptyOK = true;
 	if (!isInteger(theForm.speeddial.value))

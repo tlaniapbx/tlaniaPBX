@@ -1,6 +1,19 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: Copyright (c) 2009, Digium, Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //  Copyright (c) 2009, Digium, Inc.
 //
@@ -282,9 +295,12 @@ function dahdiconfig_get_unused_fxs_channels($current_device='') {
 function _dahdiconfig_gsort($a, $b) {
 	$gn_a = substr($a,1);
 	$gn_b = substr($b,1);
-	// PHP 8 depreca los retornos bool de los callbacks de sort; mismo orden.
+	// PHP 8 depreca los retornos bool de los callbacks de sort.
+	// Dentro de un mismo grupo va primero g (ascendente), luego G, r y R: una troncal nueva no marca
+	// ninguna opción y el navegador toma la primera, que debe ser el grupo ascendente (DAHDI-07).
 	if ($gn_a == $gn_b) {
-		return $b <=> $a;
+		$rank = array('g' => 0, 'G' => 1, 'r' => 2, 'R' => 3);
+		return ($rank[$a[0]] ?? 4) <=> ($rank[$b[0]] ?? 4);
 	} else {
 		return $gn_a <=> $gn_b;
 	}
@@ -516,7 +532,9 @@ function dahdiconfig_configpageload($mode) {
 	$extdisplay = isset($_REQUEST['extdisplay'])?$_REQUEST['extdisplay']:null;
 
 	$dahdi_channel_select = $currentcomponent->getoptlist('dahdi_channel_select');
-	if (!empty($dahdi_channel_select)) {
+	// La lista siempre trae la opción vacía «==Elegir==»: solo se usa si ofrece al menos un canal FXS libre
+	$free_channels = array_filter((array)$dahdi_channel_select, function ($item) { return $item['value'] !== ''; });
+	if (!empty($free_channels)) {
 		// Genera el Select de canales; al enviar, llena los campos de canal, dial y signalling del dispositivo
 		$currentcomponent->addguielem($section, new gui_selectbox(
 		'dahdi_channel',
@@ -542,11 +560,11 @@ function dahdiconfig_configpageload($mode) {
 	</script>';
 	$currentcomponent->addguielem($section, new guielement('dahdi-chan-html', $js, ''));
 } else {
-	// No hay canales disponibles: lo muestra y oculta los campos de canal, signalling y dial
+	// No hay canales libres: lo muestra y oculta signalling y dial; el campo de canal de core queda visible
+	// porque es obligatorio y sin él la extensión no se puede guardar (T3-32)
 	$currentcomponent->addguielem($section, new gui_label('no_dahdi_channel', __('No Unused DAHDi Channels Available')));
 	$js = '<script type="text/javascript">
 	$(document).ready(function(){
-		$("#devinfo_channel").parent().parent().hide();
 		$("#devinfo_signalling").parent().parent().hide();
 		$("#devinfo_dial").parent().parent().hide();
 	});

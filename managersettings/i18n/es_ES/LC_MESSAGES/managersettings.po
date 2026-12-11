@@ -30,7 +30,7 @@ msgstr "%s debe ser un entero positivo (no negativo)"
 
 #: ../functions.inc.php:190
 msgid "Bind Address (bindaddr) must be an IP address."
-msgstr "Direción de enlace (bindaddr) debe ser una dirección IP"
+msgstr "La dirección de enlace (bindaddr) debe ser una dirección IP."
 
 #: ../functions.inc.php:195
 msgid "Port (port) must be between 1024..65535, default 5038"
@@ -105,7 +105,7 @@ msgid ""
 "0.0.0.0 Asterisk will listen on all addresses. To bind to multiple IP "
 "addresses or ports, use the Other 'Manager Settings' fields where you can "
 "put settings such as:<br /> bindaddr=192.168.10.100:4555.<br />"
-msgstr ""
+msgstr "Asterisk: bindaddr. Dirección IP en la que AMI escuchará. Si se establece en 0.0.0.0, Asterisk escuchará en todas las direcciones. Para escuchar en varias direcciones IP o puertos, use los campos de «Otras configuraciones», donde puede poner valores como:<br /> bindaddr=192.168.10.100:4555.<br />"
 
 #: ../page.managersettings.php:157
 msgid "Bind Port"
@@ -116,7 +116,7 @@ msgid ""
 "Asterisk: bindport. TCP Port that Asterisk will bind to and listen for "
 "Manager users. The Manager standard is 5038 and in most cases this is what "
 "you want. It is recommended to leave this as default."
-msgstr ""
+msgstr "Asterisk: bindport. Puerto TCP en el que Asterisk escuchará a los usuarios del gestor. El estándar del gestor es 5038 y en la mayoría de los casos es el adecuado. Se recomienda dejar el valor predeterminado."
 
 #: ../page.managersettings.php:166
 msgid "Channel Variables"

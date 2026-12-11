@@ -40,7 +40,7 @@ msgid "Asterisk Logfiles"
 msgstr "Archivos de registro de Asterisk"
 
 msgid "Reports"
-msgstr ""
+msgstr "Informes"
 
 msgid "Log File Settings"
 msgstr "Configuración de registro de Asterisk"
@@ -49,7 +49,7 @@ msgid "General Settings"
 msgstr "Configuraciones Generales"
 
 msgid "Date Format"
-msgstr "Formato de Fecha"
+msgstr "Formato de fecha"
 
 msgid "Log rotation"
 msgstr "Rotación de archivos"
@@ -158,3 +158,27 @@ msgstr "Configuración de archivos de registro"
 
 msgid "New Log File"
 msgstr "Nuevo archivo de registro"
+
+#: functions.inc.php
+msgid "Error parsing log file or file not found!"
+msgstr "Error al procesar el archivo de registro o no se encontró el archivo."
+
+#: functions.inc.php
+msgid "View Logs"
+msgstr "Ver registros"
+
+#: functions.inc.php
+msgid "Log file settings"
+msgstr "Configuración de los archivos de registro"
+
+#: views/settings.php
+msgid "DTMF"
+msgstr "DTMF"
+
+#: views/settings.php
+msgid "Fax"
+msgstr "Fax"
+
+#: views/settings.php
+msgid "Verbose"
+msgstr "Detallado"

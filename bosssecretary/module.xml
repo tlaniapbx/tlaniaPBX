@@ -8,7 +8,7 @@
         *1.0* Module changed to new dialpan. Module is now compatible with Asterisk 1.6X and newer with all BLF functionality.
     </changelog>
     <repo>extended</repo>
-    <publisher>Tlania</publisher>
+    <publisher>Issabel Foundation</publisher>
     <category>Applications</category>
     <embedcategory>Internal Options &amp; Configuration</embedcategory>
     <description>

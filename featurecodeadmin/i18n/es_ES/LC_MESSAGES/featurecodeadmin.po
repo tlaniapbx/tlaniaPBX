@@ -40,7 +40,7 @@ msgid "Feature Code Admin"
 msgstr "Códigos de función"
 
 msgid "Admin"
-msgstr ""
+msgstr "Administración"
 
 msgid "Feature Codes"
 msgstr "Códigos de función"

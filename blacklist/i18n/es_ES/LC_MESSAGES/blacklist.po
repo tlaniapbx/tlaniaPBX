@@ -46,7 +46,7 @@ msgid "Edit Blacklist"
 msgstr "Modificar Lista de bloqueo"
 
 msgid "Admin"
-msgstr ""
+msgstr "Administración"
 
 msgid "Blacklist a number"
 msgstr "Bloquear un número"

@@ -130,7 +130,7 @@ function install_getversion() {
 function install_added_module_batches() {
     return array(
         1 => array('accountcodepreserve', 'asternicivr', 'customerdb', 'dahdiconfig', 'dictate', 'directory',
-            'dundicheck', 'fax', 'fw_langpacks', 'inventorydb', 'pbdirectory', 'phpagiconf', 'phpinfo',
+            'dundicheck', 'fax', 'fw_langpacks', 'inventorydb', 'pbdirectory', 'phpagiconf',
             'queuemetrics', 'restart', 'superfecta'),
     );
 }
@@ -148,6 +148,41 @@ function install_pending_added_modules($done) {
         }
     }
     return array($modules, $last);
+}
+
+/** Módulos que el paquete tlaniapbx ya no incluye y que install_amp instala cuando su paquete
+ *  opcional los dejó en el árbol de fuentes. tts y digium_phones contienen archivos GPL-2.0-only
+ *  (sin «or later») que no pueden combinarse con el framework GPL-3.0-or-later (UL-058, decisión
+ *  D3 «Mixto»): viajan en tlaniapbx-module-tts y tlaniapbx-module-digium-phones, que ni tlaniapbx
+ *  ni el metapaquete tlania traen. digium_phones no está en la lista: como antes, se instala a mano
+ *  (res_digium_phone es un binario cerrado que Tlania no incluye). ttsprompts (GPL-3.0-or-later) es
+ *  opcional por decisión de producto: viaja en tlaniapbx-module-ttsprompts, que recomienda el motor
+ *  Piper (tlania-piper) y las voces (tlania-piper-voices-es-mx).
+ */
+function install_optional_packaged_modules() {
+    return array('tts', 'ttsprompts');
+}
+
+/** array(módulos opcionales por instalar, valor por registrar en admin.pkg_optional_mods).
+ *  $sourcedir es el árbol de fuentes (/usr/src/tlaniaPBX); $recorded, el valor almacenado (false
+ *  cuando no está establecido). Un módulo se instala una sola vez mientras su paquete está presente,
+ *  de modo que si el administrador lo elimina sigue eliminado; al quitar el paquete se borra del
+ *  registro, y volver a instalar el paquete lo instala otra vez.
+ */
+function install_pending_optional_modules($sourcedir, $recorded) {
+    $done = ($recorded === false || $recorded === null || $recorded === '') ? array() : explode(',', (string)$recorded);
+    $modules = array();
+    $present = array();
+    foreach (install_optional_packaged_modules() as $m) {
+        if (!is_dir($sourcedir.'/'.$m)) {
+            continue;
+        }
+        $present[] = $m;
+        if (!in_array($m, $done, true)) {
+            $modules[] = $m;
+        }
+    }
+    return array($modules, implode(',', $present));
 }
 
 //establecer el número de versión
@@ -1168,6 +1203,11 @@ function install_config_overwrite($source, $destination, $md5_source, $md5sums, 
     if ($prev === null && !empty($install_config_fresh)) {
         return true;
     }
+    // cdr.conf lo creaba vacío retrieve_conf (touch): sin ningún ajuste (vacío o solo
+    // comentarios y líneas en blanco) no es configuración del administrador
+    if ($dst_md5 !== null && $md5_source === '/astetc/cdr.conf' && install_config_is_blank_as_user($destination)) {
+        return true;
+    }
     // cambiado localmente (o desconocido): conservarlo
     $install_new = ($prev === null || $prev !== $src_md5);
     if (!is_array($install_config_kept)) {
@@ -1189,6 +1229,29 @@ function install_file_md5_as_user($path) {
         return null;
     }
     return $r['results'][0];
+}
+
+/**
+ * true cuando el archivo de configuración $path (un archivo regular) no tiene ningún ajuste: está
+ * vacío o solo tiene comentarios («;») y líneas en blanco. Se lee como el usuario de instalación
+ * (install_file_ops), igual que install_file_md5_as_user(); false si no se puede leer.
+ */
+function install_config_is_blank_as_user($path) {
+    $r = install_file_ops(array(array('op' => 'read', 'path' => $path)));
+    if (count($r['errors']) || !isset($r['results'][0]) || !is_string($r['results'][0])) {
+        return false;
+    }
+    $data = base64_decode($r['results'][0], true);
+    if ($data === false) {
+        return false;
+    }
+    foreach (preg_split('/\r\n|\r|\n/', $data) as $line) {
+        $line = trim($line);
+        if ($line !== '' && $line[0] !== ';') {
+            return false;
+        }
+    }
+    return true;
 }
 
 /**
@@ -1412,6 +1475,11 @@ case 'off':
     }
     if ($tlaniapbx_conf->get_conf_setting('PDFAUTHOR') === 'www.'.'issabel'.'.org') {
         $tlaniapbx_conf->set_conf_values(array('PDFAUTHOR' => 'TlaniaPBX'), false, true);
+    }
+    // el logotipo de la barra de menú que apuntaba al tema tania3 (ya no se instala) pasa al emblema del tema
+    // tlania; un logotipo propio del administrador se respeta
+    if ($tlaniapbx_conf->get_conf_setting('BRAND_IMAGE_TANGO_LEFT') === '../themes/tania3/images/tania/tania-mark.png') {
+        $tlaniapbx_conf->set_conf_values(array('BRAND_IMAGE_TANGO_LEFT' => '../themes/tlania/images/tlania/logo/emblema.svg'), false, true);
     }
 
     if ($commit_to_db) {

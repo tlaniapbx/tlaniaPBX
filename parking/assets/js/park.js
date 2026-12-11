@@ -25,14 +25,17 @@ $(function() {
         }
         
         $('#mainform').on('submit',function() {
-            if(!$('#parkext').val()) {
-                return warnInvalid($('#parkext')[0], ipbx.msg.framework.notblank);
+            if(!/^\d+$/.test($.trim($('#parkext').val()))) {
+                return warnInvalid($('#parkext')[0], parkingMsg.parkext);
             }
             if(!$('#name').val()) {
                 return warnInvalid($('#name')[0], ipbx.msg.framework.notblank);
             }
-            if(!$('#parkpos').val()) {
-                return warnInvalid($('#parkpos')[0], ipbx.msg.framework.notblank);
+            if(!/^\d+$/.test($.trim($('#parkpos').val()))) {
+                return warnInvalid($('#parkpos')[0], parkingMsg.parkpos);
+            }
+            if(!/^\d+$/.test($.trim($('#numslots').val())) || Number($('#numslots').val()) < 1) {
+                return warnInvalid($('#numslots')[0], parkingMsg.numslots);
             }
 			
 			if(!$('#goto0').val()) {

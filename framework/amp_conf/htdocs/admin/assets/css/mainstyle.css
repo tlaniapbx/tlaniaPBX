@@ -56,6 +56,7 @@ body {
 #footer {
   position: absolute;
   bottom:0;
+  left:0;   /* sin left, el pie quedaba en su posición estática (dentro del relleno de #page_body) y desbordaba 10 px */
   width:100%;
   height:80px;   /* Alto del pie de página. Asegúrese de actualizar padding-bottom en #page_body al cambiar este valor */
   font-size:10px;
@@ -623,6 +624,35 @@ body.rnav-open #page_body {
   transition: padding-right 0.5s;
 }
 
+/* Botón «Añadir» del panel: «.rnav a» le quitaba el relleno de .button; recupera el tamaño normal de botón.
+   Deshabilitado (en la página de alta) queda opaco para seguir legible; el cursor indica que no responde. */
+.rnav a#rnavadd {
+  font-size: 1rem;
+  padding: calc(.5em - 1px) 1em;
+}
+.rnav a#rnavadd[disabled] {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* Bulma da a .columns un margen horizontal negativo (-.75rem) que desbordaba 2 px las páginas de módulos y de
+   ajustes avanzados; dentro del cuerpo de la página no se necesita. */
+#page_body .columns { margin-inline: 0 }
+
+/* Ventana angosta (a 390 px de teléfono el marco mide unos 328 px): el panel abierto se superpone sin
+   reservar su ancho (pbxlib.js lo pliega al cargar), se anulan los anchos mínimos de los módulos y las
+   tablas anchas se desplazan dentro de la página en lugar de desbordarla. El tema de Tlania deja el panel
+   estático en el flujo: sin float:right (regla de arriba) no flota junto al título ni lo parte en letras.
+   Los controles de grabación (#controls, 500 px en webrecord.css) se ajustan al ancho del marco. */
+@media only screen and (max-width: 768px) {
+  body.rnav-open #page_body { padding-right: 10px; }
+  .rnav { float: none !important; }
+  #page_body #controls { width: auto !important; max-width: 100%; }
+  div.content { min-width: 0 !important; width: auto !important; }
+  #page_body table { display: block; max-width: 100%; overflow-x: auto; }
+  #page_body :is(input, select, textarea) { max-width: 100%; }
+}
+
 
 .rnav ul {
     padding: 0 5px 0 2px;
@@ -630,10 +660,12 @@ body.rnav-open #page_body {
     height:100%;
 }
 
+/* Los textos largos del panel pasan a la línea siguiente en lugar de cortarse (275 px de ancho) */
 .rnav li {
     list-style:none;
     margin: 2px 0 2px 0;
-    white-space:nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 /* Los enlaces de la barra lateral */

@@ -38,29 +38,20 @@ if (isset($_REQUEST['goto0']) && isset($_REQUEST[$_REQUEST['goto0']])) {
     $goto = "ext-local,$extdisplay,dest";
 }
 
+$grplist_discarded = array();
 if (isset($_REQUEST["grplist"])) {
-    $grplist = explode("\n",$_REQUEST["grplist"]);
-
-    if (!$grplist) {
-        $grplist = null;
+    list($grplist, $grplist_discarded) = findmefollow_clean_grplist($_REQUEST["grplist"], $extdisplay);
+}
+// Entradas de la lista que no tenían ningún número válido y no se guardaron: se avisa.
+if (!function_exists('findmefollow_discarded_notice')) {
+    function findmefollow_discarded_notice($discarded) {
+        if (empty($discarded)) {
+            return;
+        }
+        $_SESSION['msg']=base64_encode(sprintf(__('These entries of the follow-me list were not valid and were removed: %s'), htmlspecialchars(implode(', ', $discarded), ENT_QUOTES, 'UTF-8')));
+        $_SESSION['msgtype']='warning';
+        $_SESSION['msgtstamp']=time();
     }
-    
-    foreach (array_keys($grplist) as $key) {
-        //recortar
-        $grplist[$key] = trim($grplist[$key]);
-        
-        // quitar los caracteres inválidos
-        $grplist[$key] = preg_replace("/[^0-9#*+]/", "", $grplist[$key]);
-
-        if ($grplist[$key] == ltrim($extdisplay,'GRP-').'#')
-            $grplist[$key] = rtrim($grplist[$key],'#');
-        
-        // quitar los espacios en blanco
-        if ($grplist[$key] == "") unset($grplist[$key]);
-    }
-    
-    // verificar duplicados y volver a secuenciar
-    $grplist = array_values(array_unique($grplist));
 }
 
 // hacer si se está enviando un formulario
@@ -74,6 +65,7 @@ if(isset($_POST['action'])){
             findmefollow_add($account,$strategy,$grptime,implode("-",$grplist),$goto,$grppre,$annmsg_id,$dring,$needsconf,$remotealert_id,$toolate_id,$ringing,$pre_ring,$ddial,$changecid,$fixedcid);
 
             needreload();
+            findmefollow_discarded_notice($grplist_discarded);
             redirect_standard();
         }
         
@@ -90,6 +82,7 @@ if(isset($_POST['action'])){
             findmefollow_add($account,$strategy,$grptime,implode("-",$grplist),$goto,$grppre,$annmsg_id,$dring,$needsconf,$remotealert_id,$toolate_id,$ringing,$pre_ring,$ddial,$changecid,$fixedcid);
 
             needreload();
+            findmefollow_discarded_notice($grplist_discarded);
             redirect_standard('extdisplay');
         }
     }
@@ -163,7 +156,7 @@ if ($extdisplay == "") {
         unset($thisgrp);
         
         $delButton = "
-            <form name=delete action=\"{$_SERVER['PHP_SELF']}\" method=POST>
+            <form name=delete action=\"".htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8')."\" method=POST>
                 <input type=\"hidden\" name=\"display\" value=\"{$dispnum}\">
                 <input type=\"hidden\" name=\"account\" value=\"{$extdisplay}\">
                 <input type=\"hidden\" name=\"action\" value=\"delGRP\">
@@ -178,17 +171,17 @@ if ($extdisplay == "") {
         // Copiado directamente del código antiguo, ¿veamos si funciona?
         //
         if (isset($amp_conf["AMPEXTENSIONS"]) && ($amp_conf["AMPEXTENSIONS"] == "deviceanduser")) {
-            $editURL = $_SERVER['PHP_SELF'].'?display=users&extdisplay='.$extdisplay;
+            $editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=users&extdisplay='.$extdisplay;
             $EXTorUSER = __("User");
         }
         else {
-            $editURL = $_SERVER['PHP_SELF'].'?display=extensions&extdisplay='.$extdisplay;
+            $editURL = htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES, 'UTF-8').'?display=extensions&extdisplay='.$extdisplay;
             $EXTorUSER = __("Extension");
         }
 
         $label = '<span><img width="16" height="16" border="0" title="'.sprintf(__("Edit %s"),$EXTorUSER).'" alt="" src="images/user_edit.png"/>&nbsp;'.sprintf(__("Edit %s %s"),$EXTorUSER, $extdisplay).'</span>';
         $label = sprintf(__("Edit %s %s"),$EXTorUSER, $extdisplay);
-        echo "<p><a href=".$editURL." class='button is-small is-rounded'>".$label."</a></p>";
+        echo "<p><a href=\"".$editURL."\" class='button is-small is-rounded'>".$label."</a></p>";
     } 
     ?>
             <form name="editGRP" id="mainform" action="<?php  $_SERVER['PHP_SELF'] ?>" method="post" onsubmit="return checkGRP(editGRP);">

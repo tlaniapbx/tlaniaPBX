@@ -36,6 +36,10 @@ msgstr ""
 "Language: es_ES\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
+#: module.xml (nombre del módulo y del menú)
+msgid "Inventory"
+msgstr "Inventario"
+
 msgid "Add"
 msgstr "Añadir"
 
@@ -161,3 +165,6 @@ msgstr "Información adicional"
 
 msgid "Submit Changes"
 msgstr "Guardar Cambios"
+
+msgid "Please enter the employee name."
+msgstr "Escriba el nombre del empleado."

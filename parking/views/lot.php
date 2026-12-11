@@ -176,6 +176,11 @@
     $(function() {
         ipbx.msg.framework.notblank = '<?php echo __("Field can not be blank!")?>';
     })
+    var parkingMsg = {
+        parkext: <?php echo json_encode(__('Parking Lot Extension must be a number.')); ?>,
+        parkpos: <?php echo json_encode(__('Parking Lot Starting Position must be a number.')); ?>,
+        numslots: <?php echo json_encode(__('Number of Slots must be a whole number of 1 or more.')); ?>
+    };
 </script>
 </div>
 <?php 

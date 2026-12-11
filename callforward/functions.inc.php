@@ -1,7 +1,19 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24; prompting forward codes (*720, *900, *520) are no longer shadowed by the short-code patterns.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
 // vim: set ai ts=4 sw=4 ft=php:
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 function callforward_get_config($engine) {
@@ -18,13 +30,23 @@ function callforward_get_config($engine) {
 			$ext->addGlobal('CFDEVSTATE','TRUE');
 		}
 		if (is_array($featurelist = featurecodes_getModuleFeatures($modulename))) {
+			// PBA-053: Asterisk se queda con el primer include que coincide. Los códigos más largos
+			// (*720, *900, *520) se generan primero para que su include quede antes que el patrón
+			// _*72. (_*90., _*52.) del código corto, que si no se los traga.
+			$codes = array();
+			foreach($featurelist as $item) {
+				$fcc = new featurecode($modulename, $item['featurename']);
+				$codes[$item['featurename']] = (string)$fcc->getCodeActive();
+				unset($fcc);
+			}
+			usort($featurelist, function($a, $b) use ($codes) {
+				return strlen($codes[$b['featurename']]) <=> strlen($codes[$a['featurename']]);
+			});
 			foreach($featurelist as $item) {
 				$featurename = $item['featurename'];
 				$fname = $modulename.'_'.$featurename;
 				if (function_exists($fname)) {
-					$fcc = new featurecode($modulename, $featurename);
-					$fc = $fcc->getCodeActive();
-					unset($fcc);
+					$fc = $codes[$featurename];
 
 					if ($fc != '')
 						$fname($fc);

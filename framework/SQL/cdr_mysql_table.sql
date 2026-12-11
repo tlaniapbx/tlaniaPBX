@@ -27,6 +27,7 @@ CREATE TABLE `cdr` (
   `sequence` int(11) NOT NULL DEFAULT '0',
   KEY `calldate` (`calldate`),
   KEY `dst` (`dst`),
+  KEY `dstchannel` (`dstchannel`),
   KEY `accountcode` (`accountcode`),
   KEY `uniqueid` (`uniqueid`),
   KEY `did` (`did`),

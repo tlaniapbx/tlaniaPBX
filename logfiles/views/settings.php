@@ -4,7 +4,7 @@ global $amp_conf;
 
 $html = '<div class="content">';
 $html .= heading(__('Log File Settings'), 2);
-$html .= form_open($_SERVER['REQUEST_URI'], '', array('action' => 'save'));
+$html .= form_open(htmlspecialchars($_SERVER['REQUEST_URI'], ENT_QUOTES, 'UTF-8'), '', array('action' => 'save'));
 //configuración general
 $table = new CI_Table;
 $table->set_template(array('table_open' => '<table class="table is-narrow is-borderless" id="logfile_settings">'));
@@ -15,7 +15,7 @@ $data = array(
             'name'            => 'dateformat',
             //'id'            => 'username',
             'value'            => $dateformat,
-            'placeholder'    => 'Date Format'
+            'placeholder'    => __('Date Format')
             );
 $label = ipbx_label(__('Date Format'), __('Customize the display of debug message time stamps. '
                                     . 'See strftime(3) Linux manual for format specifiers. '
@@ -118,6 +118,7 @@ $html .= form_action_bar('');
 
 $html .= form_close();
 $html .= '<script src="/admin/modules/logfiles/assets/js/views/settings.js"></script>';
+$html .= '<script>'.js_display_confirmation_toasts().'</script>';
 $html .= '</div>';
 echo $html;
 ?>

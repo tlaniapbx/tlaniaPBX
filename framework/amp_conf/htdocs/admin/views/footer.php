@@ -84,6 +84,7 @@ $ipbx['msg']['framework']['confirmreload'] = __("Reloading will apply all config
 $ipbx['msg']['framework']['previous'] = __("Previous");
 $ipbx['msg']['framework']['continuemsg'] = __("Continue");//¡continue es una palabra reservada!
 $ipbx['msg']['framework']['cancel'] = __("Cancel");
+$ipbx['msg']['framework']['ok'] = __("OK");// botón de confirmación por omisión de SweetAlert2 (pbxlib.js)
 $ipbx['msg']['framework']['retry'] = __("Retry");
 $ipbx['msg']['framework']['update'] = __("Update");
 $ipbx['msg']['framework']['save'] = __("Save");

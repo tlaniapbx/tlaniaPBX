@@ -1,1259 +1,942 @@
 <?php
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
+ * Cliente de la interfaz de administración de Asterisk (AMI) para la interfaz web.
+ *
+ * Implementación original de Tlania (sala limpia), escrita a partir de la especificación de la
+ * interfaz pública y de los puntos de llamada del repositorio. Conserva la ruta, el nombre de la
+ * clase (AGI_AsteriskManager) y la API pública que usan bootstrap.php, superfecta y los módulos.
+ *
+ * El archivo se incluye tanto desde el ámbito global (bootstrap.php) como desde dentro de una
+ * función (pruebas, superfecta): por eso solo se leen variables con isset() y no se crean
+ * variables auxiliares en el ámbito de quien lo incluye.
+ */
 
-/**
-* phpagi-asmanager.php : PHP Asterisk Manager functions
-* Website: http://phpagi.sourceforge.net
-*
-* Copyright (c) 2004 Matthew Asham <matthewa@bcwireless.net>
-* All Rights Reserved.
-*
-* This software is released under the terms of the GNU Public License v2
-*  A copy of which is available from http://www.fsf.org/licenses/gpl.txt
-*
-* @package phpAGI
-*/
-
-
-if (!isset($bootstrap_settings['amportal_conf_initialized']) || !$bootstrap_settings['amportal_conf_initialized']) {
-    $bootstrap_settings['skip_astman'] = true;
-    $restrict_mods = true;
-    if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
-        include_once('/etc/asterisk/tlaniapbx.conf');
-    }
+/* Configuración: solo cuando el marco todavía no se ha inicializado. */
+if (empty($bootstrap_settings['amportal_conf_initialized'])) {
+	$bootstrap_settings['skip_astman'] = true;
+	$restrict_mods = true;
+	if (!@include_once(getenv('TLANIAPBX_CONF') ? getenv('TLANIAPBX_CONF') : '/etc/tlaniapbx.conf')) {
+		include_once('/etc/asterisk/tlaniapbx.conf');
+	}
 }
 
-define('AST_CONFIG_DIR', $amp_conf['ASTETCDIR']);
-// $asterisk_conf is not set when this library is included from a function
-define('AST_SPOOL_DIR', $asterisk_conf['astspooldir'] ?? ($amp_conf['ASTSPOOLDIR'] ?? '/var/spool/asterisk'));
-define('AST_TMP_DIR', AST_SPOOL_DIR . '/tmp/');
-define('DEFAULT_PHPAGI_CONFIG', AST_CONFIG_DIR . '/phpagi.conf');
-
-define('AST_DIGIT_ANY', '0123456789#*');
-
-define('AGI_PORT', 4573);
-
-define('AGIRES_OK', 200);
-
-
-define('AST_STATE_DOWN', 0);
-define('AST_STATE_RESERVED', 1);
-define('AST_STATE_OFFHOOK', 2);
-define('AST_STATE_DIALING', 3);
-define('AST_STATE_RING', 4);
-define('AST_STATE_RINGING', 5);
-define('AST_STATE_UP', 6);
-define('AST_STATE_BUSY', 7);
-define('AST_STATE_DIALING_OFFHOOK', 8);
-define('AST_STATE_PRERING', 9);
-
-
-/**
-* Asterisk Manager class
-*
-* @link http://www.voip-info.org/wiki-Asterisk+config+manager.conf
-* @link http://www.voip-info.org/wiki-Asterisk+manager+API
-* @example examples/sip_show_peer.php Get information about a sip peer
-* @package phpAGI
-*/
-class AGI_AsteriskManager {
-    /**
-    * Config variables
-    *
-    * @var array
-    * @access public
-    */
-    public $config;
-
-    /**
-    * Socket
-    *
-    * @access public
-    */
-    public $socket = NULL;
-
-    /**
-    * Server we are connected to
-    *
-    * @access public
-    * @var string
-    */
-    public $server;
-
-    /**
-    * Port on the server we are connected to
-    *
-    * @access public
-    * @var integer
-    */
-    public $port;
-
-    /**
-    * Parent AGI
-    *
-    * @access private
-    * @var AGI
-    */
-    public $pagi;
-
-    /**
-    * Username we connected with (for reconnect)
-    *
-    * @access public
-    * @var string
-    */
-    public $username = NULL;
-
-    /**
-    * Secret we connected with (for reconnect)
-    *
-    * @access public
-    * @var string
-    */
-    public $secret = NULL;
-
-    /**
-    * Current state of events (for reconnect)
-    *
-    * @access public
-    * @var string
-    */
-    public $events = NULL;
-
-    /**
-    * Number of reconnect attempts per incident
-    *
-    * @access public
-    * @var string
-    */
-    public $reconnects = 2;
-
-    /**
-    * Event Handlers
-    *
-    * @access private
-    * @var array
-    */
-    public $event_handlers;
-
-    /**
-    * Log Level
-    *
-    * @access private
-    * @var integer
-    */
-    public $log_level;
-
-    public $useCaching = false;
-    public $memAstDB = null;
-
-    /**
-    * Constructor
-    *
-    * @param string $config is the name of the config file to parse or a parent agi from which to read the config
-    * @param array $optconfig is an array of configuration vars and vals, stuffed into $this->config['asmanager']
-    */
-    function __construct($config=NULL, $optconfig=array()) {
-        // load config
-        if(!is_null($config) && file_exists($config)) {
-            $this->config = parse_ini_file($config, true);
-        } elseif(file_exists(DEFAULT_PHPAGI_CONFIG)) {
-            $this->config = parse_ini_file(DEFAULT_PHPAGI_CONFIG, true);
-        }
-
-        // If optconfig is specified, stuff vals and vars into 'asmanager' config array.
-        foreach($optconfig as $var=>$val) {
-            $this->config['asmanager'][$var] = $val;
-        }
-
-
-        // add default values to config for uninitialized values
-        if (!isset($this->config['asmanager']['server'])) {
-            $this->config['asmanager']['server'] = 'localhost';
-        }
-        if (!isset($this->config['asmanager']['port'])) {
-            $this->config['asmanager']['port'] = 5038;
-        }
-        if (!isset($this->config['asmanager']['username'])) {
-            $this->config['asmanager']['username'] = 'phpagi';
-        }
-        if (!isset($this->config['asmanager']['secret'])) {
-            $this->config['asmanager']['secret'] = 'phpagi';
-        }
-        if (isset($this->config['asmanager']['cachemode'])) {
-            $this->useCaching = $this->config['asmanager']['cachemode'];
-        }
-
-        $this->log_level = (isset($this->config['asmanager']['log_level']) && is_numeric($this->config['asmanager']['log_level']))
-                        ? $this->config['asmanager']['log_level'] : false;
-        $this->reconnects = isset($this->config['asmanager']['reconnects']) ? $this->config['asmanager']['reconnects'] : 2;
-    }
-
-    function LoadAstDB(){
-        if ($this->memAstDB != null) {
-            unset($this->memAstDB);
-        }
-        $this->memAstDB = $this->database_show();
-    }
-
-    /**
-    * Send a request
-    *
-    * @param string $action
-    * @param array $parameters
-    * @return array of parameters
-    */
-    function send_request($action, $parameters=array(), $retry=true) {
-        $reconnects = $this->reconnects;
-
-        $req = "Action: $action\r\n";
-        foreach($parameters as $var=>$val) {
-            if (is_array($val)) {
-                foreach($val as $k => $v) {
-                    $req .= "$var: $k=$v\r\n";
-                }
-            } else {
-                $req .= "$var: $val\r\n";
-            }
-
-        }
-        $req .= "\r\n";
-        $this->log("Sending Request down socket:",10);
-        $this->log($req,10);
-        // no socket (Asterisk down, connect failed): nothing to write to;
-        // a false response lets the retry below reconnect
-        if ($this->socket && is_resource($this->socket)) {
-            fwrite($this->socket, $req);
-            $response = $this->wait_response();
-        } else {
-            $response = false;
-        }
-
-        // If we got a false back then something went wrong, we will try to reconnect the manager connection to try again
-        //
-        while ($response === false && $retry && $reconnects > 0) {
-            $this->log("Unexpected failure executing command: $action, reconnecting to manager and retrying: $reconnects");
-            $this->disconnect();
-            if ($this->connect($this->server.':'.$this->port, $this->username, $this->secret, $this->events) !== false) {
-                fwrite($this->socket, $req);
-                $response = $this->wait_response();
-            } else {
-                if ($reconnects > 1) {
-                    $this->log("reconnect command failed, sleeping before next attempt");
-                    sleep(1);
-                } else {
-                    $this->log("FATAL: no reconnect attempts left, command permanently failed, returning to calling program with 'false' failure code");
-                }
-            }
-            $reconnects--;
-        }
-        if($action == 'Command' && empty($response['data']) && !empty($response['Output'])) {
-            $response['data'] = $response['Output'];
-            unset($response['Output']);
-        }
-        return $response;
-    }
-
-    /**
-    * Wait for a response
-    *
-    * If a request was just sent, this will return the response.
-    * Otherwise, it will loop forever, handling events.
-    *
-    * @param boolean $allow_timeout if the socket times out, return an empty array
-    * @return array of parameters, empty on timeout
-    */
-    function wait_response($allow_timeout = false, $return_on_event = false) {
-        $timeout = false;
-        do {
-            $type = NULL;
-            $parameters = array();
-
-            if (!$this->socket || !is_resource($this->socket) || feof($this->socket)) {
-                $this->log("Got EOF in wait_response() from socket waiting for response, returning false",10);
-                return false;
-            }
-            $buffer = trim(fgets($this->socket, 4096));
-            while($buffer != '') {
-                $a = strpos($buffer, ':');
-                if($a) {
-                    if(!count($parameters)) {// first line in a response?
-                        $type = strtolower(substr($buffer, 0, $a));
-                        if(substr($buffer, $a + 2) == 'Follows') {
-                            // A 'follows' response means there is a multiline field that follows.
-                            $parameters['data'] = '';
-                            $buff = fgets($this->socket, 4096);
-                            while(substr($buff, 0, 6) != '--END ') {
-                                $parameters['data'] .= $buff;
-                                $buff = fgets($this->socket, 4096);
-                            }
-                        }
-                    } elseif(count($parameters) == 2) {
-                        if($parameters['Response'] == "Success" && isset($parameters['Message']) && $parameters['Message'] == 'Command output follows') {
-                            // A 'Command output follows' response means there is a muiltiline field that follows.
-                            // This is Asterisk 14 Logic:
-                            $parameters['data'] = "Privilege: Command\n"; //Add this to make Asterisk 14 look/work like < 13
-                            $parameters['data'] .= preg_replace("/^Output:\s*/","",$buffer)."\n";
-                            $buff = fgets($this->socket, 4096);
-                            while($buff !== "\r\n") {
-                                $buff = preg_replace("/^Output:\s*/","",$buff);
-                                $parameters['data'] .= trim($buff)."\n";
-                                $buff = fgets($this->socket, 4096);
-                            }
-                            break;
-                        }
-                    }
-
-                    // store parameter in $parameters
-                    $parameters[substr($buffer, 0, $a)] = substr($buffer, $a + 2);
-                }
-                $buffer = trim(fgets($this->socket, 4096));
-            }
-
-            // process response
-            switch($type) {
-                case '': // timeout occured
-                $timeout = $allow_timeout;
-                    break;
-                case 'event':
-                    $this->process_event($parameters);
-                    break;
-                case 'response':
-                case 'message':
-                    break;
-                default:
-                    $this->log('Unhandled response packet ('.$type.') from Manager: ' . print_r($parameters, true));
-                    break;
-            }
-        //} while($type != 'response' && $type != 'message' && !$timeout);
-        } while(($return_on_event && ($type != 'event' && $type != 'response' && $type != 'message' && !$timeout)) || (!$return_on_event && ($type != 'response' && $type != 'message' && !$timeout)));
-        $this->log("returning from wait_response with with type: $type",10);
-        $this->log('$parmaters: '.print_r($parameters,true),10);
-        $this->log('$buffer: '.print_r($buffer,true),10);
-        if (isset($buff)) {
-            $this->log('$buff: '.print_r($buff,true),10);
-        }
-        return $parameters;
-    }
-
-    /**
-    * Connect to Asterisk
-    *
-    * @example examples/sip_show_peer.php Get information about a sip peer
-    *
-    * @param string $server
-    * @param string $username
-    * @param string $secret
-    * @return boolean true on success
-    */
-    function connect($server=NULL, $username=NULL, $secret=NULL, $events='on') {
-        // use config if not specified
-        if(is_null($server)) {
-            $server = $this->config['asmanager']['server'];
-        }
-        $this->username = is_null($username) ? $this->config['asmanager']['username'] : $username;
-        $this->secret = is_null($secret) ? $this->config['asmanager']['secret'] : $secret;
-        $this->events = $events;
-
-        // get port from server if specified
-        if(strpos($server, ':') !== false) {
-            $c = explode(':', $server);
-            $this->server = $c[0];
-            $this->port = (int)$c[1];
-        } else {
-            $this->server = $server;
-            $this->port = (int)$this->config['asmanager']['port'];
-        }
-
-        // connect the socket
-        $errno = $errstr = NULL;
-        // fsockopen() needs an int port: an empty/invalid one was a TypeError
-        if ($this->server === '' || $this->port <= 0) {
-            $this->log("Unable to connect to manager: no server/port configured");
-            $this->socket = false;
-            return false;
-        }
-        $this->socket = @fsockopen($this->server, $this->port, $errno, $errstr);
-        if(!$this->socket) {
-            $this->log("Unable to connect to manager {$this->server}:{$this->port} ($errno): $errstr");
-            return false;
-        }
-
-        // read the header
-        $str = fgets($this->socket);
-        if($str == false) {
-            // a problem.
-            $this->log("Asterisk Manager header not received.");
-            return false;
-        } else {
-            // note: don't $this->log($str) until someone looks to see why it mangles the logging
-        }
-
-        // login
-        $res = $this->send_request('login',
-                            array('Username'=>$this->username, 'Secret'=>$this->secret, 'Events'=>$this->events),
-                            false);
-        if($res['Response'] != 'Success') {
-            $this->log("Failed to login.");
-            $this->disconnect();
-            return false;
-        }
-        return true;
-    }
-
-    /**
-    * Disconnect
-    *
-    * @example examples/sip_show_peer.php Get information about a sip peer
-    */
-    function disconnect() {
-        // only a live socket can be logged off and closed (after a failed
-        // connect it is false and fwrite()/fclose() are fatal on PHP 8)
-        if ($this->socket && is_resource($this->socket)) {
-            $this->logoff();
-            if (is_resource($this->socket)) {
-                fclose($this->socket);
-            }
-        }
-        $this->socket = false;
-    }
-
-    /**
-    * Check if the socket is connected
-    *
-    */
-    function connected() {
-        return (bool)$this->socket;
-    }
-
-    /**
-    * Set Absolute Timeout
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+AbsoluteTimeout
-    * @param string $channel
-    * @param integer $timeout
-    */
-    function AbsoluteTimeout($channel, $timeout) {
-        return $this->send_request('AbsoluteTimeout', array('Channel'=>$channel, 'Timeout'=>$timeout));
-    }
-
-    /**
-    * Change monitoring filename of a channel
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ChangeMonitor
-    * @param string $channel
-    * @param string $file
-    */
-    function ChangeMonitor($channel, $file) {
-        return $this->send_request('ChangeMontior', array('Channel'=>$channel, 'File'=>$file));
-    }
-
-    /**
-    * Execute Command
-    *
-    * @example examples/sip_show_peer.php Get information about a sip peer
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Command
-    * @link http://www.voip-info.org/wiki-Asterisk+CLI
-    * @param string $command
-    * @param string $actionid message matching variable
-    */
-    function Command($command, $actionid=NULL) {
-        $parameters = array('Command'=>$command);
-        if($actionid) {
-            $parameters['ActionID'] = $actionid;
-        }
-        return $this->send_request('Command', $parameters);
-    }
-
-    /**
-    * Enable/Disable sending of events to this manager
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Events
-    * @param string $eventmask is either 'on', 'off', or 'system,call,log'
-    */
-    function Events($eventmask) {
-    $this->events = $eventmask;
-        return $this->send_request('Events', array('EventMask'=>$eventmask));
-    }
-
-    /**
-    * Check Extension Status
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ExtensionState
-    * @param string $exten Extension to check state on
-    * @param string $context Context for extension
-    * @param string $actionid message matching variable
-    */
-    function ExtensionState($exten, $context, $actionid = NULL) {
-        $parameters = array('Exten'=>$exten, 'Context'=>$context);
-        if($actionid) {
-            $parameters['ActionID'] = $actionid;
-        }
-              return $this->send_request('ExtensionState', $parameters);
-    }
-
-    /**
-    * Gets a Channel Variable
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+GetVar
-    * @param string $channel  Channel to read variable from
-    * @param string $variable
-    * @param string $actionid message matching variable
-    */
-    function GetVar($channel, $variable, $actionid=NULL) {
-        $parameters = array('Channel'=>$channel, 'Variable'=>$variable);
-        if($actionid) {
-            $parameters['ActionID'] = $actionid;
-        }
-        return $this->send_request('GetVar', $parameters);
-    }
-
-    /**
-    * Hangup Channel
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Hangup
-    * @param string $channel The channel name to be hungup
-    */
-    function Hangup($channel) {
-        return $this->send_request('Hangup', array('Channel'=>$channel));
-    }
-
-    /**
-    * List IAX Peers
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+IAXpeers
-    */
-    function IAXPeers() {
-        return $this->send_request('IAXPeers');
-    }
-
-    function PresenceState($provider) {
-        return $this->send_request('PresenceState',array('Provider'=>$provider));
-    }
-
-    /**
-    * List available manager commands
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ListCommands
-    * @param string $actionid message matching variable
-    */
-    function ListCommands($actionid=NULL) {
-        if($actionid) {
-            return $this->send_request('ListCommands', array('ActionID'=>$actionid));
-        } else {
-            return $this->send_request('ListCommands');
-        }
-    }
-
-    /**
-    * Logoff Manager
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Logoff
-    */
-    function Logoff() {
-        return $this->send_request('Logoff',array(),false);
-    }
-
-    /**
-    * Check Mailbox Message Count
-    *
-    * Returns number of new and old messages.
-    *   Message: Mailbox Message Count
-    *   Mailbox: <mailboxid>
-    *   NewMessages: <count>
-    *   OldMessages: <count>
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+MailboxCount
-    * @param string $mailbox Full mailbox ID <mailbox>@<vm-context>
-    */
-    function MailboxCount($mailbox, $actionid=NULL) {
-        $parameters = array('Mailbox'=>$mailbox);
-        if($actionid) {
-            $parameters['ActionID'] = $actionid;
-        }
-        return $this->send_request('MailboxCount', $parameters);
-    }
-
-    /**
-    * Check Mailbox
-    *
-    * Returns number of messages.
-    *   Message: Mailbox Status
-    *   Mailbox: <mailboxid>
-    *   Waiting: <count>
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+MailboxStatus
-    * @param string $mailbox Full mailbox ID <mailbox>@<vm-context>
-    * @param string $actionid message matching variable
-    */
-    function MailboxStatus($mailbox, $actionid=NULL) {
-        $parameters = array('Mailbox'=>$mailbox);
-        if($actionid) {
-            $parameters['ActionID'] = $actionid;
-        }
-        return $this->send_request('MailboxStatus', $parameters);
-    }
-    
-    /**
-     * MessageSend
-     *
-     * Send an SMS message
-     *
-     * @param string $to
-     * @param string $from
-     * @param string $body
-     * @param string $variable optional
-     * @returns array result of send_request
-    */
-    function MessageSend($to, $from, $body, $variable=null) {
-        $parameters['To'] = $to;
-        $parameters['From'] = $from;
-        $parameters['Base64Body'] = base64_encode($body);
-        if($variable) {
-            $parameters['Variable'] = $variable;
-        }
-        return $this->send_request('MessageSend', $parameters);
-    }
-
-    /**
-    * Monitor a channel
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Monitor
-    * @param string $channel
-    * @param string $file
-    * @param string $format
-    * @param boolean $mix
-    */
-    function Monitor($channel, $file=NULL, $format=NULL, $mix=NULL) {
-        $parameters = array('Channel'=>$channel);
-        if($file) {
-            $parameters['File'] = $file;
-        }
-        if($format) {
-            $parameters['Format'] = $format;
-        }
-        if(!is_null($file)) {
-            $parameters['Mix'] = ($mix) ? 'true' : 'false';
-        }
-        return $this->send_request('Monitor', $parameters);
-    }
-
-    /**
-    * Originate Call
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Originate
-    * @param string $channel
-    * @param string $exten
-    * @param string $context
-    * @param string $priority
-    * @param integer $timeout
-    * @param string $callerid
-    * @param string $variable
-    * @param string $account
-    * @param string $application
-    * @param string $data
-    * == exactly 11 values required ==
-    *
-    * -- OR --
-    *
-    * @pram array a key => value array of what ever you want to pass in
-    */
-    function Originate() {
-        $num_args = func_num_args();
-
-        if ($num_args === 10) {
-            $args = func_get_args();
-
-            $parameters = array();
-            if ($args[0]) {
-                $parameters['Channel'] = $args[0];
-            }
-            if ($args[1]) {
-                $parameters['Exten'] = $args[1];
-            }
-            if ($args[2]) {
-                $parameters['Context'] = $args[2];
-            }
-            if ($args[3]) {
-                $parameters['Priority'] = $args[3];
-            }
-            if ($args[4]) {
-                $parameters['Timeout'] = $args[4];
-            }
-            if ($args[5]) {
-                 $parameters['CallerID'] = $args[5];
-            }
-            if ($args[6]) {
-                $parameters['Variable'] = $args[6];
-            }
-            if ($args[7]) {
-                $parameters['Account'] = $args[7];
-            }
-            if ($args[8]) {
-                $parameters['Application'] = $args[8];
-            }
-            if ($args[9]) {
-                $parameters['Data'] = $args[9];
-            }
-        } else {
-            $args = func_get_args();
-            $args = $args[0];
-            foreach ($args as $key => $val) {
-                $parameters[$key] = $val;
-            }
-        }
-
-        return $this->send_request('Originate', $parameters);
-    }
-
-    /**
-    * List parked calls
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ParkedCalls
-    */
-    function ParkedCalls($actionid=NULL) {
-        if($actionid) {
-            return $this->send_request('ParkedCalls', array('ActionID'=>$actionid));
-        } else {
-        return $this->send_request('ParkedCalls');
-        }
-    }
-
-    /**
-    * Ping
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Ping
-    */
-    function Ping() {
-        return $this->send_request('Ping');
-    }
-
-       /**
-    * Queue Add
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+QueueAdd
-    * @param string $queue
-    * @param string $interface
-    * @param integer $penalty
-    */
-    function QueueAdd($queue, $interface, $penalty=0) {
-        $parameters = array('Queue'=>$queue, 'Interface'=>$interface);
-        if($penalty) {
-            $parameters['Penalty'] = $penalty;
-        }
-        return $this->send_request('QueueAdd', $parameters);
-    }
-
-    /**
-    * Queue Remove
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+QueueRemove
-    * @param string $queue
-    * @param string $interface
-    */
-    function QueueRemove($queue, $interface) {
-         return $this->send_request('QueueRemove', array('Queue'=>$queue, 'Interface'=>$interface));
-    }
-    /**
-    * Queues
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Queues
-    */
-    function Queues() {
-        return $this->send_request('Queues');
-    }
-
-    /**
-    * Queue Status
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+QueueStatus
-    * @param string $actionid message matching variable
-    */
-    function QueueStatus($actionid=NULL) {
-        if($actionid) {
-            return $this->send_request('QueueStatus', array('ActionID'=>$actionid));
-        } else {
-            return $this->send_request('QueueStatus');
-        }
-    }
-
-    /**
-    * Redirect
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Redirect
-    * @param string $channel
-    * @param string $extrachannel
-    * @param string $exten
-    * @param string $context
-    * @param string $priority
-    */
-    function Redirect($channel, $extrachannel, $exten, $context, $priority) {
-        return $this->send_request('Redirect', array('Channel'=>$channel, 'ExtraChannel'=>$extrachannel, 'Exten'=>$exten,
-                                'Context'=>$context, 'Priority'=>$priority));
-    }
-
-    /**
-    * Set the CDR UserField
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+SetCDRUserField
-    * @param string $userfield
-    * @param string $channel
-    * @param string $append
-*/
-    function SetCDRUserField($userfield, $channel, $append=NULL) {
-        $parameters = array('UserField'=>$userfield, 'Channel'=>$channel);
-        if($append) {
-            $parameters['Append'] = $append;
-        }
-        return $this->send_request('SetCDRUserField', $parameters);
-    }
-
-    /**
-    * Set Channel Variable
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+SetVar
-    * @param string $channel Channel to set variable for
-    * @param string $variable name
-    * @param string $value
-    */
-    function SetVar($channel, $variable, $value) {
-        return $this->send_request('SetVar', array('Channel'=>$channel, 'Variable'=>$variable, 'Value'=>$value));
-    }
-
-    /**
-    * List SIP Peers
-    */
-    function SIPpeers() {
-    // XXX need to look at source to find this function...
-        return $this->send_request('SIPpeers');
-    }
-
-    /* Channel Status
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+Status
-    * @param string $channel
-    * @param string $actionid message matching variable
-*/
-    function Status($channel, $actionid=NULL) {
-        $parameters = array('Channel'=>$channel);
-        if ($actionid) {
-            $parameters['ActionID'] = $actionid;
-        }
-        return $this->send_request('Status', $parameters);
-    }
-
-    /**
-    * Stop monitoring a channel
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+StopMonitor
-    * @param string $channel
-    */
-    function StopMonitor($channel) {
-        return $this->send_request('StopMonitor', array('Channel'=>$channel));
-    }
-
-    /**
-    * Dial over Zap channel while offhook
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ZapDialOffhook
-    * @param string $zapchannel
-    * @param string $number
-    */
-    function ZapDialOffhook($zapchannel = '', $number = '') {
-        // XXX need to look at source to find this function...
-        if ($zapchannel && $number) {
-            return $this->send_request('ZapDialOffhook', array('ZapChannel'=>$zapchannel, 'Number'=>$number));
-        } else {
-            return $this->send_request('ZapDialOffhook');
-        }
-
-    }
-
-    /**
-    * Toggle Zap channel Do Not Disturb status OFF
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ZapDNDoff
-    * @param string $zapchannel
-    */
-    function ZapDNDoff($zapchannel = '') {
-        // XXX need to look at source to find this function...
-        if ($zapchannel) {
-            return $this->send_request('ZapDNDoff', array('ZapChannel'=>$zapchannel));
-        } else {
-            return $this->send_request('ZapDNDoff');
-        }
-    }
-
-    /**
-    * Toggle Zap channel Do Not Disturb status ON
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ZapDNDon
-    * @param string $zapchannel
-    */
-    function ZapDNDon($zapchannel = '') {
-        // XXX need to look at source to find this function...
-        if ($zapchannel) {
-            return $this->send_request('ZapDNDon', array('ZapChannel'=>$zapchannel));
-        } else {
-            return $this->send_request('ZapDNDon');
-        }
-    }
-
-    /**
-    * Hangup Zap Channel
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ZapHangup
-    * @param string $zapchannel
-    */
-    function ZapHangup($zapchannel = '') {
-        // XXX need to look at source to find this function...
-        if ($zapchannel) {
-            return $this->send_request('ZapHangup', array('ZapChannel'=>$zapchannel));
-        } else {
-            return $this->send_request('ZapHangup');
-        }
-    }
-
-    /**
-    * Transfer Zap Channel
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ZapTransfer
-    * @param string $zapchannel
-    */
-    function ZapTransfer($zapchannel = '') {
-        // XXX need to look at source to find this function...
-        if ($zapchannel) {
-            return $this->send_request('ZapTransfer', array('ZapChannel'=>$zapchannel));
-        } else {
-            return $this->send_request('ZapTransfer');
-        }
-    }
-    /**
-    * Zap Show Channels
-    *
-    * @link http://www.voip-info.org/wiki-Asterisk+Manager+API+Action+ZapShowChannels
-    * @param string $actionid message matching variable
-    */
-    function ZapShowChannels($actionid=NULL) {
-        if($actionid) {
-            return $this->send_request('ZapShowChannels', array('ActionID'=>$actionid));
-        } else {
-            return $this->send_request('ZapShowChannels');
-        }
-    }
-
-    /*
-    * Log a message
-    *
-    * @param string $message
-    * @param integer $level from 1 to 4
-    */
-    function log($message, $level = 1) {
-        if($this->pagi != false) {
-            $this->pagi->conlog($message, $level);
-        } elseif ($this->log_level === false && $level <= $this->log_level) {
-            if (function_exists('dbug')) {
-                dbug('php-asmanager log', $message);
-            } else {
-                error_log(date('r') . ' - ' . $message);
-            }
-        }
-    }
-
-    /**
-    * Add event handler
-    *
-    * Known Events include ( http://www.voip-info.org/wiki-asterisk+manager+events )
-    *   Link - Fired when two voice channels are linked together and voice data exchange commences.
-    *   Unlink - Fired when a link between two voice channels is discontinued, for example, just before call completion.
-    *   Newexten -
-    *   Hangup -
-    *   Newchannel -
-    *   Newstate -
-    *   Reload - Fired when the "RELOAD" console command is executed.
-    *   Shutdown -
-    *   ExtensionStatus -
-    *   Rename -
-    *   Newcallerid -
-    *   Alarm -
-    *   AlarmClear -
-    *   Agentcallbacklogoff -
-    *   Agentcallbacklogin -
-    *   Agentlogoff -
-    *   MeetmeJoin -
-    *   MessageWaiting -
-    *   join -
-    *   leave -
-    *   AgentCalled -
-    *   ParkedCall - Fired after ParkedCalls
-    *   Cdr -
-    *   ParkedCallsComplete -
-    *   QueueParams -
-    *   QueueMember -
-    *   QueueStatusEnd -
-    *   Status -
-    *   StatusComplete -
-    *   ZapShowChannels -  Fired after ZapShowChannels
-    *   ZapShowChannelsComplete -
-    *
-    * @param string $event type or * for default handler
-    * @param string $callback function
-    * @return boolean sucess
-    */
-    function add_event_handler($event, $callback) {
-        $event = strtolower($event);
-        $this->event_handlers[$event][] = $callback;
-        return true;
-    }
-
-    /**
-    * Process event
-    *
-    * @access private
-    * @param array $parameters
-    * @return mixed result of event handler or false if no handler was found
-    */
-    function process_event($parameters) {
-        $ret = false;
-        $handlers = array();
-        $e = strtolower($parameters['Event']);
-        $this->log("Got event... $e");
-
-        if(isset($this->event_handlers[$e])) {
-            $handlers = array_merge($handlers, $this->event_handlers[$e]);
-        }
-        if(isset($this->event_handlers['*'])) {
-            $handlers = array_merge($handlers, $this->event_handlers['*']);
-        }
-
-        foreach ($handlers as $handler) {
-            if(is_callable($handler)){
-                if (is_array($handler)) {
-                    $this->log('Execute handler ' . get_class($handler[0]) . '::' . $handler[1]);
-                    $ret = $handler[0]->{$handler[1]}($e, $parameters, $this->server, $this->port);
-                } else {
-                    $this->log("Execute handler $handler");
-                    $ret = $handler($e, $parameters, $this->server, $this->port);
-                }
-            }
-        }
-
-
-        return $ret;
-    }
-
-    /** Show all entries in the asterisk database
-    * @return Array associative array of key=>value
-    */
-    function database_show($family='') {
-        if ($this->useCaching && $this->memAstDB != null) {
-            if ($family == '') {
-                return $this->memAstDB;
-            } else {
-                 $key = '/'.$family;
-                if (isset($this->memAstDB[$key])) {
-                    return array($key => $this->memAstDB[$key]);
-                } else {
-                    $key .= '/';
-                    $len = strlen($key);
-                    $fam_arr = array();
-                    foreach ($this->memAstDB as $this_key => $value) {
-                        if (substr($this_key,0,$len) ==  $key) {
-                            $fam_arr[$this_key] = $value;
-                        }
-                    }
-                    return $fam_arr;
-                }
-            }
-        }
-        $r = $this->command("database show $family");
-
-        $data = explode("\n",$r["data"]);
-        $db = array();
-
-        // Remove the Privilege => Command initial entry that comes from the heading
-        //
-        array_shift($data);
-        foreach ($data as $line) {
-            $temp = explode(":",$line,2);
-            if (trim($temp[0]) != '' && count($temp) == 2) {
-                $temp[1] = isset($temp[1])?$temp[1]:null;
-                $db[ trim($temp[0]) ] = trim($temp[1]);
-            }
-        }
-        return $db;
-    }
-
-    /** Add an entry to the asterisk database
-     * @param string $family    The family name to use
-     * @param string $key        The key name to use
-     * @param mixed $value        The value to add
-     * @return bool True if successful
-     */
-    function database_put($family, $key, $value) {
-        $value = (trim((string)$value) == '')?'"'.$value.'"':$value;
-        $r = $this->command("database put ".str_replace(" ","/",$family)." ".str_replace(" ","/",$key)." ".$value);
-        if (!empty($this->memAstDB)){
-            $keyUsed="/".str_replace(" ","/",$family)."/".str_replace(" ","/",$key);
-            $this->memAstDB[$keyUsed] = $value;
-        }
-        return (bool)strstr($r["data"], "success");
-    }
-
-    /** Get an entry from the asterisk database
-     * @param string $family    The family name to use
-     * @param string $key        The key name to use
-     * @return mixed Value of the key, or false if error
-     */
-    function database_get($family, $key) {
-        if ($this->useCaching) {
-            if ($this->memAstDB == null) {
-                $this->LoadAstDB();
-            }
-            $keyUsed="/".str_replace(" ","/",$family)."/".str_replace(" ","/",$key);
-            if (array_key_exists($keyUsed,$this->memAstDB)){
-                return $this->memAstDB[$keyUsed];
-            }
-        } else {
-            $r = $this->command("database get ".str_replace(" ","/",$family)." ".str_replace(" ","/",$key));
-            $data = strpos($r["data"],"Value:");
-            if ($data !== false) {
-                return trim(substr($r["data"],6+$data));
-            }
-        }
-        return false;
-    }
-
-
-    /** Delete an entry from the asterisk database
-     * @param string $family    The family name to use
-     * @param string $key        The key name to use
-     * @return bool True if successful
-     */
-    function database_del($family, $key) {
-         if (!empty($this->memAstDB)){
-            $keyUsed="/".str_replace(" ","/",$family)."/".str_replace(" ","/",$key);
-            unset($this->memAstDB[$keyUsed]);
-        }
-        $r = $this->command("database del ".str_replace(" ","/",$family)." ".str_replace(" ","/",$key));
-        return (bool)strstr($r["data"], "removed");
-    }
-
-    /** Delete a family from the asterisk database
-     * @param string $family    The family name to use
-     * @return bool True if successful
-     */
-    function database_deltree($family) {
-        if (!empty($this->memAstDB)){
-            $keyUsed="/".str_replace(" ","/",$family);
-            unset($this->memAstDB[$keyUsed]);
-        }
-        $r = $this->command("database deltree ".str_replace(" ","/",$family));
-        return (bool)strstr($r["data"], "removed");
-    }
-
-    /** Returns whether a give function exists in this Asterisk install
-     * @param string $func    The case sensitve name of the function
-     * @return bool True if if it exists
-     */
-    function func_exists($func) {
-        $r = $this->command("core show function $func");
-        return (strpos($r['data'],"No function by that name registered") === false);
-    }
-
-    /** Returns whether a give application exists in this Asterisk install
-     * @param string $app    The case in-sensitve name of the application
-     * @return bool True if if it exists
-     */
-    function app_exists($app) {
-        $r = $this->command("core show applications like $app");
-        return (strpos($r['data'],"0 Applications Matching") === false);
-    }
-
-    /** Returns whether a give channeltype exists in this Asterisk install
-     * @param string $channel    The case in-sensitve name of the channel
-     * @return bool True if if it exists
-     */
-    function chan_exists($channel) {
-        $r = $this->command("core show channeltype $channel");
-        return (strpos($r['data'],"is not a registered channel driver") === false);
-    }
-
-    /** Returns whether a give asterisk module is loaded in this Asterisk install
-     * @param string $app    The case in-sensitve name of the application
-     * @return bool True if if it exists
-     */
-    function mod_loaded($mod) {
-        $r = $this->command("module show like $mod");
-        return (preg_match('/1 modules loaded/', $r['data']) > 0);
-    }
-
-    /** Sets a global var or function to the provided value
-     * @param string $var    The variable or function to set
-     * @param string $val    the value to set it to
-     * @return array returns the array value from the send_request
-     */
-    function set_global($var, $val) {
-        global $amp_conf;
-        static $pre = '';
-
-        if (! $pre) {
-            $pre = version_compare($amp_conf['ASTVERSION'], "1.6.1", "ge") ? 'dialplan' : 'core';
-        }
-        return $this->command($pre . ' set global ' . $var . ' ' . $val);
-    }
-
-    /**
-    * Reload module(s)
-    *
-    * @link http://www.voip-info.org/wiki/view/Asterisk+Manager+API+Action+Reload
-    * @param string $module
-    * @param string $actionid
-    */
-    function Reload($module=NULL, $actionid=NULL) {
-        $parameters = array();
-
-        if ($actionid) {
-            $parameters['ActionID'] = $actionid;
-        }
-        if ($module) {
-            $parameters['Module'] = $module;
-        }
-        return $this->send_request('Reload', $parameters);
-    }
-
-    /** Starts mixmonitor
-     * @param string $channel    The channel to start recording
-     * @param string $file The file to record to
-     * @param string $options Options to pass to mixmonitor
-     * @param string $postcommand Command to execute after recording
-     * @param string $actionid message matching variable
-     *
-     * @return array returns the array value from the send_request
-     */
-    function mixmonitor($channel, $file, $options='', $postcommand='', $actionid=NULL) {
-        if (!$channel || !$file) {
-            return false;
-        }
-        $args = 'mixmonitor start ' . trim($channel) . ' ' . trim($file);
-        if ($options || $postcommand) {
-            $args .= ',' . trim($options);
-        }
-        if ($postcommand) {
-            $args .= ',' . trim($postcommand);
-        }
-        return $this->command($args, $actionid);
-    }
-
-    /** Stops mixmonitor
-     * @param string $channel    The channel to stop recording
-     * @param string $actionid message matching variable
-     *
-     * @return array returns the array value from the send_request
-     */
-    function stopmixmonitor($channel, $actionid=NULL) {
-        if (!$channel) {
-            return false;
-        }
-        $args = 'mixmonitor stop ' . trim($channel);
-        return $this->command($args, $actionid);
-    }
+/* Constantes públicas; protegidas con defined() porque la clase AGI de phpagi define varias iguales. */
+if (!defined('AST_CONFIG_DIR')) {
+	define('AST_CONFIG_DIR', !empty($amp_conf['ASTETCDIR']) ? $amp_conf['ASTETCDIR'] : '/etc/asterisk');
 }
-?>
+if (!defined('AST_SPOOL_DIR')) {
+	define('AST_SPOOL_DIR', !empty($asterisk_conf['astspooldir']) ? $asterisk_conf['astspooldir']
+		: (!empty($amp_conf['ASTSPOOLDIR']) ? $amp_conf['ASTSPOOLDIR'] : '/var/spool/asterisk'));
+}
+if (!defined('AST_TMP_DIR')) {
+	define('AST_TMP_DIR', AST_SPOOL_DIR.'/tmp/');
+}
+if (!defined('DEFAULT_PHPAGI_CONFIG')) {
+	define('DEFAULT_PHPAGI_CONFIG', AST_CONFIG_DIR.'/phpagi.conf');
+}
+if (!defined('AST_DIGIT_ANY')) {
+	define('AST_DIGIT_ANY', '0123456789#*');
+}
+if (!defined('AGI_PORT')) {
+	define('AGI_PORT', 4573);
+}
+if (!defined('AGIRES_OK')) {
+	define('AGIRES_OK', 200);
+}
+if (!defined('AST_STATE_DOWN')) {
+	define('AST_STATE_DOWN', 0);
+}
+if (!defined('AST_STATE_RESERVED')) {
+	define('AST_STATE_RESERVED', 1);
+}
+if (!defined('AST_STATE_OFFHOOK')) {
+	define('AST_STATE_OFFHOOK', 2);
+}
+if (!defined('AST_STATE_DIALING')) {
+	define('AST_STATE_DIALING', 3);
+}
+if (!defined('AST_STATE_RING')) {
+	define('AST_STATE_RING', 4);
+}
+if (!defined('AST_STATE_RINGING')) {
+	define('AST_STATE_RINGING', 5);
+}
+if (!defined('AST_STATE_UP')) {
+	define('AST_STATE_UP', 6);
+}
+if (!defined('AST_STATE_BUSY')) {
+	define('AST_STATE_BUSY', 7);
+}
+if (!defined('AST_STATE_DIALING_OFFHOOK')) {
+	define('AST_STATE_DIALING_OFFHOOK', 8);
+}
+if (!defined('AST_STATE_PRERING')) {
+	define('AST_STATE_PRERING', 9);
+}
+
+/* Una segunda carga (o la clase homónima de phpagi ya cargada) no debe terminar en error fatal. */
+if (class_exists('AGI_AsteriskManager', false)) {
+	return;
+}
+
+class AGI_AsteriskManager
+{
+	/** @var array secciones del archivo ini; config['asmanager'] tiene server, port, username, secret... */
+	public $config;
+	/** @var resource|false|null flujo TCP hacia Asterisk; false tras un fallo o una desconexión */
+	public $socket = null;
+	public $server;
+	public $port;
+	/** @var object|null objeto AGI padre; si existe, log() delega en su conlog() */
+	public $pagi = null;
+	public $username = null;
+	public $secret = null;
+	public $events = null;
+	/** @var int intentos de reconexión por petición fallida */
+	public $reconnects = 2;
+	/** @var array nombre de evento en minúsculas => lista de callbacks ('*' = todos) */
+	public $event_handlers = array();
+	public $log_level = false;
+	public $useCaching = false;
+	/** @var array|null copia en memoria de la AstDB (resultado completo de database_show()) */
+	public $memAstDB = null;
+	/**
+	 * Segundos máximos de espera al leer del socket. Sin este límite, un Asterisk que acepta la
+	 * conexión pero no responde dejaría colgada la petición web para siempre. Se eligen 60 s: de
+	 * sobra para comandos de CLI lentos (recargas) y por debajo de los tiempos de espera de un proxy.
+	 * Al vencer, wait_response() devuelve false (o array() si se le permitió el tiempo de espera).
+	 */
+	public $read_timeout = 60;
+
+	public function __construct($config = NULL, $optconfig = array())
+	{
+		$this->config = array();
+		if ($config !== null && is_file($config)) {
+			$this->config = (array) parse_ini_file($config, true);
+		} elseif (is_file(DEFAULT_PHPAGI_CONFIG)) {
+			$this->config = (array) parse_ini_file(DEFAULT_PHPAGI_CONFIG, true);
+		}
+		if (!isset($this->config['asmanager']) || !is_array($this->config['asmanager'])) {
+			$this->config['asmanager'] = array();
+		}
+		if (is_array($optconfig)) {
+			foreach ($optconfig as $key => $val) {
+				$this->config['asmanager'][$key] = $val;
+			}
+		}
+		$defaults = array('server' => 'localhost', 'port' => 5038, 'username' => 'phpagi', 'secret' => 'phpagi');
+		foreach ($defaults as $key => $val) {
+			if (!isset($this->config['asmanager'][$key])) {
+				$this->config['asmanager'][$key] = $val;
+			}
+		}
+		$cfg = $this->config['asmanager'];
+		if (isset($cfg['cachemode'])) {
+			$this->useCaching = (bool) $cfg['cachemode'];
+		}
+		$this->log_level = (isset($cfg['log_level']) && is_numeric($cfg['log_level'])) ? $cfg['log_level'] : false;
+		if (isset($cfg['reconnects'])) {
+			$this->reconnects = (int) $cfg['reconnects'];
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Transporte                                                          */
+	/* ------------------------------------------------------------------ */
+
+	/** Devuelve true cuando hay un socket abierto utilizable. */
+	private function socket_alive()
+	{
+		return $this->socket && is_resource($this->socket) && !feof($this->socket);
+	}
+
+	/** Escribe toda la cadena en el socket; false si el socket no sirve o la escritura falla. */
+	private function write_all($data)
+	{
+		if (!$this->socket || !is_resource($this->socket)) {
+			return false;
+		}
+		$len = strlen($data);
+		$done = 0;
+		while ($done < $len) {
+			$n = @fwrite($this->socket, substr($data, $done));
+			if ($n === false || $n === 0) {
+				return false;
+			}
+			$done += $n;
+		}
+		return true;
+	}
+
+	/** Cierra el socket sin enviar Logoff (conexión ya inservible o desincronizada). */
+	private function drop_socket()
+	{
+		if ($this->socket && is_resource($this->socket)) {
+			@fclose($this->socket);
+		}
+		$this->socket = false;
+	}
+
+	/** Devuelve true si el texto contiene un retorno de carro o un salto de línea. */
+	private static function has_line_break($text)
+	{
+		return strpbrk((string) $text, "\r\n") !== false;
+	}
+
+	/**
+	 * Envía una acción AMI y devuelve la respuesta (array) o false si falla el transporte.
+	 *
+	 * Seguridad: AMI es un protocolo de líneas «Clave: valor». Un CR o LF dentro de la acción, de
+	 * una clave o de un valor permitiría inyectar cabeceras o acciones completas (por ejemplo, un
+	 * Originate escondido en un comando de CLI armado con datos del usuario). Por eso esas
+	 * peticiones se rechazan sin enviar nada y se devuelve una respuesta de error con la misma
+	 * forma que las de Asterisk: array('Response' => 'Error', 'Message' => ...).
+	 */
+	public function send_request($action, $parameters = array(), $retry = true)
+	{
+		if (!is_array($parameters)) {
+			$parameters = array();
+		}
+		$lines = array('Action: '.$action);
+		$logged = $lines;
+		$unsafe = self::has_line_break($action);
+		foreach ($parameters as $key => $value) {
+			$unsafe = $unsafe || self::has_line_break($key);
+			if (is_array($value)) {
+				foreach ($value as $k => $v) {
+					$unsafe = $unsafe || self::has_line_break($k) || self::has_line_break($v);
+					$lines[] = $key.': '.$k.'='.$v;
+					$logged[] = $key.': '.$k.'='.$v;
+				}
+				continue;
+			}
+			$unsafe = $unsafe || self::has_line_break($value);
+			$lines[] = $key.': '.$value;
+			/* el secreto del login nunca llega a la bitácora */
+			$logged[] = $key.': '.(strcasecmp((string) $key, 'Secret') === 0 ? '********' : $value);
+		}
+		if ($unsafe) {
+			$this->log('Petición AMI rechazada: contiene un salto de línea (acción '.str_replace(array("\r", "\n"), ' ', (string) $action).')');
+			return array('Response' => 'Error', 'Message' => 'Petición rechazada: un parámetro contiene un salto de línea');
+		}
+		$request = implode("\r\n", $lines)."\r\n\r\n";
+		$this->log('Enviando petición AMI: '.implode(' | ', $logged), 10);
+
+		$response = false;
+		if ($this->socket_alive() && $this->write_all($request)) {
+			$response = $this->wait_response();
+		}
+
+		$left = (int) $this->reconnects;
+		while ($response === false && $retry && $left > 0) {
+			$this->log('Sin respuesta de Asterisk; se intenta reconectar');
+			$this->disconnect();
+			if ($this->connect($this->server.':'.$this->port, $this->username, $this->secret, $this->events)) {
+				if ($this->write_all($request)) {
+					$response = $this->wait_response();
+				}
+			} elseif ($left > 1) {
+				$this->log('No se pudo reconectar con Asterisk; nuevo intento en 1 segundo');
+				sleep(1);
+			} else {
+				$this->log('No se pudo reconectar con Asterisk y no quedan intentos');
+			}
+			$left--;
+		}
+
+		if ($action === 'Command' && is_array($response) && empty($response['data']) && !empty($response['Output'])) {
+			$response['data'] = $response['Output'];
+			unset($response['Output']);
+		}
+		return $response;
+	}
+
+	/**
+	 * Lee una línea del socket y la devuelve sin tocar; false al llegar al fin del flujo o al
+	 * vencer read_timeout ($timed_out indica cuál de los dos ocurrió).
+	 */
+	private function read_line(&$timed_out)
+	{
+		$timed_out = false;
+		if (!$this->socket || !is_resource($this->socket)) {
+			return false;
+		}
+		$line = fgets($this->socket, 4096);
+		if ($line === false) {
+			$meta = stream_get_meta_data($this->socket);
+			$timed_out = !empty($meta['timed_out']);
+			return false;
+		}
+		return $line;
+	}
+
+	/**
+	 * Lee un paquete completo (hasta la línea vacía). Devuelve array($type, $params) o
+	 * false/'timeout' si el flujo terminó o venció el tiempo de espera.
+	 */
+	private function read_packet()
+	{
+		$params = array();
+		$type = null;
+		while (true) {
+			$raw = $this->read_line($timed_out);
+			if ($raw === false) {
+				return $timed_out ? 'timeout' : false;
+			}
+			$line = trim($raw);
+			if ($line === '') {
+				break;
+			}
+			$colon = strpos($line, ':');
+			$is_field = ($colon !== false && $colon > 0);
+			if ($type === null) {
+				$type = $is_field ? strtolower(substr($line, 0, $colon)) : '';
+			}
+			if (!$is_field) {
+				continue;
+			}
+			$key = substr($line, 0, $colon);
+			$value = (string) substr($line, $colon + 2);
+
+			/* Salida moderna de Command (Asterisk 24): una línea «Output:» por línea de CLI. Se
+			 * acumulan todas en data tras la línea sintética «Privilege: Command», la que
+			 * devolvían las versiones antiguas y de la que dependen los llamadores. */
+			if ($key === 'Output' && isset($params['Message']) && $params['Message'] === 'Command output follows') {
+				if (!isset($params['data'])) {
+					$params['data'] = "Privilege: Command\n";
+				}
+				$params['data'] .= trim(preg_replace('/^Output:\s*/', '', $line))."\n";
+				continue;
+			}
+			$params[$key] = $value;
+
+			/* Forma heredada: «Response: Follows» y el cuerpo en crudo hasta «--END ...». */
+			if (count($params) === 1 && $value === 'Follows') {
+				$params['data'] = '';
+				while (true) {
+					$body = $this->read_line($timed_out);
+					if ($body === false) {
+						return $timed_out ? 'timeout' : false;
+					}
+					if (strncmp($body, '--END ', 6) === 0) {
+						break;
+					}
+					$params['data'] .= $body;
+				}
+			}
+		}
+		if (isset($params['Message']) && $params['Message'] === 'Command output follows' && !isset($params['data'])) {
+			$params['data'] = "Privilege: Command\n";
+		}
+		return array((string) $type, $params);
+	}
+
+	/**
+	 * Espera la siguiente respuesta de Asterisk. Los eventos que llegan antes se entregan a los
+	 * manejadores registrados. Devuelve el array de la respuesta, el del evento si
+	 * $return_on_event, array() si vence el tiempo con $allow_timeout, o false si el socket
+	 * falta, se cerró o venció el tiempo sin $allow_timeout (en ese caso se cierra el socket:
+	 * una respuesta tardía quedaría desfasada respecto de la siguiente petición).
+	 */
+	public function wait_response($allow_timeout = false, $return_on_event = false)
+	{
+		while (true) {
+			if (!$this->socket_alive()) {
+				$this->log('Socket AMI cerrado o inexistente al esperar respuesta');
+				return false;
+			}
+			@stream_set_timeout($this->socket, max(1, (int) $this->read_timeout));
+			$packet = $this->read_packet();
+			if ($packet === 'timeout') {
+				if ($allow_timeout) {
+					return array();
+				}
+				$this->log('Tiempo de espera agotado al leer de Asterisk ('.(int) $this->read_timeout.' s)');
+				$this->drop_socket();
+				return false;
+			}
+			if ($packet === false) {
+				$this->log('Asterisk cerró la conexión AMI');
+				return false;
+			}
+			list($type, $params) = $packet;
+			switch ($type) {
+				case 'event':
+					$this->process_event($params);
+					if ($return_on_event) {
+						return $params;
+					}
+					break;
+				case 'response':
+				case 'message':
+					return $params;
+				case '':
+					if ($allow_timeout) {
+						return array();
+					}
+					break;
+				default:
+					$this->log('Paquete AMI de tipo desconocido: '.$type);
+					break;
+			}
+		}
+	}
+
+	/**
+	 * Conecta y hace login. $server admite «host» o «host:puerto». Devuelve true o false.
+	 */
+	public function connect($server = NULL, $username = NULL, $secret = NULL, $events = 'on')
+	{
+		if ($this->socket && is_resource($this->socket)) {
+			$this->disconnect();
+		}
+		$cfg = $this->config['asmanager'];
+		$server = ($server === null) ? (string) $cfg['server'] : (string) $server;
+		$this->username = ($username === null) ? $cfg['username'] : $username;
+		$this->secret = ($secret === null) ? $cfg['secret'] : $secret;
+		$this->events = ($events === null) ? 'on' : $events;
+
+		if (strpos($server, ':') !== false) {
+			$parts = explode(':', $server, 2);
+			$this->server = $parts[0];
+			$this->port = (int) $parts[1];
+		} else {
+			$this->server = $server;
+			$this->port = (int) $cfg['port'];
+		}
+		if ($this->server === '' || $this->port <= 0) {
+			$this->log('Servidor o puerto AMI vacío o no válido');
+			$this->socket = false;
+			return false;
+		}
+
+		$errno = 0;
+		$errstr = '';
+		$sock = @fsockopen($this->server, $this->port, $errno, $errstr);
+		if (!$sock) {
+			$this->log('No se pudo conectar con '.$this->server.':'.$this->port." ($errno: $errstr)");
+			$this->socket = false;
+			return false;
+		}
+		$this->socket = $sock;
+		@stream_set_timeout($this->socket, max(1, (int) $this->read_timeout));
+
+		$banner = fgets($this->socket, 4096);
+		if ($banner === false || trim($banner) === '') {
+			$this->log('Asterisk no envió el saludo de AMI en '.$this->server.':'.$this->port);
+			$this->drop_socket();
+			return false;
+		}
+
+		$res = $this->send_request('login',
+			array('Username' => $this->username, 'Secret' => $this->secret, 'Events' => $this->events), false);
+		if (!is_array($res) || !isset($res['Response']) || $res['Response'] !== 'Success') {
+			$this->log('Failed to login: '.(is_array($res) && isset($res['Message']) ? $res['Message'] : 'sin respuesta'));
+			$this->disconnect();
+			return false;
+		}
+		return true;
+	}
+
+	/** Cierra la sesión (Logoff) si hay conexión; siempre deja socket en false. */
+	public function disconnect()
+	{
+		if ($this->socket && is_resource($this->socket)) {
+			if (!feof($this->socket)) {
+				$this->Logoff();
+			}
+			$this->drop_socket();
+		}
+		$this->socket = false;
+	}
+
+	public function connected()
+	{
+		return (bool) $this->socket;
+	}
+
+	/**
+	 * Bitácora. Delegada en pagi->conlog() si hay objeto AGI; si no, según log_level, con dbug()
+	 * del marco o error_log(). send_request() ya oculta el secreto del login antes de llamarla.
+	 */
+	public function log($message, $level = 1)
+	{
+		if ($this->pagi !== null && is_object($this->pagi) && method_exists($this->pagi, 'conlog')) {
+			$this->pagi->conlog($message, $level);
+			return;
+		}
+		if (is_numeric($this->log_level) && $level <= $this->log_level) {
+			if (function_exists('dbug')) {
+				dbug('php-asmanager log', $message);
+			} else {
+				error_log(date('r').' - '.$message);
+			}
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Eventos                                                             */
+	/* ------------------------------------------------------------------ */
+
+	public function add_event_handler($event, $callback)
+	{
+		$this->event_handlers[strtolower($event)][] = $callback;
+		return true;
+	}
+
+	/** Llama a los manejadores del evento y luego a los de '*'; devuelve el valor del último. */
+	public function process_event($parameters)
+	{
+		$name = isset($parameters['Event']) ? strtolower($parameters['Event']) : '';
+		$this->log('Evento AMI recibido: '.$name, 4);
+		$handlers = array();
+		if ($name !== '*' && isset($this->event_handlers[$name])) {
+			$handlers = $this->event_handlers[$name];
+		}
+		if (isset($this->event_handlers['*'])) {
+			$handlers = array_merge($handlers, $this->event_handlers['*']);
+		}
+		$ret = false;
+		foreach ($handlers as $handler) {
+			if (is_callable($handler)) {
+				$ret = call_user_func($handler, $name, $parameters, $this->server, $this->port);
+			}
+		}
+		return $ret;
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Acciones                                                            */
+	/* ------------------------------------------------------------------ */
+
+	/** Envía $action con los campos obligatorios y añade los opcionales que no estén vacíos. */
+	private function action($action, array $fields = array(), array $optional = array(), $retry = true)
+	{
+		foreach ($optional as $key => $value) {
+			if ($value) {
+				$fields[$key] = $value;
+			}
+		}
+		return $this->send_request($action, $fields, $retry);
+	}
+
+	public function Logoff()
+	{
+		return $this->send_request('Logoff', array(), false);
+	}
+
+	public function Command($command, $actionid = NULL)
+	{
+		return $this->action('Command', array('Command' => $command), array('ActionID' => $actionid));
+	}
+
+	public function GetVar($channel, $variable, $actionid = NULL)
+	{
+		return $this->action('GetVar', array('Channel' => $channel, 'Variable' => $variable), array('ActionID' => $actionid));
+	}
+
+	public function SetVar($channel, $variable, $value)
+	{
+		return $this->send_request('SetVar', array('Channel' => $channel, 'Variable' => $variable, 'Value' => $value));
+	}
+
+	/**
+	 * Dos formas: diez argumentos posicionales (channel, exten, context, priority, timeout,
+	 * callerid, variable, account, application, data), de los que se envían los no vacíos; o un
+	 * array asociativo de campos AMI como primer argumento. Cualquier otra forma devuelve false.
+	 */
+	public function Originate($channel, $exten = NULL, $context = NULL, $priority = NULL, $timeout = NULL,
+		$callerid = NULL, $variable = NULL, $account = NULL, $application = NULL, $data = NULL)
+	{
+		if (func_num_args() === 10) {
+			return $this->action('Originate', array(), array('Channel' => $channel, 'Exten' => $exten,
+				'Context' => $context, 'Priority' => $priority, 'Timeout' => $timeout, 'CallerID' => $callerid,
+				'Variable' => $variable, 'Account' => $account, 'Application' => $application, 'Data' => $data));
+		}
+		if (is_array($channel)) {
+			return $this->send_request('Originate', $channel);
+		}
+		return false;
+	}
+
+	public function Reload($module = NULL, $actionid = NULL)
+	{
+		return $this->action('Reload', array(), array('ActionID' => $actionid, 'Module' => $module));
+	}
+
+	public function mixmonitor($channel, $file, $options = '', $postcommand = '', $actionid = NULL)
+	{
+		if (trim((string) $channel) === '' || trim((string) $file) === '') {
+			return false;
+		}
+		$cmd = 'mixmonitor start '.trim($channel).' '.trim($file);
+		if ($options || $postcommand) {
+			$cmd .= ','.trim((string) $options);
+			if ($postcommand) {
+				$cmd .= ','.trim($postcommand);
+			}
+		}
+		return $this->Command($cmd, $actionid);
+	}
+
+	public function stopmixmonitor($channel, $actionid = NULL)
+	{
+		if (trim((string) $channel) === '') {
+			return false;
+		}
+		return $this->Command('mixmonitor stop '.trim($channel), $actionid);
+	}
+
+	public function Events($eventmask)
+	{
+		$this->events = $eventmask;
+		return $this->send_request('Events', array('EventMask' => $eventmask));
+	}
+
+	public function AbsoluteTimeout($channel, $timeout)
+	{
+		return $this->send_request('AbsoluteTimeout', array('Channel' => $channel, 'Timeout' => $timeout));
+	}
+
+	public function ExtensionState($exten, $context, $actionid = NULL)
+	{
+		return $this->action('ExtensionState', array('Exten' => $exten, 'Context' => $context), array('ActionID' => $actionid));
+	}
+
+	public function Hangup($channel)
+	{
+		return $this->send_request('Hangup', array('Channel' => $channel));
+	}
+
+	public function IAXPeers()
+	{
+		return $this->send_request('IAXPeers');
+	}
+
+	public function PresenceState($provider)
+	{
+		return $this->send_request('PresenceState', array('Provider' => $provider));
+	}
+
+	public function ListCommands($actionid = NULL)
+	{
+		return $this->action('ListCommands', array(), array('ActionID' => $actionid));
+	}
+
+	public function MailboxCount($mailbox, $actionid = NULL)
+	{
+		return $this->action('MailboxCount', array('Mailbox' => $mailbox), array('ActionID' => $actionid));
+	}
+
+	public function MailboxStatus($mailbox, $actionid = NULL)
+	{
+		return $this->action('MailboxStatus', array('Mailbox' => $mailbox), array('ActionID' => $actionid));
+	}
+
+	public function MessageSend($to, $from, $body, $variable = NULL)
+	{
+		return $this->action('MessageSend', array('To' => $to, 'From' => $from, 'Base64Body' => base64_encode((string) $body)),
+			array('Variable' => $variable));
+	}
+
+	public function ParkedCalls($actionid = NULL)
+	{
+		return $this->action('ParkedCalls', array(), array('ActionID' => $actionid));
+	}
+
+	public function Ping()
+	{
+		return $this->send_request('Ping');
+	}
+
+	public function QueueAdd($queue, $interface, $penalty = 0)
+	{
+		return $this->action('QueueAdd', array('Queue' => $queue, 'Interface' => $interface), array('Penalty' => $penalty));
+	}
+
+	public function QueueRemove($queue, $interface)
+	{
+		return $this->send_request('QueueRemove', array('Queue' => $queue, 'Interface' => $interface));
+	}
+
+	public function Queues()
+	{
+		return $this->send_request('Queues');
+	}
+
+	public function QueueStatus($actionid = NULL)
+	{
+		return $this->action('QueueStatus', array(), array('ActionID' => $actionid));
+	}
+
+	public function Redirect($channel, $extrachannel, $exten, $context, $priority)
+	{
+		return $this->send_request('Redirect', array('Channel' => $channel, 'ExtraChannel' => $extrachannel,
+			'Exten' => $exten, 'Context' => $context, 'Priority' => $priority));
+	}
+
+	public function SetCDRUserField($userfield, $channel, $append = NULL)
+	{
+		return $this->action('SetCDRUserField', array('UserField' => $userfield, 'Channel' => $channel), array('Append' => $append));
+	}
+
+	public function Status($channel, $actionid = NULL)
+	{
+		return $this->action('Status', array('Channel' => $channel), array('ActionID' => $actionid));
+	}
+
+	/* Acciones sin equivalente en Asterisk 24 (chan_sip, Monitor, Zaptel). Se conservan como
+	 * envoltorios mínimos para que un módulo de terceros que aún las llame no termine en error
+	 * fatal; Asterisk responderá con un error. */
+
+	public function SIPpeers()
+	{
+		return $this->send_request('SIPpeers');
+	}
+
+	public function Monitor($channel, $file = NULL, $format = NULL, $mix = NULL)
+	{
+		$fields = array('Channel' => $channel);
+		if ($file !== null) {
+			$fields['File'] = $file;
+			$fields['Mix'] = $mix ? 'true' : 'false';
+		}
+		if ($format) {
+			$fields['Format'] = $format;
+		}
+		return $this->send_request('Monitor', $fields);
+	}
+
+	public function StopMonitor($channel)
+	{
+		return $this->send_request('StopMonitor', array('Channel' => $channel));
+	}
+
+	public function ChangeMonitor($channel, $file)
+	{
+		return $this->send_request('ChangeMonitor', array('Channel' => $channel, 'File' => $file));
+	}
+
+	public function ZapDialOffhook($zapchannel = '', $number = '')
+	{
+		return $this->action('ZapDialOffhook', array(), array('ZapChannel' => $zapchannel, 'Number' => $number));
+	}
+
+	public function ZapDNDoff($zapchannel = '')
+	{
+		return $this->action('ZapDNDoff', array(), array('ZapChannel' => $zapchannel));
+	}
+
+	public function ZapDNDon($zapchannel = '')
+	{
+		return $this->action('ZapDNDon', array(), array('ZapChannel' => $zapchannel));
+	}
+
+	public function ZapHangup($zapchannel = '')
+	{
+		return $this->action('ZapHangup', array(), array('ZapChannel' => $zapchannel));
+	}
+
+	public function ZapTransfer($zapchannel = '')
+	{
+		return $this->action('ZapTransfer', array(), array('ZapChannel' => $zapchannel));
+	}
+
+	public function ZapShowChannels($actionid = NULL)
+	{
+		return $this->action('ZapShowChannels', array(), array('ActionID' => $actionid));
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Sondas por CLI                                                      */
+	/* ------------------------------------------------------------------ */
+
+	/** Texto de CLI de un Command, o null si no hubo respuesta (Asterisk inaccesible). */
+	private function cli_text($command)
+	{
+		$r = $this->send_request('Command', array('Command' => $command));
+		return (is_array($r) && isset($r['data']) && is_string($r['data'])) ? $r['data'] : null;
+	}
+
+	/* Las sondas devuelven false cuando Asterisk no responde: no se puede afirmar que exista. */
+
+	public function func_exists($func)
+	{
+		$text = $this->cli_text('core show function '.$func);
+		return $text !== null && strpos($text, 'No function by that name registered') === false;
+	}
+
+	public function app_exists($app)
+	{
+		$text = $this->cli_text('core show applications like '.$app);
+		return $text !== null && strpos($text, '0 Applications Matching') === false;
+	}
+
+	public function chan_exists($channel)
+	{
+		$text = $this->cli_text('core show channeltype '.$channel);
+		return $text !== null && strpos($text, 'is not a registered channel driver') === false;
+	}
+
+	/** true solo si exactamente un módulo coincide («11 modules loaded» ya no cuenta). */
+	public function mod_loaded($mod)
+	{
+		$text = $this->cli_text('module show like '.$mod);
+		return $text !== null && preg_match('/(?<!\d)1 modules loaded/', $text) === 1;
+	}
+
+	public function set_global($var, $val)
+	{
+		static $prefix = null;
+		if ($prefix === null) {
+			global $amp_conf;
+			$version = isset($amp_conf['ASTVERSION']) ? (string) $amp_conf['ASTVERSION'] : '';
+			$prefix = ($version === '' || version_compare($version, '1.6.1', 'ge')) ? 'dialplan' : 'core';
+		}
+		return $this->Command($prefix.' set global '.$var.' '.$val);
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* AstDB                                                               */
+	/* ------------------------------------------------------------------ */
+
+	/** Familia o clave de AstDB con los espacios convertidos en '/'. */
+	private static function db_path($text)
+	{
+		return str_replace(' ', '/', (string) $text);
+	}
+
+	/** Carga toda la AstDB en memAstDB (solo con caché activa). */
+	public function LoadAstDB()
+	{
+		$this->memAstDB = null;
+		$this->memAstDB = $this->database_show();
+	}
+
+	/**
+	 * Devuelve array('/FAMILIA/clave' => 'valor', ...). Nunca devuelve false: sin respuesta de
+	 * Asterisk, un array vacío.
+	 */
+	public function database_show($family = '')
+	{
+		if ($this->useCaching && $this->memAstDB !== null) {
+			if ($family === '' || $family === null) {
+				return $this->memAstDB;
+			}
+			$exact = '/'.$family;
+			if (array_key_exists($exact, $this->memAstDB)) {
+				return array($exact => $this->memAstDB[$exact]);
+			}
+			$prefix = $exact.'/';
+			$found = array();
+			foreach ($this->memAstDB as $key => $value) {
+				if (strncmp($key, $prefix, strlen($prefix)) === 0) {
+					$found[$key] = $value;
+				}
+			}
+			return $found;
+		}
+
+		$text = $this->cli_text('database show '.$family);
+		$result = array();
+		if ($text === null) {
+			return $result;
+		}
+		$lines = explode("\n", $text);
+		array_shift($lines); /* «Privilege: Command» */
+		foreach ($lines as $line) {
+			$pair = explode(':', $line, 2);
+			if (count($pair) !== 2 || trim($pair[0]) === '') {
+				continue;
+			}
+			$result[trim($pair[0])] = trim($pair[1]);
+		}
+		return $result;
+	}
+
+	public function database_put($family, $key, $value)
+	{
+		$family = self::db_path($family);
+		$key = self::db_path($key);
+		if (trim((string) $value) === '') {
+			$value = '"'.$value.'"';
+		}
+		$text = $this->cli_text('database put '.$family.' '.$key.' '.$value);
+		$ok = $text !== null && strpos($text, 'success') !== false;
+		if ($ok && !empty($this->memAstDB)) {
+			$this->memAstDB['/'.$family.'/'.$key] = (string) $value;
+		}
+		return $ok;
+	}
+
+	/** Valor guardado (puede ser ''), o false si la clave no existe o Asterisk no responde. */
+	public function database_get($family, $key)
+	{
+		$family = self::db_path($family);
+		$key = self::db_path($key);
+		if ($this->useCaching) {
+			if ($this->memAstDB === null) {
+				$this->LoadAstDB();
+			}
+			$path = '/'.$family.'/'.$key;
+			return isset($this->memAstDB[$path]) ? $this->memAstDB[$path] : false;
+		}
+		$text = $this->cli_text('database get '.$family.' '.$key);
+		if ($text === null) {
+			return false;
+		}
+		$pos = strpos($text, 'Value:');
+		return $pos === false ? false : trim(substr($text, $pos + 6));
+	}
+
+	public function database_del($family, $key)
+	{
+		$family = self::db_path($family);
+		$key = self::db_path($key);
+		if (!empty($this->memAstDB)) {
+			unset($this->memAstDB['/'.$family.'/'.$key]);
+		}
+		$text = $this->cli_text('database del '.$family.' '.$key);
+		return $text !== null && strpos($text, 'removed') !== false;
+	}
+
+	/** Borra la familia completa; en la caché también se quitan todas sus claves hijas. */
+	public function database_deltree($family)
+	{
+		$family = self::db_path($family);
+		if (!empty($this->memAstDB)) {
+			$prefix = '/'.$family.'/';
+			unset($this->memAstDB['/'.$family]);
+			foreach (array_keys($this->memAstDB) as $path) {
+				if (strncmp($path, $prefix, strlen($prefix)) === 0) {
+					unset($this->memAstDB[$path]);
+				}
+			}
+		}
+		$text = $this->cli_text('database deltree '.$family);
+		return $text !== null && strpos($text, 'removed') !== false;
+	}
+}

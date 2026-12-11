@@ -1,6 +1,18 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; security and SQL fixes; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
-//	License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2013 Schmooze Com Inc.
 //
 // Directorios de origen y destino de las grabaciones
@@ -465,6 +477,44 @@ function ttsengines_list() {
     } else {
         return array();
     }
+}
+
+/* Nombre de una grabación subida desde la pestaña «Subir grabación»: el que escribió el usuario en la pestaña o,
+   si lo dejó vacío, el nombre del archivo sin su extensión. */
+function recordings_upload_name($typed, $filename, $suffix)
+{
+    $typed = trim((string)$typed);
+    if ($typed !== '') {
+        return $typed;
+    }
+    return rtrim(basename((string)$filename, (string)$suffix), '.');
+}
+
+/* Motivo por el que no llegó el archivo de la pestaña «Subir grabación», o '' si no hubo subida fallida.
+   Si el cuerpo supera post_max_size, PHP vacía $_POST y $_FILES: sin este aviso la página volvía al paso 1
+   sin decir nada. */
+function recordings_upload_error($files, $server, $post)
+{
+    if (!isset($server['REQUEST_METHOD']) || $server['REQUEST_METHOD'] !== 'POST') {
+        return '';
+    }
+    if (empty($post) && empty($files) && !empty($server['CONTENT_LENGTH'])) {
+        return sprintf(__("The file could not be uploaded: it is larger than the server allows (%s)."), ini_get('post_max_size'));
+    }
+    if (!isset($files['ivrfile']['error'])) {
+        return '';
+    }
+    $err = (int)$files['ivrfile']['error'];
+    if ($err === UPLOAD_ERR_OK) {
+        return '';
+    }
+    if ($err === UPLOAD_ERR_NO_FILE) {
+        return __("Please choose a file to upload");
+    }
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
+        return sprintf(__("The file could not be uploaded: it is larger than the server allows (%s)."), ini_get('upload_max_filesize'));
+    }
+    return sprintf(__("The file could not be uploaded (error %s). Please try again."), $err);
 }
 
 ?>

@@ -6,10 +6,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * The analog ports view of the DAHDI page (FXO and FXS) must render without PHP warnings.
- * It used to keep a block that reads $span['rxgain'] and $span['txgain'] inside an HTML comment:
- * PHP still runs code inside "<!-- -->", so every load of the page logged "Undefined variable $span"
- * and "Trying to access array offset on null" twice per port.
+ * La vista de puertos analógicos (FXO y FXS) de la página de DAHDI debe mostrarse sin avisos de PHP.
+ * Antes conservaba, dentro de un comentario HTML, un bloque que lee $span['rxgain'] y $span['txgain']:
+ * PHP ejecuta el código aunque esté dentro de «<!-- -->», así que cada carga de la página registraba
+ * «Undefined variable $span» y «Trying to access array offset on null» dos veces por puerto.
  *
  * Usage: php tests/dahdiconfig_analog_view_test.php   (exit 1 on any FAIL)
  */

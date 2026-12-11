@@ -1,7 +1,20 @@
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24; bug fixes.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
  /* $Id: functions.inc.php 4024 2007-06-09 03:09:16Z p_lindheimer $ */
-//  License for all code of this TlaniaPBX module can be found in the license file inside the module directory
+//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //  Copyright 2013 Schmooze Com Inc.
 //  Copyright 2022 Issabel Foundation
 //
@@ -716,8 +729,9 @@ function daynight_hookGet_config($engine) {
 }
 
 /**
- * Value handed to form_action_bar(): that helper reads a falsy $extdisplay as "new item" and draws Reset instead
- * of Delete, but the first toggle has index 0. Return a non-empty key for every saved index and '' for a new item.
+ * Valor que se entrega a form_action_bar(). Esa función interpreta un $extdisplay falso como «elemento nuevo» y
+ * dibuja el botón Restablecer en lugar de Eliminar, pero el primer interruptor tiene el índice 0 y se consideraría
+ * falso. Por eso devuelve una clave no vacía para todo índice guardado y '' para un elemento nuevo.
  */
 function daynight_actionbar_key($extdisplay)
 {

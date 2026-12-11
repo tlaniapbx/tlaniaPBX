@@ -1,0 +1,90 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: piper-voices (rhasspy)
+Upstream-Contact: https://huggingface.co/rhasspy/piper-voices
+Source: https://huggingface.co/rhasspy/piper-voices/tree/b955d4c0b44d917ff51af8cd5710545f874ccc54/es/es_MX
+Comment: Paquete binario tlania-piper-voices-es-mx del paquete fuente tlaniapbx. Las rutas de
+ «Files» son las de los archivos instalados. Los archivos se descargan durante la construcción
+ desde la revisión b955d4c0b44d917ff51af8cd5710545f874ccc54 de rhasspy/piper-voices, fijados por
+ SHA-256 (debian/third-party/manifest), y se instalan sin cambios; cada voz lleva junto a ella su
+ MODEL_CARD, como pide docs/LICENSING.md de Piper («carry the MODEL_CARD with each voice»).
+ Según ese documento, el proyecto Piper no concede licencia sobre los modelos: los derechos vienen
+ de los datos de entrenamiento y de quien entrenó la voz, y la línea «License» de cada MODEL_CARD
+ cubre solo el conjunto de datos que nombra.
+ Decisión del titular de Tlania (2026-12-10): el paquete lleva solo estas dos voces de México, con
+ conocimiento de las preguntas de procedencia abiertas que se anotan en cada voz; ninguna voz de
+ España y no es_MX-ald-x_low (su MODEL_CARD no declara licencia).
+ Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
+ endorsed by the Debian project.
+
+Files: usr/share/tlania/piper-voices/es_MX-claude-high.onnx
+       usr/share/tlania/piper-voices/es_MX-claude-high.onnx.json
+       usr/share/tlania/piper-voices/es_MX-claude-high.MODEL_CARD
+Copyright: NOASSERTION
+License: Apache-2.0
+Comment: MODEL_CARD de es/es_MX/claude/high, textual:
+ «* URL: https://huggingface.co/spaces/HirCoir/Piper-TTS-Spanish»,
+ «* License: apache-2.0», «## Training» «See URL above».
+ El MODEL_CARD no nombra titular de derechos.
+ Pregunta de procedencia abierta: docs/COMMERCIAL_USE.md de Piper excluye esta voz de su lista
+ de uso comercial porque «has a permissive dataset license, but its base is undocumented». El
+ «dataset» enlazado es un Space de Hugging Face que no describe la voz, los datos de
+ entrenamiento ni el origen del audio, y piper_version 1.0.0 del .onnx.json sugiere un
+ entrenamiento antiguo cuya voz base no está documentada (investigación de Tlania del
+ 2026-12-10). No se pudo verificar la cadena de datos.
+
+Files: usr/share/tlania/piper-voices/es_MX-ald-medium.onnx
+       usr/share/tlania/piper-voices/es_MX-ald-medium.onnx.json
+       usr/share/tlania/piper-voices/es_MX-ald-medium.MODEL_CARD
+Copyright: NOASSERTION
+License: Unlicense
+Comment: MODEL_CARD de es/es_MX/ald/medium, textual:
+ «* URL: https://huggingface.co/datasets/rmcpantoja/Ald_Mexican_Spanish_speech_dataset»,
+ «* License: http://unlicense.org», «Finetuned from the rdh base model (medium quality; nl_BE,
+ one Flemish speaker, CC0), with MRD and SDP.», «Requires Piper 1.5 or higher.»
+ El MODEL_CARD no nombra titular de derechos. La voz base nl_BE-rdh-medium se declara CC0.
+ Pregunta de procedencia abierta: docs/COMMERCIAL_USE.md de Piper excluye esta voz porque «the
+ dataset does not say whether the uploader is the speaker or has the speaker's permission». La
+ página del conjunto de datos (535 audios, unos 93 minutos) nombra al hablante solo como «Aldo» y
+ no indica el origen de las grabaciones ni un permiso del hablante.
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+ .
+ http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ .
+ On Debian systems, the complete text of the Apache License, Version 2.0
+ can be found in "/usr/share/common-licenses/Apache-2.0".
+
+License: Unlicense
+ This is free and unencumbered software released into the public domain.
+ .
+ Anyone is free to copy, modify, publish, use, compile, sell, or
+ distribute this software, either in source code form or as a compiled
+ binary, for any purpose, commercial or non-commercial, and by any
+ means.
+ .
+ In jurisdictions that recognize copyright laws, the author or authors
+ of this software dedicate any and all copyright interest in the
+ software to the public domain. We make this dedication for the benefit
+ of the public at large and to the detriment of our heirs and
+ successors. We intend this dedication to be an overt act of
+ relinquishment in perpetuity of all present and future rights to this
+ software under copyright law.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+ OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ OTHER DEALINGS IN THE SOFTWARE.
+ .
+ For more information, please refer to <https://unlicense.org>

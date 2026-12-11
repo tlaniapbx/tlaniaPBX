@@ -273,12 +273,12 @@ else
 	}
 	for v in start stop restart reload status; do
 		got=$(run_wrap 0 "$tmp/deb.conf" "$v")
-		[ "$got" = "0|systemctl $v dahdi.service" ]
-		check "dahdi-service $v: systemctl $v dahdi.service" $? "$got $(cat "$tmp/wrap.err")"
+		[ "$got" = "0|systemctl $v tlania-dahdi.service" ]
+		check "dahdi-service $v: systemctl $v tlania-dahdi.service" $? "$got $(cat "$tmp/wrap.err")"
 	done
 	got=$(run_wrap 0 "$tmp/el.conf" stop)
 	[ "$got" = "0|systemctl stop dahdi.service" ]
-	check "dahdi-service: EL10 platform data, same unit" $? "$got"
+	check "dahdi-service: EL10 platform data, its own unit (dahdi.service)" $? "$got"
 	got=$(run_wrap 0 "$tmp/evil.conf" start)
 	[ "$got" = "0|systemctl start evil.service" ]
 	check "dahdi-service: the unit comes from unit.dahdi of the platform data" $? "$got"

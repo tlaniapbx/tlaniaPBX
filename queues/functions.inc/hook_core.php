@@ -111,7 +111,12 @@ function queues_hookProcess_core($viewing_itemid, $request) {
 
 	if (!isset($request['action']))
 		return;
-	switch ($request['action']) {
+	$action = $request['action'];
+	// La barra de acciones envía action=delete al eliminar la extensión.
+	if ($action == 'delete' && isset($request['display']) && ($request['display'] == 'extensions' || $request['display'] == 'users')) {
+		$action = 'del';
+	}
+	switch ($action) {
 		case 'del':
 			// Obtener todos los miembros que existen en alguna cola, si hay
 			$members = queues_get_members();
@@ -120,7 +125,7 @@ function queues_hookProcess_core($viewing_itemid, $request) {
 			// Recorrer todos los miembros hasta encontrar una coincidencia
 			foreach ($members as $member) {
 				preg_match("/^Local\/([\d]+)\@*/",$member,$matches);
-				if($matches[1] == $viewing_itemid) {
+				if(isset($matches[1]) && $matches[1] == $viewing_itemid) {
 					// Hay coincidencia, ahora eliminar ese miembro de todas las colas
 					// Quitar la penalización del miembro
 					$member_to_delete = explode(',',$members[$item]);

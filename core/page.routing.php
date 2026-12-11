@@ -1,4 +1,17 @@
 <?php /* $Id$ */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: refuse to save an outbound route without a dial pattern or a trunk, and explain why.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2006-2014 Schmooze Com Inc.
+ * SPDX-FileCopyrightText: 2005 Ron Hartmann (rhartmann@vercomsystems.com)
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 //	License for all code of this IssabelPBX module can be found in the license file inside the module directory
 //	Copyright 2006-2014 Schmooze Com Inc.
 //    Copyright (C) 2005 Ron Hartmann (rhartmann@vercomsystems.com)
@@ -181,6 +194,13 @@ switch ($action) {
   // Continuar ahora con addtrunk...
   //
 	case "addroute":
+    $route_errors = core_routing_input_errors($dialpattern_insert, $trunkpriority);
+    if ($route_errors) {
+      // no se guarda: el formulario vuelve a mostrarse con lo capturado
+      $extdisplay = '';
+      $dialpattern_array = $dialpattern_insert;
+      break;
+    }
     $extdisplay = core_routing_addbyid($routename, $outcid, $outcid_mode, $routepass, $emergency, $intracompany, $mohsilence, $time_group_id, $dialpattern_insert, $trunkpriority, $route_seq, $dest);
     $_REQUEST['extdisplay'] = $extdisplay; //no sé si esto hace falta o es útil
 		needreload();
@@ -190,6 +210,10 @@ switch ($action) {
 		redirect_standard('extdisplay');
 	break;
 	case "editroute":
+        $route_errors = core_routing_input_errors($dialpattern_insert, $trunkpriority);
+        if ($route_errors) {
+            break;
+        }
         core_routing_editbyid($extdisplay, $routename, $outcid, $outcid_mode, $routepass, $emergency, $intracompany, $mohsilence, $time_group_id, $dialpattern_insert, $trunkpriority, $route_seq, $dest);
 		needreload();
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been saved'));
@@ -296,6 +320,11 @@ switch ($action) {
 			unset($errormsg);
 		}
 	break;
+}
+
+// La ruta no se guardó: se explica por qué.
+if (!empty($route_errors)) {
+	echo "<script>$(function() { sweet_alert(".json_encode(__('The route was not saved:')."\n".implode("\n", $route_errors))."); });</script>";
 }
 
 ?>
@@ -853,6 +882,19 @@ function routeEdit_onsubmit(theForm) {
 		return warnInvalid(theForm.dialpattern, msgInvalidDialPattern);
     */
 	
+  // una ruta sin troncal no puede sacar llamadas
+  var msgNoTrunk = "<?php echo __('Select at least one trunk for the route.'); ?>";
+  var trunk_ok = false;
+  $("select[name^='trunkpriority']").each(function() {
+    if ($(this).val()) {
+      trunk_ok = true;
+      return false;
+    }
+  });
+  if (!trunk_ok) {
+    return warnInvalid($("select[name^='trunkpriority']").get(0), msgNoTrunk);
+  }
+
   clearPatterns();
   return validatePatterns();
 }

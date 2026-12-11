@@ -16,21 +16,9 @@ function checkWakeUpProp($file) {
     return $myresult;
 }
 
-// Fecha corta estilo locale (lo que imprimía strftime('%x'); strftime está obsoleta desde PHP 8.1).
-// Usa el locale LC_TIME actual mediante ext-intl; sin ella recurre al formato ISO Y-m-d.
+// Fecha completa y sin ambigüedad (AAAA-MM-DD) para la lista de despertadores: el formato corto
+// del locale («12/20/27» en en_US) se confundía con día/mes y no mostraba el año completo.
 function hotelwakeup_format_date($timestamp) {
-    if (extension_loaded('intl') && class_exists('IntlDateFormatter')) {
-        $locale = setlocale(LC_TIME, 0);
-        $locale = ($locale === false) ? '' : preg_replace('/[.@].*$/', '', $locale);
-        if ($locale === '' || $locale === 'C' || $locale === 'POSIX') {
-            $locale = 'en_US_POSIX';
-        }
-        $formatter = new IntlDateFormatter($locale, IntlDateFormatter::SHORT, IntlDateFormatter::NONE);
-        $formatted = $formatter->format($timestamp);
-        if ($formatted !== false) {
-            return $formatted;
-        }
-    }
     return date('Y-m-d', $timestamp);
 }
 
@@ -107,6 +95,26 @@ function hotelwakeup_saveconfig() {
 //	$sql .= " LIMIT 1;";
 
 	sql($sql);
+}
+
+// Valida la configuración enviada por el formulario antes de guardarla: tiempo de timbre, tiempo
+// entre reintentos y longitud máxima del destino son enteros mayores que cero; el número de
+// reintentos, un entero desde cero. Devuelve los mensajes de error (vacío si es válida).
+function hotelwakeup_config_errors($post) {
+	$rules = array(
+		'waittime'        => array(1, 'Ring Time must be a whole number of seconds greater than zero.'),
+		'retrytime'       => array(1, 'Retry Time must be a whole number of seconds greater than zero.'),
+		'maxretries'      => array(0, 'Max Retries must be a whole number, zero or greater.'),
+		'extensionlength' => array(1, 'Max Dest. Length must be a whole number greater than zero.'),
+	);
+	$errors = array();
+	foreach ($rules as $field => $rule) {
+		$value = isset($post[$field]) ? trim((string)$post[$field]) : '';
+		if (!ctype_digit($value) || (int)$value < $rule[0]) {
+			$errors[] = __($rule[1]);
+		}
+	}
+	return $errors;
 }
 
 function hotelwakeup_getconfig() {

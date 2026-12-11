@@ -1404,6 +1404,15 @@ if (typeof tabberOptions == 'undefined') {
     }
 }
 
+// Textos por omisión de los botones de SweetAlert2 («OK», «Cancel» en inglés) traducidos para todos los avisos;
+// los diálogos que fijan su propio texto (Sí, Guardar, Continuar) lo conservan.
+if (typeof ipbx !== 'undefined' && ipbx.msg && ipbx.msg.framework) {
+    Swal = Swal.mixin({
+        confirmButtonText: ipbx.msg.framework.ok,
+        cancelButtonText: ipbx.msg.framework.cancel
+    });
+}
+
 Toast = Swal.mixin({
     toast: true,
     position: 'top-right',
@@ -1416,7 +1425,9 @@ Toast = Swal.mixin({
 });
 
 function toggle_rnav() {
-  if(localStorage.getItem('rnav')=='open') {
+  // el estado real del panel (clase rnav-open), no la preferencia guardada: en pantalla angosta
+  // initial_rnav() lo pliega sin cambiar la preferencia, y el primer clic debe abrirlo
+  if($('body').hasClass('rnav-open')) {
     $('.menu_icon').css('right',0);
     $('.rnav').css('right','-275px');
     $('body').removeClass('rnav-open');
@@ -1475,6 +1486,8 @@ async function initial_rnav() {
     if(localStorage.getItem('rnav')==null) {
         localStorage.setItem('rnav','open');
     }
+    // ventana angosta (teléfono): el panel empieza plegado solo en esta vista, sin cambiar la preferencia guardada
+    var rnavState = window.matchMedia('(max-width: 768px)').matches ? 'closed' : localStorage.getItem('rnav');
 
     //await new Promise(r => setTimeout(r, 100));
 
@@ -1485,9 +1498,9 @@ async function initial_rnav() {
     }
 
     // reservar el ancho del panel en el contenido solo si hay panel y está abierto
-    $('body').toggleClass('rnav-open', $('.rnav').length > 0 && localStorage.getItem('rnav') == 'open');
+    $('body').toggleClass('rnav-open', $('.rnav').length > 0 && rnavState == 'open');
 
-    if(localStorage.getItem('rnav')=='open') {
+    if(rnavState == 'open') {
         $('.menu_icon').css('right','275px');
         $('.rnav').css('right','0');
     } else {

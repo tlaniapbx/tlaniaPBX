@@ -40,12 +40,12 @@ msgid "Custom Applications"
 msgstr "Destinos Personalizados"
 
 msgid "Admin"
-msgstr ""
+msgstr "Administración"
 
 msgid ""
 "Registry to add custom extensions and destinations that may be created and "
 "used so that the Extensions and Destinations Registry can include these."
-msgstr ""
+msgstr "Registro para agregar extensiones y destinos personalizados que se pueden crear y usar, de modo que el registro de extensiones y destinos los incluya."
 
 msgid "Custom Extensions"
 msgstr "Extensiones personalizadas"

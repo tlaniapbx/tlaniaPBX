@@ -87,19 +87,19 @@ msgstr "Información de cuenta"
 
 #: install.php:50
 msgid "Added field did to cdr"
-msgstr ""
+msgstr "Se agregó el campo did a cdr"
 
 #: install.php:66
 msgid "Added field recordingfile to cdr"
-msgstr ""
+msgstr "Se agregó el campo recordingfile a cdr"
 
 #: install.php:43
 msgid "Adding did field to cdr"
-msgstr ""
+msgstr "Agregando el campo did a cdr"
 
 #: install.php:59
 msgid "Adding recordingfile field to cdr"
-msgstr ""
+msgstr "Agregando el campo recordingfile a cdr"
 
 msgid "All Dispositions"
 msgstr "Todas las disposiciones"
@@ -117,10 +117,10 @@ msgid "Application"
 msgstr "Aplicación"
 
 msgid "April"
-msgstr ""
+msgstr "Abril"
 
 msgid "August"
-msgstr ""
+msgstr "Agosto"
 
 msgid "Average Call Time"
 msgstr "Promedio duración de llamada"
@@ -158,7 +158,7 @@ msgstr "Archivo CSV"
 
 #: cdr.i18n.php:8
 msgid "Call Data Record report tools for viewing reports of your calls"
-msgstr ""
+msgstr "Herramientas de informes de registros de llamadas (CDR) para consultar informes de sus llamadas"
 
 msgid "Call Date"
 msgstr "Fecha"
@@ -173,7 +173,7 @@ msgid "Call Detail Record Search"
 msgstr "Búsqueda de registros de llamada"
 
 msgid "Call Event Log - Search Returned"
-msgstr ""
+msgstr "Registro de eventos de llamada - La búsqueda arrojó"
 
 msgid "Call Graph"
 msgstr "Gráfica"
@@ -185,7 +185,7 @@ msgid "Caller ID Number"
 msgstr "Número de identificador de llamada"
 
 msgid "CallerID"
-msgstr ""
+msgstr "Identificador de llamada"
 
 msgid "CallerID Name"
 msgstr "Nombre CallerID"
@@ -197,15 +197,15 @@ msgid "Calls"
 msgstr "llamadas"
 
 msgid "Channel"
-msgstr ""
+msgstr "Canal"
 
 #: install.php:39
 msgid "Checking if field did is present in cdr table.."
-msgstr ""
+msgstr "Comprobando si el campo did existe en la tabla cdr.."
 
 #: install.php:55
 msgid "Checking if field recordingfile is present in cdr table.."
-msgstr ""
+msgstr "Comprobando si el campo recordingfile existe en la tabla cdr.."
 
 msgid "Concurrent Calls"
 msgstr "Llamadas simultáneas"
@@ -214,7 +214,7 @@ msgid "Contains"
 msgstr "Contiene"
 
 msgid "DID"
-msgstr ""
+msgstr "DID"
 
 msgid "Date/Time"
 msgstr "Fecha/Hora"
@@ -226,7 +226,7 @@ msgid "Day of week"
 msgstr "Día de semana"
 
 msgid "December"
-msgstr ""
+msgstr "Diciembre"
 
 msgid "Destination"
 msgstr "Destino"
@@ -272,7 +272,7 @@ msgid "EventExtra"
 msgstr "EventoExtra"
 
 msgid "Events"
-msgstr ""
+msgstr "Eventos"
 
 msgid "Exactly"
 msgstr "Exacto"
@@ -284,10 +284,10 @@ msgid "Failed"
 msgstr "Fallidas"
 
 msgid "February"
-msgstr ""
+msgstr "Febrero"
 
 msgid "From"
-msgstr ""
+msgstr "Desde"
 
 msgid "Go to the CDR Graph"
 msgstr "Ir al gráfico CDR"
@@ -305,22 +305,22 @@ msgid "Hour of day"
 msgstr "Hora del día"
 
 msgid "January"
-msgstr ""
+msgstr "Enero"
 
 msgid "July"
-msgstr ""
+msgstr "Julio"
 
 msgid "June"
-msgstr ""
+msgstr "Junio"
 
 msgid "March"
-msgstr ""
+msgstr "Marzo"
 
 msgid "Max Calls"
 msgstr "Llamadas máximas"
 
 msgid "May"
-msgstr ""
+msgstr "Mayo"
 
 msgid "Minute"
 msgstr "Minuto"
@@ -338,14 +338,14 @@ msgid "Not"
 msgstr "No"
 
 msgid "November"
-msgstr ""
+msgstr "Noviembre"
 
 #: install.php:134
 msgid "OK"
-msgstr ""
+msgstr "Aceptar"
 
 msgid "October"
-msgstr ""
+msgstr "Octubre"
 
 msgid "Oldest First"
 msgstr "Más antiguo primero"
@@ -375,7 +375,7 @@ msgid "Report type"
 msgstr "Tipo de reporte"
 
 msgid "Reports"
-msgstr ""
+msgstr "Informes"
 
 msgid "Result limit"
 msgstr "Limite de resultados"
@@ -434,7 +434,7 @@ msgid ""
 msgstr "Seleccione el período de tiempo para su informe. Puede seleccionar Fecha, Mes, Año, Hora y Minuto para acotar su búsqueda"
 
 msgid "September"
-msgstr ""
+msgstr "Septiembre"
 
 #: cdr.i18n.php:18
 msgid ""
@@ -446,7 +446,7 @@ msgid ""
 msgstr "Establecer esto en verdadero permitirá que el módulo CDR profundice en los datos CEL para cada CDR. Aunque el módulo CDR asegurará que haya una tabla CEL disponible, la funcionalidad de informes en Asterisk y la base de datos ODBC asociada y la configuración CEL deben realizarse fuera de TlaniaPBX ya sea por el usuario o en el nivel de distribución."
 
 msgid "System"
-msgstr ""
+msgstr "Sistema"
 
 msgid "Tech info"
 msgstr "Información técnica"
@@ -456,7 +456,7 @@ msgstr "Número de teléfono"
 
 #: install.php:44
 msgid "This might take a while......"
-msgstr ""
+msgstr "Esto puede tardar un poco......"
 
 msgid "Time"
 msgstr "Hora"
@@ -472,7 +472,7 @@ msgstr "Duración total"
 
 #: install.php:63
 msgid "Unable to add recordingfile field to cdr table"
-msgstr ""
+msgstr "No se pudo agregar el campo recordingfile a la tabla cdr"
 
 msgid "UniqueID"
 msgstr "UniqueID"
@@ -497,14 +497,14 @@ msgstr "Contexto"
 
 #: install.php:52
 msgid "did field already present."
-msgstr ""
+msgstr "el campo did ya existe."
 
 msgid "exten"
 msgstr "Extensión"
 
 #: install.php:69
 msgid "recordingfile field already present."
-msgstr ""
+msgstr "el campo recordingfile ya existe."
 
 msgid "Apply"
 msgstr "Aplicar"
@@ -553,3 +553,21 @@ msgstr "El patrón de Asterisk \"%s\" tiene una lista de caracteres [...] no vá
 
 msgid "The Asterisk pattern \"%s\" has too many \".\" wildcards (at most %d)."
 msgstr "El patrón de Asterisk \"%s\" tiene demasiados comodines \".\" (como máximo %d)."
+
+msgid "Checking if an index on dstchannel is present in cdr table.."
+msgstr "Comprobando si la tabla cdr tiene un índice sobre dstchannel.."
+
+msgid "Unable to read the indexes of the cdr table"
+msgstr "No se pudieron leer los índices de la tabla cdr"
+
+msgid "dstchannel index already present."
+msgstr "el índice de dstchannel ya existe."
+
+msgid "Adding dstchannel index to cdr"
+msgstr "Agregando el índice de dstchannel a cdr"
+
+msgid "Unable to add dstchannel index to cdr table"
+msgstr "No se pudo agregar el índice de dstchannel a la tabla cdr"
+
+msgid "Added dstchannel index to cdr"
+msgstr "Se agregó el índice de dstchannel a cdr"

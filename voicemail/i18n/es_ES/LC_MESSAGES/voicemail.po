@@ -333,7 +333,7 @@ msgid "System Usage Statistics"
 msgstr "Estadísticas de Uso"
 
 msgid "Invalid Action"
-msgstr ""
+msgstr "Acción no válida"
 
 msgid "My Voicemail"
 msgstr "Mi buzón de voz"
@@ -348,19 +348,19 @@ msgid "Cannot connect to Asterisk Manager with "
 msgstr "No se pudo conectar con el gestor de Asterisk con"
 
 msgid "checking if Voicemail Admin (vmailadmin) is installed.."
-msgstr ""
+msgstr "comprobando si Voicemail Admin (vmailadmin) está instalado.."
 
 msgid "not installed, ok"
-msgstr ""
+msgstr "no está instalado, correcto"
 
 msgid "installed."
-msgstr ""
+msgstr "instalado."
 
 msgid "Voicemail Admin being removed and merged with Voicemail"
-msgstr ""
+msgstr "Voicemail Admin se elimina y se integra en Correo de voz"
 
 msgid "Attempting to delete.."
-msgstr ""
+msgstr "Intentando eliminar.."
 
 msgid "ok"
 msgstr "ok"
@@ -473,7 +473,7 @@ msgstr ""
 msgid ""
 "Force a new user to record their name.  A new user is determined by the "
 "password being the same as the mailbox number.  The default is \"no\"."
-msgstr ""
+msgstr "Obliga a un usuario nuevo a grabar su nombre.  Un usuario es nuevo cuando su contraseña es igual al número del buzón.  El valor predeterminado es \"no\"."
 
 msgid ""
 "Formats for writing Voicemail.  Note that when using IMAP storage for "
@@ -573,7 +573,7 @@ msgstr ""
 "quedar mensajes vacíos."
 
 msgid "Move heard messages to the 'Old' folder automatically.  Defaults to on."
-msgstr ""
+msgstr "Mueve automáticamente los mensajes escuchados a la carpeta 'Old'.  Activado de forma predeterminada."
 
 msgid "Skip to the next message after save/delete."
 msgstr "Pasa al siguiente mensaje después de guardar o eliminar."
@@ -593,7 +593,7 @@ msgstr ""
 msgid ""
 "Operator break. Allow sender to hit 0 before/after/during  leaving a "
 "Voicemail to reach an operator  [OFF by default]"
-msgstr ""
+msgstr "Interrupción a operadora. Permite que quien deja el mensaje oprima 0 antes, después o durante  la grabación de un mensaje de voz para comunicarse con una operadora  [DESACTIVADO de forma predeterminada]"
 
 msgid "Body of message sent to pager."
 msgstr "Cuerpo del mensaje enviado al localizador."
@@ -757,7 +757,7 @@ msgid ""
 "This is the password used to access the Voicemail system.<br /><br />This "
 "password can only contain numbers.<br /><br />A user can change the password "
 "you enter here after logging into the Voicemail system (*98) with a phone."
-msgstr ""
+msgstr "Esta es la contraseña para acceder al sistema de correo de voz.<br /><br />Solo puede contener números.<br /><br />El usuario puede cambiar la contraseña que usted ingrese aquí después de entrar al sistema de correo de voz (*98) desde un teléfono."
 
 msgid "Which format of audio file to attach to the email."
 msgstr "Formato del archivo de audio que se adjunta al correo electrónico."
@@ -1049,7 +1049,7 @@ msgid "Recorded Name"
 msgstr "Nombre Grabado"
 
 msgid "Has a recorded name greeting?"
-msgstr "Tiene grabado un nombre para el saludo?"
+msgstr "¿Tiene grabado un nombre para el saludo?"
 
 msgid "Remove recorded name"
 msgstr "Eliminar nombre grabado"
@@ -1058,13 +1058,13 @@ msgid "Unavailable Greeting"
 msgstr "Saludo de No Disponible"
 
 msgid "Has a recorded unavailable greeting?"
-msgstr "Tiene grabado un saludo de no disponible"
+msgstr "¿Tiene grabado un saludo de no disponible?"
 
 msgid "Remove unavailable greeting"
 msgstr "Eliminar saludo de no disponible"
 
 msgid "Has a recorded busy greeting?"
-msgstr "Tiene grabado un saludo de ocupado?"
+msgstr "¿Tiene grabado un saludo de ocupado?"
 
 msgid "Remove busy greeting"
 msgstr "Eliminar saludo de ocupado"
@@ -1073,7 +1073,7 @@ msgid "Temporary Greeting"
 msgstr "Saludo Temporal"
 
 msgid "Has a recorded temporary greeting?"
-msgstr "Tiene grabado un saludo temporal?"
+msgstr "¿Tiene grabado un saludo temporal?"
 
 msgid "Remove temporary greeting"
 msgstr "Eliminar saludo temporal"
@@ -1091,7 +1091,7 @@ msgid "Create Voicemail Hints"
 msgstr "Crear Hints para Buzón de Voz"
 
 msgid "Setting this flag with generate the required dialplan to integrate with res_mwi_blf which is included with the Official TlaniaPBX Distro. It allows users to subscribe to other voicemail box and be notified via BLF of changes."
-msgstr "Se se activa se generará el plan de marcado requerido para integrarse con res_mwi_blf que se incluye con la distribución oficial de IsabelPBX. Permite a los usuarios suscribirse a otro buzón de correo de voz y recibir notificaciones a través de BLF de los cambios."
+msgstr "Si se activa, se generará el plan de marcado requerido para integrarse con res_mwi_blf que se incluye con la distribución oficial de TlaniaPBX. Permite a los usuarios suscribirse a otro buzón de correo de voz y recibir notificaciones a través de BLF de los cambios."
 
 msgid "Voicemail Module"
 msgstr "Módulo de Buzón de Voz"

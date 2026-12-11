@@ -41,7 +41,7 @@ msgid "Asterisk IAX Settings"
 msgstr "Configuración IAX"
 
 msgid "Settings"
-msgstr ""
+msgstr "Configuración"
 
 msgid ""
 "Use to configure Various Asterisk IAX Settings in the General section of iax."
@@ -77,7 +77,7 @@ msgid "Audio Codecs"
 msgstr "Codecs de Audio"
 
 msgid "Codecs"
-msgstr ""
+msgstr "Códecs"
 
 msgid ""
 "Check the desired codecs, all others will be disabled unless explicitly "
@@ -176,7 +176,7 @@ msgid "Jitter Buffer Settings"
 msgstr "Configuraciones Jitter Buffer"
 
 msgid "Jitter Buffer"
-msgstr ""
+msgstr "Búfer de jitter"
 
 msgid ""
 "Asterisk: jitterbuffer. You can adjust several parameters relating to the "
@@ -265,7 +265,7 @@ msgstr ""
 "Otras Configuraciones IAX. Se recomienda dejar este campo en blanco."
 
 msgid "Bind Port"
-msgstr "Puerto de Enalce"
+msgstr "Puerto de Enlace"
 
 msgid ""
 "Asterisk: bindport. Local incoming UDP Port that Asterisk will bind to and "
@@ -319,8 +319,21 @@ msgid "Submit Changes"
 msgstr "Enviar Cambios"
 
 msgid "Settings in %s may override these. Those settings should be removed."
-msgstr ""
+msgstr "La configuración de %s puede sobrescribir estos valores. Debe eliminarla."
 
 msgid ""
 "File %s should not have any settings in it. Those settings should be removed."
-msgstr ""
+msgstr "El archivo %s no debe contener ninguna configuración. Debe eliminarla."
+
+# Prioridad de códecs: texto de cada opción (el valor guardado no cambia)
+msgid "host"
+msgstr "la del servidor"
+
+msgid "caller"
+msgstr "la de quien llama"
+
+msgid "disabled"
+msgstr "desactivada"
+
+msgid "regonly"
+msgstr "solo al registrarse"

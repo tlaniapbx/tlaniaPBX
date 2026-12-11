@@ -374,10 +374,10 @@ msgid "Frequency in seconds to send qualify messages to the endpoint."
 msgstr "Frecuencia en segundos para enviar mensajes calificados al punto final."
 
 msgid "This sets the allowed transport settings for this device and the default (Primary) transport for outgoing. The default transport is only used for outbound messages until a registration takes place. During the peer registration the transport type may change to another supported type if the peer requests so. In most common cases, this does not have to be changed as most devices register in conjunction with the host=dynamic setting. If you are using TCP and/or TLS you need to make sure the general SIP Settings are configured for the system to operate in those modes and for TLS, proper certificates have been generated and configured."
-msgstr "Esto establece la configuración de transporte permitida para este dispositivo y el transporte predeterminado (Principal) para los mensajes salientes. El transporte predeterminado solo se usa para los mensajes salientes hasta que se lleva a cabo un registro. Durante el registro del par, el tipo de transporte puede cambiar a otro tipo admitido si el par lo solicita. En la mayoría de los casos comunes, esto no tiene que cambiarse ya que la mayoría de los dispositivos se registran junto con la configuración hostu003ddynamic. Si está utilizando TCP y/o TLS, debe asegurarse de que la configuración general de SIP esté configurada. para que el sistema funcione en esos modos y para TLS, se han generado y configurado los certificados adecuados."
+msgstr "Esto establece la configuración de transporte permitida para este dispositivo y el transporte predeterminado (Principal) para los mensajes salientes. El transporte predeterminado solo se usa para los mensajes salientes hasta que se lleva a cabo un registro. Durante el registro del par, el tipo de transporte puede cambiar a otro tipo admitido si el par lo solicita. En la mayoría de los casos comunes, esto no tiene que cambiarse ya que la mayoría de los dispositivos se registran junto con la configuración host=dynamic. Si está utilizando TCP y/o TLS, debe asegurarse de que la configuración general de SIP esté configurada para que el sistema funcione en esos modos y para TLS, se han generado y configurado los certificados adecuados."
 
 msgid "Whether to offer SRTP encrypted media (and only SRTP encrypted media) on outgoing calls to a peer. Calls will fail with HANGUPCAUSE=58 if the peer does not support SRTP. Defaults to no."
-msgstr "Si ofrecer medios cifrados con SRTP (y solo medios cifrados con SRTP) en llamadas salientes a un par. Las llamadas fallarán con HANGUPCAUSEu003d58 si el par no admite SRTP. El valor predeterminado es no."
+msgstr "Si ofrecer medios cifrados con SRTP (y solo medios cifrados con SRTP) en llamadas salientes a un par. Las llamadas fallarán con HANGUPCAUSE=58 si el par no admite SRTP. El valor predeterminado es no."
 
 msgid "Asterisk dialplan extension to reach voicemail for this device. Some devices use this to auto-program the voicemail button on the endpoint. If left blank, the default vmexten setting is automatically configured by the voicemail module. Only change this on devices that may have special needs."
 msgstr "Extensión del plan de marcación de Asterisk para comunicarse con el correo de voz de este dispositivo. Algunos dispositivos usan esto para programar automáticamente el botón de correo de voz en el terminal. Si se deja en blanco, el módulo de correo de voz configura automáticamente la configuración predeterminada de vmexten. Cambie esto solo en dispositivos que pueden tienen necesidades especiales."
@@ -406,3 +406,253 @@ msgstr "Habilite o deshabilite la capacidad de realizar grabaciones a pedido (de
 msgid "Call recording policy priority relative to other extensions when there is a conflict between an extension wanting recording and the other not wanting it. The higher of the two determines the policy, on a tie the global policy (caller or callee) determines the policy."
 msgstr "Prioridad de la política de grabación de llamadas en relación con otras extensiones cuando hay un conflicto entre una extensión que desea grabar y la otra no. El mayor de los dos determina la política, en caso de empate, la política global (llamante o destinatario) determina la política ."
 
+#: page.bulkextensions.php
+msgid "Row %s: Headers parsed."
+msgstr "Fila %s: encabezados procesados."
+
+#: page.bulkextensions.php
+msgid "Row %s: Extension %s already exists."
+msgstr "Fila %s: la extensión %s ya existe."
+
+#: page.bulkextensions.php
+msgid "Row %s: Added: %s"
+msgstr "Fila %s: agregada: %s"
+
+#: page.bulkextensions.php
+msgid "Voicemail Account Activated"
+msgstr "Cuenta de correo de voz activada"
+
+#: page.bulkextensions.php
+msgid "Login information for your Voicemail account is as follows:"
+msgstr "Los datos de acceso a su cuenta de correo de voz son los siguientes:"
+
+#: page.bulkextensions.php
+msgid "Account Name: "
+msgstr "Nombre de la cuenta: "
+
+#: page.bulkextensions.php
+msgid "Extension: "
+msgstr "Extensión: "
+
+#: page.bulkextensions.php
+msgid "Voicemail Password: "
+msgstr "Contraseña del correo de voz: "
+
+#: page.bulkextensions.php
+msgid ", notification sent to: %s"
+msgstr ", notificación enviada a: %s"
+
+#: page.bulkextensions.php
+msgid ", notification failed to: %s"
+msgstr ", no se pudo enviar la notificación a: %s"
+
+#: page.bulkextensions.php
+msgid "Row %s: Edited: %s"
+msgstr "Fila %s: editada: %s"
+
+#: page.bulkextensions.php
+msgid "Row %s: Deleted: %s"
+msgstr "Fila %s: eliminada: %s"
+
+#: page.bulkextensions.php
+msgid "Row %s: Unrecognized action: the only actions recognized are add, edit, del."
+msgstr "Fila %s: acción no reconocida; solo se reconocen las acciones add, edit y del."
+
+#: page.bulkextensions.php
+msgid "You are running TlaniaPBX in <b>deviceanduser</b> mode"
+msgstr "TlaniaPBX está funcionando en modo <b>deviceanduser</b>"
+
+#: page.bulkextensions.php
+msgid "This module is only supported when TlaniaPBX is in <b>extensions</b> mode"
+msgstr "Este módulo solo es compatible cuando TlaniaPBX está en modo <b>extensions</b>"
+
+#: page.bulkextensions.php
+msgid "CSV File to Load"
+msgstr "Archivo CSV que se cargará"
+
+#: page.bulkextensions.php
+msgid "Load File"
+msgstr "Cargar archivo"
+
+msgid "Row %s: %s"
+msgstr "Fila %s: %s"
+
+msgid "Row %s: Extension %s was not added."
+msgstr "Fila %s: no se agregó la extensión %s."
+
+msgid "Row %s: Access denied to extension %s. No action performed."
+msgstr "Fila %s: acceso denegado a la extensión %s. No se realizó ninguna acción."
+
+msgid "Invalid extension \"%s\": use digits only."
+msgstr "Extensión «%s» no válida: use solo dígitos."
+
+msgid "Invalid ring time \"%s\": use a number of seconds from 0 to 120."
+msgstr "Tiempo de timbre «%s» no válido: use un número de segundos de 0 a 120."
+
+msgid "Invalid call waiting value \"%s\": use enabled or disabled."
+msgstr "Valor de llamada en espera «%s» no válido: use enabled o disabled."
+
+msgid "Invalid pinless dialing value \"%s\": use enabled or disabled."
+msgstr "Valor de marcación sin PIN «%s» no válido: use enabled o disabled."
+
+msgid "Text in the format <b>context,exten,priority</b> that is an active dialplan destination on the system"
+msgstr "Texto con el formato <b>contexto,extensión,prioridad</b> que sea un destino activo del plan de marcado del sistema"
+
+msgid "Optional Destinations, No Answer (Extensions page)"
+msgstr "Destinos opcionales, sin respuesta (página de Extensiones)"
+
+msgid "Optional Destinations, CID Prefix (Extensions page)"
+msgstr "Destinos opcionales, prefijo del identificador de llamadas (página de Extensiones)"
+
+msgid "Optional Destinations, Busy (Extensions page)"
+msgstr "Destinos opcionales, ocupado (página de Extensiones)"
+
+msgid "Optional Destinations, Not Reachable (Extensions page)"
+msgstr "Destinos opcionales, no localizable (página de Extensiones)"
+
+msgid "generic, custom, (can leave blank)"
+msgstr "generic, custom (puede quedar en blanco)"
+
+msgid "Dictation Service"
+msgstr "Servicio de dictado"
+
+msgid "Dictation Format"
+msgstr "Formato de dictado"
+
+msgid "Email Address"
+msgstr "Dirección de correo electrónico"
+
+msgid "Language Code"
+msgstr "Código de idioma"
+
+msgid "Voicemail Password"
+msgstr "Contraseña del buzón de voz"
+
+msgid "Pager Email Address"
+msgstr "Correo electrónico del localizador"
+
+msgid "Email Attachment"
+msgstr "Adjuntar al correo electrónico"
+
+msgid "Play CID"
+msgstr "Reproducir el identificador de llamadas"
+
+msgid "Play Envelope"
+msgstr "Reproducir el sobre"
+
+msgid "Delete Vmail"
+msgstr "Borrar el mensaje de voz"
+
+msgid "VM Options"
+msgstr "Opciones del buzón de voz"
+
+msgid "VM Context"
+msgstr "Contexto del buzón de voz"
+
+msgid "checked, (leave blank to disable)"
+msgstr "checked (deje en blanco para desactivar)"
+
+msgid "VmX Locater&trade;"
+msgstr "Localizador VmX&trade;"
+
+msgid "Voicemail Instructions: Standard Voicemail prompts."
+msgstr "Instrucciones del buzón de voz: mensajes estándar del buzón de voz."
+
+msgid "Go To Operator"
+msgstr "Ir a la operadora"
+
+msgid "Press 0:"
+msgstr "Pulse 0:"
+
+msgid "Press 1:"
+msgstr "Pulse 1:"
+
+msgid "Press 2:"
+msgstr "Pulse 2:"
+
+msgid "Follow Me: (Follow Me page)"
+msgstr "Sígueme: (página Sígueme)"
+
+msgid "checked, (or leave blank)"
+msgstr "checked (o deje en blanco)"
+
+msgid "Disable: (Follow Me page)"
+msgstr "Desactivar: (página Sígueme)"
+
+msgid "Initial Ring Time: (Follow Me page)"
+msgstr "Tiempo de timbre inicial: (página Sígueme)"
+
+msgid "Ring Strategy: (Follow Me page)"
+msgstr "Estrategia de timbrado: (página Sígueme)"
+
+msgid "Ring Time (max 60 sec) (Follow Me page)"
+msgstr "Tiempo de timbre (máx. 60 s) (página Sígueme)"
+
+msgid "User's own extension"
+msgstr "Extensión del propio usuario"
+
+msgid "List of extensions (hyphen separated)"
+msgstr "Lista de extensiones (separadas por guiones)"
+
+msgid "Follow-Me List: (Follow Me page)"
+msgstr "Lista de Sígueme: (página Sígueme)"
+
+msgid "blank or 0 (means None)"
+msgstr "en blanco o 0 (ninguno)"
+
+msgid "any recording id active on system"
+msgstr "cualquier id. de grabación activa en el sistema"
+
+msgid "Announcement: (Follow Me page)"
+msgstr "Anuncio: (página Sígueme)"
+
+msgid "Ring, default, none, or any active Music On Hold class on the system"
+msgstr "Ring, default, none o cualquier clase de música en espera activa en el sistema"
+
+msgid "Play Music On Hold? (Follow Me page)"
+msgstr "¿Reproducir música en espera? (página Sígueme)"
+
+msgid "CID Name Prefix: (Follow Me page)"
+msgstr "Prefijo del nombre del identificador de llamadas: (página Sígueme)"
+
+msgid "Valid alert info text recognized by SIP phone"
+msgstr "Texto de Alert-Info válido que reconozca el teléfono SIP"
+
+msgid "Alert Info: (Follow Me page)"
+msgstr "Alert-Info: (página Sígueme)"
+
+msgid "CHECKED or (blank)"
+msgstr "CHECKED o (en blanco)"
+
+msgid "Confirm Calls: (Follow Me page)"
+msgstr "Confirmar llamadas: (página Sígueme)"
+
+msgid "blank or 0 (means Default)"
+msgstr "en blanco o 0 (predeterminado)"
+
+msgid "any recording id active on the system"
+msgstr "cualquier id. de grabación activa en el sistema"
+
+msgid "Remote Announce: (Follow Me page)"
+msgstr "Anuncio remoto: (página Sígueme)"
+
+msgid "Too-Late Announce: (Follow Me page)"
+msgstr "Anuncio de llamada tardía: (página Sígueme)"
+
+msgid "true or blank"
+msgstr "true o en blanco"
+
+msgid "Valid email address"
+msgstr "Dirección de correo electrónico válida"
+
+msgid "Fax Email"
+msgstr "Correo electrónico del fax"
+
+msgid "Queue State Detection"
+msgstr "Detección del estado en las colas"
+
+msgid "Caller Policy"
+msgstr "Política del llamante"
+
+msgid "Callee Policy"
+msgstr "Política del llamado"
