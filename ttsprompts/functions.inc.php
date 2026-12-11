@@ -129,7 +129,7 @@ function ttsprompts_config_set($keyword, $value)
 
 /* Guarda los ajustes de ElevenLabs. Valida todo antes de escribir; una clave vacía conserva la guardada y
    $deleteKey la elimina. */
-function ttsprompts_cloud_save_settings($key, $deleteKey, $voice, $model)
+function ttsprompts_cloud_save_settings(#[\SensitiveParameter] $key, $deleteKey, $voice, $model)
 {
 	$voice = trim((string)$voice);
 	$model = trim((string)$model);
