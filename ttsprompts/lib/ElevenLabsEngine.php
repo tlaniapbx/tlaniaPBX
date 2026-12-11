@@ -180,12 +180,19 @@ function ttsprompts_cloud_error($status, $body, #[\SensitiveParameter] $key = ''
 	if ($status === 402 || in_array($code, array('quota_exceeded', 'insufficient_credits', 'payment_required'), true)) {
 		return new TtsPromptsError('cloud_quota');
 	}
+	if (($status === 401 || $status === 403) && $code === 'missing_permissions') {
+		$perm = preg_match('/permission[s]?\s+([a-z_]+)/i', $message, $m) ? $m[1] : $message;
+		return new TtsPromptsError('cloud_permission', $perm);
+	}
+	// Clave rechazada: el proveedor la contesta con 401/403, pero también con 400/422 («API key is invalid.»),
+	// con el código en detail.status o detail.code, o solo en el texto.
+	$badKeyText = '/\b(invalid|incorrect|wrong|unknown)\s+(xi-)?api[\s_-]*key\b|\bapi[\s_-]*key\s+(is\s+)?(invalid|not\s+valid|incorrect|wrong)\b/i';
+	if (in_array($status, array(400, 401, 403, 422), true)
+		&& (in_array($code, array('invalid_api_key', 'missing_api_key'), true) || preg_match($badKeyText, $message) === 1)) {
+		return new TtsPromptsError('cloud_bad_key');
+	}
 	if ($status === 401 || $status === 403) {
-		if ($code === 'missing_permissions') {
-			$perm = preg_match('/permission[s]?\s+([a-z_]+)/i', $message, $m) ? $m[1] : $message;
-			return new TtsPromptsError('cloud_permission', $perm);
-		}
-		if ($message === '' || in_array($code, array('invalid_api_key', 'missing_api_key', 'unauthorized'), true)) {
+		if ($message === '' || $code === 'unauthorized') {
 			return new TtsPromptsError('cloud_bad_key');
 		}
 		// otro rechazo con motivo: plan, voz clonada no permitida, IP no autorizada…
