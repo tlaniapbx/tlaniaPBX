@@ -96,7 +96,7 @@ function ttsprompts_cloud_key_read($path)
 /* Guarda la clave de forma atómica: archivo temporal en el mismo directorio creado con umask 0027 y modo 0640
    antes de escribir, y rename() sobre el definitivo. Lanza cloud_key_invalid o cloud_key_unwritable (sin la
    clave en el mensaje). */
-function ttsprompts_cloud_key_write($path, $key)
+function ttsprompts_cloud_key_write($path, #[\SensitiveParameter] $key)
 {
 	$key = trim((string)$key);
 	if (!ttsprompts_cloud_valid_key($key)) {
@@ -145,7 +145,7 @@ function ttsprompts_pcm16_wav($pcm, $rate = 16000)
 
 /* Convierte una respuesta HTTP fallida de ElevenLabs en un TtsPromptsError. El texto del proveedor se recorta, y
    si repitiera la clave, se tacha. */
-function ttsprompts_cloud_error($status, $body, $key = '')
+function ttsprompts_cloud_error($status, $body, #[\SensitiveParameter] $key = '')
 {
 	$status = (int)$status;
 	$json = json_decode((string)$body, true);
@@ -290,7 +290,7 @@ class TtsPromptsElevenLabsEngine implements TtsPromptsEngine
 	}
 
 	/* Petición a la API. Comprueba la dirección y la clave antes de llamar al transporte. */
-	private function call(string $method, string $path, ?string $body, string $key = ''): array
+	private function call(string $method, string $path, ?string $body, #[\SensitiveParameter] string $key = ''): array
 	{
 		$base = ttsprompts_cloud_base_url($this->url);
 		$key = $key !== '' ? $key : $this->key();
@@ -389,7 +389,7 @@ class TtsPromptsElevenLabsEngine implements TtsPromptsEngine
 
 	/* «Probar conexión»: número de voces de la cuenta (o null si la API no lo dice). Con $key prueba una clave
 	   escrita en el formulario que aún no se guarda. */
-	public function testConnection(?string $key = null): ?int
+	public function testConnection(#[\SensitiveParameter] ?string $key = null): ?int
 	{
 		$key = (string)$key;
 		if ($key !== '' && !ttsprompts_cloud_valid_key($key)) {
