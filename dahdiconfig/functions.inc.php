@@ -500,12 +500,12 @@ function dahdiconfig_hook_core($viewing_itemid, $target_menuid) {
 			<a href=# class="info">' . __("No Available Groups or Channels") . '<span>' . __("There are no DAHDI Groups or Channels available to be configured. Check the DAHDI module (linked below) to configure any un-used cards") . '</span></a>
 			</td>
 			</tr>
+			<tr><td colspan="2"><input type="hidden" id="dahdi_trunks" value=""></td></tr>
 			';
 		}
 
 		$URL = '?'.'display=dahdi';
 		$html .= '
-		<tr><td colspan="2"><input type="hidden" id="dahdi_trunks" value=""></td></tr>
 		<tr>
 		<td colspan="2">
 		<a href="'.$URL.'" class="info">' . __("Configure/Edit DAHDI Cards") . '<span>' . __("Configure/Edit DAHDI Card settings in DAHDi Module") . '</span></a>

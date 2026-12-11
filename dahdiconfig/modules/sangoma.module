@@ -22,13 +22,13 @@ class dahdi_sangoma {
     }
     public function settings() {
         $settings = $this->get_sangoma_settings();
-        $output['title'] = _('Sangoma Settings');
+        $output['title'] = __('Sangoma Settings');
         $output['reboot'] = true;
         $output['dialog']['height'] = 400;
         $output['dialog']['width'] = 500;
-        $option1 = _('Run Wanpipe In DAHDI/DIGIUM Mode');
-        $option2 = _("T1/Mode");
-        $byline = sprintf(_('This edits all settings in %s'),'/etc/wanpipe/global.conf');
+        $option1 = __('Run Wanpipe In DAHDI/DIGIUM Mode');
+        $option2 = __("T1/Mode");
+        $byline = sprintf(__('This edits all settings in %s'),'/etc/wanpipe/global.conf');
         $output['html'] = <<< EOF
             <div class="is-size-7 mb-5">{$byline}</div>
             <div class="columns">
@@ -40,8 +40,8 @@ class dahdi_sangoma {
 EOF;
         $no = $settings['dahdimode'] == 'no' ? 'selected' : '';
         $yes = $settings['dahdimode'] == 'yes' ? 'selected' : '';
-        $output['html'] .= '<option value="no" '.$no.'>'._('No').'</option>';
-        $output['html'] .= '<option value="yes" '.$yes.'>'._('Yes').'</option>';
+        $output['html'] .= '<option value="no" '.$no.'>'.__('No').'</option>';
+        $output['html'] .= '<option value="yes" '.$yes.'>'.__('Yes').'</option>';
         $none = $settings['dahdimode'] == 'no' ? 'display:none;' : '';
 		$display = ($settings['dahdimode'] == 'yes') ? '' : 'display:none;';
         $output['html'] .= <<< EOF

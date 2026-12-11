@@ -124,7 +124,7 @@ if ($dahdi_cards->hdwr_changes()) {
                   <div class="modal-background"></div>
                   <div class="modal-card">
                     <header class="modal-card-head">
-                      <p class="modal-card-title" style="margin-bottom:0;"><?php echo __('Global Settings')?></p>
+                      <p class="modal-card-title" style="margin-bottom:0;"><?php echo __($out['title'])?></p>
                       <button class="delete" aria-label="close"></button>
                     </header>
                     <section class="modal-card-body">
@@ -257,8 +257,6 @@ foreach($dahdi_cards->get_spans() as $key=>$span) {
 $(function(){
 
     ipbx.msg.framework.pagereload = "<?php echo __("This will reload the page")?>";
-    // título de las ventanas «Modificar» de assets/js/main.js (DAHDI-08)
-    ipbx.msg.framework.dahdisavechanges = <?php echo json_encode(__('Do you want to save the changes?'))?>;
 
     $('.modules-sortable').sortable();
     <?php
