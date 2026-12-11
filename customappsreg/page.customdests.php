@@ -22,6 +22,8 @@ switch ($action) {
             $_SESSION['msgtstamp']=time();
 			redirect_standard('extdisplay');
 		} else {
+			// conservar el destino escrito para que la persona pueda corregirlo sin volver a teclearlo
+			$rejected_dest = $extdisplay;
 			$extdisplay='';
 		}
 	break;
@@ -109,7 +111,7 @@ if (!empty($usage_list)) {
 	<?php
 	} else {
 	?>
-		<td><input class="input w100" type="text" name="extdisplay" id="extdisplay" value="<?php  echo $extdisplay; ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+		<td><input class="input w100" type="text" name="extdisplay" id="extdisplay" value="<?php  echo htmlspecialchars($extdisplay != '' ? $extdisplay : (isset($rejected_dest) ? $rejected_dest : ''), ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	<?php
 	}
 	?>
