@@ -266,7 +266,7 @@ switch ($action) {
         break;
 
     case "delete":
-        recordings_del($id);
+        recordings_delete_with_files($id);
         needreload();
         $_SESSION['msg']=base64_encode(_dgettext('amp','Item has been deleted'));
         $_SESSION['msgtype']='warning';
