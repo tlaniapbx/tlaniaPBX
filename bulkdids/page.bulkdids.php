@@ -219,7 +219,7 @@ if ($csv_type == "output") {
                     languages_incoming_update($vars["langcode"],$vars["extension"],$vars["cidnum"]);
                 }
                 // Agregar la fuente de CID Lookup si existe; si no, omitirla
-                if (isset($vars["cidlookup"]) && $bulkdids_cidlookup_exists == TRUE) {
+                if (isset($vars["cidlookup"]) && $vars["cidlookup"] !== '' && $bulkdids_cidlookup_exists == TRUE) {
                     // ¿Hay un cidlookup definido para el índice indicado?
                     if (cidlookup_get($vars["cidlookup"])) {
                         cidlookup_did_add($vars["cidlookup"],$vars["extension"],$vars["cidnum"]);
@@ -251,7 +251,7 @@ if ($csv_type == "output") {
                             languages_incoming_update($vars["langcode"],$vars["extension"],$vars["cidnum"]);
                         }
                         // Editar la fuente de CID Lookup si existe; si no, omitirla
-                        if (isset($vars["cidlookup"]) && $bulkdids_cidlookup_exists == TRUE) {
+                        if (isset($vars["cidlookup"]) && $vars["cidlookup"] !== '' && $bulkdids_cidlookup_exists == TRUE) {
                             if (cidlookup_get($vars["cidlookup"])) {
                                 cidlookup_did_del($vars["extension"],$vars["cidnum"]);
                                 cidlookup_did_add($vars["cidlookup"],$vars["extension"],$vars["cidnum"]);
@@ -303,7 +303,9 @@ if ($csv_type == "output") {
         } // fin del bucle while
     }
     $output.=__("Finished")."<br>";
-    print $output;
+    // dentro de .content: pbxlib.js (doready) muestra «Aplicar Cambios» solo en ese contenedor;
+    // el </div> que sigue al guion del final de la página lo cierra
+    print "<div class='content'>".$output;
 
 } else {
 
