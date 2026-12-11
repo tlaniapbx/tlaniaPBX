@@ -2,7 +2,10 @@ Source: tlaniapbx
 Section: comm
 Priority: optional
 Maintainer: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
-Build-Depends: debhelper-compat (= 13)
+Build-Depends: debhelper-compat (= 13),
+               ca-certificates,
+               curl
+Build-Depends-Arch: unzip
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
 Homepage: https://github.com/tlaniapbx/tlaniaPBX
@@ -111,3 +114,35 @@ Description: Synthesized Voice Messages module of tlaniaPBX (optional)
  install_amp adds the module to the PBX once. It can be installed next to the
  older tlaniapbx-module-tts. Removing the package keeps the module data and
  the generated recordings (see README.Debian).
+
+Package: tlania-piper
+Architecture: amd64
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         python3 (>= 3.9),
+         python3-numpy,
+         python3-onnxruntime (>= 1.21)
+Description: Piper local text to speech engine for Tlania (private copy)
+ Piper 1.9.0 (OHF-Voice/piper1-gpl), a fast neural text to speech engine that
+ runs on the CPU without network access, with the espeak-ng phonemizer it
+ embeds. It is installed in /usr/lib/tlania-piper and run through
+ /usr/lib/tlania-piper/bin/piper; it puts nothing on the system Python path
+ or in /usr/bin. The ONNX runtime is the one of Debian (python3-onnxruntime).
+ .
+ The corresponding source code of the GPL parts (Piper and espeak-ng) is
+ installed in /usr/share/tlania-piper/source.
+ .
+ Voices are packaged separately (tlania-piper-voices-es-mx).
+
+Package: tlania-piper-voices-es-mx
+Architecture: all
+Depends: ${misc:Depends}
+Recommends: tlania-piper
+Description: Mexican Spanish voices for the Piper engine of Tlania
+ Two Piper voice models for Spanish of Mexico, from the rhasspy/piper-voices
+ collection: es_MX-claude-high and es_MX-ald-medium, each with its model
+ card, in /usr/share/tlania/piper-voices.
+ .
+ The license line of each model card covers the dataset it names; see
+ /usr/share/doc/tlania-piper-voices-es-mx/copyright for the open provenance
+ questions.

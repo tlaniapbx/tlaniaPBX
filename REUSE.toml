@@ -1000,11 +1000,16 @@ SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
 # ---------------------------------------------------------------------------
-# Optional package of the ttsprompts module, written by Tlania; their formats
-# take no license header.
+# Optional package of the ttsprompts module and the packages of the Piper engine
+# and its Mexican voices (tlania-piper, tlania-piper-voices-es-mx), written by
+# Tlania; their formats take no license header. The third-party files those
+# packages carry are downloaded at build time (debian/third-party/manifest) and
+# are described in debian/third-party/tlania-piper.dep5 and
+# debian/third-party/tlania-piper-voices-es-mx.dep5 (installed as the copyright
+# file of each package); none of them is in this tree.
 # ---------------------------------------------------------------------------
 [[annotations]]
-path = ["debian/tlaniapbx-module-ttsprompts.README.Debian", "debian/tlaniapbx-module-ttsprompts.triggers", "ttsprompts/module.xml"]
+path = ["debian/clean", "debian/tlaniapbx-module-ttsprompts.README.Debian", "debian/tlaniapbx-module-ttsprompts.triggers", "debian/third-party/tlania-piper-source.README", "debian/third-party/tlania-piper-voices-es-mx.dep5", "debian/third-party/tlania-piper.dep5", "ttsprompts/module.xml"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"

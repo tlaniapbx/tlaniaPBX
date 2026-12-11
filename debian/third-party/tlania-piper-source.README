@@ -1,0 +1,34 @@
+Código fuente correspondiente de tlania-piper
+=============================================
+
+El paquete tlania-piper distribuye partes bajo la GNU General Public License,
+versión 3 o posterior. Para cumplir con su sección 6(a), este directorio contiene
+el código fuente correspondiente de la versión exacta que se instala:
+
+piper_tts-1.9.0.tar.gz
+  Distribución de código fuente de Piper 1.9.0 (OHF-Voice/piper1-gpl) publicada
+  en PyPI (https://pypi.org/project/piper-tts/1.9.0/), de la que se construyó la
+  rueda piper_tts-1.9.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.
+  manylinux_2_28_x86_64.whl que se instala en /usr/lib/tlania-piper/lib.
+
+espeak-ng-724808c5a83f9ef95fdd0db886ba7ba537ff224a.tar.gz
+  espeak-ng en el commit 724808c5a83f9ef95fdd0db886ba7ba537ff224a
+  (https://github.com/espeak-ng/espeak-ng), el que fija el CMakeLists.txt de
+  Piper 1.9.0 (GIT_TAG) y que la rueda compila de forma estática en
+  piper_tts/espeakbridge.so junto con los datos piper_tts/espeak-ng-data.
+
+SHA256SUMS
+  Sumas SHA-256 de ambos archivos; son las mismas que fija
+  debian/third-party/manifest en el paquete fuente tlaniapbx.
+
+Cambios de Tlania (2026-12-10): la rueda se instala sin modificar ningún archivo,
+pero sin las partes que la síntesis en español no usa: el entrenamiento
+(piper_tts/train), el servidor web (http_server.py, templates, img), la descarga
+de voces (download_voices.py), la copia de espeakbridge.c, los datos de hebreo,
+lituano, xh/st/tn y el modelo árabe tashkeel, y el directorio
+piper_tts-1.9.0.data. Se agrega el lanzador /usr/lib/tlania-piper/bin/piper. El
+procedimiento completo está en debian/rules (objetivo piper-tree) del paquete
+fuente tlaniapbx (https://github.com/tlaniapbx/tlaniaPBX).
+
+pathvalidate 3.3.1 (licencia MIT) y el motor ONNX de Debian (python3-onnxruntime,
+cuyo código fuente publica Debian) no requieren copia aquí.

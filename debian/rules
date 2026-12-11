@@ -16,13 +16,30 @@ OPTIONAL_MODULES := tts digium_phones ttsprompts
 TREE := $(filter-out debian usr ci-out $(OPTIONAL_MODULES),$(wildcard *))
 optpkg = debian/tlaniapbx-module-$(subst _,-,$(1))
 
+# Motor Piper y voces de México: archivos de terceros fijados por versión y SHA-256 en
+# debian/third-party/manifest, descargados durante la construcción por debian/fetch-third-party (falla
+# ante una suma distinta; TLANIA_FETCH_CACHE permite construir sin red con descargas previas). No están en git.
+FETCH := debian/fetch-third-party debian/third-party/manifest
+FETCHED := debian/third-party-files
+PIPER := debian/tlania-piper
+PIPER_LIB := $(PIPER)/usr/lib/tlania-piper/lib
+VOICES := debian/tlania-piper-voices-es-mx
+# partes de la rueda de Piper que la síntesis en español no usa y que se quitan del paquete: el
+# entrenamiento, el servidor web y la descarga de voces (red en tiempo de ejecución), y los datos de otros
+# idiomas que traen licencias propias (hebreo, lituano, reglas de xh/st/tn, modelo árabe tashkeel)
+PIPER_PRUNE := piper_tts-1.9.0.data piper_tts/train piper_tts/img piper_tts/templates piper_tts/http_server.py \
+	piper_tts/download_voices.py piper_tts/espeakbridge.c piper_tts/hebrew piper_tts/lithuanian piper_tts/rules \
+	piper_tts/tashkeel/model.onnx piper_tts/tashkeel/hint_id_map.json piper_tts/tashkeel/input_id_map.json \
+	piper_tts/tashkeel/target_id_map.json
+
 %:
 	dh $@
 
 override_dh_auto_build override_dh_auto_test:
 	:
 
-execute_after_dh_install:
+# paquetes Architecture: all (tlaniapbx, módulos opcionales, voces); tlania-piper es el único amd64
+execute_after_dh_install-indep: voices-tree
 	install -d $(SRC)
 	cp -a $(TREE) $(SRC)/
 	# versión exacta del paquete para la oferta de código fuente en el pie de la GUI (AGPL-3.0, sección 13)
@@ -33,6 +50,46 @@ execute_after_dh_install:
 	$(foreach m,$(OPTIONAL_MODULES),install -d $(call optpkg,$(m))/usr/src/tlaniaPBX && cp -a $(m) $(call optpkg,$(m))/usr/src/tlaniaPBX/ && find $(call optpkg,$(m))/usr/src/tlaniaPBX \( -name .gitattributes -o -name .gitignore -o -name .gitkeep \) -delete;)
 	find $(SRC) \( -name .gitattributes -o -name .gitignore -o -name .gitkeep \) -delete
 
+# /usr/lib/tlania-piper: las ruedas de Piper y pathvalidate desempacadas (sin pip ni venv: Python las
+# importa desde ahí), el lanzador y el código fuente correspondiente de las partes GPL
+.PHONY: piper-tree voices-tree
+execute_after_dh_install-arch: piper-tree
+
+piper-tree:
+	$(FETCH) tlania-piper $(FETCHED)
+	install -d $(PIPER_LIB) $(PIPER)/usr/lib/tlania-piper/bin $(PIPER)/usr/share/tlania-piper/source
+	cd $(PIPER_LIB) && unzip -q -o $(CURDIR)/$(FETCHED)/piper_tts-1.9.0-*.whl && unzip -q -o $(CURDIR)/$(FETCHED)/pathvalidate-3.3.1-*.whl
+	cd $(PIPER_LIB) && rm -rf $(PIPER_PRUNE)
+	install -m 0755 debian/piper-launcher $(PIPER)/usr/lib/tlania-piper/bin/piper
+	install -m 0644 $(FETCHED)/piper_tts-1.9.0.tar.gz $(FETCHED)/espeak-ng-*.tar.gz $(PIPER)/usr/share/tlania-piper/source/
+	install -m 0644 debian/third-party/tlania-piper-source.README $(PIPER)/usr/share/tlania-piper/source/README
+	cd $(PIPER)/usr/share/tlania-piper/source && sha256sum piper_tts-1.9.0.tar.gz espeak-ng-*.tar.gz > SHA256SUMS
+	find $(PIPER_LIB) -type d -exec chmod 0755 {} + && find $(PIPER_LIB) -type f -exec chmod 0644 {} +
+
+# /usr/share/tlania/piper-voices: cada voz (.onnx y .onnx.json) con su MODEL_CARD al lado
+voices-tree:
+	$(FETCH) tlania-piper-voices-es-mx $(FETCHED)
+	install -d $(VOICES)/usr/share/tlania/piper-voices
+	install -m 0644 $(addprefix $(FETCHED)/,$(foreach v,es_MX-claude-high es_MX-ald-medium,$(v).onnx $(v).onnx.json $(v).MODEL_CARD)) \
+		$(VOICES)/usr/share/tlania/piper-voices/
+
+# el archivo copyright de cada paquete de terceros describe los archivos instalados, no el árbol de
+# fuentes: vive en debian/third-party/ (lintian revisa debian/*.copyright contra el árbol de fuentes)
+execute_after_dh_installdocs-arch:
+	install -m 0644 debian/third-party/tlania-piper.dep5 $(PIPER)/usr/share/doc/tlania-piper/copyright
+
+execute_after_dh_installdocs-indep:
+	install -m 0644 debian/third-party/tlania-piper-voices-es-mx.dep5 $(VOICES)/usr/share/doc/tlania-piper-voices-es-mx/copyright
+
+# los tarballs del código fuente correspondiente se instalan byte por byte como se publicaron (sus sumas
+# están en SHA256SUMS y en el manifiesto): strip-nondeterminism no reescribe su cabecera gzip
+override_dh_strip_nondeterminism:
+	dh_strip_nondeterminism -X/usr/share/tlania-piper/source/
+
+# espeakbridge.so de la rueda se instala sin símbolos de depuración y sin paquete -dbgsym
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym
+
 # /etc/cron.hourly/tlaniaPBX conserva su nombre: run-parts de /etc/crontab (sin --lsbsysinit)
 # acepta mayúsculas y minúsculas
 override_dh_installcron:
@@ -42,11 +99,11 @@ override_dh_installcron:
 # construido el .deb para que una ejecución de pruebas sobre el árbol de fuentes
 # (.github/ci/deb13.sh) no encuentre una segunda copia
 execute_after_dh_builddeb:
-	rm -rf $(PKG) $(foreach m,$(OPTIONAL_MODULES),$(call optpkg,$(m)))
+	rm -rf $(PKG) $(foreach m,$(OPTIONAL_MODULES),$(call optpkg,$(m))) $(PIPER) $(VOICES)
 
 # copias propiedad de root que amportal y el primer arranque ejecutan como root (nunca las copias
 # de AMPBIN escribibles por asterisk); dh_fixperms las conserva, aquí se declara el modo
-execute_after_dh_fixperms:
+execute_after_dh_fixperms-indep:
 	chmod 0755 $(PKG)/usr/libexec/tlaniapbx/*
 	chmod 0755 $(PKG)/usr/share/tlania/post-install-amp.d/*
 	# se incluye, nunca se ejecuta (no tiene línea de intérprete)

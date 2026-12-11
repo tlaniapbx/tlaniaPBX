@@ -1,3 +1,21 @@
+tlaniapbx (2.12.0.52) trixie; urgency=medium
+
+  * Add the optional package tlaniapbx-module-ttsprompts with the
+    Synthesized Voice Messages module (ttsprompts). Neither tlaniapbx nor
+    the tlania metapackage installs it; install_amp installs the module once
+    when its package is present, next to the older tts module. Removing the
+    package keeps the module data and the generated recordings.
+  * Add tlania-piper (amd64): Piper 1.9.0 with its embedded espeak-ng in a
+    private tree, /usr/lib/tlania-piper, run through
+    /usr/lib/tlania-piper/bin/piper with the ONNX runtime of Debian. It
+    carries the corresponding source of its GPL parts.
+  * Add tlania-piper-voices-es-mx: the voices es_MX-claude-high and
+    es_MX-ald-medium with their model cards, in /usr/share/tlania/piper-voices.
+  * The third-party files of both packages are pinned by version and SHA-256
+    in debian/third-party/manifest and downloaded at build time.
+
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Thu, 10 Dec 2026 18:00:00 -0600
+
 tlaniapbx (2.12.0.51) trixie; urgency=medium
 
   * Move the tts and digium_phones modules, which contain GPL-2.0-only
