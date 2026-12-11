@@ -12,17 +12,17 @@
  * contraseña del buzón de voz y la de IMAP, los PIN de Clases de servicio y los campos de
  * contraseña o PIN escritos a mano en las páginas de colas, día/noche, listas de buzones,
  * grabaciones, rutas salientes, usuarios de Manager, conferencias, DISA, conjuntos de PIN
- * (un textarea) y teléfonos Digium.
+ * (un textarea), teléfonos Digium, base de clientes, inventario y el token de OpenCNAM.
  *
  * Esta prueba comprueba:
  *  (a) con la clase real gui_textbox de components.class.php: los campos de contraseña y PIN
  *      salen con la clase «confidential» sin cambiar type, name, id ni el valor, y los campos
  *      normales (nombre, descripción, correo, contexto, opciones, usuario IMAP) no la reciben;
- *      el botón de copiar sigue solo en los campos «secret»;
+ *      el botón de copiar sigue solo en los campos «secret» (ni el buzón ni los PIN lo llevan);
  *  (b) los módulos reales arman esos campos con gui_textbox (así los alcanza el criterio
  *      central);
  *  (c) en las páginas reales, cada campo de contraseña o PIN escrito a mano lleva la clase y sigue
- *      siendo el mismo elemento (type="text" o textarea), y un campo normal de la misma página no la lleva.
+ *      siendo el mismo elemento (type="text", sin type o textarea), y un campo normal de la misma página no la lleva.
  *
  * Uso: php tests/confidential_password_fields_test.php   (termina con código 1 si hay algún FAIL)
  */
@@ -67,6 +67,10 @@ $g = new gui_textbox('devinfo_secret', 'x');
 check("gui_textbox 'devinfo_secret' keeps the copy button", strpos($g->html_input, 'js-copybtn') !== false);
 $g = new gui_textbox('vmpwd', '1234');
 check("gui_textbox 'vmpwd' gets no copy button", strpos($g->html_input, 'js-copybtn') === false);
+foreach (array('failpin', 'featurefailpin') as $f) {
+    $g = new gui_textbox($f, '1234');
+    check("gui_textbox '$f' gets no copy button", strpos($g->html_input, 'js-copybtn') === false, $g->html_input);
+}
 $g = new gui_textbox_check('failpin', '', '', '', '', '', true, 0, false);
 check("gui_textbox_check keeps its own classes for a PIN field", strpos($g->html_input, "class='input mr-2 confidential'") !== false, $g->html_input);
 
@@ -101,11 +105,16 @@ $pages = array(
     'digium_phones/views/digium_phones_general_settings.php' => array(array('globalpin'), 'service_name'),
     'digium_phones/views/digium_phones_phones.php'           => array(array('pin', 'login_password'), 'devicename'),
     'digium_phones/views/digium_phones_externallines.php'    => array(array('secret'), 'authname'),
+    'customerdb/page.customerdb.php'   => array(array('password'), 'username'),
+    'inventorydb/page.inventorydb.php' => array(array('phpassword'), 'phusername'),
+    'cidlookup/views/main.html.php'    => array(array('opencnam_auth_token'), 'opencnam_account_sid'),
 );
 foreach ($pages as $file => $pair) {
     list($secrets, $normal) = $pair;
-    /* una etiqueta <input> o <textarea> puede llevar bloques <?php ... ?> dentro */
-    preg_match_all('/<(?:input|textarea)\b(?:<\?.*?\?>|[^>])*>/s', file_get_contents("$root/$file"), $m);
+    /* una etiqueta <input> o <textarea> puede llevar bloques <?php ... ?> dentro; las páginas que
+     * arman el HTML con echo escapan las comillas (\") */
+    $src = str_replace('\\"', '"', file_get_contents("$root/$file"));
+    preg_match_all('/<(?:input|textarea)\b(?:<\?.*?\?>|[^>])*>/s', $src, $m);
     $found = array($normal => array());
     foreach ($secrets as $secret) $found[$secret] = array();
     foreach ($m[0] as $tag) {
@@ -117,7 +126,8 @@ foreach ($pages as $file => $pair) {
         foreach ($found[$secret] as $tag) {
             check("$file '$secret' is confidential", has_class($tag, 'confidential'), $tag);
             $textarea = strncmp($tag, '<textarea', 9) === 0;
-            check("$file '$secret' keeps its element type", $textarea || attr($tag, 'type') === 'text', $tag);
+            /* sin atributo type, el navegador lo trata como type="text" */
+            check("$file '$secret' keeps its element type", $textarea || in_array(attr($tag, 'type'), array('text', NULL), true), $tag);
         }
     }
     check("$file has the '$normal' field", count($found[$normal]) > 0);

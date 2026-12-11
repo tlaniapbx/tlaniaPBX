@@ -1,5 +1,16 @@
 <!-- menú del lado derecho -->
 <?php
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: comments translated to Spanish; OpenCNAM option re-enabled with updated notes; the OpenCNAM auth token is hidden until the field is focused.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if(!isset($message)) $message='';
 if(!isset($thisItem_description)) $thisItem_description='';
 if(!isset($thisItem['opencnam_account_sid'])) $thisItem['opencnam_account_sid']='';
@@ -141,7 +152,7 @@ $help = '<div class="infohelp">?<span style="display:none;">'.$helptext.'</span>
                                 <a href="#" class="info"><?php echo __("Auth Token")?><span><?php echo __("Your OpenCNAM Auth Token. This can be found on your OpenCNAM dashboard page: https://www.opencnam.com/dashboard")?></span></a>
                             </td>
                             <td>
-                                <input class="w100 input" type="text" id="opencnam_auth_token" name="opencnam_auth_token" value="<?php echo (isset($thisItem['opencnam_auth_token']) ? $thisItem['opencnam_auth_token'] : ''); ?>" tabindex="<?php echo ++$tabindex;?>">
+                                <input class="w100 input confidential" type="text" id="opencnam_auth_token" name="opencnam_auth_token" value="<?php echo (isset($thisItem['opencnam_auth_token']) ? $thisItem['opencnam_auth_token'] : ''); ?>" tabindex="<?php echo ++$tabindex;?>">
                             </td>
                         </tr>
                     </table>

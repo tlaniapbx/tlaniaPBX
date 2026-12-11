@@ -301,7 +301,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".$phpass."\n";
 echo "<span>".$phpasshelp."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"phpassword\" value=\"".$esc($phpassword)."\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"phpassword\" class=\"confidential\" value=\"".$esc($phpassword)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 //mac
