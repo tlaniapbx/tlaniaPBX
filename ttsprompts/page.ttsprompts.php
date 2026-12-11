@@ -31,6 +31,9 @@
  * Con view=elevenlabs muestra los «Ajustes de ElevenLabs» (clave, voz y modelo predeterminados, «Probar
  * conexión»). La clave nunca se imprime: el campo siempre llega vacío. La lista de voces de la cuenta solo se pide
  * en esos ajustes o cuando el formulario tiene elegido ElevenLabs, y nunca sin clave.
+ *
+ * Con view=import muestra «Importar mensajes del módulo anterior» (solo si la tabla del módulo tts tiene mensajes):
+ * importar los elegidos con el motor y la voz que se elijan. Ninguna acción escribe en las tablas del módulo anterior.
  */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
@@ -49,7 +52,8 @@ $post_dest   = isset($_POST['post_dest'])     ? (string)$_POST['post_dest']     
 if (isset($_POST['goto0']) && is_string($_POST['goto0']) && $_POST['goto0'] !== '' && isset($_POST[$_POST['goto0']])) {
 	$post_dest = (string)$_POST[$_POST['goto0']];
 }
-$view        = isset($_REQUEST['view']) && $_REQUEST['view'] === 'elevenlabs' ? 'elevenlabs' : '';
+$view        = isset($_REQUEST['view']) && in_array($_REQUEST['view'], array('elevenlabs', 'import'), true) ? (string)$_REQUEST['view'] : '';
+$import_results = null;
 $cloud_ok    = null;
 $settingsUrl = 'config.php?display=ttsprompts&type='.urlencode((string)$type).'&view=elevenlabs';
 
@@ -94,6 +98,21 @@ switch ($action) {
 			$cloud_ok = $count === null ? __("Connection to ElevenLabs works.") : sprintf(__("Connection to ElevenLabs works: the account has %s voices."), $count);
 		} catch (TtsPromptsError $e) {
 			$error = $e;
+		}
+		break;
+	case 'import':
+		$view = 'import';
+		$choice = isset($_POST['import_voice']) ? explode('|', (string)$_POST['import_voice'], 2) : array();
+		$ids = isset($_POST['legacy_ids']) && is_array($_POST['legacy_ids']) ? array_values(array_filter($_POST['legacy_ids'], 'is_string')) : array();
+		if (count($choice) !== 2 || !TtsPromptsEngines::has($choice[0])) {
+			$error = new TtsPromptsError('engine_unknown');
+		} elseif (!$ids) {
+			$error = new TtsPromptsError('import_none');
+		} else {
+			$import_results = ttsprompts_import_legacy($ids, $choice[0], $choice[1]);
+			if (in_array('imported', array_column($import_results, 'status'), true)) {
+				needreload();
+			}
 		}
 		break;
 	case 'delete':
@@ -203,6 +222,96 @@ if ($view === 'elevenlabs' && $cloud) {
 	return;
 }
 
+/* ---------------------------------------------------------------- Importar mensajes del módulo anterior */
+if ($view === 'import') {
+	$legacy = ttsprompts_legacy_list();
+	$imported = ttsprompts_imported_map();
+	$typeUrl = 'config.php?display=ttsprompts&type='.urlencode((string)$type);
+	$cut = function ($s, $n) {
+		$s = (string)$s;
+		return function_exists('mb_strlen') && mb_strlen($s, 'UTF-8') > $n ? mb_substr($s, 0, $n, 'UTF-8').'…' : $s;
+	};
+?>
+<div class='content'>
+<div class='is-flex'><h2><?php echo $h(__("Import messages from the previous module")); ?></h2></div>
+<p><a href="<?php echo $h($typeUrl); ?>"><?php echo $h(__("Back to messages")); ?></a></p>
+<p><?php echo $h(__("Each selected message is generated again with the engine and voice you choose and saved as a new synthesized voice message, with the same destination after playback. The previous module, its messages and the destinations that point to them are not changed nor deleted.")); ?></p>
+<?php
+	$errorBox($error);
+	if ($import_results !== null) {
+		$labels = array('imported' => __("Imported"), 'skipped' => __("Already imported"), 'failed' => __("Failed"));
+		echo "<table class='table is-narrow' id='ttsprompts-import-results'>";
+		foreach ($import_results as $r) {
+			echo "<tr><td>".$h($r['description'] !== '' ? $r['description'] : '#'.$r['legacy_id'])."</td><td>".$h($labels[$r['status']]);
+			if ($r['id']) {
+				echo " — <a href=\"".$h($typeUrl.'&extdisplay='.(int)$r['id'])."\">".$h(__("Open the new message"))."</a>";
+			}
+			if ($r['error']) {
+				echo ": ".$h(ttsprompts_error_message($r['error']));
+			}
+			echo "</td></tr>";
+		}
+		echo "</table>";
+	}
+	if (!$legacy) {
+		echo "<p id='ttsprompts-import-none'>".$h(__("There are no messages from the previous module."))."</p>";
+	} else {
+		// motor y voz: «motor|voz»; de ElevenLabs solo la voz predeterminada (sin pedir la lista a la API)
+		$voiceOptions = array();
+		foreach ($engines as $id => $eng) {
+			if ($eng instanceof TtsPromptsElevenLabsEngine) {
+				if ($eng->available() === null) {
+					$voiceOptions[$id.'|'.$eng->defaultVoice()] = $eng->label().' — '.$eng->defaultVoice();
+				}
+				continue;
+			}
+			foreach ($eng->voices() as $vid => $v) {
+				$voiceOptions[$id.'|'.$vid] = $eng->label().' — '.$v['label'];
+			}
+		}
+		$selected = isset($voiceOptions['piper|es_MX-claude-high']) ? 'piper|es_MX-claude-high' : key($voiceOptions);
+		if (isset($_POST['import_voice']) && isset($voiceOptions[(string)$_POST['import_voice']])) {
+			$selected = (string)$_POST['import_voice'];
+		}
+?>
+<form name="ttsPromptsImport" id="importform" method="post">
+	<input type="hidden" name="view" value="import">
+	<table class='table is-narrow' id='ttsprompts-import'>
+	<tr><th></th><th><?php echo $h(__("Description")); ?></th><th><?php echo $h(__("Text")); ?></th><th><?php echo $h(__("Previous engine")); ?></th><th><?php echo $h(__("Destination after playback")); ?></th></tr>
+<?php foreach ($legacy as $row) {
+		$lid = (int)$row['tts_id'];
+?>
+	<tr>
+		<td><?php if (isset($imported[$lid])) {
+			echo $h(__("Already imported"))." — <a href=\"".$h($typeUrl.'&extdisplay='.(int)$imported[$lid]['id'])."\">".$h($imported[$lid]['description'])."</a>";
+		} else { ?><input type="checkbox" name="legacy_ids[]" value="<?php echo $lid; ?>"><?php } ?></td>
+		<td><?php echo $h($row['tts_description']); ?></td>
+		<td><small><?php echo $h($cut($row['tts_text'], 200)); ?></small></td>
+		<td><code><?php echo $h($row['tts_engine']); ?></code></td>
+		<td><code><?php echo $h($row['dest']); ?></code></td>
+	</tr>
+<?php } ?>
+	</table>
+	<p><?php echo $h(__("Engine and voice")); ?>:
+		<select name="import_voice" class="componentSelect">
+<?php foreach ($voiceOptions as $value => $label) { ?>
+			<option value="<?php echo $h($value); ?>"<?php echo $value === $selected ? ' selected' : ''; ?>><?php echo $h($label); ?></option>
+<?php } ?>
+		</select>
+	</p>
+	<button type="submit" class="button is-small is-rounded" name="action" value="import"><?php echo $h(__("Import selected")); ?></button>
+</form>
+<?php
+	}
+?>
+<script>
+<?php echo js_display_confirmation_toasts(); ?>
+</script>
+</div>
+<?php
+	return;
+}
+
 /* ---------------------------------------------------------------- mensajes */
 $extdisplay = ctype_digit((string)$extdisplay) ? (string)$extdisplay : '';
 $recording = null;
@@ -248,6 +357,11 @@ if ($extdisplay !== '') {
 }
 
 $errorBox($error);
+$legacyRows = ttsprompts_legacy_list();
+if ($legacyRows) {
+	echo "<div class='notification is-info is-light' id='ttsprompts-import-link'>".$h(sprintf(__("The previous Text to Speech module has %s messages."), count($legacyRows)))
+		." <a href=\"config.php?display=ttsprompts&amp;type=".$h(urlencode((string)$type))."&amp;view=import\">".$h(__("Import messages from the previous module"))."</a></div>";
+}
 ?>
 <form name="editTtsPrompt" id="mainform" method="post" onsubmit="return checkTtsPrompt(this);">
 	<input type="hidden" name="extdisplay" value="<?php echo $h($extdisplay); ?>">
