@@ -104,7 +104,7 @@ if ($hangup_code == "") {
 </tr>
 <tr>
     <td><a href="#" class="info"><?php echo __("PIN"); ?><span><?php echo __("The user will be prompted for this number.")." ".__("If you wish to have multiple PIN's, separate them with commas"); ?></span></a></td>
-    <td><input type="text" name="pin" value="<?php echo htmlspecialchars(isset($thisItem['pin']) ? $thisItem['pin'] : ''); ?>" tabindex="<?php echo ++$tabindex;?>" class='input w100'></td>
+    <td><input type="text" name="pin" value="<?php echo htmlspecialchars(isset($thisItem['pin']) ? $thisItem['pin'] : ''); ?>" tabindex="<?php echo ++$tabindex;?>" class='input w100 confidential'></td>
 </tr>
 <tr>
     <td><a href="#" class="info"><?php echo __("Response Timeout"); ?><span><?php echo __("The maximum amount of time it will wait before hanging up if the user has dialed an incomplete or invalid number. Default of 10 seconds"); ?></span></a></td>

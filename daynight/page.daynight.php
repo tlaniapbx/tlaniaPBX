@@ -1,4 +1,16 @@
 <?php 
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: the optional password is hidden until the field is focused.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 /* $Id: page.daynight.php 3790 2007-02-16 18:52:53Z p_lindheimer $ */
 // Copyright 2022 Issabel Foundation
@@ -207,7 +219,7 @@ if ($add == "add" && $extdisplay =="") {
 
     <tr>
         <td><a href="#" class="info"><?php echo __("Optional Password")?>:<span><?php echo __('You can optionally include a password to authenticate before toggling the call flow. If left blank anyone can use the feature code and it will be un-protected')?></span></a></td>
-        <td><input class="input w100" type="text" name="password" value="<?php  echo $password ?>" tabindex="<?php echo ++$tabindex;?>">
+        <td><input class="input w100 confidential" type="text" name="password" value="<?php  echo $password ?>" tabindex="<?php echo ++$tabindex;?>">
         </td>
     </tr>
 

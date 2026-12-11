@@ -1,4 +1,15 @@
 <?php /* $Id */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: the PIN list is hidden until the field is focused.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 $tabindex = 0;
 isset($_REQUEST['action'])?$action = $_REQUEST['action']:$action='';
@@ -98,7 +109,7 @@ if ($extdisplay){
     <tr>
         <td><a href="#" class="info"><?php echo __("PIN List:")?><span><?php echo __("Enter a list of one or more PINs.  One PIN per line.")?></span></a></td>
         <td>
-            <textarea class="textarea" name="passwords" tabindex="<?php echo ++$tabindex;?>"><?php echo (isset($thisItem['passwords']) ? $thisItem['passwords'] : ''); ?></textarea>
+            <textarea class="textarea confidential" name="passwords" tabindex="<?php echo ++$tabindex;?>"><?php echo (isset($thisItem['passwords']) ? $thisItem['passwords'] : ''); ?></textarea>
         </td>
     </tr>
 

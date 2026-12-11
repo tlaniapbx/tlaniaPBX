@@ -753,7 +753,7 @@ function recording_editpage($id, $num, $warn_message='') {
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Feature Code Password");?><span><?php echo __("Optional password to protect access to this feature code which allows a user to re-record it.");?></span></a></td>
-        <td><input type="text" name="fcode_pass" id="fcode_pass" value="<?php echo $rec['fcode_pass'] ?>" tabindex="<?php echo ++$tabindex;?>"></td>
+        <td><input type="text" class="confidential" name="fcode_pass" id="fcode_pass" value="<?php echo $rec['fcode_pass'] ?>" tabindex="<?php echo ++$tabindex;?>"></td>
     </tr>
 <?php
     } else {
