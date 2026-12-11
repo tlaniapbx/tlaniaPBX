@@ -125,7 +125,11 @@ function customappsreg_customdests_add($custom_dest, $description, $notes) {
     }
     $usage_list = framework_identify_destinations($custom_dest, $module_hash=false);
     if (!empty($usage_list[$custom_dest])) {
-        echo "<script>javascript:alert('".__('DUPLICATE Destination: This destination is already in use')."')</script>";
+        // decir qué elemento ya ofrece este destino, para que la persona sepa por qué se rechaza
+        $owner = reset($usage_list[$custom_dest]);
+        $owner = is_array($owner) && isset($owner['description']) ? $owner['description'] : '';
+        $msg = sprintf(__('DUPLICATE Destination: this destination is already provided by "%s". Choose it directly as the destination where you need it; there is no need to register it here.'), $owner);
+        echo "<script>alert(".json_encode($msg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT).")</script>";
         return false;
     }
 
