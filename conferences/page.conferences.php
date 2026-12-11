@@ -1,4 +1,15 @@
 <?php /* $Id$ */
+/*
+ * Tlania PBX
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Modified by Tlania: the user and admin PINs are hidden until the field is focused.
+ * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 $dispnum = "conferences"; //usado para el switch en config.php
@@ -159,11 +170,11 @@ if ($extdisplay != '') {
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("User PIN")?><span><?php echo __("You can require callers to enter a password before they can enter this conference.<br><br>This setting is optional.<br><br>If either PIN is entered, the user will be prompted to enter a PIN.")?></span></a></td>
-        <td><input size="8" type="text" name="userpin" value="<?php echo $userpin; ?>" tabindex="<?php echo ++$tabindex;?>" class='input w100'></td>
+        <td><input size="8" type="text" name="userpin" value="<?php echo $userpin; ?>" tabindex="<?php echo ++$tabindex;?>" class='input w100 confidential'></td>
     </tr>
     <tr>
         <td><a href="#" class="info"><?php echo __("Admin PIN")?><span><?php echo __("Enter a PIN number for the admin user.<br><br>This setting is optional unless the 'leader wait' option is in use, then this PIN will identify the leader.")?></span></a></td>
-        <td><input size="8" type="text" name="adminpin" value="<?php echo $adminpin; ?>" tabindex="<?php echo ++$tabindex;?>" class='input w100'></td>
+        <td><input size="8" type="text" name="adminpin" value="<?php echo $adminpin; ?>" tabindex="<?php echo ++$tabindex;?>" class='input w100 confidential'></td>
     </tr>
 
     <tr><td colspan="2"><br><h5><?php echo __("Conference Options")?></h5></td></tr>

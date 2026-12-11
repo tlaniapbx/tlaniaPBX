@@ -33,7 +33,7 @@ $table->add_row(ipbx_label('Easy Mode:', 'When Easy Mode is enabled, defaults ar
 
 
 $table->add_row(array( 'data' => ipbx_label('Global Pin:', 'A numeric identifier that, depending on the setting of User List and Config Authorization requirements, can be used to assign the configuration of any phone.'), 'class' => 'input'),
-	array( 'data' => '<input type="text" id="globalpin" name="globalpin" value="' . $digium_phones->get_general('globalpin') . '" placeholder="Global Pin"/>')
+	array( 'data' => '<input type="text" class="confidential" id="globalpin" name="globalpin" value="' . $digium_phones->get_general('globalpin') . '" placeholder="Global Pin"/>')
 	);
 
 $table->add_row(array( 'data' => ipbx_label('Require Global PIN for user list?:', 'Defines whether the Global PIN is required in order to pull a listing of available phone configurations. Defaults to "No," meaning any phone can pull a listing of all other available phone configurations.')),

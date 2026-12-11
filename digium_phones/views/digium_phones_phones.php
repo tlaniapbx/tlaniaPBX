@@ -653,7 +653,7 @@ $table->add_row(array( 'data' => '<input type="hidden" id="device" name="device"
 $table->add_row(array( 'data' => ipbx_label('Phone Name:', 'A named identifier for the phone, such as the person using it.')),
 				array( 'data' => '<input type="text" id="devicename" name="devicename" />'));
 $table->add_row(array( 'data' => ipbx_label('Phone PIN:', 'A numeric identifier associated with this phone. When set, and when enabled in the General Settings page, one must enter this PIN on the phone in order to use this configuration.')),
-				array( 'data' => '<input type="text" id="pin" name="pin" />'.$pin_voicemail));
+				array( 'data' => '<input type="text" class="confidential" id="pin" name="pin" />'.$pin_voicemail));
 $table->add_row(array( 'data' => ipbx_label('Phone MAC Address:', 'When set, and when enabled in the General Settings page, the phone configuration is only available to the device matching this MAC Address.')),
 				array( 'data' => '<input type="text" id="mac" name="mac" '.($config_auth == "mac" ? "" : "readonly ").'/>'));
 
@@ -1028,7 +1028,7 @@ $table->add_row(array( 'data' => ipbx_label('Default Ringtone:', 'Sets the defau
 				array( 'data' => $ringtoneOptions));
 	
 $table->add_row(array( 'data' => ipbx_label('Phone Admin Password:', 'Sets a custom password for the phone\'s web interface, if enabled. Note that the web interface is disabled by default, as its use can run in conflict to use of the phones with the DPMA and result in unexpected behavior. Do not enable the phone\'s web interface unless you know what you\'re doing.')),
-				array( 'data' => '<input type="text" id="login_password" name="login_password"/>'));
+				array( 'data' => '<input type="text" class="confidential" id="login_password" name="login_password"/>'));
 				
 $table->add_row(array( 'data' => ipbx_label('Accept Only Local Calls:', 'Sets whether the phone will accept calls only from the PBX, or instead from any address.')),
 				array( 'data' => '<select id="accept_local_calls" name="accept_local_calls">

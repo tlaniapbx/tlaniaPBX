@@ -103,7 +103,7 @@ $table->add_row(array( 'data' => ipbx_label('Auth Name', 'The name used as an ad
 	array( 'data' => '<input type="text" id="authname" name="authname" />')
 	);
 $table->add_row(array( 'data' => ipbx_label('Secret', 'The password to use for authenticating to the remote server for this external line.'), 'class' => 'template_name'),
-	array( 'data' => '<input type="text" id="secret" name="secret" />')
+	array( 'data' => '<input type="text" class="confidential" id="secret" name="secret" />')
 	);
 $table->add_row(array( 'data' => ipbx_label('Server Address', 'The address of the server this external line will use to place calls.'), 'class' => 'template_name'),
 	array( 'data' => '<input type="text" id="server_address" name="server_address" />')

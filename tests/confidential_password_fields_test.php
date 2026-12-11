@@ -10,8 +10,9 @@
  * clase «confidential» (texto oculto hasta enfocar el campo o pasar el ratón), que
  * gui_textbox ya aplicaba a los campos cuyo nombre termina en «secret». Faltaban la
  * contraseña del buzón de voz y la de IMAP, los PIN de Clases de servicio y los campos de
- * contraseña escritos a mano en las páginas de colas, día/noche, listas de buzones,
- * grabaciones, rutas salientes y usuarios de Manager.
+ * contraseña o PIN escritos a mano en las páginas de colas, día/noche, listas de buzones,
+ * grabaciones, rutas salientes, usuarios de Manager, conferencias, DISA, conjuntos de PIN
+ * (un textarea) y teléfonos Digium.
  *
  * Esta prueba comprueba:
  *  (a) con la clase real gui_textbox de components.class.php: los campos de contraseña y PIN
@@ -20,8 +21,8 @@
  *      el botón de copiar sigue solo en los campos «secret»;
  *  (b) los módulos reales arman esos campos con gui_textbox (así los alcanza el criterio
  *      central);
- *  (c) en las páginas reales, cada campo de contraseña escrito a mano lleva la clase y sigue
- *      siendo type="text", y un campo normal de la misma página no la lleva.
+ *  (c) en las páginas reales, cada campo de contraseña o PIN escrito a mano lleva la clase y sigue
+ *      siendo el mismo elemento (type="text" o textarea), y un campo normal de la misma página no la lleva.
  *
  * Uso: php tests/confidential_password_fields_test.php   (termina con código 1 si hay algún FAIL)
  */
@@ -86,28 +87,38 @@ foreach ($sources as $file => $names) {
     }
 }
 
-/* (c) campo de contraseña => campo normal de la misma página */
+/* (c) campos de contraseña o PIN => campo normal de la misma página */
 $pages = array(
-    'queues/page.queues.php'         => array('password', 'name'),
-    'daynight/page.daynight.php'     => array('password', 'fc_description'),
-    'vmblast/page.vmblast.php'       => array('password', 'description'),
-    'recordings/page.recordings.php' => array('fcode_pass', 'rname'),
-    'core/page.routing.php'          => array('routepass', 'routename'),
-    'manager/page.manager.php'       => array('secret', 'name'),
+    'queues/page.queues.php'         => array(array('password'), 'name'),
+    'daynight/page.daynight.php'     => array(array('password'), 'fc_description'),
+    'vmblast/page.vmblast.php'       => array(array('password'), 'description'),
+    'recordings/page.recordings.php' => array(array('fcode_pass'), 'rname'),
+    'core/page.routing.php'          => array(array('routepass'), 'routename'),
+    'manager/page.manager.php'       => array(array('secret'), 'name'),
+    'conferences/page.conferences.php' => array(array('userpin', 'adminpin'), 'name'),
+    'disa/page.disa.php'             => array(array('pin'), 'displayname'),
+    'pinsets/page.pinsets.php'       => array(array('passwords'), 'description'),
+    'digium_phones/views/digium_phones_general_settings.php' => array(array('globalpin'), 'service_name'),
+    'digium_phones/views/digium_phones_phones.php'           => array(array('pin', 'login_password'), 'devicename'),
+    'digium_phones/views/digium_phones_externallines.php'    => array(array('secret'), 'authname'),
 );
 foreach ($pages as $file => $pair) {
-    list($secret, $normal) = $pair;
-    /* una etiqueta <input> puede llevar bloques <?php ... ?> dentro */
-    preg_match_all('/<input\b(?:<\?.*?\?>|[^>])*>/s', file_get_contents("$root/$file"), $m);
-    $found = array($secret => array(), $normal => array());
+    list($secrets, $normal) = $pair;
+    /* una etiqueta <input> o <textarea> puede llevar bloques <?php ... ?> dentro */
+    preg_match_all('/<(?:input|textarea)\b(?:<\?.*?\?>|[^>])*>/s', file_get_contents("$root/$file"), $m);
+    $found = array($normal => array());
+    foreach ($secrets as $secret) $found[$secret] = array();
     foreach ($m[0] as $tag) {
         $n = attr($tag, 'name');
         if (isset($found[$n])) $found[$n][] = $tag;
     }
-    check("$file has the '$secret' field", count($found[$secret]) > 0);
-    foreach ($found[$secret] as $tag) {
-        check("$file '$secret' is confidential", has_class($tag, 'confidential'), $tag);
-        check("$file '$secret' is still type=\"text\"", attr($tag, 'type') === 'text', $tag);
+    foreach ($secrets as $secret) {
+        check("$file has the '$secret' field", count($found[$secret]) > 0);
+        foreach ($found[$secret] as $tag) {
+            check("$file '$secret' is confidential", has_class($tag, 'confidential'), $tag);
+            $textarea = strncmp($tag, '<textarea', 9) === 0;
+            check("$file '$secret' keeps its element type", $textarea || attr($tag, 'type') === 'text', $tag);
+        }
     }
     check("$file has the '$normal' field", count($found[$normal]) > 0);
     foreach ($found[$normal] as $tag) {
