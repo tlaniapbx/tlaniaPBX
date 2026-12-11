@@ -711,8 +711,11 @@ function pjsipsettings_edit($pjsip_settings) {
     $save_to_admin = array(); // Usado solo por ALLOW_SIP_ANON por ahora
     $vd = new  sipsettings_validate();
 
-    $codecs = $pjsip_settings['codecs'];
+    $codecs = (isset($pjsip_settings['codecs']) && is_array($pjsip_settings['codecs'])) ? $pjsip_settings['codecs'] : array();
     $video_codecs = array(); // la página PJSIP no tiene lista de códecs de video
+    // La lista de códecs se guarda aparte, una fila por códec; si se queda entre los ajustes generales
+    // llega a la base de datos como un arreglo y el INSERT falla después del DELETE.
+    unset($pjsip_settings['codecs']);
 
     // TODO: aquí es donde se construirá la validación antes de guardar
     //
@@ -823,8 +826,6 @@ function pjsipsettings_edit($pjsip_settings) {
 
     /* si hubo errores de validación, se devolverán y no se procederá a guardar */
     if (count($vd->errors)) {
-        file_put_contents("/tmp/pjsip.log","hay errores\n",FILE_APPEND);
-        file_put_contents("/tmp/pjsip.log",print_r($vd->errors,1)."\n",FILE_APPEND);
         return $vd->errors;
     } else {
         $seq = 0;
@@ -836,25 +837,26 @@ function pjsipsettings_edit($pjsip_settings) {
             $save_settings[] = array($db->escapeSimple($key),$db->escapeSimple($val),$seq++,SIP_VIDEO_CODEC);
         }
 
-        file_put_contents("/tmp/pjsip.log","no hay errores\n",FILE_APPEND);
-        // TODO: normalmente no me gusta hacer delete/insert, pero de lo contrario habría que hacer un update por cada
-        //       configuración individual y luego un insert si no había nada que actualizar. Así es más limpio
-        //       esta vez.
-        //
-        sql("DELETE FROM `pjsipsettings` WHERE 1");
-        $compiled = $db->prepare('INSERT INTO `pjsipsettings` (`keyword`, `data`, `seq`, `type`) VALUES (?,?,?,?)');
-        $result = $db->executeMultiple($compiled,$save_settings);
-        if(DB::IsError($result)) {
+        // Se borra y se vuelve a insertar todo dentro de una transacción: si la escritura falla, los
+        // ajustes anteriores se conservan.
+        sql("START TRANSACTION");
+        try {
+            sql("DELETE FROM `pjsipsettings` WHERE 1");
+            $compiled = $db->prepare('INSERT INTO `pjsipsettings` (`keyword`, `data`, `seq`, `type`) VALUES (?,?,?,?)');
+            $result = $db->executeMultiple($compiled,$save_settings);
+            if (!DB::IsError($result) && !empty($save_to_admin)) {
+                $compiled = $db->prepare("REPLACE INTO `admin` (`variable`, `value`) VALUES (?,?)");
+                $result = $db->executeMultiple($compiled,$save_to_admin);
+            }
+        } catch (Throwable $e) {
+            sql("ROLLBACK");
+            throw $e;
+        }
+        if (DB::IsError($result)) {
+            sql("ROLLBACK");
             die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to pjsipsettings table');
         }
-
-        if (!empty($save_to_admin)) {
-            $compiled = $db->prepare("REPLACE INTO `admin` (`variable`, `value`) VALUES (?,?)");
-            $result = $db->executeMultiple($compiled,$save_to_admin);
-            if(DB::IsError($result)) {
-                die_tlaniapbx($result->getDebugInfo()."<br><br>".'error adding to pjsipsettings table');
-            }
-        }
+        sql("COMMIT");
 
         return true;
     }
