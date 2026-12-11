@@ -139,8 +139,10 @@ a.info:link, a.info:hover {
   margin-top:22px;
   _border:1px solid #AED0EA;
   box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
-  background-color:#f4ecfc;
-  color:#2779AA;
+  /* UI-3: antes #2779AA sobre lila #f4ecfc (4.15:1); ahora el texto y la superficie opaca del tema (tlania y
+     tlania3), con respaldo legible sin el tema (#17212B sobre blanco, 16:1) */
+  background-color:var(--tl-surface, #ffffff);
+  color:var(--tl-text, #17212B);
   text-align:justify;
   font-size:15px;
   font-weight:normal;
@@ -1030,6 +1032,12 @@ table.table {
 
 table.table.notfixed {
   table-layout: auto !important;
+}
+
+/* UI-2: Bulma pinta «strong» en gris oscuro (#363636); dentro de un encabezado (<th><strong>…</strong></th>, como en
+   Configuración de extensiones) debe tomar el color de la celda, que el tema pone en blanco sobre verde. */
+thead th strong {
+  color: inherit;
 }
 
 .ui-corner-all { border-radius:5px; }
