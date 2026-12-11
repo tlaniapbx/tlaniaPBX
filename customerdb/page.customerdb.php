@@ -324,7 +324,7 @@ echo "<tr><td>\n";
 echo "<a href=\"#\" class=\"info\">".__("Password")."\n";
 echo "<span>".__("Password for device")."</span></a>\n";
 echo "</td><td>\n";
-echo "<input name=\"password\" value=\"".$esc($password)."\" tabindex=".++$tabindex.">\n";
+echo "<input name=\"password\" class=\"confidential\" value=\"".$esc($password)."\" tabindex=".++$tabindex.">\n";
 echo "</td></tr>\n";
 
 ?>
