@@ -295,9 +295,12 @@ function dahdiconfig_get_unused_fxs_channels($current_device='') {
 function _dahdiconfig_gsort($a, $b) {
 	$gn_a = substr($a,1);
 	$gn_b = substr($b,1);
-	// PHP 8 depreca los retornos bool de los callbacks de sort; mismo orden.
+	// PHP 8 depreca los retornos bool de los callbacks de sort.
+	// Dentro de un mismo grupo va primero g (ascendente), luego G, r y R: una troncal nueva no marca
+	// ninguna opción y el navegador toma la primera, que debe ser el grupo ascendente (DAHDI-07).
 	if ($gn_a == $gn_b) {
-		return $b <=> $a;
+		$rank = array('g' => 0, 'G' => 1, 'r' => 2, 'R' => 3);
+		return ($rank[$a[0]] ?? 4) <=> ($rank[$b[0]] ?? 4);
 	} else {
 		return $gn_a <=> $gn_b;
 	}
