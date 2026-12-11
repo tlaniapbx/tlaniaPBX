@@ -71,3 +71,41 @@ $check = $db->query($sql);
 if (DB::IsError($check)) {
 	die_tlaniapbx("Can not create ttsprompts_config table: ".$check->getMessage());
 }
+
+// Ajustes del motor local en la tabla de ajustes del marco: el marco llena $amp_conf desde esa tabla (no desde
+// /etc/amportal.conf), así que solo así el administrador puede cambiarlos, en «Configuración avanzada». Un ajuste
+// que ya existe conserva su valor; el marco los quita al desinstalar el módulo (remove_module_settings).
+if (!function_exists('ttsprompts_setting_defaults')) {
+	require_once __DIR__.'/lib/audio.php';
+}
+$ttsprompts_defaults = ttsprompts_setting_defaults();
+$ttsprompts_settings = array(
+	'TTSPROMPTS_PIPER_BIN' => array(CONF_TYPE_TEXT, '', 'Piper program',
+		'Full path of the Piper program used by the local engine of Synthesized Voice Messages.'),
+	'TTSPROMPTS_PIPER_VOICES' => array(CONF_TYPE_DIR, '', 'Piper voices directory',
+		'Directory with the Piper voices (.onnx files and their .onnx.json) offered by Synthesized Voice Messages.'),
+	'TTSPROMPTS_SOX_BIN' => array(CONF_TYPE_TEXT, '', 'sox program',
+		'Full path of the sox program that converts the synthesized audio to the formats Asterisk plays.'),
+	'TTSPROMPTS_TIMEOUT' => array(CONF_TYPE_INT, '1,3600', 'Synthesis time limit',
+		'Maximum seconds that generating one message may take (voice engine and each conversion) before it is stopped.'),
+);
+$tlaniapbx_conf =& tlaniapbx_conf::create();
+$sortorder = 10;
+foreach ($ttsprompts_settings as $keyword => $s) {
+	$set = array();
+	$set['value'] = $ttsprompts_defaults[$keyword];
+	$set['defaultval'] =& $set['value'];
+	$set['options'] = $s[1];
+	$set['readonly'] = 0;
+	$set['hidden'] = 0;
+	$set['level'] = 3;
+	$set['module'] = 'ttsprompts';
+	$set['category'] = 'Synthesized Voice Messages';
+	$set['emptyok'] = 0;
+	$set['sortorder'] = $sortorder;
+	$set['name'] = $s[2];
+	$set['description'] = $s[3];
+	$set['type'] = $s[0];
+	$tlaniapbx_conf->define_conf_setting($keyword, $set, true);
+	$sortorder += 10;
+}

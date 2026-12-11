@@ -516,6 +516,8 @@ if ($legacyRows) {
 <?php } ?>
 	<tr><td><?php echo $h(__("Audio converter")); ?></td><td><code><?php echo $h($settings['sox_bin']); ?></code> <?php echo $h(is_executable($settings['sox_bin']) ? __("found") : __("not found")); ?></td></tr>
 </table>
+<p><small><?php echo sprintf($h(__("The Piper program, its voices directory, the sox program and the time limit are changed in %s, section \"%s\".")),
+	'<a href="config.php?display=advancedsettings">'.$h(__("Advanced Settings")).'</a>', $h(__("Synthesized Voice Messages"))); ?></small></p>
 
 <script>
 function checkTtsPrompt(theForm) {

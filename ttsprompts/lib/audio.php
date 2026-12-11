@@ -40,7 +40,20 @@ if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 define('TTSPROMPTS_MAX_CHARS', 2000);
 
-/* Ajustes del módulo: claves de $amp_conf (amportal.conf) con sus valores predeterminados. */
+/* Valores predeterminados de los ajustes del motor local que install.php registra en la tabla de ajustes del marco
+   («Configuración avanzada», categoría «Mensajes de voz sintetizada»). */
+function ttsprompts_setting_defaults()
+{
+	return array(
+		'TTSPROMPTS_PIPER_BIN'    => '/usr/lib/tlania-piper/bin/piper',
+		'TTSPROMPTS_PIPER_VOICES' => '/usr/share/tlania/piper-voices',
+		'TTSPROMPTS_SOX_BIN'      => '/usr/bin/sox',
+		'TTSPROMPTS_TIMEOUT'      => 120,
+	);
+}
+
+/* Ajustes del módulo: claves de $amp_conf con sus valores predeterminados. El marco llena $amp_conf desde su tabla
+   de ajustes, no desde /etc/amportal.conf: una clave que no esté registrada ahí no llega aquí. */
 function ttsprompts_settings()
 {
 	global $amp_conf;
@@ -48,11 +61,12 @@ function ttsprompts_settings()
 	$get = function ($key, $default) use ($conf) {
 		return isset($conf[$key]) && (string)$conf[$key] !== '' ? (string)$conf[$key] : $default;
 	};
+	$d = ttsprompts_setting_defaults();
 	return array(
-		'piper_bin'    => $get('TTSPROMPTS_PIPER_BIN', '/usr/lib/tlania-piper/bin/piper'),
-		'piper_voices' => $get('TTSPROMPTS_PIPER_VOICES', '/usr/share/tlania/piper-voices'),
-		'sox_bin'      => $get('TTSPROMPTS_SOX_BIN', '/usr/bin/sox'),
-		'timeout'      => max(1, (int)$get('TTSPROMPTS_TIMEOUT', '120')),
+		'piper_bin'    => $get('TTSPROMPTS_PIPER_BIN', $d['TTSPROMPTS_PIPER_BIN']),
+		'piper_voices' => $get('TTSPROMPTS_PIPER_VOICES', $d['TTSPROMPTS_PIPER_VOICES']),
+		'sox_bin'      => $get('TTSPROMPTS_SOX_BIN', $d['TTSPROMPTS_SOX_BIN']),
+		'timeout'      => max(1, (int)$get('TTSPROMPTS_TIMEOUT', (string)$d['TTSPROMPTS_TIMEOUT'])),
 		'sounds_dir'   => rtrim($get('ASTDATADIR', '/var/lib/asterisk'), '/').'/sounds',
 		'tmp_dir'      => rtrim($get('ASTSPOOLDIR', '/var/spool/asterisk'), '/').'/tmp',
 		'group'        => $get('AMPASTERISKGROUP', ''),

@@ -178,10 +178,7 @@ function ttsprompts_clean_description($description)
 function ttsprompts_display_name($description, $exceptRid)
 {
 	global $db;
-	$cut = function ($s, $n) {
-		return function_exists('mb_substr') ? mb_substr($s, 0, $n, 'UTF-8') : substr($s, 0, $n);
-	};
-	$base = $cut($description, 50);
+	$base = ttsprompts_display_base($description);
 	$name = $base;
 	for ($i = 2; $i < 1000; $i++) {
 		$taken = ttsprompts_db_check($db->getOne('SELECT COUNT(*) FROM recordings WHERE displayname = ? AND id <> ?', array($name, (int)$exceptRid)));
@@ -189,9 +186,90 @@ function ttsprompts_display_name($description, $exceptRid)
 			return $name;
 		}
 		$suffix = ' ('.$i.')';
-		$name = $cut($base, 50 - strlen($suffix)).$suffix;
+		$name = ttsprompts_cut($base, 50 - strlen($suffix)).$suffix;
 	}
 	return $name;
+}
+
+/*
+ * Vuelve a nombrar las grabaciones de los mensajes para que cada una lleve la descripción del mensaje de id menor
+ * que la usa, sin sufijo «(n)» cuando ese nombre está libre. Revisa las grabaciones $rids (las que acaban de
+ * cambiar de dueño) y las que llevan un sufijo que pudo quedar de más. Las grabaciones que no son de un mensaje
+ * nunca se renombran. Es solo cosmético: si la base de datos falla aquí, el mensaje ya quedó guardado y el nombre
+ * se corrige en el siguiente guardado.
+ */
+function ttsprompts_sync_recording_names(array $rids)
+{
+	global $db;
+	if (!function_exists('recordings_get') || !function_exists('recordings_update')) {
+		return;
+	}
+	try {
+		$rows = ttsprompts_db_check($db->getAll('SELECT recording_id, description FROM ttsprompts WHERE recording_id > 0 ORDER BY id', array(), DB_FETCHMODE_ASSOC));
+		$wanted = array();   // id de la grabación => descripción del mensaje de id menor, en ese orden
+		foreach (is_array($rows) ? $rows : array() as $row) {
+			if (!isset($wanted[(int)$row['recording_id']])) {
+				$wanted[(int)$row['recording_id']] = (string)$row['description'];
+			}
+		}
+		$rids = array_map('intval', $rids);
+		$current = array();
+		foreach ($wanted as $rid => $description) {
+			$rec = recordings_get($rid);
+			if (!$rec) {
+				continue;
+			}
+			$base = ttsprompts_display_base($description);
+			// «<inicio de la descripción> (n)»: sufijo puesto por un choque que quizá ya no existe
+			$suffixed = preg_match('/^(.+) \(\d+\)$/su', (string)$rec['displayname'], $m) === 1 && strpos($base, $m[1]) === 0;
+			if (in_array($rid, $rids, true) || ($rec['displayname'] !== $base && $suffixed)) {
+				$current[$rid] = $rec;
+			}
+		}
+		// primero cada grabación toma su nombre sin sufijo si está libre (otra puede liberarlo en la misma
+		// vuelta), después las que siguen chocando toman el primer sufijo libre
+		for ($pass = 0, $changed = true; $changed && $pass <= count($current); $pass++) {
+			$changed = false;
+			foreach ($current as $rid => $rec) {
+				$base = ttsprompts_display_base($wanted[$rid]);
+				if ($rec['displayname'] !== $base && ttsprompts_display_name($wanted[$rid], $rid) === $base) {
+					$current[$rid] = ttsprompts_rename_recording($rec, $base);
+					$changed = true;
+				}
+			}
+		}
+		foreach ($current as $rid => $rec) {
+			$name = ttsprompts_display_name($wanted[$rid], $rid);
+			if ($rec['displayname'] !== $name) {
+				ttsprompts_rename_recording($rec, $name);
+			}
+		}
+	} catch (TtsPromptsError $e) {
+		// cosmético: el mensaje ya está guardado
+	}
+}
+
+function ttsprompts_cut($s, $n)
+{
+	return function_exists('mb_substr') ? mb_substr($s, 0, $n, 'UTF-8') : substr($s, 0, $n);
+}
+
+/* Nombre sin sufijo que corresponde a una descripción: sus primeros 50 caracteres. */
+function ttsprompts_display_base($description)
+{
+	return ttsprompts_cut((string)$description, 50);
+}
+
+/* Cambia solo el nombre para mostrar de una grabación; conserva descripción, archivos y código de función. */
+function ttsprompts_rename_recording(array $rec, $name)
+{
+	$files = array();
+	foreach (explode('&', (string)$rec['filename']) as $i => $f) {
+		$files['sysrec'.$i] = $f;
+	}
+	recordings_update((int)$rec['id'], $name, (string)$rec['description'], $files, (int)$rec['fcode'], (string)$rec['fcode_pass']);
+	$rec['displayname'] = $name;
+	return $rec;
 }
 
 /* ---------------------------------------------------------------- guardar y eliminar */
@@ -325,6 +403,7 @@ function ttsprompts_save_locked($old, $description, TtsPromptsEngine $engine, $v
 	if ($old) {
 		ttsprompts_release((int)$old['recording_id'], ttsprompts_base_name($old['cache_key']), $rid, $base, $settings);
 	}
+	ttsprompts_sync_recording_names($old ? array((int)$old['recording_id'], $rid) : array($rid));
 	return $id;
 }
 
@@ -355,6 +434,7 @@ function ttsprompts_delete($id)
 	try {
 		ttsprompts_db_check($db->query('DELETE FROM ttsprompts WHERE id = ?', array((int)$row['id'])));
 		ttsprompts_release((int)$row['recording_id'], ttsprompts_base_name($row['cache_key']), 0, '', $settings);
+		ttsprompts_sync_recording_names(array((int)$row['recording_id']));
 	} finally {
 		ttsprompts_unlock($lock);
 	}
