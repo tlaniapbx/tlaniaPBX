@@ -4,7 +4,7 @@
  * https://github.com/tlaniapbx
  * Based on Issabel 5
  *
- * Modified by Tlania: the write disclaimer warns that the tlania-dahdi package (DKMS) is needed.
+ * Modified by Tlania: the write disclaimer warns that the tlania-dahdi package (DKMS) is needed; the write dialog focuses Disable.
  * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  *
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
@@ -257,6 +257,8 @@ foreach($dahdi_cards->get_spans() as $key=>$span) {
 $(function(){
 
     ipbx.msg.framework.pagereload = "<?php echo __("This will reload the page")?>";
+    // título de las ventanas «Modificar» de assets/js/main.js (DAHDI-08)
+    ipbx.msg.framework.dahdisavechanges = <?php echo json_encode(__('Do you want to save the changes?'))?>;
 
     $('.modules-sortable').sortable();
     <?php
@@ -270,6 +272,8 @@ Swal.fire({
   showCancelButton: false,
   confirmButtonText: '<?php echo _dgettext('amp','Enable')?>',
   denyButtonText: '<?php echo _dgettext('amp','Disable')?>',
+  // el foco va a «Deshabilitar»: un Enter no reemplaza la configuración de fábrica (DAHDI-06)
+  focusDeny: true,
   customClass: 'swal-wide',
 }).then((result) => {
   if (result.isConfirmed) {

@@ -248,8 +248,6 @@ CREATE TABLE `outbound_route_trunks` (
 PRIMARY KEY (`route_id`,`trunk_id`,`seq`)
 ) DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO `outbound_route_trunks` VALUES("1","1","0");
-
 CREATE TABLE `outbound_routes` (
 `route_id` INTEGER PRIMARY KEY AUTO_INCREMENT NOT NULL,
 `name` varchar(40) ,
