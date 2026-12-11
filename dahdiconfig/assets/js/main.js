@@ -4,7 +4,7 @@ function dahdi_modal_settings(type,id) {
         if(type=='analog') {
             if(id=='fxo') {
                 Swal.fire({
-                    title: 'Do you want to save the changes?',
+                    title: ipbx.msg.framework.dahdisavechanges,
                     html: $('#analog-settings-fxo').html(),
                     showDenyButton: true,
                     showCancelButton: false,
@@ -20,7 +20,7 @@ function dahdi_modal_settings(type,id) {
                 });
             } else {
                 Swal.fire({
-                    title: 'Do you want to save the changes?',
+                    title: ipbx.msg.framework.dahdisavechanges,
                     html: $('#analog-settings-fxs').html(),
                     showDenyButton: true,
                     showCancelButton: false,
@@ -38,7 +38,7 @@ function dahdi_modal_settings(type,id) {
         } else {
              // digital
             Swal.fire({
-                title: 'Do you want to save the changes?',
+                title: ipbx.msg.framework.dahdisavechanges,
                 html: $('#'+type+'-settings-'+id).html(),
                 showDenyButton: true,
                 showCancelButton: false,

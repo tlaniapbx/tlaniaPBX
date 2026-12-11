@@ -1938,3 +1938,7 @@ msgstr ""
 #: views/dahdi_modules_settings.php:26
 msgid "Not a known DAHDi driver: only root can enable it in /etc/dahdi/modules"
 msgstr ""
+
+#: page.dahdi.php:261
+msgid "Do you want to save the changes?"
+msgstr ""

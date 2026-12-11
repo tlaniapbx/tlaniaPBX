@@ -1,4 +1,4 @@
-<h2><?php echo sprintf(__('Analog %s'),(($analog_type == 'fxo')?'FXO':'FXS'))?> Ports</h2>
+<h2><?php echo sprintf(__('Analog %s Ports'),(($analog_type == 'fxo')?'FXO':'FXS'))?></h2>
 <hr />
 <form id="dahdi_editanalog_<?php echo $analog_type?>" action="config.php?quietmode=1&amp;handler=file&amp;module=dahdiconfig&amp;file=ajax.html.php&amp;type=analog&amp;ports=<?php echo $analog_type?>" method="post">
 <div id="editanalog_options_container">

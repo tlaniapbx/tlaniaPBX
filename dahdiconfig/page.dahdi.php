@@ -257,6 +257,8 @@ foreach($dahdi_cards->get_spans() as $key=>$span) {
 $(function(){
 
     ipbx.msg.framework.pagereload = "<?php echo __("This will reload the page")?>";
+    // título de las ventanas «Modificar» de assets/js/main.js (DAHDI-08)
+    ipbx.msg.framework.dahdisavechanges = <?php echo json_encode(__('Do you want to save the changes?'))?>;
 
     $('.modules-sortable').sortable();
     <?php

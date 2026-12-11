@@ -105,12 +105,12 @@ msgstr "Análogo %s"
 #: views/dahdi_analog_signalling_form.php:1
 #, php-format
 msgid "Analog %s Ports"
-msgstr "Puertos %s Análogos"
+msgstr "Puertos %s analógicos"
 
 #: functions.inc.php:312
 #, php-format
 msgid "Analog Channel %s"
-msgstr "Canales %s Análogos"
+msgstr "Canal analógico %s"
 
 #: views/dahdi_analog_hardware.php:1
 msgid "Analog Hardware"
@@ -2070,3 +2070,7 @@ msgstr "Ejecutar Wanpipe en modo DAHDI/DIGIUM"
 
 msgid "T1/Mode"
 msgstr "T1/Modo"
+
+#: page.dahdi.php:261
+msgid "Do you want to save the changes?"
+msgstr "¿Desea guardar los cambios?"
