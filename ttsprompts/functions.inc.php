@@ -549,6 +549,20 @@ function ttsprompts_error_message(TtsPromptsError $e)
 			return __("Already imported");
 		case 'import_none':
 			return __("Select at least one message to import.");
+		case 'not_imported':
+			return __("This message was not imported from the previous module.");
+		case 'legacy_missing':
+			return __("The message of the previous module no longer exists.");
+		case 'repoint_active':
+			return __("The destinations of this message were already re-pointed. Undo it first.");
+		case 'repoint_new_in_use':
+			return __("The new message is already used as a destination. Change those destinations by hand.");
+		case 'repoint_nothing':
+			return __("Nothing points to the message of the previous module that can be re-pointed automatically.");
+		case 'undo_none':
+			return __("There is no re-pointing to undo for this message.");
+		case 'undo_conflict':
+			return __("Something else now points to the new message, so the re-pointing cannot be undone automatically. Change those destinations by hand.");
 		case 'busy':
 			return __("Another message is being saved right now. Try again in a moment.");
 		case 'recordings_unavailable':

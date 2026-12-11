@@ -131,3 +131,150 @@ function ttsprompts_import_legacy(array $legacyIds, $engineId, $voice)
 	}
 	return $results;
 }
+
+/* ---------------------------------------------------------------- reapuntar destinos */
+
+/* Módulos que saben reapuntar (tienen <módulo>_check_destinations y <módulo>_change_destination), sin el módulo
+   anterior. Incluye la clave framework porque framework_change_destination() la quita del arreglo: si no
+   estuviera, quitaría el primer módulo. */
+function ttsprompts_repoint_modules()
+{
+	global $active_modules;
+	$hash = array('framework' => array());
+	foreach (array_keys(is_array($active_modules) ? $active_modules : array()) as $mod) {
+		if ($mod !== 'framework' && $mod !== 'tts' && function_exists($mod.'_check_destinations') && function_exists($mod.'_change_destination')) {
+			$hash[$mod] = $active_modules[$mod];
+		}
+	}
+	return $hash;
+}
+
+/* Quién apunta a $dest, según el registro de destinos del marco: module, description, edit_url y auto (se puede
+   reapuntar solo; si no, hay que cambiarlo a mano). Solo lectura. */
+function ttsprompts_dest_usage($dest)
+{
+	if (!function_exists('framework_check_destination_usage')) {
+		return array();
+	}
+	$auto = ttsprompts_repoint_modules();
+	$out = array();
+	foreach (framework_check_destination_usage(array((string)$dest)) as $mod => $items) {
+		foreach ((array)$items as $item) {
+			$out[] = array(
+				'module' => (string)$mod,
+				'description' => isset($item['description']) ? (string)$item['description'] : '',
+				'edit_url' => isset($item['edit_url']) ? (string)$item['edit_url'] : '',
+				'auto' => $mod !== 'framework' && isset($auto[$mod]),
+			);
+		}
+	}
+	return $out;
+}
+
+function ttsprompts_legacy_usage($ttsId)
+{
+	return ttsprompts_dest_usage(ttsprompts_legacy_dest($ttsId));
+}
+
+function ttsprompts_usage_signature($usage)
+{
+	return $usage['module']."\n".$usage['description']."\n".$usage['edit_url'];
+}
+
+/* Fila de un mensaje importado; lanza not_found o not_imported. */
+function ttsprompts_imported_row($promptId)
+{
+	global $db;
+	if (!ctype_digit((string)$promptId)) {
+		throw new TtsPromptsError('not_found', (string)$promptId);
+	}
+	$row = ttsprompts_db_check($db->getRow('SELECT id, legacy_tts_id, legacy_repoint FROM ttsprompts WHERE id = ?', array((int)$promptId), DB_FETCHMODE_ASSOC));
+	if (!is_array($row) || !$row) {
+		throw new TtsPromptsError('not_found', (string)$promptId);
+	}
+	if ($row['legacy_tts_id'] === null || $row['legacy_tts_id'] === '') {
+		throw new TtsPromptsError('not_imported');
+	}
+	return $row;
+}
+
+/*
+ * Reapunta al mensaje importado $promptId lo que apunta a su mensaje viejo. Se niega si ya está reapuntado, si el
+ * mensaje viejo ya no existe, si el mensaje nuevo ya se usa como destino (así «Deshacer» sabe que todo lo que
+ * apunta al nuevo vino de aquí) o si no hay nada que se pueda reapuntar solo. Devuelve array('moved', 'manual').
+ */
+function ttsprompts_repoint($promptId)
+{
+	global $db;
+	$lock = ttsprompts_lock(ttsprompts_settings());
+	try {
+		$row = ttsprompts_imported_row($promptId);
+		if ((string)$row['legacy_repoint'] !== '') {
+			throw new TtsPromptsError('repoint_active');
+		}
+		if (!ttsprompts_legacy_get($row['legacy_tts_id'])) {
+			throw new TtsPromptsError('legacy_missing');
+		}
+		$old = ttsprompts_legacy_dest($row['legacy_tts_id']);
+		$new = 'app-ttsprompts,'.(int)$row['id'].',1';
+		if (ttsprompts_dest_usage($new)) {
+			throw new TtsPromptsError('repoint_new_in_use');
+		}
+		$moved = $manual = array();
+		foreach (ttsprompts_legacy_usage($row['legacy_tts_id']) as $usage) {
+			if ($usage['auto']) {
+				$moved[] = $usage;
+			} else {
+				$manual[] = $usage;
+			}
+		}
+		if (!$moved) {
+			throw new TtsPromptsError('repoint_nothing');
+		}
+		// primero el registro: si el cambio queda a medias, «Deshacer» todavía puede regresarlo
+		$state = json_encode(array('old' => $old, 'new' => $new, 'moved' => $moved));
+		ttsprompts_db_check($db->query('UPDATE ttsprompts SET legacy_repoint = ? WHERE id = ?', array($state, (int)$row['id'])));
+		framework_change_destination($old, $new, ttsprompts_repoint_modules());
+	} finally {
+		ttsprompts_unlock($lock);
+	}
+	return array('moved' => $moved, 'manual' => $manual);
+}
+
+/* Lo que se movió al reapuntar el mensaje de la fila $row (vacío si no está reapuntado). */
+function ttsprompts_repoint_state($row)
+{
+	$state = json_decode((string)$row['legacy_repoint'], true);
+	return is_array($state) && isset($state['moved']) && is_array($state['moved']) ? $state['moved'] : array();
+}
+
+/*
+ * Deshace ttsprompts_repoint(): lo que apunta al mensaje nuevo vuelve al mensaje viejo. Se niega si algo que no se
+ * movió al reapuntar apunta ahora al mensaje nuevo (se regresaría también) o si el mensaje viejo ya no existe.
+ */
+function ttsprompts_repoint_undo($promptId)
+{
+	global $db;
+	$lock = ttsprompts_lock(ttsprompts_settings());
+	try {
+		$row = ttsprompts_imported_row($promptId);
+		if ((string)$row['legacy_repoint'] === '') {
+			throw new TtsPromptsError('undo_none');
+		}
+		if (!ttsprompts_legacy_get($row['legacy_tts_id'])) {
+			throw new TtsPromptsError('legacy_missing');
+		}
+		$old = ttsprompts_legacy_dest($row['legacy_tts_id']);
+		$new = 'app-ttsprompts,'.(int)$row['id'].',1';
+		$moved = array_map('ttsprompts_usage_signature', ttsprompts_repoint_state($row));
+		foreach (ttsprompts_dest_usage($new) as $usage) {
+			if (!$usage['auto'] || !in_array(ttsprompts_usage_signature($usage), $moved, true)) {
+				throw new TtsPromptsError('undo_conflict');
+			}
+		}
+		framework_change_destination($new, $old, ttsprompts_repoint_modules());
+		ttsprompts_db_check($db->query('UPDATE ttsprompts SET legacy_repoint = NULL WHERE id = ?', array((int)$row['id'])));
+	} finally {
+		ttsprompts_unlock($lock);
+	}
+}

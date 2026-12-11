@@ -308,6 +308,12 @@ msgstr ""
 msgid "Already imported"
 msgstr ""
 
+msgid "Calls keep going to the message of the previous module until the destinations that point to it are changed. «Re-point destinations» changes them to the new message and «Undo» puts them back. After either one, press «Apply Changes»."
+msgstr ""
+
+msgid "Change it by hand"
+msgstr ""
+
 msgid "Each selected message is generated again with the engine and voice you choose and saved as a new synthesized voice message, with the same destination after playback. The previous module, its messages and the destinations that point to them are not changed nor deleted."
 msgstr ""
 
@@ -329,13 +335,46 @@ msgstr ""
 msgid "Imported message %s"
 msgstr ""
 
+msgid "Nothing points to the message of the previous module."
+msgstr ""
+
+msgid "Nothing points to the message of the previous module that can be re-pointed automatically."
+msgstr ""
+
 msgid "Open the new message"
 msgstr ""
 
 msgid "Previous engine"
 msgstr ""
 
+msgid "Re-point destinations"
+msgstr ""
+
+msgid "Re-pointed to the new message:"
+msgstr ""
+
 msgid "Select at least one message to import."
+msgstr ""
+
+msgid "Something else now points to the new message, so the re-pointing cannot be undone automatically. Change those destinations by hand."
+msgstr ""
+
+msgid "Still pointing to the message of the previous module:"
+msgstr ""
+
+msgid "The destinations now point to the new message."
+msgstr ""
+
+msgid "The destinations of this message were already re-pointed. Undo it first."
+msgstr ""
+
+msgid "The destinations point again to the message of the previous module."
+msgstr ""
+
+msgid "The message of the previous module no longer exists."
+msgstr ""
+
+msgid "The new message is already used as a destination. Change those destinations by hand."
 msgstr ""
 
 msgid "The previous Text to Speech module has %s messages."
@@ -344,3 +383,11 @@ msgstr ""
 msgid "There are no messages from the previous module."
 msgstr ""
 
+msgid "There is no re-pointing to undo for this message."
+msgstr ""
+
+msgid "This message was not imported from the previous module."
+msgstr ""
+
+msgid "Undo"
+msgstr ""

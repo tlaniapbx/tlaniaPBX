@@ -33,7 +33,8 @@
  * en esos ajustes o cuando el formulario tiene elegido ElevenLabs, y nunca sin clave.
  *
  * Con view=import muestra «Importar mensajes del módulo anterior» (solo si la tabla del módulo tts tiene mensajes):
- * importar los elegidos con el motor y la voz que se elijan. Ninguna acción escribe en las tablas del módulo anterior.
+ * importar los elegidos con el motor y la voz que se elijan, y por cada mensaje importado quién apunta todavía al
+ * mensaje viejo, con «Reapuntar destinos» y «Deshacer». Ninguna acción escribe en las tablas del módulo anterior.
  */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
@@ -113,6 +114,25 @@ switch ($action) {
 			if (in_array('imported', array_column($import_results, 'status'), true)) {
 				needreload();
 			}
+		}
+		break;
+	case 'repoint':
+	case 'repoint_undo':
+		$view = 'import';
+		try {
+			if ($action === 'repoint') {
+				ttsprompts_repoint($prompt_id);
+			} else {
+				ttsprompts_repoint_undo($prompt_id);
+			}
+			needreload();
+			$_SESSION['msg'] = base64_encode($action === 'repoint' ? __("The destinations now point to the new message.") : __("The destinations point again to the message of the previous module."));
+			$_SESSION['msgtype'] = 'success';
+			$_SESSION['msgtstamp'] = time();
+			$_REQUEST['view'] = 'import';
+			redirect_standard('view');
+		} catch (TtsPromptsError $e) {
+			$error = $e;
 		}
 		break;
 	case 'delete':
@@ -231,6 +251,17 @@ if ($view === 'import') {
 		$s = (string)$s;
 		return function_exists('mb_strlen') && mb_strlen($s, 'UTF-8') > $n ? mb_substr($s, 0, $n, 'UTF-8').'…' : $s;
 	};
+	$usageList = function ($list) use ($h) {
+		echo "<ul>";
+		foreach ($list as $u) {
+			echo "<li>".($u['edit_url'] !== '' ? "<a href=\"".$h($u['edit_url'])."\">".$h($u['description'])."</a>" : $h($u['description']));
+			if (!$u['auto']) {
+				echo " — <strong>".$h(__("Change it by hand"))."</strong>";
+			}
+			echo "</li>";
+		}
+		echo "</ul>";
+	};
 ?>
 <div class='content'>
 <div class='is-flex'><h2><?php echo $h(__("Import messages from the previous module")); ?></h2></div>
@@ -302,6 +333,36 @@ if ($view === 'import') {
 	<button type="submit" class="button is-small is-rounded" name="action" value="import"><?php echo $h(__("Import selected")); ?></button>
 </form>
 <?php
+	}
+	if ($imported) {
+?>
+<h5><?php echo $h(__("Re-point destinations")); ?></h5>
+<p><?php echo $h(__("Calls keep going to the message of the previous module until the destinations that point to it are changed. «Re-point destinations» changes them to the new message and «Undo» puts them back. After either one, press «Apply Changes».")); ?></p>
+<?php
+		foreach ($imported as $lid => $irow) {
+			$moved = ttsprompts_repoint_state($irow);
+			$usage = ttsprompts_legacy_get($lid) ? ttsprompts_legacy_usage($lid) : null;
+			echo "<div class='box' id='ttsprompts-repoint-".(int)$irow['id']."'><p><strong>".$h($irow['description'])."</strong> <code>".$h(ttsprompts_legacy_dest($lid))."</code> → <code>".$h('app-ttsprompts,'.(int)$irow['id'].',1')."</code></p>";
+			if ($usage === null) {
+				echo "<p>".$h(__("The message of the previous module no longer exists."))."</p>";
+			} elseif ($usage) {
+				echo "<p>".$h(__("Still pointing to the message of the previous module:"))."</p>";
+				$usageList($usage);
+			} else {
+				echo "<p>".$h(__("Nothing points to the message of the previous module."))."</p>";
+			}
+			if ($moved) {
+				echo "<p>".$h(__("Re-pointed to the new message:"))."</p>";
+				$usageList($moved);
+			}
+			echo "<form method=\"post\"><input type=\"hidden\" name=\"view\" value=\"import\"><input type=\"hidden\" name=\"ttsprompt_id\" value=\"".(int)$irow['id']."\">";
+			if ($moved) {
+				echo "<button type=\"submit\" class=\"button is-small is-rounded\" name=\"action\" value=\"repoint_undo\">".$h(__("Undo"))."</button>";
+			} elseif ($usage && in_array(true, array_column($usage, 'auto'), true)) {
+				echo "<button type=\"submit\" class=\"button is-small is-rounded\" name=\"action\" value=\"repoint\">".$h(__("Re-point destinations"))."</button>";
+			}
+			echo "</form></div>";
+		}
 	}
 ?>
 <script>
