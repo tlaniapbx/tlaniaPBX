@@ -1,0 +1,46 @@
+#!/usr/bin/python3 -I
+# Tlania PBX
+# Open Source IP Telephony and Unified Communications
+# https://github.com/tlaniapbx
+# Based on Issabel 5
+#
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# /usr/lib/tlania-piper/bin/piper: ejecuta la línea de comandos de Piper (piper_tts.__main__) con su
+# copia privada en /usr/lib/tlania-piper/lib, nunca con la ruta de Python del sistema. Uso, igual que
+# el programa «piper» de Piper:  echo 'texto' | piper -m <voz.onnx> -f <salida.wav>
+#  - python3 -I: sin PYTHONPATH, sin el directorio del usuario ni el directorio actual en la ruta.
+#  - Sin archivos .pyc: el directorio es de root y el módulo ejecuta Piper como asterisk; si root lo
+#    ejecutara, no dejaría __pycache__ fuera de los archivos del paquete.
+#  - python3-onnxruntime 1.21 de Debian imprime en stderr unas 560 líneas «Schema error: Trying to
+#    register schema ... already registered» al crear la sesión, sin efecto en la síntesis. El
+#    descriptor 2 del proceso se dirige a /dev/null y sys.stderr de Python conserva el stderr original:
+#    los mensajes de Piper, de argparse y las trazas de error siguen llegando a quien lo ejecuta.
+import os
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, "/usr/lib/tlania-piper/lib")
+
+_stderr = os.dup(2)
+_devnull = os.open(os.devnull, os.O_WRONLY)
+os.dup2(_devnull, 2)
+os.close(_devnull)
+sys.stderr = os.fdopen(_stderr, "w", buffering=1, encoding="utf-8", errors="backslashreplace")
+
+from piper_tts.__main__ import main  # noqa: E402
+
+sys.exit(main())

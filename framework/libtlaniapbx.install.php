@@ -155,10 +155,12 @@ function install_pending_added_modules($done) {
  *  (sin «or later») que no pueden combinarse con el framework GPL-3.0-or-later (UL-058, decisión
  *  D3 «Mixto»): viajan en tlaniapbx-module-tts y tlaniapbx-module-digium-phones, que ni tlaniapbx
  *  ni el metapaquete tlania traen. digium_phones no está en la lista: como antes, se instala a mano
- *  (res_digium_phone es un binario cerrado que Tlania no incluye).
+ *  (res_digium_phone es un binario cerrado que Tlania no incluye). ttsprompts (GPL-3.0-or-later) es
+ *  opcional por decisión de producto: viaja en tlaniapbx-module-ttsprompts, que recomienda el motor
+ *  Piper (tlania-piper) y las voces (tlania-piper-voices-es-mx).
  */
 function install_optional_packaged_modules() {
-    return array('tts');
+    return array('tts', 'ttsprompts');
 }
 
 /** array(módulos opcionales por instalar, valor por registrar en admin.pkg_optional_mods).

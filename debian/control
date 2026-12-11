@@ -2,7 +2,10 @@ Source: tlaniapbx
 Section: comm
 Priority: optional
 Maintainer: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
-Build-Depends: debhelper-compat (= 13)
+Build-Depends: debhelper-compat (= 13),
+               ca-certificates,
+               curl
+Build-Depends-Arch: unzip
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
 Homepage: https://github.com/tlaniapbx/tlaniaPBX
@@ -43,7 +46,8 @@ Recommends: flite,
             libtiff-tools,
             tlania-system (>= 5.0.0.42)
 Suggests: tlaniapbx-module-digium-phones,
-          tlaniapbx-module-tts
+          tlaniapbx-module-tts,
+          tlaniapbx-module-ttsprompts
 Description: PBX engine and administration pages of the Tlania distribution
  tlaniaPBX (derived from FreePBX 2.x) generates the Asterisk
  dialplan and configuration from its MariaDB database and provides the PBX
@@ -57,7 +61,8 @@ Description: PBX engine and administration pages of the Tlania distribution
  .
  The tts and digium_phones modules are not part of this package: they contain
  GPL-2.0-only files and ship in the optional packages tlaniapbx-module-tts
- and tlaniapbx-module-digium-phones.
+ and tlaniapbx-module-digium-phones. The ttsprompts module (synthesized voice
+ messages) ships in the optional package tlaniapbx-module-ttsprompts.
 
 Package: tlaniapbx-module-tts
 Architecture: all
@@ -91,3 +96,53 @@ Description: Digium Phones module of tlaniaPBX (optional, GPL-2.0-only files)
  GPL-3.0-or-later framework while their holder has not granted a later
  version. Neither tlaniapbx nor the tlania metapackage installs it, and the
  module itself is still installed by hand from Module Admin.
+
+Package: tlaniapbx-module-ttsprompts
+Architecture: all
+Depends: ${misc:Depends},
+         sox,
+         tlaniapbx (= ${binary:Version})
+Recommends: tlania-piper,
+            tlania-piper-voices-es-mx
+Description: Synthesized Voice Messages module of tlaniaPBX (optional)
+ The tlaniaPBX module that turns a text into a voice message once, when it
+ is saved, with a local speech engine (Piper), registers the audio as a
+ system recording and plays it back as a destination. No speech synthesis
+ happens during calls.
+ .
+ Neither tlaniapbx nor the tlania metapackage installs it. Once installed,
+ install_amp adds the module to the PBX once. It can be installed next to the
+ older tlaniapbx-module-tts. Removing the package keeps the module data and
+ the generated recordings (see README.Debian).
+
+Package: tlania-piper
+Architecture: amd64
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         python3 (>= 3.9),
+         python3-numpy,
+         python3-onnxruntime (>= 1.21)
+Description: Piper local text to speech engine for Tlania (private copy)
+ Piper 1.9.0 (OHF-Voice/piper1-gpl), a fast neural text to speech engine that
+ runs on the CPU without network access, with the espeak-ng phonemizer it
+ embeds. It is installed in /usr/lib/tlania-piper and run through
+ /usr/lib/tlania-piper/bin/piper; it puts nothing on the system Python path
+ or in /usr/bin. The ONNX runtime is the one of Debian (python3-onnxruntime).
+ .
+ The corresponding source code of the GPL parts (Piper and espeak-ng) is
+ installed in /usr/share/tlania-piper/source.
+ .
+ Voices are packaged separately (tlania-piper-voices-es-mx).
+
+Package: tlania-piper-voices-es-mx
+Architecture: all
+Depends: ${misc:Depends}
+Recommends: tlania-piper
+Description: Mexican Spanish voices for the Piper engine of Tlania
+ Two Piper voice models for Spanish of Mexico, from the rhasspy/piper-voices
+ collection: es_MX-claude-high and es_MX-ald-medium, each with its model
+ card, in /usr/share/tlania/piper-voices.
+ .
+ The license line of each model card covers the dataset it names; see
+ /usr/share/doc/tlania-piper-voices-es-mx/copyright for the open provenance
+ questions.

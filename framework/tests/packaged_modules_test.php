@@ -77,7 +77,10 @@ foreach (array('tts', 'digium_phones') as $m) {
 check('install_optional_packaged_modules() exists', function_exists('install_optional_packaged_modules'));
 check('install_pending_optional_modules() exists', function_exists('install_pending_optional_modules'));
 if (function_exists('install_optional_packaged_modules') && function_exists('install_pending_optional_modules')) {
-    check('the optional module installed by install_amp is tts', install_optional_packaged_modules() === array('tts'));
+    // ttsprompts (GPL-3.0-or-later) viaja en tlaniapbx-module-ttsprompts por decisión de producto: es opcional y trae
+    // a Piper y las voces solo como recomendaciones (Recommends)
+    check('the optional modules installed by install_amp are tts and ttsprompts',
+        install_optional_packaged_modules() === array('tts', 'ttsprompts'), implode(' ', install_optional_packaged_modules()));
     $tmp = sys_get_temp_dir().'/pkgopt'.getmypid();
     @mkdir($tmp);
     $cases = array(
@@ -94,6 +97,24 @@ if (function_exists('install_optional_packaged_modules') && function_exists('ins
         check("$what: value to record is '{$c[3]}'", $record === $c[3], var_export($record, true));
     }
     @rmdir("$tmp/tts");
+    // ttsprompts junto a tts: cada uno se registra y se instala por separado
+    $cases = array(
+        'only ttsprompts present, never recorded' => array(array('ttsprompts'), false, array('ttsprompts'), 'ttsprompts'),
+        'both present, tts recorded' => array(array('tts', 'ttsprompts'), 'tts', array('ttsprompts'), 'tts,ttsprompts'),
+        'both present, both recorded' => array(array('tts', 'ttsprompts'), 'tts,ttsprompts', array(), 'tts,ttsprompts'),
+        'ttsprompts removed, both recorded before' => array(array('tts'), 'tts,ttsprompts', array(), 'tts'),
+    );
+    foreach ($cases as $what => $c) {
+        foreach (array('tts', 'ttsprompts') as $d) {
+            if (in_array($d, $c[0], true)) { @mkdir("$tmp/$d"); } else { @rmdir("$tmp/$d"); }
+        }
+        list($mods, $record) = install_pending_optional_modules($tmp, $c[1]);
+        check("$what: modules", $mods === $c[2], implode(' ', $mods));
+        check("$what: value to record is '{$c[3]}'", $record === $c[3], var_export($record, true));
+    }
+    @rmdir("$tmp/tts");
+    @rmdir("$tmp/ttsprompts");
+    check("'tts,ttsprompts' fits admin.value varchar(80)", strlen('tts,ttsprompts') <= 80);
     @rmdir($tmp);
 }
 check('install_amp merges the pending optional modules', strpos($src, 'install_pending_optional_modules(') !== false);
