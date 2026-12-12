@@ -7,3 +7,4 @@ php8.4-xml       # simplexml (module.xml) in the module tests
 php8.4-sqlite3   # pdo_sqlite: tests/sip2pjsip_test.php and the other in-memory SQL tests
 php8.4-mysql     # mysqli/PEAR DB classes the tests load
 php8.4-curl      # curl constants of the modules the tests load
+nodejs           # node parts of the tests that run the page JavaScript (tests/ci_node_available_test.sh lists them)
