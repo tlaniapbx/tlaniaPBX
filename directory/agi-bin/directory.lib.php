@@ -267,11 +267,21 @@ class Dir{
 					}
 				}
 				break;
-				//TODO: BUG: fijado a Flite, debe verificar qué hay o ser configurable
-				//no llamamos a la app flite directamente porque todavía usa | como separador de parámetros
 			case 'tts':
+				// el nombre se dice con tlania-tts (motor de «Mensajes de voz sintetizada»); el audio queda en
+				// caché en sounds/custom
+				$sound = $this->tts_sound($con['name']);
+				if ($sound !== null) {
+					$ret = $this->agi->stream_file($sound, $keys);
+					if ($ret['result']) {
+						$ret['result'] = chr($ret['result']);
+					}
+					break;
+				}
+				//respaldo: flite, como antes (no llamamos a la app flite directamente porque todavía usa | como
+				//separador de parámetros)
 				$tmp = $this->agi_get_var('ASTSPOOLDIR') . '/tmp/directory-tts-' . time() . rand(100, 999);
-				system('flite -t "' . $con['name'] .'" -o ' . $tmp . '.wav', $exit_code);
+				system('flite -t ' . escapeshellarg($con['name']) . ' -o ' . escapeshellarg($tmp . '.wav'), $exit_code);
 				if ($exit_code === 0) {
 						$ret = $this->agi->stream_file($tmp, $keys);
 						if ($ret['result']) {
@@ -304,6 +314,33 @@ class Dir{
 			return $ret;
 		}
 	
+	/* Dice $text con tlania-tts (interfaz estable de tlaniapbx-module-ttsprompts: ElevenLabs con clave, si no
+	 * Piper, si no flite) y devuelve el sonido en caché para stream_file, o null si no está instalado o ningún
+	 * motor dio audio. Se ejecuta sin shell con el texto en la entrada estándar; su salida de error va al registro
+	 * de Asterisk. TLANIA_TTS_BIN solo lo cambian las pruebas. */
+	function tts_sound($text){
+		$bin = getenv('TLANIA_TTS_BIN');
+		$bin = is_string($bin) && $bin !== '' ? $bin : '/usr/bin/tlania-tts';
+		if (!is_file($bin) || !is_executable($bin)) {
+			dbug("tts: $bin not found, falling back to flite");
+			return null;
+		}
+		$proc = proc_open(array($bin, '--sound', 'directory'), array(0 => array('pipe', 'r'), 1 => array('pipe', 'w')), $pipes);
+		if (!is_resource($proc)) {
+			return null;
+		}
+		fwrite($pipes[0], (string)$text);
+		fclose($pipes[0]);
+		$out = trim((string)stream_get_contents($pipes[1]));
+		fclose($pipes[1]);
+		$code = proc_close($proc);
+		if ($code !== 0 || !preg_match('#^custom/ttsp-[0-9a-f]{16}$#', $out)) {
+			dbug("tts: $bin exited with $code, falling back to flite");
+			return null;
+		}
+		return $out;
+	}
+
 	function search($key,$count=0){
 		if($key == ''){return false;}//requiere un término de búsqueda
 
