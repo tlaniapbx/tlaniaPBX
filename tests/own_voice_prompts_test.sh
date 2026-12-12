@@ -74,7 +74,7 @@ else
 fi
 # 6. licencia (decisión del titular del 2026-12-04, «CC-BY-SA-4.0 (Recomendado)»): cada mensaje de prompts.tsv es
 #    CC-BY-SA-4.0 de Tlania en REUSE.toml y en debian/copyright (última anotación o párrafo que coincide), y ningún
-#    otro archivo recibe esa licencia por esas anotaciones.
+#    otro archivo recibe esa licencia por esas anotaciones, salvo las dos imágenes del logo de Tlania (misma decisión del titular).
 holder='2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>'
 lic_problems=$(cd "$top" && python3 -I - "$holder" <<'LIC'
 import re, subprocess, sys, tomllib
@@ -110,8 +110,11 @@ for f in sorted(listed):
     if lic != want or holder not in cop:
         print(f'{f}: debian/copyright {lic}')
 tracked = subprocess.run(['git', 'ls-files'], capture_output=True, text=True, check=True).stdout.split()
+# Tlania brand images under the same owner decision (tests/footer_brand_logo_test.sh)
+brand = {'framework/amp_conf/htdocs/admin/images/tlaniapbx.png',
+         'framework/amp_conf/htdocs/admin/images/tlaniapbx_small.png'}
 for f in tracked:
-    if f not in listed and reuse(f)[0] == want:
+    if f not in listed and f not in brand and reuse(f)[0] == want:
         print(f'{f}: CC-BY-SA-4.0 in REUSE.toml but not a prompt of prompts.tsv')
 if not re.search(r'^License: CC-BY-SA-4\.0\n ', deb, re.M):
     print('debian/copyright: no stand-alone License: CC-BY-SA-4.0 paragraph with its text')

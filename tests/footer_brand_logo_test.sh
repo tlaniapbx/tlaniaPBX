@@ -11,7 +11,7 @@ set -u
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 img=$root/framework/amp_conf/htdocs/admin/images
 fail=0
-check() { # archivo suma_issabel ancho alto
+check() { # archivo suma_heredada ancho alto
   local f=$img/$1 sum dims
   [ -f "$f" ] || { echo "FAIL $1: no existe"; fail=1; return; }
   sum=$(md5sum "$f" | cut -d' ' -f1)

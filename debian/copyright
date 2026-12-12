@@ -64,6 +64,14 @@ Comment: Mensajes de voz propios de Tlania, sintetizados con eSpeak NG a partir 
  FreePBX sin licencia (UL-058, riesgo R-014, decisión D5 «Reemplazarlas»). Licencia: decisión del
  titular del 2026-12-04, «CC-BY-SA-4.0 (Recomendado)». El generador no se distribuye en el paquete.
 
+Files: framework/amp_conf/htdocs/admin/images/tlaniapbx.png
+       framework/amp_conf/htdocs/admin/images/tlaniapbx_small.png
+Copyright: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+License: CC-BY-SA-4.0
+Comment: Logotipo de Tlania del pie de página y del diálogo de acceso, generado a partir de
+ logo-horizontal.svg de tlania-framework. Licencia: decisión del titular del 2026-12-04 sobre el
+ arte de Tlania (tlania-distro docs/legal/LICENSE-POLICY.md, sección 6).
+
 Files: callforward/* sipsettings/* userman/*
 Copyright: FreePBX 2.x authors
            Issabel Foundation and contributors
