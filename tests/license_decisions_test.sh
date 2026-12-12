@@ -3,7 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Compuerta de las decisiones de licencia del titular del 2026-12-04 (UL-058 / R-010; tlania-distro,
+# Compuerta de las decisiones de licencia del titular del 2026-12-04 y del 2026-12-11 (UL-058 / R-010; tlania-distro,
 # docs/legal/AUDIT-REPORT.md, sección 14). Resuelve la licencia de cada archivo como REUSE: la
 # etiqueta SPDX dentro del archivo gana; si no hay, gana la última anotación de REUSE.toml que
 # coincide. Comprueba:
@@ -13,6 +13,9 @@
 #          (GPL-3.0-or-later) o se retiran en otros PR: solo se revisan mientras exista el original.
 #   D4     un archivo sin aviso solo toma la licencia del módulo cuando el módulo tiene module.xml y
 #          LICENSE coherentes; los módulos sin licencia de módulo siguen con el marcador.
+#   D4 (extensión del 2026-12-11) los archivos heredados cuyo único aviso es una línea de copyright
+#          sin licencia, que existen en issabelPBX 0f77edaa en un módulo cuyos module.xml y LICENSE
+#          dicen GPLv3, son GPL-3.0-or-later y conservan su línea de copyright original.
 #   D5     («Reemplazarlas») no se comprueba aquí: los metadatos de las grabaciones van con el PR que
 #          las reemplaza (tests/own_voice_prompts_test.sh).
 #   D7     iaxsettings y managersettings son AGPL-3.0-only (salvo un archivo con aviso propio, como las
@@ -124,6 +127,21 @@ for f, want in samples.items():
         fail(f'{f}: {license_of(f)}, expected {want} (D4)')
 ok('module licenses are lent only by coherent modules (D4)')
 
+# D4 extension (2026-12-11): copyright-only inherited files of GPLv3 modules.
+copyright_only = {'daynight/page.daynight.php': 'Copyright 2022 Issabel Foundation',
+                  'vmblast/page.vmblast.php': 'Copyright 2022 Issabel Foundation',
+                  'core/page.trunks.php': 'Copyright 2006-2014 Schmooze Com Inc.',
+                  'recordings/page.recordings.php': 'Copyright (C) 2023 Issabel Foundation.'}
+for f, notice in copyright_only.items():
+    if license_of(f) != 'GPL-3.0-or-later':
+        fail(f'{f}: {license_of(f)}, expected GPL-3.0-or-later (D4 extension)')
+    # The "**" catch-all lends the placeholder to every file; only an annotation naming the file counts.
+    if any(lic == UNRESOLVED and any(p.pattern == re.escape(f) + r'\Z' for p in pats) for pats, lic, _ in ann):
+        fail(f'{f}: REUSE.toml still annotates it as {UNRESOLVED} (D4 extension)')
+    if notice not in open(f, encoding='utf-8').read():
+        fail(f'{f}: original notice "{notice}" missing (D4 extension)')
+ok(f'{len(copyright_only)} copyright-only files of GPLv3 modules are GPL-3.0-or-later (D4 extension)')
+
 deb = open('debian/copyright', encoding='utf-8').read()
 paras = [p for p in deb.split('\n\n') if p.startswith('Files:')]
 
@@ -160,7 +178,7 @@ sys.exit(bad)
 PY
 rc=$?
 if [ "$rc" -ne 0 ]; then
-    echo "FAIL: the license decisions of 2026-12-04 are not applied"
+    echo "FAIL: the license decisions of 2026-12-04 and 2026-12-11 are not applied"
     exit 1
 fi
-echo "PASS: the license decisions of 2026-12-04 are applied"
+echo "PASS: the license decisions of 2026-12-04 and 2026-12-11 are applied"

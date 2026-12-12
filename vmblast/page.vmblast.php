@@ -9,7 +9,7 @@
  *
  * SPDX-FileCopyrightText: Copyright 2022 Issabel Foundation
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
- * SPDX-License-Identifier: LicenseRef-Tlania-Unresolved
+ * SPDX-License-Identifier: GPL-3.0-or-later
  */
 // Copyright 2022 Issabel Foundation
 //
