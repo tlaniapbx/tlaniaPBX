@@ -4,7 +4,7 @@
  * https://github.com/tlaniapbx
  * Based on Issabel 5
  *
- * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; security and SQL fixes.
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; security and SQL fixes; Festival field hidden.
  * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  *
  * SPDX-FileCopyrightText: Copyright 2013 Schmooze Com Inc.
@@ -25,7 +25,10 @@ $error_handler = isset($_REQUEST['error_handler'])?$_REQUEST['error_handler']:'0
 $err_email = isset($_REQUEST['err_email'])?$_REQUEST['err_email']:'admin@example.com';
 $hostname = isset($_REQUEST['hostname'])?$_REQUEST['hostname']:'tlaniapbx.example.com';
 $tempdir = isset($_REQUEST['tempdir'])?$_REQUEST['tempdir']:'/tmp';
-$festival_text2wave = isset($_REQUEST['festival_text2wave'])?$_REQUEST['festival_text2wave']:'/usr/bin/text2wave';
+// Festival ya no se usa en Tlania: la página no muestra su campo y al guardar conserva el valor ya guardado
+// (columna festival_text2wave y sección [festival] de phpagi.conf, heredadas).
+$festival_saved = phpagiconf_get();
+$festival_text2wave = (is_array($festival_saved) && isset($festival_saved['festival_text2wave'])) ? $festival_saved['festival_text2wave'] : '/usr/bin/text2wave';
 $asman_server = isset($_REQUEST['asman_server'])?$_REQUEST['asman_server']:'localhost';
 $asman_port = isset($_REQUEST['asman_port'])?$_REQUEST['asman_port']:'5038';
 $asmanager = isset($_REQUEST['asmanager'])?$_REQUEST['asmanager']:''; // Esto viene del módulo API
@@ -111,11 +114,6 @@ if (is_array($thisConfig)) {
 	<tr>
 		<td><a href="#" class="info"><?php echo __("Temporary directory")?><span><?php echo __("Temporary directory for storing temporary output.")?></span></a></td>
 		<td><input size=40 type="text" class="input" name="tempdir" value="<?php echo htmlspecialchars((string)$tempdir, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
-	</tr>
-	<tr><td colspan="2"><h5><?php echo __("Festival config"); ?></h5></td></tr>
-	<tr>
-		<td><a href="#" class="info"><?php echo __("Path to text2wave")?><span><?php echo __("Path to text2wave binary.")?></span></a></td>
-		<td><input type="text" class="input" name="festival_text2wave" value="<?php echo htmlspecialchars((string)$festival_text2wave, ENT_QUOTES, 'UTF-8'); ?>" tabindex="<?php echo ++$tabindex;?>"></td>
 	</tr>
 	<tr><td colspan="2"><h5><?php echo __("Asterisk API settings"); ?></h5></td></tr>
 	<tr>

@@ -78,8 +78,13 @@ function dialplaninjection_commandtypes() {
     if(DB::IsError($results))
         $results = array();   // PHP 8: foreach sobre null genera una advertencia
     $tmparray = array();
-    foreach ($results as $val)
+    foreach ($results as $val) {
+        // Festival ya no se ofrece (la fila puede seguir en la tabla hasta reinstalar el módulo)
+        if (stripos((string)$val[0], 'Festival(') === 0) {
+            continue;
+        }
         $tmparray[] = array($val[0], $val[1]);
+    }
     return $tmparray;
 }
 
