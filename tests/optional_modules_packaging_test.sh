@@ -76,6 +76,8 @@ check "ttsprompts/cli/tlania-tts is executable in the tree" '[ -x "$top/ttspromp
 check "CI does not install $tp on its own (its Depends come from tlaniapbx)" 'grep -q "^$tp\b" "$top/.github/ci/noinstall"'
 check "$tp: no maintainer scripts (remove keeps the module data; see debian/$tp.README.Debian)" \
     '! ls "$top"/debian/"$tp".{preinst,postinst,prerm,postrm} >/dev/null 2>&1'
+check "$tp: README.Debian stays under 4096 bytes (dh_compress would install it as README.Debian.gz)" \
+    '[ "$(wc -c < "$top/debian/$tp.README.Debian")" -lt 4096 ]'
 
 # licencia de los archivos nuevos de empaquetado (sin cabecera propia): última anotación de REUSE.toml que coincide
 reuse_of() {

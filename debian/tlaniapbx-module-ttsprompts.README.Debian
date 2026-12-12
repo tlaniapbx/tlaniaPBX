@@ -14,36 +14,21 @@ indica que Piper o la voz faltan y no genera nada.
 tlania-tts: texto a voz para otros paquetes
 -------------------------------------------
 
-/usr/bin/tlania-tts es la interfaz estable para que otros paquetes conviertan un
-texto en voz sin cargar el código del módulo. La usan los anuncios (announcement)
-y el directorio (directory) de tlaniapbx; la Agenda la usa si existe.
+/usr/bin/tlania-tts es la interfaz estable para convertir texto en voz desde
+otros paquetes (anuncios, directorio, Agenda). Motor: ElevenLabs si hay clave
+guardada; si no o si falla, Piper; flite solo como último respaldo. Ejecútelo
+como asterisk (lee /etc/amportal.conf y la clave; escribe en sounds/custom).
 
-Motor: el que esté configurado en «Mensajes de voz sintetizada». ElevenLabs si su
-clave está guardada (con la voz y el modelo predeterminados de la página); si no
-hay clave o ElevenLabs falla, Piper con la voz es_MX-claude-high (o la primera
-instalada); flite (/usr/bin/flite) solo como último respaldo. Lee los ajustes de
-/etc/amportal.conf y, para la voz y el modelo de ElevenLabs, la base de datos.
+  tlania-tts [--text-file F] --out SALIDA.wav [--rate HZ]   WAV mono de 16 bits
+      (8000 Hz por omisión, de 8000 a 48000); imprime el motor usado.
+  tlania-tts [--text-file F] --sound MODULO   audio en caché en sounds/custom;
+      imprime el nombre para Playback (custom/ttsp-<16 hex>).
+  tlania-tts --check   motores listos, uno por línea.
 
-Debe ejecutarse como el usuario asterisk (el de Asterisk y de la interfaz web):
-lee /etc/amportal.conf y la clave de ElevenLabs, y escribe en sounds/custom.
-
-  tlania-tts [--text-file ARCHIVO] --out SALIDA.wav [--rate HZ]
-      Escribe un WAV mono de 16 bits a HZ (8000 por omisión, de 8000 a 48000) e
-      imprime el motor que dio el audio (elevenlabs, piper o flite).
-  tlania-tts [--text-file ARCHIVO] --sound MODULO
-      Deja el audio en caché en sounds/custom (.wav y .sln16) e imprime el nombre
-      para Playback, por ejemplo custom/ttsp-0123456789abcdef. MODULO (letras
-      minúsculas, cifras y «_») separa la caché de cada paquete.
-  tlania-tts --check
-      Imprime los motores listos, uno por línea.
-
-El texto se lee de --text-file o, sin esa opción, de la entrada estándar (UTF-8,
-hasta 2000 caracteres); nunca va en la línea de comandos de los motores.
-
-Códigos de salida: 0 bien; 1 ningún motor dio audio (o, con --check, ninguno
-está listo); 2 uso incorrecto, texto vacío o ilegible. Cada motor que falla se
-explica en la salida de error como «tlania-tts: <motor>: <tipo>»; la clave de
-ElevenLabs nunca se imprime.
+El texto (UTF-8, hasta 2000 caracteres) se lee de --text-file o de la entrada
+estándar. Salida: 0 bien; 1 ningún motor; 2 uso incorrecto o texto vacío. Cada
+fallo va a la salida de error como «tlania-tts: <motor>: <tipo>»; la clave nunca
+se imprime.
 
 apt remove tlaniapbx-module-ttsprompts
   Se borran solo los archivos del paquete (/usr/src/tlaniaPBX/ttsprompts).
@@ -53,8 +38,8 @@ apt remove tlaniapbx-module-ttsprompts
   ElevenLabs si se configuró (/etc/asterisk/ttsprompts_elevenlabs.key, modo 0640),
   los destinos que apuntan a sus mensajes y las grabaciones del sistema que generó
   (Grabaciones del sistema, archivos ttsp-*.wav y ttsp-*.sln16 en sounds/custom) se
-  conservan y siguen sonando en las llamadas. Es reversible: al volver a instalar el paquete, install_amp actualiza
-  y reinstala el módulo con sus datos intactos.
+  conservan y siguen sonando en las llamadas. Es reversible: al volver a
+  instalar el paquete, install_amp actualiza y reinstala el módulo con sus datos.
 
 apt purge tlaniapbx-module-ttsprompts
   Hace lo mismo que remove; el paquete no tiene scripts de mantenedor. No borra
