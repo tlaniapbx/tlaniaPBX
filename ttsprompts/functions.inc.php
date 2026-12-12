@@ -34,23 +34,8 @@
  */
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
-require_once __DIR__.'/lib/engine.php';
-require_once __DIR__.'/lib/audio.php';
-require_once __DIR__.'/lib/PiperEngine.php';
-require_once __DIR__.'/lib/http.php';
-require_once __DIR__.'/lib/ElevenLabsEngine.php';
+require_once __DIR__.'/lib/speech.php';
 require_once __DIR__.'/lib/legacy.php';
-
-if (!TtsPromptsEngines::has('piper')) {
-	TtsPromptsEngines::register('piper', function (array $settings) {
-		return new TtsPromptsPiperEngine($settings);
-	});
-}
-if (!TtsPromptsEngines::has('elevenlabs')) {
-	TtsPromptsEngines::register('elevenlabs', function (array $settings) {
-		return new TtsPromptsElevenLabsEngine($settings + ttsprompts_config_all());
-	});
-}
 
 /* ---------------------------------------------------------------- base de datos */
 
@@ -99,28 +84,7 @@ function ttsprompts_base_in_use($base)
 
 /* ---------------------------------------------------------------- ajustes del motor en la nube */
 
-/* Ajustes que el administrador cambia en la página (tabla ttsprompts_config): voz y modelo predeterminados de
-   ElevenLabs. La clave de API no se guarda aquí sino en su archivo (ttsprompts_cloud_key_write). Si la tabla aún
-   no existe se usan los valores predeterminados. */
-function ttsprompts_config_all()
-{
-	global $db;
-	$config = array('elevenlabs_voice' => TTSPROMPTS_ELEVENLABS_VOICE, 'elevenlabs_model' => TTSPROMPTS_ELEVENLABS_MODEL);
-	if (!is_object($db)) {
-		return $config;
-	}
-	$rows = $db->getAll('SELECT keyword, value FROM ttsprompts_config', array(), DB_FETCHMODE_ASSOC);
-	if (!is_array($rows)) {
-		return $config;
-	}
-	foreach ($rows as $row) {
-		if (array_key_exists($row['keyword'], $config) && (string)$row['value'] !== '') {
-			$config[$row['keyword']] = (string)$row['value'];
-		}
-	}
-	return $config;
-}
-
+/* ttsprompts_config_all() está en lib/speech.php: también la usa el comando tlania-tts. */
 function ttsprompts_config_set($keyword, $value)
 {
 	global $db;

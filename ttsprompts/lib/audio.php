@@ -53,11 +53,14 @@ function ttsprompts_setting_defaults()
 }
 
 /* Ajustes del módulo: claves de $amp_conf con sus valores predeterminados. El marco llena $amp_conf desde su tabla
-   de ajustes, no desde /etc/amportal.conf: una clave que no esté registrada ahí no llega aquí. */
-function ttsprompts_settings()
+   de ajustes, no desde /etc/amportal.conf: una clave que no esté registrada ahí no llega aquí. Fuera del marco
+   (el comando tlania-tts) quien llama pasa esas claves en $conf. */
+function ttsprompts_settings(?array $conf = null)
 {
 	global $amp_conf;
-	$conf = is_array($amp_conf) ? $amp_conf : array();
+	if ($conf === null) {
+		$conf = is_array($amp_conf) ? $amp_conf : array();
+	}
 	$get = function ($key, $default) use ($conf) {
 		return isset($conf[$key]) && (string)$conf[$key] !== '' ? (string)$conf[$key] : $default;
 	};
@@ -66,6 +69,8 @@ function ttsprompts_settings()
 		'piper_bin'    => $get('TTSPROMPTS_PIPER_BIN', $d['TTSPROMPTS_PIPER_BIN']),
 		'piper_voices' => $get('TTSPROMPTS_PIPER_VOICES', $d['TTSPROMPTS_PIPER_VOICES']),
 		'sox_bin'      => $get('TTSPROMPTS_SOX_BIN', $d['TTSPROMPTS_SOX_BIN']),
+		// flite: último respaldo de tlania-tts (lib/speech.php); no es un ajuste de la página
+		'flite_bin'    => $get('TTSPROMPTS_FLITE_BIN', '/usr/bin/flite'),
 		'timeout'      => max(1, (int)$get('TTSPROMPTS_TIMEOUT', (string)$d['TTSPROMPTS_TIMEOUT'])),
 		'sounds_dir'   => rtrim($get('ASTDATADIR', '/var/lib/asterisk'), '/').'/sounds',
 		'tmp_dir'      => rtrim($get('ASTSPOOLDIR', '/var/spool/asterisk'), '/').'/tmp',
@@ -226,11 +231,12 @@ function ttsprompts_unlock($fd)
 	}
 }
 
-/* Argumentos de sox para cada formato (opciones de salida antes del archivo de salida, efecto gain al final). */
-function ttsprompts_sox_argv($sox, $in, $out, $format)
+/* Argumentos de sox para cada formato (opciones de salida antes del archivo de salida, efecto gain al final).
+   $rate solo cambia el WAV (tlania-tts --rate); las grabaciones del módulo usan 8000. */
+function ttsprompts_sox_argv($sox, $in, $out, $format, $rate = 8000)
 {
 	if ($format === 'wav') {
-		return array($sox, $in, '-r', '8000', '-c', '1', '-b', '16', '-e', 'signed-integer', $out, 'gain', '-n', '-3');
+		return array($sox, $in, '-r', (string)(int)$rate, '-c', '1', '-b', '16', '-e', 'signed-integer', $out, 'gain', '-n', '-3');
 	}
 	return array($sox, $in, '-t', 'raw', '-r', '16000', '-c', '1', '-b', '16', '-e', 'signed-integer', '-L', $out, 'gain', '-n', '-3');
 }
