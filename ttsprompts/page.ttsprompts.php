@@ -83,8 +83,11 @@ switch ($action) {
 		try {
 			ttsprompts_cloud_save_settings(isset($_POST['el_key']) ? (string)$_POST['el_key'] : '', !empty($_POST['el_key_delete']),
 				isset($_POST['el_voice']) ? (string)$_POST['el_voice'] : '', isset($_POST['el_model']) ? (string)$_POST['el_model'] : '');
-			$_SESSION['msg'] = base64_encode(__("The ElevenLabs settings were saved."));
-			$_SESSION['msgtype'] = 'success';
+			// con clave, se comprueba en ese momento: un error (clave inválida, sin red) se dice claro
+			$checkError = ttsprompts_cloud_check();
+			$_SESSION['msg'] = base64_encode($checkError === null ? __("The ElevenLabs settings were saved.")
+				: sprintf(__("The ElevenLabs settings were saved, but ElevenLabs answered: %s Meanwhile Piper is used."), ttsprompts_error_message($checkError)));
+			$_SESSION['msgtype'] = $checkError === null ? 'success' : 'warning';
 			$_SESSION['msgtstamp'] = time();
 			$_REQUEST['view'] = 'elevenlabs';
 			redirect_standard('view');
@@ -95,7 +98,18 @@ switch ($action) {
 	case 'cloud_test':
 		$view = 'elevenlabs';
 		try {
-			$count = TtsPromptsEngines::get('elevenlabs', ttsprompts_settings())->testConnection(isset($_POST['el_key']) ? trim((string)$_POST['el_key']) : '');
+			$typedKey = isset($_POST['el_key']) ? trim((string)$_POST['el_key']) : '';
+			try {
+				$count = TtsPromptsEngines::get('elevenlabs', ttsprompts_settings())->testConnection($typedKey);
+			} catch (TtsPromptsError $e) {
+				if ($typedKey === '') {
+					ttsprompts_config_set('elevenlabs_check', $e->kind);   // la clave guardada falló
+				}
+				throw $e;
+			}
+			if ($typedKey === '') {
+				ttsprompts_config_set('elevenlabs_check', 'ok');
+			}
 			$cloud_ok = $count === null ? __("Connection to ElevenLabs works.") : sprintf(__("Connection to ElevenLabs works: the account has %s voices."), $count);
 		} catch (TtsPromptsError $e) {
 			$error = $e;
@@ -178,8 +192,14 @@ if ($view === 'elevenlabs' && $cloud) {
 	$posted = $action === 'cloud_save' || $action === 'cloud_test';
 	$cloudVoice = $posted && isset($_POST['el_voice']) ? (string)$_POST['el_voice'] : $cloud->defaultVoice();
 	$cloudModel = $posted && isset($_POST['el_model']) ? (string)$_POST['el_model'] : $cloud->model();
-	$cloudVoices = $cloud->available() === null ? $cloud->voices() : array();
+	// solo con la clave del usuario se pide algo a ElevenLabs; sin clave, la lista fija de modelos
+	$cloudVoices = $cloud->hasKey() ? $cloud->voices() : array();
 	$voicesError = $cloud->voicesError();
+	$cloudModels = $cloud->models();
+	$modelsError = $cloud->modelsError();
+	if (!in_array($cloudModel, $cloudModels, true) && ttsprompts_cloud_valid_model($cloudModel)) {
+		$cloudModels[] = $cloudModel;   // el modelo guardado siempre aparece
+	}
 ?>
 <div class='content'>
 <div class='is-flex'><h2><?php echo $h(__("ElevenLabs settings")); ?></h2></div>
@@ -193,6 +213,9 @@ if ($view === 'elevenlabs' && $cloud) {
 	if ($voicesError !== null) {
 		echo "<p id='ttsprompts-voices-error'>".$h(sprintf(__("The voice list could not be read: %s"), ttsprompts_error_message($voicesError)))."</p>";
 	}
+	if ($modelsError !== null) {
+		echo "<p id='ttsprompts-models-error'>".$h(sprintf(__("The model list could not be read: %s The usual models are shown."), ttsprompts_error_message($modelsError)))."</p>";
+	}
 ?>
 <form name="ttsPromptsCloud" id="cloudform" method="post" autocomplete="off">
 	<input type="hidden" name="view" value="elevenlabs">
@@ -201,16 +224,19 @@ if ($view === 'elevenlabs' && $cloud) {
 		<td><a href="#" class="info"><?php echo $h(__("API key")); ?>:<span><?php echo $h(__("Key of your ElevenLabs account. It is stored on this server in a file that only the PBX can read, and it is never shown again.")); ?></span></a></td>
 		<td>
 			<input type="password" name="el_key" class="input w100" autocomplete="new-password" placeholder="<?php echo $h($cloud->hasKey() ? __("Key saved") : __("No key saved")); ?>" value="">
-			<br><small><?php echo $h($cloud->hasKey() ? __("Key saved").'. '.__("Leave it empty to keep the saved key.") : __("No key saved")); ?></small>
+			<br><small id="ttsprompts-key-state"><?php echo $h($cloud->hasKey() ? __("A key is saved. Leave it empty to keep it, or type another one to replace it.") : __("No key saved")); ?></small>
 <?php if ($cloud->hasKey()) { ?>
 			<br><label><input type="checkbox" name="el_key_delete" value="1"> <?php echo $h(__("Delete the saved key")); ?></label>
 <?php } ?>
 		</td>
 	</tr>
 	<tr>
-		<td><a href="#" class="info"><?php echo $h(__("Default voice")); ?>:<span><?php echo $h(__("Voice ID for new messages. Pick one from your account or type the ID by hand (10 to 40 letters and digits).")); ?></span></a></td>
+		<td><a href="#" class="info"><?php echo $h(__("Default voice")); ?>:<span><?php echo $h(__("ID of your ElevenLabs voice (10 to 40 letters and digits), for new messages and for announcements, the directory and other packages. Pick one from your account or type it. Leave it empty to not use ElevenLabs.")); ?></span></a></td>
 		<td>
-			<input type="text" name="el_voice" class="input w100" list="ttsprompts-cloud-voices" maxlength="40" value="<?php echo $h($cloudVoice); ?>">
+			<input type="text" name="el_voice" class="input w100" list="ttsprompts-cloud-voices" maxlength="40" placeholder="<?php echo $h(__("Type the ID of your voice")); ?>" value="<?php echo $h($cloudVoice); ?>">
+<?php if (trim($cloudVoice) === '') { ?>
+			<br><small id="ttsprompts-no-voice"><?php echo $h(__("No voice: ElevenLabs is not used and announcements, the directory and other packages use Piper.")); ?></small>
+<?php } ?>
 			<datalist id="ttsprompts-cloud-voices">
 <?php foreach ($cloudVoices as $id => $v) { ?>
 				<option value="<?php echo $h($id); ?>"><?php echo $h($v['label']); ?></option>
@@ -221,12 +247,11 @@ if ($view === 'elevenlabs' && $cloud) {
 	<tr>
 		<td><a href="#" class="info"><?php echo $h(__("Model")); ?>:<span><?php echo $h(__("ElevenLabs model ID. When you change the model, a message is generated again the next time you save it.")); ?></span></a></td>
 		<td>
-			<input type="text" name="el_model" class="input w100" list="ttsprompts-cloud-models" maxlength="40" value="<?php echo $h($cloudModel); ?>">
-			<datalist id="ttsprompts-cloud-models">
-<?php foreach (ttsprompts_cloud_known_models() as $m) { ?>
-				<option value="<?php echo $h($m); ?>"><?php echo $h($m); ?></option>
+			<select name="el_model" class="componentSelect">
+<?php foreach ($cloudModels as $m) { ?>
+				<option value="<?php echo $h($m); ?>"<?php echo $m === $cloudModel ? ' selected' : ''; ?>><?php echo $h($m); ?></option>
 <?php } ?>
-			</datalist>
+			</select>
 			<br><small><?php echo $h(__("Eleven v4 (eleven_v4) does not support <break> pauses nor speed changes.")); ?></small>
 		</td>
 	</tr>
@@ -291,7 +316,7 @@ if ($view === 'import') {
 		$voiceOptions = array();
 		foreach ($engines as $id => $eng) {
 			if ($eng instanceof TtsPromptsElevenLabsEngine) {
-				if ($eng->available() === null) {
+				if ($eng->available() === null && $eng->defaultVoice() !== '') {
 					$voiceOptions[$id.'|'.$eng->defaultVoice()] = $eng->label().' — '.$eng->defaultVoice();
 				}
 				continue;
@@ -300,7 +325,8 @@ if ($view === 'import') {
 				$voiceOptions[$id.'|'.$vid] = $eng->label().' — '.$v['label'];
 			}
 		}
-		$selected = isset($voiceOptions['piper|es_MX-claude-high']) ? 'piper|es_MX-claude-high' : key($voiceOptions);
+		$piperDefault = isset($engines['piper']) ? 'piper|'.ttsprompts_default_voice($engines['piper']->voices()) : '';
+		$selected = isset($voiceOptions[$piperDefault]) ? $piperDefault : key($voiceOptions);
 		if (isset($_POST['import_voice']) && isset($voiceOptions[(string)$_POST['import_voice']])) {
 			$selected = (string)$_POST['import_voice'];
 		}
@@ -384,7 +410,8 @@ if ($extdisplay !== '') {
 		if ($error === null && $action !== 'switch') {
 			$description = $row['description'];
 			$engine_id   = $row['engine'];
-			$voice       = $row['voice'];
+			// una voz de Piper retirada se muestra (y se regenera) con su reemplazo
+			$voice       = $row['engine'] === 'piper' ? TtsPromptsPiperEngine::currentVoice($row['voice']) : $row['voice'];
 			$prompt_text = $row['prompt_text'];
 			$post_dest   = $row['post_dest'];
 		}
@@ -495,15 +522,25 @@ if ($legacyRows) {
 <table class='table is-narrow is-borderless' id='ttsprompts-status'>
 <?php foreach ($engines as $id => $eng) {
 	$why = $eng->available();
+	$state = $why === null ? __("Ready") : ttsprompts_error_message(new TtsPromptsError($why));
+	if ($why === null && $eng instanceof TtsPromptsElevenLabsEngine) {
+		// sin llamadas a la API: lo guardado y el resultado de la última comprobación
+		$check = ttsprompts_config_all()['elevenlabs_check'];
+		if ($eng->defaultVoice() === '') {
+			$state = __("A key is saved, but no voice: ElevenLabs is not used (Piper is used).");
+		} elseif ($check !== '' && $check !== 'ok') {
+			$state = sprintf(__("The last check failed: %s Piper is used."), ttsprompts_error_message(new TtsPromptsError($check)));
+		}
+	}
 ?>
 	<tr>
 		<td><?php echo $h($eng->label()); ?></td>
-		<td><?php echo $why === null ? $h(__("Ready")) : $h(ttsprompts_error_message(new TtsPromptsError($why))); ?></td>
+		<td id="ttsprompts-state-<?php echo $h($id); ?>"><?php echo $h($state); ?></td>
 	</tr>
-<?php if ($eng instanceof TtsPromptsElevenLabsEngine) { /* sin llamadas a la API: solo los ajustes locales */ ?>
-	<tr><td><?php echo $h(__("API key")); ?></td><td><?php echo $h($eng->hasKey() ? __("Key saved") : __("No key saved")); ?> — <a href="<?php echo $h($settingsUrl); ?>"><?php echo $h(__("ElevenLabs settings")); ?></a></td></tr>
+<?php if ($eng instanceof TtsPromptsElevenLabsEngine) { ?>
+	<tr><td><?php echo $h(__("API key")); ?></td><td><?php echo $h($eng->hasKey() ? __("A key is saved") : __("No key saved")); ?> — <a href="<?php echo $h($settingsUrl); ?>"><?php echo $h(__("ElevenLabs settings")); ?></a></td></tr>
 	<tr><td><?php echo $h(__("Model")); ?></td><td><code><?php echo $h($eng->model()); ?></code></td></tr>
-	<tr><td><?php echo $h(__("Default voice")); ?></td><td><code><?php echo $h($eng->defaultVoice()); ?></code></td></tr>
+	<tr><td><?php echo $h(__("Default voice")); ?></td><td><?php echo $eng->defaultVoice() === '' ? $h(__("(no voice)")) : '<code>'.$h($eng->defaultVoice()).'</code>'; ?></td></tr>
 <?php continue; } ?>
 <?php if ($eng instanceof TtsPromptsPiperEngine) { ?>
 	<tr><td><?php echo $h(__("Program")); ?></td><td><code><?php echo $h($eng->binary()); ?></code> <?php echo $h(is_executable($eng->binary()) ? __("found") : __("not found")); ?></td></tr>

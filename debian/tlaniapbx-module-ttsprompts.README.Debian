@@ -15,9 +15,10 @@ tlania-tts: texto a voz para otros paquetes
 -------------------------------------------
 
 /usr/bin/tlania-tts es la interfaz estable para convertir texto en voz desde
-otros paquetes (anuncios, directorio, Agenda). Motor: ElevenLabs si hay clave
-guardada; si no o si falla, Piper; flite solo como último respaldo. Ejecútelo
-como asterisk (lee /etc/amportal.conf y la clave; escribe en sounds/custom).
+otros paquetes (anuncios, directorio, Agenda). Motor: ElevenLabs solo con la
+clave y la voz que guardó el administrador (no trae ninguna; sin clave no se
+conecta); si faltan o falla, Piper (es_MX-ald-medium); flite como último
+respaldo. Ejecútelo como asterisk (lee /etc/amportal.conf y la clave).
 
   tlania-tts [--text-file F] --out SALIDA.wav [--rate HZ]   WAV mono de 16 bits
       (8000 Hz por omisión, de 8000 a 48000); imprime el motor usado.

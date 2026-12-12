@@ -32,7 +32,7 @@ function nrows($table) { global $pdo; return (int)$pdo->query("SELECT COUNT(*) F
 function save($desc, $text)
 {
 	try {
-		return ttsprompts_save('', $desc, 'piper', 'es_MX-claude-high', $text, 'app-blackhole,hangup,1');
+		return ttsprompts_save('', $desc, 'piper', 'es_MX-ald-medium', $text, 'app-blackhole,hangup,1');
 	} catch (TtsPromptsError $e) {
 		return $e;
 	}
@@ -70,7 +70,7 @@ check('a save waits while another process holds the lock', is_int($id2) && $wait
 
 // el segundo guardado encuentra los archivos y la grabación del primero
 $text = 'Mensaje que otro proceso ya guardó.';
-$key = ttsprompts_cache_key(ttsprompts_prepare_text($text), 'piper', 'es_MX-claude-high', (new TtsPromptsPiperEngine(ttsprompts_settings()))->modelVersion('es_MX-claude-high'));
+$key = ttsprompts_cache_key(ttsprompts_prepare_text($text), 'piper', 'es_MX-ald-medium', (new TtsPromptsPiperEngine(ttsprompts_settings()))->modelVersion('es_MX-ald-medium'));
 $base = ttsprompts_base_name($key);
 file_put_contents("$custom/$base.wav", 'RIFF-made-by-the-first-save');
 file_put_contents("$custom/$base.sln16", 'raw-made-by-the-first-save');
@@ -87,7 +87,7 @@ check('one recording row per file', (int)$pdo->query("SELECT COUNT(*) FROM recor
 
 // solo los archivos existen (sin fila): se registra una sola grabación
 $text = 'Archivos sin grabación.';
-$key = ttsprompts_cache_key(ttsprompts_prepare_text($text), 'piper', 'es_MX-claude-high', (new TtsPromptsPiperEngine(ttsprompts_settings()))->modelVersion('es_MX-claude-high'));
+$key = ttsprompts_cache_key(ttsprompts_prepare_text($text), 'piper', 'es_MX-ald-medium', (new TtsPromptsPiperEngine(ttsprompts_settings()))->modelVersion('es_MX-ald-medium'));
 $base = ttsprompts_base_name($key);
 file_put_contents("$custom/$base.wav", 'RIFF');
 file_put_contents("$custom/$base.sln16", 'raw');

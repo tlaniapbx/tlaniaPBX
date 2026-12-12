@@ -43,9 +43,9 @@ $secret = 'sk_'.bin2hex(random_bytes(20));
 $defaults = (function () { global $amp_conf; $save = $amp_conf; $amp_conf = array(); $s = ttsprompts_settings(); $amp_conf = $save; return $s; })();
 check('default base URL is https://api.elevenlabs.io', $defaults['elevenlabs_url'] === 'https://api.elevenlabs.io');
 check('default key file is ASTETCDIR/ttsprompts_elevenlabs.key', $defaults['elevenlabs_keyfile'] === '/etc/asterisk/ttsprompts_elevenlabs.key');
-check('default voice and model', TTSPROMPTS_ELEVENLABS_VOICE === 'BY6Xf5zPJTwmBvyuuyXr' && TTSPROMPTS_ELEVENLABS_MODEL === 'eleven_v4');
+check('no built-in voice and the default model is eleven_v4', !defined('TTSPROMPTS_ELEVENLABS_VOICE') && TTSPROMPTS_ELEVENLABS_MODEL === 'eleven_v4');
 check('known models are offered', ttsprompts_cloud_known_models() === array('eleven_v4', 'eleven_v4_turbo', 'eleven_multilingual_v2', 'eleven_flash_v2_5', 'eleven_v3'));
-$settings = ttsprompts_settings() + array('elevenlabs_voice' => TTSPROMPTS_ELEVENLABS_VOICE, 'elevenlabs_model' => TTSPROMPTS_ELEVENLABS_MODEL);
+$settings = ttsprompts_settings() + array('elevenlabs_voice' => 'RPvozFicticia0001', 'elevenlabs_model' => TTSPROMPTS_ELEVENLABS_MODEL);
 check('key file path comes from the setting', $settings['elevenlabs_keyfile'] === $keyfile);
 
 function engine_with($fake, $extra = array())
@@ -177,7 +177,7 @@ foreach (array('../x', 'eleven v4', 'eleven/v4', 'ELEVEN_V4', 'v4?', 'ab') as $b
 	$x = attempt(function () use ($fake, $bad, $dir) { engine_with($fake, array('elevenlabs_model' => $bad))->synthesize('Hola.', 'JBFqnCBsd6RMkjVDRZzb', "$dir/v.wav"); });
 	check('model id refused without a request: '.json_encode($bad), $x instanceof TtsPromptsError && $x->kind === 'cloud_model_invalid' && !$fake->calls);
 }
-check('valid ids are accepted', ttsprompts_cloud_valid_voice('BY6Xf5zPJTwmBvyuuyXr') && ttsprompts_cloud_valid_model('eleven_flash_v2_5') && ttsprompts_cloud_valid_model('eleven_v4.1'));
+check('valid ids are accepted', ttsprompts_cloud_valid_voice('RPvozFicticia0001') && ttsprompts_cloud_valid_model('eleven_flash_v2_5') && ttsprompts_cloud_valid_model('eleven_v4.1'));
 
 // errores del proveedor
 $cases = array(
@@ -202,23 +202,23 @@ foreach ($cases as $case) {
 	$fake = new TtspFakeTransport();
 	$fake->reply('/v1/text-to-speech/', $status, 'application/json', $body);
 	@unlink("$dir/err.wav");
-	$x = attempt(function () use ($fake, $dir) { engine_with($fake)->synthesize('Hola.', 'BY6Xf5zPJTwmBvyuuyXr', "$dir/err.wav"); });
+	$x = attempt(function () use ($fake, $dir) { engine_with($fake)->synthesize('Hola.', 'RPvozFicticia0001', "$dir/err.wav"); });
 	check("$label: $kind", $x instanceof TtsPromptsError && $x->kind === $kind && $x->detail === $detail, $x instanceof TtsPromptsError ? $x->kind.' / '.$x->detail : 'no error');
 	check("$label: no audio written", !file_exists("$dir/err.wav"));
 }
 // el proveedor repite la clave en su mensaje: se tacha
 $fake = new TtspFakeTransport();
 $fake->reply('/v1/text-to-speech/', 400, 'application/json', json_encode(array('detail' => array('message' => "bad key $secret here"))));
-$x = attempt(function () use ($fake, $dir) { engine_with($fake)->synthesize('Hola.', 'BY6Xf5zPJTwmBvyuuyXr', "$dir/err.wav"); });
+$x = attempt(function () use ($fake, $dir) { engine_with($fake)->synthesize('Hola.', 'RPvozFicticia0001', "$dir/err.wav"); });
 check('a provider message never carries the key', $x instanceof TtsPromptsError && strpos($x->detail, $secret) === false && strpos($x->getMessage(), $secret) === false && strpos($x->detail, 'bad key') === 0);
 $fake = new TtspFakeTransport();
 $fake->reply('/v1/text-to-speech/', 422, 'application/json', json_encode(array('detail' => array('message' => str_repeat('m', 2000)))));
-$x = attempt(function () use ($fake, $dir) { engine_with($fake)->synthesize('Hola.', 'BY6Xf5zPJTwmBvyuuyXr', "$dir/err.wav"); });
+$x = attempt(function () use ($fake, $dir) { engine_with($fake)->synthesize('Hola.', 'RPvozFicticia0001', "$dir/err.wav"); });
 check('a long provider message is truncated', $x instanceof TtsPromptsError && strlen($x->detail) <= 304);
 foreach (array('cloud_connect', 'cloud_tls', 'cloud_timeout', 'cloud_too_large') as $kind) {
 	$fake = new TtspFakeTransport();
 	$fake->default = new TtsPromptsError($kind, 'curl 7');
-	$x = attempt(function () use ($fake, $dir) { engine_with($fake)->synthesize('Hola.', 'BY6Xf5zPJTwmBvyuuyXr', "$dir/err.wav"); });
+	$x = attempt(function () use ($fake, $dir) { engine_with($fake)->synthesize('Hola.', 'RPvozFicticia0001', "$dir/err.wav"); });
 	check("transport error $kind is passed through", $x instanceof TtsPromptsError && $x->kind === $kind && !file_exists("$dir/err.wav"));
 }
 
@@ -229,9 +229,9 @@ $e = engine_with($fake);
 $v = $e->voices();
 check('voices() asks GET /v2/voices?page_size=100 with the key header', count($fake->calls) === 1 && $fake->calls[0]['method'] === 'GET'
 	&& $fake->calls[0]['url'] === 'https://api.elevenlabs.io/v2/voices?page_size=100' && in_array("xi-api-key: $secret", $fake->calls[0]['headers'], true), json_encode($fake->calls));
-check('voices() lists id, name, category and accent', array_keys($v) === array('BY6Xf5zPJTwmBvyuuyXr', 'JBFqnCBsd6RMkjVDRZzb')
-	&& $v['BY6Xf5zPJTwmBvyuuyXr']['name'] === 'Kelin' && $v['BY6Xf5zPJTwmBvyuuyXr']['category'] === 'cloned' && $v['BY6Xf5zPJTwmBvyuuyXr']['accent'] === 'mexican'
-	&& $v['BY6Xf5zPJTwmBvyuuyXr']['language'] === 'es', json_encode($v));
+check('voices() lists id, name, category and accent', array_keys($v) === array('RPvozFicticia0001', 'JBFqnCBsd6RMkjVDRZzb')
+	&& $v['RPvozFicticia0001']['name'] === 'Voz RP' && $v['RPvozFicticia0001']['category'] === 'cloned' && $v['RPvozFicticia0001']['accent'] === 'mexican'
+	&& $v['RPvozFicticia0001']['language'] === 'es', json_encode($v));
 check('a voice with an invalid id is skipped', !isset($v['../../etc/passwd']));
 $e->voices();
 engine_with($fake)->voices();
@@ -241,7 +241,7 @@ $fake->reply('/v2/voices', 401, 'application/json', '{"detail":{"status":"invali
 TtsPromptsElevenLabsEngine::clearCache();
 $e = engine_with($fake);
 check('a failed voice list is empty and keeps the reason', $e->voices() === array() && $e->voicesError() instanceof TtsPromptsError && $e->voicesError()->kind === 'cloud_bad_key');
-check('the configured voice is still accepted by hand', attempt(function () use ($e) { $e->checkVoice('BY6Xf5zPJTwmBvyuuyXr'); return true; }) === true);
+check('the configured voice is still accepted by hand', attempt(function () use ($e) { $e->checkVoice('RPvozFicticia0001'); return true; }) === true);
 $fake = new TtspFakeTransport();
 $fake->reply('/v2/voices', 200, 'application/json', '{"voices":[{"voice_id":"JBFqnCBsd6RMkjVDRZzb","name":"George"}],"has_more":true,"total_count":28}');
 $n = engine_with($fake)->testConnection();

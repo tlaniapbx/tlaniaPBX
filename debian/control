@@ -143,9 +143,9 @@ Architecture: all
 Depends: ${misc:Depends}
 Recommends: tlania-piper
 Description: Mexican Spanish voices for the Piper engine of Tlania
- Two Piper voice models for Spanish of Mexico, from the rhasspy/piper-voices
- collection: es_MX-claude-high and es_MX-ald-medium, each with its model
- card, in /usr/share/tlania/piper-voices.
+ The Piper voice model es_MX-ald-medium for Spanish of Mexico, from the
+ rhasspy/piper-voices collection, with its model card, in
+ /usr/share/tlania/piper-voices.
  .
  The license line of each model card covers the dataset it names; see
  /usr/share/doc/tlania-piper-voices-es-mx/copyright for the open provenance

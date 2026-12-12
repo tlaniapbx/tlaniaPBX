@@ -58,14 +58,15 @@ if (!TtsPromptsEngines::has('elevenlabs')) {
 	});
 }
 
-/* Ajustes que el administrador cambia en la página (tabla ttsprompts_config): voz y modelo predeterminados de
-   ElevenLabs. La clave de API no se guarda aquí sino en su archivo (ttsprompts_cloud_key_write). Si la tabla aún
+/* Ajustes que el administrador cambia en la página (tabla ttsprompts_config): voz (sin valor por omisión) y modelo
+   predeterminados de ElevenLabs, y el resultado de la última comprobación de la clave (elevenlabs_check: '' sin
+   comprobar, 'ok' o el tipo de error). La clave de API no se guarda aquí sino en su archivo (ttsprompts_cloud_key_write). Si la tabla aún
    no existe se usan los valores predeterminados. $dbh es la conexión PEAR DB; sin ella se usa la global $db. */
 function ttsprompts_config_all($dbh = null)
 {
 	global $db;
 	$dbh = $dbh !== null ? $dbh : $db;
-	$config = array('elevenlabs_voice' => TTSPROMPTS_ELEVENLABS_VOICE, 'elevenlabs_model' => TTSPROMPTS_ELEVENLABS_MODEL);
+	$config = array('elevenlabs_voice' => '', 'elevenlabs_model' => TTSPROMPTS_ELEVENLABS_MODEL, 'elevenlabs_check' => '');
 	if (!is_object($dbh)) {
 		return $config;
 	}
@@ -82,16 +83,16 @@ function ttsprompts_config_all($dbh = null)
 	return $config;
 }
 
-/* Voz de Piper por omisión: la es-MX que trae la ISO si está instalada; si no, la primera de la lista. */
+/* Voz de Piper por omisión: la es-MX que trae la ISO (es_MX-ald-medium) si está instalada; si no, la primera. */
 function ttsprompts_default_voice(array $voices)
 {
-	if (isset($voices['es_MX-claude-high'])) {
-		return 'es_MX-claude-high';
+	if (isset($voices['es_MX-ald-medium'])) {
+		return 'es_MX-ald-medium';
 	}
 	return $voices ? (string)key($voices) : '';
 }
 
-/* Motores que pueden sintetizar ahora, en orden de preferencia: ElevenLabs con clave, Piper, flite. */
+/* Motores que pueden sintetizar ahora, en orden de preferencia: ElevenLabs con clave y voz, Piper, flite. */
 function ttsprompts_speech_engines(array $settings, $dbh = null)
 {
 	$settings = $settings + ttsprompts_config_all($dbh);
@@ -101,7 +102,8 @@ function ttsprompts_speech_engines(array $settings, $dbh = null)
 			continue;
 		}
 		$engine = TtsPromptsEngines::get($id, $settings);
-		if ($engine->available() === null) {
+		// ElevenLabs sin voz escrita por el administrador no se usa (no hay voz por omisión)
+		if ($engine->available() === null && !($engine instanceof TtsPromptsElevenLabsEngine && $engine->defaultVoice() === '')) {
 			$engines[$id] = $engine;
 		}
 	}

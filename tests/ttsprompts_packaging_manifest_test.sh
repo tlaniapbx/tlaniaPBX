@@ -46,11 +46,12 @@ check "manifest has entries" '[ "$n" -gt 0 ]'
 check "no file listed twice" '[ "$(entries | awk "{print \$2}" | sort | uniq -d | wc -l)" = 0 ]'
 check "no checksum listed twice" '[ "$(entries | awk "{print \$4}" | sort | uniq -d | wc -l)" = 0 ]'
 
-# las voces: exactamente las dos de México, cada una con su configuración y su MODEL_CARD
+# las voces: solo es_MX-ald-medium (la voz claude se retiró el 2026-12-11), con su configuración y su MODEL_CARD
 voices=$(entries | awk '$1 == "tlania-piper-voices-es-mx" {print $2}' | sort | xargs)
-expect="es_MX-ald-medium.MODEL_CARD es_MX-ald-medium.onnx es_MX-ald-medium.onnx.json es_MX-claude-high.MODEL_CARD es_MX-claude-high.onnx es_MX-claude-high.onnx.json"
-check "voices package carries exactly es_MX-claude-high and es_MX-ald-medium with their MODEL_CARD" '[ "$voices" = "$expect" ]'
+expect="es_MX-ald-medium.MODEL_CARD es_MX-ald-medium.onnx es_MX-ald-medium.onnx.json"
+check "voices package carries only es_MX-ald-medium with its MODEL_CARD" '[ "$voices" = "$expect" ]'
 check "no es_MX-ald-x_low and no voice from Spain" '! entries | grep -Eq "x_low|es_ES"'
+check "no es_MX-claude-high anywhere in debian/" '! grep -rq "claude-high" "$top/debian/control" "$top/debian/rules" "$top/debian/third-party"'
 check "voices come from one pinned revision of rhasspy/piper-voices" \
     '[ "$(entries | awk "\$1 == \"tlania-piper-voices-es-mx\" {print \$3}" | sort -u | wc -l)" = 1 ] &&
      ! entries | awk "\$1 == \"tlania-piper-voices-es-mx\"" | grep -vq "https://huggingface.co/rhasspy/piper-voices/resolve/"'

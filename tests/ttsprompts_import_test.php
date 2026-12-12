@@ -71,7 +71,7 @@ check('the legacy list keeps the raw text, engine and destination', $list[0]['tt
 check('nothing is imported yet', ttsprompts_imported_map() === array());
 
 // importar 1, 2, 3 (largo) y 4 (sin destino) a la vez
-$res = by_legacy(ttsprompts_import_legacy(array($l1, $l2, $l3, $l4), 'piper', 'es_MX-claude-high'));
+$res = by_legacy(ttsprompts_import_legacy(array($l1, $l2, $l3, $l4), 'piper', 'es_MX-ald-medium'));
 check('the two good messages are imported', $res[$l1]['status'] === 'imported' && $res[$l2]['status'] === 'imported', json_encode($res));
 check('Piper ran once per distinct text', ttsp_count($dir, 'piper') === 2);
 check('the hostile text reached Piper only on stdin, normalized', file_get_contents("$dir/log/piper.stdin.1") === ttsprompts_normalize_text($hostile)."\n"
@@ -86,13 +86,13 @@ check('the imported messages record their legacy id', isset($map[$l1], $map[$l2]
 $m1 = ttsprompts_get($res[$l1]['id']);
 $m2 = ttsprompts_get($res[$l2]['id']);
 check('the imported message keeps the legacy destination after playback', $m1['post_dest'] === 'ext-local,200,1' && $m2['post_dest'] === 'app-blackhole,hangup,1');
-check('the imported message uses the chosen engine and voice', $m1['engine'] === 'piper' && $m1['voice'] === 'es_MX-claude-high');
+check('the imported message uses the chosen engine and voice', $m1['engine'] === 'piper' && $m1['voice'] === 'es_MX-ald-medium');
 check('the imported description is cleaned like any other', $m1['description'] === ttsprompts_clean_description('Bienvenida <b>') && $m2['description'] === 'Horario', $m1['description']);
 check('the imported text is normalized', $m1['prompt_text'] === ttsprompts_normalize_text($hostile));
 check('the imported message is a system recording', recordings_get_file($m1['recording_id']) === 'custom/'.ttsprompts_base_name($m1['cache_key']));
 
 // el mismo texto que otro ya generado: caché
-$res = by_legacy(ttsprompts_import_legacy(array($l5), 'piper', 'es_MX-claude-high'));
+$res = by_legacy(ttsprompts_import_legacy(array($l5), 'piper', 'es_MX-ald-medium'));
 check('a message with an already generated text is imported without Piper', $res[$l5]['status'] === 'imported' && ttsp_count($dir, 'piper') === 2);
 
 // otra vez: se omiten
@@ -106,11 +106,11 @@ check('importing again does not run the engine nor add rows', ttsp_count($dir, '
 // error del motor: no deja nada
 putenv('TTSP_FAKE_MODE=fail');
 $files = files_in($custom);
-$res = by_legacy(ttsprompts_import_legacy(array($l6), 'piper', 'es_MX-claude-high'));
+$res = by_legacy(ttsprompts_import_legacy(array($l6), 'piper', 'es_MX-ald-medium'));
 putenv('TTSP_FAKE_MODE');
 check('an engine error is reported with its reason', $res[$l6]['status'] === 'failed' && $res[$l6]['error']->kind === 'engine_failed');
 check('an engine error leaves no file nor row', files_in($custom) === $files && nrows('ttsprompts') === 3 && !isset(ttsprompts_imported_map()[$l6]));
-$res = by_legacy(ttsprompts_import_legacy(array($l6, 99999), 'piper', 'es_MX-claude-high'));
+$res = by_legacy(ttsprompts_import_legacy(array($l6, 99999), 'piper', 'es_MX-ald-medium'));
 check('after the error it can be imported', $res[$l6]['status'] === 'imported');
 check('an unknown legacy id fails as not found', $res[99999]['status'] === 'failed' && $res[99999]['error']->kind === 'not_found');
 
@@ -119,10 +119,10 @@ check('the legacy tables are byte-identical', ttsp_legacy_dump($pdo) === $legacy
 check('the legacy dialplan is unchanged', legacy_dialplan() === $planBefore);
 
 // editar un mensaje importado conserva su origen
-$e = ttsprompts_save($res[$l6]['id'], 'Falla editada', 'piper', 'es_MX-claude-high', 'Otro texto.', 'app-blackhole,hangup,1');
+$e = ttsprompts_save($res[$l6]['id'], 'Falla editada', 'piper', 'es_MX-ald-medium', 'Otro texto.', 'app-blackhole,hangup,1');
 check('editing an imported message keeps its legacy id', isset(ttsprompts_imported_map()[$l6]) && (int)ttsprompts_imported_map()[$l6]['id'] === (int)$e);
 // un mensaje nuevo normal no tiene origen
-$n = ttsprompts_save('', 'Nuevo', 'piper', 'es_MX-claude-high', 'Nuevo texto.', 'app-blackhole,hangup,1');
+$n = ttsprompts_save('', 'Nuevo', 'piper', 'es_MX-ald-medium', 'Nuevo texto.', 'app-blackhole,hangup,1');
 check('a normal new message has no legacy id', $pdo->query("SELECT legacy_tts_id FROM ttsprompts WHERE id = $n")->fetchColumn() === null);
 
 // página
@@ -163,19 +163,19 @@ check('the import view shows legacy engine and destination', strpos($html, 'flit
 check('the import view marks imported messages', substr_count($html, 'Already imported') >= 4);
 check('the import view offers a checkbox only for messages not yet imported', preg_match_all('/name="legacy_ids\[\]"/', $html) === 2
 	&& strpos($html, 'name="legacy_ids[]" value="'.$l3.'"') !== false && strpos($html, 'name="legacy_ids[]" value="'.$l4.'"') !== false);
-check('the import view offers engine and voice, Piper default voice selected', strpos($html, '<option value="piper|es_MX-claude-high" selected') !== false
+check('the import view offers engine and voice, Piper default voice selected', strpos($html, '<option value="piper|es_MX-ald-medium" selected') !== false
 	&& strpos($html, 'value="piper|es_MX-ald-medium"') !== false);
 check('the import view has the «Import selected» button', strpos($html, 'value="import"') !== false && strpos($html, 'Import selected') !== false);
 
 $pdo->exec("UPDATE tts SET tts_text = 'Ahora sí cabe.' WHERE tts_id = $l3");
 $before = ttsp_legacy_dump($pdo);
-list($html, $redirected) = run_page(array('action' => 'import', 'view' => 'import', 'legacy_ids' => array((string)$l3, (string)$l4, (string)$l1), 'import_voice' => 'piper|es_MX-claude-high'));
+list($html, $redirected) = run_page(array('action' => 'import', 'view' => 'import', 'legacy_ids' => array((string)$l3, (string)$l4, (string)$l1), 'import_voice' => 'piper|es_MX-ald-medium'));
 check('the import action shows the results on the page', !$redirected && strpos($html, 'ttsprompts-import-results') !== false, var_export($redirected, true));
 check('the result says imported, failed with reason, and already imported', strpos($html, 'Imported') !== false
 	&& strpos($html, 'Please choose a valid destination after playback.') !== false && strpos($html, 'Already imported') !== false);
 check('an import that created messages asks to apply changes', $reloads === 1);
 check('the page import did not modify the legacy tables', ttsp_legacy_dump($pdo) === $before);
-list($html) = run_page(array('action' => 'import', 'view' => 'import', 'legacy_ids' => array('x'), 'import_voice' => 'piper|es_MX-claude-high'));
+list($html) = run_page(array('action' => 'import', 'view' => 'import', 'legacy_ids' => array('x'), 'import_voice' => 'piper|es_MX-ald-medium'));
 check('an import that created nothing does not ask to apply changes', $reloads === 0);
 list($html) = run_page(array('action' => 'import', 'view' => 'import', 'legacy_ids' => array((string)$l4), 'import_voice' => 'nope'));
 check('an invalid engine choice is reported', strpos($html, 'The selected speech engine does not exist.') !== false && $reloads === 0);
