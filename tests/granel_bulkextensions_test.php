@@ -273,9 +273,13 @@ function core_users_add($vars, $editmode = false) {
 	$users[$extension] = array('ringtimer' => (string)$rt, 'callwaiting' => $callwaiting, 'pinless' => $pinless);
 	return true;
 }
+$added = array();      // cada dispositivo que la página pidió crear: id, tech y dial
 function core_devices_add($id, $tech, $dial, $devicetype, $user, $description, $emergency_cid = null, $editmode = false) {
-	global $devices;
+	global $devices, $added;
 	if ($tech == '') return true;
+	$added[] = array('id' => (string)$id, 'tech' => $tech, 'dial' => $dial);
+	// Asterisk 24 no trae chan_sip: core_devices_add() rechaza los dispositivos SIP nuevos
+	if (strtolower($tech) == 'sip' && !$editmode) return false;
 	$devices[$id] = array('tech' => $tech, 'secret' => isset($_REQUEST['devinfo_secret']) ? $_REQUEST['devinfo_secret'] : '');
 	return true;
 }
@@ -293,4 +297,4 @@ try {
 $output = ob_get_clean();
 $kept = array_keys(array_intersect_key($users, $users_before));
 echo "\nRESULT:".json_encode(array('output' => $output, 'users' => $users, 'devices' => $devices,
-	'deleted' => $deleted, 'kept' => array_map('strval', $kept), 'exception' => $exception, 'problems' => $problems));
+	'deleted' => $deleted, 'added' => $added, 'kept' => array_map('strval', $kept), 'exception' => $exception, 'problems' => $problems));
