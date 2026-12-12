@@ -78,17 +78,17 @@ check('--text-file read the text', @file_get_contents("$dir/log/piper.stdin.".tt
 $r = tts(array_merge(array('--out', "$dir/vacio.wav"), $c), "  \n");
 check('empty text exits 2 and writes nothing', $r[0] === 2 && !file_exists("$dir/vacio.wav") && strpos($r[2], 'text_empty') !== false, json_encode($r));
 
-// ElevenLabs con clave inalcanzable: cae a Piper sin mostrar la clave
+// ElevenLabs con clave pero sin voz (sin base de datos no hay voz guardada): no se usa, va a Piper sin pedir nada
 $secret = 'sk_'.bin2hex(random_bytes(20));
 file_put_contents("$dir/etc/ttsprompts_elevenlabs.key", $secret);
 chmod("$dir/etc/ttsprompts_elevenlabs.key", 0640);
 write_conf($conf, ttsp_amp_conf($dir, array('TTSPROMPTS_FLITE_BIN' => "$dir/bin/flite", 'TTSPROMPTS_ELEVENLABS_URL' => 'https://127.0.0.1:9', 'TTSPROMPTS_TIMEOUT' => '5')));
 $r = tts(array_merge(array('--check'), $c));
-check('with a key, --check lists elevenlabs then piper', $r[0] === 0 && $r[1] === "elevenlabs\npiper\n", json_encode($r));
+check('with a key but no voice, --check lists only piper', $r[0] === 0 && $r[1] === "piper\n", json_encode($r));
 $runs = ttsp_count($dir, 'piper');
 $r = tts(array_merge(array('--sound', 'announcement'), $c), 'Llave que no funciona.');
-check('a failing ElevenLabs falls back to Piper', $r[0] === 0 && preg_match('/^custom\/ttsp-[0-9a-f]{16}$/', trim($r[1])) === 1 && ttsp_count($dir, 'piper') === $runs + 1, json_encode($r));
-check('the failure is explained on stderr', strpos($r[2], 'tlania-tts: elevenlabs: cloud_') !== false, $r[2]);
+check('without a voice, Piper gives the sound', $r[0] === 0 && preg_match('/^custom\/ttsp-[0-9a-f]{16}$/', trim($r[1])) === 1 && ttsp_count($dir, 'piper') === $runs + 1, json_encode($r));
+check('without a voice, ElevenLabs is not tried', strpos($r[2], 'elevenlabs') === false, $r[2]);
 check('the key never appears in the output', strpos($r[1].$r[2], $secret) === false && strpos($r[1].$r[2], substr($secret, 3, 12)) === false);
 unlink("$dir/etc/ttsprompts_elevenlabs.key");
 

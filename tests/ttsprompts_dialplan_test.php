@@ -28,7 +28,7 @@ require $repo.'/framework/amp_conf/htdocs/admin/libraries/extensions.class.php';
 require $repo.'/recordings/functions.inc.php';
 require $repo.'/ttsprompts/functions.inc.php';
 
-$id1 = ttsprompts_save('', 'Bienvenida', 'piper', 'es_MX-claude-high', 'Hola; $(id) `id` "x" [general]', 'ext-local,200,1');
+$id1 = ttsprompts_save('', 'Bienvenida', 'piper', 'es_MX-ald-medium', 'Hola; $(id) `id` "x" [general]', 'ext-local,200,1');
 $id2 = ttsprompts_save('', 'Cierre', 'piper', 'es_MX-ald-medium', "Adiós\nhasta luego", 'app-blackhole,hangup,1');
 $f1 = recordings_get_file(ttsprompts_get($id1)['recording_id']);
 $f2 = recordings_get_file(ttsprompts_get($id2)['recording_id']);
@@ -107,13 +107,13 @@ $pdo->exec("UPDATE ttsprompts SET description = '<b>Hola</b>' WHERE id = $id1");
 list($html) = run_page(array(), (string)$id1);
 check('edit page escapes the description', strpos($html, '<b>Hola</b>') === false && strpos($html, '&lt;b&gt;Hola&lt;/b&gt;') !== false);
 check('edit page shows the stored text escaped', strpos($html, '&quot;x&quot;') !== false && strpos($html, '"x"') === false);
-check('edit page lists the voices', strpos($html, 'es_MX-ald-medium') !== false && strpos($html, 'es_MX-claude-high') !== false);
+check('edit page lists the voices, without the retired es_MX-claude-high', strpos($html, 'es_MX-ald-medium') !== false && strpos($html, 'claude') === false);
 check('edit page shows the engine status', strpos($html, 'ttsprompts-status') !== false && strpos($html, 'Ready') !== false);
 check('list menu entries are escaped', $GLOBALS['menu'][0][1] === '&lt;b&gt;Hola&lt;/b&gt;' || in_array('&lt;b&gt;Hola&lt;/b&gt;', array_column($GLOBALS['menu'], 1), true));
 
 putenv('TTSP_FAKE_MODE=fail');
 $before = (int)$pdo->query('SELECT COUNT(*) FROM ttsprompts')->fetchColumn();
-list($html, $redirected) = run_page(array('action' => 'add', 'description' => 'Nuevo', 'engine' => 'piper', 'voice' => 'es_MX-claude-high',
+list($html, $redirected) = run_page(array('action' => 'add', 'description' => 'Nuevo', 'engine' => 'piper', 'voice' => 'es_MX-ald-medium',
 	'prompt_text' => '<script>alert(1)</script>', 'goto0' => 'x', 'x' => 'app-blackhole,hangup,1'));
 putenv('TTSP_FAKE_MODE');
 check('a save error stays on the page (no redirect, no reload)', !$redirected && $reloads === 0);
@@ -123,7 +123,7 @@ check('no raw script tag reaches the page', strpos($html, '<script>alert(1)') ==
 check('the form keeps what was typed', strpos($html, '&lt;script&gt;alert(1)&lt;/script&gt;</textarea>') !== false && strpos($html, 'value="Nuevo"') !== false);
 check('no row was added', (int)$pdo->query('SELECT COUNT(*) FROM ttsprompts')->fetchColumn() === $before);
 
-list($html, $redirected) = run_page(array('action' => 'add', 'description' => 'Nuevo', 'engine' => 'piper', 'voice' => 'es_MX-claude-high',
+list($html, $redirected) = run_page(array('action' => 'add', 'description' => 'Nuevo', 'engine' => 'piper', 'voice' => 'es_MX-ald-medium',
 	'prompt_text' => 'Texto correcto.', 'goto0' => 'x', 'x' => 'app-blackhole,hangup,1'));
 check('a good save redirects and asks for a reload', $redirected && $reloads === 1 && $_SESSION['msgtype'] === 'success');
 $newid = $_REQUEST['extdisplay'];

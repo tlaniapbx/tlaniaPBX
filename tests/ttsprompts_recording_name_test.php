@@ -23,7 +23,7 @@ $active_modules = array('recordings' => array('type' => 'setup'), 'ttsprompts' =
 require $repo.'/recordings/functions.inc.php';
 require $repo.'/ttsprompts/functions.inc.php';
 
-$voice = 'es_MX-claude-high';
+$voice = 'es_MX-ald-medium';
 $textA = 'Gracias por llamar a Tlania.';
 $textB = 'Nuestro horario es de nueve a seis.';
 function save($id, $desc, $text)

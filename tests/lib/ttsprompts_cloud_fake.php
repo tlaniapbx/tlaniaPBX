@@ -55,8 +55,19 @@ function ttsp_fake_pcm($samples = 4000)
 function ttsp_voices_json()
 {
 	return json_encode(array('voices' => array(
-		array('voice_id' => 'BY6Xf5zPJTwmBvyuuyXr', 'name' => 'Kelin', 'category' => 'cloned', 'labels' => array('accent' => 'mexican', 'language' => 'es')),
+		array('voice_id' => 'RPvozFicticia0001', 'name' => 'Voz RP', 'category' => 'cloned', 'labels' => array('accent' => 'mexican', 'language' => 'es')),
 		array('voice_id' => 'JBFqnCBsd6RMkjVDRZzb', 'name' => 'George <b>', 'category' => 'premade', 'labels' => array('accent' => 'british', 'gender' => 'male')),
 		array('voice_id' => '../../etc/passwd', 'name' => 'bad', 'category' => 'premade'),
 	), 'has_more' => false, 'total_count' => 3));
+}
+
+/* Respuesta de GET /v1/models: dos modelos de texto a voz y uno que no lo es (no se ofrece). */
+function ttsp_models_json()
+{
+	return json_encode(array(
+		array('model_id' => 'eleven_v4', 'name' => 'Eleven v4', 'can_do_text_to_speech' => true),
+		array('model_id' => 'eleven_rp_model', 'name' => 'RP', 'can_do_text_to_speech' => true),
+		array('model_id' => 'scribe_v2', 'name' => 'Scribe', 'can_do_text_to_speech' => false),
+		array('model_id' => 'bad id; rm', 'name' => 'x', 'can_do_text_to_speech' => true),
+	));
 }

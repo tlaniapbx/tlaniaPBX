@@ -48,7 +48,7 @@ function save_kind($id, $desc, $voice, $text, $dest = 'app-blackhole,hangup,1', 
 }
 
 // 1. crear
-$id1 = save_kind('', 'Bienvenida', 'es_MX-claude-high', "Gracias por llamar a Tlania.\nEspere en la línea.");
+$id1 = save_kind('', 'Bienvenida', 'es_MX-ald-medium', "Gracias por llamar a Tlania.\nEspere en la línea.");
 check('create returns an id', is_int($id1) && $id1 > 0, is_object($id1) ? $id1->getMessage() : '');
 $m1 = ttsprompts_get($id1);
 $base1 = ttsprompts_base_name($m1['cache_key']);
@@ -60,7 +60,7 @@ $r1 = rec($m1['recording_id']);
 check('a system recording row was created once', nrows('recordings') === 2 && $r1 && $r1['filename'] === "custom/$base1", json_encode($r1));
 check('recording display name is the description', $r1['displayname'] === 'Bienvenida');
 check('message row stores text, voice, engine, key, recording, destination', $m1['prompt_text'] === 'Gracias por llamar a Tlania. Espere en la línea.'
-	&& $m1['voice'] === 'es_MX-claude-high' && $m1['engine'] === 'piper' && strlen($m1['cache_key']) === 64
+	&& $m1['voice'] === 'es_MX-ald-medium' && $m1['engine'] === 'piper' && strlen($m1['cache_key']) === 64
 	&& (int)$m1['recording_id'] === (int)$r1['id'] && $m1['post_dest'] === $dest);
 $a1 = json_decode(file_get_contents("$dir/log/sox.argv.1"), true);
 $a2 = json_decode(file_get_contents("$dir/log/sox.argv.2"), true);
@@ -73,20 +73,20 @@ check('recordings page shows the message as a usage', count(recordings_list_usag
 	&& strpos(recordings_list_usage($r1['id'])[0]['url_query'], 'display=ttsprompts') !== false);
 
 // 2. caché: mismo texto con otros espacios
-$same = save_kind($id1, 'Bienvenida', 'es_MX-claude-high', "  Gracias por llamar a Tlania.   Espere\n en la línea. ");
+$same = save_kind($id1, 'Bienvenida', 'es_MX-ald-medium', "  Gracias por llamar a Tlania.   Espere\n en la línea. ");
 check('saving the same text again keeps the id', $same === $id1, is_object($same) ? $same->getMessage() : '');
 check('saving the same text again does not run Piper', ttsp_count($dir, 'piper') === 1 && ttsp_count($dir, 'sox') === 2);
 check('saving the same text again keeps one recording', nrows('recordings') === 2 && (int)ttsprompts_get($id1)['recording_id'] === (int)$r1['id']);
 
 // 3. otro mensaje con el mismo texto y voz comparte
-$id2 = save_kind('', 'Bienvenida copia', 'es_MX-claude-high', 'Gracias por llamar a Tlania. Espere en la línea.');
+$id2 = save_kind('', 'Bienvenida copia', 'es_MX-ald-medium', 'Gracias por llamar a Tlania. Espere en la línea.');
 $m2 = ttsprompts_get($id2);
 check('second message with the same text does not run Piper', ttsp_count($dir, 'piper') === 1);
 check('second message shares the recording', (int)$m2['recording_id'] === (int)$r1['id'] && nrows('recordings') === 2);
 check('two messages are listed as usages of the shared recording', count(ttsprompts_recordings_usage($r1['id'])) === 2);
 
 // 4. cambiar el texto del mensaje 1 (la grabación es compartida: se crea otra)
-$e = save_kind($id1, 'Bienvenida', 'es_MX-claude-high', 'Horario: lunes a viernes.');
+$e = save_kind($id1, 'Bienvenida', 'es_MX-ald-medium', 'Horario: lunes a viernes.');
 $m1 = ttsprompts_get($id1);
 $base1b = ttsprompts_base_name($m1['cache_key']);
 check('changing the text regenerates (Piper ran again)', $e === $id1 && ttsp_count($dir, 'piper') === 2);
@@ -96,7 +96,7 @@ $r1b = rec($m1['recording_id']);
 check('the new recording gets a unique display name', $r1b['displayname'] === 'Bienvenida' || $r1b['displayname'] === 'Bienvenida (2)');
 
 // 5. cambiar el texto del mensaje 2 (ahora dueño único de la grabación): se vuelve a apuntar y se borran los huérfanos
-$e = save_kind($id2, 'Bienvenida copia', 'es_MX-claude-high', 'Gracias por su preferencia.');
+$e = save_kind($id2, 'Bienvenida copia', 'es_MX-ald-medium', 'Gracias por su preferencia.');
 $m2 = ttsprompts_get($id2);
 $base2 = ttsprompts_base_name($m2['cache_key']);
 check('own recording is repointed (same id)', $e === $id2 && (int)$m2['recording_id'] === (int)$r1['id'] && rec($r1['id'])['filename'] === "custom/$base2");
@@ -106,7 +106,7 @@ check('no recording row was added for a repoint', nrows('recordings') === 3);
 
 // 6. solo cambia la descripción: no se sintetiza, se actualiza el nombre para mostrar
 $n = ttsp_count($dir, 'piper');
-save_kind($id2, 'Despedida', 'es_MX-claude-high', 'Gracias por su preferencia.');
+save_kind($id2, 'Despedida', 'es_MX-ald-medium', 'Gracias por su preferencia.');
 check('changing only the description does not run Piper', ttsp_count($dir, 'piper') === $n);
 check('changing the description renames the own recording', rec($r1['id'])['displayname'] === 'Despedida');
 
@@ -155,46 +155,46 @@ function expect_error($label, $kind, $id, $desc, $voice, $text, $dest = 'app-bla
 }
 $idE = $id1;
 $amp_conf['TTSPROMPTS_PIPER_BIN'] = "$dir/bin/nope";
-expect_error('engine missing', 'engine_missing', '', 'E1', 'es_MX-claude-high', 'Texto nuevo uno.');
-expect_error('engine missing (edit)', 'engine_missing', $idE, 'E1', 'es_MX-claude-high', 'Texto nuevo uno.');
+expect_error('engine missing', 'engine_missing', '', 'E1', 'es_MX-ald-medium', 'Texto nuevo uno.');
+expect_error('engine missing (edit)', 'engine_missing', $idE, 'E1', 'es_MX-ald-medium', 'Texto nuevo uno.');
 $amp_conf['TTSPROMPTS_PIPER_BIN'] = "$dir/bin/piper";
 putenv('TTSP_FAKE_MODE=fail');
-expect_error('engine exits non-zero', 'engine_failed', '', 'E2', 'es_MX-claude-high', 'Texto nuevo dos.');
-expect_error('engine exits non-zero (edit)', 'engine_failed', $idE, 'E2', 'es_MX-claude-high', 'Texto nuevo dos.');
+expect_error('engine exits non-zero', 'engine_failed', '', 'E2', 'es_MX-ald-medium', 'Texto nuevo dos.');
+expect_error('engine exits non-zero (edit)', 'engine_failed', $idE, 'E2', 'es_MX-ald-medium', 'Texto nuevo dos.');
 putenv('TTSP_FAKE_MODE=empty');
-expect_error('engine writes an empty file', 'engine_empty', '', 'E3', 'es_MX-claude-high', 'Texto nuevo tres.');
+expect_error('engine writes an empty file', 'engine_empty', '', 'E3', 'es_MX-ald-medium', 'Texto nuevo tres.');
 putenv('TTSP_FAKE_MODE');
 putenv('TTSP_FAKE_SOX=fail');
-expect_error('sox fails', 'sox_failed', '', 'E4', 'es_MX-claude-high', 'Texto nuevo cuatro.');
+expect_error('sox fails', 'sox_failed', '', 'E4', 'es_MX-ald-medium', 'Texto nuevo cuatro.');
 putenv('TTSP_FAKE_SOX=fail-sln16');
-expect_error('sox fails on the second format', 'sox_failed', '', 'E5', 'es_MX-claude-high', 'Texto nuevo cinco.');
+expect_error('sox fails on the second format', 'sox_failed', '', 'E5', 'es_MX-ald-medium', 'Texto nuevo cinco.');
 putenv('TTSP_FAKE_SOX');
 $amp_conf['TTSPROMPTS_SOX_BIN'] = "$dir/bin/nosox";
-expect_error('sox missing', 'sox_missing', '', 'E6', 'es_MX-claude-high', 'Texto nuevo seis.');
+expect_error('sox missing', 'sox_missing', '', 'E6', 'es_MX-ald-medium', 'Texto nuevo seis.');
 $amp_conf['TTSPROMPTS_SOX_BIN'] = "$dir/bin/sox";
 expect_error('voice outside the voices directory', 'voice_missing', '', 'E7', '../../x', 'Texto nuevo siete.');
-expect_error('absolute voice path', 'voice_missing', '', 'E7', "$dir/voices/es_MX-claude-high", 'Texto nuevo siete.');
-expect_error('empty text', 'text_empty', '', 'E8', 'es_MX-claude-high', " \n ");
-expect_error('text too long', 'text_too_long', '', 'E9', 'es_MX-claude-high', str_repeat('x', 2001));
-expect_error('empty description', 'description_empty', '', '  ', 'es_MX-claude-high', 'Hola.');
-expect_error('destination with a newline', 'dest_missing', '', 'E10', 'es_MX-claude-high', 'Hola.', "app-blackhole,hangup,1\n[evil]");
-expect_error('no destination', 'dest_missing', '', 'E10', 'es_MX-claude-high', 'Hola.', '');
-expect_error('unknown engine', 'engine_unknown', '', 'E11', 'es_MX-claude-high', 'Hola.', $dest, 'cloud');
+expect_error('absolute voice path', 'voice_missing', '', 'E7', "$dir/voices/es_MX-ald-medium", 'Texto nuevo siete.');
+expect_error('empty text', 'text_empty', '', 'E8', 'es_MX-ald-medium', " \n ");
+expect_error('text too long', 'text_too_long', '', 'E9', 'es_MX-ald-medium', str_repeat('x', 2001));
+expect_error('empty description', 'description_empty', '', '  ', 'es_MX-ald-medium', 'Hola.');
+expect_error('destination with a newline', 'dest_missing', '', 'E10', 'es_MX-ald-medium', 'Hola.', "app-blackhole,hangup,1\n[evil]");
+expect_error('no destination', 'dest_missing', '', 'E10', 'es_MX-ald-medium', 'Hola.', '');
+expect_error('unknown engine', 'engine_unknown', '', 'E11', 'es_MX-ald-medium', 'Hola.', $dest, 'cloud');
 $db->failOn = 'INSERT INTO ttsprompts';
-expect_error('database failure after the audio was made', 'db_error', '', 'E12', 'es_MX-claude-high', 'Texto nuevo doce.');
+expect_error('database failure after the audio was made', 'db_error', '', 'E12', 'es_MX-ald-medium', 'Texto nuevo doce.');
 $db->failOn = 'UPDATE ttsprompts';
-expect_error('database failure while editing', 'db_error', $id2, 'Despedida', 'es_MX-claude-high', 'Texto nuevo trece.');
+expect_error('database failure while editing', 'db_error', $id2, 'Despedida', 'es_MX-ald-medium', 'Texto nuevo trece.');
 check('database failure while editing: the repointed recording is restored', rec($r1['id'])['filename'] === 'custom/'.ttsprompts_base_name(ttsprompts_get($id2)['cache_key']));
 $db->failOn = null;
 if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
 	echo "SKIP: running as root, the not-writable destination case cannot be tested\n";
 } else {
 	chmod($custom, 0555);
-	expect_error('destination not writable', 'dest_unwritable', '', 'E14', 'es_MX-claude-high', 'Texto nuevo catorce.');
+	expect_error('destination not writable', 'dest_unwritable', '', 'E14', 'es_MX-ald-medium', 'Texto nuevo catorce.');
 	chmod($custom, 0755);
 }
 $amp_conf['ASTDATADIR'] = "$dir/nonexistent";
-expect_error('destination directory missing', 'dest_unwritable', '', 'E15', 'es_MX-claude-high', 'Texto nuevo quince.');
+expect_error('destination directory missing', 'dest_unwritable', '', 'E15', 'es_MX-ald-medium', 'Texto nuevo quince.');
 $amp_conf['ASTDATADIR'] = "$dir/ast";
 
 // 10. sox real (si está instalado): formatos que reproduce Asterisk
@@ -203,7 +203,7 @@ if ($realsox === '') {
 	echo "SKIP: sox not installed (real conversion)\n";
 } else {
 	$amp_conf['TTSPROMPTS_SOX_BIN'] = $realsox;
-	$idR = save_kind('', 'Real', 'es_MX-claude-high', 'Prueba con sox real.');
+	$idR = save_kind('', 'Real', 'es_MX-ald-medium', 'Prueba con sox real.');
 	check('real sox: message created', is_int($idR), is_object($idR) ? $idR->getMessage() : '');
 	if (is_int($idR)) {
 		$b = ttsprompts_base_name(ttsprompts_get($idR)['cache_key']);

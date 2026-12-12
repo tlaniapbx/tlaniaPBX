@@ -10,7 +10,7 @@
  * ttsprompts, un flite falso en PATH y un doble del AGI:
  *  - con tlania-tts instalado (el comando real de ttsprompts, con un amportal.conf de prueba) y Piper listo,
  *    Dir::readContact() con audio «tts» reproduce custom/ttsp-<16 hex> de «tlania-tts --sound directory» (voz
- *    es_MX-claude-high, nombre por la entrada estándar) y no ejecuta el flite propio; la segunda vez usa la caché;
+ *    es_MX-ald-medium, nombre por la entrada estándar) y no ejecuta el flite propio; la segunda vez usa la caché;
  *  - la tecla pulsada durante el nombre se devuelve como antes (chr del resultado);
  *  - sin tlania-tts, o con tlania-tts sin motor, se usa el flite propio como antes: un .wav temporal en
  *    ASTSPOOLDIR/tmp que se reproduce y se borra; el nombre llega a flite como un solo argumento (un nombre con
@@ -87,8 +87,8 @@ $sound = $d->agi->streamed[0][0] ?? '';
 check('Piper: the name is played from custom/ttsp-<16 hex>', count($d->agi->streamed) === 1 && preg_match('/^custom\/ttsp-[0-9a-f]{16}$/', $sound) === 1, json_encode($d->agi->streamed));
 check('Piper: the files are in ASTDATADIR/sounds/custom', is_file("$dir/ast/sounds/$sound.wav") && is_file("$dir/ast/sounds/$sound.sln16"));
 $pargv = json_decode((string)@file_get_contents("$dir/log/piper.argv.1"), true);
-check('Piper: the voice is es_MX-claude-high',
-	is_array($pargv) && $pargv[1] === "$dir/voices/es_MX-claude-high.onnx" && ttsp_count($dir, 'piper') === 1, json_encode($pargv));
+check('Piper: the voice is es_MX-ald-medium',
+	is_array($pargv) && $pargv[1] === "$dir/voices/es_MX-ald-medium.onnx" && ttsp_count($dir, 'piper') === 1, json_encode($pargv));
 check('Piper: the name reached Piper on stdin', @file_get_contents("$dir/log/piper.stdin.1") === $con['name']."\n");
 check('Piper: flite did not run', !file_exists("$dir/log/flite.argv"));
 check('Piper: the key pressed during the name is returned', $ret['result'] === '1', json_encode($ret));

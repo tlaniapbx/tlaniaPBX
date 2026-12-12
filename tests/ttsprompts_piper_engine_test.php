@@ -45,13 +45,13 @@ file_put_contents("$dir/voices/orphan.onnx.json", '{}');          // sin .onnx: 
 file_put_contents("$dir/voices/.hidden.onnx.json", '{}');
 file_put_contents("$dir/voices/.hidden.onnx", 'x');
 $voices = $engine->voices();
-check('voices are the *.onnx.json with their .onnx', array_keys($voices) === array('es_MX-ald-medium', 'es_MX-claude-high'), implode(',', array_keys($voices)));
-check('voice shows language, name and quality', $voices['es_MX-claude-high']['quality'] === 'high' && $voices['es_MX-claude-high']['name'] === 'claude'
-	&& strpos($voices['es_MX-claude-high']['label'], 'Mexico') !== false, json_encode($voices['es_MX-claude-high']));
-check('model version is size-mtime of the .onnx', $engine->modelVersion('es_MX-claude-high') === filesize("$dir/voices/es_MX-claude-high.onnx").'-'.filemtime("$dir/voices/es_MX-claude-high.onnx"));
-$v1 = $engine->modelVersion('es_MX-claude-high');
-touch("$dir/voices/es_MX-claude-high.onnx", filemtime("$dir/voices/es_MX-claude-high.onnx") + 5);
-check('replacing the model changes its version', $engine->modelVersion('es_MX-claude-high') !== $v1);
+check('voices are the *.onnx.json with their .onnx, without the retired es_MX-claude-high', array_keys($voices) === array('es_MX-ald-medium'), implode(',', array_keys($voices)));
+check('voice shows language, name and quality', $voices['es_MX-ald-medium']['quality'] === 'medium' && $voices['es_MX-ald-medium']['name'] === 'ald'
+	&& strpos($voices['es_MX-ald-medium']['label'], 'Mexico') !== false, json_encode($voices['es_MX-ald-medium']));
+check('model version is size-mtime of the .onnx', $engine->modelVersion('es_MX-ald-medium') === filesize("$dir/voices/es_MX-ald-medium.onnx").'-'.filemtime("$dir/voices/es_MX-ald-medium.onnx"));
+$v1 = $engine->modelVersion('es_MX-ald-medium');
+touch("$dir/voices/es_MX-ald-medium.onnx", filemtime("$dir/voices/es_MX-ald-medium.onnx") + 5);
+check('replacing the model changes its version', $engine->modelVersion('es_MX-ald-medium') !== $v1);
 
 function synth_kind($engine, $text, $voice, $out)
 {
@@ -66,10 +66,10 @@ function synth_kind($engine, $text, $voice, $out)
 // invocación segura
 $out = "$dir/spool/tmp/a.wav";
 $text = ttsprompts_prepare_text("Gracias por llamar.\nSu llamada es importante.");
-$r = synth_kind($engine, $text, 'es_MX-claude-high', $out);
+$r = synth_kind($engine, $text, 'es_MX-ald-medium', $out);
 check('synthesize succeeds', $r === 'ok', is_object($r) ? $r->getMessage() : '');
 $argv = json_decode(file_get_contents("$dir/log/piper.argv.1"), true);
-check('argv is exactly [-m, <voice>.onnx, -f, <tmp wav>]', $argv === array('-m', "$dir/voices/es_MX-claude-high.onnx", '-f', $out), json_encode($argv));
+check('argv is exactly [-m, <voice>.onnx, -f, <tmp wav>]', $argv === array('-m', "$dir/voices/es_MX-ald-medium.onnx", '-f', $out), json_encode($argv));
 check('text arrives on stdin byte-identical after normalization', file_get_contents("$dir/log/piper.stdin.1") === $text."\n");
 check('a WAV was written', is_file($out) && substr(file_get_contents($out), 0, 4) === 'RIFF');
 
@@ -101,7 +101,7 @@ foreach ($hostile as $i => $raw) {
 
 // voces inválidas: no se ejecuta Piper
 $n = ttsp_count($dir, 'piper');
-foreach (array('../../x', '/etc/passwd', "$dir/voices/es_MX-claude-high", 'es_MX-claude-high.onnx', 'orphan', '.hidden', '', 'es_MX-claude-high/../es_MX-ald-medium') as $bad) {
+foreach (array('../../x', '/etc/passwd', "$dir/voices/es_MX-ald-medium", 'es_MX-ald-medium.onnx', 'orphan', '.hidden', '', 'es_MX-ald-medium/../es_MX-ald-medium') as $bad) {
 	$r = synth_kind($engine, 'hola', $bad, $out);
 	check("voice '$bad' is refused (voice_missing)", is_object($r) && $r->kind === 'voice_missing');
 	$mv = null;
@@ -113,21 +113,21 @@ check('Piper never ran for an invalid voice', ttsp_count($dir, 'piper') === $n);
 // errores del motor
 @unlink($out);
 putenv('TTSP_FAKE_MODE=fail');
-$r = synth_kind($engine, 'hola', 'es_MX-claude-high', $out);
+$r = synth_kind($engine, 'hola', 'es_MX-ald-medium', $out);
 check('non-zero exit is engine_failed with the exit code', is_object($r) && $r->kind === 'engine_failed' && $r->exitCode === 3, is_object($r) ? $r->getMessage() : '');
 check('engine_failed carries the stderr text', is_object($r) && strpos($r->detail, 'model error') !== false);
 putenv('TTSP_FAKE_MODE=empty');
-$r = synth_kind($engine, 'hola', 'es_MX-claude-high', $out);
+$r = synth_kind($engine, 'hola', 'es_MX-ald-medium', $out);
 check('an empty WAV is engine_empty', is_object($r) && $r->kind === 'engine_empty');
 @unlink($out);
 putenv('TTSP_FAKE_MODE=nowrite');
-$r = synth_kind($engine, 'hola', 'es_MX-claude-high', $out);
+$r = synth_kind($engine, 'hola', 'es_MX-ald-medium', $out);
 check('no WAV written is engine_empty', is_object($r) && $r->kind === 'engine_empty');
 putenv('TTSP_FAKE_MODE');
 
 $missing = new TtsPromptsPiperEngine(array_merge($settings, array('piper_bin' => "$dir/bin/nope")));
 check('missing binary: available() is engine_missing', $missing->available() === 'engine_missing');
-$r = synth_kind($missing, 'hola', 'es_MX-claude-high', $out);
+$r = synth_kind($missing, 'hola', 'es_MX-ald-medium', $out);
 check('missing binary: synthesize is engine_missing', is_object($r) && $r->kind === 'engine_missing');
 copy("$dir/bin/piper", "$dir/bin/noexec");
 chmod("$dir/bin/noexec", 0644);
@@ -141,7 +141,7 @@ file_put_contents("$dir/bin/slow", "#!/bin/sh\nsleep 30\n");
 chmod("$dir/bin/slow", 0755);
 $slow = new TtsPromptsPiperEngine(array_merge($settings, array('piper_bin' => "$dir/bin/slow", 'timeout' => 1)));
 $t0 = microtime(true);
-$r = synth_kind($slow, 'hola', 'es_MX-claude-high', $out);
+$r = synth_kind($slow, 'hola', 'es_MX-ald-medium', $out);
 check('a hung engine is stopped after the timeout (engine_timeout)', is_object($r) && $r->kind === 'engine_timeout' && microtime(true) - $t0 < 10);
 
 // registro de motores

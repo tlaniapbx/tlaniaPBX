@@ -421,3 +421,33 @@ msgstr ""
 
 msgid "Advanced Settings"
 msgstr ""
+
+msgid "The ElevenLabs settings were saved, but ElevenLabs answered: %s Meanwhile Piper is used."
+msgstr ""
+
+msgid "The model list could not be read: %s The usual models are shown."
+msgstr ""
+
+msgid "A key is saved. Leave it empty to keep it, or type another one to replace it."
+msgstr ""
+
+msgid "ID of your ElevenLabs voice (10 to 40 letters and digits), for new messages and for announcements, the directory and other packages. Pick one from your account or type it. Leave it empty to not use ElevenLabs."
+msgstr ""
+
+msgid "Type the ID of your voice"
+msgstr ""
+
+msgid "No voice: ElevenLabs is not used and announcements, the directory and other packages use Piper."
+msgstr ""
+
+msgid "A key is saved, but no voice: ElevenLabs is not used (Piper is used)."
+msgstr ""
+
+msgid "The last check failed: %s Piper is used."
+msgstr ""
+
+msgid "A key is saved"
+msgstr ""
+
+msgid "(no voice)"
+msgstr ""

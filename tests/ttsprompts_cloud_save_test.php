@@ -12,7 +12,8 @@
  *  - sin clave: guardar con ElevenLabs da cloud_no_key sin petición, archivo, grabación ni fila;
  *  - ajustes («Ajustes de ElevenLabs»): la clave se guarda en su archivo 0640, nunca aparece en el HTML, en los
  *    errores ni en las tablas del módulo; guardar con la clave vacía la conserva; «Eliminar la clave» la borra;
- *    voz y modelo predeterminados (BY6Xf5zPJTwmBvyuuyXr, eleven_v4) se guardan en ttsprompts_config y se validan;
+ *    no hay voz por omisión (la casilla viene en blanco) y el modelo es eleven_v4, en un desplegable; voz y modelo se
+ *    guardan en ttsprompts_config y se validan; al guardar con clave se comprueba una vez con ElevenLabs;
  *    la página muestra la nota de privacidad, la ayuda de v4 y la lista de voces escapada; «Probar conexión»
  *    informa el número de voces o el motivo del proveedor;
  *  - guardar un mensaje con ElevenLabs crea los archivos, la grabación y la fila; el mismo texto no vuelve a pedir
@@ -43,10 +44,11 @@ check('both engines are registered', TtsPromptsEngines::ids() === array('piper',
 $real = TtsPromptsEngines::get('elevenlabs', ttsprompts_settings());
 check('the registered cloud engine uses the curl transport', $real instanceof TtsPromptsElevenLabsEngine && $real->transport() instanceof TtsPromptsCurlTransport);
 check('the key file is ASTETCDIR/ttsprompts_elevenlabs.key', $real->keyfile() === $keyfile);
-check('default voice and model before any setting', $real->defaultVoice() === 'BY6Xf5zPJTwmBvyuuyXr' && $real->model() === 'eleven_v4');
+check('no default voice and model eleven_v4 before any setting', $real->defaultVoice() === '' && $real->model() === 'eleven_v4');
 
 $fake = new TtspFakeTransport();
 $fake->reply('/v2/voices', 200, 'application/json', ttsp_voices_json());
+$fake->reply('/v1/models', 200, 'application/json', ttsp_models_json());
 TtsPromptsEngines::register('elevenlabs', function (array $s) use (&$fake) {
 	return new TtsPromptsElevenLabsEngine($s + ttsprompts_config_all(), $fake);
 });
@@ -110,8 +112,10 @@ check('settings page shows the privacy note', strpos($html, 'is sent to the Elev
 	&& strpos($html, 'free plan does not allow commercial use') !== false);
 check('settings page explains that v4 has no &lt;break&gt; pauses nor speed', strpos($html, 'does not support &lt;break&gt; pauses nor speed changes') !== false);
 check('settings page has a password field for the key', preg_match('/<input type="password" name="el_key"[^>]*value=""/', $html) === 1);
-check('settings page shows the default voice and model', strpos($html, 'value="BY6Xf5zPJTwmBvyuuyXr"') !== false && strpos($html, 'value="eleven_v4"') !== false);
-check('settings page offers the known models', strpos($html, '<option value="eleven_v4_turbo">') !== false && strpos($html, '<option value="eleven_flash_v2_5">') !== false);
+check('settings page has a blank voice field and says ElevenLabs is not used', preg_match('/<input type="text" name="el_voice"[^>]*value=""/', $html) === 1
+	&& strpos($html, 'No voice: ElevenLabs is not used') !== false);
+check('settings page offers the fixed models in a dropdown with eleven_v4 selected', strpos($html, '<select name="el_model"') !== false
+	&& strpos($html, '<option value="eleven_v4" selected>') !== false && strpos($html, '<option value="eleven_flash_v2_5">') !== false);
 check('settings page has the «Test connection» button', strpos($html, 'Test connection') !== false);
 
 // guardar los ajustes con la clave
@@ -119,27 +123,33 @@ list($html, $redirected) = run_page(array('action' => 'cloud_save', 'view' => 'e
 check('saving the settings redirects back to the settings', $redirected === 'view' && $_REQUEST['view'] === 'elevenlabs' && $_SESSION['msgtype'] === 'success', var_export($redirected, true).$html);
 clearstatcache();
 check('the key file is created 0640 with the key', is_file($keyfile) && (fileperms($keyfile) & 0777) === 0640 && file_get_contents($keyfile) === $secret);
-check('voice and model are stored in ttsprompts_config', ttsprompts_config_all() === array('elevenlabs_voice' => 'JBFqnCBsd6RMkjVDRZzb', 'elevenlabs_model' => 'eleven_v4'));
+check('voice, model and the check result are stored in ttsprompts_config', ttsprompts_config_all() === array('elevenlabs_voice' => 'JBFqnCBsd6RMkjVDRZzb', 'elevenlabs_model' => 'eleven_v4', 'elevenlabs_check' => 'ok'));
 check('the key is not in any module table', strpos(dump_tables(), $secret) === false && strpos(dump_tables(), substr($secret, 3, 20)) === false);
-check('saving the settings makes no API request', !$fake->calls);
+check('saving the settings checks the key once, in the header only', count($fake->calls) === 1 && strpos($fake->calls[0]['url'], '/v2/voices?page_size=1') !== false
+	&& in_array("xi-api-key: $secret", $fake->calls[0]['headers'], true), json_encode(array_column($fake->calls, 'url')));
+$fake->calls = array();
 
 list($html) = run_page(array(), '', array('view' => 'elevenlabs'));
 check('settings page never shows the key', strpos($html, $secret) === false && strpos($html, substr($secret, 3, 16)) === false);
-check('settings page says the key is saved and how to keep it', strpos($html, 'Key saved') !== false && strpos($html, 'Leave it empty to keep the saved key.') !== false);
-check('settings page lists the account voices once, escaped', count($fake->calls) === 1 && strpos($html, 'George &lt;b&gt;') !== false && strpos($html, 'George <b>') === false
-	&& strpos($html, '<option value="BY6Xf5zPJTwmBvyuuyXr"') !== false);
+check('settings page says a key is saved and how to keep or replace it', strpos($html, 'A key is saved. Leave it empty to keep it, or type another one to replace it.') !== false);
+check('settings page lists the account voices once, escaped', strpos($html, 'George &lt;b&gt;') !== false && strpos($html, 'George <b>') === false
+	&& strpos($html, '<option value="RPvozFicticia0001"') !== false);
+check('with the key, the model dropdown lists the account models (text to speech only)', strpos($html, '<option value="eleven_rp_model">') !== false
+	&& strpos($html, 'scribe_v2') === false && strpos($html, '<option value="eleven_flash_v2_5">') === false);
+check('the page asked once for voices and once for models', array_column($fake->calls, 'url') === array('https://api.elevenlabs.io/v2/voices?page_size=100', 'https://api.elevenlabs.io/v1/models'),
+	json_encode(array_column($fake->calls, 'url')));
 
 // guardar con la clave vacía la conserva; cambia la voz
-run_page(array('action' => 'cloud_save', 'view' => 'elevenlabs', 'el_key' => '', 'el_voice' => 'BY6Xf5zPJTwmBvyuuyXr', 'el_model' => 'eleven_multilingual_v2'));
+run_page(array('action' => 'cloud_save', 'view' => 'elevenlabs', 'el_key' => '', 'el_voice' => 'RPvozFicticia0001', 'el_model' => 'eleven_multilingual_v2'));
 check('an empty key keeps the saved one', file_get_contents($keyfile) === $secret);
-check('voice and model are updated', ttsprompts_config_all() === array('elevenlabs_voice' => 'BY6Xf5zPJTwmBvyuuyXr', 'elevenlabs_model' => 'eleven_multilingual_v2'));
-run_page(array('action' => 'cloud_save', 'view' => 'elevenlabs', 'el_key' => '', 'el_voice' => 'BY6Xf5zPJTwmBvyuuyXr', 'el_model' => 'eleven_v4'));
+check('voice and model are updated', ttsprompts_config_all() === array('elevenlabs_voice' => 'RPvozFicticia0001', 'elevenlabs_model' => 'eleven_multilingual_v2', 'elevenlabs_check' => 'ok'));
+run_page(array('action' => 'cloud_save', 'view' => 'elevenlabs', 'el_key' => '', 'el_voice' => 'RPvozFicticia0001', 'el_model' => 'eleven_v4'));
 
 // ajustes inválidos: nada cambia
 $evil = 'sk_new'.bin2hex(random_bytes(10));
 foreach (array(array('el_voice' => '../../etc/passwd', 'el_model' => 'eleven_v4', 'cloud_voice_invalid' => 'The voice ID is not valid'),
-	array('el_voice' => 'BY6Xf5zPJTwmBvyuuyXr', 'el_model' => 'eleven v4; rm', 'cloud_model_invalid' => 'The model ID is not valid'),
-	array('el_voice' => 'BY6Xf5zPJTwmBvyuuyXr', 'el_model' => 'eleven_v4', 'el_key' => "sk_x\r\nX-Evil: 1", 'cloud_key_invalid' => 'The API key has invalid characters')) as $case) {
+	array('el_voice' => 'RPvozFicticia0001', 'el_model' => 'eleven v4; rm', 'cloud_model_invalid' => 'The model ID is not valid'),
+	array('el_voice' => 'RPvozFicticia0001', 'el_model' => 'eleven_v4', 'el_key' => "sk_x\r\nX-Evil: 1", 'cloud_key_invalid' => 'The API key has invalid characters')) as $case) {
 	$want = array_slice($case, -1, 1, true);
 	$post = array_merge(array('action' => 'cloud_save', 'view' => 'elevenlabs', 'el_key' => $evil), $case);
 	list($html, $redirected) = run_page($post);
@@ -152,7 +162,7 @@ foreach (array(array('el_voice' => '../../etc/passwd', 'el_model' => 'eleven_v4'
 $fake->calls = array();
 $fake->reply('/v2/voices', 200, 'application/json', '{"voices":[{"voice_id":"JBFqnCBsd6RMkjVDRZzb","name":"George"}],"has_more":true,"total_count":28}');
 TtsPromptsElevenLabsEngine::clearCache();
-list($html, $redirected) = run_page(array('action' => 'cloud_test', 'view' => 'elevenlabs', 'el_key' => '', 'el_voice' => 'BY6Xf5zPJTwmBvyuuyXr', 'el_model' => 'eleven_v4'));
+list($html, $redirected) = run_page(array('action' => 'cloud_test', 'view' => 'elevenlabs', 'el_key' => '', 'el_voice' => 'RPvozFicticia0001', 'el_model' => 'eleven_v4'));
 check('test connection reports the number of voices', !$redirected && strpos($html, 'Connection to ElevenLabs works: the account has 28 voices.') !== false);
 check('test connection uses the saved key in the header only', strpos($fake->calls[0]['url'], 'page_size=1') !== false && in_array("xi-api-key: $secret", $fake->calls[0]['headers'], true), json_encode($fake->calls));
 $fake->reply('/v2/voices', 401, 'application/json', '{"detail":{"status":"missing_permissions","message":"The API key you used is missing the permission voices_read to execute this operation."}}');
@@ -203,7 +213,7 @@ $errors = array(
 foreach ($errors as $i => $err) {
 	$fake->reply('/v1/text-to-speech/', $err[0], $err[0] === 200 ? 'audio/pcm' : 'application/json', $err[1]);
 	$before = snapshot();
-	list($html, $redirected) = run_page(array('action' => 'add', 'description' => "Error $i", 'engine' => 'elevenlabs', 'voice' => 'BY6Xf5zPJTwmBvyuuyXr',
+	list($html, $redirected) = run_page(array('action' => 'add', 'description' => "Error $i", 'engine' => 'elevenlabs', 'voice' => 'RPvozFicticia0001',
 		'prompt_text' => "Texto de error $i.", 'goto0' => 'x', 'x' => $dest));
 	check("HTTP {$err[0]} #$i: the message is shown", !$redirected && strpos($html, $err[2]) !== false, (preg_match("/id='ttsprompts-error'>(.*?)<\/div>/s", $html, $m) ? $m[1] : 'no error box'));
 	check("HTTP {$err[0]} #$i: no file, recording or row", snapshot() === $before);
@@ -212,7 +222,7 @@ foreach ($errors as $i => $err) {
 foreach (array('cloud_connect' => 'Could not connect to ElevenLabs.', 'cloud_tls' => 'The secure connection to ElevenLabs failed', 'cloud_timeout' => 'ElevenLabs took too long to answer') as $kind => $text) {
 	$fake->replies = array('/v2/voices' => array(200, 'application/json', ttsp_voices_json()), '/v1/' => new TtsPromptsError($kind, 'curl'));
 	$before = snapshot();
-	list($html) = run_page(array('action' => 'add', 'description' => "Red $kind", 'engine' => 'elevenlabs', 'voice' => 'BY6Xf5zPJTwmBvyuuyXr',
+	list($html) = run_page(array('action' => 'add', 'description' => "Red $kind", 'engine' => 'elevenlabs', 'voice' => 'RPvozFicticia0001',
 		'prompt_text' => "Texto $kind.", 'goto0' => 'x', 'x' => $dest));
 	check("$kind: the message is shown and nothing is left", strpos($html, $text) !== false && snapshot() === $before);
 }
@@ -227,7 +237,7 @@ $before = snapshot();
 list($html) = run_page(array('action' => 'switch', 'description' => 'Cambio', 'engine' => 'elevenlabs', 'voice' => 'es_MX-claude-high', 'prompt_text' => 'Lo escrito <i>', 'goto0' => 'x', 'x' => $dest));
 check('switching the engine does not save', snapshot() === $before);
 check('switching the engine keeps what was typed', strpos($html, 'Lo escrito &lt;i&gt;</textarea>') !== false && strpos($html, 'value="Cambio"') !== false);
-check('with ElevenLabs the voice is a text field with the default voice', preg_match('/<input type="text"[^>]*name="voice"[^>]*value="BY6Xf5zPJTwmBvyuuyXr"/', $html) === 1, $html);
+check('with ElevenLabs the voice is a text field with the default voice', preg_match('/<input type="text"[^>]*name="voice"[^>]*value="RPvozFicticia0001"/', $html) === 1, $html);
 check('with ElevenLabs the voice field lists the account voices', strpos($html, '<datalist id="ttsprompts-cloud-voices">') !== false && strpos($html, 'George &lt;b&gt;') !== false && count($fake->calls) === 1);
 check('the engine selector reloads the form on change', strpos($html, "elements['action'].value = 'switch'") !== false);
 $fake->calls = array();
@@ -235,15 +245,15 @@ list($html) = run_page(array(), (string)$id1);
 check('editing a cloud message shows its voice', preg_match('/name="voice"[^>]*value="JBFqnCBsd6RMkjVDRZzb"/', $html) === 1);
 $fake->calls = array();
 list($html) = run_page(array('action' => 'switch', 'engine' => 'piper', 'description' => 'x', 'prompt_text' => 'y'));
-check('with Piper the voice is the list of installed voices and the API is not called', strpos($html, '<select name="voice"') !== false && strpos($html, 'es_MX-claude-high') !== false && !$fake->calls);
+check('with Piper the voice is the list of installed voices and the API is not called', strpos($html, '<select name="voice"') !== false && strpos($html, 'es_MX-ald-medium') !== false && !$fake->calls);
 
 // borrar la clave
-run_page(array('action' => 'cloud_save', 'view' => 'elevenlabs', 'el_key' => '', 'el_key_delete' => '1', 'el_voice' => 'BY6Xf5zPJTwmBvyuuyXr', 'el_model' => 'eleven_v4'));
+run_page(array('action' => 'cloud_save', 'view' => 'elevenlabs', 'el_key' => '', 'el_key_delete' => '1', 'el_voice' => 'RPvozFicticia0001', 'el_model' => 'eleven_v4'));
 check('«Delete the saved key» removes the key file', !file_exists($keyfile));
 $fake->calls = array();
 list($html) = run_page(array(), '', array('view' => 'elevenlabs'));
 check('after deleting, the settings page says no key is saved and calls nothing', strpos($html, 'No key saved') !== false && !$fake->calls);
-$r = save_cloud('', 'Sin clave', 'BY6Xf5zPJTwmBvyuuyXr', 'Otra vez sin clave.');
+$r = save_cloud('', 'Sin clave', 'RPvozFicticia0001', 'Otra vez sin clave.');
 check('after deleting, saving with ElevenLabs fails with cloud_no_key', $r instanceof TtsPromptsError && $r->kind === 'cloud_no_key' && !$fake->calls);
 check('the cloud message saved before still plays (its recording is kept)', recordings_get_file(ttsprompts_get($id1)['recording_id']) === 'custom/'.ttsprompts_base_name(ttsprompts_get($id1)['cache_key']));
 finish();

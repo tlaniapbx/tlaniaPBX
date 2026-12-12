@@ -84,6 +84,25 @@ function ttsprompts_base_in_use($base)
 
 /* ---------------------------------------------------------------- ajustes del motor en la nube */
 
+/* Comprueba la clave guardada con ElevenLabs y anota el resultado (elevenlabs_check: 'ok' o el tipo de error) para
+   el «Estado del motor». Devuelve null si funcionó o el TtsPromptsError. Sin clave no llama a la API. */
+function ttsprompts_cloud_check()
+{
+	$engine = TtsPromptsEngines::get('elevenlabs', ttsprompts_settings());
+	if (!($engine instanceof TtsPromptsElevenLabsEngine) || !$engine->hasKey()) {
+		ttsprompts_config_set('elevenlabs_check', '');
+		return null;
+	}
+	try {
+		$engine->testConnection();
+		ttsprompts_config_set('elevenlabs_check', 'ok');
+		return null;
+	} catch (TtsPromptsError $e) {
+		ttsprompts_config_set('elevenlabs_check', $e->kind);
+		return $e;
+	}
+}
+
 /* ttsprompts_config_all() está en lib/speech.php: también la usa el comando tlania-tts. */
 function ttsprompts_config_set($keyword, $value)
 {
@@ -99,7 +118,8 @@ function ttsprompts_cloud_save_settings(#[\SensitiveParameter] $key, $deleteKey,
 	$voice = trim((string)$voice);
 	$model = trim((string)$model);
 	$key = trim((string)$key);
-	if (!ttsprompts_cloud_valid_voice($voice)) {
+	// la voz puede quedar en blanco: entonces ElevenLabs no se usa (no hay voz por omisión)
+	if ($voice !== '' && !ttsprompts_cloud_valid_voice($voice)) {
 		throw new TtsPromptsError('cloud_voice_invalid');
 	}
 	if (!ttsprompts_cloud_valid_model($model)) {
@@ -111,8 +131,10 @@ function ttsprompts_cloud_save_settings(#[\SensitiveParameter] $key, $deleteKey,
 	$keyfile = ttsprompts_settings()['elevenlabs_keyfile'];
 	if ($deleteKey) {
 		ttsprompts_cloud_key_delete($keyfile);
+		ttsprompts_config_set('elevenlabs_check', '');
 	} elseif ($key !== '') {
 		ttsprompts_cloud_key_write($keyfile, $key);
+		ttsprompts_config_set('elevenlabs_check', '');
 	}
 	ttsprompts_config_set('elevenlabs_voice', $voice);
 	ttsprompts_config_set('elevenlabs_model', $model);
@@ -272,6 +294,9 @@ function ttsprompts_save($id, $description, $engineId, $voice, $text, $post_dest
 	$engine = TtsPromptsEngines::get((string)$engineId, $settings);
 	if (!is_string($voice)) {
 		throw new TtsPromptsError('voice_missing');
+	}
+	if ($engine instanceof TtsPromptsPiperEngine) {
+		$voice = TtsPromptsPiperEngine::currentVoice($voice);   // una voz retirada se regenera con su reemplazo
 	}
 	$engine->checkVoice($voice);
 	$key = ttsprompts_cache_key($text, $engine->id(), $voice, $engine->modelVersion($voice));

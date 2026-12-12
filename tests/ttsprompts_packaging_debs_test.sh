@@ -20,7 +20,7 @@ bad() { fail=$((fail + 1)); echo "FAIL: $*"; }
 check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
 ver=$(dpkg-parsechangelog -l "$top/debian/changelog" -S Version 2>/dev/null)
 man=$top/debian/third-party/manifest
-voices="es_MX-claude-high es_MX-ald-medium"
+voices="es_MX-ald-medium"
 
 if [ -z "${TLANIA_DEB_DIR:-}" ]; then
     echo "NOTE: TLANIA_DEB_DIR is not set; the built packages were not checked"
@@ -88,7 +88,7 @@ fi
 
 # síntesis con los paquetes instalados
 piper=/usr/lib/tlania-piper/bin/piper
-if [ -x "$piper" ] && [ -f /usr/share/tlania/piper-voices/es_MX-claude-high.onnx ]; then
+if [ -x "$piper" ] && [ -f /usr/share/tlania/piper-voices/es_MX-ald-medium.onnx ]; then
     out=$(mktemp -d); trap 'rm -rf "$out" ${x:+"$x"}' EXIT
     for v in $voices; do
         printf '%s\n' 'Hola, esta es una prueba.' | "$piper" -m "/usr/share/tlania/piper-voices/$v.onnx" -f "$out/$v.wav" 2> "$out/$v.err"

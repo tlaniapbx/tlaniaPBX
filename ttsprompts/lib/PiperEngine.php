@@ -40,6 +40,10 @@ if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 class TtsPromptsPiperEngine implements TtsPromptsEngine
 {
+	/* Voces retiradas => la que las reemplaza. No se ofrecen aunque sigan instaladas; un mensaje guardado con una de
+	   ellas se vuelve a generar con su reemplazo (su audio ya generado no se toca hasta entonces). */
+	const RETIRED_VOICES = array('es_MX-claude-high' => 'es_MX-ald-medium');
+
 	private $bin;
 	private $voicesDir;
 	private $timeout;
@@ -93,7 +97,7 @@ class TtsPromptsPiperEngine implements TtsPromptsEngine
 				continue;
 			}
 			$id = substr($file, 0, -10);
-			if (!self::validId($id) || !is_file($this->voicesDir.'/'.$id.'.onnx')) {
+			if (!self::validId($id) || isset(self::RETIRED_VOICES[$id]) || !is_file($this->voicesDir.'/'.$id.'.onnx')) {
 				continue;
 			}
 			$cfg = json_decode((string)@file_get_contents($this->voicesDir.'/'.$file), true);
@@ -118,6 +122,12 @@ class TtsPromptsPiperEngine implements TtsPromptsEngine
 		return $voices;
 	}
 
+	/* Voz que se usa en lugar de $id: su reemplazo si está retirada, o la misma. */
+	public static function currentVoice($id)
+	{
+		return is_string($id) && isset(self::RETIRED_VOICES[$id]) ? self::RETIRED_VOICES[$id] : $id;
+	}
+
 	/* Identificador de voz: nombre base de archivo sin rutas ni nombres ocultos. */
 	public static function validId($id): bool
 	{
@@ -126,6 +136,7 @@ class TtsPromptsPiperEngine implements TtsPromptsEngine
 
 	private function modelPath(string $voice): string
 	{
+		$voice = self::currentVoice($voice);
 		$voices = $this->voices();
 		if (!self::validId($voice) || !isset($voices[$voice])) {
 			throw new TtsPromptsError('voice_missing', $voice);

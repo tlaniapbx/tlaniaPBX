@@ -8,7 +8,7 @@
 /*
  * Texto a voz de ttsprompts para otros módulos (lib/speech.php, release-beta2 S8), con el Piper, el sox y el
  * transporte de ElevenLabs falsos de las demás pruebas de ttsprompts:
- *  - sin clave de ElevenLabs se usa Piper con la voz es_MX-claude-high y el audio queda en sounds/custom como
+ *  - sin clave de ElevenLabs se usa Piper con la voz es_MX-ald-medium y el audio queda en sounds/custom como
  *    custom/ttsp-<16 hex> (.wav y .sln16);
  *  - la segunda vez no vuelve a ejecutar Piper (caché por llave);
  *  - la llave depende del módulo que pide el audio: el mismo texto para otro módulo o para un mensaje de
@@ -17,7 +17,7 @@
  *  - si Piper falta o falla, flite es el último respaldo (texto en un archivo, nunca en argv);
  *  - sin ningún motor listo, o con el texto vacío, devuelve null sin dejar archivos;
  *  - ttsprompts_speech_wav escribe un WAV a la frecuencia pedida (sox -r) con el mismo orden de motores;
- *  - ttsprompts_default_voice: es_MX-claude-high si está, si no la primera, '' sin voces;
+ *  - ttsprompts_default_voice: es_MX-ald-medium si está, si no la primera, '' sin voces;
  *  - ttsprompts_settings($conf) usa las claves recibidas en lugar de $amp_conf.
  *
  * Uso: php tests/ttsprompts_speech_sound_test.php   (termina con código 1 si hay algún FAIL)
@@ -32,8 +32,8 @@ require __DIR__.'/lib/ttsprompts_cloud_fake.php';
 $custom = "$dir/ast/sounds/custom";
 function custom_files() { global $custom; $f = array_values(array_diff(scandir($custom), array('.', '..'))); sort($f); return $f; }
 
-check('default voice is es_MX-claude-high when installed', ttsprompts_default_voice(array('a' => 1, 'es_MX-claude-high' => 1)) === 'es_MX-claude-high');
-check('default voice is the first one otherwise', ttsprompts_default_voice(array('es_MX-ald-medium' => 1, 'z' => 1)) === 'es_MX-ald-medium');
+check('default voice is es_MX-ald-medium when installed', ttsprompts_default_voice(array('a' => 1, 'es_MX-ald-medium' => 1)) === 'es_MX-ald-medium');
+check('default voice is the first one otherwise', ttsprompts_default_voice(array('x' => 1, 'z' => 1)) === 'x');
 check('default voice is empty without voices', ttsprompts_default_voice(array()) === '');
 $s = ttsprompts_settings(array('TTSPROMPTS_PIPER_BIN' => '/x/piper', 'ASTDATADIR' => '/d'));
 check('ttsprompts_settings($conf) reads the given keys, not $amp_conf', $s['piper_bin'] === '/x/piper' && $s['sounds_dir'] === '/d/sounds' && $s['piper_voices'] === '/usr/share/tlania/piper-voices');
@@ -48,16 +48,16 @@ check('Piper gives custom/ttsp-<16 hex>', is_string($sound) && preg_match('/^cus
 $base = substr((string)$sound, 7);
 check('the .wav and .sln16 are in sounds/custom', custom_files() === array("$base.sln16", "$base.wav"), json_encode(custom_files()));
 $argv = json_decode((string)@file_get_contents("$dir/log/piper.argv.1"), true);
-check('Piper ran with the es_MX-claude-high voice', is_array($argv) && $argv[1] === "$dir/voices/es_MX-claude-high.onnx", json_encode($argv));
+check('Piper ran with the es_MX-ald-medium voice', is_array($argv) && $argv[1] === "$dir/voices/es_MX-ald-medium.onnx", json_encode($argv));
 check('the text reached Piper on stdin', @file_get_contents("$dir/log/piper.stdin.1") === "Gracias por llamar.\n");
-$expect = 'custom/'.ttsprompts_base_name(ttsprompts_cache_key('Gracias por llamar.', 'piper:announcement', 'es_MX-claude-high',
-	(new TtsPromptsPiperEngine($settings))->modelVersion('es_MX-claude-high')));
+$expect = 'custom/'.ttsprompts_base_name(ttsprompts_cache_key('Gracias por llamar.', 'piper:announcement', 'es_MX-ald-medium',
+	(new TtsPromptsPiperEngine($settings))->modelVersion('es_MX-ald-medium')));
 check('the key is namespaced by engine and module (piper:announcement)', $sound === $expect, "$sound vs $expect");
 check('the same text again does not run Piper (cache)', ttsprompts_speech_sound('Gracias por llamar.', 'announcement', $settings) === $sound && ttsp_count($dir, 'piper') === 1);
 $other = ttsprompts_speech_sound('Gracias por llamar.', 'directory', $settings);
 check('another module gets another file', is_string($other) && $other !== $sound && ttsp_count($dir, 'piper') === 2);
-$plain = 'custom/'.ttsprompts_base_name(ttsprompts_cache_key('Gracias por llamar.', 'piper', 'es_MX-claude-high',
-	(new TtsPromptsPiperEngine($settings))->modelVersion('es_MX-claude-high')));
+$plain = 'custom/'.ttsprompts_base_name(ttsprompts_cache_key('Gracias por llamar.', 'piper', 'es_MX-ald-medium',
+	(new TtsPromptsPiperEngine($settings))->modelVersion('es_MX-ald-medium')));
 check('a ttsprompts message with the same text has another file', $plain !== $sound && $plain !== $other);
 
 // texto vacío
@@ -74,14 +74,16 @@ $fake->reply('/v1/text-to-speech/', 200, 'audio/pcm', ttsp_fake_pcm());
 TtsPromptsEngines::register('elevenlabs', function (array $s) use (&$fake) {
 	return new TtsPromptsElevenLabsEngine($s + ttsprompts_config_all(), $fake);
 });
-check('with a key, ElevenLabs comes first', array_keys(ttsprompts_speech_engines($settings)) === array('elevenlabs', 'piper'));
+check('with a key but no voice, ElevenLabs is not used', array_keys(ttsprompts_speech_engines($settings)) === array('piper') && !$fake->calls);
+$settings['elevenlabs_voice'] = 'RPvozFicticia0001';   // la voz que escribe el administrador
+check('with a key and a voice, ElevenLabs comes first', array_keys(ttsprompts_speech_engines($settings)) === array('elevenlabs', 'piper'));
 $n = ttsp_count($dir, 'piper');
 $cloud = ttsprompts_speech_sound('Bienvenido al directorio.', 'announcement', $settings, null, $why);
 check('ElevenLabs gives the sound', is_string($cloud) && preg_match('/^custom\/ttsp-[0-9a-f]{16}$/', $cloud) === 1, json_encode($why));
 check('ElevenLabs was called once with the default voice and Piper did not run',
-	count($fake->calls) === 1 && strpos($fake->calls[0]['url'], '/v1/text-to-speech/BY6Xf5zPJTwmBvyuuyXr') !== false && ttsp_count($dir, 'piper') === $n,
+	count($fake->calls) === 1 && strpos($fake->calls[0]['url'], '/v1/text-to-speech/RPvozFicticia0001') !== false && ttsp_count($dir, 'piper') === $n,
 	json_encode(array_column($fake->calls, 'url')));
-$expect = 'custom/'.ttsprompts_base_name(ttsprompts_cache_key('Bienvenido al directorio.', 'elevenlabs:announcement', 'BY6Xf5zPJTwmBvyuuyXr', 'eleven_v4'));
+$expect = 'custom/'.ttsprompts_base_name(ttsprompts_cache_key('Bienvenido al directorio.', 'elevenlabs:announcement', 'RPvozFicticia0001', 'eleven_v4'));
 check('the ElevenLabs key is elevenlabs:announcement with voice and model', $cloud === $expect);
 
 // ElevenLabs falla: Piper
@@ -91,8 +93,8 @@ $calls = count($fake->calls);
 $fallback = ttsprompts_speech_sound('Su llamada es importante.', 'announcement', $settings, null, $why);
 check('a failing ElevenLabs falls back to Piper', is_string($fallback) && ttsp_count($dir, 'piper') === $n + 1 && count($fake->calls) === $calls + 1, json_encode($why));
 check('the failure is reported', count($why) === 1 && strpos($why[0], 'elevenlabs: cloud_') === 0, json_encode($why));
-$expect = 'custom/'.ttsprompts_base_name(ttsprompts_cache_key('Su llamada es importante.', 'piper:announcement', 'es_MX-claude-high',
-	(new TtsPromptsPiperEngine($settings))->modelVersion('es_MX-claude-high')));
+$expect = 'custom/'.ttsprompts_base_name(ttsprompts_cache_key('Su llamada es importante.', 'piper:announcement', 'es_MX-ald-medium',
+	(new TtsPromptsPiperEngine($settings))->modelVersion('es_MX-ald-medium')));
 check('the fallback sound is the Piper one', $fallback === $expect);
 // en una llamada en curso (directorio) no se espera a ElevenLabs otra vez: audio ya hecho por cualquier motor y
 // pausa de la nube tras una falla
@@ -113,6 +115,7 @@ $back = ttsprompts_speech_sound('Gracias por esperar.', 'directory', $settings, 
 check('after the pause ElevenLabs is tried again and a success ends the pause',
 	is_string($back) && count($fake->calls) === $calls + 1 && !file_exists($pause), json_encode($why));
 unlink($keyfile);
+unset($settings['elevenlabs_voice']);
 
 // WAV a la frecuencia pedida
 $wav = "$dir/out16k.wav";

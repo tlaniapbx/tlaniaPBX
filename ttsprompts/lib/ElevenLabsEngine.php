@@ -24,16 +24,19 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Motor en la nube ElevenLabs (opcional). Está apagado mientras el administrador no guarde una clave de API, y
- * solo se conecta a internet al guardar un mensaje con este motor, al listar las voces en los ajustes o en el
- * formulario con este motor elegido, y al «Probar conexión». Nunca durante una llamada.
+ * Motor en la nube ElevenLabs (opcional). Solo usa la clave de API que el administrador guarde: el sistema no trae
+ * ninguna clave, voz ni cuenta propia. Sin clave no hace ninguna petición (tampoco para listar voces o modelos). Se
+ * conecta a internet al guardar un mensaje con este motor o sintetizar con tlania-tts, al listar las voces y los
+ * modelos en los ajustes o en el formulario con este motor elegido, y al guardar los ajustes o «Probar conexión».
+ * Nunca durante una llamada.
  *
  * Endpoint declarado: https://api.elevenlabs.io (ajuste TTSPROMPTS_ELEVENLABS_URL; solo https://).
  *  - síntesis: POST /v1/text-to-speech/<voz>?output_format=pcm_16000, cabecera xi-api-key, JSON
  *    {"text", "model_id"}; la respuesta es PCM crudo (16 bits little-endian, 16 kHz, mono) que aquí se envuelve
  *    en un WAV para que el núcleo lo convierta con sox;
  *  - voces: GET /v2/voices?page_size=100; prueba de conexión: GET /v2/voices?page_size=1 (una clave restringida
- *    puede no tener user_read ni models_read).
+ *    puede no tener user_read ni models_read);
+ *  - modelos: GET /v1/models (los que tienen can_do_text_to_speech); sin clave o si falla, la lista fija.
  *
  * La clave vive en un archivo propio (ajuste TTSPROMPTS_ELEVENLABS_KEYFILE, por omisión
  * ASTETCDIR/ttsprompts_elevenlabs.key) con modo 0640: fuera del árbol web y de la base de datos, junto a los
@@ -43,10 +46,12 @@
 if (!defined('TLANIAPBX_IS_AUTH')) { die('No direct script access allowed'); }
 
 define('TTSPROMPTS_ELEVENLABS_URL', 'https://api.elevenlabs.io');
-define('TTSPROMPTS_ELEVENLABS_VOICE', 'BY6Xf5zPJTwmBvyuuyXr');
+// Modelo por omisión: eleven_v4, el modelo insignia multilingüe (más de 90 idiomas) de la documentación oficial
+// (https://elevenlabs.io/docs/models, consultada el 2026-12-11). No hay voz por omisión: cada quien escribe la suya.
 define('TTSPROMPTS_ELEVENLABS_MODEL', 'eleven_v4');
 
-/* Modelos conocidos que se ofrecen en el formulario; se acepta otro identificador escrito a mano. */
+/* Modelos de texto a voz con español de la documentación oficial (https://elevenlabs.io/docs/models): la lista fija
+   que se ofrece sin clave o si la API no da la suya. */
 function ttsprompts_cloud_known_models()
 {
 	return array('eleven_v4', 'eleven_v4_turbo', 'eleven_multilingual_v2', 'eleven_flash_v2_5', 'eleven_v3');
@@ -218,6 +223,7 @@ class TtsPromptsElevenLabsEngine implements TtsPromptsEngine
 	const API_VERSION = 'elevenlabs-v1-pcm_16000';
 
 	private static $voiceCache = array();
+	private static $modelCache = array();
 
 	private $url;
 	private $keyfile;
@@ -225,12 +231,13 @@ class TtsPromptsElevenLabsEngine implements TtsPromptsEngine
 	private $model;
 	private $transport;
 	private $voicesError = null;
+	private $modelsError = null;
 
 	public function __construct(array $settings, ?TtsPromptsHttpTransport $transport = null)
 	{
 		$this->url = isset($settings['elevenlabs_url']) ? (string)$settings['elevenlabs_url'] : TTSPROMPTS_ELEVENLABS_URL;
 		$this->keyfile = isset($settings['elevenlabs_keyfile']) ? (string)$settings['elevenlabs_keyfile'] : '';
-		$this->voice = isset($settings['elevenlabs_voice']) && (string)$settings['elevenlabs_voice'] !== '' ? (string)$settings['elevenlabs_voice'] : TTSPROMPTS_ELEVENLABS_VOICE;
+		$this->voice = isset($settings['elevenlabs_voice']) ? trim((string)$settings['elevenlabs_voice']) : '';
 		$this->model = isset($settings['elevenlabs_model']) && (string)$settings['elevenlabs_model'] !== '' ? (string)$settings['elevenlabs_model'] : TTSPROMPTS_ELEVENLABS_MODEL;
 		$this->transport = $transport !== null ? $transport : new TtsPromptsCurlTransport(isset($settings['timeout']) ? (int)$settings['timeout'] : 120);
 	}
@@ -238,6 +245,7 @@ class TtsPromptsElevenLabsEngine implements TtsPromptsEngine
 	public static function clearCache(): void
 	{
 		self::$voiceCache = array();
+		self::$modelCache = array();
 	}
 
 	public function id(): string
@@ -270,6 +278,7 @@ class TtsPromptsElevenLabsEngine implements TtsPromptsEngine
 		return $this->keyfile;
 	}
 
+	/* Voz predeterminada que escribió el administrador; '' si no hay (entonces tlania-tts no usa ElevenLabs). */
 	public function defaultVoice(): string
 	{
 		return $this->voice;
@@ -322,6 +331,43 @@ class TtsPromptsElevenLabsEngine implements TtsPromptsEngine
 			throw new TtsPromptsError('cloud_bad_response', 'json');
 		}
 		return $data;
+	}
+
+	/* Modelos de texto a voz para el desplegable: con clave, los de la cuenta (GET /v1/models, una vez por petición
+	   de página); sin clave o si la petición falla, la lista fija (modelsError() dice por qué falló). */
+	public function models(): array
+	{
+		$this->modelsError = null;
+		$key = $this->key();
+		if ($key === '') {
+			return ttsprompts_cloud_known_models();
+		}
+		$cacheKey = hash('sha256', $this->url."\n".$key);
+		if (!isset(self::$modelCache[$cacheKey])) {
+			$models = array();
+			$error = null;
+			try {
+				$data = json_decode((string)$this->call('GET', '/v1/models', null, $key)['body'], true);
+				if (!is_array($data) || !array_is_list($data)) {
+					throw new TtsPromptsError('cloud_bad_response', 'json');
+				}
+				foreach ($data as $m) {
+					if (is_array($m) && !empty($m['can_do_text_to_speech']) && isset($m['model_id']) && ttsprompts_cloud_valid_model($m['model_id'])) {
+						$models[] = $m['model_id'];
+					}
+				}
+			} catch (TtsPromptsError $e) {
+				$error = $e;
+			}
+			self::$modelCache[$cacheKey] = array($models ? $models : ttsprompts_cloud_known_models(), $error);
+		}
+		$this->modelsError = self::$modelCache[$cacheKey][1];
+		return self::$modelCache[$cacheKey][0];
+	}
+
+	public function modelsError(): ?TtsPromptsError
+	{
+		return $this->modelsError;
 	}
 
 	/* Voces de la cuenta (una vez por petición de página). Si la lista falla queda vacía y voicesError() dice por

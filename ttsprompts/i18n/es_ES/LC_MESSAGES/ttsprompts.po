@@ -422,3 +422,33 @@ msgstr "El programa Piper, su directorio de voces, el programa sox y el tiempo m
 
 msgid "Advanced Settings"
 msgstr "Configuración avanzada"
+
+msgid "The ElevenLabs settings were saved, but ElevenLabs answered: %s Meanwhile Piper is used."
+msgstr "Los ajustes de ElevenLabs se guardaron, pero ElevenLabs respondió: %s Mientras tanto se usa Piper."
+
+msgid "The model list could not be read: %s The usual models are shown."
+msgstr "No se pudo leer la lista de modelos: %s Se muestran los modelos habituales."
+
+msgid "A key is saved. Leave it empty to keep it, or type another one to replace it."
+msgstr "Hay una clave guardada. Deje la casilla vacía para conservarla o escriba otra para reemplazarla."
+
+msgid "ID of your ElevenLabs voice (10 to 40 letters and digits), for new messages and for announcements, the directory and other packages. Pick one from your account or type it. Leave it empty to not use ElevenLabs."
+msgstr "Identificador de su voz de ElevenLabs (de 10 a 40 letras y dígitos), para los mensajes nuevos y para los anuncios, el directorio y otros paquetes. Elíjala de su cuenta o escríbala. Déjela en blanco para no usar ElevenLabs."
+
+msgid "Type the ID of your voice"
+msgstr "Escriba el identificador de su voz"
+
+msgid "No voice: ElevenLabs is not used and announcements, the directory and other packages use Piper."
+msgstr "Sin voz: ElevenLabs no se usa y los anuncios, el directorio y otros paquetes usan Piper."
+
+msgid "A key is saved, but no voice: ElevenLabs is not used (Piper is used)."
+msgstr "Hay una clave guardada, pero no hay voz: ElevenLabs no se usa (se usa Piper)."
+
+msgid "The last check failed: %s Piper is used."
+msgstr "La última comprobación falló: %s Se usa Piper."
+
+msgid "A key is saved"
+msgstr "Hay una clave guardada"
+
+msgid "(no voice)"
+msgstr "(sin voz)"
