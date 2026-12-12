@@ -10,7 +10,7 @@
 <p align="center">
   <strong>La central telefónica de Tlania, administrada desde el navegador.</strong><br>
   Basada en <strong>Issabel 5</strong> · Software libre · Licencias GPL, LGPL y AGPL según cada archivo (ver NOTICE)<br>
-  <strong>Versión 0.1.0-beta.1 (beta)</strong>
+  <strong>Versión 0.1.0-beta.2 (beta)</strong>
 </p>
 
 > **Versión beta.** Tlania funciona de punta a punta y las funciones de la versión 0.1.0 ya están
@@ -139,7 +139,7 @@ Tlania numera sus versiones con [Versionado Semántico](https://semver.org/lang/
   cambiar entre una versión y otra.
 - **Etapas antes de cada versión estable:** `alpha` (primeras pruebas, funciones todavía en
   cambio) → `beta` (funciones completas, se corrigen errores) → `rc` (candidata final) →
-  versión estable. Ejemplo: `0.1.0-alpha.3` < `0.1.0-beta.1` < `0.1.0-rc.1` < `0.1.0`.
+  versión estable. Ejemplo: `0.1.0-alpha.3` < `0.1.0-beta.2` < `0.1.0-rc.1` < `0.1.0`.
 - **1.0.0** será la primera versión estable, recomendada para producción.
 
 En los paquetes del sistema la etapa se escribe con tilde, como manda Debian
