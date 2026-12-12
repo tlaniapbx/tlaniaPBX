@@ -4,7 +4,7 @@
  * https://github.com/tlaniapbx
  * Based on Issabel 5
  *
- * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24.
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; ported to PHP 8.5 and Asterisk 24; text to speech through tlania-tts.
  * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  *
  * SPDX-FileCopyrightText: Copyright 2006-2014 Schmooze Com Inc.
@@ -73,6 +73,15 @@ function announcement_get_config($engine) {
         case 'asterisk':
             foreach (announcement_list() as $row) {
                 $recording = recordings_get_file($row['recording_id']);
+                // Texto a voz: se sintetiza una vez aquí con tlania-tts y se reproduce como una grabación; si no está
+                // instalado o ningún motor da audio, queda el AGI anterior (picotts.agi).
+                $tts_sound = null;
+                if ($row['tts_text']<>'' && $row['recording_id']==0) {
+                    $tts_sound = announcement_tts_sound($row['tts_text']);
+                    if ($tts_sound !== null) {
+                        $recording = $tts_sound;
+                    }
+                }
                 if (! $row['noanswer']) {
                     $ext->add('app-announcement-'.$row['announcement_id'], 's', '', new ext_gotoif('$["${CDR(disposition)}" = "ANSWERED"]','begin'));
                     $ext->add('app-announcement-'.$row['announcement_id'], 's', '', new ext_answer(''));
@@ -82,7 +91,7 @@ function announcement_get_config($engine) {
                 }
                 $ext->add('app-announcement-'.$row['announcement_id'], 's', 'begin', new ext_noop('Playing announcement '.$row['description']));
               
-                if ($row['tts_text']<>'' && $row['recording_id']==0) {
+                if ($row['tts_text']<>'' && $row['recording_id']==0 && $tts_sound === null) {
                     $text = $row['tts_text'];
                     $text = preg_replace("/\"/","",$text);
                     if($row['repeat_msg']) {
@@ -285,8 +294,48 @@ function announcement_change_destination($old_dest, $new_dest) {
 	sql($sql, "query");
 }
 
+/* Programa de texto a voz que instala tlaniapbx-module-ttsprompts: la interfaz estable entre paquetes (README del
+   módulo ttsprompts). TLANIA_TTS_BIN solo lo cambian las pruebas. */
+function announcement_tts_command() {
+    $bin = getenv('TLANIA_TTS_BIN');
+    return is_string($bin) && $bin !== '' ? $bin : '/usr/bin/tlania-tts';
+}
+
+/* Ejecuta tlania-tts sin shell con $stdin en la entrada estándar (su salida de error se hereda: ahí explica qué
+   motor falló, nunca la clave). Devuelve array(código de salida, salida estándar), o null si no está instalado. */
+function announcement_tts_run(array $args, $stdin = '') {
+    $bin = announcement_tts_command();
+    if (!is_file($bin) || !is_executable($bin)) {
+        return null;
+    }
+    $proc = proc_open(array_merge(array($bin), $args), array(0 => array('pipe', 'r'), 1 => array('pipe', 'w')), $pipes);
+    if (!is_resource($proc)) {
+        return null;
+    }
+    fwrite($pipes[0], (string)$stdin);
+    fclose($pipes[0]);
+    $out = stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    return array(proc_close($proc), (string)$out);
+}
+
+/* Sonido sintetizado (custom/ttsp-<16 hex>, en caché en sounds/custom) para el texto de un anuncio con el motor
+   configurado en «Mensajes de voz sintetizada», o null si tlania-tts no está o ningún motor dio audio. */
+function announcement_tts_sound($text) {
+    $res = announcement_tts_run(array('--sound', 'announcement'), $text);
+    if ($res === null || $res[0] !== 0 || !preg_match('#^custom/ttsp-[0-9a-f]{16}$#', trim($res[1]))) {
+        return null;
+    }
+    return trim($res[1]);
+}
+
+/* El texto a voz se ofrece si tlania-tts tiene un motor listo o, como antes, si existe picotts.agi. */
 function tts_enabled() {
     global $amp_conf;
+    $res = announcement_tts_run(array('--check'));
+    if ($res !== null && $res[0] === 0) {
+        return true;
+    }
     if(file_exists($amp_conf['ASTDATADIR'].'/agi-bin/picotts.agi')) {
         return true;
     } else {

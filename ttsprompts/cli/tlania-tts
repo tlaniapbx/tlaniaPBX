@@ -1,0 +1,39 @@
+#!/usr/bin/php
+<?php
+/*
+ * Tlania PBX
+ * Open Source IP Telephony and Unified Communications
+ * https://github.com/tlaniapbx
+ * Based on Issabel 5
+ *
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+/*
+ * tlania-tts: interfaz estable de texto a voz para otros paquetes (instalado como /usr/bin/tlania-tts por
+ * tlaniapbx-module-ttsprompts). Usa el motor configurado en «Mensajes de voz sintetizada»: ElevenLabs si tiene su
+ * clave, si no Piper (voz es-MX), y flite como último respaldo. Opciones y códigos de salida: tlania-tts --help y
+ * el README del módulo. Debe ejecutarse como el usuario asterisk (el de Asterisk y de la interfaz web): lee
+ * /etc/amportal.conf y la clave de ElevenLabs, y escribe en sounds/custom.
+ */
+if (PHP_SAPI !== 'cli') {
+	exit(2);
+}
+define('TLANIAPBX_IS_AUTH', true);
+require dirname(__DIR__).'/lib/speech.php';
+exit(ttsprompts_cli_main(array_slice($argv, 1), STDIN, STDOUT, STDERR));

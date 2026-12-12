@@ -30,7 +30,7 @@ check "changelog version is 2.12.0.51 or later (first version without the GPL-2.
     'dpkg --compare-versions "$ver" ge 2.12.0.51'
 for d in tlaniapbx-module-tts tlaniapbx-module-digium-phones; do
     check "tlaniapbx Suggests $d (never Depends or Recommends)" \
-        'rel tlaniapbx Suggests | grep -qx "$d" && ! { rel tlaniapbx Depends; rel tlaniapbx Recommends; } | grep -q "^$d"'
+        'rel tlaniapbx Suggests | grep -qx "$d" && ! { rel tlaniapbx Depends; rel tlaniapbx Recommends; } | grep -qE "^$d( |$)"'
 done
 for pair in $mods; do
     m=${pair%%:*}; p=${pair#*:}
@@ -67,11 +67,17 @@ check "$tp: coexists with tlaniapbx-module-tts (no Conflicts, Replaces or Breaks
 check "$tp: triggers install_amp (activate-noawait tlaniapbx-install-amp)" \
     'grep -qx "activate-noawait tlaniapbx-install-amp" "$top/debian/$tp.triggers"'
 check "debian/rules leaves ttsprompts out of the tlaniapbx tree" 'grep -qE "^OPTIONAL_MODULES :=.*\bttsprompts\b" "$top/debian/rules"'
-check "tlaniapbx Suggests $tp (never Depends or Recommends)" \
-    'rel tlaniapbx Suggests | grep -qx "$tp" && ! { rel tlaniapbx Depends; rel tlaniapbx Recommends; } | grep -q "^$tp"'
+# release-beta2 S8: tlaniapbx recomienda ttsprompts (texto a voz de anuncios y directorio con tlania-tts), sin depender
+check "tlaniapbx Recommends $tp (never Depends or Suggests)" \
+    'rel tlaniapbx Recommends | grep -qx "$tp" && ! { rel tlaniapbx Depends; rel tlaniapbx Suggests; } | grep -qE "^$tp( |$)"'
+check "debian/rules links /usr/bin/tlania-tts to the ttsprompts command" \
+    'grep -qF "ln -s ../src/tlaniaPBX/ttsprompts/cli/tlania-tts \$(call optpkg,ttsprompts)/usr/bin/tlania-tts" "$top/debian/rules"'
+check "ttsprompts/cli/tlania-tts is executable in the tree" '[ -x "$top/ttsprompts/cli/tlania-tts" ]'
 check "CI does not install $tp on its own (its Depends come from tlaniapbx)" 'grep -q "^$tp\b" "$top/.github/ci/noinstall"'
 check "$tp: no maintainer scripts (remove keeps the module data; see debian/$tp.README.Debian)" \
     '! ls "$top"/debian/"$tp".{preinst,postinst,prerm,postrm} >/dev/null 2>&1'
+check "$tp: README.Debian stays under 4096 bytes (dh_compress would install it as README.Debian.gz)" \
+    '[ "$(wc -c < "$top/debian/$tp.README.Debian")" -lt 4096 ]'
 
 # licencia de los archivos nuevos de empaquetado (sin cabecera propia): última anotación de REUSE.toml que coincide
 reuse_of() {
@@ -111,7 +117,7 @@ if [ -n "${TLANIA_DEB_DIR:-}" ]; then
         check "$p ships only $m under /usr/src/tlaniaPBX" \
             '! list "$deb" | grep "^/usr/src/tlaniaPBX/." | grep -vqE "^/usr/src/tlaniaPBX/$m(/|$)"'
         check "$p: every file root:root" '! dpkg-deb -c "$deb" | awk "\$2 != \"root/root\"" | grep -q .'
-        check "built tlaniapbx Depends/Recommends never name $p" '! dpkg-deb -f "$main" Depends Recommends | grep -q "$p"'
+        check "built tlaniapbx Depends/Recommends never name $p" '! dpkg-deb -f "$main" Depends Recommends | grep -qE "(^|[ ,:])$p(,| |$)"'
     done
     tpdeb=$TLANIA_DEB_DIR/${tp}_${ver}_all.deb
     check "tlaniapbx.deb has nothing under /usr/src/tlaniaPBX/ttsprompts" '! list "$main" | grep -qE "^/usr/src/tlaniaPBX/ttsprompts(/|$)"'
@@ -126,7 +132,12 @@ if [ -n "${TLANIA_DEB_DIR:-}" ]; then
         check "$tp: no maintainer scripts in the built package" \
             '! dpkg-deb -I "$tpdeb" | grep -qE "^ +[0-9]+ bytes, +[0-9]+ lines +\*? *(preinst|postinst|prerm|postrm)\b"'
         check "$tp: README.Debian explains remove and purge" 'list "$tpdeb" | grep -qx "/usr/share/doc/$tp/README.Debian"'
-        check "built tlaniapbx Depends/Recommends never name $tp" '! dpkg-deb -f "$main" Depends Recommends | grep -q "$tp"'
+        check "built tlaniapbx Recommends $tp and never Depends on it" \
+            'dpkg-deb -f "$main" Recommends | grep -q "$tp" && ! dpkg-deb -f "$main" Depends | grep -q "$tp"'
+        check "$tp ships /usr/bin/tlania-tts -> ../src/tlaniaPBX/ttsprompts/cli/tlania-tts" \
+            'dpkg-deb -c "$tpdeb" | grep -qE "^l.* \./usr/bin/tlania-tts -> \.\./src/tlaniaPBX/ttsprompts/cli/tlania-tts$"'
+        check "$tp ships the command executable" \
+            '[ "$(dpkg-deb -c "$tpdeb" | awk "\$6 == \"./usr/src/tlaniaPBX/ttsprompts/cli/tlania-tts\" { print \$1 }")" = "-rwxr-xr-x" ]'
     fi
     tdeb=$TLANIA_DEB_DIR/tlaniapbx-module-tts_${ver}_all.deb
     [ -f "$tdeb" ] && check "tlaniapbx-module-tts keeps the AGI programs executable" \

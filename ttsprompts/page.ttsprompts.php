@@ -399,7 +399,7 @@ $voices = $current && (!$isCloud || $current->available() === null) ? $current->
 if ($voice === '' && $isCloud) {
 	$voice = $current->defaultVoice();
 } elseif ($voice === '' && $voices) {
-	$voice = isset($voices['es_MX-claude-high']) ? 'es_MX-claude-high' : key($voices);
+	$voice = ttsprompts_default_voice($voices);
 }
 ?>
 

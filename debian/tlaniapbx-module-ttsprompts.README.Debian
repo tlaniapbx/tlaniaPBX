@@ -8,8 +8,27 @@ ejecuta install_amp, que copia el módulo a la interfaz web y lo instala una vez
 Puede convivir con el módulo heredado tts.
 
 El motor (tlania-piper) y las voces (tlania-piper-voices-es-mx) son solo
-recomendaciones: sin ellos, la página del módulo indica que Piper o la voz faltan
-y no genera nada.
+recomendaciones (de este paquete y de tlaniapbx): sin ellos, la página del módulo
+indica que Piper o la voz faltan y no genera nada.
+
+tlania-tts: texto a voz para otros paquetes
+-------------------------------------------
+
+/usr/bin/tlania-tts es la interfaz estable para convertir texto en voz desde
+otros paquetes (anuncios, directorio, Agenda). Motor: ElevenLabs si hay clave
+guardada; si no o si falla, Piper; flite solo como último respaldo. Ejecútelo
+como asterisk (lee /etc/amportal.conf y la clave; escribe en sounds/custom).
+
+  tlania-tts [--text-file F] --out SALIDA.wav [--rate HZ]   WAV mono de 16 bits
+      (8000 Hz por omisión, de 8000 a 48000); imprime el motor usado.
+  tlania-tts [--text-file F] --sound MODULO   audio en caché en sounds/custom;
+      imprime el nombre para Playback (custom/ttsp-<16 hex>).
+  tlania-tts --check   motores listos, uno por línea.
+
+El texto (UTF-8, hasta 2000 caracteres) se lee de --text-file o de la entrada
+estándar. Salida: 0 bien; 1 ningún motor; 2 uso incorrecto o texto vacío. Cada
+fallo va a la salida de error como «tlania-tts: <motor>: <tipo>»; la clave nunca
+se imprime.
 
 apt remove tlaniapbx-module-ttsprompts
   Se borran solo los archivos del paquete (/usr/src/tlaniaPBX/ttsprompts).
@@ -19,8 +38,8 @@ apt remove tlaniapbx-module-ttsprompts
   ElevenLabs si se configuró (/etc/asterisk/ttsprompts_elevenlabs.key, modo 0640),
   los destinos que apuntan a sus mensajes y las grabaciones del sistema que generó
   (Grabaciones del sistema, archivos ttsp-*.wav y ttsp-*.sln16 en sounds/custom) se
-  conservan y siguen sonando en las llamadas. Es reversible: al volver a instalar el paquete, install_amp actualiza
-  y reinstala el módulo con sus datos intactos.
+  conservan y siguen sonando en las llamadas. Es reversible: al volver a
+  instalar el paquete, install_amp actualiza y reinstala el módulo con sus datos.
 
 apt purge tlaniapbx-module-ttsprompts
   Hace lo mismo que remove; el paquete no tiene scripts de mantenedor. No borra

@@ -49,6 +49,9 @@ execute_after_dh_install-indep: voices-tree
 	# los atributos de git y los marcadores de posición del repositorio no forman parte del programa
 	$(foreach m,$(OPTIONAL_MODULES),install -d $(call optpkg,$(m))/usr/src/tlaniaPBX && cp -a $(m) $(call optpkg,$(m))/usr/src/tlaniaPBX/ && find $(call optpkg,$(m))/usr/src/tlaniaPBX \( -name .gitattributes -o -name .gitignore -o -name .gitkeep \) -delete;)
 	find $(SRC) \( -name .gitattributes -o -name .gitignore -o -name .gitkeep \) -delete
+	# tlania-tts: interfaz estable de texto a voz de ttsprompts para otros paquetes (README.Debian del paquete)
+	install -d $(call optpkg,ttsprompts)/usr/bin
+	ln -s ../src/tlaniaPBX/ttsprompts/cli/tlania-tts $(call optpkg,ttsprompts)/usr/bin/tlania-tts
 
 # /usr/lib/tlania-piper: las ruedas de Piper y pathvalidate desempacadas (sin pip ni venv: Python las
 # importa desde ahí), el lanzador y el código fuente correspondiente de las partes GPL
