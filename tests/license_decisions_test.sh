@@ -16,6 +16,9 @@
 #   D4 (extensión del 2026-12-11) los archivos heredados cuyo único aviso es una línea de copyright
 #          sin licencia, que existen en issabelPBX 0f77edaa en un módulo cuyos module.xml y LICENSE
 #          dicen GPLv3, son GPL-3.0-or-later y conservan su línea de copyright original.
+#   D4 (extensión a framework, 2026-12-11) components.class.php, views/header.php y views/menu.php
+#          de framework, sin aviso en el origen, son GPL-3.0-or-later; el resto de framework sigue
+#          excluido de D4.
 #   D5     («Reemplazarlas») no se comprueba aquí: los metadatos de las grabaciones van con el PR que
 #          las reemplaza (tests/own_voice_prompts_test.sh).
 #   D7     iaxsettings y managersettings son AGPL-3.0-only (salvo un archivo con aviso propio, como las
@@ -141,6 +144,17 @@ for f, notice in copyright_only.items():
     if notice not in open(f, encoding='utf-8').read():
         fail(f'{f}: original notice "{notice}" missing (D4 extension)')
 ok(f'{len(copyright_only)} copyright-only files of GPLv3 modules are GPL-3.0-or-later (D4 extension)')
+
+# D4 extension to framework (2026-12-11): only these three files with no upstream notice.
+framework_d4 = ['framework/amp_conf/htdocs/admin/libraries/components.class.php',
+                'framework/amp_conf/htdocs/admin/views/header.php',
+                'framework/amp_conf/htdocs/admin/views/menu.php']
+for f in framework_d4:
+    if license_of(f) != 'GPL-3.0-or-later':
+        fail(f'{f}: {license_of(f)}, expected GPL-3.0-or-later (D4 extension to framework)')
+    if any(lic == UNRESOLVED and any(p.pattern == re.escape(f) + r'\Z' for p in pats) for pats, lic, _ in ann):
+        fail(f'{f}: REUSE.toml still annotates it as {UNRESOLVED} (D4 extension to framework)')
+ok(f'{len(framework_d4)} framework files of the D4 extension are GPL-3.0-or-later')
 
 deb = open('debian/copyright', encoding='utf-8').read()
 paras = [p for p in deb.split('\n\n') if p.startswith('Files:')]
