@@ -5,7 +5,7 @@
  * https://github.com/tlaniapbx
  * Based on Issabel 5
  *
- * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; AMI password read from amportal.conf; name keys from the first three letters, accented letters included.
+ * Modified by Tlania: product name changed to Tlania; comments translated to Spanish; AMI password read from amportal.conf; name keys from the first three letters, accented letters included; every word of the name searched and accented letters spelled.
  * Modifications Copyright (c) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  *
  * SPDX-FileCopyrightText: Copyright 2006-2014 Schmooze Com Inc.
@@ -171,8 +171,8 @@ function sound_file_exists($file) {
 	return false;
 }
 
-function string_to_digits($string) {
-	// las letras acentuadas (UTF-8, como las guarda la agenda) cuentan como su letra base en el teclado
+// las letras acentuadas (UTF-8, como las guarda la agenda) cuentan como su letra base en el teclado y al deletrear
+function base_letters($string) {
 	static $base = array(
 		'Á'=>'A', 'À'=>'A', 'Â'=>'A', 'Ä'=>'A', 'Ã'=>'A', 'Å'=>'A', 'á'=>'a', 'à'=>'a', 'â'=>'a', 'ä'=>'a', 'ã'=>'a', 'å'=>'a',
 		'É'=>'E', 'È'=>'E', 'Ê'=>'E', 'Ë'=>'E', 'é'=>'e', 'è'=>'e', 'ê'=>'e', 'ë'=>'e',
@@ -181,7 +181,11 @@ function string_to_digits($string) {
 		'Ú'=>'U', 'Ù'=>'U', 'Û'=>'U', 'Ü'=>'U', 'ú'=>'u', 'ù'=>'u', 'û'=>'u', 'ü'=>'u',
 		'Ñ'=>'N', 'ñ'=>'n', 'Ç'=>'C', 'ç'=>'c', 'Ý'=>'Y', 'ý'=>'y', 'ÿ'=>'y',
 	);
-	$string = strtr((string)$string, $base);
+	return strtr((string)$string, $base);
+}
+
+function string_to_digits($string) {
+	$string = base_letters($string);
 	$out = "";
 	
 	for($i=0; $i<strlen($string); $i++) {
@@ -223,7 +227,7 @@ function string_to_digits($string) {
 }
 
 function say_alpha($string,$escape_digits) {
-	$string = strtolower($string);
+	$string = strtolower(base_letters($string));
 	$files = array();
 	
 	for($i=0; $i<strlen($string); $i++) {
@@ -425,17 +429,20 @@ if (DEBUG) $logfile = fopen("/tmp/pbdirectory.log","w");
 
 $phonebook = phonebook_list();
 
-$operator = false;
-$dir_type = DIR_FIRST;
-$say_exten = false;
-
-if (isset($argv[1])) {
-	for($i=0; $i<strlen($argv[1]); $i++) {
-		switch ($argv[1][$i]) {
+/* Opciones del AGI (primer argumento): f = buscar solo por la primera palabra del nombre,
+ * a = por cualquier palabra, o = el 0 pasa a la operadora, e = decir la extensión antes de marcar.
+ * Sin opciones (así lo llama el plan de marcado) se busca por cualquier palabra, para encontrar
+ * también por el apellido. Devuelve array(tipo, operadora, decir_extensión). */
+function parse_options($options) {
+	$dir_type = DIR_ANY;
+	$operator = false;
+	$say_exten = false;
+	for($i=0; $i<strlen($options); $i++) {
+		switch ($options[$i]) {
 			case "f": case "F": 
 				$dir_type = DIR_FIRST;
 			break;
-			case "a": case "a": 
+			case "a": case "A": 
 				$dir_type = DIR_ANY;
 			break;
 			case "o": case "O": 
@@ -446,25 +453,33 @@ if (isset($argv[1])) {
 			break;
 		}
 	}
+	return array($dir_type, $operator, $say_exten);
 }
 
-$directory = array();
-foreach ($phonebook as $number=>$name) {
-	$names = explode(' ',$name);
-		
-	switch ($dir_type) {
-		case DIR_FIRST: // solo el nombre
-			$digits = string_to_digits($names[0]);
+/* Agrupa la agenda por las teclas de las tres primeras letras de cada palabra que se busca;
+ * una entrada aparece una sola vez por clave aunque dos de sus palabras den las mismas teclas. */
+function build_directory($phonebook, $dir_type) {
+	$directory = array();
+	$seen = array();
+	foreach ($phonebook as $number=>$name) {
+		$names = explode(' ',$name);
+		if ($dir_type == DIR_FIRST) { // solo la primera palabra
+			$names = array($names[0]);
+		}
+		foreach ($names as $temp) {
+			$digits = string_to_digits($temp);
+			// una palabra sin letras ni dígitos (p. ej. «-») no da teclas que se puedan marcar
+			if ($digits === "" || isset($seen[$digits][$number])) continue;
+			$seen[$digits][$number] = true;
 			$directory[$digits][] = array("number"=>$number, "name"=>$name);
-		break;
-		case DIR_ANY: // todos los nombres
-			foreach ($names as $temp) {
-				$digits = string_to_digits($temp);
-				$directory[$digits][] = array("number"=>$number, "name"=>$name);
-			}
-		break;
+		}
 	}
+	return $directory;
 }
+
+list($dir_type, $operator, $say_exten) = parse_options(isset($argv[1]) ? $argv[1] : '');
+
+$directory = build_directory($phonebook, $dir_type);
 
 if (DEBUG) {
 	output($argv);

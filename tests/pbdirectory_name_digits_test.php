@@ -24,8 +24,11 @@ function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : '
 $src = file_get_contents(dirname(__DIR__).'/pbdirectory/agi-bin/pbdirectory');
 if (preg_match('/^define\("NUM_DIGITS",\s*\d+\);/m', $src, $d) !== 1) { echo "FAIL: NUM_DIGITS not found\n"; exit(1); }
 eval($d[0]);
-if (preg_match('/^function string_to_digits\b.*?^\}/sm', $src, $m) !== 1) { echo "FAIL: string_to_digits() not found\n"; exit(1); }
-eval($m[0]);
+// string_to_digits() usa base_letters() para pasar las letras acentuadas a su letra base
+foreach (array('base_letters', 'string_to_digits') as $fn) {
+	if (preg_match('/^function '.$fn.'\b.*?^\}/sm', $src, $m) !== 1) { echo "FAIL: $fn() not found\n"; exit(1); }
+	eval($m[0]);
+}
 
 function digits_case($label, $cases) {
 	$bad = array();
