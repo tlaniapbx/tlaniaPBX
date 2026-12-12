@@ -1,3 +1,12 @@
+tlaniapbx (2.12.0.54) trixie; urgency=medium
+
+  * The PBX footer and the login dialog show the Tlania logo instead of the
+    logo inherited from the upstream project. The images keep their size and
+    file names, so existing installations change with the upgrade and need
+    no setting.
+
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Sat, 12 Dec 2026 01:14:56 -0600
+
 tlaniapbx (2.12.0.53) trixie; urgency=medium
 
   * tlania-piper-voices-es-mx ships only the voice es_MX-ald-medium; the
