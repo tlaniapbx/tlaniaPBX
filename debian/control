@@ -41,13 +41,15 @@ Depends: ${misc:Depends},
          tlania-config-helpers (>= 5.0.0.10),
          tlania-framework (>= 5.0.0.30),
          unixodbc
-Recommends: flite,
-            ghostscript,
+Recommends: ghostscript,
             libtiff-tools,
-            tlania-system (>= 5.0.0.42)
-Suggests: tlaniapbx-module-digium-phones,
-          tlaniapbx-module-tts,
-          tlaniapbx-module-ttsprompts
+            tlania-piper,
+            tlania-piper-voices-es-mx,
+            tlania-system (>= 5.0.0.42),
+            tlaniapbx-module-ttsprompts
+Suggests: flite,
+          tlaniapbx-module-digium-phones,
+          tlaniapbx-module-tts
 Description: PBX engine and administration pages of the Tlania distribution
  tlaniaPBX (derived from FreePBX 2.x) generates the Asterisk
  dialplan and configuration from its MariaDB database and provides the PBX
@@ -107,10 +109,12 @@ Recommends: tlania-piper,
 Description: Synthesized Voice Messages module of tlaniaPBX (optional)
  The tlaniaPBX module that turns a text into a voice message once, when it
  is saved, with a local speech engine (Piper), registers the audio as a
- system recording and plays it back as a destination. No speech synthesis
- happens during calls.
+ system recording and plays it back as a destination. Its messages are
+ never synthesized during calls. It also installs /usr/bin/tlania-tts, the text to
+ speech command that announcements, the directory and other packages use
+ (ElevenLabs when its key is set, otherwise Piper, flite as a last resort).
  .
- Neither tlaniapbx nor the tlania metapackage installs it. Once installed,
+ tlaniapbx recommends it. Once installed,
  install_amp adds the module to the PBX once. It can be installed next to the
  older tlaniapbx-module-tts. Removing the package keeps the module data and
  the generated recordings (see README.Debian).
