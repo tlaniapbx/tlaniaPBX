@@ -138,18 +138,72 @@ function ttsprompts_speech_sound($text, $owner, array $settings, $dbh = null, &$
 		$failures[] = 'text: '.$e->kind;
 		return null;
 	}
-	foreach (ttsprompts_speech_engines($settings, $dbh) as $id => $engine) {
+	$engines = ttsprompts_speech_engines($settings, $dbh);
+	$bases = array();
+	foreach ($engines as $id => $engine) {
 		try {
 			$voice = ttsprompts_speech_voice($engine);
-			$key = ttsprompts_cache_key($text, $id.':'.$owner, $voice, $engine->modelVersion($voice));
-			$base = ttsprompts_base_name($key);
-			ttsprompts_render_audio($engine, $text, $voice, $base, $settings);
+			$bases[$id] = ttsprompts_base_name(ttsprompts_cache_key($text, $id.':'.$owner, $voice, $engine->modelVersion($voice)));
+		} catch (TtsPromptsError $e) {
+			$failures[] = $id.': '.$e->kind;
+			continue;
+		}
+		// audio ya hecho por cualquier motor: sin esperar a la red (el directorio lo pide en plena llamada)
+		if (ttsprompts_audio_present($bases[$id], $settings)) {
+			return 'custom/'.$bases[$id];
+		}
+	}
+	foreach ($bases as $id => $base) {
+		$cloud = $engines[$id] instanceof TtsPromptsElevenLabsEngine;
+		if ($cloud && ttsprompts_cloud_paused($settings)) {
+			continue;
+		}
+		try {
+			ttsprompts_render_audio($engines[$id], $text, ttsprompts_speech_voice($engines[$id]), $base, $settings);
+			if ($cloud) {
+				ttsprompts_cloud_pause($settings, false);
+			}
 			return 'custom/'.$base;
 		} catch (TtsPromptsError $e) {
 			$failures[] = $id.': '.$e->kind;
+			if ($cloud) {
+				ttsprompts_cloud_pause($settings, true);
+			}
 		}
 	}
 	return null;
+}
+
+/* Tras una falla de ElevenLabs se deja de intentar durante TTSPROMPTS_CLOUD_PAUSE segundos (5 minutos) para que
+ * cada llamada no espere el tiempo límite de la red; un éxito termina la pausa. La marca vive junto a
+ * ttsprompts.lock. */
+if (!defined('TTSPROMPTS_CLOUD_PAUSE')) {
+	define('TTSPROMPTS_CLOUD_PAUSE', 300);
+}
+
+function ttsprompts_cloud_pause_file($settings)
+{
+	return rtrim($settings['tmp_dir'], '/').'/ttsprompts-cloud-pause';
+}
+
+function ttsprompts_cloud_paused($settings)
+{
+	$path = ttsprompts_cloud_pause_file($settings);
+	clearstatcache(true, $path);
+	return is_file($path) && !is_link($path) && time() - (int)filemtime($path) < TTSPROMPTS_CLOUD_PAUSE;
+}
+
+function ttsprompts_cloud_pause($settings, $on)
+{
+	$path = ttsprompts_cloud_pause_file($settings);
+	if (is_link($path) || !is_dir(dirname($path))) {
+		return;
+	}
+	if ($on) {
+		@touch($path);
+	} elseif (file_exists($path)) {
+		@unlink($path);
+	}
 }
 
 /*

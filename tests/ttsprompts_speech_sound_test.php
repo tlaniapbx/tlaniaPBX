@@ -94,6 +94,24 @@ check('the failure is reported', count($why) === 1 && strpos($why[0], 'elevenlab
 $expect = 'custom/'.ttsprompts_base_name(ttsprompts_cache_key('Su llamada es importante.', 'piper:announcement', 'es_MX-claude-high',
 	(new TtsPromptsPiperEngine($settings))->modelVersion('es_MX-claude-high')));
 check('the fallback sound is the Piper one', $fallback === $expect);
+// en una llamada en curso (directorio) no se espera a ElevenLabs otra vez: audio ya hecho por cualquier motor y
+// pausa de la nube tras una falla
+$calls = count($fake->calls);
+$n = ttsp_count($dir, 'piper');
+check('the same text again reuses the Piper audio without calling ElevenLabs',
+	ttsprompts_speech_sound('Su llamada es importante.', 'announcement', $settings) === $fallback && count($fake->calls) === $calls && ttsp_count($dir, 'piper') === $n,
+	json_encode(array_column($fake->calls, 'url')));
+$pause = $settings['tmp_dir'].'/ttsprompts-cloud-pause';
+check('an ElevenLabs failure starts the cloud pause', is_file($pause));
+$next = ttsprompts_speech_sound('Marque la extension.', 'directory', $settings, null, $why);
+check('during the pause a new text skips ElevenLabs and uses Piper',
+	is_string($next) && count($fake->calls) === $calls && ttsp_count($dir, 'piper') === $n + 1 && $why === array(), json_encode($why));
+touch($pause, time() - 3600);
+$fake->replies = array();
+$fake->reply('/v1/text-to-speech/', 200, 'audio/pcm', ttsp_fake_pcm());
+$back = ttsprompts_speech_sound('Gracias por esperar.', 'directory', $settings, null, $why);
+check('after the pause ElevenLabs is tried again and a success ends the pause',
+	is_string($back) && count($fake->calls) === $calls + 1 && !file_exists($pause), json_encode($why));
 unlink($keyfile);
 
 // WAV a la frecuencia pedida
