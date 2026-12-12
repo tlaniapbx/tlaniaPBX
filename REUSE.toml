@@ -981,6 +981,21 @@ SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # ---------------------------------------------------------------------------
+# Tlania brand images of the PBX footer and login dialog, rendered from the Tlania logo
+# (tlania-framework themes/tlania/images/tlania/logo/logo-horizontal.svg). Owner decision of
+# 2026-12-04 on the Tlania logo artwork, recorded in tlania-distro docs/legal/LICENSE-POLICY.md,
+# section 6. They replace the artwork inherited from upstream; tests/footer_brand_logo_test.sh checks them.
+# ---------------------------------------------------------------------------
+[[annotations]]
+path = [
+  "framework/amp_conf/htdocs/admin/images/tlaniapbx.png",
+  "framework/amp_conf/htdocs/admin/images/tlaniapbx_small.png",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# ---------------------------------------------------------------------------
 # Original Tlania documents written for the license audit (S6: category C)
 # ---------------------------------------------------------------------------
 [[annotations]]
