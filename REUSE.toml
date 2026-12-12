@@ -789,6 +789,17 @@ precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
+# Inherited files whose only notice is "Copyright 2022 Issabel Foundation" (added upstream
+# in 7580b9c1 and 75e946e6) with no license statement: class L of LICENSE-POLICY. D4 does
+# not cover them (it applies only to files with no copyright or license notice), so they
+# stay under the placeholder; the Tlania block in each file says LicenseRef-Tlania-Unresolved
+# instead of the GPL-3.0-or-later that 7fc3d2b8 (#124) wrote. Pending owner decision.
+[[annotations]]
+path = ["daynight/page.daynight.php", "vmblast/page.vmblast.php"]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2022 Issabel Foundation", "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"]
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+
 [[annotations]]
 path = ["framework/amp_conf/agi-bin/phpagi-asmanager.php", "superfecta/agi/phpagi-asmanager.php"]
 precedence = "closest"
