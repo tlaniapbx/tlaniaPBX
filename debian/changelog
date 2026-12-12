@@ -1,3 +1,17 @@
+tlaniapbx (2.12.0.53) trixie; urgency=medium
+
+  * tlania-piper-voices-es-mx ships only the voice es_MX-ald-medium; the
+    voice es_MX-claude-high is retired. Synthesized voice messages saved with
+    it keep their audio and are generated again with es_MX-ald-medium.
+  * ElevenLabs settings in the Synthesized Voice Messages module: the model
+    is a dropdown (the account models with the user's key, a fixed list
+    without it), the voice starts blank and a blank voice uses Piper, and the
+    key field never shows the saved key. Saving a key checks it and reports
+    an invalid key or a missing network. ElevenLabs is used only with the
+    key and voice of the user; no key, voice or account ships with Tlania.
+
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Fri, 11 Dec 2026 22:00:00 -0600
+
 tlaniapbx (2.12.0.52) trixie; urgency=medium
 
   * Add the optional package tlaniapbx-module-ttsprompts with the

@@ -10,27 +10,12 @@ Comment: Paquete binario tlania-piper-voices-es-mx del paquete fuente tlaniapbx.
  Según ese documento, el proyecto Piper no concede licencia sobre los modelos: los derechos vienen
  de los datos de entrenamiento y de quien entrenó la voz, y la línea «License» de cada MODEL_CARD
  cubre solo el conjunto de datos que nombra.
- Decisión del titular de Tlania (2026-12-10): el paquete lleva solo estas dos voces de México, con
- conocimiento de las preguntas de procedencia abiertas que se anotan en cada voz; ninguna voz de
- España y no es_MX-ald-x_low (su MODEL_CARD no declara licencia).
+ Decisión del titular de Tlania (2026-12-10, revisada el 2026-12-11): el paquete lleva solo la voz
+ es_MX-ald-medium de México, con conocimiento de la pregunta de procedencia abierta que se anota en
+ ella; la voz claude se retiró, sin ninguna voz de España y sin es_MX-ald-x_low (su MODEL_CARD no
+ declara licencia).
  Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
  endorsed by the Debian project.
-
-Files: usr/share/tlania/piper-voices/es_MX-claude-high.onnx
-       usr/share/tlania/piper-voices/es_MX-claude-high.onnx.json
-       usr/share/tlania/piper-voices/es_MX-claude-high.MODEL_CARD
-Copyright: NOASSERTION
-License: Apache-2.0
-Comment: MODEL_CARD de es/es_MX/claude/high, textual:
- «* URL: https://huggingface.co/spaces/HirCoir/Piper-TTS-Spanish»,
- «* License: apache-2.0», «## Training» «See URL above».
- El MODEL_CARD no nombra titular de derechos.
- Pregunta de procedencia abierta: docs/COMMERCIAL_USE.md de Piper excluye esta voz de su lista
- de uso comercial porque «has a permissive dataset license, but its base is undocumented». El
- «dataset» enlazado es un Space de Hugging Face que no describe la voz, los datos de
- entrenamiento ni el origen del audio, y piper_version 1.0.0 del .onnx.json sugiere un
- entrenamiento antiguo cuya voz base no está documentada (investigación de Tlania del
- 2026-12-10). No se pudo verificar la cadena de datos.
 
 Files: usr/share/tlania/piper-voices/es_MX-ald-medium.onnx
        usr/share/tlania/piper-voices/es_MX-ald-medium.onnx.json

@@ -73,7 +73,7 @@ piper-tree:
 voices-tree:
 	$(FETCH) tlania-piper-voices-es-mx $(FETCHED)
 	install -d $(VOICES)/usr/share/tlania/piper-voices
-	install -m 0644 $(addprefix $(FETCHED)/,$(foreach v,es_MX-claude-high es_MX-ald-medium,$(v).onnx $(v).onnx.json $(v).MODEL_CARD)) \
+	install -m 0644 $(addprefix $(FETCHED)/,$(foreach v,es_MX-ald-medium,$(v).onnx $(v).onnx.json $(v).MODEL_CARD)) \
 		$(VOICES)/usr/share/tlania/piper-voices/
 
 # el archivo copyright de cada paquete de terceros describe los archivos instalados, no el árbol de
