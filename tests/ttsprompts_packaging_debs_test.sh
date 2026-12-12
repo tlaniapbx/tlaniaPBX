@@ -74,8 +74,10 @@ else
         check "tlania-piper-voices-es-mx: copyright file" 'list "$vdeb" | grep -qx /usr/share/doc/tlania-piper-voices-es-mx/copyright'
         y=$(mktemp -d); dpkg-deb -x "$vdeb" "$y"
         c=$y/usr/share/doc/tlania-piper-voices-es-mx/copyright
-        check "tlania-piper-voices-es-mx: copyright quotes the license line of each MODEL_CARD" \
-            'grep -qF "«* License: apache-2.0»" "$c" && grep -qF "«* License: http://unlicense.org»" "$c"'
+        check "tlania-piper-voices-es-mx: copyright quotes the license line of the MODEL_CARD" \
+            'grep -qF "«* License: http://unlicense.org»" "$c"'
+        check "tlania-piper-voices-es-mx: copyright no longer lists the retired es_MX-claude-high voice" \
+            '! grep -q "^Files:.*es_MX-claude-high" "$c" && ! grep -qF "«* License: apache-2.0»" "$c"'
         for v in $voices; do
             check "$v: MODEL_CARD installed unchanged (sha256 of the manifest)" \
                 '[ "$(sha256sum "$y/usr/share/tlania/piper-voices/$v.MODEL_CARD" | cut -d" " -f1)" = "$(awk -v f="$v.MODEL_CARD" "\$2 == f {print \$4}" "$man")" ]'
