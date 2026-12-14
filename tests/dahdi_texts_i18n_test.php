@@ -31,7 +31,7 @@
  *  - «Canales 3 Análogos» para «Analog Channel %s» en la lista de la troncal; ahora «Canal analógico 3»;
  *  - el enlace «Edit» de la tabla de hardware digital, fijo en la vista.
  *
- * Uso: php tests/dahdi08_dahdi_texts_i18n_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/dahdi_texts_i18n_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $failures = 0;

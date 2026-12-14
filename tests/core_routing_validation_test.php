@@ -30,7 +30,7 @@
  * También comprueba que lo que antes se guardaba (patrón y troncal, o patrones importados de un
  * CSV) se sigue guardando, y que core_routing_addbyid(), que usan otros caminos de alta, no cambia.
  *
- * Uso: php tests/core_alpha6_routing_validation_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/core_routing_validation_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

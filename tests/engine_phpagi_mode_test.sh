@@ -13,7 +13,7 @@
 #  - el resto de los archivos sigue recibiendo g+w y o-rwx como antes (0640 -> 0660, 0644 -> 0660);
 #  - un enlace simbólico llamado phpagi.conf no se sigue (su destino conserva el modo).
 #
-# Uso: bash tests/tanda5_engine_phpagi_mode_test.sh   (exit 1 ante cualquier FAIL)
+# Uso: bash tests/engine_phpagi_mode_test.sh   (exit 1 ante cualquier FAIL)
 here=$(cd "$(dirname "$0")" && pwd)
 engine="$here/../framework/amp_conf/bin/tlaniapbx_engine"
 tmp=$(mktemp -d)

@@ -31,7 +31,7 @@
  *    usuario de la base de datos, deja intacto cualquier otro usuario, es idempotente, no
  *    imprime secretos y regenera phpagi.conf en ASTETCDIR.
  *
- * Uso: php tests/tanda2_phpagiconf_ami_credentials_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/phpagiconf_ami_credentials_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

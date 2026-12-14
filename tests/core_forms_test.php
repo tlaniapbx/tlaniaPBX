@@ -32,7 +32,7 @@
  *  - C-07: Sígueme descartaba en silencio una entrada no válida, Reinicio de teléfonos no avisaba
  *    sin selección y CID Superfecta quitaba los guiones del nombre del esquema sin avisar.
  *
- * Uso: php tests/core_alpha6_forms_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/core_forms_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

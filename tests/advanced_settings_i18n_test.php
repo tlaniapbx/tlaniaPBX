@@ -36,7 +36,7 @@
  * traducciones mixtas (que conservan el principio en inglés), los escapes «u003d», las erratas
  * vistas en la página y la ayuda de HTTPSBINDADDRESS frente al valor que se instala.
  *
- * Uso: php tests/tanda2_advanced_settings_i18n_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/advanced_settings_i18n_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);
@@ -329,7 +329,7 @@ foreach ($it as $f) {
 		$es_po[] = $p;
 	}
 }
-// managersettings.po ya dice «La dirección de enlace» (tanda4_es_texts_test.php)
+// managersettings.po ya dice «La dirección de enlace» (es_catalog_texts_test.php)
 $typo_pending = array();
 foreach ($typos as $typo) {
 	$hits = array();

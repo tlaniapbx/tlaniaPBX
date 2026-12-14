@@ -28,7 +28,7 @@
  *  - La caja «Hardware digital» se mostraba siempre, vacía y con el encabezado cortado, en un equipo que
  *    solo tiene tarjetas analógicas. Ahora solo aparece cuando hay al menos un span digital.
  *
- * Uso: php tests/dahdi06_hardware_page_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/dahdi_hardware_page_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $failures = 0;

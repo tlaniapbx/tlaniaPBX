@@ -17,7 +17,7 @@
  *   ahora pasan por __() y los nombres descriptivos («Send to ...», «Abandon lookup», ...) tienen traducción.
  *   Los nombres de producto o de servicio (Can411, Telco Data, Say No To 0870 UK, ...) se quedan igual.
  *
- * Usage: php tests/pbx_qa2_i18n_test.php   (exit 1 on any FAIL)
+ * Usage: php tests/pbx_pages_validation_i18n_test.php   (exit 1 on any FAIL)
  */
 $fails = 0;
 function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n"; if (!$ok) $fails++; }

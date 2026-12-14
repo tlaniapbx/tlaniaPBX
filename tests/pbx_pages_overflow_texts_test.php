@@ -12,7 +12,7 @@
  * - TXT-001: placeholder «Date Format» de Registros de archivo y lote «Default Lot» de Parking sin traducir.
  * - TXT-002: «server» y «From» sin traducir en phpagiconf y amp.po.
  *
- * Usage: php tests/pbx_qa3_test.php   (exit 1 on any FAIL)
+ * Usage: php tests/pbx_pages_overflow_texts_test.php   (exit 1 on any FAIL)
  */
 $fails = 0;
 function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n"; if (!$ok) $fails++; }

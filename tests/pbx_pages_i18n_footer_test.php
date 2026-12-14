@@ -20,7 +20,7 @@
  *   config.php responde «noaccess» a display=phpinfo. La versión sube para que install_amp la reinstale al actualizar.
  * - QA-021: fax.js usaba el atajo .click(fn), obsoleto en jQuery 3 (aviso JQMIGRATE en la consola).
  *
- * Usage: php tests/pbx_qa_ui_test.php   (exit 1 on any FAIL)
+ * Usage: php tests/pbx_pages_i18n_footer_test.php   (exit 1 on any FAIL)
  */
 $fails = 0;
 function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n"; if (!$ok) $fails++; }

@@ -32,7 +32,7 @@
  *  - el msgid anterior «app pbdirectory» sigue traducido igual (comportamiento previo);
  *  - customcontexts.po compila con msgfmt -c (SKIP sin msgfmt).
  *
- * Uso: php tests/tanda5_customcontexts_pbdirectory_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/customcontexts_pbdirectory_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

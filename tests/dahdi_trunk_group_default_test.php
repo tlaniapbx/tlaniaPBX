@@ -31,7 +31,7 @@
  * grupo 0: en una troncal nueva la primera opción es g0; en una troncal existente sigue marcada la que
  * tiene guardada; y los grupos siguen ordenados por número.
  *
- * Uso: php tests/dahdi07_trunk_group_default_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/dahdi_trunk_group_default_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $failures = 0;

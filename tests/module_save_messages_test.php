@@ -31,7 +31,7 @@
  *  - C-07: Sígueme guardaba «55x» como «55» sin avisar; ahora la entrada se descarta completa y se
  *    nombra en el aviso, igual que «abc».
  *
- * Uso: php tests/tanda2_alpha6_messages_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/module_save_messages_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

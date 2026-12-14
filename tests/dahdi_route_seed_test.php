@@ -31,7 +31,7 @@
  * La prueba lee el volcado real: ninguna fila de outbound_route_trunks puede apuntar a una troncal que
  * el volcado no crea. También comprueba que la ruta 9_outside, su patrón y su secuencia siguen ahí.
  *
- * Uso: php tests/dahdi05_route_seed_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/dahdi_route_seed_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $failures = 0;

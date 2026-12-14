@@ -27,7 +27,7 @@
  *  - al agregar una grabación (subida o grabada, de sistema o TTS) no se marcaba la barra
  *    «Aplicar Cambios», a diferencia de la edición y la baja.
  *
- * Uso: php tests/tanda3_recordings_messages_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/recordings_messages_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

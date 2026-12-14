@@ -21,7 +21,7 @@
  *  - crear con 1 y 1 guarda callgroup=1 y pickupgroup=1 en la tabla sip igual que al editar; crear sin
  *    valores guarda los campos vacíos, como antes (no hay grupo por omisión).
  *
- * Uso: php tests/tanda10_core_pickup_groups_on_create_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/core_pickup_groups_on_create_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(E_ALL);
 $fails = 0;

@@ -44,7 +44,7 @@
  *     el dato guardado;
  *  6. customcontexts.po compila con msgfmt -c (SKIP sin msgfmt).
  *
- * Uso: php tests/tanda7_customcontexts_admin_save_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/customcontexts_admin_save_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

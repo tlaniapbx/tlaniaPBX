@@ -30,7 +30,7 @@
  *    no el valor que se instala; ahora es la misma de core/install.php, traducida en amp.po.
  * Los catálogos tocados siguen compilando con msgfmt -c (SKIP sin msgfmt).
  *
- * Uso: php tests/tanda4_es_texts_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/es_catalog_texts_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

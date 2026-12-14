@@ -27,7 +27,7 @@
  *  - La oferta de código fuente de la sección 13 de la AGPL-3.0 (enlace «Código fuente» con la
  *    versión exacta del paquete) no cambia: la vigila framework/tests/agpl_source_offer_test.php.
  *
- * Uso: php tests/tanda4_footer_version_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/footer_version_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

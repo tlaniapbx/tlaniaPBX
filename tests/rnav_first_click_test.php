@@ -29,7 +29,7 @@
  *    pliega y guarda «closed», y el siguiente lo vuelve a abrir y guarda «open» (como antes).
  *    SKIP sin node.
  *
- * Uso: php tests/tanda4_rnav_first_click_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/rnav_first_click_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

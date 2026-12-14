@@ -32,7 +32,7 @@
  * el contexto from-analog, su include, la macro por canal y el valor por omisión del módulo dahdiconfig
  * para los puertos FXO.
  *
- * Uso: php tests/dahdi03_channel_did_context_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/dahdi_channel_did_context_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $failures = 0;

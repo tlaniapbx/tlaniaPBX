@@ -29,7 +29,7 @@
  *  - El contenido no cambia respecto del formato anterior.
  *  - No queda ningún archivo temporal, ni cuando todo sale bien ni cuando falla la escritura.
  *
- * Uso: php tests/tanda3_phpagiconf_file_mode_safety_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/phpagiconf_file_mode_safety_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

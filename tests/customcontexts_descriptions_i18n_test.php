@@ -37,7 +37,7 @@
  *     guardadas (clase e includes) queden idénticas byte a byte;
  *  4. compila customcontexts.po con msgfmt -c (SKIP sin msgfmt).
  *
- * Uso: php tests/tanda6_customcontexts_descriptions_i18n_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/customcontexts_descriptions_i18n_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

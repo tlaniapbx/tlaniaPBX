@@ -20,7 +20,7 @@
  *    el carácter repetido pegado, porque la traducción perdía el espacio final del msgid); se corrigen también las
  *    demás erratas del catálogo weakpasswords.
  *
- * Uso: php tests/es_strings_qa_beta1_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/es_strings_test.php   (exit 1 ante cualquier FAIL)
  */
 $fails = 0;
 function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n"; if (!$ok) $fails++; }

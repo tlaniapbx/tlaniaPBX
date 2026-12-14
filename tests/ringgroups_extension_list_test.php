@@ -29,7 +29,7 @@
  *  - Una lista válida, una por línea y con un número con # al final, se guarda como antes.
  *  - Con node: la validación de checkGRP() avisa sobre «7103-7104» y acepta la lista válida (SKIP sin node).
  *
- * Uso: php tests/tanda4_ringgroups_extension_list_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/ringgroups_extension_list_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

@@ -30,7 +30,7 @@
  *  - Un phpagi.conf que ya tiene [asmanager] con usuario no se reescribe, ni una fila existente
  *    se cambia (comportamiento previo).
  *
- * Uso: php tests/tanda4_phpagiconf_factory_asmanager_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/phpagiconf_factory_asmanager_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

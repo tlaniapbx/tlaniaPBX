@@ -31,7 +31,7 @@
  *    siguen escribiendo lo mismo en ASTDB.
  *
  * La prueba ejecuta el código real de core/functions.inc.php contra un ASTDB en memoria.
- * Uso: php tests/core_alpha6_astdb_cleanup_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php tests/core_extension_astdb_cleanup_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__);

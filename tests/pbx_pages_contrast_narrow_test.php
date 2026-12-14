@@ -24,7 +24,7 @@
  * (oscuro, tema tlania3). Si el repositorio hermano no está (TLANIA_THEME_DIR o ../tlania-theme), los cálculos
  * de contraste con el tema se omiten (SKIP).
  *
- * Usage: php tests/pbx_qa2_ui_test.php   (exit 1 on any FAIL)
+ * Usage: php tests/pbx_pages_contrast_narrow_test.php   (exit 1 on any FAIL)
  */
 $fails = 0;
 function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n"; if (!$ok) $fails++; }
