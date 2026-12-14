@@ -3,8 +3,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Batería de servidor real (telefonía, transporte, servicios) para un servidor Tlania instalado: Debian 13 (el destino)
-# o AlmaLinux 10 (la línea base EL). Se ejecuta desde otra máquina por SSH; en el servidor todo vive en
+# Batería de servidor real (telefonía, transporte, servicios) para un servidor Tlania instalado
+# con Debian 13. Se ejecuta desde otra máquina por SSH; en el servidor todo vive en
 # $TLANIA_INSTALL_DIR/t45 (por omisión /root/tlania-install/t45), junto a los archivos web.sh y de credenciales que deja
 # allí el procedimiento de instalación. La capa de plataforma (administrador de paquetes, rutas de bitácoras, sistema MAC) se elige en el
 # servidor a partir de /etc/os-release (lib.sh); nada de esto es específico de un laboratorio.
@@ -29,9 +29,9 @@ if [ -n "${SSHPASS_FILE:-}" ]; then
     SSHPASS=$(head -n1 "$SSHPASS_FILE")
 fi
 [ -n "${SSHPASS:-}" ] || { echo "set SSHPASS_FILE (or export SSHPASS) first"; exit 2; }; export SSHPASS
-# SIPp se construye a partir de esta versión fija en ambas plataformas: el sip-tester de Debian 13 (1:3.7.3-2) tiene PCAP pero su TLS
+# SIPp se construye a partir de esta versión fija: el sip-tester de Debian 13 (1:3.7.3-2) tiene PCAP pero su TLS
 # es wolfSSL (libwolfssl42t64), cuyo cliente falla el handshake contra un servidor OpenSSL (Asterisk), que
-# la etapa 06 necesita; EL no tiene ningún paquete.
+# la etapa 06 necesita.
 SIPP_VER=3.7.3; SIPP_SHA256=f7cf9ced5e2915c6aa8d88b48a32869ce5bc1f23b0b8da0de4df928db4925bf7
 # shellcheck disable=SC2206  # VMSSHOPTS es una lista de opciones de ssh a propósito
 SSHO=(-o PubkeyAuthentication=no ${VMSSHOPTS:-})
@@ -87,9 +87,8 @@ setup() { # dependencias de construcción y herramientas que invocan las etapas,
     rsh 'rm -rf /tmp/t45push; mkdir -p /tmp/t45push' && rcp "$T/sipp.tar.gz" "$VMUSER@$VM:/tmp/t45push/" || { rm -rf "$T"; return 9; }; rm -rf "$T"
     root "set -e; mkdir -p $LAB/t45; cd $LAB/t45
 $(declare -f apt_battery)
-if command -v apt-get >/dev/null; then export DEBIAN_FRONTEND=noninteractive
-  apt_battery cmake make g++ libssl-dev libpcap-dev libncurses-dev python3 sqlite3 curl openssl iproute2 procps
-else dnf -y -q install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++ >/dev/null; fi
+export DEBIAN_FRONTEND=noninteractive
+apt_battery cmake make g++ libssl-dev libpcap-dev libncurses-dev python3 sqlite3 curl openssl iproute2 procps
 tar xzf /tmp/t45push/sipp.tar.gz; rm -rf /tmp/t45push; cd sipp-$SIPP_VER
 cmake . -DUSE_SSL=1 -DUSE_PCAP=1 -DUSE_GSL=0 -DUSE_SCTP=0 >cmake.log 2>&1; make -j4 >make.log 2>&1; ./sipp -v | grep -m1 SIPp"
 }

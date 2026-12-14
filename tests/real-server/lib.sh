@@ -12,11 +12,11 @@ PSTN_NUMBER=${PSTN_NUMBER:-5550100}; TRUNK=${TRUNK:-trunk2}
 IW=${TLANIA_INSTALL_DIR:-/root/tlania-install}; T45=$IW/t45; FP=$IW/ipbxweb/formpost.py
 U=https://127.0.0.1/admin/config.php
 W=$T45/w; mkdir -p $W; umask 077
-# Los nombres que dependen de la distribución y que usan las etapas se definen aquí y en ningún otro lugar. OS=debian (Debian 13) u OS=el
-# (AlmaLinux 10); cualquier otro valor detiene la etapa en lugar de adivinar. En Debian con Tlania instalado,
+# Los nombres que dependen de la distribución y que usan las etapas se definen aquí y en ningún otro lugar. OS=debian (Debian 13);
+# cualquier otro valor detiene la etapa en lugar de adivinar. En Debian con Tlania instalado,
 # provienen de la capa de plataforma del destino (/usr/share/tlania/platform.sh).
 OS=unknown; if [ -r /etc/os-release ]; then OS=$(. /etc/os-release; case " ${ID:-} ${ID_LIKE:-} " in
-    *" debian "*) echo debian ;; *" rhel "*|*" fedora "*|*" centos "*) echo el ;; *) echo unknown ;; esac); fi
+    *" debian "*) echo debian ;; *) echo unknown ;; esac); fi
 case $OS in
 debian) WEBMAIL_PKG=roundcube
     if [ -r /usr/share/tlania/platform.sh ]; then
@@ -39,12 +39,7 @@ debian) WEBMAIL_PKG=roundcube
     CYR_MBOXLIST=$CYR_BIN/ctl_mboxlist; CYR_QUOTA=$CYR_BIN/quota
     # pool php-fpm tlania (php_admin_value[error_log]), el maestro de FPM, Apache (todos los vhosts), tlaniaPBX
     WEBLOGS=(/var/log/tlania-php/error.log /var/log/php*-fpm.log "$APACHE_LOG" /var/log/asterisk/tlaniapbx.log) ;;
-el) MAILLOG=/var/log/maillog; WEBMAIL_PKG=roundcubemail; APACHE_LOG=/var/log/httpd/ssl_error_log
-    TFTP_ROOT=/tftpboot   # dir.tftp_root de la capa de EL
-    CYR_MBOXLIST=ctl_mboxlist; CYR_QUOTA=cyr_quota
-    WEBLOGS=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log "$APACHE_LOG" /var/log/asterisk/tlaniapbx.log)
-    pkg_has() { rpm -q "$1" >/dev/null 2>&1; } ;;
-*) echo "ABORT: unsupported target (/etc/os-release is neither Debian nor EL)"; exit 2 ;;
+*) echo "ABORT: unsupported target (/etc/os-release is not Debian)"; exit 2 ;;
 esac
 # need_tlania: las etapas de la PBX se detienen aquí, de forma explícita, en un servidor sin Tlania instalado (nunca pasan en silencio)
 need_tlania() { local m=""; [ -r /etc/tlania.conf ] || m="$m /etc/tlania.conf"; [ -x $IW/web.sh ] || m="$m $IW/web.sh"

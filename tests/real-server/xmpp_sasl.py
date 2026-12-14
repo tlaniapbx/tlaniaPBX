@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Inicio de sesión XMPP c2s en bruto: flujo, STARTTLS, SASL PLAIN. Sin módulos externos (no hay slixmpp en EL10).
+"""Inicio de sesión XMPP c2s en bruto: flujo, STARTTLS, SASL PLAIN. Sin módulos externos.
 Uso: xmpp_sasl.py HOST PORT DOMAIN USER PASSWORD_FILE
 Imprime los mecanismos ofrecidos y SUCCESS o FAILURE(<condición>); termina con 0 en SUCCESS, 1 en
 FAILURE y 2 en un error de protocolo. La contraseña se lee del archivo, nunca de argv."""
