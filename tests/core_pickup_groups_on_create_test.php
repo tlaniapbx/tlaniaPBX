@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * T5-03 (recorrido alpha.6): la captura de grupo `*8` solo funciona entre extensiones que comparten
+ * La captura de grupo `*8` solo funciona entre extensiones que comparten
  * «Grupo de llamada» / «Grupo de captura» (callgroup / pickupgroup), y esos campos solo se mostraban al
  * EDITAR la extensión: al crearla iban ocultos, así que una extensión recién creada nunca podía capturarse.
  *

@@ -6,14 +6,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * DIDs a granel (recorrido alpha.6, fallas B-004 y B-005):
+ * DIDs a granel:
  *
- *  - B-004: una fila sin DID y con destino «x» creaba una ruta de entrada comodín (sin DID ni
+ *  - una fila sin DID y con destino «x» creaba una ruta de entrada comodín (sin DID ni
  *    identificador de llamadas: atrapa todas las llamadas entrantes) con un destino que no
  *    existe. Ahora la fila se rechaza con un mensaje: el DID solo puede quedar vacío en una ruta
  *    que filtre por número de identificador de llamadas (cidnum), como documenta la tabla de
  *    columnas, y el destino debe existir en el sistema.
- *  - B-005: «Row 2: Deleted: …» y «Row 3: Unrecognized action…» salían en inglés (texto fijo
+ *  - «Row 2: Deleted: …» y «Row 3: Unrecognized action…» salían en inglés (texto fijo
  *    sin __()); textos de la tabla de columnas sin traducir y «el Plantilla CSV».
  *
  * La prueba ejecuta page.bulkdids.php real con un CSV subido; core_did_add/core_did_get y
@@ -122,31 +122,31 @@ unlink($csv);
 restore_error_handler();
 
 check('the page runs to the end', $exception === null, (string)$exception);
-check('B-004: a row without DID nor caller ID is rejected (no catch-all route)',
+check('a row without DID nor caller ID is rejected (no catch-all route)',
 	!isset($routes['/']) && strpos($out, 'Fila 2: DID vacío') !== false, $out);
-check('B-004: a destination that is not context,exten,priority is rejected',
+check('a destination that is not context,exten,priority is rejected',
 	!isset($routes['5551000/']) && strpos($out, 'Fila 3: El destino «x» no existe en este sistema.') !== false, $out);
-check('B-004: an unknown destination is rejected',
+check('an unknown destination is rejected',
 	!isset($routes['5551001/']) && strpos($out, 'Fila 4: El destino «app-foo,1,1» no existe en este sistema.') !== false, $out);
-check('B-004: a destination whose object was deleted is rejected',
+check('a destination whose object was deleted is rejected',
 	!isset($routes['5551002/']) && strpos($out, 'Fila 5: El destino «ext-group,9999,1» no existe en este sistema.') !== false, $out);
-check('B-004: a row without destination is rejected',
+check('a row without destination is rejected',
 	!isset($routes['5551003/']) && strpos($out, 'Fila 6: Falta el destino') !== false, $out);
-check('B-004: a DID with invalid characters is rejected',
+check('a DID with invalid characters is rejected',
 	!isset($routes['55a1004/']) && strpos($out, 'Fila 7: DID «55a1004» no válido') !== false, $out);
 check('valid row is added with its destination',
 	isset($routes['5551005/']) && $routes['5551005/'] === 'app-daynight,0,1' && strpos($out, 'Fila 8: agregado: 5551005') !== false, $out);
 check('previous behavior: a caller-ID-only route (empty DID) is still added',
 	isset($routes['/5550000']) && strpos($out, 'Fila 9: agregado:') !== false, $out);
 check('previous behavior: a dial pattern DID is still added', isset($routes['_55XX/']), json_encode($routes));
-check('B-005: delete is reported in Spanish',
+check('delete is reported in Spanish',
 	in_array('5559999/', $deleted, true) && strpos($out, 'Fila 11: eliminado: 5559999') !== false, $out);
-check('B-005: unknown action is reported in Spanish',
+check('unknown action is reported in Spanish',
 	strpos($out, 'Fila 12: acción no reconocida') !== false, $out);
-check('B-005: no English row messages left', !preg_match('/\bRow \d/', $out), $out);
+check('no English row messages left', !preg_match('/\bRow \d/', $out), $out);
 check('no PHP warnings from the module', !$problems, implode("\n  ", array_slice($problems, 0, 8)));
 
-/* B-005: textos de la tabla de columnas y del párrafo inicial */
+/* textos de la tabla de columnas y del párrafo inicial */
 $tr = function ($s) use ($PO, $AMP) { return isset($PO[$s]) && $PO[$s] !== '' ? $PO[$s] : (isset($AMP[$s]) ? $AMP[$s] : ''); };
 $missing = array();
 $fh = fopen("$root/bulkdids/table.csv", 'r');
@@ -159,11 +159,11 @@ while (($row = fgetcsv($fh, 0, ',', '"', '\\')) !== false) {
 	}
 }
 fclose($fh);
-check('B-005: every text of the column table has a Spanish translation', !$missing, implode(' | ', $missing));
+check('every text of the column table has a Spanish translation', !$missing, implode(' | ', $missing));
 $blurb = sprintf($tr('Start by downloading the %s (right-click > save as) or clicking the Export DIDs button.'), $tr('Template CSV file'));
-check('B-005: the opening paragraph agrees in gender ("el archivo de plantilla CSV")',
+check('the opening paragraph agrees in gender ("el archivo de plantilla CSV")',
 	stripos($blurb, 'el Plantilla') === false && strpos($blurb, 'archivo de plantilla CSV') !== false, $blurb);
-check('B-005: "Access denied" text goes through the catalog',
+check('"Access denied" text goes through the catalog',
 	strpos(file_get_contents("$root/bulkdids/page.bulkdids.php"), '"<h3>Access denied due to Administrator restrictions</h3>"') === false);
 $msgfmt = trim((string)shell_exec('command -v msgfmt'));
 if ($msgfmt === '') {

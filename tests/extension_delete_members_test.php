@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Restos al eliminar una extensión (validación manual beta.1):
+ * Restos al eliminar una extensión:
  * la barra de acciones (form_action_bar + pbxlib.js) envía action=delete al eliminar una
  * extensión (display=extensions o users; dispositivo: display=devices), pero los hooks de varios
  * módulos solo reconocían action=del. Al eliminar la extensión quedaba como agente estático de las

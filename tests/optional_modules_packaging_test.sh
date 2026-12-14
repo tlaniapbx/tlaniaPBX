@@ -53,7 +53,7 @@ check "CI does not install the optional packages on their own (their Depends com
 
 # ttsprompts («Mensajes de voz sintetizada», GPL-3.0-or-later): opcional por decisión de producto, no por licencia.
 # Viaja en tlaniapbx-module-ttsprompts con el mismo mecanismo (fuera del árbol de tlaniapbx, disparador de
-# install_amp); el motor Piper y las voces son recomendaciones, y convive con el módulo heredado tts (S9).
+# install_amp); el motor Piper y las voces son recomendaciones, y convive con el módulo heredado tts.
 tp=tlaniapbx-module-ttsprompts
 check "$tp: binary package in debian/control, Architecture: all" '[ "$(stanza "$tp" | sed -n "s/^Architecture: //p")" = all ]'
 for d in 'tlaniapbx (= ${binary:Version})' sox; do
@@ -67,7 +67,7 @@ check "$tp: coexists with tlaniapbx-module-tts (no Conflicts, Replaces or Breaks
 check "$tp: triggers install_amp (activate-noawait tlaniapbx-install-amp)" \
     'grep -qx "activate-noawait tlaniapbx-install-amp" "$top/debian/$tp.triggers"'
 check "debian/rules leaves ttsprompts out of the tlaniapbx tree" 'grep -qE "^OPTIONAL_MODULES :=.*\bttsprompts\b" "$top/debian/rules"'
-# release-beta2 S8: tlaniapbx recomienda ttsprompts (texto a voz de anuncios y directorio con tlania-tts), sin depender
+# tlaniapbx recomienda ttsprompts (texto a voz de anuncios y directorio con tlania-tts), sin depender
 check "tlaniapbx Recommends $tp (never Depends or Suggests)" \
     'rel tlaniapbx Recommends | grep -qx "$tp" && ! { rel tlaniapbx Depends; rel tlaniapbx Suggests; } | grep -qE "^$tp( |$)"'
 check "debian/rules links /usr/bin/tlania-tts to the ttsprompts command" \

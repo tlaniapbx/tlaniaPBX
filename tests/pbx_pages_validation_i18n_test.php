@@ -6,14 +6,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Textos en inglés de la segunda ronda de QA (2026-12-04) en las páginas PBX (/admin):
- * - NUEVA-2: avisos de validación en inglés en callback, callrecording, customcontexts, customcontextsadmin,
+ * Textos en inglés en las páginas PBX (/admin):
+ * - avisos de validación en inglés en callback, callrecording, customcontexts, customcontextsadmin,
  *   dialplaninjection, dynamicfeatures, tts y ttsadmin. callback y customcontexts escribían el aviso como
  *   literal sin __(); los demás ya pasaban por __() y solo faltaba la traducción en el catálogo es_ES.
- * - NUEVA-4: el pie de Trunk Balance («... is maintained by the developer community ...») no pasaba por __();
+ * - el pie de Trunk Balance («... is maintained by the developer community ...») no pasaba por __();
  *   el nombre «TlaniaPBX Localization Updates» de fw_langpacks no tenía traducción (el módulo no trae
  *   catálogo es_ES; page.modules.php recurre a amp.po) y «DUNDi Lookup Registry» la tenía vacía.
- * - REGRESIÓN-5: los nombres de las fuentes de CID Superfecta salían del nombre de archivo sin traducir;
+ * - los nombres de las fuentes de CID Superfecta salían del nombre de archivo sin traducir;
  *   ahora pasan por __() y los nombres descriptivos («Send to ...», «Abandon lookup», ...) tienen traducción.
  *   Los nombres de producto o de servicio (Can411, Telco Data, Say No To 0870 UK, ...) se quedan igual.
  *
@@ -46,7 +46,6 @@ function q($s) { return preg_quote($s, '/'); }
 function wrapped($code, $msg) { return preg_match('/__\(\s*([\'"])'.q($msg).'\1\s*\)/', $code) === 1; }
 function bare($code, $msg) { return preg_match('/(?<!__\()([\'"])'.q($msg).'\1/', $code) === 1; }
 
-/* NUEVA-2 */
 $cases = array(
     // módulo del catálogo, archivo, aviso
     array('callback', 'callback/page.callback.php', 'Please enter a valid Description'),
@@ -69,7 +68,6 @@ foreach ($cases as $c) {
 check('customcontexts/functions.inc.php: both config pages translate the class message',
     substr_count(src('customcontexts/functions.inc.php'), "__('Class may not be left blank and must contain only letters, numbers and a few select characters!')") === 2);
 
-/* NUEVA-4 */
 $tb = src('trunkbalance/page.trunkbalance.php');
 check('trunkbalance: the footer sentence is not hard-coded in English', strpos($tb, 'is maintained by the developer community') === false
     || preg_match('/__\(\s*([\'"])[^\'"]*is maintained by the developer community/', $tb) === 1);
@@ -84,7 +82,6 @@ foreach (array('dundicheck' => 'DUNDi Lookup Registry', 'fw_langpacks' => 'Tlani
 check('page.modules.php still shows the name through modgettext::_ (module domain, then amp)',
     strpos(src('framework/amp_conf/htdocs/admin/page.modules.php'), "\$name_text = modgettext::_(\$modules[\$name]['name'], \$loc_domain);") !== false);
 
-/* REGRESIÓN-5 */
 $sp = src('superfecta/sources.php');
 check('superfecta sources.php: the source name goes through __()',
     strpos($sp, "\$tpl_sources[\$j]['pretty_source_name'] = __(str_replace(\"_\", \" \", \$this_source_name));") !== false);

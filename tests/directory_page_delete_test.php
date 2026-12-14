@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Eliminar un directorio desde su propia página (validación manual beta.1):
+ * Eliminar un directorio desde su propia página:
  * el botón «Eliminar» de la barra de acciones (form_action_bar + pbxlib.js) envía
  * action=delete, pero directory_configprocess solo leía el parámetro id; si la petición
  * no lo traía con valor (la página identifica el directorio con extdisplay, como la lista

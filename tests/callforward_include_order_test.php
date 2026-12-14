@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-053: cada código de desvío debe llegar a su propio contexto.
+ * Cada código de desvío debe llegar a su propio contexto.
  *
  * Asterisk recorre los include de from-internal-additional en orden y se queda con el primer contexto
  * que tenga una extensión que coincida. Si app-cf-on (con su patrón _*72.) se incluye antes que

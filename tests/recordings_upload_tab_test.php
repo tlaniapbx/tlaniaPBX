@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBZ-005 (QA beta.1): la pestaña «Subir grabación» no tenía campo de nombre y, al enviar un WAV, la página no
+ * La pestaña «Subir grabación» no tenía campo de nombre y, al enviar un WAV, la página no
  * pasaba al paso 2. Ahora:
  *  - la pestaña muestra el campo «Asigne un nombre a esta grabación» (rname) junto al archivo;
  *  - el botón es un envío real del formulario (sin document.upload.submit()), que exige elegir un archivo;

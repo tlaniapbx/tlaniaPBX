@@ -21,13 +21,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * T6B-01: en PBX › Contextos personalizados › Administrar clases de servicio el botón Enviar no
+ * En PBX › Contextos personalizados › Administrar clases de servicio el botón Enviar no
  * hacía nada. La validación generada por guiinput::generatevalidation() para los campos
  * «includes[app-blacklist]» era `theForm.includes[app-blacklist].value`, que JavaScript lee
  * como una resta (`app - blacklist`): ReferenceError y el formulario nunca se enviaba. Además la
  * regla isAlphanumeric() rechazaba los espacios y guiones de las propias descripciones sembradas.
  *
- * T6B-03: la clase mostraba dos filas «Grupos de extensiones» (ext-group y grps), que guardan la
+ * La clase mostraba dos filas «Grupos de extensiones» (ext-group y grps), que guardan la
  * misma descripción.
  *
  * La prueba usa las clases reales de components.class.php y customcontexts/functions.inc.php
@@ -40,7 +40,7 @@
  *     español (SKIP si no hay node);
  *  4. el servidor aplica la misma regla: sin cambios y con texto a mano guarda; vacío o con
  *     carácter prohibido no escribe nada y deja el mensaje en español;
- *  5. T6B-03: ext-group y grps se muestran con nombres distintos y guardar sin cambios conserva
+ *  5. ext-group y grps se muestran con nombres distintos y guardar sin cambios conserva
  *     el dato guardado;
  *  6. customcontexts.po compila con msgfmt -c (SKIP sin msgfmt).
  *
@@ -195,10 +195,10 @@ $alljs = $editjs.$add->onsubmit_js().$cls->onsubmit_js();
 
 /* ---------- 1. sin node: referencias a campos válidas ---------- */
 check('admin page has the include field includes[app-blacklist]', in_array('includes[app-blacklist]', $edit->textnames(), true));
-check('T6B-01: no generated validation addresses a field as theForm.<name>[...]',
+check('no generated validation addresses a field as theForm.<name>[...]',
 	preg_match('/theForm\.(?!elements\[)[A-Za-z_$][A-Za-z0-9_$]*\[/', $alljs) === 0,
 	implode("\n  ", preg_grep('/theForm\.(?!elements\[)[A-Za-z_$][A-Za-z0-9_$]*\[/', explode("\n", $alljs))));
-check('T6B-01: include fields are addressed through theForm.elements',
+check('include fields are addressed through theForm.elements',
 	strpos($editjs, "theForm.elements['includes[app-blacklist]'].value") !== false);
 check('description rules no longer use isAlphanumeric()', strpos($alljs, 'isAlphanumeric') === false);
 
@@ -312,14 +312,14 @@ $_SESSION = array(); $db->writes = array();
 customcontexts_customcontextsadmin_configprocess();
 check('server: adding a class with a forbidden character is refused', $db->writes === array() && isset($_SESSION['msg']) && base64_decode($_SESSION['msg']) === MSG_ES);
 
-/* ---------- 5. T6B-03: ext-group y grps ---------- */
+/* ---------- 5. ext-group y grps ---------- */
 $eg = $edit->textvalue('includes[ext-group]');
 $gp = $edit->textvalue('includes[grps]');
-check('T6B-03: ext-group and grps show different labels on Administrar clases', $eg !== null && $gp !== null && $eg !== $gp, var_export(array($eg, $gp), true));
-check('T6B-03: grps label names call confirmation', is_string($gp) && stripos($gp, 'confirmación') !== false, var_export($gp, true));
-check('T6B-03: labels also differ when the stored text is the ringgroups translation',
+check('ext-group and grps show different labels on Administrar clases', $eg !== null && $gp !== null && $eg !== $gp, var_export(array($eg, $gp), true));
+check('grps label names call confirmation', is_string($gp) && stripos($gp, 'confirmación') !== false, var_export($gp, true));
+check('labels also differ when the stored text is the ringgroups translation',
 	customcontexts_description_label($rg['Ring Groups'], 'grps') !== customcontexts_description_label($rg['Ring Groups'], 'ext-group'));
-check('T6B-03: a hand-typed grps description is shown as typed', customcontexts_description_label('Mis grupos', 'grps') === 'Mis grupos');
+check('a hand-typed grps description is shown as typed', customcontexts_description_label('Mis grupos', 'grps') === 'Mis grupos');
 $_REQUEST = array('extdisplay' => 'ventas');
 $cls2 = $currentcomponent = new FakeComponent();
 customcontexts_customcontexts_configpageload();
@@ -327,7 +327,7 @@ $labels = array();
 foreach ($cls2->elems as $e) {
 	if ($e[1] instanceof gui_selectbox && preg_match('/^includes\[(ext-group|grps)\]\[allow\]$/', $e[1]->_elemname, $m)) { $labels[$m[1]] = $e[1]->prompttext; }
 }
-check('T6B-03: class page shows ext-group and grps with different labels',
+check('class page shows ext-group and grps with different labels',
 	isset($labels['ext-group'], $labels['grps']) && $labels['ext-group'] !== $labels['grps'], var_export($labels, true));
 
 /* ---------- 6. catálogo ---------- */

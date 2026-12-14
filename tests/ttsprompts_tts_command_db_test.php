@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Comando tlania-tts con la base de datos de la central (release-beta2 S8): fuera del marco (sin PEAR DB) lee la voz
+ * Comando tlania-tts con la base de datos de la central: fuera del marco (sin PEAR DB) lee la voz
  * y el modelo de ElevenLabs de ttsprompts_config con los datos de amportal.conf (aquí SQLite, AMPDBENGINE=sqlite3 y
  * AMPDBFILE), sin errores de PHP:
  *  - --check con la base de datos sale con 0 y lista piper;

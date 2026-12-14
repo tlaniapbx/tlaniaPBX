@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Festival ya no se ofrece en Tlania (release-beta2 S8: «quita festival ya no se usa»), sin borrar datos guardados:
+ * Festival ya no se ofrece en Tlania, sin borrar datos guardados:
  *  - «Configuración PHPAGI» no muestra la sección ni el campo de Festival (text2wave) y sigue mostrando los demás;
  *  - al guardar la página se conserva el valor de festival_text2wave ya guardado (aunque el formulario mande otro),
  *    y en una instalación nueva se guarda el valor predeterminado de antes;

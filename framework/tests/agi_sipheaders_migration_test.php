@@ -121,7 +121,7 @@ check('dialparties.agi no longer calls exec_sipaddheader()',
 	strpos($dp, '->exec_sipaddheader(') === false);
 check('dialparties.agi routes SIPADDHEADER through set_sipheader()',
 	strpos($dp, '->set_sipheader(') !== false);
-check('dialparties.agi still passes ALERT_INFO through set_alertinfo() (hash-based since TD-30)',
+check('dialparties.agi still passes ALERT_INFO through set_alertinfo() (hash-based)',
 	strpos($dp, '->set_alertinfo(') !== false);
 check('dialparties.agi contains no raw SIPAddHeader invocation',
 	strpos($dp, "exec('SIPAddHeader'") === false);

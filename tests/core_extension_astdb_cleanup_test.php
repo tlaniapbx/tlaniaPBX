@@ -21,11 +21,11 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Recorrido alpha.6, núcleo de extensiones:
- *  - A-19: al eliminar una extensión quedaban en ASTDB las claves CustomDevstate de No molestar y
+ * Núcleo de extensiones:
+ *  - al eliminar una extensión quedaban en ASTDB las claves CustomDevstate de No molestar y
  *    desvío (DND<ext>, DEVDND<ext>, CF<ext>, DEVCF<ext>); una extensión nueva con el mismo número
  *    nacía con el indicador de «No molestar». core_users_cleanastdb() ahora las borra.
- *  - B-003: al guardar una extensión cuyo estado de llamada en espera o de marcación sin PIN no es
+ *  - al guardar una extensión cuyo estado de llamada en espera o de marcación sin PIN no es
  *    «enabled» ni «disabled» (por ejemplo, vacío en un CSV de extensiones a granel) se imprimía
  *    «ERROR: this state should not exist» en inglés. Ya no se imprime y los estados válidos
  *    siguen escribiendo lo mismo en ASTDB.
@@ -61,7 +61,6 @@ if (preg_match('/^function core_users_cleanastdb\s*\(.*?^\}/sm', $core, $m) !== 
 }
 eval($m[0]);
 
-/* ---- A-19 ---- */
 function seed_ext($ext) {
 	global $astman;
 	foreach (array('CW' => 'ENABLED', 'CF' => '5551234', 'CFB' => '5551235', 'CFU' => '5551236', 'DND' => 'YES') as $fam => $v) {
@@ -77,7 +76,7 @@ $astman->db['AMPUSER/7902/cidname'] = 'Otra';
 core_users_cleanastdb('7901');
 
 $left = array_filter(array_keys($astman->db), function ($k) { return preg_match('#(^|/)(\D*)7901$#', $k) === 1; });
-check('A-19: no CustomDevstate DND/CF key of the deleted extension remains',
+check('no CustomDevstate DND/CF key of the deleted extension remains',
 	!array_filter($left, function ($k) { return strpos($k, 'CustomDevstate/') === 0; }), implode(', ', $left));
 $families = array_filter($left, function ($k) { return strpos($k, 'CustomDevstate/') !== 0; });
 check('previous behaviour: CW, CF, CFB, CFU and DND of the deleted extension are removed', !$families, implode(', ', $families));
@@ -88,9 +87,8 @@ foreach (array_keys($astman->db) as $k) {
 check('another extension sharing the prefix (79010) keeps its 9 keys', $kept === 9, "kept $kept");
 check('unrelated AMPUSER data is untouched', isset($astman->db['AMPUSER/7902/cidname']));
 
-/* ---- B-003 ---- */
 $ok = preg_match('/^(\s*)if \(trim\(\$callwaiting\) == \'enabled\'\).*?(?=^\s*if\s*\(isset\(\$parkinglot\)\))/sm', $core, $b);
-check('B-003: call waiting / pinless block found in core_users_add', $ok === 1);
+check('call waiting / pinless block found in core_users_add', $ok === 1);
 if ($ok === 1) {
 	$run = function ($callwaiting, $pinless) use ($b) {
 		global $astman;
@@ -105,9 +103,9 @@ if ($ok === 1) {
 	list($out, $db) = $run('disabled', 'disabled');
 	check('disabled/disabled removes CW and pinless', $out === '' && !isset($db['CW/300']) && !isset($db['AMPUSER/300/pinless']), $out.json_encode($db));
 	list($out, $db) = $run('', '');
-	check('B-003: an empty state prints nothing', strpos($out, 'should not exist') === false && $out === '', $out);
+	check('an empty state prints nothing', strpos($out, 'should not exist') === false && $out === '', $out);
 	check('an empty state leaves ASTDB unchanged', $db === array('CW/300' => 'ENABLED', 'AMPUSER/300/pinless' => 'NOPASSWD'), json_encode($db));
 }
-check('B-003: the English «this state should not exist» text is gone from core', strpos($core, 'this state should not exist') === false);
+check('the English «this state should not exist» text is gone from core', strpos($core, 'this state should not exist') === false);
 
 exit($failures ? 1 : 0);

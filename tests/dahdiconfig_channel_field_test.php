@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * T3-32: al agregar una extensión DAHDI sin canales FXS libres (sin tarjeta), el campo obligatorio «Canal»
+ * Al agregar una extensión DAHDI sin canales FXS libres (sin tarjeta), el campo obligatorio «Canal»
  * (devinfo_channel) quedaba oculto y la lista «Canal» del módulo DAHDI solo ofrecía «==Elegir==»: la extensión
  * no se podía crear desde la interfaz («Por favor, introduzca el canal para este dispositivo»).
  * La lista de dahdiconfig siempre trae la opción vacía «==Elegir==», así que nunca estaba vacía y el formulario

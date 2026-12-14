@@ -11,7 +11,7 @@
  * troncal con trunkbalance el log decía:
  *   "SEVERE: Unknown database type: mysqli" / "SEVERE: Unable to connect to database."
  * y las reglas de balanceo nunca se leían (siempre "No balancing rules are defined"). Se vio en el
- * log de la VM durante una llamada real por una troncal.
+ * log de un servidor de prueba durante una llamada real por una troncal.
  *
  * Uso: php framework/tests/trunkbalance_dbtype_test.php   (exit 1 si falla)
  */

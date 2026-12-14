@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBZ-005: la subida de una grabación tiene dos pasos: la pestaña «Subir grabación» envía el archivo y la página
+ * La subida de una grabación tiene dos pasos: la pestaña «Subir grabación» envía el archivo y la página
  * siguiente pide el nombre («Paso 2: Nombre») y guarda. recording_addpage() calculaba el nombre a partir del archivo
  * subido y lo borraba en la línea siguiente, así que el campo del nombre llegaba vacío. Ahora:
  *  - el nombre del archivo subido se conserva; fname (grabación en el navegador) sigue teniendo prioridad;

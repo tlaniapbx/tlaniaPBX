@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * ISO 0.1.0-alpha.7, R2-01: en una instalación de fábrica /etc/asterisk/phpagi.conf es el de
+ * En una instalación de fábrica /etc/asterisk/phpagi.conf es el de
  * amp_conf/astetc (solo [festival]) y la tabla phpagiconf está vacía; la sección [asmanager] con
  * el usuario AMI solo aparecía después de guardar una vez la página «Configuración PHPAGI».
  *  - install.php (instalación y cada actualización del módulo) crea la fila con los valores por
@@ -94,24 +94,24 @@ function conf_ini($file) {
 	return is_file($file) ? parse_ini_file($file, true) : false;
 }
 
-/* ---- R2-01: estado de fábrica ---- */
+/* ---- estado de fábrica ---- */
 umask(022);
 copy($repo.'/framework/amp_conf/astetc/phpagi.conf', "$tmp/phpagi.conf");
 $printed = run_install();
 $ini = conf_ini("$tmp/phpagi.conf");
-check('R2-01: factory install creates the phpagiconf row with the AMI manager user',
+check('factory install creates the phpagiconf row with the AMI manager user',
 	is_array($db->row) && $db->row['asman_user'] === 'admin' && $db->row['asman_secret'] === 'mgr;S3cret"$x', var_export($db->row, true));
-check('R2-01: factory phpagi.conf gets [asmanager] with the manager user and its secret',
+check('factory phpagi.conf gets [asmanager] with the manager user and its secret',
 	is_array($ini) && isset($ini['asmanager']['username'], $ini['asmanager']['secret'])
 	&& $ini['asmanager']['username'] === 'admin' && $ini['asmanager']['secret'] === 'mgr;S3cret"$x',
 	is_file("$tmp/phpagi.conf") ? file_get_contents("$tmp/phpagi.conf") : 'missing');
-check('R2-01: generated phpagi.conf has mode 0640', is_file("$tmp/phpagi.conf") && (fileperms("$tmp/phpagi.conf") & 0777) === 0640,
+check('generated phpagi.conf has mode 0640', is_file("$tmp/phpagi.conf") && (fileperms("$tmp/phpagi.conf") & 0777) === 0640,
 	is_file("$tmp/phpagi.conf") ? sprintf('%o', fileperms("$tmp/phpagi.conf") & 0777) : 'missing');
-check('R2-01: the row uses the same defaults as the page form',
+check('the row uses the same defaults as the page form',
 	is_array($db->row) && $db->row['asman_server'] === 'localhost' && (string)$db->row['asman_port'] === '5038'
 	&& $db->row['basedir'] === '/var/lib/asterisk/agi-bin/' && $db->row['tempdir'] === '/tmp');
-check('R2-01: install prints no secret', strpos($printed, 'mgr;S3cret') === false, $printed);
-check('R2-01: no temporary file left', count(glob("$tmp/*")) === 1, implode(', ', glob("$tmp/*")));
+check('install prints no secret', strpos($printed, 'mgr;S3cret') === false, $printed);
+check('no temporary file left', count(glob("$tmp/*")) === 1, implode(', ', glob("$tmp/*")));
 
 /* ---- idempotente: un archivo correcto no se reescribe y la fila no se duplica ---- */
 clearstatcache();
@@ -119,7 +119,7 @@ $before = array(fileinode("$tmp/phpagi.conf"), file_get_contents("$tmp/phpagi.co
 $db->writes = array();
 run_install();
 clearstatcache();
-check('R2-01: second run leaves the correct file untouched (same inode and content) and writes nothing',
+check('second run leaves the correct file untouched (same inode and content) and writes nothing',
 	array(fileinode("$tmp/phpagi.conf"), file_get_contents("$tmp/phpagi.conf")) === $before && count($db->writes) === 0);
 
 /* ---- comportamiento previo: un archivo con [asmanager] propio y una fila existente no cambian ---- */

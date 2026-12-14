@@ -21,10 +21,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * DAHDI-08 (prueba DAHDI/FXO, VM 205): textos de la configuración DAHDI que la interfaz en español
+ * Con una tarjeta DAHDI y una línea FXO: textos de la configuración DAHDI que la interfaz en español
  * mostraba en inglés o mal traducidos:
  *  - el título «Do you want to save the changes?» de las ventanas «Modificar» (assets/js/main.js, fijo en
- *    el JavaScript); desde la falla D-04 de la validación beta.1 cada ventana toma el título traducido de
+ *    el JavaScript); ahora cada ventana toma el título traducido de
  *    su propio contenedor (tests/dahdi_dialog_texts_test.php);
  *  - «Análogo FXO Ports» (views/dahdi_analog_settings.php traducía «Analog %s» y dejaba « Ports» fijo);
  *    ahora usa el msgid completo «Analog %s Ports»;

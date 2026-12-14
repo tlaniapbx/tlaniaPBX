@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# T4-01: phpagi.conf guarda el secreto del AMI y phpagiconf_gen_conf() lo escribe 0640 a propósito.
+# phpagi.conf guarda el secreto del AMI y phpagiconf_gen_conf() lo escribe 0640 a propósito.
 # El paso de permisos del motor (chown_asterisk de tlaniapbx_engine, que corre en cada
 # install_amp) aplica «chmod -R g+w» a /etc/asterisk y lo dejaba 0660. Esta prueba ejecuta
 # chown_asterisk sobre un ASTETCDIR temporal con chmod real (los chown de root y las rutas del
@@ -85,7 +85,7 @@ for start in 640 660 664; do
 	run_etc "$start"
 	got=$(mode "$tmp/etc/phpagi.conf")
 	[ "$got" = 640 ]
-	check "T4-01: phpagi.conf $start before the engine permissions step ends 640" $? "mode $got"
+	check "phpagi.conf $start before the engine permissions step ends 640" $? "mode $got"
 done
 
 # comportamiento previo: los demás archivos de ASTETCDIR siguen con g+w y sin acceso para otros
@@ -119,7 +119,7 @@ ln -s "$tmp/outside/target" "$tmp/etc/phpagi.conf"
 )
 got=$(mode "$tmp/outside/target")
 [ "$got" = 664 ]
-check "T4-01: a phpagi.conf symlink is not followed (target keeps 664)" $? "mode $got"
+check "a phpagi.conf symlink is not followed (target keeps 664)" $? "mode $got"
 
 [ "$failures" -eq 0 ] || exit 1
 echo "OK"

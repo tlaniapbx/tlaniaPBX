@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * DAHDI-05 (prueba DAHDI/FXO, VM 205): la primera troncal que se creaba quedaba atada a la ruta de
+ * Con una tarjeta DAHDI y una línea FXO: la primera troncal que se creaba quedaba atada a la ruta de
  * fábrica 9_outside (patrón 9 + «.»), así que cualquier número marcado con 9 por delante salía por esa
  * troncal aunque el administrador nunca la hubiera puesto en la ruta. Causa: newinstall.sql sembraba
  * outbound_route_trunks (ruta 1, troncal 1) para la troncal DAHDI/g0 que traía la base inicial; esa

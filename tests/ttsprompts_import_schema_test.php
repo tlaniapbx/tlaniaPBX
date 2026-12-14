@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Columnas de la importación (tts-piper S6, T6): install.php agrega legacy_tts_id y legacy_repoint a una tabla
+ * Columnas de la importación: install.php agrega legacy_tts_id y legacy_repoint a una tabla
  * ttsprompts creada sin ellas, conserva las filas, puede correr dos veces, y nunca importa nada por sí solo. Sin
  * la tabla del módulo anterior, la lista de mensajes viejos es null y la página no ofrece la importación.
  *

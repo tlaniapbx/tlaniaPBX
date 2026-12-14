@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * A7D-02: guardar «Administrar clases de servicio» sin cambios ponía en 0 las columnas `sort` y
+ * Guardar «Administrar clases de servicio» sin cambios ponía en 0 las columnas `sort` y
  * `missing` de las inclusiones de la clase, porque se borraban todas las filas y se reinsertaban
  * solo con la descripción. El orden del plan de marcado se perdía hasta el siguiente «Aplicar
  * Cambios». El guardado debe tocar solo la descripción y conservar el resto de la fila.

@@ -6,15 +6,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Despertador (recorrido alpha.6, fallas C-06 y B-015):
+ * Despertador:
  *
- *  - C-06: la configuración del módulo se guardaba sin validar (tiempo de timbre -5).
+ *  - la configuración del módulo se guardaba sin validar (tiempo de timbre -5).
  *    Ahora tiempo de timbre, tiempo entre reintentos y longitud máxima del destino deben ser
  *    enteros mayores que cero y el número de reintentos un entero desde cero; si no, no se
  *    guarda, se avisa y el formulario conserva lo escrito.
- *  - C-06: al programar un despertador en el pasado salía el aviso pero el formulario quedaba
+ *  - al programar un despertador en el pasado salía el aviso pero el formulario quedaba
  *    vacío; ahora conserva el destino y la fecha escritos.
- *  - B-015/C-06: la lista mostraba la fecha en formato corto de EE. UU. («12/20/27»); ahora
+ *  - la lista mostraba la fecha en formato corto de EE. UU. («12/20/27»); ahora
  *    la fecha completa sin ambigüedad (AAAA-MM-DD).
  *
  * La prueba ejecuta page.hotelwakeup.php y hotelwakeup/functions.inc.php reales con un doble de
@@ -92,7 +92,7 @@ function input_value($html, $name) {
 $valid = array('action' => 'saveconfig', 'operator_mode' => '1', 'extensionlength' => '4', 'operator_extensions' => '00,01',
 	'waittime' => '45', 'retrytime' => '60', 'maxretries' => '0', 'calleridtext' => 'Despertador', 'calleridnumber' => '*68');
 
-/* ---- C-06: configuración no válida ---- */
+/* ---- configuración no válida ---- */
 foreach (array(
 	array('waittime', '-5', 'Ring Time must be a whole number of seconds greater than zero.'),
 	array('waittime', 'abc', 'Ring Time must be a whole number of seconds greater than zero.'),
@@ -107,17 +107,17 @@ foreach (array(
 	$post = $valid;
 	$post[$field] = $value;
 	list(, $r) = run_page($post, array('extdisplay' => 'config'));
-	check("C-06: $field=$value is not saved", $r && !updates(), implode("\n", $db->queries));
-	check("C-06: $field=$value shows an error message",
+	check("$field=$value is not saved", $r && !updates(), implode("\n", $db->queries));
+	check("$field=$value shows an error message",
 		isset($_SESSION['msgtype']) && $_SESSION['msgtype'] === 'error' && base64_decode($_SESSION['msg']) === $message,
 		isset($_SESSION['msg']) ? base64_decode($_SESSION['msg']) : '(none)');
 	// la página siguiente (tras la redirección) muestra lo escrito
 	$db->queries = array();
 	list($html) = run_page(array(), array('extdisplay' => 'config'));
-	check("C-06: $field=$value: the form keeps what was typed",
+	check("$field=$value: the form keeps what was typed",
 		input_value($html, $field) === $value && input_value($html, 'calleridtext') === 'Despertador', $html);
 	list($html) = run_page(array(), array('extdisplay' => 'config'));
-	check("C-06: $field=$value: the typed values are shown only once",
+	check("$field=$value: the typed values are shown only once",
 		input_value($html, $field) === $db->row[$field], (string)input_value($html, $field));
 }
 
@@ -131,22 +131,22 @@ check('previous behavior: a valid configuration is saved', $r && count($u) === 1
 	&& strpos($u[0], "`cnam`='Despertador'") !== false, implode("\n", $db->queries));
 check('previous behavior: a valid configuration reports success', $_SESSION['msgtype'] === 'success');
 
-/* ---- C-06: despertador en el pasado conserva lo escrito ---- */
+/* ---- despertador en el pasado conserva lo escrito ---- */
 $_SESSION = array();
 $past = date('Y-m-d\TH:i', time() - 86400);
 list(, $r) = run_page(array('action' => 'add', 'ExtBox' => '7201', 'datetime' => $past));
-check('C-06: a wake up call in the past is refused with the error message', $r && $_SESSION['msgtype'] === 'error');
+check('a wake up call in the past is refused with the error message', $r && $_SESSION['msgtype'] === 'error');
 list($html) = run_page(array());
-check('C-06: the add form keeps the destination typed', input_value($html, 'ExtBox') === '7201', (string)input_value($html, 'ExtBox'));
-check('C-06: the add form keeps the date typed', input_value($html, 'datetime') === $past, (string)input_value($html, 'datetime'));
+check('the add form keeps the destination typed', input_value($html, 'ExtBox') === '7201', (string)input_value($html, 'ExtBox'));
+check('the add form keeps the date typed', input_value($html, 'datetime') === $past, (string)input_value($html, 'datetime'));
 list($html) = run_page(array());
-check('C-06: the next visit shows an empty form again', input_value($html, 'ExtBox') === '', (string)input_value($html, 'ExtBox'));
+check('the next visit shows an empty form again', input_value($html, 'ExtBox') === '', (string)input_value($html, 'ExtBox'));
 
-/* ---- B-015/C-06: fecha sin ambigüedad ---- */
+/* ---- fecha sin ambigüedad ---- */
 $ts = mktime(8, 0, 0, 12, 20, 2027);
 foreach (array('C', 'en_US.UTF-8', 'es_MX.UTF-8') as $loc) {
 	setlocale(LC_TIME, $loc);
-	check("B-015: list date is the full unambiguous date (LC_TIME=$loc)", hotelwakeup_format_date($ts) === '2027-12-20', hotelwakeup_format_date($ts));
+	check("list date is the full unambiguous date (LC_TIME=$loc)", hotelwakeup_format_date($ts) === '2027-12-20', hotelwakeup_format_date($ts));
 }
 setlocale(LC_TIME, 'C');
 

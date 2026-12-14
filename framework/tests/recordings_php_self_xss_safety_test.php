@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión de XSS reflejado en Grabaciones (falla PBZ-027).
+ * Prueba de regresión de XSS reflejado en Grabaciones.
  *
  * $_SERVER['PHP_SELF'] incluye la ruta adicional (PATH_INFO) que escribe el navegador:
  * /admin/config.php/"><script>...</script>?display=recordings llega a PHP_SELF tal cual.
@@ -146,7 +146,7 @@ if ($mode === null) {
 	check('plain popup: a missing normal recording is reported as before',
 		strpos($out, "<h1 class='popup_download'>No compatible wav, mp3 or gsm format found to play:<br /><br />demo</h1>") !== false);
 
-	/* Sondas de la verificación independiente de PBZ-027. */
+	/* Sondas adicionales de XSS reflejado. */
 	foreach (array('addpage', 'editpage', 'sndfile', 'popup') as $view) {
 		$out = (string)shell_exec(escapeshellarg(PHP_BINARY).' -d error_reporting=-1 -d display_errors=stderr '
 			.escapeshellarg(__FILE__).' '.$view.' svg 2>/dev/null');

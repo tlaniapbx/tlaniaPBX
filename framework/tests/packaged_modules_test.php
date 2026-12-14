@@ -46,7 +46,7 @@ $expected = array('accountcodepreserve', 'asternicivr', 'customerdb', 'dahdiconf
     'restart', 'superfecta');
 $sorted = $added; sort($sorted);
 // phpinfo salió del lote y del paquete: su página era GPL-2.0-only y ya no tenía entrada de menú (UL-058, D3)
-check('batch 1 holds the 15 modules TD-55 adds (phpinfo removed)', $sorted === $expected, implode(' ', $sorted));
+check('batch 1 holds the 15 modules added to the default install (phpinfo removed)', $sorted === $expected, implode(' ', $sorted));
 check('phpinfo is no longer shipped', !is_dir("$root/phpinfo"));
 check('no module listed twice', count($added) === count(array_unique($added)));
 foreach ($added as $m) {
@@ -148,8 +148,8 @@ foreach (array_merge($added, array('motif', 'digium_phones')) as $m) {
     check("$m (has a page) declares an embedcategory", trim((string)$x->embedcategory) !== '');
 }
 
-// 3b. los módulos de $base_modules con página también declaran un <embedcategory> (T3-31:
-// hotelwakeup, bulkdids, bulkextensions y phonebook quedaban habilitados pero el puente respondía
+// 3b. los módulos de $base_modules con página también declaran un <embedcategory>
+// (hotelwakeup, bulkdids, bulkextensions y phonebook quedaban habilitados pero el puente respondía
 // "No encontrado"). Siguen fuera del menú embebido, como en el origen, backup, dashboard, cdr y
 // asterisk-cli (el marco de Tlania tiene páginas propias para respaldo, tablero, CDR y Asterisk CLI)
 // y manager; este cambio no los toca.

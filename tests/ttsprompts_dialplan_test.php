@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), plan de marcado, destinos y página (tts-piper S2, S6):
+ * Mensajes de voz sintetizada (ttsprompts), plan de marcado, destinos y página:
  *  - ttsprompts_get_config('asterisk') genera el contexto app-ttsprompts con una extensión por mensaje: Answer,
  *    Playback(custom/ttsp-<16 hex>) sin extensión de archivo y Goto al destino; nada más (sin AGI, sin síntesis
  *    durante la llamada); un mensaje cuya grabación no es de este módulo no genera nada; con otro motor no hace nada;

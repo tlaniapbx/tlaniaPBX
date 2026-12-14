@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * ISO 0.1.0-alpha.7: textos que quedaban en inglés o mezclados en los catálogos es_ES.
+ * Textos que quedaban en inglés o mezclados en los catálogos es_ES.
  *  - queues: la ayuda de log_membername_as_agent («Queues: …», «login/logout»).
  *  - bulkextensions: escapes JSON sin decodificar («hostu003ddynamic», «HANGUPCAUSEu003d58»).
  *  - managersettings: «Direción de enlace (bindaddr)…».

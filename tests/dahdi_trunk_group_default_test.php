@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * DAHDI-07 (prueba DAHDI/FXO, VM 205): en «Añadir línea troncal DAHDI», la lista «Líneas DAHDI» traía
+ * Con una tarjeta DAHDI y una línea FXO: en «Añadir línea troncal DAHDI», la lista «Líneas DAHDI» traía
  * seleccionado «Grupo 0 Round Robin Ascendente» (r0), aunque el módulo genera el grupo 0 y el manual pide
  * «Grupo 0 Ascendente» (g0). La lista no marca ninguna opción en una troncal nueva, así que el navegador
  * toma la primera, y _dahdiconfig_gsort() ordenaba las cuatro variantes de un mismo grupo en orden

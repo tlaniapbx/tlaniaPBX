@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Recorrido alpha.6, C-05: Rutas salientes guardaba una ruta con solo el nombre, sin patrón de
+ * Rutas salientes guardaba una ruta con solo el nombre, sin patrón de
  * marcado ni troncal; llegaba a la base de datos y a extensions_additional.conf.
  *
  * Ahora page.routing.php valida con core_routing_input_errors() antes de agregar, copiar o editar

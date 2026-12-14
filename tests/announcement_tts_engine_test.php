@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Anuncios con texto a voz (announcement, release-beta2 S8), con el Piper y el sox falsos de ttsprompts:
+ * Anuncios con texto a voz (announcement), con el Piper y el sox falsos de ttsprompts:
  *  - con tlania-tts instalado (el comando real de ttsprompts, con un amportal.conf de prueba) y Piper listo,
  *    announcement_get_config sintetiza el texto una vez con «tlania-tts --sound announcement» y el plan de marcado
  *    reproduce custom/ttsp-<16 hex> con Playback (o Background con repetir/omitir) y no llama a picotts.agi;

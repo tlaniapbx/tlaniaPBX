@@ -6,16 +6,16 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Contraste y ventana angosta en las páginas PBX (/admin), segunda ronda de QA (2026-12-04):
- * - NUEVA-5: Información de Asterisk pintaba los valores en cero con color:#000000 en línea (negro sobre el
+ * Contraste y ventana angosta en las páginas PBX (/admin):
+ * - Información de Asterisk pintaba los valores en cero con color:#000000 en línea (negro sobre el
  *   fondo oscuro, 1.4:1). Ahora heredan el color del texto; los valores en rojo usan --tl-danger.
- * - NUEVA-6: el aviso «DAHDi is DISABLED for writing» era rojo puro en línea (3.7:1 en oscuro); usa --tl-danger.
- * - NUEVA-7: el botón «Añadir» del panel lateral llevaba is-small, la regla «.rnav a» le quitaba el relleno
+ * - el aviso «DAHDi is DISABLED for writing» era rojo puro en línea (3.7:1 en oscuro); usa --tl-danger.
+ * - el botón «Añadir» del panel lateral llevaba is-small, la regla «.rnav a» le quitaba el relleno
  *   y, deshabilitado (en la página de alta), Bulma lo dejaba a media opacidad (cerca de 2:1).
- * - NUEVA-10 (Superfecta): las fuentes deshabilitadas (.xdisabled) eran #999 sobre blanco (2.85:1).
- * - REGRESIÓN-4: a 390 px el panel lateral se abría encima del formulario y el contenido reservaba 275 px;
+ * - Superfecta: las fuentes deshabilitadas (.xdisabled) eran #999 sobre blanco (2.85:1).
+ * - a 390 px el panel lateral se abría encima del formulario y el contenido reservaba 275 px;
  *   19 páginas desbordaban por anchos mínimos (div.content 490 px) y tablas o campos anchos.
- * - Verificación en la VM tras #44: a 390 px, Grabaciones desbordaba 527 px sobre 328 porque #controls
+ * - Verificación en un servidor de prueba tras #44: a 390 px, Grabaciones desbordaba 527 px sobre 328 porque #controls
  *   (webrecord.css) mide 500 px; y en Líneas troncales el panel, que el tema deja estático en ventana angosta,
  *   seguía flotando a la derecha (float:right de mainstyle.css), partía el título en letras y tapaba el menú.
  *   Además, los avisos de SweetAlert2 sin texto propio mostraban «OK»/«Cancel», sus valores por omisión en inglés.
@@ -102,7 +102,6 @@ function contrast_check($label, $fg, $bgs, $min = 4.5)
 }
 $surfaces = array('--tl-surface', '--tl-surface-raised', '--tl-canvas');
 
-/* ---------- NUEVA-5 ---------- */
 $ai = file_get_contents("$root/asteriskinfo/page.asteriskinfo.php");
 check('asteriskinfo: no peer value is painted #000000', strpos($ai, "PeerColor = '#000000'") === false);
 check('asteriskinfo: zero values inherit the theme text colour', substr_count($ai, "PeerColor = 'inherit';") === 3);
@@ -110,13 +109,11 @@ check('asteriskinfo: non-zero values use the theme danger colour (red without th
     && strpos($ai, "PeerColor = 'red';") === false);
 contrast_check('asteriskinfo red values', '--tl-danger', $surfaces);
 
-/* ---------- NUEVA-6 ---------- */
 $dahdi = file_get_contents("$root/dahdiconfig/page.dahdi.php");
 check('dahdi: the «disabled for writing» notice is not pure red', strpos($dahdi, 'color:red;font-weight:bold;"><?php echo __(\'DAHDi is DISABLED for writing\')') === false);
 check('dahdi: the notice uses the theme danger colour', strpos($dahdi, 'color:var(--tl-danger, red);font-weight:bold;"><?php echo __(\'DAHDi is DISABLED for writing\')') !== false);
 contrast_check('dahdi notice', '--tl-danger', $surfaces);
 
-/* ---------- NUEVA-7 ---------- */
 $fn = file_get_contents("$admin/functions.inc.php");
 check('drawListMenu: the Add button is not is-small', preg_match("/<a class='[^']*\bis-small\b[^']*' id='rnavadd'/", $fn) === 0);
 check('drawListMenu: the Add button keeps id, button/is-link classes and data-href',
@@ -131,7 +128,6 @@ check('pbxlib.js still disables Add while no record is selected', strpos($js, "$
     && strpos($js, "if(\$(element).attr('disabled')!='disabled')") !== false);
 contrast_check('Add button text', '--tl-on-royal', array('--tl-royal'));
 
-/* ---------- NUEVA-10 (Superfecta) ---------- */
 $sf = file_get_contents("$root/superfecta/assets/css/superfecta.css");
 $x = preg_match('/\.xdisabled,\s*\.xdisabled a\s*\{([^}]*)\}/', $sf, $m) === 1 ? $m[1] : '';
 check('superfecta.css: disabled sources are not #999', $x !== '' && stripos($x, '#999') === false, trim($x));
@@ -139,7 +135,6 @@ check('superfecta.css: disabled sources use --tl-text-muted with a legible fallb
 check('fallback #666 on white >= 4.5:1', ratio('#666666', '#ffffff') >= 4.5);
 contrast_check('superfecta disabled source', '--tl-text-muted', $surfaces);
 
-/* ---------- REGRESIÓN-4 ---------- */
 $narrow = '';
 if (preg_match_all('/@media[^{]*max-width:\s*768px[^{]*\{((?:[^{}]*\{[^}]*\})*)\s*\}/', $css, $mm)) $narrow = implode("\n", $mm[1]);
 check('mainstyle.css: on narrow screens the open panel reserves no width',

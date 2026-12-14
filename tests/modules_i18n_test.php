@@ -9,7 +9,7 @@
  * Cobertura en español de más páginas de módulos de tlaniaPBX (Tlania 0.1.0 alpha está dirigido a
  * usuarios de habla hispana): reportes de CDR, ajustes de chan_sip y PJSIP, Google Voice (motif),
  * Follow Me, el directorio de la empresa, la gestión de usuarios, los teléfonos Digium y el
- * inventario; desde la revisión de interfaz del 2026-12-04 (QA-001, QA-016), también CID Superfecta,
+ * inventario; también CID Superfecta,
  * búsqueda de CallerID, rutas dinámicas, día/noche, clientes, clases de servicio, IAX, información de
  * Asterisk y fax. Mismas reglas que tests/first_pages_i18n_test.php: cada msgid literal que esos
  * archivos pasan a __() o _() debe estar traducido al español. modgettext asocia un módulo a su

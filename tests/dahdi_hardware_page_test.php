@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * DAHDI-06 y DAHDI-09 (prueba DAHDI/FXO, VM 205), pantalla «Config Hardware DAHDi»:
+ * Pantalla «Config Hardware DAHDi»:
  *  - En la ventana que pregunta si se habilitan las escrituras, el botón con el foco era «Habilitar»: un
  *    Enter reemplazaba chan_dahdi.conf, system.conf y modprobe.d/dahdi.conf de fábrica. El foco va ahora a
  *    «Deshabilitar», que deja la configuración como está.

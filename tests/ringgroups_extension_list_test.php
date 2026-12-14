@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * ISO 0.1.0-alpha.7, R2-05: «Grupos de extensiones» aceptaba «7103-7104» en una línea de la lista
+ * «Grupos de extensiones» aceptaba «7103-7104» en una línea de la lista
  * de extensiones y guardaba 71037104 sin avisar (la página quitaba los caracteres inválidos).
  *  - Cada línea debe ser una sola extensión o número, como dice la ayuda del campo: dígitos (y *),
  *    con un # opcional al final. Una línea con otros caracteres se rechaza al guardar, con un aviso
@@ -89,13 +89,13 @@ function post_ringgroup($grplist) {
 	return array($stored, $out);
 }
 
-/* ---- R2-05: «7103-7104» en una línea ---- */
+/* ---- «7103-7104» en una línea ---- */
 list($stored, $out) = post_ringgroup("7101\n7103-7104\n");
-check('R2-05: a line holding «7103-7104» is not stored (no 71037104)', $stored === null, var_export($stored, true));
-check('R2-05: the page explains which line is invalid', strpos($out, '7103-7104') !== false
+check('a line holding «7103-7104» is not stored (no 71037104)', $stored === null, var_export($stored, true));
+check('the page explains which line is invalid', strpos($out, '7103-7104') !== false
 	&& strpos($out, 'Each line of the extension list must hold a single extension or number') !== false, $out);
 list($stored, $out) = post_ringgroup("7103 7104");
-check('R2-05: two numbers separated by a space on one line are rejected too', $stored === null, var_export($stored, true));
+check('two numbers separated by a space on one line are rejected too', $stored === null, var_export($stored, true));
 
 /* ---- comportamiento previo: lista válida, una por línea, con # al final ---- */
 list($stored, $out) = post_ringgroup(" 7101 \r\n7102\n\n2448089#\n7101\n");

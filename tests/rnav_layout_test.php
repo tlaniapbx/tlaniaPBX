@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-003 / PBZ-001: el panel derecho (nav.rnav, 275px, position:fixed) tapaba la parte derecha del formulario
+ * El panel derecho (nav.rnav, 275px, position:fixed) tapaba la parte derecha del formulario
  * porque #page_body ocupaba todo el ancho. Mientras el panel está abierto, el cuerpo de la página reserva su ancho
  * (clase rnav-open en <body>, que ponen initial_rnav() y toggle_rnav()); al plegarlo, el formulario recupera el ancho.
  * La prueba también fija el comportamiento previo del botón de plegado (posición del panel y estado en localStorage).

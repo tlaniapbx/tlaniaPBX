@@ -7,7 +7,7 @@
 # (issabel.org, issabel.com, issabel.guru) ni a servicios de terceros que el código llegó a
 # consultar (ipwhois.app) o a promocionar (patreon.com). Un servidor de Tlania no debe enviar datos a terceros (phone-home).
 # Tampoco puede cargar tipografías ni iconos desde CDN públicos (maxcdn/stackpath bootstrapcdn.com, fonts.googleapis.com,
-# fonts.gstatic.com): una central puede no tener salida a internet y no debe avisar a terceros (PBZ-002).
+# fonts.gstatic.com): una central puede no tener salida a internet y no debe avisar a terceros.
 # El mismo archivo existe en todos los repositorios de componentes de Tlania.
 #
 # Se permite de forma intencional: los bloques de comentarios de encabezado de licencia o copyright (el primer bloque

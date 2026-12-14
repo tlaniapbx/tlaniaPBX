@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * «Reapuntar destinos» de un mensaje importado (tts-piper S6, T6): paso aparte, explícito y reversible.
+ * «Reapuntar destinos» de un mensaje importado: paso aparte, explícito y reversible.
  *  - el informe de uso lista quién apunta al destino viejo app-tts,<id>,1 (IVR real, una ruta entrante de prueba,
  *    otro mensaje viejo y otro mensaje nuevo) y marca qué se puede reapuntar solo (módulos con
  *    <módulo>_change_destination) y qué debe cambiarse a mano;

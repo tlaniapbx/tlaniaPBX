@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * A7C-06 y T5B-02: Clases de servicio (customcontexts) mostraba descripciones sin traducir
+ * Clases de servicio (customcontexts) mostraba descripciones sin traducir
  * («Recordings», «app-fax») y la página Administrar clases de servicio ponía en sus campos el
  * dato crudo («app-pbdirectory»). Las descripciones se guardan en
  * customcontexts_includes_list.description tal como las sembró el plan de marcado (en inglés o
@@ -184,7 +184,7 @@ $missing = array();
 foreach ($seeded as $s => $where) {
 	if (!isset($cc[$s]) || $cc[$s] === '' || $cc[$s] === $s) { $missing[] = "«{$s}» ({$where})"; }
 }
-check('A7C-06/T5B-02: every seeded description ('.count($seeded).') is translated in customcontexts es_ES',
+check('every seeded description ('.count($seeded).') is translated in customcontexts es_ES',
 	$missing === array(), implode("\n  ", $missing));
 
 /* ---------- 2 y 3. páginas del módulo con base y GUI simuladas ---------- */
@@ -290,9 +290,9 @@ $_REQUEST = array('extdisplay' => 'from-internal-additional');
 $currentcomponent = new FakeComponent();
 customcontexts_customcontextsadmin_configpageload();
 $v = $currentcomponent->textvalue('includes[app-pbdirectory]');
-check('T5B-02: admin field for app-pbdirectory shows «Directorio telefónico»', $v === $cc['app-pbdirectory'], var_export($v, true));
+check('admin field for app-pbdirectory shows «Directorio telefónico»', $v === $cc['app-pbdirectory'], var_export($v, true));
 $v = $currentcomponent->textvalue('includes[app-fax]');
-check('T5B-02: admin field for app-fax is translated', $v !== null && $v !== 'app-fax' && isset($cc['app-fax']) && $v === $cc['app-fax'], var_export($v, true));
+check('admin field for app-fax is translated', $v !== null && $v !== 'app-fax' && isset($cc['app-fax']) && $v === $cc['app-fax'], var_export($v, true));
 $v = $currentcomponent->textvalue('includes[custom-ventas]');
 check('admin field for a hand-typed description is shown exactly as typed', $v === $hand, var_export($v, true));
 $v = $currentcomponent->textvalue('description');
@@ -327,9 +327,9 @@ $_REQUEST = array('extdisplay' => 'ventas');
 $currentcomponent = new FakeComponent();
 customcontexts_customcontexts_configpageload();
 $v = $currentcomponent->selectlabel('includes[app-recordings][allow]');
-check('A7C-06: class page shows «Recordings» translated', $v === $cc['Recordings'], var_export($v, true));
+check('class page shows «Recordings» translated', $v === $cc['Recordings'], var_export($v, true));
 $v = $currentcomponent->selectlabel('includes[app-fax][allow]');
-check('T5B-02: class page shows «app-fax» translated', isset($cc['app-fax']) && $v === $cc['app-fax'], var_export($v, true));
+check('class page shows «app-fax» translated', isset($cc['app-fax']) && $v === $cc['app-fax'], var_export($v, true));
 $v = $currentcomponent->selectlabel('includes[custom-ventas][allow]');
 check('class page shows a hand-typed description exactly as typed', $v === $hand, var_export($v, true));
 

@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Recorrido alpha.6, tercera tanda (B-010, nota de seguridad): al guardar Configuración PHPAGI
+ * Nota de seguridad: al guardar Configuración PHPAGI
  * desde la web, phpagiconf_gen_conf() reescribía /etc/asterisk/phpagi.conf mediante un archivo
  * temporal y rename(), de modo que el archivo final quedaba con el modo que daba la umask del
  * proceso (0644): la clave del AMI quedaba legible por cualquier usuario local.

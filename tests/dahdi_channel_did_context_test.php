@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * DAHDI-03 (prueba DAHDI/FXO, VM 205): el DID por canal (Conectividad › DIDs de canales DAHDI) solo
+ * Con una tarjeta DAHDI y una línea FXO: el DID por canal (Conectividad › DIDs de canales DAHDI) solo
  * tiene efecto en un canal analógico cuyo contexto en chan_dahdi es from-analog. Esa cadena es:
  *   canal FXO con context=from-analog -> [from-analog] include => from-dahdi
  *   -> from-dahdi,s: GosubIf(macro-from-dahdi-${CHAN},s,1)

@@ -6,9 +6,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Validación beta.1 (pendientes de Extensiones a granel): la plantilla de ejemplo
+ * La plantilla de ejemplo
  * (bulkextensions/template.csv) daba de alta la extensión 999999 con tech=sip, dial SIP/999999 y
- * la contraseña 1234. En beta.1 Asterisk ya no trae chan_sip y la contraseña fuerte es obligatoria:
+ * la contraseña 1234. Asterisk 24 ya no trae chan_sip y la contraseña fuerte es obligatoria:
  * importar la plantilla tal cual rechazaba la fila por contraseña débil y, con una contraseña
  * fuerte, creaba el usuario sin dispositivo.
  *

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * T3-46: el aviso «La extensión *500 ya está siendo utilizada por: …» mostraba el botón «OK» en
+ * El aviso «La extensión *500 ya está siendo utilizada por: …» mostraba el botón «OK» en
  * inglés. Lo escribe framework_display_extension_usage_alert() (usage_registry.functions.php) como
  * un <script>Swal.fire(...)</script> que se ejecuta al cargar la página, antes de pbxlib.js (pie de
  * página), donde el mixin de SweetAlert2 traduce los botones por omisión: el mixin no lo alcanza.

@@ -7,7 +7,7 @@
  */
 /*
  * Prueba de regresión de XSS reflejado por $_SERVER['PHP_SELF'] en el código compartido
- * del framework (continuación de PBZ-027, corregida en Grabaciones y en los módulos).
+ * del framework (la misma falla ya se corrigió en Grabaciones y en los módulos).
  *
  * PHP_SELF incluye la ruta adicional (PATH_INFO) que escribe el navegador:
  * /admin/config.php/"><svg onload=alert(1)> llega a PHP_SELF tal cual. El framework lo

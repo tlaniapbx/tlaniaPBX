@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Destino de «Detección de fax» en una ruta entrante (falla vista en la VM, lote 4).
+ * Destino de «Detección de fax» en una ruta entrante.
  * drawselects() (framework/.../helpers/tlaniapbx_helpers.php) ya agrega el índice ($i = 'FAX') al valor de la
  * opción del selector padre (gotoFAX) y al nombre del selector hijo, así que el destino elegido llega en
  * $_REQUEST[$_REQUEST['gotoFAX']], igual que los demás módulos leen $_REQUEST[$_REQUEST['goto0']].

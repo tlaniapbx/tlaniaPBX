@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * NEW-08 (QA beta.1): en Música en espera, el enlace del panel derecho «Añadir categoría de música en directo»
+ * En Música en espera, el enlace del panel derecho «Añadir categoría de música en directo»
  * salía cortado: «.rnav li» tenía white-space: nowrap dentro de un panel de 275 px. Los textos largos del panel
  * ahora pasan a la línea siguiente (y una palabra sin espacios se parte) en lugar de cortarse.
  *

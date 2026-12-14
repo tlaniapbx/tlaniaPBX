@@ -9,7 +9,7 @@
  * Asterisk 24 avisa en cada carga del plan de marcado por cada línea con la extensión '_.' (o '_!'):
  *   WARNING pbx_config.c: The use of '_.' for an extension is strongly discouraged and can have
  *   unexpected behavior.  Please use '_X.' instead at line N of extensions.conf
- * (22 avisos por recarga en la VM: extensions.conf y targeted-chanspy, ext-did-catchall y
+ * (22 avisos por recarga en un servidor de prueba: extensions.conf y targeted-chanspy, ext-did-catchall y
  * from-trunk-pjsip-N de extensions_additional.conf). '_X.' cambiaría qué llamadas entran (un DID con
  * '+', una s, un usuario SIP alfanumérico), así que se usan patrones que aceptan lo mismo:
  *   '_[!-~]!'  cualquier carácter imprimible y después cero o más: igual que '_.' para una extensión
@@ -17,7 +17,7 @@
  *              troncal PJSIP/IAX2 (que no preguntan "¿puede marcar más?").
  *   '_[!-~].'  dos o más caracteres: conserva el "puede marcar más" de '.' para la marcación por
  *              solapamiento de DAHDI en ext-did-catchall; la s y la h de ese contexto son explícitas.
- * Comprobado en Asterisk 24 (VM): ninguno avisa, y '_X.' sigue ganando a '_[!-~]!' en targeted-chanspy.
+ * Comprobado en Asterisk 24: ninguno avisa, y '_X.' sigue ganando a '_[!-~]!' en targeted-chanspy.
  *
  * Uso: php framework/tests/dialplan_wildcard_test.php   (exit 1 si falla)
  */

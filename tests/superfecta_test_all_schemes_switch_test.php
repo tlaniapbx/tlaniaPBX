@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * CID Superfecta (superfecta/views/sources.html), validación beta.1: el interruptor «Probar todos
+ * CID Superfecta (superfecta/views/sources.html): el interruptor «Probar todos
  * los esquemas CID» de la prueba de depuración no hacía nada y, al pulsarlo, cambiaba «Activar
  * intercepción SPAM». La casilla tenía id «allschemeg» y el nombre «enable_interceptor» (el de la
  * casilla de SPAM), su etiqueta apuntaba a «enable_interceptor», y el guion de la prueba lee

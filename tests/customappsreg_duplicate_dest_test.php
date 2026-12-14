@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Validación beta.1 (F-04): en Administración › Destinos personalizados, al enviar un destino que ya
+ * En Administración › Destinos personalizados, al enviar un destino que ya
  * ofrece otro módulo (por ejemplo «from-did-direct,7402,1», que es la extensión 7402) la página se
  * rechazaba con «Destino duplicado; esta extensión ya está en uso», sin decir quién lo usa, y el
  * campo «Destino personalizado» volvía vacío: se perdía lo escrito.

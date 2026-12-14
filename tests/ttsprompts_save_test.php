@@ -7,7 +7,7 @@
  */
 /*
  * Mensajes de voz sintetizada (ttsprompts), guardar = sintetizar una vez + convertir + registrar como grabación del
- * sistema (tts-piper S2, S3, S5, S8). Ejecuta las funciones reales de ttsprompts y de recordings contra SQLite en
+ * sistema. Ejecuta las funciones reales de ttsprompts y de recordings contra SQLite en
  * memoria, con Piper y sox falsos (y con el sox real si está instalado):
  *  - al crear: Piper corre una vez, sox dos (.wav 8 kHz y .sln16 16 kHz con los argumentos de la investigación),
  *    quedan custom/ttsp-<16 hex>.wav y .sln16 (0664), una fila en recordings (filename sin extensión, nombre para

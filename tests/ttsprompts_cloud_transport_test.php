@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), transporte HTTPS del motor en la nube (tts-piper S7), contra un
+ * Mensajes de voz sintetizada (ttsprompts), transporte HTTPS del motor en la nube, contra un
  * servidor HTTPS local (PHP, certificado propio generado en la prueba, 127.0.0.1); nunca contra internet:
  *  - opciones de curl: verificación del certificado y del nombre activas, solo HTTPS (también en redirecciones),
  *    sin seguir redirecciones, TLS 1.2 o superior, conexión en 10 s, tiempo total del ajuste;

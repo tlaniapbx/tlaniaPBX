@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), motor en la nube ElevenLabs en el guardado y en la página
- * (tts-piper S5, S6, S7, S8), con un transporte HTTP falso (nunca la API real):
+ * Mensajes de voz sintetizada (ttsprompts), motor en la nube ElevenLabs en el guardado y en la página,
+ * con un transporte HTTP falso (nunca la API real):
  *  - el registro ofrece los motores «piper» y «elevenlabs» (este con el transporte curl real);
  *  - sin clave: guardar con ElevenLabs da cloud_no_key sin petición, archivo, grabación ni fila;
  *  - ajustes («Ajustes de ElevenLabs»): la clave se guarda en su archivo 0640, nunca aparece en el HTML, en los

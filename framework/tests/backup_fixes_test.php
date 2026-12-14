@@ -300,12 +300,12 @@ $inst = file_get_contents($root.'/backup/install.php');
 $amp = file_get_contents($root.'/framework/install_amp');
 $base = preg_match("/\\\$base_modules = array\\('framework','core'[^;]*\\);/", $amp, $bm) ? $bm[0] : '';
 foreach (array('backup', 'bulkextensions', 'bulkdids') as $m) {
-	check("TD-55: fresh install includes $m", strpos($base, "'$m'") !== false);
+	check("fresh install includes $m", strpos($base, "'$m'") !== false);
 }
 foreach (array('digium_phones', 'dahdiconfig', 'motif', 'phpinfo', 'queuemetrics') as $m) {
-	check("TD-55: fresh install still leaves optional $m out", $base !== '' && strpos($base, "'$m'") === false);
+	check("fresh install still leaves optional $m out", $base !== '' && strpos($base, "'$m'") === false);
 }
-check('TD-55: default backup email is a string, not an array',
+check('default backup email is a string, not an array',
 	strpos($inst, "\$new['email'][]") === false && strpos($inst, "\$new['email']                 = '';") !== false);
 
 check('F5: backup.php astdb payload hardened',

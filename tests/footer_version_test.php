@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * ISO 0.1.0-alpha.7, A7-06: el pie del marco PBX decía «TlaniaPBX 2.12.0.51 está licenciado bajo
+ * El pie del marco PBX decía «TlaniaPBX 2.12.0.51 está licenciado bajo
  * la GPL»: la versión interna del paquete, no la del producto.
  *  - La línea de licencia muestra solo el nombre del producto.
  *  - La oferta de código fuente de la sección 13 de la AGPL-3.0 (enlace «Código fuente» con la
@@ -61,9 +61,9 @@ include $repo.'/framework/amp_conf/htdocs/admin/views/footer_content.php';
 $html = ob_get_clean();
 
 $license = preg_match('/<br>([^<]*)is licensed under the/', $html, $m) === 1 ? $m[1] : null;
-check('A7-06: the license line names the product without the package version',
+check('the license line names the product without the package version',
 	$license === 'TlaniaPBX ', var_export($license, true)."\n".$html);
-check('A7-06: the package version appears only in the AGPL source offer',
+check('the package version appears only in the AGPL source offer',
 	substr_count($html, '2.12.0.51') === 1 && strpos($html, 'Código fuente</a> (tlaniaPBX 2.12.0.51)') !== false, $html);
 check('the cache-busting tag still uses the framework version', strpos($html, '?load_version=2.12.0.9') !== false, $html);
 

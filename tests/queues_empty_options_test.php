@@ -6,9 +6,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-051: en Colas, «Entrar si la cola está vacía» (joinempty) y «Salir si la cola está vacía»
+ * En Colas, «Entrar si la cola está vacía» (joinempty) y «Salir si la cola está vacía»
  * (leavewhenempty) ofrecían «Yes in all queues» (valor `all`), que Asterisk no conoce para esos campos:
- * la lista se armaba sobre el $items de «Pausa Automática» sin vaciarlo. PBA-052: las opciones de
+ * la lista se armaba sobre el $items de «Pausa Automática» sin vaciarlo. Las opciones de
  * «Pausa Automática» salían en inglés.
  * La prueba ejecuta el código PHP que arma cada lista (sin servidor) y revisa las traducciones.
  *

@@ -201,7 +201,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
 $db->queries = array();
 phpagiconf_add(0, 1, 'a@b.c', 'host', '/tmp', '/usr/bin/text2wave', 'localhost', 5038, '', '/opt/swift/bin/swift', 'David', 0, '/var/lib/asterisk/agi-bin/');
-check('b5: add() without asmanager defaults to the AMI manager AMPMGRUSER/AMPMGRPASS (C-17), bound',
+check('b5: add() without asmanager defaults to the AMI manager AMPMGRUSER/AMPMGRPASS, bound',
 	count($db->queries) === 1
 	&& $db->queries[1 - 1] === array('query', $insert_sql,
 		array(0, 1, 'a@b.c', 'host', '/tmp', '/usr/bin/text2wave', 'localhost', 5038, 'mgruser', 'mgrpass', '/opt/swift/bin/swift', 'David', 0, '/var/lib/asterisk/agi-bin/')),

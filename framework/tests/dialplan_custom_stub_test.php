@@ -9,9 +9,9 @@
  * Cada contexto generado por tlaniaPBX lleva "include => <contexto>-custom", pero el contexto -custom
  * solo existe si el administrador lo define en extensions_custom.conf. Asterisk avisaba en cada recarga:
  *   WARNING pbx.c: Context 'from-pstn' tries to include nonexistent context 'from-pstn-custom'
- * (decenas de miles de líneas al día en el log de la VM). Ahora el generador añade un encabezado vacío
+ * (decenas de miles de líneas al día en el log de un servidor de prueba). Ahora el generador añade un encabezado vacío
  * para cada -custom incluido y que nadie más define; un contexto vacío basta para que Asterisk 24 deje de
- * avisar (comprobado en la VM) y, si el administrador define el mismo contexto en otro archivo, se juntan.
+ * avisar (comprobado en un servidor de prueba) y, si el administrador define el mismo contexto en otro archivo, se juntan.
  *
  * Uso: php framework/tests/dialplan_custom_stub_test.php   (exit 1 si falla)
  */

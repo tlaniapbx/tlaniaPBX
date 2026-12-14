@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Recorrido alpha.6, segunda tanda, C-17: Configuración PHPAGI tomaba por omisión las
+ * Configuración PHPAGI tomaba por omisión las
  * credenciales de la base de datos (AMPDBUSER/AMPDBPASS) como usuario AMI de phpagi.conf.
  * Ese usuario no existe en manager.conf, de modo que el inicio de sesión AMI nunca funcionaba,
  * y phpagi.conf conservaba una copia de la contraseña de MariaDB que quedaba vieja al cambiarla.

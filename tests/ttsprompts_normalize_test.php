@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), normalización del texto y llave de caché (tts-piper S3):
+ * Mensajes de voz sintetizada (ttsprompts), normalización del texto y llave de caché:
  *  - el mismo texto con otros espacios, tabuladores o saltos de línea da el mismo texto normalizado y la misma llave;
  *  - otra voz, otro motor u otra versión del modelo dan otra llave;
  *  - el nombre base de los archivos es «ttsp-» y 16 dígitos hexadecimales de la llave;

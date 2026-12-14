@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-002: sin extensiones, la página Configuración de extensiones solo mostraba el título (la tabla se armaba dentro
+ * Sin extensiones, la página Configuración de extensiones solo mostraba el título (la tabla se armaba dentro
  * del bucle de extensiones del módulo core). Ahora muestra un aviso traducido. Con extensiones, la tabla sigue igual.
  * Cada caso corre en su propio proceso hijo (la página define funciones).
  *

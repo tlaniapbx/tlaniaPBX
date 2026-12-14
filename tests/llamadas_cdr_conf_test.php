@@ -7,7 +7,7 @@
  */
 
 /*
- * T5-02: /etc/asterisk/cdr.conf quedaba vacío (retrieve_conf solo lo creaba con touch), así que
+ * /etc/asterisk/cdr.conf quedaba vacío (retrieve_conf solo lo creaba con touch), así que
  * Asterisk no registraba en el CDR las llamadas a una extensión ocupada ni las que fallan por
  * congestión. Ahora se distribuye en amp_conf/astetc con unanswered y congestion activados; en una
  * actualización, install_amp reemplaza un cdr.conf vacío (o solo con comentarios) y conserva uno

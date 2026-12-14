@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Validación beta.1: al pulsar Enviar en «Configuración PJSIP» la página quedaba en blanco con
+ * Al pulsar Enviar en «Configuración PJSIP» la página quedaba en blanco con
  * «mysqli_real_escape_string(): Argument #2 ($string) must be of type string, array given».
  * pjsipsettings_edit() dejaba la lista de códecs (un arreglo) dentro de los ajustes generales, la
  * mandaba a la base de datos como un valor más y el INSERT fallaba después del DELETE: la tabla

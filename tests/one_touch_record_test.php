@@ -8,7 +8,7 @@
 /*
  * One-touch recording (feature code *1) is a dynamic feature written to features_applicationmap_additional.conf.
  * core wrote "apprecord=>*1,caller,Macro,one-touch-record", and Asterisk 21+ has no app_macro, so pressing *1
- * during a call did nothing (found while testing the training guide on alpha.4, PBA-010). The feature must enter
+ * during a call did nothing (found while testing the training guide). The feature must enter
  * the macro-one-touch-record context with Gosub, like the rest of the generated dialplan.
  *
  * Usage: php tests/one_touch_record_test.php   (exit 1 on any FAIL)

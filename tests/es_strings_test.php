@@ -6,17 +6,17 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Textos en español de /admin señalados en la QA de beta.1:
- *  - NEW-02: ninguna traducción es_ES cierra una pregunta con «?» sin abrirla con «¿» (se ignoran las URL y el
+ * Textos en español de /admin:
+ *  - ninguna traducción es_ES cierra una pregunta con «?» sin abrirla con «¿» (se ignoran las URL y el
  *    marcado HTML); el nombre del producto anterior no aparece mal escrito en las traducciones.
- *  - NEW-05: «Módulo de Grupo de extensions» (ringgroups); las opciones de las listas de Configuración avanzada
+ *  - «Módulo de Grupo de extensions» (ringgroups); las opciones de las listas de Configuración avanzada
  *    y la prioridad de códecs de Ajustes IAX muestran un texto en español, sin cambiar el valor que se guarda.
- *  - PBZ-019: el pie de Trunk Balance traduce también el nombre de la organización enlazada.
+ *  - el pie de Trunk Balance traduce también el nombre de la organización enlazada.
  *  - Guía, cap. 08: la etiqueta «Qualify Frequency» de las troncales PJSIP decía «Frecunecia Qualify»; ningún
  *    catálogo es_ES repite esa errata ni «Enalce» (por «Enlace»).
- *  - PBZ-030: las ayudas de PHPAGI («Nombre de este server.») y de Conjuntos de PIN («registrarel PIN») tenían
+ *  - las ayudas de PHPAGI («Nombre de este server.») y de Conjuntos de PIN («registrarel PIN») tenían
  *    erratas; se corrigen también otras erratas claras de esos dos catálogos.
- *  - T3-33: Detección de contraseñas débiles mostraba «La contraseña tiene digitos consecutivosa» (sin tilde y con
+ *  - Detección de contraseñas débiles mostraba «La contraseña tiene digitos consecutivosa» (sin tilde y con
  *    el carácter repetido pegado, porque la traducción perdía el espacio final del msgid); se corrigen también las
  *    demás erratas del catálogo weakpasswords.
  *
@@ -42,7 +42,7 @@ $root = dirname(__DIR__);
 $catalogs = array_merge(glob("$root/*/i18n/es_ES/LC_MESSAGES/*.po"), glob("$root/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/*.po"));
 check('es_ES catalogs found', count($catalogs) > 50, (string)count($catalogs));
 
-/* NEW-02: cada «?» necesita un «¿» abierto antes */
+/* cada «?» necesita un «¿» abierto antes */
 function unopened_question($s)
 {
     $s = preg_replace('/\S*\?\S*=\S*/u', '', $s);   // URL con parámetros
@@ -69,12 +69,12 @@ foreach ($catalogs as $f) {
 check('no es_ES translation has a «?» without its «¿»', !$badq, implode("\n  ", $badq));
 check('no es_ES translation names the previous product', !$badb, implode("\n  ", $badb));
 
-/* NEW-05: ringgroups */
+/* ringgroups */
 $rg = po_entries("$root/ringgroups/i18n/es_ES/LC_MESSAGES/ringgroups.po");
 check('ringgroups: «Ring Group Module» is fully Spanish', isset($rg['Ring Group Module']) && $rg['Ring Group Module'] === 'Módulo de Grupo de extensiones',
     isset($rg['Ring Group Module']) ? $rg['Ring Group Module'] : 'missing');
 
-/* NEW-05: Configuración avanzada, opciones de las listas */
+/* Configuración avanzada, opciones de las listas */
 $amp = po_entries("$root/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po");
 $adv = file_get_contents("$root/core/page.advancedsettings.php");
 $ok = preg_match('/function advancedsettings_option_label\s*\(.*?\n\}/s', $adv, $m) === 1;
@@ -100,7 +100,7 @@ if ($ok) {
 check('the select keeps the raw value and shows the label',
     strpos($adv, "echo '<option value=\"'.\$o.'\"'.\$selected.'>'.advancedsettings_option_label(\$o).'</option>';") !== false);
 
-/* NEW-05: Ajustes IAX, prioridad de códecs */
+/* Ajustes IAX, prioridad de códecs */
 $iax = file_get_contents("$root/iaxsettings/page.iaxsettings.php");
 $iaxpo = po_entries("$root/iaxsettings/i18n/es_ES/LC_MESSAGES/iaxsettings.po");
 foreach (array('host', 'caller', 'disabled', 'regonly') as $v) {
@@ -109,7 +109,7 @@ foreach (array('host', 'caller', 'disabled', 'regonly') as $v) {
     check("iaxsettings.po translates «{$v}»", isset($iaxpo[$v]) && $iaxpo[$v] !== '' && $iaxpo[$v] !== $v);
 }
 
-/* PBZ-019: pie de Trunk Balance */
+/* pie de Trunk Balance */
 $tb = file_get_contents("$root/trunkbalance/page.trunkbalance.php");
 $tbpo = po_entries("$root/trunkbalance/i18n/es_ES/LC_MESSAGES/trunkbalance.po");
 check('trunkbalance: the linked organization name goes through __()', strpos($tb, "__('PBX Open Source Software Alliance')") !== false);
@@ -130,7 +130,7 @@ foreach ($catalogs as $f) {
 check('no es_ES translation has «Frecunecia» or «Enalce»', !$typos, implode("\n  ", $typos));
 check('amp.po: «From Domain» is still «Dominio de origen»', isset($amp['From Domain']) && $amp['From Domain'] === 'Dominio de origen');
 
-/* PBZ-030: erratas en las ayudas de PHPAGI y de Conjuntos de PIN */
+/* erratas en las ayudas de PHPAGI y de Conjuntos de PIN */
 $agi = po_entries("$root/phpagiconf/i18n/es_ES/LC_MESSAGES/phpagiconf.po");
 $pin = po_entries("$root/pinsets/i18n/es_ES/LC_MESSAGES/pinsets.po");
 $expect = array(
@@ -153,7 +153,7 @@ check('phpagiconf: «Hostname of the server» is still «Nombre del servidor»',
 check('pinsets: «Record In CDR?:» is still «¿Registrar en el CDR?:»',
     isset($pin['Record In CDR?:']) && $pin['Record In CDR?:'] === '¿Registrar en el CDR?:');
 
-/* T3-33: mensajes de Detección de contraseñas débiles */
+/* mensajes de Detección de contraseñas débiles */
 $wp = po_entries("$root/weakpasswords/i18n/es_ES/LC_MESSAGES/weakpasswords.po");
 $wpc = file_get_contents("$root/weakpasswords/functions.inc.php");
 check('weakpasswords: the repeated character is appended to the translated message',

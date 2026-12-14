@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Recorrido alpha.6, tercera tanda, B-010 (Grabaciones del sistema):
+ * Mensajes de Grabaciones del sistema:
  *  - al editar una grabación no aparecía ningún aviso: el mensaje «Item has been saved» se
  *    guardaba después de dibujar la página, y recording_editpage() es quien lo muestra;
  *  - al agregar una grabación (subida o grabada, de sistema o TTS) no se marcaba la barra
@@ -52,25 +52,25 @@ function msg_re($msg) { return '_SESSION\[\'msg\'\]\s*=\s*base64_encode\(_dgette
 
 $rp = file_get_contents("$repo/recordings/page.recordings.php");
 $edited = block($rp, 'case "edited":', 'case "delete":');
-check('B-010: editing a recording stores «Item has been saved» before drawing the edit page (which shows it)',
+check('editing a recording stores «Item has been saved» before drawing the edit page (which shows it)',
       preg_match('/recordings_update\(.*?'.msg_re('Item has been saved').'.*?recording_sidebar\(\$id, \$usersnum\);\s*recording_editpage\(\$id, \$usersnum\);/s', $edited) === 1);
-check('B-010: editing a recording still marks the reload bar (previous behaviour)', strpos($edited, 'needreload();') !== false);
-check('B-010: the edit page still shows the stored message (previous behaviour)',
+check('editing a recording still marks the reload bar (previous behaviour)', strpos($edited, 'needreload();') !== false);
+check('the edit page still shows the stored message (previous behaviour)',
       preg_match('/function recording_editpage\(.*?js_display_confirmation_toasts\(\)/s', $rp) === 1);
 
 $gen = block($rp, 'case "generate":', 'case "newsysrec":');
-check('B-010: adding a TTS recording marks the reload bar',
+check('adding a TTS recording marks the reload bar',
       preg_match('/if\(recordings_add\(.*?needreload\(\);.*?'.msg_re('Item has been added').'/s', $gen) === 1);
 $newsys = block($rp, 'case "newsysrec":', 'case "recorded":');
-check('B-010: adding a system recording marks the reload bar',
+check('adding a system recording marks the reload bar',
       preg_match('/if \(recordings_add\(.*?needreload\(\);.*?'.msg_re('Item has been added').'.*?\} else \{/s', $newsys) === 1);
 $rec = block($rp, 'case "recorded":', 'case "edit":');
-check('B-010: adding an uploaded or recorded recording marks the reload bar',
+check('adding an uploaded or recorded recording marks the reload bar',
       preg_match('/if \(\$isok\) \{\s*needreload\(\);.*?'.msg_re('Item has been added').'.*?redirect_standard\(\);\s*\}/s', $rec) === 1);
 $del = block($rp, 'case "delete":', 'default:');
-check('B-010: deleting a recording still marks the reload bar and says «Item has been deleted» (previous behaviour)',
+check('deleting a recording still marks the reload bar and says «Item has been deleted» (previous behaviour)',
       strpos($del, 'needreload();') !== false && preg_match('/'.msg_re('Item has been deleted').'/', $del) === 1);
-check('B-010: needreload() only on the successful add, edit and delete paths (5 calls)', substr_count($rp, 'needreload();') === 5, substr_count($rp, 'needreload();').' calls');
+check('needreload() only on the successful add, edit and delete paths (5 calls)', substr_count($rp, 'needreload();') === 5, substr_count($rp, 'needreload();').' calls');
 
 echo "\n".($failures ? "$failures failure(s)" : 'all checks passed')."\n";
 exit($failures ? 1 : 0);

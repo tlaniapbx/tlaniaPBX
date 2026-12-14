@@ -9,7 +9,7 @@
  * The voicemail notification e-mail (vm_email.inc, included by voicemail.conf) was the upstream English text,
  * with the placeholder "http://AMPWEBADDRESS/index.php?menu=voicemail" that nothing replaces (apply_conf.sh only
  * rewrites ".../recordings" URLs), the default "[PBX]: New message N in mailbox M" subject and "Asterisk PBX"
- * as the sender (found while illustrating the training guide on alpha.4, PBA-012). The template must read in
+ * as the sender (found while illustrating the training guide). The template must read in
  * Spanish, declare UTF-8 for its accents and carry no unresolved placeholder.
  *
  * The test reads the options the way app_voicemail does (name=value, ";" starts a comment) and renders the

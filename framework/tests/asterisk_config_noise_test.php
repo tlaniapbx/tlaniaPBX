@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Ruido de Asterisk 24 en cada arranque o recarga (VM, /var/log/asterisk/full):
+ * Ruido de Asterisk 24 en cada arranque o recarga (/var/log/asterisk/full):
  *  - módulos cargados que buscan un archivo de configuración que nadie entrega:
  *      ERROR res_pjsip_config_wizard.c: Unable to load config file 'pjsip_wizard.conf'   (12 por "core reload")
  *      ERROR res_sorcery_config.c: Unable to load config file 'ari.conf'                  (y geolocation, ...)

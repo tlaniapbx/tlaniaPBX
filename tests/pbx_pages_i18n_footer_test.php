@@ -7,18 +7,18 @@
  */
 /*
  * Fallas de la revisión de interfaz del 2026-12-04 en las páginas PBX (/admin):
- * - QA-001: CID Superfecta salía en inglés: sus plantillas llamaban a _() y dgettext() de la extensión
+ * - CID Superfecta salía en inglés: sus plantillas llamaban a _() y dgettext() de la extensión
  *   gettext de PHP (dependen del locale del sistema) en lugar de __() y _dgettext() de la PBX.
- * - QA-010: el pie (#footer, posición absoluta) no fijaba «left» y quedaba 10 px a la derecha del marco.
- * - QA-013: errata «Puerto de Enalce» en iaxsettings (y sipsettings).
- * - QA-014: el pie decía «Source code» en inglés y mostraba dos versiones distintas.
- * - QA-015 / QA-016: textos sueltos en inglés («Submit Changes», «save», «choose...», «CallerID Name»,
+ * - el pie (#footer, posición absoluta) no fijaba «left» y quedaba 10 px a la derecha del marco.
+ * - errata «Puerto de Enalce» en iaxsettings (y sipsettings).
+ * - el pie decía «Source code» en inglés y mostraba dos versiones distintas.
+ * - textos sueltos en inglés («Submit Changes», «save», «choose...», «CallerID Name»,
  *   «No objects found.») y la lista de estados de customerdb solo tenía EE. UU. y Australia.
- * - QA-017: los contextos de fábrica de customcontexts se guardan en inglés al instalar; se traducen al mostrarse.
- * - QA-020: la página PHP Info (en inglés, con rutas y variables del servidor) estaba en el menú PBX. Decisión
+ * - los contextos de fábrica de customcontexts se guardan en inglés al instalar; se traducen al mostrarse.
+ * - la página PHP Info (en inglés, con rutas y variables del servidor) estaba en el menú PBX. Decisión
  *   del propietario (2026-12-04): quitarla del menú. module.xml ya no declara <menuitems>; sin elemento de menú,
  *   config.php responde «noaccess» a display=phpinfo. La versión sube para que install_amp la reinstale al actualizar.
- * - QA-021: fax.js usaba el atajo .click(fn), obsoleto en jQuery 3 (aviso JQMIGRATE en la consola).
+ * - fax.js usaba el atajo .click(fn), obsoleto en jQuery 3 (aviso JQMIGRATE en la consola).
  *
  * Usage: php tests/pbx_pages_i18n_footer_test.php   (exit 1 on any FAIL)
  */
@@ -43,7 +43,6 @@ function tr_ok($po, $id) { return isset($po[$id]) && $po[$id] !== '' && $po[$id]
 $root  = dirname(__DIR__);
 $admin = $root.'/framework/amp_conf/htdocs/admin';
 
-/* QA-001 */
 foreach (glob($root.'/superfecta/views/*.html') as $tpl) {
     $src = file_get_contents($tpl);
     $b = basename($tpl);
@@ -59,7 +58,7 @@ foreach (array('Scheme Name', 'Lookup Timeout', 'Sources', 'Enable SPAM Intercep
     check("superfecta.po translates «{$id}»", tr_ok($sf, $id));
 }
 
-/* QA-001: las descripciones de las 65 fuentes de datos (el «?» de cada fuente) pasan por __() y tienen traducción */
+/* las descripciones de las 65 fuentes de datos (el «?» de cada fuente) pasan por __() y tienen traducción */
 function source_description($file)
 {
     $t = token_get_all(file_get_contents($file));
@@ -87,14 +86,12 @@ $sp = file_get_contents($root.'/superfecta/sources.php');
 check('superfecta sources.php shows the description through __()',
     strpos($sp, "preg_replace('/(<a>|<\\/a>)/i', '', __(\$this_source_class->description))") !== false);
 
-/* QA-010 */
 $css = file_get_contents($admin.'/assets/css/mainstyle.css');
 check('mainstyle.css: #footer is anchored to the left edge of #page',
     preg_match('/#footer\s*\{[^}]*position:\s*absolute;[^}]*\bleft:\s*0;[^}]*\}/s', $css) === 1);
 check('mainstyle.css: #footer keeps width 100% and bottom 0 (previous layout)',
     preg_match('/#footer\s*\{[^}]*bottom:\s*0;[^}]*width:\s*100%;[^}]*\}/s', $css) === 1);
 
-/* QA-013 */
 foreach (array('iaxsettings', 'sipsettings') as $mod) {
     $raw = file_get_contents("$root/$mod/i18n/es_ES/LC_MESSAGES/$mod.po");
     check("$mod.po (es_ES): no «Enalce» typo", strpos($raw, 'Enalce') === false);
@@ -103,18 +100,16 @@ $iax = es_po('iaxsettings');
 check('iaxsettings.po: «Bind Port» reads «Puerto de Enlace»', isset($iax['Bind Port']) && $iax['Bind Port'] === 'Puerto de Enlace',
     isset($iax['Bind Port']) ? $iax['Bind Port'] : '(missing)');
 
-/* QA-014 */
 $util = file_get_contents($admin.'/libraries/utility.functions.php');
 check('source offer link text is Spanish only', strpos($util, "'Código fuente</a>'") !== false && strpos($util, 'Source code') === false);
 $footer = file_get_contents($admin.'/views/footer_content.php');
-// A7-06: la línea de licencia ya no muestra la versión del paquete; la oferta de código fuente sí
+// la línea de licencia ya no muestra la versión del paquete; la oferta de código fuente sí
 check('footer: a single version, the package one, only in the source offer',
     strpos($footer, '$shown_version = tlaniapbx_package_version();') !== false
     && strpos($footer, "__('TlaniaPBX') . ' ' . __('is licensed under the')") !== false
     && strpos($footer, 'tlaniapbx_source_offer_html($shown_version)') !== false);
 check('footer: the cache-busting tag still uses the framework version', strpos($footer, "\$version_tag = '?load_version=' . urlencode(\$version);") !== false);
 
-/* QA-015 */
 $cdb = file_get_contents($root.'/customerdb/page.customerdb.php');
 check('customerdb: the submit button is translated', strpos($cdb, 'Value="Submit Changes"') === false
     && strpos($cdb, "<?php echo __('Submit Changes'); ?>") !== false);
@@ -127,7 +122,6 @@ check('customerdb: the Mexican states come before the US/Australian codes', strp
 check('customerdb: existing US/Australian codes stay selectable', strpos($cdb, "'TX'") !== false && strpos($cdb, "'NSW'") !== false);
 check('customerdb: a new customer still starts with N/A', strpos($cdb, '$state=($extdisplay ? $state : "N/A");') !== false);
 
-/* QA-016 */
 foreach (array('daynight/page.daynight.php', 'dynroute/page.dynroute.php') as $f) {
     $src = file_get_contents("$root/$f");
     check("$f: the hidden submit button has no English value «save»", strpos($src, 'value="save"') === false);
@@ -143,7 +137,6 @@ $ai = file_get_contents($root.'/asteriskinfo/page.asteriskinfo.php');
 check('asteriskinfo: an empty «No objects found.» answer is translated', strpos($ai, "__('No objects found.')") !== false);
 check('asteriskinfo.po translates «No objects found.»', tr_ok(es_po('asteriskinfo'), 'No objects found.'));
 
-/* QA-017 */
 $ccf = file_get_contents($root.'/customcontexts/functions.inc.php');
 $ccp = file_get_contents($root.'/customcontexts/page.customcontextsadmin.php');
 check('customcontexts: the class list translates the stored description', strpos($ccp, 'customcontexts_description_label($context[1])') !== false);
@@ -151,7 +144,6 @@ check('customcontexts: the edit page translates the stored description', strpos(
 $ccpo = es_po('customcontexts');
 foreach (array('Default Internal Context', 'Internal Dialplan', 'Outbound Routes') as $id) check("customcontexts.po translates «{$id}»", tr_ok($ccpo, $id));
 
-/* QA-020 */
 // UL-058 (D3): el módulo phpinfo se retiró (su página era GPL-2.0-only); ya no hay página display=phpinfo
 check('phpinfo module removed, so there is no display=phpinfo page', !is_dir($root.'/phpinfo'));
 $links = array();
@@ -164,7 +156,6 @@ $cfg = file_get_contents($admin.'/config.php');
 check('config.php still answers noaccess for a display without a menu item (previous behavior)',
     strpos($cfg, "if (\$cur_menuitem === null && !in_array(\$display, array('noauth', 'badrefer','noaccess',''))) {") !== false);
 
-/* QA-021 */
 $fax = file_get_contents($root.'/fax/assets/js/fax.js');
 check('fax.js: no deprecated .click(fn) shorthand', strpos($fax, '.click(') === false);
 check('fax.js: the click handler is bound with .on()', strpos($fax, "\$('#system_instance').on('click', function(){") !== false);

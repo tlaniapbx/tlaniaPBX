@@ -36,7 +36,7 @@ if ! command -v logrotate >/dev/null 2>&1; then
     echo "pass=$pass fail=$fail"; [ "$fail" = 0 ]; exit
 fi
 
-# /var/log/asterisk simulado como en la VM: 0775 y un grupo distinto de root
+# /var/log/asterisk simulado como en un servidor de prueba: 0775 y un grupo distinto de root
 d=$tmp/var/log/asterisk; mkdir -p "$d"; chmod 0755 "$tmp" "$tmp/var" "$tmp/var/log"; chmod 0775 "$d"
 for f in tlaniapbx.log full messages messages.log security queue_log mmlog; do echo x > "$d/$f"; done
 user=asterisk; group=asterisk
@@ -60,7 +60,7 @@ fi
 printf '%s\n' "$out" | grep -q "considering log $d/tlaniapbx.log" && ok "tlaniapbx.log considered" \
     || bad "tlaniapbx.log not considered"
 
-# control: el mismo archivo sin su reproduce el error visto en la VM. logrotate verifica el
+# control: el mismo archivo sin su reproduce el error visto en un servidor de prueba. logrotate verifica el
 # directorio solo cuando se ejecuta como root (como lo hace logrotate.service): esta prueba está
 # listada en .github/ci/asroot.
 if [ "$(id -u)" = 0 ]; then

@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * T4-02: en PBX › Contextos personalizados la fila del directorio telefónico se veía como
+ * En PBX › Contextos personalizados la fila del directorio telefónico se veía como
  * «app-pbdirectory». pbdirectory agrega el include sin comentario, así que
  * customcontexts_hookGet_config() guarda como descripción el nombre del include, con guion
  * («app-pbdirectory»); la página la traduce con __() y el catálogo es_ES solo tenía el msgid
@@ -103,7 +103,7 @@ check('customcontexts: stored description for app-pbdirectory found', $desc !== 
 
 $cc = po_entries("$repo/customcontexts/i18n/es_ES/LC_MESSAGES/customcontexts.po");
 $tr = ($desc !== null && isset($cc[$desc])) ? $cc[$desc] : '';
-check('T4-02: stored description «'.$desc.'» translates to «Directorio telefónico»', $tr === 'Directorio telefónico', $tr);
+check('stored description «'.$desc.'» translates to «Directorio telefónico»', $tr === 'Directorio telefónico', $tr);
 $tr = isset($cc['app pbdirectory']) ? $cc['app pbdirectory'] : '';
 check('customcontexts: previous msgid «app pbdirectory» still «Directorio telefónico»', $tr === 'Directorio telefónico', $tr);
 

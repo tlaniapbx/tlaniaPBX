@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * F-003: /admin/config.php abierto directamente (fuera del marco de Tlania) se veía con el tema morado de upstream
+ * /admin/config.php abierto directamente (fuera del marco de Tlania) se veía con el tema morado de upstream
  * y el logotipo tango.png. El aspecto de Tlania solo lo inyectaba tania.js (tlania-framework) dentro del iframe.
  * Ahora header.php carga las hojas del tema tlania (paquete tlania-theme: tlania-fonts.css, tlania-tokens.css,
  * tlania-pbx.css) y marca <html class="tl-pbx">, la clase a la que se limitan las reglas de tlania-pbx.css; el
