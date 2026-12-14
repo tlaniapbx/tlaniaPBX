@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Cobertura en español de más páginas de módulos de tlaniaPBX (Tlania 0.1.0 alpha está dirigido a
+ * Cobertura en español de más páginas de módulos de tlaniaPBX (Tlania está dirigido a
  * usuarios de habla hispana): reportes de CDR, ajustes de chan_sip y PJSIP, Google Voice (motif),
  * Follow Me, el directorio de la empresa, la gestión de usuarios, los teléfonos Digium y el
  * inventario; también CID Superfecta,

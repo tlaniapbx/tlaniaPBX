@@ -6,24 +6,24 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Aserciones de regresión de las correcciones de auditoría de páginas de nivel 3 en los módulos phpagiconf y
+ * Aserciones de regresión de las correcciones de las páginas de los módulos phpagiconf y
  * asternicivr:
  *
- *   H1  phpagiconf: el guardado desde la GUI borraba las credenciales AMI almacenadas porque el formulario
+ *   - phpagiconf: el guardado desde la GUI borraba las credenciales AMI almacenadas porque el formulario
  *       nunca enviaba un valor asmanager (preg_split('#/#','') -> asman_user /
  *       asman_secret escritos como '', y luego phpagi.conf se regeneraba con credenciales
  *       AMI vacías). Corregido (a) restaurando los campos de formulario usuario/secreto
  *       y (b) haciendo que phpagiconf_update() conserve los valores almacenados siempre que
  *       la cadena combinada entrante esté vacía o sea parcial.
- *   M2  phpagiconf: interpolación sin entrecomillar de $p_id / $p_asman_port en el CRUD
- *       movida a marcadores ? + manejo de IsError (patrón F4-A/F4-B).
- *   H3  asternicivr: page.asternic.php llamaba a asternicivr_get_details(), una
+ *   - phpagiconf: interpolación sin entrecomillar de $p_id / $p_asman_port en el CRUD
+ *       movida a marcadores ? + manejo de IsError.
+ *   - asternicivr: page.asternic.php llamaba a asternicivr_get_details(), una
  *       función eliminada en upstream junto con la tabla asternicivr_options
  *       cuando el ajuste pasó a Advanced Settings (IVR_REGISTER_OPTIONS_
  *       ASTERNIC) -> fatal de PHP 8 en ?display=asternic. El formulario muerto (cuyo
  *       procesador de guardado también desapareció) se reemplaza por un aviso
  *       de administrador explícito y escapado + return.
- *   L4  página de phpagiconf: form_action_bar($extdisplay) sobre una variable sin definir ->
+ *   - página de phpagiconf: form_action_bar($extdisplay) sobre una variable sin definir ->
  *       $extdisplay ?? ''; se eliminó el echo de REQUEST_URI de asternic junto con el formulario.
  *
  * Las páginas necesitan un bootstrap completo de TlaniaPBX, así que las formas corregidas se fijan
@@ -79,7 +79,7 @@ function func_src($rel, $func) {
 	return $end === false ? null : substr($src, $m[0][1], $end - $m[0][1] + 2);
 }
 
-/* ---- H3: la página de asternicivr ya no llama al getter eliminado ---- */
+/* ---- la página de asternicivr ya no llama al getter eliminado ---- */
 $ast = src('asternicivr/page.asternic.php');
 check('h3: page.asternic.php has no asternicivr_get_details() call left',
 	strpos($ast, 'asternicivr_get_details') === false);
@@ -94,7 +94,7 @@ check('h3: auth guard still the first statement of the page',
 check('l4: no unescaped $_SERVER[\'REQUEST_URI\'] echo remains in the page',
 	strpos($ast, '$_SERVER[\'REQUEST_URI\']') === false);
 
-/* ---- H1: el formulario de phpagiconf incluye los campos de usuario/secreto de AMI ---- */
+/* ---- el formulario de phpagiconf incluye los campos de usuario/secreto de AMI ---- */
 $page = src('phpagiconf/page.phpagiconf.php');
 check('h1: form has the restored asman_user input',
 	strpos($page, 'name="asman_user"') !== false);
@@ -118,7 +118,7 @@ if ($upd !== null) {
 		&& strpos($upd, '$current[\'asman_secret\']') !== false);
 }
 
-/* ---- M2: CRUD de phpagiconf totalmente parametrizado ---- */
+/* ---- CRUD de phpagiconf totalmente parametrizado ---- */
 check('m2: update binds asman_port and phpagiid with ? placeholders',
 	$upd !== null
 	&& strpos($upd, 'asman_port = ?') !== false
@@ -217,9 +217,9 @@ check('b6: add() with combined "user/secret" splits (limit 2) and binds both par
  * (valores de BD tras extract(), o la petición cuando no existe fila), y el
  * secreto AMI es un campo de contraseña en lugar de texto claro. */
 $pg = file_get_contents($root.'/phpagiconf/page.phpagiconf.php');
-check('R9: no raw value="<?php echo $var ?>" left in phpagiconf',
+check('no raw value="<?php echo $var ?>" left in phpagiconf',
 	!preg_match('/value="<\?php echo \$\w+;?\s*\?>"/', $pg));
-check('R9: phpagiconf AMI secret is a password input',
+check('phpagiconf AMI secret is a password input',
 	preg_match('/type="password"[^>]*name="asman_secret"/', $pg) === 1);
 
 check('no unexpected PHP diagnostics during the test', $php_messages === 0);

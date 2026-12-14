@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Lote de correcciones diferidas (2026-11-16):
+ * Correcciones en varios módulos:
  *  - cidlookup y dynroute devolvían la contraseña MySQL almacenada en el formulario
  *    de edición; ahora el campo queda vacío y un envío en blanco conserva el valor almacenado.
  *  - core: una variable de la tabla globals nunca prevalecía sobre el valor por defecto de

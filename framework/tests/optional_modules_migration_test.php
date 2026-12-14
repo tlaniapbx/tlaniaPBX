@@ -7,8 +7,7 @@
  */
 /*
  * Prueba de regresión de los defectos de PHP 8 / EL10 / Asterisk 24 hallados al
- * instalar y ejercitar los 18 módulos opcionales (no instalados por defecto)
- * en el laboratorio de ejecución (2026-11-16):
+ * instalar y ejercitar los 18 módulos opcionales (no instalados por defecto):
  *
  *  motif          install.php rechazaba AMPDBENGINE=mysqli (el único motor
  *                 desde PEAR DB 1.12): la instalación moría, módulo inutilizable

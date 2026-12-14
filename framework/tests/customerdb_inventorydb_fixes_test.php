@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Aserciones de regresión de las correcciones de auditoría de customerdb/inventorydb de nivel 3:
+ * Aserciones de regresión de las correcciones de customerdb/inventorydb:
  *
  *  ALTA  - llamadas a drawListMenu() remapeadas a la firma modernizada del framework
  *           drawListMenu($results, $type, $dispnum, $extdisplay)
@@ -18,7 +18,7 @@
  *           explícitamente mediante ternarios con isset().
  *  MEDIA - cada consulta CRUD en functions.inc.php de customerdb/inventorydb está
  *           parametrizada (marcadores ? + parámetros enlazados, IsError ->
- *           die_tlaniapbx), igual que el patrón F4-A/F4-B de ivr.
+ *           die_tlaniapbx), igual que en ivr.
  *  BAJA  - las lecturas de $customerInfo/$inventoryInfo con fila nula reciben valores ?? por defecto,
  *           y el nombre impreso / la URL del enlace de borrado pasan por
  *           htmlspecialchars(..., ENT_QUOTES).
@@ -82,29 +82,29 @@ function func_src($rel, $func) {
 $cpage = src('customerdb/page.customerdb.php');
 $ipage = src('inventorydb/page.inventorydb.php');
 
-check('t3: customerdb calls drawListMenu with the new-signature 4-arg form (no $skip)',
+check('customerdb calls drawListMenu with the new-signature 4-arg form (no $skip)',
 	strpos($cpage, 'drawListMenu($customers, $type, $dispnum, $extdisplay)') !== false);
-check('t3: customerdb legacy shifted-arg call and $skip gone entirely',
+check('customerdb legacy shifted-arg call and $skip gone entirely',
 	strpos($cpage, 'drawListMenu($customers, $skip') === false
 	&& strpos($cpage, '$skip') === false);
-check('t3: inventorydb calls drawListMenu with the new-signature 4-arg form (no $skip)',
+check('inventorydb calls drawListMenu with the new-signature 4-arg form (no $skip)',
 	strpos($ipage, 'drawListMenu($inventorys, $type, $dispnum, $extdisplay)') !== false);
-check('t3: inventorydb legacy shifted-arg call and $skip gone entirely',
+check('inventorydb legacy shifted-arg call and $skip gone entirely',
 	strpos($ipage, 'drawListMenu($inventorys, $skip') === false
 	&& strpos($ipage, '$skip') === false);
 
 /* ---- MEDIA: extract($_REQUEST) eliminado, variables definidas explícitamente ---- */
 $ext_def = '$extdisplay = isset($_REQUEST['.$sq.'extdisplay'.$sq.'])?$_REQUEST['.$sq.'extdisplay'.$sq.']:'.$sq.$sq.';';
-check('t3: extract($_REQUEST) gone from the customerdb page',
+check('extract($_REQUEST) gone from the customerdb page',
 	strpos($cpage, 'extract($_REQUEST') === false);
-check('t3: extract($_REQUEST) gone from the inventorydb page',
+check('extract($_REQUEST) gone from the inventorydb page',
 	strpos($ipage, 'extract($_REQUEST') === false);
-check('t3: customerdb defines $extdisplay explicitly (previously extract-only)',
+check('customerdb defines $extdisplay explicitly (previously extract-only)',
 	strpos($cpage, $ext_def) !== false);
-check('t3: inventorydb still defines $extdisplay explicitly',
+check('inventorydb still defines $extdisplay explicitly',
 	strpos($ipage, $ext_def) !== false);
 
-/* ---- MEDIA: consultas CRUD parametrizadas (estilo F4-A) ---- */
+/* ---- MEDIA: consultas CRUD parametrizadas ---- */
 $crud = array(
 	array('customerdb/functions.inc.php', 'customerdb_get',   1),
 	array('customerdb/functions.inc.php', 'customerdb_add',  15),
@@ -118,7 +118,7 @@ $crud = array(
 foreach ($crud as $spec) {
 	list($rel, $func, $want_marks) = $spec;
 	$f = func_src($rel, $func);
-	check("t3: $func found in source", $f !== null);
+	check("$func found in source", $f !== null);
 	if ($f === null) {
 		continue;
 	}
@@ -126,11 +126,11 @@ foreach ($crud as $spec) {
 	foreach (preg_match_all('/(?:\'[^\']*\'|"[^"]*")/', $f, $strs) ? $strs[0] : array() as $s) {
 		$marks += substr_count($s, '?');
 	}
-	check("t3: $func carries exactly $want_marks ? placeholders in its SQL (found $marks)",
+	check("$func carries exactly $want_marks ? placeholders in its SQL (found $marks)",
 		$marks === $want_marks);
-	check("t3: $func keeps no quoted-variable SQL interpolation",
+	check("$func keeps no quoted-variable SQL interpolation",
 		strpos($f, $sq.'$') === false && strpos($f, '"$') === false);
-	check("t3: $func binds params through the db call and dies on DB errors",
+	check("$func binds params through the db call and dies on DB errors",
 		preg_match('/\$db->(?:query|getRow|getAll)\(\$sql, array\(/', $f) === 1
 		&& strpos($f, 'IsError') !== false
 		&& strpos($f, 'die_tlaniapbx(') !== false);
@@ -139,20 +139,20 @@ foreach ($crud as $spec) {
 /* ---- BAJA: guardas de fila nula + htmlspecialchars en valores impresos ---- */
 $name_guard = '$customerInfo['.$sq.'name'.$sq.'] ?? '.$sq.$sq;
 $pw_guard = '$customerInfo['.$sq.'password'.$sq.'] ?? '.$sq.$sq;
-check('t3: customerdb guards all 15 null-row reads with ?? defaults',
+check('customerdb guards all 15 null-row reads with ?? defaults',
 	substr_count($cpage, '] ?? '.$sq.$sq) === 15
 	&& strpos($cpage, $name_guard) !== false
 	&& strpos($cpage, $pw_guard) !== false);
 $emp_guard = '$inventoryInfo['.$sq.'empname'.$sq.'] ?? '.$sq.$sq;
 $phpass_guard = '$inventoryInfo['.$sq.'phpassword'.$sq.'] ?? '.$sq.$sq;
-check('t3: inventorydb guards all 18 null-row reads with ?? defaults',
+check('inventorydb guards all 18 null-row reads with ?? defaults',
 	substr_count($ipage, '] ?? '.$sq.$sq) === 18
 	&& strpos($ipage, $emp_guard) !== false
 	&& strpos($ipage, $phpass_guard) !== false);
-check('t3: customerdb escapes the echoed name and delete URL',
+check('customerdb escapes the echoed name and delete URL',
 	strpos($cpage, 'htmlspecialchars($name, ENT_QUOTES)') !== false
 	&& strpos($cpage, 'htmlspecialchars($delURL, ENT_QUOTES)') !== false);
-check('t3: inventorydb escapes the echoed name and delete URL',
+check('inventorydb escapes the echoed name and delete URL',
 	strpos($ipage, 'htmlspecialchars($empname, ENT_QUOTES)') !== false
 	&& strpos($ipage, 'htmlspecialchars($delURL, ENT_QUOTES)') !== false);
 
@@ -181,27 +181,27 @@ $evil = "7'; DROP TABLE customerdb; --";
 
 $db->queries = array();
 customerdb_del($evil);
-check('t3 (helper): customerdb_del binds the id instead of interpolating it',
+check('helper: customerdb_del binds the id instead of interpolating it',
 	count($db->queries) === 1
 	&& $db->queries[0] === array('query', 'DELETE FROM customerdb where id=?', array($evil)));
 
 $db->queries = array();
 $row = customerdb_get($evil);
-check('t3 (helper): customerdb_get binds the id and still returns the row',
+check('helper: customerdb_get binds the id and still returns the row',
 	count($db->queries) === 1
 	&& $db->queries[0] === array('getRow', 'SELECT * FROM customerdb where id=?', array($evil))
 	&& $row === array());
 
 $db->queries = array();
 customerdb_add("O''Brien, Jr.", $sq, 'a2', '&<city>', 'LA', '70118', '100', '200', 'PAP2', '10.0.0.5', 'SN1', 'AC1', 'a@b.c', 'u1', 'p'.$sq.'w');
-check('t3 (helper): customerdb_add binds all 15 values, quotes stay data',
+check('helper: customerdb_add binds all 15 values, quotes stay data',
 	count($db->queries) === 1
 	&& $db->queries[0][1] === 'INSERT INTO customerdb (name, addr1, addr2, city, state, zip, sip, did, device, ip, serial, account, email, username, password) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
 	&& $db->queries[0][2] === array("O''Brien, Jr.", $sq, 'a2', '&<city>', 'LA', '70118', '100', '200', 'PAP2', '10.0.0.5', 'SN1', 'AC1', 'a@b.c', 'u1', "p'w"));
 
 $db->queries = array();
 customerdb_edit(7, "O'Brien, Jr.", 'a1', 'a2', 'City', 'LA', '70118', '100', '200', 'PAP2', '10.0.0.5', 'SN1', 'AC1', 'a@b.c', 'u1', "p'w");
-check('t3 (helper): customerdb_edit binds every column update (15 statements)',
+check('helper: customerdb_edit binds every column update (15 statements)',
 	count($db->queries) === 15
 	&& $db->queries[0] === array('query', 'UPDATE customerdb set name=? where id=?', array("O'Brien, Jr.", 7))
 	&& $db->queries[14] === array('query', 'UPDATE customerdb set password=? where id=?', array("p'w", 7)));
@@ -212,14 +212,14 @@ $inv_add_sql = 'INSERT INTO inventorydb(empnum, empname, building, floor, room, 
 	.'cubicle, desk, exten, phusername, phpassword, mac, serial, device,'
 	.'distdate, ip, pbxbox, extrainfo)'
 	.'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-check('t3 (helper): inventorydb_add binds all 18 values, quotes stay data',
+check('helper: inventorydb_add binds all 18 values, quotes stay data',
 	count($db->queries) === 1
 	&& $db->queries[0][1] === $inv_add_sql
 	&& $db->queries[0][2] === array('E1', "O'Brien", 'B1', '2', 'R3', 'S4', 'C5', 'D6', '200', "u'; --", "p'w", 'AA:BB', 'SN1', 'PAP2', '2024-01-01', '10.0.0.9', 'PBX1', '&<extra>'));
 
 $db->queries = array();
 inventorydb_del($evil);
-check('t3 (helper): inventorydb_del binds the id instead of interpolating it',
+check('helper: inventorydb_del binds the id instead of interpolating it',
 	count($db->queries) === 1
 	&& $db->queries[0] === array('query', 'DELETE FROM inventorydb where id=?', array($evil)));
 

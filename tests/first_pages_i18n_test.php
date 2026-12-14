@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Cobertura en español de las páginas de tlaniaPBX que un usuario nuevo ve primero (Tlania 0.1.0
- * alpha está dirigido a usuarios de habla hispana): la página de DAHDI (con sus módulos de tarjeta),
+ * Cobertura en español de las páginas de tlaniaPBX que un usuario nuevo ve primero (Tlania
+ * está dirigido a usuarios de habla hispana): la página de DAHDI (con sus módulos de tarjeta),
  * el panel, el correo de voz (su página de ajustes y la sección de correo de voz de la página de
  * extensiones), las páginas del núcleo (extensiones, usuarios, dispositivos, troncales, rutas de
  * salida y de entrada) y los respaldos. Cada msgid literal que esos archivos pasan a __() o _() debe
