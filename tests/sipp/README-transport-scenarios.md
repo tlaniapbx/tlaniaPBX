@@ -52,8 +52,8 @@ sipp no puede comprobar.
    asume `tlsv1_2` (`sipsettings/page.pjsipsettings.php:18,161`) pero hasta que
    alguien pulsa Submit el generador no emite `method=`
    (`core/functions.inc.php:490`) y pjproject usa su método por defecto, que
-   OpenSSL 3 de Debian 13 (protocolo mínimo TLS 1.2 por defecto) rechaza: `SSL routines::no
-   protocols available` en `full` y ningún cliente completa el handshake.
+   OpenSSL 3 puede rechazar: `SSL routines::no protocols available` en `full`
+   y ningún cliente completa el handshake.
    Arreglo: sembrar `method=tlsv1_2` en la instalación o emitir
    `method=tlsv1_2` en el generador cuando no hay fila.
 3. **php-asmanager con Asterisk parado (A4c)** — en
