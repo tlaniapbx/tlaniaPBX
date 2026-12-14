@@ -48,6 +48,8 @@ reciba las actualizaciones del [repositorio APT de Tlania](https://tlaniapbx.git
 
 Sitio del proyecto: [tlaniapbx.com](https://www.tlaniapbx.com) · guías en PDF: [tlaniapbx.com/capacitacion](https://www.tlaniapbx.com/capacitacion/) · videos de capacitación: [YouTube @TlaniaPBX](https://www.youtube.com/@TlaniaPBX).
 
+⭐ Si Tlania le es útil, [dele una estrella en GitHub](https://github.com/tlaniapbx/tlania-distro): ayuda a que más personas encuentren el proyecto.
+
     </td>
   </tr>
 </table>
