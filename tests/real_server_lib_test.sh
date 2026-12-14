@@ -6,8 +6,8 @@
 # tests/real-server/lib.sh elige los nombres específicos de la distribución que usan las etapas de la batería.
 # En Debian con Tlania instalado provienen de la capa de plataforma del destino
 # (/usr/share/tlania/platform.sh: file.mail_log, file.apache_error_log, las herramientas de Cyrus junto a
-# bin.reconstruct, dir.tftp_root, platform_pkg_installed); en un destino Debian sin Tlania (aún sin paquetes de Tlania) y
-# en EL conservan los valores que lib.sh tenía antes; una distribución desconocida aborta con código 2.
+# bin.reconstruct, dir.tftp_root, platform_pkg_installed); en un destino Debian sin Tlania (aún sin paquetes de Tlania)
+# conservan los valores que lib.sh tenía antes; una distribución distinta de Debian aborta con código 2.
 # La prueba carga una copia de lib.sh cuyas rutas fijas (/etc/os-release, platform.sh) apuntan a
 # archivos de prueba y al checkout hermano ../tlania-config_helpers (falla cuando falta).
 # Uso: bash tests/real_server_lib_test.sh
@@ -87,19 +87,9 @@ none=no"
 [ "$out" = "$want" ] && rc_check=0 || rc_check=1
 check "Debian without the platform layer: previous values kept" "$rc_check" "$out"
 
-printf '#!/bin/sh\nexit 1\n' > "$tmp/bin/rpm"; chmod +x "$tmp/bin/rpm"
-out=$(show "$tmp/el" "$PSH")
-want="OS=el
-MAILLOG=/var/log/maillog
-WEBMAIL_PKG=roundcubemail
-CYR_MBOXLIST=ctl_mboxlist
-CYR_QUOTA=cyr_quota
-WEBLOGS=/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/asterisk/tlaniapbx.log
-TFTP_ROOT=/tftpboot
-roundcube=no
-none=no"
-[ "$out" = "$want" ] && rc_check=0 || rc_check=1
-check "EL: previous values kept (the layer is not read)" "$rc_check" "$out"
+out=$(show "$tmp/el" "$PSH"); rc=$?
+[[ $out == *"ABORT: unsupported target"* ]] && rc_check=0 || rc_check=1
+check "EL (no longer supported): ABORT" "$rc_check" "$out"
 
 out=$(show "$tmp/arch" "$PSH"); rc=$?
 [[ $out == *"ABORT: unsupported target"* ]] && rc_check=0 || rc_check=1
