@@ -138,8 +138,7 @@ en el script cuando la capa no tiene clave para él. Sin Tlania instalado (la ba
 
 ## Cifras esperadas por etapa
 
-Línea base EL10: AlmaLinux 10 con SELinux enforcing, 2026-11
-(`docs/modernization/install-el10/12-pruebas-modulos.md`).
+Línea base EL10: AlmaLinux 10 con SELinux enforcing, 2026-11.
 
 | Etapa | EL10 (referencia) | Debian 13 (esperado) | Diferencia |
 |---|---|---|---|
