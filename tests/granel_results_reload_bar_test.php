@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Extensiones y DIDs a granel, validación beta.1 (PY-3):
+ * Extensiones y DIDs a granel:
  *  - tras subir el CSV, la página de resultados no mostraba «Aplicar Cambios» hasta recargar, aunque
  *    la carga marcaba la recarga. pbxlib.js muestra el botón dentro de doready(), que Unpoly solo
  *    ejecuta sobre un elemento «.content» (up.compiler('.content', ...)), y las dos páginas imprimían

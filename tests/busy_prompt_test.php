@@ -9,7 +9,7 @@
  * All trunks busy: macro-outisbusy played "all-circuits-busy-now&pls-try-call-later", but no sound
  * package of the ISO ships "pls-try-call-later", so the caller heard the first prompt and then silence.
  * The Asterisk core sounds (Spanish and English) name it "please-try-call-later" (found while testing
- * the training guide, F-005).
+ * the training guide).
  *
  * Usage: php tests/busy_prompt_test.php   (exit 1 on any FAIL)
  */

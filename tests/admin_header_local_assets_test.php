@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBZ-002: el encabezado de las páginas de administración pedía Font Awesome a maxcdn.bootstrapcdn.com y la fuente
+ * El encabezado de las páginas de administración pedía Font Awesome a maxcdn.bootstrapcdn.com y la fuente
  * Noto Sans a fonts.googleapis.com. Ahora usa la copia local de Font Awesome que instala tlania-framework en
  * /var/www/html/libs/font-icons (la administración vive en /var/www/html/admin) y no pide fuentes a internet.
  * tests/no_external_endpoints_test.sh vigila que ningún archivo vuelva a apuntar a esos CDN.

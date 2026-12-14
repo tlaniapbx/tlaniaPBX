@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), falla TTS-01 (tts-piper S7): una clave de ElevenLabs inválida debe
- * mostrarse como «clave no válida» aunque el proveedor la rechace con 400 o 422 (como pasó en la VM con
+ * Mensajes de voz sintetizada (ttsprompts): una clave de ElevenLabs inválida debe
+ * mostrarse como «clave no válida» aunque el proveedor la rechace con 400 o 422 (como pasó en un servidor de prueba con
  * «sk_» + 48 ceros: «API key is invalid.»), y no como «rechazó los datos de la solicitud». Se conservan aparte
  * los permisos faltantes (missing_permissions), el rechazo por plan o voz y los demás datos inválidos.
  * Con un transporte HTTP falso (nunca la API real).
@@ -60,7 +60,7 @@ $e = ttsprompts_cloud_error(422, '{"detail":[{"loc":["body","text"],"msg":"field
 check('a 422 validation list stays cloud_invalid', $e->kind === 'cloud_invalid' && $e->detail === 'field required', $e->kind);
 check('an empty 401 is a bad key', kind_of(401, '') === 'cloud_bad_key');
 
-// «Probar conexión» con la clave tecleada, como en la VM
+// «Probar conexión» con la clave tecleada, como en un servidor de prueba
 $fake = new TtspFakeTransport();
 $fake->reply('/v2/voices', 400, 'application/json', '{"detail":{"status":"invalid_api_key","message":"API key is invalid."}}');
 $engine = new TtsPromptsElevenLabsEngine(ttsprompts_settings(), $fake);

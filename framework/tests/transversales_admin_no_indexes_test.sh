@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Recorrido alpha.6, revisión transversal T6-02: sin sesión, /admin/modules/ (y /admin/assets/)
+# Sin sesión, /admin/modules/ (y /admin/assets/)
 # respondían 200 «Index of /admin/modules» con los módulos instalados. apache2.conf de Debian da
 # «Options Indexes» a /var/www y nada lo quitaba bajo /admin. El .htaccess de /admin (AllowOverride All
 # en tlania-htaccess.conf) debe quitar el listado sin bloquear los recursos estáticos.

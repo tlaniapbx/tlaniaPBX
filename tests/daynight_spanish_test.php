@@ -7,7 +7,7 @@
  */
 /*
  * Call Flow Control (day/night): the "Current Mode" list showed "Anulado (Rojo/BLF encencido)", a typo of
- * "encendido" (found while illustrating the training guide, PBA-014).
+ * "encendido" (found while illustrating the training guide).
  *
  * Usage: php tests/daynight_spanish_test.php   (exit 1 on any FAIL)
  */

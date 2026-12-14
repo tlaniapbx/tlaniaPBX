@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Filas huérfanas al eliminar rutas (validación manual beta.1, VM 110):
+ * Filas huérfanas al eliminar rutas:
  * la barra de acciones (form_action_bar + pbxlib.js) envía action=delete al eliminar una ruta
  * entrante (display=did) o saliente (display=routing), pero los hooks de los módulos solo
  * reconocían delIncoming / delroute. Al eliminar la ruta quedaban filas en cidlookup_incoming,

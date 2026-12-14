@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Texto a voz de ttsprompts para otros módulos (lib/speech.php, release-beta2 S8), con el Piper, el sox y el
+ * Texto a voz de ttsprompts para otros módulos (lib/speech.php), con el Piper, el sox y el
  * transporte de ElevenLabs falsos de las demás pruebas de ttsprompts:
  *  - sin clave de ElevenLabs se usa Piper con la voz es_MX-ald-medium y el audio queda en sounds/custom como
  *    custom/ttsp-<16 hex> (.wav y .sln16);

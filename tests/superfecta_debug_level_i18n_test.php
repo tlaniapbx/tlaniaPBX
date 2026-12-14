@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Lista «Nivel de depuración» de CID Superfecta (superfecta/views/sources.html), falla PBA-031:
+ * Lista «Nivel de depuración» de CID Superfecta (superfecta/views/sources.html):
  * la primera opción salía como «NONE» en inglés porque el texto estaba fijo en la plantilla.
  * Debe pasar por __() y mostrarse «Ninguno» en español. Los valores que lee la prueba de
  * depuración (0-3) y las etiquetas técnicas INFO, WARN y ALL no cambian.
@@ -57,7 +57,7 @@ $en = render_options($tpl, array());
 check('sources.html: the debug level list exists', is_array($es));
 if (is_array($es)) {
     check('debug level values are unchanged (0-3)', array_map('strval', array_keys($es)) === array('0', '1', '2', '3'), implode(',', array_keys($es)));
-    check('level 0 is shown as «Ninguno» in Spanish (PBA-031)', isset($es['0']) && $es['0'][0] === 'Ninguno', isset($es['0']) ? $es['0'][0] : '');
+    check('level 0 is shown as «Ninguno» in Spanish', isset($es['0']) && $es['0'][0] === 'Ninguno', isset($es['0']) ? $es['0'][0] : '');
     check('level 0 is still «NONE» without a translation', isset($en['0']) && $en['0'][0] === 'NONE', isset($en['0']) ? $en['0'][0] : '');
     check('technical levels INFO, WARN and ALL are unchanged',
         isset($es['1'], $es['2'], $es['3']) && $es['1'][0] === 'INFO' && $es['2'][0] === 'WARN' && $es['3'][0] === 'ALL');

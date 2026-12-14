@@ -8,8 +8,8 @@
 /*
  * sip2pjsip convierte los dispositivos chan_sip en PJSIP. Tras restaurar un respaldo de un Tlania en EL8,
  * los dispositivos tech=sip quedaban en la base sin ningún endpoint PJSIP y la extensión no funcionaba
- * (se vio con un respaldo sintético en la VM: la 7950 sin endpoint). Aquí se prueban las reglas de
- * conversión; la parte de base de datos se probó en la VM con una extensión real.
+ * (se vio con un respaldo sintético en un servidor de prueba: la 7950 sin endpoint). Aquí se prueban las reglas de
+ * conversión; la parte de base de datos se probó en un servidor de prueba con una extensión real.
  *
  * Uso: php framework/tests/sip2pjsip_test.php   (exit 1 si falla)
  */
@@ -25,7 +25,7 @@ function check($name, $ok, $detail = '')
     if (!$ok) $failures++;
 }
 
-// las palabras clave que el formulario de la GUI guarda para un dispositivo PJSIP (volcado de una extensión real en la VM)
+// las palabras clave que el formulario de la GUI guarda para un dispositivo PJSIP (volcado de una extensión real en un servidor de prueba)
 $gui = array('secret', 'dtmfmode', 'context', 'trustrpid', 'sendrpid', 'qualifyfreq', 'transport', 'rtcp_mux', 'callgroup',
     'pickupgroup', 'disallow', 'allow', 'dial', 'accountcode', 'mailbox', 'deny', 'permit', 'ice_support', 'use_avpf',
     'dtls_cert_file', 'dtls_private_key', 'dtls_ca_file', 'dtls_setup', 'dtls_verify', 'media_encryption', 'message_context',

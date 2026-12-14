@@ -3,7 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# NUEVA-11: res_smdi avisaba en cada recarga de Asterisk "No SMDI interfaces were specified to listen on"
+# res_smdi avisaba en cada recarga de Asterisk "No SMDI interfaces were specified to listen on"
 # (SMDI necesita un puerto serie hacia un sistema de mensajería externo; ninguna instalación de Tlania lo
 # trae configurado y no hay un smdi.conf válido sin ese puerto). app_voicemail y chan_dahdi lo declaran
 # opcional, así que la plantilla de modules.conf lo descarga. Como "noload" gana sobre cualquier "load"

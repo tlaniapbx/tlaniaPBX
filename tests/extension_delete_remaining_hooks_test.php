@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Restos al eliminar una extensión, segunda parte (validación manual beta.1, sigue a
+ * Restos al eliminar una extensión, segunda parte (sigue a
  * extension_delete_members_test.php): la barra de acciones envía action=delete al eliminar una
  * extensión (display=extensions o users), pero las funciones process de fax, dictate, languages y
  * digium_phones solo reconocían action=del. Al eliminar la extensión quedaba su fila en fax_users

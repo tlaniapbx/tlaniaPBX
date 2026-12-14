@@ -41,7 +41,7 @@ done
 for r in ghostscript libtiff-tools tlania-piper tlania-piper-voices-es-mx tlaniapbx-module-ttsprompts; do
     check "Recommends: $r" 'names Recommends | grep -qxF "$r"'
 done
-# release-beta2 S8: el texto a voz es Piper (por tlania-tts de ttsprompts); flite solo se sugiere
+# el texto a voz es Piper (por tlania-tts de ttsprompts); flite solo se sugiere
 check "Suggests: flite (never Recommends)" 'names Suggests | grep -qxF flite && ! names Recommends | grep -qxF flite'
 check "R3: no Provides/Replaces/Breaks/Conflicts" '[ -z "$(for f in Provides Replaces Breaks Conflicts; do field $f; done)" ]'
 check "R3: no relation names issabel or elastix" '! { field Depends; field Recommends; field Suggests; } | grep -qiE "issabel|elastix"'

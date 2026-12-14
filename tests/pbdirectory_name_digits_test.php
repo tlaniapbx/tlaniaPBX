@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Validación beta.1 (F-08): el directorio de la agenda telefónica (411, pbdirectory) guarda cada nombre
+ * El directorio de la agenda telefónica (411, pbdirectory) guarda cada nombre
  * bajo las teclas de sus tres primeras letras. string_to_digits() contaba caracteres y no dígitos, y no
  * reconocía las letras acentuadas (UTF-8): «O'Brien» quedaba en 62, «Óscar» en 7 y «Ángel» en 6, de modo
  * que al marcar las tres primeras letras el directorio respondía «no hay coincidencias».

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), motor en la nube ElevenLabs (tts-piper S5, S6, S7, S8), con un
+ * Mensajes de voz sintetizada (ttsprompts), motor en la nube ElevenLabs, con un
  * transporte HTTP falso (nunca la API real):
  *  - petición de síntesis: POST <base>/v1/text-to-speech/<voz>?output_format=pcm_16000, cabecera xi-api-key, JSON
  *    exactamente {"text", "model_id"}; la clave nunca va en la URL;

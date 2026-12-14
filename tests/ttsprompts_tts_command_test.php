@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Comando tlania-tts (ttsprompts/cli/tlania-tts, release-beta2 S8), la interfaz estable de texto a voz para otros
+ * Comando tlania-tts (ttsprompts/cli/tlania-tts), la interfaz estable de texto a voz para otros
  * paquetes, ejecutado como programa con un amportal.conf de prueba y el Piper y el sox falsos de ttsprompts:
  *  - --help sale con 0 y explica las opciones; una opción desconocida, dos modos o una frecuencia inválida salen con 2;
  *  - --check imprime los motores listos (piper) y sale con 0; sin motores sale con 1;

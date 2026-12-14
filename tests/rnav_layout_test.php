@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-003 / PBZ-001: el panel derecho (nav.rnav, 275px, position:fixed) tapaba la parte derecha del formulario
+ * El panel derecho (nav.rnav, 275px, position:fixed) tapaba la parte derecha del formulario
  * porque #page_body ocupaba todo el ancho. Mientras el panel está abierto, el cuerpo de la página reserva su ancho
  * (clase rnav-open en <body>, que ponen initial_rnav() y toggle_rnav()); al plegarlo, el formulario recupera el ancho.
  * La prueba también fija el comportamiento previo del botón de plegado (posición del panel y estado en localStorage).
@@ -33,7 +33,7 @@ check('#page_body has no right padding reserved without the class',
 // 2. JS: la clase sigue el estado del panel.
 $toggle = preg_match('/function toggle_rnav\(\)\s*\{(.*?)\n\}/s', $js, $t) === 1 ? $t[1] : '';
 check('toggle_rnav() exists', $toggle !== '');
-// la rama «abierto» se elige con la clase rnav-open de <body> (estado real del panel; tanda4_rnav_first_click_test.php)
+// la rama «abierto» se elige con la clase rnav-open de <body> (estado real del panel; rnav_first_click_test.php)
 $closed = preg_match("/if\(\\\$\('body'\)\.hasClass\('rnav-open'\)\)\s*\{(.*?)\}\s*else\s*\{(.*)/s", $toggle, $branches) === 1;
 check('toggle_rnav() has open and closed branches', $closed);
 if ($closed) {

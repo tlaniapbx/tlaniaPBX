@@ -6,9 +6,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), ajustes del motor local (tts-piper S2, S4, S5): en esta central
+ * Mensajes de voz sintetizada (ttsprompts), ajustes del motor local: en esta central
  * $amp_conf sale de la tabla de ajustes del marco (tlaniapbx_conf), no de /etc/amportal.conf, así que una línea
- * TTSPROMPTS_PIPER_BIN=… en ese archivo no surtía efecto (verificación en la VM). install.php registra los cuatro
+ * TTSPROMPTS_PIPER_BIN=… en ese archivo no surtía efecto (verificación en un servidor de prueba). install.php registra los cuatro
  * ajustes (programa Piper, directorio de voces, programa sox, tiempo máximo) con define_conf_setting(), visibles en
  * «Configuración avanzada», con los mismos valores predeterminados que usa el módulo, nombre, descripción y
  * categoría traducidos en el catálogo es_ES; el valor que ponga el administrador es el que usa el módulo y el que

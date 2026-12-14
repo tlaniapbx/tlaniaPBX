@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-055: una troncal PJSIP deshabilitada (PBX › Troncales › Deshabilitar troncal, trunks.disabled='on')
+ * Una troncal PJSIP deshabilitada (PBX › Troncales › Deshabilitar troncal, trunks.disabled='on')
  * no debe escribirse en pjsip.additional.conf: ni registro ni endpoint, igual que las troncales chan_sip
  * deshabilitadas (flags=1). Antes solo se bloqueaba la marcación de salida (OUTDISABLE) y la troncal
  * seguía registrándose con el proveedor y recibiendo llamadas.

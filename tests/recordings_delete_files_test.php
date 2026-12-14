@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Grabaciones del sistema, validación beta.1 (PY-1):
+ * Grabaciones del sistema:
  *  - al eliminar una grabación su archivo seguía en /var/lib/asterisk/sounds/custom/;
  *  - los botones de cada archivo («Eliminar», «Mover arriba», «Mover abajo») llevaban el valor en inglés.
  *

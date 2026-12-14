@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * UI-1 (validación de la beta.1): en formularios largos (Grupos horarios, Control de flujo de llamadas) la barra
+ * En formularios largos (Grupos horarios, Control de flujo de llamadas) la barra
  * Enviar/Restaurar/Volver quedaba a medias bajo el borde inferior al abrir la página. positionActionBar() decide si
  * la barra se «bloquea» encima del pie según el alto de #page, pero solo corría al compilar la barra, al desplazar y
  * al redimensionar la ventana: el alto que usaba era el de la página antes de terminar de crecer, y la barra quedaba

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-047 (registro de fallas de la interfaz, tlania-docs): en Config Hardware DAHDi, los encabezados de la
+ * En Config Hardware DAHDi, los encabezados de la
  * tabla «Hardware digital» (SPAN, ALARMAS, FRAMING/CODING, CANALES USADOS/TOTAL, CANAL-D, SEÑALIZACIÓN,
  * ACCIÓN) se enciman. mainstyle.css fija table-layout: fixed a toda table.table, así que las siete columnas
  * miden lo mismo y una palabra que no cabe (FRAMING/CODING, SEÑALIZACIÓN) invade la columna vecina. La tabla

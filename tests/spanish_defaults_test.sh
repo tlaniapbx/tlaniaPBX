@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Valores por omisión en español, como asterisk.conf "defaultlanguage = es", encontrados al ilustrar la
-# guía de capacitación sobre alpha.4 (registro de fallas PBA-008 y PBA-009):
+# guía de capacitación:
 # - ConfBridge toma el idioma del canal anunciador del perfil de sala ([default_bridge] language),
 #   no del canal de quien llama: sin él los avisos salen en inglés.
 # - Un anuncio nuevo debe proponer es-ES para Texto a Voz, no el primer valor de la lista (en-US).

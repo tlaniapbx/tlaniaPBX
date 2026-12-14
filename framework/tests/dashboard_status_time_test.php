@@ -6,10 +6,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * D12 (validación de beta.1) en el panel de /admin:
+ * Estado y hora en el panel de /admin:
  *
  * (a) Las palabras de estado de «Estado del servidor» se traducen solo con el catálogo del panel.
- *     Por decisión del responsable (PBX-007), dashboard.po traduce «OK» como «Aceptar», igual que
+ *     Por decisión del responsable, dashboard.po traduce «OK» como «Aceptar», igual que
  *     el botón de amp.po.
  * (b) La hora de las notificaciones se mostraba en UTC (gmdate) aunque PHP usa la zona horaria
  *     del sistema; ahora se muestra en la zona horaria configurada.

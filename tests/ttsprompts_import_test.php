@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Importación explícita de los mensajes del módulo anterior (tts) a ttsprompts (tts-piper S6, T6). Con SQLite en
+ * Importación explícita de los mensajes del módulo anterior (tts) a ttsprompts. Con SQLite en
  * memoria, las tablas reales del módulo anterior y Piper/sox falsos:
  *  - ttsprompts_legacy_list() lista los mensajes viejos (también los de texto hostil o demasiado largo);
  *  - importar pasa cada mensaje por ttsprompts_save(): Piper corre una vez por texto distinto, se guarda

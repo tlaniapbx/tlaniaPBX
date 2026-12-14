@@ -6,9 +6,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-007: la central generaba los tonos de Estados Unidos (invitación a marcar, ocupado, timbre) aunque la
- * instalación es para México. Decisión del titular: «ponlos para mx y has la anotacion de como cambiarlos a us o
- * a otras». Esta prueba cubre el ajuste avanzado TONEZONE (indications.conf de Asterisk):
+ * La central generaba los tonos de Estados Unidos (invitación a marcar, ocupado, timbre) aunque la
+ * instalación es para México: los tonos son los de México y la descripción del ajuste explica cómo cambiarlos
+ * a los de Estados Unidos u otro país. Esta prueba cubre el ajuste avanzado TONEZONE (indications.conf de Asterisk):
  *  - una instalación nueva nace con "mx" (initial_settings.csv y core/install.php);
  *  - una actualización conserva el valor guardado, sea cual sea (también "us": no se sabe si lo eligió el
  *    administrador), porque define_conf_setting() solo cambia el valor por omisión;

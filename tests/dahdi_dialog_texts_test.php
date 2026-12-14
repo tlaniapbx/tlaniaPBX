@@ -21,13 +21,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Validación beta.1, pantallas DAHDI (fallas D-03, D-04 y D-05):
- *  - D-03: la ventana «Configuración Sangoma» mostraba sus textos en inglés porque modules/sangoma.module
+ * Pantallas DAHDI:
+ *  - la ventana «Configuración Sangoma» mostraba sus textos en inglés porque modules/sangoma.module
  *    usaba _() (dominio amp) en vez de __() (catálogo del módulo), y page.dahdi.php le ponía el título
  *    fijo «Global Settings» a las ventanas de los módulos de tarjeta;
- *  - D-04: las ventanas «Modificar» (assets/js/main.js) se titulaban «¿Desea guardar los cambios?» en vez
+ *  - las ventanas «Modificar» (assets/js/main.js) se titulaban «¿Desea guardar los cambios?» en vez
  *    del título de la ventana de edición, y es_ES traducía «Kewl Start» con comillas literales;
- *  - D-05: en la troncal DAHDI, dahdiconfig_hook_core() escribía un <input type="hidden" id="dahdi_trunks">
+ *  - en la troncal DAHDI, dahdiconfig_hook_core() escribía un <input type="hidden" id="dahdi_trunks">
  *    además del <select id="dahdi_trunks">: dos elementos con el mismo id.
  *
  * Uso: php tests/dahdi_dialog_texts_test.php   (exit 1 ante cualquier FAIL)
@@ -72,7 +72,7 @@ $es = po_entries("$root/i18n/es_ES/LC_MESSAGES/dahdiconfig.po");
 $page = file_get_contents("$root/page.dahdi.php");
 $js = file_get_contents("$root/assets/js/main.js");
 
-// D-03: textos de la ventana Sangoma por el catálogo del módulo
+// textos de la ventana Sangoma por el catálogo del módulo
 function sql($q, $mode) { return false; }
 require "$root/modules/sangoma.module";
 $sangoma = new dahdi_sangoma();
@@ -90,7 +90,7 @@ check('the card module dialogs take their own title, not «Global Settings»',
 check('the global settings dialog keeps «Global Settings»',
 	strpos(file_get_contents("$root/views/dahdi_global_settings.php"), "<?php echo __('Global Settings')?>") !== false);
 
-// D-04: título de las ventanas «Modificar» y etiqueta Kewl Start
+// título de las ventanas «Modificar» y etiqueta Kewl Start
 check('main.js no longer titles the Edit dialogs «Do you want to save the changes?»',
 	strpos($js, 'dahdisavechanges') === false && strpos($js, 'Do you want to save the changes?') === false);
 check('the FXO dialog takes the title of #analog-settings-fxo', strpos($js, "title: $('#analog-settings-fxo').attr('title'),") !== false);
@@ -102,7 +102,7 @@ check('es_ES: FXO Settings reads «Configuración FXO»', ($es['FXO Settings'] ?
 check('es_ES: Kewl Start has no literal quotes', ($es['Kewl Start'] ?? '') === 'Kewl Start', $es['Kewl Start'] ?? '(none)');
 check('es_ES: Loop Start is unchanged', ($es['Loop Start'] ?? '') === 'Loop Start', $es['Loop Start'] ?? '(none)');
 
-// D-05: un solo elemento con id dahdi_trunks en la troncal DAHDI
+// un solo elemento con id dahdi_trunks en la troncal DAHDI
 class dahdi_cards {
 	public static $ports = array(1, 2);
 	public function get_fxo_ports() { return self::$ports; }

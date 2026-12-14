@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), dos guardados simultáneos del mismo mensaje (tts-piper S3, S5): antes
+ * Mensajes de voz sintetizada (ttsprompts), dos guardados simultáneos del mismo mensaje: antes
  * los dos podían no ver la grabación del otro y crear dos filas de recordings para el mismo archivo.
  *  - generar el audio, buscar o registrar la grabación y escribir la fila ocurre con un candado (flock) en
  *    ASTSPOOLDIR/tmp/ttsprompts.lock; el Piper falso comprueba que el candado está tomado mientras corre;

@@ -128,16 +128,16 @@ $conf = trunk_conf('gw2', array('authentication' => 'inbound', 'registration' =>
 	'match' => '192.0.2.10', 'username' => 'gw2', 'secret' => 'x', 'context' => 'from-pstn'));
 check('receive trunk with an explicit match keeps its identify', strpos(section($conf, 'gw2', 'identify'), 'match=192.0.2.10') !== false, $conf);
 
-/* Falla de validación beta1 (2026-12-05): con «Registration: Receive» la página de troncales
+/* Con «Registration: Receive» la página de troncales
  * deshabilita el campo del servidor, así que el formulario no envía `server` y la base no guarda
  * esa palabra clave. El generador solo recorría las troncales con `server`, por lo que
  * «Match (Permit)» quedaba guardado pero sin sección identify («pjsip show identifies» vacío). */
 $conf = trunk_conf('gw3', array('authentication' => 'inbound', 'registration' => 'receive',
-	'match' => '172.16.20.160', 'username' => 'gw3', 'secret' => 'x', 'context' => 'from-pstn'));
+	'match' => '192.0.2.160', 'username' => 'gw3', 'secret' => 'x', 'context' => 'from-pstn'));
 check('receive trunk with no server keyword: identify points to the trunk endpoint',
 	preg_match('/^endpoint=gw3$/m', section($conf, 'gw3', 'identify')) === 1, $conf);
 check('receive trunk with no server keyword: identify matches the gateway IP',
-	preg_match('/^match=172\.16\.20\.160$/m', section($conf, 'gw3', 'identify')) === 1, $conf);
+	preg_match('/^match=192\.0\.2\.160$/m', section($conf, 'gw3', 'identify')) === 1, $conf);
 $conf = trunk_conf('gw4', array('authentication' => 'inbound', 'registration' => 'receive',
 	'match' => '  ', 'username' => 'gw4', 'secret' => 'x', 'context' => 'from-pstn'));
 check('receive trunk with no server keyword and blank match: no identify section', strpos($conf, "[gw4]\ntype=identify") === false, $conf);

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Índice sobre asteriskcdrdb.cdr.dstchannel (REP-017, Llamadas perdidas): el reporte busca los
+ * Índice sobre asteriskcdrdb.cdr.dstchannel (reporte de Llamadas perdidas): el reporte busca los
  * tramos Local/…;2 por dstchannel y, sin índice, un mes de 127 mil llamadas tardaba 72 s.
  *  - framework/SQL/cdr_mysql_table.sql crea la tabla nueva con el índice;
  *  - cdr/install.php lo agrega a una tabla existente que no lo tiene (también a una tabla cdr

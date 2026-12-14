@@ -83,7 +83,7 @@ foreach ($queries as $q) {
 }
 check('install.php siembra el idioma de DAHDI', count($lang) === 1, count($lang).' filas: '.implode(',', $lang));
 check("el idioma sembrado es 'es' (como asterisk.conf)", $lang === array('es'), implode(',', $lang));
-// PBA-007: la región de tonos de la tarjeta nace en México (decisión del 2026-12-04: «ponlos para mx»);
+// la región de tonos de la tarjeta nace en México (decisión del 2026-12-04);
 // lo demás de la siembra no cambia (valores de upstream)
 $seeded = implode("\n", $queries);
 check("tone_region se siembra 'mx'", strpos($seeded, "VALUES ('mx', 'tone_region')") !== false);

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-005 (QA beta.1): se reportó que la edición de los controles de flujo de índice 0 y 1 no tenía botón Eliminar.
+ * Se reportó que la edición de los controles de flujo de índice 0 y 1 no tenía botón Eliminar.
  * Esta prueba dibuja la página real (daynight/page.daynight.php) con el ayudante real form_action_bar() y el menú
  * lateral real drawListMenu(), y comprueba lo que recibe el navegador:
  *  - al abrir los índices 0 y 1 desde el panel lateral (extdisplay=0 / 1, sin action) sale «Edit…» y el botón Delete;

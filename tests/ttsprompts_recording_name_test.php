@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), falla TTS-02 (tts-piper S2): el nombre para mostrar de la grabación del
+ * Mensajes de voz sintetizada (ttsprompts): el nombre para mostrar de la grabación del
  * sistema es la descripción del mensaje que la usa (el de id menor si la comparten varios), sin sufijo «(n)» cuando
  * ya no choca con otra grabación, y se mantiene así al compartir el audio, renombrar, cambiar el texto, eliminar y
  * volver a crear. Sigue sin repetir nombres y sin pasar de 50 caracteres. Funciones reales de ttsprompts y
@@ -54,7 +54,7 @@ function no_duplicate_names()
 	return (int)$pdo->query('SELECT COUNT(*) FROM (SELECT displayname FROM recordings GROUP BY displayname HAVING COUNT(*) > 1) d')->fetchColumn() === 0;
 }
 
-// secuencia de la VM: crear, cambiar el texto, compartir, volver al texto original, borrar el duplicado
+// secuencia probada en un servidor: crear, cambiar el texto, compartir, volver al texto original, borrar el duplicado
 $bienvenida = save('', 'Bienvenida QA', $textA);
 check('create Bienvenida QA', is_int($bienvenida), is_object($bienvenida) ? $bienvenida->getMessage() : '');
 check('its recording is named after it', rec_of($bienvenida)['displayname'] === 'Bienvenida QA');

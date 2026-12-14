@@ -7,10 +7,10 @@
  */
 /*
  * Página de troncales (core/page.trunks.php):
- * - PBZ-007: en una troncal PJSIP el formulario tiene dos campos «Nombre de la troncal»; si faltaba el
+ * - en una troncal PJSIP el formulario tiene dos campos «Nombre de la troncal»; si faltaba el
  *   nombre interno (sección Configuración PJSIP) el aviso decía solo «Nombre de línea troncal no válido»,
  *   sin decir qué campo. El aviso de PJSIP debe nombrar la sección; las demás tecnologías conservan el suyo.
- * - PBZ-011: la lista lateral cortaba el nombre a 15 caracteres («Pasarela Grands (pjsip)»); debe
+ * - la lista lateral cortaba el nombre a 15 caracteres («Pasarela Grands (pjsip)»); debe
  *   mostrar el nombre completo.
  *
  * Usage: php tests/trunk_pjsip_name_and_list_test.php   (exit 1 on any FAIL)
@@ -34,7 +34,6 @@ $root = dirname(__DIR__);
 $src  = file_get_contents($root.'/core/page.trunks.php');
 $amp  = po_entries($root.'/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po');
 
-/* PBZ-007 */
 $pj = strpos($src, '<?php } else if ($tech == "pjsip") { ?>');
 check($pj !== false, 'validation has a PJSIP branch');
 $pjbranch = $pj === false ? '' : substr($src, $pj, strpos($src, '<?php } ?>', $pj) - $pj);
@@ -53,7 +52,7 @@ check($first !== false && strpos(substr($src, $first, 300), 'warnInvalid(theForm
 check(strpos($src, "var msgInvalidTrunkName = \"<?php echo __('Invalid Trunk Name entered'); ?>\";") !== false,
       'msgInvalidTrunkName keeps its msgid');
 
-/* PBZ-011: ejecuta el código real que arma la lista lateral */
+/* ejecuta el código real que arma la lista lateral */
 $start = strpos($src, '$alltrunks=array();');
 $call  = strpos($src, 'drawListMenu($alltrunks', $start);
 $code  = substr($src, $start, strpos($src, "\n", $call) - $start);

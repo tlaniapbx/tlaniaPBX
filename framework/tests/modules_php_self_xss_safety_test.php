@@ -7,7 +7,7 @@
  */
 /*
  * Prueba de regresión de XSS reflejado por $_SERVER['PHP_SELF'] en los módulos
- * (continuación de la falla PBZ-027, que se corrigió en Grabaciones).
+ * (la misma falla ya se corrigió en Grabaciones).
  *
  * PHP_SELF incluye la ruta adicional (PATH_INFO) que escribe el navegador:
  * /admin/config.php/"><script>...</script>?display=queues llega a PHP_SELF tal cual.

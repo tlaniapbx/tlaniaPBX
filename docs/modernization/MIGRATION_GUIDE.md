@@ -1,48 +1,20 @@
-# MIGRATION_GUIDE — instalación, actualización y migración
+# MIGRATION_GUIDE — actualización y migración
 
-Procedimientos basados en lo **validado en ejecución real** durante el programa (laboratorio Docker: instalación limpia y smoke 27/27 con Asterisk 24 y PHP 8.5.12; endurecimiento de `install_amp`, descrito en [CHANGELOG.md](CHANGELOG.md)). Los estados siguen el vocabulario de [README.md](README.md): Verificado, Corregido pendiente de validación, No probado, Bloqueado y No compatible.
+Procedimientos para actualizar una instalación de tlaniaPBX y para migrar desde una instalación heredada (FreePBX 2.x, o un servidor basado en Issabel o en Tlania sobre EL8). Para instalar Tlania desde cero, use el manual de [tlania-docs](https://github.com/tlaniapbx/tlania-docs).
 
-## 1. Instalación limpia en AlmaLinux 10
+## 1. Actualización sobre instalación existente
 
-Paso a paso (repositorios, Asterisk 24, orden de paquetes, funciones opcionales y bibliotecas incluidas): **[INSTALL_EL10.md](INSTALL_EL10.md)**.
-
-### Flujo validado en el lab (docker)
-
-```
-tlania/base:alma10        (EL10 + systemd + Apache/PHP-FPM remi-8.5 + MariaDB 11.8)
-  ↓ rpmbuild
-tlania/pbx:alma10-ast24.0.0   (Asterisk 24 desde fuente)
-  ↓ rpmbuild (framework + firstboot + config_helpers RPMs, dnf sin --nodeps)
-tlania/framework:alma10   (config_helpers + firstboot + framework instalados)
-  ↓ rpmbuild
-tlania/tlaniapbx:alma10  (tlaniaPBX: install_amp --scripted primer arranque, 82 módulos)
-```
-
-Validado: primer arranque ejecuta `install_amp --dbuser=root --installdb --scripted` (~5 min, 80+ módulos), credenciales sin interacción (`tlania-admin-passwords`), `retrieve_conf` genera el dialplan sin APIs eliminadas, smoke 27/27 (TEST_RESULTS.md).
-
-### En hardware real (EL10, rpm/dnf)
-
-1. AlmaLinux 10 x86_64 + LVM estándar (el hardware objetivo es moderno/AVX2 — sin variante v2).
-2. Instalar los RPMs del stack con `dnf` (los spec de `framework/`, `firstboot/`, `config_helpers/`; **sin** `--nodeps`, como criterio de aceptación).
-3. Primer arranque: `install_amp --scripted` (instala los 82 módulos del RPM), credenciales por `tlania-admin-passwords`.
-4. Verificar: `retrieve_conf` exit 0, dialplan sin `Macro(`, smoke, CDR/CEL en `asteriskcdrdb` vía ODBC.
-
-**Estados**: verificado en contenedor (equivalente de paquetes); en hardware real: pendiente.
-
-## 2. Actualización sobre instalación existente
-
-Mecanismo validado (endurecimiento de `install_amp`, ver [CHANGELOG.md](CHANGELOG.md)):
+Cómo se comporta `install_amp` al actualizar:
 
 - `install_amp` **conserva** las configs locales modificadas (semántica `.ipbxnew`: el archivo local se mantiene y el nuevo llega como `.ipbxnew`).
-- Root **no escribe** en paths controlados por asterisk (drops validados por el arnés `install_privilege_test.sh`).
-- Los archivos `.rpmnew` legacy se reemplazan de forma controlada (`bc030a9b`).
+- Root **no escribe** en rutas controladas por asterisk (lo vigila `framework/tests/install_privilege_test.sh`).
 - Desinstalación de módulos: `module_uninstall()` invalida la lista cacheada, de modo que `retrieve_conf` ya no falla por un módulo desinstalado.
 
-**Pendiente de validación formal**: actualización con datos reales de producción (bases asterisk/asteriskcdrdb/call_center, SQLite, configuraciones personalizadas y grabaciones), con un escenario de respaldo y restauración.
+Antes de actualizar un servidor en producción, haga un respaldo completo (bases asterisk/asteriskcdrdb/call_center, SQLite, configuraciones personalizadas y grabaciones).
 
-## 3. Migración desde instalaciones legacy (Tlania/FreePBX 2.x)
+## 2. Migración desde instalaciones legacy (Tlania/FreePBX 2.x)
 
-### 3.1 Pre-migración (escáner obligatorio)
+### 2.1 Pre-migración (escáner obligatorio)
 
 Antes de migrar, escanear el servidor origen por dialplan custom que use APIs eliminadas (paso previo obligatorio):
 
@@ -71,19 +43,16 @@ grep -nE "MacroExit|Macro\(|MACRO_(CONTEXT|EXTEN|PRIORITY|OFFSET|DEPTH)|\[macro-
 
 Reportar cada hallazgo y portarlo a mano antes del corte; `dialplan show macro-NOMBRE` en el CLI permite verificar el resultado tras `core reload`.
 
-### 3.2 Backup en el origen / restore en el destino
+### 2.2 Backup en el origen / restore en el destino
 
 - `backup` module → tarball con DBs + configs + grabaciones.
 - Restore en el destino con los **guards nuevos**: los hooks embebidos en el tarball **se rechazan por defecto** (ejecución remota de código mediante un respaldo manipulado); opt-in explícito con `--allow-restore-hooks` solo si el origen del tarball es confiable.
 - La migración de dispositivos `sip` → PJSIP se hace con la conversión del framework (`extensions_batch` con tecnología `sip` → `pjsip`).
 
-#### Probado con un respaldo sintético estilo EL8 (2026-11-20)
+#### Qué avisa y qué convierte la restauración
 
-Mientras no hay un respaldo real de un Tlania en EL8, se armó uno sintético en la VM AlmaLinux 10 con el propio motor (`backupengine --backup`), cambiado a mano para parecerse al origen: dump de la base sin los comentarios de MariaDB 11, una extensión y una troncal `chan_sip`, `sip_custom.conf`, `load => chan_sip.so` y un dialplan custom con `Macro()`, `MacroExit()`, `${MACRO_CONTEXT}` y `NoCDR()`. Restaurado con `backupengine --restore` (componentes `as_db`, `as_config_files`, `menus_permissions`, `calendar_db`, `address_db`, `ep_db`):
-
-- **Funciona:** restore con salida 0, servicios activos, `/etc` sigue en `root:root`, la contraseña del administrador se conserva, las páginas de la GUI responden 200, 0 AVC de SELinux y `retrieve_conf` termina bien.
-- **No se porta solo:** la extensión `sip` sigue en la base pero no existe como endpoint PJSIP, y `Macro()` no existe en Asterisk 24 (`core show application Macro` falla). Antes el restore no decía nada; ahora `backupengine` avisa con líneas `WARN:` (`system 5.0.0-24`): cuántos dispositivos y troncales usan `tech=sip` y cada línea de `*_custom.conf` con una API retirada. Se avisa, no se reescribe.
-- **Dispositivos `chan_sip` → PJSIP:** `sip2pjsip` (`tlaniaPBX 2.12.0-22`) los convierte con las mismas palabras clave que guarda el formulario de la GUI. En una actualización del paquete (`tlaniaPBX 2.12.0-23`) el `%posttrans` lo ejecuta solo tras un `install_amp` correcto (`sip2pjsip --upgrade`, como asterisk): deja el plan en `/var/log/asterisk/sip2pjsip-<AAAAMMDD>.log`, convierte únicamente si hay dispositivos convertibles, ejecuta `retrieve_conf` y `core reload`, y deja en el dashboard un aviso (`core/SIP2PJSIP`) con los ids omitidos, las troncales `sip` o el fallo; una segunda ejecución no hace nada. Si `install_amp` se difiere al primer arranque, o tras un restore con `backupengine`, la conversión es manual:
+- `backupengine` avisa con líneas `WARN:` cuántos dispositivos y troncales usan `tech=sip` y cada línea de `*_custom.conf` con una API retirada (`Macro()` no existe en Asterisk 24). Se avisa, no se reescribe.
+- **Dispositivos `chan_sip` → PJSIP:** `sip2pjsip` los convierte con las mismas palabras clave que guarda el formulario de la GUI. En una actualización del paquete se ejecuta solo tras un `install_amp` correcto (`sip2pjsip --upgrade`, como asterisk): deja el plan en `/var/log/asterisk/sip2pjsip-<AAAAMMDD>.log`, convierte únicamente si hay dispositivos convertibles, ejecuta `retrieve_conf` y `core reload`, y deja en el dashboard un aviso (`core/SIP2PJSIP`) con los ids omitidos, las troncales `sip` o el fallo; una segunda ejecución no hace nada. Si `install_amp` se difiere al primer arranque, o tras un restore con `backupengine`, la conversión es manual:
 
   ```bash
   runuser -u asterisk -- /usr/libexec/tlaniapbx/sip2pjsip              # solo muestra el plan, no cambia nada
@@ -91,44 +60,39 @@ Mientras no hay un respaldo real de un Tlania en EL8, se armó uno sintético en
   runuser -u asterisk -- /var/lib/asterisk/bin/retrieve_conf && asterisk -rx "core reload"
   ```
 
-  Probado en la VM con una extensión `chan_sip` (`nat=force_rport,comedia`, `transport=udp`, `mailbox=N@device`): quedó como endpoint PJSIP y se registró por SIP con su secreto original (401 → 200). Las troncales no se convierten (otra estructura: registro y servidor): se recrean a mano. El archivo de respaldo contiene los secretos de las extensiones, bórrelo (`shred -u`) cuando ya no haga falta.
-- **Ruido del log, ya corregido (`tlaniaPBX 2.12.0-20`):** `Context 'X' tries to include nonexistent context 'X-custom'` en cada recarga (decenas de miles de líneas al día). El generador de dialplan crea ahora un encabezado vacío para todo contexto incluido que nadie define; en la VM pasó de 8 a 20 avisos por recarga a 0.
-- **Sigue sin probarse:** un respaldo real (otras versiones de módulos, grabaciones, buzones IMAP, `astdb` de otra versión de Asterisk).
+  Las troncales no se convierten (otra estructura: registro y servidor): se recrean a mano. El archivo de respaldo contiene los secretos de las extensiones; bórrelo (`shred -u`) cuando ya no haga falta.
+- Haga una restauración de prueba antes de migrar un servidor en producción: un respaldo real puede traer otras versiones de módulos, buzones IMAP o un `astdb` de otra versión de Asterisk.
 
-### 3.3 Post-migración
+### 2.3 Post-migración
 
 1. Propietario de `/etc/amportal.conf`: debe pertenecer al usuario asterisk (`AMPASTERISKUSER`, por defecto `asterisk`). `tlaniapbx_engine` se niega a ejecutar `module_admin`, `retrieve_conf` y demás herramientas como ese usuario si el archivo pertenece a otro (p. ej. root tras copiarlo o restaurarlo a mano): `ERROR: will not run ... /etc/amportal.conf belongs to another user` (exit 126). Corregir con `chown asterisk:asterisk /etc/amportal.conf && chmod 660 /etc/amportal.conf` (o `tlaniapbx_engine chown` como root, que además fija `/etc/tlaniapbx.conf`).
 2. `retrieve_conf` + reload.
-3. Escenarios funcionales (niveles 4 y 5 de [TEST_PLAN.md](TEST_PLAN.md)) sobre el destino.
+3. Pruebe en el destino las llamadas internas, entrantes y salientes, el buzón de voz y las grabaciones.
 4. El servidor heredado se conserva como respaldo (rollback) hasta aprobar el piloto.
 
-## 4. Limitaciones conocidas y documentadas
+## 3. Limitaciones conocidas y documentadas
 
 | Limitación | Referencia |
 |---|---|
-| La migración desde un Tlania en EL8 se probó con un respaldo sintético, no con uno real: hacer una restauración de prueba antes de migrar un servidor en producción. Las extensiones y troncales `chan_sip` hay que recrearlas como PJSIP (el restore lo avisa) | §3.2, [MODERNIZATION_STATUS.md](MODERNIZATION_STATUS.md) |
-| `motif` y `digium_phones` vienen en el RPM pero no se instalan solos (sin `chan_motif`/`res_xmpp` en Asterisk 24; `res_digium_phone` es un binario cerrado aparte) | esta guía, sección de módulos |
+| Las troncales `chan_sip` hay que recrearlas como PJSIP (el restore lo avisa); haga una restauración de prueba antes de migrar un servidor en producción | §2.2 |
+| `motif` no se instala solo (Asterisk 24 no trae `chan_motif` ni `res_xmpp`); `digium_phones` necesita `res_digium_phone`, un binario cerrado aparte | sección de módulos |
 | Restore hooks embebidos en tarballs: rechazados por defecto | [SECURITY_AUDIT.md](SECURITY_AUDIT.md) |
-| Dialplan custom con APIs eliminadas: port manual (nunca silencioso) | §3.1 |
+| Dialplan custom con APIs eliminadas: port manual (nunca silencioso) | §2.1 |
 
-## 5. Matriz de criterios de aceptación
+## Módulos instalados por defecto y opcionales
 
-Véase la sección de criterios de aceptación de [MODERNIZATION_STATUS.md](MODERNIZATION_STATUS.md), que se mantiene actualizada.
-
-## Módulos instalados por defecto y opcionales (2026-11-19)
-
-El RPM incluye los 78 módulos de tlaniaPBX en `/usr/src/tlaniaPBX/`. `install_amp` instala y habilita **76**: los 60 de `$base_modules` más 16 que antes no se instalaban (`accountcodepreserve`, `asternicivr`, `customerdb`, `dahdiconfig`, `dictate`, `directory`, `dundicheck`, `fax`, `fw_langpacks`, `inventorydb`, `pbdirectory`, `phpagiconf`, `phpinfo`, `queuemetrics`, `restart`, `superfecta`).
+El paquete instala los módulos de tlaniaPBX en `/usr/src/tlaniaPBX/`. `install_amp` instala y habilita **76**: los 60 de `$base_modules` más 16 que antes no se instalaban (`accountcodepreserve`, `asternicivr`, `customerdb`, `dahdiconfig`, `dictate`, `directory`, `dundicheck`, `fax`, `fw_langpacks`, `inventorydb`, `pbdirectory`, `phpagiconf`, `phpinfo`, `queuemetrics`, `restart`, `superfecta`).
 
 - **Instalación nueva:** los 76 juntos.
-- **Actualización:** los 16 se instalan una sola vez, la primera vez que corre un `install_amp` que los conoce (lote 1, guardado en `admin.pkg_modules_batch`). Si después un administrador borra uno con Module Admin, las siguientes actualizaciones no lo reinstalan.
+- **Actualización:** los 16 se instalan una sola vez, la primera vez que corre un `install_amp` que los conoce (queda registrado en `admin.pkg_modules_batch`). Si después un administrador borra uno con Module Admin, las siguientes actualizaciones no lo reinstalan.
 - **Menú de Tlania:** el login de Tlania solo da acceso a las páginas de módulos con `<embedcategory>` en su `module.xml`; los 12 de estos que tienen página la declaran.
 - `dahdiconfig` no escribe la configuración DAHDI mientras `DAHDIDISABLEWRITE` siga activo (valor por defecto), así que no pisa la del detector de hardware de Tlania.
 
-Quedan en el RPM pero sin instalarse solos:
+No se instalan solos:
 
 | Módulo | Motivo |
 |---|---|
 | `motif` | Google Voice/XMPP: Asterisk 24 ya no trae `chan_motif` ni `res_xmpp` |
-| `digium_phones` | necesita `res_digium_phone` (DPMA), un binario cerrado de Sangoma que no viene en el RPM |
+| `digium_phones` | se empaqueta aparte (`tlaniapbx-module-digium-phones`) y necesita `res_digium_phone` (DPMA), un binario cerrado de Sangoma que Tlania no incluye |
 
-Para instalarlos a mano: copiar el directorio a `<AMPWEBROOT>/admin/modules/`, darle dueño `asterisk`, `restorecon -R` y `module_admin install <módulo>`.
+Para instalar `motif` a mano: copiar el directorio a `<AMPWEBROOT>/admin/modules/`, darle dueño `asterisk` y ejecutar `module_admin install motif`.

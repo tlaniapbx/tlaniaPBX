@@ -402,9 +402,9 @@ done
 # fallthrough sin reiniciar $cron (framework/tests/queues_cron_test.php).
 CRONLINE=$($D exec "$P" crontab -l -u asterisk 2>/dev/null | grep "queue_reset_stats.php --id=800" | head -1)
 if echo "$CRONLINE" | grep -qE "^[0-9]+ [0-9]+ [0-9]+ [0-9]+ \* "; then
-    echo "PASS: 0d: TD-32 runtime — cron aleatorio anual de queue 800 generado: $CRONLINE"; PASSED=$((PASSED+1))
+    echo "PASS: 0d: cron aleatorio anual de queue 800 generado: $CRONLINE"; PASSED=$((PASSED+1))
 else
-    echo "FAIL: 0d: TD-32 runtime — cron de queue 800 ausente o mal formado: '$CRONLINE'"; FAILED=$((FAILED+1))
+    echo "FAIL: 0d: cron de queue 800 ausente o mal formado: '$CRONLINE'"; FAILED=$((FAILED+1))
 fi
 
 echo '=== A. REGISTRO: 600 registrado con auth digest ==='

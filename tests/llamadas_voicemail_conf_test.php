@@ -7,7 +7,7 @@
  */
 
 /*
- * T5-01: voicemail.conf con secciones «[]» vacías. Un buzón guardado con el contexto vacío hacía
+ * voicemail.conf con secciones «[]» vacías. Un buzón guardado con el contexto vacío hacía
  * que write_voicemailconf() escribiera «[]» al final del archivo, y los buzones nuevos quedaban
  * después de esas líneas: Asterisk los carga en el contexto «» y ninguno funciona. El lector y el
  * escritor son los de todas las páginas que editan buzones (extensiones, usuarios, alta masiva,
@@ -60,7 +60,7 @@ $general = "[general]\n#include vm_general.inc\n#include vm_email.inc\n";
 file_put_contents("$tmp/vm_general.inc", "format=wav49|wav\nattach=yes\n");
 file_put_contents("$tmp/vm_email.inc", "; correo\nemailsubject=Mensaje nuevo\n");
 
-// 1. Archivo de la VM: cinco «[]» y dos buzones debajo; se agrega otro buzón y se reescribe.
+// 1. Archivo de un servidor de prueba: cinco «[]» y dos buzones debajo; se agrega otro buzón y se reescribe.
 $broken = $general."[default]\n\n[]\n[]\n[]\n[]\n[]\n"
 	."7102 => 1234,qa-7102,,,attach=no|saycid=no|envelope=no|delete=no\n"
 	."7101 => 1234,qa-7101,,,attach=no|saycid=no|envelope=no|delete=no\n";

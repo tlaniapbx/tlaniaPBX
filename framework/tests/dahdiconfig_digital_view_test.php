@@ -10,7 +10,7 @@
  * framing, coding ni additional_groups: dahdi_scan solo trae los datos del hardware. La vista
  * de ajustes digitales (y page.dahdi.php) los leían sin comprobar, y la página dahdi de
  * la GUI llenaba el log con avisos de PHP 8 (claves indefinidas, json_decode(null), foreach
- * sobre null). Se vio en la VM de EL10 con spans dinámicos de DAHDI 3.4.0 (dahdi_dynamic_loc);
+ * sobre null). Se vio en un servidor EL10 con spans dinámicos de DAHDI 3.4.0 (dahdi_dynamic_loc);
  * le pasa a cualquier tarjeta nueva.
  *
  * La prueba carga la vista real con un span con las claves de dahdi_scan y exige cero avisos.

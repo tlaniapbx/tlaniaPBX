@@ -7,7 +7,7 @@
  */
 /*
  * The yes/no switches of the PBX forms (voicemail options of an extension, SIP and manager settings) showed
- * "si" for "yes": without the accent it means "if" (found while illustrating the training guide, PBA-013).
+ * "si" for "yes": without the accent it means "if" (found while illustrating the training guide).
  * Every Spanish catalog must translate "yes" (and "Yes") with the accent. The log files page still showed
  * about 60 "Si" because its catalog translated the "On" switch as "Si": no Spanish catalog may translate any
  * message as a bare "si"/"Si" unless the English text is "if". Longer options that start with "Yes" ("Yes (SRTP
@@ -22,7 +22,7 @@ function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : '
 function po_join($quoted) { preg_match_all('/"((?:[^"\\\\]|\\\\.)*)"/', $quoted, $p); return implode('', $p[1]); }
 
 $repo = dirname(__DIR__);
-// only the catalogs git tracks (the local .claude/ worktrees are not part of the repository)
+// only the catalogs git tracks (local untracked working copies do not count)
 $files = array();
 exec('git -C '.escapeshellarg($repo).' ls-files -- '.escapeshellarg('*/i18n/es_*/LC_MESSAGES/*.po').' 2>&1', $files, $rc);
 check('git lists the tracked catalogs', $rc === 0, implode(' ', $files));

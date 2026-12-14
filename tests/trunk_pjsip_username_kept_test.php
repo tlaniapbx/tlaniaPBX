@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Validación de la beta.1: en Añadir troncal PJSIP, si se escribía el Usuario y después se cambiaba
+ * En Añadir troncal PJSIP, si se escribía el Usuario y después se cambiaba
  * Autenticación, enable_disable_auth() lo borraba: con «Entrante», «Ambos» o «Ninguna» vaciaba el campo
  * y con «Saliente» lo reponía con el valor guardado (vacío en una troncal nueva). La central registraba
  * entonces con el nombre de la troncal y el proveedor respondía 403.

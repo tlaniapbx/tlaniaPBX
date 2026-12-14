@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBX-007 (validación de beta.1): la misma página de /admin mostraba «OK» (dashboard.po) y «Aceptar»
+ * La misma página de /admin mostraba «OK» (dashboard.po) y «Aceptar»
  * (amp.po) para la misma palabra. Decisión del responsable: en la interfaz en español «OK» se traduce
  * como «Aceptar». Ningún catálogo es_* puede traducir el msgid «OK»/«Ok» como «OK»/«Ok»; otras
  * traducciones elegidas a propósito (por ejemplo «Correcto» o «Hecho») se conservan.
@@ -17,7 +17,7 @@ $fails = 0;
 function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : 'FAIL').": $name".($ok || $detail === '' ? '' : " -- $detail")."\n"; if (!$ok) $fails++; }
 
 $repo = dirname(__DIR__);
-// solo los catálogos que git rastrea (los worktrees locales de .claude/ no son parte del repositorio)
+// solo los catálogos que git rastrea (las copias de trabajo locales no rastreadas por git no cuentan)
 $files = array();
 exec('git -C '.escapeshellarg($repo).' ls-files -- '.escapeshellarg('*/i18n/es_*/LC_MESSAGES/*.po').' 2>&1', $files, $rc);
 check('git lists the tracked catalogs', $rc === 0, implode(' ', $files));

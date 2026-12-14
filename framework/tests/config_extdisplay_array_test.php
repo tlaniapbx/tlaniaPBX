@@ -7,8 +7,8 @@
  */
 /*
  * admin/config.php pasa extdisplay por urldecode(); con `extdisplay[]=3` en la petición llegaba un
- * arreglo, urldecode() lanzaba TypeError y la página respondía 500 (validación manual beta.1,
- * lote 7). Un extdisplay que no es texto se trata como ausente (false); el texto sigue decodificado
+ * arreglo, urldecode() lanzaba TypeError y la página respondía 500.
+ * Un extdisplay que no es texto se trata como ausente (false); el texto sigue decodificado
  * y escapado como antes.
  * Uso: php framework/tests/config_extdisplay_array_test.php   (exit 1 ante cualquier FAIL)
  */

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Validación beta.1 (pendientes del 411): el directorio de la agenda telefónica (pbdirectory) solo
+ * El directorio de la agenda telefónica (pbdirectory) solo
  * guardaba cada entrada bajo las teclas de la primera palabra del nombre, así que buscar por el
  * apellido respondía «no hay coincidencias»; y say_alpha() se saltaba las letras acentuadas y la Ñ
  * al deletrear el nombre encontrado («RP Ángel Núñez» se oía «r p ngel nez»).

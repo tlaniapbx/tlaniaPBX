@@ -6,10 +6,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * PBA-050: la ayuda de «Identificador CID de Ruta» (Rutas salientes) decía «CID de Extensión/Usuario si
+ * La ayuda de «Identificador CID de Ruta» (Rutas salientes) decía «CID de Extensión/Usuario si
  * se marca», que se lee al revés de lo que hace la casilla de al lado, «Anular Extensión»: sin marcar,
  * el CID de la extensión gana al de la ruta; marcada, gana el de la ruta (comprobado en la central de
- * laboratorio, plan de pruebas alpha.5, P1.12). También decía «torncal».
+ * laboratorio). También decía «torncal».
  * La traducción debe nombrar la casilla «Anular Extensión», no tener la errata y compilar con msgfmt -c.
  *
  * Uso: php tests/route_cid_help_i18n_test.php   (termina con código 1 si hay algún FAIL)

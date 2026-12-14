@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Directorio, decir el nombre con texto a voz (directory.agi, release-beta2 S8), con el Piper y el sox falsos de
+ * Directorio, decir el nombre con texto a voz (directory.agi), con el Piper y el sox falsos de
  * ttsprompts, un flite falso en PATH y un doble del AGI:
  *  - con tlania-tts instalado (el comando real de ttsprompts, con un amportal.conf de prueba) y Piper listo,
  *    Dir::readContact() con audio «tts» reproduce custom/ttsp-<16 hex> de «tlania-tts --sound directory» (voz

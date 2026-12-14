@@ -6,15 +6,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Contraste en las páginas PBX (/admin), validación de la beta.1 (2026-12-11):
- * - UI-2: los encabezados de tabla escritos como <th><strong>…</strong></th> (por ejemplo, Informes ›
+ * Contraste en las páginas PBX (/admin):
+ * - los encabezados de tabla escritos como <th><strong>…</strong></th> (por ejemplo, Informes ›
  *   Configuración de extensiones) tomaban el color de «strong» de Bulma (#363636) en lugar del blanco que el tema
  *   pone a «thead th»: texto gris oscuro sobre el verde del encabezado (1.77:1). Ahora «strong» hereda el color
  *   de la celda.
- * - UI-3: el globo de ayuda «?» (.infohelp span) era #2779AA sobre lila #f4ecfc (4.15:1). Ahora usa el texto y
+ * - el globo de ayuda «?» (.infohelp span) era #2779AA sobre lila #f4ecfc (4.15:1). Ahora usa el texto y
  *   la superficie del tema (--tl-text sobre --tl-surface, opaca) con valores de respaldo legibles sin el tema.
  *
- * - UI-3 (revisión): dentro del globo, los elementos con color propio de Bulma (strong y b #363636, a #485fc7,
+ * - además, dentro del globo, los elementos con color propio de Bulma (strong y b #363636, a #485fc7,
  *   code rojo sobre gris) no seguían al tema: en modo oscuro «strong» quedaba #363636 sobre #121514 (1.52:1, en
  *   Destinos varios). Ahora heredan el color del globo y los enlaces usan --tl-link.
  *
@@ -119,45 +119,45 @@ function decl($block, $prop)
     return preg_match('/(?:^|;)\s*'.preg_quote($prop, '/').'\s*:\s*([^;]+?)\s*(?:;|$)/', $block, $m) === 1 ? $m[1] : null;
 }
 
-/* ---------- UI-2: encabezados de tabla con <strong> ---------- */
+/* ---------- encabezados de tabla con <strong> ---------- */
 $th = rule($css, 'thead th strong');
-check('UI-2: mainstyle.css makes <strong> in table headers inherit the header colour', decl($th, 'color') === 'inherit', trim($th));
-check('UI-2: the header rule changes only the colour', $th !== '' && count(array_filter(array_map('trim', explode(';', $th)))) === 1, trim($th));
-check('UI-2: mainstyle.css does not restyle <strong> outside table headers', preg_match('/(?:^|\}|,)\s*strong\s*[,{]/', $css) === 0);
+check('mainstyle.css makes <strong> in table headers inherit the header colour', decl($th, 'color') === 'inherit', trim($th));
+check('the header rule changes only the colour', $th !== '' && count(array_filter(array_map('trim', explode(';', $th)))) === 1, trim($th));
+check('mainstyle.css does not restyle <strong> outside table headers', preg_match('/(?:^|\}|,)\s*strong\s*[,{]/', $css) === 0);
 $es = file_get_contents("$root/extensionsettings/page.extensionsettings.php");
-check('UI-2: Extension settings still writes its headers as <th><strong>', substr_count($es, '<th') >= 5 && strpos($es, "<th><strong>\".__(\$extset_head).\"</strong></th>") !== false);
-contrast_check('UI-2: table header text', '#FFFFFF', '--tl-primary');
+check('Extension settings still writes its headers as <th><strong>', substr_count($es, '<th') >= 5 && strpos($es, "<th><strong>\".__(\$extset_head).\"</strong></th>") !== false);
+contrast_check('table header text', '#FFFFFF', '--tl-primary');
 
-/* ---------- UI-3: globo de ayuda «?» ---------- */
+/* ---------- globo de ayuda «?» ---------- */
 $help = rule($css, '.infohelp span, a.info span');
 $fg = decl($help, 'color');
 $bg = decl($help, 'background-color');
 $fgFallback = preg_match('/^var\(--tl-text,\s*(#[0-9a-fA-F]{6})\)$/', (string)$fg, $m) === 1 ? $m[1] : null;
 $bgFallback = preg_match('/^var\(--tl-surface,\s*(#[0-9a-fA-F]{6})\)$/', (string)$bg, $m) === 1 ? $m[1] : null;
-check('UI-3: help text uses the theme text colour with a fallback', $fgFallback !== null, (string)$fg);
-check('UI-3: help background uses the opaque theme surface with a fallback', $bgFallback !== null, (string)$bg);
-check('UI-3: fallback colours are legible without the theme (>= 4.5:1)', $fgFallback && $bgFallback && ratio($fgFallback, $bgFallback) >= 4.5,
+check('help text uses the theme text colour with a fallback', $fgFallback !== null, (string)$fg);
+check('help background uses the opaque theme surface with a fallback', $bgFallback !== null, (string)$bg);
+check('fallback colours are legible without the theme (>= 4.5:1)', $fgFallback && $bgFallback && ratio($fgFallback, $bgFallback) >= 4.5,
     $fgFallback && $bgFallback ? sprintf('%s on %s = %.2f:1', $fgFallback, $bgFallback, ratio($fgFallback, $bgFallback)) : '');
-check('UI-3: help bubble has no transparency of its own', $help !== '' && decl($help, 'opacity') === null
+check('help bubble has no transparency of its own', $help !== '' && decl($help, 'opacity') === null
     && preg_match('/rgba|hsla|transparent/i', (string)$bg) === 0, (string)$bg);
-contrast_check('UI-3: help text', '--tl-text', '--tl-surface');
+contrast_check('help text', '--tl-text', '--tl-surface');
 // elementos hijos con color propio (Bulma): heredan el color del globo; los enlaces usan --tl-link
 $kids = rule($css, '.infohelp span *, a.info span *');
-check('UI-3: child elements of the help bubble inherit its colour', decl($kids, 'color') === 'inherit', trim($kids));
-check('UI-3: child elements of the help bubble have no background of their own', decl($kids, 'background-color') === 'transparent', trim($kids));
+check('child elements of the help bubble inherit its colour', decl($kids, 'color') === 'inherit', trim($kids));
+check('child elements of the help bubble have no background of their own', decl($kids, 'background-color') === 'transparent', trim($kids));
 $links = rule($css, '.infohelp span a, a.info span a');
 $lf = preg_match('/^var\(--tl-link,\s*(#[0-9a-fA-F]{6})\)$/', (string)decl($links, 'color'), $m) === 1 ? $m[1] : null;
-check('UI-3: links in the help bubble use the theme link colour with a fallback', $lf !== null, trim($links));
-check('UI-3: link fallback is legible on the bubble fallback (>= 4.5:1)', $lf && $bgFallback && ratio($lf, $bgFallback) >= 4.5);
-check('UI-3: links in the help bubble stay underlined', decl($links, 'text-decoration') === 'underline', trim($links));
-contrast_check('UI-3: link in help', '--tl-link', '--tl-surface');
+check('links in the help bubble use the theme link colour with a fallback', $lf !== null, trim($links));
+check('link fallback is legible on the bubble fallback (>= 4.5:1)', $lf && $bgFallback && ratio($lf, $bgFallback) >= 4.5);
+check('links in the help bubble stay underlined', decl($links, 'text-decoration') === 'underline', trim($links));
+contrast_check('link in help', '--tl-link', '--tl-surface');
 // Bulma pinta strong con #363636: sin la regla de herencia, en modo oscuro quedaría ilegible
-check('UI-3: Bulma strong colour would be illegible on the dark bubble (why the rule exists)', ratio('#363636', $tok['dark']['--tl-surface']) < 4.5);
+check('Bulma strong colour would be illegible on the dark bubble (why the rule exists)', ratio('#363636', $tok['dark']['--tl-surface']) < 4.5);
 
 // comportamiento previo: el globo sigue oculto hasta pasar el ratón, flotando encima del formulario
-check('UI-3: help bubble stays hidden until hovered', decl($help, 'display') === 'none');
-check('UI-3: help bubble still floats above the form', decl($help, 'position') === 'absolute' && decl($help, 'z-index') === '1001');
-check('UI-3: pbxlib.js still shows the bubble on hover', strpos($js, '.animate({ opacity: "show" }, 750);') !== false);
+check('help bubble stays hidden until hovered', decl($help, 'display') === 'none');
+check('help bubble still floats above the form', decl($help, 'position') === 'absolute' && decl($help, 'z-index') === '1001');
+check('pbxlib.js still shows the bubble on hover', strpos($js, '.animate({ opacity: "show" }, 750);') !== false);
 
 echo $fails === 0 ? "RESULT: all passed\n" : "RESULT: $fails failed\n";
 exit($fails === 0 ? 0 : 1);

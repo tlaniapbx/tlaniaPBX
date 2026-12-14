@@ -6,18 +6,18 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Extensiones a granel (recorrido alpha.6, fallas B-001, B-002 y B-005):
+ * Extensiones a granel:
  *
- *  - B-001: un CSV con acción add sin columnas opcionales (por ejemplo ringtimer) llegaba a
+ *  - un CSV con acción add sin columnas opcionales (por ejemplo ringtimer) llegaba a
  *    core_users_add() con ringtimer vacío y MariaDB en modo estricto lo rechazaba
  *    («Incorrect integer value '' for column ringtimer»): pantalla FATAL ERROR con la consulta.
  *    Sin callwaiting ni pinless, core_users_add() además imprimía
- *    «ERROR: this state should not exist» (B-003, lado de quien llama).
- *  - B-002: la carga no validaba el número de extensión ni la contraseña (secret): «71x3» y
+ *    «ERROR: this state should not exist» (lado de quien llama).
+ *  - la carga no validaba el número de extensión ni la contraseña (secret): «71x3» y
  *    «12345» se daban de alta aunque la página de Extensiones los rechaza.
  *  - Si core_users_add() rechazaba la fila, el dispositivo se creaba igual (dispositivo sin
  *    usuario) y la fila se informaba como agregada.
- *  - B-005: mensajes de la carga y textos de la tabla de columnas en inglés.
+ *  - mensajes de la carga y textos de la tabla de columnas en inglés.
  *
  * La prueba ejecuta page.bulkextensions.php real (cada caso en un proceso hijo, porque la
  * página incluye bulkextensions.inc.php) con un CSV subido. Las funciones de core se sustituyen
@@ -109,44 +109,44 @@ if ($case === null) {
 	}
 
 	$r = $results['minimal'];
-	check('B-001: CSV without optional columns does not end in an SQL error', $r['exception'] === null, (string)$r['exception']);
-	check('B-001: the user is created with ring time 0, call waiting enabled and pinless disabled',
+	check('CSV without optional columns does not end in an SQL error', $r['exception'] === null, (string)$r['exception']);
+	check('the user is created with ring time 0, call waiting enabled and pinless disabled',
 		isset($r['users']['7102']) && $r['users']['7102']['ringtimer'] === '0'
 		&& $r['users']['7102']['callwaiting'] === 'enabled' && $r['users']['7102']['pinless'] === 'disabled',
 		json_encode($r['users']));
-	check('B-001: the device is created for the user', isset($r['devices']['7102']), json_encode($r['devices']));
-	check('B-001: the row is reported as added, in Spanish', strpos($r['output'], 'Fila 2: agregada: 7102') !== false, $r['output']);
-	check('B-003 (caller side): no "this state should not exist"', stripos($r['output'], 'state should not exist') === false, $r['output']);
+	check('the device is created for the user', isset($r['devices']['7102']), json_encode($r['devices']));
+	check('the row is reported as added, in Spanish', strpos($r['output'], 'Fila 2: agregada: 7102') !== false, $r['output']);
+	check('no "this state should not exist"', stripos($r['output'], 'state should not exist') === false, $r['output']);
 	check('minimal CSV: no PHP warnings', !$r['problems'], implode("\n  ", $r['problems']));
 
 	$r = $results['empty_optional'];
-	check('B-001: empty ringtimer/callwaiting/pinless cells take the defaults',
+	check('empty ringtimer/callwaiting/pinless cells take the defaults',
 		$r['exception'] === null && isset($r['users']['7104']) && $r['users']['7104']['ringtimer'] === '0'
 		&& $r['users']['7104']['callwaiting'] === 'enabled' && $r['users']['7104']['pinless'] === 'disabled',
 		(string)$r['exception'].' '.json_encode($r['users']));
-	check('B-003 (caller side): empty call waiting/pinless cells do not print the core error',
+	check('empty call waiting/pinless cells do not print the core error',
 		stripos($r['output'], 'state should not exist') === false, $r['output']);
 
 	$r = $results['invalid'];
-	check('B-002: no SQL error with invalid rows', $r['exception'] === null, (string)$r['exception']);
-	check('B-002: extension 71x3 is rejected, nothing created',
+	check('no SQL error with invalid rows', $r['exception'] === null, (string)$r['exception']);
+	check('extension 71x3 is rejected, nothing created',
 		!isset($r['users']['71x3']) && !isset($r['devices']['71x3'])
 		&& strpos($r['output'], 'Fila 2: Extensión «71x3» no válida: use solo dígitos.') !== false,
 		$r['output']);
-	check('B-002: weak secret 12345 is rejected with the Extensions page message',
+	check('weak secret 12345 is rejected with the Extensions page message',
 		!isset($r['users']['7105']) && !isset($r['devices']['7105'])
 		&& strpos($r['output'], 'Fila 3: La contraseña es débil: use al menos seis caracteres, con al menos dos números y dos letras.') !== false,
 		$r['output']);
-	check('B-002: empty secret is rejected with the Extensions page message',
+	check('empty secret is rejected with the Extensions page message',
 		!isset($r['users']['7106']) && !isset($r['devices']['7106'])
 		&& strpos($r['output'], 'Fila 4: Por favor, introduzca una contraseña para este dispositivo') !== false,
 		$r['output']);
-	check('B-002: non-numeric ring time is rejected',
+	check('non-numeric ring time is rejected',
 		!isset($r['users']['7107']) && strpos($r['output'], 'Fila 5: Tiempo de timbre «abc» no válido: use un número de segundos de 0 a 120.') !== false,
 		$r['output']);
-	check('B-002: the valid row in the same file is still added',
+	check('the valid row in the same file is still added',
 		isset($r['users']['7108'], $r['devices']['7108']) && strpos($r['output'], 'Fila 6: agregada: 7108') !== false, $r['output']);
-	check('B-002: the row number is not repeated in the message', strpos($r['output'], 'Fila: ') === false, $r['output']);
+	check('the row number is not repeated in the message', strpos($r['output'], 'Fila: ') === false, $r['output']);
 
 	$r = $results['weak_allowed'];
 	check('previous behavior: with strong secrets disabled a weak secret is accepted',
@@ -172,7 +172,7 @@ if ($case === null) {
 	check('previous behavior: unknown action is reported in Spanish',
 		strpos($r['output'], 'Fila 3: acción no reconocida') !== false, $r['output']);
 
-	/* B-005: textos de la tabla de columnas y mensajes en el catálogo es_ES */
+	/* textos de la tabla de columnas y mensajes en el catálogo es_ES */
 	$po = po_map("$root/bulkextensions/i18n/es_ES/LC_MESSAGES/bulkextensions.po");
 	$amp = po_map("$root/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po");
 	$tr = function ($s) use ($po, $amp) { return isset($po[$s]) && $po[$s] !== '' ? $po[$s] : (isset($amp[$s]) ? $amp[$s] : ''); };
@@ -180,7 +180,7 @@ if ($case === null) {
 		'Text in the format <b>context,exten,priority</b> that is an active dialplan destination on the system',
 		'Row %s: Access denied to extension %s. No action performed.');
 	foreach ($named as $s) {
-		check("B-005: translated: $s", $tr($s) !== '' && $tr($s) !== $s);
+		check("translated: $s", $tr($s) !== '' && $tr($s) !== $s);
 	}
 	$missing = array();
 	$fh = fopen("$root/bulkextensions/table.csv", 'r');
@@ -193,8 +193,8 @@ if ($case === null) {
 		}
 	}
 	fclose($fh);
-	check('B-005: every label and description of the column table has a Spanish translation', !$missing, implode(' | ', $missing));
-	check('B-005: no interpolated msgid in the page', strpos(file_get_contents("$root/bulkextensions/page.bulkextensions.php"), '__("Row $k') === false);
+	check('every label and description of the column table has a Spanish translation', !$missing, implode(' | ', $missing));
+	check('no interpolated msgid in the page', strpos(file_get_contents("$root/bulkextensions/page.bulkextensions.php"), '__("Row $k') === false);
 	$msgfmt = trim((string)shell_exec('command -v msgfmt'));
 	if ($msgfmt === '') {
 		echo "SKIP: msgfmt not installed\n";

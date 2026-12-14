@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Recorrido alpha.6, revisión transversal T6-01: un usuario web de un grupo sin permisos de la PBX
+ * Un usuario web de un grupo sin permisos de la PBX
  * (Operator, Extensión) abría /admin/config.php sin display y veía «Estado del sistema de TlaniaPBX».
  * El puente de sesión de Tlania arma $_SESSION['AMP_user'] solo con las secciones que el grupo tiene,
  * pero el tablero se declara access="all" y config.php lo servía a cualquier sesión.

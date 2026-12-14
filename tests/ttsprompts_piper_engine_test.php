@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Mensajes de voz sintetizada (ttsprompts), motor Piper sin shell (tts-piper S2, S4, S5, S6, S8), con un Piper
+ * Mensajes de voz sintetizada (ttsprompts), motor Piper sin shell, con un Piper
  * falso que registra su argv y su entrada estándar:
  *  - argv es exactamente [-m, <directorio de voces>/<voz>.onnx, -f, <wav temporal>]; nada sale del texto;
  *  - el texto llega por la entrada estándar idéntico byte a byte al texto normalizado (más un salto de línea final);

@@ -36,7 +36,7 @@ Both macros take identical arguments:
 so the wrapper is a drop-in rename.
 
 Upstream: https://github.com/asterisk/dahdi-linux/commit/276c914ea7d58bc2c19478f17835ed833e8f66d4
-Backported-by: Gentle AI <dev@tlaniapbx.com>
+Backported-by: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 ---
 --- a/include/dahdi/kernel.h
 +++ b/include/dahdi/kernel.h
