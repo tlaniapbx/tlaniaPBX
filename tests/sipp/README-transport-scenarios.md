@@ -3,9 +3,9 @@
 `transport_scenarios.sh` cubre el transporte y la seguridad de PJSIP
 (TLS, SRTP, WebRTC) y la seguridad de AMI con tráfico real contra el proyecto compose
 dedicado `tlania-runtime` (`docker/tests/runtime-compose.yaml`): Asterisk 24,
-solo PJSIP, PHP 8.5, Debian 13.
+solo PJSIP, PHP 8.4, Debian 13.
 
-Resultado de referencia: **27 PASS / 3 FAIL / 2 INFO**, idempotente (dos
+Resultado de referencia (última medición registrada; repítala en su entorno): **27 PASS / 3 FAIL / 2 INFO**, idempotente (dos
 ejecuciones seguidas dan el mismo resultado). Los 3 FAIL son defectos del
 producto (ver abajo); los INFO son funciones que el producto no soporta o que
 sipp no puede comprobar.
