@@ -1,108 +1,106 @@
-SQLite3 support
----------------
+Soporte de SQLite3
+------------------
 
-If you are reading this, you should be aware that the support for sqlite3 is not 
-perfect at the writing of this document. Many things are garanteed not to work, and 
-patches are more then welcome.
+Si está leyendo esto, debe saber que, al momento de escribir este documento, el soporte de
+sqlite3 no es perfecto. Muchas cosas, con seguridad, no funcionan, y los parches son más que
+bienvenidos.
 
-This document speaks about SQLite3 on Debian Etch (version 3.3.8 or above), and not other versions. 
-SQLite2 is deprecated, since it contains a lot of unsupported syntax (or does not support some mysql 
-extensions widly used)
+Este documento trata de SQLite3 en Debian Etch (versión 3.3.8 o superior), y no de otras
+versiones. SQLite2 es obsoleto, porque contiene mucha sintaxis no soportada (o no soporta algunas
+extensiones de mysql muy usadas).
 
 
-1) Creating the initial tables
-------------------------------
-The first step will be creating a default "database" for tlaniapbx to use. We cannot use the 
-standard newinstall.sql file, because of these reasons:
+1) Creación de las tablas iniciales
+-----------------------------------
+El primer paso es crear una «base de datos» predeterminada para que tlaniapbx la use. No se puede
+usar el archivo estándar newinstall.sql, por estas razones:
 
-a) Syntax for auto_increment is (for example)
+a) La sintaxis de auto_increment es (por ejemplo)
 	  `id` integer NOT NULL PRIMARY KEY AUTOINCREMENT
-   ALL OTHER FORMS WILL NOT WORK. Note that this code is supported
-   by php5, but php4 does not like AUTOINCREMENT since it uses AUTO_INCREMENT.
-   Look at the install.php of the TlaniaPBX modules to see a work-around.
-b) Only  one primary key per table is supported
-c) ALTER is not supported (really? I am not sure)
-d) SUBSTRING is not supported
-e) enums are not supported
+   NINGUNA OTRA FORMA FUNCIONA. Tenga en cuenta que php5 admite este código,
+   pero a php4 no le gusta AUTOINCREMENT, ya que usa AUTO_INCREMENT.
+   Revise el install.php de los módulos de TlaniaPBX para ver cómo se resuelve.
+b) Solo se admite una llave primaria por tabla
+c) ALTER no está soportado (¿de verdad? no estoy seguro)
+d) SUBSTRING no está soportado
+e) Los enums no están soportados
 
-There is a special sql file for sqlite3, which should be identical to the 
-standard file for mysql, execept of this changes:
+Hay un archivo sql especial para sqlite3, que debería ser idéntico al archivo estándar para
+mysql, salvo por estos cambios:
 
-1) some tables use string instead of enums
-2) all integers are "int"
-3) strings are "varchar" and not other types
+1) algunas tablas usan cadenas en lugar de enums
+2) todos los enteros son "int"
+3) las cadenas son "varchar" y no otros tipos
 
 
-To create the initial DB run this command:
+Para crear la base de datos inicial, ejecute este comando:
 	cat newinstall.sqlite.sql | sqlite3 /var/lib/asterisk/tlaniapbx.db
 
 
-2) Configuring tlaniapbx to use sqlite3 instead of mysql
-------------------------------------------------------
-You will need to add 2 new entries in /etc/amportal.conf:
+2) Configurar tlaniapbx para usar sqlite3 en lugar de mysql
+-----------------------------------------------------------
+Debe agregar 2 entradas nuevas en /etc/amportal.conf:
 
 	AMPDBENGINE=sqlite3
 	AMPDBFILE=/var/lib/asterisk/tlaniapbx.db
 
-These new entries, will cause the following entries to be obsolete (you can safely remove them from amportal.conf/tlaniapbx.conf):
+Con estas entradas nuevas, las siguientes quedan obsoletas (puede quitarlas sin riesgo de amportal.conf/tlaniapbx.conf):
 	AMPDBHOST
 	AMPDBUSER
 	AMPDBPASS
-	
-That's it. Be sure that apache (or whatever web server you are using) has
-write access to the sqlite3 databse file. Usually, these commands will be enough:
+
+Eso es todo. Asegúrese de que apache (o el servidor web que use) tenga acceso de escritura
+al archivo de la base de datos de sqlite3. Normalmente bastan estos comandos:
 
 	chown www-data.www-data /var/lib/asterisk/tlaniapbx.db
 	chmod g+rw /var/lib/tlaniapbx/tlaniapbx.db
 
-You also must confirm that the web server has write access to the library
-as well:
+También debe confirmar que el servidor web tenga acceso de escritura al directorio:
 	chown www-data.www-data /var/lib/asterisk/
 	chmod g+rw /var/lib/asterisk/
 
-(Trixbox generally uses "asterisk" as the user for apache, so no special work is needed
-but this is will documented here)
-	
-That's it. 
+(Trixbox normalmente usa "asterisk" como usuario de apache, así que no hace falta nada
+especial, pero aquí queda documentado)
+
+Eso es todo.
 
 
-3) Moving back from sqlite3 back to mysql
------------------------------------------
-I will not discuss here about importing and exporting the data, since this should
-be pretty trivial. 
+3) Volver de sqlite3 a mysql
+----------------------------
+Aquí no se explica cómo importar y exportar los datos, ya que debería ser bastante
+sencillo.
 
-You need to set AMPDBENGINE=mysql (or remark that line, as the default is to use 
-mysql as on AMP). Do not forget to set the variables to define the connection:
+Debe poner AMPDBENGINE=mysql (o comentar esa línea, ya que lo predeterminado es usar
+mysql, como en AMP). No olvide definir las variables de la conexión:
 	AMPDBHOST
 	AMPDBUSER
 	AMPDBPASS
 
-	
-4) Behind the scenes
---------------------
-If you are not interested about how this work is been done, you may ignore the rest 
-of this document.
 
-One of the most important changes, is found in amp_conf/htdocs/admin/common/db_connect.php, were
-the creation of the database handle is created. If you are adding support for new connections
-this should be the first please to start coding.
+4) Detrás de escena
+-------------------
+Si no le interesa cómo se hizo este trabajo, puede ignorar el resto de este documento.
 
-There are some queries which use unsupported features as well. Some can be found at 
-amp_conf/htdocs/admin/modules/core/functions.inc.php, core_trunks_list(). Special cases
-have been made, and the code has been fixed in PHP (istead of SQL)
+Uno de los cambios más importantes está en amp_conf/htdocs/admin/common/db_connect.php, donde
+se crea el manejador de la base de datos. Si va a agregar soporte para conexiones nuevas, ese es
+el primer lugar donde empezar a programar.
+
+También hay consultas que usan funciones no soportadas. Algunas están en
+amp_conf/htdocs/admin/modules/core/functions.inc.php, core_trunks_list(). Se crearon casos
+especiales y el código se corrigió en PHP (en lugar de SQL).
 
 
-5) TODO
--------
-a) as always, test, test, test....
+5) Pendientes
+-------------
+a) como siempre: probar, probar, probar...
 
-6) Contact
-----------
-If you have more questions, feel free to contact me, or post a message on the amportal-devel 
-mailing list.
+6) Contacto
+-----------
+Si tiene más preguntas, no dude en contactarme o en publicar un mensaje en la lista de correo
+amportal-devel.
 
 	amportal-devel@lists.sourceforge.net
 	diego.iastrubni@xorcom.com
-	
-	
-Diego 
+
+
+Diego

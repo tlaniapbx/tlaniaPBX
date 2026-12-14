@@ -1,6 +1,6 @@
 # MIGRATION_GUIDE — actualización y migración
 
-Procedimientos para actualizar una instalación de tlaniaPBX y para migrar desde una instalación heredada (FreePBX 2.x, o un servidor basado en Issabel o en Tlania sobre EL8). Para instalar Tlania desde cero, use el manual de [tlania-docs](https://github.com/tlaniapbx/tlania-docs).
+Procedimientos para actualizar una instalación de tlaniaPBX y para migrar desde una instalación heredada (FreePBX 2.x o Issabel 5). Para instalar Tlania desde cero, use el manual de [tlania-docs](https://github.com/tlaniapbx/tlania-docs).
 
 ## 1. Actualización sobre instalación existente
 
