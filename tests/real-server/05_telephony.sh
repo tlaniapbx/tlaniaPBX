@@ -79,7 +79,7 @@ if want followme; then start; uas_stop 7905; ast "pjsip qualify 7905" >/dev/null
   check "FOLLOW-ME 7905 (GUI, 7905 offline) → ringallv2 7905-7903 → 7903 answers" "$([ $rc = 0 ] && logslice $LOG0 | grep -q 'Local/FMGL-7903@from-internal' && logslice $LOG0 | grep -qE 'PJSIP/7903-[0-9a-f]+ answered' && echo 0 || echo 1)" "rc=$rc $(logslice $LOG0 | grep -E 'Dial\(' | head -2 | cut -c60-200 | tr '\n' ' ')"; fi
 if want followme; then start; M3=$(msgmark 7903); rc=$(ucall 7901 7911 gen_hold4.xml)
   a3=$(msgslice 7903 $M3 | grep -ciF 'Alert-Info: <http://127.0.0.1/guitest>;info=guitest-fm')
-  check "RINGGROUP 7911 → follow-me 7905 → 7903: Alert-Info inherited through Local FMPR/FMGL (TD-30)" "$([ $rc = 0 ] && [ "$a3" -ge 1 ] && logslice $LOG0 | grep -q 'Local/FM' && echo 0 || echo 1)" "rc=$rc 7903=$a3 $(logslice $LOG0 | grep -m1 -o 'Local/FM[^ ,\"]*')"; fi
+  check "RINGGROUP 7911 → follow-me 7905 → 7903: Alert-Info inherited through Local FMPR/FMGL" "$([ $rc = 0 ] && [ "$a3" -ge 1 ] && logslice $LOG0 | grep -q 'Local/FM' && echo 0 || echo 1)" "rc=$rc 7903=$a3 $(logslice $LOG0 | grep -m1 -o 'Local/FM[^ ,\"]*')"; fi
 if want cf; then start; ucall 7902 '*727903' gen_fc.xml >/dev/null; cf=$(ast "database get CF 7902" | sed -n 's/^Value: //p')
   start; rc=$(ucall 7901 7902 gen_hold4.xml); ok=$(logslice $LOG0 | grep -qE 'PJSIP/7903-[0-9a-f]+ answered' && echo y)
   start; ucall 7902 '*73' gen_fc.xml >/dev/null; cf2=$(ast "database get CF 7902" | sed -n 's/^Value: //p')

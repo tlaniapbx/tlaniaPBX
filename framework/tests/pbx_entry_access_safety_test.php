@@ -35,7 +35,7 @@
  *      siguen igual;
  *  (d) sin cambios: un usuario con algunas secciones ve las suyas y recibe «sin acceso» en las demás.
  *
- * Uso: php framework/tests/transversales_pbx_entry_access_safety_test.php   (exit 1 ante cualquier FAIL)
+ * Uso: php framework/tests/pbx_entry_access_safety_test.php   (exit 1 ante cualquier FAIL)
  */
 error_reporting(-1);
 $repo = dirname(__DIR__, 2);
@@ -47,7 +47,7 @@ function check($name, $ok, $detail = '') {
     if (!$ok) $fails++;
 }
 
-$tmp = sys_get_temp_dir().'/transversales_pbx_entry_'.getmypid().'_'.mt_rand();
+$tmp = sys_get_temp_dir().'/tlania_pbx_entry_'.getmypid().'_'.mt_rand();
 mkdir($tmp.'/web/modules/dashboard', 0700, true);
 mkdir($tmp.'/web/modules/core', 0700, true);
 file_put_contents($tmp.'/web/modules/dashboard/page.index.php', "<?php echo \"PAGE:dashboard\\n\";\n");
@@ -91,10 +91,10 @@ file_put_contents($tmp.'/driver.php', <<<'PHP'
 <?php
 error_reporting(E_ALL);
 set_error_handler(function ($no, $str, $file, $line) { echo "PHPERR: $str @ ".basename($file).":$line\n"; return true; });
-$sc = json_decode(getenv('TRANSVERSALES_SCENARIO'), true);
+$sc = json_decode(getenv('PBX_ENTRY_SCENARIO'), true);
 $_GET = $_REQUEST = $sc['request'];
 $_SESSION = array();
-require_once getenv('TRANSVERSALES_ADMIN').'/libraries/ampuser.class.php';
+require_once getenv('PBX_ENTRY_ADMIN').'/libraries/ampuser.class.php';
 if ($sc['sections'] !== null) {
     $u = (new ReflectionClass('ampuser'))->newInstanceWithoutConstructor();
     $u->username = 'admin';
@@ -102,7 +102,7 @@ if ($sc['sections'] !== null) {
     $_SESSION['AMP_user'] = $u;
 }
 register_shutdown_function(function () { echo "CODE:".(int)http_response_code()."\n"; });
-require getenv('TRANSVERSALES_ADMIN').'/config.php';
+require getenv('PBX_ENTRY_ADMIN').'/config.php';
 PHP
 );
 
@@ -110,8 +110,8 @@ function run_config($sections, array $request) {
     global $tmp, $admin;
     $request['quietmode'] = '1';
     $env = array(
-        'TRANSVERSALES_SCENARIO' => json_encode(array('sections' => $sections, 'request' => $request)),
-        'TRANSVERSALES_ADMIN' => $admin,
+        'PBX_ENTRY_SCENARIO' => json_encode(array('sections' => $sections, 'request' => $request)),
+        'PBX_ENTRY_ADMIN' => $admin,
         'TLANIAPBX_CONF' => $tmp.'/tlaniapbx.conf',
         'PATH' => getenv('PATH'),
     );

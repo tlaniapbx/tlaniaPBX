@@ -141,7 +141,7 @@ check "no md5 map: a destination that differs from the shipped one is kept (.ipb
   $(ls -a "$w/etc")"
 
 # instalación nueva sobre las configuraciones de ejemplo que el paquete de Asterisk dejó en
-# /etc/asterisk: los archivos propios de TlaniaPBX las reemplazan (T23v verificador B1)
+# /etc/asterisk: los archivos propios de TlaniaPBX las reemplazan
 w="$tmp/freshsamples"; mkdir -p "$w/etc"; mk_src "$w" v1
 printf '[general]\nenabled = no\n' > "$w/etc/manager.conf"
 printf '[modules]\nautoload=yes\n' > "$w/etc/res_mysql.conf"

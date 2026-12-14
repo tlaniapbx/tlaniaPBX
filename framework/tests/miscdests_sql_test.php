@@ -6,8 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Prueba de regresión de inyección SQL para miscdests (hallada por la revisión de la
- * prueba CRUD web del 2026-11-16): miscdests_get/del/update interpolaban $id, que proviene
+ * Prueba de regresión de inyección SQL para miscdests: miscdests_get/del/update interpolaban $id, que proviene
  * del extdisplay de la petición, directamente en el SQL.
  *
  * Uso: php -d error_reporting=-1 framework/tests/miscdests_sql_test.php

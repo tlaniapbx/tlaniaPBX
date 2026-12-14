@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Fallas de la revisión de interfaz del 2026-12-04 en las páginas PBX (/admin):
+ * Fallas de interfaz en las páginas PBX (/admin):
  * - CID Superfecta salía en inglés: sus plantillas llamaban a _() y dgettext() de la extensión
  *   gettext de PHP (dependen del locale del sistema) en lugar de __() y _dgettext() de la PBX.
  * - el pie (#footer, posición absoluta) no fijaba «left» y quedaba 10 px a la derecha del marco.

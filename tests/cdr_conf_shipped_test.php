@@ -38,7 +38,7 @@ check('cdr.conf has no other section', is_array($conf) && array_keys($conf) === 
 
 // 2. Actualización: install_config_overwrite() sin registro previo del archivo (lo creó retrieve_conf)
 require_once "$repo/framework/libtlaniapbx.install.php";
-$tmp = sys_get_temp_dir().'/tlania-llamadas-cdr-'.getmypid();
+$tmp = sys_get_temp_dir().'/tlania-cdr-conf-'.getmypid();
 mkdir($tmp, 0700, true);
 register_shutdown_function(function () use ($tmp) {
 	foreach (glob("$tmp/*") as $f) unlink($f);

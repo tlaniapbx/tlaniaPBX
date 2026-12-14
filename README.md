@@ -143,7 +143,7 @@ Tlania numera sus versiones con [Versionado Semántico](https://semver.org/lang/
 - **1.0.0** será la primera versión estable, recomendada para producción.
 
 En los paquetes del sistema la etapa se escribe con tilde, como manda Debian
-(`0.1.0~alpha2`), para que la versión estable `0.1.0` siempre se instale como actualización.
+(`0.1.0~beta2`), para que la versión estable `0.1.0` siempre se instale como actualización.
 
 ## Basado en Issabel 5
 

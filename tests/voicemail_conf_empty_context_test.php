@@ -24,7 +24,7 @@ function check($name, $ok, $detail = '') {
 $repo = dirname(__DIR__);
 require "$repo/framework/amp_conf/htdocs/admin/libraries/voicemail.function.php";
 
-$tmp = sys_get_temp_dir().'/tlania-llamadas-vm-'.getmypid();
+$tmp = sys_get_temp_dir().'/tlania-voicemail-conf-'.getmypid();
 mkdir($tmp, 0700, true);
 register_shutdown_function(function () use ($tmp) {
 	foreach (glob("$tmp/*") as $f) unlink($f);

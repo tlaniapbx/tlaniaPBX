@@ -299,7 +299,7 @@ check "ipbx_chown_r: a missing directory is skipped with a warning, no chown" $?
 ! grep -vE '^[[:space:]]*#' "$engine" | grep -E 'chown[^|]*-[A-Za-z]*[LH]' | grep -q .
 check "engine: no chown -L/-H (no symlink traversal)" $?
 
-# --- amp_mkdir, voicemail.conf y el directorio de módulos (T21v verificador P1-P3) -----
+# --- amp_mkdir, voicemail.conf y el directorio de módulos -----
 inj_dir=$(mktemp -d)
 php -r '
 	$runas_uid = "nobody"; $runas_gid = "nobody";

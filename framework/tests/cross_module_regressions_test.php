@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /*
- * Lote de correcciones diferidas (2026-11-16):
+ * Correcciones en varios módulos:
  *  - cidlookup y dynroute devolvían la contraseña MySQL almacenada en el formulario
  *    de edición; ahora el campo queda vacío y un envío en blanco conserva el valor almacenado.
  *  - core: una variable de la tabla globals nunca prevalecía sobre el valor por defecto de
@@ -18,7 +18,7 @@
  *  - dos archivos .po no tenían cabecera (msgfmt: falla la conversión de charset).
  *
  * Cada caso se ejecuta en su propio proceso PHP (los stubs difieren por módulo).
- * Uso: php -d error_reporting=-1 framework/tests/deferred_batch_test.php
+ * Uso: php -d error_reporting=-1 framework/tests/cross_module_regressions_test.php
  * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 error_reporting(E_ALL);
