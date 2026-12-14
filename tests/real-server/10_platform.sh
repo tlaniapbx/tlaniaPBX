@@ -6,10 +6,9 @@
 # Salud de la plataforma tras la ejecución: ninguna unidad de systemd fallida, ninguna denegación nueva de control de acceso
 # obligatorio desde la marca de inicio de la etapa 00 y los directorios del sistema siguen siendo de root. Solo necesita
 # la plataforma, no Tlania; nunca pasa si falta evidencia.
-#   EL:     SELinux en modo enforcing; denegaciones AVC/USER_AVC en /var/log/audit/audit.log.
-#   Debian: AppArmor habilitado (el AppArmor estándar de Debian, tal como se distribuye); registros apparmor="DENIED" en el
-#           journal del kernel y, cuando auditd está instalado (entonces recibe los registros de auditoría del kernel en
-#           lugar del log del kernel), en /var/log/audit/audit.log. Agrupados por perfil y operación.
+#   AppArmor habilitado (el AppArmor estándar de Debian, tal como se distribuye); registros apparmor="DENIED" en el
+#   journal del kernel y, cuando auditd está instalado (entonces recibe los registros de auditoría del kernel en
+#   lugar del log del kernel), en /var/log/audit/audit.log. Agrupados por perfil y operación.
 . ./lib.sh
 S=$(cat "$T45/start" 2>/dev/null)
 case $S in ''|*[!0-9]*) fail "no start mark ($T45/start): run stage 00 first"; summary; exit;; esac
@@ -23,13 +22,6 @@ echo "systemctl --failed: ${f:-0 units}; is-system-running: ${st:-unknown}"
 check "systemd: 0 failed units, system running" "$([ -z "$f" ] && [ "$st" = running ] && echo 0 || echo 1)" "failed: ${f:-none}; state '${st:-unknown}'"
 : > "$W/mac.txt"
 case $OS in
-el)
-  m=$(getenforce 2>/dev/null); check "SELinux enforcing" "$([ "$m" = Enforcing ] && echo 0 || echo 1)" "getenforce: '${m:-unavailable}'"
-  if [ -r /var/log/audit/audit.log ]; then
-    audit_since | grep -E 'type=(AVC|USER_AVC)' | grep denied \
-      | grep -oE 'scontext=[^ ]+ tcontext=[^ ]+ tclass=[^ ]+' | sed -E 's/:s0(-s0:c0\.c1023)?//g' | sort | uniq -c > "$W/mac.txt"
-    n=$(awk '{n+=$1} END {print n+0}' "$W/mac.txt"); check "SELinux: 0 new AVC denials since stage 00" "$([ "$n" = 0 ] && echo 0 || echo 1)" "$n denials"
-  else fail "SELinux: /var/log/audit/audit.log not readable, AVC denials cannot be counted"; fi ;;
 debian)
   ctr=$(systemd-detect-virt -c 2>/dev/null); [ "$ctr" = none ] && ctr=""
   if [ "$(cat /sys/module/apparmor/parameters/enabled 2>/dev/null)" = Y ]; then

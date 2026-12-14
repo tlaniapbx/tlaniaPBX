@@ -23,5 +23,5 @@ check "CEL events for linkedid $lid" "$(echo "$cel" | grep -q CHAN_START && echo
 f=$(find /var/spool/asterisk/monitor -name "$rf" -newermt "$T0" 2>/dev/null | head -1)
 sz=$(stat -c %s "$f" 2>/dev/null || echo 0)
 check "RECORDING (GUI 'record internal always' on 7901): $rf ${sz}B, MixMonitor in log" "$([ -n "$rf" ] && [ "$sz" -gt 2000 ] && logslice $LOG0 | grep -q "MixMonitor" && echo 0 || echo 1)" "rf='$rf' file='$f' size=$sz"
-ls -la "$f" 2>/dev/null; [ "$OS" = el ] && ls -Z "$f" 2>/dev/null | awk '{print $1}'   # SELinux label: EL only
+ls -la "$f" 2>/dev/null
 summary

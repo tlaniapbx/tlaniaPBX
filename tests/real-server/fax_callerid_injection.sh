@@ -16,13 +16,13 @@ SPOOL=/var/spool/asterisk/tmp
 CUSTOM=/etc/asterisk/extensions_custom.conf
 W=$(mktemp -d)
 # registro de correo de la plataforma: file.mail_log de la capa de plataforma de Tlania si está
-# instalada; si no, Debian (rsyslog) escribe mail.log y EL escribe maillog
+# instalada; si no, Debian (rsyslog) escribe mail.log
 if [ -r /usr/share/tlania/platform.sh ]; then
     # shellcheck source=/dev/null
     . /usr/share/tlania/platform.sh
     MAILLOG=$(platform_get file.mail_log) || exit 2
 else
-    MAILLOG=/var/log/maillog; [ -f /etc/debian_version ] && MAILLOG=/var/log/mail.log
+    MAILLOG=/var/log/mail.log
 fi
 MA="runuser -u asterisk -- $BIN/module_admin"
 MYSQL_PWD=$(sed -n 's/^[[:space:]]*mysqlrootpwd[[:space:]]*=[[:space:]]*//p' /etc/tlania.conf | head -1); export MYSQL_PWD

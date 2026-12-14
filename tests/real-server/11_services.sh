@@ -453,8 +453,7 @@ s_rec() {
   local f=/var/lib/asterisk/sounds/custom/guitest_t6rec.wav
   expect "recordings: file in sounds/custom" test -s $f
   ls -lZ $f 2>/dev/null | sed 's/^/  /'
-  if [ "$OS" = el ]; then expect "recordings: SELinux type is asterisk-readable (not tmp_t/user_tmp_t/httpd_tmp_t)" sh -c "ls -Z $f | grep -vqE 'tmp_t'"
-  else expect "recordings: file readable by the asterisk user (no SELinux on $OS)" runuser -u asterisk -- test -r $f; fi
+  expect "recordings: file readable by the asterisk user (no SELinux on $OS)" runuser -u asterisk -- test -r $f
   m=$(logmark)
   ast "channel originate Local/musiconhold@app-blackhole application Playback custom/guitest_t6rec" >/dev/null; sleep 4
   logslice $m | grep -E "guitest_t6rec|Playback" | head -3 | cut -c1-200 | sed 's/^/  ast: /'

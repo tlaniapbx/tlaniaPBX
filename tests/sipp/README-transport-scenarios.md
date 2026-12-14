@@ -3,7 +3,7 @@
 `transport_scenarios.sh` cubre el transporte y la seguridad de PJSIP
 (TLS, SRTP, WebRTC) y la seguridad de AMI con tráfico real contra el proyecto compose
 dedicado `tlania-runtime` (`docker/tests/runtime-compose.yaml`): Asterisk 24,
-solo PJSIP, PHP 8.5, AlmaLinux 10.
+solo PJSIP, PHP 8.5, Debian 13.
 
 Resultado de referencia: **27 PASS / 3 FAIL / 2 INFO**, idempotente (dos
 ejecuciones seguidas dan el mismo resultado). Los 3 FAIL son defectos del
@@ -52,8 +52,8 @@ sipp no puede comprobar.
    asume `tlsv1_2` (`sipsettings/page.pjsipsettings.php:18,161`) pero hasta que
    alguien pulsa Submit el generador no emite `method=`
    (`core/functions.inc.php:490`) y pjproject usa su método por defecto, que
-   OpenSSL 3 con las crypto-policies de AlmaLinux 10 rechaza: `SSL routines::no
-   protocols available` en `full` y ningún cliente completa el handshake.
+   OpenSSL 3 puede rechazar: `SSL routines::no protocols available` en `full`
+   y ningún cliente completa el handshake.
    Arreglo: sembrar `method=tlsv1_2` en la instalación o emitir
    `method=tlsv1_2` en el generador cuando no hay fila.
 3. **php-asmanager con Asterisk parado (A4c)** — en
