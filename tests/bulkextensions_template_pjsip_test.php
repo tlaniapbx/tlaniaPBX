@@ -13,7 +13,7 @@
  * fuerte, creaba el usuario sin dispositivo.
  *
  * La prueba carga la plantilla real con page.bulkextensions.php real, usando el arnés de
- * tests/granel_bulkextensions_test.php (proceso hijo con dobles de core que, como core_devices_add()
+ * tests/bulkextensions_csv_test.php (proceso hijo con dobles de core que, como core_devices_add()
  * sin chan_sip, rechazan los dispositivos SIP nuevos) y comprueba:
  *  - las filas de ejemplo de 999999 no se rechazan y piden un dispositivo PJSIP marcado como PJSIP/999999;
  *  - ninguna fila de la plantilla usa tech=sip y la tabla de columnas ofrece pjsip;
@@ -27,7 +27,7 @@ function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : '
 
 $template = "$root/bulkextensions/template.csv";
 $cmd = 'BULK_ROOT='.escapeshellarg($root).' BULK_CSV='.escapeshellarg($template).' BULK_STRONG=1 '
-	.escapeshellarg(PHP_BINARY).' '.escapeshellarg("$root/tests/granel_bulkextensions_test.php").' template 2>&1';
+	.escapeshellarg(PHP_BINARY).' '.escapeshellarg("$root/tests/bulkextensions_csv_test.php").' template 2>&1';
 $out = (string)shell_exec($cmd);
 $p = strrpos($out, "\nRESULT:");
 $r = $p === false ? null : json_decode(substr($out, $p + 8), true);

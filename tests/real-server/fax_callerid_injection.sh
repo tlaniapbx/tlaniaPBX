@@ -6,8 +6,8 @@
 # Verificación en vivo del módulo fax: un fax real (SendFAX -> ReceiveFAX sobre canales Local) cuyo
 # caller-ID lleva sintaxis de shell debe llegar a fax2mail.php sin ejecutarla.
 # Temporal: instala el módulo fax de tlaniaPBX desde el árbol del repo, habilita fax
-# para 7902 y añade [td17-src] a extensions_custom.conf; todo se deshace al salir.
-# Uso (root): td17_fax.sh <ruta-al-árbol-de-tlaniaPBX>
+# para 7902 y añade [faxinj-src] a extensions_custom.conf; todo se deshace al salir.
+# Uso (root): fax_callerid_injection.sh <ruta-al-árbol-de-tlaniaPBX>
 set -u
 TREE=$1
 MODDIR=/var/www/html/admin/modules/fax
@@ -40,7 +40,7 @@ cleanup() {
     fi
     [ -z "$had_bin" ] && rm -f $BIN/fax2mail.php
     $MA reload >/dev/null 2>&1
-    rm -f $SPOOL/td17.tif $SPOOL/td17_a $SPOOL/td17_b
+    rm -f $SPOOL/faxinj.tif $SPOOL/faxinj_a $SPOOL/faxinj_b
     rm -rf $W
 }
 trap cleanup EXIT
@@ -58,23 +58,23 @@ asterisk -rx "dialplan show h@ext-fax" > $W/h.txt
 check "ext-fax h: System() gets the caller-id through FILTER()" "$(grep -q 'fax2mail.php' $W/h.txt && grep -q 'FILTER(' $W/h.txt && echo 0 || echo 1)" "$(grep -m1 System $W/h.txt | cut -c1-160)"
 
 # 2. una página de fax real (TIFF G3, 204x196 dpi, 1728 px de ancho)
-printf '%%!PS\n/Helvetica findfont 48 scalefont setfont 100 1500 moveto (Tlania TD-17 fax test) show showpage\n' > $W/page.ps
-gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=tiffg3 -r204x196 -g1728x2156 -sOutputFile=$SPOOL/td17.tif $W/page.ps
-chown asterisk:asterisk $SPOOL/td17.tif
-check "test page generated" "$([ -s $SPOOL/td17.tif ] && echo 0 || echo 1)" ""
+printf '%%!PS\n/Helvetica findfont 48 scalefont setfont 100 1500 moveto (Tlania fax test) show showpage\n' > $W/page.ps
+gs -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=tiffg3 -r204x196 -g1728x2156 -sOutputFile=$SPOOL/faxinj.tif $W/page.ps
+chown asterisk:asterisk $SPOOL/faxinj.tif
+check "test page generated" "$([ -s $SPOOL/faxinj.tif ] && echo 0 || echo 1)" ""
 
 # 3. el llamante hostil: sintaxis de shell en el nombre y el número
 cat >> $CUSTOM <<'EOF'
 
-[td17-src]
-exten => s,1,Set(CALLERID(name)=x$(touch /var/spool/asterisk/tmp/td17_a)y)
- same => n,Set(CALLERID(num)=`touch /var/spool/asterisk/tmp/td17_b`)
- same => n,Set(__FROM_DID=td17)
+[faxinj-src]
+exten => s,1,Set(CALLERID(name)=x$(touch /var/spool/asterisk/tmp/faxinj_a)y)
+ same => n,Set(CALLERID(num)=`touch /var/spool/asterisk/tmp/faxinj_b`)
+ same => n,Set(__FROM_DID=faxinj)
  same => n,Dial(Local/7902@ext-fax/n)
 EOF
 asterisk -rx "dialplan reload" >/dev/null
 L0=$(wc -l < /var/log/asterisk/full); M0=$(wc -l < $MAILLOG)
-asterisk -rx "channel originate Local/s@td17-src/n application SendFAX $SPOOL/td17.tif" >/dev/null
+asterisk -rx "channel originate Local/s@faxinj-src/n application SendFAX $SPOOL/faxinj.tif" >/dev/null
 for _ in $(seq 1 90); do
     tail -n +$((L0+1)) /var/log/asterisk/full | grep -q 'fax2mail.php' && break
     sleep 2
@@ -87,6 +87,6 @@ sysline=$(grep -m1 'System(.*fax2mail.php' $W/full.txt)
 check "fax2mail.php ran from System()" "$([ -n "$sysline" ] && echo 0 || echo 1)" ""
 echo "  System(): $(echo "$sysline" | grep -o -- "--callerid '[^']*'")"
 check "the caller-id reached the shell quoted, without \$ or backticks" "$(echo "$sysline" | grep -o -- "--callerid '[^']*'" | grep -q '[$`]' && echo 1 || echo 0)" "$sysline"
-check "no command from the caller-id ran (td17_a, td17_b absent)" "$([ ! -e $SPOOL/td17_a ] && [ ! -e $SPOOL/td17_b ] && echo 0 || echo 1)" "$(ls $SPOOL/td17_* 2>/dev/null)"
+check "no command from the caller-id ran (faxinj_a, faxinj_b absent)" "$([ ! -e $SPOOL/faxinj_a ] && [ ! -e $SPOOL/faxinj_b ] && echo 0 || echo 1)" "$(ls $SPOOL/faxinj_* 2>/dev/null)"
 check "the fax email was sent to root@localhost" "$(grep -q 'to=<root@localhost>.*status=sent' $W/mail.txt && echo 0 || echo 1)" "$(grep -m2 'to=<' $W/mail.txt | cut -c1-160)"
 echo "RESUMEN PASS=$pass FAIL=$fail"

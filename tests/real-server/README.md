@@ -72,7 +72,7 @@ Orden de la batería (el predeterminado de `vm.sh`): `setup 00 01 02 03 04 05 06
 | 09 | Limpieza: detiene todos los SIPp de la batería (`sipp_stop_all`, también los UAS de `uas_start`, que corren desde `t45/w` con `-timeout 1200s`), borra todo lo GUITEST por la GUI y verifica que no quede nada |
 
 **Prueba de fax, aparte:** `install_amp` instala hoy el módulo `fax`; el paso de instalación del script es un
-rodeo de cuando no lo instalaba. `fax_td17.sh <árbol tlaniaPBX>`
+rodeo de cuando no lo instalaba. `fax_callerid_injection.sh <árbol tlaniaPBX>`
 (como root en el servidor, con las extensiones GUITEST de la etapa 01) lo instala temporalmente si falta,
 manda un fax real (SendFAX → ReceiveFAX por canales Local) con un identificador de llamada que
 contiene `$(...)` y comillas invertidas, y comprueba que `fax2mail.php` corre sin ejecutar nada;
@@ -131,9 +131,9 @@ en el script cuando la capa no tiene clave para él. Sin Tlania instalado (la ba
 | `11_services.sh:422` | Tipo SELinux de la grabación subida distinto de `*tmp_t` | El usuario `asterisk` puede leer el archivo (`runuser -u asterisk -- test -r`): misma intención, misma cuenta | `OS` |
 | `11_services.sh:183-219` | Tabla nft `inet tlania`, `/var/log/fail2ban.log`, unidad `fail2ban` | Iguales | `unit.fail2ban`; el firewall es el de Tlania (nftables) en las dos |
 | — | Los logs vigilados que no existen se ignoraban en silencio | Nueva comprobación: el log de errores del servidor web existe | `file.apache_error_log` |
-| `fax_td17.sh:38`, `:41` | `restorecon` tras copiar el módulo fax | No-op (el error se descarta; no hay SELinux) | — |
-| `fax_td17.sh:63`, `:71` | `/var/log/maillog` | `/var/log/mail.log` | `file.mail_log` (`MAILLOG`) |
-| `lib.sh:10`, `11_services.sh:14`, `fax_td17.sh:16` | Cliente `mariadb` con root de MariaDB | Igual | — |
+| `fax_callerid_injection.sh:38`, `:41` | `restorecon` tras copiar el módulo fax | No-op (el error se descarta; no hay SELinux) | — |
+| `fax_callerid_injection.sh:63`, `:71` | `/var/log/maillog` | `/var/log/mail.log` | `file.mail_log` (`MAILLOG`) |
+| `lib.sh:10`, `11_services.sh:14`, `fax_callerid_injection.sh:16` | Cliente `mariadb` con root de MariaDB | Igual | — |
 | — | Etapas de PBX sobre un servidor sin Tlania: errores dispersos | `need_tlania` en 01-06, 09 y 11: `ABORT` y código 3 | — |
 
 ## Cifras esperadas por etapa

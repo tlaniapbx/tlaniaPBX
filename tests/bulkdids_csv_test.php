@@ -20,7 +20,7 @@
  * framework_identify_destinations() son dobles (destino conocido: app-daynight,0,1; huérfano:
  * ext-group,9999,1). __() traduce con los catálogos es_ES reales del módulo y de amp.po.
  *
- * Uso: php tests/granel_bulkdids_test.php   (termina con código 1 si hay algún FAIL)
+ * Uso: php tests/bulkdids_csv_test.php   (termina con código 1 si hay algún FAIL)
  */
 error_reporting(E_ALL);
 $root = dirname(__DIR__);
@@ -95,7 +95,7 @@ set_error_handler(function ($no, $str, $file, $line) use (&$problems) {
 });
 
 $routes = array('5559999/' => 'app-daynight,0,1');
-$csv = tempnam(sys_get_temp_dir(), 'granel_dids');
+$csv = tempnam(sys_get_temp_dir(), 'bulk_dids');
 file_put_contents($csv, "action,DID,description,destination,cidnum\n"
 	."add,,Comodin,x,\n"                                   // fila 2: sin DID ni CID, destino inexistente
 	."add,5551000,Principal,x,\n"                          // fila 3: destino con formato inválido

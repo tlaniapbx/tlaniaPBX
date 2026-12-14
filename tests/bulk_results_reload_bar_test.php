@@ -22,12 +22,12 @@
  *  - el formulario de carga sigue dentro de «.content» (comportamiento previo);
  *  - pbxlib.js sigue mostrando el botón desde doready() sobre «.content» (la causa).
  *
- * Uso: php tests/granel_results_reload_bar_test.php   (termina con 1 ante cualquier FAIL)
+ * Uso: php tests/bulk_results_reload_bar_test.php   (termina con 1 ante cualquier FAIL)
  */
 error_reporting(E_ALL);
 
-if (getenv('GRANEL_CHILD') !== false) {
-	child(getenv('GRANEL_CHILD'));
+if (getenv('BULK_CHILD') !== false) {
+	child(getenv('BULK_CHILD'));
 	exit(0);
 }
 
@@ -37,9 +37,9 @@ function check($name, $ok, $detail = '') { global $fails; echo ($ok ? 'PASS' : '
 
 function run_child($module, $csv) {
 	global $root;
-	$f = tempnam(sys_get_temp_dir(), 'granel_reload');
+	$f = tempnam(sys_get_temp_dir(), 'bulk_reload');
 	file_put_contents($f, $csv);
-	$cmd = 'GRANEL_CHILD='.escapeshellarg($module).' GRANEL_ROOT='.escapeshellarg($root).' GRANEL_CSV='.escapeshellarg($f)
+	$cmd = 'BULK_CHILD='.escapeshellarg($module).' BULK_ROOT='.escapeshellarg($root).' BULK_CSV='.escapeshellarg($f)
 		.' '.escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' 2>&1';
 	$out = (string)shell_exec($cmd);
 	unlink($f);
@@ -99,7 +99,7 @@ exit($fails === 0 ? 0 : 1);
 /* ---- proceso hijo: la página real con dobles mínimos ---- */
 function child($module) {
 	global $reload, $users, $cidl;
-	$root = getenv('GRANEL_ROOT');
+	$root = getenv('BULK_ROOT');
 	define('TLANIAPBX_IS_AUTH', true);
 	define('MODULE_STATUS_ENABLED', 2);
 	$GLOBALS['reload'] = false;
@@ -109,8 +109,8 @@ function child($module) {
 		static $po = null;
 		if ($po === null) {
 			$po = array();
-			$root = getenv('GRANEL_ROOT');
-			foreach (array(getenv('GRANEL_CHILD'), 'amp') as $d) {
+			$root = getenv('BULK_ROOT');
+			foreach (array(getenv('BULK_CHILD'), 'amp') as $d) {
 				$f = $d === 'amp' ? "$root/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po" : "$root/$d/i18n/es_ES/LC_MESSAGES/$d.po";
 				preg_match_all('/^msgid "(.*)"\nmsgstr "(.+)"$/m', file_get_contents($f), $m, PREG_SET_ORDER);
 				foreach ($m as $e) { if (!isset($po[stripcslashes($e[1])])) $po[stripcslashes($e[1])] = stripcslashes($e[2]); }
@@ -138,7 +138,7 @@ function child($module) {
 	function core_users_cleanastdb($e) { }
 
 	// bulkdids.inc.php carga modules/cidlookup/functions.inc.php relativo al directorio actual
-	$tmp = sys_get_temp_dir().'/granel_reload_'.getmypid();
+	$tmp = sys_get_temp_dir().'/bulk_reload_'.getmypid();
 	@mkdir("$tmp/modules/cidlookup", 0700, true);
 	file_put_contents("$tmp/modules/cidlookup/functions.inc.php", '<?php
 		function cidlookup_get($id) { return $id === "1" ? array("cidlookup_id" => 1) : false; }
@@ -146,7 +146,7 @@ function child($module) {
 		function cidlookup_did_del($did, $cid) { }');
 	chdir($tmp);
 	$_REQUEST = array('csv_type' => 'input');
-	$_FILES = array('csvFile' => array('tmp_name' => getenv('GRANEL_CSV')));
+	$_FILES = array('csvFile' => array('tmp_name' => getenv('BULK_CSV')));
 	$error = null;
 	ob_start();
 	try {

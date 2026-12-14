@@ -26,7 +26,7 @@
  * estricto) y callwaiting/pinless «enabled» o «disabled». __() traduce con los catálogos es_ES
  * reales del módulo y de amp.po, así que la salida se comprueba en español.
  *
- * Uso: php tests/granel_bulkextensions_test.php   (termina con código 1 si hay algún FAIL)
+ * Uso: php tests/bulkextensions_csv_test.php   (termina con código 1 si hay algún FAIL)
  */
 error_reporting(E_ALL);
 $root = dirname(__DIR__);
@@ -89,7 +89,7 @@ if ($case === null) {
 	);
 	$results = array();
 	foreach ($cases as $name => $spec) {
-		$dir = sys_get_temp_dir().'/granel_bulkext_'.getmypid();
+		$dir = sys_get_temp_dir().'/bulkext_'.getmypid();
 		@mkdir($dir);
 		$csv = "$dir/$name.csv";
 		file_put_contents($csv, $spec[0]);

@@ -18,7 +18,7 @@
  *  - dos archivos .po no tenían cabecera (msgfmt: falla la conversión de charset).
  *
  * Cada caso se ejecuta en su propio proceso PHP (los stubs difieren por módulo).
- * Uso: php -d error_reporting=-1 framework/tests/deferred_batch_test.php
+ * Uso: php -d error_reporting=-1 framework/tests/cross_module_regressions_test.php
  * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna aserción falla.
  */
 error_reporting(E_ALL);

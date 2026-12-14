@@ -27,7 +27,7 @@
  * más ejecuciones de ayudantes con $db simulado que demuestran que las funciones CRUD enlazan los valores
  * en lugar de interpolarlos.
  *
- * Uso: php framework/tests/tier_wave_db_fixes_test.php
+ * Uso: php framework/tests/customerdb_inventorydb_fixes_test.php
  * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna falla.
  */
 

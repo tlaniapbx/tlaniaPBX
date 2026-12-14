@@ -30,7 +30,7 @@
  * a nivel de código fuente; el CRUD de phpagiconf se carga con una BD simulada y
  * se ejercita directamente (fusión que conserva lo almacenado, enlace con ?, valores por defecto de add()).
  *
- * Uso: php framework/tests/tier_wave_pages_fixes_test.php
+ * Uso: php framework/tests/phpagiconf_asternicivr_fixes_test.php
  * Imprime una línea PASS/FAIL por cada aserción; termina con código 1 si alguna falla.
  */
 

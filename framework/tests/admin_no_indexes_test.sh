@@ -13,7 +13,7 @@
 #  - con Apache (si /usr/sbin/apache2 existe): un Apache de prueba con «Options Indexes» como Debian y el
 #    .htaccess real responde 403 a /admin/modules/ y /admin/assets/, y sigue sirviendo .js, .css y .png.
 #
-# Uso: bash framework/tests/transversales_admin_no_indexes_test.sh   (exit 1 ante cualquier FAIL)
+# Uso: bash framework/tests/admin_no_indexes_test.sh   (exit 1 ante cualquier FAIL)
 
 here=$(cd "$(dirname "$0")" && pwd)
 admin="$here/../amp_conf/htdocs/admin"
